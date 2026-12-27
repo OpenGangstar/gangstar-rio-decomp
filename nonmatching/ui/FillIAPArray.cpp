@@ -1,7 +1,31 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2220
-// Not matching: a first draft that covers the whole function (retail has 7,864 bytes). The calls, texts and their order
-// agree with the decompilation. Open: which parts of the strings the compiler expands, the test of the bundle, and the
-// order of the stack slots. The two parameters are fitted and bring the size close to that of retail.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2350
+// Not matching: 7,848 bytes against 7,864 in retail. All 195 calls and their targets, the frame and all stack slots
+// agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
+// Open: the order of the cold blocks. Retail places the copies of one character behind the two calls of
+// GetBonusAmount and frees the names on the heap in another order; the last sections follow from that.
+// Proved: IsNull() and isOnHeap() with two returns, find() that returns the position of an empty text without a
+// check, the clamp of the capacity as a conditional expression, and the discount set to zero in an else branch.
+// Sections of 400 bytes from the start of the function:
+//   +0x0000  exact
+//   +0x0190  exact
+//   +0x0320  exact
+//   +0x04b0  same shape, other registers (97% of the instructions agree)
+//   +0x0640  exact
+//   +0x07d0  exact
+//   +0x0960  exact
+//   +0x0af0  same shape, other registers (97% of the instructions agree)
+//   +0x0c80  same shape, other registers (97% of the instructions agree)
+//   +0x0e10  exact
+//   +0x0fa0  same shape, other registers (96% of the instructions agree)
+//   +0x1130  same shape, other registers (96% of the instructions agree)
+//   +0x12c0  exact
+//   +0x1450  same shape, other registers (98% of the instructions agree)
+//   +0x15e0  exact
+//   +0x1770  different (79% of the instructions agree)
+//   +0x1900  exact
+//   +0x1a90  same shape, other registers (93% of the instructions agree)
+//   +0x1c20  different (82% of the instructions agree)
+//   +0x1db0  different (72% of the instructions agree)
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -43,6 +67,12 @@ struct char_traits {
     static int compare(const T *left, const T *right, size_t count) { return __builtin_memcmp(left, right, count); }
 };
 
+template <class T>
+inline bool isNullPointer(T *pointer)
+{
+    return pointer == 0;
+}
+
 template <class T, class Traits, class Allocator>
 class basic_string {
 public:
@@ -56,6 +86,7 @@ public:
 
         static _Rep &empty() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
         T *text() { return reinterpret_cast<T *>(this + 1); }
+        bool isShared() const { return references > 0; }
         void setSharable() { references = 0; }
         void setLengthAndSharable(size_t size)
         {
@@ -76,8 +107,7 @@ public:
             if (adjustedSize > pageSize && capacity > oldCapacity) {
                 const size_t extra = pageSize - adjustedSize % pageSize;
                 capacity += extra / sizeof(T);
-                if (capacity > MAX_SIZE)
-                    capacity = MAX_SIZE;
+                capacity = capacity > MAX_SIZE ? MAX_SIZE : capacity;
                 size = (capacity + 1) * sizeof(T) + sizeof(_Rep);
             }
             _Rep *rep = static_cast<_Rep *>(CustomAlloc(size));
@@ -97,7 +127,7 @@ public:
 
 public:
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + __builtin_strlen(text) : text + size_t(-1), allocator))
+        : data(_S_construct(text, text + (text ? __builtin_strlen(text) : npos), allocator))
     {
     }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
@@ -106,13 +136,15 @@ public:
     size_t find(const T *text, size_t position, size_t count) const
     {
         const size_t length = size();
+        const T *const characters = data;
         if (count == 0)
-            return position <= length ? position : npos;
-        if (count <= length)
+            return position;
+        if (count <= length) {
             for (; position <= length - count; ++position)
-                if (Traits::eq(data[position], text[0])
-                    && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
+                if (Traits::eq(characters[position], text[0])
+                    && Traits::compare(characters + position + 1, text + 1, count - 1) == 0)
                     return position;
+        }
         return npos;
     }
 
@@ -122,11 +154,13 @@ public:
     const T *c_str() const { return data; }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
     basic_string &operator=(const T *text);
-    basic_string &operator=(const basic_string &other)
+    basic_string &operator=(const basic_string &other) { return assign(other); }
+    basic_string &assign(const basic_string &other)
     {
         if (rep() != other.rep()) {
-            T *const text = other.rep()->_M_grab(Allocator(), Allocator());
-            rep()->_M_dispose(Allocator());
+            const Allocator allocator = Allocator();
+            T *const text = other.rep()->_M_grab(allocator, Allocator());
+            rep()->_M_dispose(allocator);
             data = text;
         }
         return *this;
@@ -145,34 +179,54 @@ public:
     }
     basic_string &replace(size_t position, size_t count, const T *text, size_t length)
     {
-        if (position > size())
-            __throw_out_of_range("basic_string::replace");
-        const size_t rest = size() - position;
-        count = count < rest ? count : rest;
-        if (_Rep::MAX_SIZE - (size() - count) < length)
-            __throw_length_error("basic_string::replace");
-        const bool isLeft = text + length <= data + position;
-        if (text < data || data + size() < text || rep()->references > 0) {
-            _M_mutate(position, count, length);
-            if (length)
-                _M_copy(data + position, text, length);
-        } else if (isLeft || data + position + count <= text) {
+        _M_check(position, "basic_string::replace");
+        count = _M_limit(position, count);
+        _M_check_length(count, length, "basic_string::replace");
+        bool isLeft;
+        if (_M_disjunct(text) || rep()->isShared())
+            return _M_replace_safe(position, count, text, length);
+        else if ((isLeft = text + length <= data + position) || data + position + count <= text) {
             size_t offset = text - data;
             if (!isLeft)
                 offset += length - count;
             _M_mutate(position, count, length);
             copy(data + position, data + offset, length);
+            return *this;
         } else {
-            const basic_string temporary(text, text + length);
-            _M_mutate(position, count, length);
-            if (length)
-                _M_copy(data + position, temporary.data, length);
+            const basic_string temporary(text, length);
+            return _M_replace_safe(position, count, temporary.data, length);
         }
+    }
+    size_t _M_check(size_t position, const char *name) const
+    {
+        if (position > size())
+            __throw_out_of_range(name);
+        return position;
+    }
+    void _M_check_length(size_t oldLength, size_t newLength, const char *name) const
+    {
+        if (_Rep::MAX_SIZE - (size() - oldLength) < newLength)
+            __throw_length_error(name);
+    }
+    size_t _M_limit(size_t position, size_t count) const
+    {
+        const bool isInside = count < size() - position;
+        return isInside ? count : size() - position;
+    }
+    bool _M_disjunct(const T *text) const { return text < data || data + size() < text; }
+    basic_string &_M_replace_safe(size_t position, size_t oldLength, const T *text, size_t newLength)
+    {
+        _M_mutate(position, oldLength, newLength);
+        if (newLength)
+            _M_copy(data + position, text, newLength);
         return *this;
     }
     void _M_mutate(size_t position, size_t oldLength, size_t newLength);
     static void _M_copy(T *destination, const T *source, size_t count);
-    basic_string(const T *first, const T *last) : data(_S_construct(first, last, Allocator())) {}
+    basic_string(const T *text, size_t length, const Allocator &allocator = Allocator())
+        : data(_S_construct(text, text + length, allocator))
+    {
+    }
 
     static const size_t npos = static_cast<size_t>(-1);
 
@@ -182,7 +236,7 @@ private:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (__builtin_expect(first == 0 && first != last, false))
+        if (isNullPointer(first) && first != last)
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
@@ -251,7 +305,12 @@ public:
     void resize(int length);
 
 private:
-    bool isOnHeap() const { return local.length == -1; }
+    bool isOnHeap() const
+    {
+        if (local.length == -1)
+            return true;
+        return false;
+    }
     char *data() { return isOnHeap() ? heap.text : local.text; }
 
     union {
@@ -344,6 +403,9 @@ class Referencable {
 public:
     Referencable(const Referencable &other);
     virtual ~Referencable();
+
+protected:
+    Referencable *target; // The counted object of a reference.
 };
 
 template <class T>
@@ -351,7 +413,7 @@ class ObjectArray : public Referencable {
 public:
     unsigned int Size() const { return last - first; }
 
-    unsigned char unknown_04[20];
+    unsigned char unknown_08[16];
     T *first;
     T *last;
 };
@@ -360,10 +422,18 @@ template <class T>
 class ObjectArrayRef : public Referencable {
 public:
     virtual ~ObjectArrayRef() {}
-    unsigned int Size() const { return array ? array->Size() : 0; }
-    T &operator[](unsigned int index) { return array && index < array->Size() ? array->first[index] : none; }
+    unsigned int Size() const { return array() ? array()->Size() : 0; }
+    bool IsNull() const
+    {
+        if (array())
+            return false;
+        return true;
+    }
+    T &operator[](unsigned int index) { return !IsNull() && index < array()->Size() ? array()->first[index] : none; }
 
-    ObjectArray<T> *array;
+private:
+    ObjectArray<T> *array() const { return static_cast<ObjectArray<T> *>(target); }
+
     T none; // Returned for an index out of range.
 };
 
@@ -412,10 +482,28 @@ extern bool hasAmountDiscount;
 template <class T>
 GameString ToString(const T &value);
 GameString FormatAmount(const GameString &currency, int item, int amount, bool isBundle);
+// Inferred name: the compiler's copy of operator+ for the text "-", 0x5b68b0.
+GameString prependMinus(const GameString &text);
 int NormalizeDiscountPercent(double percent);
 int CalcPriceDiscount(double oldPrice, double price, int amount, double referencePrice, double referenceAmount);
 iap::StoreItem *GetMinPriceItem(glwt::ObjectArrayRef<iap::StoreItem *> items, const GameString &currency);
 void EraseArray(gameswf::ASArray *array);
+
+template GameString::_Rep *GameString::_Rep::_S_create(size_t, size_t, const GameAllocator<char> &);
+
+// The neighbour ReplaceAll of retail (0x599798): its use of find() and replace() keeps them from being expanded too
+// early. Its own draft is nonmatching/core/ReplaceAll.cpp, which does not match yet.
+extern inline __attribute__((gnu_inline, used)) GameString &ReplaceAll(GameString &text, const GameString &wanted, const GameString &replacement)
+{
+    if (text.size() == 0 || wanted.size() == 0)
+        return text;
+    size_t position = 0;
+    while ((position = text.find(wanted, position)) != GameString::npos) {
+        text.replace(position, wanted.size(), replacement);
+        position += replacement.size();
+    }
+    return text;
+}
 
 // Fills the list of the shop with the items that sell the given currency, and with the bundle.
 void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *> items, const GameString &currency)
@@ -423,14 +511,14 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
     // The prices of the steps in both shops; only the first step serves as reference.
     const double cashPrices[7] = {0.0, 1.99f, 4.99f, 9.99f, 19.99f, 49.99f, 49.99f};
     const double respectPrices[6] = {0.0, 2.49f, 2.99f, 33.99f, 26.99f, 19.99f};
-    const double *const prices = currency.compare("cash") == 0 ? cashPrices : respectPrices;
+    const double &firstPrice = currency.compare("cash") == 0 ? cashPrices[1] : respectPrices[1];
     currency.compare("cash");
     EraseArray(array);
     GetMinPriceItem(items, currency);
-    const double referencePrice = prices[1];
+    const double referencePrice = firstPrice;
 
     int position = 0;
-    for (unsigned int i = 0; i < items.Size(); ++i) {
+    for (int i = 0; i < items.Size(); ++i) {
         const iap::StoreItem *info = iap::InAppStore::GetStoreInstance()->GetItemInfo(items[i]->GetUid());
         const bool isBundle = strcmp(info->GetUid(), kBundleId) == 0;
         if (!info || !(isBundle || currency.equals(info->GetProperty("virtual_cash_type"))))
@@ -438,7 +526,7 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
 
         gameswf::ASObject *entry = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASObject(0);
         gameswf::ASValue value(entry);
-        entry->setMember("idx", gameswf::ASValue(static_cast<int>(i)));
+        entry->setMember("idx", gameswf::ASValue(i));
         entry->setMember("isBundle", gameswf::ASValue(isBundle));
 
         GameString title = info->GetProperty("title");
@@ -448,9 +536,11 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
             separator = "|";
             found = title.find(separator);
         }
-        if (found >= 0)
-            title.replace(found, separator.size(), "\n");
-        entry->setMember("title", gameswf::ASValue(title.c_str()));
+        if (found >= 0) {
+            const GameString lineBreak = "\n";
+            title.replace(found, separator.size(), lineBreak);
+        }
+        entry->setMember("title", gameswf::ASValue(isBundle ? "" : title.c_str()));
 
         entry->setMember("regular_amount",
                          gameswf::ASValue(FormatAmount(currency, position, items[i]->GetAmount(), isBundle).c_str()));
@@ -462,10 +552,12 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
             items[i]->GetAmount() < items[i]->GetAmount() + (isBundle ? 0 : items[i]->GetBonusAmount());
         entry->setMember("has_amount_discount", gameswf::ASValue(hasAmountDiscount));
         entry->setMember("discount", gameswf::ASValue(""));
-        if (!isBundle && items[i]->HasAmountPromotion())
-            entry->setMember("discount",
+        if (!isBundle) {
+            if (items[i]->HasAmountPromotion())
+                entry->setMember("discount",
                              gameswf::ASValue((ToString(NormalizeDiscountPercent(items[i]->GetBonusAmountPercent())) + "%\n"
                                                + Application::s_application->strings->getString(4307)).c_str()));
+        }
 
         GameString regularPriceText = items[i]->GetRegularPrice() ? items[i]->GetRegularPrice() : "";
         const GameString priceText = items[i]->GetPrice() ? items[i]->GetPrice() : "";
@@ -491,14 +583,16 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
         entry->setMember("price", gameswf::ASValue(formattedPrice));
         entry->setMember("regular_price", gameswf::ASValue(formattedRegularPrice));
 
-        double discount = 0.0;
-        if (!isBundle || hasPriceDiscount) {
+        double discount;
+        if (!isBundle || hasPriceDiscount)
             discount = CalcPriceDiscount(regularPrice, price, items[i]->GetAmount(), referencePrice, 0.0);
+        else
+            discount = 0.0;
             if (discount > 0.0) {
                 if (currency.compare("cash") == 0) {
                     if (hasPriceDiscount)
                         entry->setMember("discount",
-                                         gameswf::ASValue(("-" + ToString(discount) + "%\n"
+                                         gameswf::ASValue((prependMinus(ToString(discount)) + "%\n"
                                                            + Application::s_application->strings->getString(4308)).c_str()));
                     else if (!items[i]->HasAmountPromotion())
                         entry->setMember("discount",
@@ -506,11 +600,10 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
                                                            + Application::s_application->strings->getString(4306)).c_str()));
                 } else if (hasPriceDiscount) {
                     entry->setMember("discount",
-                                     gameswf::ASValue(("-" + ToString(discount) + "%\n"
+                                     gameswf::ASValue((prependMinus(ToString(discount)) + "%\n"
                                                        + Application::s_application->strings->getString(4308)).c_str()));
                 }
             }
-        }
         array->push(value);
         if (!isBundle)
             ++position;

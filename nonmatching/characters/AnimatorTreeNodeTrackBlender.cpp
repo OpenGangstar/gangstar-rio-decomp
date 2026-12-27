@@ -3,7 +3,9 @@
 // 0x5171f8: 1172 bytes as in retail, 31 of 293 words differ. Retail puts the block of the first
 // failed check of "weights" behind the three checks of the animator, GCC in front of them, and
 // retail holds the track in r6 and the size of the list in r7 where GCC has them the other way
-// round. Nothing else differs.
+// round. Nothing else differs. The three blocks have the same estimated frequency, so their order is
+// a tie in the block ordering of GCC. Tried without effect: 9 ways to take a reference, the vector
+// destructor with 1 and 2 helpers, 7 forms of the loops and of the creation of "weights".
 //
 // AnimatorTreeNodeTrackBlender::compile. The tree nodes are reused from AnimatorTreeNodeBlender.cpp;
 // only the parts of the animators that compile needs are declared.

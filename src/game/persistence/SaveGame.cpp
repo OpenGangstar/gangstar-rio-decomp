@@ -80,32 +80,64 @@ typedef basic_string<char, char_traits<char>, allocator<char> > string;
 template <> string::basic_string(const char *text, const allocator<char> &allocator);
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
-struct _Bit_iterator {
-    bool operator!=(const _Bit_iterator &other) const { return !(other.word == word && other.offset == offset); }
-    _Bit_iterator &operator++()
+struct _Bit_reference {
+    _Bit_reference(unsigned long *word, unsigned long mask) : word(word), mask(mask) {}
+    _Bit_reference &operator=(bool value)
+    {
+        if (value)
+            *word |= mask;
+        else
+            *word &= ~mask;
+        return *this;
+    }
+
+    unsigned long *word;
+    unsigned long mask;
+};
+
+struct _Bit_iterator_base {
+    void _M_bump_up()
     {
         if (offset++ == 31) {
             offset = 0;
             ++word;
         }
+    }
+    bool operator==(const _Bit_iterator_base &other) const { return word == other.word && offset == other.offset; }
+    bool operator!=(const _Bit_iterator_base &other) const { return !(*this == other); }
+
+    unsigned long *word;
+    unsigned int offset;
+};
+
+struct _Bit_iterator : _Bit_iterator_base {
+    _Bit_reference operator*() const { return _Bit_reference(word, 1UL << offset); }
+    _Bit_iterator &operator++()
+    {
+        _M_bump_up();
         return *this;
     }
-
-    unsigned int *word;
-    unsigned int offset;
+    _Bit_iterator operator++(int)
+    {
+        _Bit_iterator old = *this;
+        _M_bump_up();
+        return old;
+    }
 };
 
 template <class T, class Allocator> class vector;
 
 template <class Allocator> class vector<bool, Allocator> {
 public:
+    typedef _Bit_iterator iterator;
+
     _Bit_iterator begin() const { return first; }
     _Bit_iterator end() const { return last; }
 
 private:
     _Bit_iterator first;
     _Bit_iterator last;
-    unsigned int *capacityEnd;
+    unsigned long *capacityEnd;
 };
 }
 
@@ -582,14 +614,6 @@ bool SaveGame::Exists()
     return open;
 }
 
-namespace {
-inline void setAll(BitVector &bits)
-{
-    for (std::_Bit_iterator bit = bits.begin(); bit != bits.end(); ++bit)
-        *bit.word |= 1u << bit.offset;
-}
-}
-
 MiniSave *SaveGame::GetMiniSave()
 {
     return &minisave;
@@ -802,3 +826,64 @@ void SaveGame::CheckDeviceId(GameString deviceId)
     GameString digest = md5(identifier.c_str());
 }
 
+// Marks every collectible as not taken.
+void SaveGame::ResetCollectibles()
+{
+    for (BitVector::iterator it = s_ballCollectibleSwitch.begin(); it != s_ballCollectibleSwitch.end(); it++)
+        *it = true;
+    for (BitVector::iterator it = s_carCollectibleSwitch.begin(); it != s_carCollectibleSwitch.end(); it++)
+        *it = true;
+    for (BitVector::iterator it = s_cashCollectibleSwitch.begin(); it != s_cashCollectibleSwitch.end(); it++)
+        *it = true;
+    for (BitVector::iterator it = s_parrotCollectibleSwitch.begin(); it != s_parrotCollectibleSwitch.end(); it++)
+        *it = true;
+}
+
+// Reads the device identifier from the default save file. Returns whether the
+// file holds one. The names of the two unknown tags are open.
+bool SaveGame::GetDeviceId(BlockString &deviceId)
+{
+    FileStream file(GetDefaultFilename(), 129);
+    if (!file.IsValid())
+        return false;
+    DataStream stream(file, DataStream::LittleEndian);
+    SetDataStream(&stream);
+    Block header;
+    bool found = false;
+    bool valid = true;
+    bool finished = false;
+    while (!finished && valid && PeekBlock(header) && !found) {
+        switch (header.id) {
+        case EndTag:
+            finished = true;
+            break;
+        case DeviceIdTag:
+            valid = ReadBlock(deviceId);
+            if (valid)
+                found = true;
+            else
+                deviceId.value = "";
+            break;
+        case UnknownTag_46414f47:
+            valid = ReadBlock(deviceId);
+            if (valid)
+                found = true;
+            else
+                deviceId.value = "";
+            break;
+        case UnknownTag_5045474f: {
+            BlockString block;
+            valid = ReadBlock(block);
+            break;
+        }
+        default: {
+            BlockInt block;
+            valid = ReadBlock(block);
+            break;
+        }
+        }
+    }
+    SetDataStream(0);
+    file.Close();
+    return found;
+}

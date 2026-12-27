@@ -129,6 +129,13 @@ template <class T> struct vector2d {
         return *this;
     }
 
+    vector2d &operator+=(const vector2d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        return *this;
+    }
+
     T X, Y;
 };
 template <class T> struct vector3d;
@@ -814,6 +821,17 @@ void GSInGameMenu::InitMap()
 void GSInGameMenu::setMapPosition(vector2di position)
 {
     mapPosition = position;
+}
+
+void GSInGameMenu::translate(vector2di offset)
+{
+    int limit = static_cast<int>(static_cast<float>(mapSize) * mapZoom);
+    mapPosition += offset;
+    mapPosition.X = limit < mapPosition.X ? limit : (-limit < mapPosition.X ? mapPosition.X : -limit);
+    mapPosition.Y = limit / 2 < mapPosition.Y ? limit / 2 : (-limit < mapPosition.Y ? mapPosition.Y : -limit);
+    gameswf::ASValue arguments[2] = {gameswf::ASValue(static_cast<double>(mapPosition.X)),
+                                     gameswf::ASValue(static_cast<double>(mapPosition.Y))};
+    MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("CallBack_mapTranslation", arguments, 2);
 }
 
 void GSInGameMenu::zoom(int distance)

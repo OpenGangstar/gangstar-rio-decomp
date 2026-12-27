@@ -7,6 +7,19 @@
 // string twice (the missing "mov fp, r6"), takes the address of the Mapping temporary in the entry
 // block instead of just before the loop, and compares the disposed key as "cmp fp, r2" where GCC
 // gives "cmp r2, fp". The numbers of the other registers and spill slots follow from that.
+//
+// Without -fno-early-inlining the size is 3884 as in retail and "mov fp, r6" and "cmp fp, r2" appear, but the
+// address of the map's header is spilled, the disposed key's address is computed again after the last compare,
+// and more registers differ. The separate _S_value and _S_key functions that settled the stack slots of
+// WorldTweak::SwitchSelector do not help here, with or without that flag.
+//
+// Sections by retail offset (literal offsets not compared):
+//   0x000-0x190  entry, first registrations        different (order of two instructions, registers)
+//   0x190-0x320  registrations, layer names        different (the missing "mov fp, r6")
+//   0x320-0x4b0  find, push_back                   same shape, other registers
+//   0x4b0-0x640  Mapping, releases, second group   same shape, one register differs
+//   0x640-0xaf0  Airplane, Car, Moto (3 sections)  exact
+//   0xaf0-0xcf4  Moto, return, out-of-line find    same shape, other registers
 #ifndef GANGSTAR_RIO_WORLD_TWEAK_REGISTRATION_H
 #define GANGSTAR_RIO_WORLD_TWEAK_REGISTRATION_H
 

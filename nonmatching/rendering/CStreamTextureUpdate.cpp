@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #define LIST_RELEASE_IN_LINE
+#define LIST_LOCAL_END
 #include "../../src/game/rendering/CStreamTexture.h"
 
 // The part of libstdc++'s vector that updateMaterials() uses.
@@ -7,8 +8,27 @@ void throwBadAlloc() __asm__("_ZSt17__throw_bad_allocv") __attribute__((noreturn
 
 template <class T> inline const T &larger(const T &a, const T &b) { return a < b ? b : a; }
 template <class T> inline const T &smaller(const T &a, const T &b) { return b < a ? b : a; }
+template <class Pointer, class Container> class NormalIterator {
+public:
+    explicit NormalIterator(const Pointer &position) : current(position) {}
+    __typeof__(**(Pointer *)0) &operator*() const { return *current; }
+    NormalIterator operator+(const int &count) const { return NormalIterator(current + count); }
+    NormalIterator operator-(const int &count) const { return NormalIterator(current - count); }
+    const Pointer &base() const { return current; }
+
+private:
+    Pointer current;
+};
+
+template <class Pointer, class Container>
+inline int operator-(const NormalIterator<Pointer, Container> &left, const NormalIterator<Pointer, Container> &right)
+{
+    return left.base() - right.base();
+}
+
 template <class T> class Vector {
 public:
+    typedef NormalIterator<T *, Vector> iterator;
     Vector() : start(0), finish(0), endOfStorage(0) {}
     ~Vector() { deallocateRange(start, endOfStorage - start); }
 
@@ -25,7 +45,7 @@ public:
             ::new (static_cast<void *>(finish)) T(value);
             ++finish;
         } else {
-            _M_insert_aux(end(), value);
+            _M_insert_aux(iterator(end()), value);
         }
     }
     void clear() { finish = start; }
@@ -54,27 +74,27 @@ private:
         if (max_size() - size() < count)
             throwLengthError(message);
         const size_t length = size() + larger(size(), count);
-        return length < size() ? max_size() : smaller(length, max_size());
+        return length < size() || length > max_size() ? max_size() : length;
     }
-    void _M_insert_aux(T *position, const T &value)
+    void _M_insert_aux(iterator position, const T &value)
     {
         if (finish != endOfStorage) {
             ::new (static_cast<void *>(finish)) T(*(finish - 1));
             ++finish;
             T copy = value;
-            for (T *to = finish - 2; to > position; --to)
+            for (T *to = finish - 2; to > position.base(); --to)
                 *to = *(to - 1);
             *position = copy;
             return;
         }
         const size_t length = checkLength(1, "vector::_M_insert_aux");
-        const size_t before = position - begin();
+        const size_t before = position - iterator(begin());
         T *newStart = allocateRange(length);
         T *newFinish = newStart;
         ::new (static_cast<void *>(newStart + before)) T(value);
-        newFinish = copyRange(start, position, newStart);
+        newFinish = copyRange(start, position.base(), newStart);
         ++newFinish;
-        newFinish = copyRange(position, finish, newFinish);
+        newFinish = copyRange(position.base(), finish, newFinish);
         deallocateRange(start, endOfStorage - start);
         start = newStart;
         finish = newFinish;
@@ -100,28 +120,30 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
     return false;
 }
 
-// NONMATCHING: 1,012 bytes, retail has 1,020. Three places differ: retail keeps a second copy of the
-// index of the last loop, adds the new element to the end pointer after the test of the old storage, and
-// does not move an argument of ~CMaterial() above the branch in clear(). The destructor of the class
-// differs in the same way. Moving a ListNode pointer and local copies of the end were tried for clear().
+// NONMATCHING: 1,020 bytes, the right size. Only the operands of four comparisons are exchanged (0x1c8, 0x2c0, 0x2fc and
+// 0x368); GCC orders them by the numbers of its internal names, so they follow from how the names were created.
+// What gave the rest its form: the iterator class of the vector and _M_insert_aux() taking one by value, the test of the
+// new capacity as in libstdc++, a local end in the list's destroyNodes(), and the signed index of the last loop.
+// Tried for the comparisons: 48 random combinations of ten forms of the list and five of the vector, and nine forms of
+// this function. An extra test for an empty list in clear() corrects the one at 0x2c0 only.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);
     Vector<SlotIterator> unused;
-    ListNode *node = materials.begin().node;
+    SlotIterator node = materials.begin();
     CStreamTextureManager *manager = CStreamTextureManager::Get();
-    while (node != materials.end().node) {
+    while (node != materials.end()) {
         SlotIterator current = node;
-        if (updateSlot(manager, *SlotIterator(node), texture))
+        if (updateSlot(manager, *node, texture))
             current = materials.end();
-        node = node->next;
+        ++node;
         if (current != materials.end())
             unused.push_back(current);
     }
     if (unused.size() == materials.size()) {
         materials.clear();
     } else {
-        for (unsigned int i = 0; i < unused.size(); ++i)
+        for (int i = 0; i < unused.size(); ++i)
             materials.remove(*unused[i]);
     }
 }

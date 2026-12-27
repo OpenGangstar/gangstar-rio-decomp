@@ -3,9 +3,13 @@
 // ObjectFindRandom::update(), which is alone here because it needs a growing
 // std::vector. ScriptCommands.h declares only the parts the other commands use.
 //
-// Differs: compiles to 924 bytes, retail has 920. The code that limits the new
-// size of the vector is at the end of the function instead of in line, r7 and
-// r8 are exchanged, and one comparison has its operands the other way round.
+// Differs: same size (920 bytes); 9 of 230 words differ, first at +0x34. r7 and
+// r8 are exchanged between the offset of sGom and the address of the temporary
+// position, and the comparison before the second copy loop has its operands the
+// other way round. The two separate continue statements are necessary: one
+// condition with && lowers the estimated frequency of the insertion and moves the
+// limit for the new size to the end of the function (924 bytes). Tried: about
+// 100 forms of the conditions, of the copy loops and of the use of sGom.
 #include "../../src/game/scripting/ScriptCommands.h"
 
 inline void *operator new(size_t, void *place, bool) throw() { return place; }
@@ -116,9 +120,12 @@ bool ObjectFindRandom::update(int elapsed)
         if (unknown_10.size() != 0) {
             const GameObjectManager &manager = GameObjectManager::sGom;
             manager.GetAlias(object);
-            if (!strstr(object->name.c_str(), unknown_10.c_str())
-                && !(manager.HasAlias(object) && strstr(manager.GetAlias(object), unknown_10.c_str())))
-                continue;
+            if (!strstr(object->name.c_str(), unknown_10.c_str())) {
+                if (!manager.HasAlias(object))
+                    continue;
+                if (!strstr(manager.GetAlias(object), unknown_10.c_str()))
+                    continue;
+            }
         }
         found.push_back(object);
     }

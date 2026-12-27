@@ -544,32 +544,3 @@ void GPS::_updatePath(const Vector3 &position, bool &changed)
         _createGeometry(path, positions, colors, indices);
     }
 }
-
-// 592 bytes against 588: retail tests the loop index at the top of the loop only, and moves the projection on the
-// segment behind the loop.
-void GPS::_getClosestPointFrom(const Vector3 &position, const PointList &path, Vector3 &closest, unsigned int &index)
-{
-    if (path.empty()) {
-        index = -1;
-        closest = Vector3();
-        return;
-    }
-    const int count = path.size() - 1;
-    closest = path[0];
-    float best = (position - closest).getLengthSQ();
-    index = 0;
-    int i = -1;
-    while (++i < count) {
-        if (path[i] != path[i + 1]) {
-            const Vector3 point = glitch::core::line3d<float>(path[i], path[i + 1]).getClosestPoint(position);
-            const float distance = (position - point).getLengthSQ();
-            if (distance < best) {
-                best = distance;
-                closest = point;
-                index = i;
-                if (closest == path[i + 1])
-                    index = i + 1;
-            }
-        }
-    }
-}

@@ -9,7 +9,7 @@
 
 extern bool gDebugNPCToken;
 
-// Difference: size equal, only block order. Retail puts the test of vehicleFlags of the holder
+// Difference: size 1936, retail 1932, and block order. Retail puts the test of vehicleFlags of the holder
 // after the block that chooses a new holder, and the comparison of the two distances after the
 // test of the number of holders. Tried: nested and chained forms, helpers for each condition, a
 // switch, -fno-early-inlining, one helper for the whole decision to release, and separate

@@ -5,6 +5,10 @@
 // differences are the register order of the lower_bound loop and the stack order of the strings.
 // Explicit instances of push_back, ~vector or vector::size with large-unit-insns 780 to 900 give
 // retail's exact call counts, but a worse block order.
+// The library's layers of small functions (_S_value, _S_key for links, _M_data, the named storage in
+// _S_empty_rep) change nothing.
+// None of the seven 400-byte sections is exact: 6 to 24 of the 100 words in each have another
+// instruction, most of them from the different stack frame; the other words agree or use other registers.
 // Reads the position and scale corrections that a wide screen needs. The library classes follow
 // the headers of GCC 4.4.3; only the members that this file uses are declared.
 #define GAME_VECTOR_GROWTH

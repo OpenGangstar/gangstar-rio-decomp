@@ -1,6 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: setMesh: 25 of 715 words; the size and all instructions agree, but the
-// block for a null mesh buffer stands two blocks earlier than in retail.
 //
 // CollisionMesh::setMesh, apart from the rest of the class because it needs the
 // mesh classes of the engine and the growing half of the vector.
@@ -63,6 +61,13 @@ public:
         if (size() != 0)
             finish = start;
     }
+    void resize(size_t count, T value = T())
+    {
+        if (count < size())
+            finish = start + count;
+        else
+            _M_fill_insert(end(), count - size(), value);
+    }
     void push_back(const T &value)
     {
         if (finish != endOfStorage) {
@@ -91,6 +96,58 @@ private:
         return count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
     }
     size_t _M_check_len(size_t count, const char *message) const;
+    static void fillNew(T *place, size_t count, const T &value)
+    {
+        for (; count > 0; --count, ++place)
+            construct(place, value);
+    }
+    static void fill(T *first, T *last, const T &value)
+    {
+        for (; first != last; ++first)
+            *first = value;
+    }
+    static T *copyBackward(T *first, T *last, T *result)
+    {
+        for (int count = last - first; count > 0; --count)
+            *--result = *--last;
+        return result;
+    }
+    void _M_fill_insert(iterator position, size_t count, const T &value)
+    {
+        if (count == 0)
+            return;
+        if (size_t(endOfStorage - finish) >= count) {
+            T copied = value;
+            const size_t after = end() - position;
+            T *oldFinish = finish;
+            if (after > count) {
+                copy(finish - count, finish, finish);
+                finish += count;
+                copyBackward(position.base(), oldFinish - count, oldFinish);
+                fill(position.base(), position.base() + count, copied);
+            } else {
+                fillNew(finish, count - after, copied);
+                finish += count - after;
+                copy(position.base(), oldFinish, finish);
+                finish += after;
+                fill(position.base(), oldFinish, copied);
+            }
+        } else {
+            const size_t length = _M_check_len(count, "vector::_M_fill_insert");
+            const size_t before = position - begin();
+            T *newStart = allocate(length);
+            fillNew(newStart + before, count, value);
+            T *newFinish = copy(start, position.base(), newStart);
+            newFinish += count;
+            newFinish = copy(position.base(), finish, newFinish);
+            destroy(start, finish);
+            if (start)
+                CustomFree(start, 0);
+            start = newStart;
+            finish = newFinish;
+            endOfStorage = newStart + length;
+        }
+    }
     // The first branch is dead where push_back inlines this function, but it
     // affects how the compiler treats the rest.
     void _M_insert_aux(iterator position, const T &value)
@@ -136,8 +193,9 @@ public:
     template <class U>
     intrusive_ptr(const intrusive_ptr<U> &other) : px(other.get())
     {
+        // The conversion to the base class adds the null check that retail's branch order needs.
         if (px)
-            px->grab();
+            intrusive_ptr_add_ref(px);
     }
     intrusive_ptr(const intrusive_ptr &other) : px(other.px)
     {
@@ -164,13 +222,20 @@ private:
 }
 
 namespace glitch {
-class IReferenceCounted {
+class ReferenceCounter {
+public:
+    void grab() const { __sync_add_and_fetch(&references, 1); }
+
+protected:
+    mutable int references;
+};
+
+class IReferenceCounted : public ReferenceCounter {
 public:
     virtual ~IReferenceCounted();
     // Called before the deletion; the name is inferred.
     virtual void onZeroReferences() const;
 
-    void grab() const { __sync_add_and_fetch(&references, 1); }
     void drop() const
     {
         if (__sync_sub_and_fetch(&references, 1) == 0) {
@@ -178,10 +243,9 @@ public:
             delete this;
         }
     }
-
-private:
-    mutable int references;
 };
+
+inline void intrusive_ptr_add_ref(const ReferenceCounter *object) { object->grab(); }
 
 namespace core {
 template <class T>
@@ -262,6 +326,11 @@ public:
 
 namespace scene {
 // Partial layout. Member names are inferred.
+}
+namespace video {
+inline void intrusive_ptr_add_ref(const CVertexStreams *streams) { streams->grab(); }
+}
+namespace scene {
 class CMeshBuffer : public IReferenceCounted {
 public:
     boost::intrusive_ptr<const video::CVertexStreams> getVertexStreams() const { return streams; }
@@ -336,26 +405,15 @@ private:
     const unsigned short *data;
 };
 
-// The compiler inlines the iterator difference late, as in retail, only when it has
-// several callers. This function stands in for the other callers and is not in retail.
-int unusedUser(PositionVector::iterator *p)
-{
-    int n = 0;
-    n += p[0] - p[1];
-    n += p[1] - p[2];
-    n += p[2] - p[3];
-    n += p[3] - p[4];
-    n += p[4] - p[5];
-    n += p[5] - p[6];
-    n += p[6] - p[7];
-    n += p[7] - p[8];
-    n += p[8] - p[9];
-    n += p[9] - p[10];
-    n += p[10] - p[11];
-    n += p[11] - p[12];
-    return n;
-}
-template int __gnu_cxx::operator-(const std::vector<CollisionMesh::Triangle, GameAllocator<CollisionMesh::Triangle> >::iterator &, const std::vector<CollisionMesh::Triangle, GameAllocator<CollisionMesh::Triangle> >::iterator &);
+// Instances of library functions. GCC inlines the iterator difference late, as in retail, only when it
+// has several callers. resize calls it for the positions; retail calls a compiler clone of resize
+// (clearPositions). The instance for the triangles has no symbol in retail: it is fitted, and stands
+// for other callers in the retail unit.
+template void std::vector<Vector3, GameAllocator<Vector3> >::resize(size_t, Vector3);
+template int __gnu_cxx::operator-(
+    const std::vector<CollisionMesh::Triangle, GameAllocator<CollisionMesh::Triangle> >::iterator &,
+    const std::vector<CollisionMesh::Triangle, GameAllocator<CollisionMesh::Triangle> >::iterator &);
+
 // Reads the vertices, the triangles and the bounding box; the last buffer wins.
 void CollisionMesh::setMesh(boost::intrusive_ptr<glitch::scene::IMesh> mesh)
 {

@@ -1,5 +1,26 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1830 --param inline-unit-growth=0
-// Not matching.
+// Not matching: 7,440 bytes like retail, 45 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
+// set of calls that retail keeps out of line; only the matching bytes support them.
+//
+// Sections (offset in the function):
+//   0x0000 lean and propeller             exact
+//   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
+//   0x0520 drag                           same shape, operands of two multiplications swapped (0x5cc)
+//   0x05d8 contact normal                 exact
+//   0x06f0 kept engine                    same shape, load order of driveForce.x and driveForce.y at 0x7f8 and 0x824
+//   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
+//   0x0a50 border tests                   exact
+//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged
+//   0x0d2c tilted hull                    exact
+//   0x0e60 wheel contacts                 same shape, registers of rise and the new height exchanged
+//   0x1120 jump, trail, lights            exact
+//   0x1240 border push                    exact
+//   0x13d0 steering                       exact
+//   0x1654 drive, force and catch-up      same shape, operands of two multiplications swapped (0x1814)
+//   0x19b0 wall                           stack slots of two temporaries exchanged, one block made conditional (0x1b30)
+//   0x1b80 cold blocks                    same shape, operand order at 0x1cc0
+// Tried without effect: scale taken as a local before the drag, member-wise drag, stop branch written first (gives the
+// retail stack slots but moves the branch), an inline helper for the wall force, reference and value forms of the loops.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -240,23 +261,23 @@ void Boat::UpdatePhysic(float dt)
     if (!isEngineKept()) {
         float angle = 0.0f;
         if (getDriver() && (getDriver()->isCurrentPlayer() || getDriver()->driveMode != 2)) {
-                // The player's input follows a curve and loses effect with the speed.
-                angle = steeringCurve(turnIntensity) * degToRad(turning) * (turnRight ? 1.0f : -1.0f)
-                    * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
+            // The player's input follows a curve and loses effect with the speed.
+            angle = steeringCurve(turnIntensity) * degToRad(turning) * (turnRight ? 1.0f : -1.0f)
+                * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
         } else if (getDriver()) {
-                Character *driver = getDriver();
-                    glitch::core::vector3df target = driver->destination - GetPosition();
-                    target.Z = 0.0f;
-                    target.normalize();
-                    glitch::core::vector3df heading = GetFront();
-                    heading.Z = 0.0f;
-                    heading.normalize();
-                    glitch::core::vector3df side = GetRight();
-                    side.Z = 0.0f;
-                    turnRight = side.dotProduct(target) > 0.0f;
-                    angle = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
-                    angle = glitch::core::clamp(angle, -(turning * glitch::core::DEGTORAD), turning * glitch::core::DEGTORAD);
-                    angle = (turnRight ? 1.0f : -1.0f) * angle;
+            Character *driver = getDriver();
+            glitch::core::vector3df target = driver->destination - GetPosition();
+            target.Z = 0.0f;
+            target.normalize();
+            glitch::core::vector3df heading = GetFront();
+            heading.Z = 0.0f;
+            heading.normalize();
+            glitch::core::vector3df side = GetRight();
+            side.Z = 0.0f;
+            turnRight = side.dotProduct(target) > 0.0f;
+            angle = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
+            angle = glitch::core::clamp(angle, -(turning * glitch::core::DEGTORAD), turning * glitch::core::DEGTORAD);
+            angle = (turnRight ? 1.0f : -1.0f) * angle;
         }
         steeringAngle = -angle;
     }

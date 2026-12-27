@@ -1,8 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NativeGetDefaultValues: 2380 of 2384 bytes. Only the block order of the playlist loop differs. Retail keeps the
-// creation of the sound manager inside the loop, behind the test at the loop's end, which needs a branch that the
-// compiler takes for likelier than leaving the loop (9%). A null test before a call is estimated at 6.7%. With an
-// estimate of 15% the order equals retail, but another register then holds the number of playlists.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };
@@ -150,9 +146,9 @@ public:
     static SoundManager *getInstance();
     static SoundManager *getInlineInstance()
     {
-        if (s_instance == 0)
-            s_instance = new ("../../sources_spec/IO/Audio/SoundManager.h", 479, 1) SoundManager(vox::VoxEngine::GetVoxEngine());
-        return s_instance;
+        if (s_soundManager == 0)
+            s_soundManager = new ("../../sources_spec/IO/Audio/SoundManager.h", 479, 1) SoundManager(vox::VoxEngine::GetVoxEngine());
+        return s_soundManager;
     }
     float getSfxOptionVolume() const;
     float getVfxOptionVolume() const;
@@ -160,8 +156,9 @@ public:
     int getPlaylistCount() const;
     void getPlaylistName(int index, char *name) const;
     int getPlaylist() const;
+    void stop(const char *name, float fade_time);
 
-    static SoundManager *s_instance;
+    static SoundManager *s_soundManager;
 
 private:
     unsigned char unknown_000[344];
@@ -180,7 +177,7 @@ class Application {
 public:
     int GetOrientationSetting() const;
 
-    static Application *s_instance;
+    static Application *s_application;
 
     unsigned char unknown_00000[97000];
     StringManager *strings;
@@ -205,13 +202,41 @@ public:
     bool isGpsAutomatic;
 };
 
+namespace gameswf {
+
+class FlashFX {
+public:
+    // Partial layout.
+    struct SoundEvent {
+        const char *name;
+        float volume;
+        bool loop;
+    };
+};
+
+}
+
+class MenuFlash {
+public:
+    bool stopSound(const gameswf::FlashFX::SoundEvent &event);
+};
+
+// The body of a caller that matches in MenuFlash.cpp. It emits no code here. As a second user of the inline access to
+// the sound manager it keeps the compiler from expanding that access before it estimates how often each block runs,
+// which decides the order of the blocks in the playlist loop below.
+extern inline __attribute__((gnu_inline, used)) bool MenuFlash::stopSound(const gameswf::FlashFX::SoundEvent &event)
+{
+    SoundManager::getInlineInstance()->stop(event.name, 0.0f);
+    return false;
+}
+
 static const int LANGUAGES = 10;
 
 // Fills the options menu: the object takes the current settings, the arrays the playlists and the languages.
 void NativeGetDefaultValues(const gameswf::FunctionCall &call)
 {
     gameswf::ASObject *values = call.arg(0).toObject();
-    StringManager *strings = Application::s_instance->strings;
+    StringManager *strings = Application::s_application->strings;
     const float sfxVolume = SoundManager::getInstance()->getSfxOptionVolume();
     values->setMember("Sound_sfx", sfxVolume);
     const float voiceVolume = SoundManager::getInstance()->getVfxOptionVolume();
@@ -222,8 +247,8 @@ void NativeGetDefaultValues(const gameswf::FunctionCall &call)
     gameswf::ASArray *playlists = static_cast<gameswf::ASArray *>(call.arg(1).toObject());
     EraseArray(playlists);
     const int playlistCount = SoundManager::getInstance()->getPlaylistCount();
-    playlists->push(Application::s_instance->strings->getString(4126));
-    playlists->push(Application::s_instance->strings->getString(4127));
+    playlists->push(Application::s_application->strings->getString(4126));
+    playlists->push(Application::s_application->strings->getString(4127));
     for (int i = 0; i < playlistCount; ++i) {
         char name[256];
         SoundManager::getInlineInstance()->getPlaylistName(i, name);
@@ -241,7 +266,7 @@ void NativeGetDefaultValues(const gameswf::FunctionCall &call)
     values->setMember("Language_language_current", strings->currentPack);
 
     values->setMember("Game_showTutorial", (StoryManager::getInstance()->flags & 1) != 0);
-    values->setMember("Game_orientation", Application::s_instance->GetOrientationSetting());
+    values->setMember("Game_orientation", Application::s_application->GetOrientationSetting());
     values->setMember("Game_wheelie", menu->isWheelieEnabled);
     values->setMember("Game_Automatic_GPS", menu->isGpsAutomatic);
 }

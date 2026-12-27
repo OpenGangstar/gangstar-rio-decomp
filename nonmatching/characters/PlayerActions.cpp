@@ -3,8 +3,9 @@
 
 #include "../../src/game/characters/PlayerTypes.h"
 
-// NONMATCHING: switchContext: 7 of 253 words differ with -fno-early-inlining. The address of the
-// context's node is computed in r1 instead of r3, so that the calls of operator= use r1 directly.
+// NONMATCHING: switchContext: 26 words differ in this file. With -fno-early-inlining and Respawn (now
+// in src/game/characters/PlayerRespawn.cpp) in the same file only 7 of 253 words differed: the address of
+// the context's node is computed in r1 instead of r3, so that the calls of operator= use r1 directly.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

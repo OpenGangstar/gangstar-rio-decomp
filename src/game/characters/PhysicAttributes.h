@@ -51,6 +51,9 @@ namespace std {
 template <class T, class Allocator> class vector {
 public:
     vector() : start(0), finish(0), limit(0) {}
+#ifdef PHYSIC_LIBRARY_VECTOR
+    vector(const vector &other);
+#endif
     ~vector()
     {
         if (start)
@@ -63,12 +66,27 @@ public:
     __gnu_cxx::__normal_iterator<T *, vector> begin() { return __gnu_cxx::__normal_iterator<T *, vector>(start); }
     __gnu_cxx::__normal_iterator<T *, vector> end() { return __gnu_cxx::__normal_iterator<T *, vector>(finish); }
     void clear() { finish = start; }
+#ifdef PHYSIC_LIBRARY_LIST
+    void resize(unsigned int count, T value = T()) __attribute__((noinline));
+    void insert(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value)
+    {
+        if (finish != limit && position.base() == finish) {
+            new (static_cast<void *>(finish)) T(value);
+            ++finish;
+        } else {
+            _M_insert_aux(position, value);
+        }
+    }
+#endif
     void swap(vector &other)
     {
         swapPointer(start, other.start);
         swapPointer(finish, other.finish);
         swapPointer(limit, other.limit);
     }
+#ifdef PHYSIC_LIBRARY_VECTOR
+    void push_back(const T &value);
+#else
     void push_back(const T &value)
     {
         if (__builtin_expect(finish != limit, 1)) {
@@ -78,6 +96,7 @@ public:
             _M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector>(finish), value);
         }
     }
+#endif
 
 private:
     static void swapPointer(T *&a, T *&b)
@@ -94,6 +113,141 @@ private:
     T *limit;
 };
 
+#ifdef PHYSIC_LIBRARY_LIST
+// The list of GCC 4.4, for functions that change lists.
+struct _List_node_base {
+    _List_node_base *next;
+    _List_node_base *previous;
+
+    void hook(_List_node_base *position);
+    void unhook();
+};
+template <class T> struct _List_node : public _List_node_base {
+    T value;
+};
+template <class T> struct _List_iterator {
+    typedef T *pointer;
+
+    _List_iterator() : node(0) {}
+    explicit _List_iterator(_List_node_base *node) : node(node) {}
+    T &operator*() const { return static_cast<_List_node<T> *>(node)->value; }
+    T *operator->() const { return &static_cast<_List_node<T> *>(node)->value; }
+    _List_iterator &operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    _List_iterator &operator--()
+    {
+        node = node->previous;
+        return *this;
+    }
+    bool operator==(const _List_iterator &other) const { return node == other.node; }
+    bool operator!=(const _List_iterator &other) const { return node != other.node; }
+
+    _List_node_base *node;
+};
+template <class Iterator> class reverse_iterator {
+public:
+    reverse_iterator() : current() {}
+    explicit reverse_iterator(Iterator iterator) : current(iterator) {}
+    reverse_iterator(const reverse_iterator &other) : current(other.current) {}
+    Iterator base() const { return current; }
+    typename Iterator::pointer operator->() const
+    {
+        Iterator previous = current;
+        --previous;
+        return previous.operator->();
+    }
+    bool operator==(const reverse_iterator &other) const { return current == other.current; }
+    bool operator!=(const reverse_iterator &other) const { return !(current == other.current); }
+
+protected:
+    Iterator current;
+};
+template <class Iterator> inline int distance(Iterator first, Iterator last)
+{
+    int count = 0;
+    while (first != last) {
+        ++first;
+        ++count;
+    }
+    return count;
+}
+template <class Iterator, class T> inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    while (first != last && !(*first == value))
+        ++first;
+    return first;
+}
+template <class T, class Allocator> class list {
+public:
+    typedef _List_iterator<T> iterator;
+    typedef std::reverse_iterator<iterator> reverse_iterator;
+
+    list() { initialize(); }
+    ~list() { clear(); }
+    iterator begin() { return iterator(header.next); }
+    iterator end() { return iterator(&header); }
+    reverse_iterator rbegin() { return reverse_iterator(end()); }
+    reverse_iterator rend() { return reverse_iterator(begin()); }
+    T &front() { return *begin(); }
+    T &back()
+    {
+        iterator last = end();
+        --last;
+        return *last;
+    }
+    bool empty() const { return header.next == &header; }
+    unsigned int size() const
+    {
+        return std::distance(_List_iterator<T>(header.next), _List_iterator<T>(const_cast<_List_node_base *>(&header)));
+    }
+    void push_back(const T &value) { insertBefore(end(), value); }
+    void push_front(const T &value) { insertBefore(begin(), value); }
+    iterator erase(iterator position)
+    {
+        iterator following(position.node->next);
+        eraseNode(position);
+        return following;
+    }
+    void clear()
+    {
+        _List_node_base *current = header.next;
+        while (current != &header) {
+            _List_node_base *const removed = current;
+            current = current->next;
+            CustomFree(removed, 0);
+        }
+        initialize();
+    }
+
+private:
+    void initialize()
+    {
+        header.next = &header;
+        header.previous = &header;
+    }
+    _List_node<T> *createNode(const T &value)
+    {
+        _List_node<T> *const node = static_cast<_List_node<T> *>(CustomAlloc(sizeof(_List_node<T>)));
+        new (static_cast<void *>(&node->value)) T(value);
+        return node;
+    }
+    void insertBefore(iterator position, const T &value)
+    {
+        _List_node<T> *const node = createNode(value);
+        node->hook(position.node);
+    }
+    void eraseNode(iterator position)
+    {
+        position.node->unhook();
+        CustomFree(position.node, 0);
+    }
+
+    _List_node_base header;
+};
+#else
 template <class T> struct _List_node {
     _List_node *next;
     _List_node *previous;
@@ -122,6 +276,7 @@ public:
     _List_node<T> *next;
     _List_node<T> *previous;
 };
+#endif
 } // namespace std
 
 namespace glitch {
@@ -168,6 +323,13 @@ public:
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
     }
 #endif
+    void set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+    bool operator==(const vector3d &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
 #ifdef PHYSIC_DISTANCE_INLINED
@@ -336,8 +498,15 @@ public:
     vector3df getHeightmapPosition(int corner) const;
     void getHeightmapPositions(vector3df &a, vector3df &b, vector3df &c) const;
 
+    NeighborsFlag *getNeighborsFlag() const;
+
     int getValue() const { return m_value; }
     bool isValid() const { return m_value != -1; }
+    bool isUnknown_00() const { return m_unknown_00; }
+    bool operator==(const TriangleUID &other) const
+    {
+        return m_segment == other.m_segment && m_layer == other.m_layer && m_triangle == other.m_triangle;
+    }
     int getLayerIndex() const { return m_layer; }
     int getSegmentIndex() const { return m_segment; }
     int getTriangleIndex() const { return m_triangle; }
@@ -399,21 +568,31 @@ inline const HeightmapLayer &TriangleUID::getLayer() const { return getSegment()
 inline const HeightmapTriangle &TriangleUID::getTriangle() const { return getLayer().triangles[m_triangle]; }
 inline NeighborsFlag *TriangleUID::getFlags() const { return &gPhysicMgr.neighborsFlags[getTriangle().neighborsFlag]; }
 
+// A node of the path search; the names of the members after the triangle are inferred.
 struct AStarNode {
     TriangleUID triangle;
-    TriangleUID parent;
-    float cost;
-    float unknown_0c;
-    unsigned short unknown_10;
-    unsigned short unknown_12;
-    unsigned short unknown_14;
+    AStarNode *parent;
+    float cost; // the way so far and the estimate of the rest
+    float pathCost;
+    unsigned short edge; // index of the neighbour that led here
+    unsigned short depth;
+    unsigned short turns;
 
-    AStarNode(const AStarNode &other)
-        : triangle(other.triangle), parent(other.parent), cost(other.cost), unknown_0c(other.unknown_0c),
-          unknown_10(other.unknown_10), unknown_12(other.unknown_12), unknown_14(other.unknown_14)
+    AStarNode(const TriangleUID &triangle, AStarNode *parent, float pathCost, float estimate, int edge, int depth,
+              int turns)
+        : triangle(triangle), parent(parent), cost(pathCost + estimate), pathCost(pathCost), edge(edge), depth(depth),
+          turns(turns)
     {
     }
+    explicit AStarNode(const TriangleUID &triangle) : triangle(triangle) {}
+    AStarNode(const AStarNode &other)
+        : triangle(other.triangle), parent(other.parent), cost(other.cost), pathCost(other.pathCost),
+          edge(other.edge), depth(other.depth), turns(other.turns)
+    {
+    }
+    bool operator==(const AStarNode &other) const { return triangle == other.triangle; }
 };
+typedef std::list<AStarNode, GameAllocator<AStarNode> > AStarList;
 
 struct KDTreeNode {
     unsigned char isInner : 1;
@@ -442,6 +621,7 @@ struct b2Vec2 {
 };
 
 class Character;
+class LevelObject;
 
 struct Box2DUserInfo {
     Box2DUserInfo() : object(0), minimumHeight(0.0f), maximumHeight(0.0f), unknown_0c(0), unknown_10(0) {}
@@ -680,6 +860,13 @@ public:
     AStarNode FindLowerCostNode(std::list<AStarNode, GameAllocator<AStarNode> > &nodes,
                                 std::_List_iterator<AStarNode> *lowest);
     float AStarHeuristic(vector3df from, vector3df to);
+#ifdef PHYSIC_LIBRARY_LIST
+    bool ComputeShortestPath(int info, int mode, const vector3df *start, LevelObject *startObject,
+                             TriangleUID *startTriangle, const vector3df *goal, LevelObject *goalObject,
+                             TriangleUID *goalTriangle, bool unknown, bool ignoreLanes, int maximum);
+    AStarList::reverse_iterator RunAStar(AStarList &open, AStarList &closed, TriangleUID &start, TriangleUID &goal,
+                                         vector3df target, int mode, bool ignoreLanes, bool leaveRoad, int maximum);
+#endif
     vector3df GetPathPos(int index, vector3df position, bool useLane);
     bool GetPathPosTriangle(int index, TriangleUID &triangle);
     bool UpdateCurrentLane();

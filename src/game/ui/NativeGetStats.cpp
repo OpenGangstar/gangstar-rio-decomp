@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=218
-// Differs from retail: 8 of 268 words. The blocks that free the names "title" and "value" are exchanged.
-// The two parameters limit the inline expansion as in retail; the expected value in dropRef keeps its block in line.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=240
+// The two parameters limit the inline expansion as in retail; the expected value in dropRef keeps its block in line. The two
+// returns of isOnHeap put the block that frees "title" behind the one of "value".
 // Partial layouts; members without a name in the binary are named after their use.
 extern "C" __SIZE_TYPE__ strlen(const char *text);
 
@@ -44,7 +44,12 @@ public:
     void resize(int length);
 
 private:
-    bool isOnHeap() const { return value.local.length == -1; }
+    bool isOnHeap() const
+    {
+        if (value.local.length == -1)
+            return true;
+        return false;
+    }
     char *data() { return isOnHeap() ? value.heap.text : value.local.text; }
 
     union {

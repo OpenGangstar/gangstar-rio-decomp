@@ -50,11 +50,18 @@ public:
     static bool isGameLoaded();
 };
 
+class Player {
+public:
+    enum eContext { ContextAny = -1, ContextLast = 0x7fffffff };
+};
+
 class Script {
 public:
     enum eType { TYPE_0 };
+    enum eState { STATE_2 = 2 };
 
     int getMissionID() const;
+    void setState(eState state, Player::eContext context);
 
     unsigned int unknown_00[7];
     void *unknown_1c;
@@ -73,6 +80,7 @@ public:
     }
 
     Script *getScript(int index, Script::eType type) const;
+    Script *getScriptFromSaveID(int id, int version) const;
     int computeScriptHash(Script *script) const;
 
     unsigned int unknown_004[283];
@@ -92,6 +100,7 @@ public:
 class StoryManager {
 public:
     static StoryManager *getInstance();
+    void setup();
 
     unsigned int unknown_00;
     Mission *mission;
@@ -171,6 +180,7 @@ public:
     enum { SCRIPTS_VERSION = 0x01010530 };
 
     bool SampleAndSaveScripts(const char *name);
+    bool LoadAndApplyScripts(const char *name);
 };
 
 bool SaveGame::SampleAndSaveScripts(const char *name)
@@ -224,4 +234,82 @@ bool SaveGame::SampleAndSaveScripts(const char *name)
     SetDataStream(0);
     file.Close();
     return true;
+}
+
+// Reads the mission masks, the script states and the mission values back. The switch on the
+// version is needed: with an if, GCC does not copy the short test before the last message.
+bool SaveGame::LoadAndApplyScripts(const char *name)
+{
+    FileStream file(name, 129);
+    if (!file.IsValid())
+        return false;
+    DataStream stream(file, DataStream::LittleEndian);
+    SetDataStream(&stream);
+    glf::Console::Println("SaveGame::LoadAndApplyScripts ");
+    if (file.Size() <= 0)
+        return false;
+
+    Application::isGameLoaded();
+    Block next;
+    bool succeeded = true;
+    bool atEnd = false;
+    int version = 1;
+    int missionIntCount = 0;
+    while (!atEnd && succeeded && PeekBlock(next)) {
+        switch (next.id) {
+        case BLOCK_HEADER: {
+            BlockHeader3 header;
+            succeeded = ReadBlock(header);
+            if (succeeded && Application::isGameLoaded())
+                version = header.unknown_10;
+            break;
+        }
+        case BLOCK_MISSION_MASK: {
+            BlockIntPair mask;
+            succeeded = ReadBlock(mask);
+            StoryManager *const story = StoryManager::getInstance();
+            if (!story->mission)
+                story->setup();
+            int *const masks = StoryManager::getInstance()->mission->getMissionMasks();
+            if (mask.first < 8)
+                masks[mask.first] = mask.second;
+            break;
+        }
+        case BLOCK_SCRIPT: {
+            BlockIntPair state;
+            succeeded = ReadBlock(state);
+            if (succeeded && Application::isGameLoaded()) {
+                Script *const script = ScriptManager::getInstance()->getScriptFromSaveID(state.first, version);
+                if (script)
+                    script->setState(Script::STATE_2, static_cast<Player::eContext>(state.second));
+            }
+            break;
+        }
+        case BLOCK_MISSION_INT: {
+            BlockInt value;
+            succeeded = ReadBlock(value);
+            if (succeeded && Application::isGameLoaded())
+                ScriptManager::getInstance()->unknown_5ac[missionIntCount++] = value.value;
+            break;
+        }
+        case BLOCK_END:
+            atEnd = true;
+            break;
+        default:
+            succeeded = false;
+            break;
+        }
+    }
+    SetDataStream(0);
+    file.Close();
+    switch (version) {
+    case -1:
+        glf::Console::Println("version UNKNOWN ");
+        break;
+    default:
+        glf::Console::Println("");
+        break;
+    }
+    glf::Console::Println(succeeded ? "OK\n" : "FAILED\n");
+    return succeeded;
 }

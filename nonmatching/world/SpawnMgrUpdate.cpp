@@ -1,7 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4bf168: 1712 bytes, retail 1716. The calls, constants and conditions equal retail; the registers, the
-// stack slots of the counters and the place where the loop reloads the zones differ.
+// 0x4bf168: 1704 bytes, retail 1716; 129 instructions differ, 47 when registers and stack slots are ignored.
+//
+//   section                                    retail offset   state
+//   debug switches, updates, statistics        0x000-0x178     exact
+//   totals, police numbers                     0x178-0x274     same shape, other registers
+//   loads of the limits                        0x274-0x2c4     different order of loads
+//   shuffle of the zones, test for the day     0x2c4-0x35c     same shape, other registers
+//   missing numbers                            0x35c-0x3fc     different: retail makes all differences first
+//                                                              and clamps them after; here each is clamped at once
+//   loop over the zones                        0x3fc-0x6b4     same shape; two moves of the first zone differ
+//
+// Tried for the missing numbers: clamping before and after the shuffle, all orders of the five numbers,
+// separate copies, max by reference and by value, and "if (number < 0) number = 0".
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.
@@ -32,8 +43,6 @@ inline void random_shuffle(Iterator first, Iterator last)
 
 // What Count finds; the first two numbers are the police officers and the police cars.
 struct SpawnStats {
-    SpawnStats() { memset(this, 0, sizeof(*this)); }
-
     int getTotal() const { return people + cars + others; }
     int getCount(int type) const
     {
@@ -133,16 +142,16 @@ void SpawnMgr::Update(int elapsed)
         unknown_e10c = -1;
     }
 
-    SpawnStats stats;
+    SpawnStats stats = {0};
     Count(stats);
     CheckDelayed();
     if (!GS3DStuff::IsAllStreamingDone())
         return;
 
-    const int total = stats.cars + stats.people + stats.others;
-    unknown_e11c += elapsed;
+    int spawned = stats.cars + stats.people + stats.others;
     const int maximum = gPhonePerf->maxObjects;
-    if (maximum <= total)
+    unknown_e11c += elapsed;
+    if (maximum <= spawned)
         return;
     canSpawnRandomEncounters = true;
 
@@ -154,75 +163,61 @@ void SpawnMgr::Update(int elapsed)
         copCarShare = 0.75f;
     }
     const int copCount = copCounts[level];
-    const int cops = stats.cops;
-    const int copCars = stats.copCars;
-    const int people = stats.people;
-    const int cars = stats.cars;
-    const int others = stats.others;
-    const int maxPeople = gPhonePerf->maxPeople;
-    const int maxCars = gPhonePerf->maxCars;
-    const int maxOthers = gPhonePerf->maxOthers;
-
-    std::random_shuffle(visibleZones.begin(), visibleZones.end());
-
-    const bool isDay = DayTime::Get()->isDay();
-    int missingPeople = maxPeople - people;
-    int missingCars = maxCars - cars;
-    int missingOthers = maxOthers - others;
-    int missingCops = static_cast<int>(copShare * copCount + 0.5f) - cops;
-    int missingCopCars = static_cast<int>(copCarShare * copCount + 0.5f) - copCars;
+    int missingCopCars = static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars;
+    int missingCops = static_cast<int>(copShare * copCount + 0.5f) - stats.cops;
+    int missingPeople = gPhonePerf->maxPeople - stats.people;
+    int missingCars = gPhonePerf->maxCars - stats.cars;
+    int missingOthers = gPhonePerf->maxOthers - stats.others;
     missingPeople = atLeastZero(missingPeople);
     missingCars = atLeastZero(missingCars);
     missingOthers = atLeastZero(missingOthers);
     missingCops = atLeastZero(missingCops);
     missingCopCars = atLeastZero(missingCopCars);
-    int spawned = total;
+
+    std::random_shuffle(visibleZones.begin(), visibleZones.end());
+
+    const bool isDay = DayTime::Get()->isDay();
     for (size_t i = 0; i < visibleZones.size(); ++i) {
         SpawnZone *const zone = visibleZones[i];
         const unsigned int count = stats.getCount(zone->spawnType);
-        if (isDay) {
-            if (count > zone->dayLimit)
-                continue;
-        } else {
-            if (count > zone->nightLimit)
-                continue;
-        }
-        if (spawned >= maximum)
-            return;
-        zone->UpdateVisiblePoints();
-        if (zone->spawnType == SpawnType::CIVILIAN) {
-            if (missingCops && zone->Spawn(SpawnType::CIVILIAN, true)) {
-                ++spawned;
-                --missingCops;
-            }
-            if (missingPeople > 0 && zone->Spawn(SpawnType::CIVILIAN, false)) {
-                ++spawned;
-                --missingPeople;
-            }
-        } else if (zone->spawnType == SpawnType::UNKNOWN_5) {
-            if (missingCops && zone->Spawn(SpawnType::UNKNOWN_5, true)) {
-                ++spawned;
-                --missingCops;
-            }
-        } else if (zone->spawnType == SpawnType::CAR) {
-            if (unknown_e11c >= 250) {
-                if (missingCopCars && zone->Spawn(SpawnType::CAR, true)) {
-                    spawned += 2;
-                    --missingPeople;
-                    --missingCopCars;
-                    unknown_e11c = 0;
+        if ((isDay && count <= zone->dayLimit) || (!isDay && count <= zone->nightLimit)) {
+            if (maximum <= spawned)
+                return;
+            zone->UpdateVisiblePoints();
+            if (zone->spawnType == SpawnType::CIVILIAN) {
+                if (missingCops > 0 && zone->Spawn(SpawnType::CIVILIAN, true)) {
+                    ++spawned;
+                    --missingCops;
                 }
-                if (missingCars && zone->Spawn(SpawnType::CAR, false)) {
-                    spawned += 2;
+                if (missingPeople > 0 && zone->Spawn(SpawnType::CIVILIAN, false)) {
+                    ++spawned;
                     --missingPeople;
-                    --missingCars;
-                    unknown_e11c = 0;
                 }
-            }
-        } else if (zone->spawnType == SpawnType::UNKNOWN_2) {
-            if (missingOthers && zone->Spawn(SpawnType::UNKNOWN_2, false)) {
-                ++spawned;
-                --missingOthers;
+            } else if (zone->spawnType == SpawnType::UNKNOWN_5) {
+                if (missingCops > 0 && zone->Spawn(SpawnType::UNKNOWN_5, true)) {
+                    ++spawned;
+                    --missingCops;
+                }
+            } else if (zone->spawnType == SpawnType::CAR) {
+                if (unknown_e11c >= 250) {
+                    if (missingCopCars > 0 && zone->Spawn(SpawnType::CAR, true)) {
+                        spawned += 2;
+                        --missingPeople;
+                        --missingCopCars;
+                        unknown_e11c = 0;
+                    }
+                    if (missingCars > 0 && zone->Spawn(SpawnType::CAR, false)) {
+                        spawned += 2;
+                        --missingPeople;
+                        --missingCars;
+                        unknown_e11c = 0;
+                    }
+                }
+            } else if (zone->spawnType == SpawnType::UNKNOWN_2) {
+                if (missingOthers > 0 && zone->Spawn(SpawnType::UNKNOWN_2, false)) {
+                    ++spawned;
+                    --missingOthers;
+                }
             }
         }
     }

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/rendering/CStreamTexture.h"
 
 #define STREAM_TEXTURE_FILE \
@@ -61,26 +61,34 @@ private:
 static ThreadPointer s_loadThread;
 static ThreadPointer s_reloadThread;
 
-// NONMATCHING: 764 bytes, the right size; 100 words differ. Retail tests both ends of the string inline before it reserves
-// the memory, and orders the stack slots of the four temporary allocators the other way round.
+// NONMATCHING: 764 bytes, the right size. One difference is left, in the inlined append(): retail puts the test of the
+// reference count at 0x1a8, out of line, and here it stands before the test of the two ends of the string at 0xb4. Every
+// other block, register and stack slot agrees.
+// Nested ifs with the texture first gave the order of the branches, and the thread kept in a variable the shared call of
+// start(). Tried for the rest: about 100 forms of append(), its tests and its helpers, the string class as in
+// libstdc++, and -fno-early-inlining, which puts this test in its place but moves the test after it.
 bool CStreamTexture::loadHighResMipmaps(bool)
 {
     if (materials.size() == 0)
         return false;
     const String path(texturePath);
     highResTexture = GetVideoDriver()->textureManager->getTexture(("( highRes )" + path).c_str(), 0);
-    if (!highResTexture.get()) {
+    if (highResTexture) {
+        if (hasLowResTextures && unknown_095 && state == 1) {
+            state = 2;
+            const LoadTexture task(this);
+            LoadThread *const thread = new (STREAM_TEXTURE_FILE, 963, 1) LoadThread(task);
+            s_reloadThread.reset(thread);
+            thread->start();
+        } else {
+            state = 1;
+        }
+    } else {
         state = 0;
         const LoadTexture task(this);
-        s_loadThread.reset(new (STREAM_TEXTURE_FILE, 971, 1) LoadThread(task));
-        s_loadThread->start();
-    } else if (hasLowResTextures && unknown_095 && state == 1) {
-        state = 2;
-        const LoadTexture task(this);
-        s_reloadThread.reset(new (STREAM_TEXTURE_FILE, 963, 1) LoadThread(task));
-        s_reloadThread->start();
-    } else {
-        state = 1;
+        LoadThread *const thread = new (STREAM_TEXTURE_FILE, 971, 1) LoadThread(task);
+        s_loadThread.reset(thread);
+        thread->start();
     }
     return true;
 }

@@ -1,14 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
-// Not matching: 7728 bytes against 7716, with the same stack frame. The calls and tests agree with retail, except
-// where noted. What is left:
-// - the order of the cold blocks: retail places the search for an attackable target before the test for a new
-//   follower, and keeps aiSetVehicle(0) after canBeEntered in line;
-// - retail merges the two writes of unknown_6b1, and expands isCop with shifts in the chase condition where this
-//   version uses a multiplication.
-// Tried: nested ifs and named conditions for every && and || test, other forms of the vehicle search, of the
-// follow branches, of the seat change and of the burst counters.
+// Not matching: @SIZE@ against 7716, with the same stack frame. The calls and tests agree with retail.
+// Sections (retail addresses are offsets from 0x4a979c):
+//   000-464  following, collisions and attacks             instructions exact
+//   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two
+//                                                          equal blocks; its body stands in line in retail
+//   788-ba0  chase driving                                 exact, but the cold blocks stand elsewhere
+//   ba0-ce0  guard radius and detection                    two argument moves and one address register
+//   ce0-1144 search for an attackable target               scratch register of one division
+//   1144-1e24 cold blocks                                  order differs in eight places
+// Useful forms: a guard helper (isDriving, isLookingForVehicle, hasLostTarget) gives a condition its final 50%
+// test, which decides the order of the cold blocks.
+// Tried for takeDriversSeat: early returns, nested ifs, a named condition, and the body written at the call.
 // The names of the vehicleFlags bits are inferred.
 #define SINGLETONS_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -27,6 +31,7 @@ public:
     int getAccessibleSeat() const;
     bool isDoorClosing(int seat) const;
 
+    bool hasDriver() const { return doorCount > 0 && doors[0].user; }
     // Name inferred.
     int getDoorSeat(int door) const { return door >= 0 && door < doorCount ? doors[door].seat : -1; }
 };
@@ -80,10 +85,34 @@ private:
     void takeDriversSeat(Vehicle *stolen)
     {
         Character *driver = static_cast<Character *>(stolen->getDriver());
-        if (driver && driver != this && driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
-            driver->setState(STATE_GIVES_UP_SEAT, true);
-            static_cast<Character *>(stolen->getDriver())->unknown_6f4 = this;
+        if (driver && driver != this) {
+            if (driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
+                driver->setState(STATE_GIVES_UP_SEAT, true);
+                static_cast<Character *>(stolen->getDriver())->unknown_6f4 = this;
+            }
         }
+    }
+    bool isLookingForVehicle() const { return (vehicleFlags & (HIJACKING | WANTS_VEHICLE)) && !enterVehicleInstantly; }
+    bool isCoverBlockingTarget()
+    {
+        if (!gCoverFromTarget)
+            return true;
+        Vector3 from = GetPosition();
+        Vector3 to = target->GetPosition();
+        from.Z += 50.0f;
+        to.Z += 50.0f;
+        const Vector3 direction = to - from;
+        b2Fixture *hit = 0;
+        TestRay(from, direction, false, false, false, true, 0, 0, &hit, 0);
+        if (!hit)
+            return false;
+        return hit->body == coverFixture->body;
+    }
+    bool hasLostTarget() const { return (vehicleFlags & HOSTILE) && !target; }
+    bool isTargeting(const LevelObject *object) const { return target == object; }
+    bool isDriving() const
+    {
+        return hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING) && !(vehicleFlags & 0xc);
     }
     void forgetVehicleDoor()
     {
@@ -172,7 +201,7 @@ void NPC::updateState()
             if (unknown_8f4)
                 vehicleFlags |= HOSTILE;
             setAttacked(0, false);
-        } else if ((vehicleFlags & HOSTILE) && !target) {
+        } else if (hasLostTarget()) {
             unknown_6a8 = false;
             if (unknown_9c8 == 0) {
                 unknown_9c8 = Application::getTime();
@@ -211,7 +240,7 @@ void NPC::updateState()
                 else
                     vehicleFlags &= ~(SHOOTING_FROM_AFAR | ENTERING);
             }
-        } else if (target == Player::s_player) {
+        } else if (isTargeting(Player::s_player)) {
             target = 0;
             vehicleFlags &= ~HOSTILE;
         }
@@ -257,11 +286,11 @@ void NPC::updateState()
                         if (closest) {
                             const int closestDistance = static_cast<int>(closest->GetPosition().getDistanceFromSQ(GetPosition()));
                             if (distance >= closestDistance) {
-                            assignedVehicleDoor = -1;
-                            aiSetVehicle(closest);
-                            unknown_770 = 0;
-                            setState(STATE_DRIVING, true);
-                            vehicleFlags |= WANTS_VEHICLE;
+                                assignedVehicleDoor = -1;
+                                aiSetVehicle(closest);
+                                unknown_770 = 0;
+                                setState(STATE_DRIVING, true);
+                                vehicleFlags |= WANTS_VEHICLE;
                             } else {
                                 forgetVehicleDoor();
                                 vehicleFlags &= ~WANTS_VEHICLE;
@@ -316,9 +345,9 @@ void NPC::updateState()
     if (isInAVehicle()) {
         if ((!isAggressive() && isAttacked) || getVehicle()->getHealth() <= 0 || getVehicle()->getProperty(168))
             triggerExitVehicle(false, getVehicle()->getHealth() <= 0);
-        if (hasState(STATE_GIVES_UP_SEAT) && unknown_6f4) {
-            if (FactionsManager::getInstance()->isFriendly(faction, static_cast<Character *>(unknown_6f4)->faction)
-                && vehicleDoor == static_cast<Character *>(unknown_6f4)->vehicleDoor) {
+        if (hasState(STATE_GIVES_UP_SEAT) && unknown_6f4
+            && FactionsManager::getInstance()->isFriendly(faction, static_cast<Character *>(unknown_6f4)->faction)) {
+            if (vehicleDoor == static_cast<Character *>(unknown_6f4)->vehicleDoor) {
                 if (static_cast<VehicleSeats *>(vehicle)->hasAccessibleSeat()) {
                     vehicleDoor = static_cast<VehicleSeats *>(vehicle)->getAccessibleSeat();
                     setInSeat();
@@ -341,72 +370,65 @@ void NPC::updateState()
                     setDriveRecklessly(false);
                 }
             }
-        } else if (hasState(STATE_DRIVING) && !getVehicle()->getDriver()) {
+        } else if (hasState(STATE_DRIVING) && !static_cast<VehicleSeats *>(getVehicle())->hasDriver()) {
             getVehicle()->swapSeats(vehicleDoor, 0, false);
         }
-    } else if ((vehicleFlags & (HIJACKING | WANTS_VEHICLE)) && !enterVehicleInstantly) {
+    } else if (isLookingForVehicle()) {
         if ((vehicleFlags & WANTS_VEHICLE) && aiVehicle
             && !static_cast<VehicleSeats *>(aiVehicle)->canBeEntered(this))
             aiSetVehicle(0);
-        Vehicle *entered = static_cast<Vehicle *>(aiVehicle);
-        if (!entered) {
-            if (GS3DStuff::checkVehicleProximity(this, -2)) {
-                assignedVehicleDoor = -1;
-                aiSetVehicle(unknown_770);
-                unknown_770 = 0;
-            }
-            entered = static_cast<Vehicle *>(aiVehicle);
+        if (!aiVehicle && GS3DStuff::checkVehicleProximity(this, -2)) {
+            assignedVehicleDoor = -1;
+            aiSetVehicle(unknown_770);
+            unknown_770 = 0;
         }
-        if (entered) {
+        if (aiVehicle) {
+            Vehicle *entered = static_cast<Vehicle *>(aiVehicle);
             setAssignedVehicleDoor(-2, entered);
-            if (hasAssignedVehicleDoor(entered) && (vehicleFlags & HIJACKING)) {
-                Character *driver = static_cast<Character *>(entered->getDriver());
-                if (driver && driver != this && driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
-                    driver->setState(STATE_GIVES_UP_SEAT, true);
-                    static_cast<Character *>(entered->getDriver())->unknown_6f4 = this;
-                }
-            }
+            if (hasAssignedVehicleDoor(entered) && (vehicleFlags & HIJACKING))
+                takeDriversSeat(entered);
         }
     }
 
-    if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING) && !(vehicleFlags & 0xc) && hasState(STATE_BOATING) && target
-        && unknown_8f4 && (isActor() || unknown_66d || GameObjectManager::isCop(metatype))) {
-        if (unknown_af5) {
-            if (getDrivingManeuver() != 9)
-                setDrivingManeuver(static_cast<eChaseDrivingAction>(9));
-        } else if (unknown_6de) {
-            if (getDrivingManeuver() == CHASE_NONE) {
-                if (!(getProperty(33) && getProperty(35)) && getProperty(93)) {
-                    const int chance = lrand48() % 100;
-                    if (chance < 20)
-                        setDrivingManeuver(CHASE_2);
-                    else if (chance < 40)
-                        setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
-                    else if (chance < 60)
-                        setDrivingManeuver(static_cast<eChaseDrivingAction>(6));
-                    else if (chance < 80)
-                        setDrivingManeuver(static_cast<eChaseDrivingAction>(5));
-                    else
-                        setDrivingManeuver(static_cast<eChaseDrivingAction>(4));
-                } else {
-                    if (GetRight().dotProduct(target->GetRight()) > 0.0f)
-                        setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
-                    else
-                        setDrivingManeuver(CHASE_2);
-                }
-            } else if (getDrivingManeuver() == CHASE_3) {
-                if (!(getProperty(33) && getProperty(35)) && getProperty(93))
-                    setDrivingManeuver(static_cast<eChaseDrivingAction>(8));
-                else
+    if (isDriving()) {
+        if (hasState(STATE_BOATING) && target && unknown_8f4 && (isActor() || unknown_66d || GameObjectManager::isCop(metatype))) {
+            if (unknown_af5) {
+                if (getDrivingManeuver() != 9)
                     setDrivingManeuver(static_cast<eChaseDrivingAction>(9));
+            } else if (unknown_6de) {
+                if (getDrivingManeuver() == CHASE_NONE) {
+                    if (!(getProperty(33) && getProperty(35)) && getProperty(93)) {
+                        const int chance = lrand48() % 100;
+                        if (chance < 20)
+                            setDrivingManeuver(CHASE_2);
+                        else if (chance < 40)
+                            setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
+                        else if (chance < 60)
+                            setDrivingManeuver(static_cast<eChaseDrivingAction>(6));
+                        else if (chance < 80)
+                            setDrivingManeuver(static_cast<eChaseDrivingAction>(5));
+                        else
+                            setDrivingManeuver(static_cast<eChaseDrivingAction>(4));
+                    } else {
+                        if (GetRight().dotProduct(target->GetRight()) > 0.0f)
+                            setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
+                        else
+                            setDrivingManeuver(CHASE_2);
+                    }
+                } else if (getDrivingManeuver() == CHASE_3) {
+                    if (!(getProperty(33) && getProperty(35)) && getProperty(93))
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(8));
+                    else
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(9));
+                }
+            } else if (getDrivingManeuver() != CHASE_NONE) {
+                clearDrivingManeuver();
+                setDestination(getTargetLastKnowPosition(), 100, true, false, false);
+                setHasTargetLastKnowPosition(false);
+            } else {
+                setDestination(getTargetLastKnowPosition(), 100, true, false, false);
+                setHasTargetLastKnowPosition(false);
             }
-        } else if (getDrivingManeuver() != CHASE_NONE) {
-            clearDrivingManeuver();
-            setDestination(getTargetLastKnowPosition(), 100, true, false, false);
-            setHasTargetLastKnowPosition(false);
-        } else {
-            setDestination(getTargetLastKnowPosition(), 100, true, false, false);
-            setHasTargetLastKnowPosition(false);
         }
     }
 
@@ -414,17 +436,8 @@ void NPC::updateState()
         return;
     if (!unknown_6de)
         unknown_6b0 = false;
-    if (!gCoverFromTarget) {
-        unknown_6b1 = true;
-    } else if (target) {
-        Vector3 from = GetPosition();
-        Vector3 to = target->GetPosition();
-        from.Z += 50.0f;
-        to.Z += 50.0f;
-        b2Fixture *hit = 0;
-        TestRay(from, to - from, false, false, false, true, 0, 0, &hit, 0);
-        unknown_6b1 = hit && hit->body == coverFixture->body;
-    }
+    if (!gCoverFromTarget || target)
+        unknown_6b1 = isCoverBlockingTarget();
 
     if (isCovered()) {
         if (!getProperty(13)) {
@@ -435,7 +448,8 @@ void NPC::updateState()
             if ((vehicleFlags & HOSTILE) && Application::getTime() > unknown_9e0 + reloadingTimer2) {
                 if (vehicleFlags & WAITING_FOR_BURST) {
                     burstCount = lrand48() % maximumBurstCount() + 1;
-                    unknown_a4c = burstInterval() - lrand48() % burstInterval();
+                    const unsigned int delay = lrand48();
+                    unknown_a4c = burstInterval() - delay % burstInterval();
                     unknown_a50 = 0;
                     unknown_a48 = Application::getTime() + unknown_a4c;
                     vehicleFlags &= ~WAITING_FOR_BURST;

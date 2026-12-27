@@ -4,7 +4,17 @@
 // Retail places several cold blocks (the exit countdown and the main menu that is closing)
 // elsewhere, and other registers and spill slots follow from the block order.
 //
-// GSMain::update, apart from GSMain.cpp because the event tracker needs the strings of the
+// What retail implies about the block frequencies. The five string destructors of the device
+// information are inlined in retail and are calls here: the block runs with a frequency of 0.04
+// of the function, and GCC leaves calls below 0.10 out of line, so the frequency in retail is
+// between 0.10 and 0.20 (the destructors of the string arguments, at half of it, are calls in
+// both). The eight stack bytes of each inlined destructor account for the larger frame. The
+// block with the preferences must have at least 0.20, because retail keeps it in line. Both
+// follow if the tests of unknown_0e and g_gameLaunched are predicted at 50% and not at 29%, the
+// value for a branch that starts with a call. The stack slots show that the branch for the push
+// notification is the first one in the source, although retail places the other one first.
+//
+// GSMain::update, apart from src/game/app/GSMain.cpp because the event tracker needs the strings of the
 // standard library. The class views are partial; the parameters of the events are named after
 // the values that are passed.
 

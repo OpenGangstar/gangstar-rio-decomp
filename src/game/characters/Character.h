@@ -487,7 +487,9 @@ public:
 
     basic_string() : data(reinterpret_cast<T *>(reinterpret_cast<_Rep *>(&_Rep::_S_empty_rep_storage) + 1)) {}
     basic_string(const T *text, const Allocator &allocator = Allocator());
-#ifdef STRING_DISPOSE_OUT_OF_LINE
+#ifdef STRING_DESTRUCTOR_OUT_OF_LINE
+    ~basic_string();
+#elif defined(STRING_DISPOSE_OUT_OF_LINE)
     ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(Allocator()); }
 #else
     ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->dispose(); }

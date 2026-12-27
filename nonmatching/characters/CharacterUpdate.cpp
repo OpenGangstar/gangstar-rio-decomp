@@ -2,10 +2,18 @@
 //
 // Character::Update: advances everything that a character does in one frame.
 //
-// Difference: 4,500 bytes instead of 4,544. The compiler merges the two tests
-// of the height above the water, which retail keeps apart (+0xd80), and the
-// out-of-line blocks for the second half of four conditions have another order
-// (isFallenDown at +0x70, the physics update, STATE_DRIVING, isTurning).
+// Difference: size 4544 as in retail; 425 words without relocations differ,
+// first at +0x58. Sections (retail offsets):
+//   +0x000..+0x52c  main path up to updatePhysic   exact but branch targets
+//   +0x54c..+0x710  turning, sprint, animations    exact
+//   +0x710..+0xc00  shooting, driving, isCovered   same code, other block order
+//   +0xc00..+0xd80  aiming in a vehicle            exact
+//   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here
+//   +0xdb4..+0xf50  exits, boats                   same code, other block order
+//   +0xf50..+0x11c0 sniping, states                same code, other block order
+// Retail tests the height for type 5 with a branch (+0xfd8), and this file
+// with a conditional move. The condition is written as !(height >= 200) because
+// the compiler merges two equal comparisons.
 #include "../../src/game/characters/CharacterInternal.h"
 
 extern bool gEnableAi;
@@ -24,12 +32,14 @@ void Character::Update(int elapsed)
         aiController->setBehavior(BehaviorManager::DIE);
     if (!unknown_554 && isCovered())
         setCoverState(false);
-    if (isInDeepWater() && (isFallenDown || unknown_77d || unknown_77e)) {
-        unknown_778 = 8;
-        isFallenDown = false;
-        unknown_77d = false;
-        unknown_77e = false;
-        resetAnimationToMonitor();
+    if (isInDeepWater()) {
+        if (isFallenDown || unknown_77d || unknown_77e) {
+            unknown_778 = 8;
+            isFallenDown = false;
+            unknown_77d = false;
+            unknown_77e = false;
+            resetAnimationToMonitor();
+        }
     }
     if (unknown_77e && !unknown_77f) {
         unknown_90c += elapsed;
@@ -54,7 +64,7 @@ void Character::Update(int elapsed)
             const float height = vehicle->GetPosition().Z;
             bool isSunk;
             if (vehicle->info->type == 5)
-                isSunk = height < 200.0f;
+                isSunk = !(height >= 200.0f);
             else
                 isSunk = height < 200.0f;
             if (isSunk) {

@@ -1,7 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: UpdateSpawnCenters: 75 of 387 words, the size is right: the registers of
-// direction.X and direction.Y are exchanged and some sums and products have their
-// operands in the other order.
+// NONMATCHING: UpdateSpawnCenters: 62 of 387 words, the size is right. The registers of direction.X and
+// direction.Y are exchanged, some sums and products have their operands in the other order, and the
+// failed check of the camera pointer stands behind the block that reads the height of the player.
+// The copy constructor below calls a free function, as Boost does. The conversion to the base class
+// then adds a null check, which hides the call from the branch prediction of GCC and moves the failed
+// check to the end of the function. Before that it stood two blocks too early.
+// Tried without effect: 10 forms of normalize, 15 of the difference, 6 orders of its three members,
+// 30 forms of the loop, -fno-early-inlining.
 
 #include "../../src/game/world/SpawnMgr.h"
 
@@ -18,6 +23,26 @@ public:
     virtual const core::vector3d<float> &getTarget() const;
 };
 
+}
+}
+
+namespace glitch {
+inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
+{
+    object->grab();
+}
+}
+// The copy of the camera pointer, written as in Boost.
+namespace boost {
+template <>
+inline intrusive_ptr<glitch::scene::ICameraSceneNode>::intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+{
+    if (px)
+        glitch::intrusive_ptr_add_ref(px);
+}
+}
+namespace glitch {
+namespace scene {
 // Partial layout.
 class CSceneManager {
 public:
@@ -44,11 +69,11 @@ glitch::IDevice *GetDevice();
 
 inline void normalize(Vector3 &vector)
 {
-    const float lengthSQ = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
+    const float lengthSQ = vector.Y * vector.Y + vector.X * vector.X + vector.Z * vector.Z;
     if (lengthSQ != 0.0f) {
         const float scale = 1.0f / sqrtf(lengthSQ);
-        vector.X *= scale;
         vector.Y *= scale;
+        vector.X *= scale;
         vector.Z *= scale;
     }
 }

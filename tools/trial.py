@@ -40,7 +40,7 @@ def game_symbols():
 
 def listing(path, start, size, extra=()):
     """Disassemble a range to lines without addresses, for comparison only."""
-    output = tool("objdump", "-d", *extra, f"--start-address={start}", f"--stop-address={start + size}",
+    output = tool("objdump", "-d", "-z", *extra, f"--start-address={start}", f"--stop-address={start + size}",
                   path, capture_output=True, text=True).stdout
     lines = []
     for line in output.splitlines():

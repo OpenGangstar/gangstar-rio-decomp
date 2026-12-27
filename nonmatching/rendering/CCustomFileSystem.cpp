@@ -1,5 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: addCustomPakArchive: 516 of 540 bytes, layout of the expanded vector insert
+// NONMATCHING: addCustomPakArchive: 540 of 540 bytes, 116 words differ, 18 instructions apart from the
+// registers. The growth of the vector equals retail. Retail sends the two failures through the release
+// of the file with the result -1; GCC returns directly after the first here. The __builtin_expect in
+// push_back_expanded is a hint. Tried: early returns, nested tests, 13 forms of the new length,
+// 4 kinds of the test of the file, -fno-early-inlining.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
 // The file system of the engine with two additions: archives that are read
@@ -256,7 +260,8 @@ public:
     size_t size() const { return last - first; }
     void push_back_expanded(const T &value)
     {
-        if (last != limit) {
+        // The __builtin_expect is a hint: retail has the growth in line and the store at the end.
+        if (__builtin_expect(last != limit, false)) {
             Alloc().construct(last, value);
             ++last;
         } else {
@@ -275,13 +280,14 @@ public:
     }
 
 private:
+    // The smaller and the larger of two sizes, as std::min and std::max.
+    static const size_t &maxOf(const size_t &a, const size_t &b) { return a < b ? b : a; }
+    static const size_t &minOf(const size_t &a, const size_t &b) { return b < a ? b : a; }
     size_t grownCount() const
     {
-        const size_t count = size();
-        size_t grown = count != 0 ? 2 * count : 1;
-        if (grown < count || grown > Alloc().max_size())
-            grown = Alloc().max_size();
-        return grown;
+        const size_t count = last - first;
+        const size_t length = count + maxOf(count, size_t(1));
+        return (length < count || length > Alloc().max_size()) ? Alloc().max_size() : length;
     }
     static T *copy(T *from, T *end, T *to)
     {
@@ -289,12 +295,28 @@ private:
             Alloc().construct(to, *from);
         return to;
     }
-    // The part of _M_insert_aux that runs when the storage is full.
+    // A place in the vector, as the iterator class of libstdc++.
+    struct Position {
+        explicit Position(T *const &place) : current(place) {}
+        T *const &base() const { return current; }
+        int operator-(const Position &other) const { return base() - other.base(); }
+        T *current;
+    };
+    // _M_insert_aux of libstdc++. Its first half inserts when there is room; push_back never uses it,
+    // but GCC weighs it when it estimates the branches.
     void insertAtEnd(T *position, const T &value)
     {
+        if (last != limit) {
+            Alloc().construct(last, *(last - 1));
+            ++last;
+            T copied = value;
+            __builtin_memmove(position + 1, position, (last - 2 - position) * sizeof(T));
+            *position = copied;
+            return;
+        }
         const size_t count = grownCount();
-        const size_t before = position - first;
-        T *const storage = count ? Alloc().allocate(count) : 0;
+        const size_t before = Position(position) - Position(first);
+        T *storage = count ? Alloc().allocate(count) : 0;
         T *end = storage;
         Alloc().construct(storage + before, value);
         end = copy(first, position, storage);

@@ -4,6 +4,7 @@
 //   product is computed once and kept;
 // - the last loop compares i with the count, here the operands are exchanged;
 // - the number of mipmaps is loaded one instruction too early.
+// Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy).
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
 #include <stddef.h>

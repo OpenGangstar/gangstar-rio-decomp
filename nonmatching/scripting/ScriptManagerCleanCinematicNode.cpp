@@ -129,7 +129,7 @@ void ScriptManager::cleanCinematicNode()
             mesh.source = 0;
         }
         if (mesh.unknown_10) {
-            mesh.unknown_10->unknown_34->slot_0c();
+            mesh.unknown_10->unknown_34->slot_0c(mesh.unknown_10);
             mesh.unknown_10->unknown_24->slot_54(mesh.unknown_18);
             mesh.unknown_14->slot_08(mesh.unknown_10, 0);
         }

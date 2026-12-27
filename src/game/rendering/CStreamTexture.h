@@ -66,6 +66,10 @@ public:
     {
         intrusive_ptr(other).swap(*this);
     }
+    // The conversion of the library; a test through it gives other branch predictions than a test of get().
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
     T *get() const { return px; }
     T *operator->() const
     {
@@ -137,13 +141,16 @@ inline void intrusive_ptr_release(const ITexture *texture)
     }
 }
 
-// The body of intrusive_ptr_release(), where retail inlined it; the name is inferred.
-inline void releaseMaterial(const CMaterial *material)
+// The body of intrusive_ptr_release(), where retail inlined it; the name is inferred. "used" keeps the original body out of
+// line, which decides how the branches of the expanded copies are predicted.
+__attribute__((used)) inline void releaseMaterial(const CMaterial *material)
 {
     if (material->referenceCount == 2)
         material->removeFromRootSceneNode();
-    if (atomicDecrement(&material->referenceCount, 1) == 0)
-        delete material;
+    if (atomicDecrement(&material->referenceCount, 1) == 0) {
+        material->~CMaterial();
+        operator delete(const_cast<CMaterial *>(material));
+    }
 }
 }
 }
@@ -190,12 +197,48 @@ struct ListNode {
     ListNode *previous;
 };
 
-// The part of libstdc++'s list that this file uses.
-template <class T> class List {
-    struct Node : ListNode {
-        Node(const T &value) : data(value) {}
-        T data;
+// The part of libstdc++'s list that this file uses. As in the library, the base class owns the nodes and keeps the end
+// node in a structure of its own; ~CStreamTexture() depends on this.
+template <class T> struct ListNodeOf : ListNode {
+    ListNodeOf(const T &value) : data(value) {}
+    T data;
+};
+
+template <class T> class ListBase {
+protected:
+    typedef ListNodeOf<T> Node;
+    struct Impl {
+        ListNode node;
     };
+
+    ~ListBase() { destroyNodes(); }
+    void destroyNodes()
+    {
+        Node *node = static_cast<Node *>(this->impl.node.next);
+#ifdef LIST_LOCAL_END // only the unfinished CStreamTexture::updateMaterials needs this form
+        ListNode *const end = &this->impl.node;
+        while (node != end) {
+#else
+        while (node != &this->impl.node) {
+#endif
+            Node *current = node;
+            node = static_cast<Node *>(node->next);
+            destroy(&current->data);
+            putNode(current);
+        }
+    }
+    void destroy(T *data)
+    {
+        if (data->material.px)
+            releaseMaterial(data->material.px);
+    }
+    void putNode(Node *node) { ::operator delete(node); }
+
+    Impl impl;
+};
+
+template <class T> class List : protected ListBase<T> {
+    typedef typename ListBase<T>::Node Node;
 
 public:
     class iterator {
@@ -214,12 +257,11 @@ public:
         ListNode *node;
     };
 
-    ~List() { destroyNodes(); }
     void clear()
     {
-        destroyNodes();
-        head.next = &head;
-        head.previous = &head;
+        this->destroyNodes();
+        this->impl.node.next = &this->impl.node;
+        this->impl.node.previous = &this->impl.node;
     }
     size_t size() const
     {
@@ -227,15 +269,19 @@ public:
     }
     static int distance(iterator first, iterator last)
     {
+#ifdef LIST_LOCAL_END
+        size_t count = 0;
+#else
         int count = 0;
+#endif
         while (first != last) {
             ++first;
             ++count;
         }
         return count;
     }
-    iterator begin() { return iterator(head.next); }
-    iterator end() { return iterator(&head); }
+    iterator begin() { return iterator(this->impl.node.next); }
+    iterator end() { return iterator(&this->impl.node); }
     void push_back(const T &value)
     {
         Node *node = static_cast<Node *>(::operator new(sizeof(Node)));
@@ -245,7 +291,7 @@ public:
                 glitch::intrusive_ptr_add_ref(slot->material.px);
             slot->parameter = value.parameter;
         }
-        node->hook(&head);
+        node->hook(&this->impl.node);
     }
     void remove(const T &value)
     {
@@ -281,21 +327,6 @@ public:
             ::operator delete(node);
         }
     }
-
-private:
-    void destroyNodes()
-    {
-        Node *node = static_cast<Node *>(head.next);
-        while (node != &head) {
-            Node *current = node;
-            node = static_cast<Node *>(node->next);
-            if (current->data.material.px)
-                releaseMaterial(current->data.material.px);
-            ::operator delete(current);
-        }
-    }
-
-    ListNode head;
 };
 
 // The part of libstdc++'s vector that this file uses.
@@ -366,7 +397,9 @@ template <class T, class Traits, class Allocator> class basic_string {
 public:
     basic_string() : data(reinterpret_cast<T *>(&_Rep::_S_empty_rep() + 1)) {}
     basic_string(const T *text, const Allocator &allocator = Allocator());
-    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
+    // Retail has a separate copy of this constructor. "used" keeps one, which decides the stack slots of the allocators.
+    __attribute__((used)) basic_string(const basic_string &other) : data(other.copy(Allocator())) {}
+    T *copy(const Allocator &first) const { return rep()->_M_grab(Allocator(), first); }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
     basic_string &operator=(const basic_string &other);
     size_t size() const { return rep()->length; }
@@ -403,7 +436,7 @@ private:
 };
 
 template <class T, class Traits, class Allocator>
-inline basic_string<T, Traits, Allocator> operator+(const T *left, const basic_string<T, Traits, Allocator> &right)
+__attribute__((used)) inline basic_string<T, Traits, Allocator> operator+(const T *left, const basic_string<T, Traits, Allocator> &right)
 {
     const size_t length = Traits::length(left);
     basic_string<T, Traits, Allocator> result;

@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// WaterTweaks::Create is 832 bytes, retail 828: retail reloads the address of g_DeepWaterColor later.
+// WaterTweaks::Create, apart from WaterTweaks.cpp because the string and map declarations here are its own.
 
 typedef unsigned int size_t;
 
@@ -121,22 +121,22 @@ public:
 protected:
     enum Type { TYPE_COLOR = 6 };  // name inferred
 
+    // The nesting is inferred from the order in which retail releases and places the strings.
+    struct Texts {
+        std::string range;
+        std::string description;
+    };
+
     // What the menu knows about one registered variable.
     struct Mapping {
         Mapping(Type type, void *variable) : type(type), variable(variable) {}
 
         Type type;
         void *variable;
-        std::string range;
-        std::string description;
+        Texts texts;
     };
 
     void RegisterVariableName(const char *name);
-    void RegisterVariable(const char *name, Type type, void *variable)
-    {
-        RegisterVariableName(name);
-        variables[name] = Mapping(type, variable);
-    }
 
     std::map<std::string, Mapping> variables;
     unsigned char unknown_1c[36];
@@ -159,7 +159,13 @@ public:
 
 protected:
     void registerVariable(const char *name, float &value);
-    void registerVariable(const char *name, video::SColor &value) { RegisterVariable(name, TYPE_COLOR, &value); }
+    // The menu holds the color as one packed integer.
+    void registerVariable(const char *name, video::SColor &value)
+    {
+        int &packed = reinterpret_cast<int &>(value);
+        RegisterVariableName(name);
+        variables[name] = Mapping(TYPE_COLOR, &packed);
+    }
 
     void *instance;
 };

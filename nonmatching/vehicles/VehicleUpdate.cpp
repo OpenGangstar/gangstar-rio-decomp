@@ -4,7 +4,7 @@
 //
 // Does not match yet: 5864 bytes, retail 5888. The block that clears unknown_6c1 and calls setTransparent(false, 1.0f)
 // comes before the test of the driver target here and after it in retail. In the part that drives the vehicle retail
-// joins the turn calls behind the accelerate and brake branches; this version repeats the call after accelerate.
+// repeats the test of unknown_08c and the turn call after accelerate; this version joins them behind both branches.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

@@ -1,0 +1,644 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Character::getProperty: the property numbers that the AI scripts read.
+//
+// Difference: size 9272, retail 9268.
+//   Jump table, range check and return     exact
+//   Main blocks of all 146 cases           exact, in retail order
+//   Out-of-line blocks of the cases        same code, about 12 of 50 at other
+//                                          positions
+//   Case 115, the isCop part               "lsl, sub, add" for the retail "mla"
+//
+// The last two have one cause: GCC estimates how often each block runs after
+// its early inlining pass, which takes a function only when all its callers in
+// the file together do not grow. Retail inlined isCop later, because
+// Character.cpp was one file with many callers. With six more callers of isCop
+// in this file the size is exact (9268), the "mla" appears, and only the order
+// of the out-of-line blocks with equal frequencies differs.
+#define VECTOR_DIFFERENCE_OUT_OF_LINE
+#include "../../src/game/characters/CharacterInternal.h"
+extern "C" char *strstr(const char *text, const char *part);
+
+int Character::getProperty(int property) const
+{
+    int value;
+    switch (property) {
+    case 130:
+        if (!hasTargetLastKnowPosition())
+            value = true;
+        else
+            value = GetPosition().getDistanceFromSQ(getTargetLastKnowPosition()) < 10000.0f;
+        break;
+    case 76:
+        value = physicAttributes->ground->unknown_5c
+            && (physicAttributes->ground->unknown_60 - GetPosition()).getLength() - vehicle->unknown_328 * 0.5f < 3000.0f
+            && vehicle->GetFront().dotProduct(physicAttributes->ground->unknown_60 - GetPosition()) > 0.0f
+            && (driveDestination - GetPosition()).dotProduct(physicAttributes->ground->unknown_60 - GetPosition()) > 0.0f;
+        break;
+    case 0:
+        value = unknown_8c4;
+        break;
+    case 1:
+        value = unknown_8c8;
+        break;
+    case 3:
+        value = unknown_92c;
+        break;
+    case 5:
+        value = isAttacked;
+        break;
+    case 6:
+        value = unknown_6f0 != 0;
+        break;
+    case 7:
+        value = isFleeing;
+        break;
+    case 9:
+        value = getVehicle() && GameObjectManager::isBoat(getVehicle()->metatype);
+        break;
+    case 10:
+        value = !getWeapon() || getWeapon()->getWeaponType() == 1;
+        break;
+    case 11:
+        value = !getWeapon()->isMelee() && (isCurrentPlayer() || unknown_a54);
+        break;
+    case 12: {
+        if (unknown_8e3) {
+            value = getWeapon()->getWeaponType() == 5 && getWeapon()->IsVisible();
+        } else if (getWeapon()->getWeaponType() == 1) {
+            const Weapon *weapon = WeaponManager::getInstance()->getWeaponInList(lastUsedWeapon, *weaponInfos);
+            if (lastUsedWeapon != 1 && weapon->isMelee())
+                value = false;
+            else if (unknown_8e2)
+                value = !weapon->isUseableInMelee();
+            else
+                value = true;
+        } else {
+            value = (getWeapon()->isMelee() || (unknown_8e2 && getWeapon()->isUseableInMelee())) && getWeapon()->IsVisible();
+        }
+        break;
+    }
+    case 13:
+        if (getWeapon()) {
+            if (getWeapon()->isGun())
+                value = getWeapon()->clip <= 0;
+            else if (getWeapon()->isProjectile())
+                value = getWeapon()->projectileCount == 0;
+            else
+                value = false;
+        } else {
+            value = false;
+        }
+        break;
+    case 14:
+        value = getWeapon()->hasAmmo(weaponInfos);
+        break;
+    case 15: {
+        bool ready = false;
+        if (getWeapon() && !getWeapon()->isMelee()) {
+            if (getWeapon()->isGun())
+                ready = canBurst();
+            else if (getWeapon()->isProjectile())
+                ready = getWeapon()->isReady(unknown_a28 * 0.25f);
+        }
+        value = ready;
+        break;
+    }
+    case 16:
+        value = isCurrentPlayer() || !unknown_9b5;
+        break;
+    case 17: {
+        if (target) {
+            const float distance = GetPosition().getDistanceFromSQ(target->GetPosition());
+            if (meleeRange > 0)
+                value = distance < meleeRange * meleeRange;
+            else
+                value = distance < getMinSweetSpotWeaponRange(0) * getMinSweetSpotWeaponRange(0) && !unknown_900;
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 18: {
+        if (target) {
+            const float distance = GetPosition().getDistanceFromSQ(target->GetPosition());
+            value = distance > getMaxSweetSpotWeaponRange(0) * getMaxSweetSpotWeaponRange(0) && !unknown_900;
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 19:
+        value = isCurrentPlayer() || unknown_6de;
+        break;
+    case 21:
+        if (followTarget && followTarget->isHuman())
+            value = static_cast<Character *>(followTarget)->isInAVehicle();
+        else
+            value = false;
+        break;
+    case 28:
+        value = static_cast<Character *>(followTarget)->hasState(0x100000ULL) || static_cast<Character *>(followTarget)->hasState(0x400000ULL);
+        break;
+    case 30: {
+        const Character *occupant = static_cast<Vehicle *>(aiVehicle)->getSeatOccupant(
+            static_cast<Vehicle *>(aiVehicle)->getSeatDoor(assignedVehicleDoor));
+        value = !occupant || !occupant->unknown_622
+            || FactionsManager::getInstance()->isFriendly(faction, occupant->faction);
+        break;
+    }
+    case 31: {
+        const Character *occupant = static_cast<Vehicle *>(aiVehicle)->getSeatOccupant(
+            static_cast<Vehicle *>(aiVehicle)->getSeatDoor(static_cast<Vehicle *>(aiVehicle)->getDoorCloseIndex(vehicleDoor)));
+        value = !occupant || !occupant->unknown_622
+            || FactionsManager::getInstance()->isFriendly(faction, occupant->faction);
+        break;
+    }
+    case 33:
+        value = GetPosition().getDistanceFromSQ(target->GetPosition()) <= 2250000.0f;
+        break;
+    case 35: {
+        const Character *character = static_cast<Character *>(target);
+        if (character && character->isHuman()) {
+            if (character->isInAVehicle()) {
+                value = character->getVehicle()->getSpeed() <= 1.0f;
+            } else {
+                const Vector3 difference = GetPosition() - character->GetPosition();
+                value = !(difference.dotProduct(character->getLinearVelocity()) < 0.0f
+                    && character->getSpeed() - getSpeed() > 5.0f);
+            }
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 36:
+        value = target && target->isHuman() && static_cast<Character *>(target)->isInDeepWater();
+        break;
+    case 37:
+        value = hasState(STATE_IN_VEHICLE) && vehicleDoor == 0;
+        break;
+    case 38:
+        value = isInAVehicle();
+        break;
+    case 39:
+        value = hasState(STATE_40000000);
+        break;
+    case 41:
+        value = enterVehicleInstantly || (vehicleFlags & 0x102);
+        break;
+    case 42:
+        value = isMeleeFlinching;
+        break;
+    case 43:
+        value = knockedOut;
+        break;
+    case 44:
+        value = isFallenDown;
+        break;
+    case 45:
+        value = unknown_77d;
+        break;
+    case 46:
+        value = unknown_77e;
+        break;
+    case 47:
+        value = unknown_77f;
+        break;
+    case 48:
+        value = target && (GameObjectManager::isCritter(target) || (target->isHuman() && static_cast<Character *>(target)->unknown_77e));
+        break;
+    case 49:
+        value = target && target->isHuman() && static_cast<Character *>(target)->isFallenDown;
+        break;
+    case 50:
+        value = target && GameObjectManager::isCritter(target) && static_cast<Character *>(target)->unknown_77d;
+        break;
+    case 51:
+        value = isOnFire;
+        break;
+    case 52:
+        value = isAtWaterLevel();
+        break;
+    case 53:
+        value = isInDeepWater();
+        break;
+    case 54:
+        value = hasState(STATE_IDLE);
+        break;
+    case 55:
+        value = isHurdling;
+        break;
+    case 56:
+        value = climbKind != 0;
+        break;
+    case 57:
+        value = unknown_625;
+        break;
+    case 59:
+        value = isLockedToTarget();
+        break;
+    case 60:
+        value = unknown_6ea;
+        break;
+    case 61:
+        value = aimingTimer != 0;
+        break;
+    case 62:
+        value = !gDebugAim && isCombatTimerExpired();
+        break;
+    case 63:
+        value = vehicle ? vehicle->getProperty(63) : 0;
+        break;
+    case 64:
+        if (target) {
+            value = target->isHuman()
+                ? (static_cast<Character *>(target)->isInAVehicle()
+                    ? GameObjectManager::isJetpack(static_cast<Character *>(target)->getVehicle()->metatype)
+                    : true)
+                : GameObjectManager::isJetpack(target->metatype);
+        } else {
+            value = false;
+        }
+        break;
+    case 65:
+        value = isInMeleeRange(0);
+        break;
+    case 66:
+        value = GetPosition().getDistanceFromSQ(target->GetPosition()) <= 360000.0f;
+        break;
+    case 67:
+        value = target && isInMeleeRange(target);
+        break;
+    case 68: {
+        const float distance = GetPosition().getDistanceFromSQ(target->GetPosition());
+        value = distance <= (isCurrentPlayer()
+                    ? (getWeapon()->meleeRange * 1.5f) * (getWeapon()->meleeRange * 1.5f)
+                    : 90000.0f);
+        break;
+    }
+    case 69:
+        value = GetPosition().getDistanceFromSQ(static_cast<Character *>(target)->getVehicle()->GetPosition()) <= 1000000.0f;
+        break;
+    case 23: {
+        if (followTarget) {
+            const float distance = GetPosition().getDistanceFromSQ(followTarget->GetPosition());
+            float nearRange;
+            float farRange;
+            if (isInAVehicle()) {
+                nearRange = 25000000.0f;
+                farRange = 250000000.0f;
+            } else {
+                farRange = 900000.0f;
+                nearRange = 90000.0f;
+            }
+            value = ((vehicleFlags & 0x10) ? farRange : nearRange) < distance;
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 24: {
+        if (followTarget) {
+            const float distance = GetPosition().getDistanceFromSQ(followTarget->GetPosition());
+            value = distance <= (isInAVehicle() ? 9000000.0f : 40000.0f);
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 25: {
+        if (followTarget) {
+            const float distance = GetPosition().getDistanceFromSQ(followTarget->GetPosition());
+            value = distance <= (isInAVehicle() ? 1000000.0f : 15625.0f);
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 117: {
+        Vehicle *other = static_cast<Vehicle *>(aiVehicle);
+        if (other) {
+            if (hasAssignedVehicleDoor(other)) {
+                Vector3 position = GetPosition();
+                Vector3 door = other->getDoorPosition(assignedVehicleDoor);
+                if (isInDeepWater())
+                    door.Z = position.Z = 0.0f;
+                value = position.getDistanceFromSQ(door) <= other->destinationRadius * other->destinationRadius;
+            } else {
+                value = false;
+            }
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 27: {
+        if (followTarget && target) {
+            const float distance = target->GetPosition().getDistanceFromSQ(followTarget->GetPosition());
+            value = (followTarget->isVehicle() ? 2500000000.0f : 9000000.0f) >= distance;
+        } else {
+            value = false;
+        }
+        break;
+    }
+    case 70:
+        value = isCurrentPlayer() || isInAVehicle() || hasCombatToken();
+        break;
+    case 71:
+        value = isCurrentPlayer() || hasCombatToken();
+        break;
+    case 72:
+        value = unknown_66c && Application::s_application->device->timer->getTime() >= attackedShoutTimer + 10000;
+        break;
+    case 73:
+        value = unknown_8e0;
+        break;
+    case 75:
+        value = hasDestination();
+        break;
+    case 77:
+        value = (vehicle->driveFlags & 0x80000) != 0;
+        break;
+    case 78:
+        value = vehicle->unknown_108 && vehicle->unknown_10c;
+        break;
+    case 79:
+        value = !isCurrentPlayer() && hasState(0x800000000ULL);
+        break;
+    case 80:
+        value = (isCurrentPlayer() && ScriptManager::getInstance()->isInCinematic() && (path || pausedPath))
+            || (!isCurrentPlayer() && (path || pausedPath || guard.radius > 0.0f));
+        break;
+    case 81:
+        value = (path || pausedPath) && unknown_91e;
+        break;
+    case 82:
+        value = path && unknown_920 == 1;
+        break;
+    case 83:
+        value = hasState(STATE_BOATING);
+        break;
+    case 84:
+        value = getDrivingManeuver() == 5 || getDrivingManeuver() == 6;
+        break;
+    case 85:
+        value = getDrivingManeuver() == 1 || getDrivingManeuver() == 2;
+        break;
+    case 86:
+        value = getDrivingManeuver() == 8;
+        break;
+    case 87:
+        value = getDrivingManeuver() == 4;
+        break;
+    case 88:
+        value = getDrivingManeuver() == 7;
+        break;
+    case 89:
+        value = getDrivingManeuver() == 9;
+        break;
+    case 90:
+        value = hasState(0x40ULL);
+        break;
+    case 92:
+        value = target && !target->isDead();
+        break;
+    case 93:
+        value = target && target->isHuman() && static_cast<Character *>(target)->isInAVehicle();
+        break;
+    case 94:
+        value = aiVehicle != 0;
+        break;
+    case 95:
+        value = unknown_620;
+        break;
+    case 96:
+        value = unknown_6b0;
+        break;
+    case 97:
+        value = (coverFixture && !coverFixture->body->cover->user) || unknown_554;
+        break;
+    case 98:
+        value = unknown_554;
+        break;
+    case 99:
+        value = isCovered();
+        break;
+    case 100:
+        value = isCurrentPlayer() || !target || unknown_6b1;
+        break;
+    case 101:
+        value = unknown_890 == 7;
+        break;
+    case 102:
+        value = unknown_780;
+        break;
+    case 103:
+        value = unknown_8dc;
+        break;
+    case 104:
+        value = unknown_8dd;
+        break;
+    case 105:
+        value = unknown_8c0 == 0;
+        break;
+    case 106:
+        value = unknown_8c0 == 1;
+        break;
+    case 107:
+        value = !isCurrentPlayer() && unknown_8f4 && isAggressive();
+        break;
+    case 108:
+        value = unknown_8f6;
+        break;
+    case 109:
+        value = unknown_8f7;
+        break;
+    case 110:
+        value = unknown_8f8;
+        break;
+    case 111:
+        value = monitoredFinished;
+        break;
+    case 112:
+        value = monitoredAnimation;
+        break;
+    case 113: {
+        const Vehicle *other = static_cast<Vehicle *>(aiVehicle);
+        if (enterVehicleInstantly) {
+            if (hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)))
+                value = other->isDoorClosed(assignedVehicleDoor);
+            else
+                value = other->isDoorClosed(other->getDoorSeat(vehicleDoor));
+        } else {
+            value = hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)) && other->isDoorClosed(assignedVehicleDoor);
+        }
+        break;
+    }
+    case 114: {
+        const Vehicle *other = static_cast<Vehicle *>(aiVehicle);
+        if (enterVehicleInstantly) {
+            if (hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)))
+                value = other->isDoorOpened(assignedVehicleDoor);
+            else
+                value = other->isDoorOpened(other->getDoorSeat(vehicleDoor));
+        } else {
+            value = hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)) && other->isDoorOpened(assignedVehicleDoor);
+        }
+        break;
+    }
+    case 115: {
+        Vehicle *other = static_cast<Vehicle *>(aiVehicle);
+        bool usable = false;
+        if (hasAssignedVehicleDoor(other) && other->getDriver()
+            && (FactionsManager::getInstance()->isHostile(
+                    faction, static_cast<Character *>(other->getDriver())->faction)
+                || GameObjectManager::isCop(metatype)))
+            usable = other->unknown_7d8 && other->unknown_7d9;
+        value = usable;
+        break;
+    }
+    case 116: {
+        const Vehicle *other = static_cast<Vehicle *>(aiVehicle);
+        if (enterVehicleInstantly) {
+            if (hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)))
+                value = other->isDoorOpening(assignedVehicleDoor);
+            else
+                value = other->isDoorOpening(other->getDoorSeat(vehicleDoor));
+        } else {
+            value = hasAssignedVehicleDoor(static_cast<Vehicle *>(aiVehicle)) && other->isDoorOpening(assignedVehicleDoor);
+        }
+        break;
+    }
+    case 118:
+        value = enterVehicleInstantly;
+        break;
+    case 120:
+        value = unknown_901 || unknown_902;
+        break;
+    case 121:
+        value = isDead();
+        break;
+    case 122:
+        value = (unknown_a4c == 0 && unknown_a50 == 0) || Application::getTime() >= (unsigned int)unknown_a48;
+        break;
+    case 123: {
+        const bool ready = (unknown_8fa && busted) || unknown_af2;
+        value = ready || (isCurrentPlayer() && StateMachine::s_wasArrested);
+        break;
+    }
+    case 124:
+        value = unknown_af1;
+        break;
+    case 125:
+        value = target && target->isHuman() && static_cast<Character *>(target)->unknown_8fa && static_cast<Character *>(target)->busted;
+        break;
+    case 126:
+        value = target && target->isHuman() && static_cast<Character *>(target)->unknown_af1;
+        break;
+    case 127:
+        value = target && target->isHuman() && static_cast<Character *>(target)->isInAVehicle();
+        break;
+    case 128:
+        value = GS3DStuff::isInGame() && !isLockedToTarget() && !aimingTimer && !unknown_901 && !isInDeepWater()
+            && !hasState(STATE_IDLE)
+            && (!getWeapon() || (getWeapon()->getWeaponType() == 1 && !isCurrentMainAnimation(142)));
+        break;
+    case 129:
+        value = unknown_a70;
+        break;
+    case 131:
+        value = unknown_778 != 0;
+        break;
+    case 132:
+        value = unknown_778 == 1 && !isSprinting && (isCurrentPlayer() || !hasState(0x100000ULL));
+        break;
+    case 133:
+        value = unknown_778 == 1 && (isSprinting || (!isCurrentPlayer() && hasState(0x100000ULL)));
+        break;
+    case 134:
+        value = unknown_778 == 6;
+        break;
+    case 135:
+        value = unknown_778 == 2;
+        break;
+    case 136:
+        value = unknown_778 == 8;
+        break;
+    case 137:
+        value = unknown_778 == 9;
+        break;
+    case 138:
+        value = (vehicleFlags & 0x2) != 0;
+        break;
+    case 139:
+        value = (vehicleFlags & 0x4) != 0;
+        break;
+    case 140:
+        value = (vehicleFlags & 0x100) != 0;
+        break;
+    case 141:
+        value = (vehicleFlags & 0x8) != 0;
+        break;
+    case 142:
+        value = hasState(STATE_THROWN_OUT);
+        break;
+    case 143:
+        value = wantToMeleeHit();
+        break;
+    case 144:
+        if (!isCurrentPlayer() && isInAVehicle() && vehicleDoor > 0 && vehicle->turretWeapon)
+            value = false;
+        else
+            value = (vehicleFlags & 0x210) == 0x210 && hasGun();
+        break;
+    case 145:
+        value = (vehicleFlags & 0x200) != 0;
+        break;
+    case 146:
+        value = (vehicleFlags & 0x10) != 0;
+        break;
+    case 147:
+        value = (vehicleFlags & 0x20) != 0;
+        break;
+    case 148:
+        value = unknown_6b4 == 1;
+        break;
+    case 149:
+        value = unknown_6b4 == 2;
+        break;
+    case 150:
+        value = (vehicleFlags & 0x80) != 0;
+        break;
+    case 151:
+        value = GameObjectManager::isCop(metatype)
+            && (!target || !target->isHuman() || !static_cast<Character *>(target)->getVehicle()
+                || !GameObjectManager::isJetpack(static_cast<Character *>(target)->getVehicle()->metatype));
+        break;
+    case 152:
+        value = (vehicleFlags & 0x40) != 0;
+        break;
+    case 153:
+        value = hasState(0x100000ULL);
+        break;
+    case 155:
+        value = (!isCurrentPlayer() && hasState(STATE_DRIVING)) || (isCurrentPlayer() && unknown_901 && path);
+        break;
+    case 156:
+        value = isInDeepWater();
+        break;
+    case 157:
+        value = hasState(0x400000ULL);
+        break;
+    case 158:
+        value = hasState(0x200000ULL);
+        break;
+    case 159:
+        value = hasState(STATE_FOLLOWING) && followTarget;
+        break;
+    case 160:
+        value = hasState(STATE_20000000);
+        break;
+    }
+    return value;
+}

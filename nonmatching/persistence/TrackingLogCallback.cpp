@@ -1,14 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 1664 bytes, retail 1596. Retail places the blocks that clone a string behind the loops, so its
-// register allocation differs as well. With __builtin_expect on _M_is_leaked the size is 1600, but then the clone
-// comes too late.
+// Does not match yet: 1596 of 1596 bytes, 1 of 399 words differs, at +0x274: retail compares the header of the empty
+// string with the header being released (cmp r8, r9), this file the other way round (cmp r9, r8).
+// The string helpers are marked as used because GCC must expand them only after it has estimated the branch
+// probabilities, as it does for the library's own functions; that moves the cloning of a string behind the loops.
 //
 // TrackingLog::TrackingLogCallback handles the answer of the tracking server.
 
-#define GAME_INLINE_STRING_GRAB
 #define GAME_INLINE_STRING_RELEASE
-#define GAME_INLINE_STRING_ASSIGN
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" char *strstr(const char *text, const char *part);
@@ -24,9 +23,26 @@ public:
     void deallocate(T *memory, size_t) { operator delete(memory); }
 };
 
+template <class Char>
+__attribute__((used)) inline void copyCharacters(Char *to, const Char *from, size_t count)
+{
+    if (count == 1)
+        *to = *from;
+    else
+        __builtin_memcpy(to, from, count);
+}
+
+template <class Char, class Header>
+inline Char *copyReference(Header *header, const Header *empty)
+{
+    if (__builtin_expect(header != empty, false))
+        __gnu_cxx::__atomic_add_dispatch(&header->_M_refcount, 1);
+    return header->_M_refdata();
+}
+
 // _S_create and _M_clone of the library string.
 template <class Char, class Traits, class Alloc>
-Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
+__attribute__((used)) Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
 {
     const size_t requested = this->_M_length + extra;
     const size_t oldCapacity = this->_M_capacity;
@@ -52,16 +68,32 @@ Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, 
     copy->_M_capacity = capacity;
     copy->_M_refcount = 0;
     if (this->_M_length) {
-        if (this->_M_length == 1)
-            *copy->_M_refdata() = *_M_refdata();
-        else
-            __builtin_memcpy(copy->_M_refdata(), _M_refdata(), this->_M_length);
+        copyCharacters(copy->_M_refdata(), _M_refdata(), this->_M_length);
     }
     const size_t length = this->_M_length;
     copy->_M_refcount = 0;
     copy->_M_length = length;
     copy->_M_refdata()[length] = Char();
     return copy->_M_refdata();
+}
+
+template <class Char, class Traits, class Alloc>
+__attribute__((used)) inline Char *basic_string<Char, Traits, Alloc>::_Rep::_M_grab(const Alloc &first, const Alloc &second)
+{
+    return (!_M_is_leaked() && first == second) ? copyReference<Char>(this, &_S_empty_rep()) : _M_clone(first);
+}
+
+template <class Char, class Traits, class Alloc>
+__attribute__((used)) inline basic_string<Char, Traits, Alloc> &
+basic_string<Char, Traits, Alloc>::assign(const basic_string &other)
+{
+    if (_M_rep() != other._M_rep()) {
+        const Alloc allocator = this->get_allocator();
+        Char *const text = other._M_rep()->_M_grab(allocator, other.get_allocator());
+        _M_rep()->_M_dispose(allocator);
+        _M_data(text);
+    }
+    return *this;
 }
 }
 

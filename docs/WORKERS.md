@@ -190,11 +190,13 @@ one hint of any kind per function, with a comment that names it as one.
 Before creating a file under `src/game/`, check that the name is free. Never
 overwrite a file that holds matching functions; choose another name.
 
-GCC decides which calls it expands for a whole source file, so a function that
-expands other calls than retail may only miss its neighbours. Before fitting
-`--param` values, build it in a scratch file together with the matching functions
-of its class, in retail address order. Retail kept the functions of one source
-file next to each other, so nearby addresses show which functions belong to it.
+GCC decides which calls it expands for a whole compiled file, and retail's files
+held many classes each; read [UNITS.md](UNITS.md). A function that expands other
+calls than retail may only miss its neighbours. Try it once in a scratch file
+together with the matching functions of its class, in retail address order. If
+that does not settle it, fit `--param` values. Source forms that helped before
+are listed in [PATTERNS.md](PATTERNS.md); report new ones to the orchestrator,
+who adds them.
 
 If inlining depends on another caller, the file may show the body of that caller
 as `extern inline __attribute__((gnu_inline, used))`, which emits no code. The

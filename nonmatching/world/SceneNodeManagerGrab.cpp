@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: grab: 1188 bytes, retail 1192. Retail moves the CustomAlloc block of the inlined push_back to the end of the function; GCC keeps it in place here, which also exchanges r5 and r6. Tried: else instead of the second test, other forms of the first test, wrapped or split range check, and the flags of GCC pass by pass.
+// NONMATCHING: grab: 1192 bytes, 11 of 298 words differ, first at +0x1f8. Only registers differ: r3 for r4 in the increment of the inlined push_back, and r0 for ip in its copy loop. The instantiation of the vector of pools and the null test before push_back give the block order of retail. Tried: other forms of the first test, wrapped or split range check, more instantiations, and the flags of GCC pass by pass.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/world/SceneNodeManager.h"
+template class std::vector<Pool *, GameAllocator<Pool *> >;
 
 // Retail has this function on its own; here one call is inlined and one is not.
 extern template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
@@ -60,7 +61,8 @@ glitch::scene::ISceneNode *SceneNodeManager::grab(int poolID, LevelObject *owner
         node->setupUnmanaged(parameterCount);
         if (owner)
             node->onRemove = owner->setupSceneNode(poolID, node->sceneNode.get(), parameterCount, node->parameters);
-        pool->nodes.push_back(node);
+        if (node)
+            pool->nodes.push_back(node);
     }
     node->active = false;
     ++pool->usedCount;

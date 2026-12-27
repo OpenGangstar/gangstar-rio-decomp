@@ -1,9 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NOT MATCHING GSInGameMenu::translate: one compare has swapped operands at +0x7c.
 // NOT MATCHING GSInGameMenu::UpdateMap: 16 of 156 words differ, a block and two registers are placed differently.
 // NOT MATCHING GSInGameMenu::saveTouch: 3 of 52 words differ; retail keeps the center's x as an int until the store.
-// Tried for translate: 30 forms of the two limits (conditional expressions, if statements, six clamp functions, a named half)
-// and the order of the additions. Tried for UpdateMap: four forms of the test of the touch count and of xpe_vecTouch.
+// Tried for UpdateMap: four forms of the test of the touch count and of xpe_vecTouch.
 // Tried for saveTouch: 30 forms of the center (constructors, setters, named and referenced coordinates). Direct stores give
 // the shift that retail has for x, but then y gets it too.
 // The __builtin_expect only shows the block order of retail; its cause is unknown.
@@ -134,6 +132,13 @@ template <class T> struct vector2d {
     {
         X = other.X;
         Y = other.Y;
+        return *this;
+    }
+
+    vector2d &operator+=(const vector2d &other)
+    {
+        X += other.X;
+        Y += other.Y;
         return *this;
     }
 
@@ -710,18 +715,6 @@ void GSInGameMenu::UpdateMap()
         glf::App::GetInstance()->stickX = 0.0f;
         glf::App::GetInstance()->stickY = 0.0f;
     }
-}
-
-void GSInGameMenu::translate(vector2di offset)
-{
-    int limit = static_cast<int>(static_cast<float>(mapSize) * mapZoom);
-    mapPosition.X += offset.X;
-    mapPosition.Y += offset.Y;
-    mapPosition.X = limit < mapPosition.X ? limit : (-limit < mapPosition.X ? mapPosition.X : -limit);
-    mapPosition.Y = limit / 2 < mapPosition.Y ? limit / 2 : (-limit < mapPosition.Y ? mapPosition.Y : -limit);
-    gameswf::ASValue arguments[2] = {gameswf::ASValue(static_cast<double>(mapPosition.X)),
-                                     gameswf::ASValue(static_cast<double>(mapPosition.Y))};
-    MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("CallBack_mapTranslation", arguments, 2);
 }
 
 void GSInGameMenu::saveTouch(const PointList &points)

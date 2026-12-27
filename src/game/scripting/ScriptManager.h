@@ -1591,11 +1591,13 @@ struct Prop {
 
 // Types and names of the members from unknown_10 on are only known from their use when
 // the cinematic ends.
+struct CineMeshActor;
+
 class CineMeshPart {
 public:
     virtual ~CineMeshPart();
     virtual void slot_08();
-    virtual void slot_0c();
+    virtual void slot_0c(CineMeshActor *actor);
 };
 
 class CineMeshOwner {

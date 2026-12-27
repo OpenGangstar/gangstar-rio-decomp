@@ -171,6 +171,8 @@ private:
 
 // Collects the points of a zone. Retail has 1056 bytes, this version 1060: retail places the test of subkind for
 // kind 1 directly before the second loop, and this version places it before the body of the first loop.
+// Retail also has the iterator in r5 and the point in r4, exchanged here. Tried later: six forms of the choice of the
+// kind, six of isPointInside() and fifteen of the loops; an early test of kind 4 gives 1,056 bytes, but another order.
 void SpawnZone::PostLoad()
 {
     if (kind == 2 || kind == 5) {

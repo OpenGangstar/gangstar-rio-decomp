@@ -1,7 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: triggerEnterVehicle: register pair allocation of the 64-bit flags differs in 11 of 74 words
 //   Tried without effect: nine ways to set the flags, in line and in helpers, and 23 flags.
-// NONMATCHING: resetBloodlustTimer: 388 of 396 bytes; retail duplicates the isSuspended test after the singleton is created
+// NONMATCHING: resetBloodlustTimer: 364 of 396 bytes; retail duplicates the store of the timer and the
+//   isSuspended test, and puts the empty handle last. With -fno-early-inlining and an expected
+//   !isSuspended() 9 instructions remain (388 bytes, without the second isSuspended test). The branch of
+//   the empty handle needs a probability between 10% and 38%. Tried: 14 forms of playInterfaceSound,
+//   3 of the singleton, 8 of this function.
 // NONMATCHING: canDetect: 940 of 944 bytes; retail moves the test of a human followTarget to the end
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;

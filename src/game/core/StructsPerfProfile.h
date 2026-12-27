@@ -31,7 +31,11 @@ struct PerfProfile {
     PerfProfile() {}
     PerfProfile(const PerfProfile &other);
     PerfProfile &operator=(const PerfProfile &other);
-#elif !defined(GAME_PERF_PROFILE_IMPLICIT)
+#elif defined(GAME_PERF_PROFILE_ONLY_ASSIGN_CALLED)
+    // The copy constructor is implicit.
+    ~PerfProfile();
+    PerfProfile &operator=(const PerfProfile &other);
+#else
     ~PerfProfile();
 #endif
     void Read(DataStream &stream);

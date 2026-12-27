@@ -221,6 +221,9 @@ public:
             intrusive_ptr_release(px);
     }
     T *get() const { return px; }
+    // The boolean conversion of Boost: a pointer to the member, or a null member pointer.
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
     T *operator->() const
     {
         if (!(px != 0))
@@ -321,8 +324,7 @@ template <class T> struct vector3d {
     }
     T getDistanceFrom(const vector3d &other) const
     {
-        const vector3d difference(X - other.X, Y - other.Y, Z - other.Z);
-        return sqrtf(difference.X * difference.X + difference.Y * difference.Y + difference.Z * difference.Z);
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength();
     }
     T getLength() const { return sqrtf(X * X + Y * Y + Z * Z); }
     vector3d &set(T x, T y, T z)
@@ -584,7 +586,7 @@ class b2Fixture;
 
 class b2Shape {
 public:
-    b2Shape() : type(0), radius(0.0f) {}
+    b2Shape() { type = -1; } // unknown shape
     virtual ~b2Shape() {}
 
     int type;
@@ -593,7 +595,12 @@ public:
 
 class b2CircleShape : public b2Shape {
 public:
-    b2CircleShape() : position(0.0f, 0.0f) {}
+    b2CircleShape()
+    {
+        type = 0;
+        radius = 0.0f;
+        position.Set(0.0f, 0.0f);
+    }
     virtual b2Shape *Clone(void *allocator) const;
 
     b2Vec2 position;

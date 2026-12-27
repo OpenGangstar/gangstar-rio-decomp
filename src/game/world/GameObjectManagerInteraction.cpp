@@ -1,13 +1,10 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// SetInteraction has 792 bytes against 796. The code agrees up to +0x20c, where retail keeps the insert
-// position for the second copy loop and this build computes it again from the end of the first loop.
-// addListener had the same difference and matches with -fno-tree-copy-prop, but that flag changes the
-// first loop here. -fno-tree-vrp gives the retail size with 7 different words,
-// the first at +0xb8. Also tried: other loop counters and forms, a named argument, pairs of flags.
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-copy-prop
+// Assigns, replaces or removes the interaction of one level object. A negative first value removes it.
 
+#define GAME_COPY_ADVANCES_RESULT
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH
-#include "../../src/game/world/GameObjectManager.h"
+#include "GameObjectManager.h"
 
 namespace std {
 

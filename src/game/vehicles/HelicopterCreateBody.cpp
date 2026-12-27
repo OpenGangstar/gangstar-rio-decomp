@@ -1,15 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// The body of a helicopter is built like that of an airplane; see nonmatching/vehicles/AirplaneCreateBody.cpp.
+// The body of a helicopter is built like that of an airplane; see AirplaneCreateBody.cpp.
 //
 // Box2D 2.1: b2PolygonShape is an altered partial declaration.
 // Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
 
-#define VECTOR_COPIES_LEFT_OPERAND
-#include "../../src/game/vehicles/Helicopter.h"
+#include "Helicopter.h"
 
 #define HELICOPTER_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/Vehicle/Helicopter.cpp"
 
 extern "C" double asin(double value);
+
+namespace glitch {
+namespace core {
+// Retail calls this function here.
+template <> float vector3d<float>::getLength() const;
+}
+}
 
 class b2PolygonShape : public b2Shape {
 public:
@@ -105,10 +111,14 @@ public:
         reinterpret_cast<boost::intrusive_ptr<glitch::scene::ISceneNode> &>(*this) = other;
         return *this;
     }
-    glitch::scene::ISceneNode *get() const { return node; }
+    typedef glitch::scene::ISceneNode *WingPoint::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return node == 0 ? 0 : &WingPoint::node; }
     glitch::scene::ISceneNode *operator->() const
     {
-        return reinterpret_cast<const boost::intrusive_ptr<glitch::scene::ISceneNode> &>(*this).operator->();
+        if (!node)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+                      "T* boost::intrusive_ptr<T>::operator->() const [with T = glitch::scene::ISceneNode]", "px != 0");
+        return node;
     }
 
 private:
@@ -119,16 +129,17 @@ void Helicopter::CreateBody()
 {
     if (vehicleType == 20) {
         b2World *const world = PhysicAttributes::s_world;
-        if (sceneNode.get()) {
+        if (sceneNode) {
             sceneNode->setPosition(vector3df(0.0f, 0.0f, 0.0f));
             sceneNode->setScale(vector3df(1.0f, 1.0f, 1.0f));
             sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
             sceneNode->updateAbsolutePosition(true);
         }
-        glitch::scene::ISceneNode *boundsNode = collisionNode;
-        if (!boundsNode)
-            boundsNode = bodyNode;
-        const glitch::core::aabbox3d box = boundsNode->getBoundingBox();
+        glitch::core::aabbox3d box;
+        if (collisionNode)
+            box = collisionNode->getBoundingBox();
+        else
+            box = bodyNode->getBoundingBox();
 
         const float bottom = box.MinEdge.Z / 100.0f;
         const float top = box.MaxEdge.Z / 100.0f;
@@ -163,11 +174,12 @@ void Helicopter::CreateBody()
         b2PolygonShape rightShape;
         bool hasWings = true;
         for (int i = 0; i < 4; ++i)
-            hasWings = leftWing[i].get() ? hasWings & (rightWing[i].get() != 0) : false;
+            hasWings &= leftWing[i] && rightWing[i];
         float halfWidth = 1.2f;
         if (hasWings) {
             const vector3df left = leftWing[0]->getPosition();
-            halfWidth = left.getDistanceFrom(rightWing[0]->getPosition()) / 200.0f;
+            const vector3df right = rightWing[0]->getPosition();
+            halfWidth = left.getDistanceFrom(right) / 200.0f;
         }
         const float back = box.MinEdge.Y / 100.0f;
         float front = halfWidth + back;
@@ -204,8 +216,7 @@ void Helicopter::CreateBody()
             for (int i = 0; i < 4; ++i) {
                 vector3df position;
                 position = leftWing[i]->getAbsolutePosition();
-                wingCorners[i].x = position.X * 0.01f;
-                wingCorners[i].y = position.Y * 0.01f;
+                wingCorners[i] = 0.01f * b2Vec2(position.X, position.Y);
                 wingHeights[i] = position.Z * 0.01f;
                 wingHeights[i + 4] = wingHeights[i] - 0.15f;
             }
@@ -219,8 +230,7 @@ void Helicopter::CreateBody()
             for (int i = 0; i < 4; ++i) {
                 vector3df position;
                 position = rightWing[i]->getAbsolutePosition();
-                wingCorners[i].x = position.X * 0.01f;
-                wingCorners[i].y = position.Y * 0.01f;
+                wingCorners[i] = 0.01f * b2Vec2(position.X, position.Y);
                 wingHeights[i] = position.Z * 0.01f;
                 wingHeights[i + 4] = wingHeights[i] - 0.15f;
             }

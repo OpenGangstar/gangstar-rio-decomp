@@ -1,14 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-inline-insns-single=24
-// Not matching, but the size is right (4480 bytes) and only the order of out-of-line blocks still differs:
-//   +0x000..+0xdb4  exact (branch targets aside)
-//   +0xdb8..+0xdf8  missionStarts.push_back() lies after the waits test, not before it
-//   +0xdfc..+0xea8  exact
-//   +0xeac..+0xef8  the isXperia test must lie before the Power A tutorial; here it follows the busted block
-//   +0xefc..+0xfc4  the last tutorial (12569) and the two getState() == 5 tests follow from that
-//   +0xfc8..+0x117c exact
-// GCC orders these blocks by estimated frequency. Retail needs about 43..54 for the isXperia test and 36..53 for the Power A
-// tutorial; this source gives 15 and 31. Tried: every way to split the tutorial condition into nested ifs, helpers for it,
-// negated and merged tests of the three tutorials, a switch on the flag, and a helper or a flag for the finished missions.
+// Not matching, but the size is right (4480 bytes), 46 of 1120 words differ, and only out-of-line blocks are out of order:
+//   +0x000..+0xda8  exact (branch targets aside)
+//   +0xdac..+0xdf0  missionStarts.push_back() lies after the waits test, not before it; one compare has its operands swapped
+//   +0xdf4..+0xea4  exact
+//   +0xea8..+0xee8  the isXperia and Power A tutorials lie in the other order (estimated frequencies 41 and 43)
+//   +0xeec..+0x117c exact
+// GCC orders these blocks by estimated frequency. showWeaponSelectorTutorial() must reach the return block straight from the test of
+// the flag, which gives the isXperia test 39% instead of 29%. Retail needs 43..54 for the isXperia test, 36..53 for the
+// Power A tutorial, and 152..222 for the waits test (230 here; 113 when the loop advances its iterator in the body).
+// Tried: nested ifs and helpers for all three tutorials, eight forms of the finished missions loop, six of the script loop.
 // isWait() with two returns puts waits.push_back() in line; the allDone flag gives the missions loop its shape.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
@@ -101,6 +101,21 @@ inline bool isWait(int chapter, int type)
     if (chapter <= 5 && type == 261)
         return true;
     return false;
+}
+
+// Shows the text for the control scheme in use; the name is inferred.
+static inline void showWeaponSelectorTutorial()
+{
+    if (!Application::GetInstance()->getPowerAConnected()) {
+        if (!isFlagPowerAOnScriptManager) {
+            if (glf::App::GetInstance()->isXperia())
+                MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12895, 0);
+            else
+                MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12569, 0);
+        }
+    } else {
+        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12923, 0);
+    }
 }
 
 void ScriptManager::update(int elapsed)
@@ -337,14 +352,7 @@ void ScriptManager::update(int elapsed)
         if (!Player::s_weaponTutoPopped &&
             WeaponManager::getInstance()->showWeaponSelector(*Player::s_player->weaponInfos)) {
             if (MenuMgr::getInstance()->getInGameTextLayout()) {
-                if (Application::GetInstance()->getPowerAConnected())
-                    MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12923, 0);
-                else if (!isFlagPowerAOnScriptManager) {
-                    if (glf::App::GetInstance()->isXperia())
-                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12895, 0);
-                    else
-                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12569, 0);
-                }
+                showWeaponSelectorTutorial();
                 isFlagPowerAOnScriptManager = false;
             }
             CHudManager::getInstance()->blink(6);

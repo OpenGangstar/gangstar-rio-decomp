@@ -2,18 +2,22 @@
 //
 // WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 28 of 652 words differ.
 //
-// Sections (offset, state):
-//   0x000-0x258  entry, map lookup, farPlane, first sprintf            exact
-//   0x258-0x450  RegisterVariableName 1, Mapping, sprintf of the range same shape, two lengths swap registers
-//   0x450-0x668  SetRangeDesc 1                                        same shape, two compares take reversed operands
-//   0x668-0x8c0  RegisterVariableName 2, Mapping                       same shape, two lengths swap registers
-//   0x8c0-0xa30  SetRangeDesc 2, UpdateSelectors, release              same shape, two lengths swap registers
+// Sections by retail offset:
+//   0x000-0x190  entry, map lookup, far plane                       exact
+//   0x190-0x34c  first registration and Mapping                     same shape, other registers
+//   0x34c-0x464  first SetRangeDesc                                 same shape, other registers
+//   0x464-0x634  second registration and Mapping                    same shape, other registers
+//   0x634-0x770  second SetRangeDesc, UpdateSelectors               same shape, other registers
+//   0x770-0xa30  push_back of new names, string releases, literals  exact
 //
-// What brought it from 2596 bytes: early inlining stays enabled; World's instance is an object, not a pointer;
-// min() has the two returns of the library; and _Rb_tree has the library's separate _S_value and _S_key for links
-// and for base pointers, which settles all stack slots.
-// Without effect on the rest: the order of both end() compares, the two-return form of min in other places,
-// _S_first with a typedef, a base class for _Rep, an early return in SetRangeDesc, a named Group or Mapping.
+// In each of the four finds the last compare holds the two lengths in r7 and r5, where GCC gives r5 and r7. The
+// loop of the first SetRangeDesc also reverses the operands of one length compare, and "position != end()" is
+// "cmp r9, r1" in retail and "cmp r1, r9" here.
+//
+// What brought it from 2596 bytes: early inlining stays enabled, World's instance is an object and not a pointer,
+// and _Rb_tree has the library's separate _S_value and _S_key for links and for base pointers, which settles all
+// stack slots. No effect: either order of the end() compares, an early return in SetRangeDesc, a named Group or
+// Mapping, a base class for _Rep, the bounds checks in _S_compare.
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.

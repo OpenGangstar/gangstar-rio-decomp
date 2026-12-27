@@ -1,12 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: addFollower: 860 of 832 bytes: retail keeps setFollowTarget inside its loop and puts the
-// growing half of push_back behind the messages for the Xperia, so it expected other branches.
-// Tried: hints on both conditions (840 bytes), continue in the loop, a limit for the inliner,
-// -fno-guess-branch-probability and -fno-early-inlining, and three forms of the length check.
 //
 // Player::addFollower, apart from the rest of the class because it needs the growing half of the vector.
 
-#include "../../src/game/characters/PlayerTypes.h"
+#include "PlayerTypes.h"
 
 void *CustomAlloc(unsigned int size);
 inline void *operator new(unsigned int, void *place) throw() { return place; }
@@ -37,6 +33,20 @@ inline const T &min(const T &a, const T &b)
     return b < a ? b : a;
 }
 
+// A place in the vector, as the iterator class of libstdc++.
+template <class T>
+struct Position {
+    explicit Position(T *const &place) : current(place) {}
+    T *const &base() const { return current; }
+    T *current;
+};
+
+template <class T>
+inline int operator-(const Position<T> &left, const Position<T> &right)
+{
+    return left.base() - right.base();
+}
+
 // The parts of libstdc++'s vector that append an element, in the shape of GCC 4.4.
 template <class T>
 inline T *copyRange(T *first, T *last, T *result)
@@ -59,26 +69,36 @@ inline void deallocateRange(T *memory)
         CustomFree(memory, 0);
 }
 
-template <class Vector>
-inline unsigned int maximumSize(const Vector &)
-{
-    return 0x3fffffff;
-}
+template <class T, class A>
+inline unsigned int maximumSize(const vector<T, A> &) { return 0x3fffffff; }
 
 template <class Vector>
 inline unsigned int checkedLength(const Vector &list, unsigned int count, const char *message)
 {
     if (maximumSize(list) - list.size() < count)
         __throw_length_error(message);
-    const unsigned int length = list.size() + std::max(list.size(), count);
-    return length < list.size() ? maximumSize(list) : std::min(length, maximumSize(list));
+    unsigned int length = list.size() + std::max(list.size(), count);
+    const unsigned int capped = std::min(length, maximumSize(list));
+    if (length < list.size())
+        return maximumSize(list);
+    return capped;
 }
 
+// _M_insert_aux of libstdc++. Its first half inserts when there is room; push_back never uses it, but
+// GCC weighs it when it estimates the branches.
 template <class T, class Allocator>
 inline void appendGrowing(vector<T, Allocator> &list, T *position, const T &value)
 {
+    if (list.finish != list.endOfStorage) {
+        ::new (list.finish) T(*(list.finish - 1));
+        ++list.finish;
+        T copied = value;
+        __builtin_memmove(position + 1, position, (list.finish - 2 - position) * sizeof(T));
+        *position = copied;
+        return;
+    }
     const unsigned int length = checkedLength(list, 1, "vector::_M_insert_aux");
-    const unsigned int before = position - list.start;
+    const unsigned int before = Position<T>(position) - Position<T>(list.start);
     T *newStart = allocateRange<T>(length);
     T *newFinish = newStart;
     ::new (newStart + before) T(value);
@@ -108,8 +128,9 @@ inline void vector<T, Allocator>::push_back(const T &value)
 void Player::addFollower(Character *follower)
 {
     if (followerCount >= maxTotalFollowers) {
-        for (int i = 0; i < follower->level; ++i) {
-            if (maxFollowers[i] < followers[i].size())
+        for (int i = 0, level = follower->level; i < level; ++i, level = follower->level) {
+            // The __builtin_expect is a hint: retail keeps the call inside the loop.
+            if (__builtin_expect(followers[i].size() > maxFollowers[i], true))
                 followers[i].back()->setFollowTarget(0);
         }
     }

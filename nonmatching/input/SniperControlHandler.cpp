@@ -1,5 +1,9 @@
-// FLAGS: -fno-strict-aliasing
-// NONMATCHING: activate, deactivate: this and the singleton slot swap r6 and r7 (28 of 137 and 24 of 109 words).
+// FLAGS: -fno-strict-aliasing -fno-early-inlining
+// NONMATCHING: activate, deactivate: the sizes and all instructions agree, but this and the slot of the
+// sound manager swap r6 and r7 (20 of 137 and 16 of 109 words). GCC estimates 39% for the suspended
+// branch. A __builtin_expect(isSuspended(), false) gives the registers of retail, but then the block
+// of the suspended branch stands after the block that creates the manager, 27 words in both. Tried:
+// inverted and nested tests, a switch, members instead of helpers, hints on the creation of the manager.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Adapted from gangstar-mv-decomp src/game/input/SniperControlHandler.cpp; offsets and logic follow Rio.
 

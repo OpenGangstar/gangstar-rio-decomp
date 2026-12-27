@@ -168,10 +168,17 @@ inline void fill(T *first, T *last, const T &value)
 template <class InputIterator, class T, class Alloc>
 inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
 {
+#ifdef GAME_COPY_ADVANCES_RESULT
+    // The same loop without a second pointer, as SetInteraction needs it.
+    for (; first != last; ++first, ++result)
+        allocator.construct(&*result, *first);
+    return result;
+#else
     T *current = result;
     for (; first != last; ++first, ++current)
         allocator.construct(&*current, *first);
     return current;
+#endif
 }
 
 template <class T, class Alloc>

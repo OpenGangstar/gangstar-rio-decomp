@@ -964,6 +964,11 @@
       "base_path": "build/android-arm/resolved/characters-PlayerFacing.o"
     },
     {
+      "name": "characters-PlayerFollowers",
+      "target_path": "build/android-arm/target/characters-PlayerFollowers.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerFollowers.o"
+    },
+    {
       "name": "characters-PlayerLayout",
       "target_path": "build/android-arm/target/characters-PlayerLayout.o",
       "base_path": "build/android-arm/resolved/characters-PlayerLayout.o"
@@ -1304,6 +1309,11 @@
       "base_path": "build/android-arm/resolved/core-DebugCameraTouch.o"
     },
     {
+      "name": "core-DebugCameraUpdate",
+      "target_path": "build/android-arm/target/core-DebugCameraUpdate.o",
+      "base_path": "build/android-arm/resolved/core-DebugCameraUpdate.o"
+    },
+    {
       "name": "core-DebugConsole",
       "target_path": "build/android-arm/target/core-DebugConsole.o",
       "base_path": "build/android-arm/resolved/core-DebugConsole.o"
@@ -1574,6 +1584,11 @@
       "base_path": "build/android-arm/resolved/core-OptimTweaks.o"
     },
     {
+      "name": "core-Pool",
+      "target_path": "build/android-arm/target/core-Pool.o",
+      "base_path": "build/android-arm/resolved/core-Pool.o"
+    },
+    {
       "name": "core-PrepareCryptTable",
       "target_path": "build/android-arm/target/core-PrepareCryptTable.o",
       "base_path": "build/android-arm/resolved/core-PrepareCryptTable.o"
@@ -1682,6 +1697,16 @@
       "name": "core-StructsPerfProfile",
       "target_path": "build/android-arm/target/core-StructsPerfProfile.o",
       "base_path": "build/android-arm/resolved/core-StructsPerfProfile.o"
+    },
+    {
+      "name": "core-StructsPerfProfileAssign",
+      "target_path": "build/android-arm/target/core-StructsPerfProfileAssign.o",
+      "base_path": "build/android-arm/resolved/core-StructsPerfProfileAssign.o"
+    },
+    {
+      "name": "core-StructsPerfProfileCopy",
+      "target_path": "build/android-arm/target/core-StructsPerfProfileCopy.o",
+      "base_path": "build/android-arm/resolved/core-StructsPerfProfileCopy.o"
     },
     {
       "name": "core-StructsPerfProfileRead",
@@ -1857,6 +1882,11 @@
       "name": "hud-GPSClean",
       "target_path": "build/android-arm/target/hud-GPSClean.o",
       "base_path": "build/android-arm/resolved/hud-GPSClean.o"
+    },
+    {
+      "name": "hud-GPSClosestPoint",
+      "target_path": "build/android-arm/target/hud-GPSClosestPoint.o",
+      "base_path": "build/android-arm/resolved/hud-GPSClosestPoint.o"
     },
     {
       "name": "hud-GPSConstructor",
@@ -2909,6 +2939,11 @@
       "base_path": "build/android-arm/resolved/persistence-SaveGame.o"
     },
     {
+      "name": "persistence-SaveGameDeleteFile",
+      "target_path": "build/android-arm/target/persistence-SaveGameDeleteFile.o",
+      "base_path": "build/android-arm/resolved/persistence-SaveGameDeleteFile.o"
+    },
+    {
       "name": "persistence-SaveGameScripts",
       "target_path": "build/android-arm/target/persistence-SaveGameScripts.o",
       "base_path": "build/android-arm/resolved/persistence-SaveGameScripts.o"
@@ -3157,6 +3192,11 @@
       "name": "rendering-CStreamTextureAttach",
       "target_path": "build/android-arm/target/rendering-CStreamTextureAttach.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureAttach.o"
+    },
+    {
+      "name": "rendering-CStreamTextureDestructor",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureDestructor.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureDestructor.o"
     },
     {
       "name": "rendering-CStreamTextureManager",
@@ -3639,6 +3679,11 @@
       "base_path": "build/android-arm/resolved/rendering-WaterTweaks.o"
     },
     {
+      "name": "rendering-WaterTweaksCreate",
+      "target_path": "build/android-arm/target/rendering-WaterTweaksCreate.o",
+      "base_path": "build/android-arm/resolved/rendering-WaterTweaksCreate.o"
+    },
+    {
       "name": "scripting-Cinematic",
       "target_path": "build/android-arm/target/scripting-Cinematic.o",
       "base_path": "build/android-arm/resolved/scripting-Cinematic.o"
@@ -3742,6 +3787,11 @@
       "name": "scripting-ScriptManagerCinematic",
       "target_path": "build/android-arm/target/scripting-ScriptManagerCinematic.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerCinematic.o"
+    },
+    {
+      "name": "scripting-ScriptManagerCinematicNode",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerCinematicNode.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerCinematicNode.o"
     },
     {
       "name": "scripting-ScriptManagerClearProps",
@@ -3917,6 +3967,11 @@
       "name": "ui-FormatAmount",
       "target_path": "build/android-arm/target/ui-FormatAmount.o",
       "base_path": "build/android-arm/resolved/ui-FormatAmount.o"
+    },
+    {
+      "name": "ui-GetMinPriceItem",
+      "target_path": "build/android-arm/target/ui-GetMinPriceItem.o",
+      "base_path": "build/android-arm/resolved/ui-GetMinPriceItem.o"
     },
     {
       "name": "ui-GetSecondsFromTimeString",
@@ -4334,6 +4389,11 @@
       "base_path": "build/android-arm/resolved/ui-NativeGetCarRentalStock.o"
     },
     {
+      "name": "ui-NativeGetCheatMission",
+      "target_path": "build/android-arm/target/ui-NativeGetCheatMission.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetCheatMission.o"
+    },
+    {
       "name": "ui-NativeGetCheatSpawn",
       "target_path": "build/android-arm/target/ui-NativeGetCheatSpawn.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetCheatSpawn.o"
@@ -4377,6 +4437,11 @@
       "name": "ui-NativeGetCustomizationList",
       "target_path": "build/android-arm/target/ui-NativeGetCustomizationList.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetCustomizationList.o"
+    },
+    {
+      "name": "ui-NativeGetDefaultValues",
+      "target_path": "build/android-arm/target/ui-NativeGetDefaultValues.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetDefaultValues.o"
     },
     {
       "name": "ui-NativeGetDevice",
@@ -4522,6 +4587,11 @@
       "name": "ui-NativeGetShowNotification",
       "target_path": "build/android-arm/target/ui-NativeGetShowNotification.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetShowNotification.o"
+    },
+    {
+      "name": "ui-NativeGetStats",
+      "target_path": "build/android-arm/target/ui-NativeGetStats.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetStats.o"
     },
     {
       "name": "ui-NativeGetVehicletypeName",
@@ -5239,6 +5309,11 @@
       "base_path": "build/android-arm/resolved/vehicles-Helicopter.o"
     },
     {
+      "name": "vehicles-HelicopterCreateBody",
+      "target_path": "build/android-arm/target/vehicles-HelicopterCreateBody.o",
+      "base_path": "build/android-arm/resolved/vehicles-HelicopterCreateBody.o"
+    },
+    {
       "name": "vehicles-HelicopterIsStopped",
       "target_path": "build/android-arm/target/vehicles-HelicopterIsStopped.o",
       "base_path": "build/android-arm/resolved/vehicles-HelicopterIsStopped.o"
@@ -5262,6 +5337,11 @@
       "name": "vehicles-Jetpack",
       "target_path": "build/android-arm/target/vehicles-Jetpack.o",
       "base_path": "build/android-arm/resolved/vehicles-Jetpack.o"
+    },
+    {
+      "name": "vehicles-JetpackCreateBody",
+      "target_path": "build/android-arm/target/vehicles-JetpackCreateBody.o",
+      "base_path": "build/android-arm/resolved/vehicles-JetpackCreateBody.o"
     },
     {
       "name": "vehicles-JetpackLean",
@@ -5594,6 +5674,11 @@
       "base_path": "build/android-arm/resolved/world-CollisionMeshRay.o"
     },
     {
+      "name": "world-CollisionMeshSetMesh",
+      "target_path": "build/android-arm/target/world-CollisionMeshSetMesh.o",
+      "base_path": "build/android-arm/resolved/world-CollisionMeshSetMesh.o"
+    },
+    {
       "name": "world-ContactFilter",
       "target_path": "build/android-arm/target/world-ContactFilter.o",
       "base_path": "build/android-arm/resolved/world-ContactFilter.o"
@@ -5772,6 +5857,11 @@
       "name": "world-GameObjectManagerFlags",
       "target_path": "build/android-arm/target/world-GameObjectManagerFlags.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerFlags.o"
+    },
+    {
+      "name": "world-GameObjectManagerInteraction",
+      "target_path": "build/android-arm/target/world-GameObjectManagerInteraction.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerInteraction.o"
     },
     {
       "name": "world-GameObjectManagerListener",

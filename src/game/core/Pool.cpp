@@ -1,5 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Pool::extend: 1028 bytes, the right size; 98 of 257 words differ, first at +0xd4. Most differ only in registers.
 // Adapted from gangstar-mv-decomp, src/game/world/SceneNodeManager.cpp. In Rio
 // a mutex guards the pool and the nodes hold counted references.
 typedef unsigned int size_t;
@@ -92,30 +91,48 @@ public:
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
     void construct(T *place, const T &value) { new (place) T(value); }
+    void destroy(T *place) { place->~T(); }
 };
 
 namespace std {
-// The part of libstdc++'s vector that this file uses.
+// The part of libstdc++'s vector that this file uses. The iterator class and the loops that destroy nothing are as in
+// the library: GCC's choice of the calls to inline, and so its branch predictions, depend on them.
 template <class T, class Allocator> class vector {
 public:
     size_t size() const { return last - first; }
+    class iterator { // __normal_iterator
+    public:
+        explicit iterator(T *const &position) : position(position) {}
+        iterator operator+(const int &count) const { return iterator(position + count); }
+        T *const &base() const { return position; }
+
+    private:
+        T *position;
+    };
+    iterator begin() { return iterator(first); }
+    iterator end() { return iterator(last); }
     T &operator[](size_t index) { return first[index]; }
     void resize(size_t count, T value = T())
     {
-        if (count > size())
-            _M_fill_insert(last, count - size(), value);
-        else if (count < size())
-            eraseAtEnd(first + count);
+        if (count < size())
+            eraseAtEnd((begin() + count).base());
+        else
+            insert(end().base(), count - size(), value);
     }
 
 public:
     void insert(T *position, size_t count, const T &value) { _M_fill_insert(position, count, value); }
     void eraseAtEnd(T *position)
     {
-        destroy(position, last);
+        Allocator allocator;
+        destroy(position, last, allocator);
         last = position;
     }
-    static void destroy(T *, T *) {}
+    static void destroy(T *from, T *to, Allocator &allocator)
+    {
+        for (; from != to; ++from)
+            allocator.destroy(from);
+    }
     size_t _M_check_len(size_t count, const char *message) const;
     static T *uninitializedCopy(T *from, T *to, T *result, Allocator &allocator)
     {
@@ -248,8 +265,6 @@ private:
 };
 
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
-// NONMATCHING: 1032 bytes, retail 1028. The registers of the loop agree. Retail enters the loop at its first statement and
-// keeps the release of the scene node in line; here GCC rotates the loop to the allocation of the node.
 void Pool::extend(int newSize)
 {
     MutexLock lock(mutex);

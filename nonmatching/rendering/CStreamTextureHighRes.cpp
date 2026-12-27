@@ -1,9 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 0x477c78, 1252 bytes like retail, 93 words differ. The instructions agree except for:
-// - the order of the seven cold blocks at the end (retail places the first assertion first, in the order of the source);
-// - the stack slots of the three allocators of alphaPath (52 and 56 for the copy, 60 for the release in retail);
-// - the order of the argument moves of the last setAlphaTexture, as in updateLowResTexture;
-// - two registers in the index of the previous low resolution texture.
+// NONMATCHING: 0x477c78, 1,252 bytes like retail. Every block agrees except for the order of the argument moves at 0x238
+// (retail loads r2, r1, r0), and three of the eight cold blocks at the end stand in another order: the first assertion,
+// the reload after the assertion at 0x450 and the call of GetAdditionalMipMapSkip().
+// The tests of the pointers through their conversion to bool gave the order of the other cold blocks, and the separate
+// copy of the string's copy constructor (used) gave the stack slots of its allocators.
+// Tried: 30 forms of the choice of the mipmap level, of the name and of operator->, -fno-early-inlining and the limits of
+// the inliner. A second name for operator-> at the assertion inside the alpha texture block moves the first assertion to
+// its place, so retail's predictions for that assertion differ from the ones here; no natural form was found.
 // CStreamTexture::loadHighResTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -46,6 +49,9 @@ public:
     ~intrusive_ptr();
     intrusive_ptr &operator=(const intrusive_ptr &other);
     intrusive_ptr &operator=(T *other);
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
     T *get() const { return px; }
     T *operator->() const
     {
@@ -77,7 +83,9 @@ template <class T, class Traits, class Allocator> class basic_string {
 
 public:
     basic_string(const T *text, const Allocator &allocator = Allocator());
-    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
+    // "used" keeps a separate copy, as retail has one; without it the allocators take other stack slots.
+    __attribute__((used)) basic_string(const basic_string &other) : data(other.copy(Allocator())) {}
+    T *copy(const Allocator &first) const { return rep()->_M_grab(Allocator(), first); }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
     basic_string &operator=(const basic_string &other);
     const T *c_str() const { return data; }
@@ -212,7 +220,7 @@ void CStreamTexture::loadHighResTextureFromStream()
         currentIndex = CStreamTextureManager::Get()->currentIndex;
         name = String(lowResTextures[currentIndex]->name.c_str());
         name.erase(0, 10);
-        if (highResTexture.get() && highResTexture.get()->name.find(name.c_str()) != size_t(-1)) {
+        if (highResTexture && highResTexture.get()->name.find(name.c_str()) != size_t(-1)) {
             alphaTexture = highResTexture.get();
             state = 1;
             unknown_095 = false;
@@ -247,12 +255,12 @@ void CStreamTexture::loadHighResTextureFromStream()
             highResTexture = static_cast<glitch::video::ITexture *>(0);
         }
         highResTexture = texture;
-        if (highResTexture.get() && s_useTexFormat == 3 && strstr(name.c_str(), "_atlas_alpha_")) {
+        if (highResTexture && s_useTexFormat == 3 && strstr(name.c_str(), "_atlas_alpha_")) {
             const size_t extension = name.rfind(".tga");
             String alphaPath(name);
             alphaPath.replace(extension, 4, "_alpha.tga");
             TexturePointer alpha = GetVideoDriver()->textureManager->getTexture(alphaPath.c_str(), 0);
-            if (alpha.get())
+            if (alpha)
                 highResTexture->setAlphaTexture(TexturePointer(alpha.get()), 0);
         }
         memorySize = CheckTexVram(texture.get());
@@ -260,7 +268,7 @@ void CStreamTexture::loadHighResTextureFromStream()
     }
 
     if (hasLowResTextures) {
-        if (!alphaTexture.get())
+        if (!alphaTexture)
             alphaTexture = lowResTextures[previous(currentIndex)].get();
         highResTexture->setAlphaTexture(TexturePointer(alphaTexture), 0);
         unknown_095 = false;

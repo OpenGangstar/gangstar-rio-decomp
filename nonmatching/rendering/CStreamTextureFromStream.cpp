@@ -4,6 +4,8 @@
 //   pointers one by one; here a second register is used and two stores are combined;
 // - retail puts the assertion of setData after the six other assertions, here it comes first.
 // An inline helper around addTexture gives the retail stack slots of the string allocators.
+// Tried later without gain: 60 forms of reserve(), its three stores, its loop and size(), and the conversion of the
+// pointer to bool. Storing limit, last and first in this order gives 1,344 bytes, but not retail's registers.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.

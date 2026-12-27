@@ -1,7 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// Does not match yet: 564 of 572 bytes. Retail keeps the body of the loop before its test, here the test comes
-// first, which also changes some registers. The unused address of "" in the loop comes from the assignment.
+// Does not match yet: 572 of 572 bytes, 7 of 143 words without relocations differ, first at +0x20. Two stack slots are
+// swapped: retail keeps the offset of the stack guard at sp+16 and the address of the empty string at sp+20.
+// The string helpers assignText, _M_replace_safe and _M_mutate are marked as used because GCC must expand them only
+// after it has estimated the branch probabilities, as it does for the library's own functions.
 //
 // LightsManager::serialize writes every light zone as a line of text.
 
@@ -27,6 +29,7 @@ public:
 };
 
 namespace std {
+void __throw_length_error(const char *message) __attribute__((noreturn));
 template <class T> struct char_traits;
 
 template <class T> class allocator {
@@ -62,9 +65,21 @@ public:
         }
         T *data() { return reinterpret_cast<T *>(this + 1); }
         bool _M_is_shared() const { return referenceCount > 0; }
-        static _Rep *_S_create(unsigned int capacity, unsigned int)
+        static _Rep *_S_create(unsigned int capacity, unsigned int oldCapacity)
         {
-            _Rep *const rep = static_cast<_Rep *>(Allocator::allocate((capacity + 1) * sizeof(T) + sizeof(_Rep)));
+            if (capacity > 0x3ffffffcu)
+                __throw_length_error("basic_string::_S_create");
+            if (capacity > oldCapacity && capacity < 2 * oldCapacity)
+                capacity = 2 * oldCapacity;
+            unsigned int size = (capacity + 1) * sizeof(T) + sizeof(_Rep);
+            const unsigned int adjusted = size + 16;
+            if (adjusted > 4096 && capacity > oldCapacity) {
+                capacity += (4096 - adjusted % 4096) / sizeof(T);
+                if (capacity > 0x3ffffffcu)
+                    capacity = 0x3ffffffcu;
+                size = (capacity + 1) * sizeof(T) + sizeof(_Rep);
+            }
+            _Rep *const rep = static_cast<_Rep *>(Allocator::allocate(size));
             rep->capacity = capacity;
             rep->referenceCount = 0;
             return rep;
@@ -87,7 +102,7 @@ public:
 
     static void _M_copy(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memcpy(d, s, n); }
     static void _M_move(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memmove(d, s, n); }
-    void _M_mutate(unsigned int position, unsigned int removed, unsigned int added)
+    __attribute__((used)) void _M_mutate(unsigned int position, unsigned int removed, unsigned int added)
     {
         const unsigned int oldSize = this->size();
         const unsigned int newSize = oldSize + added - removed;
@@ -105,7 +120,7 @@ public:
             _M_move(pointer + position + added, pointer + position + removed, moved);
         rep()->_M_set_length_and_sharable(newSize);
     }
-    basic_string &_M_replace_safe(unsigned int position, unsigned int n1, const T *s, unsigned int n)
+    __attribute__((used)) basic_string &_M_replace_safe(unsigned int position, unsigned int n1, const T *s, unsigned int n)
     {
         _M_mutate(position, n1, n);
         if (n)
@@ -113,13 +128,13 @@ public:
         return *this;
     }
     bool _M_disjunct(const T *s) const { return s < data() || data() + this->size() < s; }
-    basic_string &assignText(const T *s, unsigned int n)
+    __attribute__((used)) basic_string &assignText(const T *s, unsigned int n)
     {
         if (_M_disjunct(s) || rep()->_M_is_shared())
             return _M_replace_safe(0, this->size(), s, n);
         const unsigned int position = s - pointer;
         if (position >= n)
-            _M_copy(pointer, s, n);
+            __builtin_memcpy(pointer, s, n);
         else if (position)
             _M_move(pointer, s, n);
         rep()->_M_set_length_and_sharable(n);
@@ -222,7 +237,7 @@ protected:
 template <class T, class Allocator = allocator<T> > class vector : protected vector_base<T, Allocator> {
 public:
     ~vector() { destroy(this->first, this->last); }
-    unsigned int size() const { return this->last - this->first; }
+    __attribute__((used)) unsigned int size() const { return this->last - this->first; }
     bool empty() const { return this->first == this->last; }
     T &operator[](unsigned int index) { return this->first[index]; }
 };

@@ -1,24 +1,25 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=3060 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=3076 --param inline-unit-growth=0
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// Not matching: C2 has retail's 6860 bytes and 18 of its 1715 words differ. C1 has 6960 of 6976 bytes.
+// Not matching: C2 has retail's 6860 bytes and 14 of its 1715 words differ. C1 is 16 bytes too long.
 // Sections of C2:
 //   prologue, base classes, members                                exact
-//   scene, far city nodes                                          exact
-//   loop over the cloud nodes                                      same shape: r8 and sl are exchanged
-//   sorting, animator, sky node, sun and moon                      exact
-//   star and city vertex loops with push_back                      exact
-//   map lookup and insertion (_M_insert_unique_)                   same shape: two result temporaries exchange their slots
-//   copying the heights                                            exact
+//   scene, far city nodes, cloud nodes, sorting, animator          exact
+//   sky node, sun and moon                                         exact
+//   star and city vertex loops with push_back                      same shape: the pointer to the position stream and the
+//                                                                  strings of the assertions exchange the slots sp+44 and
+//                                                                  sp+48, and one cmp has its operands reversed
+//   map lookup and insertion, copying the heights                  exact
 //   assertion blocks at the end                                    exact
-// Sections of C1: the same two differences, and
-//   map lookup                      different: retail merges two calls of _M_insert_(0, ...) that stay separate here
-//   assertion blocks at the end     different order; their frequencies are equal
-//   copying the heights             different: one vector<unsigned int>::size() is a call here and inline in retail
-//   everything else                 exact, apart from moved branch targets
-// The value of large-unit-insns sets which library calls are inlined. With 3070 only one call of C1 differs (the unmerged
-// _M_insert_), but its size is 6992 and the order of its assertion blocks is worse.
+// GCC sorts the spill slots by the summed frequencies of their users, and both groups have the sum 44 here. One
+// frequency must be slightly different in retail.
+// Sections of C1: everything has retail's instructions and registers, except
+//   map lookup                      retail merges two calls of _M_insert_(0, ...) that stay separate here
+//   assertion blocks at the end     other order; their frequencies are nearly equal
+// large-unit-insns=3076 gives both constructors the calls that retail has. Retail expanded the three calls of
+// vector<unsigned int>::size() in operator=, the copy constructor of the map value and one _M_insert_ in C1 only.
+// The whole class in one file with plain flags inlines more than retail; with a limit near 5350 it gives the same calls.
 // Proved on the way:
 // - The vertex buffers are unmapped by a guard at the end of the scope, not by an explicit statement. That sets the
 //   frequencies of the assertion blocks and therefore their order.
@@ -26,7 +27,9 @@
 // - The reference count is initialised in a base class without virtual functions, before the vtable pointer is stored.
 // - map::operator[] inserts through map::insert, and vector<unsigned int>::size() is out of line in retail.
 // - vector2d<float> copies its elements through an array.
-// Tried for the cloud loop: 30 forms of the loop, the casts, the declarations and the vector reference.
+// - The cloud loop has push_back in both branches; every form with one push_back exchanges r8 and sl.
+// Tried for the rest: 28 forms of the vertex and height loops, eight forms of the guard's destructor, nine other guards,
+// and the other functions of the class added one at a time.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F
@@ -1835,13 +1838,14 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
             char name[128];
             sprintf(name, "clouds_%2.2d-mesh", index);
             cloud = reinterpret_cast<collada::CMeshSceneNode *>(animatedNode->getSceneNodeFromUID(name).get());
-            if (!cloud) {
+            if (cloud) {
+                meshNodes.push_back(cloud);
+            } else {
                 sprintf(name, "clouds_%2.2d-mesh-skin", index);
                 cloud = reinterpret_cast<collada::CMeshSceneNode *>(animatedNode->getSceneNodeFromUID(name).get());
-                if (!cloud)
-                    break;
+                if (cloud)
+                    meshNodes.push_back(cloud);
             }
-            meshNodes.push_back(cloud);
             ++index;
         } while (cloud);
         sortClouds(meshNodes.begin().base(), meshNodes.end().base());
