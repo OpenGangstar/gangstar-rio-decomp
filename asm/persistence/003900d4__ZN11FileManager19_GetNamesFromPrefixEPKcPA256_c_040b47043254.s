@@ -20,7 +20,7 @@
   3900e0:	e1a00001 	mov	r0, r1
   3900e4:	e1a08001 	mov	r8, r1
   3900e8:	e58d2004 	str	r2, [sp, #4]
-  3900ec:	ebff811c 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3900ec:	ebff811c 	bl	370564 <strlen@plt>
   3900f0:	e59b6000 	ldr	r6, [fp]
   3900f4:	e5967000 	ldr	r7, [r6]
   3900f8:	e3570000 	cmp	r7, #0	; 0x0
@@ -39,14 +39,14 @@
   39012c:	e2844001 	add	r4, r4, #1	; 0x1
   390130:	e5935004 	ldr	r5, [r3, #4]
   390134:	e1a00005 	mov	r0, r5
-  390138:	ebff80eb 	bl	3704ec <_ZN3glf11GlobalsBaseD1Ev-0x105c>
+  390138:	ebff80eb 	bl	3704ec <strncasecmp@plt>
   39013c:	e3500000 	cmp	r0, #0	; 0x0
   390140:	1afffff3 	bne	390114 <_ZN11FileManager19_GetNamesFromPrefixEPKcPA256_c+0x40>
   390144:	e59d3004 	ldr	r3, [sp, #4]
   390148:	e1a01005 	mov	r1, r5
   39014c:	e0830409 	add	r0, r3, r9, lsl #8
   390150:	e2899001 	add	r9, r9, #1	; 0x1
-  390154:	ebff82bb 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  390154:	ebff82bb 	bl	370c48 <strcpy@plt>
   390158:	e59b6000 	ldr	r6, [fp]
   39015c:	e5967000 	ldr	r7, [r6]
   390160:	e1540007 	cmp	r4, r7

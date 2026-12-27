@@ -54,7 +54,7 @@
   4c4508:	eef87ae6 	fsitos	s15, s13
   4c450c:	ee777aa7 	fadds	s15, s15, s15
   4c4510:	ee878a27 	fdivs	s16, s14, s15
-  4c4514:	ebfab3f3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c4514:	ebfab3f3 	bl	3714e8 <lrand48@plt>
   4c4518:	e1dd2cb6 	ldrh	r2, [sp, #198]
   4c451c:	e5dd30c6 	ldrb	r3, [sp, #198]
   4c4520:	e595500c 	ldr	r5, [r5, #12]

@@ -83,7 +83,7 @@
   50143c:	e08f0000 	add	r0, pc, r0
   501440:	e08f2002 	add	r2, pc, r2
   501444:	e08f3003 	add	r3, pc, r3
-  501448:	ebf9bfcc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  501448:	ebf9bfcc 	bl	371380 <__assert2@plt>
   50144c:	e5163004 	ldr	r3, [r6, #-4]
   501450:	eaffffc4 	b	501368 <_ZN6Camera12updateAnglesEii+0x34>
   501454:	e59f0044 	ldr	r0, [pc, #68]	; 5014a0 <_ZN6Camera12updateAnglesEii+0x16c>
@@ -93,7 +93,7 @@
   501464:	e08f0000 	add	r0, pc, r0
   501468:	e08f2002 	add	r2, pc, r2
   50146c:	e08f3003 	add	r3, pc, r3
-  501470:	ebf9bfc2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  501470:	ebf9bfc2 	bl	371380 <__assert2@plt>
   501474:	e5163004 	ldr	r3, [r6, #-4]
   501478:	eaffffc8 	b	5013a0 <_ZN6Camera12updateAnglesEii+0x6c>
   50147c:	42c80000 	.word	0x42c80000

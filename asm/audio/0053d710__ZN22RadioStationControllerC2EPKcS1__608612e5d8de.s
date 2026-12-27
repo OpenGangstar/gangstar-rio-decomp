@@ -322,7 +322,7 @@
   53dbd4:	ebffdec3 	bl	5356e8 <_ZN10DataStream21ReadAndAllocateStringEv>
   53dbd8:	e5948010 	ldr	r8, [r4, #16]
   53dbdc:	e1a07000 	mov	r7, r0
-  53dbe0:	ebf8ca5f 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  53dbe0:	ebf8ca5f 	bl	370564 <strlen@plt>
   53dbe4:	e7983105 	ldr	r3, [r8, r5, lsl #2]
   53dbe8:	e243100c 	sub	r1, r3, #12	; 0xc
   53dbec:	e513200c 	ldr	r2, [r3, #-12]
@@ -348,7 +348,7 @@
   53dc3c:	0a00003e 	beq	53dd3c <_ZN22RadioStationControllerC2EPKcS1_+0x62c>
   53dc40:	e1a02006 	mov	r2, r6
   53dc44:	e1a01007 	mov	r1, r7
-  53dc48:	ebf8ccd9 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  53dc48:	ebf8ccd9 	bl	370fb4 <memcpy@plt>
   53dc4c:	eaffffd4 	b	53dba4 <_ZN22RadioStationControllerC2EPKcS1_+0x494>
   53dc50:	e0632007 	rsb	r2, r3, r7
   53dc54:	e1520006 	cmp	r2, r6
@@ -360,7 +360,7 @@
   53dc6c:	e1a01007 	mov	r1, r7
   53dc70:	e1a00003 	mov	r0, r3
   53dc74:	e1a02006 	mov	r2, r6
-  53dc78:	ebf8ca6c 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  53dc78:	ebf8ca6c 	bl	370630 <memmove@plt>
   53dc7c:	e798100a 	ldr	r1, [r8, sl]
   53dc80:	e241100c 	sub	r1, r1, #12	; 0xc
   53dc84:	e1a03001 	mov	r3, r1
@@ -373,7 +373,7 @@
   53dca0:	e1a01007 	mov	r1, r7
   53dca4:	e1a00003 	mov	r0, r3
   53dca8:	e1a02006 	mov	r2, r6
-  53dcac:	ebf8ccc0 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  53dcac:	ebf8ccc0 	bl	370fb4 <memcpy@plt>
   53dcb0:	e798100a 	ldr	r1, [r8, sl]
   53dcb4:	e241100c 	sub	r1, r1, #12	; 0xc
   53dcb8:	eafffff1 	b	53dc84 <_ZN22RadioStationControllerC2EPKcS1_+0x574>
@@ -442,7 +442,7 @@
   53ddb4:	e1a01005 	mov	r1, r5
   53ddb8:	ebf93970 	bl	38c380 <_Z10CustomFreePvi>
   53ddbc:	eafffeaa 	b	53d86c <_ZN22RadioStationControllerC2EPKcS1_+0x15c>
-  53ddc0:	ebf8cb19 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  53ddc0:	ebf8cb19 	bl	370a2c <__stack_chk_fail@plt>
   53ddc4:	00947d7c 	.word	0x00947d7c
   53ddc8:	00004038 	.word	0x00004038
   53ddcc:	00000af4 	.word	0x00000af4

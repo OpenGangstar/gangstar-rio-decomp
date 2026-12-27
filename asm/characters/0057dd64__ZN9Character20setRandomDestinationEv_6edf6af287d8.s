@@ -48,7 +48,7 @@
   57dde0:	0a000056 	beq	57df40 <_ZN9Character20setRandomDestinationEv+0x1dc>
   57dde4:	e3a03001 	mov	r3, #1	; 0x1
   57dde8:	e7dc5003 	ldrb	r5, [ip, r3]
-  57ddec:	ebf7cdbd 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  57ddec:	ebf7cdbd 	bl	3714e8 <lrand48@plt>
   57ddf0:	e1d820b2 	ldrh	r2, [r8, #2]
   57ddf4:	e797100a 	ldr	r1, [r7, sl]
   57ddf8:	e1a03285 	lsl	r3, r5, #5

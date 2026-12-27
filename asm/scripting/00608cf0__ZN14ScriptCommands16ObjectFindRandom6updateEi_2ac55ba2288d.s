@@ -111,7 +111,7 @@
   608e68:	ebff5755 	bl	5debc4 <_ZNK17GameObjectManager8GetAliasEPK11LevelObject>
   608e6c:	e5940030 	ldr	r0, [r4, #48]
   608e70:	e5951018 	ldr	r1, [r5, #24]
-  608e74:	ebf5a120 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  608e74:	ebf5a120 	bl	3712fc <strstr@plt>
   608e78:	e3500000 	cmp	r0, #0	; 0x0
   608e7c:	1affffde 	bne	608dfc <_ZN14ScriptCommands16ObjectFindRandom6updateEi+0x10c>
   608e80:	e1a0000a 	mov	r0, sl
@@ -123,11 +123,11 @@
   608e98:	e1a0000a 	mov	r0, sl
   608e9c:	ebff5748 	bl	5debc4 <_ZNK17GameObjectManager8GetAliasEPK11LevelObject>
   608ea0:	e5951018 	ldr	r1, [r5, #24]
-  608ea4:	ebf5a114 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  608ea4:	ebf5a114 	bl	3712fc <strstr@plt>
   608ea8:	e3500000 	cmp	r0, #0	; 0x0
   608eac:	1affffd2 	bne	608dfc <_ZN14ScriptCommands16ObjectFindRandom6updateEi+0x10c>
   608eb0:	eaffffaf 	b	608d74 <_ZN14ScriptCommands16ObjectFindRandom6updateEi+0x84>
-  608eb4:	ebf5a18b 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  608eb4:	ebf5a18b 	bl	3714e8 <lrand48@plt>
   608eb8:	e3a04001 	mov	r4, #1	; 0x1
   608ebc:	e1a08000 	mov	r8, r0
   608ec0:	e28d002c 	add	r0, sp, #44	; 0x2c

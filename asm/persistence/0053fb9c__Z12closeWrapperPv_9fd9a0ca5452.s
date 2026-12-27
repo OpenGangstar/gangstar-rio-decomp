@@ -30,7 +30,7 @@
   53fbd0:	e08f0000 	add	r0, pc, r0
   53fbd4:	e08f2002 	add	r2, pc, r2
   53fbd8:	e08f3003 	add	r3, pc, r3
-  53fbdc:	ebf8c5e7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  53fbdc:	ebf8c5e7 	bl	371380 <__assert2@plt>
   53fbe0:	e5943004 	ldr	r3, [r4, #4]
   53fbe4:	e1a00004 	mov	r0, r4
   53fbe8:	e2434001 	sub	r4, r3, #1	; 0x1

@@ -193,7 +193,7 @@
   4310c8:	e08f0000 	add	r0, pc, r0
   4310cc:	e08f2002 	add	r2, pc, r2
   4310d0:	e08f3003 	add	r3, pc, r3
-  4310d4:	ebfd00a9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4310d4:	ebfd00a9 	bl	371380 <__assert2@plt>
   4310d8:	e59d0020 	ldr	r0, [sp, #32]
   4310dc:	e5945040 	ldr	r5, [r4, #64]
   4310e0:	e3500000 	cmp	r0, #0	; 0x0
@@ -205,7 +205,7 @@
   4310f8:	e08f0000 	add	r0, pc, r0
   4310fc:	e08f2002 	add	r2, pc, r2
   431100:	e08f3003 	add	r3, pc, r3
-  431104:	ebfd009d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  431104:	ebfd009d 	bl	371380 <__assert2@plt>
   431108:	e59d0020 	ldr	r0, [sp, #32]
   43110c:	eaffffbe 	b	43100c <_ZN10GPSManagerC1Ev+0x204>
   431110:	e1a00005 	mov	r0, r5

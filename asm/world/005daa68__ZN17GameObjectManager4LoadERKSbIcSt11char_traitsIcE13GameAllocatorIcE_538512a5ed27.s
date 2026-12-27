@@ -122,7 +122,7 @@
   5dac0c:	e3a02002 	mov	r2, #2	; 0x2
   5dac10:	eb000c10 	bl	5ddc58 <_ZN17GameObjectManager3AddEP11LevelObjecti>
   5dac14:	eaffffd0 	b	5dab5c <_ZN17GameObjectManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xf4>
-  5dac18:	ebf65783 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5dac18:	ebf65783 	bl	370a2c <__stack_chk_fail@plt>
   5dac1c:	00004038 	.word	0x00004038
   5dac20:	008aaa24 	.word	0x008aaa24
   5dac24:	00001a84 	.word	0x00001a84

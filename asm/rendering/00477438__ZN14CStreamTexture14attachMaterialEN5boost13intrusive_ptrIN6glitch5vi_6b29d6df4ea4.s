@@ -94,7 +94,7 @@
   47756c:	e08f0000 	add	r0, pc, r0
   477570:	e08f2002 	add	r2, pc, r2
   477574:	e08f3003 	add	r3, pc, r3
-  477578:	ebfbe780 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  477578:	ebfbe780 	bl	371380 <__assert2@plt>
   47757c:	e5970000 	ldr	r0, [r7]
   477580:	eaffffc5 	b	47749c <_ZN14CStreamTexture14attachMaterialEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEh+0x64>
   477584:	008b2828 	.word	0x008b2828

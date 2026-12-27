@@ -194,7 +194,7 @@
   559f7c:	e1a0e00f 	mov	lr, pc
   559f80:	e593f038 	ldr	pc, [r3, #56]
   559f84:	e1a01008 	mov	r1, r8
-  559f88:	ebf85cdb 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  559f88:	ebf85cdb 	bl	3712fc <strstr@plt>
   559f8c:	e3500000 	cmp	r0, #0	; 0x0
   559f90:	0affffee 	beq	559f50 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x298>
   559f94:	e7943009 	ldr	r3, [r4, r9]
@@ -203,7 +203,7 @@
   559fa0:	1affffe7 	bne	559f44 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28c>
   559fa4:	e1a00003 	mov	r0, r3
   559fa8:	e58d3008 	str	r3, [sp, #8]
-  559fac:	ebf85bc1 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  559fac:	ebf85bc1 	bl	370eb8 <__cxa_guard_acquire@plt>
   559fb0:	e3500000 	cmp	r0, #0	; 0x0
   559fb4:	0affffe2 	beq	559f44 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28c>
   559fb8:	e794200a 	ldr	r2, [r4, sl]
@@ -212,13 +212,13 @@
   559fc4:	eb01db22 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   559fc8:	e59d3008 	ldr	r3, [sp, #8]
   559fcc:	e1a00003 	mov	r0, r3
-  559fd0:	ebf85c66 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  559fd0:	ebf85c66 	bl	371170 <__cxa_guard_release@plt>
   559fd4:	e59d3014 	ldr	r3, [sp, #20]
   559fd8:	e59d200c 	ldr	r2, [sp, #12]
   559fdc:	e7941003 	ldr	r1, [r4, r3]
   559fe0:	e1a00002 	mov	r0, r2
   559fe4:	e794200b 	ldr	r2, [r4, fp]
-  559fe8:	ebf85a8c 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  559fe8:	ebf85a8c 	bl	370a20 <__aeabi_atexit@plt>
   559fec:	eaffffd4 	b	559f44 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28c>
   559ff0:	00000000 	.word	0x00000000
   559ff4:	0092b79c 	.word	0x0092b79c
@@ -683,12 +683,12 @@
   55a720:	e1a00007 	mov	r0, r7
   55a724:	e1a0100b 	mov	r1, fp
   55a728:	e3a02004 	mov	r2, #4	; 0x4
-  55a72c:	ebf85978 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  55a72c:	ebf85978 	bl	370d14 <memcmp@plt>
   55a730:	e3500000 	cmp	r0, #0	; 0x0
   55a734:	0afffdc5 	beq	559e50 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x198>
   55a738:	eafffff2 	b	55a708 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xa50>
   55a73c:	e1a00008 	mov	r0, r8
-  55a740:	ebf859dc 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  55a740:	ebf859dc 	bl	370eb8 <__cxa_guard_acquire@plt>
   55a744:	e3500000 	cmp	r0, #0	; 0x0
   55a748:	0affffab 	beq	55a5fc <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x944>
   55a74c:	e51f7704 	ldr	r7, [pc, #-1796]	; 55a050 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x398>
@@ -696,19 +696,19 @@
   55a754:	e1a0000a 	mov	r0, sl
   55a758:	ebfc9bda 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   55a75c:	e1a00008 	mov	r0, r8
-  55a760:	ebf85a82 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  55a760:	ebf85a82 	bl	371170 <__cxa_guard_release@plt>
   55a764:	e51f3718 	ldr	r3, [pc, #-1816]	; 55a054 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x39c>
   55a768:	e1a0000a 	mov	r0, sl
   55a76c:	e7941003 	ldr	r1, [r4, r3]
   55a770:	e51f3720 	ldr	r3, [pc, #-1824]	; 55a058 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3a0>
   55a774:	e7942003 	ldr	r2, [r4, r3]
-  55a778:	ebf858a8 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  55a778:	ebf858a8 	bl	370a20 <__aeabi_atexit@plt>
   55a77c:	eaffff9f 	b	55a600 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x948>
   55a780:	e59d3034 	ldr	r3, [sp, #52]
   55a784:	e3a010a6 	mov	r1, #166	; 0xa6
   55a788:	e59d2030 	ldr	r2, [sp, #48]
   55a78c:	e59d002c 	ldr	r0, [sp, #44]
-  55a790:	ebf85afa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55a790:	ebf85afa 	bl	371380 <__assert2@plt>
   55a794:	e5953000 	ldr	r3, [r5]
   55a798:	eafffeb7 	b	55a27c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x5c4>
   55a79c:	e1a00005 	mov	r0, r5
@@ -721,7 +721,7 @@
   55a7b8:	e51f0764 	ldr	r0, [pc, #-1892]	; 55a05c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3a4>
   55a7bc:	e59d109c 	ldr	r1, [sp, #156]
   55a7c0:	e08f0000 	add	r0, pc, r0
-  55a7c4:	ebf8576f 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55a7c4:	ebf8576f 	bl	370588 <printf@plt>
   55a7c8:	e59d001c 	ldr	r0, [sp, #28]
   55a7cc:	eb095b62 	bl	7b155c <_ZN6glitch7collada16CColladaDatabaseD1Ev>
   55a7d0:	e59d409c 	ldr	r4, [sp, #156]
@@ -795,7 +795,7 @@
   55a8e0:	e08f0000 	add	r0, pc, r0
   55a8e4:	e08f2002 	add	r2, pc, r2
   55a8e8:	e08f3003 	add	r3, pc, r3
-  55a8ec:	ebf85aa3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55a8ec:	ebf85aa3 	bl	371380 <__assert2@plt>
   55a8f0:	e5951540 	ldr	r1, [r5, #1344]
   55a8f4:	eafffe91 	b	55a340 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x688>
   55a8f8:	e51f0890 	ldr	r0, [pc, #-2192]	; 55a070 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3b8>
@@ -805,7 +805,7 @@
   55a908:	e08f0000 	add	r0, pc, r0
   55a90c:	e08f2002 	add	r2, pc, r2
   55a910:	e08f3003 	add	r3, pc, r3
-  55a914:	ebf85a99 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55a914:	ebf85a99 	bl	371380 <__assert2@plt>
   55a918:	e5950540 	ldr	r0, [r5, #1344]
   55a91c:	eafffd79 	b	559f08 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x250>
   55a920:	e51f08ac 	ldr	r0, [pc, #-2220]	; 55a07c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3c4>
@@ -815,7 +815,7 @@
   55a930:	e08f0000 	add	r0, pc, r0
   55a934:	e08f2002 	add	r2, pc, r2
   55a938:	e08f3003 	add	r3, pc, r3
-  55a93c:	ebf85a8f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55a93c:	ebf85a8f 	bl	371380 <__assert2@plt>
   55a940:	e5951540 	ldr	r1, [r5, #1344]
   55a944:	eafffe1b 	b	55a1b8 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x500>
   55a948:	e5951540 	ldr	r1, [r5, #1344]
@@ -855,7 +855,7 @@
   55a9d0:	e08f0000 	add	r0, pc, r0
   55a9d4:	e08f2002 	add	r2, pc, r2
   55a9d8:	e08f3003 	add	r3, pc, r3
-  55a9dc:	ebf85a67 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55a9dc:	ebf85a67 	bl	371380 <__assert2@plt>
   55a9e0:	e5951540 	ldr	r1, [r5, #1344]
   55a9e4:	eafffed9 	b	55a550 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x898>
   55a9e8:	e51f0958 	ldr	r0, [pc, #-2392]	; 55a098 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3e0>
@@ -865,7 +865,7 @@
   55a9f8:	e08f0000 	add	r0, pc, r0
   55a9fc:	e08f2002 	add	r2, pc, r2
   55aa00:	e08f3003 	add	r3, pc, r3
-  55aa04:	ebf85a5d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55aa04:	ebf85a5d 	bl	371380 <__assert2@plt>
   55aa08:	e5950540 	ldr	r0, [r5, #1344]
   55aa0c:	eafffeb2 	b	55a4dc <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x824>
   55aa10:	e51f0974 	ldr	r0, [pc, #-2420]	; 55a0a4 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3ec>
@@ -875,7 +875,7 @@
   55aa20:	e08f0000 	add	r0, pc, r0
   55aa24:	e08f2002 	add	r2, pc, r2
   55aa28:	e08f3003 	add	r3, pc, r3
-  55aa2c:	ebf85a53 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55aa2c:	ebf85a53 	bl	371380 <__assert2@plt>
   55aa30:	e5959544 	ldr	r9, [r5, #1348]
   55aa34:	eafffe60 	b	55a3bc <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x704>
   55aa38:	e51f0990 	ldr	r0, [pc, #-2448]	; 55a0b0 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3f8>
@@ -885,7 +885,7 @@
   55aa48:	e08f0000 	add	r0, pc, r0
   55aa4c:	e08f2002 	add	r2, pc, r2
   55aa50:	e08f3003 	add	r3, pc, r3
-  55aa54:	ebf85a49 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55aa54:	ebf85a49 	bl	371380 <__assert2@plt>
   55aa58:	e5953544 	ldr	r3, [r5, #1348]
   55aa5c:	eafffe6e 	b	55a41c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x764>
   55aa60:	e51f09ac 	ldr	r0, [pc, #-2476]	; 55a0bc <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x404>
@@ -895,7 +895,7 @@
   55aa70:	e08f0000 	add	r0, pc, r0
   55aa74:	e08f2002 	add	r2, pc, r2
   55aa78:	e08f3003 	add	r3, pc, r3
-  55aa7c:	ebf85a3f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55aa7c:	ebf85a3f 	bl	371380 <__assert2@plt>
   55aa80:	e5959544 	ldr	r9, [r5, #1348]
   55aa84:	eafffe40 	b	55a38c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x6d4>
   55aa88:	e51f09c8 	ldr	r0, [pc, #-2504]	; 55a0c8 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x410>
@@ -905,7 +905,7 @@
   55aa98:	e08f0000 	add	r0, pc, r0
   55aa9c:	e08f2002 	add	r2, pc, r2
   55aaa0:	e08f3003 	add	r3, pc, r3
-  55aaa4:	ebf85a35 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55aaa4:	ebf85a35 	bl	371380 <__assert2@plt>
   55aaa8:	e5950540 	ldr	r0, [r5, #1344]
   55aaac:	eafffe79 	b	55a498 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x7e0>
   55aab0:	e51f19e4 	ldr	r1, [pc, #-2532]	; 55a0d4 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x41c>
@@ -961,7 +961,7 @@
   55ab78:	e08f0000 	add	r0, pc, r0
   55ab7c:	e08f2002 	add	r2, pc, r2
   55ab80:	e08f3003 	add	r3, pc, r3
-  55ab84:	ebf859fd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55ab84:	ebf859fd 	bl	371380 <__assert2@plt>
   55ab88:	e5973000 	ldr	r3, [r7]
   55ab8c:	eafffe5d 	b	55a508 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x850>
   55ab90:	e51f0ab0 	ldr	r0, [pc, #-2736]	; 55a0e8 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x430>
@@ -971,7 +971,7 @@
   55aba0:	e08f0000 	add	r0, pc, r0
   55aba4:	e08f2002 	add	r2, pc, r2
   55aba8:	e08f3003 	add	r3, pc, r3
-  55abac:	ebf859f3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55abac:	ebf859f3 	bl	371380 <__assert2@plt>
   55abb0:	e5950540 	ldr	r0, [r5, #1344]
   55abb4:	eaffff32 	b	55a884 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xbcc>
   55abb8:	e51f0acc 	ldr	r0, [pc, #-2764]	; 55a0f4 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x43c>
@@ -981,7 +981,7 @@
   55abc8:	e08f0000 	add	r0, pc, r0
   55abcc:	e08f2002 	add	r2, pc, r2
   55abd0:	e08f3003 	add	r3, pc, r3
-  55abd4:	ebf859e9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55abd4:	ebf859e9 	bl	371380 <__assert2@plt>
   55abd8:	e5956540 	ldr	r6, [r5, #1344]
   55abdc:	eaffff1b 	b	55a850 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xb98>
   55abe0:	e51f0ae8 	ldr	r0, [pc, #-2792]	; 55a100 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x448>
@@ -991,7 +991,7 @@
   55abf0:	e08f0000 	add	r0, pc, r0
   55abf4:	e08f2002 	add	r2, pc, r2
   55abf8:	e08f3003 	add	r3, pc, r3
-  55abfc:	ebf859df 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55abfc:	ebf859df 	bl	371380 <__assert2@plt>
   55ac00:	e595a540 	ldr	sl, [r5, #1344]
   55ac04:	eaffff02 	b	55a814 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xb5c>
   55ac08:	e51f0b04 	ldr	r0, [pc, #-2820]	; 55a10c <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x454>
@@ -1001,7 +1001,7 @@
   55ac18:	e08f0000 	add	r0, pc, r0
   55ac1c:	e08f2002 	add	r2, pc, r2
   55ac20:	e08f3003 	add	r3, pc, r3
-  55ac24:	ebf859d5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55ac24:	ebf859d5 	bl	371380 <__assert2@plt>
   55ac28:	e5951540 	ldr	r1, [r5, #1344]
   55ac2c:	eaffff58 	b	55a994 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xcdc>
   55ac30:	e51f0b20 	ldr	r0, [pc, #-2848]	; 55a118 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x460>
@@ -1011,7 +1011,7 @@
   55ac40:	e08f0000 	add	r0, pc, r0
   55ac44:	e08f2002 	add	r2, pc, r2
   55ac48:	e08f3003 	add	r3, pc, r3
-  55ac4c:	ebf859cb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  55ac4c:	ebf859cb 	bl	371380 <__assert2@plt>
   55ac50:	e5951540 	ldr	r1, [r5, #1344]
   55ac54:	eaffff3e 	b	55a954 <_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xc9c>
   55ac58:	e2870008 	add	r0, r7, #8	; 0x8

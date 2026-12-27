@@ -226,7 +226,7 @@
   5b82f4:	e1570006 	cmp	r7, r6
   5b82f8:	31a02007 	movcc	r2, r7
   5b82fc:	21a02006 	movcs	r2, r6
-  5b8300:	ebf6e283 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b8300:	ebf6e283 	bl	370d14 <memcmp@plt>
   5b8304:	e3500000 	cmp	r0, #0	; 0x0
   5b8308:	00670006 	rsbeq	r0, r7, r6
   5b830c:	e3500000 	cmp	r0, #0	; 0x0
@@ -248,7 +248,7 @@
   5b834c:	e1570006 	cmp	r7, r6
   5b8350:	31a02007 	movcc	r2, r7
   5b8354:	21a02006 	movcs	r2, r6
-  5b8358:	ebf6e26d 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b8358:	ebf6e26d 	bl	370d14 <memcmp@plt>
   5b835c:	e3500000 	cmp	r0, #0	; 0x0
   5b8360:	00670006 	rsbeq	r0, r7, r6
   5b8364:	e3500000 	cmp	r0, #0	; 0x0
@@ -368,7 +368,7 @@
   5b852c:	31a0300a 	movcc	r3, sl
   5b8530:	e58d3004 	str	r3, [sp, #4]
   5b8534:	e1a02003 	mov	r2, r3
-  5b8538:	ebf6e1f5 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b8538:	ebf6e1f5 	bl	370d14 <memcmp@plt>
   5b853c:	e59d3004 	ldr	r3, [sp, #4]
   5b8540:	e3500000 	cmp	r0, #0	; 0x0
   5b8544:	059dc064 	ldreq	ip, [sp, #100]
@@ -378,7 +378,7 @@
   5b8554:	e1a01006 	mov	r1, r6
   5b8558:	e1a00007 	mov	r0, r7
   5b855c:	e1a02003 	mov	r2, r3
-  5b8560:	ebf6e1eb 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b8560:	ebf6e1eb 	bl	370d14 <memcmp@plt>
   5b8564:	e3500000 	cmp	r0, #0	; 0x0
   5b8568:	059d1064 	ldreq	r1, [sp, #100]
   5b856c:	0061000a 	rsbeq	r0, r1, sl
@@ -414,7 +414,7 @@
   5b85e4:	e1570006 	cmp	r7, r6
   5b85e8:	31a02007 	movcc	r2, r7
   5b85ec:	21a02006 	movcs	r2, r6
-  5b85f0:	ebf6e1c7 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b85f0:	ebf6e1c7 	bl	370d14 <memcmp@plt>
   5b85f4:	e3500000 	cmp	r0, #0	; 0x0
   5b85f8:	00670006 	rsbeq	r0, r7, r6
   5b85fc:	e3500000 	cmp	r0, #0	; 0x0
@@ -478,7 +478,7 @@
   5b86e4:	e1570006 	cmp	r7, r6
   5b86e8:	31a02007 	movcc	r2, r7
   5b86ec:	21a02006 	movcs	r2, r6
-  5b86f0:	ebf6e187 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b86f0:	ebf6e187 	bl	370d14 <memcmp@plt>
   5b86f4:	e3500000 	cmp	r0, #0	; 0x0
   5b86f8:	00670006 	rsbeq	r0, r7, r6
   5b86fc:	e3500000 	cmp	r0, #0	; 0x0
@@ -501,7 +501,7 @@
   5b8740:	e1570005 	cmp	r7, r5
   5b8744:	31a02007 	movcc	r2, r7
   5b8748:	21a02005 	movcs	r2, r5
-  5b874c:	ebf6e170 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5b874c:	ebf6e170 	bl	370d14 <memcmp@plt>
   5b8750:	e3500000 	cmp	r0, #0	; 0x0
   5b8754:	00670005 	rsbeq	r0, r7, r5
   5b8758:	e3500000 	cmp	r0, #0	; 0x0
@@ -634,7 +634,7 @@
   5b8954:	e1a05000 	mov	r5, r0
   5b8958:	e59d0148 	ldr	r0, [sp, #328]
   5b895c:	eaffff2e 	b	5b861c <_Z25LoadRescaleForIPhone5Datav+0x66c>
-  5b8960:	ebf6e031 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b8960:	ebf6e031 	bl	370a2c <__stack_chk_fail@plt>
   5b8964:	e2860008 	add	r0, r6, #8	; 0x8
   5b8968:	e3e01000 	mvn	r1, #0	; 0x0
   5b896c:	eb1b2d5b 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

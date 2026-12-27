@@ -21,74 +21,74 @@
   55e548:	e24dd01c 	sub	sp, sp, #28	; 0x1c
   55e54c:	e59f65ac 	ldr	r6, [pc, #1452]	; 55eb00 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5c8>
   55e550:	e08f1001 	add	r1, pc, r1
-  55e554:	ebf84b68 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e554:	ebf84b68 	bl	3712fc <strstr@plt>
   55e558:	e08f6006 	add	r6, pc, r6
   55e55c:	e1540000 	cmp	r4, r0
   55e560:	0a000056 	beq	55e6c0 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x188>
   55e564:	e59f1598 	ldr	r1, [pc, #1432]	; 55eb04 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5cc>
   55e568:	e1a00004 	mov	r0, r4
   55e56c:	e08f1001 	add	r1, pc, r1
-  55e570:	ebf84b61 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e570:	ebf84b61 	bl	3712fc <strstr@plt>
   55e574:	e1500004 	cmp	r0, r4
   55e578:	0a0000ff 	beq	55e97c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x444>
   55e57c:	e59f1584 	ldr	r1, [pc, #1412]	; 55eb08 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5d0>
   55e580:	e1a00004 	mov	r0, r4
   55e584:	e08f1001 	add	r1, pc, r1
-  55e588:	ebf84b5b 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e588:	ebf84b5b 	bl	3712fc <strstr@plt>
   55e58c:	e1500004 	cmp	r0, r4
   55e590:	0a000101 	beq	55e99c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x464>
   55e594:	e59f1570 	ldr	r1, [pc, #1392]	; 55eb0c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5d4>
   55e598:	e1a00004 	mov	r0, r4
   55e59c:	e08f1001 	add	r1, pc, r1
-  55e5a0:	ebf84b55 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e5a0:	ebf84b55 	bl	3712fc <strstr@plt>
   55e5a4:	e1500004 	cmp	r0, r4
   55e5a8:	0a000103 	beq	55e9bc <_ZN11TrackingLog19TrackingLogCallbackEPc+0x484>
   55e5ac:	e59f155c 	ldr	r1, [pc, #1372]	; 55eb10 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5d8>
   55e5b0:	e1a00004 	mov	r0, r4
   55e5b4:	e08f1001 	add	r1, pc, r1
-  55e5b8:	ebf84b4f 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e5b8:	ebf84b4f 	bl	3712fc <strstr@plt>
   55e5bc:	e1500004 	cmp	r0, r4
   55e5c0:	0a000105 	beq	55e9dc <_ZN11TrackingLog19TrackingLogCallbackEPc+0x4a4>
   55e5c4:	e59f1548 	ldr	r1, [pc, #1352]	; 55eb14 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5dc>
   55e5c8:	e1a00004 	mov	r0, r4
   55e5cc:	e08f1001 	add	r1, pc, r1
-  55e5d0:	ebf84b49 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e5d0:	ebf84b49 	bl	3712fc <strstr@plt>
   55e5d4:	e1500004 	cmp	r0, r4
   55e5d8:	0a000107 	beq	55e9fc <_ZN11TrackingLog19TrackingLogCallbackEPc+0x4c4>
   55e5dc:	e59f1534 	ldr	r1, [pc, #1332]	; 55eb18 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5e0>
   55e5e0:	e1a00004 	mov	r0, r4
   55e5e4:	e08f1001 	add	r1, pc, r1
-  55e5e8:	ebf84b43 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e5e8:	ebf84b43 	bl	3712fc <strstr@plt>
   55e5ec:	e1500004 	cmp	r0, r4
   55e5f0:	0a000109 	beq	55ea1c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x4e4>
   55e5f4:	e59f1520 	ldr	r1, [pc, #1312]	; 55eb1c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5e4>
   55e5f8:	e1a00004 	mov	r0, r4
   55e5fc:	e08f1001 	add	r1, pc, r1
-  55e600:	ebf84b3d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e600:	ebf84b3d 	bl	3712fc <strstr@plt>
   55e604:	e1500004 	cmp	r0, r4
   55e608:	0a00010b 	beq	55ea3c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x504>
   55e60c:	e59f150c 	ldr	r1, [pc, #1292]	; 55eb20 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5e8>
   55e610:	e1a00004 	mov	r0, r4
   55e614:	e08f1001 	add	r1, pc, r1
-  55e618:	ebf84b37 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e618:	ebf84b37 	bl	3712fc <strstr@plt>
   55e61c:	e1500004 	cmp	r0, r4
   55e620:	0a00010d 	beq	55ea5c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x524>
   55e624:	e59f14f8 	ldr	r1, [pc, #1272]	; 55eb24 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5ec>
   55e628:	e1a00004 	mov	r0, r4
   55e62c:	e08f1001 	add	r1, pc, r1
-  55e630:	ebf84b31 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e630:	ebf84b31 	bl	3712fc <strstr@plt>
   55e634:	e1500004 	cmp	r0, r4
   55e638:	0a00010f 	beq	55ea7c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x544>
   55e63c:	e59f14e4 	ldr	r1, [pc, #1252]	; 55eb28 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5f0>
   55e640:	e1a00004 	mov	r0, r4
   55e644:	e08f1001 	add	r1, pc, r1
-  55e648:	ebf84b2b 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e648:	ebf84b2b 	bl	3712fc <strstr@plt>
   55e64c:	e1540000 	cmp	r4, r0
   55e650:	0a000111 	beq	55ea9c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x564>
   55e654:	e59f14d0 	ldr	r1, [pc, #1232]	; 55eb2c <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5f4>
   55e658:	e1a00004 	mov	r0, r4
   55e65c:	e08f1001 	add	r1, pc, r1
-  55e660:	ebf84b25 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  55e660:	ebf84b25 	bl	3712fc <strstr@plt>
   55e664:	e1540000 	cmp	r4, r0
   55e668:	0a00000c 	beq	55e6a0 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x168>
   55e66c:	e59f34bc 	ldr	r3, [pc, #1212]	; 55eb30 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5f8>
@@ -110,7 +110,7 @@
   55e6ac:	e59f8480 	ldr	r8, [pc, #1152]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e6b0:	e7960003 	ldr	r0, [r6, r3]
   55e6b4:	e08f1001 	add	r1, pc, r1
-  55e6b8:	ebf84ad3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55e6b8:	ebf84ad3 	bl	37120c <sprintf@plt>
   55e6bc:	eafffff1 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55e6c0:	e59f846c 	ldr	r8, [pc, #1132]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e6c4:	e7963008 	ldr	r3, [r6, r8]
@@ -284,7 +284,7 @@
   55e964:	e28b100c 	add	r1, fp, #12	; 0xc
   55e968:	0a000053 	beq	55eabc <_ZN11TrackingLog19TrackingLogCallbackEPc+0x584>
   55e96c:	e1a0000a 	mov	r0, sl
-  55e970:	ebf8498f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55e970:	ebf8498f 	bl	370fb4 <memcpy@plt>
   55e974:	e518300c 	ldr	r3, [r8, #-12]
   55e978:	eaffffe1 	b	55e904 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x3cc>
   55e97c:	e59f31b4 	ldr	r3, [pc, #436]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
@@ -293,7 +293,7 @@
   55e988:	e59f81a4 	ldr	r8, [pc, #420]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e98c:	e7960003 	ldr	r0, [r6, r3]
   55e990:	e08f1001 	add	r1, pc, r1
-  55e994:	ebf84a1c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55e994:	ebf84a1c 	bl	37120c <sprintf@plt>
   55e998:	eaffff3a 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55e99c:	e59f3194 	ldr	r3, [pc, #404]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55e9a0:	e1a02000 	mov	r2, r0
@@ -301,7 +301,7 @@
   55e9a8:	e59f8184 	ldr	r8, [pc, #388]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e9ac:	e7960003 	ldr	r0, [r6, r3]
   55e9b0:	e08f1001 	add	r1, pc, r1
-  55e9b4:	ebf84a14 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55e9b4:	ebf84a14 	bl	37120c <sprintf@plt>
   55e9b8:	eaffff32 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55e9bc:	e59f3174 	ldr	r3, [pc, #372]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55e9c0:	e1a02000 	mov	r2, r0
@@ -309,7 +309,7 @@
   55e9c8:	e59f8164 	ldr	r8, [pc, #356]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e9cc:	e7960003 	ldr	r0, [r6, r3]
   55e9d0:	e08f1001 	add	r1, pc, r1
-  55e9d4:	ebf84a0c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55e9d4:	ebf84a0c 	bl	37120c <sprintf@plt>
   55e9d8:	eaffff2a 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55e9dc:	e59f3154 	ldr	r3, [pc, #340]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55e9e0:	e1a02000 	mov	r2, r0
@@ -317,7 +317,7 @@
   55e9e8:	e59f8144 	ldr	r8, [pc, #324]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55e9ec:	e7960003 	ldr	r0, [r6, r3]
   55e9f0:	e08f1001 	add	r1, pc, r1
-  55e9f4:	ebf84a04 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55e9f4:	ebf84a04 	bl	37120c <sprintf@plt>
   55e9f8:	eaffff22 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55e9fc:	e59f3134 	ldr	r3, [pc, #308]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55ea00:	e1a02000 	mov	r2, r0
@@ -325,7 +325,7 @@
   55ea08:	e59f8124 	ldr	r8, [pc, #292]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55ea0c:	e7960003 	ldr	r0, [r6, r3]
   55ea10:	e08f1001 	add	r1, pc, r1
-  55ea14:	ebf849fc 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55ea14:	ebf849fc 	bl	37120c <sprintf@plt>
   55ea18:	eaffff1a 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55ea1c:	e59f3114 	ldr	r3, [pc, #276]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55ea20:	e1a02000 	mov	r2, r0
@@ -333,7 +333,7 @@
   55ea28:	e59f8104 	ldr	r8, [pc, #260]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55ea2c:	e7960003 	ldr	r0, [r6, r3]
   55ea30:	e08f1001 	add	r1, pc, r1
-  55ea34:	ebf849f4 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55ea34:	ebf849f4 	bl	37120c <sprintf@plt>
   55ea38:	eaffff12 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55ea3c:	e59f30f4 	ldr	r3, [pc, #244]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55ea40:	e1a02000 	mov	r2, r0
@@ -341,7 +341,7 @@
   55ea48:	e59f80e4 	ldr	r8, [pc, #228]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55ea4c:	e7960003 	ldr	r0, [r6, r3]
   55ea50:	e08f1001 	add	r1, pc, r1
-  55ea54:	ebf849ec 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55ea54:	ebf849ec 	bl	37120c <sprintf@plt>
   55ea58:	eaffff0a 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55ea5c:	e59f30d4 	ldr	r3, [pc, #212]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55ea60:	e1a02000 	mov	r2, r0
@@ -349,7 +349,7 @@
   55ea68:	e59f80c4 	ldr	r8, [pc, #196]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55ea6c:	e7960003 	ldr	r0, [r6, r3]
   55ea70:	e08f1001 	add	r1, pc, r1
-  55ea74:	ebf849e4 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55ea74:	ebf849e4 	bl	37120c <sprintf@plt>
   55ea78:	eaffff02 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55ea7c:	e59f30b4 	ldr	r3, [pc, #180]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55ea80:	e1a02000 	mov	r2, r0
@@ -357,7 +357,7 @@
   55ea88:	e59f80a4 	ldr	r8, [pc, #164]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55ea8c:	e7960003 	ldr	r0, [r6, r3]
   55ea90:	e08f1001 	add	r1, pc, r1
-  55ea94:	ebf849dc 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55ea94:	ebf849dc 	bl	37120c <sprintf@plt>
   55ea98:	eafffefa 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55ea9c:	e59f3094 	ldr	r3, [pc, #148]	; 55eb38 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x600>
   55eaa0:	e1a02004 	mov	r2, r4
@@ -365,7 +365,7 @@
   55eaa8:	e59f8084 	ldr	r8, [pc, #132]	; 55eb34 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x5fc>
   55eaac:	e7960003 	ldr	r0, [r6, r3]
   55eab0:	e08f1001 	add	r1, pc, r1
-  55eab4:	ebf849d4 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  55eab4:	ebf849d4 	bl	37120c <sprintf@plt>
   55eab8:	eafffef2 	b	55e688 <_ZN11TrackingLog19TrackingLogCallbackEPc+0x150>
   55eabc:	e5db300c 	ldrb	r3, [fp, #12]
   55eac0:	e5c0300c 	strb	r3, [r0, #12]

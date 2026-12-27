@@ -66,7 +66,7 @@
   62a900:	e3130001 	tst	r3, #1	; 0x1
   62a904:	1affffe0 	bne	62a88c <_ZN7Vehicle13onCameraEnterEv+0x50>
   62a908:	e1a00007 	mov	r0, r7
-  62a90c:	ebf51969 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62a90c:	ebf51969 	bl	370eb8 <__cxa_guard_acquire@plt>
   62a910:	e3500000 	cmp	r0, #0	; 0x0
   62a914:	0affffdc 	beq	62a88c <_ZN7Vehicle13onCameraEnterEv+0x50>
   62a918:	e59f50bc 	ldr	r5, [pc, #188]	; 62a9dc <_ZN7Vehicle13onCameraEnterEv+0x1a0>
@@ -74,16 +74,16 @@
   62a920:	e1a00008 	mov	r0, r8
   62a924:	ebf7d673 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   62a928:	e1a00007 	mov	r0, r7
-  62a92c:	ebf51a0f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62a92c:	ebf51a0f 	bl	371170 <__cxa_guard_release@plt>
   62a930:	e59f30b0 	ldr	r3, [pc, #176]	; 62a9e8 <_ZN7Vehicle13onCameraEnterEv+0x1ac>
   62a934:	e1a00008 	mov	r0, r8
   62a938:	e7941003 	ldr	r1, [r4, r3]
   62a93c:	e59f30a8 	ldr	r3, [pc, #168]	; 62a9ec <_ZN7Vehicle13onCameraEnterEv+0x1b0>
   62a940:	e7942003 	ldr	r2, [r4, r3]
-  62a944:	ebf51835 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62a944:	ebf51835 	bl	370a20 <__aeabi_atexit@plt>
   62a948:	eaffffd0 	b	62a890 <_ZN7Vehicle13onCameraEnterEv+0x54>
   62a94c:	e1a00008 	mov	r0, r8
-  62a950:	ebf51958 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62a950:	ebf51958 	bl	370eb8 <__cxa_guard_acquire@plt>
   62a954:	e3500000 	cmp	r0, #0	; 0x0
   62a958:	0affffd3 	beq	62a8ac <_ZN7Vehicle13onCameraEnterEv+0x70>
   62a95c:	e59f7080 	ldr	r7, [pc, #128]	; 62a9e4 <_ZN7Vehicle13onCameraEnterEv+0x1a8>
@@ -91,29 +91,29 @@
   62a964:	e1a0000a 	mov	r0, sl
   62a968:	ebfc9a1c 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   62a96c:	e1a00008 	mov	r0, r8
-  62a970:	ebf519fe 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62a970:	ebf519fe 	bl	371170 <__cxa_guard_release@plt>
   62a974:	e59f3074 	ldr	r3, [pc, #116]	; 62a9f0 <_ZN7Vehicle13onCameraEnterEv+0x1b4>
   62a978:	e1a0000a 	mov	r0, sl
   62a97c:	e7941003 	ldr	r1, [r4, r3]
   62a980:	e59f3064 	ldr	r3, [pc, #100]	; 62a9ec <_ZN7Vehicle13onCameraEnterEv+0x1b0>
   62a984:	e7942003 	ldr	r2, [r4, r3]
-  62a988:	ebf51824 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62a988:	ebf51824 	bl	370a20 <__aeabi_atexit@plt>
   62a98c:	eaffffc7 	b	62a8b0 <_ZN7Vehicle13onCameraEnterEv+0x74>
   62a990:	e1a00006 	mov	r0, r6
-  62a994:	ebf51947 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62a994:	ebf51947 	bl	370eb8 <__cxa_guard_acquire@plt>
   62a998:	e3500000 	cmp	r0, #0	; 0x0
   62a99c:	0affffcb 	beq	62a8d0 <_ZN7Vehicle13onCameraEnterEv+0x94>
   62a9a0:	e7947005 	ldr	r7, [r4, r5]
   62a9a4:	e1a00007 	mov	r0, r7
   62a9a8:	ebf7d652 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   62a9ac:	e1a00006 	mov	r0, r6
-  62a9b0:	ebf519ee 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62a9b0:	ebf519ee 	bl	371170 <__cxa_guard_release@plt>
   62a9b4:	e59f302c 	ldr	r3, [pc, #44]	; 62a9e8 <_ZN7Vehicle13onCameraEnterEv+0x1ac>
   62a9b8:	e1a00007 	mov	r0, r7
   62a9bc:	e7941003 	ldr	r1, [r4, r3]
   62a9c0:	e59f3024 	ldr	r3, [pc, #36]	; 62a9ec <_ZN7Vehicle13onCameraEnterEv+0x1b0>
   62a9c4:	e7942003 	ldr	r2, [r4, r3]
-  62a9c8:	ebf51814 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62a9c8:	ebf51814 	bl	370a20 <__aeabi_atexit@plt>
   62a9cc:	eaffffbf 	b	62a8d0 <_ZN7Vehicle13onCameraEnterEv+0x94>
   62a9d0:	0085ac58 	.word	0x0085ac58
   62a9d4:	000005b8 	.word	0x000005b8

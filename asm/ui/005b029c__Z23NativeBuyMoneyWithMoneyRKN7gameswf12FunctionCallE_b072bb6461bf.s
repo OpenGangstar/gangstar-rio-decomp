@@ -120,7 +120,7 @@
   5b0438:	eb119e35 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   5b043c:	e2504000 	subs	r4, r0, #0	; 0x0
   5b0440:	0affffa1 	beq	5b02cc <_Z23NativeBuyMoneyWithMoneyRKN7gameswf12FunctionCallE+0x30>
-  5b0444:	ebf70046 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5b0444:	ebf70046 	bl	370564 <strlen@plt>
   5b0448:	e0841000 	add	r1, r4, r0
   5b044c:	eaffffa0 	b	5b02d4 <_Z23NativeBuyMoneyWithMoneyRKN7gameswf12FunctionCallE+0x38>
   5b0450:	ebf7816d 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>

@@ -129,7 +129,7 @@
   5c4dd0:	e1a01007 	mov	r1, r7
   5c4dd4:	ebf71d69 	bl	38c380 <_Z10CustomFreePvi>
   5c4dd8:	eaffffe1 	b	5c4d64 <_ZN17RespectShopLayout25inAppShopDisplayedMessageEii+0x154>
-  5c4ddc:	ebf6af12 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c4ddc:	ebf6af12 	bl	370a2c <__stack_chk_fail@plt>
   5c4de0:	e2870008 	add	r0, r7, #8	; 0x8
   5c4de4:	e3e01000 	mvn	r1, #0	; 0x0
   5c4de8:	eb1afc3c 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

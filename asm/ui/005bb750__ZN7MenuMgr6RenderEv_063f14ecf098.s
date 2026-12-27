@@ -73,7 +73,7 @@
   5bb830:	e28dd008 	add	sp, sp, #8	; 0x8
   5bb834:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   5bb838:	e1a00006 	mov	r0, r6
-  5bb83c:	ebf6d59d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5bb83c:	ebf6d59d 	bl	370eb8 <__cxa_guard_acquire@plt>
   5bb840:	e3500000 	cmp	r0, #0	; 0x0
   5bb844:	0affffdf 	beq	5bb7c8 <_ZN7MenuMgr6RenderEv+0x78>
   5bb848:	e59f3028 	ldr	r3, [pc, #40]	; 5bb878 <_ZN7MenuMgr6RenderEv+0x128>
@@ -81,7 +81,7 @@
   5bb850:	e1a00006 	mov	r0, r6
   5bb854:	e08f3003 	add	r3, pc, r3
   5bb858:	edc37a00 	fsts	s15, [r3]
-  5bb85c:	ebf6d643 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5bb85c:	ebf6d643 	bl	371170 <__cxa_guard_release@plt>
   5bb860:	eaffffd8 	b	5bb7c8 <_ZN7MenuMgr6RenderEv+0x78>
   5bb864:	3faaaaab 	.word	0x3faaaaab
   5bb868:	008c9d38 	.word	0x008c9d38

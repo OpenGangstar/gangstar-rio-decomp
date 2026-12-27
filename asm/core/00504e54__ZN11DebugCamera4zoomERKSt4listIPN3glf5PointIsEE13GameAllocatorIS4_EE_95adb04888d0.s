@@ -36,7 +36,7 @@
   504ea0:	eef1fa10 	fmstat
   504ea4:	0a000002 	beq	504eb4 <_ZN11DebugCamera4zoomERKSt4listIPN3glf5PointIsEE13GameAllocatorIS4_EE+0x60>
   504ea8:	ec510b16 	vmov	r0, r1, d6
-  504eac:	ebf9ae8d 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  504eac:	ebf9ae8d 	bl	3708e8 <sqrt@plt>
   504eb0:	ec410b17 	vmov	d7, r0, r1
   504eb4:	eefd6bc7 	ftosizd	s13, d7
   504eb8:	e5942060 	ldr	r2, [r4, #96]

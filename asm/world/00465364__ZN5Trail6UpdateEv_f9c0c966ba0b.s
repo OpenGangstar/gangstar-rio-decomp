@@ -120,7 +120,7 @@
   465500:	e08f0000 	add	r0, pc, r0
   465504:	e08f2002 	add	r2, pc, r2
   465508:	e08f3003 	add	r3, pc, r3
-  46550c:	ebfc2f9b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46550c:	ebfc2f9b 	bl	371380 <__assert2@plt>
   465510:	e5943054 	ldr	r3, [r4, #84]
   465514:	eaffffc0 	b	46541c <_ZN5Trail6UpdateEv+0xb8>
   465518:	e594502c 	ldr	r5, [r4, #44]
@@ -137,7 +137,7 @@
   465544:	e08f0000 	add	r0, pc, r0
   465548:	e08f2002 	add	r2, pc, r2
   46554c:	e08f3003 	add	r3, pc, r3
-  465550:	ebfc2f8a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  465550:	ebfc2f8a 	bl	371380 <__assert2@plt>
   465554:	e5943050 	ldr	r3, [r4, #80]
   465558:	eaffffb9 	b	465444 <_ZN5Trail6UpdateEv+0xe0>
   46555c:	008c4894 	.word	0x008c4894

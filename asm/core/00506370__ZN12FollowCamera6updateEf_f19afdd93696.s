@@ -99,7 +99,7 @@
   5064b8:	4ef07a47 	fcpysmi	s15, s14
   5064bc:	eeb75ae7 	fcvtds	d5, s15
   5064c0:	ec510b15 	vmov	r0, r1, d5
-  5064c4:	ebf9aaa2 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  5064c4:	ebf9aaa2 	bl	370f54 <acos@plt>
   5064c8:	edd47a17 	flds	s15, [r4, #92]
   5064cc:	eef57ac0 	fcmpezs	s15
   5064d0:	ed9f7b6c 	vldr	d7, [pc, #432]	; 506688 <_ZN12FollowCamera6updateEf+0x318>
@@ -142,7 +142,7 @@
   506564:	e28d60bc 	add	r6, sp, #188	; 0xbc
   506568:	ed9f8a4f 	flds	s16, [pc, #316]
   50656c:	ec510b15 	vmov	r0, r1, d5
-  506570:	ebf9aa77 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  506570:	ebf9aa77 	bl	370f54 <acos@plt>
   506574:	ed9f7a4c 	flds	s14, [pc, #304]
   506578:	eddd6a1e 	flds	s13, [sp, #120]
   50657c:	eddd7a1d 	flds	s15, [sp, #116]
@@ -277,7 +277,7 @@
   506780:	eef1fa10 	fmstat
   506784:	0a000002 	beq	506794 <_ZN12FollowCamera6updateEf+0x424>
   506788:	ec510b16 	vmov	r0, r1, d6
-  50678c:	ebf9a855 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  50678c:	ebf9a855 	bl	3708e8 <sqrt@plt>
   506790:	ec410b17 	vmov	d7, r0, r1
   506794:	eeb78bc7 	fcvtsd	s16, d7
   506798:	e28d0068 	add	r0, sp, #104	; 0x68

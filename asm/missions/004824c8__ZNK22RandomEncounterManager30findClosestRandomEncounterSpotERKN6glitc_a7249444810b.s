@@ -66,7 +66,7 @@
   48258c:	e0645005 	rsb	r5, r4, r5
   482590:	e1b05145 	asrs	r5, r5, #2
   482594:	0a000006 	beq	4825b4 <_ZNK22RandomEncounterManager30findClosestRandomEncounterSpotERKN6glitch4core8vector3dIfEE+0xec>
-  482598:	ebfbbbd2 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  482598:	ebfbbbd2 	bl	3714e8 <lrand48@plt>
   48259c:	e59d4010 	ldr	r4, [sp, #16]
   4825a0:	e59d1014 	ldr	r1, [sp, #20]
   4825a4:	e0641001 	rsb	r1, r4, r1

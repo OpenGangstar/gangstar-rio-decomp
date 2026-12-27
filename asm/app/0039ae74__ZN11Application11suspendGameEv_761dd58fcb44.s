@@ -658,13 +658,13 @@
   39b878:	e08f1001 	add	r1, pc, r1
   39b87c:	e590a004 	ldr	sl, [r0, #4]
   39b880:	e1a0000a 	mov	r0, sl
-  39b884:	ebff546b 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39b884:	ebff546b 	bl	370a38 <strcmp@plt>
   39b888:	e1500008 	cmp	r0, r8
   39b88c:	0a0000b5 	beq	39bb68 <_ZN11Application11suspendGameEv+0xcf4>
   39b890:	e59f1484 	ldr	r1, [pc, #1156]	; 39bd1c <_ZN11Application11suspendGameEv+0xea8>
   39b894:	e1a0000a 	mov	r0, sl
   39b898:	e08f1001 	add	r1, pc, r1
-  39b89c:	ebff5465 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39b89c:	ebff5465 	bl	370a38 <strcmp@plt>
   39b8a0:	e1500008 	cmp	r0, r8
   39b8a4:	0a0000af 	beq	39bb68 <_ZN11Application11suspendGameEv+0xcf4>
   39b8a8:	e59d3300 	ldr	r3, [sp, #768]
@@ -802,7 +802,7 @@
   39bab8:	e59da2f8 	ldr	sl, [sp, #760]
   39babc:	e2888008 	add	r8, r8, #8	; 0x8
   39bac0:	e1a0000a 	mov	r0, sl
-  39bac4:	ebff52a6 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39bac4:	ebff52a6 	bl	370564 <strlen@plt>
   39bac8:	e1a0100a 	mov	r1, sl
   39bacc:	e1a02000 	mov	r2, r0
   39bad0:	e1a00008 	mov	r0, r8

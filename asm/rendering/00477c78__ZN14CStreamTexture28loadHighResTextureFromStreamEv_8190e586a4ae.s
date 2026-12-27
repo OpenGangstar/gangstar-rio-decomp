@@ -76,7 +76,7 @@
   477d64:	e59f13a8 	ldr	r1, [pc, #936]	; 478114 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x49c>
   477d68:	e1a00006 	mov	r0, r6
   477d6c:	e08f1001 	add	r1, pc, r1
-  477d70:	ebfbe561 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  477d70:	ebfbe561 	bl	3712fc <strstr@plt>
   477d74:	e3500000 	cmp	r0, #0	; 0x0
   477d78:	0a00005b 	beq	477eec <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x274>
   477d7c:	e3a07000 	mov	r7, #0	; 0x0
@@ -174,7 +174,7 @@
   477eec:	e59f122c 	ldr	r1, [pc, #556]	; 478120 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x4a8>
   477ef0:	e1a00006 	mov	r0, r6
   477ef4:	e08f1001 	add	r1, pc, r1
-  477ef8:	ebfbe4ff 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  477ef8:	ebfbe4ff 	bl	3712fc <strstr@plt>
   477efc:	e2508000 	subs	r8, r0, #0	; 0x0
   477f00:	1affff9d 	bne	477d7c <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x104>
   477f04:	e59f3218 	ldr	r3, [pc, #536]	; 478124 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x4ac>
@@ -183,7 +183,7 @@
   477f10:	e79f3003 	ldr	r3, [pc, r3]
   477f14:	e08f1001 	add	r1, pc, r1
   477f18:	e5936000 	ldr	r6, [r3]
-  477f1c:	ebfbe4f6 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  477f1c:	ebfbe4f6 	bl	3712fc <strstr@plt>
   477f20:	e596706c 	ldr	r7, [r6, #108]
   477f24:	e3500000 	cmp	r0, #0	; 0x0
   477f28:	0a000068 	beq	4780d0 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x458>
@@ -197,7 +197,7 @@
   477f48:	e08f0000 	add	r0, pc, r0
   477f4c:	e08f2002 	add	r2, pc, r2
   477f50:	e08f3003 	add	r3, pc, r3
-  477f54:	ebfbe509 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  477f54:	ebfbe509 	bl	371380 <__assert2@plt>
   477f58:	e7973106 	ldr	r3, [r7, r6, lsl #2]
   477f5c:	eaffff53 	b	477cb0 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x38>
   477f60:	eb000273 	bl	478934 <_ZN21CStreamTextureManager3GetEv>
@@ -222,7 +222,7 @@
   477fac:	e59f1184 	ldr	r1, [pc, #388]	; 478138 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x4c0>
   477fb0:	e5940078 	ldr	r0, [r4, #120]
   477fb4:	e08f1001 	add	r1, pc, r1
-  477fb8:	ebfbe4cf 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  477fb8:	ebfbe4cf 	bl	3712fc <strstr@plt>
   477fbc:	e3500000 	cmp	r0, #0	; 0x0
   477fc0:	0affff9e 	beq	477e40 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x1c8>
   477fc4:	e59f1170 	ldr	r1, [pc, #368]	; 47813c <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x4c4>
@@ -289,7 +289,7 @@
   4780b8:	e08f0000 	add	r0, pc, r0
   4780bc:	e08f2002 	add	r2, pc, r2
   4780c0:	e08f3003 	add	r3, pc, r3
-  4780c4:	ebfbe4ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4780c4:	ebfbe4ad 	bl	371380 <__assert2@plt>
   4780c8:	e594609c 	ldr	r6, [r4, #156]
   4780cc:	eaffff70 	b	477e94 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x21c>
   4780d0:	eb000217 	bl	478934 <_ZN21CStreamTextureManager3GetEv>
@@ -305,7 +305,7 @@
   4780f8:	e08f0000 	add	r0, pc, r0
   4780fc:	e08f2002 	add	r2, pc, r2
   478100:	e08f3003 	add	r3, pc, r3
-  478104:	ebfbe49d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  478104:	ebfbe49d 	bl	371380 <__assert2@plt>
   478108:	e59d101c 	ldr	r1, [sp, #28]
   47810c:	e594809c 	ldr	r8, [r4, #156]
   478110:	eaffffca 	b	478040 <_ZN14CStreamTexture28loadHighResTextureFromStreamEv+0x3c8>

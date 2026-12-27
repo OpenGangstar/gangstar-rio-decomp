@@ -69,7 +69,7 @@
   479764:	eb0b8311 	bl	75a3b0 <_ZNK6glitch5video15CTextureManager18getTextureFileNameEt>
   479768:	e250b000 	subs	fp, r0, #0	; 0x0
   47976c:	0a0000f5 	beq	479b48 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x4b4>
-  479770:	ebfbdb7b 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  479770:	ebfbdb7b 	bl	370564 <strlen@plt>
   479774:	e08b0000 	add	r0, fp, r0
   479778:	e15b0000 	cmp	fp, r0
   47977c:	0a0000eb 	beq	479b30 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x49c>
@@ -102,7 +102,7 @@
   4797e8:	e1a0100b 	mov	r1, fp
   4797ec:	e1a00008 	mov	r0, r8
   4797f0:	e1a02005 	mov	r2, r5
-  4797f4:	ebfbddee 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4797f4:	ebfbddee 	bl	370fb4 <memcpy@plt>
   4797f8:	e59f33ec 	ldr	r3, [pc, #1004]	; 479bec <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x558>
   4797fc:	e58d3000 	str	r3, [sp]
   479800:	e3a03000 	mov	r3, #0	; 0x0
@@ -125,7 +125,7 @@
   479844:	e1a00008 	mov	r0, r8
   479848:	e59d1018 	ldr	r1, [sp, #24]
   47984c:	e3a02004 	mov	r2, #4	; 0x4
-  479850:	ebfbdd2f 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  479850:	ebfbdd2f 	bl	370d14 <memcmp@plt>
   479854:	e3500000 	cmp	r0, #0	; 0x0
   479858:	1afffff3 	bne	47982c <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x198>
   47985c:	e59d0010 	ldr	r0, [sp, #16]
@@ -193,7 +193,7 @@
   479954:	e3a010a6 	mov	r1, #166	; 0xa6
   479958:	e1a0200a 	mov	r2, sl
   47995c:	e1a0300b 	mov	r3, fp
-  479960:	ebfbde86 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479960:	ebfbde86 	bl	371380 <__assert2@plt>
   479964:	e5965000 	ldr	r5, [r6]
   479968:	e5950004 	ldr	r0, [r5, #4]
   47996c:	e2844001 	add	r4, r4, #1	; 0x1
@@ -248,7 +248,7 @@
   479a30:	e59d000c 	ldr	r0, [sp, #12]
   479a34:	e08f2008 	add	r2, pc, r8
   479a38:	e08f3003 	add	r3, pc, r3
-  479a3c:	ebfbde4f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479a3c:	ebfbde4f 	bl	371380 <__assert2@plt>
   479a40:	e5950004 	ldr	r0, [r5, #4]
   479a44:	eaffffcb 	b	479978 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x2e4>
   479a48:	e59f01b0 	ldr	r0, [pc, #432]	; 479c00 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x56c>
@@ -258,7 +258,7 @@
   479a58:	e08f0000 	add	r0, pc, r0
   479a5c:	e08f2002 	add	r2, pc, r2
   479a60:	e08f3003 	add	r3, pc, r3
-  479a64:	ebfbde45 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479a64:	ebfbde45 	bl	371380 <__assert2@plt>
   479a68:	e5960000 	ldr	r0, [r6]
   479a6c:	eaffffcb 	b	4799a0 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x30c>
   479a70:	e5951004 	ldr	r1, [r5, #4]
@@ -325,7 +325,7 @@
   479b64:	e08f0000 	add	r0, pc, r0
   479b68:	e08f2002 	add	r2, pc, r2
   479b6c:	e08f3003 	add	r3, pc, r3
-  479b70:	ebfbde02 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479b70:	ebfbde02 	bl	371380 <__assert2@plt>
   479b74:	e5964000 	ldr	r4, [r6]
   479b78:	eafffed2 	b	4796c8 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x34>
   479b7c:	e59f00a0 	ldr	r0, [pc, #160]	; 479c24 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x590>
@@ -335,7 +335,7 @@
   479b8c:	e08f0000 	add	r0, pc, r0
   479b90:	e08f2002 	add	r2, pc, r2
   479b94:	e08f3003 	add	r3, pc, r3
-  479b98:	ebfbddf8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479b98:	ebfbddf8 	bl	371380 <__assert2@plt>
   479b9c:	e5940004 	ldr	r0, [r4, #4]
   479ba0:	eafffecb 	b	4796d4 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x40>
   479ba4:	e59f0084 	ldr	r0, [pc, #132]	; 479c30 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x59c>
@@ -345,7 +345,7 @@
   479bb4:	e08f0000 	add	r0, pc, r0
   479bb8:	e08f2002 	add	r2, pc, r2
   479bbc:	e08f3003 	add	r3, pc, r3
-  479bc0:	ebfbddee 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479bc0:	ebfbddee 	bl	371380 <__assert2@plt>
   479bc4:	e5963000 	ldr	r3, [r6]
   479bc8:	eafffec9 	b	4796f4 <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x60>
   479bcc:	e59f0068 	ldr	r0, [pc, #104]	; 479c3c <_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi+0x5a8>

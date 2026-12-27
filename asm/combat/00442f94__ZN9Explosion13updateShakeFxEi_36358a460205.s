@@ -40,7 +40,7 @@
   442ff0:	eef1fa10 	fmstat
   442ff4:	4eb07a67 	fcpysmi	s14, s15
   442ff8:	ed857a00 	fsts	s14, [r5]
-  442ffc:	ebfcb939 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  442ffc:	ebfcb939 	bl	3714e8 <lrand48@plt>
   443000:	e0c23096 	smull	r3, r2, r6, r0
   443004:	e1a03fc0 	asr	r3, r0, #31
   443008:	e06330c2 	rsb	r3, r3, r2, asr #1
@@ -49,7 +49,7 @@
   443014:	ee070a90 	fmsr	s15, r0
   443018:	eef87ae7 	fsitos	s15, s15
   44301c:	ee278a89 	fmuls	s16, s15, s18
-  443020:	ebfcb930 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  443020:	ebfcb930 	bl	3714e8 <lrand48@plt>
   443024:	e0c23096 	smull	r3, r2, r6, r0
   443028:	e1a03fc0 	asr	r3, r0, #31
   44302c:	e06330c2 	rsb	r3, r3, r2, asr #1
@@ -58,7 +58,7 @@
   443038:	ee070a90 	fmsr	s15, r0
   44303c:	eef87ae7 	fsitos	s15, s15
   443040:	ee678a89 	fmuls	s17, s15, s18
-  443044:	ebfcb927 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  443044:	ebfcb927 	bl	3714e8 <lrand48@plt>
   443048:	ed957a00 	flds	s14, [r5]
   44304c:	eddf7a13 	flds	s15, [pc, #76]
   443050:	ee677a27 	fmuls	s15, s14, s15

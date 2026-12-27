@@ -42,7 +42,7 @@
   5bec00:	1a000001 	bne	5bec0c <_ZN16InGameTextLayout15showReviewPopupEv+0x70>
   5bec04:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5bec08:	e8bd8030 	pop	{r4, r5, pc}
-  5bec0c:	ebf6c786 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bec0c:	ebf6c786 	bl	370a2c <__stack_chk_fail@plt>
   5bec10:	008ca938 	.word	0x008ca938
   5bec14:	00792e4c 	.word	0x00792e4c
   5bec18:	008c976c 	.word	0x008c976c

@@ -26,7 +26,7 @@
   390e48:	e7940005 	ldr	r0, [r4, r5]
   390e4c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   390e50:	e1a00006 	mov	r0, r6
-  390e54:	ebff8017 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  390e54:	ebff8017 	bl	370eb8 <__cxa_guard_acquire@plt>
   390e58:	e3500000 	cmp	r0, #0	; 0x0
   390e5c:	0afffff8 	beq	390e44 <_ZN13WeaponManager11getInstanceEv+0x20>
   390e60:	e59f5038 	ldr	r5, [pc, #56]	; 390ea0 <_ZN13WeaponManager11getInstanceEv+0x7c>
@@ -34,13 +34,13 @@
   390e68:	e1a00007 	mov	r0, r7
   390e6c:	eb02e864 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   390e70:	e1a00006 	mov	r0, r6
-  390e74:	ebff80bd 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  390e74:	ebff80bd 	bl	371170 <__cxa_guard_release@plt>
   390e78:	e59f3024 	ldr	r3, [pc, #36]	; 390ea4 <_ZN13WeaponManager11getInstanceEv+0x80>
   390e7c:	e1a00007 	mov	r0, r7
   390e80:	e7941003 	ldr	r1, [r4, r3]
   390e84:	e59f301c 	ldr	r3, [pc, #28]	; 390ea8 <_ZN13WeaponManager11getInstanceEv+0x84>
   390e88:	e7942003 	ldr	r2, [r4, r3]
-  390e8c:	ebff7ee3 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  390e8c:	ebff7ee3 	bl	370a20 <__aeabi_atexit@plt>
   390e90:	e7940005 	ldr	r0, [r4, r5]
   390e94:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   390e98:	00af4674 	.word	0x00af4674

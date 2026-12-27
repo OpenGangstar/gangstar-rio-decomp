@@ -311,7 +311,7 @@
   4c3e9c:	e1540007 	cmp	r4, r7
   4c3ea0:	0a00000b 	beq	4c3ed4 <_ZN9SpawnZone19UpdateVisiblePointsEv+0x4d0>
   4c3ea4:	e3a05004 	mov	r5, #4	; 0x4
-  4c3ea8:	ebfab58e 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c3ea8:	ebfab58e 	bl	3714e8 <lrand48@plt>
   4c3eac:	e1a01145 	asr	r1, r5, #2
   4c3eb0:	e2811001 	add	r1, r1, #1	; 0x1
   4c3eb4:	e2855004 	add	r5, r5, #4	; 0x4

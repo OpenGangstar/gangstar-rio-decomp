@@ -50,7 +50,7 @@
   4414f8:	e8bd40f0 	pop	{r4, r5, r6, r7, lr}
   4414fc:	eaff8358 	b	422264 <_ZN11CHudManager7walkingEv>
   441500:	e1a00006 	mov	r0, r6
-  441504:	ebfcbe6b 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  441504:	ebfcbe6b 	bl	370eb8 <__cxa_guard_acquire@plt>
   441508:	e3500000 	cmp	r0, #0	; 0x0
   44150c:	0afffff6 	beq	4414ec <_ZN20OnFootControlHandler5enterEf+0x78>
   441510:	e59f50a0 	ldr	r5, [pc, #160]	; 4415b8 <_ZN20OnFootControlHandler5enterEf+0x144>
@@ -58,13 +58,13 @@
   441518:	e1a00007 	mov	r0, r7
   44151c:	ebff7b75 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   441520:	e1a00006 	mov	r0, r6
-  441524:	ebfcbf11 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  441524:	ebfcbf11 	bl	371170 <__cxa_guard_release@plt>
   441528:	e59f308c 	ldr	r3, [pc, #140]	; 4415bc <_ZN20OnFootControlHandler5enterEf+0x148>
   44152c:	e1a00007 	mov	r0, r7
   441530:	e7941003 	ldr	r1, [r4, r3]
   441534:	e59f3084 	ldr	r3, [pc, #132]	; 4415c0 <_ZN20OnFootControlHandler5enterEf+0x14c>
   441538:	e7942003 	ldr	r2, [r4, r3]
-  44153c:	ebfcbd37 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  44153c:	ebfcbd37 	bl	370a20 <__aeabi_atexit@plt>
   441540:	eaffffea 	b	4414f0 <_ZN20OnFootControlHandler5enterEf+0x7c>
   441544:	e5953004 	ldr	r3, [r5, #4]
   441548:	e1a00003 	mov	r0, r3

@@ -110,7 +110,7 @@
   62543c:	e08f0000 	add	r0, pc, r0
   625440:	e08f2002 	add	r2, pc, r2
   625444:	e08f3003 	add	r3, pc, r3
-  625448:	ebf52fcc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  625448:	ebf52fcc 	bl	371380 <__assert2@plt>
   62544c:	e5945024 	ldr	r5, [r4, #36]
   625450:	e59430e0 	ldr	r3, [r4, #224]
   625454:	e5952000 	ldr	r2, [r5]

@@ -42,7 +42,7 @@
   482918:	e1a01005 	mov	r1, r5
   48291c:	e1a02102 	lsl	r2, r2, #2
   482920:	e5840014 	str	r0, [r4, #20]
-  482924:	ebfbb891 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  482924:	ebfbb891 	bl	370b70 <memset@plt>
   482928:	e1a00004 	mov	r0, r4
   48292c:	e8bd8070 	pop	{r4, r5, r6, pc}
   482930:	008b63bc 	.word	0x008b63bc

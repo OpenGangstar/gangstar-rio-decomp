@@ -28,7 +28,7 @@
   4c62c4:	e28ddf43 	add	sp, sp, #268	; 0x10c
   4c62c8:	ecbd8b02 	vldmia	sp!, {d8}
   4c62cc:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  4c62d0:	ebfaac84 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c62d0:	ebfaac84 	bl	3714e8 <lrand48@plt>
   4c62d4:	e59f30f8 	ldr	r3, [pc, #248]	; 4c63d4 <_ZN9SpawnZone5SpawnEN9SpawnType4EnumEb+0x13c>
   4c62d8:	e59f90f8 	ldr	r9, [pc, #248]	; 4c63d8 <_ZN9SpawnZone5SpawnEN9SpawnType4EnumEb+0x140>
   4c62dc:	e28d00f8 	add	r0, sp, #248	; 0xf8
@@ -437,7 +437,7 @@
   4c6928:	edcd7a3c 	fsts	s15, [sp, #240]
   4c692c:	eddd7a34 	flds	s15, [sp, #208]
   4c6930:	edcd7a3d 	fsts	s15, [sp, #244]
-  4c6934:	ebfaaaeb 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c6934:	ebfaaaeb 	bl	3714e8 <lrand48@plt>
   4c6938:	e3a07001 	mov	r7, #1	; 0x1
   4c693c:	e1a01005 	mov	r1, r5
   4c6940:	e1a02004 	mov	r2, r4

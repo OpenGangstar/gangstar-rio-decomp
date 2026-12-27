@@ -69,7 +69,7 @@
   442670:	e28dd040 	add	sp, sp, #64	; 0x40
   442674:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   442678:	e1a00006 	mov	r0, r6
-  44267c:	ebfcba0d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  44267c:	ebfcba0d 	bl	370eb8 <__cxa_guard_acquire@plt>
   442680:	e3500000 	cmp	r0, #0	; 0x0
   442684:	0affffeb 	beq	442638 <_ZN20SniperControlHandler10deactivateEv+0x98>
   442688:	e59f50b0 	ldr	r5, [pc, #176]	; 442740 <_ZN20SniperControlHandler10deactivateEv+0x1a0>
@@ -77,13 +77,13 @@
   442690:	e1a00008 	mov	r0, r8
   442694:	eb0616b6 	bl	5c8174 <_ZN12EventManagerC1Ev>
   442698:	e1a00006 	mov	r0, r6
-  44269c:	ebfcbab3 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  44269c:	ebfcbab3 	bl	371170 <__cxa_guard_release@plt>
   4426a0:	e59f309c 	ldr	r3, [pc, #156]	; 442744 <_ZN20SniperControlHandler10deactivateEv+0x1a4>
   4426a4:	e1a00008 	mov	r0, r8
   4426a8:	e7941003 	ldr	r1, [r4, r3]
   4426ac:	e59f3094 	ldr	r3, [pc, #148]	; 442748 <_ZN20SniperControlHandler10deactivateEv+0x1a8>
   4426b0:	e7942003 	ldr	r2, [r4, r3]
-  4426b4:	ebfcb8d9 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4426b4:	ebfcb8d9 	bl	370a20 <__aeabi_atexit@plt>
   4426b8:	eaffffdf 	b	44263c <_ZN20SniperControlHandler10deactivateEv+0x9c>
   4426bc:	e59f2088 	ldr	r2, [pc, #136]	; 44274c <_ZN20SniperControlHandler10deactivateEv+0x1ac>
   4426c0:	e28d8040 	add	r8, sp, #64	; 0x40

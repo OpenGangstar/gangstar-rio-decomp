@@ -26,7 +26,7 @@
   38ab1c:	e7940005 	ldr	r0, [r4, r5]
   38ab20:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   38ab24:	e1a00006 	mov	r0, r6
-  38ab28:	ebff98e2 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  38ab28:	ebff98e2 	bl	370eb8 <__cxa_guard_acquire@plt>
   38ab2c:	e3500000 	cmp	r0, #0	; 0x0
   38ab30:	0afffff8 	beq	38ab18 <_ZN11CHudManager11getInstanceEv+0x20>
   38ab34:	e59f5038 	ldr	r5, [pc, #56]	; 38ab74 <_ZN11CHudManager11getInstanceEv+0x7c>
@@ -34,13 +34,13 @@
   38ab3c:	e1a00007 	mov	r0, r7
   38ab40:	eb0255ec 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   38ab44:	e1a00006 	mov	r0, r6
-  38ab48:	ebff9988 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  38ab48:	ebff9988 	bl	371170 <__cxa_guard_release@plt>
   38ab4c:	e59f3024 	ldr	r3, [pc, #36]	; 38ab78 <_ZN11CHudManager11getInstanceEv+0x80>
   38ab50:	e1a00007 	mov	r0, r7
   38ab54:	e7941003 	ldr	r1, [r4, r3]
   38ab58:	e59f301c 	ldr	r3, [pc, #28]	; 38ab7c <_ZN11CHudManager11getInstanceEv+0x84>
   38ab5c:	e7942003 	ldr	r2, [r4, r3]
-  38ab60:	ebff97ae 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  38ab60:	ebff97ae 	bl	370a20 <__aeabi_atexit@plt>
   38ab64:	e7940005 	ldr	r0, [r4, r5]
   38ab68:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   38ab6c:	00afa9a0 	.word	0x00afa9a0

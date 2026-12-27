@@ -32,12 +32,12 @@
   468390:	e59f11f0 	ldr	r1, [pc, #496]	; 468588 <_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x234>
   468394:	e1a00006 	mov	r0, r6
   468398:	e08f1001 	add	r1, pc, r1
-  46839c:	ebfc23d6 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46839c:	ebfc23d6 	bl	3712fc <strstr@plt>
   4683a0:	e59f11e4 	ldr	r1, [pc, #484]	; 46858c <_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x238>
   4683a4:	e08f1001 	add	r1, pc, r1
   4683a8:	e1a0b000 	mov	fp, r0
   4683ac:	e1a00006 	mov	r0, r6
-  4683b0:	ebfc23d1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  4683b0:	ebfc23d1 	bl	3712fc <strstr@plt>
   4683b4:	e58d000c 	str	r0, [sp, #12]
   4683b8:	eb00415d 	bl	478934 <_ZN21CStreamTextureManager3GetEv>
   4683bc:	e5d03008 	ldrb	r3, [r0, #8]
@@ -140,7 +140,7 @@
   468540:	e08f0000 	add	r0, pc, r0
   468544:	e08f2002 	add	r2, pc, r2
   468548:	e08f3003 	add	r3, pc, r3
-  46854c:	ebfc238b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46854c:	ebfc238b 	bl	371380 <__assert2@plt>
   468550:	e5950000 	ldr	r0, [r5]
   468554:	eaffffc0 	b	46845c <_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x108>
   468558:	e59f0040 	ldr	r0, [pc, #64]	; 4685a0 <_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x24c>
@@ -150,7 +150,7 @@
   468568:	e08f0000 	add	r0, pc, r0
   46856c:	e08f2002 	add	r2, pc, r2
   468570:	e08f3003 	add	r3, pc, r3
-  468574:	ebfc2381 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  468574:	ebfc2381 	bl	371380 <__assert2@plt>
   468578:	e5950000 	ldr	r0, [r5]
   46857c:	eaffffbb 	b	468470 <_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x11c>
   468580:	00a1d13c 	.word	0x00a1d13c

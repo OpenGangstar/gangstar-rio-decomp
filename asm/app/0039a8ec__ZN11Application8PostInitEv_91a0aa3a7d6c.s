@@ -127,7 +127,7 @@
   39aaa4:	eb06b134 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39aaa8:	e59f133c 	ldr	r1, [pc, #828]	; 39adec <_ZN11Application8PostInitEv+0x500>
   39aaac:	e08f1001 	add	r1, pc, r1
-  39aab0:	ebff5a11 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39aab0:	ebff5a11 	bl	3712fc <strstr@plt>
   39aab4:	e3500000 	cmp	r0, #0	; 0x0
   39aab8:	0a00005e 	beq	39ac38 <_ZN11Application8PostInitEv+0x34c>
   39aabc:	e7963007 	ldr	r3, [r6, r7]
@@ -187,7 +187,7 @@
   39ab94:	e08f0000 	add	r0, pc, r0
   39ab98:	e08f2002 	add	r2, pc, r2
   39ab9c:	e08f3003 	add	r3, pc, r3
-  39aba0:	ebff59f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39aba0:	ebff59f6 	bl	371380 <__assert2@plt>
   39aba4:	e59d3004 	ldr	r3, [sp, #4]
   39aba8:	e3072acc 	movw	r2, #31436	; 0x7acc
   39abac:	e3402001 	movt	r2, #1	; 0x1
@@ -202,7 +202,7 @@
   39abd0:	e08f0000 	add	r0, pc, r0
   39abd4:	e08f2002 	add	r2, pc, r2
   39abd8:	e08f3003 	add	r3, pc, r3
-  39abdc:	ebff59e7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39abdc:	ebff59e7 	bl	371380 <__assert2@plt>
   39abe0:	e59d3004 	ldr	r3, [sp, #4]
   39abe4:	eaffff8b 	b	39aa18 <_ZN11Application8PostInitEv+0x12c>
   39abe8:	e59f022c 	ldr	r0, [pc, #556]	; 39ae1c <_ZN11Application8PostInitEv+0x530>
@@ -212,7 +212,7 @@
   39abf8:	e08f0000 	add	r0, pc, r0
   39abfc:	e08f2002 	add	r2, pc, r2
   39ac00:	e08f3003 	add	r3, pc, r3
-  39ac04:	ebff59dd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39ac04:	ebff59dd 	bl	371380 <__assert2@plt>
   39ac08:	e59d3004 	ldr	r3, [sp, #4]
   39ac0c:	eaffff99 	b	39aa78 <_ZN11Application8PostInitEv+0x18c>
   39ac10:	e59f0210 	ldr	r0, [pc, #528]	; 39ae28 <_ZN11Application8PostInitEv+0x53c>
@@ -222,67 +222,67 @@
   39ac20:	e08f0000 	add	r0, pc, r0
   39ac24:	e08f2002 	add	r2, pc, r2
   39ac28:	e08f3003 	add	r3, pc, r3
-  39ac2c:	ebff59d3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39ac2c:	ebff59d3 	bl	371380 <__assert2@plt>
   39ac30:	e59d3004 	ldr	r3, [sp, #4]
   39ac34:	eaffffc7 	b	39ab58 <_ZN11Application8PostInitEv+0x26c>
   39ac38:	eb06b0cf 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ac3c:	e59f11f0 	ldr	r1, [pc, #496]	; 39ae34 <_ZN11Application8PostInitEv+0x548>
   39ac40:	e08f1001 	add	r1, pc, r1
-  39ac44:	ebff59ac 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ac44:	ebff59ac 	bl	3712fc <strstr@plt>
   39ac48:	e3500000 	cmp	r0, #0	; 0x0
   39ac4c:	1affff9a 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ac50:	eb06b0c9 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ac54:	e59f11dc 	ldr	r1, [pc, #476]	; 39ae38 <_ZN11Application8PostInitEv+0x54c>
   39ac58:	e08f1001 	add	r1, pc, r1
-  39ac5c:	ebff59a6 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ac5c:	ebff59a6 	bl	3712fc <strstr@plt>
   39ac60:	e3500000 	cmp	r0, #0	; 0x0
   39ac64:	1affff94 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ac68:	eb06b0c3 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ac6c:	e59f11c8 	ldr	r1, [pc, #456]	; 39ae3c <_ZN11Application8PostInitEv+0x550>
   39ac70:	e08f1001 	add	r1, pc, r1
-  39ac74:	ebff59a0 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ac74:	ebff59a0 	bl	3712fc <strstr@plt>
   39ac78:	e3500000 	cmp	r0, #0	; 0x0
   39ac7c:	1affff8e 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ac80:	eb06b0bd 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ac84:	e59f11b4 	ldr	r1, [pc, #436]	; 39ae40 <_ZN11Application8PostInitEv+0x554>
   39ac88:	e08f1001 	add	r1, pc, r1
-  39ac8c:	ebff599a 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ac8c:	ebff599a 	bl	3712fc <strstr@plt>
   39ac90:	e3500000 	cmp	r0, #0	; 0x0
   39ac94:	1affff88 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ac98:	eb06b0b7 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ac9c:	e59f11a0 	ldr	r1, [pc, #416]	; 39ae44 <_ZN11Application8PostInitEv+0x558>
   39aca0:	e08f1001 	add	r1, pc, r1
-  39aca4:	ebff5994 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39aca4:	ebff5994 	bl	3712fc <strstr@plt>
   39aca8:	e3500000 	cmp	r0, #0	; 0x0
   39acac:	1affff82 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39acb0:	eb06b0b1 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39acb4:	e59f118c 	ldr	r1, [pc, #396]	; 39ae48 <_ZN11Application8PostInitEv+0x55c>
   39acb8:	e08f1001 	add	r1, pc, r1
-  39acbc:	ebff598e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39acbc:	ebff598e 	bl	3712fc <strstr@plt>
   39acc0:	e3500000 	cmp	r0, #0	; 0x0
   39acc4:	1affff7c 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39acc8:	eb06b0ab 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39accc:	e59f1178 	ldr	r1, [pc, #376]	; 39ae4c <_ZN11Application8PostInitEv+0x560>
   39acd0:	e08f1001 	add	r1, pc, r1
-  39acd4:	ebff5988 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39acd4:	ebff5988 	bl	3712fc <strstr@plt>
   39acd8:	e3500000 	cmp	r0, #0	; 0x0
   39acdc:	1affff76 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ace0:	eb06b0a5 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ace4:	e59f1164 	ldr	r1, [pc, #356]	; 39ae50 <_ZN11Application8PostInitEv+0x564>
   39ace8:	e08f1001 	add	r1, pc, r1
-  39acec:	ebff5982 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39acec:	ebff5982 	bl	3712fc <strstr@plt>
   39acf0:	e3500000 	cmp	r0, #0	; 0x0
   39acf4:	1affff70 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39acf8:	eb06b09f 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39acfc:	e59f1150 	ldr	r1, [pc, #336]	; 39ae54 <_ZN11Application8PostInitEv+0x568>
   39ad00:	e08f1001 	add	r1, pc, r1
-  39ad04:	ebff597c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad04:	ebff597c 	bl	3712fc <strstr@plt>
   39ad08:	e3500000 	cmp	r0, #0	; 0x0
   39ad0c:	1affff6a 	bne	39aabc <_ZN11Application8PostInitEv+0x1d0>
   39ad10:	eb06b099 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ad14:	e59f113c 	ldr	r1, [pc, #316]	; 39ae58 <_ZN11Application8PostInitEv+0x56c>
   39ad18:	e08f1001 	add	r1, pc, r1
-  39ad1c:	ebff5976 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad1c:	ebff5976 	bl	3712fc <strstr@plt>
   39ad20:	e3500000 	cmp	r0, #0	; 0x0
   39ad24:	0a000003 	beq	39ad38 <_ZN11Application8PostInitEv+0x44c>
   39ad28:	e7963007 	ldr	r3, [r6, r7]
@@ -292,13 +292,13 @@
   39ad38:	eb06b08f 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ad3c:	e59f1118 	ldr	r1, [pc, #280]	; 39ae5c <_ZN11Application8PostInitEv+0x570>
   39ad40:	e08f1001 	add	r1, pc, r1
-  39ad44:	ebff596c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad44:	ebff596c 	bl	3712fc <strstr@plt>
   39ad48:	e3500000 	cmp	r0, #0	; 0x0
   39ad4c:	1afffff5 	bne	39ad28 <_ZN11Application8PostInitEv+0x43c>
   39ad50:	eb06b089 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ad54:	e59f1104 	ldr	r1, [pc, #260]	; 39ae60 <_ZN11Application8PostInitEv+0x574>
   39ad58:	e08f1001 	add	r1, pc, r1
-  39ad5c:	ebff5966 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad5c:	ebff5966 	bl	3712fc <strstr@plt>
   39ad60:	e3500000 	cmp	r0, #0	; 0x0
   39ad64:	0a000003 	beq	39ad78 <_ZN11Application8PostInitEv+0x48c>
   39ad68:	e7963007 	ldr	r3, [r6, r7]
@@ -308,25 +308,25 @@
   39ad78:	eb06b07f 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ad7c:	e59f10e0 	ldr	r1, [pc, #224]	; 39ae64 <_ZN11Application8PostInitEv+0x578>
   39ad80:	e08f1001 	add	r1, pc, r1
-  39ad84:	ebff595c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad84:	ebff595c 	bl	3712fc <strstr@plt>
   39ad88:	e3500000 	cmp	r0, #0	; 0x0
   39ad8c:	1afffff5 	bne	39ad68 <_ZN11Application8PostInitEv+0x47c>
   39ad90:	eb06b079 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39ad94:	e59f10cc 	ldr	r1, [pc, #204]	; 39ae68 <_ZN11Application8PostInitEv+0x57c>
   39ad98:	e08f1001 	add	r1, pc, r1
-  39ad9c:	ebff5956 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39ad9c:	ebff5956 	bl	3712fc <strstr@plt>
   39ada0:	e3500000 	cmp	r0, #0	; 0x0
   39ada4:	1affffef 	bne	39ad68 <_ZN11Application8PostInitEv+0x47c>
   39ada8:	eb06b073 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39adac:	e59f10b8 	ldr	r1, [pc, #184]	; 39ae6c <_ZN11Application8PostInitEv+0x580>
   39adb0:	e08f1001 	add	r1, pc, r1
-  39adb4:	ebff5950 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39adb4:	ebff5950 	bl	3712fc <strstr@plt>
   39adb8:	e3500000 	cmp	r0, #0	; 0x0
   39adbc:	1affffe9 	bne	39ad68 <_ZN11Application8PostInitEv+0x47c>
   39adc0:	eb06b06d 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39adc4:	e59f10a4 	ldr	r1, [pc, #164]	; 39ae70 <_ZN11Application8PostInitEv+0x584>
   39adc8:	e08f1001 	add	r1, pc, r1
-  39adcc:	ebff594a 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39adcc:	ebff594a 	bl	3712fc <strstr@plt>
   39add0:	e3500000 	cmp	r0, #0	; 0x0
   39add4:	1affffe3 	bne	39ad68 <_ZN11Application8PostInitEv+0x47c>
   39add8:	eaffff3a 	b	39aac8 <_ZN11Application8PostInitEv+0x1dc>

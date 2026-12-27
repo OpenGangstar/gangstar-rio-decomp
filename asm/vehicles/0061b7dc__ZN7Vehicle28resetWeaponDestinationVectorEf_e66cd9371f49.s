@@ -104,7 +104,7 @@
   61b938:	4ef07a47 	fcpysmi	s15, s14
   61b93c:	eeb76ae7 	fcvtds	d6, s15
   61b940:	ec510b16 	vmov	r0, r1, d6
-  61b944:	ebf55582 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  61b944:	ebf55582 	bl	370f54 <acos@plt>
   61b948:	e5943364 	ldr	r3, [r4, #868]
   61b94c:	eddf7ab4 	flds	s15, [pc, #720]
   61b950:	ed937a67 	flds	s14, [r3, #412]
@@ -211,7 +211,7 @@
   61bae4:	4ef07a47 	fcpysmi	s15, s14
   61bae8:	eeb76ae7 	fcvtds	d6, s15
   61baec:	ec510b16 	vmov	r0, r1, d6
-  61baf0:	ebf55517 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  61baf0:	ebf55517 	bl	370f54 <acos@plt>
   61baf4:	eddf7a4b 	flds	s15, [pc, #300]
   61baf8:	ee287aa7 	fmuls	s14, s17, s15
   61bafc:	eeb77ac7 	fcvtds	d7, s14

@@ -111,7 +111,7 @@
   591a8c:	0a000003 	beq	591aa0 <_ZN9Character15notifyDespawnedEP11LevelObject+0x18c>
   591a90:	e0612002 	rsb	r2, r1, r2
   591a94:	e3c22003 	bic	r2, r2, #3	; 0x3
-  591a98:	ebf77ae4 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  591a98:	ebf77ae4 	bl	370630 <memmove@plt>
   591a9c:	e5951ac8 	ldr	r1, [r5, #2760]
   591aa0:	e2411004 	sub	r1, r1, #4	; 0x4
   591aa4:	e5851ac8 	str	r1, [r5, #2760]

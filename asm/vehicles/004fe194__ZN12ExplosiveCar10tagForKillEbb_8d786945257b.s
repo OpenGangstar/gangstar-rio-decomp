@@ -49,7 +49,7 @@
   4fe214:	e08f0000 	add	r0, pc, r0
   4fe218:	e08f2002 	add	r2, pc, r2
   4fe21c:	e08f3003 	add	r3, pc, r3
-  4fe220:	ebf9cc56 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fe220:	ebf9cc56 	bl	371380 <__assert2@plt>
   4fe224:	e5940028 	ldr	r0, [r4, #40]
   4fe228:	eafffff1 	b	4fe1f4 <_ZN12ExplosiveCar10tagForKillEbb+0x60>
   4fe22c:	00000000 	.word	0x00000000

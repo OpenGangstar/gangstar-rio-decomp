@@ -59,7 +59,7 @@
   4ad478:	e58d80a0 	str	r8, [sp, #160]
   4ad47c:	0a0002c7 	beq	4adfa0 <_ZN16JumpParentMarker13setupChildrenEv+0xbd0>
   4ad480:	e1a00009 	mov	r0, r9
-  4ad484:	ebfb0c36 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4ad484:	ebfb0c36 	bl	370564 <strlen@plt>
   4ad488:	e0890000 	add	r0, r9, r0
   4ad48c:	e1590000 	cmp	r9, r0
   4ad490:	01a06008 	moveq	r6, r8
@@ -94,7 +94,7 @@
   4ad504:	e1a01009 	mov	r1, r9
   4ad508:	e1a00006 	mov	r0, r6
   4ad50c:	e1a02005 	mov	r2, r5
-  4ad510:	ebfb0ea7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ad510:	ebfb0ea7 	bl	370fb4 <memcpy@plt>
   4ad514:	e58a5000 	str	r5, [sl]
   4ad518:	e3a03000 	mov	r3, #0	; 0x0
   4ad51c:	e58a3008 	str	r3, [sl, #8]
@@ -119,7 +119,7 @@
   4ad568:	1a0002e3 	bne	4ae0fc <_ZN16JumpParentMarker13setupChildrenEv+0xd2c>
   4ad56c:	e59d00a0 	ldr	r0, [sp, #160]
   4ad570:	e28d609c 	add	r6, sp, #156	; 0x9c
-  4ad574:	ebfb0c87 	bl	370798 <_ZN3glf11GlobalsBaseD1Ev-0xdb0>
+  4ad574:	ebfb0c87 	bl	370798 <atoi@plt>
   4ad578:	e59f1298 	ldr	r1, [pc, #664]	; 4ad818 <_ZN16JumpParentMarker13setupChildrenEv+0x448>
   4ad57c:	e1a0200b 	mov	r2, fp
   4ad580:	e28d70a4 	add	r7, sp, #164	; 0xa4
@@ -232,9 +232,9 @@
   4ad72c:	e1a00006 	mov	r0, r6
   4ad730:	e08f1002 	add	r1, pc, r2
   4ad734:	e59d2008 	ldr	r2, [sp, #8]
-  4ad738:	ebfb0eb3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4ad738:	ebfb0eb3 	bl	37120c <sprintf@plt>
   4ad73c:	e1a00006 	mov	r0, r6
-  4ad740:	ebfb0b87 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4ad740:	ebfb0b87 	bl	370564 <strlen@plt>
   4ad744:	e0860000 	add	r0, r6, r0
   4ad748:	e1500006 	cmp	r0, r6
   4ad74c:	01a0a008 	moveq	sl, r8
@@ -269,7 +269,7 @@
   4ad7c0:	e1a0000a 	mov	r0, sl
   4ad7c4:	e1a01006 	mov	r1, r6
   4ad7c8:	e1a02007 	mov	r2, r7
-  4ad7cc:	ebfb0df8 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ad7cc:	ebfb0df8 	bl	370fb4 <memcpy@plt>
   4ad7d0:	e3a03000 	mov	r3, #0	; 0x0
   4ad7d4:	e5897000 	str	r7, [r9]
   4ad7d8:	e5893008 	str	r3, [r9, #8]
@@ -384,7 +384,7 @@
   4ad98c:	e517000c 	ldr	r0, [r7, #-12]
   4ad990:	e3a02014 	mov	r2, #20	; 0x14
   4ad994:	e0870000 	add	r0, r7, r0
-  4ad998:	ebfb0d85 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ad998:	ebfb0d85 	bl	370fb4 <memcpy@plt>
   4ad99c:	e59d2094 	ldr	r2, [sp, #148]
   4ad9a0:	e3a03000 	mov	r3, #0	; 0x0
   4ad9a4:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -416,7 +416,7 @@
   4ada0c:	0a000108 	beq	4ade34 <_ZN16JumpParentMarker13setupChildrenEv+0xa64>
   4ada10:	e1a0100a 	mov	r1, sl
   4ada14:	e1a02009 	mov	r2, r9
-  4ada18:	ebfb0d65 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ada18:	ebfb0d65 	bl	370fb4 <memcpy@plt>
   4ada1c:	e59d2094 	ldr	r2, [sp, #148]
   4ada20:	e3a03000 	mov	r3, #0	; 0x0
   4ada24:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -499,7 +499,7 @@
   4adb58:	e0830002 	add	r0, r3, r2
   4adb5c:	0a0000b7 	beq	4ade40 <_ZN16JumpParentMarker13setupChildrenEv+0xa70>
   4adb60:	e1a0200a 	mov	r2, sl
-  4adb64:	ebfb0d12 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4adb64:	ebfb0d12 	bl	370fb4 <memcpy@plt>
   4adb68:	e59d208c 	ldr	r2, [sp, #140]
   4adb6c:	e3a03000 	mov	r3, #0	; 0x0
   4adb70:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -676,7 +676,7 @@
   4ade1c:	e28b100c 	add	r1, fp, #12	; 0xc
   4ade20:	0a00002d 	beq	4adedc <_ZN16JumpParentMarker13setupChildrenEv+0xb0c>
   4ade24:	e1a00007 	mov	r0, r7
-  4ade28:	ebfb0c61 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ade28:	ebfb0c61 	bl	370fb4 <memcpy@plt>
   4ade2c:	e518200c 	ldr	r2, [r8, #-12]
   4ade30:	eafffeb0 	b	4ad8f8 <_ZN16JumpParentMarker13setupChildrenEv+0x528>
   4ade34:	e5da1000 	ldrb	r1, [sl]
@@ -749,7 +749,7 @@
   4adf40:	0a000013 	beq	4adf94 <_ZN16JumpParentMarker13setupChildrenEv+0xbc4>
   4adf44:	e3a02002 	mov	r2, #2	; 0x2
   4adf48:	e58d3000 	str	r3, [sp]
-  4adf4c:	ebfb0c18 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4adf4c:	ebfb0c18 	bl	370fb4 <memcpy@plt>
   4adf50:	e59d3000 	ldr	r3, [sp]
   4adf54:	e59d10a0 	ldr	r1, [sp, #160]
   4adf58:	e3a02000 	mov	r2, #0	; 0x0

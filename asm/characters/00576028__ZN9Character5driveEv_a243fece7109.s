@@ -148,7 +148,7 @@
   576234:	4a000008 	bmi	57625c <_ZN9Character5driveEv+0x234>
   576238:	eeb76ae7 	fcvtds	d6, s15
   57623c:	ec510b16 	vmov	r0, r1, d6
-  576240:	ebf7eb43 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  576240:	ebf7eb43 	bl	370f54 <acos@plt>
   576244:	ed9f7a21 	flds	s14, [pc, #132]
   576248:	ec410b16 	vmov	d6, r0, r1
   57624c:	eef77bc6 	fcvtsd	s15, d6
@@ -177,7 +177,7 @@
   5762a8:	15832518 	strne	r2, [r3, #1304]
   5762ac:	eaffff69 	b	576058 <_ZN9Character5driveEv+0x30>
   5762b0:	ee180a10 	fmrs	r0, s16
-  5762b4:	ebf7e95b 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5762b4:	ebf7e95b 	bl	370828 <sqrtf@plt>
   5762b8:	ee0a0a90 	fmsr	s21, r0
   5762bc:	eaffffc6 	b	5761dc <_ZN9Character5driveEv+0x1b4>
   5762c0:	9999999a 	.word	0x9999999a

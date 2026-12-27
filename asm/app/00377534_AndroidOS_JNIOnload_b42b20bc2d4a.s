@@ -26,5 +26,5 @@
   377558:	e1a00004 	mov	r0, r4
   37755c:	e8bd4010 	pop	{r4, lr}
   377560:	ea000256 	b	377ec0 <InAppBilling_setJavaVM>
-  377564:	ebffe3fb 	bl	370558 <_ZN3glf11GlobalsBaseD1Ev-0xff0>
+  377564:	ebffe3fb 	bl	370558 <exit@plt>
   377568:	00b1102c 	.word	0x00b1102c

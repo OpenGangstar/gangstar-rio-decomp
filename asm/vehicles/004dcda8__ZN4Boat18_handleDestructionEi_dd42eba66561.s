@@ -340,7 +340,7 @@
   4dd2b4:	e08f0000 	add	r0, pc, r0
   4dd2b8:	e08f2002 	add	r2, pc, r2
   4dd2bc:	e08f3003 	add	r3, pc, r3
-  4dd2c0:	ebfa502e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd2c0:	ebfa502e 	bl	371380 <__assert2@plt>
   4dd2c4:	e5953008 	ldr	r3, [r5, #8]
   4dd2c8:	eaffff7d 	b	4dd0c4 <_ZN4Boat18_handleDestructionEi+0x31c>
   4dd2cc:	ebface97 	bl	390d30 <_ZN12SoundManager11getInstanceEv>
@@ -400,7 +400,7 @@
   4dd3a4:	e08f0000 	add	r0, pc, r0
   4dd3a8:	e08f2002 	add	r2, pc, r2
   4dd3ac:	e08f3003 	add	r3, pc, r3
-  4dd3b0:	ebfa4ff2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd3b0:	ebfa4ff2 	bl	371380 <__assert2@plt>
   4dd3b4:	e5953008 	ldr	r3, [r5, #8]
   4dd3b8:	eaffff41 	b	4dd0c4 <_ZN4Boat18_handleDestructionEi+0x31c>
   4dd3bc:	e51f0244 	ldr	r0, [pc, #-580]	; 4dd180 <_ZN4Boat18_handleDestructionEi+0x3d8>
@@ -410,7 +410,7 @@
   4dd3cc:	e08f0000 	add	r0, pc, r0
   4dd3d0:	e08f2002 	add	r2, pc, r2
   4dd3d4:	e08f3003 	add	r3, pc, r3
-  4dd3d8:	ebfa4fe8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd3d8:	ebfa4fe8 	bl	371380 <__assert2@plt>
   4dd3dc:	e5953008 	ldr	r3, [r5, #8]
   4dd3e0:	eaffff12 	b	4dd030 <_ZN4Boat18_handleDestructionEi+0x288>
   4dd3e4:	e59430dc 	ldr	r3, [r4, #220]
@@ -472,7 +472,7 @@
   4dd4c4:	e3a010a6 	mov	r1, #166	; 0xa6
   4dd4c8:	e59d0014 	ldr	r0, [sp, #20]
   4dd4cc:	e59d2018 	ldr	r2, [sp, #24]
-  4dd4d0:	ebfa4faa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd4d0:	ebfa4faa 	bl	371380 <__assert2@plt>
   4dd4d4:	e59d306c 	ldr	r3, [sp, #108]
   4dd4d8:	eafffff2 	b	4dd4a8 <_ZN4Boat18_handleDestructionEi+0x700>
   4dd4dc:	e51f0344 	ldr	r0, [pc, #-836]	; 4dd1a0 <_ZN4Boat18_handleDestructionEi+0x3f8>
@@ -482,7 +482,7 @@
   4dd4ec:	e08f0000 	add	r0, pc, r0
   4dd4f0:	e08f2002 	add	r2, pc, r2
   4dd4f4:	e08f3003 	add	r3, pc, r3
-  4dd4f8:	ebfa4fa0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd4f8:	ebfa4fa0 	bl	371380 <__assert2@plt>
   4dd4fc:	e5953008 	ldr	r3, [r5, #8]
   4dd500:	eafffe50 	b	4dce48 <_ZN4Boat18_handleDestructionEi+0xa0>
   4dd504:	e51f0360 	ldr	r0, [pc, #-864]	; 4dd1ac <_ZN4Boat18_handleDestructionEi+0x404>
@@ -492,7 +492,7 @@
   4dd514:	e08f0000 	add	r0, pc, r0
   4dd518:	e08f2002 	add	r2, pc, r2
   4dd51c:	e08f3003 	add	r3, pc, r3
-  4dd520:	ebfa4f96 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd520:	ebfa4f96 	bl	371380 <__assert2@plt>
   4dd524:	e5953008 	ldr	r3, [r5, #8]
   4dd528:	eafffe5f 	b	4dceac <_ZN4Boat18_handleDestructionEi+0x104>
   4dd52c:	e51f037c 	ldr	r0, [pc, #-892]	; 4dd1b8 <_ZN4Boat18_handleDestructionEi+0x410>
@@ -502,7 +502,7 @@
   4dd53c:	e08f0000 	add	r0, pc, r0
   4dd540:	e08f2002 	add	r2, pc, r2
   4dd544:	e08f3003 	add	r3, pc, r3
-  4dd548:	ebfa4f8c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dd548:	ebfa4f8c 	bl	371380 <__assert2@plt>
   4dd54c:	e5950004 	ldr	r0, [r5, #4]
   4dd550:	eaffffc6 	b	4dd470 <_ZN4Boat18_handleDestructionEi+0x6c8>
   4dd554:	ebff1e61 	bl	4a4ee0 <_ZN4Lock11getInstanceEv>

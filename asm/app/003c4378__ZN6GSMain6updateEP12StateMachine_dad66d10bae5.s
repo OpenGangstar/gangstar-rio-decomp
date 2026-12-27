@@ -128,7 +128,7 @@
   3c4534:	e3530000 	cmp	r3, #0	; 0x0
   3c4538:	0affffae 	beq	3c43f8 <_ZN6GSMain6updateEP12StateMachine+0x80>
   3c453c:	e3a00001 	mov	r0, #1	; 0x1
-  3c4540:	ebfeb004 	bl	370558 <_ZN3glf11GlobalsBaseD1Ev-0xff0>
+  3c4540:	ebfeb004 	bl	370558 <exit@plt>
   3c4544:	e5c32000 	strb	r2, [r3]
   3c4548:	e59f30d8 	ldr	r3, [pc, #216]	; 3c4628 <_ZN6GSMain6updateEP12StateMachine+0x2b0>
   3c454c:	e7943003 	ldr	r3, [r4, r3]
@@ -235,7 +235,7 @@
   3c46e0:	eeb67b00 	fconstd	d7, #96
   3c46e4:	ee365b07 	faddd	d5, d6, d7
   3c46e8:	ec510b15 	vmov	r0, r1, d5
-  3c46ec:	ebfeb2ba 	bl	3711dc <_ZN3glf11GlobalsBaseD1Ev-0x36c>
+  3c46ec:	ebfeb2ba 	bl	3711dc <floor@plt>
   3c46f0:	e1cd04f8 	strd	r0, [sp, #72]
   3c46f4:	eb21b149 	bl	c30c20 <_ZN4glot15TrackingManager11GetInstanceEv>
   3c46f8:	e28d3e59 	add	r3, sp, #1424	; 0x590
@@ -257,7 +257,7 @@
   3c4738:	eeb67b00 	fconstd	d7, #96
   3c473c:	ee365b07 	faddd	d5, d6, d7
   3c4740:	ec510b15 	vmov	r0, r1, d5
-  3c4744:	ebfeb2a4 	bl	3711dc <_ZN3glf11GlobalsBaseD1Ev-0x36c>
+  3c4744:	ebfeb2a4 	bl	3711dc <floor@plt>
   3c4748:	e59f3374 	ldr	r3, [pc, #884]	; 3c4ac4 <_ZN6GSMain6updateEP12StateMachine+0x74c>
   3c474c:	e7942003 	ldr	r2, [r4, r3]
   3c4750:	e59f3370 	ldr	r3, [pc, #880]	; 3c4ac8 <_ZN6GSMain6updateEP12StateMachine+0x750>
@@ -916,13 +916,13 @@
   3c5184:	e08f1001 	add	r1, pc, r1
   3c5188:	e590b004 	ldr	fp, [r0, #4]
   3c518c:	e1a0000b 	mov	r0, fp
-  3c5190:	ebfeae28 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c5190:	ebfeae28 	bl	370a38 <strcmp@plt>
   3c5194:	e1500006 	cmp	r0, r6
   3c5198:	0a000467 	beq	3c633c <_ZN6GSMain6updateEP12StateMachine+0x1fc4>
   3c519c:	e51f16b0 	ldr	r1, [pc, #-1712]	; 3c4af4 <_ZN6GSMain6updateEP12StateMachine+0x77c>
   3c51a0:	e1a0000b 	mov	r0, fp
   3c51a4:	e08f1001 	add	r1, pc, r1
-  3c51a8:	ebfeae22 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c51a8:	ebfeae22 	bl	370a38 <strcmp@plt>
   3c51ac:	e1500006 	cmp	r0, r6
   3c51b0:	0a000461 	beq	3c633c <_ZN6GSMain6updateEP12StateMachine+0x1fc4>
   3c51b4:	e59d357c 	ldr	r3, [sp, #1404]
@@ -1075,7 +1075,7 @@
   3c5400:	eb229744 	bl	c6b118 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x32fdc>
   3c5404:	e59db574 	ldr	fp, [sp, #1396]
   3c5408:	e1a0000b 	mov	r0, fp
-  3c540c:	ebfeac54 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3c540c:	ebfeac54 	bl	370564 <strlen@plt>
   3c5410:	e59d3004 	ldr	r3, [sp, #4]
   3c5414:	e1a0100b 	mov	r1, fp
   3c5418:	e1a02000 	mov	r2, r0
@@ -1847,13 +1847,13 @@
   3c6010:	e08f1001 	add	r1, pc, r1
   3c6014:	e5906004 	ldr	r6, [r0, #4]
   3c6018:	e1a00006 	mov	r0, r6
-  3c601c:	ebfeaa85 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c601c:	ebfeaa85 	bl	370a38 <strcmp@plt>
   3c6020:	e3500000 	cmp	r0, #0	; 0x0
   3c6024:	0a0000c0 	beq	3c632c <_ZN6GSMain6updateEP12StateMachine+0x1fb4>
   3c6028:	e51f1ad8 	ldr	r1, [pc, #-2776]	; 3c5558 <_ZN6GSMain6updateEP12StateMachine+0x11e0>
   3c602c:	e1a00006 	mov	r0, r6
   3c6030:	e08f1001 	add	r1, pc, r1
-  3c6034:	ebfeaa7f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c6034:	ebfeaa7f 	bl	370a38 <strcmp@plt>
   3c6038:	e3500000 	cmp	r0, #0	; 0x0
   3c603c:	0a0000ba 	beq	3c632c <_ZN6GSMain6updateEP12StateMachine+0x1fb4>
   3c6040:	e59d3580 	ldr	r3, [sp, #1408]
@@ -1997,7 +1997,7 @@
   3c6268:	eb2293aa 	bl	c6b118 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x32fdc>
   3c626c:	e59db584 	ldr	fp, [sp, #1412]
   3c6270:	e1a0000b 	mov	r0, fp
-  3c6274:	ebfea8ba 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3c6274:	ebfea8ba 	bl	370564 <strlen@plt>
   3c6278:	e59d3004 	ldr	r3, [sp, #4]
   3c627c:	e1a0100b 	mov	r1, fp
   3c6280:	e1a02000 	mov	r2, r0

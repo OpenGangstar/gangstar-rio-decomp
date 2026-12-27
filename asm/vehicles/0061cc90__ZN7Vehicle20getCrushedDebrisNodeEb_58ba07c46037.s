@@ -98,7 +98,7 @@
   61cdd4:	e08f0000 	add	r0, pc, r0
   61cdd8:	e08f2002 	add	r2, pc, r2
   61cddc:	e08f3003 	add	r3, pc, r3
-  61cde0:	ebf55166 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61cde0:	ebf55166 	bl	371380 <__assert2@plt>
   61cde4:	e5953008 	ldr	r3, [r5, #8]
   61cde8:	eaffffe8 	b	61cd90 <_ZN7Vehicle20getCrushedDebrisNodeEb+0x100>
   61cdec:	0086bdd4 	.word	0x0086bdd4

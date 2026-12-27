@@ -417,7 +417,7 @@
   3e7dcc:	31a02007 	movcc	r2, r7
   3e7dd0:	21a02003 	movcs	r2, r3
   3e7dd4:	e58d3000 	str	r3, [sp]
-  3e7dd8:	ebfe23cd 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e7dd8:	ebfe23cd 	bl	370d14 <memcmp@plt>
   3e7ddc:	e59d3000 	ldr	r3, [sp]
   3e7de0:	e3500000 	cmp	r0, #0	; 0x0
   3e7de4:	1a00000c 	bne	3e7e1c <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x690>
@@ -442,7 +442,7 @@
   3e7e30:	e1530007 	cmp	r3, r7
   3e7e34:	31a02003 	movcc	r2, r3
   3e7e38:	21a02007 	movcs	r2, r7
-  3e7e3c:	ebfe23b4 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e7e3c:	ebfe23b4 	bl	370d14 <memcmp@plt>
   3e7e40:	e59d3000 	ldr	r3, [sp]
   3e7e44:	e3500000 	cmp	r0, #0	; 0x0
   3e7e48:	1a00000c 	bne	3e7e80 <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x6f4>
@@ -467,7 +467,7 @@
   3e7e94:	e1530007 	cmp	r3, r7
   3e7e98:	31a02003 	movcc	r2, r3
   3e7e9c:	21a02007 	movcs	r2, r7
-  3e7ea0:	ebfe239b 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e7ea0:	ebfe239b 	bl	370d14 <memcmp@plt>
   3e7ea4:	e59d3000 	ldr	r3, [sp]
   3e7ea8:	e3500000 	cmp	r0, #0	; 0x0
   3e7eac:	1affff49 	bne	3e7bd8 <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x44c>
@@ -565,7 +565,7 @@
   3e801c:	eafffeed 	b	3e7bd8 <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x44c>
   3e8020:	e59fb080 	ldr	fp, [pc, #128]	; 3e80a8 <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x91c>
   3e8024:	eafffee1 	b	3e7bb0 <_ZN15ShopItemManager4LoadERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x424>
-  3e8028:	ebfe227f 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3e8028:	ebfe227f 	bl	370a2c <__stack_chk_fail@plt>
   3e802c:	e2870008 	add	r0, r7, #8	; 0x8
   3e8030:	e3e01000 	mvn	r1, #0	; 0x0
   3e8034:	eb226fa9 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

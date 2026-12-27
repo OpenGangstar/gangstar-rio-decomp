@@ -776,7 +776,7 @@
   59d5d0:	1a000001 	bne	59d5dc <_Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP13CarRentalItem13GameAllocatorIS4_EE+0xbe8>
   59d5d4:	e28ddf79 	add	sp, sp, #484	; 0x1e4
   59d5d8:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  59d5dc:	ebf74d12 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  59d5dc:	ebf74d12 	bl	370a2c <__stack_chk_fail@plt>
   59d5e0:	008e8aa0 	.word	0x008e8aa0
   59d5e4:	00004038 	.word	0x00004038
   59d5e8:	000047e0 	.word	0x000047e0

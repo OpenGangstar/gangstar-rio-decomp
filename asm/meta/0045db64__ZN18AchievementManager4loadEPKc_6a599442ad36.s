@@ -260,7 +260,7 @@
   45df30:	e28dd04c 	add	sp, sp, #76	; 0x4c
   45df34:	e28ddb01 	add	sp, sp, #1024	; 0x400
   45df38:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  45df3c:	ebfc4aba 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45df3c:	ebfc4aba 	bl	370a2c <__stack_chk_fail@plt>
   45df40:	00004038 	.word	0x00004038
   45df44:	00a27928 	.word	0x00a27928
   45df48:	00001a60 	.word	0x00001a60

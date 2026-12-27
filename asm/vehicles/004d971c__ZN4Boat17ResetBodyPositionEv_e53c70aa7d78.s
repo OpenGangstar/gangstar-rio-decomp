@@ -157,7 +157,7 @@
   4d994c:	e08f0000 	add	r0, pc, r0
   4d9950:	e08f2002 	add	r2, pc, r2
   4d9954:	e08f3003 	add	r3, pc, r3
-  4d9958:	ebfa5e88 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d9958:	ebfa5e88 	bl	371380 <__assert2@plt>
   4d995c:	e5943024 	ldr	r3, [r4, #36]
   4d9960:	eaffff8a 	b	4d9790 <_ZN4Boat17ResetBodyPositionEv+0x74>
   4d9964:	00000000 	.word	0x00000000

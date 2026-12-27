@@ -34,7 +34,7 @@
   532374:	e1a06000 	mov	r6, r0
   532378:	da000001 	ble	532384 <_ZN12BufferStream13ReserveBufferEi+0x54>
   53237c:	e594140c 	ldr	r1, [r4, #1036]
-  532380:	ebf8fb0b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  532380:	ebf8fb0b 	bl	370fb4 <memcpy@plt>
   532384:	e594040c 	ldr	r0, [r4, #1036]
   532388:	e2843005 	add	r3, r4, #5	; 0x5
   53238c:	e1500003 	cmp	r0, r3

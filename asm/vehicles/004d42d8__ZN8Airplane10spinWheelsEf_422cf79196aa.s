@@ -200,20 +200,20 @@
   4d45b4:	e58436c4 	str	r3, [r4, #1732]
   4d45b8:	ee180a90 	fmrs	r0, s17
   4d45bc:	ee279a67 	fnmuls	s18, s14, s15
-  4d45c0:	ebfa7320 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d45c0:	ebfa7320 	bl	371248 <sinf@plt>
   4d45c4:	ee080a10 	fmsr	s16, r0
   4d45c8:	ee180a90 	fmrs	r0, s17
-  4d45cc:	ebfa7230 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d45cc:	ebfa7230 	bl	370e94 <cosf@plt>
   4d45d0:	ee687a29 	fmuls	s15, s16, s19
   4d45d4:	ed8d8a0e 	fsts	s16, [sp, #56]
   4d45d8:	edcd7a0d 	fsts	s15, [sp, #52]
   4d45dc:	edcd7a0c 	fsts	s15, [sp, #48]
   4d45e0:	e58d003c 	str	r0, [sp, #60]
   4d45e4:	ee190a10 	fmrs	r0, s18
-  4d45e8:	ebfa7316 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d45e8:	ebfa7316 	bl	371248 <sinf@plt>
   4d45ec:	ee080a90 	fmsr	s17, r0
   4d45f0:	ee190a10 	fmrs	r0, s18
-  4d45f4:	ebfa7226 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d45f4:	ebfa7226 	bl	370e94 <cosf@plt>
   4d45f8:	edd47a52 	flds	s15, [r4, #328]
   4d45fc:	ee677aa7 	fmuls	s15, s15, s15
   4d4600:	edd46a51 	flds	s13, [r4, #324]

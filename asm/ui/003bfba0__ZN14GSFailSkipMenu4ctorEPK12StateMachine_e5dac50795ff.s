@@ -77,7 +77,7 @@
   3bfc90:	e1a02007 	mov	r2, r7
   3bfc94:	e1a01000 	mov	r1, r0
   3bfc98:	e1a00006 	mov	r0, r6
-  3bfc9c:	ebfec55a 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3bfc9c:	ebfec55a 	bl	37120c <sprintf@plt>
   3bfca0:	ebff4359 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   3bfca4:	e1a01006 	mov	r1, r6
   3bfca8:	e5900004 	ldr	r0, [r0, #4]
@@ -119,7 +119,7 @@
   3bfd38:	e1a01007 	mov	r1, r7
   3bfd3c:	e1a02000 	mov	r2, r0
   3bfd40:	e1a00006 	mov	r0, r6
-  3bfd44:	ebfec530 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3bfd44:	ebfec530 	bl	37120c <sprintf@plt>
   3bfd48:	eaffffd4 	b	3bfca0 <_ZN14GSFailSkipMenu4ctorEPK12StateMachine+0x100>
   3bfd4c:	e3076ae8 	movw	r6, #31464	; 0x7ae8
   3bfd50:	e58b9004 	str	r9, [fp, #4]
@@ -127,7 +127,7 @@
   3bfd58:	e59a3000 	ldr	r3, [sl]
   3bfd5c:	e3031243 	movw	r1, #12867	; 0x3243
   3bfd60:	eaffffe9 	b	3bfd0c <_ZN14GSFailSkipMenu4ctorEPK12StateMachine+0x16c>
-  3bfd64:	ebfec330 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3bfd64:	ebfec330 	bl	370a2c <__stack_chk_fail@plt>
   3bfd68:	00ac58f4 	.word	0x00ac58f4
   3bfd6c:	000019f8 	.word	0x000019f8
   3bfd70:	00004038 	.word	0x00004038

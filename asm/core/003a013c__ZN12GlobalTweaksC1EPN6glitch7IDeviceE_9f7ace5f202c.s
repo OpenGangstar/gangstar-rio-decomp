@@ -315,7 +315,7 @@
   3a05e4:	eb03a6fd 	bl	48a1e0 <_ZNK15FactionsManager14getFactionNameEi>
   3a05e8:	e2507000 	subs	r7, r0, #0	; 0x0
   3a05ec:	0a0001cc 	beq	3a0d24 <_ZN12GlobalTweaksC1EPN6glitch7IDeviceE+0xbe8>
-  3a05f0:	ebff3fdb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a05f0:	ebff3fdb 	bl	370564 <strlen@plt>
   3a05f4:	e1a01007 	mov	r1, r7
   3a05f8:	e1a02000 	mov	r2, r0
   3a05fc:	e1a00004 	mov	r0, r4
@@ -340,7 +340,7 @@
   3a0648:	eb03a6e4 	bl	48a1e0 <_ZNK15FactionsManager14getFactionNameEi>
   3a064c:	e2507000 	subs	r7, r0, #0	; 0x0
   3a0650:	0a0001ab 	beq	3a0d04 <_ZN12GlobalTweaksC1EPN6glitch7IDeviceE+0xbc8>
-  3a0654:	ebff3fc2 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a0654:	ebff3fc2 	bl	370564 <strlen@plt>
   3a0658:	e1a01007 	mov	r1, r7
   3a065c:	e1a02000 	mov	r2, r0
   3a0660:	e1a00004 	mov	r0, r4

@@ -151,7 +151,7 @@
   4f2050:	e08f0000 	add	r0, pc, r0
   4f2054:	e08f2002 	add	r2, pc, r2
   4f2058:	e08f3003 	add	r3, pc, r3
-  4f205c:	ebf9fcc7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f205c:	ebf9fcc7 	bl	371380 <__assert2@plt>
   4f2060:	e5943024 	ldr	r3, [r4, #36]
   4f2064:	eaffff90 	b	4f1eac <_ZN4Moto17ResetBodyPositionEv+0x74>
   4f2068:	00000000 	.word	0x00000000

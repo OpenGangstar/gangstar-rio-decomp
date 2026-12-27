@@ -848,7 +848,7 @@
   56bd0c:	ed9d7a2a 	flds	s14, [sp, #168]
   56bd10:	ee497a07 	fmacs	s15, s18, s14
   56bd14:	ee170a90 	fmrs	r0, s15
-  56bd18:	ebf8136d 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  56bd18:	ebf8136d 	bl	370ad4 <acosf@plt>
   56bd1c:	e1a01004 	mov	r1, r4
   56bd20:	e5943000 	ldr	r3, [r4]
   56bd24:	ee090a10 	fmsr	s18, r0
@@ -999,7 +999,7 @@
   56bf68:	eef1fa10 	fmstat
   56bf6c:	0a000006 	beq	56bf8c <_ZN9Character6UpdateEi+0xf7c>
   56bf70:	ee170a90 	fmrs	r0, s15
-  56bf74:	ebf8122b 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  56bf74:	ebf8122b 	bl	370828 <sqrtf@plt>
   56bf78:	ed9d6a0c 	flds	s12, [sp, #48]
   56bf7c:	eddd6a0d 	flds	s13, [sp, #52]
   56bf80:	ed9d7a0e 	flds	s14, [sp, #56]

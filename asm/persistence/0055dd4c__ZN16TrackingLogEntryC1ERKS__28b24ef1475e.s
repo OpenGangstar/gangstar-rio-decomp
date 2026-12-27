@@ -94,7 +94,7 @@
   55de80:	e288100c 	add	r1, r8, #12	; 0xc
   55de84:	0a000003 	beq	55de98 <_ZN16TrackingLogEntryC1ERKS_+0x14c>
   55de88:	e1a00006 	mov	r0, r6
-  55de8c:	ebf84c48 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55de8c:	ebf84c48 	bl	370fb4 <memcpy@plt>
   55de90:	e514200c 	ldr	r2, [r4, #-12]
   55de94:	eafffff0 	b	55de5c <_ZN16TrackingLogEntryC1ERKS_+0x110>
   55de98:	e5d8300c 	ldrb	r3, [r8, #12]

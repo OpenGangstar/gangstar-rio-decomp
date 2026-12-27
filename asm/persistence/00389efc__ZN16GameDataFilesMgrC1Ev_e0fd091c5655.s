@@ -41,7 +41,7 @@
   389f5c:	e58da00c 	str	sl, [sp, #12]
   389f60:	eb0334d8 	bl	4572c8 <_ZN11Preferences18GetDefaultFilenameEv>
   389f64:	e58d0004 	str	r0, [sp, #4]
-  389f68:	ebff997d 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  389f68:	ebff997d 	bl	370564 <strlen@plt>
   389f6c:	e59d1004 	ldr	r1, [sp, #4]
   389f70:	e1a02000 	mov	r2, r0
   389f74:	e1a00008 	mov	r0, r8
@@ -61,7 +61,7 @@
   389fac:	e58d300c 	str	r3, [sp, #12]
   389fb0:	eb034905 	bl	45c3cc <_ZN8SaveGame18GetDefaultFilenameEv>
   389fb4:	e58d0004 	str	r0, [sp, #4]
-  389fb8:	ebff9969 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  389fb8:	ebff9969 	bl	370564 <strlen@plt>
   389fbc:	e59d1004 	ldr	r1, [sp, #4]
   389fc0:	e1a02000 	mov	r2, r0
   389fc4:	e1a00008 	mov	r0, r8
@@ -80,7 +80,7 @@
   389ff8:	e58d900c 	str	r9, [sp, #12]
   389ffc:	eb0348f6 	bl	45c3dc <_ZN8SaveGame25GetDefaultScriptsFilenameEv>
   38a000:	e1a09000 	mov	r9, r0
-  38a004:	ebff9956 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  38a004:	ebff9956 	bl	370564 <strlen@plt>
   38a008:	e1a01009 	mov	r1, r9
   38a00c:	e1a02000 	mov	r2, r0
   38a010:	e1a00008 	mov	r0, r8

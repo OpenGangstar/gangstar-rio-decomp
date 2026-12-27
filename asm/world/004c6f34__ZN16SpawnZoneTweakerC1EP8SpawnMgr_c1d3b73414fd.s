@@ -73,7 +73,7 @@
   4c7014:	e08f1001 	add	r1, pc, r1
   4c7018:	e1a02142 	asr	r2, r2, #2
   4c701c:	e2422001 	sub	r2, r2, #1	; 0x1
-  4c7020:	ebfaa879 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4c7020:	ebfaa879 	bl	37120c <sprintf@plt>
   4c7024:	e59f1238 	ldr	r1, [pc, #568]	; 4c7264 <_ZN16SpawnZoneTweakerC1EP8SpawnMgr+0x330>
   4c7028:	e28d0018 	add	r0, sp, #24	; 0x18
   4c702c:	e28d2020 	add	r2, sp, #32	; 0x20
@@ -93,7 +93,7 @@
   4c7064:	e1570005 	cmp	r7, r5
   4c7068:	31a02007 	movcc	r2, r7
   4c706c:	21a02005 	movcs	r2, r5
-  4c7070:	ebfaa727 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c7070:	ebfaa727 	bl	370d14 <memcmp@plt>
   4c7074:	e3500000 	cmp	r0, #0	; 0x0
   4c7078:	00670005 	rsbeq	r0, r7, r5
   4c707c:	e3500000 	cmp	r0, #0	; 0x0
@@ -114,7 +114,7 @@
   4c70b8:	e1570005 	cmp	r7, r5
   4c70bc:	31a02007 	movcc	r2, r7
   4c70c0:	21a02005 	movcs	r2, r5
-  4c70c4:	ebfaa712 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c70c4:	ebfaa712 	bl	370d14 <memcmp@plt>
   4c70c8:	e3500000 	cmp	r0, #0	; 0x0
   4c70cc:	00670005 	rsbeq	r0, r7, r5
   4c70d0:	e3500000 	cmp	r0, #0	; 0x0
@@ -127,7 +127,7 @@
   4c70ec:	e1510009 	cmp	r1, r9
   4c70f0:	0a00000a 	beq	4c7120 <_ZN16SpawnZoneTweakerC1EP8SpawnMgr+0x1ec>
   4c70f4:	e59d0008 	ldr	r0, [sp, #8]
-  4c70f8:	ebfaa519 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4c70f8:	ebfaa519 	bl	370564 <strlen@plt>
   4c70fc:	e59d1008 	ldr	r1, [sp, #8]
   4c7100:	e1a02000 	mov	r2, r0
   4c7104:	e289001c 	add	r0, r9, #28	; 0x1c
@@ -200,7 +200,7 @@
   4c7210:	e59da018 	ldr	sl, [sp, #24]
   4c7214:	e24a400c 	sub	r4, sl, #12	; 0xc
   4c7218:	eaffff9e 	b	4c7098 <_ZN16SpawnZoneTweakerC1EP8SpawnMgr+0x164>
-  4c721c:	ebfaa602 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4c721c:	ebfaa602 	bl	370a2c <__stack_chk_fail@plt>
   4c7220:	e2840008 	add	r0, r4, #8	; 0x8
   4c7224:	e3e01000 	mvn	r1, #0	; 0x0
   4c7228:	eb1ef32c 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

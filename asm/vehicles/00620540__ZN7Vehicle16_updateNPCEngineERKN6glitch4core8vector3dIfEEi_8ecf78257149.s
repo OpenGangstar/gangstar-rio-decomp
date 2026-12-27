@@ -219,7 +219,7 @@
   620868:	eddf7a79 	flds	s15, [pc, #484]
   62086c:	ee676a27 	fmuls	s13, s14, s15
   620870:	ee160a90 	fmrs	r0, s13
-  620874:	ebf54273 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  620874:	ebf54273 	bl	371248 <sinf@plt>
   620878:	ee070a90 	fmsr	s15, r0
   62087c:	eaffff9b 	b	6206f0 <_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi+0x1b0>
   620880:	e5d437e0 	ldrb	r3, [r4, #2016]

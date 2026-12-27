@@ -757,14 +757,14 @@
   456b8c:	e7e7385e 	ubfx	r3, lr, #16, #8
   456b90:	e59d002c 	ldr	r0, [sp, #44]
   456b94:	e58dc004 	str	ip, [sp, #4]
-  456b98:	ebfc699b 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  456b98:	ebfc699b 	bl	37120c <sprintf@plt>
   456b9c:	e59f0144 	ldr	r0, [pc, #324]	; 456ce8 <_ZN11Preferences12LoadAndApplyEb+0xcec>
   456ba0:	e59d202c 	ldr	r2, [sp, #44]
   456ba4:	e59d1060 	ldr	r1, [sp, #96]
   456ba8:	e08f0000 	add	r0, pc, r0
   456bac:	eb12b8d5 	bl	904f08 <_ZN3glf7Console7PrintlnEPKcz>
   456bb0:	eaffffe7 	b	456b54 <_ZN11Preferences12LoadAndApplyEb+0xb58>
-  456bb4:	ebfc679c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  456bb4:	ebfc679c 	bl	370a2c <__stack_chk_fail@plt>
   456bb8:	00a2f498 	.word	0x00a2f498
   456bbc:	00004038 	.word	0x00004038
   456bc0:	00002fb4 	.word	0x00002fb4

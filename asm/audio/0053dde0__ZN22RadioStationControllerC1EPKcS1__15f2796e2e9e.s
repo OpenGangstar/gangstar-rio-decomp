@@ -358,7 +358,7 @@
   53e334:	ebffdceb 	bl	5356e8 <_ZN10DataStream21ReadAndAllocateStringEv>
   53e338:	e5958010 	ldr	r8, [r5, #16]
   53e33c:	e1a07000 	mov	r7, r0
-  53e340:	ebf8c887 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  53e340:	ebf8c887 	bl	370564 <strlen@plt>
   53e344:	e7983104 	ldr	r3, [r8, r4, lsl #2]
   53e348:	e243100c 	sub	r1, r3, #12	; 0xc
   53e34c:	e513200c 	ldr	r2, [r3, #-12]
@@ -384,7 +384,7 @@
   53e39c:	0a00004a 	beq	53e4cc <_ZN22RadioStationControllerC1EPKcS1_+0x6ec>
   53e3a0:	e1a02006 	mov	r2, r6
   53e3a4:	e1a01007 	mov	r1, r7
-  53e3a8:	ebf8cb01 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  53e3a8:	ebf8cb01 	bl	370fb4 <memcpy@plt>
   53e3ac:	eaffffd4 	b	53e304 <_ZN22RadioStationControllerC1EPKcS1_+0x524>
   53e3b0:	e0622000 	rsb	r2, r2, r0
   53e3b4:	e1a01003 	mov	r1, r3
@@ -408,7 +408,7 @@
   53e3fc:	e1a01007 	mov	r1, r7
   53e400:	e1a00003 	mov	r0, r3
   53e404:	e1a02006 	mov	r2, r6
-  53e408:	ebf8c888 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  53e408:	ebf8c888 	bl	370630 <memmove@plt>
   53e40c:	e798100a 	ldr	r1, [r8, sl]
   53e410:	e241100c 	sub	r1, r1, #12	; 0xc
   53e414:	e1a03001 	mov	r3, r1
@@ -421,7 +421,7 @@
   53e430:	e1a01007 	mov	r1, r7
   53e434:	e1a00003 	mov	r0, r3
   53e438:	e1a02006 	mov	r2, r6
-  53e43c:	ebf8cadc 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  53e43c:	ebf8cadc 	bl	370fb4 <memcpy@plt>
   53e440:	e798100a 	ldr	r1, [r8, sl]
   53e444:	e241100c 	sub	r1, r1, #12	; 0xc
   53e448:	eafffff1 	b	53e414 <_ZN22RadioStationControllerC1EPKcS1_+0x634>
@@ -514,7 +514,7 @@
   53e5a4:	e1a01004 	mov	r1, r4
   53e5a8:	ebf93774 	bl	38c380 <_Z10CustomFreePvi>
   53e5ac:	eafffe61 	b	53df38 <_ZN22RadioStationControllerC1EPKcS1_+0x158>
-  53e5b0:	ebf8c91d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  53e5b0:	ebf8c91d 	bl	370a2c <__stack_chk_fail@plt>
   53e5b4:	e2890008 	add	r0, r9, #8	; 0x8
   53e5b8:	e3e01000 	mvn	r1, #0	; 0x0
   53e5bc:	eb1d1647 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

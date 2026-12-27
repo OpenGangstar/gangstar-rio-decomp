@@ -64,7 +64,7 @@
   5360bc:	e08f0000 	add	r0, pc, r0
   5360c0:	e08f2002 	add	r2, pc, r2
   5360c4:	e08f3003 	add	r3, pc, r3
-  5360c8:	ebf8ecac 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5360c8:	ebf8ecac 	bl	371380 <__assert2@plt>
   5360cc:	e59d3004 	ldr	r3, [sp, #4]
   5360d0:	eaffffe6 	b	536070 <_ZN10FileStream4LoadEPKcPi+0x70>
   5360d4:	007f3cd8 	.word	0x007f3cd8

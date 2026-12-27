@@ -55,7 +55,7 @@
   4a8788:	e1a01008 	mov	r1, r8
   4a878c:	e3500000 	cmp	r0, #0	; 0x0
   4a8790:	12800004 	addne	r0, r0, #4	; 0x4
-  4a8794:	ebfb20a7 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  4a8794:	ebfb20a7 	bl	370a38 <strcmp@plt>
   4a8798:	e3500000 	cmp	r0, #0	; 0x0
   4a879c:	0a000018 	beq	4a8804 <_ZN3NPC14setTransparentEbf+0x114>
   4a87a0:	e5950004 	ldr	r0, [r5, #4]
@@ -99,7 +99,7 @@
   4a8838:	e1a0000b 	mov	r0, fp
   4a883c:	e3a010a6 	mov	r1, #166	; 0xa6
   4a8840:	e59d2004 	ldr	r2, [sp, #4]
-  4a8844:	ebfb22cd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8844:	ebfb22cd 	bl	371380 <__assert2@plt>
   4a8848:	e5963124 	ldr	r3, [r6, #292]
   4a884c:	e5933010 	ldr	r3, [r3, #16]
   4a8850:	e5933020 	ldr	r3, [r3, #32]
@@ -150,7 +150,7 @@
   4a8904:	e1a01008 	mov	r1, r8
   4a8908:	e3500000 	cmp	r0, #0	; 0x0
   4a890c:	12800004 	addne	r0, r0, #4	; 0x4
-  4a8910:	ebfb2048 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  4a8910:	ebfb2048 	bl	370a38 <strcmp@plt>
   4a8914:	e3500000 	cmp	r0, #0	; 0x0
   4a8918:	0a000016 	beq	4a8978 <_ZN3NPC14setTransparentEbf+0x288>
   4a891c:	e5950004 	ldr	r0, [r5, #4]
@@ -192,7 +192,7 @@
   4a89ac:	e1a00009 	mov	r0, r9
   4a89b0:	e3a010a6 	mov	r1, #166	; 0xa6
   4a89b4:	e1a0200b 	mov	r2, fp
-  4a89b8:	ebfb2270 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a89b8:	ebfb2270 	bl	371380 <__assert2@plt>
   4a89bc:	e5963124 	ldr	r3, [r6, #292]
   4a89c0:	e5933010 	ldr	r3, [r3, #16]
   4a89c4:	e5933020 	ldr	r3, [r3, #32]
@@ -281,7 +281,7 @@
   4a8b10:	e08f0000 	add	r0, pc, r0
   4a8b14:	e08f2002 	add	r2, pc, r2
   4a8b18:	e08f3003 	add	r3, pc, r3
-  4a8b1c:	ebfb2217 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8b1c:	ebfb2217 	bl	371380 <__assert2@plt>
   4a8b20:	e59d5010 	ldr	r5, [sp, #16]
   4a8b24:	eaffffb9 	b	4a8a10 <_ZN3NPC14setTransparentEbf+0x320>
   4a8b28:	e59f01d0 	ldr	r0, [pc, #464]	; 4a8d00 <_ZN3NPC14setTransparentEbf+0x610>
@@ -291,7 +291,7 @@
   4a8b38:	e08f0000 	add	r0, pc, r0
   4a8b3c:	e08f2002 	add	r2, pc, r2
   4a8b40:	e08f3003 	add	r3, pc, r3
-  4a8b44:	ebfb220d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8b44:	ebfb220d 	bl	371380 <__assert2@plt>
   4a8b48:	e5950004 	ldr	r0, [r5, #4]
   4a8b4c:	eaffffb2 	b	4a8a1c <_ZN3NPC14setTransparentEbf+0x32c>
   4a8b50:	e59f01b4 	ldr	r0, [pc, #436]	; 4a8d0c <_ZN3NPC14setTransparentEbf+0x61c>
@@ -301,7 +301,7 @@
   4a8b60:	e08f0000 	add	r0, pc, r0
   4a8b64:	e08f2002 	add	r2, pc, r2
   4a8b68:	e08f3003 	add	r3, pc, r3
-  4a8b6c:	ebfb2203 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8b6c:	ebfb2203 	bl	371380 <__assert2@plt>
   4a8b70:	e5950004 	ldr	r0, [r5, #4]
   4a8b74:	eaffff6b 	b	4a8928 <_ZN3NPC14setTransparentEbf+0x238>
   4a8b78:	e59f0198 	ldr	r0, [pc, #408]	; 4a8d18 <_ZN3NPC14setTransparentEbf+0x628>
@@ -311,7 +311,7 @@
   4a8b88:	e08f0000 	add	r0, pc, r0
   4a8b8c:	e08f2002 	add	r2, pc, r2
   4a8b90:	e08f3003 	add	r3, pc, r3
-  4a8b94:	ebfb21f9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8b94:	ebfb21f9 	bl	371380 <__assert2@plt>
   4a8b98:	e5950004 	ldr	r0, [r5, #4]
   4a8b9c:	eaffff02 	b	4a87ac <_ZN3NPC14setTransparentEbf+0xbc>
   4a8ba0:	e59f017c 	ldr	r0, [pc, #380]	; 4a8d24 <_ZN3NPC14setTransparentEbf+0x634>
@@ -321,7 +321,7 @@
   4a8bb0:	e08f0000 	add	r0, pc, r0
   4a8bb4:	e08f2002 	add	r2, pc, r2
   4a8bb8:	e08f3003 	add	r3, pc, r3
-  4a8bbc:	ebfb21ef 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8bbc:	ebfb21ef 	bl	371380 <__assert2@plt>
   4a8bc0:	e59d0010 	ldr	r0, [sp, #16]
   4a8bc4:	eaffff61 	b	4a8950 <_ZN3NPC14setTransparentEbf+0x260>
   4a8bc8:	e59f0160 	ldr	r0, [pc, #352]	; 4a8d30 <_ZN3NPC14setTransparentEbf+0x640>
@@ -331,7 +331,7 @@
   4a8bd8:	e08f0000 	add	r0, pc, r0
   4a8bdc:	e08f2002 	add	r2, pc, r2
   4a8be0:	e08f3003 	add	r3, pc, r3
-  4a8be4:	ebfb21e5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8be4:	ebfb21e5 	bl	371380 <__assert2@plt>
   4a8be8:	e59d0010 	ldr	r0, [sp, #16]
   4a8bec:	eafffef8 	b	4a87d4 <_ZN3NPC14setTransparentEbf+0xe4>
   4a8bf0:	e59f0144 	ldr	r0, [pc, #324]	; 4a8d3c <_ZN3NPC14setTransparentEbf+0x64c>
@@ -341,7 +341,7 @@
   4a8c00:	e08f0000 	add	r0, pc, r0
   4a8c04:	e08f2002 	add	r2, pc, r2
   4a8c08:	e08f3003 	add	r3, pc, r3
-  4a8c0c:	ebfb21db 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8c0c:	ebfb21db 	bl	371380 <__assert2@plt>
   4a8c10:	e59d3010 	ldr	r3, [sp, #16]
   4a8c14:	e5c35008 	strb	r5, [r3, #8]
   4a8c18:	eaffff53 	b	4a896c <_ZN3NPC14setTransparentEbf+0x27c>
@@ -352,7 +352,7 @@
   4a8c2c:	e08f0000 	add	r0, pc, r0
   4a8c30:	e08f2002 	add	r2, pc, r2
   4a8c34:	e08f3003 	add	r3, pc, r3
-  4a8c38:	ebfb21d0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8c38:	ebfb21d0 	bl	371380 <__assert2@plt>
   4a8c3c:	e5950004 	ldr	r0, [r5, #4]
   4a8c40:	eaffff8c 	b	4a8a78 <_ZN3NPC14setTransparentEbf+0x388>
   4a8c44:	e59f0108 	ldr	r0, [pc, #264]	; 4a8d54 <_ZN3NPC14setTransparentEbf+0x664>
@@ -362,7 +362,7 @@
   4a8c54:	e08f0000 	add	r0, pc, r0
   4a8c58:	e08f2002 	add	r2, pc, r2
   4a8c5c:	e08f3003 	add	r3, pc, r3
-  4a8c60:	ebfb21c6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8c60:	ebfb21c6 	bl	371380 <__assert2@plt>
   4a8c64:	e59d5010 	ldr	r5, [sp, #16]
   4a8c68:	eaffff7f 	b	4a8a6c <_ZN3NPC14setTransparentEbf+0x37c>
   4a8c6c:	e59f00ec 	ldr	r0, [pc, #236]	; 4a8d60 <_ZN3NPC14setTransparentEbf+0x670>
@@ -372,7 +372,7 @@
   4a8c7c:	e08f0000 	add	r0, pc, r0
   4a8c80:	e08f2002 	add	r2, pc, r2
   4a8c84:	e08f3003 	add	r3, pc, r3
-  4a8c88:	ebfb21bc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8c88:	ebfb21bc 	bl	371380 <__assert2@plt>
   4a8c8c:	e59d5010 	ldr	r5, [sp, #16]
   4a8c90:	eaffff81 	b	4a8a9c <_ZN3NPC14setTransparentEbf+0x3ac>
   4a8c94:	e59f00d0 	ldr	r0, [pc, #208]	; 4a8d6c <_ZN3NPC14setTransparentEbf+0x67c>
@@ -382,7 +382,7 @@
   4a8ca4:	e08f0000 	add	r0, pc, r0
   4a8ca8:	e08f2002 	add	r2, pc, r2
   4a8cac:	e08f3003 	add	r3, pc, r3
-  4a8cb0:	ebfb21b2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8cb0:	ebfb21b2 	bl	371380 <__assert2@plt>
   4a8cb4:	e5950004 	ldr	r0, [r5, #4]
   4a8cb8:	eaffff7d 	b	4a8ab4 <_ZN3NPC14setTransparentEbf+0x3c4>
   4a8cbc:	00000000 	.word	0x00000000

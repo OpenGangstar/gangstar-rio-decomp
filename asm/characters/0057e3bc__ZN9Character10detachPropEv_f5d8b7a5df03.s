@@ -65,7 +65,7 @@
   57e47c:	e08f0000 	add	r0, pc, r0
   57e480:	e08f2002 	add	r2, pc, r2
   57e484:	e08f3003 	add	r3, pc, r3
-  57e488:	ebf7cbbc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  57e488:	ebf7cbbc 	bl	371380 <__assert2@plt>
   57e48c:	e5963000 	ldr	r3, [r6]
   57e490:	eaffffd8 	b	57e3f8 <_ZN9Character10detachPropEv+0x3c>
   57e494:	007ab918 	.word	0x007ab918

@@ -174,7 +174,7 @@
   451104:	e28dd054 	add	sp, sp, #84	; 0x54
   451108:	e28ddb01 	add	sp, sp, #1024	; 0x400
   45110c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  451110:	ebfc7e45 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  451110:	ebfc7e45 	bl	370a2c <__stack_chk_fail@plt>
   451114:	e320f000 	nop	{0}
   451118:	00000000 	.word	0x00000000
   45111c:	00000000 	.word	0x00000000

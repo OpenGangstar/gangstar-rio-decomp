@@ -57,7 +57,7 @@
   3cdf40:	e3500000 	cmp	r0, #0	; 0x0
   3cdf44:	0a00002e 	beq	3ce004 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x164>
   3cdf48:	e1a0100a 	mov	r1, sl
-  3cdf4c:	ebfe8ab9 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3cdf4c:	ebfe8ab9 	bl	370a38 <strcmp@plt>
   3cdf50:	e3500000 	cmp	r0, #0	; 0x0
   3cdf54:	1a00002a 	bne	3ce004 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x164>
   3cdf58:	e35b0000 	cmp	fp, #0	; 0x0
@@ -120,7 +120,7 @@
   3ce03c:	e59d300c 	ldr	r3, [sp, #12]
   3ce040:	e3a010a6 	mov	r1, #166	; 0xa6
   3ce044:	e99d0005 	ldmib	sp, {r0, r2}
-  3ce048:	ebfe8ccc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce048:	ebfe8ccc 	bl	371380 <__assert2@plt>
   3ce04c:	e5953124 	ldr	r3, [r5, #292]
   3ce050:	e5933010 	ldr	r3, [r3, #16]
   3ce054:	e5933020 	ldr	r3, [r3, #32]
@@ -229,7 +229,7 @@
   3ce1f0:	e08f0000 	add	r0, pc, r0
   3ce1f4:	e08f2002 	add	r2, pc, r2
   3ce1f8:	e08f3003 	add	r3, pc, r3
-  3ce1fc:	ebfe8c5f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce1fc:	ebfe8c5f 	bl	371380 <__assert2@plt>
   3ce200:	e59d8014 	ldr	r8, [sp, #20]
   3ce204:	e5980004 	ldr	r0, [r8, #4]
   3ce208:	e3500000 	cmp	r0, #0	; 0x0
@@ -241,7 +241,7 @@
   3ce220:	e08f0000 	add	r0, pc, r0
   3ce224:	e08f2002 	add	r2, pc, r2
   3ce228:	e08f3003 	add	r3, pc, r3
-  3ce22c:	ebfe8c53 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce22c:	ebfe8c53 	bl	371380 <__assert2@plt>
   3ce230:	e5980004 	ldr	r0, [r8, #4]
   3ce234:	eaffff6c 	b	3cdfec <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x14c>
   3ce238:	e1a00006 	mov	r0, r6
@@ -268,7 +268,7 @@
   3ce28c:	e08f0000 	add	r0, pc, r0
   3ce290:	e08f2002 	add	r2, pc, r2
   3ce294:	e08f3003 	add	r3, pc, r3
-  3ce298:	ebfe8c38 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce298:	ebfe8c38 	bl	371380 <__assert2@plt>
   3ce29c:	e59d8014 	ldr	r8, [sp, #20]
   3ce2a0:	e5980004 	ldr	r0, [r8, #4]
   3ce2a4:	e3500000 	cmp	r0, #0	; 0x0
@@ -280,7 +280,7 @@
   3ce2bc:	e08f0000 	add	r0, pc, r0
   3ce2c0:	e08f2002 	add	r2, pc, r2
   3ce2c4:	e08f3003 	add	r3, pc, r3
-  3ce2c8:	ebfe8c2c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce2c8:	ebfe8c2c 	bl	371380 <__assert2@plt>
   3ce2cc:	e5980004 	ldr	r0, [r8, #4]
   3ce2d0:	eaffff3a 	b	3cdfc0 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x120>
   3ce2d4:	e1a00006 	mov	r0, r6
@@ -307,7 +307,7 @@
   3ce328:	e08f0000 	add	r0, pc, r0
   3ce32c:	e08f2002 	add	r2, pc, r2
   3ce330:	e08f3003 	add	r3, pc, r3
-  3ce334:	ebfe8c11 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce334:	ebfe8c11 	bl	371380 <__assert2@plt>
   3ce338:	e59d8014 	ldr	r8, [sp, #20]
   3ce33c:	e5980004 	ldr	r0, [r8, #4]
   3ce340:	e3500000 	cmp	r0, #0	; 0x0
@@ -319,7 +319,7 @@
   3ce358:	e08f0000 	add	r0, pc, r0
   3ce35c:	e08f2002 	add	r2, pc, r2
   3ce360:	e08f3003 	add	r3, pc, r3
-  3ce364:	ebfe8c05 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce364:	ebfe8c05 	bl	371380 <__assert2@plt>
   3ce368:	e5980004 	ldr	r0, [r8, #4]
   3ce36c:	eaffff08 	b	3cdf94 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0xf4>
   3ce370:	e1a00006 	mov	r0, r6
@@ -346,7 +346,7 @@
   3ce3c4:	e08f0000 	add	r0, pc, r0
   3ce3c8:	e08f2002 	add	r2, pc, r2
   3ce3cc:	e08f3003 	add	r3, pc, r3
-  3ce3d0:	ebfe8bea 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce3d0:	ebfe8bea 	bl	371380 <__assert2@plt>
   3ce3d4:	e59d8014 	ldr	r8, [sp, #20]
   3ce3d8:	e5980004 	ldr	r0, [r8, #4]
   3ce3dc:	e3500000 	cmp	r0, #0	; 0x0
@@ -358,7 +358,7 @@
   3ce3f4:	e08f0000 	add	r0, pc, r0
   3ce3f8:	e08f2002 	add	r2, pc, r2
   3ce3fc:	e08f3003 	add	r3, pc, r3
-  3ce400:	ebfe8bde 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce400:	ebfe8bde 	bl	371380 <__assert2@plt>
   3ce404:	e5980004 	ldr	r0, [r8, #4]
   3ce408:	eaffff22 	b	3ce098 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x1f8>
   3ce40c:	e1a00006 	mov	r0, r6
@@ -385,7 +385,7 @@
   3ce460:	e08f0000 	add	r0, pc, r0
   3ce464:	e08f2002 	add	r2, pc, r2
   3ce468:	e08f3003 	add	r3, pc, r3
-  3ce46c:	ebfe8bc3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce46c:	ebfe8bc3 	bl	371380 <__assert2@plt>
   3ce470:	e59d8014 	ldr	r8, [sp, #20]
   3ce474:	e5980004 	ldr	r0, [r8, #4]
   3ce478:	e3500000 	cmp	r0, #0	; 0x0
@@ -397,7 +397,7 @@
   3ce490:	e08f0000 	add	r0, pc, r0
   3ce494:	e08f2002 	add	r2, pc, r2
   3ce498:	e08f3003 	add	r3, pc, r3
-  3ce49c:	ebfe8bb7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce49c:	ebfe8bb7 	bl	371380 <__assert2@plt>
   3ce4a0:	e5980004 	ldr	r0, [r8, #4]
   3ce4a4:	eaffff06 	b	3ce0c4 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x224>
   3ce4a8:	e1a00006 	mov	r0, r6
@@ -424,7 +424,7 @@
   3ce4fc:	e08f0000 	add	r0, pc, r0
   3ce500:	e08f2002 	add	r2, pc, r2
   3ce504:	e08f3003 	add	r3, pc, r3
-  3ce508:	ebfe8b9c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce508:	ebfe8b9c 	bl	371380 <__assert2@plt>
   3ce50c:	e59d8014 	ldr	r8, [sp, #20]
   3ce510:	e5980004 	ldr	r0, [r8, #4]
   3ce514:	e3500000 	cmp	r0, #0	; 0x0
@@ -436,7 +436,7 @@
   3ce52c:	e08f0000 	add	r0, pc, r0
   3ce530:	e08f2002 	add	r2, pc, r2
   3ce534:	e08f3003 	add	r3, pc, r3
-  3ce538:	ebfe8b90 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce538:	ebfe8b90 	bl	371380 <__assert2@plt>
   3ce53c:	e5980004 	ldr	r0, [r8, #4]
   3ce540:	eafffeea 	b	3ce0f0 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x250>
   3ce544:	e59f0218 	ldr	r0, [pc, #536]	; 3ce764 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x8c4>
@@ -446,7 +446,7 @@
   3ce554:	e08f0000 	add	r0, pc, r0
   3ce558:	e08f2002 	add	r2, pc, r2
   3ce55c:	e08f3003 	add	r3, pc, r3
-  3ce560:	ebfe8b86 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce560:	ebfe8b86 	bl	371380 <__assert2@plt>
   3ce564:	e5960004 	ldr	r0, [r6, #4]
   3ce568:	eaffff05 	b	3ce184 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x2e4>
   3ce56c:	e59f01fc 	ldr	r0, [pc, #508]	; 3ce770 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x8d0>
@@ -456,7 +456,7 @@
   3ce57c:	e08f0000 	add	r0, pc, r0
   3ce580:	e08f2002 	add	r2, pc, r2
   3ce584:	e08f3003 	add	r3, pc, r3
-  3ce588:	ebfe8b7c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce588:	ebfe8b7c 	bl	371380 <__assert2@plt>
   3ce58c:	e5980004 	ldr	r0, [r8, #4]
   3ce590:	eaffffcd 	b	3ce4cc <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x62c>
   3ce594:	e59f01e0 	ldr	r0, [pc, #480]	; 3ce77c <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x8dc>
@@ -466,7 +466,7 @@
   3ce5a4:	e08f0000 	add	r0, pc, r0
   3ce5a8:	e08f2002 	add	r2, pc, r2
   3ce5ac:	e08f3003 	add	r3, pc, r3
-  3ce5b0:	ebfe8b72 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce5b0:	ebfe8b72 	bl	371380 <__assert2@plt>
   3ce5b4:	e5980004 	ldr	r0, [r8, #4]
   3ce5b8:	eaffff9c 	b	3ce430 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x590>
   3ce5bc:	e59f01c4 	ldr	r0, [pc, #452]	; 3ce788 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x8e8>
@@ -476,7 +476,7 @@
   3ce5cc:	e08f0000 	add	r0, pc, r0
   3ce5d0:	e08f2002 	add	r2, pc, r2
   3ce5d4:	e08f3003 	add	r3, pc, r3
-  3ce5d8:	ebfe8b68 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce5d8:	ebfe8b68 	bl	371380 <__assert2@plt>
   3ce5dc:	e5980004 	ldr	r0, [r8, #4]
   3ce5e0:	eaffff6b 	b	3ce394 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x4f4>
   3ce5e4:	e59f01a8 	ldr	r0, [pc, #424]	; 3ce794 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x8f4>
@@ -486,7 +486,7 @@
   3ce5f4:	e08f0000 	add	r0, pc, r0
   3ce5f8:	e08f2002 	add	r2, pc, r2
   3ce5fc:	e08f3003 	add	r3, pc, r3
-  3ce600:	ebfe8b5e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce600:	ebfe8b5e 	bl	371380 <__assert2@plt>
   3ce604:	e5980004 	ldr	r0, [r8, #4]
   3ce608:	eaffff3a 	b	3ce2f8 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x458>
   3ce60c:	e59f018c 	ldr	r0, [pc, #396]	; 3ce7a0 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x900>
@@ -496,7 +496,7 @@
   3ce61c:	e08f0000 	add	r0, pc, r0
   3ce620:	e08f2002 	add	r2, pc, r2
   3ce624:	e08f3003 	add	r3, pc, r3
-  3ce628:	ebfe8b54 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce628:	ebfe8b54 	bl	371380 <__assert2@plt>
   3ce62c:	e5980004 	ldr	r0, [r8, #4]
   3ce630:	eaffff09 	b	3ce25c <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x3bc>
   3ce634:	e59f0170 	ldr	r0, [pc, #368]	; 3ce7ac <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x90c>
@@ -506,7 +506,7 @@
   3ce644:	e08f0000 	add	r0, pc, r0
   3ce648:	e08f2002 	add	r2, pc, r2
   3ce64c:	e08f3003 	add	r3, pc, r3
-  3ce650:	ebfe8b4a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce650:	ebfe8b4a 	bl	371380 <__assert2@plt>
   3ce654:	e5980004 	ldr	r0, [r8, #4]
   3ce658:	eafffed8 	b	3ce1c0 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x320>
   3ce65c:	e59f0154 	ldr	r0, [pc, #340]	; 3ce7b8 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x918>
@@ -516,7 +516,7 @@
   3ce66c:	e08f0000 	add	r0, pc, r0
   3ce670:	e08f2002 	add	r2, pc, r2
   3ce674:	e08f3003 	add	r3, pc, r3
-  3ce678:	ebfe8b40 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce678:	ebfe8b40 	bl	371380 <__assert2@plt>
   3ce67c:	e5960004 	ldr	r0, [r6, #4]
   3ce680:	eafffea8 	b	3ce128 <_ZN11LevelObject21updateShaderTechniqueEPN6glitch7collada14CRootSceneNodeEb+0x288>
   3ce684:	0095bed4 	.word	0x0095bed4

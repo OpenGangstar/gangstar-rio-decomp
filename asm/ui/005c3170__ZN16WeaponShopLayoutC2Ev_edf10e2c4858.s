@@ -369,7 +369,7 @@
   5c36f0:	e08f0000 	add	r0, pc, r0
   5c36f4:	e08f2002 	add	r2, pc, r2
   5c36f8:	e08f3003 	add	r3, pc, r3
-  5c36fc:	ebf6b71f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c36fc:	ebf6b71f 	bl	371380 <__assert2@plt>
   5c3700:	e598a004 	ldr	sl, [r8, #4]
   5c3704:	eaffff54 	b	5c345c <_ZN16WeaponShopLayoutC2Ev+0x2ec>
-  5c3708:	ebf6b4c7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c3708:	ebf6b4c7 	bl	370a2c <__stack_chk_fail@plt>

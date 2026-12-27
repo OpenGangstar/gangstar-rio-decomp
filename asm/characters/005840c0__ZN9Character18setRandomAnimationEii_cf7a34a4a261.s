@@ -21,21 +21,21 @@
   5840d0:	e1a05001 	mov	r5, r1
   5840d4:	ebffffcf 	bl	584018 <_ZN9Character21removeRandomAnimationEv>
   5840d8:	e5947aa8 	ldr	r7, [r4, #2728]
-  5840dc:	ebf7b501 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5840dc:	ebf7b501 	bl	3714e8 <lrand48@plt>
   5840e0:	e1a01006 	mov	r1, r6
   5840e4:	ebf7f548 	bl	38160c <__aeabi_idivmod>
   5840e8:	e0811005 	add	r1, r1, r5
   5840ec:	e5841aa8 	str	r1, [r4, #2728]
   5840f0:	e1570001 	cmp	r7, r1
   5840f4:	1a00000b 	bne	584128 <_ZN9Character18setRandomAnimationEii+0x68>
-  5840f8:	ebf7b4fa 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5840f8:	ebf7b4fa 	bl	3714e8 <lrand48@plt>
   5840fc:	e1a01006 	mov	r1, r6
   584100:	ebf7f541 	bl	38160c <__aeabi_idivmod>
   584104:	e0811005 	add	r1, r1, r5
   584108:	e5841aa8 	str	r1, [r4, #2728]
   58410c:	e1570001 	cmp	r7, r1
   584110:	1a000004 	bne	584128 <_ZN9Character18setRandomAnimationEii+0x68>
-  584114:	ebf7b4f3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  584114:	ebf7b4f3 	bl	3714e8 <lrand48@plt>
   584118:	e1a01006 	mov	r1, r6
   58411c:	ebf7f53a 	bl	38160c <__aeabi_idivmod>
   584120:	e0811005 	add	r1, r1, r5

@@ -326,7 +326,7 @@
   4f53d0:	eef1fa10 	fmstat
   4f53d4:	4a000009 	bmi	4f5400 <_ZN4Moto4stepEv+0x504>
   4f53d8:	ee170a90 	fmrs	r0, s15
-  4f53dc:	ebf9edbc 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  4f53dc:	ebf9edbc 	bl	370ad4 <acosf@plt>
   4f53e0:	ed5f7a23 	flds	s15, [pc, #-140]
   4f53e4:	ee080a10 	fmsr	s16, r0
   4f53e8:	eeb48ae7 	fcmpes	s16, s15
@@ -500,7 +500,7 @@
   4f5688:	e3a02040 	mov	r2, #64	; 0x40
   4f568c:	e1a01006 	mov	r1, r6
   4f5690:	e1a00008 	mov	r0, r8
-  4f5694:	ebf9ed35 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4f5694:	ebf9ed35 	bl	370b70 <memset@plt>
   4f5698:	eef77a00 	fconsts	s15, #112
   4f569c:	e59450e0 	ldr	r5, [r4, #224]
   4f56a0:	e1a01008 	mov	r1, r8

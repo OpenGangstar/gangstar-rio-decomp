@@ -93,7 +93,7 @@
   4fc978:	e59370a0 	ldr	r7, [r3, #160]
   4fc97c:	0a000002 	beq	4fc98c <_ZN9EngineCar10spinWheelsEP8TrainCarf+0x144>
   4fc980:	ee180a90 	fmrs	r0, s17
-  4fc984:	ebf9cfa7 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fc984:	ebf9cfa7 	bl	370828 <sqrtf@plt>
   4fc988:	ee070a90 	fmsr	s15, r0
   4fc98c:	ee676a8a 	fmuls	s13, s15, s20
   4fc990:	ed9d7a15 	flds	s14, [sp, #84]
@@ -121,7 +121,7 @@
   4fc9e8:	e59370a0 	ldr	r7, [r3, #160]
   4fc9ec:	0a000002 	beq	4fc9fc <_ZN9EngineCar10spinWheelsEP8TrainCarf+0x1b4>
   4fc9f0:	ee180a90 	fmrs	r0, s17
-  4fc9f4:	ebf9cf8b 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fc9f4:	ebf9cf8b 	bl	370828 <sqrtf@plt>
   4fc9f8:	ee070a90 	fmsr	s15, r0
   4fc9fc:	ee676a8a 	fmuls	s13, s15, s20
   4fca00:	ed9d7a12 	flds	s14, [sp, #72]
@@ -149,7 +149,7 @@
   4fca58:	e59370a0 	ldr	r7, [r3, #160]
   4fca5c:	0a000002 	beq	4fca6c <_ZN9EngineCar10spinWheelsEP8TrainCarf+0x224>
   4fca60:	ee180a90 	fmrs	r0, s17
-  4fca64:	ebf9cf6f 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fca64:	ebf9cf6f 	bl	370828 <sqrtf@plt>
   4fca68:	ee070a90 	fmsr	s15, r0
   4fca6c:	ee676a8a 	fmuls	s13, s15, s20
   4fca70:	ed9d7a15 	flds	s14, [sp, #84]
@@ -176,7 +176,7 @@
   4fcac4:	e59360a0 	ldr	r6, [r3, #160]
   4fcac8:	0a000002 	beq	4fcad8 <_ZN9EngineCar10spinWheelsEP8TrainCarf+0x290>
   4fcacc:	ee180a90 	fmrs	r0, s17
-  4fcad0:	ebf9cf54 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fcad0:	ebf9cf54 	bl	370828 <sqrtf@plt>
   4fcad4:	ee080a10 	fmsr	s16, r0
   4fcad8:	ee686a0a 	fmuls	s13, s16, s20
   4fcadc:	ed9d7a10 	flds	s14, [sp, #64]

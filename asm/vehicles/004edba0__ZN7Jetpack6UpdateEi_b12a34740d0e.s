@@ -229,7 +229,7 @@
   4edef0:	e08f0000 	add	r0, pc, r0
   4edef4:	e08f2002 	add	r2, pc, r2
   4edef8:	e08f3003 	add	r3, pc, r3
-  4edefc:	ebfa0d1f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4edefc:	ebfa0d1f 	bl	371380 <__assert2@plt>
   4edf00:	e5963024 	ldr	r3, [r6, #36]
   4edf04:	eaffff84 	b	4edd1c <_ZN7Jetpack6UpdateEi+0x17c>
   4edf08:	e3a03001 	mov	r3, #1	; 0x1

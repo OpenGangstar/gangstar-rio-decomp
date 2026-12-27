@@ -411,7 +411,7 @@
   459db8:	e1a01000 	mov	r1, r0
   459dbc:	0affff96 	beq	459c1c <_ZN8SaveGame17LoadValueFromFileEPKcRiS2_+0x48c>
   459dc0:	e59d002c 	ldr	r0, [sp, #44]
-  459dc4:	ebfc5d4c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  459dc4:	ebfc5d4c 	bl	3712fc <strstr@plt>
   459dc8:	e3500000 	cmp	r0, #0	; 0x0
   459dcc:	1affff92 	bne	459c1c <_ZN8SaveGame17LoadValueFromFileEPKcRiS2_+0x48c>
   459dd0:	eb00097d 	bl	45c3cc <_ZN8SaveGame18GetDefaultFilenameEv>
@@ -516,7 +516,7 @@
   459f5c:	e1520003 	cmp	r2, r3
   459f60:	1afffe8f 	bne	4599a4 <_ZN8SaveGame17LoadValueFromFileEPKcRiS2_+0x214>
   459f64:	eafffeb5 	b	459a40 <_ZN8SaveGame17LoadValueFromFileEPKcRiS2_+0x2b0>
-  459f68:	ebfc5aaf 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  459f68:	ebfc5aaf 	bl	370a2c <__stack_chk_fail@plt>
   459f6c:	00a2bcf8 	.word	0x00a2bcf8
   459f70:	00004038 	.word	0x00004038
   459f74:	008de108 	.word	0x008de108

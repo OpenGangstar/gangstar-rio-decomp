@@ -60,7 +60,7 @@
   5125a0:	e3550007 	cmp	r5, #7	; 0x7
   5125a4:	31a02005 	movcc	r2, r5
   5125a8:	23a02007 	movcs	r2, #7	; 0x7
-  5125ac:	ebf979d8 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5125ac:	ebf979d8 	bl	370d14 <memcmp@plt>
   5125b0:	e3500000 	cmp	r0, #0	; 0x0
   5125b4:	0affffef 	beq	512578 <_ZN13LightsManager16getFirstValidIdsERiS0_S0_+0x84>
   5125b8:	e58a4000 	str	r4, [sl]

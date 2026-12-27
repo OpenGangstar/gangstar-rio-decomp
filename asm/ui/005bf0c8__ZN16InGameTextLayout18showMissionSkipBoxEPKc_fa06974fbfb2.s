@@ -47,6 +47,6 @@
   5bf140:	1a000001 	bne	5bf14c <_ZN16InGameTextLayout18showMissionSkipBoxEPKc+0x84>
   5bf144:	e28dd03c 	add	sp, sp, #60	; 0x3c
   5bf148:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5bf14c:	ebf6c636 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bf14c:	ebf6c636 	bl	370a2c <__stack_chk_fail@plt>
   5bf150:	008ca40c 	.word	0x008ca40c
   5bf154:	00792998 	.word	0x00792998

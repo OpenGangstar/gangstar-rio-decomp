@@ -97,7 +97,7 @@
   4621a8:	e0613003 	rsb	r3, r1, r3
   4621ac:	e1a00007 	mov	r0, r7
   4621b0:	e3c32003 	bic	r2, r3, #3	; 0x3
-  4621b4:	ebfc391d 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4621b4:	ebfc391d 	bl	370630 <memmove@plt>
   4621b8:	e5941004 	ldr	r1, [r4, #4]
   4621bc:	e3580000 	cmp	r8, #0	; 0x0
   4621c0:	e2411004 	sub	r1, r1, #4	; 0x4

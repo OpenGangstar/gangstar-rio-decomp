@@ -65,7 +65,7 @@
   3a89a4:	e08f0000 	add	r0, pc, r0
   3a89a8:	e08f2002 	add	r2, pc, r2
   3a89ac:	e08f3003 	add	r3, pc, r3
-  3a89b0:	ebff2272 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a89b0:	ebff2272 	bl	371380 <__assert2@plt>
   3a89b4:	e5946000 	ldr	r6, [r4]
   3a89b8:	eaffffe1 	b	3a8944 <_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE+0x60>
   3a89bc:	e59f0054 	ldr	r0, [pc, #84]	; 3a8a18 <_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE+0x134>
@@ -75,7 +75,7 @@
   3a89cc:	e08f0000 	add	r0, pc, r0
   3a89d0:	e08f2002 	add	r2, pc, r2
   3a89d4:	e08f3003 	add	r3, pc, r3
-  3a89d8:	ebff2268 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a89d8:	ebff2268 	bl	371380 <__assert2@plt>
   3a89dc:	e5960004 	ldr	r0, [r6, #4]
   3a89e0:	eaffffda 	b	3a8950 <_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE+0x6c>
   3a89e4:	e59f0038 	ldr	r0, [pc, #56]	; 3a8a24 <_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE+0x140>
@@ -85,7 +85,7 @@
   3a89f4:	e08f0000 	add	r0, pc, r0
   3a89f8:	e08f2002 	add	r2, pc, r2
   3a89fc:	e08f3003 	add	r3, pc, r3
-  3a8a00:	ebff225e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8a00:	ebff225e 	bl	371380 <__assert2@plt>
   3a8a04:	e5940000 	ldr	r0, [r4]
   3a8a08:	eaffffd8 	b	3a8970 <_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE+0x8c>
   3a8a0c:	009813f0 	.word	0x009813f0

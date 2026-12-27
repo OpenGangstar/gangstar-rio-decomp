@@ -47,7 +47,7 @@
   43ced8:	e28dd018 	add	sp, sp, #24	; 0x18
   43cedc:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   43cee0:	e1a00007 	mov	r0, r7
-  43cee4:	ebfccff3 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43cee4:	ebfccff3 	bl	370eb8 <__cxa_guard_acquire@plt>
   43cee8:	e3500000 	cmp	r0, #0	; 0x0
   43ceec:	0affffe5 	beq	43ce88 <_ZN14WeaponSelector16replaceByDefaultEv+0x28>
   43cef0:	e59f5034 	ldr	r5, [pc, #52]	; 43cf2c <_ZN14WeaponSelector16replaceByDefaultEv+0xcc>
@@ -55,13 +55,13 @@
   43cef8:	e1a00008 	mov	r0, r8
   43cefc:	eb062c9c 	bl	5c8174 <_ZN12EventManagerC1Ev>
   43cf00:	e1a00007 	mov	r0, r7
-  43cf04:	ebfcd099 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43cf04:	ebfcd099 	bl	371170 <__cxa_guard_release@plt>
   43cf08:	e59f3024 	ldr	r3, [pc, #36]	; 43cf34 <_ZN14WeaponSelector16replaceByDefaultEv+0xd4>
   43cf0c:	e1a00008 	mov	r0, r8
   43cf10:	e7941003 	ldr	r1, [r4, r3]
   43cf14:	e59f301c 	ldr	r3, [pc, #28]	; 43cf38 <_ZN14WeaponSelector16replaceByDefaultEv+0xd8>
   43cf18:	e7942003 	ldr	r2, [r4, r3]
-  43cf1c:	ebfccebf 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43cf1c:	ebfccebf 	bl	370a20 <__aeabi_atexit@plt>
   43cf20:	eaffffd9 	b	43ce8c <_ZN14WeaponSelector16replaceByDefaultEv+0x2c>
   43cf24:	00a48634 	.word	0x00a48634
   43cf28:	000045cc 	.word	0x000045cc

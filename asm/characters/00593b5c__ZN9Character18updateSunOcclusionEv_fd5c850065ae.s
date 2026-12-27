@@ -76,7 +76,7 @@
   593c48:	e08f0000 	add	r0, pc, r0
   593c4c:	e08f2002 	add	r2, pc, r2
   593c50:	e08f3003 	add	r3, pc, r3
-  593c54:	ebf775c9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593c54:	ebf775c9 	bl	371380 <__assert2@plt>
   593c58:	e5940004 	ldr	r0, [r4, #4]
   593c5c:	eaffffd9 	b	593bc8 <_ZN9Character18updateSunOcclusionEv+0x6c>
   593c60:	e1a00004 	mov	r0, r4
@@ -92,7 +92,7 @@
   593c88:	e08f8008 	add	r8, pc, r8
   593c8c:	e1a02006 	mov	r2, r6
   593c90:	e1a03008 	mov	r3, r8
-  593c94:	ebf775b9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593c94:	ebf775b9 	bl	371380 <__assert2@plt>
   593c98:	e59d4000 	ldr	r4, [sp]
   593c9c:	e3540000 	cmp	r4, #0	; 0x0
   593ca0:	e1a05004 	mov	r5, r4
@@ -101,7 +101,7 @@
   593cac:	e1a02006 	mov	r2, r6
   593cb0:	e1a03008 	mov	r3, r8
   593cb4:	e3a010a6 	mov	r1, #166	; 0xa6
-  593cb8:	ebf775b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593cb8:	ebf775b0 	bl	371380 <__assert2@plt>
   593cbc:	e59d4000 	ldr	r4, [sp]
   593cc0:	eaffffbd 	b	593bbc <_ZN9Character18updateSunOcclusionEv+0x60>
   593cc4:	00799d0c 	.word	0x00799d0c

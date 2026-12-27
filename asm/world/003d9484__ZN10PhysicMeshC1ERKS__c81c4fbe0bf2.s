@@ -183,7 +183,7 @@
   3d971c:	e0861004 	add	r1, r6, r4
   3d9720:	e0844002 	add	r4, r4, r2
   3d9724:	0a000000 	beq	3d972c <_ZN10PhysicMeshC1ERKS_+0x2a8>
-  3d9728:	ebfe5e21 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3d9728:	ebfe5e21 	bl	370fb4 <memcpy@plt>
   3d972c:	e1540007 	cmp	r4, r7
   3d9730:	1afffff7 	bne	3d9714 <_ZN10PhysicMeshC1ERKS_+0x290>
   3d9734:	e0855004 	add	r5, r5, r4

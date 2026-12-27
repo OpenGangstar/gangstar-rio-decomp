@@ -72,7 +72,7 @@
   60f578:	ebf5f380 	bl	38c380 <_Z10CustomFreePvi>
   60f57c:	eaffffeb 	b	60f530 <_ZN14ScriptCommands15StoryWaitEscape5cleanEv+0x94>
   60f580:	e1a0000b 	mov	r0, fp
-  60f584:	ebf5864b 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  60f584:	ebf5864b 	bl	370eb8 <__cxa_guard_acquire@plt>
   60f588:	e3500000 	cmp	r0, #0	; 0x0
   60f58c:	0affffdf 	beq	60f510 <_ZN14ScriptCommands15StoryWaitEscape5cleanEv+0x74>
   60f590:	e7953006 	ldr	r3, [r5, r6]
@@ -80,13 +80,13 @@
   60f598:	e58d3000 	str	r3, [sp]
   60f59c:	ebfeaaa9 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   60f5a0:	e1a0000b 	mov	r0, fp
-  60f5a4:	ebf586f1 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  60f5a4:	ebf586f1 	bl	371170 <__cxa_guard_release@plt>
   60f5a8:	e59d3000 	ldr	r3, [sp]
   60f5ac:	e7951009 	ldr	r1, [r5, r9]
   60f5b0:	e1a00003 	mov	r0, r3
   60f5b4:	e59d3004 	ldr	r3, [sp, #4]
   60f5b8:	e7952003 	ldr	r2, [r5, r3]
-  60f5bc:	ebf58517 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  60f5bc:	ebf58517 	bl	370a20 <__aeabi_atexit@plt>
   60f5c0:	eaffffd2 	b	60f510 <_ZN14ScriptCommands15StoryWaitEscape5cleanEv+0x74>
   60f5c4:	00875ff4 	.word	0x00875ff4
   60f5c8:	00001838 	.word	0x00001838

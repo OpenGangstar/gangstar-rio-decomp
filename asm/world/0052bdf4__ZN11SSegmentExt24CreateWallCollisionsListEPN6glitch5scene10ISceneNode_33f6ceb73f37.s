@@ -38,7 +38,7 @@
   52be48:	e5cd4090 	strb	r4, [sp, #144]
   52be4c:	e1a01000 	mov	r1, r0
   52be50:	e28d0050 	add	r0, sp, #80	; 0x50
-  52be54:	ebf91456 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52be54:	ebf91456 	bl	370fb4 <memcpy@plt>
   52be58:	ed9d7a21 	flds	s14, [sp, #132]
   52be5c:	eddd6a20 	flds	s13, [sp, #128]
   52be60:	eddf7a76 	flds	s15, [pc, #472]
@@ -333,7 +333,7 @@
   52c2e4:	e08f0000 	add	r0, pc, r0
   52c2e8:	e08f2002 	add	r2, pc, r2
   52c2ec:	e08f3003 	add	r3, pc, r3
-  52c2f0:	ebf91422 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52c2f0:	ebf91422 	bl	371380 <__assert2@plt>
   52c2f4:	e59d40f8 	ldr	r4, [sp, #248]
   52c2f8:	e2840004 	add	r0, r4, #4	; 0x4
   52c2fc:	e3a01001 	mov	r1, #1	; 0x1
@@ -1041,7 +1041,7 @@
   52cdf4:	e08f0000 	add	r0, pc, r0
   52cdf8:	e08f2002 	add	r2, pc, r2
   52cdfc:	e08f3003 	add	r3, pc, r3
-  52ce00:	ebf9115e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52ce00:	ebf9115e 	bl	371380 <__assert2@plt>
   52ce04:	e598000c 	ldr	r0, [r8, #12]
   52ce08:	eafffd4d 	b	52c344 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x550>
   52ce0c:	e51f0da0 	ldr	r0, [pc, #-3488]	; 52c074 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x280>
@@ -1051,7 +1051,7 @@
   52ce1c:	e08f0000 	add	r0, pc, r0
   52ce20:	e08f2002 	add	r2, pc, r2
   52ce24:	e08f3003 	add	r3, pc, r3
-  52ce28:	ebf91154 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52ce28:	ebf91154 	bl	371380 <__assert2@plt>
   52ce2c:	e59d80ec 	ldr	r8, [sp, #236]
   52ce30:	eafffd40 	b	52c338 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x544>
   52ce34:	e51f0dbc 	ldr	r0, [pc, #-3516]	; 52c080 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x28c>
@@ -1061,7 +1061,7 @@
   52ce44:	e08f0000 	add	r0, pc, r0
   52ce48:	e08f2002 	add	r2, pc, r2
   52ce4c:	e08f3003 	add	r3, pc, r3
-  52ce50:	ebf9114a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52ce50:	ebf9114a 	bl	371380 <__assert2@plt>
   52ce54:	e5940014 	ldr	r0, [r4, #20]
   52ce58:	eafffd47 	b	52c37c <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x588>
   52ce5c:	e51f0dd8 	ldr	r0, [pc, #-3544]	; 52c08c <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x298>
@@ -1071,7 +1071,7 @@
   52ce6c:	e08f0000 	add	r0, pc, r0
   52ce70:	e08f2002 	add	r2, pc, r2
   52ce74:	e08f3003 	add	r3, pc, r3
-  52ce78:	ebf91140 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52ce78:	ebf91140 	bl	371380 <__assert2@plt>
   52ce7c:	e5954008 	ldr	r4, [r5, #8]
   52ce80:	eafffd39 	b	52c36c <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x578>
   52ce84:	e51f0df4 	ldr	r0, [pc, #-3572]	; 52c098 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x2a4>
@@ -1081,7 +1081,7 @@
   52ce94:	e08f0000 	add	r0, pc, r0
   52ce98:	e08f2002 	add	r2, pc, r2
   52ce9c:	e08f3003 	add	r3, pc, r3
-  52cea0:	ebf91136 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52cea0:	ebf91136 	bl	371380 <__assert2@plt>
   52cea4:	e59d50ec 	ldr	r5, [sp, #236]
   52cea8:	eafffd2c 	b	52c360 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x56c>
   52ceac:	e5943000 	ldr	r3, [r4]
@@ -1095,7 +1095,7 @@
   52cecc:	e59d004c 	ldr	r0, [sp, #76]
   52ced0:	e08f2002 	add	r2, pc, r2
   52ced4:	e08f3003 	add	r3, pc, r3
-  52ced8:	ebf91128 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52ced8:	ebf91128 	bl	371380 <__assert2@plt>
   52cedc:	e5954000 	ldr	r4, [r5]
   52cee0:	eaffff4a 	b	52cc10 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0xe1c>
   52cee4:	e5943000 	ldr	r3, [r4]
@@ -1107,7 +1107,7 @@
   52cefc:	e3a010a6 	mov	r1, #166	; 0xa6
   52cf00:	e59d2044 	ldr	r2, [sp, #68]
   52cf04:	e59d3048 	ldr	r3, [sp, #72]
-  52cf08:	ebf9111c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52cf08:	ebf9111c 	bl	371380 <__assert2@plt>
   52cf0c:	e598400c 	ldr	r4, [r8, #12]
   52cf10:	eaffff4b 	b	52cc44 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0xe50>
   52cf14:	e59d2024 	ldr	r2, [sp, #36]
@@ -1156,7 +1156,7 @@
   52cfc0:	e08f0000 	add	r0, pc, r0
   52cfc4:	e08f2002 	add	r2, pc, r2
   52cfc8:	e08f3003 	add	r3, pc, r3
-  52cfcc:	ebf910eb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52cfcc:	ebf910eb 	bl	371380 <__assert2@plt>
   52cfd0:	e59d40f4 	ldr	r4, [sp, #244]
   52cfd4:	e5940014 	ldr	r0, [r4, #20]
   52cfd8:	e3a01003 	mov	r1, #3	; 0x3
@@ -1195,7 +1195,7 @@
   52d05c:	e08f0000 	add	r0, pc, r0
   52d060:	e08f2002 	add	r2, pc, r2
   52d064:	e08f3003 	add	r3, pc, r3
-  52d068:	ebf910c4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d068:	ebf910c4 	bl	371380 <__assert2@plt>
   52d06c:	eaffffb1 	b	52cf38 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1144>
   52d070:	e51f0fb0 	ldr	r0, [pc, #-4016]	; 52c0c8 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x2d4>
   52d074:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -1204,7 +1204,7 @@
   52d080:	e08f0000 	add	r0, pc, r0
   52d084:	e08f2002 	add	r2, pc, r2
   52d088:	e08f3003 	add	r3, pc, r3
-  52d08c:	ebf910bb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d08c:	ebf910bb 	bl	371380 <__assert2@plt>
   52d090:	eaffffb2 	b	52cf60 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x116c>
   52d094:	e1a02004 	mov	r2, r4
   52d098:	e5983000 	ldr	r3, [r8]
@@ -1222,7 +1222,7 @@
   52d0c8:	e08f0000 	add	r0, pc, r0
   52d0cc:	e08f2002 	add	r2, pc, r2
   52d0d0:	e08f3003 	add	r3, pc, r3
-  52d0d4:	ebf910a9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d0d4:	ebf910a9 	bl	371380 <__assert2@plt>
   52d0d8:	e59d40f0 	ldr	r4, [sp, #240]
   52d0dc:	e5940014 	ldr	r0, [r4, #20]
   52d0e0:	e3a01003 	mov	r1, #3	; 0x3
@@ -1267,7 +1267,7 @@
   52d17c:	e08f0000 	add	r0, pc, r0
   52d180:	e08f2002 	add	r2, pc, r2
   52d184:	e08f3003 	add	r3, pc, r3
-  52d188:	ebf9107c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d188:	ebf9107c 	bl	371380 <__assert2@plt>
   52d18c:	e59d50ec 	ldr	r5, [sp, #236]
   52d190:	e595300c 	ldr	r3, [r5, #12]
   52d194:	e1a08005 	mov	r8, r5
@@ -1280,7 +1280,7 @@
   52d1b0:	e08f0000 	add	r0, pc, r0
   52d1b4:	e08f2002 	add	r2, pc, r2
   52d1b8:	e08f3003 	add	r3, pc, r3
-  52d1bc:	ebf9106f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d1bc:	ebf9106f 	bl	371380 <__assert2@plt>
   52d1c0:	e595000c 	ldr	r0, [r5, #12]
   52d1c4:	e3a01001 	mov	r1, #1	; 0x1
   52d1c8:	eb084fb0 	bl	741090 <_ZNK6glitch5video7IBuffer3mapENS0_24E_BUFFER_READ_MAP_ACCESSE>
@@ -1297,7 +1297,7 @@
   52d1f4:	e08f0000 	add	r0, pc, r0
   52d1f8:	e08f2002 	add	r2, pc, r2
   52d1fc:	e08f3003 	add	r3, pc, r3
-  52d200:	ebf9105e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d200:	ebf9105e 	bl	371380 <__assert2@plt>
   52d204:	e59d50ec 	ldr	r5, [sp, #236]
   52d208:	e5954008 	ldr	r4, [r5, #8]
   52d20c:	e3540000 	cmp	r4, #0	; 0x0
@@ -1309,7 +1309,7 @@
   52d224:	e08f0000 	add	r0, pc, r0
   52d228:	e08f2002 	add	r2, pc, r2
   52d22c:	e08f3003 	add	r3, pc, r3
-  52d230:	ebf91052 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d230:	ebf91052 	bl	371380 <__assert2@plt>
   52d234:	e5954008 	ldr	r4, [r5, #8]
   52d238:	e5943014 	ldr	r3, [r4, #20]
   52d23c:	e2845014 	add	r5, r4, #20	; 0x14
@@ -1322,7 +1322,7 @@
   52d258:	e08f0000 	add	r0, pc, r0
   52d25c:	e08f2002 	add	r2, pc, r2
   52d260:	e08f3003 	add	r3, pc, r3
-  52d264:	ebf91045 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d264:	ebf91045 	bl	371380 <__assert2@plt>
   52d268:	e3a01001 	mov	r1, #1	; 0x1
   52d26c:	e5940014 	ldr	r0, [r4, #20]
   52d270:	eb084f86 	bl	741090 <_ZNK6glitch5video7IBuffer3mapENS0_24E_BUFFER_READ_MAP_ACCESSE>
@@ -1441,7 +1441,7 @@
   52d434:	eeb09a46 	fcpys	s18, s12
   52d438:	0a000002 	beq	52d448 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1654>
   52d43c:	ee120a10 	fmrs	r0, s4
-  52d440:	ebf90cf8 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  52d440:	ebf90cf8 	bl	370828 <sqrtf@plt>
   52d444:	ee070a90 	fmsr	s15, r0
   52d448:	eeb67a00 	fconsts	s14, #96
   52d44c:	ee278a87 	fmuls	s16, s15, s14
@@ -1529,7 +1529,7 @@
   52d594:	e08f0000 	add	r0, pc, r0
   52d598:	e08f2002 	add	r2, pc, r2
   52d59c:	e08f3003 	add	r3, pc, r3
-  52d5a0:	ebf90f76 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d5a0:	ebf90f76 	bl	371380 <__assert2@plt>
   52d5a4:	e5940014 	ldr	r0, [r4, #20]
   52d5a8:	ebf9701b 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   52d5ac:	e598300c 	ldr	r3, [r8, #12]
@@ -1542,7 +1542,7 @@
   52d5c8:	e08f0000 	add	r0, pc, r0
   52d5cc:	e08f2002 	add	r2, pc, r2
   52d5d0:	e08f3003 	add	r3, pc, r3
-  52d5d4:	ebf90f69 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d5d4:	ebf90f69 	bl	371380 <__assert2@plt>
   52d5d8:	e598000c 	ldr	r0, [r8, #12]
   52d5dc:	ebf9700e 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   52d5e0:	e59d00ec 	ldr	r0, [sp, #236]
@@ -1560,7 +1560,7 @@
   52d610:	eeb09a65 	fcpys	s18, s11
   52d614:	0a000002 	beq	52d624 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1830>
   52d618:	ee120a90 	fmrs	r0, s5
-  52d61c:	ebf90c81 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  52d61c:	ebf90c81 	bl	370828 <sqrtf@plt>
   52d620:	ee060a90 	fmsr	s13, r0
   52d624:	eef67a00 	fconsts	s15, #96
   52d628:	ee268aa7 	fmuls	s16, s13, s15
@@ -1581,7 +1581,7 @@
   52d664:	eeb09a45 	fcpys	s18, s10
   52d668:	0affff76 	beq	52d448 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1654>
   52d66c:	ee130a10 	fmrs	r0, s6
-  52d670:	ebf90c6c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  52d670:	ebf90c6c 	bl	370828 <sqrtf@plt>
   52d674:	ee070a90 	fmsr	s15, r0
   52d678:	eaffff72 	b	52d448 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1654>
   52d67c:	e1a0000a 	mov	r0, sl
@@ -1653,7 +1653,7 @@
   52d784:	e08f0000 	add	r0, pc, r0
   52d788:	e08f2002 	add	r2, pc, r2
   52d78c:	e08f3003 	add	r3, pc, r3
-  52d790:	ebf90efa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d790:	ebf90efa 	bl	371380 <__assert2@plt>
   52d794:	eafffa00 	b	52bf9c <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1a8>
   52d798:	e51f0068 	ldr	r0, [pc, #-104]	; 52d738 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1944>
   52d79c:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -1662,7 +1662,7 @@
   52d7a8:	e08f0000 	add	r0, pc, r0
   52d7ac:	e08f2002 	add	r2, pc, r2
   52d7b0:	e08f3003 	add	r3, pc, r3
-  52d7b4:	ebf90ef1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d7b4:	ebf90ef1 	bl	371380 <__assert2@plt>
   52d7b8:	e5944008 	ldr	r4, [r4, #8]
   52d7bc:	e58d402c 	str	r4, [sp, #44]
   52d7c0:	eafff9ef 	b	52bf84 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x190>
@@ -1673,7 +1673,7 @@
   52d7d4:	e08f0000 	add	r0, pc, r0
   52d7d8:	e08f2002 	add	r2, pc, r2
   52d7dc:	e08f3003 	add	r3, pc, r3
-  52d7e0:	ebf90ee6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d7e0:	ebf90ee6 	bl	371380 <__assert2@plt>
   52d7e4:	e59d4100 	ldr	r4, [sp, #256]
   52d7e8:	eafff9e1 	b	52bf74 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x180>
   52d7ec:	e51f00a4 	ldr	r0, [pc, #-164]	; 52d750 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x195c>
@@ -1683,7 +1683,7 @@
   52d7fc:	e08f0000 	add	r0, pc, r0
   52d800:	e08f2002 	add	r2, pc, r2
   52d804:	e08f3003 	add	r3, pc, r3
-  52d808:	ebf90edc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d808:	ebf90edc 	bl	371380 <__assert2@plt>
   52d80c:	eafff9cf 	b	52bf50 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x15c>
   52d810:	e51f00bc 	ldr	r0, [pc, #-188]	; 52d75c <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x1968>
   52d814:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -1692,7 +1692,7 @@
   52d820:	e08f0000 	add	r0, pc, r0
   52d824:	e08f2002 	add	r2, pc, r2
   52d828:	e08f3003 	add	r3, pc, r3
-  52d82c:	ebf90ed3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d82c:	ebf90ed3 	bl	371380 <__assert2@plt>
   52d830:	e59d4100 	ldr	r4, [sp, #256]
   52d834:	eafff9c1 	b	52bf40 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x14c>
   52d838:	e1a00004 	mov	r0, r4
@@ -1711,6 +1711,6 @@
   52d86c:	e08f0000 	add	r0, pc, r0
   52d870:	e08f2002 	add	r2, pc, r2
   52d874:	e08f3003 	add	r3, pc, r3
-  52d878:	ebf90ec0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52d878:	ebf90ec0 	bl	371380 <__assert2@plt>
   52d87c:	e59d4104 	ldr	r4, [sp, #260]
   52d880:	eafff99e 	b	52bf00 <_ZN11SSegmentExt24CreateWallCollisionsListEPN6glitch5scene10ISceneNodeEPNS1_5IMeshEb+0x10c>

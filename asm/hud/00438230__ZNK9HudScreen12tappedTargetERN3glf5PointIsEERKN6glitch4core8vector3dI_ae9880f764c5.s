@@ -131,7 +131,7 @@
   4383f8:	eef1fa10 	fmstat
   4383fc:	0affffc8 	beq	438324 <_ZNK9HudScreen12tappedTargetERN3glf5PointIsEERKN6glitch4core8vector3dIfEE+0xf4>
   438400:	ee170a90 	fmrs	r0, s15
-  438404:	ebfce107 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  438404:	ebfce107 	bl	370828 <sqrtf@plt>
   438408:	ed9d6a10 	flds	s12, [sp, #64]
   43840c:	eddd6a11 	flds	s13, [sp, #68]
   438410:	ed9d7a12 	flds	s14, [sp, #72]

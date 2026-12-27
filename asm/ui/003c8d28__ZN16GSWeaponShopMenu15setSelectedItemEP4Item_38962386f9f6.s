@@ -58,7 +58,7 @@
   3c8dcc:	e08f0000 	add	r0, pc, r0
   3c8dd0:	e08f2002 	add	r2, pc, r2
   3c8dd4:	e08f3003 	add	r3, pc, r3
-  3c8dd8:	ebfea168 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3c8dd8:	ebfea168 	bl	371380 <__assert2@plt>
   3c8ddc:	e5941004 	ldr	r1, [r4, #4]
   3c8de0:	e5956004 	ldr	r6, [r5, #4]
   3c8de4:	eaffffdc 	b	3c8d5c <_ZN16GSWeaponShopMenu15setSelectedItemEP4Item+0x34>

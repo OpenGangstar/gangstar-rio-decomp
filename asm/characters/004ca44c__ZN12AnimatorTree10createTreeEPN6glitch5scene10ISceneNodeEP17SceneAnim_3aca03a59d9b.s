@@ -488,7 +488,7 @@
   4caba8:	e08f0000 	add	r0, pc, r0
   4cabac:	e08f2002 	add	r2, pc, r2
   4cabb0:	e08f3003 	add	r3, pc, r3
-  4cabb4:	ebfa99f1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cabb4:	ebfa99f1 	bl	371380 <__assert2@plt>
   4cabb8:	e595902c 	ldr	r9, [r5, #44]
   4cabbc:	eafffe8b 	b	4ca5f0 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x1a4>
   4cabc0:	e59f02bc 	ldr	r0, [pc, #700]	; 4cae84 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa38>
@@ -498,7 +498,7 @@
   4cabd0:	e08f0000 	add	r0, pc, r0
   4cabd4:	e08f2002 	add	r2, pc, r2
   4cabd8:	e08f3003 	add	r3, pc, r3
-  4cabdc:	ebfa99e7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cabdc:	ebfa99e7 	bl	371380 <__assert2@plt>
   4cabe0:	e5953004 	ldr	r3, [r5, #4]
   4cabe4:	eaffffe0 	b	4cab6c <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x720>
   4cabe8:	e59f02a0 	ldr	r0, [pc, #672]	; 4cae90 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa44>
@@ -508,7 +508,7 @@
   4cabf8:	e08f0000 	add	r0, pc, r0
   4cabfc:	e08f2002 	add	r2, pc, r2
   4cac00:	e08f3003 	add	r3, pc, r3
-  4cac04:	ebfa99dd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cac04:	ebfa99dd 	bl	371380 <__assert2@plt>
   4cac08:	e5950004 	ldr	r0, [r5, #4]
   4cac0c:	eaffffcf 	b	4cab50 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x704>
   4cac10:	e59f0284 	ldr	r0, [pc, #644]	; 4cae9c <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa50>
@@ -518,7 +518,7 @@
   4cac20:	e08f0000 	add	r0, pc, r0
   4cac24:	e08f2002 	add	r2, pc, r2
   4cac28:	e08f3003 	add	r3, pc, r3
-  4cac2c:	ebfa99d3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cac2c:	ebfa99d3 	bl	371380 <__assert2@plt>
   4cac30:	e5950004 	ldr	r0, [r5, #4]
   4cac34:	eaffffbe 	b	4cab34 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x6e8>
   4cac38:	e59f0268 	ldr	r0, [pc, #616]	; 4caea8 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa5c>
@@ -528,7 +528,7 @@
   4cac48:	e08f0000 	add	r0, pc, r0
   4cac4c:	e08f2002 	add	r2, pc, r2
   4cac50:	e08f3003 	add	r3, pc, r3
-  4cac54:	ebfa99c9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cac54:	ebfa99c9 	bl	371380 <__assert2@plt>
   4cac58:	e5953004 	ldr	r3, [r5, #4]
   4cac5c:	eaffffad 	b	4cab18 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x6cc>
   4cac60:	e59f024c 	ldr	r0, [pc, #588]	; 4caeb4 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa68>
@@ -538,7 +538,7 @@
   4cac70:	e08f0000 	add	r0, pc, r0
   4cac74:	e08f2002 	add	r2, pc, r2
   4cac78:	e08f3003 	add	r3, pc, r3
-  4cac7c:	ebfa99bf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cac7c:	ebfa99bf 	bl	371380 <__assert2@plt>
   4cac80:	e5956004 	ldr	r6, [r5, #4]
   4cac84:	eaffff8b 	b	4caab8 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x66c>
   4cac88:	e59f0230 	ldr	r0, [pc, #560]	; 4caec0 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa74>
@@ -548,7 +548,7 @@
   4cac98:	e08f0000 	add	r0, pc, r0
   4cac9c:	e08f2002 	add	r2, pc, r2
   4caca0:	e08f3003 	add	r3, pc, r3
-  4caca4:	ebfa99b5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4caca4:	ebfa99b5 	bl	371380 <__assert2@plt>
   4caca8:	e595a004 	ldr	sl, [r5, #4]
   4cacac:	eaffff68 	b	4caa54 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x608>
   4cacb0:	e59f0214 	ldr	r0, [pc, #532]	; 4caecc <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa80>
@@ -558,7 +558,7 @@
   4cacc0:	e08f0000 	add	r0, pc, r0
   4cacc4:	e08f2002 	add	r2, pc, r2
   4cacc8:	e08f3003 	add	r3, pc, r3
-  4caccc:	ebfa99ab 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4caccc:	ebfa99ab 	bl	371380 <__assert2@plt>
   4cacd0:	e595300c 	ldr	r3, [r5, #12]
   4cacd4:	eaffff0a 	b	4ca904 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x4b8>
   4cacd8:	e59f01f8 	ldr	r0, [pc, #504]	; 4caed8 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa8c>
@@ -568,7 +568,7 @@
   4cace8:	e08f0000 	add	r0, pc, r0
   4cacec:	e08f2002 	add	r2, pc, r2
   4cacf0:	e08f3003 	add	r3, pc, r3
-  4cacf4:	ebfa99a1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cacf4:	ebfa99a1 	bl	371380 <__assert2@plt>
   4cacf8:	e595300c 	ldr	r3, [r5, #12]
   4cacfc:	eafffef4 	b	4ca8d4 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x488>
   4cad00:	e59f01dc 	ldr	r0, [pc, #476]	; 4caee4 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xa98>
@@ -578,7 +578,7 @@
   4cad10:	e08f0000 	add	r0, pc, r0
   4cad14:	e08f2002 	add	r2, pc, r2
   4cad18:	e08f3003 	add	r3, pc, r3
-  4cad1c:	ebfa9997 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cad1c:	ebfa9997 	bl	371380 <__assert2@plt>
   4cad20:	e595300c 	ldr	r3, [r5, #12]
   4cad24:	eafffee3 	b	4ca8b8 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x46c>
   4cad28:	e59f01c0 	ldr	r0, [pc, #448]	; 4caef0 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xaa4>
@@ -588,7 +588,7 @@
   4cad38:	e08f0000 	add	r0, pc, r0
   4cad3c:	e08f2002 	add	r2, pc, r2
   4cad40:	e08f3003 	add	r3, pc, r3
-  4cad44:	ebfa998d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cad44:	ebfa998d 	bl	371380 <__assert2@plt>
   4cad48:	e595600c 	ldr	r6, [r5, #12]
   4cad4c:	eafffec0 	b	4ca854 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x408>
   4cad50:	e59f01a4 	ldr	r0, [pc, #420]	; 4caefc <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xab0>
@@ -598,7 +598,7 @@
   4cad60:	e08f0000 	add	r0, pc, r0
   4cad64:	e08f2002 	add	r2, pc, r2
   4cad68:	e08f3003 	add	r3, pc, r3
-  4cad6c:	ebfa9983 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cad6c:	ebfa9983 	bl	371380 <__assert2@plt>
   4cad70:	e595600c 	ldr	r6, [r5, #12]
   4cad74:	eafffe9d 	b	4ca7f0 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x3a4>
   4cad78:	e59f0188 	ldr	r0, [pc, #392]	; 4caf08 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xabc>
@@ -608,7 +608,7 @@
   4cad88:	e08f0000 	add	r0, pc, r0
   4cad8c:	e08f2002 	add	r2, pc, r2
   4cad90:	e08f3003 	add	r3, pc, r3
-  4cad94:	ebfa9979 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cad94:	ebfa9979 	bl	371380 <__assert2@plt>
   4cad98:	e595302c 	ldr	r3, [r5, #44]
   4cad9c:	eafffe64 	b	4ca734 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x2e8>
   4cada0:	e59f016c 	ldr	r0, [pc, #364]	; 4caf14 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xac8>
@@ -618,7 +618,7 @@
   4cadb0:	e08f0000 	add	r0, pc, r0
   4cadb4:	e08f2002 	add	r2, pc, r2
   4cadb8:	e08f3003 	add	r3, pc, r3
-  4cadbc:	ebfa996f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cadbc:	ebfa996f 	bl	371380 <__assert2@plt>
   4cadc0:	e595302c 	ldr	r3, [r5, #44]
   4cadc4:	eafffe4e 	b	4ca704 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x2b8>
   4cadc8:	e59f0150 	ldr	r0, [pc, #336]	; 4caf20 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xad4>
@@ -628,7 +628,7 @@
   4cadd8:	e08f0000 	add	r0, pc, r0
   4caddc:	e08f2002 	add	r2, pc, r2
   4cade0:	e08f3003 	add	r3, pc, r3
-  4cade4:	ebfa9965 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cade4:	ebfa9965 	bl	371380 <__assert2@plt>
   4cade8:	e595302c 	ldr	r3, [r5, #44]
   4cadec:	eafffe38 	b	4ca6d4 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x288>
   4cadf0:	e59f0134 	ldr	r0, [pc, #308]	; 4caf2c <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xae0>
@@ -638,7 +638,7 @@
   4cae00:	e08f0000 	add	r0, pc, r0
   4cae04:	e08f2002 	add	r2, pc, r2
   4cae08:	e08f3003 	add	r3, pc, r3
-  4cae0c:	ebfa995b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cae0c:	ebfa995b 	bl	371380 <__assert2@plt>
   4cae10:	e595302c 	ldr	r3, [r5, #44]
   4cae14:	eafffe27 	b	4ca6b8 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x26c>
   4cae18:	e59f0118 	ldr	r0, [pc, #280]	; 4caf38 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0xaec>
@@ -648,7 +648,7 @@
   4cae28:	e08f0000 	add	r0, pc, r0
   4cae2c:	e08f2002 	add	r2, pc, r2
   4cae30:	e08f3003 	add	r3, pc, r3
-  4cae34:	ebfa9951 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cae34:	ebfa9951 	bl	371380 <__assert2@plt>
   4cae38:	e595602c 	ldr	r6, [r5, #44]
   4cae3c:	eafffe04 	b	4ca654 <_ZN12AnimatorTree10createTreeEPN6glitch5scene10ISceneNodeEP17SceneAnimationSet+0x208>
   4cae40:	009bb040 	.word	0x009bb040

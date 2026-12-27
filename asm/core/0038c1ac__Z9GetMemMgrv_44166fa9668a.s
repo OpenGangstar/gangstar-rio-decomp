@@ -24,7 +24,7 @@
   38c1c8:	e08f0000 	add	r0, pc, r0
   38c1cc:	e8bd8070 	pop	{r4, r5, r6, pc}
   38c1d0:	e1a00004 	mov	r0, r4
-  38c1d4:	ebff9337 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  38c1d4:	ebff9337 	bl	370eb8 <__cxa_guard_acquire@plt>
   38c1d8:	e3500000 	cmp	r0, #0	; 0x0
   38c1dc:	0afffff8 	beq	38c1c4 <_Z9GetMemMgrv+0x18>
   38c1e0:	e59f505c 	ldr	r5, [pc, #92]	; 38c244 <_Z9GetMemMgrv+0x98>
@@ -42,13 +42,13 @@
   38c210:	e585602c 	str	r6, [r5, #44]
   38c214:	e5856030 	str	r6, [r5, #48]
   38c218:	e5856034 	str	r6, [r5, #52]
-  38c21c:	ebff93d3 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  38c21c:	ebff93d3 	bl	371170 <__cxa_guard_release@plt>
   38c220:	e59f3020 	ldr	r3, [pc, #32]	; 38c248 <_Z9GetMemMgrv+0x9c>
   38c224:	e1a00005 	mov	r0, r5
   38c228:	e79f1003 	ldr	r1, [pc, r3]
   38c22c:	e59f3018 	ldr	r3, [pc, #24]	; 38c24c <_Z9GetMemMgrv+0xa0>
   38c230:	e79f2003 	ldr	r2, [pc, r3]
-  38c234:	ebff91f9 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  38c234:	ebff91f9 	bl	370a20 <__aeabi_atexit@plt>
   38c238:	eaffffe1 	b	38c1c4 <_Z9GetMemMgrv+0x18>
   38c23c:	00b12018 	.word	0x00b12018
   38c240:	00c924d0 	.word	0x00c924d0

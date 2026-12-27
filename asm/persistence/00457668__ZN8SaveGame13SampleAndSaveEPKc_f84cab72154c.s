@@ -1069,7 +1069,7 @@
   4586d8:	1affffe1 	bne	458664 <_ZN8SaveGame13SampleAndSaveEPKc+0xffc>
   4586dc:	e1a00003 	mov	r0, r3
   4586e0:	e58d3004 	str	r3, [sp, #4]
-  4586e4:	ebfc61f3 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4586e4:	ebfc61f3 	bl	370eb8 <__cxa_guard_acquire@plt>
   4586e8:	e3500000 	cmp	r0, #0	; 0x0
   4586ec:	0affffdc 	beq	458664 <_ZN8SaveGame13SampleAndSaveEPKc+0xffc>
   4586f0:	e7942009 	ldr	r2, [r4, r9]
@@ -1078,14 +1078,14 @@
   4586fc:	ebffca40 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   458700:	e59d3004 	ldr	r3, [sp, #4]
   458704:	e1a00003 	mov	r0, r3
-  458708:	ebfc6298 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  458708:	ebfc6298 	bl	371170 <__cxa_guard_release@plt>
   45870c:	e59d2000 	ldr	r2, [sp]
   458710:	e59d3014 	ldr	r3, [sp, #20]
   458714:	e1a00002 	mov	r0, r2
   458718:	e59d2010 	ldr	r2, [sp, #16]
   45871c:	e7941002 	ldr	r1, [r4, r2]
   458720:	e7942003 	ldr	r2, [r4, r3]
-  458724:	ebfc60bd 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  458724:	ebfc60bd 	bl	370a20 <__aeabi_atexit@plt>
   458728:	eaffffcd 	b	458664 <_ZN8SaveGame13SampleAndSaveEPKc+0xffc>
   45872c:	e59d2018 	ldr	r2, [sp, #24]
   458730:	e1a05008 	mov	r5, r8
@@ -1521,4 +1521,4 @@
   458de8:	e1a00005 	mov	r0, r5
   458dec:	eb0373e9 	bl	535d98 <_ZN10FileStream5CloseEv>
   458df0:	eaffff8f 	b	458c34 <_ZN8SaveGame13SampleAndSaveEPKc+0x15cc>
-  458df4:	ebfc5f0c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  458df4:	ebfc5f0c 	bl	370a2c <__stack_chk_fail@plt>

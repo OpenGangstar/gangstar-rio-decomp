@@ -34,7 +34,7 @@
   3e8614:	eb04efcb 	bl	524548 <_ZNK13StringManager9getStringEi>
   3e8618:	e59a6000 	ldr	r6, [sl]
   3e861c:	e1a0b000 	mov	fp, r0
-  3e8620:	ebfe1fcf 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3e8620:	ebfe1fcf 	bl	370564 <strlen@plt>
   3e8624:	e1a0100b 	mov	r1, fp
   3e8628:	e1a05000 	mov	r5, r0
   3e862c:	e1a00006 	mov	r0, r6
@@ -42,7 +42,7 @@
   3e8634:	e1550006 	cmp	r5, r6
   3e8638:	31a02005 	movcc	r2, r5
   3e863c:	21a02006 	movcs	r2, r6
-  3e8640:	ebfe21b3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e8640:	ebfe21b3 	bl	370d14 <memcmp@plt>
   3e8644:	e3500000 	cmp	r0, #0	; 0x0
   3e8648:	1affffea 	bne	3e85f8 <_ZN15ShopItemManager16getCarRentalItemERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28>
   3e864c:	e1560005 	cmp	r6, r5

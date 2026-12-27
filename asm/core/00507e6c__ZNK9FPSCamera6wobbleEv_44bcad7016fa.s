@@ -33,17 +33,17 @@
   507eac:	eeb88a66 	fuitos	s16, s13
   507eb0:	ee686a27 	fmuls	s13, s16, s15
   507eb4:	ee160a90 	fmrs	r0, s13
-  507eb8:	ebf9a4e2 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  507eb8:	ebf9a4e2 	bl	371248 <sinf@plt>
   507ebc:	eddf7a16 	flds	s15, [pc, #88]
   507ec0:	ee287a27 	fmuls	s14, s16, s15
   507ec4:	ee080a90 	fmsr	s17, r0
   507ec8:	ee170a10 	fmrs	r0, s14
-  507ecc:	ebf9a4dd 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  507ecc:	ebf9a4dd 	bl	371248 <sinf@plt>
   507ed0:	eddf7a12 	flds	s15, [pc, #72]
   507ed4:	ee686a27 	fmuls	s13, s16, s15
   507ed8:	ee090a10 	fmsr	s18, r0
   507edc:	ee160a90 	fmrs	r0, s13
-  507ee0:	ebf9a4d8 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  507ee0:	ebf9a4d8 	bl	371248 <sinf@plt>
   507ee4:	e59f303c 	ldr	r3, [pc, #60]	; 507f28 <_ZNK9FPSCamera6wobbleEv+0xbc>
   507ee8:	e79f3003 	ldr	r3, [pc, r3]
   507eec:	edd37a00 	flds	s15, [r3]

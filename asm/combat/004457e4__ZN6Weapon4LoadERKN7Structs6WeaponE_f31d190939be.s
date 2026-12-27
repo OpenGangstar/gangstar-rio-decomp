@@ -699,7 +699,7 @@
   44628c:	eb000df8 	bl	449a74 <_ZN6Weapon16reloadProjectileEP11WeaponInfos>
   446290:	eaffff53 	b	445fe4 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x800>
   446294:	e1a00009 	mov	r0, r9
-  446298:	ebfcab06 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  446298:	ebfcab06 	bl	370eb8 <__cxa_guard_acquire@plt>
   44629c:	e3500000 	cmp	r0, #0	; 0x0
   4462a0:	0afffe92 	beq	445cf0 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x50c>
   4462a4:	e51f5578 	ldr	r5, [pc, #-1400]	; 445d34 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x550>
@@ -708,13 +708,13 @@
   4462b0:	e1a0000b 	mov	r0, fp
   4462b4:	eb00994e 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   4462b8:	e1a00009 	mov	r0, r9
-  4462bc:	ebfcabab 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4462bc:	ebfcabab 	bl	371170 <__cxa_guard_release@plt>
   4462c0:	e51f3590 	ldr	r3, [pc, #-1424]	; 445d38 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x554>
   4462c4:	e1a0000b 	mov	r0, fp
   4462c8:	e7971003 	ldr	r1, [r7, r3]
   4462cc:	e51f3598 	ldr	r3, [pc, #-1432]	; 445d3c <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x558>
   4462d0:	e7972003 	ldr	r2, [r7, r3]
-  4462d4:	ebfca9d1 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4462d4:	ebfca9d1 	bl	370a20 <__aeabi_atexit@plt>
   4462d8:	eafffea8 	b	445d80 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x59c>
   4462dc:	e51f05a4 	ldr	r0, [pc, #-1444]	; 445d40 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x55c>
   4462e0:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -723,7 +723,7 @@
   4462ec:	e08f0000 	add	r0, pc, r0
   4462f0:	e08f2002 	add	r2, pc, r2
   4462f4:	e08f3003 	add	r3, pc, r3
-  4462f8:	ebfcac20 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4462f8:	ebfcac20 	bl	371380 <__assert2@plt>
   4462fc:	e5941024 	ldr	r1, [r4, #36]
   446300:	eafffe3d 	b	445bfc <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x418>
   446304:	e1a0000a 	mov	r0, sl
@@ -780,7 +780,7 @@
   4463d0:	e08f0000 	add	r0, pc, r0
   4463d4:	e08f2002 	add	r2, pc, r2
   4463d8:	e08f3003 	add	r3, pc, r3
-  4463dc:	ebfcabe7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4463dc:	ebfcabe7 	bl	371380 <__assert2@plt>
   4463e0:	e5941160 	ldr	r1, [r4, #352]
   4463e4:	eafffecc 	b	445f1c <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x738>
   4463e8:	e51f0694 	ldr	r0, [pc, #-1684]	; 445d5c <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x578>
@@ -790,7 +790,7 @@
   4463f8:	e08f0000 	add	r0, pc, r0
   4463fc:	e08f2002 	add	r2, pc, r2
   446400:	e08f3003 	add	r3, pc, r3
-  446404:	ebfcabdd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  446404:	ebfcabdd 	bl	371380 <__assert2@plt>
   446408:	e5940160 	ldr	r0, [r4, #352]
   44640c:	eafffe85 	b	445e28 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x644>
   446410:	e2890008 	add	r0, r9, #8	; 0x8
@@ -884,7 +884,7 @@
   446570:	e08f0000 	add	r0, pc, r0
   446574:	e08f2002 	add	r2, pc, r2
   446578:	e08f3003 	add	r3, pc, r3
-  44657c:	ebfcab7f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44657c:	ebfcab7f 	bl	371380 <__assert2@plt>
   446580:	e59a3008 	ldr	r3, [sl, #8]
   446584:	eaffff22 	b	446214 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0xa30>
   446588:	e51f081c 	ldr	r0, [pc, #-2076]	; 445d74 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x590>
@@ -894,7 +894,7 @@
   446598:	e08f0000 	add	r0, pc, r0
   44659c:	e08f2002 	add	r2, pc, r2
   4465a0:	e08f3003 	add	r3, pc, r3
-  4465a4:	ebfcab75 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4465a4:	ebfcab75 	bl	371380 <__assert2@plt>
   4465a8:	e59a3008 	ldr	r3, [sl, #8]
   4465ac:	eafffef9 	b	446198 <_ZN6Weapon4LoadERKN7Structs6WeaponE+0x9b4>
   4465b0:	e2850008 	add	r0, r5, #8	; 0x8

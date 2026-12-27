@@ -153,7 +153,7 @@
   522a8c:	0a000005 	beq	522aa8 <_ZN13StringManager4initEv+0x23c>
   522a90:	e1a05003 	mov	r5, r3
   522a94:	e0d700d1 	ldrsb	r0, [r7], #1
-  522a98:	ebf9383d 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  522a98:	ebf9383d 	bl	370b94 <tolower@plt>
   522a9c:	e1570004 	cmp	r7, r4
   522aa0:	e4c50001 	strb	r0, [r5], #1
   522aa4:	1afffffa 	bne	522a94 <_ZN13StringManager4initEv+0x228>
@@ -332,7 +332,7 @@
   522d58:	e1560007 	cmp	r6, r7
   522d5c:	0a000004 	beq	522d74 <_ZN13StringManager4initEv+0x508>
   522d60:	e0d700d1 	ldrsb	r0, [r7], #1
-  522d64:	ebf9378a 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  522d64:	ebf9378a 	bl	370b94 <tolower@plt>
   522d68:	e1570006 	cmp	r7, r6
   522d6c:	e4ca0001 	strb	r0, [sl], #1
   522d70:	1afffffa 	bne	522d60 <_ZN13StringManager4initEv+0x4f4>
@@ -569,7 +569,7 @@
   52310c:	e15a0006 	cmp	sl, r6
   523110:	0a000004 	beq	523128 <_ZN13StringManager4initEv+0x8bc>
   523114:	e0d600d1 	ldrsb	r0, [r6], #1
-  523118:	ebf9369d 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  523118:	ebf9369d 	bl	370b94 <tolower@plt>
   52311c:	e156000a 	cmp	r6, sl
   523120:	e4c70001 	strb	r0, [r7], #1
   523124:	1afffffa 	bne	523114 <_ZN13StringManager4initEv+0x8a8>
@@ -647,7 +647,7 @@
   523244:	e1a00003 	mov	r0, r3
   523248:	e1a0200a 	mov	r2, sl
   52324c:	e58d3000 	str	r3, [sp]
-  523250:	ebf93757 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523250:	ebf93757 	bl	370fb4 <memcpy@plt>
   523254:	e597b000 	ldr	fp, [r7]
   523258:	e59d3000 	ldr	r3, [sp]
   52325c:	e24bb00c 	sub	fp, fp, #12	; 0xc
@@ -671,7 +671,7 @@
   5232a4:	0a00002c 	beq	52335c <_ZN13StringManager4initEv+0xaf0>
   5232a8:	e1a0000a 	mov	r0, sl
   5232ac:	e1a02006 	mov	r2, r6
-  5232b0:	ebf9373f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5232b0:	ebf9373f 	bl	370fb4 <memcpy@plt>
   5232b4:	e5979000 	ldr	r9, [r7]
   5232b8:	e249900c 	sub	r9, r9, #12	; 0xc
   5232bc:	e1590004 	cmp	r9, r4
@@ -691,7 +691,7 @@
   5232f4:	0a00001b 	beq	523368 <_ZN13StringManager4initEv+0xafc>
   5232f8:	e1a0000b 	mov	r0, fp
   5232fc:	e1a0200a 	mov	r2, sl
-  523300:	ebf9372b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523300:	ebf9372b 	bl	370fb4 <memcpy@plt>
   523304:	e5979000 	ldr	r9, [r7]
   523308:	e249900c 	sub	r9, r9, #12	; 0xc
   52330c:	e1590004 	cmp	r9, r4
@@ -795,7 +795,7 @@
   523494:	e59f0028 	ldr	r0, [pc, #40]	; 5234c4 <_ZN13StringManager4initEv+0xc58>
   523498:	e08f0000 	add	r0, pc, r0
   52349c:	eb1c5823 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>
-  5234a0:	ebf93561 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5234a0:	ebf93561 	bl	370a2c <__stack_chk_fail@plt>
   5234a4:	00962c28 	.word	0x00962c28
   5234a8:	00004038 	.word	0x00004038
   5234ac:	000041b8 	.word	0x000041b8

@@ -64,7 +64,7 @@
   3ce8f8:	e08f0000 	add	r0, pc, r0
   3ce8fc:	e08f2002 	add	r2, pc, r2
   3ce900:	e08f3003 	add	r3, pc, r3
-  3ce904:	ebfe8a9d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce904:	ebfe8a9d 	bl	371380 <__assert2@plt>
   3ce908:	e5950004 	ldr	r0, [r5, #4]
   3ce90c:	eaffffdc 	b	3ce884 <_ZN11LevelObject22AttachedParticleSystem4fadeEf+0x48>
   3ce910:	e59f0030 	ldr	r0, [pc, #48]	; 3ce948 <_ZN11LevelObject22AttachedParticleSystem4fadeEf+0x10c>
@@ -74,7 +74,7 @@
   3ce920:	e08f0000 	add	r0, pc, r0
   3ce924:	e08f2002 	add	r2, pc, r2
   3ce928:	e08f3003 	add	r3, pc, r3
-  3ce92c:	ebfe8a93 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ce92c:	ebfe8a93 	bl	371380 <__assert2@plt>
   3ce930:	e59d000c 	ldr	r0, [sp, #12]
   3ce934:	eaffffdd 	b	3ce8b0 <_ZN11LevelObject22AttachedParticleSystem4fadeEf+0x74>
   3ce938:	0095e180 	.word	0x0095e180

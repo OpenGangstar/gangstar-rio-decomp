@@ -32,7 +32,7 @@
   5d7670:	e08f0000 	add	r0, pc, r0
   5d7674:	e08f2002 	add	r2, pc, r2
   5d7678:	e08f3003 	add	r3, pc, r3
-  5d767c:	ebf6673f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d767c:	ebf6673f 	bl	371380 <__assert2@plt>
   5d7680:	e5940180 	ldr	r0, [r4, #384]
   5d7684:	eaffffef 	b	5d7648 <_ZN7DayTime11stateChangeEv+0x14>
   5d7688:	00752724 	.word	0x00752724

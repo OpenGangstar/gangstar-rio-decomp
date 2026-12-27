@@ -16,7 +16,7 @@
 00390364 <_ZN11FileManager16StringToBaseNameEPc>:
   390364:	e92d4010 	push	{r4, lr}
   390368:	e1a04000 	mov	r4, r0
-  39036c:	ebff807c 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39036c:	ebff807c 	bl	370564 <strlen@plt>
   390370:	e1a01000 	mov	r1, r0
   390374:	e1a00004 	mov	r0, r4
   390378:	e8bd4010 	pop	{r4, lr}

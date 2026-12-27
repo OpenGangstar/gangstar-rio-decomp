@@ -50,7 +50,7 @@
   56f764:	e3500000 	cmp	r0, #0	; 0x0
   56f768:	12800004 	addne	r0, r0, #4	; 0x4
   56f76c:	e08f1001 	add	r1, pc, r1
-  56f770:	ebf806e1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  56f770:	ebf806e1 	bl	3712fc <strstr@plt>
   56f774:	e3500000 	cmp	r0, #0	; 0x0
   56f778:	0a00005b 	beq	56f8ec <_ZN9Character13finalizeDeathEv+0x20c>
   56f77c:	e3560000 	cmp	r6, #0	; 0x0
@@ -129,7 +129,7 @@
   56f8a0:	eb001610 	bl	5750e8 <_ZN9Character18triggerBloodPuddleEv>
   56f8a4:	eaffffa2 	b	56f734 <_ZN9Character13finalizeDeathEv+0x54>
   56f8a8:	e1a00007 	mov	r0, r7
-  56f8ac:	ebf80581 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  56f8ac:	ebf80581 	bl	370eb8 <__cxa_guard_acquire@plt>
   56f8b0:	e3500000 	cmp	r0, #0	; 0x0
   56f8b4:	0afffff1 	beq	56f880 <_ZN9Character13finalizeDeathEv+0x1a0>
   56f8b8:	e59f61a4 	ldr	r6, [pc, #420]	; 56fa64 <_ZN9Character13finalizeDeathEv+0x384>
@@ -137,13 +137,13 @@
   56f8c0:	e1a00008 	mov	r0, r8
   56f8c4:	ebfac28b 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   56f8c8:	e1a00007 	mov	r0, r7
-  56f8cc:	ebf80627 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  56f8cc:	ebf80627 	bl	371170 <__cxa_guard_release@plt>
   56f8d0:	e59f3190 	ldr	r3, [pc, #400]	; 56fa68 <_ZN9Character13finalizeDeathEv+0x388>
   56f8d4:	e1a00008 	mov	r0, r8
   56f8d8:	e7951003 	ldr	r1, [r5, r3]
   56f8dc:	e59f3188 	ldr	r3, [pc, #392]	; 56fa6c <_ZN9Character13finalizeDeathEv+0x38c>
   56f8e0:	e7952003 	ldr	r2, [r5, r3]
-  56f8e4:	ebf8044d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  56f8e4:	ebf8044d 	bl	370a20 <__aeabi_atexit@plt>
   56f8e8:	eaffffe5 	b	56f884 <_ZN9Character13finalizeDeathEv+0x1a4>
   56f8ec:	e5943024 	ldr	r3, [r4, #36]
   56f8f0:	e1a0000d 	mov	r0, sp
@@ -203,7 +203,7 @@
   56f9c8:	e08f0000 	add	r0, pc, r0
   56f9cc:	e08f2002 	add	r2, pc, r2
   56f9d0:	e08f3003 	add	r3, pc, r3
-  56f9d4:	ebf80669 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56f9d4:	ebf80669 	bl	371380 <__assert2@plt>
   56f9d8:	e59d3004 	ldr	r3, [sp, #4]
   56f9dc:	e5c36008 	strb	r6, [r3, #8]
   56f9e0:	eaffff7b 	b	56f7d4 <_ZN9Character13finalizeDeathEv+0xf4>
@@ -220,7 +220,7 @@
   56fa0c:	e08f0000 	add	r0, pc, r0
   56fa10:	e08f2002 	add	r2, pc, r2
   56fa14:	e08f3003 	add	r3, pc, r3
-  56fa18:	ebf80658 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56fa18:	ebf80658 	bl	371380 <__assert2@plt>
   56fa1c:	e59d6004 	ldr	r6, [sp, #4]
   56fa20:	eaffff5e 	b	56f7a0 <_ZN9Character13finalizeDeathEv+0xc0>
   56fa24:	e59f005c 	ldr	r0, [pc, #92]	; 56fa88 <_ZN9Character13finalizeDeathEv+0x3a8>
@@ -230,7 +230,7 @@
   56fa34:	e08f0000 	add	r0, pc, r0
   56fa38:	e08f2002 	add	r2, pc, r2
   56fa3c:	e08f3003 	add	r3, pc, r3
-  56fa40:	ebf8064e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56fa40:	ebf8064e 	bl	371380 <__assert2@plt>
   56fa44:	e5960004 	ldr	r0, [r6, #4]
   56fa48:	eaffff57 	b	56f7ac <_ZN9Character13finalizeDeathEv+0xcc>
   56fa4c:	00915db4 	.word	0x00915db4

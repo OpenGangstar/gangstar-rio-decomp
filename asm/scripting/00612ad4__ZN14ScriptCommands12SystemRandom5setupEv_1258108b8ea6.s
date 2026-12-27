@@ -16,7 +16,7 @@
 00612ad4 <_ZN14ScriptCommands12SystemRandom5setupEv>:
   612ad4:	e92d4070 	push	{r4, r5, r6, lr}
   612ad8:	e1a04000 	mov	r4, r0
-  612adc:	ebf57a81 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  612adc:	ebf57a81 	bl	3714e8 <lrand48@plt>
   612ae0:	e5945014 	ldr	r5, [r4, #20]
   612ae4:	e5943004 	ldr	r3, [r4, #4]
   612ae8:	e5941010 	ldr	r1, [r4, #16]

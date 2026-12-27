@@ -92,7 +92,7 @@
   512ab0:	e08f0000 	add	r0, pc, r0
   512ab4:	e08f2002 	add	r2, pc, r2
   512ab8:	e08f3003 	add	r3, pc, r3
-  512abc:	ebf97a2f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  512abc:	ebf97a2f 	bl	371380 <__assert2@plt>
   512ac0:	e594302c 	ldr	r3, [r4, #44]
   512ac4:	eaffffb4 	b	51299c <_ZN19SunOcclusionManager4LoadEv+0x18>
   512ac8:	e59f007c 	ldr	r0, [pc, #124]	; 512b4c <_ZN19SunOcclusionManager4LoadEv+0x1c8>
@@ -102,7 +102,7 @@
   512ad8:	e08f0000 	add	r0, pc, r0
   512adc:	e08f2002 	add	r2, pc, r2
   512ae0:	e08f3003 	add	r3, pc, r3
-  512ae4:	ebf97a25 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  512ae4:	ebf97a25 	bl	371380 <__assert2@plt>
   512ae8:	e594302c 	ldr	r3, [r4, #44]
   512aec:	eaffffba 	b	5129dc <_ZN19SunOcclusionManager4LoadEv+0x58>
   512af0:	e59f0060 	ldr	r0, [pc, #96]	; 512b58 <_ZN19SunOcclusionManager4LoadEv+0x1d4>
@@ -112,7 +112,7 @@
   512b00:	e08f0000 	add	r0, pc, r0
   512b04:	e08f2002 	add	r2, pc, r2
   512b08:	e08f3003 	add	r3, pc, r3
-  512b0c:	ebf97a1b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  512b0c:	ebf97a1b 	bl	371380 <__assert2@plt>
   512b10:	e594302c 	ldr	r3, [r4, #44]
   512b14:	eaffffc5 	b	512a30 <_ZN19SunOcclusionManager4LoadEv+0xac>
   512b18:	e59f0044 	ldr	r0, [pc, #68]	; 512b64 <_ZN19SunOcclusionManager4LoadEv+0x1e0>
@@ -122,7 +122,7 @@
   512b28:	e08f0000 	add	r0, pc, r0
   512b2c:	e08f2002 	add	r2, pc, r2
   512b30:	e08f3003 	add	r3, pc, r3
-  512b34:	ebf97a11 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  512b34:	ebf97a11 	bl	371380 <__assert2@plt>
   512b38:	e594302c 	ldr	r3, [r4, #44]
   512b3c:	eaffffb2 	b	512a0c <_ZN19SunOcclusionManager4LoadEv+0x88>
   512b40:	008172e4 	.word	0x008172e4

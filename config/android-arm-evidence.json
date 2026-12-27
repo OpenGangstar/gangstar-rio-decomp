@@ -159,5 +159,38 @@
       }
     ]
   },
-  "symbols": {}
+  "symbols": {
+    "libpng-probe": {
+      "png_access_version_number": {
+        "origin": "libraries",
+        "section": ".text",
+        "size": 8,
+        "sha256": "a6fcf0f6dd1953efff1746bf12576a52908ef39e412505a128b4c650966f3831"
+      },
+      "png_get_rowbytes": {
+        "origin": "libraries",
+        "section": ".text",
+        "size": 24,
+        "sha256": "98280249140341ea13faa28d908373b9e23c585721311d531e17ecd321057878"
+      },
+      "png_get_channels": {
+        "origin": "libraries",
+        "section": ".text",
+        "size": 24,
+        "sha256": "67c6b05be8d63de522496d5507c88d96835ebb9fc5f43a5dd3e36436862cb50c"
+      },
+      "png_get_uint_32": {
+        "origin": "libraries",
+        "section": ".text",
+        "size": 32,
+        "sha256": "b5d5b701139677df72df3b1e013e9a2b7b8f818792b4d2a54c18821c4aeaf6cb"
+      },
+      "png_save_uint_32": {
+        "origin": "libraries",
+        "section": ".text",
+        "size": 32,
+        "sha256": "c98cc669369045522654cf820d367bf35faa6d6830ea7cda8d9463d2183e704a"
+      }
+    }
+  }
 }

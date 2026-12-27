@@ -164,7 +164,7 @@
   3caf64:	e28dd060 	add	sp, sp, #96	; 0x60
   3caf68:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   3caf6c:	e1a00008 	mov	r0, r8
-  3caf70:	ebfe97d0 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3caf70:	ebfe97d0 	bl	370eb8 <__cxa_guard_acquire@plt>
   3caf74:	e3500000 	cmp	r0, #0	; 0x0
   3caf78:	0afffff5 	beq	3caf54 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x23c>
   3caf7c:	e59f40bc 	ldr	r4, [pc, #188]	; 3cb040 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x328>
@@ -173,13 +173,13 @@
   3caf88:	e1a0000a 	mov	r0, sl
   3caf8c:	eb028618 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   3caf90:	e1a00008 	mov	r0, r8
-  3caf94:	ebfe9875 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3caf94:	ebfe9875 	bl	371170 <__cxa_guard_release@plt>
   3caf98:	e59f30c0 	ldr	r3, [pc, #192]	; 3cb060 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x348>
   3caf9c:	e1a0000a 	mov	r0, sl
   3cafa0:	e7961003 	ldr	r1, [r6, r3]
   3cafa4:	e59f30b8 	ldr	r3, [pc, #184]	; 3cb064 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x34c>
   3cafa8:	e7962003 	ldr	r2, [r6, r3]
-  3cafac:	ebfe969b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  3cafac:	ebfe969b 	bl	370a20 <__aeabi_atexit@plt>
   3cafb0:	e7963004 	ldr	r3, [r6, r4]
   3cafb4:	e1570003 	cmp	r7, r3
   3cafb8:	1affffe9 	bne	3caf64 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x24c>
@@ -198,7 +198,7 @@
   3cafec:	e08f0000 	add	r0, pc, r0
   3caff0:	e08f2002 	add	r2, pc, r2
   3caff4:	e08f3003 	add	r3, pc, r3
-  3caff8:	ebfe98e0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3caff8:	ebfe98e0 	bl	371380 <__assert2@plt>
   3caffc:	e5943024 	ldr	r3, [r4, #36]
   3cb000:	eaffffb8 	b	3caee8 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x1d0>
   3cb004:	e59f0044 	ldr	r0, [pc, #68]	; 3cb050 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x338>
@@ -208,7 +208,7 @@
   3cb014:	e08f0000 	add	r0, pc, r0
   3cb018:	e08f2002 	add	r2, pc, r2
   3cb01c:	e08f3003 	add	r3, pc, r3
-  3cb020:	ebfe98d6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cb020:	ebfe98d6 	bl	371380 <__assert2@plt>
   3cb024:	e5940024 	ldr	r0, [r4, #36]
   3cb028:	eaffffba 	b	3caf18 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x200>
   3cb02c:	e320f000 	nop	{0}
@@ -244,7 +244,7 @@
   3cb0a4:	e1a00008 	mov	r0, r8
   3cb0a8:	e59d100c 	ldr	r1, [sp, #12]
   3cb0ac:	e58ec000 	str	ip, [lr]
-  3cb0b0:	ebfe9891 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb0b0:	ebfe9891 	bl	3712fc <strstr@plt>
   3cb0b4:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb0b8:	0a00000a 	beq	3cb0e8 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x3d0>
   3cb0bc:	e1a0000a 	mov	r0, sl
@@ -260,7 +260,7 @@
   3cb0e4:	e1a07000 	mov	r7, r0
   3cb0e8:	e1a00008 	mov	r0, r8
   3cb0ec:	e59d1010 	ldr	r1, [sp, #16]
-  3cb0f0:	ebfe9881 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb0f0:	ebfe9881 	bl	3712fc <strstr@plt>
   3cb0f4:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb0f8:	0a00000a 	beq	3cb128 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x410>
   3cb0fc:	e1a0000a 	mov	r0, sl
@@ -276,7 +276,7 @@
   3cb124:	e1a07000 	mov	r7, r0
   3cb128:	e1a00008 	mov	r0, r8
   3cb12c:	e59d1014 	ldr	r1, [sp, #20]
-  3cb130:	ebfe9871 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb130:	ebfe9871 	bl	3712fc <strstr@plt>
   3cb134:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb138:	0a00000a 	beq	3cb168 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x450>
   3cb13c:	e1a0000a 	mov	r0, sl
@@ -292,7 +292,7 @@
   3cb164:	e1a07000 	mov	r7, r0
   3cb168:	e1a00008 	mov	r0, r8
   3cb16c:	e59d1018 	ldr	r1, [sp, #24]
-  3cb170:	ebfe9861 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb170:	ebfe9861 	bl	3712fc <strstr@plt>
   3cb174:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb178:	0a00000a 	beq	3cb1a8 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x490>
   3cb17c:	e1a0000a 	mov	r0, sl
@@ -308,7 +308,7 @@
   3cb1a4:	e1a07000 	mov	r7, r0
   3cb1a8:	e1a00008 	mov	r0, r8
   3cb1ac:	e59d101c 	ldr	r1, [sp, #28]
-  3cb1b0:	ebfe9851 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb1b0:	ebfe9851 	bl	3712fc <strstr@plt>
   3cb1b4:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb1b8:	0a00000a 	beq	3cb1e8 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x4d0>
   3cb1bc:	e1a0000a 	mov	r0, sl
@@ -324,7 +324,7 @@
   3cb1e4:	e1a07000 	mov	r7, r0
   3cb1e8:	e1a00008 	mov	r0, r8
   3cb1ec:	e59d1020 	ldr	r1, [sp, #32]
-  3cb1f0:	ebfe9841 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb1f0:	ebfe9841 	bl	3712fc <strstr@plt>
   3cb1f4:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb1f8:	0a00000a 	beq	3cb228 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x510>
   3cb1fc:	e1a0000a 	mov	r0, sl
@@ -340,7 +340,7 @@
   3cb224:	e1a07000 	mov	r7, r0
   3cb228:	e1a00008 	mov	r0, r8
   3cb22c:	e59d1024 	ldr	r1, [sp, #36]
-  3cb230:	ebfe9831 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb230:	ebfe9831 	bl	3712fc <strstr@plt>
   3cb234:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb238:	0a00000a 	beq	3cb268 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x550>
   3cb23c:	e1a0000a 	mov	r0, sl
@@ -356,7 +356,7 @@
   3cb264:	e1a07000 	mov	r7, r0
   3cb268:	e1a00008 	mov	r0, r8
   3cb26c:	e59d1028 	ldr	r1, [sp, #40]
-  3cb270:	ebfe9821 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb270:	ebfe9821 	bl	3712fc <strstr@plt>
   3cb274:	e2509000 	subs	r9, r0, #0	; 0x0
   3cb278:	0a00000a 	beq	3cb2a8 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x590>
   3cb27c:	e1a0000a 	mov	r0, sl
@@ -372,7 +372,7 @@
   3cb2a4:	e1a07000 	mov	r7, r0
   3cb2a8:	e1a00008 	mov	r0, r8
   3cb2ac:	e59d102c 	ldr	r1, [sp, #44]
-  3cb2b0:	ebfe9811 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cb2b0:	ebfe9811 	bl	3712fc <strstr@plt>
   3cb2b4:	e2508000 	subs	r8, r0, #0	; 0x0
   3cb2b8:	0afffec3 	beq	3cadcc <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0xb4>
   3cb2bc:	e1a0000a 	mov	r0, sl
@@ -387,20 +387,20 @@
   3cb2e0:	e1a07000 	mov	r7, r0
   3cb2e4:	eafffeb8 	b	3cadcc <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0xb4>
   3cb2e8:	e1a00005 	mov	r0, r5
-  3cb2ec:	ebfe96f1 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3cb2ec:	ebfe96f1 	bl	370eb8 <__cxa_guard_acquire@plt>
   3cb2f0:	e3500000 	cmp	r0, #0	; 0x0
   3cb2f4:	0affff34 	beq	3cafcc <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x2b4>
   3cb2f8:	e1a01008 	mov	r1, r8
   3cb2fc:	e1a00007 	mov	r0, r7
   3cb300:	eb02853b 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   3cb304:	e1a00005 	mov	r0, r5
-  3cb308:	ebfe9798 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3cb308:	ebfe9798 	bl	371170 <__cxa_guard_release@plt>
   3cb30c:	e51f32b4 	ldr	r3, [pc, #-692]	; 3cb060 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x348>
   3cb310:	e1a00007 	mov	r0, r7
   3cb314:	e7961003 	ldr	r1, [r6, r3]
   3cb318:	e51f32bc 	ldr	r3, [pc, #-700]	; 3cb064 <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x34c>
   3cb31c:	e7962003 	ldr	r2, [r6, r3]
-  3cb320:	ebfe95be 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  3cb320:	ebfe95be 	bl	370a20 <__aeabi_atexit@plt>
   3cb324:	eaffff28 	b	3cafcc <_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE+0x2b4>
   3cb328:	e15830d1 	ldrsb	r3, [r8, #-1]
   3cb32c:	e353002f 	cmp	r3, #47	; 0x2f

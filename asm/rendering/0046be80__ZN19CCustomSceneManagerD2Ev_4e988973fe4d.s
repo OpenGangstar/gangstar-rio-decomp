@@ -68,7 +68,7 @@
   46bf4c:	e08f0000 	add	r0, pc, r0
   46bf50:	e08f2002 	add	r2, pc, r2
   46bf54:	e08f3003 	add	r3, pc, r3
-  46bf58:	ebfc1508 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46bf58:	ebfc1508 	bl	371380 <__assert2@plt>
   46bf5c:	e5963004 	ldr	r3, [r6, #4]
   46bf60:	eaffffd8 	b	46bec8 <_ZN19CCustomSceneManagerD2Ev+0x48>
   46bf64:	008bde48 	.word	0x008bde48

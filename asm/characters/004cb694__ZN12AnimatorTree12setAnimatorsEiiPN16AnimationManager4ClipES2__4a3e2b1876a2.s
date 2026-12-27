@@ -549,7 +549,7 @@
   4cbee4:	e08f0000 	add	r0, pc, r0
   4cbee8:	e08f2002 	add	r2, pc, r2
   4cbeec:	e08f3003 	add	r3, pc, r3
-  4cbef0:	ebfa9522 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbef0:	ebfa9522 	bl	371380 <__assert2@plt>
   4cbef4:	e5953000 	ldr	r3, [r5]
   4cbef8:	eaffff4e 	b	4cbc38 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x5a4>
   4cbefc:	e51f06e4 	ldr	r0, [pc, #-1764]	; 4cb820 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x18c>
@@ -559,7 +559,7 @@
   4cbf0c:	e08f0000 	add	r0, pc, r0
   4cbf10:	e08f2002 	add	r2, pc, r2
   4cbf14:	e08f3003 	add	r3, pc, r3
-  4cbf18:	ebfa9518 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbf18:	ebfa9518 	bl	371380 <__assert2@plt>
   4cbf1c:	e5953000 	ldr	r3, [r5]
   4cbf20:	eafffe91 	b	4cb96c <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x2d8>
   4cbf24:	e51f0700 	ldr	r0, [pc, #-1792]	; 4cb82c <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x198>
@@ -569,7 +569,7 @@
   4cbf34:	e08f0000 	add	r0, pc, r0
   4cbf38:	e08f2002 	add	r2, pc, r2
   4cbf3c:	e08f3003 	add	r3, pc, r3
-  4cbf40:	ebfa950e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbf40:	ebfa950e 	bl	371380 <__assert2@plt>
   4cbf44:	e5953000 	ldr	r3, [r5]
   4cbf48:	eafffe96 	b	4cb9a8 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x314>
   4cbf4c:	e51f071c 	ldr	r0, [pc, #-1820]	; 4cb838 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1a4>
@@ -579,7 +579,7 @@
   4cbf5c:	e08f0000 	add	r0, pc, r0
   4cbf60:	e08f2002 	add	r2, pc, r2
   4cbf64:	e08f3003 	add	r3, pc, r3
-  4cbf68:	ebfa9504 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbf68:	ebfa9504 	bl	371380 <__assert2@plt>
   4cbf6c:	e5953000 	ldr	r3, [r5]
   4cbf70:	eafffe97 	b	4cb9d4 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x340>
   4cbf74:	e51f0738 	ldr	r0, [pc, #-1848]	; 4cb844 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1b0>
@@ -589,7 +589,7 @@
   4cbf84:	e08f0000 	add	r0, pc, r0
   4cbf88:	e08f2002 	add	r2, pc, r2
   4cbf8c:	e08f3003 	add	r3, pc, r3
-  4cbf90:	ebfa94fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbf90:	ebfa94fa 	bl	371380 <__assert2@plt>
   4cbf94:	e5953000 	ldr	r3, [r5]
   4cbf98:	eafffeaa 	b	4cba48 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x3b4>
   4cbf9c:	e51f0754 	ldr	r0, [pc, #-1876]	; 4cb850 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1bc>
@@ -599,7 +599,7 @@
   4cbfac:	e08f0000 	add	r0, pc, r0
   4cbfb0:	e08f2002 	add	r2, pc, r2
   4cbfb4:	e08f3003 	add	r3, pc, r3
-  4cbfb8:	ebfa94f0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbfb8:	ebfa94f0 	bl	371380 <__assert2@plt>
   4cbfbc:	e5953000 	ldr	r3, [r5]
   4cbfc0:	eafffeaf 	b	4cba84 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x3f0>
   4cbfc4:	e51f0770 	ldr	r0, [pc, #-1904]	; 4cb85c <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1c8>
@@ -609,7 +609,7 @@
   4cbfd4:	e08f0000 	add	r0, pc, r0
   4cbfd8:	e08f2002 	add	r2, pc, r2
   4cbfdc:	e08f3003 	add	r3, pc, r3
-  4cbfe0:	ebfa94e6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cbfe0:	ebfa94e6 	bl	371380 <__assert2@plt>
   4cbfe4:	e5953000 	ldr	r3, [r5]
   4cbfe8:	eafffeb0 	b	4cbab0 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x41c>
   4cbfec:	e51f078c 	ldr	r0, [pc, #-1932]	; 4cb868 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1d4>
@@ -619,7 +619,7 @@
   4cbffc:	e08f0000 	add	r0, pc, r0
   4cc000:	e08f2002 	add	r2, pc, r2
   4cc004:	e08f3003 	add	r3, pc, r3
-  4cc008:	ebfa94dc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc008:	ebfa94dc 	bl	371380 <__assert2@plt>
   4cc00c:	e5953000 	ldr	r3, [r5]
   4cc010:	eafffed6 	b	4cbb70 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x4dc>
   4cc014:	e51f07a8 	ldr	r0, [pc, #-1960]	; 4cb874 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1e0>
@@ -629,7 +629,7 @@
   4cc024:	e08f0000 	add	r0, pc, r0
   4cc028:	e08f2002 	add	r2, pc, r2
   4cc02c:	e08f3003 	add	r3, pc, r3
-  4cc030:	ebfa94d2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc030:	ebfa94d2 	bl	371380 <__assert2@plt>
   4cc034:	e5953000 	ldr	r3, [r5]
   4cc038:	eafffee5 	b	4cbbd4 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x540>
   4cc03c:	e51f07c4 	ldr	r0, [pc, #-1988]	; 4cb880 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1ec>
@@ -639,7 +639,7 @@
   4cc04c:	e08f0000 	add	r0, pc, r0
   4cc050:	e08f2002 	add	r2, pc, r2
   4cc054:	e08f3003 	add	r3, pc, r3
-  4cc058:	ebfa94c8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc058:	ebfa94c8 	bl	371380 <__assert2@plt>
   4cc05c:	e59a3000 	ldr	r3, [sl]
   4cc060:	eaffff21 	b	4cbcec <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x658>
   4cc064:	e51f07e0 	ldr	r0, [pc, #-2016]	; 4cb88c <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x1f8>
@@ -649,7 +649,7 @@
   4cc074:	e08f0000 	add	r0, pc, r0
   4cc078:	e08f2002 	add	r2, pc, r2
   4cc07c:	e08f3003 	add	r3, pc, r3
-  4cc080:	ebfa94be 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc080:	ebfa94be 	bl	371380 <__assert2@plt>
   4cc084:	e59a3000 	ldr	r3, [sl]
   4cc088:	eaffff26 	b	4cbd28 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x694>
   4cc08c:	e51f07fc 	ldr	r0, [pc, #-2044]	; 4cb898 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x204>
@@ -659,7 +659,7 @@
   4cc09c:	e08f0000 	add	r0, pc, r0
   4cc0a0:	e08f2002 	add	r2, pc, r2
   4cc0a4:	e08f3003 	add	r3, pc, r3
-  4cc0a8:	ebfa94b4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc0a8:	ebfa94b4 	bl	371380 <__assert2@plt>
   4cc0ac:	e59a3000 	ldr	r3, [sl]
   4cc0b0:	eafffefe 	b	4cbcb0 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x61c>
   4cc0b4:	e51f0818 	ldr	r0, [pc, #-2072]	; 4cb8a4 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x210>
@@ -669,7 +669,7 @@
   4cc0c4:	e08f0000 	add	r0, pc, r0
   4cc0c8:	e08f2002 	add	r2, pc, r2
   4cc0cc:	e08f3003 	add	r3, pc, r3
-  4cc0d0:	ebfa94aa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc0d0:	ebfa94aa 	bl	371380 <__assert2@plt>
   4cc0d4:	e5973000 	ldr	r3, [r7]
   4cc0d8:	eaffff44 	b	4cbdf0 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x75c>
   4cc0dc:	e51f0834 	ldr	r0, [pc, #-2100]	; 4cb8b0 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x21c>
@@ -679,7 +679,7 @@
   4cc0ec:	e08f0000 	add	r0, pc, r0
   4cc0f0:	e08f2002 	add	r2, pc, r2
   4cc0f4:	e08f3003 	add	r3, pc, r3
-  4cc0f8:	ebfa94a0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc0f8:	ebfa94a0 	bl	371380 <__assert2@plt>
   4cc0fc:	e5973000 	ldr	r3, [r7]
   4cc100:	eaffff58 	b	4cbe68 <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x7d4>
   4cc104:	e51f0850 	ldr	r0, [pc, #-2128]	; 4cb8bc <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x228>
@@ -689,6 +689,6 @@
   4cc114:	e08f0000 	add	r0, pc, r0
   4cc118:	e08f2002 	add	r2, pc, r2
   4cc11c:	e08f3003 	add	r3, pc, r3
-  4cc120:	ebfa9496 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc120:	ebfa9496 	bl	371380 <__assert2@plt>
   4cc124:	e5973000 	ldr	r3, [r7]
   4cc128:	eaffff3f 	b	4cbe2c <_ZN12AnimatorTree12setAnimatorsEiiPN16AnimationManager4ClipES2_+0x798>

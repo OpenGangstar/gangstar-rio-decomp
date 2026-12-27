@@ -84,7 +84,7 @@
   5cb5bc:	e3a00001 	mov	r0, #1	; 0x1
   5cb5c0:	eaffffcc 	b	5cb4f8 <_ZN7Mission5startEiib+0x48>
   5cb5c4:	e1a00009 	mov	r0, r9
-  5cb5c8:	ebf6963a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cb5c8:	ebf6963a 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cb5cc:	e3500000 	cmp	r0, #0	; 0x0
   5cb5d0:	0affffde 	beq	5cb550 <_ZN7Mission5startEiib+0xa0>
   5cb5d4:	e59f61ec 	ldr	r6, [pc, #492]	; 5cb7c8 <_ZN7Mission5startEiib+0x318>
@@ -92,13 +92,13 @@
   5cb5dc:	e1a0000b 	mov	r0, fp
   5cb5e0:	ebf95344 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   5cb5e4:	e1a00009 	mov	r0, r9
-  5cb5e8:	ebf696e0 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cb5e8:	ebf696e0 	bl	371170 <__cxa_guard_release@plt>
   5cb5ec:	e59f31dc 	ldr	r3, [pc, #476]	; 5cb7d0 <_ZN7Mission5startEiib+0x320>
   5cb5f0:	e1a0000b 	mov	r0, fp
   5cb5f4:	e7951003 	ldr	r1, [r5, r3]
   5cb5f8:	e59f31d4 	ldr	r3, [pc, #468]	; 5cb7d4 <_ZN7Mission5startEiib+0x324>
   5cb5fc:	e7952003 	ldr	r2, [r5, r3]
-  5cb600:	ebf69506 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cb600:	ebf69506 	bl	370a20 <__aeabi_atexit@plt>
   5cb604:	eaffffd2 	b	5cb554 <_ZN7Mission5startEiib+0xa4>
   5cb608:	e59f21c8 	ldr	r2, [pc, #456]	; 5cb7d8 <_ZN7Mission5startEiib+0x328>
   5cb60c:	e3073abc 	movw	r3, #31420	; 0x7abc

@@ -100,7 +100,7 @@
   479d8c:	e59d300c 	ldr	r3, [sp, #12]
   479d90:	e3a010a6 	mov	r1, #166	; 0xa6
   479d94:	e99d0005 	ldmib	sp, {r0, r2}
-  479d98:	ebfbdd78 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  479d98:	ebfbdd78 	bl	371380 <__assert2@plt>
   479d9c:	e5953008 	ldr	r3, [r5, #8]
   479da0:	eaffffbd 	b	479c9c <_ZN21CStreamTextureManager25CleanUpMaterialReferencesEv+0x5c>
   479da4:	e1a00009 	mov	r0, r9

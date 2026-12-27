@@ -104,7 +104,7 @@
   43fae4:	e3130001 	tst	r3, #1	; 0x1
   43fae8:	1affffbe 	bne	43f9e8 <_ZN20FlyingControlHandler8activateEv+0x60>
   43faec:	e1a00007 	mov	r0, r7
-  43faf0:	ebfcc4f0 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43faf0:	ebfcc4f0 	bl	370eb8 <__cxa_guard_acquire@plt>
   43faf4:	e3500000 	cmp	r0, #0	; 0x0
   43faf8:	0affffba 	beq	43f9e8 <_ZN20FlyingControlHandler8activateEv+0x60>
   43fafc:	e59f607c 	ldr	r6, [pc, #124]	; 43fb80 <_ZN20FlyingControlHandler8activateEv+0x1f8>
@@ -112,16 +112,16 @@
   43fb04:	e1a00008 	mov	r0, r8
   43fb08:	eb062199 	bl	5c8174 <_ZN12EventManagerC1Ev>
   43fb0c:	e1a00007 	mov	r0, r7
-  43fb10:	ebfcc596 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43fb10:	ebfcc596 	bl	371170 <__cxa_guard_release@plt>
   43fb14:	e59f3078 	ldr	r3, [pc, #120]	; 43fb94 <_ZN20FlyingControlHandler8activateEv+0x20c>
   43fb18:	e1a00008 	mov	r0, r8
   43fb1c:	e7951003 	ldr	r1, [r5, r3]
   43fb20:	e59f3070 	ldr	r3, [pc, #112]	; 43fb98 <_ZN20FlyingControlHandler8activateEv+0x210>
   43fb24:	e7952003 	ldr	r2, [r5, r3]
-  43fb28:	ebfcc3bc 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43fb28:	ebfcc3bc 	bl	370a20 <__aeabi_atexit@plt>
   43fb2c:	eaffffae 	b	43f9ec <_ZN20FlyingControlHandler8activateEv+0x64>
   43fb30:	e1a00007 	mov	r0, r7
-  43fb34:	ebfcc4df 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43fb34:	ebfcc4df 	bl	370eb8 <__cxa_guard_acquire@plt>
   43fb38:	e3500000 	cmp	r0, #0	; 0x0
   43fb3c:	0affffcf 	beq	43fa80 <_ZN20FlyingControlHandler8activateEv+0xf8>
   43fb40:	e59f6044 	ldr	r6, [pc, #68]	; 43fb8c <_ZN20FlyingControlHandler8activateEv+0x204>
@@ -129,13 +129,13 @@
   43fb48:	e1a00008 	mov	r0, r8
   43fb4c:	ebff81e9 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   43fb50:	e1a00007 	mov	r0, r7
-  43fb54:	ebfcc585 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43fb54:	ebfcc585 	bl	371170 <__cxa_guard_release@plt>
   43fb58:	e59f303c 	ldr	r3, [pc, #60]	; 43fb9c <_ZN20FlyingControlHandler8activateEv+0x214>
   43fb5c:	e1a00008 	mov	r0, r8
   43fb60:	e7951003 	ldr	r1, [r5, r3]
   43fb64:	e59f302c 	ldr	r3, [pc, #44]	; 43fb98 <_ZN20FlyingControlHandler8activateEv+0x210>
   43fb68:	e7952003 	ldr	r2, [r5, r3]
-  43fb6c:	ebfcc3ab 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43fb6c:	ebfcc3ab 	bl	370a20 <__aeabi_atexit@plt>
   43fb70:	eaffffc3 	b	43fa84 <_ZN20FlyingControlHandler8activateEv+0xfc>
   43fb74:	00000000 	.word	0x00000000
   43fb78:	00a45ae8 	.word	0x00a45ae8

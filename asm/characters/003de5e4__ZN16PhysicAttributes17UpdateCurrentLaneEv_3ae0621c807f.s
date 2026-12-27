@@ -59,7 +59,7 @@
   3de68c:	0a000008 	beq	3de6b4 <_ZN16PhysicAttributes17UpdateCurrentLaneEv+0xd0>
   3de690:	e1c355ba 	strh	r5, [r3, #90]
   3de694:	e5944094 	ldr	r4, [r4, #148]
-  3de698:	ebfe4b92 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3de698:	ebfe4b92 	bl	3714e8 <lrand48@plt>
   3de69c:	e1a01005 	mov	r1, r5
   3de6a0:	ebfe8bd9 	bl	38160c <__aeabi_idivmod>
   3de6a4:	e3a00001 	mov	r0, #1	; 0x1

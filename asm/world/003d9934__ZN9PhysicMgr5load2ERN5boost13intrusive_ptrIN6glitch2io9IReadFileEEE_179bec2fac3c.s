@@ -242,7 +242,7 @@
   3d9cb8:	e1a00008 	mov	r0, r8
   3d9cbc:	e3a010a6 	mov	r1, #166	; 0xa6
   3d9cc0:	e1a0300b 	mov	r3, fp
-  3d9cc4:	ebfe5dad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d9cc4:	ebfe5dad 	bl	371380 <__assert2@plt>
   3d9cc8:	e5952000 	ldr	r2, [r5]
   3d9ccc:	eaffffd7 	b	3d9c30 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2fc>
   3d9cd0:	e3520000 	cmp	r2, #0	; 0x0
@@ -286,7 +286,7 @@
   3d9d68:	e1a00008 	mov	r0, r8
   3d9d6c:	e3a010a6 	mov	r1, #166	; 0xa6
   3d9d70:	e1a03009 	mov	r3, r9
-  3d9d74:	ebfe5d81 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d9d74:	ebfe5d81 	bl	371380 <__assert2@plt>
   3d9d78:	e5952000 	ldr	r2, [r5]
   3d9d7c:	eaffffde 	b	3d9cfc <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x3c8>
   3d9d80:	00000000 	.word	0x00000000
@@ -484,7 +484,7 @@
   3da080:	e3a010a6 	mov	r1, #166	; 0xa6
   3da084:	e59d0014 	ldr	r0, [sp, #20]
   3da088:	e59d204c 	ldr	r2, [sp, #76]
-  3da08c:	ebfe5cbb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da08c:	ebfe5cbb 	bl	371380 <__assert2@plt>
   3da090:	e5973000 	ldr	r3, [r7]
   3da094:	eaffffd3 	b	3d9fe8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x6b4>
   3da098:	e59d4020 	ldr	r4, [sp, #32]
@@ -556,7 +556,7 @@
   3da1a0:	e3a010a6 	mov	r1, #166	; 0xa6
   3da1a4:	e59d0014 	ldr	r0, [sp, #20]
   3da1a8:	e1a02007 	mov	r2, r7
-  3da1ac:	ebfe5c73 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da1ac:	ebfe5c73 	bl	371380 <__assert2@plt>
   3da1b0:	e5983000 	ldr	r3, [r8]
   3da1b4:	eaffffe7 	b	3da158 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x824>
   3da1b8:	e59d3010 	ldr	r3, [sp, #16]
@@ -652,7 +652,7 @@
   3da320:	e1a0000b 	mov	r0, fp
   3da324:	e3a010a6 	mov	r1, #166	; 0xa6
   3da328:	e59d200c 	ldr	r2, [sp, #12]
-  3da32c:	ebfe5c13 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da32c:	ebfe5c13 	bl	371380 <__assert2@plt>
   3da330:	e5953000 	ldr	r3, [r5]
   3da334:	eaffffe7 	b	3da2d8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x9a4>
   3da338:	e5981008 	ldr	r1, [r8, #8]
@@ -809,14 +809,14 @@
   3da594:	e3a010a6 	mov	r1, #166	; 0xa6
   3da598:	e59d002c 	ldr	r0, [sp, #44]
   3da59c:	e59d2030 	ldr	r2, [sp, #48]
-  3da5a0:	ebfe5b76 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da5a0:	ebfe5b76 	bl	371380 <__assert2@plt>
   3da5a4:	e5983000 	ldr	r3, [r8]
   3da5a8:	eaffffe2 	b	3da538 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xc04>
   3da5ac:	e59d3018 	ldr	r3, [sp, #24]
   3da5b0:	e3a010a6 	mov	r1, #166	; 0xa6
   3da5b4:	e59d000c 	ldr	r0, [sp, #12]
   3da5b8:	e59d2014 	ldr	r2, [sp, #20]
-  3da5bc:	ebfe5b6f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da5bc:	ebfe5b6f 	bl	371380 <__assert2@plt>
   3da5c0:	e5993000 	ldr	r3, [r9]
   3da5c4:	eaffff98 	b	3da42c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xaf8>
   3da5c8:	e59d4028 	ldr	r4, [sp, #40]
@@ -983,7 +983,7 @@
   3da84c:	e3a010a6 	mov	r1, #166	; 0xa6
   3da850:	e59d0018 	ldr	r0, [sp, #24]
   3da854:	e59d2020 	ldr	r2, [sp, #32]
-  3da858:	ebfe5ac8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da858:	ebfe5ac8 	bl	371380 <__assert2@plt>
   3da85c:	e5993000 	ldr	r3, [r9]
   3da860:	eaffffb0 	b	3da728 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xdf4>
   3da864:	e30f1fff 	movw	r1, #65535	; 0xffff
@@ -1064,7 +1064,7 @@
   3da990:	e08f2003 	add	r2, pc, r3
   3da994:	e51f3ba4 	ldr	r3, [pc, #-2980]	; 3d9df8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x4c4>
   3da998:	e08f3003 	add	r3, pc, r3
-  3da99c:	ebfe5a77 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3da99c:	ebfe5a77 	bl	371380 <__assert2@plt>
   3da9a0:	e5993000 	ldr	r3, [r9]
   3da9a4:	eaffffa0 	b	3da82c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xef8>
   3da9a8:	e1a0000c 	mov	r0, ip
@@ -1198,7 +1198,7 @@
   3daba8:	e1a0000a 	mov	r0, sl
   3dabac:	e3a010a6 	mov	r1, #166	; 0xa6
   3dabb0:	e1a0200b 	mov	r2, fp
-  3dabb4:	ebfe59f1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3dabb4:	ebfe59f1 	bl	371380 <__assert2@plt>
   3dabb8:	e5953000 	ldr	r3, [r5]
   3dabbc:	eaffffc7 	b	3daae0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x11ac>
   3dabc0:	e1a04009 	mov	r4, r9
@@ -1265,7 +1265,7 @@
   3dacb4:	e1a0000b 	mov	r0, fp
   3dacb8:	e3a010a6 	mov	r1, #166	; 0xa6
   3dacbc:	e59d200c 	ldr	r2, [sp, #12]
-  3dacc0:	ebfe59ae 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3dacc0:	ebfe59ae 	bl	371380 <__assert2@plt>
   3dacc4:	e5953000 	ldr	r3, [r5]
   3dacc8:	eaffffe7 	b	3dac6c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1338>
   3daccc:	e598100c 	ldr	r1, [r8, #12]
@@ -1296,7 +1296,7 @@
   3dad30:	e51f0f1c 	ldr	r0, [pc, #-3868]	; 3d9e1c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x4e8>
   3dad34:	e1a01009 	mov	r1, r9
   3dad38:	e08f0000 	add	r0, pc, r0
-  3dad3c:	ebfe5611 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  3dad3c:	ebfe5611 	bl	370588 <printf@plt>
   3dad40:	e5953000 	ldr	r3, [r5]
   3dad44:	e3530000 	cmp	r3, #0	; 0x0
   3dad48:	0a0002d8 	beq	3db8b0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1f7c>
@@ -1312,7 +1312,7 @@
   3dad70:	e3a02010 	mov	r2, #16	; 0x10
   3dad74:	e1a00004 	mov	r0, r4
   3dad78:	e58d3010 	str	r3, [sp, #16]
-  3dad7c:	ebfe577b 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  3dad7c:	ebfe577b 	bl	370b70 <memset@plt>
   3dad80:	e51f6f68 	ldr	r6, [pc, #-3944]	; 3d9e20 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x4ec>
   3dad84:	e28da0b8 	add	sl, sp, #184	; 0xb8
   3dad88:	e59dc024 	ldr	ip, [sp, #36]
@@ -1535,7 +1535,7 @@
   3db0ec:	e08f0000 	add	r0, pc, r0
   3db0f0:	e08f2002 	add	r2, pc, r2
   3db0f4:	e08f3003 	add	r3, pc, r3
-  3db0f8:	ebfe58a0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db0f8:	ebfe58a0 	bl	371380 <__assert2@plt>
   3db0fc:	e5953000 	ldr	r3, [r5]
   3db100:	eafffe8e 	b	3dab40 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x120c>
   3db104:	e59d3018 	ldr	r3, [sp, #24]
@@ -1544,7 +1544,7 @@
   3db110:	e08f2003 	add	r2, pc, r3
   3db114:	e59f3838 	ldr	r3, [pc, #2104]	; 3db954 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2020>
   3db118:	e08f3003 	add	r3, pc, r3
-  3db11c:	ebfe5897 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db11c:	ebfe5897 	bl	371380 <__assert2@plt>
   3db120:	e5953000 	ldr	r3, [r5]
   3db124:	eafffe79 	b	3dab10 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x11dc>
   3db128:	e59f0828 	ldr	r0, [pc, #2088]	; 3db958 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2024>
@@ -1554,7 +1554,7 @@
   3db138:	e08f0000 	add	r0, pc, r0
   3db13c:	e08f2002 	add	r2, pc, r2
   3db140:	e08f3003 	add	r3, pc, r3
-  3db144:	ebfe588d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db144:	ebfe588d 	bl	371380 <__assert2@plt>
   3db148:	e5953000 	ldr	r3, [r5]
   3db14c:	eafffc4e 	b	3da28c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x958>
   3db150:	e59f280c 	ldr	r2, [pc, #2060]	; 3db964 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2030>
@@ -1636,7 +1636,7 @@
   3db280:	e59d0020 	ldr	r0, [sp, #32]
   3db284:	e08f2002 	add	r2, pc, r2
   3db288:	e08f3003 	add	r3, pc, r3
-  3db28c:	ebfe583b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db28c:	ebfe583b 	bl	371380 <__assert2@plt>
   3db290:	e5993000 	ldr	r3, [r9]
   3db294:	eafffc97 	b	3da4f8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xbc4>
   3db298:	e0622003 	rsb	r2, r2, r3
@@ -1662,7 +1662,7 @@
   3db2e8:	e08f0000 	add	r0, pc, r0
   3db2ec:	e08f2002 	add	r2, pc, r2
   3db2f0:	e08f3003 	add	r3, pc, r3
-  3db2f4:	ebfe5821 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db2f4:	ebfe5821 	bl	371380 <__assert2@plt>
   3db2f8:	e5953000 	ldr	r3, [r5]
   3db2fc:	eaffff2a 	b	3dafac <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1678>
   3db300:	e59f0674 	ldr	r0, [pc, #1652]	; 3db97c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2048>
@@ -1672,7 +1672,7 @@
   3db310:	e08f0000 	add	r0, pc, r0
   3db314:	e08f2002 	add	r2, pc, r2
   3db318:	e08f3003 	add	r3, pc, r3
-  3db31c:	ebfe5817 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db31c:	ebfe5817 	bl	371380 <__assert2@plt>
   3db320:	e5953000 	ldr	r3, [r5]
   3db324:	eaffff15 	b	3daf80 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x164c>
   3db328:	e59f0658 	ldr	r0, [pc, #1624]	; 3db988 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2054>
@@ -1682,7 +1682,7 @@
   3db338:	e08f0000 	add	r0, pc, r0
   3db33c:	e08f2002 	add	r2, pc, r2
   3db340:	e08f3003 	add	r3, pc, r3
-  3db344:	ebfe580d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db344:	ebfe580d 	bl	371380 <__assert2@plt>
   3db348:	e5953000 	ldr	r3, [r5]
   3db34c:	eaffff21 	b	3dafd8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x16a4>
   3db350:	e59d6018 	ldr	r6, [sp, #24]
@@ -1708,7 +1708,7 @@
   3db3a0:	e08f0000 	add	r0, pc, r0
   3db3a4:	e08f2002 	add	r2, pc, r2
   3db3a8:	e08f3003 	add	r3, pc, r3
-  3db3ac:	ebfe57f3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db3ac:	ebfe57f3 	bl	371380 <__assert2@plt>
   3db3b0:	e5953000 	ldr	r3, [r5]
   3db3b4:	eafffe05 	b	3dabd0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x129c>
   3db3b8:	e59f25e4 	ldr	r2, [pc, #1508]	; 3db9a4 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2070>
@@ -1717,14 +1717,14 @@
   3db3c4:	e59d0038 	ldr	r0, [sp, #56]
   3db3c8:	e08f2002 	add	r2, pc, r2
   3db3cc:	e08f3003 	add	r3, pc, r3
-  3db3d0:	ebfe57ea 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db3d0:	ebfe57ea 	bl	371380 <__assert2@plt>
   3db3d4:	e5953000 	ldr	r3, [r5]
   3db3d8:	eafffedf 	b	3daf5c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1628>
   3db3dc:	e59d3034 	ldr	r3, [sp, #52]
   3db3e0:	e3a010a6 	mov	r1, #166	; 0xa6
   3db3e4:	e59d002c 	ldr	r0, [sp, #44]
   3db3e8:	e59d2030 	ldr	r2, [sp, #48]
-  3db3ec:	ebfe57e3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db3ec:	ebfe57e3 	bl	371380 <__assert2@plt>
   3db3f0:	e5953000 	ldr	r3, [r5]
   3db3f4:	eafffeca 	b	3daf24 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x15f0>
   3db3f8:	e59f05ac 	ldr	r0, [pc, #1452]	; 3db9ac <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2078>
@@ -1734,7 +1734,7 @@
   3db408:	e08f0000 	add	r0, pc, r0
   3db40c:	e08f2002 	add	r2, pc, r2
   3db410:	e08f3003 	add	r3, pc, r3
-  3db414:	ebfe57d9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db414:	ebfe57d9 	bl	371380 <__assert2@plt>
   3db418:	e5953000 	ldr	r3, [r5]
   3db41c:	eafffb77 	b	3da200 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x8cc>
   3db420:	e59f0590 	ldr	r0, [pc, #1424]	; 3db9b8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2084>
@@ -1744,7 +1744,7 @@
   3db430:	e08f0000 	add	r0, pc, r0
   3db434:	e08f2002 	add	r2, pc, r2
   3db438:	e08f3003 	add	r3, pc, r3
-  3db43c:	ebfe57cf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db43c:	ebfe57cf 	bl	371380 <__assert2@plt>
   3db440:	e5953000 	ldr	r3, [r5]
   3db444:	eafffbca 	b	3da374 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xa40>
   3db448:	e59f0574 	ldr	r0, [pc, #1396]	; 3db9c4 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2090>
@@ -1754,7 +1754,7 @@
   3db458:	e08f0000 	add	r0, pc, r0
   3db45c:	e08f2002 	add	r2, pc, r2
   3db460:	e08f3003 	add	r3, pc, r3
-  3db464:	ebfe57c5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db464:	ebfe57c5 	bl	371380 <__assert2@plt>
   3db468:	e5953000 	ldr	r3, [r5]
   3db46c:	eafffc63 	b	3da600 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xccc>
   3db470:	e59f0558 	ldr	r0, [pc, #1368]	; 3db9d0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x209c>
@@ -1764,7 +1764,7 @@
   3db480:	e08f0000 	add	r0, pc, r0
   3db484:	e08f2002 	add	r2, pc, r2
   3db488:	e08f3003 	add	r3, pc, r3
-  3db48c:	ebfe57bb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db48c:	ebfe57bb 	bl	371380 <__assert2@plt>
   3db490:	e5953000 	ldr	r3, [r5]
   3db494:	eafffc50 	b	3da5dc <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xca8>
   3db498:	e59f053c 	ldr	r0, [pc, #1340]	; 3db9dc <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20a8>
@@ -1774,7 +1774,7 @@
   3db4a8:	e08f0000 	add	r0, pc, r0
   3db4ac:	e08f2002 	add	r2, pc, r2
   3db4b0:	e08f3003 	add	r3, pc, r3
-  3db4b4:	ebfe57b1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db4b4:	ebfe57b1 	bl	371380 <__assert2@plt>
   3db4b8:	e5953000 	ldr	r3, [r5]
   3db4bc:	eafffafa 	b	3da0ac <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x778>
   3db4c0:	e59f0520 	ldr	r0, [pc, #1312]	; 3db9e8 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20b4>
@@ -1784,7 +1784,7 @@
   3db4d0:	e08f0000 	add	r0, pc, r0
   3db4d4:	e08f2002 	add	r2, pc, r2
   3db4d8:	e08f3003 	add	r3, pc, r3
-  3db4dc:	ebfe57a7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db4dc:	ebfe57a7 	bl	371380 <__assert2@plt>
   3db4e0:	e5953000 	ldr	r3, [r5]
   3db4e4:	eafffa6e 	b	3d9ea4 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x570>
   3db4e8:	e59f0504 	ldr	r0, [pc, #1284]	; 3db9f4 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20c0>
@@ -1794,7 +1794,7 @@
   3db4f8:	e08f0000 	add	r0, pc, r0
   3db4fc:	e08f2002 	add	r2, pc, r2
   3db500:	e08f3003 	add	r3, pc, r3
-  3db504:	ebfe579d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db504:	ebfe579d 	bl	371380 <__assert2@plt>
   3db508:	e5953000 	ldr	r3, [r5]
   3db50c:	eafffd3c 	b	3daa04 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x10d0>
   3db510:	e59f04e8 	ldr	r0, [pc, #1256]	; 3dba00 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20cc>
@@ -1804,7 +1804,7 @@
   3db520:	e08f0000 	add	r0, pc, r0
   3db524:	e08f2002 	add	r2, pc, r2
   3db528:	e08f3003 	add	r3, pc, r3
-  3db52c:	ebfe5793 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db52c:	ebfe5793 	bl	371380 <__assert2@plt>
   3db530:	e5953000 	ldr	r3, [r5]
   3db534:	eafffd29 	b	3da9e0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x10ac>
   3db538:	e59f04cc 	ldr	r0, [pc, #1228]	; 3dba0c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20d8>
@@ -1814,7 +1814,7 @@
   3db548:	e08f0000 	add	r0, pc, r0
   3db54c:	e08f2002 	add	r2, pc, r2
   3db550:	e08f3003 	add	r3, pc, r3
-  3db554:	ebfe5789 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db554:	ebfe5789 	bl	371380 <__assert2@plt>
   3db558:	e5953000 	ldr	r3, [r5]
   3db55c:	eafffc39 	b	3da648 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xd14>
   3db560:	e59f04b0 	ldr	r0, [pc, #1200]	; 3dba18 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20e4>
@@ -1824,7 +1824,7 @@
   3db570:	e08f0000 	add	r0, pc, r0
   3db574:	e08f2002 	add	r2, pc, r2
   3db578:	e08f3003 	add	r3, pc, r3
-  3db57c:	ebfe577f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db57c:	ebfe577f 	bl	371380 <__assert2@plt>
   3db580:	e5953000 	ldr	r3, [r5]
   3db584:	eafffc26 	b	3da624 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0xcf0>
   3db588:	e1a03083 	lsl	r3, r3, #1
@@ -1855,10 +1855,10 @@
   3db5ec:	e08f0000 	add	r0, pc, r0
   3db5f0:	e08f2002 	add	r2, pc, r2
   3db5f4:	e08f3003 	add	r3, pc, r3
-  3db5f8:	ebfe5760 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db5f8:	ebfe5760 	bl	371380 <__assert2@plt>
   3db5fc:	e5953000 	ldr	r3, [r5]
   3db600:	eafff8dc 	b	3d9978 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x44>
-  3db604:	ebfe5508 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3db604:	ebfe5508 	bl	370a2c <__stack_chk_fail@plt>
   3db608:	e59f0420 	ldr	r0, [pc, #1056]	; 3dba30 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x20fc>
   3db60c:	e3a010a6 	mov	r1, #166	; 0xa6
   3db610:	e59f241c 	ldr	r2, [pc, #1052]	; 3dba34 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2100>
@@ -1866,7 +1866,7 @@
   3db618:	e08f0000 	add	r0, pc, r0
   3db61c:	e08f2002 	add	r2, pc, r2
   3db620:	e08f3003 	add	r3, pc, r3
-  3db624:	ebfe5755 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db624:	ebfe5755 	bl	371380 <__assert2@plt>
   3db628:	e5953000 	ldr	r3, [r5]
   3db62c:	eafffea3 	b	3db0c0 <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x178c>
   3db630:	e59f2404 	ldr	r2, [pc, #1028]	; 3dba3c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2108>
@@ -1949,7 +1949,7 @@
   3db764:	e08f0000 	add	r0, pc, r0
   3db768:	e08f2002 	add	r2, pc, r2
   3db76c:	e08f3003 	add	r3, pc, r3
-  3db770:	ebfe5702 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db770:	ebfe5702 	bl	371380 <__assert2@plt>
   3db774:	e5953000 	ldr	r3, [r5]
   3db778:	eafffda7 	b	3dae1c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x14e8>
   3db77c:	eb010d37 	bl	41ec60 <_ZSt22__uninitialized_move_aIPN6glitch5scene15SLodSegmentInfoES3_NS0_4core10SAllocatorIS2_LNS0_6memory13E_MEMORY_HINTE0EEEET0_T_SA_S9_RT1_+0x6448>
@@ -2036,7 +2036,7 @@
   3db8c0:	e08f0000 	add	r0, pc, r0
   3db8c4:	e08f2002 	add	r2, pc, r2
   3db8c8:	e08f3003 	add	r3, pc, r3
-  3db8cc:	ebfe56ab 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db8cc:	ebfe56ab 	bl	371380 <__assert2@plt>
   3db8d0:	e5953000 	ldr	r3, [r5]
   3db8d4:	eafffd1c 	b	3dad4c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1418>
   3db8d8:	e59f017c 	ldr	r0, [pc, #380]	; 3dba5c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2128>
@@ -2049,7 +2049,7 @@
   3db8f4:	e08f0000 	add	r0, pc, r0
   3db8f8:	e08f2002 	add	r2, pc, r2
   3db8fc:	e08f3003 	add	r3, pc, r3
-  3db900:	ebfe569e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db900:	ebfe569e 	bl	371380 <__assert2@plt>
   3db904:	e5953000 	ldr	r3, [r5]
   3db908:	eafff883 	b	3d9b1c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1e8>
   3db90c:	e59f0158 	ldr	r0, [pc, #344]	; 3dba6c <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x2138>
@@ -2059,7 +2059,7 @@
   3db91c:	e08f0000 	add	r0, pc, r0
   3db920:	e08f2002 	add	r2, pc, r2
   3db924:	e08f3003 	add	r3, pc, r3
-  3db928:	ebfe5694 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3db928:	ebfe5694 	bl	371380 <__assert2@plt>
   3db92c:	e5953000 	ldr	r3, [r5]
   3db930:	eafff86d 	b	3d9aec <_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE+0x1b8>
   3db934:	000006f0 	.word	0x000006f0

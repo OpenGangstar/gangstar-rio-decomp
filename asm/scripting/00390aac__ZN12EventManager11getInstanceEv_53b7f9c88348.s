@@ -26,7 +26,7 @@
   390ad0:	e7940005 	ldr	r0, [r4, r5]
   390ad4:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   390ad8:	e1a00006 	mov	r0, r6
-  390adc:	ebff80f5 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  390adc:	ebff80f5 	bl	370eb8 <__cxa_guard_acquire@plt>
   390ae0:	e3500000 	cmp	r0, #0	; 0x0
   390ae4:	0afffff8 	beq	390acc <_ZN12EventManager11getInstanceEv+0x20>
   390ae8:	e59f5038 	ldr	r5, [pc, #56]	; 390b28 <_ZN12EventManager11getInstanceEv+0x7c>
@@ -34,13 +34,13 @@
   390af0:	e1a00007 	mov	r0, r7
   390af4:	eb08dd9e 	bl	5c8174 <_ZN12EventManagerC1Ev>
   390af8:	e1a00006 	mov	r0, r6
-  390afc:	ebff819b 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  390afc:	ebff819b 	bl	371170 <__cxa_guard_release@plt>
   390b00:	e59f3024 	ldr	r3, [pc, #36]	; 390b2c <_ZN12EventManager11getInstanceEv+0x80>
   390b04:	e1a00007 	mov	r0, r7
   390b08:	e7941003 	ldr	r1, [r4, r3]
   390b0c:	e59f301c 	ldr	r3, [pc, #28]	; 390b30 <_ZN12EventManager11getInstanceEv+0x84>
   390b10:	e7942003 	ldr	r2, [r4, r3]
-  390b14:	ebff7fc1 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  390b14:	ebff7fc1 	bl	370a20 <__aeabi_atexit@plt>
   390b18:	e7940005 	ldr	r0, [r4, r5]
   390b1c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   390b20:	00af49ec 	.word	0x00af49ec

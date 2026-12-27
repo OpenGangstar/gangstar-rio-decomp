@@ -23,7 +23,7 @@
   4fa084:	ec532b16 	vmov	r2, r3, d6
   4fa088:	eeb76ae7 	fcvtds	d6, s15
   4fa08c:	ec510b16 	vmov	r0, r1, d6
-  4fa090:	ebf9d963 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4fa090:	ebf9d963 	bl	370624 <atan2@plt>
   4fa094:	e5d43144 	ldrb	r3, [r4, #324]
   4fa098:	e3530000 	cmp	r3, #0	; 0x0
   4fa09c:	1d9f7a07 	fldsne	s14, [pc, #28]

@@ -85,7 +85,7 @@
   5008d0:	e59430b4 	ldr	r3, [r4, #180]
   5008d4:	e3130801 	tst	r3, #65536	; 0x10000
   5008d8:	1a0000ac 	bne	500b90 <_ZN14VendingMachine7OnEventEN10GameObject5EventEPv+0x3d0>
-  5008dc:	ebf9c301 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5008dc:	ebf9c301 	bl	3714e8 <lrand48@plt>
   5008e0:	e5941110 	ldr	r1, [r4, #272]
   5008e4:	ebfa0348 	bl	38160c <__aeabi_idivmod>
   5008e8:	e251a000 	subs	sl, r1, #0	; 0x0
@@ -114,7 +114,7 @@
   500944:	e1a0e00f 	mov	lr, pc
   500948:	e593f078 	ldr	pc, [r3, #120]
   50094c:	e2855001 	add	r5, r5, #1	; 0x1
-  500950:	ebf9c2e4 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500950:	ebf9c2e4 	bl	3714e8 <lrand48@plt>
   500954:	e0c32097 	smull	r2, r3, r7, r0
   500958:	e1a02fc0 	asr	r2, r0, #31
   50095c:	e0833000 	add	r3, r3, r0
@@ -125,11 +125,11 @@
   500970:	eeb87bc7 	fsitod	d7, s14
   500974:	ee278b0a 	fmuld	d8, d7, d10
   500978:	ec510b18 	vmov	r0, r1, d8
-  50097c:	ebf9bfb2 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  50097c:	ebf9bfb2 	bl	37084c <cos@plt>
   500980:	ec410b15 	vmov	d5, r0, r1
   500984:	ec510b18 	vmov	r0, r1, d8
   500988:	eeb79bc5 	fcvtsd	s18, d5
-  50098c:	ebf9bf5a 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  50098c:	ebf9bf5a 	bl	3706fc <sin@plt>
   500990:	eddd7a28 	flds	s15, [sp, #160]
   500994:	eddd6a27 	flds	s13, [sp, #156]
   500998:	ee297a27 	fmuls	s14, s18, s15
@@ -142,7 +142,7 @@
   5009b4:	ee777aa9 	fadds	s15, s15, s19
   5009b8:	ed8d7a28 	fsts	s14, [sp, #160]
   5009bc:	edcd7a27 	fsts	s15, [sp, #156]
-  5009c0:	ebf9c2c8 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5009c0:	ebf9c2c8 	bl	3714e8 <lrand48@plt>
   5009c4:	eddd5a29 	flds	s11, [sp, #164]
   5009c8:	ed9d6a2c 	flds	s12, [sp, #176]
   5009cc:	ed9d7a2a 	flds	s14, [sp, #168]
@@ -171,7 +171,7 @@
   500a28:	ebfe2752 	bl	48a778 <_ZN4Item4dropEiN6glitch4core8vector3dIfEEib>
   500a2c:	e15a0005 	cmp	sl, r5
   500a30:	aaffffba 	bge	500920 <_ZN14VendingMachine7OnEventEN10GameObject5EventEPv+0x160>
-  500a34:	ebf9c2ab 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500a34:	ebf9c2ab 	bl	3714e8 <lrand48@plt>
   500a38:	e594110c 	ldr	r1, [r4, #268]
   500a3c:	ebfa02f2 	bl	38160c <__aeabi_idivmod>
   500a40:	e251a000 	subs	sl, r1, #0	; 0x0
@@ -200,7 +200,7 @@
   500a9c:	e1a0e00f 	mov	lr, pc
   500aa0:	e593f078 	ldr	pc, [r3, #120]
   500aa4:	e2855001 	add	r5, r5, #1	; 0x1
-  500aa8:	ebf9c28e 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500aa8:	ebf9c28e 	bl	3714e8 <lrand48@plt>
   500aac:	e0c32097 	smull	r2, r3, r7, r0
   500ab0:	e1a02fc0 	asr	r2, r0, #31
   500ab4:	e0833000 	add	r3, r3, r0
@@ -211,11 +211,11 @@
   500ac8:	eeb87bc7 	fsitod	d7, s14
   500acc:	ee278b0a 	fmuld	d8, d7, d10
   500ad0:	ec510b18 	vmov	r0, r1, d8
-  500ad4:	ebf9bf5c 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  500ad4:	ebf9bf5c 	bl	37084c <cos@plt>
   500ad8:	ec410b15 	vmov	d5, r0, r1
   500adc:	ec510b18 	vmov	r0, r1, d8
   500ae0:	eeb79bc5 	fcvtsd	s18, d5
-  500ae4:	ebf9bf04 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  500ae4:	ebf9bf04 	bl	3706fc <sin@plt>
   500ae8:	eddd7a22 	flds	s15, [sp, #136]
   500aec:	eddd6a21 	flds	s13, [sp, #132]
   500af0:	ee297a27 	fmuls	s14, s18, s15
@@ -228,7 +228,7 @@
   500b0c:	ee777aa9 	fadds	s15, s15, s19
   500b10:	ed8d7a22 	fsts	s14, [sp, #136]
   500b14:	edcd7a21 	fsts	s15, [sp, #132]
-  500b18:	ebf9c272 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500b18:	ebf9c272 	bl	3714e8 <lrand48@plt>
   500b1c:	eddd5a23 	flds	s11, [sp, #140]
   500b20:	ed9d6a26 	flds	s12, [sp, #152]
   500b24:	ed9d7a24 	flds	s14, [sp, #144]
@@ -309,7 +309,7 @@
   500c50:	e1a0e00f 	mov	lr, pc
   500c54:	e593f078 	ldr	pc, [r3, #120]
   500c58:	e3417b4e 	movt	r7, #6990	; 0x1b4e
-  500c5c:	ebf9c221 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500c5c:	ebf9c221 	bl	3714e8 <lrand48@plt>
   500c60:	e3083889 	movw	r3, #34953	; 0x8889
   500c64:	e3483888 	movt	r3, #34952	; 0x8888
   500c68:	ed9f7b3c 	vldr	d7, [pc, #240]	; 500d60 <_ZN14VendingMachine7OnEventEN10GameObject5EventEPv+0x5a0>
@@ -325,11 +325,11 @@
   500c90:	eeb86bc6 	fsitod	d6, s12
   500c94:	ee269b07 	fmuld	d9, d6, d7
   500c98:	ec510b19 	vmov	r0, r1, d9
-  500c9c:	ebf9beea 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  500c9c:	ebf9beea 	bl	37084c <cos@plt>
   500ca0:	ec410b15 	vmov	d5, r0, r1
   500ca4:	ec510b19 	vmov	r0, r1, d9
   500ca8:	eef78bc5 	fcvtsd	s17, d5
-  500cac:	ebf9be92 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  500cac:	ebf9be92 	bl	3706fc <sin@plt>
   500cb0:	eddd7a1c 	flds	s15, [sp, #112]
   500cb4:	eddd6a1b 	flds	s13, [sp, #108]
   500cb8:	ee287aa7 	fmuls	s14, s17, s15
@@ -342,7 +342,7 @@
   500cd4:	ee777a88 	fadds	s15, s15, s16
   500cd8:	ed8d7a1c 	fsts	s14, [sp, #112]
   500cdc:	edcd7a1b 	fsts	s15, [sp, #108]
-  500ce0:	ebf9c200 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  500ce0:	ebf9c200 	bl	3714e8 <lrand48@plt>
   500ce4:	e1a03006 	mov	r3, r6
   500ce8:	e3a06096 	mov	r6, #150	; 0x96
   500cec:	eddd5a1d 	flds	s11, [sp, #116]

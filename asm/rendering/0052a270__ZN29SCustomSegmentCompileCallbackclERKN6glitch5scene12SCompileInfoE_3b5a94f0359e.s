@@ -97,7 +97,7 @@
   52a3b0:	e3a01000 	mov	r1, #0	; 0x0
   52a3b4:	e3a0208c 	mov	r2, #140	; 0x8c
   52a3b8:	e1a08000 	mov	r8, r0
-  52a3bc:	ebf919eb 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  52a3bc:	ebf919eb 	bl	370b70 <memset@plt>
   52a3c0:	e1a00008 	mov	r0, r8
   52a3c4:	ebfffe12 	bl	529c14 <_ZN13BatchUserDataC1Ev>
   52a3c8:	e1a00007 	mov	r0, r7

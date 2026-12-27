@@ -36,7 +36,7 @@
   5cc380:	e585303c 	str	r3, [r5, #60]
   5cc384:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   5cc388:	e1a00007 	mov	r0, r7
-  5cc38c:	ebf692c9 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cc38c:	ebf692c9 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cc390:	e3500000 	cmp	r0, #0	; 0x0
   5cc394:	0a00000b 	beq	5cc3c8 <_ZN7Mission4idleEv+0x94>
   5cc398:	e59f308c 	ldr	r3, [pc, #140]	; 5cc42c <_ZN7Mission4idleEv+0xf8>
@@ -44,19 +44,19 @@
   5cc3a0:	e1a00008 	mov	r0, r8
   5cc3a4:	ebf94fd3 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   5cc3a8:	e1a00007 	mov	r0, r7
-  5cc3ac:	ebf6936f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cc3ac:	ebf6936f 	bl	371170 <__cxa_guard_release@plt>
   5cc3b0:	e59f3078 	ldr	r3, [pc, #120]	; 5cc430 <_ZN7Mission4idleEv+0xfc>
   5cc3b4:	e1a00008 	mov	r0, r8
   5cc3b8:	e7941003 	ldr	r1, [r4, r3]
   5cc3bc:	e59f3070 	ldr	r3, [pc, #112]	; 5cc434 <_ZN7Mission4idleEv+0x100>
   5cc3c0:	e7942003 	ldr	r2, [r4, r3]
-  5cc3c4:	ebf69195 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cc3c4:	ebf69195 	bl	370a20 <__aeabi_atexit@plt>
   5cc3c8:	e7946006 	ldr	r6, [r4, r6]
   5cc3cc:	e5963000 	ldr	r3, [r6]
   5cc3d0:	e3130001 	tst	r3, #1	; 0x1
   5cc3d4:	1affffe8 	bne	5cc37c <_ZN7Mission4idleEv+0x48>
   5cc3d8:	e1a00006 	mov	r0, r6
-  5cc3dc:	ebf692b5 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cc3dc:	ebf692b5 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cc3e0:	e3500000 	cmp	r0, #0	; 0x0
   5cc3e4:	0affffe4 	beq	5cc37c <_ZN7Mission4idleEv+0x48>
   5cc3e8:	e59f303c 	ldr	r3, [pc, #60]	; 5cc42c <_ZN7Mission4idleEv+0xf8>
@@ -64,13 +64,13 @@
   5cc3f0:	e1a00007 	mov	r0, r7
   5cc3f4:	ebf94fbf 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   5cc3f8:	e1a00006 	mov	r0, r6
-  5cc3fc:	ebf6935b 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cc3fc:	ebf6935b 	bl	371170 <__cxa_guard_release@plt>
   5cc400:	e59f3028 	ldr	r3, [pc, #40]	; 5cc430 <_ZN7Mission4idleEv+0xfc>
   5cc404:	e1a00007 	mov	r0, r7
   5cc408:	e7941003 	ldr	r1, [r4, r3]
   5cc40c:	e59f3020 	ldr	r3, [pc, #32]	; 5cc434 <_ZN7Mission4idleEv+0x100>
   5cc410:	e7942003 	ldr	r2, [r4, r3]
-  5cc414:	ebf69181 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cc414:	ebf69181 	bl	370a20 <__aeabi_atexit@plt>
   5cc418:	e3a03000 	mov	r3, #0	; 0x0
   5cc41c:	e585303c 	str	r3, [r5, #60]
   5cc420:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}

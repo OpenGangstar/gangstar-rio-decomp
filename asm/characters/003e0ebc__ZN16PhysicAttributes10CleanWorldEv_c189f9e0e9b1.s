@@ -58,7 +58,7 @@
   3e0f60:	e1a04001 	mov	r4, r1
   3e0f64:	e3a06f5b 	mov	r6, #364	; 0x16c
   3e0f68:	e7950003 	ldr	r0, [r5, r3]
-  3e0f6c:	ebfe3eff 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  3e0f6c:	ebfe3eff 	bl	370b70 <memset@plt>
   3e0f70:	e59f3028 	ldr	r3, [pc, #40]	; 3e0fa0 <_ZN16PhysicAttributes10CleanWorldEv+0xe4>
   3e0f74:	e7955003 	ldr	r5, [r5, r3]
   3e0f78:	e0205496 	mla	r0, r6, r4, r5

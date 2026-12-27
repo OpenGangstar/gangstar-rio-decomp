@@ -78,7 +78,7 @@
   3ceea8:	e08f0000 	add	r0, pc, r0
   3ceeac:	e08f2002 	add	r2, pc, r2
   3ceeb0:	e08f3003 	add	r3, pc, r3
-  3ceeb4:	ebfe8931 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ceeb4:	ebfe8931 	bl	371380 <__assert2@plt>
   3ceeb8:	e5953008 	ldr	r3, [r5, #8]
   3ceebc:	eaffffce 	b	3cedfc <_ZN11LevelObject16startParticlesFXERNS_22AttachedParticleSystemEbb+0x48>
   3ceec0:	00ab9590 	.word	0x00ab9590

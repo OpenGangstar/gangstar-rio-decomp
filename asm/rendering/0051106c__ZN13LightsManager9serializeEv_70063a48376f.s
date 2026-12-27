@@ -129,7 +129,7 @@
   51122c:	e28ddf69 	add	sp, sp, #420	; 0x1a4
   511230:	e28ddb01 	add	sp, sp, #1024	; 0x400
   511234:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  511238:	ebf97dfb 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  511238:	ebf97dfb 	bl	370a2c <__stack_chk_fail@plt>
   51123c:	e2840008 	add	r0, r4, #8	; 0x8
   511240:	e3e01000 	mvn	r1, #0	; 0x0
   511244:	eb1dcb25 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

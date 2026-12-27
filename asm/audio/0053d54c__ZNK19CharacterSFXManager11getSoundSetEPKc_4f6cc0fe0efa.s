@@ -22,7 +22,7 @@
   53d560:	da000017 	ble	53d5c4 <_ZNK19CharacterSFXManager11getSoundSetEPKc+0x78>
   53d564:	e1a00001 	mov	r0, r1
   53d568:	e3a04000 	mov	r4, #0	; 0x0
-  53d56c:	ebf8cbfc 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  53d56c:	ebf8cbfc 	bl	370564 <strlen@plt>
   53d570:	e595a004 	ldr	sl, [r5, #4]
   53d574:	e1a06000 	mov	r6, r0
   53d578:	ea000002 	b	53d588 <_ZNK19CharacterSFXManager11getSoundSetEPKc+0x3c>
@@ -37,7 +37,7 @@
   53d59c:	e1560005 	cmp	r6, r5
   53d5a0:	31a02006 	movcc	r2, r6
   53d5a4:	21a02005 	movcs	r2, r5
-  53d5a8:	ebf8cdd9 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  53d5a8:	ebf8cdd9 	bl	370d14 <memcmp@plt>
   53d5ac:	e3500000 	cmp	r0, #0	; 0x0
   53d5b0:	1afffff1 	bne	53d57c <_ZNK19CharacterSFXManager11getSoundSetEPKc+0x30>
   53d5b4:	e1550006 	cmp	r5, r6

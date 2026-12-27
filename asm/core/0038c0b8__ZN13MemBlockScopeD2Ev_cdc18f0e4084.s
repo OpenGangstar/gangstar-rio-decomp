@@ -25,7 +25,7 @@
   38c0d8:	e5912008 	ldr	r2, [r1, #8]
   38c0dc:	e5911000 	ldr	r1, [r1]
   38c0e0:	e0632002 	rsb	r2, r3, r2
-  38c0e4:	ebff9127 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  38c0e4:	ebff9127 	bl	370588 <printf@plt>
   38c0e8:	e59f3038 	ldr	r3, [pc, #56]	; 38c128 <_ZN13MemBlockScopeD2Ev+0x70>
   38c0ec:	e79f2003 	ldr	r2, [pc, r3]
   38c0f0:	e5923000 	ldr	r3, [r2]

@@ -143,7 +143,7 @@
   4fa2bc:	e08f0000 	add	r0, pc, r0
   4fa2c0:	e08f2002 	add	r2, pc, r2
   4fa2c4:	e08f3003 	add	r3, pc, r3
-  4fa2c8:	ebf9dc2c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fa2c8:	ebf9dc2c 	bl	371380 <__assert2@plt>
   4fa2cc:	e59d3004 	ldr	r3, [sp, #4]
   4fa2d0:	eaffffe1 	b	4fa25c <_ZN8TrainCar4LoadERKN7Structs8TrainCarE+0x198>
   4fa2d4:	00849310 	.word	0x00849310

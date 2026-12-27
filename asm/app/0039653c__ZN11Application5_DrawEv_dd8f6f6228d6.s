@@ -539,7 +539,7 @@
   396d64:	e1a0000a 	mov	r0, sl
   396d68:	e08f1001 	add	r1, pc, r1
   396d6c:	e58d3020 	str	r3, [sp, #32]
-  396d70:	ebff6925 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  396d70:	ebff6925 	bl	37120c <sprintf@plt>
   396d74:	e59f36ac 	ldr	r3, [pc, #1708]	; 397428 <_ZN11Application5_DrawEv+0xeec>
   396d78:	e28d2058 	add	r2, sp, #88	; 0x58
   396d7c:	e28d105c 	add	r1, sp, #92	; 0x5c
@@ -835,7 +835,7 @@
   397204:	e08f0000 	add	r0, pc, r0
   397208:	e08f2002 	add	r2, pc, r2
   39720c:	e08f3003 	add	r3, pc, r3
-  397210:	ebff685a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  397210:	ebff685a 	bl	371380 <__assert2@plt>
   397214:	e5171004 	ldr	r1, [r7, #-4]
   397218:	eafffe3b 	b	396b0c <_ZN11Application5_DrawEv+0x5d0>
   39721c:	e59fa1cc 	ldr	sl, [pc, #460]	; 3973f0 <_ZN11Application5_DrawEv+0xeb4>
@@ -1024,7 +1024,7 @@
   3974f8:	ec532b15 	vmov	r2, r3, d5
   3974fc:	e1cce0b0 	strh	lr, [ip]
   397500:	ed8d7b02 	vstr	d7, [sp, #8]
-  397504:	ebff6740 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  397504:	ebff6740 	bl	37120c <sprintf@plt>
   397508:	ebffe53f 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   39750c:	e5903004 	ldr	r3, [r0, #4]
   397510:	e3530000 	cmp	r3, #0	; 0x0
@@ -1068,11 +1068,11 @@
   3975a8:	e08f0000 	add	r0, pc, r0
   3975ac:	e08f2002 	add	r2, pc, r2
   3975b0:	e08f3003 	add	r3, pc, r3
-  3975b4:	ebff6771 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3975b4:	ebff6771 	bl	371380 <__assert2@plt>
   3975b8:	e51a3004 	ldr	r3, [sl, #-4]
   3975bc:	eafffec8 	b	3970e4 <_ZN11Application5_DrawEv+0xba8>
   3975c0:	e59d305c 	ldr	r3, [sp, #92]
   3975c4:	e2433004 	sub	r3, r3, #4	; 0x4
   3975c8:	e58d305c 	str	r3, [sp, #92]
   3975cc:	eafffe4d 	b	396f08 <_ZN11Application5_DrawEv+0x9cc>
-  3975d0:	ebff6515 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3975d0:	ebff6515 	bl	370a2c <__stack_chk_fail@plt>

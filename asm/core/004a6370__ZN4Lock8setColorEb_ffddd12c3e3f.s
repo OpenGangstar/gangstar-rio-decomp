@@ -131,7 +131,7 @@
   4a6538:	e08f9009 	add	r9, pc, r9
   4a653c:	e1a0200a 	mov	r2, sl
   4a6540:	e1a03009 	mov	r3, r9
-  4a6544:	ebfb2b8d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6544:	ebfb2b8d 	bl	371380 <__assert2@plt>
   4a6548:	e5945018 	ldr	r5, [r4, #24]
   4a654c:	e3550000 	cmp	r5, #0	; 0x0
   4a6550:	e1a07005 	mov	r7, r5
@@ -140,7 +140,7 @@
   4a655c:	e1a0200a 	mov	r2, sl
   4a6560:	e1a03009 	mov	r3, r9
   4a6564:	e3a010a6 	mov	r1, #166	; 0xa6
-  4a6568:	ebfb2b84 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6568:	ebfb2b84 	bl	371380 <__assert2@plt>
   4a656c:	e5945018 	ldr	r5, [r4, #24]
   4a6570:	eaffff8f 	b	4a63b4 <_ZN4Lock8setColorEb+0x44>
   4a6574:	e59f00c0 	ldr	r0, [pc, #192]	; 4a663c <_ZN4Lock8setColorEb+0x2cc>
@@ -150,7 +150,7 @@
   4a6584:	e08f0000 	add	r0, pc, r0
   4a6588:	e08f2002 	add	r2, pc, r2
   4a658c:	e08f3003 	add	r3, pc, r3
-  4a6590:	ebfb2b7a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6590:	ebfb2b7a 	bl	371380 <__assert2@plt>
   4a6594:	e5950004 	ldr	r0, [r5, #4]
   4a6598:	eaffff88 	b	4a63c0 <_ZN4Lock8setColorEb+0x50>
   4a659c:	e59f00a4 	ldr	r0, [pc, #164]	; 4a6648 <_ZN4Lock8setColorEb+0x2d8>
@@ -160,7 +160,7 @@
   4a65ac:	e08f0000 	add	r0, pc, r0
   4a65b0:	e08f2002 	add	r2, pc, r2
   4a65b4:	e08f3003 	add	r3, pc, r3
-  4a65b8:	ebfb2b70 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a65b8:	ebfb2b70 	bl	371380 <__assert2@plt>
   4a65bc:	e5950004 	ldr	r0, [r5, #4]
   4a65c0:	eaffffbf 	b	4a64c4 <_ZN4Lock8setColorEb+0x154>
   4a65c4:	e59f9088 	ldr	r9, [pc, #136]	; 4a6654 <_ZN4Lock8setColorEb+0x2e4>
@@ -174,7 +174,7 @@
   4a65e4:	e1a0200b 	mov	r2, fp
   4a65e8:	e1a0300c 	mov	r3, ip
   4a65ec:	e58dc004 	str	ip, [sp, #4]
-  4a65f0:	ebfb2b62 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a65f0:	ebfb2b62 	bl	371380 <__assert2@plt>
   4a65f4:	e5945018 	ldr	r5, [r4, #24]
   4a65f8:	e59dc004 	ldr	ip, [sp, #4]
   4a65fc:	e3550000 	cmp	r5, #0	; 0x0
@@ -184,7 +184,7 @@
   4a660c:	e1a0200b 	mov	r2, fp
   4a6610:	e1a0300c 	mov	r3, ip
   4a6614:	e3a010a6 	mov	r1, #166	; 0xa6
-  4a6618:	ebfb2b58 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6618:	ebfb2b58 	bl	371380 <__assert2@plt>
   4a661c:	e5945018 	ldr	r5, [r4, #24]
   4a6620:	eaffffa4 	b	4a64b8 <_ZN4Lock8setColorEb+0x148>
   4a6624:	437f0000 	.word	0x437f0000

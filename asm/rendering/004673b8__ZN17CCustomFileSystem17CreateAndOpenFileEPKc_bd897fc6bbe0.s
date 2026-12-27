@@ -173,7 +173,7 @@
   467628:	e1a0a000 	mov	sl, r0
   46762c:	e59d0008 	ldr	r0, [sp, #8]
   467630:	e58da034 	str	sl, [sp, #52]
-  467634:	ebfc23ca 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  467634:	ebfc23ca 	bl	370564 <strlen@plt>
   467638:	e250b000 	subs	fp, r0, #0	; 0x0
   46763c:	0a000028 	beq	4676e4 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x32c>
   467640:	e51a300c 	ldr	r3, [sl, #-12]
@@ -209,7 +209,7 @@
   4676b8:	e08a0003 	add	r0, sl, r3
   4676bc:	0a000040 	beq	4677c4 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x40c>
   4676c0:	e1a0200b 	mov	r2, fp
-  4676c4:	ebfc263a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4676c4:	ebfc263a 	bl	370fb4 <memcpy@plt>
   4676c8:	e59d2034 	ldr	r2, [sp, #52]
   4676cc:	e3a03000 	mov	r3, #0	; 0x0
   4676d0:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -386,7 +386,7 @@
   46797c:	e28b100c 	add	r1, fp, #12	; 0xc
   467980:	0a000028 	beq	467a28 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x670>
   467984:	e1a00005 	mov	r0, r5
-  467988:	ebfc2589 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  467988:	ebfc2589 	bl	370fb4 <memcpy@plt>
   46798c:	e517200c 	ldr	r2, [r7, #-12]
   467990:	eaffffee 	b	467950 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x598>
   467994:	e5972008 	ldr	r2, [r7, #8]
@@ -406,7 +406,7 @@
   4679cc:	0a000011 	beq	467a18 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x660>
   4679d0:	e1a0000b 	mov	r0, fp
   4679d4:	e58d3004 	str	r3, [sp, #4]
-  4679d8:	ebfc2575 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4679d8:	ebfc2575 	bl	370fb4 <memcpy@plt>
   4679dc:	e5972000 	ldr	r2, [r7]
   4679e0:	e59d3004 	ldr	r3, [sp, #4]
   4679e4:	eafffef6 	b	4675c4 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x20c>
@@ -415,7 +415,7 @@
   4679f0:	e287100c 	add	r1, r7, #12	; 0xc
   4679f4:	0a000003 	beq	467a08 <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x650>
   4679f8:	e1a00005 	mov	r0, r5
-  4679fc:	ebfc256c 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4679fc:	ebfc256c 	bl	370fb4 <memcpy@plt>
   467a00:	e5972000 	ldr	r2, [r7]
   467a04:	eaffffa0 	b	46788c <_ZN17CCustomFileSystem17CreateAndOpenFileEPKc+0x4d4>
   467a08:	e5d7300c 	ldrb	r3, [r7, #12]

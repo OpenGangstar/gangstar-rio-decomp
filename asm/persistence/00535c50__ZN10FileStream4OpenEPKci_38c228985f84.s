@@ -33,7 +33,7 @@
   535c90:	e3120080 	tst	r2, #128	; 0x80
   535c94:	13877b01 	orrne	r7, r7, #1024	; 0x400
   535c98:	03877b02 	orreq	r7, r7, #2048	; 0x800
-  535c9c:	ebf8ed96 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  535c9c:	ebf8ed96 	bl	3712fc <strstr@plt>
   535ca0:	e3500000 	cmp	r0, #0	; 0x0
   535ca4:	0a000011 	beq	535cf0 <_ZN10FileStream4OpenEPKci+0xa0>
   535ca8:	e2845008 	add	r5, r4, #8	; 0x8
@@ -57,7 +57,7 @@
   535cf0:	e59f1098 	ldr	r1, [pc, #152]	; 535d90 <_ZN10FileStream4OpenEPKci+0x140>
   535cf4:	e1a00006 	mov	r0, r6
   535cf8:	e08f1001 	add	r1, pc, r1
-  535cfc:	ebf8ed7e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  535cfc:	ebf8ed7e 	bl	3712fc <strstr@plt>
   535d00:	e3500000 	cmp	r0, #0	; 0x0
   535d04:	1affffe7 	bne	535ca8 <_ZN10FileStream4OpenEPKci+0x58>
   535d08:	e59f1084 	ldr	r1, [pc, #132]	; 535d94 <_ZN10FileStream4OpenEPKci+0x144>

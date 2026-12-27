@@ -11,8 +11,8 @@
 ## Retail input and setup
 
 Supply your own libgl2jni.so with the hash in config/android-arm.json. Keep
-binaries, assets and downloaded tools local. See docs/BUILDING.md for the
-ARM tools and the state of the matching toolchain.
+binaries, assets and downloaded tools local. See docs/BUILDING.md to
+install the toolchain.
 
 ## Finding and preserving work
 

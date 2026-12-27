@@ -63,7 +63,7 @@
   5048f8:	4ef07a47 	fcpysmi	s15, s14
   5048fc:	eeb75ae7 	fcvtds	d5, s15
   504900:	ec510b15 	vmov	r0, r1, d5
-  504904:	ebf9b192 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  504904:	ebf9b192 	bl	370f54 <acos@plt>
   504908:	eddd7a17 	flds	s15, [sp, #92]
   50490c:	eef57ac0 	fcmpezs	s15
   504910:	ed9f7b8e 	vldr	d7, [pc, #568]	; 504b50 <_ZN11DebugCamera6updateEf+0x310>
@@ -89,7 +89,7 @@
   504960:	4ef07a47 	fcpysmi	s15, s14
   504964:	eeb75ae7 	fcvtds	d5, s15
   504968:	ec510b15 	vmov	r0, r1, d5
-  50496c:	ebf9b178 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  50496c:	ebf9b178 	bl	370f54 <acos@plt>
   504970:	ed9f7a78 	flds	s14, [pc, #480]
   504974:	eddd6a13 	flds	s13, [sp, #76]
   504978:	eddd7a12 	flds	s15, [sp, #72]

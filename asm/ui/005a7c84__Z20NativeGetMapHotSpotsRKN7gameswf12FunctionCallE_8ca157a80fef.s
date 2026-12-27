@@ -790,4 +790,4 @@
   5a8898:	e59d122c 	ldr	r1, [sp, #556]
   5a889c:	eb0f78c8 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5a88a0:	eaffff53 	b	5a85f4 <_Z20NativeGetMapHotSpotsRKN7gameswf12FunctionCallE+0x970>
-  5a88a4:	ebf72060 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a88a4:	ebf72060 	bl	370a2c <__stack_chk_fail@plt>

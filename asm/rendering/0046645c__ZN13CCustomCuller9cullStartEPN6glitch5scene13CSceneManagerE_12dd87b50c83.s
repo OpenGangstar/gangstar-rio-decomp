@@ -85,7 +85,7 @@
   46656c:	e08f0000 	add	r0, pc, r0
   466570:	e08f2002 	add	r2, pc, r2
   466574:	e08f3003 	add	r3, pc, r3
-  466578:	ebfc2b80 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466578:	ebfc2b80 	bl	371380 <__assert2@plt>
   46657c:	e5973058 	ldr	r3, [r7, #88]
   466580:	e5972054 	ldr	r2, [r7, #84]
   466584:	e5974060 	ldr	r4, [r7, #96]
@@ -343,7 +343,7 @@
   466974:	e300137f 	movw	r1, #895	; 0x37f
   466978:	e59d203c 	ldr	r2, [sp, #60]
   46697c:	e59d3048 	ldr	r3, [sp, #72]
-  466980:	ebfc2a7e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466980:	ebfc2a7e 	bl	371380 <__assert2@plt>
   466984:	eaffffb7 	b	466868 <_ZN13CCustomCuller9cullStartEPN6glitch5scene13CSceneManagerE+0x40c>
   466988:	e59d3054 	ldr	r3, [sp, #84]
   46698c:	e3001141 	movw	r1, #321	; 0x141
@@ -351,7 +351,7 @@
   466994:	e08f0003 	add	r0, pc, r3
   466998:	e59f36ac 	ldr	r3, [pc, #1708]	; 46704c <_ZN13CCustomCuller9cullStartEPN6glitch5scene13CSceneManagerE+0xbf0>
   46699c:	e08f3003 	add	r3, pc, r3
-  4669a0:	ebfc2a76 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4669a0:	ebfc2a76 	bl	371380 <__assert2@plt>
   4669a4:	eaffff92 	b	4667f4 <_ZN13CCustomCuller9cullStartEPN6glitch5scene13CSceneManagerE+0x398>
   4669a8:	e5970018 	ldr	r0, [r7, #24]
   4669ac:	ebfe501a 	bl	3faa1c <_ZN6glitch5scene21CRegularGridStreamingItE6unlockEv>
@@ -708,7 +708,7 @@
   466f28:	e59d0028 	ldr	r0, [sp, #40]
   466f2c:	e59d2030 	ldr	r2, [sp, #48]
   466f30:	e08f3003 	add	r3, pc, r3
-  466f34:	ebfc2911 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466f34:	ebfc2911 	bl	371380 <__assert2@plt>
   466f38:	eaffffad 	b	466df4 <_ZN13CCustomCuller9cullStartEPN6glitch5scene13CSceneManagerE+0x998>
   466f3c:	e5d52001 	ldrb	r2, [r5, #1]
   466f40:	e35200ff 	cmp	r2, #255	; 0xff
@@ -731,7 +731,7 @@
   466f84:	e59d0034 	ldr	r0, [sp, #52]
   466f88:	e59d3024 	ldr	r3, [sp, #36]
   466f8c:	e08f2002 	add	r2, pc, r2
-  466f90:	ebfc28fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466f90:	ebfc28fa 	bl	371380 <__assert2@plt>
   466f94:	eaffff76 	b	466d74 <_ZN13CCustomCuller9cullStartEPN6glitch5scene13CSceneManagerE+0x918>
   466f98:	e1a00006 	mov	r0, r6
   466f9c:	e597a058 	ldr	sl, [r7, #88]
@@ -754,7 +754,7 @@
   466fe0:	e08f0000 	add	r0, pc, r0
   466fe4:	e08f2002 	add	r2, pc, r2
   466fe8:	e08f3003 	add	r3, pc, r3
-  466fec:	ebfc28e3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466fec:	ebfc28e3 	bl	371380 <__assert2@plt>
   466ff0:	e5973058 	ldr	r3, [r7, #88]
   466ff4:	e5132004 	ldr	r2, [r3, #-4]
   466ff8:	e3e01000 	mvn	r1, #0	; 0x0

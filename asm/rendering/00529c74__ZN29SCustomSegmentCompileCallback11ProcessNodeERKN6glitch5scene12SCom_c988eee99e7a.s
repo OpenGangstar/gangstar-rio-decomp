@@ -49,7 +49,7 @@
   529cf4:	e1c531bc 	strh	r3, [r5, #28]
   529cf8:	e08f1001 	add	r1, pc, r1
   529cfc:	e1a06000 	mov	r6, r0
-  529d00:	ebf91d7d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529d00:	ebf91d7d 	bl	3712fc <strstr@plt>
   529d04:	e3500000 	cmp	r0, #0	; 0x0
   529d08:	0a000024 	beq	529da0 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x12c>
   529d0c:	e28d7004 	add	r7, sp, #4	; 0x4
@@ -92,25 +92,25 @@
   529da0:	e59f1334 	ldr	r1, [pc, #820]	; 52a0dc <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x468>
   529da4:	e1a00006 	mov	r0, r6
   529da8:	e08f1001 	add	r1, pc, r1
-  529dac:	ebf91d52 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529dac:	ebf91d52 	bl	3712fc <strstr@plt>
   529db0:	e3500000 	cmp	r0, #0	; 0x0
   529db4:	1affffd4 	bne	529d0c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x98>
   529db8:	e59f1320 	ldr	r1, [pc, #800]	; 52a0e0 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x46c>
   529dbc:	e1a00006 	mov	r0, r6
   529dc0:	e08f1001 	add	r1, pc, r1
-  529dc4:	ebf91d4c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529dc4:	ebf91d4c 	bl	3712fc <strstr@plt>
   529dc8:	e3500000 	cmp	r0, #0	; 0x0
   529dcc:	1affffce 	bne	529d0c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x98>
   529dd0:	e59f130c 	ldr	r1, [pc, #780]	; 52a0e4 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x470>
   529dd4:	e1a00006 	mov	r0, r6
   529dd8:	e08f1001 	add	r1, pc, r1
-  529ddc:	ebf91d46 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529ddc:	ebf91d46 	bl	3712fc <strstr@plt>
   529de0:	e3500000 	cmp	r0, #0	; 0x0
   529de4:	1affffc8 	bne	529d0c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x98>
   529de8:	e59f12f8 	ldr	r1, [pc, #760]	; 52a0e8 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x474>
   529dec:	e1a00006 	mov	r0, r6
   529df0:	e08f1001 	add	r1, pc, r1
-  529df4:	ebf91d40 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529df4:	ebf91d40 	bl	3712fc <strstr@plt>
   529df8:	e3500000 	cmp	r0, #0	; 0x0
   529dfc:	1affffc2 	bne	529d0c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x98>
   529e00:	eaffffce 	b	529d40 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0xcc>
@@ -150,7 +150,7 @@
   529e88:	e3a01000 	mov	r1, #0	; 0x0
   529e8c:	e3a0208c 	mov	r2, #140	; 0x8c
   529e90:	e1a07000 	mov	r7, r0
-  529e94:	ebf91b35 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  529e94:	ebf91b35 	bl	370b70 <memset@plt>
   529e98:	e1a00007 	mov	r0, r7
   529e9c:	ebffff5c 	bl	529c14 <_ZN13BatchUserDataC1Ev>
   529ea0:	e1a00004 	mov	r0, r4
@@ -172,7 +172,7 @@
   529ee0:	e59f120c 	ldr	r1, [pc, #524]	; 52a0f4 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x480>
   529ee4:	e1a00006 	mov	r0, r6
   529ee8:	e08f1001 	add	r1, pc, r1
-  529eec:	ebf91d02 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529eec:	ebf91d02 	bl	3712fc <strstr@plt>
   529ef0:	e3500000 	cmp	r0, #0	; 0x0
   529ef4:	0a000030 	beq	529fbc <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x348>
   529ef8:	e59f91f8 	ldr	r9, [pc, #504]	; 52a0f8 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x484>
@@ -237,13 +237,13 @@
   529fe4:	e59f1118 	ldr	r1, [pc, #280]	; 52a104 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x490>
   529fe8:	e1a00006 	mov	r0, r6
   529fec:	e08f1001 	add	r1, pc, r1
-  529ff0:	ebf91cc1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  529ff0:	ebf91cc1 	bl	3712fc <strstr@plt>
   529ff4:	e3500000 	cmp	r0, #0	; 0x0
   529ff8:	0a000007 	beq	52a01c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x3a8>
   529ffc:	e59f1104 	ldr	r1, [pc, #260]	; 52a108 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x494>
   52a000:	e1a00006 	mov	r0, r6
   52a004:	e08f1001 	add	r1, pc, r1
-  52a008:	ebf91cbb 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  52a008:	ebf91cbb 	bl	3712fc <strstr@plt>
   52a00c:	e3500000 	cmp	r0, #0	; 0x0
   52a010:	13a00000 	movne	r0, #0	; 0x0
   52a014:	1affff5f 	bne	529d98 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x124>
@@ -251,19 +251,19 @@
   52a01c:	e59f10e8 	ldr	r1, [pc, #232]	; 52a10c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x498>
   52a020:	e1a00006 	mov	r0, r6
   52a024:	e08f1001 	add	r1, pc, r1
-  52a028:	ebf91cb3 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  52a028:	ebf91cb3 	bl	3712fc <strstr@plt>
   52a02c:	e3500000 	cmp	r0, #0	; 0x0
   52a030:	1afffff1 	bne	529ffc <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x388>
   52a034:	e59f10d4 	ldr	r1, [pc, #212]	; 52a110 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x49c>
   52a038:	e1a00006 	mov	r0, r6
   52a03c:	e08f1001 	add	r1, pc, r1
-  52a040:	ebf91cad 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  52a040:	ebf91cad 	bl	3712fc <strstr@plt>
   52a044:	e3500000 	cmp	r0, #0	; 0x0
   52a048:	1affffeb 	bne	529ffc <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x388>
   52a04c:	e59f10c0 	ldr	r1, [pc, #192]	; 52a114 <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x4a0>
   52a050:	e1a00006 	mov	r0, r6
   52a054:	e08f1001 	add	r1, pc, r1
-  52a058:	ebf91ca7 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  52a058:	ebf91ca7 	bl	3712fc <strstr@plt>
   52a05c:	e3500000 	cmp	r0, #0	; 0x0
   52a060:	1affffe5 	bne	529ffc <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x388>
   52a064:	eaffff48 	b	529d8c <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x118>
@@ -273,7 +273,7 @@
   52a074:	e1a00006 	mov	r0, r6
   52a078:	e1c830b0 	strh	r3, [r8]
   52a07c:	e08f1001 	add	r1, pc, r1
-  52a080:	ebf91c9d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  52a080:	ebf91c9d 	bl	3712fc <strstr@plt>
   52a084:	e3500000 	cmp	r0, #0	; 0x0
   52a088:	0a000007 	beq	52a0ac <_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i+0x438>
   52a08c:	e598301c 	ldr	r3, [r8, #28]

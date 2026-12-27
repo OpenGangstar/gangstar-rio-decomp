@@ -648,7 +648,7 @@
   59e000:	e28ddf75 	add	sp, sp, #468	; 0x1d4
   59e004:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   59e008:	e1a00008 	mov	r0, r8
-  59e00c:	ebf74ba9 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  59e00c:	ebf74ba9 	bl	370eb8 <__cxa_guard_acquire@plt>
   59e010:	e3500000 	cmp	r0, #0	; 0x0
   59e014:	0affffb8 	beq	59defc <_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE+0x8d8>
   59e018:	e59f7208 	ldr	r7, [pc, #520]	; 59e228 <_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE+0xc04>
@@ -656,13 +656,13 @@
   59e020:	e1a00009 	mov	r0, r9
   59e024:	ebfab3f6 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   59e028:	e1a00008 	mov	r0, r8
-  59e02c:	ebf74c4f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  59e02c:	ebf74c4f 	bl	371170 <__cxa_guard_release@plt>
   59e030:	e59f31f8 	ldr	r3, [pc, #504]	; 59e230 <_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE+0xc0c>
   59e034:	e1a00009 	mov	r0, r9
   59e038:	e79b1003 	ldr	r1, [fp, r3]
   59e03c:	e59f31f0 	ldr	r3, [pc, #496]	; 59e234 <_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE+0xc10>
   59e040:	e79b2003 	ldr	r2, [fp, r3]
-  59e044:	ebf74a75 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  59e044:	ebf74a75 	bl	370a20 <__aeabi_atexit@plt>
   59e048:	e7963005 	ldr	r3, [r6, r5]
   59e04c:	e79b0007 	ldr	r0, [fp, r7]
   59e050:	e5931048 	ldr	r1, [r3, #72]
@@ -767,7 +767,7 @@
   59e1dc:	e59d10f8 	ldr	r1, [sp, #248]
   59e1e0:	eb0fa277 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   59e1e4:	eaffff38 	b	59decc <_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE+0x8a8>
-  59e1e8:	ebf74a0f 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  59e1e8:	ebf74a0f 	bl	370a2c <__stack_chk_fail@plt>
   59e1ec:	00003748 	.word	0x00003748
   59e1f0:	008e7e64 	.word	0x008e7e64
   59e1f4:	00004038 	.word	0x00004038

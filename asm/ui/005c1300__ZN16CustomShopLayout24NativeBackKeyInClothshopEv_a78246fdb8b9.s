@@ -38,6 +38,6 @@
   5c1354:	1a000001 	bne	5c1360 <_ZN16CustomShopLayout24NativeBackKeyInClothshopEv+0x60>
   5c1358:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5c135c:	e8bd8030 	pop	{r4, r5, pc}
-  5c1360:	ebf6bdb1 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c1360:	ebf6bdb1 	bl	370a2c <__stack_chk_fail@plt>
   5c1364:	008c81d4 	.word	0x008c81d4
   5c1368:	0079075c 	.word	0x0079075c

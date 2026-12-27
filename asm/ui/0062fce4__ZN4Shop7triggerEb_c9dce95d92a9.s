@@ -61,7 +61,7 @@
   62fd94:	ebf8c25a 	bl	460704 <_ZN18AchievementManager16recordShopWeaponEi>
   62fd98:	eafffff8 	b	62fd80 <_ZN4Shop7triggerEb+0x9c>
   62fd9c:	e1a00007 	mov	r0, r7
-  62fda0:	ebf50444 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62fda0:	ebf50444 	bl	370eb8 <__cxa_guard_acquire@plt>
   62fda4:	e3500000 	cmp	r0, #0	; 0x0
   62fda8:	1a000060 	bne	62ff30 <_ZN4Shop7triggerEb+0x24c>
   62fdac:	e595109c 	ldr	r1, [r5, #156]
@@ -166,17 +166,17 @@
   62ff38:	e1a00008 	mov	r0, r8
   62ff3c:	ebfc84a7 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   62ff40:	e1a00007 	mov	r0, r7
-  62ff44:	ebf50489 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62ff44:	ebf50489 	bl	371170 <__cxa_guard_release@plt>
   62ff48:	e59f30b4 	ldr	r3, [pc, #180]	; 630004 <_ZN4Shop7triggerEb+0x320>
   62ff4c:	e1a00008 	mov	r0, r8
   62ff50:	e7941003 	ldr	r1, [r4, r3]
   62ff54:	e59f30ac 	ldr	r3, [pc, #172]	; 630008 <_ZN4Shop7triggerEb+0x324>
   62ff58:	e7942003 	ldr	r2, [r4, r3]
-  62ff5c:	ebf502af 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62ff5c:	ebf502af 	bl	370a20 <__aeabi_atexit@plt>
   62ff60:	e595109c 	ldr	r1, [r5, #156]
   62ff64:	eaffff72 	b	62fd34 <_ZN4Shop7triggerEb+0x50>
   62ff68:	e1a00005 	mov	r0, r5
-  62ff6c:	ebf503d1 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62ff6c:	ebf503d1 	bl	370eb8 <__cxa_guard_acquire@plt>
   62ff70:	e3500000 	cmp	r0, #0	; 0x0
   62ff74:	0affffc7 	beq	62fe98 <_ZN4Shop7triggerEb+0x1b4>
   62ff78:	e59f7074 	ldr	r7, [pc, #116]	; 62fff4 <_ZN4Shop7triggerEb+0x310>
@@ -184,13 +184,13 @@
   62ff80:	e1a00008 	mov	r0, r8
   62ff84:	ebf5d82b 	bl	3a6038 <_ZN12StateMachineC1Ev>
   62ff88:	e1a00005 	mov	r0, r5
-  62ff8c:	ebf50477 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62ff8c:	ebf50477 	bl	371170 <__cxa_guard_release@plt>
   62ff90:	e59f3074 	ldr	r3, [pc, #116]	; 63000c <_ZN4Shop7triggerEb+0x328>
   62ff94:	e1a00008 	mov	r0, r8
   62ff98:	e7941003 	ldr	r1, [r4, r3]
   62ff9c:	e59f3064 	ldr	r3, [pc, #100]	; 630008 <_ZN4Shop7triggerEb+0x324>
   62ffa0:	e7942003 	ldr	r2, [r4, r3]
-  62ffa4:	ebf5029d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62ffa4:	ebf5029d 	bl	370a20 <__aeabi_atexit@plt>
   62ffa8:	eaffffbb 	b	62fe9c <_ZN4Shop7triggerEb+0x1b8>
   62ffac:	ebf5831b 	bl	390c20 <_ZN13ScriptManager11getInstanceEv>
   62ffb0:	e3031028 	movw	r1, #12328	; 0x3028

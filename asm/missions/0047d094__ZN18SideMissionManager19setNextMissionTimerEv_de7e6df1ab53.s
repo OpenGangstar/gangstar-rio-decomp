@@ -15,7 +15,7 @@
 
 0047d094 <_ZN18SideMissionManager19setNextMissionTimerEv>:
   47d094:	e92d4010 	push	{r4, lr}
-  47d098:	ebfbd112 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  47d098:	ebfbd112 	bl	3714e8 <lrand48@plt>
   47d09c:	e3043dd3 	movw	r3, #19923	; 0x4dd3
   47d0a0:	e3413062 	movt	r3, #4194	; 0x1062
   47d0a4:	e0c31093 	smull	r1, r3, r3, r0

@@ -23,7 +23,7 @@
   3775b4:	e58d2004 	str	r2, [sp, #4]
   3775b8:	e1500002 	cmp	r0, r2
   3775bc:	0a000007 	beq	3775e0 <AndroidOS_GetEnv+0x44>
-  3775c0:	ebffe50d 	bl	3709fc <_ZN3glf11GlobalsBaseD1Ev-0xb4c>
+  3775c0:	ebffe50d 	bl	3709fc <pthread_getspecific@plt>
   3775c4:	e1a04000 	mov	r4, r0
   3775c8:	e58d0004 	str	r0, [sp, #4]
   3775cc:	e3540000 	cmp	r4, #0	; 0x0
@@ -34,7 +34,7 @@
   3775e0:	e1a00003 	mov	r0, r3
   3775e4:	e59f305c 	ldr	r3, [pc, #92]	; 377648 <AndroidOS_GetEnv+0xac>
   3775e8:	e79f1003 	ldr	r1, [pc, r3]
-  3775ec:	ebffe4b4 	bl	3708c4 <_ZN3glf11GlobalsBaseD1Ev-0xc84>
+  3775ec:	ebffe4b4 	bl	3708c4 <pthread_key_create@plt>
   3775f0:	e59d4004 	ldr	r4, [sp, #4]
   3775f4:	eafffff4 	b	3775cc <AndroidOS_GetEnv+0x30>
   3775f8:	e59f304c 	ldr	r3, [pc, #76]	; 37764c <AndroidOS_GetEnv+0xb0>
@@ -53,7 +53,7 @@
   37762c:	0affffe8 	beq	3775d4 <AndroidOS_GetEnv+0x38>
   377630:	e59f3018 	ldr	r3, [pc, #24]	; 377650 <AndroidOS_GetEnv+0xb4>
   377634:	e79f0003 	ldr	r0, [pc, r3]
-  377638:	ebffe780 	bl	371440 <_ZN3glf11GlobalsBaseD1Ev-0x108>
+  377638:	ebffe780 	bl	371440 <pthread_setspecific@plt>
   37763c:	e59d4004 	ldr	r4, [sp, #4]
   377640:	eaffffe3 	b	3775d4 <AndroidOS_GetEnv+0x38>
   377644:	00b25020 	.word	0x00b25020

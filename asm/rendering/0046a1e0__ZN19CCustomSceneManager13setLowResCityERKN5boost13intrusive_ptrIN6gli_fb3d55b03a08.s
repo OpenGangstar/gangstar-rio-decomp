@@ -104,7 +104,7 @@
   46a33c:	e08f0000 	add	r0, pc, r0
   46a340:	e08f2002 	add	r2, pc, r2
   46a344:	e08f3003 	add	r3, pc, r3
-  46a348:	ebfc1c0c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46a348:	ebfc1c0c 	bl	371380 <__assert2@plt>
   46a34c:	e5946140 	ldr	r6, [r4, #320]
   46a350:	eaffffd8 	b	46a2b8 <_ZN19CCustomSceneManager13setLowResCityERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0xd8>
   46a354:	e59f0058 	ldr	r0, [pc, #88]	; 46a3b4 <_ZN19CCustomSceneManager13setLowResCityERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0x1d4>
@@ -114,7 +114,7 @@
   46a364:	e08f0000 	add	r0, pc, r0
   46a368:	e08f2002 	add	r2, pc, r2
   46a36c:	e08f3003 	add	r3, pc, r3
-  46a370:	ebfc1c02 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46a370:	ebfc1c02 	bl	371380 <__assert2@plt>
   46a374:	e5953000 	ldr	r3, [r5]
   46a378:	eaffffdb 	b	46a2ec <_ZN19CCustomSceneManager13setLowResCityERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0x10c>
   46a37c:	e59f003c 	ldr	r0, [pc, #60]	; 46a3c0 <_ZN19CCustomSceneManager13setLowResCityERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0x1e0>
@@ -124,7 +124,7 @@
   46a38c:	e08f0000 	add	r0, pc, r0
   46a390:	e08f2002 	add	r2, pc, r2
   46a394:	e08f3003 	add	r3, pc, r3
-  46a398:	ebfc1bf8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46a398:	ebfc1bf8 	bl	371380 <__assert2@plt>
   46a39c:	e5963004 	ldr	r3, [r6, #4]
   46a3a0:	eaffffc7 	b	46a2c4 <_ZN19CCustomSceneManager13setLowResCityERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0xe4>
   46a3a4:	008cdb50 	.word	0x008cdb50

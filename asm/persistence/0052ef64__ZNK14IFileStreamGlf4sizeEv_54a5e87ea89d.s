@@ -35,7 +35,7 @@
   52efac:	e08f0000 	add	r0, pc, r0
   52efb0:	e08f2002 	add	r2, pc, r2
   52efb4:	e08f3003 	add	r3, pc, r3
-  52efb8:	ebf908f0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52efb8:	ebf908f0 	bl	371380 <__assert2@plt>
   52efbc:	e5943004 	ldr	r3, [r4, #4]
   52efc0:	eaffffec 	b	52ef78 <_ZNK14IFileStreamGlf4sizeEv+0x14>
   52efc4:	007fade8 	.word	0x007fade8

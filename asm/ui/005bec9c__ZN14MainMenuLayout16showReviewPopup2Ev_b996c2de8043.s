@@ -42,7 +42,7 @@
   5bed00:	1a000001 	bne	5bed0c <_ZN14MainMenuLayout16showReviewPopup2Ev+0x70>
   5bed04:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5bed08:	e8bd8030 	pop	{r4, r5, pc}
-  5bed0c:	ebf6c746 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bed0c:	ebf6c746 	bl	370a2c <__stack_chk_fail@plt>
   5bed10:	008ca838 	.word	0x008ca838
   5bed14:	00792d74 	.word	0x00792d74
   5bed18:	008c966c 	.word	0x008c966c

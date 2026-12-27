@@ -157,7 +157,7 @@
   5b070c:	e59d1054 	ldr	r1, [sp, #84]
   5b0710:	eb0f592b 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5b0714:	eaffffcc 	b	5b064c <_Z19NativeGetCheatSpawnRKN7gameswf12FunctionCallE+0x170>
-  5b0718:	ebf700c3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b0718:	ebf700c3 	bl	370a2c <__stack_chk_fail@plt>
   5b071c:	00004038 	.word	0x00004038
   5b0720:	008d4fa8 	.word	0x008d4fa8
   5b0724:	0079fc6c 	.word	0x0079fc6c

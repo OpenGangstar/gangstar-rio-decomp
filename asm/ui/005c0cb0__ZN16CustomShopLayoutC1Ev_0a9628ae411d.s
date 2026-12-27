@@ -311,10 +311,10 @@
   5c1148:	e08f0000 	add	r0, pc, r0
   5c114c:	e08f2002 	add	r2, pc, r2
   5c1150:	e08f3003 	add	r3, pc, r3
-  5c1154:	ebf6c089 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c1154:	ebf6c089 	bl	371380 <__assert2@plt>
   5c1158:	e5967004 	ldr	r7, [r6, #4]
   5c115c:	eaffffbe 	b	5c105c <_ZN16CustomShopLayoutC1Ev+0x3ac>
-  5c1160:	ebf6be31 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c1160:	ebf6be31 	bl	370a2c <__stack_chk_fail@plt>
   5c1164:	00000000 	.word	0x00000000
   5c1168:	42f00000 	.word	0x42f00000
   5c116c:	42480000 	.word	0x42480000

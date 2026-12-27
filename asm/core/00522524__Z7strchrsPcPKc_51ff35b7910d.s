@@ -17,10 +17,10 @@
   522524:	e92d4070 	push	{r4, r5, r6, lr}
   522528:	e1a04001 	mov	r4, r1
   52252c:	e1a05000 	mov	r5, r0
-  522530:	ebf9380b 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  522530:	ebf9380b 	bl	370564 <strlen@plt>
   522534:	e1a06000 	mov	r6, r0
   522538:	e1a00004 	mov	r0, r4
-  52253c:	ebf93808 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  52253c:	ebf93808 	bl	370564 <strlen@plt>
   522540:	e3560000 	cmp	r6, #0	; 0x0
   522544:	c3a0c000 	movgt	ip, #0	; 0x0
   522548:	da000010 	ble	522590 <_Z7strchrsPcPKc+0x6c>

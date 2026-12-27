@@ -64,7 +64,7 @@
   46315c:	e0623182 	rsb	r3, r2, r2, lsl #3
   463160:	e1a01000 	mov	r1, r0
   463164:	e1a00008 	mov	r0, r8
-  463168:	ebfc3827 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  463168:	ebfc3827 	bl	37120c <sprintf@plt>
   46316c:	ebfcb626 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   463170:	e5903004 	ldr	r3, [r0, #4]
   463174:	e3530000 	cmp	r3, #0	; 0x0
@@ -97,7 +97,7 @@
   4631e0:	e5900004 	ldr	r0, [r0, #4]
   4631e4:	eb056937 	bl	5bd6c8 <_ZN16InGameTextLayout25setReputationGainTextLongEPKc>
   4631e8:	eaffffeb 	b	46319c <_ZN12StoryManager10recordKillEv+0xfc>
-  4631ec:	ebfc360e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4631ec:	ebfc360e 	bl	370a2c <__stack_chk_fail@plt>
   4631f0:	00a223f0 	.word	0x00a223f0
   4631f4:	000047e0 	.word	0x000047e0
   4631f8:	00004038 	.word	0x00004038

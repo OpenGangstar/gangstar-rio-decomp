@@ -194,7 +194,7 @@
   4d8b10:	e08f0000 	add	r0, pc, r0
   4d8b14:	e08f2002 	add	r2, pc, r2
   4d8b18:	e08f3003 	add	r3, pc, r3
-  4d8b1c:	ebfa6217 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d8b1c:	ebfa6217 	bl	371380 <__assert2@plt>
   4d8b20:	e5953008 	ldr	r3, [r5, #8]
   4d8b24:	eaffffcd 	b	4d8a60 <_ZN4Boat8PostLoadEb+0x214>
   4d8b28:	e59f0030 	ldr	r0, [pc, #48]	; 4d8b60 <_ZN4Boat8PostLoadEb+0x314>
@@ -204,7 +204,7 @@
   4d8b38:	e08f0000 	add	r0, pc, r0
   4d8b3c:	e08f2002 	add	r2, pc, r2
   4d8b40:	e08f3003 	add	r3, pc, r3
-  4d8b44:	ebfa620d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d8b44:	ebfa620d 	bl	371380 <__assert2@plt>
   4d8b48:	e5953008 	ldr	r3, [r5, #8]
   4d8b4c:	eaffff88 	b	4d8974 <_ZN4Boat8PostLoadEb+0x128>
   4d8b50:	009b0238 	.word	0x009b0238

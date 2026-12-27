@@ -947,7 +947,7 @@
   59c998:	e59d1190 	ldr	r1, [sp, #400]
   59c99c:	eb0fa888 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   59c9a0:	eafffe26 	b	59c240 <_Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP10CustomItem13GameAllocatorIS4_EE+0x730>
-  59c9a4:	ebf75020 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  59c9a4:	ebf75020 	bl	370a2c <__stack_chk_fail@plt>
   59c9a8:	008e9984 	.word	0x008e9984
   59c9ac:	00004038 	.word	0x00004038
   59c9b0:	000047e0 	.word	0x000047e0

@@ -199,7 +199,7 @@
   506048:	ebffec17 	bl	5010ac <_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE>
   50604c:	eaffff5b 	b	505dc0 <_ZN12FollowCamera5_initEP11LevelObjectNS_13eCamDirectionE+0x50>
   506050:	ec510b16 	vmov	r0, r1, d6
-  506054:	ebf9aa23 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  506054:	ebf9aa23 	bl	3708e8 <sqrt@plt>
   506058:	ec410b17 	vmov	d7, r0, r1
   50605c:	eaffffe6 	b	505ffc <_ZN12FollowCamera5_initEP11LevelObjectNS_13eCamDirectionE+0x28c>
   506060:	e59f818c 	ldr	r8, [pc, #396]	; 5061f4 <_ZN12FollowCamera5_initEP11LevelObjectNS_13eCamDirectionE+0x484>

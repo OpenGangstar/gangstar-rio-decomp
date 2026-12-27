@@ -55,6 +55,6 @@
   5bd6b0:	1a000001 	bne	5bd6bc <_ZN16InGameTextLayout12setRaceTimerEPKc+0xa4>
   5bd6b4:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5bd6b8:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  5bd6bc:	ebf6ccda 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bd6bc:	ebf6ccda 	bl	370a2c <__stack_chk_fail@plt>
   5bd6c0:	008cbebc 	.word	0x008cbebc
   5bd6c4:	007942c4 	.word	0x007942c4

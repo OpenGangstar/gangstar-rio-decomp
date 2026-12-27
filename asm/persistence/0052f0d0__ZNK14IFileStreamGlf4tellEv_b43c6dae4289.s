@@ -35,7 +35,7 @@
   52f118:	e08f0000 	add	r0, pc, r0
   52f11c:	e08f2002 	add	r2, pc, r2
   52f120:	e08f3003 	add	r3, pc, r3
-  52f124:	ebf90895 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52f124:	ebf90895 	bl	371380 <__assert2@plt>
   52f128:	e5943004 	ldr	r3, [r4, #4]
   52f12c:	eaffffec 	b	52f0e4 <_ZNK14IFileStreamGlf4tellEv+0x14>
   52f130:	007fac7c 	.word	0x007fac7c

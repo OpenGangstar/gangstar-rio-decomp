@@ -126,7 +126,7 @@
   411d7c:	e0881004 	add	r1, r8, r4
   411d80:	e0844002 	add	r4, r4, r2
   411d84:	0a000000 	beq	411d8c <_ZN10PhysicMeshaSERKS_+0x1c4>
-  411d88:	ebfd7c89 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  411d88:	ebfd7c89 	bl	370fb4 <memcpy@plt>
   411d8c:	e154000a 	cmp	r4, sl
   411d90:	1afffff7 	bne	411d74 <_ZN10PhysicMeshaSERKS_+0x1ac>
   411d94:	e5950014 	ldr	r0, [r5, #20]
@@ -243,7 +243,7 @@
   411f50:	e0881004 	add	r1, r8, r4
   411f54:	e0844002 	add	r4, r4, r2
   411f58:	0a000000 	beq	411f60 <_ZN10PhysicMeshaSERKS_+0x398>
-  411f5c:	ebfd7c14 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  411f5c:	ebfd7c14 	bl	370fb4 <memcpy@plt>
   411f60:	e154000a 	cmp	r4, sl
   411f64:	1afffff7 	bne	411f48 <_ZN10PhysicMeshaSERKS_+0x380>
   411f68:	eaffffd0 	b	411eb0 <_ZN10PhysicMeshaSERKS_+0x2e8>

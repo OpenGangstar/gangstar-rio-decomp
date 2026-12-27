@@ -82,7 +82,7 @@
   570740:	eef1fa10 	fmstat
   570744:	4ef07a47 	fcpysmi	s15, s14
   570748:	ee170a90 	fmrs	r0, s15
-  57074c:	ebf800e0 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  57074c:	ebf800e0 	bl	370ad4 <acosf@plt>
   570750:	eddf7a0a 	flds	s15, [pc, #40]
   570754:	ee070a10 	fmsr	s14, r0
   570758:	ee677a27 	fmuls	s15, s14, s15

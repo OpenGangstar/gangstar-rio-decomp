@@ -223,7 +223,7 @@
   61c880:	eaffff97 	b	61c6e4 <_ZN7Vehicle12HandleLightsEf+0x19c>
   61c884:	e1a00003 	mov	r0, r3
   61c888:	e58d3004 	str	r3, [sp, #4]
-  61c88c:	ebf55189 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  61c88c:	ebf55189 	bl	370eb8 <__cxa_guard_acquire@plt>
   61c890:	e59d3004 	ldr	r3, [sp, #4]
   61c894:	e3500000 	cmp	r0, #0	; 0x0
   61c898:	0affff38 	beq	61c580 <_ZN7Vehicle12HandleLightsEf+0x38>
@@ -235,14 +235,14 @@
   61c8b0:	ebfed0e7 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   61c8b4:	e59d3004 	ldr	r3, [sp, #4]
   61c8b8:	e1a00003 	mov	r0, r3
-  61c8bc:	ebf5522b 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  61c8bc:	ebf5522b 	bl	371170 <__cxa_guard_release@plt>
   61c8c0:	e59f3128 	ldr	r3, [pc, #296]	; 61c9f0 <_ZN7Vehicle12HandleLightsEf+0x4a8>
   61c8c4:	e59d2008 	ldr	r2, [sp, #8]
   61c8c8:	e7951003 	ldr	r1, [r5, r3]
   61c8cc:	e1a00002 	mov	r0, r2
   61c8d0:	e59f311c 	ldr	r3, [pc, #284]	; 61c9f4 <_ZN7Vehicle12HandleLightsEf+0x4ac>
   61c8d4:	e7952003 	ldr	r2, [r5, r3]
-  61c8d8:	ebf55050 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  61c8d8:	ebf55050 	bl	370a20 <__aeabi_atexit@plt>
   61c8dc:	e7953006 	ldr	r3, [r5, r6]
   61c8e0:	e1a00003 	mov	r0, r3
   61c8e4:	e58d300c 	str	r3, [sp, #12]
@@ -260,19 +260,19 @@
   61c914:	caffff21 	bgt	61c5a0 <_ZN7Vehicle12HandleLightsEf+0x58>
   61c918:	eaffff1f 	b	61c59c <_ZN7Vehicle12HandleLightsEf+0x54>
   61c91c:	e1a00007 	mov	r0, r7
-  61c920:	ebf55164 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  61c920:	ebf55164 	bl	370eb8 <__cxa_guard_acquire@plt>
   61c924:	e3500000 	cmp	r0, #0	; 0x0
   61c928:	0afffff5 	beq	61c904 <_ZN7Vehicle12HandleLightsEf+0x3bc>
   61c92c:	e59d000c 	ldr	r0, [sp, #12]
   61c930:	ebfed0c7 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   61c934:	e1a00007 	mov	r0, r7
-  61c938:	ebf5520c 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  61c938:	ebf5520c 	bl	371170 <__cxa_guard_release@plt>
   61c93c:	e59f30ac 	ldr	r3, [pc, #172]	; 61c9f0 <_ZN7Vehicle12HandleLightsEf+0x4a8>
   61c940:	e59d000c 	ldr	r0, [sp, #12]
   61c944:	e7951003 	ldr	r1, [r5, r3]
   61c948:	e59f30a4 	ldr	r3, [pc, #164]	; 61c9f4 <_ZN7Vehicle12HandleLightsEf+0x4ac>
   61c94c:	e7952003 	ldr	r2, [r5, r3]
-  61c950:	ebf55032 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  61c950:	ebf55032 	bl	370a20 <__aeabi_atexit@plt>
   61c954:	eaffffea 	b	61c904 <_ZN7Vehicle12HandleLightsEf+0x3bc>
   61c958:	e3a01000 	mov	r1, #0	; 0x0
   61c95c:	e1a00008 	mov	r0, r8
@@ -293,7 +293,7 @@
   61c998:	e08f0000 	add	r0, pc, r0
   61c99c:	e08f2002 	add	r2, pc, r2
   61c9a0:	e08f3003 	add	r3, pc, r3
-  61c9a4:	ebf55275 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61c9a4:	ebf55275 	bl	371380 <__assert2@plt>
   61c9a8:	e5943008 	ldr	r3, [r4, #8]
   61c9ac:	eaffff9d 	b	61c828 <_ZN7Vehicle12HandleLightsEf+0x2e0>
   61c9b0:	e59f004c 	ldr	r0, [pc, #76]	; 61ca04 <_ZN7Vehicle12HandleLightsEf+0x4bc>
@@ -303,7 +303,7 @@
   61c9c0:	e08f0000 	add	r0, pc, r0
   61c9c4:	e08f2002 	add	r2, pc, r2
   61c9c8:	e08f3003 	add	r3, pc, r3
-  61c9cc:	ebf5526b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61c9cc:	ebf5526b 	bl	371380 <__assert2@plt>
   61c9d0:	e5953008 	ldr	r3, [r5, #8]
   61c9d4:	eaffff26 	b	61c674 <_ZN7Vehicle12HandleLightsEf+0x12c>
   61c9d8:	66666666 	.word	0x66666666

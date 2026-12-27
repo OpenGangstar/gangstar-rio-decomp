@@ -122,7 +122,7 @@
   5de494:	ebf7b459 	bl	3cb600 <_ZN11LevelObject13showHighlightEi>
   5de498:	e59537dc 	ldr	r3, [r5, #2012]
   5de49c:	eaffff9f 	b	5de320 <_ZN17GameObjectManager17spawnNPCInVehicleEP7VehicleiP3NPC+0x30>
-  5de4a0:	ebf64c10 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5de4a0:	ebf64c10 	bl	3714e8 <lrand48@plt>
   5de4a4:	e1a04000 	mov	r4, r0
   5de4a8:	e2850fa1 	add	r0, r5, #644	; 0x284
   5de4ac:	ebf85dc4 	bl	3f5bc4 <_ZNKSt6vectorIi13GameAllocatorIiEE4sizeEv>

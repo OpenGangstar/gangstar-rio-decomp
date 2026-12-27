@@ -304,7 +304,7 @@
   5829b8:	e08f0000 	add	r0, pc, r0
   5829bc:	e08f2002 	add	r2, pc, r2
   5829c0:	e08f3003 	add	r3, pc, r3
-  5829c4:	ebf7ba6d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5829c4:	ebf7ba6d 	bl	371380 <__assert2@plt>
   5829c8:	e5940024 	ldr	r0, [r4, #36]
   5829cc:	eaffff5b 	b	582740 <_ZN9Character17startEjectVehicleEP7Vehicle+0x204>
   5829d0:	e51f004c 	ldr	r0, [pc, #-76]	; 58298c <_ZN9Character17startEjectVehicleEP7Vehicle+0x450>
@@ -314,7 +314,7 @@
   5829e0:	e08f0000 	add	r0, pc, r0
   5829e4:	e08f2002 	add	r2, pc, r2
   5829e8:	e08f3003 	add	r3, pc, r3
-  5829ec:	ebf7ba63 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5829ec:	ebf7ba63 	bl	371380 <__assert2@plt>
   5829f0:	e5943024 	ldr	r3, [r4, #36]
   5829f4:	eaffff31 	b	5826c0 <_ZN9Character17startEjectVehicleEP7Vehicle+0x184>
   5829f8:	e3e01000 	mvn	r1, #0	; 0x0

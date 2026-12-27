@@ -33,7 +33,7 @@
   3a9d64:	e593f038 	ldr	pc, [r3, #56]
   3a9d68:	e59f103c 	ldr	r1, [pc, #60]	; 3a9dac <_ZN9GS3DStuff9CleanNodeEPN6glitch5scene10ISceneNodeE+0x88>
   3a9d6c:	e08f1001 	add	r1, pc, r1
-  3a9d70:	ebff1d61 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3a9d70:	ebff1d61 	bl	3712fc <strstr@plt>
   3a9d74:	e3500000 	cmp	r0, #0	; 0x0
   3a9d78:	08bd8070 	popeq	{r4, r5, r6, pc}
   3a9d7c:	e1a00004 	mov	r0, r4

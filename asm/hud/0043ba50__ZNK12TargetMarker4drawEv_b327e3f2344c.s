@@ -94,7 +94,7 @@
   43bb84:	ee378a88 	fadds	s16, s15, s16
   43bb88:	ed8d7a21 	fsts	s14, [sp, #132]
   43bb8c:	ed8d8a22 	fsts	s16, [sp, #136]
-  43bb90:	ebfcd507 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  43bb90:	ebfcd507 	bl	370fb4 <memcpy@plt>
   43bb94:	e5d81009 	ldrb	r1, [r8, #9]
   43bb98:	e5d80007 	ldrb	r0, [r8, #7]
   43bb9c:	e5d82006 	ldrb	r2, [r8, #6]
@@ -117,7 +117,7 @@
   43bbe0:	e1a00006 	mov	r0, r6
   43bbe4:	e1a01005 	mov	r1, r5
   43bbe8:	e3a02041 	mov	r2, #65	; 0x41
-  43bbec:	ebfcd4f0 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  43bbec:	ebfcd4f0 	bl	370fb4 <memcpy@plt>
   43bbf0:	e28dd0a0 	add	sp, sp, #160	; 0xa0
   43bbf4:	ecbd8b02 	vldmia	sp!, {d8}
   43bbf8:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}

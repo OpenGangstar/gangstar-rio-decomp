@@ -25,7 +25,7 @@
   529308:	e1a04000 	mov	r4, r0
   52930c:	e1a00005 	mov	r0, r5
   529310:	e593704c 	ldr	r7, [r3, #76]
-  529314:	ebf91e15 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  529314:	ebf91e15 	bl	370b70 <memset@plt>
   529318:	eef77a00 	fconsts	s15, #112
   52931c:	e3a03001 	mov	r3, #1	; 0x1
   529320:	e1a01006 	mov	r1, r6

@@ -41,7 +41,7 @@
   54688c:	e1a00005 	mov	r0, r5
   546890:	e08f1001 	add	r1, pc, r1
   546894:	e08f2002 	add	r2, pc, r2
-  546898:	ebf8aa5b 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  546898:	ebf8aa5b 	bl	37120c <sprintf@plt>
   54689c:	e59d3000 	ldr	r3, [sp]
   5468a0:	e1a01005 	mov	r1, r5
   5468a4:	e1a00003 	mov	r0, r3
@@ -82,7 +82,7 @@
   546930:	1a000001 	bne	54693c <_ZN7Android13stopUserMusicEv+0x110>
   546934:	e28dd04c 	add	sp, sp, #76	; 0x4c
   546938:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  54693c:	ebf8a83a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  54693c:	ebf8a83a 	bl	370a2c <__stack_chk_fail@plt>
   546940:	0093ec68 	.word	0x0093ec68
   546944:	00004038 	.word	0x00004038
   546948:	00800408 	.word	0x00800408

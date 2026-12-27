@@ -83,7 +83,7 @@
   57e088:	e08f0000 	add	r0, pc, r0
   57e08c:	e08f2002 	add	r2, pc, r2
   57e090:	e08f3003 	add	r3, pc, r3
-  57e094:	ebf7ccb9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  57e094:	ebf7ccb9 	bl	371380 <__assert2@plt>
   57e098:	e5943024 	ldr	r3, [r4, #36]
   57e09c:	eaffffd5 	b	57dff8 <_ZN9Character22teleportShapeToVehicleEv+0x78>
   57e0a0:	42c80000 	.word	0x42c80000

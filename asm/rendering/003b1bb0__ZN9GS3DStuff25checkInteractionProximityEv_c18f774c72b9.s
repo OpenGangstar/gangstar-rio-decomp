@@ -158,7 +158,7 @@
   3b1de4:	eb082f69 	bl	5bdb90 <_ZN16InGameTextLayout19setInGameTextDialogEi>
   3b1de8:	eaffff8b 	b	3b1c1c <_ZN9GS3DStuff25checkInteractionProximityEv+0x6c>
   3b1dec:	e1a00004 	mov	r0, r4
-  3b1df0:	ebfefc30 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3b1df0:	ebfefc30 	bl	370eb8 <__cxa_guard_acquire@plt>
   3b1df4:	e3500000 	cmp	r0, #0	; 0x0
   3b1df8:	0affff76 	beq	3b1bd8 <_ZN9GS3DStuff25checkInteractionProximityEv+0x28>
   3b1dfc:	ebff635f 	bl	38ab80 <_ZN11Application7getTimeEv>
@@ -166,7 +166,7 @@
   3b1e04:	e08f3003 	add	r3, pc, r3
   3b1e08:	e5830000 	str	r0, [r3]
   3b1e0c:	e1a00004 	mov	r0, r4
-  3b1e10:	ebfefcd6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3b1e10:	ebfefcd6 	bl	371170 <__cxa_guard_release@plt>
   3b1e14:	eaffff6f 	b	3b1bd8 <_ZN9GS3DStuff25checkInteractionProximityEv+0x28>
   3b1e18:	6c4ecb8f 	.word	0x6c4ecb8f
   3b1e1c:	00aec634 	.word	0x00aec634

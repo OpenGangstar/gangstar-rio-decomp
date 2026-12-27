@@ -144,7 +144,7 @@
   4d8820:	e08f0000 	add	r0, pc, r0
   4d8824:	e08f2002 	add	r2, pc, r2
   4d8828:	e08f3003 	add	r3, pc, r3
-  4d882c:	ebfa62d3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d882c:	ebfa62d3 	bl	371380 <__assert2@plt>
   4d8830:	e59d0008 	ldr	r0, [sp, #8]
   4d8834:	eaffffba 	b	4d8724 <_ZN4Boat13grabSceneNodeEiPPPvb+0x100>
   4d8838:	009b0408 	.word	0x009b0408

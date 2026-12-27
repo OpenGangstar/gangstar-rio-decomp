@@ -164,11 +164,11 @@
   444548:	edcd7a10 	fsts	s15, [sp, #64]
   44454c:	eaffffad 	b	444408 <_ZN10Projectile21updateMissileRotationEv+0x10c>
   444550:	ee170a90 	fmrs	r0, s15
-  444554:	ebfcb0b3 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  444554:	ebfcb0b3 	bl	370828 <sqrtf@plt>
   444558:	ee070a10 	fmsr	s14, r0
   44455c:	eaffffef 	b	444520 <_ZN10Projectile21updateMissileRotationEv+0x224>
   444560:	ee170a90 	fmrs	r0, s15
-  444564:	ebfcb0af 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  444564:	ebfcb0af 	bl	370828 <sqrtf@plt>
   444568:	eef77a00 	fconsts	s15, #112
   44456c:	ee070a10 	fmsr	s14, r0
   444570:	eec77a87 	fdivs	s15, s15, s14

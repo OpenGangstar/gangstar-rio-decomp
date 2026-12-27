@@ -26,7 +26,7 @@
   432d84:	e7940005 	ldr	r0, [r4, r5]
   432d88:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   432d8c:	e1a00006 	mov	r0, r6
-  432d90:	ebfcf848 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  432d90:	ebfcf848 	bl	370eb8 <__cxa_guard_acquire@plt>
   432d94:	e3500000 	cmp	r0, #0	; 0x0
   432d98:	0afffff8 	beq	432d80 <_ZN12TargetMarker11getInstanceEv+0x20>
   432d9c:	e59f5038 	ldr	r5, [pc, #56]	; 432ddc <_ZN12TargetMarker11getInstanceEv+0x7c>
@@ -34,13 +34,13 @@
   432da4:	e1a00007 	mov	r0, r7
   432da8:	eb002319 	bl	43ba14 <_ZN12TargetMarkerC1Ev>
   432dac:	e1a00006 	mov	r0, r6
-  432db0:	ebfcf8ee 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  432db0:	ebfcf8ee 	bl	371170 <__cxa_guard_release@plt>
   432db4:	e59f3024 	ldr	r3, [pc, #36]	; 432de0 <_ZN12TargetMarker11getInstanceEv+0x80>
   432db8:	e1a00007 	mov	r0, r7
   432dbc:	e7941003 	ldr	r1, [r4, r3]
   432dc0:	e59f301c 	ldr	r3, [pc, #28]	; 432de4 <_ZN12TargetMarker11getInstanceEv+0x84>
   432dc4:	e7942003 	ldr	r2, [r4, r3]
-  432dc8:	ebfcf714 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  432dc8:	ebfcf714 	bl	370a20 <__aeabi_atexit@plt>
   432dcc:	e7940005 	ldr	r0, [r4, r5]
   432dd0:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   432dd4:	00a52738 	.word	0x00a52738

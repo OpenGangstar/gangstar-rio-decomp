@@ -156,10 +156,10 @@
   4ea500:	eef67a00 	fconsts	s15, #96
   4ea504:	ee278a27 	fmuls	s16, s14, s15
   4ea508:	ee180a10 	fmrs	r0, s16
-  4ea50c:	ebfa1b4d 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4ea50c:	ebfa1b4d 	bl	371248 <sinf@plt>
   4ea510:	ee080a90 	fmsr	s17, r0
   4ea514:	ee180a10 	fmrs	r0, s16
-  4ea518:	ebfa1a5d 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4ea518:	ebfa1a5d 	bl	370e94 <cosf@plt>
   4ea51c:	ee288a89 	fmuls	s16, s17, s18
   4ea520:	e59460e0 	ldr	r6, [r4, #224]
   4ea524:	edcd8a0b 	fsts	s17, [sp, #44]

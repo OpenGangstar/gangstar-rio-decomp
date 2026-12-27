@@ -425,7 +425,7 @@
   5d2d2c:	eef1fa10 	fmstat
   5d2d30:	0a000005 	beq	5d2d4c <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x680>
   5d2d34:	ee170a90 	fmrs	r0, s15
-  5d2d38:	ebf676ba 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5d2d38:	ebf676ba 	bl	370828 <sqrtf@plt>
   5d2d3c:	ed9d7a59 	flds	s14, [sp, #356]
   5d2d40:	ed9d6a5a 	flds	s12, [sp, #360]
   5d2d44:	eddd6a5b 	flds	s13, [sp, #364]
@@ -754,11 +754,11 @@
   5d3250:	ebf8869a 	bl	3f4cc0 <_ZN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEED1Ev>
   5d3254:	eafffeaf 	b	5d2d18 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x64c>
   5d3258:	ee170a90 	fmrs	r0, s15
-  5d325c:	ebf67571 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5d325c:	ebf67571 	bl	370828 <sqrtf@plt>
   5d3260:	ee070a10 	fmsr	s14, r0
   5d3264:	eafffef4 	b	5d2e3c <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x770>
   5d3268:	ee170a90 	fmrs	r0, s15
-  5d326c:	ebf6756d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5d326c:	ebf6756d 	bl	370828 <sqrtf@plt>
   5d3270:	ee070a10 	fmsr	s14, r0
   5d3274:	eafffee6 	b	5d2e14 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x748>
   5d3278:	e59f00d4 	ldr	r0, [pc, #212]	; 5d3354 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0xc88>
@@ -768,7 +768,7 @@
   5d3288:	e08f0000 	add	r0, pc, r0
   5d328c:	e08f2002 	add	r2, pc, r2
   5d3290:	e08f3003 	add	r3, pc, r3
-  5d3294:	ebf67839 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d3294:	ebf67839 	bl	371380 <__assert2@plt>
   5d3298:	e59d017c 	ldr	r0, [sp, #380]
   5d329c:	eafffe56 	b	5d2bfc <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x530>
   5d32a0:	e59f00b8 	ldr	r0, [pc, #184]	; 5d3360 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0xc94>
@@ -778,7 +778,7 @@
   5d32b0:	e08f0000 	add	r0, pc, r0
   5d32b4:	e08f2002 	add	r2, pc, r2
   5d32b8:	e08f3003 	add	r3, pc, r3
-  5d32bc:	ebf6782f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d32bc:	ebf6782f 	bl	371380 <__assert2@plt>
   5d32c0:	e59d0178 	ldr	r0, [sp, #376]
   5d32c4:	eafffe75 	b	5d2ca0 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x5d4>
   5d32c8:	e59f009c 	ldr	r0, [pc, #156]	; 5d336c <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0xca0>
@@ -788,7 +788,7 @@
   5d32d8:	e08f0000 	add	r0, pc, r0
   5d32dc:	e08f2002 	add	r2, pc, r2
   5d32e0:	e08f3003 	add	r3, pc, r3
-  5d32e4:	ebf67825 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d32e4:	ebf67825 	bl	371380 <__assert2@plt>
   5d32e8:	e59d0180 	ldr	r0, [sp, #384]
   5d32ec:	eafffe19 	b	5d2b58 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x48c>
   5d32f0:	e59f0080 	ldr	r0, [pc, #128]	; 5d3378 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0xcac>
@@ -798,7 +798,7 @@
   5d3300:	e08f0000 	add	r0, pc, r0
   5d3304:	e08f2002 	add	r2, pc, r2
   5d3308:	e08f3003 	add	r3, pc, r3
-  5d330c:	ebf6781b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d330c:	ebf6781b 	bl	371380 <__assert2@plt>
   5d3310:	e59d0184 	ldr	r0, [sp, #388]
   5d3314:	eafffde6 	b	5d2ab4 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x3e8>
   5d3318:	e59f0064 	ldr	r0, [pc, #100]	; 5d3384 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0xcb8>
@@ -808,7 +808,7 @@
   5d3328:	e08f0000 	add	r0, pc, r0
   5d332c:	e08f2002 	add	r2, pc, r2
   5d3330:	e08f3003 	add	r3, pc, r3
-  5d3334:	ebf67811 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d3334:	ebf67811 	bl	371380 <__assert2@plt>
   5d3338:	e59a10d8 	ldr	r1, [sl, #216]
   5d333c:	eafffd40 	b	5d2844 <_ZN7DayTime15UpdateSkyEntityEPN6glitch5scene13CSceneManagerEP11MyBillboardPNS1_10ISceneNodeERKN5boost13intrusive_ptrINS1_19CBillboardSceneNodeEEES7_+0x178>
   5d3340:	44bb8000 	.word	0x44bb8000

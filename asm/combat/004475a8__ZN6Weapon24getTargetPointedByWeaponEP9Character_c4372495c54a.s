@@ -105,7 +105,7 @@
   447708:	e3a00000 	mov	r0, #0	; 0x0
   44770c:	eafffff0 	b	4476d4 <_ZN6Weapon24getTargetPointedByWeaponEP9Character+0x12c>
   447710:	ee170a90 	fmrs	r0, s15
-  447714:	ebfca443 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  447714:	ebfca443 	bl	370828 <sqrtf@plt>
   447718:	eef77a00 	fconsts	s15, #112
   44771c:	ee070a10 	fmsr	s14, r0
   447720:	eec77a87 	fdivs	s15, s15, s14

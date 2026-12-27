@@ -310,7 +310,7 @@
   4cc7a4:	e08f0000 	add	r0, pc, r0
   4cc7a8:	e08f2002 	add	r2, pc, r2
   4cc7ac:	e08f3003 	add	r3, pc, r3
-  4cc7b0:	ebfa92f2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc7b0:	ebfa92f2 	bl	371380 <__assert2@plt>
   4cc7b4:	e5963000 	ldr	r3, [r6]
   4cc7b8:	eaffff4a 	b	4cc4e8 <_ZN12AnimatorTree15updateAnimatorsEi+0x1d8>
   4cc7bc:	e59f00e0 	ldr	r0, [pc, #224]	; 4cc8a4 <_ZN12AnimatorTree15updateAnimatorsEi+0x594>
@@ -320,7 +320,7 @@
   4cc7cc:	e08f0000 	add	r0, pc, r0
   4cc7d0:	e08f2002 	add	r2, pc, r2
   4cc7d4:	e08f3003 	add	r3, pc, r3
-  4cc7d8:	ebfa92e8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc7d8:	ebfa92e8 	bl	371380 <__assert2@plt>
   4cc7dc:	e5963000 	ldr	r3, [r6]
   4cc7e0:	eaffffb7 	b	4cc6c4 <_ZN12AnimatorTree15updateAnimatorsEi+0x3b4>
   4cc7e4:	e59f00c4 	ldr	r0, [pc, #196]	; 4cc8b0 <_ZN12AnimatorTree15updateAnimatorsEi+0x5a0>
@@ -330,7 +330,7 @@
   4cc7f4:	e08f0000 	add	r0, pc, r0
   4cc7f8:	e08f2002 	add	r2, pc, r2
   4cc7fc:	e08f3003 	add	r3, pc, r3
-  4cc800:	ebfa92de 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc800:	ebfa92de 	bl	371380 <__assert2@plt>
   4cc804:	e5963000 	ldr	r3, [r6]
   4cc808:	eaffff94 	b	4cc660 <_ZN12AnimatorTree15updateAnimatorsEi+0x350>
   4cc80c:	e59f00a8 	ldr	r0, [pc, #168]	; 4cc8bc <_ZN12AnimatorTree15updateAnimatorsEi+0x5ac>
@@ -340,7 +340,7 @@
   4cc81c:	e08f0000 	add	r0, pc, r0
   4cc820:	e08f2002 	add	r2, pc, r2
   4cc824:	e08f3003 	add	r3, pc, r3
-  4cc828:	ebfa92d4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc828:	ebfa92d4 	bl	371380 <__assert2@plt>
   4cc82c:	e5963000 	ldr	r3, [r6]
   4cc830:	eaffff71 	b	4cc5fc <_ZN12AnimatorTree15updateAnimatorsEi+0x2ec>
   4cc834:	e59f008c 	ldr	r0, [pc, #140]	; 4cc8c8 <_ZN12AnimatorTree15updateAnimatorsEi+0x5b8>
@@ -350,7 +350,7 @@
   4cc844:	e08f0000 	add	r0, pc, r0
   4cc848:	e08f2002 	add	r2, pc, r2
   4cc84c:	e08f3003 	add	r3, pc, r3
-  4cc850:	ebfa92ca 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc850:	ebfa92ca 	bl	371380 <__assert2@plt>
   4cc854:	e5963000 	ldr	r3, [r6]
   4cc858:	eaffff3b 	b	4cc54c <_ZN12AnimatorTree15updateAnimatorsEi+0x23c>
   4cc85c:	009bd5d0 	.word	0x009bd5d0

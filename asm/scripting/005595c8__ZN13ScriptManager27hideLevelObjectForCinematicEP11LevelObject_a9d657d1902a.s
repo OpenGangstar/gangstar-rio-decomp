@@ -37,7 +37,7 @@
   559618:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   55961c:	ea1b877f 	b	c3b420 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x32e4>
   559620:	e1a00007 	mov	r0, r7
-  559624:	ebf85e23 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  559624:	ebf85e23 	bl	370eb8 <__cxa_guard_acquire@plt>
   559628:	e3500000 	cmp	r0, #0	; 0x0
   55962c:	0afffff2 	beq	5595fc <_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject+0x34>
   559630:	e59f6034 	ldr	r6, [pc, #52]	; 55966c <_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject+0xa4>
@@ -45,13 +45,13 @@
   559638:	e1a00008 	mov	r0, r8
   55963c:	ebffdee7 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   559640:	e1a00007 	mov	r0, r7
-  559644:	ebf85ec9 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  559644:	ebf85ec9 	bl	371170 <__cxa_guard_release@plt>
   559648:	e59f3020 	ldr	r3, [pc, #32]	; 559670 <_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject+0xa8>
   55964c:	e1a00008 	mov	r0, r8
   559650:	e7941003 	ldr	r1, [r4, r3]
   559654:	e59f3018 	ldr	r3, [pc, #24]	; 559674 <_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject+0xac>
   559658:	e7942003 	ldr	r2, [r4, r3]
-  55965c:	ebf85cef 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  55965c:	ebf85cef 	bl	370a20 <__aeabi_atexit@plt>
   559660:	eaffffe6 	b	559600 <_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject+0x38>
   559664:	0092bebc 	.word	0x0092bebc
   559668:	00001684 	.word	0x00001684

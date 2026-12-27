@@ -32,7 +32,7 @@
   432ab8:	e28d7008 	add	r7, sp, #8	; 0x8
   432abc:	e1a00007 	mov	r0, r7
   432ac0:	e08f1001 	add	r1, pc, r1
-  432ac4:	ebfcf9d0 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  432ac4:	ebfcf9d0 	bl	37120c <sprintf@plt>
   432ac8:	e5dd9008 	ldrb	r9, [sp, #8]
   432acc:	e3590000 	cmp	r9, #0	; 0x0
   432ad0:	0afffff4 	beq	432aa8 <_ZNK10HudElement13drawBigNumberEiiii+0x2c>

@@ -706,7 +706,7 @@
   5a97ec:	e0870002 	add	r0, r7, r2
   5a97f0:	0a00031d 	beq	5aa46c <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1744>
   5a97f4:	e1a02006 	mov	r2, r6
-  5a97f8:	ebf71ded 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5a97f8:	ebf71ded 	bl	370fb4 <memcpy@plt>
   5a97fc:	e59d21ac 	ldr	r2, [sp, #428]
   5a9800:	e3a03000 	mov	r3, #0	; 0x0
   5a9804:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -882,7 +882,7 @@
   5a9aac:	e0870002 	add	r0, r7, r2
   5a9ab0:	0a000270 	beq	5aa478 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1750>
   5a9ab4:	e1a02006 	mov	r2, r6
-  5a9ab8:	ebf71d3d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5a9ab8:	ebf71d3d 	bl	370fb4 <memcpy@plt>
   5a9abc:	e59d21ac 	ldr	r2, [sp, #428]
   5a9ac0:	e3a03000 	mov	r3, #0	; 0x0
   5a9ac4:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1095,7 +1095,7 @@
   5a9e00:	e0870002 	add	r0, r7, r2
   5a9e04:	0a00019e 	beq	5aa484 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x175c>
   5a9e08:	e1a02006 	mov	r2, r6
-  5a9e0c:	ebf71c68 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5a9e0c:	ebf71c68 	bl	370fb4 <memcpy@plt>
   5a9e10:	e59d21ac 	ldr	r2, [sp, #428]
   5a9e14:	e3a03000 	mov	r3, #0	; 0x0
   5a9e18:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1277,7 +1277,7 @@
   5aa0d8:	e3a02080 	mov	r2, #128	; 0x80
   5aa0dc:	e1a06003 	mov	r6, r3
   5aa0e0:	e58d3004 	str	r3, [sp, #4]
-  5aa0e4:	ebf71bb2 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa0e4:	ebf71bb2 	bl	370fb4 <memcpy@plt>
   5aa0e8:	e59d21a8 	ldr	r2, [sp, #424]
   5aa0ec:	e59d3004 	ldr	r3, [sp, #4]
   5aa0f0:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1364,7 +1364,7 @@
   5aa234:	e3a02080 	mov	r2, #128	; 0x80
   5aa238:	e1a06003 	mov	r6, r3
   5aa23c:	e58d3004 	str	r3, [sp, #4]
-  5aa240:	ebf71b5b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa240:	ebf71b5b 	bl	370fb4 <memcpy@plt>
   5aa244:	e59d21a8 	ldr	r2, [sp, #424]
   5aa248:	e59d3004 	ldr	r3, [sp, #4]
   5aa24c:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1451,7 +1451,7 @@
   5aa390:	e3a02080 	mov	r2, #128	; 0x80
   5aa394:	e1a06003 	mov	r6, r3
   5aa398:	e58d3004 	str	r3, [sp, #4]
-  5aa39c:	ebf71b04 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa39c:	ebf71b04 	bl	370fb4 <memcpy@plt>
   5aa3a0:	e59d21a8 	ldr	r2, [sp, #424]
   5aa3a4:	e59d3004 	ldr	r3, [sp, #4]
   5aa3a8:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1634,7 +1634,7 @@
   5aa66c:	e28a100c 	add	r1, sl, #12	; 0xc
   5aa670:	0a000068 	beq	5aa818 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1af0>
   5aa674:	e1a00007 	mov	r0, r7
-  5aa678:	ebf71a4d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa678:	ebf71a4d 	bl	370fb4 <memcpy@plt>
   5aa67c:	e59a2000 	ldr	r2, [sl]
   5aa680:	eafffc4a 	b	5a97b0 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0xa88>
   5aa684:	e3520001 	cmp	r2, #1	; 0x1
@@ -1642,7 +1642,7 @@
   5aa68c:	e28a100c 	add	r1, sl, #12	; 0xc
   5aa690:	0a00005c 	beq	5aa808 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1ae0>
   5aa694:	e1a00007 	mov	r0, r7
-  5aa698:	ebf71a45 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa698:	ebf71a45 	bl	370fb4 <memcpy@plt>
   5aa69c:	e59a2000 	ldr	r2, [sl]
   5aa6a0:	eafffcf2 	b	5a9a70 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0xd48>
   5aa6a4:	e3520001 	cmp	r2, #1	; 0x1
@@ -1650,7 +1650,7 @@
   5aa6ac:	e28a100c 	add	r1, sl, #12	; 0xc
   5aa6b0:	0a00005c 	beq	5aa828 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1b00>
   5aa6b4:	e1a00007 	mov	r0, r7
-  5aa6b8:	ebf71a3d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aa6b8:	ebf71a3d 	bl	370fb4 <memcpy@plt>
   5aa6bc:	e59a2000 	ldr	r2, [sl]
   5aa6c0:	eafffdbf 	b	5a9dc4 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x109c>
   5aa6c4:	e59dc010 	ldr	ip, [sp, #16]
@@ -1819,7 +1819,7 @@
   5aa950:	e51f0bfc 	ldr	r0, [pc, #-3068]	; 5a9d5c <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1034>
   5aa954:	e08f0000 	add	r0, pc, r0
   5aa958:	eb1a3af4 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>
-  5aa95c:	ebf71832 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5aa95c:	ebf71832 	bl	370a2c <__stack_chk_fail@plt>
   5aa960:	e51f0c08 	ldr	r0, [pc, #-3080]	; 5a9d60 <_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE+0x1038>
   5aa964:	e08f0000 	add	r0, pc, r0
   5aa968:	eb1a3af0 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>

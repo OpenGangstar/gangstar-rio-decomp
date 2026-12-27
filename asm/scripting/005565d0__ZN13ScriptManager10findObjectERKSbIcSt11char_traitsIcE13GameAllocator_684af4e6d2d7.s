@@ -26,7 +26,7 @@
   5565f4:	e3560006 	cmp	r6, #6	; 0x6
   5565f8:	31a02006 	movcc	r2, r6
   5565fc:	23a02006 	movcs	r2, #6	; 0x6
-  556600:	ebf869c3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  556600:	ebf869c3 	bl	370d14 <memcmp@plt>
   556604:	e3500000 	cmp	r0, #0	; 0x0
   556608:	1a000006 	bne	556628 <_ZN13ScriptManager10findObjectERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x58>
   55660c:	e3560006 	cmp	r6, #6	; 0x6
@@ -42,7 +42,7 @@
   556634:	23a02002 	movcs	r2, #2	; 0x2
   556638:	e1a00005 	mov	r0, r5
   55663c:	e08f1001 	add	r1, pc, r1
-  556640:	ebf869b3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  556640:	ebf869b3 	bl	370d14 <memcmp@plt>
   556644:	e3500000 	cmp	r0, #0	; 0x0
   556648:	1a000006 	bne	556668 <_ZN13ScriptManager10findObjectERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x98>
   55664c:	e3560002 	cmp	r6, #2	; 0x2

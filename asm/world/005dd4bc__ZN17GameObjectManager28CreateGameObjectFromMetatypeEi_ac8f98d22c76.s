@@ -59,7 +59,7 @@
   5dd564:	e28dd038 	add	sp, sp, #56	; 0x38
   5dd568:	e28ddb01 	add	sp, sp, #1024	; 0x400
   5dd56c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  5dd570:	ebf64d2d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5dd570:	ebf64d2d 	bl	370a2c <__stack_chk_fail@plt>
   5dd574:	008a7fd0 	.word	0x008a7fd0
   5dd578:	00004038 	.word	0x00004038
   5dd57c:	00003058 	.word	0x00003058

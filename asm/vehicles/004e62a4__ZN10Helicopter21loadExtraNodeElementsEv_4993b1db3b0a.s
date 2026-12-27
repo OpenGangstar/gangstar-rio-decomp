@@ -172,7 +172,7 @@
   4e6510:	e08f0000 	add	r0, pc, r0
   4e6514:	e08f2002 	add	r2, pc, r2
   4e6518:	e08f3003 	add	r3, pc, r3
-  4e651c:	ebfa2b97 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e651c:	ebfa2b97 	bl	371380 <__assert2@plt>
   4e6520:	e5941024 	ldr	r1, [r4, #36]
   4e6524:	eaffff64 	b	4e62bc <_ZN10Helicopter21loadExtraNodeElementsEv+0x18>
   4e6528:	e59f0168 	ldr	r0, [pc, #360]	; 4e6698 <_ZN10Helicopter21loadExtraNodeElementsEv+0x3f4>
@@ -182,7 +182,7 @@
   4e6538:	e08f0000 	add	r0, pc, r0
   4e653c:	e08f2002 	add	r2, pc, r2
   4e6540:	e08f3003 	add	r3, pc, r3
-  4e6544:	ebfa2b8d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e6544:	ebfa2b8d 	bl	371380 <__assert2@plt>
   4e6548:	e5941024 	ldr	r1, [r4, #36]
   4e654c:	eaffff69 	b	4e62f8 <_ZN10Helicopter21loadExtraNodeElementsEv+0x54>
   4e6550:	e59f014c 	ldr	r0, [pc, #332]	; 4e66a4 <_ZN10Helicopter21loadExtraNodeElementsEv+0x400>
@@ -192,7 +192,7 @@
   4e6560:	e08f0000 	add	r0, pc, r0
   4e6564:	e08f2002 	add	r2, pc, r2
   4e6568:	e08f3003 	add	r3, pc, r3
-  4e656c:	ebfa2b83 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e656c:	ebfa2b83 	bl	371380 <__assert2@plt>
   4e6570:	e5941024 	ldr	r1, [r4, #36]
   4e6574:	eaffff6f 	b	4e6338 <_ZN10Helicopter21loadExtraNodeElementsEv+0x94>
   4e6578:	e59f0130 	ldr	r0, [pc, #304]	; 4e66b0 <_ZN10Helicopter21loadExtraNodeElementsEv+0x40c>
@@ -202,7 +202,7 @@
   4e6588:	e08f0000 	add	r0, pc, r0
   4e658c:	e08f2002 	add	r2, pc, r2
   4e6590:	e08f3003 	add	r3, pc, r3
-  4e6594:	ebfa2b79 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e6594:	ebfa2b79 	bl	371380 <__assert2@plt>
   4e6598:	e5941024 	ldr	r1, [r4, #36]
   4e659c:	eaffff76 	b	4e637c <_ZN10Helicopter21loadExtraNodeElementsEv+0xd8>
   4e65a0:	e59f0114 	ldr	r0, [pc, #276]	; 4e66bc <_ZN10Helicopter21loadExtraNodeElementsEv+0x418>
@@ -212,7 +212,7 @@
   4e65b0:	e08f0000 	add	r0, pc, r0
   4e65b4:	e08f2002 	add	r2, pc, r2
   4e65b8:	e08f3003 	add	r3, pc, r3
-  4e65bc:	ebfa2b6f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e65bc:	ebfa2b6f 	bl	371380 <__assert2@plt>
   4e65c0:	e5941024 	ldr	r1, [r4, #36]
   4e65c4:	eaffff7d 	b	4e63c0 <_ZN10Helicopter21loadExtraNodeElementsEv+0x11c>
   4e65c8:	e59f00f8 	ldr	r0, [pc, #248]	; 4e66c8 <_ZN10Helicopter21loadExtraNodeElementsEv+0x424>
@@ -222,7 +222,7 @@
   4e65d8:	e08f0000 	add	r0, pc, r0
   4e65dc:	e08f2002 	add	r2, pc, r2
   4e65e0:	e08f3003 	add	r3, pc, r3
-  4e65e4:	ebfa2b65 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e65e4:	ebfa2b65 	bl	371380 <__assert2@plt>
   4e65e8:	e5941024 	ldr	r1, [r4, #36]
   4e65ec:	eaffff84 	b	4e6404 <_ZN10Helicopter21loadExtraNodeElementsEv+0x160>
   4e65f0:	e59f00dc 	ldr	r0, [pc, #220]	; 4e66d4 <_ZN10Helicopter21loadExtraNodeElementsEv+0x430>
@@ -232,7 +232,7 @@
   4e6600:	e08f0000 	add	r0, pc, r0
   4e6604:	e08f2002 	add	r2, pc, r2
   4e6608:	e08f3003 	add	r3, pc, r3
-  4e660c:	ebfa2b5b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e660c:	ebfa2b5b 	bl	371380 <__assert2@plt>
   4e6610:	e5941024 	ldr	r1, [r4, #36]
   4e6614:	eaffff8a 	b	4e6444 <_ZN10Helicopter21loadExtraNodeElementsEv+0x1a0>
   4e6618:	e59f00c0 	ldr	r0, [pc, #192]	; 4e66e0 <_ZN10Helicopter21loadExtraNodeElementsEv+0x43c>
@@ -242,7 +242,7 @@
   4e6628:	e08f0000 	add	r0, pc, r0
   4e662c:	e08f2002 	add	r2, pc, r2
   4e6630:	e08f3003 	add	r3, pc, r3
-  4e6634:	ebfa2b51 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e6634:	ebfa2b51 	bl	371380 <__assert2@plt>
   4e6638:	e5941024 	ldr	r1, [r4, #36]
   4e663c:	eaffff8f 	b	4e6480 <_ZN10Helicopter21loadExtraNodeElementsEv+0x1dc>
   4e6640:	e59f00a4 	ldr	r0, [pc, #164]	; 4e66ec <_ZN10Helicopter21loadExtraNodeElementsEv+0x448>
@@ -252,7 +252,7 @@
   4e6650:	e08f0000 	add	r0, pc, r0
   4e6654:	e08f2002 	add	r2, pc, r2
   4e6658:	e08f3003 	add	r3, pc, r3
-  4e665c:	ebfa2b47 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e665c:	ebfa2b47 	bl	371380 <__assert2@plt>
   4e6660:	e5941024 	ldr	r1, [r4, #36]
   4e6664:	eaffff94 	b	4e64bc <_ZN10Helicopter21loadExtraNodeElementsEv+0x218>
   4e6668:	0085d204 	.word	0x0085d204

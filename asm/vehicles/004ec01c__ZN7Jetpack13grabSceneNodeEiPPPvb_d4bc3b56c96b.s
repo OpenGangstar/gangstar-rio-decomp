@@ -620,7 +620,7 @@
   4ec988:	e08f0000 	add	r0, pc, r0
   4ec98c:	e08f2002 	add	r2, pc, r2
   4ec990:	e08f3003 	add	r3, pc, r3
-  4ec994:	ebfa1279 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ec994:	ebfa1279 	bl	371380 <__assert2@plt>
   4ec998:	e5941024 	ldr	r1, [r4, #36]
   4ec99c:	eafffde9 	b	4ec148 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x12c>
   4ec9a0:	e59f0164 	ldr	r0, [pc, #356]	; 4ecb0c <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xaf0>
@@ -630,7 +630,7 @@
   4ec9b0:	e08f0000 	add	r0, pc, r0
   4ec9b4:	e08f2002 	add	r2, pc, r2
   4ec9b8:	e08f3003 	add	r3, pc, r3
-  4ec9bc:	ebfa126f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ec9bc:	ebfa126f 	bl	371380 <__assert2@plt>
   4ec9c0:	e5973008 	ldr	r3, [r7, #8]
   4ec9c4:	eafffe7e 	b	4ec3c4 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x3a8>
   4ec9c8:	e59f0148 	ldr	r0, [pc, #328]	; 4ecb18 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xafc>
@@ -640,7 +640,7 @@
   4ec9d8:	e08f0000 	add	r0, pc, r0
   4ec9dc:	e08f2002 	add	r2, pc, r2
   4ec9e0:	e08f3003 	add	r3, pc, r3
-  4ec9e4:	ebfa1265 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ec9e4:	ebfa1265 	bl	371380 <__assert2@plt>
   4ec9e8:	e5953008 	ldr	r3, [r5, #8]
   4ec9ec:	eaffff1d 	b	4ec668 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x64c>
   4ec9f0:	e59f012c 	ldr	r0, [pc, #300]	; 4ecb24 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xb08>
@@ -650,7 +650,7 @@
   4eca00:	e08f0000 	add	r0, pc, r0
   4eca04:	e08f2002 	add	r2, pc, r2
   4eca08:	e08f3003 	add	r3, pc, r3
-  4eca0c:	ebfa125b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4eca0c:	ebfa125b 	bl	371380 <__assert2@plt>
   4eca10:	e5953008 	ldr	r3, [r5, #8]
   4eca14:	eaffff4a 	b	4ec744 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x728>
   4eca18:	e59f0110 	ldr	r0, [pc, #272]	; 4ecb30 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xb14>
@@ -660,7 +660,7 @@
   4eca28:	e08f0000 	add	r0, pc, r0
   4eca2c:	e08f2002 	add	r2, pc, r2
   4eca30:	e08f3003 	add	r3, pc, r3
-  4eca34:	ebfa1251 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4eca34:	ebfa1251 	bl	371380 <__assert2@plt>
   4eca38:	e59a3008 	ldr	r3, [sl, #8]
   4eca3c:	eafffe98 	b	4ec4a4 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x488>
   4eca40:	e59f00f4 	ldr	r0, [pc, #244]	; 4ecb3c <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xb20>
@@ -670,7 +670,7 @@
   4eca50:	e08f0000 	add	r0, pc, r0
   4eca54:	e08f2002 	add	r2, pc, r2
   4eca58:	e08f3003 	add	r3, pc, r3
-  4eca5c:	ebfa1247 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4eca5c:	ebfa1247 	bl	371380 <__assert2@plt>
   4eca60:	e5993008 	ldr	r3, [r9, #8]
   4eca64:	eafffec8 	b	4ec58c <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x570>
   4eca68:	e59f00d8 	ldr	r0, [pc, #216]	; 4ecb48 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xb2c>
@@ -680,7 +680,7 @@
   4eca78:	e08f0000 	add	r0, pc, r0
   4eca7c:	e08f2002 	add	r2, pc, r2
   4eca80:	e08f3003 	add	r3, pc, r3
-  4eca84:	ebfa123d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4eca84:	ebfa123d 	bl	371380 <__assert2@plt>
   4eca88:	e5941024 	ldr	r1, [r4, #36]
   4eca8c:	eafffdbe 	b	4ec18c <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x170>
   4eca90:	e59f00bc 	ldr	r0, [pc, #188]	; 4ecb54 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0xb38>
@@ -690,7 +690,7 @@
   4ecaa0:	e08f0000 	add	r0, pc, r0
   4ecaa4:	e08f2002 	add	r2, pc, r2
   4ecaa8:	e08f3003 	add	r3, pc, r3
-  4ecaac:	ebfa1233 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ecaac:	ebfa1233 	bl	371380 <__assert2@plt>
   4ecab0:	e5953008 	ldr	r3, [r5, #8]
   4ecab4:	eafffe0a 	b	4ec2e4 <_ZN7Jetpack13grabSceneNodeEiPPPvb+0x2c8>
   4ecab8:	e2850008 	add	r0, r5, #8	; 0x8

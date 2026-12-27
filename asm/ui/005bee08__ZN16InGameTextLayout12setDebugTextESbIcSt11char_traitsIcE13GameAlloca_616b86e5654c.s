@@ -48,6 +48,6 @@
   5bee84:	1a000001 	bne	5bee90 <_ZN16InGameTextLayout12setDebugTextESbIcSt11char_traitsIcE13GameAllocatorIcEE+0x88>
   5bee88:	e28dd03c 	add	sp, sp, #60	; 0x3c
   5bee8c:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5bee90:	ebf6c6e5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bee90:	ebf6c6e5 	bl	370a2c <__stack_chk_fail@plt>
   5bee94:	008ca6cc 	.word	0x008ca6cc
   5bee98:	00792c2c 	.word	0x00792c2c

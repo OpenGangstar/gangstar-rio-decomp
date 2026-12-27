@@ -632,7 +632,7 @@
   3e4000:	e08f0000 	add	r0, pc, r0
   3e4004:	e08f2002 	add	r2, pc, r2
   3e4008:	e08f3003 	add	r3, pc, r3
-  3e400c:	ebfe34db 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e400c:	ebfe34db 	bl	371380 <__assert2@plt>
   3e4010:	eafffde2 	b	3e37a0 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x13c>
   3e4014:	e51f06e0 	ldr	r0, [pc, #-1760]	; 3e393c <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x2d8>
   3e4018:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -642,7 +642,7 @@
   3e4028:	e08f0000 	add	r0, pc, r0
   3e402c:	e08f2002 	add	r2, pc, r2
   3e4030:	e08f3003 	add	r3, pc, r3
-  3e4034:	ebfe34d1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e4034:	ebfe34d1 	bl	371380 <__assert2@plt>
   3e4038:	e5953014 	ldr	r3, [r5, #20]
   3e403c:	e3530000 	cmp	r3, #0	; 0x0
   3e4040:	1afffe14 	bne	3e3898 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x234>
@@ -653,7 +653,7 @@
   3e4054:	e08f0000 	add	r0, pc, r0
   3e4058:	e08f2002 	add	r2, pc, r2
   3e405c:	e08f3003 	add	r3, pc, r3
-  3e4060:	ebfe34c6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e4060:	ebfe34c6 	bl	371380 <__assert2@plt>
   3e4064:	e5953014 	ldr	r3, [r5, #20]
   3e4068:	eafffe0a 	b	3e3898 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x234>
   3e406c:	e3a03004 	mov	r3, #4	; 0x4
@@ -665,7 +665,7 @@
   3e4084:	e51f3730 	ldr	r3, [pc, #-1840]	; 3e395c <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x2f8>
   3e4088:	e08f2002 	add	r2, pc, r2
   3e408c:	e08f3003 	add	r3, pc, r3
-  3e4090:	ebfe34ba 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e4090:	ebfe34ba 	bl	371380 <__assert2@plt>
   3e4094:	eafffdb9 	b	3e3780 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x11c>
   3e4098:	e51f0740 	ldr	r0, [pc, #-1856]	; 3e3960 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x2fc>
   3e409c:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -674,7 +674,7 @@
   3e40a8:	e08f0000 	add	r0, pc, r0
   3e40ac:	e08f2002 	add	r2, pc, r2
   3e40b0:	e08f3003 	add	r3, pc, r3
-  3e40b4:	ebfe34b1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e40b4:	ebfe34b1 	bl	371380 <__assert2@plt>
   3e40b8:	e59d100c 	ldr	r1, [sp, #12]
   3e40bc:	e1a00001 	mov	r0, r1
   3e40c0:	e591300c 	ldr	r3, [r1, #12]
@@ -686,7 +686,7 @@
   3e40d8:	e08f0000 	add	r0, pc, r0
   3e40dc:	e08f2002 	add	r2, pc, r2
   3e40e0:	e08f3003 	add	r3, pc, r3
-  3e40e4:	ebfe34a5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e40e4:	ebfe34a5 	bl	371380 <__assert2@plt>
   3e40e8:	e59d1038 	ldr	r1, [sp, #56]
   3e40ec:	e5913000 	ldr	r3, [r1]
   3e40f0:	eafffd83 	b	3e3704 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0xa0>
@@ -725,7 +725,7 @@
   3e4174:	e08f0000 	add	r0, pc, r0
   3e4178:	e08f2002 	add	r2, pc, r2
   3e417c:	e08f3003 	add	r3, pc, r3
-  3e4180:	ebfe347e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e4180:	ebfe347e 	bl	371380 <__assert2@plt>
   3e4184:	e59d0038 	ldr	r0, [sp, #56]
   3e4188:	e5903000 	ldr	r3, [r0]
   3e418c:	eafffd3c 	b	3e3684 <_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE+0x20>

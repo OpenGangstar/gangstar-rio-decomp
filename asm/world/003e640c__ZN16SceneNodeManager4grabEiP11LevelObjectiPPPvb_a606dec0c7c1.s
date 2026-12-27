@@ -206,7 +206,7 @@
   3e6700:	e08f0000 	add	r0, pc, r0
   3e6704:	e08f2002 	add	r2, pc, r2
   3e6708:	e08f3003 	add	r3, pc, r3
-  3e670c:	ebfe2b1b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e670c:	ebfe2b1b 	bl	371380 <__assert2@plt>
   3e6710:	e5953004 	ldr	r3, [r5, #4]
   3e6714:	eaffffde 	b	3e6694 <_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPvb+0x288>
   3e6718:	e28d5014 	add	r5, sp, #20	; 0x14

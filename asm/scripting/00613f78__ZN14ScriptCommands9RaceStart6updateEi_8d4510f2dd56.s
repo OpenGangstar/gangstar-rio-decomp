@@ -123,7 +123,7 @@
   614120:	e08f4004 	add	r4, pc, r4
   614124:	e1a00004 	mov	r0, r4
   614128:	e08f1001 	add	r1, pc, r1
-  61412c:	ebf57436 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  61412c:	ebf57436 	bl	37120c <sprintf@plt>
   614130:	ebf5f235 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   614134:	e5903004 	ldr	r3, [r0, #4]
   614138:	e3530000 	cmp	r3, #0	; 0x0

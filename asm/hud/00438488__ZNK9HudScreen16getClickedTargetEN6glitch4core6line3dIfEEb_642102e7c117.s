@@ -469,7 +469,7 @@
   438b98:	eef1fa10 	fmstat
   438b9c:	0a000002 	beq	438bac <_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb+0x724>
   438ba0:	ee170a90 	fmrs	r0, s15
-  438ba4:	ebfcdf1f 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  438ba4:	ebfcdf1f 	bl	370828 <sqrtf@plt>
   438ba8:	ee070a10 	fmsr	s14, r0
   438bac:	eef77a00 	fconsts	s15, #112
   438bb0:	e7963009 	ldr	r3, [r6, r9]
@@ -509,7 +509,7 @@
   438c38:	eef1fa10 	fmstat
   438c3c:	0a000002 	beq	438c4c <_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb+0x7c4>
   438c40:	ee170a90 	fmrs	r0, s15
-  438c44:	ebfcdef7 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  438c44:	ebfcdef7 	bl	370828 <sqrtf@plt>
   438c48:	ee070a10 	fmsr	s14, r0
   438c4c:	eef77a00 	fconsts	s15, #112
   438c50:	eec77a87 	fdivs	s15, s15, s14

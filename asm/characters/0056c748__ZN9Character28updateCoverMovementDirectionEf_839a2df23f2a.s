@@ -27,11 +27,11 @@
   56c770:	eef67a00 	fconsts	s15, #96
   56c774:	ee688a27 	fmuls	s17, s16, s15
   56c778:	ee180a90 	fmrs	r0, s17
-  56c77c:	ebf812b1 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  56c77c:	ebf812b1 	bl	371248 <sinf@plt>
   56c780:	ee090a10 	fmsr	s18, r0
   56c784:	ee298a29 	fmuls	s16, s18, s19
   56c788:	ee180a90 	fmrs	r0, s17
-  56c78c:	ebf811c0 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  56c78c:	ebf811c0 	bl	370e94 <cosf@plt>
   56c790:	e2843e59 	add	r3, r4, #1424	; 0x590
   56c794:	e2833008 	add	r3, r3, #8	; 0x8
   56c798:	edd35a00 	flds	s11, [r3]

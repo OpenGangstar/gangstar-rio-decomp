@@ -32,7 +32,7 @@
   4329b8:	e28d7008 	add	r7, sp, #8	; 0x8
   4329bc:	e1a00007 	mov	r0, r7
   4329c0:	e08f1001 	add	r1, pc, r1
-  4329c4:	ebfcfa10 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4329c4:	ebfcfa10 	bl	37120c <sprintf@plt>
   4329c8:	e5dd9008 	ldrb	r9, [sp, #8]
   4329cc:	e3590000 	cmp	r9, #0	; 0x0
   4329d0:	0afffff4 	beq	4329a8 <_ZNK10HudElement10drawNumberEiiii+0x2c>

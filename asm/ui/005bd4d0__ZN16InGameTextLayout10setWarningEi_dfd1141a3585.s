@@ -80,7 +80,7 @@
   5bd5cc:	e59f1040 	ldr	r1, [pc, #64]	; 5bd614 <_ZN16InGameTextLayout10setWarningEi+0x144>
   5bd5d0:	e08f1001 	add	r1, pc, r1
   5bd5d4:	eaffffd0 	b	5bd51c <_ZN16InGameTextLayout10setWarningEi+0x4c>
-  5bd5d8:	ebf6cd13 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bd5d8:	ebf6cd13 	bl	370a2c <__stack_chk_fail@plt>
   5bd5dc:	e2850008 	add	r0, r5, #8	; 0x8
   5bd5e0:	e3e01000 	mvn	r1, #0	; 0x0
   5bd5e4:	eb1b1a3d 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

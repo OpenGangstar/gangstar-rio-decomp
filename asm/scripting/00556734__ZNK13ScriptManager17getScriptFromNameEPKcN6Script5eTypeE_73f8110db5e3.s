@@ -38,7 +38,7 @@
   556788:	e2844001 	add	r4, r4, #1	; 0x1
   55678c:	eb00122b 	bl	55b040 <_ZNK13ScriptManager13getScriptNameEPK6Script>
   556790:	e1a01008 	mov	r1, r8
-  556794:	ebf868a7 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  556794:	ebf868a7 	bl	370a38 <strcmp@plt>
   556798:	e3500000 	cmp	r0, #0	; 0x0
   55679c:	1afffff2 	bne	55676c <_ZNK13ScriptManager17getScriptFromNameEPKcN6Script5eTypeE+0x38>
   5567a0:	e59f3018 	ldr	r3, [pc, #24]	; 5567c0 <_ZNK13ScriptManager17getScriptFromNameEPKcN6Script5eTypeE+0x8c>

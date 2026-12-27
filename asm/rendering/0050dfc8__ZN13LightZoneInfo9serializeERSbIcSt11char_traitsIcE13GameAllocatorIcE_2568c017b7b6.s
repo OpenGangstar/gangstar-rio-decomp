@@ -61,7 +61,7 @@
   50e078:	e0840003 	add	r0, r4, r3
   50e07c:	0a000158 	beq	50e5e4 <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x61c>
   50e080:	e1a02007 	mov	r2, r7
-  50e084:	ebf98bca 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  50e084:	ebf98bca 	bl	370fb4 <memcpy@plt>
   50e088:	e5952000 	ldr	r2, [r5]
   50e08c:	e3a03000 	mov	r3, #0	; 0x0
   50e090:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -103,7 +103,7 @@
   50e120:	e58d3024 	str	r3, [sp, #36]
   50e124:	e0840000 	add	r0, r4, r0
   50e128:	e3a04000 	mov	r4, #0	; 0x0
-  50e12c:	ebf98ba0 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  50e12c:	ebf98ba0 	bl	370fb4 <memcpy@plt>
   50e130:	e5953000 	ldr	r3, [r5]
   50e134:	e59d0024 	ldr	r0, [sp, #36]
   50e138:	e3a02032 	mov	r2, #50	; 0x32
@@ -282,7 +282,7 @@
   50e3ec:	e3550007 	cmp	r5, #7	; 0x7
   50e3f0:	31a02005 	movcc	r2, r5
   50e3f4:	23a02007 	movcs	r2, #7	; 0x7
-  50e3f8:	ebf98a45 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  50e3f8:	ebf98a45 	bl	370d14 <memcmp@plt>
   50e3fc:	e3500000 	cmp	r0, #0	; 0x0
   50e400:	0affffef 	beq	50e3c4 <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3fc>
   50e404:	e2844001 	add	r4, r4, #1	; 0x1
@@ -318,7 +318,7 @@
   50e47c:	e3560007 	cmp	r6, #7	; 0x7
   50e480:	31a02006 	movcc	r2, r6
   50e484:	23a02007 	movcs	r2, #7	; 0x7
-  50e488:	ebf98a21 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  50e488:	ebf98a21 	bl	370d14 <memcmp@plt>
   50e48c:	e3500000 	cmp	r0, #0	; 0x0
   50e490:	0affffed 	beq	50e44c <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x484>
   50e494:	e7951008 	ldr	r1, [r5, r8]
@@ -397,7 +397,7 @@
   50e5b8:	0a000005 	beq	50e5d4 <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x60c>
   50e5bc:	e1a00007 	mov	r0, r7
   50e5c0:	e88d1008 	stm	sp, {r3, ip}
-  50e5c4:	ebf98a7a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  50e5c4:	ebf98a7a 	bl	370fb4 <memcpy@plt>
   50e5c8:	e516200c 	ldr	r2, [r6, #-12]
   50e5cc:	e89d1008 	ldm	sp, {r3, ip}
   50e5d0:	eafffff1 	b	50e59c <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x5d4>
@@ -444,7 +444,7 @@
   50e674:	e59f0030 	ldr	r0, [pc, #48]	; 50e6ac <_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x6e4>
   50e678:	e08f0000 	add	r0, pc, r0
   50e67c:	eb1cabab 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>
-  50e680:	ebf988e9 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  50e680:	ebf988e9 	bl	370a2c <__stack_chk_fail@plt>
   50e684:	00004038 	.word	0x00004038
   50e688:	009774c4 	.word	0x009774c4
   50e68c:	00836070 	.word	0x00836070

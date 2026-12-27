@@ -131,7 +131,7 @@
   459764:	eb03711f 	bl	535be8 <_ZN10FileStreamD1Ev>
   459768:	e1a0000a 	mov	r0, sl
   45976c:	eafffff4 	b	459744 <_ZN8SaveGame14DateResumeGameEbRl+0x1a8>
-  459770:	ebfc5cad 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  459770:	ebfc5cad 	bl	370a2c <__stack_chk_fail@plt>
   459774:	00a2bef8 	.word	0x00a2bef8
   459778:	00004038 	.word	0x00004038
   45977c:	008de2e8 	.word	0x008de2e8

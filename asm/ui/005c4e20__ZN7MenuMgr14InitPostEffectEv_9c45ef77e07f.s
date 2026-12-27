@@ -275,7 +275,7 @@
   5c5228:	e08f0000 	add	r0, pc, r0
   5c522c:	e08f2002 	add	r2, pc, r2
   5c5230:	e08f3003 	add	r3, pc, r3
-  5c5234:	ebf6b051 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5234:	ebf6b051 	bl	371380 <__assert2@plt>
   5c5238:	e5940090 	ldr	r0, [r4, #144]
   5c523c:	eaffff33 	b	5c4f10 <_ZN7MenuMgr14InitPostEffectEv+0xf0>
   5c5240:	e59f01d0 	ldr	r0, [pc, #464]	; 5c5418 <_ZN7MenuMgr14InitPostEffectEv+0x5f8>
@@ -285,7 +285,7 @@
   5c5250:	e08f0000 	add	r0, pc, r0
   5c5254:	e08f2002 	add	r2, pc, r2
   5c5258:	e08f3003 	add	r3, pc, r3
-  5c525c:	ebf6b047 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c525c:	ebf6b047 	bl	371380 <__assert2@plt>
   5c5260:	e5945084 	ldr	r5, [r4, #132]
   5c5264:	e5950004 	ldr	r0, [r5, #4]
   5c5268:	e3500000 	cmp	r0, #0	; 0x0
@@ -297,7 +297,7 @@
   5c5280:	e08f0000 	add	r0, pc, r0
   5c5284:	e08f2002 	add	r2, pc, r2
   5c5288:	e08f3003 	add	r3, pc, r3
-  5c528c:	ebf6b03b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c528c:	ebf6b03b 	bl	371380 <__assert2@plt>
   5c5290:	e5950004 	ldr	r0, [r5, #4]
   5c5294:	eaffff86 	b	5c50b4 <_ZN7MenuMgr14InitPostEffectEv+0x294>
   5c5298:	e59fa190 	ldr	sl, [pc, #400]	; 5c5430 <_ZN7MenuMgr14InitPostEffectEv+0x610>
@@ -310,7 +310,7 @@
   5c52b4:	e08fb00b 	add	fp, pc, fp
   5c52b8:	e1a02009 	mov	r2, r9
   5c52bc:	e1a0300b 	mov	r3, fp
-  5c52c0:	ebf6b02e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c52c0:	ebf6b02e 	bl	371380 <__assert2@plt>
   5c52c4:	e5945088 	ldr	r5, [r4, #136]
   5c52c8:	e3550000 	cmp	r5, #0	; 0x0
   5c52cc:	e1a08005 	mov	r8, r5
@@ -319,7 +319,7 @@
   5c52d8:	e1a02009 	mov	r2, r9
   5c52dc:	e1a0300b 	mov	r3, fp
   5c52e0:	e3a010a6 	mov	r1, #166	; 0xa6
-  5c52e4:	ebf6b025 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c52e4:	ebf6b025 	bl	371380 <__assert2@plt>
   5c52e8:	e5945088 	ldr	r5, [r4, #136]
   5c52ec:	e5950004 	ldr	r0, [r5, #4]
   5c52f0:	e3500000 	cmp	r0, #0	; 0x0
@@ -331,7 +331,7 @@
   5c5308:	e08f0000 	add	r0, pc, r0
   5c530c:	e08f2002 	add	r2, pc, r2
   5c5310:	e08f3003 	add	r3, pc, r3
-  5c5314:	ebf6b019 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5314:	ebf6b019 	bl	371380 <__assert2@plt>
   5c5318:	e5950004 	ldr	r0, [r5, #4]
   5c531c:	eaffffa5 	b	5c51b8 <_ZN7MenuMgr14InitPostEffectEv+0x398>
   5c5320:	e59f8120 	ldr	r8, [pc, #288]	; 5c5448 <_ZN7MenuMgr14InitPostEffectEv+0x628>
@@ -344,7 +344,7 @@
   5c533c:	e08f9009 	add	r9, pc, r9
   5c5340:	e1a0200a 	mov	r2, sl
   5c5344:	e1a03009 	mov	r3, r9
-  5c5348:	ebf6b00c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5348:	ebf6b00c 	bl	371380 <__assert2@plt>
   5c534c:	e5945084 	ldr	r5, [r4, #132]
   5c5350:	e3550000 	cmp	r5, #0	; 0x0
   5c5354:	e1a07005 	mov	r7, r5
@@ -353,7 +353,7 @@
   5c5360:	e1a0200a 	mov	r2, sl
   5c5364:	e1a03009 	mov	r3, r9
   5c5368:	e3a010a6 	mov	r1, #166	; 0xa6
-  5c536c:	ebf6b003 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c536c:	ebf6b003 	bl	371380 <__assert2@plt>
   5c5370:	e5945084 	ldr	r5, [r4, #132]
   5c5374:	e5950004 	ldr	r0, [r5, #4]
   5c5378:	e3500000 	cmp	r0, #0	; 0x0
@@ -365,7 +365,7 @@
   5c5390:	e08f0000 	add	r0, pc, r0
   5c5394:	e08f2002 	add	r2, pc, r2
   5c5398:	e08f3003 	add	r3, pc, r3
-  5c539c:	ebf6aff7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c539c:	ebf6aff7 	bl	371380 <__assert2@plt>
   5c53a0:	e5950004 	ldr	r0, [r5, #4]
   5c53a4:	eaffff4e 	b	5c50e4 <_ZN7MenuMgr14InitPostEffectEv+0x2c4>
   5c53a8:	e59f00b0 	ldr	r0, [pc, #176]	; 5c5460 <_ZN7MenuMgr14InitPostEffectEv+0x640>
@@ -375,7 +375,7 @@
   5c53b8:	e08f0000 	add	r0, pc, r0
   5c53bc:	e08f2002 	add	r2, pc, r2
   5c53c0:	e08f3003 	add	r3, pc, r3
-  5c53c4:	ebf6afed 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c53c4:	ebf6afed 	bl	371380 <__assert2@plt>
   5c53c8:	e5940090 	ldr	r0, [r4, #144]
   5c53cc:	eafffeca 	b	5c4efc <_ZN7MenuMgr14InitPostEffectEv+0xdc>
   5c53d0:	e59f0094 	ldr	r0, [pc, #148]	; 5c546c <_ZN7MenuMgr14InitPostEffectEv+0x64c>
@@ -385,7 +385,7 @@
   5c53e0:	e08f0000 	add	r0, pc, r0
   5c53e4:	e08f2002 	add	r2, pc, r2
   5c53e8:	e08f3003 	add	r3, pc, r3
-  5c53ec:	ebf6afe3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c53ec:	ebf6afe3 	bl	371380 <__assert2@plt>
   5c53f0:	e5153004 	ldr	r3, [r5, #-4]
   5c53f4:	eafffe91 	b	5c4e40 <_ZN7MenuMgr14InitPostEffectEv+0x20>
   5c53f8:	3b400000 	.word	0x3b400000

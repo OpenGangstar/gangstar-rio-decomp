@@ -49,7 +49,7 @@
   486988:	e08f0000 	add	r0, pc, r0
   48698c:	e08f2002 	add	r2, pc, r2
   486990:	e08f3003 	add	r3, pc, r3
-  486994:	ebfbaa79 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  486994:	ebfbaa79 	bl	371380 <__assert2@plt>
   486998:	e5953000 	ldr	r3, [r5]
   48699c:	eaffffee 	b	48695c <_ZN10Checkpoint13grabSceneNodeEiPPPvb+0x54>
   4869a0:	008a340c 	.word	0x008a340c

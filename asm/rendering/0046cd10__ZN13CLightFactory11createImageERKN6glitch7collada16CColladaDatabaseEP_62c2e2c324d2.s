@@ -49,7 +49,7 @@
   46cd90:	e08f0000 	add	r0, pc, r0
   46cd94:	e08f2002 	add	r2, pc, r2
   46cd98:	e08f3003 	add	r3, pc, r3
-  46cd9c:	ebfc1177 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cd9c:	ebfc1177 	bl	371380 <__assert2@plt>
   46cda0:	e5940000 	ldr	r0, [r4]
   46cda4:	eaffffea 	b	46cd54 <_ZN13CLightFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x44>
   46cda8:	e59f002c 	ldr	r0, [pc, #44]	; 46cddc <_ZN13CLightFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0xcc>
@@ -59,7 +59,7 @@
   46cdb8:	e08f0000 	add	r0, pc, r0
   46cdbc:	e08f2002 	add	r2, pc, r2
   46cdc0:	e08f3003 	add	r3, pc, r3
-  46cdc4:	ebfc116d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cdc4:	ebfc116d 	bl	371380 <__assert2@plt>
   46cdc8:	e5940000 	ldr	r0, [r4]
   46cdcc:	eaffffe5 	b	46cd68 <_ZN13CLightFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE+0x58>
   46cdd0:	008bd004 	.word	0x008bd004

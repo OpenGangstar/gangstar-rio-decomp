@@ -110,7 +110,7 @@
   46918c:	e08f0000 	add	r0, pc, r0
   469190:	e08f2002 	add	r2, pc, r2
   469194:	e08f3003 	add	r3, pc, r3
-  469198:	ebfc2078 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469198:	ebfc2078 	bl	371380 <__assert2@plt>
   46919c:	e59d3008 	ldr	r3, [sp, #8]
   4691a0:	eaffffd0 	b	4690e8 <_ZN16CCustomPakReader8openFileEi+0xd0>
   4691a4:	e59f007c 	ldr	r0, [pc, #124]	; 469228 <_ZN16CCustomPakReader8openFileEi+0x210>
@@ -120,7 +120,7 @@
   4691b4:	e08f0000 	add	r0, pc, r0
   4691b8:	e08f2002 	add	r2, pc, r2
   4691bc:	e08f3003 	add	r3, pc, r3
-  4691c0:	ebfc206e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4691c0:	ebfc206e 	bl	371380 <__assert2@plt>
   4691c4:	e5943008 	ldr	r3, [r4, #8]
   4691c8:	eaffffaa 	b	469078 <_ZN16CCustomPakReader8openFileEi+0x60>
   4691cc:	e59f0060 	ldr	r0, [pc, #96]	; 469234 <_ZN16CCustomPakReader8openFileEi+0x21c>
@@ -130,7 +130,7 @@
   4691dc:	e08f0000 	add	r0, pc, r0
   4691e0:	e08f2002 	add	r2, pc, r2
   4691e4:	e08f3003 	add	r3, pc, r3
-  4691e8:	ebfc2064 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4691e8:	ebfc2064 	bl	371380 <__assert2@plt>
   4691ec:	e5943008 	ldr	r3, [r4, #8]
   4691f0:	eaffffac 	b	4690a8 <_ZN16CCustomPakReader8openFileEi+0x90>
   4691f4:	e59f0044 	ldr	r0, [pc, #68]	; 469240 <_ZN16CCustomPakReader8openFileEi+0x228>
@@ -140,7 +140,7 @@
   469204:	e08f0000 	add	r0, pc, r0
   469208:	e08f2002 	add	r2, pc, r2
   46920c:	e08f3003 	add	r3, pc, r3
-  469210:	ebfc205a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469210:	ebfc205a 	bl	371380 <__assert2@plt>
   469214:	e5943008 	ldr	r3, [r4, #8]
   469218:	eaffff86 	b	469038 <_ZN16CCustomPakReader8openFileEi+0x20>
   46921c:	008c0c08 	.word	0x008c0c08

@@ -147,7 +147,7 @@
   5bab78:	e59d300c 	ldr	r3, [sp, #12]
   5bab7c:	e3a010a6 	mov	r1, #166	; 0xa6
   5bab80:	e99d0005 	ldmib	sp, {r0, r2}
-  5bab84:	ebf6d9fd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5bab84:	ebf6d9fd 	bl	371380 <__assert2@plt>
   5bab88:	e5973000 	ldr	r3, [r7]
   5bab8c:	e598b074 	ldr	fp, [r8, #116]
   5bab90:	eaffff96 	b	5ba9f0 <_ZN7MenuMgr19RemoveUnusedTextureEv+0x80>

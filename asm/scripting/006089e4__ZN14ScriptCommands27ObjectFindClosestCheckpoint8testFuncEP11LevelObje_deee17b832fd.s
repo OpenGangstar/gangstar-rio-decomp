@@ -21,7 +21,7 @@
   6089f4:	e1a04000 	mov	r4, r0
   6089f8:	e5931000 	ldr	r1, [r3]
   6089fc:	e5900030 	ldr	r0, [r0, #48]
-  608a00:	ebf5a23d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  608a00:	ebf5a23d 	bl	3712fc <strstr@plt>
   608a04:	e3500000 	cmp	r0, #0	; 0x0
   608a08:	0a00001f 	beq	608a8c <_ZN14ScriptCommands27ObjectFindClosestCheckpoint8testFuncEP11LevelObject+0xa8>
   608a0c:	e59f3084 	ldr	r3, [pc, #132]	; 608a98 <_ZN14ScriptCommands27ObjectFindClosestCheckpoint8testFuncEP11LevelObject+0xb4>

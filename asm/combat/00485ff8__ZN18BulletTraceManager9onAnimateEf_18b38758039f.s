@@ -197,13 +197,13 @@
   4862c8:	e59d0008 	ldr	r0, [sp, #8]
   4862cc:	e08f2002 	add	r2, pc, r2
   4862d0:	e08f3003 	add	r3, pc, r3
-  4862d4:	ebfbac29 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4862d4:	ebfbac29 	bl	371380 <__assert2@plt>
   4862d8:	eaffff7c 	b	4860d0 <_ZN18BulletTraceManager9onAnimateEf+0xd8>
   4862dc:	e59d3014 	ldr	r3, [sp, #20]
   4862e0:	e3a010a6 	mov	r1, #166	; 0xa6
   4862e4:	e59d000c 	ldr	r0, [sp, #12]
   4862e8:	e59d2010 	ldr	r2, [sp, #16]
-  4862ec:	ebfbac23 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4862ec:	ebfbac23 	bl	371380 <__assert2@plt>
   4862f0:	e59a3008 	ldr	r3, [sl, #8]
   4862f4:	eaffff9f 	b	486178 <_ZN18BulletTraceManager9onAnimateEf+0x180>
   4862f8:	00000000 	.word	0x00000000

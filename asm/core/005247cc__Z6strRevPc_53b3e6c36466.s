@@ -16,7 +16,7 @@
 005247cc <_Z6strRevPc>:
   5247cc:	e92d4010 	push	{r4, lr}
   5247d0:	e1a04000 	mov	r4, r0
-  5247d4:	ebf92f62 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5247d4:	ebf92f62 	bl	370564 <strlen@plt>
   5247d8:	e2403001 	sub	r3, r0, #1	; 0x1
   5247dc:	e0843003 	add	r3, r4, r3
   5247e0:	e1540003 	cmp	r4, r3

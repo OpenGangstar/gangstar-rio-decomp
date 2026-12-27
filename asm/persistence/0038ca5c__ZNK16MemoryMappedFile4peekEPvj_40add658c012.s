@@ -24,6 +24,6 @@
   38ca78:	e590c008 	ldr	ip, [r0, #8]
   38ca7c:	e1a00001 	mov	r0, r1
   38ca80:	e08c1003 	add	r1, ip, r3
-  38ca84:	ebff914a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  38ca84:	ebff914a 	bl	370fb4 <memcpy@plt>
   38ca88:	e3a00001 	mov	r0, #1	; 0x1
   38ca8c:	e8bd8010 	pop	{r4, pc}

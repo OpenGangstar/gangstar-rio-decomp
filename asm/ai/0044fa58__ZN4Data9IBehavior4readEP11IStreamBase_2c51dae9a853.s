@@ -150,7 +150,7 @@
   44fc6c:	0a000002 	beq	44fc7c <_ZN4Data9IBehavior4readEP11IStreamBase+0x224>
   44fc70:	e1a02007 	mov	r2, r7
   44fc74:	e3a01000 	mov	r1, #0	; 0x0
-  44fc78:	ebfc83bc 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  44fc78:	ebfc83bc 	bl	370b70 <memset@plt>
   44fc7c:	e5942008 	ldr	r2, [r4, #8]
   44fc80:	e3a03000 	mov	r3, #0	; 0x0
   44fc84:	e242100c 	sub	r1, r2, #12	; 0xc

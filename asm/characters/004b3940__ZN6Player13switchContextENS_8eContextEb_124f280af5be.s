@@ -220,7 +220,7 @@
   4b3c6c:	e08f0000 	add	r0, pc, r0
   4b3c70:	e08f2002 	add	r2, pc, r2
   4b3c74:	e08f3003 	add	r3, pc, r3
-  4b3c78:	ebfaf5c0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4b3c78:	ebfaf5c0 	bl	371380 <__assert2@plt>
   4b3c7c:	e5943024 	ldr	r3, [r4, #36]
   4b3c80:	eaffff92 	b	4b3ad0 <_ZN6Player13switchContextENS_8eContextEb+0x190>
   4b3c84:	e59f008c 	ldr	r0, [pc, #140]	; 4b3d18 <_ZN6Player13switchContextENS_8eContextEb+0x3d8>
@@ -230,7 +230,7 @@
   4b3c94:	e08f0000 	add	r0, pc, r0
   4b3c98:	e08f2002 	add	r2, pc, r2
   4b3c9c:	e08f3003 	add	r3, pc, r3
-  4b3ca0:	ebfaf5b6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4b3ca0:	ebfaf5b6 	bl	371380 <__assert2@plt>
   4b3ca4:	e5943024 	ldr	r3, [r4, #36]
   4b3ca8:	eaffff90 	b	4b3af0 <_ZN6Player13switchContextENS_8eContextEb+0x1b0>
   4b3cac:	e59f1070 	ldr	r1, [pc, #112]	; 4b3d24 <_ZN6Player13switchContextENS_8eContextEb+0x3e4>
@@ -250,7 +250,7 @@
   4b3ce4:	e08f0000 	add	r0, pc, r0
   4b3ce8:	e08f2002 	add	r2, pc, r2
   4b3cec:	e08f3003 	add	r3, pc, r3
-  4b3cf0:	ebfaf5a2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4b3cf0:	ebfaf5a2 	bl	371380 <__assert2@plt>
   4b3cf4:	e5943024 	ldr	r3, [r4, #36]
   4b3cf8:	eaffff3f 	b	4b39fc <_ZN6Player13switchContextENS_8eContextEb+0xbc>
   4b3cfc:	00000000 	.word	0x00000000

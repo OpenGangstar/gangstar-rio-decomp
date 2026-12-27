@@ -195,7 +195,7 @@
   4fb834:	eeb47a47 	fcmps	s14, s14
   4fb838:	eef1fa10 	fmstat
   4fb83c:	0a000001 	beq	4fb848 <_ZN9EngineCar11SetPositionEf+0x2dc>
-  4fb840:	ebf9d3f8 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fb840:	ebf9d3f8 	bl	370828 <sqrtf@plt>
   4fb844:	ee070a10 	fmsr	s14, r0
   4fb848:	eecc7a87 	fdivs	s15, s25, s14
   4fb84c:	ed9d7a0f 	flds	s14, [sp, #60]
@@ -228,7 +228,7 @@
   4fb8b8:	ed8d7a0e 	fsts	s14, [sp, #56]
   4fb8bc:	eaffff7c 	b	4fb6b4 <_ZN9EngineCar11SetPositionEf+0x148>
   4fb8c0:	ee170a90 	fmrs	r0, s15
-  4fb8c4:	ebf9d3d7 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fb8c4:	ebf9d3d7 	bl	370828 <sqrtf@plt>
   4fb8c8:	ee070a10 	fmsr	s14, r0
   4fb8cc:	eaffffef 	b	4fb890 <_ZN9EngineCar11SetPositionEf+0x324>
   4fb8d0:	00000000 	.word	0x00000000

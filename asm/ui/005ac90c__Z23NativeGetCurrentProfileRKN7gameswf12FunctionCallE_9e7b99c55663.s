@@ -71,7 +71,7 @@
   5ac9e4:	e2844001 	add	r4, r4, #1	; 0x1
   5ac9e8:	e1a00001 	mov	r0, r1
   5ac9ec:	e58d1000 	str	r1, [sp]
-  5ac9f0:	ebf70edb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5ac9f0:	ebf70edb 	bl	370564 <strlen@plt>
   5ac9f4:	e59d1000 	ldr	r1, [sp]
   5ac9f8:	e1a02000 	mov	r2, r0
   5ac9fc:	e1a00005 	mov	r0, r5

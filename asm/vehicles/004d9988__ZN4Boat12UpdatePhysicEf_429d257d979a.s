@@ -155,7 +155,7 @@
   4d9bb0:	e1a00007 	mov	r0, r7
   4d9bb4:	e3a010a6 	mov	r1, #166	; 0xa6
   4d9bb8:	e1a02008 	mov	r2, r8
-  4d9bbc:	ebfa5def 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d9bbc:	ebfa5def 	bl	371380 <__assert2@plt>
   4d9bc0:	e5943024 	ldr	r3, [r4, #36]
   4d9bc4:	eaffffcc 	b	4d9afc <_ZN4Boat12UpdatePhysicEf+0x174>
   4d9bc8:	3c23d70a 	.word	0x3c23d70a
@@ -232,18 +232,18 @@
   4d9ce4:	ed949a66 	flds	s18, [r4, #408]
   4d9ce8:	ee298a27 	fmuls	s16, s18, s15
   4d9cec:	ee180a10 	fmrs	r0, s16
-  4d9cf0:	ebfa5c67 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d9cf0:	ebfa5c67 	bl	370e94 <cosf@plt>
   4d9cf4:	ee0a0a10 	fmsr	s20, r0
   4d9cf8:	ee180a10 	fmrs	r0, s16
-  4d9cfc:	ebfa5d51 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d9cfc:	ebfa5d51 	bl	371248 <sinf@plt>
   4d9d00:	ed5f7a48 	flds	s15, [pc, #-288]
   4d9d04:	ee298a27 	fmuls	s16, s18, s15
   4d9d08:	ee080a90 	fmsr	s17, r0
   4d9d0c:	ee180a10 	fmrs	r0, s16
-  4d9d10:	ebfa5c5f 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d9d10:	ebfa5c5f 	bl	370e94 <cosf@plt>
   4d9d14:	ee090a10 	fmsr	s18, r0
   4d9d18:	ee180a10 	fmrs	r0, s16
-  4d9d1c:	ebfa5d49 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d9d1c:	ebfa5d49 	bl	371248 <sinf@plt>
   4d9d20:	ee050a90 	fmsr	s11, r0
   4d9d24:	e5943184 	ldr	r3, [r4, #388]
   4d9d28:	edd37a07 	flds	s15, [r3, #28]
@@ -630,18 +630,18 @@
   4da31c:	eaffff0e 	b	4d9f5c <_ZN4Boat12UpdatePhysicEf+0x5d4>
   4da320:	ed948a66 	flds	s16, [r4, #408]
   4da324:	ee180a10 	fmrs	r0, s16
-  4da328:	ebfa5ad9 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4da328:	ebfa5ad9 	bl	370e94 <cosf@plt>
   4da32c:	ee0a0a10 	fmsr	s20, r0
   4da330:	ee180a10 	fmrs	r0, s16
-  4da334:	ebfa5bc3 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4da334:	ebfa5bc3 	bl	371248 <sinf@plt>
   4da338:	eddf7a0e 	flds	s15, [pc, #56]
   4da33c:	ee288a27 	fmuls	s16, s16, s15
   4da340:	ee080a90 	fmsr	s17, r0
   4da344:	ee180a10 	fmrs	r0, s16
-  4da348:	ebfa5ad1 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4da348:	ebfa5ad1 	bl	370e94 <cosf@plt>
   4da34c:	ee090a10 	fmsr	s18, r0
   4da350:	ee180a10 	fmrs	r0, s16
-  4da354:	ebfa5bbb 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4da354:	ebfa5bbb 	bl	371248 <sinf@plt>
   4da358:	e59457d0 	ldr	r5, [r4, #2000]
   4da35c:	ee050a90 	fmsr	s11, r0
   4da360:	eafffe6f 	b	4d9d24 <_ZN4Boat12UpdatePhysicEf+0x39c>
@@ -1351,7 +1351,7 @@
   4dae60:	4ef07a47 	fcpysmi	s15, s14
   4dae64:	eeb75ae7 	fcvtds	d5, s15
   4dae68:	ec510b15 	vmov	r0, r1, d5
-  4dae6c:	ebfa5838 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4dae6c:	ebfa5838 	bl	370f54 <acos@plt>
   4dae70:	edd46ac0 	flds	s13, [r4, #768]
   4dae74:	eddf7a52 	flds	s15, [pc, #328]
   4dae78:	ee667aa7 	fmuls	s15, s13, s15
@@ -1739,7 +1739,7 @@
   4db470:	e3a0220a 	mov	r2, #-1610612736	; 0xa0000000
   4db474:	e3433ff9 	movt	r3, #16377	; 0x3ff9
   4db478:	ec510b15 	vmov	r0, r1, d5
-  4db47c:	ebfa5717 	bl	3710e0 <_ZN3glf11GlobalsBaseD1Ev-0x468>
+  4db47c:	ebfa5717 	bl	3710e0 <pow@plt>
   4db480:	ec410b16 	vmov	d6, r0, r1
   4db484:	eeb75bc6 	fcvtsd	s10, d6
   4db488:	eafffc08 	b	4da4b0 <_ZN4Boat12UpdatePhysicEf+0xb28>

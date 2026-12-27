@@ -74,7 +74,7 @@
   3ea4e0:	e1540007 	cmp	r4, r7
   3ea4e4:	31a02004 	movcc	r2, r4
   3ea4e8:	21a02007 	movcs	r2, r7
-  3ea4ec:	ebfe1a08 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3ea4ec:	ebfe1a08 	bl	370d14 <memcmp@plt>
   3ea4f0:	e3a03001 	mov	r3, #1	; 0x1
   3ea4f4:	e3500000 	cmp	r0, #0	; 0x0
   3ea4f8:	00640007 	rsbeq	r0, r4, r7
@@ -135,7 +135,7 @@
   3ea5d4:	e08fa00a 	add	sl, pc, sl
   3ea5d8:	e1a02008 	mov	r2, r8
   3ea5dc:	e1a0300a 	mov	r3, sl
-  3ea5e0:	ebfe1b66 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ea5e0:	ebfe1b66 	bl	371380 <__assert2@plt>
   3ea5e4:	e59d2000 	ldr	r2, [sp]
   3ea5e8:	e5926000 	ldr	r6, [r2]
   3ea5ec:	e3560000 	cmp	r6, #0	; 0x0
@@ -145,7 +145,7 @@
   3ea5fc:	e1a0300a 	mov	r3, sl
   3ea600:	e1a02008 	mov	r2, r8
   3ea604:	e3a010a6 	mov	r1, #166	; 0xa6
-  3ea608:	ebfe1b5c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ea608:	ebfe1b5c 	bl	371380 <__assert2@plt>
   3ea60c:	e59d3000 	ldr	r3, [sp]
   3ea610:	e5936000 	ldr	r6, [r3]
   3ea614:	e5960004 	ldr	r0, [r6, #4]
@@ -158,7 +158,7 @@
   3ea630:	e08f0000 	add	r0, pc, r0
   3ea634:	e08f2002 	add	r2, pc, r2
   3ea638:	e08f3003 	add	r3, pc, r3
-  3ea63c:	ebfe1b4f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ea63c:	ebfe1b4f 	bl	371380 <__assert2@plt>
   3ea640:	e5960004 	ldr	r0, [r6, #4]
   3ea644:	eaffff7b 	b	3ea438 <_ZN20OnBatchEventCallbackclEjRKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x3c>
   3ea648:	e59f3198 	ldr	r3, [pc, #408]	; 3ea7e8 <_ZN20OnBatchEventCallbackclEjRKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x3ec>
@@ -178,7 +178,7 @@
   3ea680:	e1540006 	cmp	r4, r6
   3ea684:	31a02004 	movcc	r2, r4
   3ea688:	21a02006 	movcs	r2, r6
-  3ea68c:	ebfe19a0 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3ea68c:	ebfe19a0 	bl	370d14 <memcmp@plt>
   3ea690:	e2851010 	add	r1, r5, #16	; 0x10
   3ea694:	e2503000 	subs	r3, r0, #0	; 0x0
   3ea698:	e1a00009 	mov	r0, r9

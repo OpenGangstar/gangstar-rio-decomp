@@ -31,7 +31,7 @@
   44690c:	e08f0000 	add	r0, pc, r0
   446910:	e08f2002 	add	r2, pc, r2
   446914:	e08f3003 	add	r3, pc, r3
-  446918:	ebfcaa98 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  446918:	ebfcaa98 	bl	371380 <__assert2@plt>
   44691c:	e1a00004 	mov	r0, r4
   446920:	e5951160 	ldr	r1, [r5, #352]
   446924:	eb0947ed 	bl	6988e0 <_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv>

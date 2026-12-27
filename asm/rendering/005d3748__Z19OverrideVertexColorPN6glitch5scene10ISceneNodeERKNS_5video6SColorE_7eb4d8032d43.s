@@ -190,7 +190,7 @@
   5d39fc:	e08f0000 	add	r0, pc, r0
   5d3a00:	e08f2002 	add	r2, pc, r2
   5d3a04:	e08f3003 	add	r3, pc, r3
-  5d3a08:	ebf6765c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d3a08:	ebf6765c 	bl	371380 <__assert2@plt>
   5d3a0c:	e59d3000 	ldr	r3, [sp]
   5d3a10:	eaffffbe 	b	5d3910 <_Z19OverrideVertexColorPN6glitch5scene10ISceneNodeERKNS_5video6SColorE+0x1c8>
   5d3a14:	00756398 	.word	0x00756398

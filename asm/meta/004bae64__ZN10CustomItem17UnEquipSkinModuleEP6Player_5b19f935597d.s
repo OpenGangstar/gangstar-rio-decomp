@@ -34,7 +34,7 @@
   4baea8:	e3a01000 	mov	r1, #0	; 0x0
   4baeac:	e58de04c 	str	lr, [sp, #76]
   4baeb0:	e79c5003 	ldr	r5, [ip, r3]
-  4baeb4:	ebfad72d 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4baeb4:	ebfad72d 	bl	370b70 <memset@plt>
   4baeb8:	e59d3000 	ldr	r3, [sp]
   4baebc:	e5958054 	ldr	r8, [r5, #84]
   4baec0:	e593603c 	ldr	r6, [r3, #60]
@@ -45,7 +45,7 @@
   4baed4:	e15a0007 	cmp	sl, r7
   4baed8:	31a0200a 	movcc	r2, sl
   4baedc:	21a02007 	movcs	r2, r7
-  4baee0:	ebfad78b 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4baee0:	ebfad78b 	bl	370d14 <memcmp@plt>
   4baee4:	e3500000 	cmp	r0, #0	; 0x0
   4baee8:	1a000001 	bne	4baef4 <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0x90>
   4baeec:	e157000a 	cmp	r7, sl
@@ -57,7 +57,7 @@
   4baf04:	e15a0007 	cmp	sl, r7
   4baf08:	31a0200a 	movcc	r2, sl
   4baf0c:	21a02007 	movcs	r2, r7
-  4baf10:	ebfad77f 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4baf10:	ebfad77f 	bl	370d14 <memcmp@plt>
   4baf14:	e3500000 	cmp	r0, #0	; 0x0
   4baf18:	1a000001 	bne	4baf24 <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0xc0>
   4baf1c:	e157000a 	cmp	r7, sl
@@ -71,7 +71,7 @@
   4baf3c:	e1560008 	cmp	r6, r8
   4baf40:	31a02006 	movcc	r2, r6
   4baf44:	21a02008 	movcs	r2, r8
-  4baf48:	ebfad771 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4baf48:	ebfad771 	bl	370d14 <memcmp@plt>
   4baf4c:	e3500000 	cmp	r0, #0	; 0x0
   4baf50:	1a000001 	bne	4baf5c <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0xf8>
   4baf54:	e1580006 	cmp	r8, r6
@@ -108,7 +108,7 @@
   4bafd0:	e1a00009 	mov	r0, r9
   4bafd4:	e08f1001 	add	r1, pc, r1
   4bafd8:	e08f3003 	add	r3, pc, r3
-  4bafdc:	ebfad88a 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4bafdc:	ebfad88a 	bl	37120c <sprintf@plt>
   4bafe0:	e59d3000 	ldr	r3, [sp]
   4bafe4:	e593503c 	ldr	r5, [r3, #60]
   4bafe8:	eaffffdb 	b	4baf5c <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0xf8>
@@ -118,7 +118,7 @@
   4baff8:	e1a00009 	mov	r0, r9
   4baffc:	e08f1001 	add	r1, pc, r1
   4bb000:	e08f3003 	add	r3, pc, r3
-  4bb004:	ebfad880 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4bb004:	ebfad880 	bl	37120c <sprintf@plt>
   4bb008:	e59d3000 	ldr	r3, [sp]
   4bb00c:	e593603c 	ldr	r6, [r3, #60]
   4bb010:	eaffffc3 	b	4baf24 <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0xc0>
@@ -128,12 +128,12 @@
   4bb020:	e1a00009 	mov	r0, r9
   4bb024:	e08f1001 	add	r1, pc, r1
   4bb028:	e08f3003 	add	r3, pc, r3
-  4bb02c:	ebfad876 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4bb02c:	ebfad876 	bl	37120c <sprintf@plt>
   4bb030:	e59d3000 	ldr	r3, [sp]
   4bb034:	e593603c 	ldr	r6, [r3, #60]
   4bb038:	e516700c 	ldr	r7, [r6, #-12]
   4bb03c:	eaffffac 	b	4baef4 <_ZN10CustomItem17UnEquipSkinModuleEP6Player+0x90>
-  4bb040:	ebfad679 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4bb040:	ebfad679 	bl	370a2c <__stack_chk_fail@plt>
   4bb044:	009ca62c 	.word	0x009ca62c
   4bb048:	000047e0 	.word	0x000047e0
   4bb04c:	00004038 	.word	0x00004038

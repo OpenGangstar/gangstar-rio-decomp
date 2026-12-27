@@ -85,20 +85,20 @@
   47be3c:	ebfc414f 	bl	38c380 <_Z10CustomFreePvi>
   47be40:	eaffffe2 	b	47bdd0 <_ZN11SideMission18disableCheckpointsERSt6vectorIP10Checkpoint13GameAllocatorIS2_EE+0xa4>
   47be44:	e1a00009 	mov	r0, r9
-  47be48:	ebfbd41a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  47be48:	ebfbd41a 	bl	370eb8 <__cxa_guard_acquire@plt>
   47be4c:	e3500000 	cmp	r0, #0	; 0x0
   47be50:	0affffd4 	beq	47bda8 <_ZN11SideMission18disableCheckpointsERSt6vectorIP10Checkpoint13GameAllocatorIS2_EE+0x7c>
   47be54:	e794b005 	ldr	fp, [r4, r5]
   47be58:	e1a0000b 	mov	r0, fp
   47be5c:	eb04f879 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   47be60:	e1a00009 	mov	r0, r9
-  47be64:	ebfbd4c1 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  47be64:	ebfbd4c1 	bl	371170 <__cxa_guard_release@plt>
   47be68:	e59d3008 	ldr	r3, [sp, #8]
   47be6c:	e1a0000b 	mov	r0, fp
   47be70:	e7941003 	ldr	r1, [r4, r3]
   47be74:	e59d300c 	ldr	r3, [sp, #12]
   47be78:	e7942003 	ldr	r2, [r4, r3]
-  47be7c:	ebfbd2e7 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  47be7c:	ebfbd2e7 	bl	370a20 <__aeabi_atexit@plt>
   47be80:	eaffffc8 	b	47bda8 <_ZN11SideMission18disableCheckpointsERSt6vectorIP10Checkpoint13GameAllocatorIS2_EE+0x7c>
   47be84:	00a09758 	.word	0x00a09758
   47be88:	00003600 	.word	0x00003600

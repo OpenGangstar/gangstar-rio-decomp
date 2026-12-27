@@ -161,7 +161,7 @@
   4cd7e0:	e08f0000 	add	r0, pc, r0
   4cd7e4:	e08f2002 	add	r2, pc, r2
   4cd7e8:	e08f3003 	add	r3, pc, r3
-  4cd7ec:	ebfa8ee3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cd7ec:	ebfa8ee3 	bl	371380 <__assert2@plt>
   4cd7f0:	e5943000 	ldr	r3, [r4]
   4cd7f4:	eaffffde 	b	4cd774 <_ZN17CharacterAnimator16setMainAnimationERKN16AnimationManager4ClipEi+0x1d4>
   4cd7f8:	e59f002c 	ldr	r0, [pc, #44]	; 4cd82c <_ZN17CharacterAnimator16setMainAnimationERKN16AnimationManager4ClipEi+0x28c>
@@ -171,7 +171,7 @@
   4cd808:	e08f0000 	add	r0, pc, r0
   4cd80c:	e08f2002 	add	r2, pc, r2
   4cd810:	e08f3003 	add	r3, pc, r3
-  4cd814:	ebfa8ed9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cd814:	ebfa8ed9 	bl	371380 <__assert2@plt>
   4cd818:	e5943000 	ldr	r3, [r4]
   4cd81c:	eaffffc4 	b	4cd734 <_ZN17CharacterAnimator16setMainAnimationERKN16AnimationManager4ClipEi+0x194>
   4cd820:	0085c5b4 	.word	0x0085c5b4

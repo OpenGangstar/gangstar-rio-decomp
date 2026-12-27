@@ -779,7 +779,7 @@
   4df67c:	e58d9510 	str	r9, [sp, #1296]
   4df680:	e3e0b000 	mvn	fp, #0	; 0x0
   4df684:	e58dc444 	str	ip, [sp, #1092]
-  4df688:	ebfa4649 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4df688:	ebfa4649 	bl	370fb4 <memcpy@plt>
   4df68c:	e30fce68 	movw	ip, #65128	; 0xfe68
   4df690:	e30fee66 	movw	lr, #65126	; 0xfe66
   4df694:	e34fcfff 	movt	ip, #65535	; 0xffff
@@ -826,7 +826,7 @@
   4df738:	e58d9500 	str	r9, [sp, #1280]
   4df73c:	e58d9504 	str	r9, [sp, #1284]
   4df740:	e58d9424 	str	r9, [sp, #1060]
-  4df744:	ebfa461a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4df744:	ebfa461a 	bl	370fb4 <memcpy@plt>
   4df748:	eddf7af8 	flds	s15, [pc, #992]
   4df74c:	ee7ffaa7 	fadds	s31, s31, s15
   4df750:	e30fee46 	movw	lr, #65094	; 0xfe46
@@ -1141,7 +1141,7 @@
   4dfc24:	e08f0000 	add	r0, pc, r0
   4dfc28:	e08f2002 	add	r2, pc, r2
   4dfc2c:	e08f3003 	add	r3, pc, r3
-  4dfc30:	ebfa45d2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dfc30:	ebfa45d2 	bl	371380 <__assert2@plt>
   4dfc34:	e5943024 	ldr	r3, [r4, #36]
   4dfc38:	eaffff2d 	b	4df8f4 <_ZN3Car10CreateBodyEv+0xe60>
   4dfc3c:	e51f00f0 	ldr	r0, [pc, #-240]	; 4dfb54 <_ZN3Car10CreateBodyEv+0x10c0>
@@ -1151,7 +1151,7 @@
   4dfc4c:	e08f0000 	add	r0, pc, r0
   4dfc50:	e08f2002 	add	r2, pc, r2
   4dfc54:	e08f3003 	add	r3, pc, r3
-  4dfc58:	ebfa45c8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dfc58:	ebfa45c8 	bl	371380 <__assert2@plt>
   4dfc5c:	e5940024 	ldr	r0, [r4, #36]
   4dfc60:	eafffbca 	b	4deb90 <_ZN3Car10CreateBodyEv+0xfc>
   4dfc64:	e51f010c 	ldr	r0, [pc, #-268]	; 4dfb60 <_ZN3Car10CreateBodyEv+0x10cc>
@@ -1161,7 +1161,7 @@
   4dfc74:	e08f0000 	add	r0, pc, r0
   4dfc78:	e08f2002 	add	r2, pc, r2
   4dfc7c:	e08f3003 	add	r3, pc, r3
-  4dfc80:	ebfa45be 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dfc80:	ebfa45be 	bl	371380 <__assert2@plt>
   4dfc84:	e5940024 	ldr	r0, [r4, #36]
   4dfc88:	eafffba3 	b	4deb1c <_ZN3Car10CreateBodyEv+0x88>
   4dfc8c:	e51f0128 	ldr	r0, [pc, #-296]	; 4dfb6c <_ZN3Car10CreateBodyEv+0x10d8>
@@ -1171,6 +1171,6 @@
   4dfc9c:	e08f0000 	add	r0, pc, r0
   4dfca0:	e08f2002 	add	r2, pc, r2
   4dfca4:	e08f3003 	add	r3, pc, r3
-  4dfca8:	ebfa45b4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dfca8:	ebfa45b4 	bl	371380 <__assert2@plt>
   4dfcac:	e5940024 	ldr	r0, [r4, #36]
   4dfcb0:	eafffba6 	b	4deb50 <_ZN3Car10CreateBodyEv+0xbc>

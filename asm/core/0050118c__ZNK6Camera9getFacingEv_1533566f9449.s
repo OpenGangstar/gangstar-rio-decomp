@@ -67,6 +67,6 @@
   501254:	edc47a01 	fsts	s15, [r4, #4]
   501258:	eaffffec 	b	501210 <_ZNK6Camera9getFacingEv+0x84>
   50125c:	ee170a90 	fmrs	r0, s15
-  501260:	ebf9bd70 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  501260:	ebf9bd70 	bl	370828 <sqrtf@plt>
   501264:	ee070a10 	fmsr	s14, r0
   501268:	eaffffef 	b	50122c <_ZNK6Camera9getFacingEv+0xa0>

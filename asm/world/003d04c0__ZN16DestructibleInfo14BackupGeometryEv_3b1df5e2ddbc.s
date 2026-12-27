@@ -479,7 +479,7 @@
   3d0bf8:	e59d0030 	ldr	r0, [sp, #48]
   3d0bfc:	e08f2002 	add	r2, pc, r2
   3d0c00:	e08f3003 	add	r3, pc, r3
-  3d0c04:	ebfe81dd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0c04:	ebfe81dd 	bl	371380 <__assert2@plt>
   3d0c08:	eafffe9f 	b	3d068c <_ZN16DestructibleInfo14BackupGeometryEv+0x1cc>
   3d0c0c:	e59c3000 	ldr	r3, [ip]
   3d0c10:	e1a0000c 	mov	r0, ip
@@ -508,7 +508,7 @@
   3d0c6c:	e08f2002 	add	r2, pc, r2
   3d0c70:	e58dc004 	str	ip, [sp, #4]
   3d0c74:	e08f3003 	add	r3, pc, r3
-  3d0c78:	ebfe81c0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0c78:	ebfe81c0 	bl	371380 <__assert2@plt>
   3d0c7c:	e59dc004 	ldr	ip, [sp, #4]
   3d0c80:	eaffff9b 	b	3d0af4 <_ZN16DestructibleInfo14BackupGeometryEv+0x634>
   3d0c84:	e59d0040 	ldr	r0, [sp, #64]
@@ -516,7 +516,7 @@
   3d0c8c:	e59d2044 	ldr	r2, [sp, #68]
   3d0c90:	e59d303c 	ldr	r3, [sp, #60]
   3d0c94:	e58dc004 	str	ip, [sp, #4]
-  3d0c98:	ebfe81b8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0c98:	ebfe81b8 	bl	371380 <__assert2@plt>
   3d0c9c:	e59dc004 	ldr	ip, [sp, #4]
   3d0ca0:	eaffff0d 	b	3d08dc <_ZN16DestructibleInfo14BackupGeometryEv+0x41c>
   3d0ca4:	e59d0034 	ldr	r0, [sp, #52]
@@ -585,7 +585,7 @@
   3d0da0:	e08f0000 	add	r0, pc, r0
   3d0da4:	e08f2002 	add	r2, pc, r2
   3d0da8:	e08f3003 	add	r3, pc, r3
-  3d0dac:	ebfe8173 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0dac:	ebfe8173 	bl	371380 <__assert2@plt>
   3d0db0:	eafffea6 	b	3d0850 <_ZN16DestructibleInfo14BackupGeometryEv+0x390>
   3d0db4:	e59f00ac 	ldr	r0, [pc, #172]	; 3d0e68 <_ZN16DestructibleInfo14BackupGeometryEv+0x9a8>
   3d0db8:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -594,7 +594,7 @@
   3d0dc4:	e08f0000 	add	r0, pc, r0
   3d0dc8:	e08f2002 	add	r2, pc, r2
   3d0dcc:	e08f3003 	add	r3, pc, r3
-  3d0dd0:	ebfe816a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0dd0:	ebfe816a 	bl	371380 <__assert2@plt>
   3d0dd4:	e5963008 	ldr	r3, [r6, #8]
   3d0dd8:	eafffea3 	b	3d086c <_ZN16DestructibleInfo14BackupGeometryEv+0x3ac>
   3d0ddc:	e59f0090 	ldr	r0, [pc, #144]	; 3d0e74 <_ZN16DestructibleInfo14BackupGeometryEv+0x9b4>
@@ -604,7 +604,7 @@
   3d0dec:	e08f0000 	add	r0, pc, r0
   3d0df0:	e08f2002 	add	r2, pc, r2
   3d0df4:	e08f3003 	add	r3, pc, r3
-  3d0df8:	ebfe8160 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0df8:	ebfe8160 	bl	371380 <__assert2@plt>
   3d0dfc:	e5976018 	ldr	r6, [r7, #24]
   3d0e00:	eafffe96 	b	3d0860 <_ZN16DestructibleInfo14BackupGeometryEv+0x3a0>
   3d0e04:	e59f0074 	ldr	r0, [pc, #116]	; 3d0e80 <_ZN16DestructibleInfo14BackupGeometryEv+0x9c0>
@@ -614,7 +614,7 @@
   3d0e14:	e08f0000 	add	r0, pc, r0
   3d0e18:	e08f2002 	add	r2, pc, r2
   3d0e1c:	e08f3003 	add	r3, pc, r3
-  3d0e20:	ebfe8156 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d0e20:	ebfe8156 	bl	371380 <__assert2@plt>
   3d0e24:	eafffe76 	b	3d0804 <_ZN16DestructibleInfo14BackupGeometryEv+0x344>
   3d0e28:	e59f005c 	ldr	r0, [pc, #92]	; 3d0e8c <_ZN16DestructibleInfo14BackupGeometryEv+0x9cc>
   3d0e2c:	e08f0000 	add	r0, pc, r0

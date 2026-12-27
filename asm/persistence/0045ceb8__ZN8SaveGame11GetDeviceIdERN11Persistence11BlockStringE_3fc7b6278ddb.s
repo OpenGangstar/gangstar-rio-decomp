@@ -162,7 +162,7 @@
   45d0fc:	e08f1001 	add	r1, pc, r1
   45d100:	ebfe63dc 	bl	3f6078 <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEaSEPKc>
   45d104:	eaffffcb 	b	45d038 <_ZN8SaveGame11GetDeviceIdERN11Persistence11BlockStringE+0x180>
-  45d108:	ebfc4e47 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45d108:	ebfc4e47 	bl	370a2c <__stack_chk_fail@plt>
   45d10c:	00a285dc 	.word	0x00a285dc
   45d110:	00004038 	.word	0x00004038
   45d114:	00003e40 	.word	0x00003e40

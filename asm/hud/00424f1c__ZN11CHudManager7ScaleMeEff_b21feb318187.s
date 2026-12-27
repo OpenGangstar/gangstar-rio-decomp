@@ -25,11 +25,11 @@
   424f3c:	e580202c 	str	r2, [r0, #44]
   424f40:	e1a02007 	mov	r2, r7
   424f44:	e1a00006 	mov	r0, r6
-  424f48:	ebfd2f08 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  424f48:	ebfd2f08 	bl	370b70 <memset@plt>
   424f4c:	e1a02007 	mov	r2, r7
   424f50:	e1a01005 	mov	r1, r5
   424f54:	e1a00006 	mov	r0, r6
-  424f58:	ebfd2f04 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  424f58:	ebfd2f04 	bl	370b70 <memset@plt>
   424f5c:	eef77a00 	fconsts	s15, #112
   424f60:	e59f3034 	ldr	r3, [pc, #52]	; 424f9c <_ZN11CHudManager7ScaleMeEff+0x80>
   424f64:	e1a01006 	mov	r1, r6
@@ -43,7 +43,7 @@
   424f84:	edcd7a01 	fsts	s15, [sp, #4]
   424f88:	edd47a0b 	flds	s15, [r4, #44]
   424f8c:	edcd7a06 	fsts	s15, [sp, #24]
-  424f90:	ebfd3007 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  424f90:	ebfd3007 	bl	370fb4 <memcpy@plt>
   424f94:	e28dd04c 	add	sp, sp, #76	; 0x4c
   424f98:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
   424f9c:	00a61ab8 	.word	0x00a61ab8

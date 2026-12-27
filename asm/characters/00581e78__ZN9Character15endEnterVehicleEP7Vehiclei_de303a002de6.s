@@ -73,7 +73,7 @@
   581f58:	ecbd8b04 	vldmia	sp!, {d8-d9}
   581f5c:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
   581f60:	e1a00006 	mov	r0, r6
-  581f64:	ebf7bbd3 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  581f64:	ebf7bbd3 	bl	370eb8 <__cxa_guard_acquire@plt>
   581f68:	e3500000 	cmp	r0, #0	; 0x0
   581f6c:	0affffee 	beq	581f2c <_ZN9Character15endEnterVehicleEP7Vehiclei+0xb4>
   581f70:	e59f5194 	ldr	r5, [pc, #404]	; 58210c <_ZN9Character15endEnterVehicleEP7Vehiclei+0x294>
@@ -81,13 +81,13 @@
   581f78:	e1a00007 	mov	r0, r7
   581f7c:	ebff3c97 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   581f80:	e1a00006 	mov	r0, r6
-  581f84:	ebf7bc79 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  581f84:	ebf7bc79 	bl	371170 <__cxa_guard_release@plt>
   581f88:	e59f3184 	ldr	r3, [pc, #388]	; 582114 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x29c>
   581f8c:	e1a00007 	mov	r0, r7
   581f90:	e7941003 	ldr	r1, [r4, r3]
   581f94:	e59f317c 	ldr	r3, [pc, #380]	; 582118 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2a0>
   581f98:	e7942003 	ldr	r2, [r4, r3]
-  581f9c:	ebf7ba9f 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  581f9c:	ebf7ba9f 	bl	370a20 <__aeabi_atexit@plt>
   581fa0:	eaffffe2 	b	581f30 <_ZN9Character15endEnterVehicleEP7Vehiclei+0xb8>
   581fa4:	e59538a8 	ldr	r3, [r5, #2216]
   581fa8:	e3530000 	cmp	r3, #0	; 0x0
@@ -141,7 +141,7 @@
   582068:	eb00ec84 	bl	5bd280 <_ZN16InGameTextLayout10setCarNameEi>
   58206c:	eaffffb8 	b	581f54 <_ZN9Character15endEnterVehicleEP7Vehiclei+0xdc>
   582070:	e1a00008 	mov	r0, r8
-  582074:	ebf7bb8f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  582074:	ebf7bb8f 	bl	370eb8 <__cxa_guard_acquire@plt>
   582078:	e3500000 	cmp	r0, #0	; 0x0
   58207c:	0affffef 	beq	582040 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x1c8>
   582080:	e59f609c 	ldr	r6, [pc, #156]	; 582124 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2ac>
@@ -149,29 +149,29 @@
   582088:	e1a0000a 	mov	r0, sl
   58208c:	eb00dfed 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   582090:	e1a00008 	mov	r0, r8
-  582094:	ebf7bc35 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  582094:	ebf7bc35 	bl	371170 <__cxa_guard_release@plt>
   582098:	e59f3088 	ldr	r3, [pc, #136]	; 582128 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2b0>
   58209c:	e1a0000a 	mov	r0, sl
   5820a0:	e7941003 	ldr	r1, [r4, r3]
   5820a4:	e59f306c 	ldr	r3, [pc, #108]	; 582118 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2a0>
   5820a8:	e7942003 	ldr	r2, [r4, r3]
-  5820ac:	ebf7ba5b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5820ac:	ebf7ba5b 	bl	370a20 <__aeabi_atexit@plt>
   5820b0:	eaffffe3 	b	582044 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x1cc>
   5820b4:	e1a00005 	mov	r0, r5
-  5820b8:	ebf7bb7e 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5820b8:	ebf7bb7e 	bl	370eb8 <__cxa_guard_acquire@plt>
   5820bc:	e3500000 	cmp	r0, #0	; 0x0
   5820c0:	05960004 	ldreq	r0, [r6, #4]
   5820c4:	0affffe6 	beq	582064 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x1ec>
   5820c8:	e1a00006 	mov	r0, r6
   5820cc:	eb00dfdd 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   5820d0:	e1a00005 	mov	r0, r5
-  5820d4:	ebf7bc25 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5820d4:	ebf7bc25 	bl	371170 <__cxa_guard_release@plt>
   5820d8:	e59f3048 	ldr	r3, [pc, #72]	; 582128 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2b0>
   5820dc:	e1a00006 	mov	r0, r6
   5820e0:	e7941003 	ldr	r1, [r4, r3]
   5820e4:	e59f302c 	ldr	r3, [pc, #44]	; 582118 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x2a0>
   5820e8:	e7942003 	ldr	r2, [r4, r3]
-  5820ec:	ebf7ba4b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5820ec:	ebf7ba4b 	bl	370a20 <__aeabi_atexit@plt>
   5820f0:	e5960004 	ldr	r0, [r6, #4]
   5820f4:	eaffffda 	b	582064 <_ZN9Character15endEnterVehicleEP7Vehiclei+0x1ec>
   5820f8:	00000000 	.word	0x00000000

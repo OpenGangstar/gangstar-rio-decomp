@@ -24,7 +24,7 @@
   612514:	e5907030 	ldr	r7, [r0, #48]
   612518:	e1a04000 	mov	r4, r0
   61251c:	e1a00007 	mov	r0, r7
-  612520:	ebf57b75 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  612520:	ebf57b75 	bl	3712fc <strstr@plt>
   612524:	e2505000 	subs	r5, r0, #0	; 0x0
   612528:	0a00001b 	beq	61259c <_ZN14ScriptCommands14SystemOpenShop5setupEv+0xa4>
   61252c:	ebf5fa6a 	bl	390edc <_ZN12StateMachine11getInstanceEv>
@@ -58,7 +58,7 @@
   61259c:	e59f11a8 	ldr	r1, [pc, #424]	; 61274c <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x254>
   6125a0:	e1a00007 	mov	r0, r7
   6125a4:	e08f1001 	add	r1, pc, r1
-  6125a8:	ebf57b53 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  6125a8:	ebf57b53 	bl	3712fc <strstr@plt>
   6125ac:	e2506000 	subs	r6, r0, #0	; 0x0
   6125b0:	0a00001a 	beq	612620 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x128>
   6125b4:	ebf5fa48 	bl	390edc <_ZN12StateMachine11getInstanceEv>
@@ -91,7 +91,7 @@
   612620:	e59f112c 	ldr	r1, [pc, #300]	; 612754 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x25c>
   612624:	e1a00007 	mov	r0, r7
   612628:	e08f1001 	add	r1, pc, r1
-  61262c:	ebf57b32 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  61262c:	ebf57b32 	bl	3712fc <strstr@plt>
   612630:	e3500000 	cmp	r0, #0	; 0x0
   612634:	0a00000e 	beq	612674 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x17c>
   612638:	ebf5fa27 	bl	390edc <_ZN12StateMachine11getInstanceEv>
@@ -112,7 +112,7 @@
   612674:	e59f10dc 	ldr	r1, [pc, #220]	; 612758 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x260>
   612678:	e1a00007 	mov	r0, r7
   61267c:	e08f1001 	add	r1, pc, r1
-  612680:	ebf57b1d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  612680:	ebf57b1d 	bl	3712fc <strstr@plt>
   612684:	e3500000 	cmp	r0, #0	; 0x0
   612688:	0a00000e 	beq	6126c8 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x1d0>
   61268c:	ebf5fa12 	bl	390edc <_ZN12StateMachine11getInstanceEv>
@@ -133,7 +133,7 @@
   6126c8:	e59f108c 	ldr	r1, [pc, #140]	; 61275c <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x264>
   6126cc:	e1a00007 	mov	r0, r7
   6126d0:	e08f1001 	add	r1, pc, r1
-  6126d4:	ebf57b08 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  6126d4:	ebf57b08 	bl	3712fc <strstr@plt>
   6126d8:	e3500000 	cmp	r0, #0	; 0x0
   6126dc:	0affffac 	beq	612594 <_ZN14ScriptCommands14SystemOpenShop5setupEv+0x9c>
   6126e0:	ebf5f9fd 	bl	390edc <_ZN12StateMachine11getInstanceEv>

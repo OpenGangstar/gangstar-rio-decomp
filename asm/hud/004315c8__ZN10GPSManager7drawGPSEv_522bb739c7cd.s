@@ -55,13 +55,13 @@
   431660:	e79f1003 	ldr	r1, [pc, r3]
   431664:	e3a05000 	mov	r5, #0	; 0x0
   431668:	e5cd5044 	strb	r5, [sp, #68]
-  43166c:	ebfcfe50 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  43166c:	ebfcfe50 	bl	370fb4 <memcpy@plt>
   431670:	e5947028 	ldr	r7, [r4, #40]
   431674:	e1a00007 	mov	r0, r7
-  431678:	ebfcfe05 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  431678:	ebfcfe05 	bl	370e94 <cosf@plt>
   43167c:	ee080a10 	fmsr	s16, r0
   431680:	e1a00007 	mov	r0, r7
-  431684:	ebfcfeef 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  431684:	ebfcfeef 	bl	371248 <sinf@plt>
   431688:	ed944a05 	flds	s8, [r4, #20]
   43168c:	eef04a44 	fcpys	s9, s8
   431690:	ed945a04 	flds	s10, [r4, #16]
@@ -216,7 +216,7 @@
   4318e4:	e08f0000 	add	r0, pc, r0
   4318e8:	e08f2002 	add	r2, pc, r2
   4318ec:	e08f3003 	add	r3, pc, r3
-  4318f0:	ebfcfea2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4318f0:	ebfcfea2 	bl	371380 <__assert2@plt>
   4318f4:	e5953004 	ldr	r3, [r5, #4]
   4318f8:	eaffffcb 	b	43182c <_ZN10GPSManager7drawGPSEv+0x264>
   4318fc:	e59f0038 	ldr	r0, [pc, #56]	; 43193c <_ZN10GPSManager7drawGPSEv+0x374>
@@ -226,7 +226,7 @@
   43190c:	e08f0000 	add	r0, pc, r0
   431910:	e08f2002 	add	r2, pc, r2
   431914:	e08f3003 	add	r3, pc, r3
-  431918:	ebfcfe98 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  431918:	ebfcfe98 	bl	371380 <__assert2@plt>
   43191c:	e5953004 	ldr	r3, [r5, #4]
   431920:	eaffff9c 	b	431798 <_ZN10GPSManager7drawGPSEv+0x1d0>
   431924:	00a57618 	.word	0x00a57618

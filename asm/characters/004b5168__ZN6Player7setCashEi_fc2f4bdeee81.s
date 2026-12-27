@@ -44,7 +44,7 @@
   4b51d4:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   4b51d8:	eafea019 	b	45d244 <_ZN8Tracking13sampleAndSaveEv>
   4b51dc:	e1a00006 	mov	r0, r6
-  4b51e0:	ebfaef34 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4b51e0:	ebfaef34 	bl	370eb8 <__cxa_guard_acquire@plt>
   4b51e4:	e3500000 	cmp	r0, #0	; 0x0
   4b51e8:	0afffff7 	beq	4b51cc <_ZN6Player7setCashEi+0x64>
   4b51ec:	e59f5038 	ldr	r5, [pc, #56]	; 4b522c <_ZN6Player7setCashEi+0xc4>
@@ -52,13 +52,13 @@
   4b51f4:	e1a00007 	mov	r0, r7
   4b51f8:	ebfe9fe3 	bl	45d18c <_ZN8TrackingC1Ev>
   4b51fc:	e1a00006 	mov	r0, r6
-  4b5200:	ebfaefda 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4b5200:	ebfaefda 	bl	371170 <__cxa_guard_release@plt>
   4b5204:	e59f3024 	ldr	r3, [pc, #36]	; 4b5230 <_ZN6Player7setCashEi+0xc8>
   4b5208:	e1a00007 	mov	r0, r7
   4b520c:	e7941003 	ldr	r1, [r4, r3]
   4b5210:	e59f301c 	ldr	r3, [pc, #28]	; 4b5234 <_ZN6Player7setCashEi+0xcc>
   4b5214:	e7942003 	ldr	r2, [r4, r3]
-  4b5218:	ebfaee00 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4b5218:	ebfaee00 	bl	370a20 <__aeabi_atexit@plt>
   4b521c:	eaffffeb 	b	4b51d0 <_ZN6Player7setCashEi+0x68>
   4b5220:	009d0324 	.word	0x009d0324
   4b5224:	00003bb8 	.word	0x00003bb8

@@ -497,7 +497,7 @@
   3961b4:	e08f0000 	add	r0, pc, r0
   3961b8:	e08f2002 	add	r2, pc, r2
   3961bc:	e08f3003 	add	r3, pc, r3
-  3961c0:	ebff6c6e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3961c0:	ebff6c6e 	bl	371380 <__assert2@plt>
   3961c4:	e5163004 	ldr	r3, [r6, #-4]
   3961c8:	eafffe24 	b	395a60 <_ZN11Application16InitRenderTargetEv+0x2c>
   3961cc:	e59f0298 	ldr	r0, [pc, #664]	; 39646c <_ZN11Application16InitRenderTargetEv+0xa38>
@@ -507,7 +507,7 @@
   3961dc:	e08f0000 	add	r0, pc, r0
   3961e0:	e08f2002 	add	r2, pc, r2
   3961e4:	e08f3003 	add	r3, pc, r3
-  3961e8:	ebff6c64 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3961e8:	ebff6c64 	bl	371380 <__assert2@plt>
   3961ec:	e5970000 	ldr	r0, [r7]
   3961f0:	e3a01000 	mov	r1, #0	; 0x0
   3961f4:	eb0f221d 	bl	75ea70 <_ZN6glitch5video8ITexture12setMinFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -522,7 +522,7 @@
   396218:	e08f0000 	add	r0, pc, r0
   39621c:	e08f2002 	add	r2, pc, r2
   396220:	e08f3003 	add	r3, pc, r3
-  396224:	ebff6c55 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396224:	ebff6c55 	bl	371380 <__assert2@plt>
   396228:	e5970000 	ldr	r0, [r7]
   39622c:	e3a01000 	mov	r1, #0	; 0x0
   396230:	eb0f2220 	bl	75eab8 <_ZN6glitch5video8ITexture12setMagFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -537,7 +537,7 @@
   396254:	e08f0000 	add	r0, pc, r0
   396258:	e08f2002 	add	r2, pc, r2
   39625c:	e08f3003 	add	r3, pc, r3
-  396260:	ebff6c46 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396260:	ebff6c46 	bl	371380 <__assert2@plt>
   396264:	e597a000 	ldr	sl, [r7]
   396268:	eafffe50 	b	395bb0 <_ZN11Application16InitRenderTargetEv+0x17c>
   39626c:	e59f021c 	ldr	r0, [pc, #540]	; 396490 <_ZN11Application16InitRenderTargetEv+0xa5c>
@@ -547,7 +547,7 @@
   39627c:	e08f0000 	add	r0, pc, r0
   396280:	e08f2002 	add	r2, pc, r2
   396284:	e08f3003 	add	r3, pc, r3
-  396288:	ebff6c3c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396288:	ebff6c3c 	bl	371380 <__assert2@plt>
   39628c:	e5970004 	ldr	r0, [r7, #4]
   396290:	e3a01000 	mov	r1, #0	; 0x0
   396294:	eb0f21f5 	bl	75ea70 <_ZN6glitch5video8ITexture12setMinFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -562,7 +562,7 @@
   3962b8:	e08f0000 	add	r0, pc, r0
   3962bc:	e08f2002 	add	r2, pc, r2
   3962c0:	e08f3003 	add	r3, pc, r3
-  3962c4:	ebff6c2d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3962c4:	ebff6c2d 	bl	371380 <__assert2@plt>
   3962c8:	e5970004 	ldr	r0, [r7, #4]
   3962cc:	e3a01000 	mov	r1, #0	; 0x0
   3962d0:	eb0f21f8 	bl	75eab8 <_ZN6glitch5video8ITexture12setMagFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -577,7 +577,7 @@
   3962f4:	e08f0000 	add	r0, pc, r0
   3962f8:	e08f2002 	add	r2, pc, r2
   3962fc:	e08f3003 	add	r3, pc, r3
-  396300:	ebff6c1e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396300:	ebff6c1e 	bl	371380 <__assert2@plt>
   396304:	e5978004 	ldr	r8, [r7, #4]
   396308:	eafffe64 	b	395ca0 <_ZN11Application16InitRenderTargetEv+0x26c>
   39630c:	e59fb1a0 	ldr	fp, [pc, #416]	; 3964b4 <_ZN11Application16InitRenderTargetEv+0xa80>
@@ -592,7 +592,7 @@
   396330:	e1a0300e 	mov	r3, lr
   396334:	e58dc00c 	str	ip, [sp, #12]
   396338:	e58de014 	str	lr, [sp, #20]
-  39633c:	ebff6c0f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39633c:	ebff6c0f 	bl	371380 <__assert2@plt>
   396340:	e5987000 	ldr	r7, [r8]
   396344:	e59dc00c 	ldr	ip, [sp, #12]
   396348:	e3570000 	cmp	r7, #0	; 0x0
@@ -602,7 +602,7 @@
   396358:	e1a0200c 	mov	r2, ip
   39635c:	e59d3014 	ldr	r3, [sp, #20]
   396360:	e3a010a6 	mov	r1, #166	; 0xa6
-  396364:	ebff6c05 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396364:	ebff6c05 	bl	371380 <__assert2@plt>
   396368:	e5987000 	ldr	r7, [r8]
   39636c:	e5970004 	ldr	r0, [r7, #4]
   396370:	e3500000 	cmp	r0, #0	; 0x0
@@ -614,7 +614,7 @@
   396388:	e08f0000 	add	r0, pc, r0
   39638c:	e08f2002 	add	r2, pc, r2
   396390:	e08f3003 	add	r3, pc, r3
-  396394:	ebff6bf9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396394:	ebff6bf9 	bl	371380 <__assert2@plt>
   396398:	e5970004 	ldr	r0, [r7, #4]
   39639c:	eaffff21 	b	396028 <_ZN11Application16InitRenderTargetEv+0x5f4>
   3963a0:	e59f9124 	ldr	r9, [pc, #292]	; 3964cc <_ZN11Application16InitRenderTargetEv+0xa98>
@@ -628,7 +628,7 @@
   3963c0:	e1a0200b 	mov	r2, fp
   3963c4:	e1a0300c 	mov	r3, ip
   3963c8:	e58dc00c 	str	ip, [sp, #12]
-  3963cc:	ebff6beb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3963cc:	ebff6beb 	bl	371380 <__assert2@plt>
   3963d0:	e5987004 	ldr	r7, [r8, #4]
   3963d4:	e59dc00c 	ldr	ip, [sp, #12]
   3963d8:	e3570000 	cmp	r7, #0	; 0x0
@@ -638,7 +638,7 @@
   3963e8:	e1a0200b 	mov	r2, fp
   3963ec:	e1a0300c 	mov	r3, ip
   3963f0:	e3a010a6 	mov	r1, #166	; 0xa6
-  3963f4:	ebff6be1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3963f4:	ebff6be1 	bl	371380 <__assert2@plt>
   3963f8:	e5987004 	ldr	r7, [r8, #4]
   3963fc:	e5970004 	ldr	r0, [r7, #4]
   396400:	e3500000 	cmp	r0, #0	; 0x0
@@ -650,7 +650,7 @@
   396418:	e08f0000 	add	r0, pc, r0
   39641c:	e08f2002 	add	r2, pc, r2
   396420:	e08f3003 	add	r3, pc, r3
-  396424:	ebff6bd5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  396424:	ebff6bd5 	bl	371380 <__assert2@plt>
   396428:	e5970004 	ldr	r0, [r7, #4]
   39642c:	eaffff2a 	b	3960dc <_ZN11Application16InitRenderTargetEv+0x6a8>
   396430:	00aefa5c 	.word	0x00aefa5c

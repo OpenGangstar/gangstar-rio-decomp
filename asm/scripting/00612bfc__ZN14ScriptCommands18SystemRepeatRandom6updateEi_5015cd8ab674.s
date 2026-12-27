@@ -37,7 +37,7 @@
   612c4c:	e595201c 	ldr	r2, [r5, #28]
   612c50:	e3520000 	cmp	r2, #0	; 0x0
   612c54:	cafffff7 	bgt	612c38 <_ZN14ScriptCommands18SystemRepeatRandom6updateEi+0x3c>
-  612c58:	ebf57a22 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  612c58:	ebf57a22 	bl	3714e8 <lrand48@plt>
   612c5c:	e5957018 	ldr	r7, [r5, #24]
   612c60:	e5951014 	ldr	r1, [r5, #20]
   612c64:	e0671001 	rsb	r1, r7, r1

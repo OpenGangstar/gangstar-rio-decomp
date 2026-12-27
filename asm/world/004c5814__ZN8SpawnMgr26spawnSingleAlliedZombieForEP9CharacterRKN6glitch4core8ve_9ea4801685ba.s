@@ -28,7 +28,7 @@
   4c5840:	0a00007f 	beq	4c5a44 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x230>
   4c5844:	e3570001 	cmp	r7, #1	; 0x1
   4c5848:	0a000088 	beq	4c5a70 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x25c>
-  4c584c:	ebfaaf25 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c584c:	ebfaaf25 	bl	3714e8 <lrand48@plt>
   4c5850:	e30c2ccd 	movw	r2, #52429	; 0xcccd
   4c5854:	e34c2ccc 	movt	r2, #52428	; 0xcccc
   4c5858:	e59f3250 	ldr	r3, [pc, #592]	; 4c5ab0 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x29c>
@@ -142,7 +142,7 @@
   4c5a08:	e28dd024 	add	sp, sp, #36	; 0x24
   4c5a0c:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
   4c5a10:	e1a00004 	mov	r0, r4
-  4c5a14:	ebfaad27 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4c5a14:	ebfaad27 	bl	370eb8 <__cxa_guard_acquire@plt>
   4c5a18:	e3500000 	cmp	r0, #0	; 0x0
   4c5a1c:	0affff86 	beq	4c583c <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x28>
   4c5a20:	e59f3094 	ldr	r3, [pc, #148]	; 4c5abc <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x2a8>
@@ -152,11 +152,11 @@
   4c5a30:	e08f2002 	add	r2, pc, r2
   4c5a34:	e2822008 	add	r2, r2, #8	; 0x8
   4c5a38:	e5832000 	str	r2, [r3]
-  4c5a3c:	ebfaadcb 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4c5a3c:	ebfaadcb 	bl	371170 <__cxa_guard_release@plt>
   4c5a40:	eaffff7d 	b	4c583c <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x28>
   4c5a44:	e59f3078 	ldr	r3, [pc, #120]	; 4c5ac4 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x2b0>
   4c5a48:	e79f4003 	ldr	r4, [pc, r3]
-  4c5a4c:	ebfaaea5 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c5a4c:	ebfaaea5 	bl	3714e8 <lrand48@plt>
   4c5a50:	e30a3aab 	movw	r3, #43691	; 0xaaab
   4c5a54:	e34a3aaa 	movt	r3, #43690	; 0xaaaa
   4c5a58:	e0831093 	umull	r1, r3, r3, r0
@@ -167,7 +167,7 @@
   4c5a6c:	eaffff80 	b	4c5874 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x60>
   4c5a70:	e59f3050 	ldr	r3, [pc, #80]	; 4c5ac8 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x2b4>
   4c5a74:	e79f4003 	ldr	r4, [pc, r3]
-  4c5a78:	ebfaae9a 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c5a78:	ebfaae9a 	bl	3714e8 <lrand48@plt>
   4c5a7c:	e2000001 	and	r0, r0, #1	; 0x1
   4c5a80:	e7941100 	ldr	r1, [r4, r0, lsl #2]
   4c5a84:	eaffff7a 	b	4c5874 <_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi+0x60>

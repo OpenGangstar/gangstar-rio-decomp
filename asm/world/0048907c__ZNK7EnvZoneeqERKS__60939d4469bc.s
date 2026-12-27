@@ -26,7 +26,7 @@
   4890a0:	e1560007 	cmp	r6, r7
   4890a4:	31a02006 	movcc	r2, r6
   4890a8:	21a02007 	movcs	r2, r7
-  4890ac:	ebfb9f18 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4890ac:	ebfb9f18 	bl	370d14 <memcmp@plt>
   4890b0:	e3500000 	cmp	r0, #0	; 0x0
   4890b4:	1a000005 	bne	4890d0 <_ZNK7EnvZoneeqERKS_+0x54>
   4890b8:	e1570006 	cmp	r7, r6

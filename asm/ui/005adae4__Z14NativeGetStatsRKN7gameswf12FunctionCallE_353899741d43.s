@@ -272,7 +272,7 @@
   5adee0:	e59d1088 	ldr	r1, [sp, #136]
   5adee4:	eb0f6336 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5adee8:	eaffffeb 	b	5ade9c <_Z14NativeGetStatsRKN7gameswf12FunctionCallE+0x3b8>
-  5adeec:	ebf70ace 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5adeec:	ebf70ace 	bl	370a2c <__stack_chk_fail@plt>
   5adef0:	008d79b0 	.word	0x008d79b0
   5adef4:	00004038 	.word	0x00004038
   5adef8:	000048f4 	.word	0x000048f4

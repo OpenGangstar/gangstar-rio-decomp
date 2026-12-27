@@ -32,7 +32,7 @@
   429b2c:	e28d7010 	add	r7, sp, #16	; 0x10
   429b30:	e1a00007 	mov	r0, r7
   429b34:	e08f1001 	add	r1, pc, r1
-  429b38:	ebfd1db3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  429b38:	ebfd1db3 	bl	37120c <sprintf@plt>
   429b3c:	e5dd9010 	ldrb	r9, [sp, #16]
   429b40:	e3590000 	cmp	r9, #0	; 0x0
   429b44:	0afffff4 	beq	429b1c <_ZNK18ConsumableSelector10drawNumberEiRiii+0x2c>

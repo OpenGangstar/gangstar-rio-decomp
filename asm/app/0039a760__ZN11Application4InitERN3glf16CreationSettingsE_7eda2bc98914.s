@@ -22,7 +22,7 @@
   39a774:	e59f1138 	ldr	r1, [pc, #312]	; 39a8b4 <_ZN11Application4InitERN3glf16CreationSettingsE+0x154>
   39a778:	e59f5138 	ldr	r5, [pc, #312]	; 39a8b8 <_ZN11Application4InitERN3glf16CreationSettingsE+0x158>
   39a77c:	e08f1001 	add	r1, pc, r1
-  39a780:	ebff58ac 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39a780:	ebff58ac 	bl	370a38 <strcmp@plt>
   39a784:	e08f5005 	add	r5, pc, r5
   39a788:	e3500000 	cmp	r0, #0	; 0x0
   39a78c:	059f3128 	ldreq	r3, [pc, #296]	; 39a8bc <_ZN11Application4InitERN3glf16CreationSettingsE+0x15c>

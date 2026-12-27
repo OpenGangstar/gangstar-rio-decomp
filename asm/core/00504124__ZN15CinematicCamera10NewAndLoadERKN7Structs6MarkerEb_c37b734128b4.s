@@ -40,7 +40,7 @@
   504180:	e1a00005 	mov	r0, r5
   504184:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   504188:	e1a0000a 	mov	r0, sl
-  50418c:	ebf9b349 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  50418c:	ebf9b349 	bl	370eb8 <__cxa_guard_acquire@plt>
   504190:	e3500000 	cmp	r0, #0	; 0x0
   504194:	0afffff0 	beq	50415c <_ZN15CinematicCamera10NewAndLoadERKN7Structs6MarkerEb+0x38>
   504198:	e59f7038 	ldr	r7, [pc, #56]	; 5041d8 <_ZN15CinematicCamera10NewAndLoadERKN7Structs6MarkerEb+0xb4>
@@ -49,13 +49,13 @@
   5041a4:	e1a00009 	mov	r0, r9
   5041a8:	ebfda191 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   5041ac:	e1a0000a 	mov	r0, sl
-  5041b0:	ebf9b3ee 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5041b0:	ebf9b3ee 	bl	371170 <__cxa_guard_release@plt>
   5041b4:	e59f3020 	ldr	r3, [pc, #32]	; 5041dc <_ZN15CinematicCamera10NewAndLoadERKN7Structs6MarkerEb+0xb8>
   5041b8:	e1a00009 	mov	r0, r9
   5041bc:	e7941003 	ldr	r1, [r4, r3]
   5041c0:	e59f3018 	ldr	r3, [pc, #24]	; 5041e0 <_ZN15CinematicCamera10NewAndLoadERKN7Structs6MarkerEb+0xbc>
   5041c4:	e7942003 	ldr	r2, [r4, r3]
-  5041c8:	ebf9b214 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5041c8:	ebf9b214 	bl	370a20 <__aeabi_atexit@plt>
   5041cc:	eaffffe3 	b	504160 <_ZN15CinematicCamera10NewAndLoadERKN7Structs6MarkerEb+0x3c>
   5041d0:	00981368 	.word	0x00981368
   5041d4:	00000f54 	.word	0x00000f54

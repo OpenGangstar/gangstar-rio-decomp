@@ -112,7 +112,7 @@
   440110:	eeb77bc5 	fcvtsd	s14, d5
   440114:	ed868a07 	fsts	s16, [r6, #28]
   440118:	ee171a10 	fmrs	r1, s14
-  44011c:	ebfcc0ec 	bl	3704d4 <_ZN3glf11GlobalsBaseD1Ev-0x1074>
+  44011c:	ebfcc0ec 	bl	3704d4 <atan2f@plt>
   440120:	e7943005 	ldr	r3, [r4, r5]
   440124:	ee080a10 	fmsr	s16, r0
   440128:	e5930000 	ldr	r0, [r3]

@@ -158,7 +158,7 @@
   3b9eec:	e08f0000 	add	r0, pc, r0
   3b9ef0:	e08f2002 	add	r2, pc, r2
   3b9ef4:	e08f3003 	add	r3, pc, r3
-  3b9ef8:	ebfedd20 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b9ef8:	ebfedd20 	bl	371380 <__assert2@plt>
   3b9efc:	e59510d8 	ldr	r1, [r5, #216]
   3b9f00:	eaffff7a 	b	3b9cf0 <_ZN12GSBustedMenu6updateEP12StateMachine+0x38>
   3b9f04:	00acb7dc 	.word	0x00acb7dc

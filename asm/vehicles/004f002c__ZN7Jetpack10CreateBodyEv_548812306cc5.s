@@ -318,7 +318,7 @@
   4f04e0:	e08f0000 	add	r0, pc, r0
   4f04e4:	e08f2002 	add	r2, pc, r2
   4f04e8:	e08f3003 	add	r3, pc, r3
-  4f04ec:	ebfa03a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f04ec:	ebfa03a3 	bl	371380 <__assert2@plt>
   4f04f0:	e5940024 	ldr	r0, [r4, #36]
   4f04f4:	eafffefb 	b	4f00e8 <_ZN7Jetpack10CreateBodyEv+0xbc>
   4f04f8:	e51f02f8 	ldr	r0, [pc, #-760]	; 4f0208 <_ZN7Jetpack10CreateBodyEv+0x1dc>
@@ -328,7 +328,7 @@
   4f0508:	e08f0000 	add	r0, pc, r0
   4f050c:	e08f2002 	add	r2, pc, r2
   4f0510:	e08f3003 	add	r3, pc, r3
-  4f0514:	ebfa0399 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f0514:	ebfa0399 	bl	371380 <__assert2@plt>
   4f0518:	e5940024 	ldr	r0, [r4, #36]
   4f051c:	eafffed9 	b	4f0088 <_ZN7Jetpack10CreateBodyEv+0x5c>
   4f0520:	e51f0314 	ldr	r0, [pc, #-788]	; 4f0214 <_ZN7Jetpack10CreateBodyEv+0x1e8>
@@ -338,7 +338,7 @@
   4f0530:	e08f0000 	add	r0, pc, r0
   4f0534:	e08f2002 	add	r2, pc, r2
   4f0538:	e08f3003 	add	r3, pc, r3
-  4f053c:	ebfa038f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f053c:	ebfa038f 	bl	371380 <__assert2@plt>
   4f0540:	e5940024 	ldr	r0, [r4, #36]
   4f0544:	eafffeda 	b	4f00b4 <_ZN7Jetpack10CreateBodyEv+0x88>
   4f0548:	e51f1330 	ldr	r1, [pc, #-816]	; 4f0220 <_ZN7Jetpack10CreateBodyEv+0x1f4>

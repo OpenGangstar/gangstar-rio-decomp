@@ -35,5 +35,5 @@
   3e5178:	e3a01000 	mov	r1, #0	; 0x0
   3e517c:	e5840008 	str	r0, [r4, #8]
   3e5180:	e8bd4070 	pop	{r4, r5, r6, lr}
-  3e5184:	eafe2e79 	b	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  3e5184:	eafe2e79 	b	370b70 <memset@plt>
   3e5188:	00948e28 	.word	0x00948e28

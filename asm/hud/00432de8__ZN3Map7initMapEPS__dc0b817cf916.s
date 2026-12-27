@@ -126,7 +126,7 @@
   432f9c:	4ef07a47 	fcpysmi	s15, s14
   432fa0:	eeb76ae7 	fcvtds	d6, s15
   432fa4:	ec510b16 	vmov	r0, r1, d6
-  432fa8:	ebfcf7e9 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  432fa8:	ebfcf7e9 	bl	370f54 <acos@plt>
   432fac:	e59f30ec 	ldr	r3, [pc, #236]	; 4330a0 <_ZN3Map7initMapEPS_+0x2b8>
   432fb0:	eddd7a03 	flds	s15, [sp, #12]
   432fb4:	eef57ac0 	fcmpezs	s15
@@ -145,7 +145,7 @@
   432fe8:	ecbd8b02 	vldmia	sp!, {d8}
   432fec:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
   432ff0:	e1a00006 	mov	r0, r6
-  432ff4:	ebfcf7af 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  432ff4:	ebfcf7af 	bl	370eb8 <__cxa_guard_acquire@plt>
   432ff8:	e3500000 	cmp	r0, #0	; 0x0
   432ffc:	0afffff5 	beq	432fd8 <_ZN3Map7initMapEPS_+0x1f0>
   433000:	e59f509c 	ldr	r5, [pc, #156]	; 4330a4 <_ZN3Map7initMapEPS_+0x2bc>
@@ -153,13 +153,13 @@
   433008:	e1a00007 	mov	r0, r7
   43300c:	eb002280 	bl	43ba14 <_ZN12TargetMarkerC1Ev>
   433010:	e1a00006 	mov	r0, r6
-  433014:	ebfcf855 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  433014:	ebfcf855 	bl	371170 <__cxa_guard_release@plt>
   433018:	e59f3088 	ldr	r3, [pc, #136]	; 4330a8 <_ZN3Map7initMapEPS_+0x2c0>
   43301c:	e1a00007 	mov	r0, r7
   433020:	e7941003 	ldr	r1, [r4, r3]
   433024:	e59f3080 	ldr	r3, [pc, #128]	; 4330ac <_ZN3Map7initMapEPS_+0x2c4>
   433028:	e7942003 	ldr	r2, [r4, r3]
-  43302c:	ebfcf67b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43302c:	ebfcf67b 	bl	370a20 <__aeabi_atexit@plt>
   433030:	eaffffe9 	b	432fdc <_ZN3Map7initMapEPS_+0x1f4>
   433034:	ed9d6a03 	flds	s12, [sp, #12]
   433038:	eddd6a04 	flds	s13, [sp, #16]
@@ -175,7 +175,7 @@
   433060:	e08f0000 	add	r0, pc, r0
   433064:	e08f2002 	add	r2, pc, r2
   433068:	e08f3003 	add	r3, pc, r3
-  43306c:	ebfcf8c3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  43306c:	ebfcf8c3 	bl	371380 <__assert2@plt>
   433070:	e5955000 	ldr	r5, [r5]
   433074:	e5978000 	ldr	r8, [r7]
   433078:	e59d1038 	ldr	r1, [sp, #56]

@@ -24,7 +24,7 @@
   3975f0:	e59f4494 	ldr	r4, [pc, #1172]	; 397a8c <_ZN11Application7_UpdateEi+0x4b8>
   3975f4:	e08f1001 	add	r1, pc, r1
   3975f8:	e59f6490 	ldr	r6, [pc, #1168]	; 397a90 <_ZN11Application7_UpdateEi+0x4bc>
-  3975fc:	ebff673e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3975fc:	ebff673e 	bl	3712fc <strstr@plt>
   397600:	e08f4004 	add	r4, pc, r4
   397604:	e3500000 	cmp	r0, #0	; 0x0
   397608:	13a02001 	movne	r2, #1	; 0x1
@@ -218,9 +218,9 @@
   3978f8:	e28dd01c 	add	sp, sp, #28	; 0x1c
   3978fc:	ecbd8b02 	vldmia	sp!, {d8}
   397900:	e8bd4ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
-  397904:	eaff6706 	b	371524 <_ZN3glf11GlobalsBaseD1Ev-0x24>
+  397904:	eaff6706 	b	371524 <glFinish@plt>
   397908:	e1a00007 	mov	r0, r7
-  39790c:	ebff6569 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  39790c:	ebff6569 	bl	370eb8 <__cxa_guard_acquire@plt>
   397910:	e3500000 	cmp	r0, #0	; 0x0
   397914:	0affffba 	beq	397804 <_ZN11Application7_UpdateEi+0x230>
   397918:	e3073abc 	movw	r3, #31420	; 0x7abc
@@ -235,10 +235,10 @@
   39793c:	e08f3003 	add	r3, pc, r3
   397940:	e5830000 	str	r0, [r3]
   397944:	e1a00007 	mov	r0, r7
-  397948:	ebff6608 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  397948:	ebff6608 	bl	371170 <__cxa_guard_release@plt>
   39794c:	eaffffac 	b	397804 <_ZN11Application7_UpdateEi+0x230>
   397950:	e1a00007 	mov	r0, r7
-  397954:	ebff6557 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  397954:	ebff6557 	bl	370eb8 <__cxa_guard_acquire@plt>
   397958:	e3500000 	cmp	r0, #0	; 0x0
   39795c:	1a00003b 	bne	397a50 <_ZN11Application7_UpdateEi+0x47c>
   397960:	e7953008 	ldr	r3, [r5, r8]
@@ -311,7 +311,7 @@
   397a6c:	e08f3003 	add	r3, pc, r3
   397a70:	e5830000 	str	r0, [r3]
   397a74:	e1a00007 	mov	r0, r7
-  397a78:	ebff65bc 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  397a78:	ebff65bc 	bl	371170 <__cxa_guard_release@plt>
   397a7c:	e7953008 	ldr	r3, [r5, r8]
   397a80:	eaffff49 	b	3977ac <_ZN11Application7_UpdateEi+0x1d8>
   397a84:	00000000 	.word	0x00000000

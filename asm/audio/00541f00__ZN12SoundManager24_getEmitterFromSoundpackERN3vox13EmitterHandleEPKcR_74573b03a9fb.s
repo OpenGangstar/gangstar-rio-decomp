@@ -192,7 +192,7 @@
   5421bc:	e28d2018 	add	r2, sp, #24	; 0x18
   5421c0:	eb1006c0 	bl	943cc8 <_ZNK3vox15VoxSoundPackXML14GetEmitterInfoEPKcRNS_14EmitterInfoXMLE>
   5421c4:	eaffff7c 	b	541fbc <_ZN12SoundManager24_getEmitterFromSoundpackERN3vox13EmitterHandleEPKcRbRiPKN6glitch4core8vector3dIfEEb+0xbc>
-  5421c8:	ebf8bcc6 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5421c8:	ebf8bcc6 	bl	3714e8 <lrand48@plt>
   5421cc:	e30f30cb 	movw	r3, #61643	; 0xf0cb
   5421d0:	e342388d 	movt	r3, #10381	; 0x288d
   5421d4:	eddf6a20 	flds	s13, [pc, #128]
@@ -210,7 +210,7 @@
   542204:	ee467a87 	fmacs	s15, s13, s14
   542208:	ee688aa7 	fmuls	s17, s17, s15
   54220c:	eaffffda 	b	54217c <_ZN12SoundManager24_getEmitterFromSoundpackERN3vox13EmitterHandleEPKcRbRiPKN6glitch4core8vector3dIfEEb+0x27c>
-  542210:	ebf8bcb4 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  542210:	ebf8bcb4 	bl	3714e8 <lrand48@plt>
   542214:	e30f30cb 	movw	r3, #61643	; 0xf0cb
   542218:	e342388d 	movt	r3, #10381	; 0x288d
   54221c:	eddf6a0e 	flds	s13, [pc, #56]

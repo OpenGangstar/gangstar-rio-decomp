@@ -30,7 +30,7 @@
   4bb1f4:	e1560005 	cmp	r6, r5
   4bb1f8:	31a02006 	movcc	r2, r6
   4bb1fc:	21a02005 	movcs	r2, r5
-  4bb200:	ebfad6c3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4bb200:	ebfad6c3 	bl	370d14 <memcmp@plt>
   4bb204:	e3500000 	cmp	r0, #0	; 0x0
   4bb208:	1a000001 	bne	4bb214 <_ZN10CustomItem11GetBodyPartEv+0x54>
   4bb20c:	e1550006 	cmp	r5, r6
@@ -42,7 +42,7 @@
   4bb224:	e1550006 	cmp	r5, r6
   4bb228:	31a02005 	movcc	r2, r5
   4bb22c:	21a02006 	movcs	r2, r6
-  4bb230:	ebfad6b7 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4bb230:	ebfad6b7 	bl	370d14 <memcmp@plt>
   4bb234:	e3500000 	cmp	r0, #0	; 0x0
   4bb238:	1a000002 	bne	4bb248 <_ZN10CustomItem11GetBodyPartEv+0x88>
   4bb23c:	e1550006 	cmp	r5, r6
@@ -55,7 +55,7 @@
   4bb258:	e1550004 	cmp	r5, r4
   4bb25c:	31a02005 	movcc	r2, r5
   4bb260:	21a02004 	movcs	r2, r4
-  4bb264:	ebfad6aa 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4bb264:	ebfad6aa 	bl	370d14 <memcmp@plt>
   4bb268:	e3500000 	cmp	r0, #0	; 0x0
   4bb26c:	1a000002 	bne	4bb27c <_ZN10CustomItem11GetBodyPartEv+0xbc>
   4bb270:	e1550004 	cmp	r5, r4

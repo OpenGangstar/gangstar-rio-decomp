@@ -93,7 +93,7 @@
   5d77ec:	e7c63002 	strb	r3, [r6, r2]
   5d77f0:	eaffffc2 	b	5d7700 <_ZN7DayTime21SetCinematicLightZoneESbIcSt11char_traitsIcE13GameAllocatorIcEEi+0x44>
   5d77f4:	e1a00006 	mov	r0, r6
-  5d77f8:	ebf665ed 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5d77f8:	ebf665ed 	bl	370fb4 <memcpy@plt>
   5d77fc:	e515200c 	ldr	r2, [r5, #-12]
   5d7800:	eafffff4 	b	5d77d8 <_ZN7DayTime21SetCinematicLightZoneESbIcSt11char_traitsIcE13GameAllocatorIcEEi+0x11c>
   5d7804:	e28a0008 	add	r0, sl, #8	; 0x8

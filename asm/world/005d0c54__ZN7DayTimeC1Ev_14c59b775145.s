@@ -54,7 +54,7 @@
   5d0ce8:	e30cab80 	movw	sl, #52096	; 0xcb80
   5d0cec:	e5c47164 	strb	r7, [r4, #356]
   5d0cf0:	e30c9500 	movw	r9, #50432	; 0xc500
-  5d0cf4:	ebf67f9d 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5d0cf4:	ebf67f9d 	bl	370b70 <memset@plt>
   5d0cf8:	eef26a0c 	fconsts	s13, #44
   5d0cfc:	e30f2cc0 	movw	r2, #64704	; 0xfcc0
   5d0d00:	e3a03000 	mov	r3, #0	; 0x0
@@ -623,7 +623,7 @@
   5d15cc:	e5c4e115 	strb	lr, [r4, #277]
   5d15d0:	e5c4c11c 	strb	ip, [r4, #284]
   5d15d4:	e5c4c11d 	strb	ip, [r4, #285]
-  5d15d8:	ebf67d64 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5d15d8:	ebf67d64 	bl	370b70 <memset@plt>
   5d15dc:	eef77a00 	fconsts	s15, #112
   5d15e0:	e59d702c 	ldr	r7, [sp, #44]
   5d15e4:	e2863020 	add	r3, r6, #32	; 0x20
@@ -653,7 +653,7 @@
   5d1644:	ecbd8b02 	vldmia	sp!, {d8}
   5d1648:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   5d164c:	e1a00009 	mov	r0, r9
-  5d1650:	ebf67e18 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d1650:	ebf67e18 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d1654:	e3500000 	cmp	r0, #0	; 0x0
   5d1658:	0afffee2 	beq	5d11e8 <_ZN7DayTimeC1Ev+0x594>
   5d165c:	e59fa2ec 	ldr	sl, [pc, #748]	; 5d1950 <_ZN7DayTimeC1Ev+0xcfc>
@@ -662,13 +662,13 @@
   5d1668:	e1a0000b 	mov	r0, fp
   5d166c:	ebfa6c60 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   5d1670:	e1a00009 	mov	r0, r9
-  5d1674:	ebf67ebd 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d1674:	ebf67ebd 	bl	371170 <__cxa_guard_release@plt>
   5d1678:	e59f32d4 	ldr	r3, [pc, #724]	; 5d1954 <_ZN7DayTimeC1Ev+0xd00>
   5d167c:	e1a0000b 	mov	r0, fp
   5d1680:	e7951003 	ldr	r1, [r5, r3]
   5d1684:	e59f32cc 	ldr	r3, [pc, #716]	; 5d1958 <_ZN7DayTimeC1Ev+0xd04>
   5d1688:	e7952003 	ldr	r2, [r5, r3]
-  5d168c:	ebf67ce3 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d168c:	ebf67ce3 	bl	370a20 <__aeabi_atexit@plt>
   5d1690:	eafffed5 	b	5d11ec <_ZN7DayTimeC1Ev+0x598>
   5d1694:	e1a00009 	mov	r0, r9
   5d1698:	e79a300b 	ldr	r3, [sl, fp]
@@ -810,7 +810,7 @@
   5d18b8:	e08f0000 	add	r0, pc, r0
   5d18bc:	e08f2002 	add	r2, pc, r2
   5d18c0:	e08f3003 	add	r3, pc, r3
-  5d18c4:	ebf67ead 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d18c4:	ebf67ead 	bl	371380 <__assert2@plt>
   5d18c8:	e59400f4 	ldr	r0, [r4, #244]
   5d18cc:	eafffe75 	b	5d12a8 <_ZN7DayTimeC1Ev+0x654>
   5d18d0:	e1a0000a 	mov	r0, sl
@@ -829,7 +829,7 @@
   5d1904:	e08f0000 	add	r0, pc, r0
   5d1908:	e08f2002 	add	r2, pc, r2
   5d190c:	e08f3003 	add	r3, pc, r3
-  5d1910:	ebf67e9a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d1910:	ebf67e9a 	bl	371380 <__assert2@plt>
   5d1914:	e59730d8 	ldr	r3, [r7, #216]
   5d1918:	eafffe6f 	b	5d12dc <_ZN7DayTimeC1Ev+0x688>
   5d191c:	e59f0054 	ldr	r0, [pc, #84]	; 5d1978 <_ZN7DayTimeC1Ev+0xd24>
@@ -839,7 +839,7 @@
   5d192c:	e08f0000 	add	r0, pc, r0
   5d1930:	e08f2002 	add	r2, pc, r2
   5d1934:	e08f3003 	add	r3, pc, r3
-  5d1938:	ebf67e90 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d1938:	ebf67e90 	bl	371380 <__assert2@plt>
   5d193c:	e59430f4 	ldr	r3, [r4, #244]
   5d1940:	eafffe6d 	b	5d12fc <_ZN7DayTimeC1Ev+0x6a8>
   5d1944:	bed67c67 	.word	0xbed67c67
@@ -868,6 +868,6 @@
   5d19a0:	e08f0000 	add	r0, pc, r0
   5d19a4:	e08f2002 	add	r2, pc, r2
   5d19a8:	e08f3003 	add	r3, pc, r3
-  5d19ac:	ebf67e73 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d19ac:	ebf67e73 	bl	371380 <__assert2@plt>
   5d19b0:	e59d102c 	ldr	r1, [sp, #44]
   5d19b4:	eafffe14 	b	5d120c <_ZN7DayTimeC1Ev+0x5b8>

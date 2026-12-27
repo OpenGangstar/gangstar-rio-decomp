@@ -611,14 +611,14 @@
   4846a8:	e59d0030 	ldr	r0, [sp, #48]
   4846ac:	e08f200e 	add	r2, pc, lr
   4846b0:	e08f3003 	add	r3, pc, r3
-  4846b4:	ebfbb331 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4846b4:	ebfbb331 	bl	371380 <__assert2@plt>
   4846b8:	e59432fc 	ldr	r3, [r4, #764]
   4846bc:	eaffffc6 	b	4845dc <_ZN18BulletTraceManagerC2Ev+0x87c>
   4846c0:	e59d302c 	ldr	r3, [sp, #44]
   4846c4:	e3a010a6 	mov	r1, #166	; 0xa6
   4846c8:	e59d0024 	ldr	r0, [sp, #36]
   4846cc:	e59d2028 	ldr	r2, [sp, #40]
-  4846d0:	ebfbb32a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4846d0:	ebfbb32a 	bl	371380 <__assert2@plt>
   4846d4:	e59432f8 	ldr	r3, [r4, #760]
   4846d8:	eaffff81 	b	4844e4 <_ZN18BulletTraceManagerC2Ev+0x784>
   4846dc:	e51f0584 	ldr	r0, [pc, #-1412]	; 484160 <_ZN18BulletTraceManagerC2Ev+0x400>
@@ -628,7 +628,7 @@
   4846ec:	e08f0000 	add	r0, pc, r0
   4846f0:	e08f2002 	add	r2, pc, r2
   4846f4:	e08f3003 	add	r3, pc, r3
-  4846f8:	ebfbb320 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4846f8:	ebfbb320 	bl	371380 <__assert2@plt>
   4846fc:	e59542ec 	ldr	r4, [r5, #748]
   484700:	e5943004 	ldr	r3, [r4, #4]
   484704:	e3530000 	cmp	r3, #0	; 0x0
@@ -640,7 +640,7 @@
   48471c:	e08f0000 	add	r0, pc, r0
   484720:	e08f2002 	add	r2, pc, r2
   484724:	e08f3003 	add	r3, pc, r3
-  484728:	ebfbb314 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  484728:	ebfbb314 	bl	371380 <__assert2@plt>
   48472c:	e5943004 	ldr	r3, [r4, #4]
   484730:	eafffe3e 	b	484030 <_ZN18BulletTraceManagerC2Ev+0x2d0>
   484734:	e51f0590 	ldr	r0, [pc, #-1424]	; 4841ac <_ZN18BulletTraceManagerC2Ev+0x44c>
@@ -650,7 +650,7 @@
   484744:	e08f0000 	add	r0, pc, r0
   484748:	e08f2002 	add	r2, pc, r2
   48474c:	e08f3003 	add	r3, pc, r3
-  484750:	ebfbb30a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  484750:	ebfbb30a 	bl	371380 <__assert2@plt>
   484754:	e59572f0 	ldr	r7, [r5, #752]
   484758:	eafffe96 	b	4841b8 <_ZN18BulletTraceManagerC2Ev+0x458>
   48475c:	e51f05c4 	ldr	r0, [pc, #-1476]	; 4841a0 <_ZN18BulletTraceManagerC2Ev+0x440>
@@ -660,7 +660,7 @@
   48476c:	e08f0000 	add	r0, pc, r0
   484770:	e08f2002 	add	r2, pc, r2
   484774:	e08f3003 	add	r3, pc, r3
-  484778:	ebfbb300 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  484778:	ebfbb300 	bl	371380 <__assert2@plt>
   48477c:	e59572f0 	ldr	r7, [r5, #752]
   484780:	eafffeb1 	b	48424c <_ZN18BulletTraceManagerC2Ev+0x4ec>
   484784:	e51f05f8 	ldr	r0, [pc, #-1528]	; 484194 <_ZN18BulletTraceManagerC2Ev+0x434>
@@ -670,7 +670,7 @@
   484794:	e08f0000 	add	r0, pc, r0
   484798:	e08f2002 	add	r2, pc, r2
   48479c:	e08f3003 	add	r3, pc, r3
-  4847a0:	ebfbb2f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4847a0:	ebfbb2f6 	bl	371380 <__assert2@plt>
   4847a4:	e59532f0 	ldr	r3, [r5, #752]
   4847a8:	eafffecc 	b	4842e0 <_ZN18BulletTraceManagerC2Ev+0x580>
   4847ac:	e51f062c 	ldr	r0, [pc, #-1580]	; 484188 <_ZN18BulletTraceManagerC2Ev+0x428>
@@ -680,7 +680,7 @@
   4847bc:	e08f0000 	add	r0, pc, r0
   4847c0:	e08f2002 	add	r2, pc, r2
   4847c4:	e08f3003 	add	r3, pc, r3
-  4847c8:	ebfbb2ec 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4847c8:	ebfbb2ec 	bl	371380 <__assert2@plt>
   4847cc:	e59dc098 	ldr	ip, [sp, #152]
   4847d0:	eafffece 	b	484310 <_ZN18BulletTraceManagerC2Ev+0x5b0>
   4847d4:	e51f0660 	ldr	r0, [pc, #-1632]	; 48417c <_ZN18BulletTraceManagerC2Ev+0x41c>
@@ -690,6 +690,6 @@
   4847e4:	e08f0000 	add	r0, pc, r0
   4847e8:	e08f2002 	add	r2, pc, r2
   4847ec:	e08f3003 	add	r3, pc, r3
-  4847f0:	ebfbb2e2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4847f0:	ebfbb2e2 	bl	371380 <__assert2@plt>
   4847f4:	e59d0098 	ldr	r0, [sp, #152]
   4847f8:	eaffff9c 	b	484670 <_ZN18BulletTraceManagerC2Ev+0x910>

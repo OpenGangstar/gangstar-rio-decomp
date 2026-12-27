@@ -299,7 +299,7 @@
   3b892c:	e08fb00b 	add	fp, pc, fp
   3b8930:	e1a02009 	mov	r2, r9
   3b8934:	e1a0300b 	mov	r3, fp
-  3b8938:	ebfee290 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8938:	ebfee290 	bl	371380 <__assert2@plt>
   3b893c:	e59d6054 	ldr	r6, [sp, #84]
   3b8940:	e3560000 	cmp	r6, #0	; 0x0
   3b8944:	e1a07006 	mov	r7, r6
@@ -308,7 +308,7 @@
   3b8950:	e1a02009 	mov	r2, r9
   3b8954:	e1a0300b 	mov	r3, fp
   3b8958:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b895c:	ebfee287 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b895c:	ebfee287 	bl	371380 <__assert2@plt>
   3b8960:	e59d6054 	ldr	r6, [sp, #84]
   3b8964:	e5960004 	ldr	r0, [r6, #4]
   3b8968:	e3500000 	cmp	r0, #0	; 0x0
@@ -320,7 +320,7 @@
   3b8980:	e08f0000 	add	r0, pc, r0
   3b8984:	e08f2002 	add	r2, pc, r2
   3b8988:	e08f3003 	add	r3, pc, r3
-  3b898c:	ebfee27b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b898c:	ebfee27b 	bl	371380 <__assert2@plt>
   3b8990:	e5960004 	ldr	r0, [r6, #4]
   3b8994:	eaffff15 	b	3b85f0 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x12c>
   3b8998:	e59f3554 	ldr	r3, [pc, #1364]	; 3b8ef4 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xa30>
@@ -342,7 +342,7 @@
   3b89d8:	e08fb00b 	add	fp, pc, fp
   3b89dc:	e1a02009 	mov	r2, r9
   3b89e0:	e1a0300b 	mov	r3, fp
-  3b89e4:	ebfee265 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b89e4:	ebfee265 	bl	371380 <__assert2@plt>
   3b89e8:	e59d6054 	ldr	r6, [sp, #84]
   3b89ec:	e3560000 	cmp	r6, #0	; 0x0
   3b89f0:	e1a07006 	mov	r7, r6
@@ -351,7 +351,7 @@
   3b89fc:	e1a02009 	mov	r2, r9
   3b8a00:	e1a0300b 	mov	r3, fp
   3b8a04:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8a08:	ebfee25c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8a08:	ebfee25c 	bl	371380 <__assert2@plt>
   3b8a0c:	e59d6054 	ldr	r6, [sp, #84]
   3b8a10:	e5960004 	ldr	r0, [r6, #4]
   3b8a14:	e3500000 	cmp	r0, #0	; 0x0
@@ -363,7 +363,7 @@
   3b8a2c:	e08f0000 	add	r0, pc, r0
   3b8a30:	e08f2002 	add	r2, pc, r2
   3b8a34:	e08f3003 	add	r3, pc, r3
-  3b8a38:	ebfee250 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8a38:	ebfee250 	bl	371380 <__assert2@plt>
   3b8a3c:	e5960004 	ldr	r0, [r6, #4]
   3b8a40:	eaffff2c 	b	3b86f8 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x234>
   3b8a44:	e59f34c4 	ldr	r3, [pc, #1220]	; 3b8f10 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xa4c>
@@ -385,7 +385,7 @@
   3b8a84:	e08fb00b 	add	fp, pc, fp
   3b8a88:	e1a02009 	mov	r2, r9
   3b8a8c:	e1a0300b 	mov	r3, fp
-  3b8a90:	ebfee23a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8a90:	ebfee23a 	bl	371380 <__assert2@plt>
   3b8a94:	e59d6054 	ldr	r6, [sp, #84]
   3b8a98:	e3560000 	cmp	r6, #0	; 0x0
   3b8a9c:	e1a07006 	mov	r7, r6
@@ -394,7 +394,7 @@
   3b8aa8:	e1a02009 	mov	r2, r9
   3b8aac:	e1a0300b 	mov	r3, fp
   3b8ab0:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8ab4:	ebfee231 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8ab4:	ebfee231 	bl	371380 <__assert2@plt>
   3b8ab8:	e59d6054 	ldr	r6, [sp, #84]
   3b8abc:	e5960004 	ldr	r0, [r6, #4]
   3b8ac0:	e3500000 	cmp	r0, #0	; 0x0
@@ -406,7 +406,7 @@
   3b8ad8:	e08f0000 	add	r0, pc, r0
   3b8adc:	e08f2002 	add	r2, pc, r2
   3b8ae0:	e08f3003 	add	r3, pc, r3
-  3b8ae4:	ebfee225 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8ae4:	ebfee225 	bl	371380 <__assert2@plt>
   3b8ae8:	e5960004 	ldr	r0, [r6, #4]
   3b8aec:	eafffeeb 	b	3b86a0 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x1dc>
   3b8af0:	e59f3434 	ldr	r3, [pc, #1076]	; 3b8f2c <_ZN9GS3DStuff18UpdateWaterShadersEv+0xa68>
@@ -428,7 +428,7 @@
   3b8b30:	e08fb00b 	add	fp, pc, fp
   3b8b34:	e1a02009 	mov	r2, r9
   3b8b38:	e1a0300b 	mov	r3, fp
-  3b8b3c:	ebfee20f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8b3c:	ebfee20f 	bl	371380 <__assert2@plt>
   3b8b40:	e59d6054 	ldr	r6, [sp, #84]
   3b8b44:	e3560000 	cmp	r6, #0	; 0x0
   3b8b48:	e1a07006 	mov	r7, r6
@@ -437,7 +437,7 @@
   3b8b54:	e1a02009 	mov	r2, r9
   3b8b58:	e1a0300b 	mov	r3, fp
   3b8b5c:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8b60:	ebfee206 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8b60:	ebfee206 	bl	371380 <__assert2@plt>
   3b8b64:	e59d6054 	ldr	r6, [sp, #84]
   3b8b68:	e5960004 	ldr	r0, [r6, #4]
   3b8b6c:	e3500000 	cmp	r0, #0	; 0x0
@@ -449,7 +449,7 @@
   3b8b84:	e08f0000 	add	r0, pc, r0
   3b8b88:	e08f2002 	add	r2, pc, r2
   3b8b8c:	e08f3003 	add	r3, pc, r3
-  3b8b90:	ebfee1fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8b90:	ebfee1fa 	bl	371380 <__assert2@plt>
   3b8b94:	e5960004 	ldr	r0, [r6, #4]
   3b8b98:	eafffeaa 	b	3b8648 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x184>
   3b8b9c:	e59f33a4 	ldr	r3, [pc, #932]	; 3b8f48 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xa84>
@@ -471,7 +471,7 @@
   3b8bdc:	e08fb00b 	add	fp, pc, fp
   3b8be0:	e1a02009 	mov	r2, r9
   3b8be4:	e1a0300b 	mov	r3, fp
-  3b8be8:	ebfee1e4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8be8:	ebfee1e4 	bl	371380 <__assert2@plt>
   3b8bec:	e59d6054 	ldr	r6, [sp, #84]
   3b8bf0:	e3560000 	cmp	r6, #0	; 0x0
   3b8bf4:	e1a07006 	mov	r7, r6
@@ -480,7 +480,7 @@
   3b8c00:	e1a02009 	mov	r2, r9
   3b8c04:	e1a0300b 	mov	r3, fp
   3b8c08:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8c0c:	ebfee1db 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8c0c:	ebfee1db 	bl	371380 <__assert2@plt>
   3b8c10:	e59d6054 	ldr	r6, [sp, #84]
   3b8c14:	e5960004 	ldr	r0, [r6, #4]
   3b8c18:	e3500000 	cmp	r0, #0	; 0x0
@@ -492,7 +492,7 @@
   3b8c30:	e08f0000 	add	r0, pc, r0
   3b8c34:	e08f2002 	add	r2, pc, r2
   3b8c38:	e08f3003 	add	r3, pc, r3
-  3b8c3c:	ebfee1cf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8c3c:	ebfee1cf 	bl	371380 <__assert2@plt>
   3b8c40:	e5960004 	ldr	r0, [r6, #4]
   3b8c44:	eafffed7 	b	3b87a8 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x2e4>
   3b8c48:	e59f3314 	ldr	r3, [pc, #788]	; 3b8f64 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xaa0>
@@ -514,7 +514,7 @@
   3b8c88:	e08fb00b 	add	fp, pc, fp
   3b8c8c:	e1a02009 	mov	r2, r9
   3b8c90:	e1a0300b 	mov	r3, fp
-  3b8c94:	ebfee1b9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8c94:	ebfee1b9 	bl	371380 <__assert2@plt>
   3b8c98:	e59d6054 	ldr	r6, [sp, #84]
   3b8c9c:	e3560000 	cmp	r6, #0	; 0x0
   3b8ca0:	e1a07006 	mov	r7, r6
@@ -523,7 +523,7 @@
   3b8cac:	e1a02009 	mov	r2, r9
   3b8cb0:	e1a0300b 	mov	r3, fp
   3b8cb4:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8cb8:	ebfee1b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8cb8:	ebfee1b0 	bl	371380 <__assert2@plt>
   3b8cbc:	e59d6054 	ldr	r6, [sp, #84]
   3b8cc0:	e5960004 	ldr	r0, [r6, #4]
   3b8cc4:	e3500000 	cmp	r0, #0	; 0x0
@@ -535,7 +535,7 @@
   3b8cdc:	e08f0000 	add	r0, pc, r0
   3b8ce0:	e08f2002 	add	r2, pc, r2
   3b8ce4:	e08f3003 	add	r3, pc, r3
-  3b8ce8:	ebfee1a4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8ce8:	ebfee1a4 	bl	371380 <__assert2@plt>
   3b8cec:	e5960004 	ldr	r0, [r6, #4]
   3b8cf0:	eafffe96 	b	3b8750 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x28c>
   3b8cf4:	e1a00006 	mov	r0, r6
@@ -548,7 +548,7 @@
   3b8d10:	e08f0000 	add	r0, pc, r0
   3b8d14:	e08f2002 	add	r2, pc, r2
   3b8d18:	e08f3003 	add	r3, pc, r3
-  3b8d1c:	ebfee197 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8d1c:	ebfee197 	bl	371380 <__assert2@plt>
   3b8d20:	e5960004 	ldr	r0, [r6, #4]
   3b8d24:	eafffeb0 	b	3b87ec <_ZN9GS3DStuff18UpdateWaterShadersEv+0x328>
   3b8d28:	e59f025c 	ldr	r0, [pc, #604]	; 3b8f8c <_ZN9GS3DStuff18UpdateWaterShadersEv+0xac8>
@@ -558,7 +558,7 @@
   3b8d38:	e08f0000 	add	r0, pc, r0
   3b8d3c:	e08f2002 	add	r2, pc, r2
   3b8d40:	e08f3003 	add	r3, pc, r3
-  3b8d44:	ebfee18d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8d44:	ebfee18d 	bl	371380 <__assert2@plt>
   3b8d48:	e5960004 	ldr	r0, [r6, #4]
   3b8d4c:	eafffedc 	b	3b88c4 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x400>
   3b8d50:	e59fa240 	ldr	sl, [pc, #576]	; 3b8f98 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xad4>
@@ -571,7 +571,7 @@
   3b8d6c:	e08fb00b 	add	fp, pc, fp
   3b8d70:	e1a02009 	mov	r2, r9
   3b8d74:	e1a0300b 	mov	r3, fp
-  3b8d78:	ebfee180 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8d78:	ebfee180 	bl	371380 <__assert2@plt>
   3b8d7c:	e59d6054 	ldr	r6, [sp, #84]
   3b8d80:	e3560000 	cmp	r6, #0	; 0x0
   3b8d84:	e1a07006 	mov	r7, r6
@@ -580,7 +580,7 @@
   3b8d90:	e1a02009 	mov	r2, r9
   3b8d94:	e1a0300b 	mov	r3, fp
   3b8d98:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8d9c:	ebfee177 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8d9c:	ebfee177 	bl	371380 <__assert2@plt>
   3b8da0:	e59d6054 	ldr	r6, [sp, #84]
   3b8da4:	eafffec3 	b	3b88b8 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x3f4>
   3b8da8:	e59dc044 	ldr	ip, [sp, #68]
@@ -589,14 +589,14 @@
   3b8db4:	e59d0040 	ldr	r0, [sp, #64]
   3b8db8:	e08f200c 	add	r2, pc, ip
   3b8dbc:	e08f3003 	add	r3, pc, r3
-  3b8dc0:	ebfee16e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8dc0:	ebfee16e 	bl	371380 <__assert2@plt>
   3b8dc4:	e59d3054 	ldr	r3, [sp, #84]
   3b8dc8:	eafffeb2 	b	3b8898 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x3d4>
   3b8dcc:	e59d303c 	ldr	r3, [sp, #60]
   3b8dd0:	e3a010a6 	mov	r1, #166	; 0xa6
   3b8dd4:	e59d0034 	ldr	r0, [sp, #52]
   3b8dd8:	e59d2038 	ldr	r2, [sp, #56]
-  3b8ddc:	ebfee167 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8ddc:	ebfee167 	bl	371380 <__assert2@plt>
   3b8de0:	e7963108 	ldr	r3, [r6, r8, lsl #2]
   3b8de4:	eafffea2 	b	3b8874 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x3b0>
   3b8de8:	e59fa1b8 	ldr	sl, [pc, #440]	; 3b8fa8 <_ZN9GS3DStuff18UpdateWaterShadersEv+0xae4>
@@ -609,7 +609,7 @@
   3b8e04:	e08fb00b 	add	fp, pc, fp
   3b8e08:	e1a02009 	mov	r2, r9
   3b8e0c:	e1a0300b 	mov	r3, fp
-  3b8e10:	ebfee15a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8e10:	ebfee15a 	bl	371380 <__assert2@plt>
   3b8e14:	e59d6054 	ldr	r6, [sp, #84]
   3b8e18:	e3560000 	cmp	r6, #0	; 0x0
   3b8e1c:	e1a07006 	mov	r7, r6
@@ -618,7 +618,7 @@
   3b8e28:	e1a02009 	mov	r2, r9
   3b8e2c:	e1a0300b 	mov	r3, fp
   3b8e30:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b8e34:	ebfee151 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8e34:	ebfee151 	bl	371380 <__assert2@plt>
   3b8e38:	e59d6054 	ldr	r6, [sp, #84]
   3b8e3c:	eafffe67 	b	3b87e0 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x31c>
   3b8e40:	e59d0030 	ldr	r0, [sp, #48]
@@ -632,7 +632,7 @@
   3b8e60:	e08f0000 	add	r0, pc, r0
   3b8e64:	e08f2002 	add	r2, pc, r2
   3b8e68:	e08f3003 	add	r3, pc, r3
-  3b8e6c:	ebfee143 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b8e6c:	ebfee143 	bl	371380 <__assert2@plt>
   3b8e70:	e5950000 	ldr	r0, [r5]
   3b8e74:	eafffd9f 	b	3b84f8 <_ZN9GS3DStuff18UpdateWaterShadersEv+0x34>
   3b8e78:	00accfd0 	.word	0x00accfd0

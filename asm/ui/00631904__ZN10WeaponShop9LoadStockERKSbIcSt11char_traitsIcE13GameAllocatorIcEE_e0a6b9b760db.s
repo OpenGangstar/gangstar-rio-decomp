@@ -136,7 +136,7 @@
   631ae0:	e1540006 	cmp	r4, r6
   631ae4:	31a02004 	movcc	r2, r4
   631ae8:	21a02006 	movcs	r2, r6
-  631aec:	ebf4fc88 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  631aec:	ebf4fc88 	bl	370d14 <memcmp@plt>
   631af0:	e3500000 	cmp	r0, #0	; 0x0
   631af4:	1affffb5 	bne	6319d0 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xcc>
   631af8:	e1560004 	cmp	r6, r4
@@ -215,7 +215,7 @@
   631c1c:	e58d902c 	str	r9, [sp, #44]
   631c20:	e3a06004 	mov	r6, #4	; 0x4
   631c24:	e1a09003 	mov	r9, r3
-  631c28:	ebf4fe2e 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  631c28:	ebf4fe2e 	bl	3714e8 <lrand48@plt>
   631c2c:	e1a01146 	asr	r1, r6, #2
   631c30:	e2811001 	add	r1, r1, #1	; 0x1
   631c34:	e2866004 	add	r6, r6, #4	; 0x4
@@ -444,20 +444,20 @@
   631fb0:	e587201c 	str	r2, [r7, #28]
   631fb4:	eaffff57 	b	631d18 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x414>
   631fb8:	e1a00004 	mov	r0, r4
-  631fbc:	ebf4fbbd 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  631fbc:	ebf4fbbd 	bl	370eb8 <__cxa_guard_acquire@plt>
   631fc0:	e3500000 	cmp	r0, #0	; 0x0
   631fc4:	0afffed6 	beq	631b24 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x220>
   631fc8:	e798600a 	ldr	r6, [r8, sl]
   631fcc:	e1a00006 	mov	r0, r6
   631fd0:	ebf8640b 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   631fd4:	e1a00004 	mov	r0, r4
-  631fd8:	ebf4fc64 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  631fd8:	ebf4fc64 	bl	371170 <__cxa_guard_release@plt>
   631fdc:	e59f3668 	ldr	r3, [pc, #1640]	; 63264c <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xd48>
   631fe0:	e1a00006 	mov	r0, r6
   631fe4:	e7981003 	ldr	r1, [r8, r3]
   631fe8:	e59f3660 	ldr	r3, [pc, #1632]	; 632650 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xd4c>
   631fec:	e7982003 	ldr	r2, [r8, r3]
-  631ff0:	ebf4fa8a 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  631ff0:	ebf4fa8a 	bl	370a20 <__aeabi_atexit@plt>
   631ff4:	eafffeca 	b	631b24 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x220>
   631ff8:	e59f3654 	ldr	r3, [pc, #1620]	; 632654 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xd50>
   631ffc:	e59d0030 	ldr	r0, [sp, #48]
@@ -743,7 +743,7 @@
   63245c:	e3a01000 	mov	r1, #0	; 0x0
   632460:	ebf567c6 	bl	38c380 <_Z10CustomFreePvi>
   632464:	eafffd69 	b	631a10 <_ZN10WeaponShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x10c>
-  632468:	ebf4f96f 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  632468:	ebf4f96f 	bl	370a2c <__stack_chk_fail@plt>
   63246c:	e59d0038 	ldr	r0, [sp, #56]
   632470:	e58d4000 	str	r4, [sp]
   632474:	eb000a6b 	bl	634e28 <_ZNKSt6vectorIP10WeaponItem13GameAllocatorIS1_EE4sizeEv>

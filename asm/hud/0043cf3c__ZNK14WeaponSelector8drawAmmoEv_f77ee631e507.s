@@ -48,7 +48,7 @@
   43cfb8:	e28dd01c 	add	sp, sp, #28	; 0x1c
   43cfbc:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   43cfc0:	e1a00007 	mov	r0, r7
-  43cfc4:	ebfccfbb 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43cfc4:	ebfccfbb 	bl	370eb8 <__cxa_guard_acquire@plt>
   43cfc8:	e3500000 	cmp	r0, #0	; 0x0
   43cfcc:	0affffe7 	beq	43cf70 <_ZNK14WeaponSelector8drawAmmoEv+0x34>
   43cfd0:	e59f6110 	ldr	r6, [pc, #272]	; 43d0e8 <_ZNK14WeaponSelector8drawAmmoEv+0x1ac>
@@ -56,13 +56,13 @@
   43cfd8:	e1a00008 	mov	r0, r8
   43cfdc:	eb003808 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   43cfe0:	e1a00007 	mov	r0, r7
-  43cfe4:	ebfcd061 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43cfe4:	ebfcd061 	bl	371170 <__cxa_guard_release@plt>
   43cfe8:	e59f3100 	ldr	r3, [pc, #256]	; 43d0f0 <_ZNK14WeaponSelector8drawAmmoEv+0x1b4>
   43cfec:	e1a00008 	mov	r0, r8
   43cff0:	e7951003 	ldr	r1, [r5, r3]
   43cff4:	e59f30f8 	ldr	r3, [pc, #248]	; 43d0f4 <_ZNK14WeaponSelector8drawAmmoEv+0x1b8>
   43cff8:	e7952003 	ldr	r2, [r5, r3]
-  43cffc:	ebfcce87 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43cffc:	ebfcce87 	bl	370a20 <__aeabi_atexit@plt>
   43d000:	eaffffdb 	b	43cf74 <_ZNK14WeaponSelector8drawAmmoEv+0x38>
   43d004:	e59400c0 	ldr	r0, [r4, #192]
   43d008:	eb0033c8 	bl	449f30 <_ZNK6Weapon16isVehicleMountedEv>

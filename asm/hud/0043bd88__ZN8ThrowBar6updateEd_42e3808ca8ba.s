@@ -75,7 +75,7 @@
   43be70:	e28dd00c 	add	sp, sp, #12	; 0xc
   43be74:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   43be78:	e1a00009 	mov	r0, r9
-  43be7c:	ebfcd40d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43be7c:	ebfcd40d 	bl	370eb8 <__cxa_guard_acquire@plt>
   43be80:	e3500000 	cmp	r0, #0	; 0x0
   43be84:	05971000 	ldreq	r1, [r7]
   43be88:	059f80c0 	ldreq	r8, [pc, #192]	; 43bf50 <_ZN8ThrowBar6updateEd+0x1c8>
@@ -86,14 +86,14 @@
   43be9c:	e58d3004 	str	r3, [sp, #4]
   43bea0:	eb003c57 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   43bea4:	e1a00009 	mov	r0, r9
-  43bea8:	ebfcd4b0 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43bea8:	ebfcd4b0 	bl	371170 <__cxa_guard_release@plt>
   43beac:	e59d3004 	ldr	r3, [sp, #4]
   43beb0:	e1a00003 	mov	r0, r3
   43beb4:	e59f30a0 	ldr	r3, [pc, #160]	; 43bf5c <_ZN8ThrowBar6updateEd+0x1d4>
   43beb8:	e7941003 	ldr	r1, [r4, r3]
   43bebc:	e59f309c 	ldr	r3, [pc, #156]	; 43bf60 <_ZN8ThrowBar6updateEd+0x1d8>
   43bec0:	e7942003 	ldr	r2, [r4, r3]
-  43bec4:	ebfcd2d5 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43bec4:	ebfcd2d5 	bl	370a20 <__aeabi_atexit@plt>
   43bec8:	e5971000 	ldr	r1, [r7]
   43becc:	eaffffbe 	b	43bdcc <_ZN8ThrowBar6updateEd+0x44>
   43bed0:	e5953024 	ldr	r3, [r5, #36]

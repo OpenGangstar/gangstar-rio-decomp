@@ -107,7 +107,7 @@
   4f074c:	e08f0000 	add	r0, pc, r0
   4f0750:	e08f2002 	add	r2, pc, r2
   4f0754:	e08f3003 	add	r3, pc, r3
-  4f0758:	ebfa0308 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f0758:	ebfa0308 	bl	371380 <__assert2@plt>
   4f075c:	e59d3008 	ldr	r3, [sp, #8]
   4f0760:	e5c37008 	strb	r7, [r3, #8]
   4f0764:	eaffffca 	b	4f0694 <_ZN7Jetpack14setTransparentEbf+0xb0>
@@ -118,7 +118,7 @@
   4f0778:	e08f0000 	add	r0, pc, r0
   4f077c:	e08f2002 	add	r2, pc, r2
   4f0780:	e08f3003 	add	r3, pc, r3
-  4f0784:	ebfa02fd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f0784:	ebfa02fd 	bl	371380 <__assert2@plt>
   4f0788:	e5970004 	ldr	r0, [r7, #4]
   4f078c:	eaffffb0 	b	4f0654 <_ZN7Jetpack14setTransparentEbf+0x70>
   4f0790:	e2860008 	add	r0, r6, #8	; 0x8

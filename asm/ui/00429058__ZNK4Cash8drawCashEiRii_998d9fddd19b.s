@@ -29,7 +29,7 @@
   429088:	e790000c 	ldr	r0, [r0, ip]
   42908c:	eb03eddc 	bl	524804 <_ZNK13StringManager12formatAmountEibb>
   429090:	e1a05000 	mov	r5, r0
-  429094:	ebfd1d32 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  429094:	ebfd1d32 	bl	370564 <strlen@plt>
   429098:	e2506000 	subs	r6, r0, #0	; 0x0
   42909c:	d3a0b000 	movle	fp, #0	; 0x0
   4290a0:	d1a0700b 	movle	r7, fp

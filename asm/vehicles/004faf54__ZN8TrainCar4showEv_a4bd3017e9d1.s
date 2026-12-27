@@ -82,7 +82,7 @@
   4fb058:	e08f0000 	add	r0, pc, r0
   4fb05c:	e08f2002 	add	r2, pc, r2
   4fb060:	e08f3003 	add	r3, pc, r3
-  4fb064:	ebf9d8c5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fb064:	ebf9d8c5 	bl	371380 <__assert2@plt>
   4fb068:	e5943024 	ldr	r3, [r4, #36]
   4fb06c:	eaffffbd 	b	4faf68 <_ZN8TrainCar4showEv+0x14>
   4fb070:	0098caa0 	.word	0x0098caa0

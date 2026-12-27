@@ -22,7 +22,7 @@
   3a9cc8:	e1a0e00f 	mov	lr, pc
   3a9ccc:	e593f068 	ldr	pc, [r3, #104]
   3a9cd0:	e1a01005 	mov	r1, r5
-  3a9cd4:	ebff1d88 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3a9cd4:	ebff1d88 	bl	3712fc <strstr@plt>
   3a9cd8:	e3500000 	cmp	r0, #0	; 0x0
   3a9cdc:	05b460dc 	ldreq	r6, [r4, #220]!
   3a9ce0:	0a000008 	beq	3a9d08 <_ZN9GS3DStuff14FindNodeByNameEPN6glitch5scene10ISceneNodeEPKc+0x54>

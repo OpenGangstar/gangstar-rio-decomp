@@ -23,7 +23,7 @@
   539130:	eeb76ae7 	fcvtds	d6, s15
   539134:	ec510b16 	vmov	r0, r1, d6
   539138:	eeb08b00 	fconstd	d8, #0
-  53913c:	ebf8ddc2 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  53913c:	ebf8ddc2 	bl	37084c <cos@plt>
   539140:	eef77a00 	fconsts	s15, #112
   539144:	ec410b16 	vmov	d6, r0, r1
   539148:	ee388b46 	fsubd	d8, d8, d6
@@ -35,7 +35,7 @@
   539160:	eef1fa10 	fmstat
   539164:	0a000002 	beq	539174 <_ZN9CarSounds24SetRPMFilterCoefficientsEf+0x5c>
   539168:	ec510b16 	vmov	r0, r1, d6
-  53916c:	ebf8dddd 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  53916c:	ebf8dddd 	bl	3708e8 <sqrt@plt>
   539170:	ec410b17 	vmov	d7, r0, r1
   539174:	eeb78ac8 	fcvtds	d8, s16
   539178:	eddf6a09 	flds	s13, [pc, #36]

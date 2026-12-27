@@ -189,7 +189,7 @@
   4db948:	eef1fa10 	fmstat
   4db94c:	4ef07a47 	fcpysmi	s15, s14
   4db950:	ee170a90 	fmrs	r0, s15
-  4db954:	ebfa545e 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  4db954:	ebfa545e 	bl	370ad4 <acosf@plt>
   4db958:	ee687a0c 	fmuls	s15, s16, s24
   4db95c:	ee487aac 	fmacs	s15, s17, s25
   4db960:	ee0b0a10 	fmsr	s22, r0
@@ -204,7 +204,7 @@
   4db984:	eef1fa10 	fmstat
   4db988:	4ef07a47 	fcpysmi	s15, s14
   4db98c:	ee170a90 	fmrs	r0, s15
-  4db990:	ebfa544f 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  4db990:	ebfa544f 	bl	370ad4 <acosf@plt>
   4db994:	e5d4383c 	ldrb	r3, [r4, #2108]
   4db998:	e3530000 	cmp	r3, #0	; 0x0
   4db99c:	ee0b0a90 	fmsr	s23, r0
@@ -270,10 +270,10 @@
   4dba8c:	eef67a00 	fconsts	s15, #96
   4dba90:	ee278a27 	fmuls	s16, s14, s15
   4dba94:	ee180a10 	fmrs	r0, s16
-  4dba98:	ebfa55ea 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4dba98:	ebfa55ea 	bl	371248 <sinf@plt>
   4dba9c:	ee090a10 	fmsr	s18, r0
   4dbaa0:	ee180a10 	fmrs	r0, s16
-  4dbaa4:	ebfa54fa 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4dbaa4:	ebfa54fa 	bl	370e94 <cosf@plt>
   4dbaa8:	ee298a28 	fmuls	s16, s18, s17
   4dbaac:	e5945024 	ldr	r5, [r4, #36]
   4dbab0:	ed8d9a13 	fsts	s18, [sp, #76]
@@ -421,19 +421,19 @@
   4dbce8:	ee2b8aa7 	fmuls	s16, s23, s15
   4dbcec:	ee180a10 	fmrs	r0, s16
   4dbcf0:	eef08a6b 	fcpys	s17, s23
-  4dbcf4:	ebfa5466 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4dbcf4:	ebfa5466 	bl	370e94 <cosf@plt>
   4dbcf8:	e1a06000 	mov	r6, r0
   4dbcfc:	ee180a10 	fmrs	r0, s16
-  4dbd00:	ebfa5550 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4dbd00:	ebfa5550 	bl	371248 <sinf@plt>
   4dbd04:	ee0a0a10 	fmsr	s20, r0
   4dbd08:	eaffff45 	b	4dba24 <_ZN4Boat10stepPhysicEv+0x38c>
   4dbd0c:	eef67a00 	fconsts	s15, #96
   4dbd10:	ee2b8a27 	fmuls	s16, s22, s15
   4dbd14:	ee180a10 	fmrs	r0, s16
-  4dbd18:	ebfa545d 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4dbd18:	ebfa545d 	bl	370e94 <cosf@plt>
   4dbd1c:	e1a07000 	mov	r7, r0
   4dbd20:	ee180a10 	fmrs	r0, s16
-  4dbd24:	ebfa5547 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4dbd24:	ebfa5547 	bl	371248 <sinf@plt>
   4dbd28:	eef07a4b 	fcpys	s15, s22
   4dbd2c:	ee090a90 	fmsr	s19, r0
   4dbd30:	eaffff42 	b	4dba40 <_ZN4Boat10stepPhysicEv+0x3a8>
@@ -515,7 +515,7 @@
   4dbe60:	eef1fa10 	fmstat
   4dbe64:	0afffe87 	beq	4db888 <_ZN4Boat10stepPhysicEv+0x1f0>
   4dbe68:	ee170a90 	fmrs	r0, s15
-  4dbe6c:	ebfa526d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4dbe6c:	ebfa526d 	bl	370828 <sqrtf@plt>
   4dbe70:	eafffe84 	b	4db888 <_ZN4Boat10stepPhysicEv+0x1f0>
   4dbe74:	eeb17ae7 	fsqrts	s14, s15
   4dbe78:	eeb47a47 	fcmps	s14, s14
@@ -542,7 +542,7 @@
   4dbecc:	ee69ba09 	fmuls	s23, s18, s18
   4dbed0:	eafffe59 	b	4db83c <_ZN4Boat10stepPhysicEv+0x1a4>
   4dbed4:	ee170a10 	fmrs	r0, s14
-  4dbed8:	ebfa5252 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4dbed8:	ebfa5252 	bl	370828 <sqrtf@plt>
   4dbedc:	eeb77a00 	fconsts	s14, #112
   4dbee0:	ee070a90 	fmsr	s15, r0
   4dbee4:	eec77a27 	fdivs	s15, s14, s15
@@ -553,7 +553,7 @@
   4dbef8:	ee69ba09 	fmuls	s23, s18, s18
   4dbefc:	eafffe4e 	b	4db83c <_ZN4Boat10stepPhysicEv+0x1a4>
   4dbf00:	ee170a90 	fmrs	r0, s15
-  4dbf04:	ebfa5247 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4dbf04:	ebfa5247 	bl	370828 <sqrtf@plt>
   4dbf08:	eef77a00 	fconsts	s15, #112
   4dbf0c:	ee070a10 	fmsr	s14, r0
   4dbf10:	eec77a87 	fdivs	s15, s15, s14
@@ -564,7 +564,7 @@
   4dbf24:	ee68ca08 	fmuls	s25, s16, s16
   4dbf28:	eafffe4a 	b	4db858 <_ZN4Boat10stepPhysicEv+0x1c0>
   4dbf2c:	ee1b0a10 	fmrs	r0, s22
-  4dbf30:	ebfa523c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4dbf30:	ebfa523c 	bl	370828 <sqrtf@plt>
   4dbf34:	eeb77a00 	fconsts	s14, #112
   4dbf38:	ee070a90 	fmsr	s15, r0
   4dbf3c:	eec77a27 	fdivs	s15, s14, s15
@@ -574,7 +574,7 @@
   4dbf4c:	ee27ba89 	fmuls	s22, s15, s18
   4dbf50:	eafffe6a 	b	4db900 <_ZN4Boat10stepPhysicEv+0x268>
   4dbf54:	ee1c0a10 	fmrs	r0, s24
-  4dbf58:	ebfa5232 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4dbf58:	ebfa5232 	bl	370828 <sqrtf@plt>
   4dbf5c:	eeb77a00 	fconsts	s14, #112
   4dbf60:	ee070a90 	fmsr	s15, r0
   4dbf64:	eec77a27 	fdivs	s15, s14, s15
@@ -626,7 +626,7 @@
   4dc01c:	e08f0000 	add	r0, pc, r0
   4dc020:	e08f2002 	add	r2, pc, r2
   4dc024:	e08f3003 	add	r3, pc, r3
-  4dc028:	ebfa54d4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dc028:	ebfa54d4 	bl	371380 <__assert2@plt>
   4dc02c:	e5943024 	ldr	r3, [r4, #36]
   4dc030:	eafffefb 	b	4dbc24 <_ZN4Boat10stepPhysicEv+0x58c>
   4dc034:	e59f00a8 	ldr	r0, [pc, #168]	; 4dc0e4 <_ZN4Boat10stepPhysicEv+0xa4c>
@@ -636,7 +636,7 @@
   4dc044:	e08f0000 	add	r0, pc, r0
   4dc048:	e08f2002 	add	r2, pc, r2
   4dc04c:	e08f3003 	add	r3, pc, r3
-  4dc050:	ebfa54ca 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dc050:	ebfa54ca 	bl	371380 <__assert2@plt>
   4dc054:	e5943024 	ldr	r3, [r4, #36]
   4dc058:	eafffec8 	b	4dbb80 <_ZN4Boat10stepPhysicEv+0x4e8>
   4dc05c:	e59f008c 	ldr	r0, [pc, #140]	; 4dc0f0 <_ZN4Boat10stepPhysicEv+0xa58>
@@ -646,7 +646,7 @@
   4dc06c:	e08f0000 	add	r0, pc, r0
   4dc070:	e08f2002 	add	r2, pc, r2
   4dc074:	e08f3003 	add	r3, pc, r3
-  4dc078:	ebfa54c0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dc078:	ebfa54c0 	bl	371380 <__assert2@plt>
   4dc07c:	e5940024 	ldr	r0, [r4, #36]
   4dc080:	eafffec6 	b	4dbba0 <_ZN4Boat10stepPhysicEv+0x508>
   4dc084:	e59f0070 	ldr	r0, [pc, #112]	; 4dc0fc <_ZN4Boat10stepPhysicEv+0xa64>
@@ -656,7 +656,7 @@
   4dc094:	e08f0000 	add	r0, pc, r0
   4dc098:	e08f2002 	add	r2, pc, r2
   4dc09c:	e08f3003 	add	r3, pc, r3
-  4dc0a0:	ebfa54b6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dc0a0:	ebfa54b6 	bl	371380 <__assert2@plt>
   4dc0a4:	e5943024 	ldr	r3, [r4, #36]
   4dc0a8:	eafffd87 	b	4db6cc <_ZN4Boat10stepPhysicEv+0x34>
   4dc0ac:	e59f0054 	ldr	r0, [pc, #84]	; 4dc108 <_ZN4Boat10stepPhysicEv+0xa70>
@@ -666,7 +666,7 @@
   4dc0bc:	e08f0000 	add	r0, pc, r0
   4dc0c0:	e08f2002 	add	r2, pc, r2
   4dc0c4:	e08f3003 	add	r3, pc, r3
-  4dc0c8:	ebfa54ac 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dc0c8:	ebfa54ac 	bl	371380 <__assert2@plt>
   4dc0cc:	e5945024 	ldr	r5, [r4, #36]
   4dc0d0:	eafffe98 	b	4dbb38 <_ZN4Boat10stepPhysicEv+0x4a0>
   4dc0d4:	00000000 	.word	0x00000000

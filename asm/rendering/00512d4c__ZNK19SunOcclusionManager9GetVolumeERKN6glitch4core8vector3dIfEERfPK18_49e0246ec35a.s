@@ -126,7 +126,7 @@
   512f00:	eef1fa10 	fmstat
   512f04:	0a000002 	beq	512f14 <_ZNK19SunOcclusionManager9GetVolumeERKN6glitch4core8vector3dIfEERfPK18SunOcclusionVolume+0x1c8>
   512f08:	ec510b16 	vmov	r0, r1, d6
-  512f0c:	ebf97675 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  512f0c:	ebf97675 	bl	3708e8 <sqrt@plt>
   512f10:	ec410b17 	vmov	d7, r0, r1
   512f14:	eeb77bc7 	fcvtsd	s14, d7
   512f18:	e59d3004 	ldr	r3, [sp, #4]

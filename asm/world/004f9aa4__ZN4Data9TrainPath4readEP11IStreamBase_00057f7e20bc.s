@@ -115,7 +115,7 @@
   4f9c2c:	0a000002 	beq	4f9c3c <_ZN4Data9TrainPath4readEP11IStreamBase+0x198>
   4f9c30:	e1a02008 	mov	r2, r8
   4f9c34:	e3a01000 	mov	r1, #0	; 0x0
-  4f9c38:	ebf9dbcc 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4f9c38:	ebf9dbcc 	bl	370b70 <memset@plt>
   4f9c3c:	e5942004 	ldr	r2, [r4, #4]
   4f9c40:	e3a03000 	mov	r3, #0	; 0x0
   4f9c44:	e242100c 	sub	r1, r2, #12	; 0xc

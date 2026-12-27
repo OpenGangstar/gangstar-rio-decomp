@@ -239,7 +239,7 @@
   5084a0:	ebffe301 	bl	5010ac <_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE>
   5084a4:	eaffff33 	b	508178 <_ZN16JetpackingCamera5_initEP11LevelObjectNS_13eCamDirectionE+0x50>
   5084a8:	ec510b16 	vmov	r0, r1, d6
-  5084ac:	ebf9a10d 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  5084ac:	ebf9a10d 	bl	3708e8 <sqrt@plt>
   5084b0:	ec410b17 	vmov	d7, r0, r1
   5084b4:	eaffffe4 	b	50844c <_ZN16JetpackingCamera5_initEP11LevelObjectNS_13eCamDirectionE+0x324>
   5084b8:	e28d00d0 	add	r0, sp, #208	; 0xd0

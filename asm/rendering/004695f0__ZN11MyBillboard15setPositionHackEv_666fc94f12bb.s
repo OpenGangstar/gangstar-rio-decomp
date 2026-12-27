@@ -59,7 +59,7 @@
   469698:	e08f0000 	add	r0, pc, r0
   46969c:	e08f2002 	add	r2, pc, r2
   4696a0:	e08f3003 	add	r3, pc, r3
-  4696a4:	ebfc1f35 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4696a4:	ebfc1f35 	bl	371380 <__assert2@plt>
   4696a8:	e59500d8 	ldr	r0, [r5, #216]
   4696ac:	e3a01001 	mov	r1, #1	; 0x1
   4696b0:	eb08bd92 	bl	698d00 <_ZN6glitch5scene10ISceneNode22updateAbsolutePositionEb>
@@ -74,7 +74,7 @@
   4696d4:	e08f0000 	add	r0, pc, r0
   4696d8:	e08f2002 	add	r2, pc, r2
   4696dc:	e08f3003 	add	r3, pc, r3
-  4696e0:	ebfc1f26 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4696e0:	ebfc1f26 	bl	371380 <__assert2@plt>
   4696e4:	e59510d8 	ldr	r1, [r5, #216]
   4696e8:	eaffffcd 	b	469624 <_ZN11MyBillboard15setPositionHackEv+0x34>
   4696ec:	008c06fc 	.word	0x008c06fc

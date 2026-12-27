@@ -34,7 +34,7 @@
   38a410:	eb1606a8 	bl	90beb8 <_ZN3glf9VJoinPathEPcjjz>
   38a414:	e28d1008 	add	r1, sp, #8	; 0x8
   38a418:	e1a00005 	mov	r0, r5
-  38a41c:	ebff9be6 	bl	3713bc <_ZN3glf11GlobalsBaseD1Ev-0x18c>
+  38a41c:	ebff9be6 	bl	3713bc <statfs@plt>
   38a420:	e59d100c 	ldr	r1, [sp, #12]
   38a424:	e59d2020 	ldr	r2, [sp, #32]
   38a428:	e59dc464 	ldr	ip, [sp, #1124]
@@ -48,6 +48,6 @@
   38a448:	e28dd06c 	add	sp, sp, #108	; 0x6c
   38a44c:	e28ddb01 	add	sp, sp, #1024	; 0x400
   38a450:	e8bd8030 	pop	{r4, r5, pc}
-  38a454:	ebff9974 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  38a454:	ebff9974 	bl	370a2c <__stack_chk_fail@plt>
   38a458:	00aff108 	.word	0x00aff108
   38a45c:	009da8c8 	.word	0x009da8c8

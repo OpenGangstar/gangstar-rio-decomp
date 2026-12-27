@@ -162,7 +162,7 @@
   58454c:	eef1fa10 	fmstat
   584550:	4ef07a47 	fcpysmi	s15, s14
   584554:	ee170a90 	fmrs	r0, s15
-  584558:	ebf7b15d 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  584558:	ebf7b15d 	bl	370ad4 <acosf@plt>
   58455c:	eddf7a8d 	flds	s15, [pc, #564]
   584560:	eeb59ac0 	fcmpezs	s18
   584564:	eef1fa10 	fmstat
@@ -186,7 +186,7 @@
   5845ac:	4eb0aa67 	fcpysmi	s20, s15
   5845b0:	ee1a0a10 	fmrs	r0, s20
   5845b4:	ed9fbb73 	vldr	d11, [pc, #460]	; 584788 <_ZN9Character16updateSpecValuesER10SpecValues+0x480>
-  5845b8:	ebf7b145 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  5845b8:	ebf7b145 	bl	370ad4 <acosf@plt>
   5845bc:	ed947a06 	flds	s14, [r4, #24]
   5845c0:	ee788a87 	fadds	s17, s17, s14
   5845c4:	eddf7a73 	flds	s15, [pc, #460]
@@ -199,11 +199,11 @@
   5845e0:	ee27ab0b 	fmuld	d10, d7, d11
   5845e4:	ec510b1a 	vmov	r0, r1, d10
   5845e8:	ceb18a48 	fnegsgt	s16, s16
-  5845ec:	ebf7b096 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  5845ec:	ebf7b096 	bl	37084c <cos@plt>
   5845f0:	ec410b15 	vmov	d5, r0, r1
   5845f4:	ec510b1a 	vmov	r0, r1, d10
   5845f8:	eef78bc5 	fcvtsd	s17, d5
-  5845fc:	ebf7b03e 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  5845fc:	ebf7b03e 	bl	3706fc <sin@plt>
   584600:	ed9d6a06 	flds	s12, [sp, #24]
   584604:	ed945a05 	flds	s10, [r4, #20]
   584608:	ed9d7a05 	flds	s14, [sp, #20]
@@ -220,12 +220,12 @@
   584634:	ee777a89 	fadds	s15, s15, s18
   584638:	ec510b18 	vmov	r0, r1, d8
   58463c:	edcd7a06 	fsts	s15, [sp, #24]
-  584640:	ebf7b081 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  584640:	ebf7b081 	bl	37084c <cos@plt>
   584644:	ee799a89 	fadds	s19, s19, s18
   584648:	ec410b15 	vmov	d5, r0, r1
   58464c:	ec510b18 	vmov	r0, r1, d8
   584650:	eeb7abc5 	fcvtsd	s20, d5
-  584654:	ebf7b028 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  584654:	ebf7b028 	bl	3706fc <sin@plt>
   584658:	ee297a8a 	fmuls	s14, s19, s20
   58465c:	ec410b14 	vmov	d4, r0, r1
   584660:	eef76bc4 	fcvtsd	s13, d4
@@ -282,7 +282,7 @@
   58472c:	ee27aaa8 	fmuls	s20, s15, s17
   584730:	eaffff7b 	b	584524 <_ZN9Character16updateSpecValuesER10SpecValues+0x21c>
   584734:	ee170a10 	fmrs	r0, s14
-  584738:	ebf7b03a 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  584738:	ebf7b03a 	bl	370828 <sqrtf@plt>
   58473c:	eeb77a00 	fconsts	s14, #112
   584740:	ee070a90 	fmsr	s15, r0
   584744:	eec77a27 	fdivs	s15, s14, s15
@@ -292,7 +292,7 @@
   584754:	ee27aaa8 	fmuls	s20, s15, s17
   584758:	eaffff71 	b	584524 <_ZN9Character16updateSpecValuesER10SpecValues+0x21c>
   58475c:	ee170a90 	fmrs	r0, s15
-  584760:	ebf7b030 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  584760:	ebf7b030 	bl	370828 <sqrtf@plt>
   584764:	eef77a00 	fconsts	s15, #112
   584768:	ee070a10 	fmsr	s14, r0
   58476c:	eec77a87 	fdivs	s15, s15, s14

@@ -116,7 +116,7 @@
   44a1c0:	e08f0000 	add	r0, pc, r0
   44a1c4:	e08f2002 	add	r2, pc, r2
   44a1c8:	e08f3003 	add	r3, pc, r3
-  44a1cc:	ebfc9c6b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44a1cc:	ebfc9c6b 	bl	371380 <__assert2@plt>
   44a1d0:	e5941024 	ldr	r1, [r4, #36]
   44a1d4:	eaffffb6 	b	44a0b4 <_ZN6Weapon4showEv+0x80>
   44a1d8:	e59f0060 	ldr	r0, [pc, #96]	; 44a240 <_ZN6Weapon4showEv+0x20c>
@@ -126,7 +126,7 @@
   44a1e8:	e08f0000 	add	r0, pc, r0
   44a1ec:	e08f2002 	add	r2, pc, r2
   44a1f0:	e08f3003 	add	r3, pc, r3
-  44a1f4:	ebfc9c61 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44a1f4:	ebfc9c61 	bl	371380 <__assert2@plt>
   44a1f8:	e5943024 	ldr	r3, [r4, #36]
   44a1fc:	eaffffa4 	b	44a094 <_ZN6Weapon4showEv+0x60>
   44a200:	e59f0044 	ldr	r0, [pc, #68]	; 44a24c <_ZN6Weapon4showEv+0x218>
@@ -136,7 +136,7 @@
   44a210:	e08f0000 	add	r0, pc, r0
   44a214:	e08f2002 	add	r2, pc, r2
   44a218:	e08f3003 	add	r3, pc, r3
-  44a21c:	ebfc9c57 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44a21c:	ebfc9c57 	bl	371380 <__assert2@plt>
   44a220:	e5943160 	ldr	r3, [r4, #352]
   44a224:	eaffffcd 	b	44a160 <_ZN6Weapon4showEv+0x12c>
   44a228:	00a3ebb0 	.word	0x00a3ebb0

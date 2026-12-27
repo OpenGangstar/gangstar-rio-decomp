@@ -119,7 +119,7 @@
   4f2220:	e1a00007 	mov	r0, r7
   4f2224:	e3a010a6 	mov	r1, #166	; 0xa6
   4f2228:	e1a02008 	mov	r2, r8
-  4f222c:	ebf9fc53 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f222c:	ebf9fc53 	bl	371380 <__assert2@plt>
   4f2230:	e5943024 	ldr	r3, [r4, #36]
   4f2234:	eaffffcc 	b	4f216c <_ZN4Moto12UpdatePhysicEf+0xe4>
   4f2238:	c47a0000 	.word	0xc47a0000
@@ -169,10 +169,10 @@
   4f22e8:	eb04bbb8 	bl	6211d0 <_ZN7Vehicle21_handleBurnoutTriggerEbRK6b2Vec2>
   4f22ec:	e5946198 	ldr	r6, [r4, #408]
   4f22f0:	e1a00006 	mov	r0, r6
-  4f22f4:	ebf9fae6 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4f22f4:	ebf9fae6 	bl	370e94 <cosf@plt>
   4f22f8:	ee090a10 	fmsr	s18, r0
   4f22fc:	e1a00006 	mov	r0, r6
-  4f2300:	ebf9fbd0 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4f2300:	ebf9fbd0 	bl	371248 <sinf@plt>
   4f2304:	e5943184 	ldr	r3, [r4, #388]
   4f2308:	edd35a07 	flds	s11, [r3, #28]
   4f230c:	edd37a08 	flds	s15, [r3, #32]
@@ -831,7 +831,7 @@
   4f2d40:	4ef07a47 	fcpysmi	s15, s14
   4f2d44:	eeb76ae7 	fcvtds	d6, s15
   4f2d48:	ec510b16 	vmov	r0, r1, d6
-  4f2d4c:	ebf9f880 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4f2d4c:	ebf9f880 	bl	370f54 <acos@plt>
   4f2d50:	ec410b16 	vmov	d6, r0, r1
   4f2d54:	eef77bc6 	fcvtsd	s15, d6
   4f2d58:	eeb48ae7 	fcmpes	s16, s15
@@ -1697,7 +1697,7 @@
   4f3ac8:	e1a02007 	mov	r2, r7
   4f3acc:	e1a01000 	mov	r1, r0
   4f3ad0:	e1a00005 	mov	r0, r5
-  4f3ad4:	ebf9f5cc 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4f3ad4:	ebf9f5cc 	bl	37120c <sprintf@plt>
   4f3ad8:	ebfa73cb 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   4f3adc:	e5903004 	ldr	r3, [r0, #4]
   4f3ae0:	e3530000 	cmp	r3, #0	; 0x0
@@ -1739,7 +1739,7 @@
   4f3b70:	e1a02008 	mov	r2, r8
   4f3b74:	e1a01000 	mov	r1, r0
   4f3b78:	e1a00006 	mov	r0, r6
-  4f3b7c:	ebf9f5a2 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4f3b7c:	ebf9f5a2 	bl	37120c <sprintf@plt>
   4f3b80:	ebfa73a1 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   4f3b84:	e5903004 	ldr	r3, [r0, #4]
   4f3b88:	e3530000 	cmp	r3, #0	; 0x0
@@ -1810,7 +1810,7 @@
   4f3c8c:	e08f0000 	add	r0, pc, r0
   4f3c90:	e08f2002 	add	r2, pc, r2
   4f3c94:	e08f3003 	add	r3, pc, r3
-  4f3c98:	ebf9f5b8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f3c98:	ebf9f5b8 	bl	371380 <__assert2@plt>
   4f3c9c:	e5963008 	ldr	r3, [r6, #8]
   4f3ca0:	eafffa8f 	b	4f26e4 <_ZN4Moto12UpdatePhysicEf+0x65c>
   4f3ca4:	e51f0300 	ldr	r0, [pc, #-768]	; 4f39ac <_ZN4Moto12UpdatePhysicEf+0x1924>
@@ -1820,7 +1820,7 @@
   4f3cb4:	e08f0000 	add	r0, pc, r0
   4f3cb8:	e08f2002 	add	r2, pc, r2
   4f3cbc:	e08f3003 	add	r3, pc, r3
-  4f3cc0:	ebf9f5ae 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f3cc0:	ebf9f5ae 	bl	371380 <__assert2@plt>
   4f3cc4:	e5963008 	ldr	r3, [r6, #8]
   4f3cc8:	eafffab4 	b	4f27a0 <_ZN4Moto12UpdatePhysicEf+0x718>
   4f3ccc:	e5943000 	ldr	r3, [r4]
@@ -1953,7 +1953,7 @@
   4f3ec8:	e3a0220a 	mov	r2, #-1610612736	; 0xa0000000
   4f3ecc:	e3433ff9 	movt	r3, #16377	; 0x3ff9
   4f3ed0:	ec510b16 	vmov	r0, r1, d6
-  4f3ed4:	ebf9f481 	bl	3710e0 <_ZN3glf11GlobalsBaseD1Ev-0x468>
+  4f3ed4:	ebf9f481 	bl	3710e0 <pow@plt>
   4f3ed8:	ec410b17 	vmov	d7, r0, r1
   4f3edc:	eef75bc7 	fcvtsd	s11, d7
   4f3ee0:	eafffd90 	b	4f3528 <_ZN4Moto12UpdatePhysicEf+0x14a0>
@@ -2284,4 +2284,4 @@
   4f43f4:	e1a00004 	mov	r0, r4
   4f43f8:	eb04e387 	bl	62d21c <_ZN7Vehicle14setTargetSpeedEfb>
   4f43fc:	eaffff2b 	b	4f40b0 <_ZN4Moto12UpdatePhysicEf+0x2028>
-  4f4400:	ebf9f189 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4f4400:	ebf9f189 	bl	370a2c <__stack_chk_fail@plt>

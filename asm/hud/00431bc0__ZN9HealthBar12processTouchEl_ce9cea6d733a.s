@@ -43,7 +43,7 @@
   431c28:	05853024 	streq	r3, [r5, #36]
   431c2c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   431c30:	e1a00007 	mov	r0, r7
-  431c34:	ebfcfc9f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  431c34:	ebfcfc9f 	bl	370eb8 <__cxa_guard_acquire@plt>
   431c38:	e3500000 	cmp	r0, #0	; 0x0
   431c3c:	0affffe8 	beq	431be4 <_ZN9HealthBar12processTouchEl+0x24>
   431c40:	e59f6034 	ldr	r6, [pc, #52]	; 431c7c <_ZN9HealthBar12processTouchEl+0xbc>
@@ -51,13 +51,13 @@
   431c48:	e1a00008 	mov	r0, r8
   431c4c:	ebffb9a9 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   431c50:	e1a00007 	mov	r0, r7
-  431c54:	ebfcfd45 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  431c54:	ebfcfd45 	bl	371170 <__cxa_guard_release@plt>
   431c58:	e59f3020 	ldr	r3, [pc, #32]	; 431c80 <_ZN9HealthBar12processTouchEl+0xc0>
   431c5c:	e1a00008 	mov	r0, r8
   431c60:	e7941003 	ldr	r1, [r4, r3]
   431c64:	e59f3018 	ldr	r3, [pc, #24]	; 431c84 <_ZN9HealthBar12processTouchEl+0xc4>
   431c68:	e7942003 	ldr	r2, [r4, r3]
-  431c6c:	ebfcfb6b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  431c6c:	ebfcfb6b 	bl	370a20 <__aeabi_atexit@plt>
   431c70:	eaffffdc 	b	431be8 <_ZN9HealthBar12processTouchEl+0x28>
   431c74:	00a538d4 	.word	0x00a538d4
   431c78:	00002200 	.word	0x00002200

@@ -94,7 +94,7 @@
   3c28c4:	1a000001 	bne	3c28d0 <_ZN12GSInGameMenu9translateEN6glitch4core8vector2dIiEE+0x140>
   3c28c8:	e28dd048 	add	sp, sp, #72	; 0x48
   3c28cc:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  3c28d0:	ebfeb855 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3c28d0:	ebfeb855 	bl	370a2c <__stack_chk_fail@plt>
   3c28d4:	00ac2cf8 	.word	0x00ac2cf8
   3c28d8:	00004038 	.word	0x00004038
   3c28dc:	0096aeec 	.word	0x0096aeec

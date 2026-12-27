@@ -43,7 +43,7 @@
   3cef3c:	e08f0000 	add	r0, pc, r0
   3cef40:	e08f2002 	add	r2, pc, r2
   3cef44:	e08f3003 	add	r3, pc, r3
-  3cef48:	ebfe890c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cef48:	ebfe890c 	bl	371380 <__assert2@plt>
   3cef4c:	e5943008 	ldr	r3, [r4, #8]
   3cef50:	eaffffe8 	b	3ceef8 <_ZN11LevelObject15stopParticlesFXERNS_22AttachedParticleSystemE+0x24>
   3cef54:	0095ae58 	.word	0x0095ae58

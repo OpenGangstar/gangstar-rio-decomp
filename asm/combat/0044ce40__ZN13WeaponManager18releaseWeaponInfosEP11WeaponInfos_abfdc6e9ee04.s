@@ -60,7 +60,7 @@
   44ceec:	0a000003 	beq	44cf00 <_ZN13WeaponManager18releaseWeaponInfosEP11WeaponInfos+0xc0>
   44cef0:	e0612002 	rsb	r2, r1, r2
   44cef4:	e3c22003 	bic	r2, r2, #3	; 0x3
-  44cef8:	ebfc8dcc 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  44cef8:	ebfc8dcc 	bl	370630 <memmove@plt>
   44cefc:	e5942004 	ldr	r2, [r4, #4]
   44cf00:	e2422004 	sub	r2, r2, #4	; 0x4
   44cf04:	e5842004 	str	r2, [r4, #4]

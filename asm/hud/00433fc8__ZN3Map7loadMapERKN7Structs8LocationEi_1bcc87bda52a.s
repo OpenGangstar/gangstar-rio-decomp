@@ -195,7 +195,7 @@
   434290:	e08f0000 	add	r0, pc, r0
   434294:	e08f2002 	add	r2, pc, r2
   434298:	e08f3003 	add	r3, pc, r3
-  43429c:	ebfcf437 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  43429c:	ebfcf437 	bl	371380 <__assert2@plt>
   4342a0:	e594a000 	ldr	sl, [r4]
   4342a4:	eaffff7d 	b	4340a0 <_ZN3Map7loadMapERKN7Structs8LocationEi+0xd8>
   4342a8:	e59f01d8 	ldr	r0, [pc, #472]	; 434488 <_ZN3Map7loadMapERKN7Structs8LocationEi+0x4c0>
@@ -205,7 +205,7 @@
   4342b8:	e08f0000 	add	r0, pc, r0
   4342bc:	e08f2002 	add	r2, pc, r2
   4342c0:	e08f3003 	add	r3, pc, r3
-  4342c4:	ebfcf42d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4342c4:	ebfcf42d 	bl	371380 <__assert2@plt>
   4342c8:	edd45a0e 	flds	s11, [r4, #56]
   4342cc:	ed946a0c 	flds	s12, [r4, #48]
   4342d0:	e5943000 	ldr	r3, [r4]
@@ -219,7 +219,7 @@
   4342f0:	e08f0000 	add	r0, pc, r0
   4342f4:	e08f2002 	add	r2, pc, r2
   4342f8:	e08f3003 	add	r3, pc, r3
-  4342fc:	ebfcf41f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4342fc:	ebfcf41f 	bl	371380 <__assert2@plt>
   434300:	e5943000 	ldr	r3, [r4]
   434304:	eaffff9f 	b	434188 <_ZN3Map7loadMapERKN7Structs8LocationEi+0x1c0>
   434308:	e30f0fff 	movw	r0, #65535	; 0xffff

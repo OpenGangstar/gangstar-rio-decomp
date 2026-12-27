@@ -110,7 +110,7 @@
   50c3c0:	e08f0000 	add	r0, pc, r0
   50c3c4:	e08f2002 	add	r2, pc, r2
   50c3c8:	e08f3003 	add	r3, pc, r3
-  50c3cc:	ebf993eb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c3cc:	ebf993eb 	bl	371380 <__assert2@plt>
   50c3d0:	e5173004 	ldr	r3, [r7, #-4]
   50c3d4:	eaffffd5 	b	50c330 <_ZN11PostEffects7PreDrawEv+0xe4>
   50c3d8:	00979248 	.word	0x00979248

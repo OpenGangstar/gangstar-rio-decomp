@@ -231,7 +231,7 @@
   474868:	e08f0000 	add	r0, pc, r0
   47486c:	e08f2002 	add	r2, pc, r2
   474870:	e08f3003 	add	r3, pc, r3
-  474874:	ebfbf2c1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474874:	ebfbf2c1 	bl	371380 <__assert2@plt>
   474878:	e5940000 	ldr	r0, [r4]
   47487c:	eaffffc5 	b	474798 <_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff+0x288>
   474880:	e59f00cc 	ldr	r0, [pc, #204]	; 474954 <_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff+0x444>
@@ -241,7 +241,7 @@
   474890:	e08f0000 	add	r0, pc, r0
   474894:	e08f2002 	add	r2, pc, r2
   474898:	e08f3003 	add	r3, pc, r3
-  47489c:	ebfbf2b7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47489c:	ebfbf2b7 	bl	371380 <__assert2@plt>
   4748a0:	e59d3024 	ldr	r3, [sp, #36]
   4748a4:	eaffff2b 	b	474558 <_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff+0x48>
   4748a8:	e59f00b0 	ldr	r0, [pc, #176]	; 474960 <_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff+0x450>
@@ -251,7 +251,7 @@
   4748b8:	e08f0000 	add	r0, pc, r0
   4748bc:	e08f2002 	add	r2, pc, r2
   4748c0:	e08f3003 	add	r3, pc, r3
-  4748c4:	ebfbf2ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4748c4:	ebfbf2ad 	bl	371380 <__assert2@plt>
   4748c8:	e59d3020 	ldr	r3, [sp, #32]
   4748cc:	e5930008 	ldr	r0, [r3, #8]
   4748d0:	e3500000 	cmp	r0, #0	; 0x0
@@ -264,7 +264,7 @@
   4748ec:	e08f0000 	add	r0, pc, r0
   4748f0:	e08f2002 	add	r2, pc, r2
   4748f4:	e08f3003 	add	r3, pc, r3
-  4748f8:	ebfbf2a0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4748f8:	ebfbf2a0 	bl	371380 <__assert2@plt>
   4748fc:	e59d001c 	ldr	r0, [sp, #28]
   474900:	e3a01012 	mov	r1, #18	; 0x12
   474904:	e2802014 	add	r2, r0, #20	; 0x14
@@ -281,7 +281,7 @@
   474930:	e08f0000 	add	r0, pc, r0
   474934:	e08f2002 	add	r2, pc, r2
   474938:	e08f3003 	add	r3, pc, r3
-  47493c:	ebfbf28f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47493c:	ebfbf28f 	bl	371380 <__assert2@plt>
   474940:	e5940000 	ldr	r0, [r4]
   474944:	eaffff1d 	b	4745c0 <_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff+0xb0>
   474948:	008b552c 	.word	0x008b552c

@@ -172,7 +172,7 @@
   5053c0:	ecbd8b04 	vldmia	sp!, {d8-d9}
   5053c4:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
   5053c8:	ec510b16 	vmov	r0, r1, d6
-  5053cc:	ebf9ad45 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  5053cc:	ebf9ad45 	bl	3708e8 <sqrt@plt>
   5053d0:	ec410b17 	vmov	d7, r0, r1
   5053d4:	eaffffba 	b	5052c4 <_ZN12FlyingCamera4initEP11LevelObjecti+0x170>
   5053d8:	00000000 	.word	0x00000000

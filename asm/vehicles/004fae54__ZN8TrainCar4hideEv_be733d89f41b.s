@@ -67,7 +67,7 @@
   4faf1c:	e08f0000 	add	r0, pc, r0
   4faf20:	e08f2002 	add	r2, pc, r2
   4faf24:	e08f3003 	add	r3, pc, r3
-  4faf28:	ebf9d914 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4faf28:	ebf9d914 	bl	371380 <__assert2@plt>
   4faf2c:	e5943024 	ldr	r3, [r4, #36]
   4faf30:	eaffffcc 	b	4fae68 <_ZN8TrainCar4hideEv+0x14>
   4faf34:	0082ee78 	.word	0x0082ee78

@@ -206,7 +206,7 @@
   469e28:	e08f0000 	add	r0, pc, r0
   469e2c:	e08f2002 	add	r2, pc, r2
   469e30:	e08f3003 	add	r3, pc, r3
-  469e34:	ebfc1d51 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469e34:	ebfc1d51 	bl	371380 <__assert2@plt>
   469e38:	e59d3004 	ldr	r3, [sp, #4]
   469e3c:	eaffff7a 	b	469c2c <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0xf8>
   469e40:	e59f0174 	ldr	r0, [pc, #372]	; 469fbc <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x488>
@@ -216,7 +216,7 @@
   469e50:	e08f0000 	add	r0, pc, r0
   469e54:	e08f2002 	add	r2, pc, r2
   469e58:	e08f3003 	add	r3, pc, r3
-  469e5c:	ebfc1d47 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469e5c:	ebfc1d47 	bl	371380 <__assert2@plt>
   469e60:	e59d3004 	ldr	r3, [sp, #4]
   469e64:	eaffffb2 	b	469d34 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x200>
   469e68:	e59f0158 	ldr	r0, [pc, #344]	; 469fc8 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x494>
@@ -226,7 +226,7 @@
   469e78:	e08f0000 	add	r0, pc, r0
   469e7c:	e08f2002 	add	r2, pc, r2
   469e80:	e08f3003 	add	r3, pc, r3
-  469e84:	ebfc1d3d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469e84:	ebfc1d3d 	bl	371380 <__assert2@plt>
   469e88:	e59d3004 	ldr	r3, [sp, #4]
   469e8c:	eaffffb0 	b	469d54 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x220>
   469e90:	e59f013c 	ldr	r0, [pc, #316]	; 469fd4 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4a0>
@@ -236,7 +236,7 @@
   469ea0:	e08f0000 	add	r0, pc, r0
   469ea4:	e08f2002 	add	r2, pc, r2
   469ea8:	e08f3003 	add	r3, pc, r3
-  469eac:	ebfc1d33 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469eac:	ebfc1d33 	bl	371380 <__assert2@plt>
   469eb0:	e59d3004 	ldr	r3, [sp, #4]
   469eb4:	eaffffae 	b	469d74 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x240>
   469eb8:	e59f0120 	ldr	r0, [pc, #288]	; 469fe0 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4ac>
@@ -246,7 +246,7 @@
   469ec8:	e08f0000 	add	r0, pc, r0
   469ecc:	e08f2002 	add	r2, pc, r2
   469ed0:	e08f3003 	add	r3, pc, r3
-  469ed4:	ebfc1d29 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469ed4:	ebfc1d29 	bl	371380 <__assert2@plt>
   469ed8:	e59d3004 	ldr	r3, [sp, #4]
   469edc:	eaffffac 	b	469d94 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x260>
   469ee0:	e59f0104 	ldr	r0, [pc, #260]	; 469fec <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4b8>
@@ -256,7 +256,7 @@
   469ef0:	e08f0000 	add	r0, pc, r0
   469ef4:	e08f2002 	add	r2, pc, r2
   469ef8:	e08f3003 	add	r3, pc, r3
-  469efc:	ebfc1d1f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469efc:	ebfc1d1f 	bl	371380 <__assert2@plt>
   469f00:	e59d3004 	ldr	r3, [sp, #4]
   469f04:	eaffff50 	b	469c4c <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x118>
   469f08:	e59f00e8 	ldr	r0, [pc, #232]	; 469ff8 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4c4>
@@ -266,7 +266,7 @@
   469f18:	e08f0000 	add	r0, pc, r0
   469f1c:	e08f2002 	add	r2, pc, r2
   469f20:	e08f3003 	add	r3, pc, r3
-  469f24:	ebfc1d15 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469f24:	ebfc1d15 	bl	371380 <__assert2@plt>
   469f28:	e59d3004 	ldr	r3, [sp, #4]
   469f2c:	eaffff50 	b	469c74 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x140>
   469f30:	e59f00cc 	ldr	r0, [pc, #204]	; 46a004 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4d0>
@@ -276,7 +276,7 @@
   469f40:	e08f0000 	add	r0, pc, r0
   469f44:	e08f2002 	add	r2, pc, r2
   469f48:	e08f3003 	add	r3, pc, r3
-  469f4c:	ebfc1d0b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469f4c:	ebfc1d0b 	bl	371380 <__assert2@plt>
   469f50:	e59d3004 	ldr	r3, [sp, #4]
   469f54:	eaffff4e 	b	469c94 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x160>
   469f58:	e59f00b0 	ldr	r0, [pc, #176]	; 46a010 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4dc>
@@ -286,7 +286,7 @@
   469f68:	e08f0000 	add	r0, pc, r0
   469f6c:	e08f2002 	add	r2, pc, r2
   469f70:	e08f3003 	add	r3, pc, r3
-  469f74:	ebfc1d01 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469f74:	ebfc1d01 	bl	371380 <__assert2@plt>
   469f78:	e59d3004 	ldr	r3, [sp, #4]
   469f7c:	eaffff4c 	b	469cb4 <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x180>
   469f80:	e59f0094 	ldr	r0, [pc, #148]	; 46a01c <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0x4e8>
@@ -296,7 +296,7 @@
   469f90:	e08f0000 	add	r0, pc, r0
   469f94:	e08f2002 	add	r2, pc, r2
   469f98:	e08f3003 	add	r3, pc, r3
-  469f9c:	ebfc1cf7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469f9c:	ebfc1cf7 	bl	371380 <__assert2@plt>
   469fa0:	e59d3004 	ldr	r3, [sp, #4]
   469fa4:	eaffff18 	b	469c0c <_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE+0xd8>
   469fa8:	44fa0000 	.word	0x44fa0000

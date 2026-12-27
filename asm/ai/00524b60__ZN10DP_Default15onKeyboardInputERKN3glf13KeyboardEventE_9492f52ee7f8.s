@@ -1704,7 +1704,7 @@
   5265bc:	e08f0000 	add	r0, pc, r0
   5265c0:	e08f2002 	add	r2, pc, r2
   5265c4:	e08f3003 	add	r3, pc, r3
-  5265c8:	ebf92b6c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5265c8:	ebf92b6c 	bl	371380 <__assert2@plt>
   5265cc:	eafffa4e 	b	524f0c <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x3ac>
   5265d0:	e5901960 	ldr	r1, [r0, #2400]
   5265d4:	e3510000 	cmp	r1, #0	; 0x0
@@ -1939,7 +1939,7 @@
   526968:	e08f0000 	add	r0, pc, r0
   52696c:	e08f2002 	add	r2, pc, r2
   526970:	e08f3003 	add	r3, pc, r3
-  526974:	ebf92a81 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  526974:	ebf92a81 	bl	371380 <__assert2@plt>
   526978:	e59d31c0 	ldr	r3, [sp, #448]
   52697c:	eafff945 	b	524e98 <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x338>
   526980:	e59f0198 	ldr	r0, [pc, #408]	; 526b20 <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x1fc0>
@@ -1949,7 +1949,7 @@
   526990:	e08f0000 	add	r0, pc, r0
   526994:	e08f2002 	add	r2, pc, r2
   526998:	e08f3003 	add	r3, pc, r3
-  52699c:	ebf92a77 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52699c:	ebf92a77 	bl	371380 <__assert2@plt>
   5269a0:	eafff952 	b	524ef0 <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x390>
   5269a4:	e59f0180 	ldr	r0, [pc, #384]	; 526b2c <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x1fcc>
   5269a8:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -1958,7 +1958,7 @@
   5269b4:	e08f0000 	add	r0, pc, r0
   5269b8:	e08f2002 	add	r2, pc, r2
   5269bc:	e08f3003 	add	r3, pc, r3
-  5269c0:	ebf92a6e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5269c0:	ebf92a6e 	bl	371380 <__assert2@plt>
   5269c4:	e59d31c4 	ldr	r3, [sp, #452]
   5269c8:	eafff91e 	b	524e48 <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x2e8>
   5269cc:	e59f9164 	ldr	r9, [pc, #356]	; 526b38 <_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE+0x1fd8>

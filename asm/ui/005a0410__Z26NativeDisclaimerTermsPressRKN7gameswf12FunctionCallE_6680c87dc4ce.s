@@ -22,7 +22,7 @@
   5a0424:	e3a00004 	mov	r0, #4	; 0x4
   5a0428:	e1a01004 	mov	r1, r4
   5a042c:	e08f2002 	add	r2, pc, r2
-  5a0430:	ebf7411d 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a0430:	ebf7411d 	bl	3708ac <__android_log_print@plt>
   5a0434:	e59f1054 	ldr	r1, [pc, #84]	; 5a0490 <_Z26NativeDisclaimerTermsPressRKN7gameswf12FunctionCallE+0x80>
   5a0438:	e28d200c 	add	r2, sp, #12	; 0xc
   5a043c:	e28d0004 	add	r0, sp, #4	; 0x4
@@ -37,7 +37,7 @@
   5a0460:	e1a01004 	mov	r1, r4
   5a0464:	e3a00004 	mov	r0, #4	; 0x4
   5a0468:	e08f2002 	add	r2, pc, r2
-  5a046c:	ebf7410e 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a046c:	ebf7410e 	bl	3708ac <__android_log_print@plt>
   5a0470:	e59d0004 	ldr	r0, [sp, #4]
   5a0474:	e28d1008 	add	r1, sp, #8	; 0x8
   5a0478:	e240000c 	sub	r0, r0, #12	; 0xc

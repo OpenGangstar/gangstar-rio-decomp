@@ -240,7 +240,7 @@
   507704:	edcd7a02 	fsts	s15, [sp, #8]
   507708:	eaffff8f 	b	50754c <_ZN9FPSCamera6updateEf+0x1c4>
   50770c:	ee170a90 	fmrs	r0, s15
-  507710:	ebf9a444 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  507710:	ebf9a444 	bl	370828 <sqrtf@plt>
   507714:	ed9d6a00 	flds	s12, [sp]
   507718:	eddd6a01 	flds	s13, [sp, #4]
   50771c:	ed9d7a02 	flds	s14, [sp, #8]

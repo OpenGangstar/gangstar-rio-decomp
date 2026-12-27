@@ -55,6 +55,6 @@
   5bcfd8:	1a000001 	bne	5bcfe4 <_ZN16InGameTextLayout13setBigMessageEPKci+0xa4>
   5bcfdc:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5bcfe0:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  5bcfe4:	ebf6ce90 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bcfe4:	ebf6ce90 	bl	370a2c <__stack_chk_fail@plt>
   5bcfe8:	008cc594 	.word	0x008cc594
   5bcfec:	0079499c 	.word	0x0079499c

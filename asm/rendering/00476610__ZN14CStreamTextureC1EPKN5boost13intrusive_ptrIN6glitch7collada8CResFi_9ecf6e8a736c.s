@@ -55,7 +55,7 @@
   4766a8:	03e01000 	mvneq	r1, #0	; 0x0
   4766ac:	0a000002 	beq	4766bc <_ZN14CStreamTextureC1EPKN5boost13intrusive_ptrIN6glitch7collada8CResFileEEERKSbIcSt11char_traitsIcENS2_4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEEPKNS1_INS2_2io9IReadFileEEE23CompressedTextureFormatPNS2_5video15CTextureManagerEPNS3_6SImageEPKcb+0xac>
   4766b0:	e1a0000b 	mov	r0, fp
-  4766b4:	ebfbe7aa 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4766b4:	ebfbe7aa 	bl	370564 <strlen@plt>
   4766b8:	e08b1000 	add	r1, fp, r0
   4766bc:	e28d2f41 	add	r2, sp, #260	; 0x104
   4766c0:	e1a0000b 	mov	r0, fp
@@ -88,7 +88,7 @@
   47672c:	e584007c 	str	r0, [r4, #124]
   476730:	0a000002 	beq	476740 <_ZN14CStreamTextureC1EPKN5boost13intrusive_ptrIN6glitch7collada8CResFileEEERKSbIcSt11char_traitsIcENS2_4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEEPKNS1_INS2_2io9IReadFileEEE23CompressedTextureFormatPNS2_5video15CTextureManagerEPNS3_6SImageEPKcb+0x130>
   476734:	e1a00007 	mov	r0, r7
-  476738:	ebfbe789 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  476738:	ebfbe789 	bl	370564 <strlen@plt>
   47673c:	e0871000 	add	r1, r7, r0
   476740:	e28d2c01 	add	r2, sp, #256	; 0x100
   476744:	e1a00007 	mov	r0, r7
@@ -120,7 +120,7 @@
   4767ac:	e1a00007 	mov	r0, r7
   4767b0:	e08f2002 	add	r2, pc, r2
   4767b4:	e7922103 	ldr	r2, [r2, r3, lsl #2]
-  4767b8:	ebfbe9fd 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4767b8:	ebfbe9fd 	bl	370fb4 <memcpy@plt>
   4767bc:	e59d3044 	ldr	r3, [sp, #68]
   4767c0:	e59d2048 	ldr	r2, [sp, #72]
   4767c4:	e287004c 	add	r0, r7, #76	; 0x4c
@@ -187,7 +187,7 @@
   4768b8:	e5941000 	ldr	r1, [r4]
   4768bc:	e08f2002 	add	r2, pc, r2
   4768c0:	e7922103 	ldr	r2, [r2, r3, lsl #2]
-  4768c4:	ebfbe9ba 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4768c4:	ebfbe9ba 	bl	370fb4 <memcpy@plt>
   4768c8:	e59d303c 	ldr	r3, [sp, #60]
   4768cc:	e59d2040 	ldr	r2, [sp, #64]
   4768d0:	e59d7048 	ldr	r7, [sp, #72]
@@ -261,7 +261,7 @@
   4769e0:	e28d7f46 	add	r7, sp, #280	; 0x118
   4769e4:	e58d0020 	str	r0, [sp, #32]
   4769e8:	e1a00008 	mov	r0, r8
-  4769ec:	ebfbea06 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4769ec:	ebfbea06 	bl	37120c <sprintf@plt>
   4769f0:	e5940078 	ldr	r0, [r4, #120]
   4769f4:	e59d1028 	ldr	r1, [sp, #40]
   4769f8:	e59d202c 	ldr	r2, [sp, #44]
@@ -293,7 +293,7 @@
   476a60:	e08f1001 	add	r1, pc, r1
   476a64:	e1a00008 	mov	r0, r8
   476a68:	e08f2002 	add	r2, pc, r2
-  476a6c:	ebfbe9e6 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  476a6c:	ebfbe9e6 	bl	37120c <sprintf@plt>
   476a70:	e5940078 	ldr	r0, [r4, #120]
   476a74:	e59d1028 	ldr	r1, [sp, #40]
   476a78:	e59d202c 	ldr	r2, [sp, #44]
@@ -323,7 +323,7 @@
   476ad8:	e08f1001 	add	r1, pc, r1
   476adc:	e1a00008 	mov	r0, r8
   476ae0:	e08f2002 	add	r2, pc, r2
-  476ae4:	ebfbe9c8 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  476ae4:	ebfbe9c8 	bl	37120c <sprintf@plt>
   476ae8:	e5940078 	ldr	r0, [r4, #120]
   476aec:	e59d1028 	ldr	r1, [sp, #40]
   476af0:	e59d202c 	ldr	r2, [sp, #44]
@@ -472,10 +472,10 @@
   476d2c:	e08f0000 	add	r0, pc, r0
   476d30:	e08f2002 	add	r2, pc, r2
   476d34:	e08f3003 	add	r3, pc, r3
-  476d38:	ebfbe990 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  476d38:	ebfbe990 	bl	371380 <__assert2@plt>
   476d3c:	e5948098 	ldr	r8, [r4, #152]
   476d40:	eaffffa1 	b	476bcc <_ZN14CStreamTextureC1EPKN5boost13intrusive_ptrIN6glitch7collada8CResFileEEERKSbIcSt11char_traitsIcENS2_4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEEPKNS1_INS2_2io9IReadFileEEE23CompressedTextureFormatPNS2_5video15CTextureManagerEPNS3_6SImageEPKcb+0x5bc>
-  476d44:	ebfbe738 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  476d44:	ebfbe738 	bl	370a2c <__stack_chk_fail@plt>
   476d48:	00a0ee84 	.word	0x00a0ee84
   476d4c:	00004038 	.word	0x00004038
   476d50:	000041b8 	.word	0x000041b8

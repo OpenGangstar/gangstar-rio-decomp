@@ -255,7 +255,7 @@
   427984:	eef1fa10 	fmstat
   427988:	0a000002 	beq	427998 <_ZN11AnalogStick12processTouchEl+0x3cc>
   42798c:	ec510b16 	vmov	r0, r1, d6
-  427990:	ebfd23d4 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  427990:	ebfd23d4 	bl	3708e8 <sqrt@plt>
   427994:	ec410b17 	vmov	d7, r0, r1
   427998:	eeb77bc7 	fcvtsd	s14, d7
   42799c:	eeb47ac9 	fcmpes	s14, s18
@@ -280,7 +280,7 @@
   4279e8:	eeb77ac8 	fcvtds	d7, s16
   4279ec:	ec532b16 	vmov	r2, r3, d6
   4279f0:	ec510b17 	vmov	r0, r1, d7
-  4279f4:	ebfd230a 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4279f4:	ebfd230a 	bl	370624 <atan2@plt>
   4279f8:	e5943094 	ldr	r3, [r4, #148]
   4279fc:	ec410b16 	vmov	d6, r0, r1
   427a00:	eef77bc6 	fcvtsd	s15, d6

@@ -211,7 +211,7 @@
   4ba600:	e08f0000 	add	r0, pc, r0
   4ba604:	e08f2002 	add	r2, pc, r2
   4ba608:	e08f3003 	add	r3, pc, r3
-  4ba60c:	ebfadb5b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ba60c:	ebfadb5b 	bl	371380 <__assert2@plt>
   4ba610:	e5953018 	ldr	r3, [r5, #24]
   4ba614:	e5967004 	ldr	r7, [r6, #4]
   4ba618:	eaffffaf 	b	4ba4dc <_ZN13CarRentalItem7PreviewEP6Player+0x1e4>

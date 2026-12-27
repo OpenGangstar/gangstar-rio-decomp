@@ -77,7 +77,7 @@
   5130e8:	0a000003 	beq	5130fc <_ZN19SunOcclusionManager12RemoveVolumeEi+0x104>
   5130ec:	e0612002 	rsb	r2, r1, r2
   5130f0:	e3c22003 	bic	r2, r2, #3	; 0x3
-  5130f4:	ebf9754d 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  5130f4:	ebf9754d 	bl	370630 <memmove@plt>
   5130f8:	e5941020 	ldr	r1, [r4, #32]
   5130fc:	e2411004 	sub	r1, r1, #4	; 0x4
   513100:	e5841020 	str	r1, [r4, #32]

@@ -123,7 +123,7 @@
   478304:	e0821007 	add	r1, r2, r7
   478308:	e1a02004 	mov	r2, r4
   47830c:	e1a06000 	mov	r6, r0
-  478310:	ebfbe327 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  478310:	ebfbe327 	bl	370fb4 <memcpy@plt>
   478314:	e1a0000b 	mov	r0, fp
   478318:	ebfc5227 	bl	38cbbc <_ZN20MemoryMappedFileRead5closeEv>
   47831c:	e59a3000 	ldr	r3, [sl]
@@ -258,7 +258,7 @@
   478520:	e08f0000 	add	r0, pc, r0
   478524:	e08f2002 	add	r2, pc, r2
   478528:	e08f3003 	add	r3, pc, r3
-  47852c:	ebfbe393 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47852c:	ebfbe393 	bl	371380 <__assert2@plt>
   478530:	e59a0000 	ldr	r0, [sl]
   478534:	eaffff85 	b	478350 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x1f4>
   478538:	e59f0114 	ldr	r0, [pc, #276]	; 478654 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x4f8>
@@ -268,7 +268,7 @@
   478548:	e08f0000 	add	r0, pc, r0
   47854c:	e08f2002 	add	r2, pc, r2
   478550:	e08f3003 	add	r3, pc, r3
-  478554:	ebfbe389 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  478554:	ebfbe389 	bl	371380 <__assert2@plt>
   478558:	e59a3000 	ldr	r3, [sl]
   47855c:	eaffff81 	b	478368 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x20c>
   478560:	e59f00f8 	ldr	r0, [pc, #248]	; 478660 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x504>
@@ -278,7 +278,7 @@
   478570:	e08f0000 	add	r0, pc, r0
   478574:	e08f2002 	add	r2, pc, r2
   478578:	e08f3003 	add	r3, pc, r3
-  47857c:	ebfbe37f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47857c:	ebfbe37f 	bl	371380 <__assert2@plt>
   478580:	e59a0000 	ldr	r0, [sl]
   478584:	eaffff7f 	b	478388 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x22c>
   478588:	e59f00dc 	ldr	r0, [pc, #220]	; 47866c <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x510>
@@ -288,7 +288,7 @@
   478598:	e08f0000 	add	r0, pc, r0
   47859c:	e08f2002 	add	r2, pc, r2
   4785a0:	e08f3003 	add	r3, pc, r3
-  4785a4:	ebfbe375 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4785a4:	ebfbe375 	bl	371380 <__assert2@plt>
   4785a8:	e59a0000 	ldr	r0, [sl]
   4785ac:	eaffff7c 	b	4783a4 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x248>
   4785b0:	e59f00c0 	ldr	r0, [pc, #192]	; 478678 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x51c>
@@ -298,7 +298,7 @@
   4785c0:	e08f0000 	add	r0, pc, r0
   4785c4:	e08f2002 	add	r2, pc, r2
   4785c8:	e08f3003 	add	r3, pc, r3
-  4785cc:	ebfbe36b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4785cc:	ebfbe36b 	bl	371380 <__assert2@plt>
   4785d0:	e59a0000 	ldr	r0, [sl]
   4785d4:	eaffff77 	b	4783b8 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x25c>
   4785d8:	e59f00a4 	ldr	r0, [pc, #164]	; 478684 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x528>
@@ -308,7 +308,7 @@
   4785e8:	e08f0000 	add	r0, pc, r0
   4785ec:	e08f2002 	add	r2, pc, r2
   4785f0:	e08f3003 	add	r3, pc, r3
-  4785f4:	ebfbe361 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4785f4:	ebfbe361 	bl	371380 <__assert2@plt>
   4785f8:	e59a0000 	ldr	r0, [sl]
   4785fc:	eaffff75 	b	4783d8 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x27c>
   478600:	e59f0088 	ldr	r0, [pc, #136]	; 478690 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x534>
@@ -318,7 +318,7 @@
   478610:	e08f0000 	add	r0, pc, r0
   478614:	e08f2002 	add	r2, pc, r2
   478618:	e08f3003 	add	r3, pc, r3
-  47861c:	ebfbe357 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47861c:	ebfbe357 	bl	371380 <__assert2@plt>
   478620:	e59a3000 	ldr	r3, [sl]
   478624:	eaffff3f 	b	478328 <_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib+0x1cc>
   478628:	00a0d338 	.word	0x00a0d338

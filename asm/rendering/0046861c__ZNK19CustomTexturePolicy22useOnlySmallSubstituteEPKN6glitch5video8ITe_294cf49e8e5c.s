@@ -47,7 +47,7 @@
   468694:	e513300c 	ldr	r3, [r3, #-12]
   468698:	e3530000 	cmp	r3, #0	; 0x0
   46869c:	0a00000e 	beq	4686dc <_ZNK19CustomTexturePolicy22useOnlySmallSubstituteEPKN6glitch5video8ITextureE+0xc0>
-  4686a0:	ebfc2315 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  4686a0:	ebfc2315 	bl	3712fc <strstr@plt>
   4686a4:	e3500000 	cmp	r0, #0	; 0x0
   4686a8:	0a00000b 	beq	4686dc <_ZNK19CustomTexturePolicy22useOnlySmallSubstituteEPKN6glitch5video8ITextureE+0xc0>
   4686ac:	e59d1000 	ldr	r1, [sp]
@@ -68,7 +68,7 @@
   4686e8:	e59f1040 	ldr	r1, [pc, #64]	; 468730 <_ZNK19CustomTexturePolicy22useOnlySmallSubstituteEPKN6glitch5video8ITextureE+0x114>
   4686ec:	e1a00006 	mov	r0, r6
   4686f0:	e08f1001 	add	r1, pc, r1
-  4686f4:	ebfc2300 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  4686f4:	ebfc2300 	bl	3712fc <strstr@plt>
   4686f8:	e3500000 	cmp	r0, #0	; 0x0
   4686fc:	1afffff3 	bne	4686d0 <_ZNK19CustomTexturePolicy22useOnlySmallSubstituteEPKN6glitch5video8ITextureE+0xb4>
   468700:	e59930fc 	ldr	r3, [r9, #252]

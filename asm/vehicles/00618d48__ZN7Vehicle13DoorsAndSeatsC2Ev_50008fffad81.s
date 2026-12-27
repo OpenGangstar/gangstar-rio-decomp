@@ -110,7 +110,7 @@
   618ebc:	e28dd044 	add	sp, sp, #68	; 0x44
   618ec0:	e28ddb01 	add	sp, sp, #1024	; 0x400
   618ec4:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  618ec8:	ebf55ed7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  618ec8:	ebf55ed7 	bl	370a2c <__stack_chk_fail@plt>
   618ecc:	0086c748 	.word	0x0086c748
   618ed0:	00004038 	.word	0x00004038
   618ed4:	0073c4a0 	.word	0x0073c4a0

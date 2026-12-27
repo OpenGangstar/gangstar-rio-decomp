@@ -106,7 +106,7 @@
   511960:	e1a00001 	mov	r0, r1
   511964:	e59f170c 	ldr	r1, [pc, #1804]	; 512078 <_ZN13LightsManager11deserializeEv+0x87c>
   511968:	e08f1001 	add	r1, pc, r1
-  51196c:	ebf97b74 	bl	370744 <_ZN3glf11GlobalsBaseD1Ev-0xe04>
+  51196c:	ebf97b74 	bl	370744 <strtok@plt>
   511970:	e59d2010 	ldr	r2, [sp, #16]
   511974:	e59f1700 	ldr	r1, [pc, #1792]	; 51207c <_ZN13LightsManager11deserializeEv+0x880>
   511978:	e08f1001 	add	r1, pc, r1
@@ -133,7 +133,7 @@
   5119cc:	e58d7030 	str	r7, [sp, #48]
   5119d0:	e1a09003 	mov	r9, r3
   5119d4:	e1a00005 	mov	r0, r5
-  5119d8:	ebf97ae1 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5119d8:	ebf97ae1 	bl	370564 <strlen@plt>
   5119dc:	e2403001 	sub	r3, r0, #1	; 0x1
   5119e0:	e19520d3 	ldrsb	r2, [r5, r3]
   5119e4:	e352000d 	cmp	r2, #13	; 0xd
@@ -169,7 +169,7 @@
   511a5c:	e1a01005 	mov	r1, r5
   511a60:	e1a00006 	mov	r0, r6
   511a64:	e1a02007 	mov	r2, r7
-  511a68:	ebf97d51 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  511a68:	ebf97d51 	bl	370fb4 <memcpy@plt>
   511a6c:	e5887000 	str	r7, [r8]
   511a70:	e3a03000 	mov	r3, #0	; 0x0
   511a74:	e5883008 	str	r3, [r8, #8]
@@ -209,7 +209,7 @@
   511afc:	0a00008a 	beq	511d2c <_ZN13LightsManager11deserializeEv+0x530>
   511b00:	e1a01006 	mov	r1, r6
   511b04:	e1a02008 	mov	r2, r8
-  511b08:	ebf97d29 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  511b08:	ebf97d29 	bl	370fb4 <memcpy@plt>
   511b0c:	e1a03005 	mov	r3, r5
   511b10:	e3a01000 	mov	r1, #0	; 0x0
   511b14:	e5851008 	str	r1, [r5, #8]
@@ -237,7 +237,7 @@
   511b6c:	1a0000eb 	bne	511f20 <_ZN13LightsManager11deserializeEv+0x724>
   511b70:	e3a00000 	mov	r0, #0	; 0x0
   511b74:	e1a01009 	mov	r1, r9
-  511b78:	ebf97af1 	bl	370744 <_ZN3glf11GlobalsBaseD1Ev-0xe04>
+  511b78:	ebf97af1 	bl	370744 <strtok@plt>
   511b7c:	e2505000 	subs	r5, r0, #0	; 0x0
   511b80:	1affff93 	bne	5119d4 <_ZN13LightsManager11deserializeEv+0x1d8>
   511b84:	e59d7030 	ldr	r7, [sp, #48]
@@ -352,7 +352,7 @@
   511d38:	e3a02000 	mov	r2, #0	; 0x0
   511d3c:	e1a00005 	mov	r0, r5
   511d40:	e7c52003 	strb	r2, [r5, r3]
-  511d44:	ebf97a06 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  511d44:	ebf97a06 	bl	370564 <strlen@plt>
   511d48:	e0850000 	add	r0, r5, r0
   511d4c:	e1550000 	cmp	r5, r0
   511d50:	1affff28 	bne	5119f8 <_ZN13LightsManager11deserializeEv+0x1fc>
@@ -540,7 +540,7 @@
   512028:	e3a01000 	mov	r1, #0	; 0x0
   51202c:	ebf9e8d3 	bl	38c380 <_Z10CustomFreePvi>
   512030:	eafffead 	b	511aec <_ZN13LightsManager11deserializeEv+0x2f0>
-  512034:	ebf97a7c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  512034:	ebf97a7c 	bl	370a2c <__stack_chk_fail@plt>
   512038:	e2860008 	add	r0, r6, #8	; 0x8
   51203c:	e3e01000 	mvn	r1, #0	; 0x0
   512040:	eb1dc7a6 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

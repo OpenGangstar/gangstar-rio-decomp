@@ -127,7 +127,7 @@
   55d70c:	0a000002 	beq	55d71c <_ZN16TrackingLogEntry4loadER10FileStream+0x1c8>
   55d710:	e1a02009 	mov	r2, r9
   55d714:	e3a01000 	mov	r1, #0	; 0x0
-  55d718:	ebf84d14 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  55d718:	ebf84d14 	bl	370b70 <memset@plt>
   55d71c:	e1a03007 	mov	r3, r7
   55d720:	e3a02000 	mov	r2, #0	; 0x0
   55d724:	e5872008 	str	r2, [r7, #8]
@@ -259,7 +259,7 @@
   55d91c:	e3e03000 	mvn	r3, #0	; 0x0
   55d920:	e5873008 	str	r3, [r7, #8]
   55d924:	e1a00008 	mov	r0, r8
-  55d928:	ebf84b0d 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  55d928:	ebf84b0d 	bl	370564 <strlen@plt>
   55d92c:	e1a04000 	mov	r4, r0
   55d930:	e5950030 	ldr	r0, [r5, #48]
   55d934:	e3740113 	cmn	r4, #-1073741820	; 0xc0000004
@@ -385,7 +385,7 @@
   55db14:	0a000014 	beq	55db6c <_ZN16TrackingLogEntry4loadER10FileStream+0x618>
   55db18:	e1a01008 	mov	r1, r8
   55db1c:	e1a02004 	mov	r2, r4
-  55db20:	ebf84ac2 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  55db20:	ebf84ac2 	bl	370630 <memmove@plt>
   55db24:	e5951030 	ldr	r1, [r5, #48]
   55db28:	e241100c 	sub	r1, r1, #12	; 0xc
   55db2c:	e1a03001 	mov	r3, r1
@@ -400,7 +400,7 @@
   55db50:	0a000005 	beq	55db6c <_ZN16TrackingLogEntry4loadER10FileStream+0x618>
   55db54:	e1a01008 	mov	r1, r8
   55db58:	e1a02004 	mov	r2, r4
-  55db5c:	ebf84d14 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55db5c:	ebf84d14 	bl	370fb4 <memcpy@plt>
   55db60:	e5951030 	ldr	r1, [r5, #48]
   55db64:	e241100c 	sub	r1, r1, #12	; 0xc
   55db68:	eaffffef 	b	55db2c <_ZN16TrackingLogEntry4loadER10FileStream+0x5d8>
@@ -419,7 +419,7 @@
   55db9c:	e1a02004 	mov	r2, r4
   55dba0:	e1a01008 	mov	r1, r8
   55dba4:	e248700c 	sub	r7, r8, #12	; 0xc
-  55dba8:	ebf84d01 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55dba8:	ebf84d01 	bl	370fb4 <memcpy@plt>
   55dbac:	eaffff95 	b	55da08 <_ZN16TrackingLogEntry4loadER10FileStream+0x4b4>
   55dbb0:	e1a07081 	lsl	r7, r1, #1
   55dbb4:	e1590007 	cmp	r9, r7
@@ -440,7 +440,7 @@
   55dbf0:	e1a01008 	mov	r1, r8
   55dbf4:	e1a0200b 	mov	r2, fp
   55dbf8:	e58d3004 	str	r3, [sp, #4]
-  55dbfc:	ebf84cec 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55dbfc:	ebf84cec 	bl	370fb4 <memcpy@plt>
   55dc00:	e59d3004 	ldr	r3, [sp, #4]
   55dc04:	eafffef9 	b	55d7f0 <_ZN16TrackingLogEntry4loadER10FileStream+0x29c>
   55dc08:	e3590001 	cmp	r9, #1	; 0x1
@@ -449,7 +449,7 @@
   55dc14:	e1a01008 	mov	r1, r8
   55dc18:	e1a00004 	mov	r0, r4
   55dc1c:	e1a02009 	mov	r2, r9
-  55dc20:	ebf84ce3 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55dc20:	ebf84ce3 	bl	370fb4 <memcpy@plt>
   55dc24:	eaffff2f 	b	55d8e8 <_ZN16TrackingLogEntry4loadER10FileStream+0x394>
   55dc28:	e1a00007 	mov	r0, r7
   55dc2c:	e3a01000 	mov	r1, #0	; 0x0
@@ -465,7 +465,7 @@
   55dc54:	0a00000d 	beq	55dc90 <_ZN16TrackingLogEntry4loadER10FileStream+0x73c>
   55dc58:	e1a01008 	mov	r1, r8
   55dc5c:	e1a00007 	mov	r0, r7
-  55dc60:	ebf84cd3 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  55dc60:	ebf84cd3 	bl	370fb4 <memcpy@plt>
   55dc64:	eaffff94 	b	55dabc <_ZN16TrackingLogEntry4loadER10FileStream+0x568>
   55dc68:	e1a07008 	mov	r7, r8
   55dc6c:	e457300c 	ldrb	r3, [r7], #-12

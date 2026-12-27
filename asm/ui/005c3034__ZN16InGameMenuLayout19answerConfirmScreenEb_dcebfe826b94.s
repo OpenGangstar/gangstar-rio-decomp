@@ -46,6 +46,6 @@
   5c30a8:	1a000001 	bne	5c30b4 <_ZN16InGameMenuLayout19answerConfirmScreenEb+0x80>
   5c30ac:	e28dd03c 	add	sp, sp, #60	; 0x3c
   5c30b0:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5c30b4:	ebf6b65c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c30b4:	ebf6b65c 	bl	370a2c <__stack_chk_fail@plt>
   5c30b8:	008c64a0 	.word	0x008c64a0
   5c30bc:	0078ec18 	.word	0x0078ec18

@@ -41,7 +41,7 @@
   39bdb0:	e3a010a6 	mov	r1, #166	; 0xa6
   39bdb4:	e1a02008 	mov	r2, r8
   39bdb8:	e1a0300a 	mov	r3, sl
-  39bdbc:	ebff556f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  39bdbc:	ebff556f 	bl	371380 <__assert2@plt>
   39bdc0:	e7950004 	ldr	r0, [r5, r4]
   39bdc4:	eaffffee 	b	39bd84 <_ZN11Application22onAppEnteredBackgroundEv+0x34>
   39bdc8:	ebffd5fe 	bl	3915c8 <_Z14GetVideoDriverv>

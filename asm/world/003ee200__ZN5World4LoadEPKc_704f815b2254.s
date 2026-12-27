@@ -613,7 +613,7 @@
   3eeb50:	e08f0000 	add	r0, pc, r0
   3eeb54:	e08f2002 	add	r2, pc, r2
   3eeb58:	e08f3003 	add	r3, pc, r3
-  3eeb5c:	ebfe0a07 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3eeb5c:	ebfe0a07 	bl	371380 <__assert2@plt>
   3eeb60:	e5943020 	ldr	r3, [r4, #32]
   3eeb64:	eaffff8c 	b	3ee99c <_ZN5World4LoadEPKc+0x79c>
   3eeb68:	e51f044c 	ldr	r0, [pc, #-1100]	; 3ee724 <_ZN5World4LoadEPKc+0x524>
@@ -623,7 +623,7 @@
   3eeb78:	e08f0000 	add	r0, pc, r0
   3eeb7c:	e08f2002 	add	r2, pc, r2
   3eeb80:	e08f3003 	add	r3, pc, r3
-  3eeb84:	ebfe09fd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3eeb84:	ebfe09fd 	bl	371380 <__assert2@plt>
   3eeb88:	e5943020 	ldr	r3, [r4, #32]
   3eeb8c:	eaffff8b 	b	3ee9c0 <_ZN5World4LoadEPKc+0x7c0>
-  3eeb90:	ebfe07a5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3eeb90:	ebfe07a5 	bl	370a2c <__stack_chk_fail@plt>

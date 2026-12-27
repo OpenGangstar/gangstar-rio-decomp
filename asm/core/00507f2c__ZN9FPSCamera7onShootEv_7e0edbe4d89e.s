@@ -22,7 +22,7 @@
   507f40:	e7946003 	ldr	r6, [r4, r3]
   507f44:	edd67a00 	flds	s15, [r6]
   507f48:	edc07a1a 	fsts	s15, [r0, #104]
-  507f4c:	ebf9a565 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  507f4c:	ebf9a565 	bl	3714e8 <lrand48@plt>
   507f50:	eebf7a00 	fconsts	s14, #240
   507f54:	e59f3054 	ldr	r3, [pc, #84]	; 507fb0 <_ZN9FPSCamera7onShootEv+0x84>
   507f58:	e59f2054 	ldr	r2, [pc, #84]	; 507fb4 <_ZN9FPSCamera7onShootEv+0x88>

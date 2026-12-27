@@ -168,9 +168,9 @@
   5a4aac:	e003039c 	mul	r3, ip, r3
   5a4ab0:	e1a02000 	mov	r2, r0
   5a4ab4:	e1a00004 	mov	r0, r4
-  5a4ab8:	ebf731d3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a4ab8:	ebf731d3 	bl	37120c <sprintf@plt>
   5a4abc:	e1a00004 	mov	r0, r4
-  5a4ac0:	ebf72ea7 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a4ac0:	ebf72ea7 	bl	370564 <strlen@plt>
   5a4ac4:	e0840000 	add	r0, r4, r0
   5a4ac8:	e1500004 	cmp	r0, r4
   5a4acc:	0a000082 	beq	5a4cdc <_Z19NativeGetSkillBonusRKN7gameswf12FunctionCallE+0x48c>
@@ -204,7 +204,7 @@
   5a4b3c:	e1a00008 	mov	r0, r8
   5a4b40:	e1a01004 	mov	r1, r4
   5a4b44:	e1a02007 	mov	r2, r7
-  5a4b48:	ebf73119 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5a4b48:	ebf73119 	bl	370fb4 <memcpy@plt>
   5a4b4c:	e58a7000 	str	r7, [sl]
   5a4b50:	e3a03000 	mov	r3, #0	; 0x0
   5a4b54:	e58a3008 	str	r3, [sl, #8]
@@ -344,7 +344,7 @@
   5a4d6c:	e59f0030 	ldr	r0, [pc, #48]	; 5a4da4 <_Z19NativeGetSkillBonusRKN7gameswf12FunctionCallE+0x554>
   5a4d70:	e08f0000 	add	r0, pc, r0
   5a4d74:	eb1a51ed 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>
-  5a4d78:	ebf72f2b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a4d78:	ebf72f2b 	bl	370a2c <__stack_chk_fail@plt>
   5a4d7c:	008e0c40 	.word	0x008e0c40
   5a4d80:	00004038 	.word	0x00004038
   5a4d84:	00003748 	.word	0x00003748

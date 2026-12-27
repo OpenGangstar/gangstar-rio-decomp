@@ -49,7 +49,7 @@
   4ba018:	e15a000b 	cmp	sl, fp
   4ba01c:	31a0200a 	movcc	r2, sl
   4ba020:	21a0200b 	movcs	r2, fp
-  4ba024:	ebfadb3a 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4ba024:	ebfadb3a 	bl	370d14 <memcmp@plt>
   4ba028:	e3500000 	cmp	r0, #0	; 0x0
   4ba02c:	1a000024 	bne	4ba0c4 <_ZN13CarRentalItem3BuyEP6Playerb+0x12c>
   4ba030:	e15b000a 	cmp	fp, sl
@@ -96,7 +96,7 @@
   4ba0d4:	e15b000a 	cmp	fp, sl
   4ba0d8:	31a0200b 	movcc	r2, fp
   4ba0dc:	21a0200a 	movcs	r2, sl
-  4ba0e0:	ebfadb0b 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4ba0e0:	ebfadb0b 	bl	370d14 <memcmp@plt>
   4ba0e4:	e3500000 	cmp	r0, #0	; 0x0
   4ba0e8:	1a000011 	bne	4ba134 <_ZN13CarRentalItem3BuyEP6Playerb+0x19c>
   4ba0ec:	e15b000a 	cmp	fp, sl
@@ -124,7 +124,7 @@
   4ba144:	e15b000a 	cmp	fp, sl
   4ba148:	31a0200b 	movcc	r2, fp
   4ba14c:	21a0200a 	movcs	r2, sl
-  4ba150:	ebfadaef 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4ba150:	ebfadaef 	bl	370d14 <memcmp@plt>
   4ba154:	e3500000 	cmp	r0, #0	; 0x0
   4ba158:	1a000001 	bne	4ba164 <_ZN13CarRentalItem3BuyEP6Playerb+0x1cc>
   4ba15c:	e15b000a 	cmp	fp, sl

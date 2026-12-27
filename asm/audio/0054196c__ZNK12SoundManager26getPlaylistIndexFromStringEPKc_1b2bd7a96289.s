@@ -21,7 +21,7 @@
   54197c:	e24dd024 	sub	sp, sp, #36	; 0x24
   541980:	e59f4248 	ldr	r4, [pc, #584]	; 541bd0 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x264>
   541984:	e08f1001 	add	r1, pc, r1
-  541988:	ebf8bc2a 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  541988:	ebf8bc2a 	bl	370a38 <strcmp@plt>
   54198c:	e08f4004 	add	r4, pc, r4
   541990:	e3500000 	cmp	r0, #0	; 0x0
   541994:	03e04001 	mvneq	r4, #1	; 0x1
@@ -32,7 +32,7 @@
   5419a8:	e59f1224 	ldr	r1, [pc, #548]	; 541bd4 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x268>
   5419ac:	e1a00005 	mov	r0, r5
   5419b0:	e08f1001 	add	r1, pc, r1
-  5419b4:	ebf8bc1f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5419b4:	ebf8bc1f 	bl	370a38 <strcmp@plt>
   5419b8:	e3500000 	cmp	r0, #0	; 0x0
   5419bc:	03e04000 	mvneq	r4, #0	; 0x0
   5419c0:	0afffff5 	beq	54199c <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x30>
@@ -62,7 +62,7 @@
   541a20:	e152000a 	cmp	r2, sl
   541a24:	e1a09002 	mov	r9, r2
   541a28:	21a0200a 	movcs	r2, sl
-  541a2c:	ebf8bcb8 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  541a2c:	ebf8bcb8 	bl	370d14 <memcmp@plt>
   541a30:	e3500000 	cmp	r0, #0	; 0x0
   541a34:	1a000002 	bne	541a44 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0xd8>
   541a38:	e15a0009 	cmp	sl, r9
@@ -91,7 +91,7 @@
   541a94:	e1590002 	cmp	r9, r2
   541a98:	e1a0b002 	mov	fp, r2
   541a9c:	91a02009 	movls	r2, r9
-  541aa0:	ebf8bc9b 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  541aa0:	ebf8bc9b 	bl	370d14 <memcmp@plt>
   541aa4:	e3500000 	cmp	r0, #0	; 0x0
   541aa8:	1a000002 	bne	541ab8 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x14c>
   541aac:	e159000b 	cmp	r9, fp
@@ -119,7 +119,7 @@
   541b04:	e1590002 	cmp	r9, r2
   541b08:	e1a0b002 	mov	fp, r2
   541b0c:	91a02009 	movls	r2, r9
-  541b10:	ebf8bc7f 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  541b10:	ebf8bc7f 	bl	370d14 <memcmp@plt>
   541b14:	e3500000 	cmp	r0, #0	; 0x0
   541b18:	1a000002 	bne	541b28 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x1bc>
   541b1c:	e159000b 	cmp	r9, fp
@@ -147,7 +147,7 @@
   541b74:	e1520004 	cmp	r2, r4
   541b78:	e1a06002 	mov	r6, r2
   541b7c:	21a02004 	movcs	r2, r4
-  541b80:	ebf8bc63 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  541b80:	ebf8bc63 	bl	370d14 <memcmp@plt>
   541b84:	e3500000 	cmp	r0, #0	; 0x0
   541b88:	1a000001 	bne	541b94 <_ZNK12SoundManager26getPlaylistIndexFromStringEPKc+0x228>
   541b8c:	e1540006 	cmp	r4, r6

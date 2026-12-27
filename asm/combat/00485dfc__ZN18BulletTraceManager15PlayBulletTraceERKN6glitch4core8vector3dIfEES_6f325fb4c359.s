@@ -75,7 +75,7 @@
   485ee4:	e0804004 	add	r4, r0, r4
   485ee8:	ed848a4e 	fsts	s16, [r4, #312]
   485eec:	ed848a4f 	fsts	s16, [r4, #316]
-  485ef0:	ebfbad7c 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  485ef0:	ebfbad7c 	bl	3714e8 <lrand48@plt>
   485ef4:	e308351f 	movw	r3, #34079	; 0x851f
   485ef8:	e34531eb 	movt	r3, #20971	; 0x51eb
   485efc:	eeb06a48 	fcpys	s12, s16

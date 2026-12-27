@@ -37,14 +37,14 @@
   5bad8c:	e5931114 	ldr	r1, [r3, #276]
   5bad90:	e1a00001 	mov	r0, r1
   5bad94:	e58d1004 	str	r1, [sp, #4]
-  5bad98:	ebf6d5f1 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5bad98:	ebf6d5f1 	bl	370564 <strlen@plt>
   5bad9c:	e59d1004 	ldr	r1, [sp, #4]
   5bada0:	e1a08000 	mov	r8, r0
   5bada4:	e1a00006 	mov	r0, r6
   5bada8:	e1580004 	cmp	r8, r4
   5badac:	31a02008 	movcc	r2, r8
   5badb0:	21a02004 	movcs	r2, r4
-  5badb4:	ebf6d7d6 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5badb4:	ebf6d7d6 	bl	370d14 <memcmp@plt>
   5badb8:	e3500000 	cmp	r0, #0	; 0x0
   5badbc:	1a000001 	bne	5badc8 <_ZN7MenuMgr8GetFlashEPKc+0x8c>
   5badc0:	e1580004 	cmp	r8, r4
@@ -53,14 +53,14 @@
   5badcc:	e5931114 	ldr	r1, [r3, #276]
   5badd0:	e1a00001 	mov	r0, r1
   5badd4:	e58d1004 	str	r1, [sp, #4]
-  5badd8:	ebf6d5e1 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5badd8:	ebf6d5e1 	bl	370564 <strlen@plt>
   5baddc:	e59d1004 	ldr	r1, [sp, #4]
   5bade0:	e1a08000 	mov	r8, r0
   5bade4:	e1a00006 	mov	r0, r6
   5bade8:	e1580004 	cmp	r8, r4
   5badec:	31a02008 	movcc	r2, r8
   5badf0:	21a02004 	movcs	r2, r4
-  5badf4:	ebf6d7c6 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5badf4:	ebf6d7c6 	bl	370d14 <memcmp@plt>
   5badf8:	e3500000 	cmp	r0, #0	; 0x0
   5badfc:	1a000001 	bne	5bae08 <_ZN7MenuMgr8GetFlashEPKc+0xcc>
   5bae00:	e1580004 	cmp	r8, r4
@@ -69,14 +69,14 @@
   5bae0c:	e5931114 	ldr	r1, [r3, #276]
   5bae10:	e1a00001 	mov	r0, r1
   5bae14:	e58d1004 	str	r1, [sp, #4]
-  5bae18:	ebf6d5d1 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5bae18:	ebf6d5d1 	bl	370564 <strlen@plt>
   5bae1c:	e59d1004 	ldr	r1, [sp, #4]
   5bae20:	e1a08000 	mov	r8, r0
   5bae24:	e1a00006 	mov	r0, r6
   5bae28:	e1580004 	cmp	r8, r4
   5bae2c:	31a02008 	movcc	r2, r8
   5bae30:	21a02004 	movcs	r2, r4
-  5bae34:	ebf6d7b6 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5bae34:	ebf6d7b6 	bl	370d14 <memcmp@plt>
   5bae38:	e3500000 	cmp	r0, #0	; 0x0
   5bae3c:	1a000001 	bne	5bae48 <_ZN7MenuMgr8GetFlashEPKc+0x10c>
   5bae40:	e1540008 	cmp	r4, r8
@@ -88,14 +88,14 @@
   5bae58:	e5931114 	ldr	r1, [r3, #276]
   5bae5c:	e1a00001 	mov	r0, r1
   5bae60:	e58d1004 	str	r1, [sp, #4]
-  5bae64:	ebf6d5be 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5bae64:	ebf6d5be 	bl	370564 <strlen@plt>
   5bae68:	e59d1004 	ldr	r1, [sp, #4]
   5bae6c:	e1a08000 	mov	r8, r0
   5bae70:	e1a00006 	mov	r0, r6
   5bae74:	e1580004 	cmp	r8, r4
   5bae78:	31a02008 	movcc	r2, r8
   5bae7c:	21a02004 	movcs	r2, r4
-  5bae80:	ebf6d7a3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5bae80:	ebf6d7a3 	bl	370d14 <memcmp@plt>
   5bae84:	e3500000 	cmp	r0, #0	; 0x0
   5bae88:	1affffbe 	bne	5bad88 <_ZN7MenuMgr8GetFlashEPKc+0x4c>
   5bae8c:	e1580004 	cmp	r8, r4

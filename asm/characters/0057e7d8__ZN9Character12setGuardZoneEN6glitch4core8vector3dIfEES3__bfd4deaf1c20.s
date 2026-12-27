@@ -75,7 +75,7 @@
   57e8c0:	edcd7a04 	fsts	s15, [sp, #16]
   57e8c4:	eaffffe0 	b	57e84c <_ZN9Character12setGuardZoneEN6glitch4core8vector3dIfEES3_+0x74>
   57e8c8:	ee170a90 	fmrs	r0, s15
-  57e8cc:	ebf7c7d5 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  57e8cc:	ebf7c7d5 	bl	370828 <sqrtf@plt>
   57e8d0:	ed9d6a02 	flds	s12, [sp, #8]
   57e8d4:	eddd6a03 	flds	s13, [sp, #12]
   57e8d8:	ed9d7a04 	flds	s14, [sp, #16]

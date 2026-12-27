@@ -41,7 +41,7 @@
   451620:	e585301c 	str	r3, [r5, #28]
   451624:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   451628:	e1a00007 	mov	r0, r7
-  45162c:	ebfc7e21 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  45162c:	ebfc7e21 	bl	370eb8 <__cxa_guard_acquire@plt>
   451630:	e3500000 	cmp	r0, #0	; 0x0
   451634:	0afffff0 	beq	4515fc <_ZN18WantedLevelManager16resetWantedLevelEv+0x3c>
   451638:	e59f6038 	ldr	r6, [pc, #56]	; 451678 <_ZN18WantedLevelManager16resetWantedLevelEv+0xb8>
@@ -49,13 +49,13 @@
   451640:	e1a00008 	mov	r0, r8
   451644:	ebff3b2b 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   451648:	e1a00007 	mov	r0, r7
-  45164c:	ebfc7ec7 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  45164c:	ebfc7ec7 	bl	371170 <__cxa_guard_release@plt>
   451650:	e59f3024 	ldr	r3, [pc, #36]	; 45167c <_ZN18WantedLevelManager16resetWantedLevelEv+0xbc>
   451654:	e1a00008 	mov	r0, r8
   451658:	e7941003 	ldr	r1, [r4, r3]
   45165c:	e59f301c 	ldr	r3, [pc, #28]	; 451680 <_ZN18WantedLevelManager16resetWantedLevelEv+0xc0>
   451660:	e7942003 	ldr	r2, [r4, r3]
-  451664:	ebfc7ced 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  451664:	ebfc7ced 	bl	370a20 <__aeabi_atexit@plt>
   451668:	eaffffe4 	b	451600 <_ZN18WantedLevelManager16resetWantedLevelEv+0x40>
   45166c:	00a33ed0 	.word	0x00a33ed0
   451670:	00001d38 	.word	0x00001d38

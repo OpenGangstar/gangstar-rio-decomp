@@ -68,7 +68,7 @@
   4b583c:	e1a0200a 	mov	r2, sl
   4b5840:	e1a01000 	mov	r1, r0
   4b5844:	e1a00007 	mov	r0, r7
-  4b5848:	ebfaee6f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4b5848:	ebfaee6f 	bl	37120c <sprintf@plt>
   4b584c:	ebfb6c6e 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   4b5850:	e5903004 	ldr	r3, [r0, #4]
   4b5854:	e3530000 	cmp	r3, #0	; 0x0
@@ -78,7 +78,7 @@
   4b5864:	e5900004 	ldr	r0, [r0, #4]
   4b5868:	eb041ff0 	bl	5bd830 <_ZN16InGameTextLayout26setReputationGainTextShortEPKc>
   4b586c:	eaffffd0 	b	4b57b4 <_ZN6Player13driftFinishedEv+0x44>
-  4b5870:	ebfaec6d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4b5870:	ebfaec6d 	bl	370a2c <__stack_chk_fail@plt>
   4b5874:	009cfd10 	.word	0x009cfd10
   4b5878:	00004038 	.word	0x00004038
   4b587c:	00001670 	.word	0x00001670

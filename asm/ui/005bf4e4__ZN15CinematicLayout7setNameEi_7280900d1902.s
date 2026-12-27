@@ -85,7 +85,7 @@
   5bf5f4:	e1a01008 	mov	r1, r8
   5bf5f8:	ebf73360 	bl	38c380 <_Z10CustomFreePvi>
   5bf5fc:	eaffffec 	b	5bf5b4 <_ZN15CinematicLayout7setNameEi+0xd0>
-  5bf600:	ebf6c509 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bf600:	ebf6c509 	bl	370a2c <__stack_chk_fail@plt>
   5bf604:	008c5fb0 	.word	0x008c5fb0
   5bf608:	00004038 	.word	0x00004038
   5bf60c:	000047e0 	.word	0x000047e0

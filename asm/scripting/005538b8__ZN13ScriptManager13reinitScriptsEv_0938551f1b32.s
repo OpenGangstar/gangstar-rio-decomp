@@ -68,7 +68,7 @@
   553984:	e5c43828 	strb	r3, [r4, #2088]
   553988:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   55398c:	e1a00007 	mov	r0, r7
-  553990:	ebf87548 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  553990:	ebf87548 	bl	370eb8 <__cxa_guard_acquire@plt>
   553994:	e3500000 	cmp	r0, #0	; 0x0
   553998:	0afffff2 	beq	553968 <_ZN13ScriptManager13reinitScriptsEv+0xb0>
   55399c:	e59f6038 	ldr	r6, [pc, #56]	; 5539dc <_ZN13ScriptManager13reinitScriptsEv+0x124>
@@ -76,13 +76,13 @@
   5539a4:	e1a00008 	mov	r0, r8
   5539a8:	ebfcb746 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   5539ac:	e1a00007 	mov	r0, r7
-  5539b0:	ebf875ee 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5539b0:	ebf875ee 	bl	371170 <__cxa_guard_release@plt>
   5539b4:	e59f3028 	ldr	r3, [pc, #40]	; 5539e4 <_ZN13ScriptManager13reinitScriptsEv+0x12c>
   5539b8:	e1a00008 	mov	r0, r8
   5539bc:	e7951003 	ldr	r1, [r5, r3]
   5539c0:	e59f3020 	ldr	r3, [pc, #32]	; 5539e8 <_ZN13ScriptManager13reinitScriptsEv+0x130>
   5539c4:	e7952003 	ldr	r2, [r5, r3]
-  5539c8:	ebf87414 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5539c8:	ebf87414 	bl	370a20 <__aeabi_atexit@plt>
   5539cc:	eaffffe6 	b	55396c <_ZN13ScriptManager13reinitScriptsEv+0xb4>
   5539d0:	00931bd4 	.word	0x00931bd4
   5539d4:	007f82a4 	.word	0x007f82a4

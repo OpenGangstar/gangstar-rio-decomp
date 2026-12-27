@@ -81,7 +81,7 @@
   5087f4:	ecbd8b02 	vldmia	sp!, {d8}
   5087f8:	e8bd8010 	pop	{r4, pc}
   5087fc:	ec510b16 	vmov	r0, r1, d6
-  508800:	ebf9a038 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  508800:	ebf9a038 	bl	3708e8 <sqrt@plt>
   508804:	ec410b17 	vmov	d7, r0, r1
   508808:	eaffffe2 	b	508798 <_ZN16JetpackingCamera8goBehindEP11LevelObject+0xa4>
   50880c:	00000000 	.word	0x00000000

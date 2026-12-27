@@ -168,7 +168,7 @@
   5ddf8c:	e155000a 	cmp	r5, sl
   5ddf90:	0a00000e 	beq	5ddfd0 <_ZN17GameObjectManager8spawnNPCEiii+0x2a0>
   5ddf94:	e0666005 	rsb	r6, r6, r5
-  5ddf98:	ebf64d52 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5ddf98:	ebf64d52 	bl	3714e8 <lrand48@plt>
   5ddf9c:	e1a01146 	asr	r1, r6, #2
   5ddfa0:	e2811001 	add	r1, r1, #1	; 0x1
   5ddfa4:	e2866004 	add	r6, r6, #4	; 0x4
@@ -230,17 +230,17 @@
   5de084:	eaffff37 	b	5ddd68 <_ZN17GameObjectManager8spawnNPCEiii+0x38>
   5de088:	e1a05004 	mov	r5, r4
   5de08c:	eaffffcf 	b	5ddfd0 <_ZN17GameObjectManager8spawnNPCEiii+0x2a0>
-  5de090:	ebf64d14 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5de090:	ebf64d14 	bl	3714e8 <lrand48@plt>
   5de094:	eaffff41 	b	5ddda0 <_ZN17GameObjectManager8spawnNPCEiii+0x70>
   5de098:	e58d300c 	str	r3, [sp, #12]
-  5de09c:	ebf64d11 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5de09c:	ebf64d11 	bl	3714e8 <lrand48@plt>
   5de0a0:	e59d300c 	ldr	r3, [sp, #12]
   5de0a4:	e0802fa0 	add	r2, r0, r0, lsr #31
   5de0a8:	e2022001 	and	r2, r2, #1	; 0x1
   5de0ac:	e0422fa0 	sub	r2, r2, r0, lsr #31
   5de0b0:	e58d2014 	str	r2, [sp, #20]
   5de0b4:	eaffff37 	b	5ddd98 <_ZN17GameObjectManager8spawnNPCEiii+0x68>
-  5de0b8:	ebf64a5b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5de0b8:	ebf64a5b 	bl	370a2c <__stack_chk_fail@plt>
   5de0bc:	e59d0024 	ldr	r0, [sp, #36]
   5de0c0:	e58d2008 	str	r2, [sp, #8]
   5de0c4:	eb0008bb 	bl	5e03b8 <_ZNKSt6vectorIN8Metatype4EnumE13GameAllocatorIS1_EE4sizeEv>

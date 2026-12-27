@@ -40,13 +40,13 @@
   3d7530:	ee867a87 	fdivs	s14, s13, s14
   3d7534:	ee477a08 	fmacs	s15, s14, s16
   3d7538:	ee170a90 	fmrs	r0, s15
-  3d753c:	ebfe667e 	bl	370f3c <_ZN3glf11GlobalsBaseD1Ev-0x60c>
+  3d753c:	ebfe667e 	bl	370f3c <fmodf@plt>
   3d7540:	eddf7a0e 	flds	s15, [pc, #56]
   3d7544:	ee060a90 	fmsr	s13, r0
   3d7548:	ee867a88 	fdivs	s14, s13, s16
   3d754c:	ee676a27 	fmuls	s13, s14, s15
   3d7550:	ee160a90 	fmrs	r0, s13
-  3d7554:	ebfe673b 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  3d7554:	ebfe673b 	bl	371248 <sinf@plt>
   3d7558:	eeb27a0e 	fconsts	s14, #46
   3d755c:	edd47a02 	flds	s15, [r4, #8]
   3d7560:	ee060a90 	fmsr	s13, r0

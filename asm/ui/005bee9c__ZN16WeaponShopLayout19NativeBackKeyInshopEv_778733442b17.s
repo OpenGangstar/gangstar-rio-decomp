@@ -38,6 +38,6 @@
   5beef0:	1a000001 	bne	5beefc <_ZN16WeaponShopLayout19NativeBackKeyInshopEv+0x60>
   5beef4:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5beef8:	e8bd8030 	pop	{r4, r5, pc}
-  5beefc:	ebf6c6ca 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5beefc:	ebf6c6ca 	bl	370a2c <__stack_chk_fail@plt>
   5bef00:	008ca638 	.word	0x008ca638
   5bef04:	00792bc0 	.word	0x00792bc0

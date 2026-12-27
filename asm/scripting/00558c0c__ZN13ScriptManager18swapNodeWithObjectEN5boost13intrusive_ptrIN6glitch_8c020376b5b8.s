@@ -146,7 +146,7 @@
   558e10:	e08f0000 	add	r0, pc, r0
   558e14:	e08f2002 	add	r2, pc, r2
   558e18:	e08f3003 	add	r3, pc, r3
-  558e1c:	ebf86157 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  558e1c:	ebf86157 	bl	371380 <__assert2@plt>
   558e20:	e5943000 	ldr	r3, [r4]
   558e24:	eaffffe5 	b	558dc0 <_ZN13ScriptManager18swapNodeWithObjectEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEP11LevelObject+0x1b4>
   558e28:	e59f0034 	ldr	r0, [pc, #52]	; 558e64 <_ZN13ScriptManager18swapNodeWithObjectEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEP11LevelObject+0x258>
@@ -156,7 +156,7 @@
   558e38:	e08f0000 	add	r0, pc, r0
   558e3c:	e08f2002 	add	r2, pc, r2
   558e40:	e08f3003 	add	r3, pc, r3
-  558e44:	ebf8614d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  558e44:	ebf8614d 	bl	371380 <__assert2@plt>
   558e48:	e5941000 	ldr	r1, [r4]
   558e4c:	eaffffcf 	b	558d90 <_ZN13ScriptManager18swapNodeWithObjectEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEP11LevelObject+0x184>
   558e50:	0092fe08 	.word	0x0092fe08

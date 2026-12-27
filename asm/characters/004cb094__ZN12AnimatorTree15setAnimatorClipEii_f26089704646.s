@@ -37,7 +37,7 @@
   4cb0e4:	e08f0000 	add	r0, pc, r0
   4cb0e8:	e08f2002 	add	r2, pc, r2
   4cb0ec:	e08f3003 	add	r3, pc, r3
-  4cb0f0:	ebfa98a2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb0f0:	ebfa98a2 	bl	371380 <__assert2@plt>
   4cb0f4:	e5943000 	ldr	r3, [r4]
   4cb0f8:	eaffffef 	b	4cb0bc <_ZN12AnimatorTree15setAnimatorClipEii+0x28>
   4cb0fc:	0085ecb0 	.word	0x0085ecb0

@@ -24,7 +24,7 @@
   485fa0:	e08f0000 	add	r0, pc, r0
   485fa4:	e8bd8010 	pop	{r4, pc}
   485fa8:	e1a00004 	mov	r0, r4
-  485fac:	ebfbabc1 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  485fac:	ebfbabc1 	bl	370eb8 <__cxa_guard_acquire@plt>
   485fb0:	e3500000 	cmp	r0, #0	; 0x0
   485fb4:	0afffff8 	beq	485f9c <_ZNK18BulletTraceManager14getBoundingBoxEv+0x18>
   485fb8:	e59f3034 	ldr	r3, [pc, #52]	; 485ff4 <_ZNK18BulletTraceManager14getBoundingBoxEv+0x70>
@@ -37,7 +37,7 @@
   485fd4:	edc37a02 	fsts	s15, [r3, #8]
   485fd8:	edc37a03 	fsts	s15, [r3, #12]
   485fdc:	edc37a04 	fsts	s15, [r3, #16]
-  485fe0:	ebfbac62 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  485fe0:	ebfbac62 	bl	371170 <__cxa_guard_release@plt>
   485fe4:	eaffffec 	b	485f9c <_ZNK18BulletTraceManager14getBoundingBoxEv+0x18>
   485fe8:	00000000 	.word	0x00000000
   485fec:	00b99a44 	.word	0x00b99a44

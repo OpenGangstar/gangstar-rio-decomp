@@ -46,7 +46,7 @@
   5b7a10:	e08f0000 	add	r0, pc, r0
   5b7a14:	e08f2002 	add	r2, pc, r2
   5b7a18:	e08f3003 	add	r3, pc, r3
-  5b7a1c:	ebf6e657 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b7a1c:	ebf6e657 	bl	371380 <__assert2@plt>
   5b7a20:	e5953020 	ldr	r3, [r5, #32]
   5b7a24:	eaffffe6 	b	5b79c4 <_ZN10MyIoStream4SeekEiN3glf3ios4seekE+0x28>
   5b7a28:	e5903000 	ldr	r3, [r0]

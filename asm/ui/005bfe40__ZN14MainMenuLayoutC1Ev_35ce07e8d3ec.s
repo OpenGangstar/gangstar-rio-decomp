@@ -145,7 +145,7 @@
   5c0040:	1a000001 	bne	5c004c <_ZN14MainMenuLayoutC1Ev+0x20c>
   5c0044:	e28dd0ac 	add	sp, sp, #172	; 0xac
   5c0048:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5c004c:	ebf6c276 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c004c:	ebf6c276 	bl	370a2c <__stack_chk_fail@plt>
   5c0050:	008c5654 	.word	0x008c5654
   5c0054:	00004038 	.word	0x00004038
   5c0058:	0079193c 	.word	0x0079193c

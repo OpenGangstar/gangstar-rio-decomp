@@ -39,7 +39,7 @@
   55b120:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   55b124:	ea018a1b 	b	5bd998 <_ZN16InGameTextLayout15setRacePositionEPKc>
   55b128:	e1a00006 	mov	r0, r6
-  55b12c:	ebf85761 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  55b12c:	ebf85761 	bl	370eb8 <__cxa_guard_acquire@plt>
   55b130:	e3500000 	cmp	r0, #0	; 0x0
   55b134:	0afffff0 	beq	55b0fc <_ZN13ScriptManager19resetVariableStringEv+0x34>
   55b138:	e59f5044 	ldr	r5, [pc, #68]	; 55b184 <_ZN13ScriptManager19resetVariableStringEv+0xbc>
@@ -47,13 +47,13 @@
   55b140:	e1a00007 	mov	r0, r7
   55b144:	eb017bbf 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   55b148:	e1a00006 	mov	r0, r6
-  55b14c:	ebf85807 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  55b14c:	ebf85807 	bl	371170 <__cxa_guard_release@plt>
   55b150:	e59f3034 	ldr	r3, [pc, #52]	; 55b18c <_ZN13ScriptManager19resetVariableStringEv+0xc4>
   55b154:	e1a00007 	mov	r0, r7
   55b158:	e7941003 	ldr	r1, [r4, r3]
   55b15c:	e59f302c 	ldr	r3, [pc, #44]	; 55b190 <_ZN13ScriptManager19resetVariableStringEv+0xc8>
   55b160:	e7942003 	ldr	r2, [r4, r3]
-  55b164:	ebf8562d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  55b164:	ebf8562d 	bl	370a20 <__aeabi_atexit@plt>
   55b168:	e7943005 	ldr	r3, [r4, r5]
   55b16c:	e5933004 	ldr	r3, [r3, #4]
   55b170:	e3530000 	cmp	r3, #0	; 0x0

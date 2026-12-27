@@ -25,19 +25,42 @@ jobs:
       - name: Check generated game progress
         run: python -m tools progress --check
 
-  # No verification unit is configured yet, so this job needs no compiler.
-  # Install the pinned GCC 4.4.3 toolchain here when the first unit is added.
-  report:
-    name: Progress report
+  verify:
+    name: Toolchain and byte verification
     needs: tooling
-    runs-on: ubuntu-24.04
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Verify configured units and write the report
+      - uses: actions/cache@v4
+        with:
+          path: toolchain/downloads
+          key: ndk-${{ hashFiles('config/toolchain/setup_windows.py') }}
+      - name: Install the matching toolchain
+        run: python config/toolchain/setup_windows.py toolchain >> "$GITHUB_PATH"
+      - name: Check compiler
+        run: test "$(arm-linux-androideabi-gcc -dumpversion | tr -d '\r')" = "4.4.3"
+      - name: Rebuild and verify against recorded retail evidence
         run: python -m tools ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-arm_report
+          path: build/android-arm/report.json
+          if-no-files-found: error
+
+  report:
+    name: Validate the progress report
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-arm_report
       - name: Validate the ByteMatch report with objdiff
         run: |
           curl --fail --silent --show-error --location --retry 3 \
@@ -45,11 +68,5 @@ jobs:
             -o "$RUNNER_TEMP/objdiff-cli"
           echo "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f  $RUNNER_TEMP/objdiff-cli" | sha256sum --check
           chmod +x "$RUNNER_TEMP/objdiff-cli"
-          "$RUNNER_TEMP/objdiff-cli" report changes \
-            build/android-arm/report.json build/android-arm/report.json \
+          "$RUNNER_TEMP/objdiff-cli" report changes report.json report.json \
             -o "$RUNNER_TEMP/bytematch-report-validation.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-arm_report
-          path: build/android-arm/report.json
-          if-no-files-found: error

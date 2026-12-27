@@ -55,7 +55,7 @@
   4bd7a0:	eef1fa10 	fmstat
   4bd7a4:	0a000003 	beq	4bd7b8 <_ZN8SpawnMgr11PostLoadAllEv+0xb0>
   4bd7a8:	ec510b15 	vmov	r0, r1, d5
-  4bd7ac:	ebfacc4d 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd7ac:	ebfacc4d 	bl	3708e8 <sqrt@plt>
   4bd7b0:	e7943006 	ldr	r3, [r4, r6]
   4bd7b4:	ec410b16 	vmov	d6, r0, r1
   4bd7b8:	ed935a04 	flds	s10, [r3, #16]
@@ -67,7 +67,7 @@
   4bd7d0:	eef1fa10 	fmstat
   4bd7d4:	0a000003 	beq	4bd7e8 <_ZN8SpawnMgr11PostLoadAllEv+0xe0>
   4bd7d8:	ec510b15 	vmov	r0, r1, d5
-  4bd7dc:	ebfacc41 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd7dc:	ebfacc41 	bl	3708e8 <sqrt@plt>
   4bd7e0:	e7943006 	ldr	r3, [r4, r6]
   4bd7e4:	ec410b17 	vmov	d7, r0, r1
   4bd7e8:	edd36a10 	flds	s13, [r3, #64]
@@ -82,7 +82,7 @@
   4bd80c:	eef1fa10 	fmstat
   4bd810:	0a000003 	beq	4bd824 <_ZN8SpawnMgr11PostLoadAllEv+0x11c>
   4bd814:	ec510b15 	vmov	r0, r1, d5
-  4bd818:	ebfacc32 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd818:	ebfacc32 	bl	3708e8 <sqrt@plt>
   4bd81c:	e7943006 	ldr	r3, [r4, r6]
   4bd820:	ec410b16 	vmov	d6, r0, r1
   4bd824:	ed935a11 	flds	s10, [r3, #68]
@@ -94,7 +94,7 @@
   4bd83c:	eef1fa10 	fmstat
   4bd840:	0a000003 	beq	4bd854 <_ZN8SpawnMgr11PostLoadAllEv+0x14c>
   4bd844:	ec510b15 	vmov	r0, r1, d5
-  4bd848:	ebfacc26 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd848:	ebfacc26 	bl	3708e8 <sqrt@plt>
   4bd84c:	e7943006 	ldr	r3, [r4, r6]
   4bd850:	ec410b17 	vmov	d7, r0, r1
   4bd854:	edd36a1d 	flds	s13, [r3, #116]
@@ -109,7 +109,7 @@
   4bd878:	eef1fa10 	fmstat
   4bd87c:	0a000003 	beq	4bd890 <_ZN8SpawnMgr11PostLoadAllEv+0x188>
   4bd880:	ec510b15 	vmov	r0, r1, d5
-  4bd884:	ebfacc17 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd884:	ebfacc17 	bl	3708e8 <sqrt@plt>
   4bd888:	e7943006 	ldr	r3, [r4, r6]
   4bd88c:	ec410b16 	vmov	d6, r0, r1
   4bd890:	ed935a1e 	flds	s10, [r3, #120]
@@ -121,7 +121,7 @@
   4bd8a8:	eef1fa10 	fmstat
   4bd8ac:	0a000003 	beq	4bd8c0 <_ZN8SpawnMgr11PostLoadAllEv+0x1b8>
   4bd8b0:	ec510b15 	vmov	r0, r1, d5
-  4bd8b4:	ebfacc0b 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd8b4:	ebfacc0b 	bl	3708e8 <sqrt@plt>
   4bd8b8:	e7943006 	ldr	r3, [r4, r6]
   4bd8bc:	ec410b17 	vmov	d7, r0, r1
   4bd8c0:	edd36a2a 	flds	s13, [r3, #168]
@@ -136,7 +136,7 @@
   4bd8e4:	eef1fa10 	fmstat
   4bd8e8:	0a000003 	beq	4bd8fc <_ZN8SpawnMgr11PostLoadAllEv+0x1f4>
   4bd8ec:	ec510b15 	vmov	r0, r1, d5
-  4bd8f0:	ebfacbfc 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd8f0:	ebfacbfc 	bl	3708e8 <sqrt@plt>
   4bd8f4:	e7943006 	ldr	r3, [r4, r6]
   4bd8f8:	ec410b16 	vmov	d6, r0, r1
   4bd8fc:	ed935a2b 	flds	s10, [r3, #172]
@@ -148,7 +148,7 @@
   4bd914:	eef1fa10 	fmstat
   4bd918:	0a000003 	beq	4bd92c <_ZN8SpawnMgr11PostLoadAllEv+0x224>
   4bd91c:	ec510b15 	vmov	r0, r1, d5
-  4bd920:	ebfacbf0 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd920:	ebfacbf0 	bl	3708e8 <sqrt@plt>
   4bd924:	e7943006 	ldr	r3, [r4, r6]
   4bd928:	ec410b17 	vmov	d7, r0, r1
   4bd92c:	edd36a37 	flds	s13, [r3, #220]
@@ -163,7 +163,7 @@
   4bd950:	eef1fa10 	fmstat
   4bd954:	0a000003 	beq	4bd968 <_ZN8SpawnMgr11PostLoadAllEv+0x260>
   4bd958:	ec510b15 	vmov	r0, r1, d5
-  4bd95c:	ebfacbe1 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd95c:	ebfacbe1 	bl	3708e8 <sqrt@plt>
   4bd960:	e7943006 	ldr	r3, [r4, r6]
   4bd964:	ec410b16 	vmov	d6, r0, r1
   4bd968:	ed935a38 	flds	s10, [r3, #224]
@@ -175,7 +175,7 @@
   4bd980:	eef1fa10 	fmstat
   4bd984:	0a000003 	beq	4bd998 <_ZN8SpawnMgr11PostLoadAllEv+0x290>
   4bd988:	ec510b15 	vmov	r0, r1, d5
-  4bd98c:	ebfacbd5 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd98c:	ebfacbd5 	bl	3708e8 <sqrt@plt>
   4bd990:	e7943006 	ldr	r3, [r4, r6]
   4bd994:	ec410b17 	vmov	d7, r0, r1
   4bd998:	edd36a44 	flds	s13, [r3, #272]
@@ -190,7 +190,7 @@
   4bd9bc:	eef1fa10 	fmstat
   4bd9c0:	0a000003 	beq	4bd9d4 <_ZN8SpawnMgr11PostLoadAllEv+0x2cc>
   4bd9c4:	ec510b15 	vmov	r0, r1, d5
-  4bd9c8:	ebfacbc6 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd9c8:	ebfacbc6 	bl	3708e8 <sqrt@plt>
   4bd9cc:	e7943006 	ldr	r3, [r4, r6]
   4bd9d0:	ec410b16 	vmov	d6, r0, r1
   4bd9d4:	ed935a45 	flds	s10, [r3, #276]
@@ -202,7 +202,7 @@
   4bd9ec:	eef1fa10 	fmstat
   4bd9f0:	0a000002 	beq	4bda00 <_ZN8SpawnMgr11PostLoadAllEv+0x2f8>
   4bd9f4:	ec510b15 	vmov	r0, r1, d5
-  4bd9f8:	ebfacbba 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4bd9f8:	ebfacbba 	bl	3708e8 <sqrt@plt>
   4bd9fc:	ec410b17 	vmov	d7, r0, r1
   4bda00:	eeb77bc7 	fcvtsd	s14, d7
   4bda04:	e59f73d0 	ldr	r7, [pc, #976]	; 4bdddc <_ZN8SpawnMgr11PostLoadAllEv+0x6d4>
@@ -220,7 +220,7 @@
   4bda34:	eef1fa10 	fmstat
   4bda38:	0a000003 	beq	4bda4c <_ZN8SpawnMgr11PostLoadAllEv+0x344>
   4bda3c:	ee170a10 	fmrs	r0, s14
-  4bda40:	ebfacb78 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bda40:	ebfacb78 	bl	370828 <sqrtf@plt>
   4bda44:	e7943007 	ldr	r3, [r4, r7]
   4bda48:	ee070a90 	fmsr	s15, r0
   4bda4c:	eefd7ae7 	ftosizs	s15, s15
@@ -232,7 +232,7 @@
   4bda64:	eef1fa10 	fmstat
   4bda68:	0a000003 	beq	4bda7c <_ZN8SpawnMgr11PostLoadAllEv+0x374>
   4bda6c:	ee170a10 	fmrs	r0, s14
-  4bda70:	ebfacb6c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bda70:	ebfacb6c 	bl	370828 <sqrtf@plt>
   4bda74:	e7943007 	ldr	r3, [r4, r7]
   4bda78:	ee070a90 	fmsr	s15, r0
   4bda7c:	eefd7ae7 	ftosizs	s15, s15
@@ -248,7 +248,7 @@
   4bdaa4:	eef1fa10 	fmstat
   4bdaa8:	0a000003 	beq	4bdabc <_ZN8SpawnMgr11PostLoadAllEv+0x3b4>
   4bdaac:	ee170a10 	fmrs	r0, s14
-  4bdab0:	ebfacb5c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdab0:	ebfacb5c 	bl	370828 <sqrtf@plt>
   4bdab4:	e7943007 	ldr	r3, [r4, r7]
   4bdab8:	ee070a90 	fmsr	s15, r0
   4bdabc:	eefd7ae7 	ftosizs	s15, s15
@@ -260,7 +260,7 @@
   4bdad4:	eef1fa10 	fmstat
   4bdad8:	0a000003 	beq	4bdaec <_ZN8SpawnMgr11PostLoadAllEv+0x3e4>
   4bdadc:	ee170a10 	fmrs	r0, s14
-  4bdae0:	ebfacb50 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdae0:	ebfacb50 	bl	370828 <sqrtf@plt>
   4bdae4:	e7943007 	ldr	r3, [r4, r7]
   4bdae8:	ee070a90 	fmsr	s15, r0
   4bdaec:	eefd7ae7 	ftosizs	s15, s15
@@ -276,7 +276,7 @@
   4bdb14:	eef1fa10 	fmstat
   4bdb18:	0a000003 	beq	4bdb2c <_ZN8SpawnMgr11PostLoadAllEv+0x424>
   4bdb1c:	ee170a10 	fmrs	r0, s14
-  4bdb20:	ebfacb40 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdb20:	ebfacb40 	bl	370828 <sqrtf@plt>
   4bdb24:	e7943007 	ldr	r3, [r4, r7]
   4bdb28:	ee070a90 	fmsr	s15, r0
   4bdb2c:	eefd7ae7 	ftosizs	s15, s15
@@ -288,7 +288,7 @@
   4bdb44:	eef1fa10 	fmstat
   4bdb48:	0a000003 	beq	4bdb5c <_ZN8SpawnMgr11PostLoadAllEv+0x454>
   4bdb4c:	ee170a10 	fmrs	r0, s14
-  4bdb50:	ebfacb34 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdb50:	ebfacb34 	bl	370828 <sqrtf@plt>
   4bdb54:	e7943007 	ldr	r3, [r4, r7]
   4bdb58:	ee070a90 	fmsr	s15, r0
   4bdb5c:	eefd7ae7 	ftosizs	s15, s15
@@ -304,7 +304,7 @@
   4bdb84:	eef1fa10 	fmstat
   4bdb88:	0a000003 	beq	4bdb9c <_ZN8SpawnMgr11PostLoadAllEv+0x494>
   4bdb8c:	ee170a10 	fmrs	r0, s14
-  4bdb90:	ebfacb24 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdb90:	ebfacb24 	bl	370828 <sqrtf@plt>
   4bdb94:	e7943007 	ldr	r3, [r4, r7]
   4bdb98:	ee070a90 	fmsr	s15, r0
   4bdb9c:	eefd7ae7 	ftosizs	s15, s15
@@ -316,7 +316,7 @@
   4bdbb4:	eef1fa10 	fmstat
   4bdbb8:	0a000003 	beq	4bdbcc <_ZN8SpawnMgr11PostLoadAllEv+0x4c4>
   4bdbbc:	ee170a10 	fmrs	r0, s14
-  4bdbc0:	ebfacb18 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdbc0:	ebfacb18 	bl	370828 <sqrtf@plt>
   4bdbc4:	e7943007 	ldr	r3, [r4, r7]
   4bdbc8:	ee070a90 	fmsr	s15, r0
   4bdbcc:	eefd7ae7 	ftosizs	s15, s15
@@ -332,7 +332,7 @@
   4bdbf4:	eef1fa10 	fmstat
   4bdbf8:	0a000003 	beq	4bdc0c <_ZN8SpawnMgr11PostLoadAllEv+0x504>
   4bdbfc:	ee170a10 	fmrs	r0, s14
-  4bdc00:	ebfacb08 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdc00:	ebfacb08 	bl	370828 <sqrtf@plt>
   4bdc04:	e7943007 	ldr	r3, [r4, r7]
   4bdc08:	ee070a90 	fmsr	s15, r0
   4bdc0c:	eefd7ae7 	ftosizs	s15, s15
@@ -344,7 +344,7 @@
   4bdc24:	eef1fa10 	fmstat
   4bdc28:	0a000003 	beq	4bdc3c <_ZN8SpawnMgr11PostLoadAllEv+0x534>
   4bdc2c:	ee170a10 	fmrs	r0, s14
-  4bdc30:	ebfacafc 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdc30:	ebfacafc 	bl	370828 <sqrtf@plt>
   4bdc34:	e7943007 	ldr	r3, [r4, r7]
   4bdc38:	ee070a90 	fmsr	s15, r0
   4bdc3c:	eefd7ae7 	ftosizs	s15, s15
@@ -360,7 +360,7 @@
   4bdc64:	eef1fa10 	fmstat
   4bdc68:	0a000003 	beq	4bdc7c <_ZN8SpawnMgr11PostLoadAllEv+0x574>
   4bdc6c:	ee170a10 	fmrs	r0, s14
-  4bdc70:	ebfacaec 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdc70:	ebfacaec 	bl	370828 <sqrtf@plt>
   4bdc74:	e7943007 	ldr	r3, [r4, r7]
   4bdc78:	ee070a90 	fmsr	s15, r0
   4bdc7c:	eefd7ae7 	ftosizs	s15, s15
@@ -372,7 +372,7 @@
   4bdc94:	eef1fa10 	fmstat
   4bdc98:	0a000003 	beq	4bdcac <_ZN8SpawnMgr11PostLoadAllEv+0x5a4>
   4bdc9c:	ee170a10 	fmrs	r0, s14
-  4bdca0:	ebfacae0 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bdca0:	ebfacae0 	bl	370828 <sqrtf@plt>
   4bdca4:	e7943007 	ldr	r3, [r4, r7]
   4bdca8:	ee070a90 	fmsr	s15, r0
   4bdcac:	eefd7ae7 	ftosizs	s15, s15

@@ -63,7 +63,7 @@
   4b593c:	e1a03006 	mov	r3, r6
   4b5940:	e1a01000 	mov	r1, r0
   4b5944:	e1a00007 	mov	r0, r7
-  4b5948:	ebfaee2f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4b5948:	ebfaee2f 	bl	37120c <sprintf@plt>
   4b594c:	e59f3044 	ldr	r3, [pc, #68]	; 4b5998 <_ZN6Player22addCurrentJumpDistanceEf+0x114>
   4b5950:	e08f3003 	add	r3, pc, r3
   4b5954:	e5932000 	ldr	r2, [r3]
@@ -79,7 +79,7 @@
   4b597c:	e5900004 	ldr	r0, [r0, #4]
   4b5980:	eb041faa 	bl	5bd830 <_ZN16InGameTextLayout26setReputationGainTextShortEPKc>
   4b5984:	eaffffd1 	b	4b58d0 <_ZN6Player22addCurrentJumpDistanceEf+0x4c>
-  4b5988:	ebfaec27 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4b5988:	ebfaec27 	bl	370a2c <__stack_chk_fail@plt>
   4b598c:	009cfc00 	.word	0x009cfc00
   4b5990:	00004038 	.word	0x00004038
   4b5994:	000047e0 	.word	0x000047e0

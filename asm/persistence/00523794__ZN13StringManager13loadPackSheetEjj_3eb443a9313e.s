@@ -155,7 +155,7 @@
   5239bc:	e0612005 	rsb	r2, r1, r5
   5239c0:	e0870004 	add	r0, r7, r4
   5239c4:	e0844002 	add	r4, r4, r2
-  5239c8:	ebf93579 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5239c8:	ebf93579 	bl	370fb4 <memcpy@plt>
   5239cc:	e0868004 	add	r8, r6, r4
   5239d0:	e7c6a004 	strb	sl, [r6, r4]
   5239d4:	e5d52000 	ldrb	r2, [r5]
@@ -182,12 +182,12 @@
   523a28:	e3a02000 	mov	r2, #0	; 0x0
   523a2c:	e2433024 	sub	r3, r3, #36	; 0x24
   523a30:	e7c32004 	strb	r2, [r3, r4]
-  523a34:	ebf936a5 	bl	3714d0 <_ZN3glf11GlobalsBaseD1Ev-0x78>
+  523a34:	ebf936a5 	bl	3714d0 <strcat@plt>
   523a38:	e59d3010 	ldr	r3, [sp, #16]
   523a3c:	e3530001 	cmp	r3, #1	; 0x1
   523a40:	0a000075 	beq	523c1c <_ZN13StringManager13loadPackSheetEjj+0x488>
   523a44:	e1a00007 	mov	r0, r7
-  523a48:	ebf932c5 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  523a48:	ebf932c5 	bl	370564 <strlen@plt>
   523a4c:	e59dc008 	ldr	ip, [sp, #8]
   523a50:	e1a04000 	mov	r4, r0
   523a54:	e59c0004 	ldr	r0, [ip, #4]
@@ -278,7 +278,7 @@
   523ba8:	e3a02016 	mov	r2, #22	; 0x16
   523bac:	e59d1028 	ldr	r1, [sp, #40]
   523bb0:	e0844002 	add	r4, r4, r2
-  523bb4:	ebf934fe 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523bb4:	ebf934fe 	bl	370fb4 <memcpy@plt>
   523bb8:	eaffff78 	b	5239a0 <_ZN13StringManager13loadPackSheetEjj+0x20c>
   523bbc:	e3540000 	cmp	r4, #0	; 0x0
   523bc0:	03a03001 	moveq	r3, #1	; 0x1
@@ -295,14 +295,14 @@
   523bec:	e0870000 	add	r0, r7, r0
   523bf0:	e59d103c 	ldr	r1, [sp, #60]
   523bf4:	e2844005 	add	r4, r4, #5	; 0x5
-  523bf8:	ebf934ed 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523bf8:	ebf934ed 	bl	370fb4 <memcpy@plt>
   523bfc:	e5d52000 	ldrb	r2, [r5]
   523c00:	eafffff4 	b	523bd8 <_ZN13StringManager13loadPackSheetEjj+0x444>
   523c04:	e0870004 	add	r0, r7, r4
   523c08:	e3a02007 	mov	r2, #7	; 0x7
   523c0c:	e59d1024 	ldr	r1, [sp, #36]
   523c10:	e0844002 	add	r4, r4, r2
-  523c14:	ebf934e6 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523c14:	ebf934e6 	bl	370fb4 <memcpy@plt>
   523c18:	eaffff60 	b	5239a0 <_ZN13StringManager13loadPackSheetEjj+0x20c>
   523c1c:	e1a00007 	mov	r0, r7
   523c20:	eb000191 	bl	52426c <_Z12removeAccentPc>
@@ -333,14 +333,14 @@
   523c84:	0a000019 	beq	523cf0 <_ZN13StringManager13loadPackSheetEjj+0x55c>
   523c88:	e1a01007 	mov	r1, r7
   523c8c:	e1a02004 	mov	r2, r4
-  523c90:	ebf934c7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523c90:	ebf934c7 	bl	370fb4 <memcpy@plt>
   523c94:	e59d1008 	ldr	r1, [sp, #8]
   523c98:	e5913004 	ldr	r3, [r1, #4]
   523c9c:	e243300c 	sub	r3, r3, #12	; 0xc
   523ca0:	eafffff0 	b	523c68 <_ZN13StringManager13loadPackSheetEjj+0x4d4>
   523ca4:	e1a01007 	mov	r1, r7
   523ca8:	e1a02004 	mov	r2, r4
-  523cac:	ebf9325f 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  523cac:	ebf9325f 	bl	370630 <memmove@plt>
   523cb0:	e59de008 	ldr	lr, [sp, #8]
   523cb4:	e59e3004 	ldr	r3, [lr, #4]
   523cb8:	e243300c 	sub	r3, r3, #12	; 0xc
@@ -355,7 +355,7 @@
   523cdc:	0a00000d 	beq	523d18 <_ZN13StringManager13loadPackSheetEjj+0x584>
   523ce0:	e1a02004 	mov	r2, r4
   523ce4:	e1a01007 	mov	r1, r7
-  523ce8:	ebf934b1 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  523ce8:	ebf934b1 	bl	370fb4 <memcpy@plt>
   523cec:	eaffff83 	b	523b00 <_ZN13StringManager13loadPackSheetEjj+0x36c>
   523cf0:	e30e3edc 	movw	r3, #61148	; 0xeedc
   523cf4:	e28ded46 	add	lr, sp, #4480	; 0x1180
@@ -374,7 +374,7 @@
   523d28:	e7dc3003 	ldrb	r3, [ip, r3]
   523d2c:	e5c03000 	strb	r3, [r0]
   523d30:	eaffff72 	b	523b00 <_ZN13StringManager13loadPackSheetEjj+0x36c>
-  523d34:	ebf9333c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  523d34:	ebf9333c 	bl	370a2c <__stack_chk_fail@plt>
   523d38:	e2850008 	add	r0, r5, #8	; 0x8
   523d3c:	e3e01000 	mvn	r1, #0	; 0x0
   523d40:	eb1d8066 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

@@ -154,7 +154,7 @@
   46ed88:	e08fa00a 	add	sl, pc, sl
   46ed8c:	e1a02008 	mov	r2, r8
   46ed90:	e1a0300a 	mov	r3, sl
-  46ed94:	ebfc0979 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ed94:	ebfc0979 	bl	371380 <__assert2@plt>
   46ed98:	e5945160 	ldr	r5, [r4, #352]
   46ed9c:	e3550000 	cmp	r5, #0	; 0x0
   46eda0:	e1a06005 	mov	r6, r5
@@ -163,7 +163,7 @@
   46edac:	e1a02008 	mov	r2, r8
   46edb0:	e1a0300a 	mov	r3, sl
   46edb4:	e3a010a6 	mov	r1, #166	; 0xa6
-  46edb8:	ebfc0970 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46edb8:	ebfc0970 	bl	371380 <__assert2@plt>
   46edbc:	e5945160 	ldr	r5, [r4, #352]
   46edc0:	e5950004 	ldr	r0, [r5, #4]
   46edc4:	e3500000 	cmp	r0, #0	; 0x0
@@ -175,7 +175,7 @@
   46eddc:	e08f0000 	add	r0, pc, r0
   46ede0:	e08f2002 	add	r2, pc, r2
   46ede4:	e08f3003 	add	r3, pc, r3
-  46ede8:	ebfc0964 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ede8:	ebfc0964 	bl	371380 <__assert2@plt>
   46edec:	e5950004 	ldr	r0, [r5, #4]
   46edf0:	eaffff65 	b	46eb8c <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x28>
   46edf4:	e59f7148 	ldr	r7, [pc, #328]	; 46ef44 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x3e0>
@@ -188,7 +188,7 @@
   46ee10:	e08fa00a 	add	sl, pc, sl
   46ee14:	e1a02008 	mov	r2, r8
   46ee18:	e1a0300a 	mov	r3, sl
-  46ee1c:	ebfc0957 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ee1c:	ebfc0957 	bl	371380 <__assert2@plt>
   46ee20:	e5945160 	ldr	r5, [r4, #352]
   46ee24:	e3550000 	cmp	r5, #0	; 0x0
   46ee28:	e1a06005 	mov	r6, r5
@@ -197,7 +197,7 @@
   46ee34:	e1a02008 	mov	r2, r8
   46ee38:	e1a0300a 	mov	r3, sl
   46ee3c:	e3a010a6 	mov	r1, #166	; 0xa6
-  46ee40:	ebfc094e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ee40:	ebfc094e 	bl	371380 <__assert2@plt>
   46ee44:	e5945160 	ldr	r5, [r4, #352]
   46ee48:	e5950004 	ldr	r0, [r5, #4]
   46ee4c:	e3500000 	cmp	r0, #0	; 0x0
@@ -209,7 +209,7 @@
   46ee64:	e08f0000 	add	r0, pc, r0
   46ee68:	e08f2002 	add	r2, pc, r2
   46ee6c:	e08f3003 	add	r3, pc, r3
-  46ee70:	ebfc0942 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ee70:	ebfc0942 	bl	371380 <__assert2@plt>
   46ee74:	e5950004 	ldr	r0, [r5, #4]
   46ee78:	eaffff59 	b	46ebe4 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x80>
   46ee7c:	e59f00d8 	ldr	r0, [pc, #216]	; 46ef5c <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x3f8>
@@ -219,7 +219,7 @@
   46ee8c:	e08f0000 	add	r0, pc, r0
   46ee90:	e08f2002 	add	r2, pc, r2
   46ee94:	e08f3003 	add	r3, pc, r3
-  46ee98:	ebfc0938 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ee98:	ebfc0938 	bl	371380 <__assert2@plt>
   46ee9c:	e5940004 	ldr	r0, [r4, #4]
   46eea0:	eaffff9c 	b	46ed18 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x1b4>
   46eea4:	e59f00bc 	ldr	r0, [pc, #188]	; 46ef68 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x404>
@@ -229,7 +229,7 @@
   46eeb4:	e08f0000 	add	r0, pc, r0
   46eeb8:	e08f2002 	add	r2, pc, r2
   46eebc:	e08f3003 	add	r3, pc, r3
-  46eec0:	ebfc092e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46eec0:	ebfc092e 	bl	371380 <__assert2@plt>
   46eec4:	e5940004 	ldr	r0, [r4, #4]
   46eec8:	eaffff7c 	b	46ecc0 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x15c>
   46eecc:	e59f70a0 	ldr	r7, [pc, #160]	; 46ef74 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x410>
@@ -242,7 +242,7 @@
   46eee8:	e08f8008 	add	r8, pc, r8
   46eeec:	e1a02006 	mov	r2, r6
   46eef0:	e1a03008 	mov	r3, r8
-  46eef4:	ebfc0921 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46eef4:	ebfc0921 	bl	371380 <__assert2@plt>
   46eef8:	e59d4040 	ldr	r4, [sp, #64]
   46eefc:	e3540000 	cmp	r4, #0	; 0x0
   46ef00:	e1a05004 	mov	r5, r4
@@ -251,7 +251,7 @@
   46ef0c:	e1a02006 	mov	r2, r6
   46ef10:	e1a03008 	mov	r3, r8
   46ef14:	e3a010a6 	mov	r1, #166	; 0xa6
-  46ef18:	ebfc0918 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ef18:	ebfc0918 	bl	371380 <__assert2@plt>
   46ef1c:	e59d4040 	ldr	r4, [sp, #64]
   46ef20:	eaffff63 	b	46ecb4 <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x150>
   46ef24:	3f4ccccd 	.word	0x3f4ccccd
@@ -290,7 +290,7 @@
   46efa8:	e08f8008 	add	r8, pc, r8
   46efac:	e1a02006 	mov	r2, r6
   46efb0:	e1a03008 	mov	r3, r8
-  46efb4:	ebfc08f1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46efb4:	ebfc08f1 	bl	371380 <__assert2@plt>
   46efb8:	e59d4040 	ldr	r4, [sp, #64]
   46efbc:	e3540000 	cmp	r4, #0	; 0x0
   46efc0:	e1a05004 	mov	r5, r4
@@ -299,6 +299,6 @@
   46efcc:	e1a02006 	mov	r2, r6
   46efd0:	e1a03008 	mov	r3, r8
   46efd4:	e3a010a6 	mov	r1, #166	; 0xa6
-  46efd8:	ebfc08e8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46efd8:	ebfc08e8 	bl	371380 <__assert2@plt>
   46efdc:	e59d4040 	ldr	r4, [sp, #64]
   46efe0:	eaffff49 	b	46ed0c <_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv+0x1a8>

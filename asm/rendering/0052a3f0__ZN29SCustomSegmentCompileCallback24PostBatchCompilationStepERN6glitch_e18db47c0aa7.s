@@ -245,7 +245,7 @@
   52a780:	e59d300c 	ldr	r3, [sp, #12]
   52a784:	e3a010a6 	mov	r1, #166	; 0xa6
   52a788:	e99d0005 	ldmib	sp, {r0, r2}
-  52a78c:	ebf91afb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52a78c:	ebf91afb 	bl	371380 <__assert2@plt>
   52a790:	e59a3008 	ldr	r3, [sl, #8]
   52a794:	eaffffcf 	b	52a6d8 <_ZN29SCustomSegmentCompileCallback24PostBatchCompilationStepERN6glitch5scene10CBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyEE+0x2e8>
   52a798:	e59d3014 	ldr	r3, [sp, #20]
@@ -254,7 +254,7 @@
   52a7a4:	e08f2003 	add	r2, pc, r3
   52a7a8:	e59f3038 	ldr	r3, [pc, #56]	; 52a7e8 <_ZN29SCustomSegmentCompileCallback24PostBatchCompilationStepERN6glitch5scene10CBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyEE+0x3f8>
   52a7ac:	e08f3003 	add	r3, pc, r3
-  52a7b0:	ebf91af2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52a7b0:	ebf91af2 	bl	371380 <__assert2@plt>
   52a7b4:	e595a000 	ldr	sl, [r5]
   52a7b8:	eaffffc3 	b	52a6cc <_ZN29SCustomSegmentCompileCallback24PostBatchCompilationStepERN6glitch5scene10CBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyEE+0x2dc>
   52a7bc:	0095b0a4 	.word	0x0095b0a4

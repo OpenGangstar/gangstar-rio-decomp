@@ -66,7 +66,7 @@
   58487c:	e1a03006 	mov	r3, r6
   584880:	e08f1001 	add	r1, pc, r1
   584884:	e1a00004 	mov	r0, r4
-  584888:	ebf7b25f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  584888:	ebf7b25f 	bl	37120c <sprintf@plt>
   58488c:	e1a01004 	mov	r1, r4
   584890:	e2850040 	add	r0, r5, #64	; 0x40
   584894:	eb1bad76 	bl	c6fe74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x37d38>
@@ -867,7 +867,7 @@
   585500:	e3580000 	cmp	r8, #0	; 0x0
   585504:	0a000022 	beq	585594 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0xddc>
   585508:	e1a00008 	mov	r0, r8
-  58550c:	ebf7ac14 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  58550c:	ebf7ac14 	bl	370564 <strlen@plt>
   585510:	e1a01008 	mov	r1, r8
   585514:	e1a02000 	mov	r2, r0
   585518:	e1a00007 	mov	r0, r7
@@ -886,20 +886,20 @@
   58554c:	e3130001 	tst	r3, #1	; 0x1
   585550:	1affffd3 	bne	5854a4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0xcec>
   585554:	e1a0000a 	mov	r0, sl
-  585558:	ebf7ae56 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  585558:	ebf7ae56 	bl	370eb8 <__cxa_guard_acquire@plt>
   58555c:	e3500000 	cmp	r0, #0	; 0x0
   585560:	0affffcf 	beq	5854a4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0xcec>
   585564:	e794700b 	ldr	r7, [r4, fp]
   585568:	e1a00007 	mov	r0, r7
   58556c:	ebfb16a4 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   585570:	e1a0000a 	mov	r0, sl
-  585574:	ebf7aefd 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  585574:	ebf7aefd 	bl	371170 <__cxa_guard_release@plt>
   585578:	e59d2030 	ldr	r2, [sp, #48]
   58557c:	e59d3034 	ldr	r3, [sp, #52]
   585580:	e1a00007 	mov	r0, r7
   585584:	e7941002 	ldr	r1, [r4, r2]
   585588:	e7942003 	ldr	r2, [r4, r3]
-  58558c:	ebf7ad23 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  58558c:	ebf7ad23 	bl	370a20 <__aeabi_atexit@plt>
   585590:	eaffffc3 	b	5854a4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0xcec>
   585594:	e5973000 	ldr	r3, [r7]
   585598:	e513300c 	ldr	r3, [r3, #-12]
@@ -1316,9 +1316,9 @@
   585c04:	e1a02006 	mov	r2, r6
   585c08:	e1a00004 	mov	r0, r4
   585c0c:	e08f1003 	add	r1, pc, r3
-  585c10:	ebf7ad7d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  585c10:	ebf7ad7d 	bl	37120c <sprintf@plt>
   585c14:	e1a00004 	mov	r0, r4
-  585c18:	ebf7aa51 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  585c18:	ebf7aa51 	bl	370564 <strlen@plt>
   585c1c:	e2507000 	subs	r7, r0, #0	; 0x0
   585c20:	0a000027 	beq	585cc4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x150c>
   585c24:	e59d305c 	ldr	r3, [sp, #92]
@@ -1353,7 +1353,7 @@
   585c98:	e0830002 	add	r0, r3, r2
   585c9c:	0a0007a4 	beq	587b34 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x337c>
   585ca0:	e1a02007 	mov	r2, r7
-  585ca4:	ebf7acc2 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  585ca4:	ebf7acc2 	bl	370fb4 <memcpy@plt>
   585ca8:	e59d205c 	ldr	r2, [sp, #92]
   585cac:	e3a03000 	mov	r3, #0	; 0x0
   585cb0:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1399,7 +1399,7 @@
   585d50:	e5c0300c 	strb	r3, [r0, #12]
   585d54:	e5bba004 	ldr	sl, [fp, #4]!
   585d58:	e1a0000a 	mov	r0, sl
-  585d5c:	ebf7aa00 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  585d5c:	ebf7aa00 	bl	370564 <strlen@plt>
   585d60:	e2507000 	subs	r7, r0, #0	; 0x0
   585d64:	0a000027 	beq	585e08 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1650>
   585d68:	e59d505c 	ldr	r5, [sp, #92]
@@ -1434,7 +1434,7 @@
   585ddc:	0a000757 	beq	587b40 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3388>
   585de0:	e1a0100a 	mov	r1, sl
   585de4:	e1a02007 	mov	r2, r7
-  585de8:	ebf7ac71 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  585de8:	ebf7ac71 	bl	370fb4 <memcpy@plt>
   585dec:	e59d205c 	ldr	r2, [sp, #92]
   585df0:	e3a03000 	mov	r3, #0	; 0x0
   585df4:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1546,9 +1546,9 @@
   585f9c:	e1a00004 	mov	r0, r4
   585fa0:	e08f1002 	add	r1, pc, r2
   585fa4:	e1a02009 	mov	r2, r9
-  585fa8:	ebf7ac97 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  585fa8:	ebf7ac97 	bl	37120c <sprintf@plt>
   585fac:	e1a00004 	mov	r0, r4
-  585fb0:	ebf7a96b 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  585fb0:	ebf7a96b 	bl	370564 <strlen@plt>
   585fb4:	e2505000 	subs	r5, r0, #0	; 0x0
   585fb8:	0a00003c 	beq	5860b0 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x18f8>
   585fbc:	e59d605c 	ldr	r6, [sp, #92]
@@ -1604,7 +1604,7 @@
   586084:	e3550001 	cmp	r5, #1	; 0x1
   586088:	0a0006af 	beq	587b4c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3394>
   58608c:	e1a02005 	mov	r2, r5
-  586090:	ebf7abc7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  586090:	ebf7abc7 	bl	370fb4 <memcpy@plt>
   586094:	e59d205c 	ldr	r2, [sp, #92]
   586098:	e3a03000 	mov	r3, #0	; 0x0
   58609c:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1652,7 +1652,7 @@
   586144:	e5be8004 	ldr	r8, [lr, #4]!
   586148:	e1a00008 	mov	r0, r8
   58614c:	e58de014 	str	lr, [sp, #20]
-  586150:	ebf7a903 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  586150:	ebf7a903 	bl	370564 <strlen@plt>
   586154:	e2506000 	subs	r6, r0, #0	; 0x0
   586158:	0a000027 	beq	5861fc <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1a44>
   58615c:	e59d505c 	ldr	r5, [sp, #92]
@@ -1687,7 +1687,7 @@
   5861d0:	0a000660 	beq	587b58 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33a0>
   5861d4:	e1a01008 	mov	r1, r8
   5861d8:	e1a02006 	mov	r2, r6
-  5861dc:	ebf7ab74 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5861dc:	ebf7ab74 	bl	370fb4 <memcpy@plt>
   5861e0:	e59d205c 	ldr	r2, [sp, #92]
   5861e4:	e3a03000 	mov	r3, #0	; 0x0
   5861e8:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1805,9 +1805,9 @@
   5863a8:	e59d2018 	ldr	r2, [sp, #24]
   5863ac:	e08f1002 	add	r1, pc, r2
   5863b0:	e1a02006 	mov	r2, r6
-  5863b4:	ebf7ab94 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5863b4:	ebf7ab94 	bl	37120c <sprintf@plt>
   5863b8:	e1a00004 	mov	r0, r4
-  5863bc:	ebf7a868 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5863bc:	ebf7a868 	bl	370564 <strlen@plt>
   5863c0:	e2508000 	subs	r8, r0, #0	; 0x0
   5863c4:	0a000027 	beq	586468 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1cb0>
   5863c8:	e59d305c 	ldr	r3, [sp, #92]
@@ -1842,7 +1842,7 @@
   58643c:	e0830002 	add	r0, r3, r2
   586440:	0a0005c7 	beq	587b64 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33ac>
   586444:	e1a02008 	mov	r2, r8
-  586448:	ebf7aad9 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  586448:	ebf7aad9 	bl	370fb4 <memcpy@plt>
   58644c:	e59d205c 	ldr	r2, [sp, #92]
   586450:	e3a03000 	mov	r3, #0	; 0x0
   586454:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -1891,7 +1891,7 @@
   586500:	e5beb004 	ldr	fp, [lr, #4]!
   586504:	e1a0000b 	mov	r0, fp
   586508:	e58de014 	str	lr, [sp, #20]
-  58650c:	ebf7a814 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  58650c:	ebf7a814 	bl	370564 <strlen@plt>
   586510:	e2508000 	subs	r8, r0, #0	; 0x0
   586514:	0a00003c 	beq	58660c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1e54>
   586518:	e59d705c 	ldr	r7, [sp, #92]
@@ -1947,7 +1947,7 @@
   5865e0:	0a000562 	beq	587b70 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33b8>
   5865e4:	e1a0100b 	mov	r1, fp
   5865e8:	e1a02008 	mov	r2, r8
-  5865ec:	ebf7aa70 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5865ec:	ebf7aa70 	bl	370fb4 <memcpy@plt>
   5865f0:	e59d205c 	ldr	r2, [sp, #92]
   5865f4:	e3a03000 	mov	r3, #0	; 0x0
   5865f8:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -2084,9 +2084,9 @@
   586804:	05856178 	streq	r6, [r5, #376]
   586808:	e59dc018 	ldr	ip, [sp, #24]
   58680c:	e08f100c 	add	r1, pc, ip
-  586810:	ebf7aa7d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  586810:	ebf7aa7d 	bl	37120c <sprintf@plt>
   586814:	e1a00004 	mov	r0, r4
-  586818:	ebf7a751 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  586818:	ebf7a751 	bl	370564 <strlen@plt>
   58681c:	e2508000 	subs	r8, r0, #0	; 0x0
   586820:	0a000027 	beq	5868c4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x210c>
   586824:	e59d305c 	ldr	r3, [sp, #92]
@@ -2121,7 +2121,7 @@
   586898:	e0830002 	add	r0, r3, r2
   58689c:	0a0004b6 	beq	587b7c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33c4>
   5868a0:	e1a02008 	mov	r2, r8
-  5868a4:	ebf7a9c2 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5868a4:	ebf7a9c2 	bl	370fb4 <memcpy@plt>
   5868a8:	e59d205c 	ldr	r2, [sp, #92]
   5868ac:	e3a03000 	mov	r3, #0	; 0x0
   5868b0:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -2188,7 +2188,7 @@
   5869a4:	e5b2b004 	ldr	fp, [r2, #4]!
   5869a8:	e1a0000b 	mov	r0, fp
   5869ac:	e58d2014 	str	r2, [sp, #20]
-  5869b0:	ebf7a6eb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5869b0:	ebf7a6eb 	bl	370564 <strlen@plt>
   5869b4:	e2508000 	subs	r8, r0, #0	; 0x0
   5869b8:	0a00003c 	beq	586ab0 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x22f8>
   5869bc:	e59d705c 	ldr	r7, [sp, #92]
@@ -2244,7 +2244,7 @@
   586a84:	0a00043f 	beq	587b88 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33d0>
   586a88:	e1a0100b 	mov	r1, fp
   586a8c:	e1a02008 	mov	r2, r8
-  586a90:	ebf7a947 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  586a90:	ebf7a947 	bl	370fb4 <memcpy@plt>
   586a94:	e59d205c 	ldr	r2, [sp, #92]
   586a98:	e3a03000 	mov	r3, #0	; 0x0
   586a9c:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -2322,7 +2322,7 @@
   586bbc:	e1a02007 	mov	r2, r7
   586bc0:	e1a00004 	mov	r0, r4
   586bc4:	e08f1001 	add	r1, pc, r1
-  586bc8:	ebf7a98f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  586bc8:	ebf7a98f 	bl	37120c <sprintf@plt>
   586bcc:	e1a01004 	mov	r1, r4
   586bd0:	e59d001c 	ldr	r0, [sp, #28]
   586bd4:	eb003c9c 	bl	595e4c <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEpLEPKc>
@@ -2356,9 +2356,9 @@
   586c44:	e1a02009 	mov	r2, r9
   586c48:	e1a00004 	mov	r0, r4
   586c4c:	e08f100c 	add	r1, pc, ip
-  586c50:	ebf7a96d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  586c50:	ebf7a96d 	bl	37120c <sprintf@plt>
   586c54:	e1a00004 	mov	r0, r4
-  586c58:	ebf7a641 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  586c58:	ebf7a641 	bl	370564 <strlen@plt>
   586c5c:	e2506000 	subs	r6, r0, #0	; 0x0
   586c60:	0a000026 	beq	586d00 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x2548>
   586c64:	e59d505c 	ldr	r5, [sp, #92]
@@ -2392,7 +2392,7 @@
   586cd4:	e0850003 	add	r0, r5, r3
   586cd8:	0a0003ad 	beq	587b94 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33dc>
   586cdc:	e1a02006 	mov	r2, r6
-  586ce0:	ebf7a8b3 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  586ce0:	ebf7a8b3 	bl	370fb4 <memcpy@plt>
   586ce4:	e59d205c 	ldr	r2, [sp, #92]
   586ce8:	e3a03000 	mov	r3, #0	; 0x0
   586cec:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -2438,7 +2438,7 @@
   586d8c:	e5c0300c 	strb	r3, [r0, #12]
   586d90:	e5bba004 	ldr	sl, [fp, #4]!
   586d94:	e1a0000a 	mov	r0, sl
-  586d98:	ebf7a5f1 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  586d98:	ebf7a5f1 	bl	370564 <strlen@plt>
   586d9c:	e2506000 	subs	r6, r0, #0	; 0x0
   586da0:	0a00003c 	beq	586e98 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x26e0>
   586da4:	e59d505c 	ldr	r5, [sp, #92]
@@ -2494,7 +2494,7 @@
   586e6c:	0a00034b 	beq	587ba0 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x33e8>
   586e70:	e1a0100a 	mov	r1, sl
   586e74:	e1a02006 	mov	r2, r6
-  586e78:	ebf7a84d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  586e78:	ebf7a84d 	bl	370fb4 <memcpy@plt>
   586e7c:	e59d205c 	ldr	r2, [sp, #92]
   586e80:	e3a03000 	mov	r3, #0	; 0x0
   586e84:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -3673,7 +3673,7 @@
   5880d8:	e1a00005 	mov	r0, r5
   5880dc:	e58d300c 	str	r3, [sp, #12]
   5880e0:	e58dc010 	str	ip, [sp, #16]
-  5880e4:	ebf7a3b2 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5880e4:	ebf7a3b2 	bl	370fb4 <memcpy@plt>
   5880e8:	e5992000 	ldr	r2, [r9]
   5880ec:	e59dc010 	ldr	ip, [sp, #16]
   5880f0:	e59d300c 	ldr	r3, [sp, #12]
@@ -3684,7 +3684,7 @@
   588104:	0a0000ab 	beq	5883b8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c00>
   588108:	e1a00005 	mov	r0, r5
   58810c:	e58d300c 	str	r3, [sp, #12]
-  588110:	ebf7a3a7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588110:	ebf7a3a7 	bl	370fb4 <memcpy@plt>
   588114:	e5982000 	ldr	r2, [r8]
   588118:	e59d300c 	ldr	r3, [sp, #12]
   58811c:	eafffeb0 	b	587be4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x342c>
@@ -3694,7 +3694,7 @@
   58812c:	0a0000a5 	beq	5883c8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c10>
   588130:	e1a00005 	mov	r0, r5
   588134:	e58d300c 	str	r3, [sp, #12]
-  588138:	ebf7a39d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588138:	ebf7a39d 	bl	370fb4 <memcpy@plt>
   58813c:	e5982000 	ldr	r2, [r8]
   588140:	e59d300c 	ldr	r3, [sp, #12]
   588144:	eafff751 	b	585e90 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x16d8>
@@ -3716,7 +3716,7 @@
   588184:	e287100c 	add	r1, r7, #12	; 0xc
   588188:	0a00009a 	beq	5883f8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c40>
   58818c:	e1a00005 	mov	r0, r5
-  588190:	ebf7a387 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588190:	ebf7a387 	bl	370fb4 <memcpy@plt>
   588194:	e5972000 	ldr	r2, [r7]
   588198:	eafffedb 	b	587d0c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3554>
   58819c:	e3520001 	cmp	r2, #1	; 0x1
@@ -3724,7 +3724,7 @@
   5881a4:	e288100c 	add	r1, r8, #12	; 0xc
   5881a8:	0a00008a 	beq	5883d8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c20>
   5881ac:	e1a00006 	mov	r0, r6
-  5881b0:	ebf7a37f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5881b0:	ebf7a37f 	bl	370fb4 <memcpy@plt>
   5881b4:	e5982000 	ldr	r2, [r8]
   5881b8:	eafff7a4 	b	586050 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1898>
   5881bc:	e3520001 	cmp	r2, #1	; 0x1
@@ -3732,7 +3732,7 @@
   5881c4:	e287100c 	add	r1, r7, #12	; 0xc
   5881c8:	0a000086 	beq	5883e8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c30>
   5881cc:	e1a00005 	mov	r0, r5
-  5881d0:	ebf7a377 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5881d0:	ebf7a377 	bl	370fb4 <memcpy@plt>
   5881d4:	e5972000 	ldr	r2, [r7]
   5881d8:	eafff827 	b	58627c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1ac4>
   5881dc:	e3520001 	cmp	r2, #1	; 0x1
@@ -3741,7 +3741,7 @@
   5881e8:	0a000086 	beq	588408 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c50>
   5881ec:	e1a00005 	mov	r0, r5
   5881f0:	e58d300c 	str	r3, [sp, #12]
-  5881f4:	ebf7a36e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5881f4:	ebf7a36e 	bl	370fb4 <memcpy@plt>
   5881f8:	e59a2000 	ldr	r2, [sl]
   5881fc:	e59d300c 	ldr	r3, [sp, #12]
   588200:	eafffeda 	b	587d70 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x35b8>
@@ -3759,7 +3759,7 @@
   588230:	0a000080 	beq	588438 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c80>
   588234:	e1a00007 	mov	r0, r7
   588238:	e58d300c 	str	r3, [sp, #12]
-  58823c:	ebf7a35c 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  58823c:	ebf7a35c 	bl	370fb4 <memcpy@plt>
   588240:	e5992000 	ldr	r2, [r9]
   588244:	e59d300c 	ldr	r3, [sp, #12]
   588248:	eafff8d6 	b	5865a8 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1df0>
@@ -3768,7 +3768,7 @@
   588254:	e28a100c 	add	r1, sl, #12	; 0xc
   588258:	0a000072 	beq	588428 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c70>
   58825c:	e1a00007 	mov	r0, r7
-  588260:	ebf7a353 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588260:	ebf7a353 	bl	370fb4 <memcpy@plt>
   588264:	e59a2000 	ldr	r2, [sl]
   588268:	eafff908 	b	586690 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x1ed8>
   58826c:	e3520001 	cmp	r2, #1	; 0x1
@@ -3776,7 +3776,7 @@
   588274:	e28a100c 	add	r1, sl, #12	; 0xc
   588278:	0a000066 	beq	588418 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c60>
   58827c:	e1a00007 	mov	r0, r7
-  588280:	ebf7a34b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588280:	ebf7a34b 	bl	370fb4 <memcpy@plt>
   588284:	e59a2000 	ldr	r2, [sl]
   588288:	eafffef8 	b	587e70 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x36b8>
   58828c:	e5982008 	ldr	r2, [r8, #8]
@@ -3802,7 +3802,7 @@
   5882dc:	0a000059 	beq	588448 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3c90>
   5882e0:	e1a00007 	mov	r0, r7
   5882e4:	e58d300c 	str	r3, [sp, #12]
-  5882e8:	ebf7a331 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5882e8:	ebf7a331 	bl	370fb4 <memcpy@plt>
   5882ec:	e5992000 	ldr	r2, [r9]
   5882f0:	e59d300c 	ldr	r3, [sp, #12]
   5882f4:	eafff9d4 	b	586a4c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x2294>
@@ -3811,7 +3811,7 @@
   588300:	e28a100c 	add	r1, sl, #12	; 0xc
   588304:	0a000053 	beq	588458 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3ca0>
   588308:	e1a00007 	mov	r0, r7
-  58830c:	ebf7a328 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  58830c:	ebf7a328 	bl	370fb4 <memcpy@plt>
   588310:	e59a2000 	ldr	r2, [sl]
   588314:	eafff98b 	b	586948 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x2190>
   588318:	e3520001 	cmp	r2, #1	; 0x1
@@ -3820,7 +3820,7 @@
   588324:	0a00004f 	beq	588468 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3cb0>
   588328:	e1a00005 	mov	r0, r5
   58832c:	e58d300c 	str	r3, [sp, #12]
-  588330:	ebf7a31f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588330:	ebf7a31f 	bl	370fb4 <memcpy@plt>
   588334:	e5982000 	ldr	r2, [r8]
   588338:	e59d300c 	ldr	r3, [sp, #12]
   58833c:	eafffeac 	b	587df4 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x363c>
@@ -3829,7 +3829,7 @@
   588348:	e287100c 	add	r1, r7, #12	; 0xc
   58834c:	0a00004d 	beq	588488 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3cd0>
   588350:	e1a00005 	mov	r0, r5
-  588354:	ebf7a316 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588354:	ebf7a316 	bl	370fb4 <memcpy@plt>
   588358:	e5972000 	ldr	r2, [r7]
   58835c:	eaffff09 	b	587f88 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x37d0>
   588360:	e3520001 	cmp	r2, #1	; 0x1
@@ -3837,7 +3837,7 @@
   588368:	e286100c 	add	r1, r6, #12	; 0xc
   58836c:	0a000049 	beq	588498 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3ce0>
   588370:	e1a00005 	mov	r0, r5
-  588374:	ebf7a30e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588374:	ebf7a30e 	bl	370fb4 <memcpy@plt>
   588378:	e5962000 	ldr	r2, [r6]
   58837c:	eafffb6b 	b	587130 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x2978>
   588380:	e3520001 	cmp	r2, #1	; 0x1
@@ -3846,7 +3846,7 @@
   58838c:	0a000039 	beq	588478 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x3cc0>
   588390:	e1a00005 	mov	r0, r5
   588394:	e58d300c 	str	r3, [sp, #12]
-  588398:	ebf7a305 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  588398:	ebf7a305 	bl	370fb4 <memcpy@plt>
   58839c:	e5982000 	ldr	r2, [r8]
   5883a0:	e59d300c 	ldr	r3, [sp, #12]
   5883a4:	eafffaa2 	b	586e34 <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x267c>
@@ -3966,7 +3966,7 @@
   58856c:	e1a00004 	mov	r0, r4
   588570:	e08f1001 	add	r1, pc, r1
   588574:	e58d6000 	str	r6, [sp]
-  588578:	ebf7a323 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  588578:	ebf7a323 	bl	37120c <sprintf@plt>
   58857c:	e1a00007 	mov	r0, r7
   588580:	ebfb2881 	bl	45278c <_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEED1Ev>
   588584:	eafff0c0 	b	58488c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0xd4>
@@ -4030,7 +4030,7 @@
   58866c:	e3a02005 	mov	r2, #5	; 0x5
   588670:	e1a00004 	mov	r0, r4
   588674:	e08f1001 	add	r1, pc, r1
-  588678:	ebf7a2e3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  588678:	ebf7a2e3 	bl	37120c <sprintf@plt>
   58867c:	e1a00005 	mov	r0, r5
   588680:	e1a01009 	mov	r1, r9
   588684:	e2852e19 	add	r2, r5, #400	; 0x190
@@ -4373,7 +4373,7 @@
   588bc8:	eb0040fc 	bl	598fc0 <_ZSt22__uninitialized_move_aIPN12CharacterTab10ModuleInfoES2_13GameAllocatorIS1_EET0_T_S6_S5_RT1_+0xd4c>
   588bcc:	ea00000a 	b	588bfc <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x4444>
   588bd0:	e1a00007 	mov	r0, r7
-  588bd4:	ebf79e62 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  588bd4:	ebf79e62 	bl	370564 <strlen@plt>
   588bd8:	e1a01007 	mov	r1, r7
   588bdc:	e1a02000 	mov	r2, r0
   588be0:	e1a00008 	mov	r0, r8
@@ -4499,7 +4499,7 @@
   588dc0:	e59f0144 	ldr	r0, [pc, #324]	; 588f0c <_ZN12CharacterTabC2EP9CharacterPKcS3_+0x4754>
   588dc4:	e08f0000 	add	r0, pc, r0
   588dc8:	eb1ac1d8 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>
-  588dcc:	ebf79f16 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  588dcc:	ebf79f16 	bl	370a2c <__stack_chk_fail@plt>
   588dd0:	007c6a40 	.word	0x007c6a40
   588dd4:	007c6a28 	.word	0x007c6a28
   588dd8:	007bf85c 	.word	0x007bf85c

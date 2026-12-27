@@ -172,7 +172,7 @@
   509d50:	ecbd8b04 	vldmia	sp!, {d8-d9}
   509d54:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
   509d58:	ec510b16 	vmov	r0, r1, d6
-  509d5c:	ebf99ae1 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  509d5c:	ebf99ae1 	bl	3708e8 <sqrt@plt>
   509d60:	ec410b17 	vmov	d7, r0, r1
   509d64:	eaffffba 	b	509c54 <_ZN13VehicleCamera4initEP11LevelObjecti+0x170>
   509d68:	00000000 	.word	0x00000000

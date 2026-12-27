@@ -112,7 +112,7 @@
   50c948:	e08f0000 	add	r0, pc, r0
   50c94c:	e08f2002 	add	r2, pc, r2
   50c950:	e08f3003 	add	r3, pc, r3
-  50c954:	ebf99289 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c954:	ebf99289 	bl	371380 <__assert2@plt>
   50c958:	e5163004 	ldr	r3, [r6, #-4]
   50c95c:	eaffffb5 	b	50c838 <_ZN11PostEffects24UpdateHDWaterFrameBufferEv+0x6c>
   50c960:	00978cc4 	.word	0x00978cc4

@@ -121,7 +121,7 @@
   5416a4:	e59f0014 	ldr	r0, [pc, #20]	; 5416c0 <_ZN12SoundManager4stopEPKcf+0x1bc>
   5416a8:	e1a01004 	mov	r1, r4
   5416ac:	e08f0000 	add	r0, pc, r0
-  5416b0:	ebf8bbb4 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  5416b0:	ebf8bbb4 	bl	370588 <printf@plt>
   5416b4:	eaffff9a 	b	541524 <_ZN12SoundManager4stopEPKcf+0x20>
   5416b8:	00805114 	.word	0x00805114
   5416bc:	00946d00 	.word	0x00946d00

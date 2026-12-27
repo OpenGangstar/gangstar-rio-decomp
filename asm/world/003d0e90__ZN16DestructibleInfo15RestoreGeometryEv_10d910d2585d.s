@@ -315,13 +315,13 @@
   3d1338:	e08f0000 	add	r0, pc, r0
   3d133c:	e08f2002 	add	r2, pc, r2
   3d1340:	e08f3003 	add	r3, pc, r3
-  3d1344:	ebfe800d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d1344:	ebfe800d 	bl	371380 <__assert2@plt>
   3d1348:	eaffff12 	b	3d0f98 <_ZN16DestructibleInfo15RestoreGeometryEv+0x108>
   3d134c:	e59d002c 	ldr	r0, [sp, #44]
   3d1350:	e3a010a6 	mov	r1, #166	; 0xa6
   3d1354:	e59d2030 	ldr	r2, [sp, #48]
   3d1358:	e59d3034 	ldr	r3, [sp, #52]
-  3d135c:	ebfe8007 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d135c:	ebfe8007 	bl	371380 <__assert2@plt>
   3d1360:	eaffff76 	b	3d1140 <_ZN16DestructibleInfo15RestoreGeometryEv+0x2b0>
   3d1364:	e59d1004 	ldr	r1, [sp, #4]
   3d1368:	e591301c 	ldr	r3, [r1, #28]
@@ -334,7 +334,7 @@
   3d1384:	e08f0000 	add	r0, pc, r0
   3d1388:	e08f2002 	add	r2, pc, r2
   3d138c:	e08f3003 	add	r3, pc, r3
-  3d1390:	ebfe7ffa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d1390:	ebfe7ffa 	bl	371380 <__assert2@plt>
   3d1394:	eaffff48 	b	3d10bc <_ZN16DestructibleInfo15RestoreGeometryEv+0x22c>
   3d1398:	e59f0064 	ldr	r0, [pc, #100]	; 3d1404 <_ZN16DestructibleInfo15RestoreGeometryEv+0x574>
   3d139c:	e3001141 	movw	r1, #321	; 0x141
@@ -343,7 +343,7 @@
   3d13a8:	e08f0000 	add	r0, pc, r0
   3d13ac:	e08f2002 	add	r2, pc, r2
   3d13b0:	e08f3003 	add	r3, pc, r3
-  3d13b4:	ebfe7ff1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d13b4:	ebfe7ff1 	bl	371380 <__assert2@plt>
   3d13b8:	eaffff2c 	b	3d1070 <_ZN16DestructibleInfo15RestoreGeometryEv+0x1e0>
   3d13bc:	e59f004c 	ldr	r0, [pc, #76]	; 3d1410 <_ZN16DestructibleInfo15RestoreGeometryEv+0x580>
   3d13c0:	e3001141 	movw	r1, #321	; 0x141
@@ -352,7 +352,7 @@
   3d13cc:	e08f0000 	add	r0, pc, r0
   3d13d0:	e08f2002 	add	r2, pc, r2
   3d13d4:	e08f3003 	add	r3, pc, r3
-  3d13d8:	ebfe7fe8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d13d8:	ebfe7fe8 	bl	371380 <__assert2@plt>
   3d13dc:	eaffffcc 	b	3d1314 <_ZN16DestructibleInfo15RestoreGeometryEv+0x484>
   3d13e0:	00958ebc 	.word	0x00958ebc
   3d13e4:	0095e130 	.word	0x0095e130

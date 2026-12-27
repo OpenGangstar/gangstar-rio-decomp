@@ -115,7 +115,7 @@
   46c250:	e1570004 	cmp	r7, r4
   46c254:	31a02007 	movcc	r2, r7
   46c258:	21a02004 	movcs	r2, r4
-  46c25c:	ebfc12ac 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  46c25c:	ebfc12ac 	bl	370d14 <memcmp@plt>
   46c260:	e3500000 	cmp	r0, #0	; 0x0
   46c264:	00670004 	rsbeq	r0, r7, r4
   46c268:	e3500000 	cmp	r0, #0	; 0x0

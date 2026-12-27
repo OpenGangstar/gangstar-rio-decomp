@@ -48,6 +48,6 @@
   38cba4:	1a000001 	bne	38cbb0 <_ZN20MemoryMappedFileRead4openEPKc+0x88>
   38cba8:	e28dde41 	add	sp, sp, #1040	; 0x410
   38cbac:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  38cbb0:	ebff8f9d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  38cbb0:	ebff8f9d 	bl	370a2c <__stack_chk_fail@plt>
   38cbb4:	00af896c 	.word	0x00af896c
   38cbb8:	00004038 	.word	0x00004038

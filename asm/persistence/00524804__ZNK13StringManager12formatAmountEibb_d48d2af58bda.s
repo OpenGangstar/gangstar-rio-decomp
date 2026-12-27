@@ -27,7 +27,7 @@
   52482c:	e3a02040 	mov	r2, #64	; 0x40
   524830:	e08f5005 	add	r5, pc, r5
   524834:	e1a00005 	mov	r0, r5
-  524838:	ebf930cc 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  524838:	ebf930cc 	bl	370b70 <memset@plt>
   52483c:	e3540000 	cmp	r4, #0	; 0x0
   524840:	03a03030 	moveq	r3, #48	; 0x30
   524844:	04c53001 	strbeq	r3, [r5], #1
@@ -72,17 +72,17 @@
   5248e0:	e1a00004 	mov	r0, r4
   5248e4:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   5248e8:	e1a00005 	mov	r0, r5
-  5248ec:	ebf93171 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5248ec:	ebf93171 	bl	370eb8 <__cxa_guard_acquire@plt>
   5248f0:	e3500000 	cmp	r0, #0	; 0x0
   5248f4:	0affffca 	beq	524824 <_ZNK13StringManager12formatAmountEibb+0x20>
   5248f8:	e59f3028 	ldr	r3, [pc, #40]	; 524928 <_ZNK13StringManager12formatAmountEibb+0x124>
   5248fc:	e79f0003 	ldr	r0, [pc, r3]
-  524900:	ebf92f17 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  524900:	ebf92f17 	bl	370564 <strlen@plt>
   524904:	e59f3020 	ldr	r3, [pc, #32]	; 52492c <_ZNK13StringManager12formatAmountEibb+0x128>
   524908:	e08f3003 	add	r3, pc, r3
   52490c:	e5830000 	str	r0, [r3]
   524910:	e1a00005 	mov	r0, r5
-  524914:	ebf93215 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  524914:	ebf93215 	bl	371170 <__cxa_guard_release@plt>
   524918:	eaffffc1 	b	524824 <_ZNK13StringManager12formatAmountEibb+0x20>
   52491c:	00b0b738 	.word	0x00b0b738
   524920:	00b0b76c 	.word	0x00b0b76c

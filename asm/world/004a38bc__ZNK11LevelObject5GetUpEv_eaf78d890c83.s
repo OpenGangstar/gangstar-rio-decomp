@@ -40,7 +40,7 @@
   4a3918:	e08f0000 	add	r0, pc, r0
   4a391c:	e08f2002 	add	r2, pc, r2
   4a3920:	e08f3003 	add	r3, pc, r3
-  4a3924:	ebfb3695 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a3924:	ebfb3695 	bl	371380 <__assert2@plt>
   4a3928:	e5953024 	ldr	r3, [r5, #36]
   4a392c:	eaffffe8 	b	4a38d4 <_ZNK11LevelObject5GetUpEv+0x18>
   4a3930:	0088647c 	.word	0x0088647c

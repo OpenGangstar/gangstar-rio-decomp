@@ -32,7 +32,7 @@
   46ce24:	e58d6048 	str	r6, [sp, #72]
   46ce28:	e58d604c 	str	r6, [sp, #76]
   46ce2c:	e58d2040 	str	r2, [sp, #64]
-  46ce30:	ebfc1131 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46ce30:	ebfc1131 	bl	3712fc <strstr@plt>
   46ce34:	e59dc070 	ldr	ip, [sp, #112]
   46ce38:	e59d9078 	ldr	r9, [sp, #120]
   46ce3c:	e1500006 	cmp	r0, r6

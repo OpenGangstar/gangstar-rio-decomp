@@ -55,6 +55,6 @@
   5bf0b0:	1a000001 	bne	5bf0bc <_ZN16InGameTextLayout11showFailBoxEPKc+0xa4>
   5bf0b4:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5bf0b8:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  5bf0bc:	ebf6c65a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bf0bc:	ebf6c65a 	bl	370a2c <__stack_chk_fail@plt>
   5bf0c0:	008ca4bc 	.word	0x008ca4bc
   5bf0c4:	007928c4 	.word	0x007928c4

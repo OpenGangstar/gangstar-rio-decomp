@@ -917,7 +917,7 @@
   399d78:	eb06f51e 	bl	5571f8 <_ZN13ScriptManager20rewindRunningScriptsEi>
   399d7c:	e3a00001 	mov	r0, #1	; 0x1
   399d80:	eafffd2b 	b	399234 <_ZN11Application10UpdateKeysEv+0x2cc>
-  399d84:	ebff5b28 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  399d84:	ebff5b28 	bl	370a2c <__stack_chk_fail@plt>
   399d88:	ebffdba4 	bl	390c20 <_ZN13ScriptManager11getInstanceEv>
   399d8c:	eb06f2de 	bl	55690c <_ZNK13ScriptManager13isInCinematicEv>
   399d90:	e3500000 	cmp	r0, #0	; 0x0

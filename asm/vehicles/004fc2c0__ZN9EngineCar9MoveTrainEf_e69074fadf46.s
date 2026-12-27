@@ -264,7 +264,7 @@
   4fc69c:	eeb47a47 	fcmps	s14, s14
   4fc6a0:	eef1fa10 	fmstat
   4fc6a4:	0a000001 	beq	4fc6b0 <_ZN9EngineCar9MoveTrainEf+0x3f0>
-  4fc6a8:	ebf9d05e 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fc6a8:	ebf9d05e 	bl	370828 <sqrtf@plt>
   4fc6ac:	ee070a10 	fmsr	s14, r0
   4fc6b0:	eecb7a07 	fdivs	s15, s22, s14
   4fc6b4:	ed9d7a18 	flds	s14, [sp, #96]

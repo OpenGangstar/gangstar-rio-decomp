@@ -36,7 +36,7 @@
   507dac:	eef1fa10 	fmstat
   507db0:	0a000002 	beq	507dc0 <_ZN9FPSCamera4zoomERKSt4listIPN3glf5PointIsEE13GameAllocatorIS4_EE+0x60>
   507db4:	ec510b16 	vmov	r0, r1, d6
-  507db8:	ebf9a2ca 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  507db8:	ebf9a2ca 	bl	3708e8 <sqrt@plt>
   507dbc:	ec410b17 	vmov	d7, r0, r1
   507dc0:	eefd6bc7 	ftosizd	s13, d7
   507dc4:	e5942050 	ldr	r2, [r4, #80]

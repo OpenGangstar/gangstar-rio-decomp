@@ -100,7 +100,7 @@
   4ccee0:	e08f0000 	add	r0, pc, r0
   4ccee4:	e08f2002 	add	r2, pc, r2
   4ccee8:	e08f3003 	add	r3, pc, r3
-  4cceec:	ebfa9123 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cceec:	ebfa9123 	bl	371380 <__assert2@plt>
   4ccef0:	e5963000 	ldr	r3, [r6]
   4ccef4:	eaffffb3 	b	4ccdc8 <_ZN12AnimatorTree16setAnimatorFrameEif+0x34>
   4ccef8:	e59f00a0 	ldr	r0, [pc, #160]	; 4ccfa0 <_ZN12AnimatorTree16setAnimatorFrameEif+0x20c>
@@ -110,7 +110,7 @@
   4ccf08:	e08f0000 	add	r0, pc, r0
   4ccf0c:	e08f2002 	add	r2, pc, r2
   4ccf10:	e08f3003 	add	r3, pc, r3
-  4ccf14:	ebfa9119 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ccf14:	ebfa9119 	bl	371380 <__assert2@plt>
   4ccf18:	e5963000 	ldr	r3, [r6]
   4ccf1c:	eaffffbc 	b	4cce14 <_ZN12AnimatorTree16setAnimatorFrameEif+0x80>
   4ccf20:	e59f0084 	ldr	r0, [pc, #132]	; 4ccfac <_ZN12AnimatorTree16setAnimatorFrameEif+0x218>
@@ -120,7 +120,7 @@
   4ccf30:	e08f0000 	add	r0, pc, r0
   4ccf34:	e08f2002 	add	r2, pc, r2
   4ccf38:	e08f3003 	add	r3, pc, r3
-  4ccf3c:	ebfa910f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ccf3c:	ebfa910f 	bl	371380 <__assert2@plt>
   4ccf40:	eaffffbe 	b	4cce40 <_ZN12AnimatorTree16setAnimatorFrameEif+0xac>
   4ccf44:	e59f006c 	ldr	r0, [pc, #108]	; 4ccfb8 <_ZN12AnimatorTree16setAnimatorFrameEif+0x224>
   4ccf48:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -129,7 +129,7 @@
   4ccf54:	e08f0000 	add	r0, pc, r0
   4ccf58:	e08f2002 	add	r2, pc, r2
   4ccf5c:	e08f3003 	add	r3, pc, r3
-  4ccf60:	ebfa9106 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ccf60:	ebfa9106 	bl	371380 <__assert2@plt>
   4ccf64:	e5963000 	ldr	r3, [r6]
   4ccf68:	eaffffbe 	b	4cce68 <_ZN12AnimatorTree16setAnimatorFrameEif+0xd4>
   4ccf6c:	e59f0050 	ldr	r0, [pc, #80]	; 4ccfc4 <_ZN12AnimatorTree16setAnimatorFrameEif+0x230>
@@ -139,7 +139,7 @@
   4ccf7c:	e08f0000 	add	r0, pc, r0
   4ccf80:	e08f2002 	add	r2, pc, r2
   4ccf84:	e08f3003 	add	r3, pc, r3
-  4ccf88:	ebfa90fc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ccf88:	ebfa90fc 	bl	371380 <__assert2@plt>
   4ccf8c:	e5943000 	ldr	r3, [r4]
   4ccf90:	eaffffc2 	b	4ccea0 <_ZN12AnimatorTree16setAnimatorFrameEif+0x10c>
   4ccf94:	0085ceb4 	.word	0x0085ceb4

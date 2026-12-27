@@ -37,6 +37,6 @@
   45d8c0:	e28ddf61 	add	sp, sp, #388	; 0x184
   45d8c4:	e28ddb01 	add	sp, sp, #1024	; 0x400
   45d8c8:	e8bd8030 	pop	{r4, r5, pc}
-  45d8cc:	ebfc4c56 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45d8cc:	ebfc4c56 	bl	370a2c <__stack_chk_fail@plt>
   45d8d0:	00a2bc60 	.word	0x00a2bc60
   45d8d4:	008da0c0 	.word	0x008da0c0

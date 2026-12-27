@@ -28,7 +28,7 @@
   446794:	e157000a 	cmp	r7, sl
   446798:	31a02007 	movcc	r2, r7
   44679c:	21a0200a 	movcs	r2, sl
-  4467a0:	ebfca95b 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4467a0:	ebfca95b 	bl	370d14 <memcmp@plt>
   4467a4:	e08f4004 	add	r4, pc, r4
   4467a8:	e3500000 	cmp	r0, #0	; 0x0
   4467ac:	0a00001a 	beq	44681c <_ZN6Weapon14changeVxnStateERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xb4>

@@ -118,7 +118,7 @@
   468c84:	e1a09000 	mov	r9, r0
   468c88:	0a00003c 	beq	468d80 <_ZN16CCustomPakReader15scanLocalHeaderEv+0x290>
   468c8c:	e1a00005 	mov	r0, r5
-  468c90:	ebfc1e33 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  468c90:	ebfc1e33 	bl	370564 <strlen@plt>
   468c94:	e3500000 	cmp	r0, #0	; 0x0
   468c98:	e0858000 	add	r8, r5, r0
   468c9c:	0a00000d 	beq	468cd8 <_ZN16CCustomPakReader15scanLocalHeaderEv+0x1e8>
@@ -280,7 +280,7 @@
   468f0c:	e08f0000 	add	r0, pc, r0
   468f10:	e08f2002 	add	r2, pc, r2
   468f14:	e08f3003 	add	r3, pc, r3
-  468f18:	ebfc2118 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  468f18:	ebfc2118 	bl	371380 <__assert2@plt>
   468f1c:	e5943008 	ldr	r3, [r4, #8]
   468f20:	eafffefb 	b	468b14 <_ZN16CCustomPakReader15scanLocalHeaderEv+0x24>
   468f24:	e59f0090 	ldr	r0, [pc, #144]	; 468fbc <_ZN16CCustomPakReader15scanLocalHeaderEv+0x4cc>
@@ -290,7 +290,7 @@
   468f34:	e08f0000 	add	r0, pc, r0
   468f38:	e08f2002 	add	r2, pc, r2
   468f3c:	e08f3003 	add	r3, pc, r3
-  468f40:	ebfc210e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  468f40:	ebfc210e 	bl	371380 <__assert2@plt>
   468f44:	e5943008 	ldr	r3, [r4, #8]
   468f48:	eaffff14 	b	468ba0 <_ZN16CCustomPakReader15scanLocalHeaderEv+0xb0>
   468f4c:	e1a02202 	lsl	r2, r2, #4
@@ -310,7 +310,7 @@
   468f84:	e08f0000 	add	r0, pc, r0
   468f88:	e08f2002 	add	r2, pc, r2
   468f8c:	e08f3003 	add	r3, pc, r3
-  468f90:	ebfc20fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  468f90:	ebfc20fa 	bl	371380 <__assert2@plt>
   468f94:	e594101c 	ldr	r1, [r4, #28]
   468f98:	e5943008 	ldr	r3, [r4, #8]
   468f9c:	eaffff1e 	b	468c1c <_ZN16CCustomPakReader15scanLocalHeaderEv+0x12c>

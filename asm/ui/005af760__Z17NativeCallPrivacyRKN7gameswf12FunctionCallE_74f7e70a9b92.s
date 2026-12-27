@@ -18,7 +18,7 @@
   5af764:	e52de004 	push	{lr}		; (str lr, [sp, #-4]!)
   5af768:	e08f0000 	add	r0, pc, r0
   5af76c:	e24dd014 	sub	sp, sp, #20	; 0x14
-  5af770:	ebf70414 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5af770:	ebf70414 	bl	3707c8 <puts@plt>
   5af774:	e59f103c 	ldr	r1, [pc, #60]	; 5af7b8 <_Z17NativeCallPrivacyRKN7gameswf12FunctionCallE+0x58>
   5af778:	e28d200c 	add	r2, sp, #12	; 0xc
   5af77c:	e28d0004 	add	r0, sp, #4	; 0x4

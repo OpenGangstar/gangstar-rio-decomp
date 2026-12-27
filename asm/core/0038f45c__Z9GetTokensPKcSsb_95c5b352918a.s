@@ -81,7 +81,7 @@
   38f55c:	e1a01009 	mov	r1, r9
   38f560:	e1a0200a 	mov	r2, sl
   38f564:	e1a07000 	mov	r7, r0
-  38f568:	ebff8691 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  38f568:	ebff8691 	bl	370fb4 <memcpy@plt>
   38f56c:	e3a01000 	mov	r1, #0	; 0x0
   38f570:	e7c7100a 	strb	r1, [r7, sl]
   38f574:	e1a01007 	mov	r1, r7
@@ -141,7 +141,7 @@
   38f64c:	e1a01009 	mov	r1, r9
   38f650:	e1a0200a 	mov	r2, sl
   38f654:	e1a04000 	mov	r4, r0
-  38f658:	ebff8655 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  38f658:	ebff8655 	bl	370fb4 <memcpy@plt>
   38f65c:	e1a00006 	mov	r0, r6
   38f660:	e1a01004 	mov	r1, r4
   38f664:	e7c4700a 	strb	r7, [r4, sl]

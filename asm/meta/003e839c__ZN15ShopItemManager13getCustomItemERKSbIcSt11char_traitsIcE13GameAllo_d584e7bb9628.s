@@ -34,7 +34,7 @@
   3e83e0:	eb04f058 	bl	524548 <_ZNK13StringManager9getStringEi>
   3e83e4:	e59a6000 	ldr	r6, [sl]
   3e83e8:	e1a0b000 	mov	fp, r0
-  3e83ec:	ebfe205c 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3e83ec:	ebfe205c 	bl	370564 <strlen@plt>
   3e83f0:	e1a0100b 	mov	r1, fp
   3e83f4:	e1a05000 	mov	r5, r0
   3e83f8:	e1a00006 	mov	r0, r6
@@ -42,7 +42,7 @@
   3e8400:	e1550006 	cmp	r5, r6
   3e8404:	31a02005 	movcc	r2, r5
   3e8408:	21a02006 	movcs	r2, r6
-  3e840c:	ebfe2240 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e840c:	ebfe2240 	bl	370d14 <memcmp@plt>
   3e8410:	e3500000 	cmp	r0, #0	; 0x0
   3e8414:	1affffea 	bne	3e83c4 <_ZN15ShopItemManager13getCustomItemERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28>
   3e8418:	e1560005 	cmp	r6, r5
@@ -60,7 +60,7 @@
   3e8448:	eb04f03e 	bl	524548 <_ZNK13StringManager9getStringEi>
   3e844c:	e59a5000 	ldr	r5, [sl]
   3e8450:	e1a0b000 	mov	fp, r0
-  3e8454:	ebfe2042 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3e8454:	ebfe2042 	bl	370564 <strlen@plt>
   3e8458:	e1a0100b 	mov	r1, fp
   3e845c:	e1a06000 	mov	r6, r0
   3e8460:	e1a00005 	mov	r0, r5
@@ -68,7 +68,7 @@
   3e8468:	e1560005 	cmp	r6, r5
   3e846c:	31a02006 	movcc	r2, r6
   3e8470:	21a02005 	movcs	r2, r5
-  3e8474:	ebfe2226 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e8474:	ebfe2226 	bl	370d14 <memcmp@plt>
   3e8478:	e3500000 	cmp	r0, #0	; 0x0
   3e847c:	1affffea 	bne	3e842c <_ZN15ShopItemManager13getCustomItemERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x90>
   3e8480:	e1550006 	cmp	r5, r6
@@ -89,7 +89,7 @@
   3e84bc:	eb04f021 	bl	524548 <_ZNK13StringManager9getStringEi>
   3e84c0:	e59a5000 	ldr	r5, [sl]
   3e84c4:	e1a0b000 	mov	fp, r0
-  3e84c8:	ebfe2025 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3e84c8:	ebfe2025 	bl	370564 <strlen@plt>
   3e84cc:	e1a0100b 	mov	r1, fp
   3e84d0:	e1a06000 	mov	r6, r0
   3e84d4:	e1a00005 	mov	r0, r5
@@ -97,7 +97,7 @@
   3e84dc:	e1560005 	cmp	r6, r5
   3e84e0:	31a02006 	movcc	r2, r6
   3e84e4:	21a02005 	movcs	r2, r5
-  3e84e8:	ebfe2209 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e84e8:	ebfe2209 	bl	370d14 <memcmp@plt>
   3e84ec:	e3500000 	cmp	r0, #0	; 0x0
   3e84f0:	1affffea 	bne	3e84a0 <_ZN15ShopItemManager13getCustomItemERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x104>
   3e84f4:	e1550006 	cmp	r5, r6

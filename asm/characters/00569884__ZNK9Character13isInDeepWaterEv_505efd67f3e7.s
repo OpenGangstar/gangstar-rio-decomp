@@ -47,7 +47,7 @@
   5698fc:	e08f0000 	add	r0, pc, r0
   569900:	e08f2002 	add	r2, pc, r2
   569904:	e08f3003 	add	r3, pc, r3
-  569908:	ebf81e9c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  569908:	ebf81e9c 	bl	371380 <__assert2@plt>
   56990c:	e5943024 	ldr	r3, [r4, #36]
   569910:	eaffffe1 	b	56989c <_ZNK9Character13isInDeepWaterEv+0x18>
   569914:	430c0000 	.word	0x430c0000

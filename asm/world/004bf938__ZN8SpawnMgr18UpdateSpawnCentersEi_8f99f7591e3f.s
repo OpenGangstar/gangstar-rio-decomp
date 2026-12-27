@@ -366,7 +366,7 @@
   4bfeac:	ee688aa7 	fmuls	s17, s17, s15
   4bfeb0:	eafffec8 	b	4bf9d8 <_ZN8SpawnMgr18UpdateSpawnCentersEi+0xa0>
   4bfeb4:	ee170a90 	fmrs	r0, s15
-  4bfeb8:	ebfac25a 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4bfeb8:	ebfac25a 	bl	370828 <sqrtf@plt>
   4bfebc:	eef77a00 	fconsts	s15, #112
   4bfec0:	ee070a10 	fmsr	s14, r0
   4bfec4:	eec77a87 	fdivs	s15, s15, s14
@@ -384,7 +384,7 @@
   4bfef4:	e08f7007 	add	r7, pc, r7
   4bfef8:	e1a02009 	mov	r2, r9
   4bfefc:	e1a03007 	mov	r3, r7
-  4bff00:	ebfac51e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4bff00:	ebfac51e 	bl	371380 <__assert2@plt>
   4bff04:	e1a01005 	mov	r1, r5
   4bff08:	e28d001c 	add	r0, sp, #28	; 0x1c
   4bff0c:	eb076273 	bl	6988e0 <_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv>
@@ -392,7 +392,7 @@
   4bff14:	e1a02009 	mov	r2, r9
   4bff18:	e1a03007 	mov	r3, r7
   4bff1c:	e3a010a6 	mov	r1, #166	; 0xa6
-  4bff20:	ebfac516 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4bff20:	ebfac516 	bl	371380 <__assert2@plt>
   4bff24:	eafffe98 	b	4bf98c <_ZN8SpawnMgr18UpdateSpawnCentersEi+0x54>
   4bff28:	e1a01006 	mov	r1, r6
   4bff2c:	e5963000 	ldr	r3, [r6]

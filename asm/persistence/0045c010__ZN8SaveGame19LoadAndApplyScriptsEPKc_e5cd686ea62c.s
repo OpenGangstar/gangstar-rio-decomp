@@ -240,7 +240,7 @@
   45c38c:	eaffffbe 	b	45c28c <_ZN8SaveGame19LoadAndApplyScriptsEPKc+0x27c>
   45c390:	eb0012c6 	bl	460eb0 <_ZN12StoryManager5setupEv>
   45c394:	eafffff5 	b	45c370 <_ZN8SaveGame19LoadAndApplyScriptsEPKc+0x360>
-  45c398:	ebfc51a3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45c398:	ebfc51a3 	bl	370a2c <__stack_chk_fail@plt>
   45c39c:	00004038 	.word	0x00004038
   45c3a0:	00a2947c 	.word	0x00a2947c
   45c3a4:	008db878 	.word	0x008db878

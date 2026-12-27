@@ -87,7 +87,7 @@
   4345bc:	e28dd010 	add	sp, sp, #16	; 0x10
   4345c0:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   4345c4:	e1a0000a 	mov	r0, sl
-  4345c8:	ebfcf23a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4345c8:	ebfcf23a 	bl	370eb8 <__cxa_guard_acquire@plt>
   4345cc:	e3500000 	cmp	r0, #0	; 0x0
   4345d0:	0affffe4 	beq	434568 <_ZN7MiniMapC2EP7ASpriteiiii+0xc4>
   4345d4:	e59f5044 	ldr	r5, [pc, #68]	; 434620 <_ZN7MiniMapC2EP7ASpriteiiii+0x17c>
@@ -95,13 +95,13 @@
   4345dc:	e1a00009 	mov	r0, r9
   4345e0:	eb001d0b 	bl	43ba14 <_ZN12TargetMarkerC1Ev>
   4345e4:	e1a0000a 	mov	r0, sl
-  4345e8:	ebfcf2e0 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4345e8:	ebfcf2e0 	bl	371170 <__cxa_guard_release@plt>
   4345ec:	e59f3030 	ldr	r3, [pc, #48]	; 434624 <_ZN7MiniMapC2EP7ASpriteiiii+0x180>
   4345f0:	e1a00009 	mov	r0, r9
   4345f4:	e7981003 	ldr	r1, [r8, r3]
   4345f8:	e59f3028 	ldr	r3, [pc, #40]	; 434628 <_ZN7MiniMapC2EP7ASpriteiiii+0x184>
   4345fc:	e7982003 	ldr	r2, [r8, r3]
-  434600:	ebfcf106 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  434600:	ebfcf106 	bl	370a20 <__aeabi_atexit@plt>
   434604:	eaffffd8 	b	43456c <_ZN7MiniMapC2EP7ASpriteiiii+0xc8>
   434608:	42c80000 	.word	0x42c80000
   43460c:	3f19999a 	.word	0x3f19999a

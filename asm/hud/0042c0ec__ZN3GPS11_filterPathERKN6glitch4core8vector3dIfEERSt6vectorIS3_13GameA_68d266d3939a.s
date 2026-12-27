@@ -861,7 +861,7 @@
   42ce1c:	0a000005 	beq	42ce38 <_ZN3GPS11_filterPathERKN6glitch4core8vector3dIfEERSt6vectorIS3_13GameAllocatorIS3_EE+0xd4c>
   42ce20:	ee170a90 	fmrs	r0, s15
   42ce24:	e58d2008 	str	r2, [sp, #8]
-  42ce28:	ebfd0e7e 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  42ce28:	ebfd0e7e 	bl	370828 <sqrtf@plt>
   42ce2c:	e59d303c 	ldr	r3, [sp, #60]
   42ce30:	e59d2008 	ldr	r2, [sp, #8]
   42ce34:	ee070a10 	fmsr	s14, r0
@@ -876,7 +876,7 @@
   42ce58:	0a000005 	beq	42ce74 <_ZN3GPS11_filterPathERKN6glitch4core8vector3dIfEERSt6vectorIS3_13GameAllocatorIS3_EE+0xd88>
   42ce5c:	ee170a90 	fmrs	r0, s15
   42ce60:	e58d2008 	str	r2, [sp, #8]
-  42ce64:	ebfd0e6f 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  42ce64:	ebfd0e6f 	bl	370828 <sqrtf@plt>
   42ce68:	e59d303c 	ldr	r3, [sp, #60]
   42ce6c:	e59d2008 	ldr	r2, [sp, #8]
   42ce70:	ee070a10 	fmsr	s14, r0

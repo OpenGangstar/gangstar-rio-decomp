@@ -58,11 +58,11 @@
   3c2cec:	e1a01005 	mov	r1, r5
   3c2cf0:	e3a02004 	mov	r2, #4	; 0x4
   3c2cf4:	e2840060 	add	r0, r4, #96	; 0x60
-  3c2cf8:	ebfeb8ad 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3c2cf8:	ebfeb8ad 	bl	370fb4 <memcpy@plt>
   3c2cfc:	e1a01006 	mov	r1, r6
   3c2d00:	e3a02004 	mov	r2, #4	; 0x4
   3c2d04:	e2840064 	add	r0, r4, #100	; 0x64
-  3c2d08:	ebfeb8a9 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3c2d08:	ebfeb8a9 	bl	370fb4 <memcpy@plt>
   3c2d0c:	e3a03000 	mov	r3, #0	; 0x0
   3c2d10:	e5c4307c 	strb	r3, [r4, #124]
   3c2d14:	e1d500f2 	ldrsh	r0, [r5, #2]

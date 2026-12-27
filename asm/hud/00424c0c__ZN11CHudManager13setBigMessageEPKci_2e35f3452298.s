@@ -38,7 +38,7 @@
   424c60:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   424c64:	ea0660b5 	b	5bcf40 <_ZN16InGameTextLayout13setBigMessageEPKci>
   424c68:	e1a0000a 	mov	r0, sl
-  424c6c:	ebfd3091 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  424c6c:	ebfd3091 	bl	370eb8 <__cxa_guard_acquire@plt>
   424c70:	e3500000 	cmp	r0, #0	; 0x0
   424c74:	0affffee 	beq	424c34 <_ZN11CHudManager13setBigMessageEPKci+0x28>
   424c78:	e59f6088 	ldr	r6, [pc, #136]	; 424d08 <_ZN11CHudManager13setBigMessageEPKci+0xfc>
@@ -46,33 +46,33 @@
   424c80:	e1a00009 	mov	r0, r9
   424c84:	eb0654ef 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   424c88:	e1a0000a 	mov	r0, sl
-  424c8c:	ebfd3137 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  424c8c:	ebfd3137 	bl	371170 <__cxa_guard_release@plt>
   424c90:	e59f3074 	ldr	r3, [pc, #116]	; 424d0c <_ZN11CHudManager13setBigMessageEPKci+0x100>
   424c94:	e1a00009 	mov	r0, r9
   424c98:	e7941003 	ldr	r1, [r4, r3]
   424c9c:	e59f306c 	ldr	r3, [pc, #108]	; 424d10 <_ZN11CHudManager13setBigMessageEPKci+0x104>
   424ca0:	e7942003 	ldr	r2, [r4, r3]
-  424ca4:	ebfd2f5d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  424ca4:	ebfd2f5d 	bl	370a20 <__aeabi_atexit@plt>
   424ca8:	e7946006 	ldr	r6, [r4, r6]
   424cac:	e5960004 	ldr	r0, [r6, #4]
   424cb0:	e3500000 	cmp	r0, #0	; 0x0
   424cb4:	1affffe3 	bne	424c48 <_ZN11CHudManager13setBigMessageEPKci+0x3c>
   424cb8:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   424cbc:	e1a00005 	mov	r0, r5
-  424cc0:	ebfd307c 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  424cc0:	ebfd307c 	bl	370eb8 <__cxa_guard_acquire@plt>
   424cc4:	e3500000 	cmp	r0, #0	; 0x0
   424cc8:	05960004 	ldreq	r0, [r6, #4]
   424ccc:	0affffe1 	beq	424c58 <_ZN11CHudManager13setBigMessageEPKci+0x4c>
   424cd0:	e1a00006 	mov	r0, r6
   424cd4:	eb0654db 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   424cd8:	e1a00005 	mov	r0, r5
-  424cdc:	ebfd3123 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  424cdc:	ebfd3123 	bl	371170 <__cxa_guard_release@plt>
   424ce0:	e59f3024 	ldr	r3, [pc, #36]	; 424d0c <_ZN11CHudManager13setBigMessageEPKci+0x100>
   424ce4:	e1a00006 	mov	r0, r6
   424ce8:	e7941003 	ldr	r1, [r4, r3]
   424cec:	e59f301c 	ldr	r3, [pc, #28]	; 424d10 <_ZN11CHudManager13setBigMessageEPKci+0x104>
   424cf0:	e7942003 	ldr	r2, [r4, r3]
-  424cf4:	ebfd2f49 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  424cf4:	ebfd2f49 	bl	370a20 <__aeabi_atexit@plt>
   424cf8:	e5960004 	ldr	r0, [r6, #4]
   424cfc:	eaffffd5 	b	424c58 <_ZN11CHudManager13setBigMessageEPKci+0x4c>
   424d00:	00a60888 	.word	0x00a60888

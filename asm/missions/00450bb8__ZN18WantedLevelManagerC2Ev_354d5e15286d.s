@@ -174,7 +174,7 @@
   450e2c:	e28dd054 	add	sp, sp, #84	; 0x54
   450e30:	e28ddb01 	add	sp, sp, #1024	; 0x400
   450e34:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  450e38:	ebfc7efb 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  450e38:	ebfc7efb 	bl	370a2c <__stack_chk_fail@plt>
   450e3c:	e320f000 	nop	{0}
   450e40:	00000000 	.word	0x00000000
   450e44:	00000000 	.word	0x00000000

@@ -214,7 +214,7 @@
   4a84e0:	e1a00009 	mov	r0, r9
   4a84e4:	e3a010a6 	mov	r1, #166	; 0xa6
   4a84e8:	e1a0200b 	mov	r2, fp
-  4a84ec:	ebfb23a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a84ec:	ebfb23a3 	bl	371380 <__assert2@plt>
   4a84f0:	e5953124 	ldr	r3, [r5, #292]
   4a84f4:	e5933010 	ldr	r3, [r3, #16]
   4a84f8:	e5933020 	ldr	r3, [r3, #32]
@@ -295,7 +295,7 @@
   4a8624:	e08f0000 	add	r0, pc, r0
   4a8628:	e08f2002 	add	r2, pc, r2
   4a862c:	e08f3003 	add	r3, pc, r3
-  4a8630:	ebfb2352 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a8630:	ebfb2352 	bl	371380 <__assert2@plt>
   4a8634:	e5960004 	ldr	r0, [r6, #4]
   4a8638:	eaffff8a 	b	4a8468 <_ZN3NPC6UpdateEi+0x29c>
   4a863c:	00000000 	.word	0x00000000
@@ -318,7 +318,7 @@
   4a8680:	e51f301c 	ldr	r3, [pc, #-28]	; 4a866c <_ZN3NPC6UpdateEi+0x4a0>
   4a8684:	e08f2002 	add	r2, pc, r2
   4a8688:	e08f3003 	add	r3, pc, r3
-  4a868c:	ebfb233b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a868c:	ebfb233b 	bl	371380 <__assert2@plt>
   4a8690:	e59d0018 	ldr	r0, [sp, #24]
   4a8694:	eaffff7d 	b	4a8490 <_ZN3NPC6UpdateEi+0x2c4>
   4a8698:	e3a01000 	mov	r1, #0	; 0x0

@@ -323,7 +323,7 @@
   3edda4:	e08f0000 	add	r0, pc, r0
   3edda8:	e08f2002 	add	r2, pc, r2
   3eddac:	e08f3003 	add	r3, pc, r3
-  3eddb0:	ebfe0d72 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3eddb0:	ebfe0d72 	bl	371380 <__assert2@plt>
   3eddb4:	e5943024 	ldr	r3, [r4, #36]
   3eddb8:	eaffff2b 	b	3eda6c <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x190>
   3eddbc:	e59f0098 	ldr	r0, [pc, #152]	; 3ede5c <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x580>
@@ -333,7 +333,7 @@
   3eddcc:	e08f0000 	add	r0, pc, r0
   3eddd0:	e08f2002 	add	r2, pc, r2
   3eddd4:	e08f3003 	add	r3, pc, r3
-  3eddd8:	ebfe0d68 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3eddd8:	ebfe0d68 	bl	371380 <__assert2@plt>
   3edddc:	e5943020 	ldr	r3, [r4, #32]
   3edde0:	eaffff36 	b	3edac0 <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x1e4>
   3edde4:	e59f007c 	ldr	r0, [pc, #124]	; 3ede68 <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x58c>
@@ -343,7 +343,7 @@
   3eddf4:	e08f0000 	add	r0, pc, r0
   3eddf8:	e08f2002 	add	r2, pc, r2
   3eddfc:	e08f3003 	add	r3, pc, r3
-  3ede00:	ebfe0d5e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ede00:	ebfe0d5e 	bl	371380 <__assert2@plt>
   3ede04:	e5940020 	ldr	r0, [r4, #32]
   3ede08:	eaffff12 	b	3eda58 <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x17c>
   3ede0c:	e59f0060 	ldr	r0, [pc, #96]	; 3ede74 <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x598>
@@ -353,7 +353,7 @@
   3ede1c:	e08f0000 	add	r0, pc, r0
   3ede20:	e08f2002 	add	r2, pc, r2
   3ede24:	e08f3003 	add	r3, pc, r3
-  3ede28:	ebfe0d54 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ede28:	ebfe0d54 	bl	371380 <__assert2@plt>
   3ede2c:	e5940020 	ldr	r0, [r4, #32]
   3ede30:	eafffed1 	b	3ed97c <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0xa0>
   3ede34:	00000000 	.word	0x00000000
@@ -388,7 +388,7 @@
   3edea8:	e08f0000 	add	r0, pc, r0
   3edeac:	e08f2002 	add	r2, pc, r2
   3edeb0:	e08f3003 	add	r3, pc, r3
-  3edeb4:	ebfe0d31 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3edeb4:	ebfe0d31 	bl	371380 <__assert2@plt>
   3edeb8:	e5943020 	ldr	r3, [r4, #32]
   3edebc:	eaffff5e 	b	3edc3c <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x360>
   3edec0:	e1a0b009 	mov	fp, r9
@@ -401,7 +401,7 @@
   3ededc:	e08f0000 	add	r0, pc, r0
   3edee0:	e08f2002 	add	r2, pc, r2
   3edee4:	e08f3003 	add	r3, pc, r3
-  3edee8:	ebfe0d24 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3edee8:	ebfe0d24 	bl	371380 <__assert2@plt>
   3edeec:	e5940020 	ldr	r0, [r4, #32]
   3edef0:	eb003e87 	bl	3fd914 <_ZN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEE9interruptEv>
   3edef4:	eafffeff 	b	3edaf8 <_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff+0x21c>

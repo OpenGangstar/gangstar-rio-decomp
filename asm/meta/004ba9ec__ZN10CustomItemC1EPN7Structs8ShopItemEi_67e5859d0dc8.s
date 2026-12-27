@@ -101,7 +101,7 @@
   4bab3c:	e3c22003 	bic	r2, r2, #3	; 0x3
   4bab40:	e5977000 	ldr	r7, [r7]
   4bab44:	e0620000 	rsb	r0, r2, r0
-  4bab48:	ebfad6b8 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4bab48:	ebfad6b8 	bl	370630 <memmove@plt>
   4bab4c:	e59d3014 	ldr	r3, [sp, #20]
   4bab50:	e5837000 	str	r7, [r3]
   4bab54:	e1a07005 	mov	r7, r5

@@ -23,7 +23,7 @@
   606540:	e5922000 	ldr	r2, [r2]
   606544:	e7920003 	ldr	r0, [r2, r3]
   606548:	ebfc77fe 	bl	524548 <_ZNK13StringManager9getStringEi>
-  60654c:	ebf5a804 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  60654c:	ebf5a804 	bl	370564 <strlen@plt>
   606550:	e3a03032 	mov	r3, #50	; 0x32
   606554:	e0030093 	mul	r3, r3, r0
   606558:	e5843034 	str	r3, [r4, #52]

@@ -276,7 +276,7 @@
   531c84:	8affff27 	bhi	531928 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0xb0>
   531c88:	eaffff57 	b	5319ec <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x174>
   531c8c:	e1a00004 	mov	r0, r4
-  531c90:	ebf8fc88 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  531c90:	ebf8fc88 	bl	370eb8 <__cxa_guard_acquire@plt>
   531c94:	e3500000 	cmp	r0, #0	; 0x0
   531c98:	0affff06 	beq	5318b8 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x40>
   531c9c:	e59f312c 	ldr	r3, [pc, #300]	; 531dd0 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x558>
@@ -286,14 +286,14 @@
   531cac:	e5835000 	str	r5, [r3]
   531cb0:	e5835004 	str	r5, [r3, #4]
   531cb4:	e58d3000 	str	r3, [sp]
-  531cb8:	ebf8fd2c 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  531cb8:	ebf8fd2c 	bl	371170 <__cxa_guard_release@plt>
   531cbc:	e59d3000 	ldr	r3, [sp]
   531cc0:	e1a00003 	mov	r0, r3
   531cc4:	e59f3108 	ldr	r3, [pc, #264]	; 531dd4 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x55c>
   531cc8:	e79f1003 	ldr	r1, [pc, r3]
   531ccc:	e59f3104 	ldr	r3, [pc, #260]	; 531dd8 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x560>
   531cd0:	e79f2003 	ldr	r2, [pc, r3]
-  531cd4:	ebf8fb51 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  531cd4:	ebf8fb51 	bl	370a20 <__aeabi_atexit@plt>
   531cd8:	eafffef6 	b	5318b8 <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x40>
   531cdc:	e59f10f8 	ldr	r1, [pc, #248]	; 531ddc <_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE+0x564>
   531ce0:	e3a00001 	mov	r0, #1	; 0x1

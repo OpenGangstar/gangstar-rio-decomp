@@ -59,7 +59,7 @@
   62bb8c:	0a000037 	beq	62bc70 <_ZN7Vehicle19setShaderTechniquesEb+0x18c>
   62bb90:	e5930008 	ldr	r0, [r3, #8]
   62bb94:	e1a01007 	mov	r1, r7
-  62bb98:	ebf515d7 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  62bb98:	ebf515d7 	bl	3712fc <strstr@plt>
   62bb9c:	e3500000 	cmp	r0, #0	; 0x0
   62bba0:	0a000008 	beq	62bbc8 <_ZN7Vehicle19setShaderTechniquesEb+0xe4>
   62bba4:	e3540000 	cmp	r4, #0	; 0x0
@@ -89,7 +89,7 @@
   62bc04:	e1a00009 	mov	r0, r9
   62bc08:	e3a010a6 	mov	r1, #166	; 0xa6
   62bc0c:	e1a0200b 	mov	r2, fp
-  62bc10:	ebf515da 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62bc10:	ebf515da 	bl	371380 <__assert2@plt>
   62bc14:	e5963124 	ldr	r3, [r6, #292]
   62bc18:	e5933010 	ldr	r3, [r3, #16]
   62bc1c:	e5933020 	ldr	r3, [r3, #32]
@@ -120,7 +120,7 @@
   62bc80:	e08f0000 	add	r0, pc, r0
   62bc84:	e08f2002 	add	r2, pc, r2
   62bc88:	e08f3003 	add	r3, pc, r3
-  62bc8c:	ebf515bb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62bc8c:	ebf515bb 	bl	371380 <__assert2@plt>
   62bc90:	e5943004 	ldr	r3, [r4, #4]
   62bc94:	e59d400c 	ldr	r4, [sp, #12]
   62bc98:	eaffffbc 	b	62bb90 <_ZN7Vehicle19setShaderTechniquesEb+0xac>
@@ -131,7 +131,7 @@
   62bcac:	e59f3034 	ldr	r3, [pc, #52]	; 62bce8 <_ZN7Vehicle19setShaderTechniquesEb+0x204>
   62bcb0:	e08f2002 	add	r2, pc, r2
   62bcb4:	e08f3003 	add	r3, pc, r3
-  62bcb8:	ebf515b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62bcb8:	ebf515b0 	bl	371380 <__assert2@plt>
   62bcbc:	e59d400c 	ldr	r4, [sp, #12]
   62bcc0:	eaffffb9 	b	62bbac <_ZN7Vehicle19setShaderTechniquesEb+0xc8>
   62bcc4:	006fe2b8 	.word	0x006fe2b8

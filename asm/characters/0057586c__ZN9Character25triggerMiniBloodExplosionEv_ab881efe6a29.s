@@ -52,7 +52,7 @@
   5758f8:	e08f0000 	add	r0, pc, r0
   5758fc:	e08f2002 	add	r2, pc, r2
   575900:	e08f3003 	add	r3, pc, r3
-  575904:	ebf7ee9d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  575904:	ebf7ee9d 	bl	371380 <__assert2@plt>
   575908:	e5943024 	ldr	r3, [r4, #36]
   57590c:	eaffffe9 	b	5758b8 <_ZN9Character25triggerMiniBloodExplosionEv+0x4c>
   575910:	0091378c 	.word	0x0091378c

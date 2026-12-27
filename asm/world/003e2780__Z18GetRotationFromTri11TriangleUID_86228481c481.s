@@ -106,13 +106,13 @@
   3e28e4:	4a00003a 	bmi	3e29d4 <_Z18GetRotationFromTri11TriangleUID+0x254>
   3e28e8:	ee170a90 	fmrs	r0, s15
   3e28ec:	ed9feb93 	vldr	d14, [pc, #588]	; 3e2b40 <_Z18GetRotationFromTri11TriangleUID+0x3c0>
-  3e28f0:	ebfe36e5 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  3e28f0:	ebfe36e5 	bl	37048c <asinf@plt>
   3e28f4:	ee050a10 	fmsr	s10, r0
   3e28f8:	eeb17a45 	fnegs	s14, s10
   3e28fc:	eeb77ac7 	fcvtds	d7, s14
   3e2900:	ec510b17 	vmov	r0, r1, d7
   3e2904:	ee27cb0e 	fmuld	d12, d7, d14
-  3e2908:	ebfe37cf 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  3e2908:	ebfe37cf 	bl	37084c <cos@plt>
   3e290c:	ed9f6b8d 	vldr	d6, [pc, #564]	; 3e2b48 <_Z18GetRotationFromTri11TriangleUID+0x3c8>
   3e2910:	ec410b17 	vmov	d7, r0, r1
   3e2914:	eeb05bc7 	fabsd	d5, d7
@@ -128,7 +128,7 @@
   3e293c:	eeb76aca 	fcvtds	d6, s20
   3e2940:	ec532b15 	vmov	r2, r3, d5
   3e2944:	ec510b16 	vmov	r0, r1, d6
-  3e2948:	ebfe3735 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  3e2948:	ebfe3735 	bl	370624 <atan2@plt>
   3e294c:	ec410b15 	vmov	d5, r0, r1
   3e2950:	ee257b0e 	fmuld	d7, d5, d14
   3e2954:	eeb5cbc0 	fcmpezd	d12
@@ -163,12 +163,12 @@
   3e29c8:	e28dd080 	add	sp, sp, #128	; 0x80
   3e29cc:	ecbd8b10 	vldmia	sp!, {d8-d15}
   3e29d0:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  3e29d4:	ebfe36ac 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  3e29d4:	ebfe36ac 	bl	37048c <asinf@plt>
   3e29d8:	ee050a10 	fmsr	s10, r0
   3e29dc:	eeb1ca45 	fnegs	s24, s10
   3e29e0:	eeb7cacc 	fcvtds	d12, s24
   3e29e4:	ec510b1c 	vmov	r0, r1, d12
-  3e29e8:	ebfe3797 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  3e29e8:	ebfe3797 	bl	37084c <cos@plt>
   3e29ec:	ed9f6b53 	vldr	d6, [pc, #332]	; 3e2b40 <_Z18GetRotationFromTri11TriangleUID+0x3c0>
   3e29f0:	ee2ccb06 	fmuld	d12, d12, d6
   3e29f4:	ec410b17 	vmov	d7, r0, r1
@@ -190,7 +190,7 @@
   3e2a34:	ec510b15 	vmov	r0, r1, d5
   3e2a38:	ec532b16 	vmov	r2, r3, d6
   3e2a3c:	ee3aaa2a 	fadds	s20, s20, s21
-  3e2a40:	ebfe36f7 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  3e2a40:	ebfe36f7 	bl	370624 <atan2@plt>
   3e2a44:	ec476b16 	vmov	d6, r6, r7
   3e2a48:	ee3eea69 	fsubs	s28, s28, s19
   3e2a4c:	eeb7aaca 	fcvtds	d10, s20
@@ -201,7 +201,7 @@
   3e2a60:	ec532b17 	vmov	r2, r3, d7
   3e2a64:	ee2f5b0a 	fmuld	d5, d15, d10
   3e2a68:	ec510b15 	vmov	r0, r1, d5
-  3e2a6c:	ebfe36ec 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  3e2a6c:	ebfe36ec 	bl	370624 <atan2@plt>
   3e2a70:	eeb58bc0 	fcmpezd	d8
   3e2a74:	e1a02006 	mov	r2, r6
   3e2a78:	e1a03007 	mov	r3, r7

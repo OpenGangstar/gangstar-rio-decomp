@@ -21,6 +21,6 @@
   38a4ac:	e590200c 	ldr	r2, [r0, #12]
   38a4b0:	e3a01000 	mov	r1, #0	; 0x0
   38a4b4:	e5900008 	ldr	r0, [r0, #8]
-  38a4b8:	ebff99ac 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  38a4b8:	ebff99ac 	bl	370b70 <memset@plt>
   38a4bc:	e3a00000 	mov	r0, #0	; 0x0
   38a4c0:	e8bd8010 	pop	{r4, pc}

@@ -456,7 +456,7 @@
   46f740:	e3a010a6 	mov	r1, #166	; 0xa6
   46f744:	e59d0024 	ldr	r0, [sp, #36]
   46f748:	e59d2028 	ldr	r2, [sp, #40]
-  46f74c:	ebfc070b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46f74c:	ebfc070b 	bl	371380 <__assert2@plt>
   46f750:	e59d30cc 	ldr	r3, [sp, #204]
   46f754:	e5933008 	ldr	r3, [r3, #8]
   46f758:	e1530005 	cmp	r3, r5
@@ -671,7 +671,7 @@
   46fa9c:	e3a010a6 	mov	r1, #166	; 0xa6
   46faa0:	e59d0024 	ldr	r0, [sp, #36]
   46faa4:	e59d2028 	ldr	r2, [sp, #40]
-  46faa8:	ebfc0634 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46faa8:	ebfc0634 	bl	371380 <__assert2@plt>
   46faac:	e59d30d0 	ldr	r3, [sp, #208]
   46fab0:	e5935008 	ldr	r5, [r3, #8]
   46fab4:	e3550000 	cmp	r5, #0	; 0x0
@@ -681,7 +681,7 @@
   46fac4:	e59d0018 	ldr	r0, [sp, #24]
   46fac8:	e08f2009 	add	r2, pc, r9
   46facc:	e08f3003 	add	r3, pc, r3
-  46fad0:	ebfc062a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46fad0:	ebfc062a 	bl	371380 <__assert2@plt>
   46fad4:	eaffffcf 	b	46fa18 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x9b4>
   46fad8:	9affff00 	bls	46f6e0 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x67c>
   46fadc:	e59d3050 	ldr	r3, [sp, #80]
@@ -733,7 +733,7 @@
   46fb94:	e08f0000 	add	r0, pc, r0
   46fb98:	e08f2002 	add	r2, pc, r2
   46fb9c:	e08f3003 	add	r3, pc, r3
-  46fba0:	ebfc05f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46fba0:	ebfc05f6 	bl	371380 <__assert2@plt>
   46fba4:	e59a0000 	ldr	r0, [sl]
   46fba8:	ebfc669b 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   46fbac:	e5943170 	ldr	r3, [r4, #368]
@@ -877,7 +877,7 @@
   46fdd4:	e3a010a6 	mov	r1, #166	; 0xa6
   46fdd8:	e59d0024 	ldr	r0, [sp, #36]
   46fddc:	e59d2028 	ldr	r2, [sp, #40]
-  46fde0:	ebfc0566 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46fde0:	ebfc0566 	bl	371380 <__assert2@plt>
   46fde4:	e59d30d0 	ldr	r3, [sp, #208]
   46fde8:	e5935008 	ldr	r5, [r3, #8]
   46fdec:	e3550000 	cmp	r5, #0	; 0x0
@@ -887,7 +887,7 @@
   46fdfc:	e59d0018 	ldr	r0, [sp, #24]
   46fe00:	e08f2009 	add	r2, pc, r9
   46fe04:	e08f3003 	add	r3, pc, r3
-  46fe08:	ebfc055c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46fe08:	ebfc055c 	bl	371380 <__assert2@plt>
   46fe0c:	eaffffcf 	b	46fd50 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xcec>
   46fe10:	e3580000 	cmp	r8, #0	; 0x0
   46fe14:	0a00000c 	beq	46fe4c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xde8>
@@ -901,7 +901,7 @@
   46fe34:	e08f0000 	add	r0, pc, r0
   46fe38:	e08f2002 	add	r2, pc, r2
   46fe3c:	e08f3003 	add	r3, pc, r3
-  46fe40:	ebfc054e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46fe40:	ebfc054e 	bl	371380 <__assert2@plt>
   46fe44:	e59a0000 	ldr	r0, [sl]
   46fe48:	ebfc65f3 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   46fe4c:	e1a00004 	mov	r0, r4
@@ -1085,7 +1085,7 @@
   470114:	e1a01007 	mov	r1, r7
   470118:	e1a00006 	mov	r0, r6
   47011c:	e1a02005 	mov	r2, r5
-  470120:	ebfc0439 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  470120:	ebfc0439 	bl	37120c <sprintf@plt>
   470124:	e5941184 	ldr	r1, [r4, #388]
   470128:	e3510000 	cmp	r1, #0	; 0x0
   47012c:	0a000045 	beq	470248 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x11e4>
@@ -1106,7 +1106,7 @@
   470168:	e59d101c 	ldr	r1, [sp, #28]
   47016c:	e1a00006 	mov	r0, r6
   470170:	e1a02005 	mov	r2, r5
-  470174:	ebfc0424 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  470174:	ebfc0424 	bl	37120c <sprintf@plt>
   470178:	e5941184 	ldr	r1, [r4, #388]
   47017c:	e3510000 	cmp	r1, #0	; 0x0
   470180:	0a000227 	beq	470a24 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x19c0>
@@ -1156,14 +1156,14 @@
   470230:	e08f0000 	add	r0, pc, r0
   470234:	e08f2002 	add	r2, pc, r2
   470238:	e08f3003 	add	r3, pc, r3
-  47023c:	ebfc044f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47023c:	ebfc044f 	bl	371380 <__assert2@plt>
   470240:	e5941184 	ldr	r1, [r4, #388]
   470244:	eafffbf7 	b	46f228 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1c4>
   470248:	e3a010a6 	mov	r1, #166	; 0xa6
   47024c:	e59d0018 	ldr	r0, [sp, #24]
   470250:	e59d2030 	ldr	r2, [sp, #48]
   470254:	e59d3024 	ldr	r3, [sp, #36]
-  470258:	ebfc0448 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470258:	ebfc0448 	bl	371380 <__assert2@plt>
   47025c:	e5941184 	ldr	r1, [r4, #388]
   470260:	eaffffb2 	b	470130 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x10cc>
   470264:	e51f0d70 	ldr	r0, [pc, #-3440]	; 46f4fc <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x498>
@@ -1173,7 +1173,7 @@
   470274:	e08f0000 	add	r0, pc, r0
   470278:	e08f2002 	add	r2, pc, r2
   47027c:	e08f3003 	add	r3, pc, r3
-  470280:	ebfc043e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470280:	ebfc043e 	bl	371380 <__assert2@plt>
   470284:	e59d3030 	ldr	r3, [sp, #48]
   470288:	e5930000 	ldr	r0, [r3]
   47028c:	eafffef7 	b	46fe70 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xe0c>
@@ -1274,7 +1274,7 @@
   470408:	e08f0000 	add	r0, pc, r0
   47040c:	e08f2002 	add	r2, pc, r2
   470410:	e08f3003 	add	r3, pc, r3
-  470414:	ebfc03d9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470414:	ebfc03d9 	bl	371380 <__assert2@plt>
   470418:	e59d00cc 	ldr	r0, [sp, #204]
   47041c:	eafffbf7 	b	46f400 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x39c>
   470420:	e51f0f14 	ldr	r0, [pc, #-3860]	; 46f514 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4b0>
@@ -1284,7 +1284,7 @@
   470430:	e08f0000 	add	r0, pc, r0
   470434:	e08f2002 	add	r2, pc, r2
   470438:	e08f3003 	add	r3, pc, r3
-  47043c:	ebfc03cf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47043c:	ebfc03cf 	bl	371380 <__assert2@plt>
   470440:	e59d00cc 	ldr	r0, [sp, #204]
   470444:	eafffc46 	b	46f564 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x500>
   470448:	e51f0f30 	ldr	r0, [pc, #-3888]	; 46f520 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4bc>
@@ -1294,7 +1294,7 @@
   470458:	e08f0000 	add	r0, pc, r0
   47045c:	e08f2002 	add	r2, pc, r2
   470460:	e08f3003 	add	r3, pc, r3
-  470464:	ebfc03c5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470464:	ebfc03c5 	bl	371380 <__assert2@plt>
   470468:	e59de030 	ldr	lr, [sp, #48]
   47046c:	e59e0000 	ldr	r0, [lr]
   470470:	eafffc43 	b	46f584 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x520>
@@ -1305,7 +1305,7 @@
   470484:	e08f0000 	add	r0, pc, r0
   470488:	e08f2002 	add	r2, pc, r2
   47048c:	e08f3003 	add	r3, pc, r3
-  470490:	ebfc03ba 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470490:	ebfc03ba 	bl	371380 <__assert2@plt>
   470494:	e59d30d4 	ldr	r3, [sp, #212]
   470498:	eafffbc6 	b	46f3b8 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x354>
   47049c:	e51f0f6c 	ldr	r0, [pc, #-3948]	; 46f538 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4d4>
@@ -1315,7 +1315,7 @@
   4704ac:	e08f0000 	add	r0, pc, r0
   4704b0:	e08f2002 	add	r2, pc, r2
   4704b4:	e08f3003 	add	r3, pc, r3
-  4704b8:	ebfc03b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4704b8:	ebfc03b0 	bl	371380 <__assert2@plt>
   4704bc:	e59d30d0 	ldr	r3, [sp, #208]
   4704c0:	eafffbc5 	b	46f3dc <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x378>
   4704c4:	e51f0f88 	ldr	r0, [pc, #-3976]	; 46f544 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4e0>
@@ -1325,7 +1325,7 @@
   4704d4:	e08f0000 	add	r0, pc, r0
   4704d8:	e08f2002 	add	r2, pc, r2
   4704dc:	e08f3003 	add	r3, pc, r3
-  4704e0:	ebfc03a6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4704e0:	ebfc03a6 	bl	371380 <__assert2@plt>
   4704e4:	e59d30dc 	ldr	r3, [sp, #220]
   4704e8:	eafffb6c 	b	46f2a0 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x23c>
   4704ec:	e51f0fa4 	ldr	r0, [pc, #-4004]	; 46f550 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4ec>
@@ -1335,7 +1335,7 @@
   4704fc:	e08f0000 	add	r0, pc, r0
   470500:	e08f2002 	add	r2, pc, r2
   470504:	e08f3003 	add	r3, pc, r3
-  470508:	ebfc039c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470508:	ebfc039c 	bl	371380 <__assert2@plt>
   47050c:	e59d30d8 	ldr	r3, [sp, #216]
   470510:	eafffb6b 	b	46f2c4 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x260>
   470514:	e51f0fc0 	ldr	r0, [pc, #-4032]	; 46f55c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x4f8>
@@ -1345,7 +1345,7 @@
   470524:	e08f0000 	add	r0, pc, r0
   470528:	e08f2002 	add	r2, pc, r2
   47052c:	e08f3003 	add	r3, pc, r3
-  470530:	ebfc0392 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470530:	ebfc0392 	bl	371380 <__assert2@plt>
   470534:	e59a0000 	ldr	r0, [sl]
   470538:	eafffde5 	b	46fcd4 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xc70>
   47053c:	e59f055c 	ldr	r0, [pc, #1372]	; 470aa0 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a3c>
@@ -1355,7 +1355,7 @@
   47054c:	e08f0000 	add	r0, pc, r0
   470550:	e08f2002 	add	r2, pc, r2
   470554:	e08f3003 	add	r3, pc, r3
-  470558:	ebfc0388 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470558:	ebfc0388 	bl	371380 <__assert2@plt>
   47055c:	e59a0000 	ldr	r0, [sl]
   470560:	eafffd0d 	b	46f99c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x938>
   470564:	e59d0034 	ldr	r0, [sp, #52]
@@ -1473,7 +1473,7 @@
   470724:	e08f0000 	add	r0, pc, r0
   470728:	e08f2002 	add	r2, pc, r2
   47072c:	e08f3003 	add	r3, pc, r3
-  470730:	ebfc0312 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470730:	ebfc0312 	bl	371380 <__assert2@plt>
   470734:	e59d30d4 	ldr	r3, [sp, #212]
   470738:	eafffd35 	b	46fc14 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xbb0>
   47073c:	e59f0374 	ldr	r0, [pc, #884]	; 470ab8 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a54>
@@ -1483,7 +1483,7 @@
   47074c:	e08f0000 	add	r0, pc, r0
   470750:	e08f2002 	add	r2, pc, r2
   470754:	e08f3003 	add	r3, pc, r3
-  470758:	ebfc0308 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470758:	ebfc0308 	bl	371380 <__assert2@plt>
   47075c:	e59d30d0 	ldr	r3, [sp, #208]
   470760:	eafffd43 	b	46fc74 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xc10>
   470764:	e59f0358 	ldr	r0, [pc, #856]	; 470ac4 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a60>
@@ -1493,7 +1493,7 @@
   470774:	e08f0000 	add	r0, pc, r0
   470778:	e08f2002 	add	r2, pc, r2
   47077c:	e08f3003 	add	r3, pc, r3
-  470780:	ebfc02fe 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470780:	ebfc02fe 	bl	371380 <__assert2@plt>
   470784:	e59d30d4 	ldr	r3, [sp, #212]
   470788:	eafffc53 	b	46f8dc <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x878>
   47078c:	e59d0034 	ldr	r0, [sp, #52]
@@ -1611,7 +1611,7 @@
   47094c:	e08f0000 	add	r0, pc, r0
   470950:	e08f2002 	add	r2, pc, r2
   470954:	e08f3003 	add	r3, pc, r3
-  470958:	ebfc0288 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470958:	ebfc0288 	bl	371380 <__assert2@plt>
   47095c:	e59d30d0 	ldr	r3, [sp, #208]
   470960:	eafffbf5 	b	46f93c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x8d8>
   470964:	e59f0170 	ldr	r0, [pc, #368]	; 470adc <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a78>
@@ -1621,7 +1621,7 @@
   470974:	e08f0000 	add	r0, pc, r0
   470978:	e08f2002 	add	r2, pc, r2
   47097c:	e08f3003 	add	r3, pc, r3
-  470980:	ebfc027e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470980:	ebfc027e 	bl	371380 <__assert2@plt>
   470984:	e59d00cc 	ldr	r0, [sp, #204]
   470988:	eafffbfb 	b	46f97c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x918>
   47098c:	e59f0154 	ldr	r0, [pc, #340]	; 470ae8 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a84>
@@ -1631,7 +1631,7 @@
   47099c:	e08f0000 	add	r0, pc, r0
   4709a0:	e08f2002 	add	r2, pc, r2
   4709a4:	e08f3003 	add	r3, pc, r3
-  4709a8:	ebfc0274 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4709a8:	ebfc0274 	bl	371380 <__assert2@plt>
   4709ac:	e59d00cc 	ldr	r0, [sp, #204]
   4709b0:	eafffcbf 	b	46fcb4 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xc50>
   4709b4:	e3e0120e 	mvn	r1, #-536870912	; 0xe0000000
@@ -1649,7 +1649,7 @@
   4709e4:	e08f0000 	add	r0, pc, r0
   4709e8:	e08f2002 	add	r2, pc, r2
   4709ec:	e08f3003 	add	r3, pc, r3
-  4709f0:	ebfc0262 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4709f0:	ebfc0262 	bl	371380 <__assert2@plt>
   4709f4:	e5941184 	ldr	r1, [r4, #388]
   4709f8:	eafffd8e 	b	470038 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0xfd4>
   4709fc:	e59f00fc 	ldr	r0, [pc, #252]	; 470b00 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1a9c>
@@ -1659,7 +1659,7 @@
   470a0c:	e08f0000 	add	r0, pc, r0
   470a10:	e08f2002 	add	r2, pc, r2
   470a14:	e08f3003 	add	r3, pc, r3
-  470a18:	ebfc0258 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470a18:	ebfc0258 	bl	371380 <__assert2@plt>
   470a1c:	e5941184 	ldr	r1, [r4, #388]
   470a20:	eafffd93 	b	470074 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1010>
   470a24:	e59f00e0 	ldr	r0, [pc, #224]	; 470b0c <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1aa8>
@@ -1669,7 +1669,7 @@
   470a34:	e08f0000 	add	r0, pc, r0
   470a38:	e08f2002 	add	r2, pc, r2
   470a3c:	e08f3003 	add	r3, pc, r3
-  470a40:	ebfc024e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470a40:	ebfc024e 	bl	371380 <__assert2@plt>
   470a44:	e5941184 	ldr	r1, [r4, #388]
   470a48:	eafffdcd 	b	470184 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1120>
   470a4c:	e59f00c4 	ldr	r0, [pc, #196]	; 470b18 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1ab4>
@@ -1679,10 +1679,10 @@
   470a5c:	e08f0000 	add	r0, pc, r0
   470a60:	e08f2002 	add	r2, pc, r2
   470a64:	e08f3003 	add	r3, pc, r3
-  470a68:	ebfc0244 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  470a68:	ebfc0244 	bl	371380 <__assert2@plt>
   470a6c:	e5940184 	ldr	r0, [r4, #388]
   470a70:	eafffdd7 	b	4701d4 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1170>
-  470a74:	ebfbffec 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  470a74:	ebfbffec 	bl	370a2c <__stack_chk_fail@plt>
   470a78:	e59f00a4 	ldr	r0, [pc, #164]	; 470b24 <_ZN21CustomSkyBoxSceneNodeC2EPKci+0x1ac0>
   470a7c:	e08f0000 	add	r0, pc, r0
   470a80:	eb1f22aa 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>

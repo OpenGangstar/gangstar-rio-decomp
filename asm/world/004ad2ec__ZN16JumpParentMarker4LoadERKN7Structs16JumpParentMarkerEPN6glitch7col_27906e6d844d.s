@@ -49,7 +49,7 @@
   4ad36c:	edc47a2b 	fsts	s15, [r4, #172]
   4ad370:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   4ad374:	e1a00008 	mov	r0, r8
-  4ad378:	ebfb0ece 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4ad378:	ebfb0ece 	bl	370eb8 <__cxa_guard_acquire@plt>
   4ad37c:	e3500000 	cmp	r0, #0	; 0x0
   4ad380:	0affffe3 	beq	4ad314 <_ZN16JumpParentMarker4LoadERKN7Structs16JumpParentMarkerEPN6glitch7collada15CColladaFactoryE+0x28>
   4ad384:	e59f7038 	ldr	r7, [pc, #56]	; 4ad3c4 <_ZN16JumpParentMarker4LoadERKN7Structs16JumpParentMarkerEPN6glitch7collada15CColladaFactoryE+0xd8>
@@ -58,13 +58,13 @@
   4ad390:	e1a0000a 	mov	r0, sl
   4ad394:	ebfefd16 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   4ad398:	e1a00008 	mov	r0, r8
-  4ad39c:	ebfb0f73 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4ad39c:	ebfb0f73 	bl	371170 <__cxa_guard_release@plt>
   4ad3a0:	e59f3020 	ldr	r3, [pc, #32]	; 4ad3c8 <_ZN16JumpParentMarker4LoadERKN7Structs16JumpParentMarkerEPN6glitch7collada15CColladaFactoryE+0xdc>
   4ad3a4:	e1a0000a 	mov	r0, sl
   4ad3a8:	e7961003 	ldr	r1, [r6, r3]
   4ad3ac:	e59f3018 	ldr	r3, [pc, #24]	; 4ad3cc <_ZN16JumpParentMarker4LoadERKN7Structs16JumpParentMarkerEPN6glitch7collada15CColladaFactoryE+0xe0>
   4ad3b0:	e7962003 	ldr	r2, [r6, r3]
-  4ad3b4:	ebfb0d99 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4ad3b4:	ebfb0d99 	bl	370a20 <__aeabi_atexit@plt>
   4ad3b8:	eaffffd6 	b	4ad318 <_ZN16JumpParentMarker4LoadERKN7Structs16JumpParentMarkerEPN6glitch7collada15CColladaFactoryE+0x2c>
   4ad3bc:	009d81a8 	.word	0x009d81a8
   4ad3c0:	00000f54 	.word	0x00000f54

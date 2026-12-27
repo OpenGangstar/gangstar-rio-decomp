@@ -40,7 +40,7 @@
   452338:	e3a03000 	mov	r3, #0	; 0x0
   45233c:	e1a00004 	mov	r0, r4
   452340:	e7c43005 	strb	r3, [r4, r5]
-  452344:	ebfc7886 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  452344:	ebfc7886 	bl	370564 <strlen@plt>
   452348:	e1a05000 	mov	r5, r0
   45234c:	e596000c 	ldr	r0, [r6, #12]
   452350:	e3750113 	cmn	r5, #-1073741820	; 0xc0000004
@@ -73,7 +73,7 @@
   4523bc:	0a000012 	beq	45240c <_ZN11Persistence11BlockString4ReadEP10DataStream+0x130>
   4523c0:	e1a01004 	mov	r1, r4
   4523c4:	e1a02005 	mov	r2, r5
-  4523c8:	ebfc7898 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4523c8:	ebfc7898 	bl	370630 <memmove@plt>
   4523cc:	e596300c 	ldr	r3, [r6, #12]
   4523d0:	e243300c 	sub	r3, r3, #12	; 0xc
   4523d4:	e1a02003 	mov	r2, r3
@@ -86,7 +86,7 @@
   4523f0:	0a000005 	beq	45240c <_ZN11Persistence11BlockString4ReadEP10DataStream+0x130>
   4523f4:	e1a01004 	mov	r1, r4
   4523f8:	e1a02005 	mov	r2, r5
-  4523fc:	ebfc7aec 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4523fc:	ebfc7aec 	bl	370fb4 <memcpy@plt>
   452400:	e596300c 	ldr	r3, [r6, #12]
   452404:	e243300c 	sub	r3, r3, #12	; 0xc
   452408:	eafffff1 	b	4523d4 <_ZN11Persistence11BlockString4ReadEP10DataStream+0xf8>
@@ -100,7 +100,7 @@
   452428:	0a000003 	beq	45243c <_ZN11Persistence11BlockString4ReadEP10DataStream+0x160>
   45242c:	e1a02005 	mov	r2, r5
   452430:	e1a01004 	mov	r1, r4
-  452434:	ebfc7ade 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  452434:	ebfc7ade 	bl	370fb4 <memcpy@plt>
   452438:	eaffffd0 	b	452380 <_ZN11Persistence11BlockString4ReadEP10DataStream+0xa4>
   45243c:	e5d43000 	ldrb	r3, [r4]
   452440:	e5c03000 	strb	r3, [r0]

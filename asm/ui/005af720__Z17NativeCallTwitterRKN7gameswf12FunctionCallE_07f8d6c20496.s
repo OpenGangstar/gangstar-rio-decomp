@@ -17,7 +17,7 @@
   5af720:	e59f0030 	ldr	r0, [pc, #48]	; 5af758 <_Z17NativeCallTwitterRKN7gameswf12FunctionCallE+0x38>
   5af724:	e92d4010 	push	{r4, lr}
   5af728:	e08f0000 	add	r0, pc, r0
-  5af72c:	ebf70425 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5af72c:	ebf70425 	bl	3707c8 <puts@plt>
   5af730:	eb1a053a 	bl	c30c20 <_ZN4glot15TrackingManager11GetInstanceEv>
   5af734:	e59f3020 	ldr	r3, [pc, #32]	; 5af75c <_Z17NativeCallTwitterRKN7gameswf12FunctionCallE+0x3c>
   5af738:	e30213d0 	movw	r1, #9168	; 0x23d0

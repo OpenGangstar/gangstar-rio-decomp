@@ -49,76 +49,76 @@
   55e25c:	e08f5005 	add	r5, pc, r5
   55e260:	e59f0258 	ldr	r0, [pc, #600]	; 55e4c0 <_ZNK16TrackingLogEntry5debugEv+0x2e4>
   55e264:	e08f0000 	add	r0, pc, r0
-  55e268:	ebf84956 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  55e268:	ebf84956 	bl	3707c8 <puts@plt>
   55e26c:	e59f0250 	ldr	r0, [pc, #592]	; 55e4c4 <_ZNK16TrackingLogEntry5debugEv+0x2e8>
   55e270:	e5942000 	ldr	r2, [r4]
   55e274:	e1a01005 	mov	r1, r5
   55e278:	e5943004 	ldr	r3, [r4, #4]
   55e27c:	e08f0000 	add	r0, pc, r0
-  55e280:	ebf848c0 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e280:	ebf848c0 	bl	370588 <printf@plt>
   55e284:	e59f023c 	ldr	r0, [pc, #572]	; 55e4c8 <_ZNK16TrackingLogEntry5debugEv+0x2ec>
   55e288:	e08f0000 	add	r0, pc, r0
-  55e28c:	ebf8494d 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  55e28c:	ebf8494d 	bl	3707c8 <puts@plt>
   55e290:	e594200c 	ldr	r2, [r4, #12]
   55e294:	e3520000 	cmp	r2, #0	; 0x0
   55e298:	ba000003 	blt	55e2ac <_ZNK16TrackingLogEntry5debugEv+0xd0>
   55e29c:	e59f0228 	ldr	r0, [pc, #552]	; 55e4cc <_ZNK16TrackingLogEntry5debugEv+0x2f0>
   55e2a0:	e3a01000 	mov	r1, #0	; 0x0
   55e2a4:	e08f0000 	add	r0, pc, r0
-  55e2a8:	ebf848b6 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e2a8:	ebf848b6 	bl	370588 <printf@plt>
   55e2ac:	e5942010 	ldr	r2, [r4, #16]
   55e2b0:	e3520000 	cmp	r2, #0	; 0x0
   55e2b4:	ba000003 	blt	55e2c8 <_ZNK16TrackingLogEntry5debugEv+0xec>
   55e2b8:	e59f0210 	ldr	r0, [pc, #528]	; 55e4d0 <_ZNK16TrackingLogEntry5debugEv+0x2f4>
   55e2bc:	e3a01001 	mov	r1, #1	; 0x1
   55e2c0:	e08f0000 	add	r0, pc, r0
-  55e2c4:	ebf848af 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e2c4:	ebf848af 	bl	370588 <printf@plt>
   55e2c8:	e5942014 	ldr	r2, [r4, #20]
   55e2cc:	e3520000 	cmp	r2, #0	; 0x0
   55e2d0:	ba000003 	blt	55e2e4 <_ZNK16TrackingLogEntry5debugEv+0x108>
   55e2d4:	e59f01f8 	ldr	r0, [pc, #504]	; 55e4d4 <_ZNK16TrackingLogEntry5debugEv+0x2f8>
   55e2d8:	e3a01002 	mov	r1, #2	; 0x2
   55e2dc:	e08f0000 	add	r0, pc, r0
-  55e2e0:	ebf848a8 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e2e0:	ebf848a8 	bl	370588 <printf@plt>
   55e2e4:	e5942018 	ldr	r2, [r4, #24]
   55e2e8:	e3520000 	cmp	r2, #0	; 0x0
   55e2ec:	ba000003 	blt	55e300 <_ZNK16TrackingLogEntry5debugEv+0x124>
   55e2f0:	e59f01e0 	ldr	r0, [pc, #480]	; 55e4d8 <_ZNK16TrackingLogEntry5debugEv+0x2fc>
   55e2f4:	e3a01003 	mov	r1, #3	; 0x3
   55e2f8:	e08f0000 	add	r0, pc, r0
-  55e2fc:	ebf848a1 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e2fc:	ebf848a1 	bl	370588 <printf@plt>
   55e300:	e594201c 	ldr	r2, [r4, #28]
   55e304:	e3520000 	cmp	r2, #0	; 0x0
   55e308:	ba000003 	blt	55e31c <_ZNK16TrackingLogEntry5debugEv+0x140>
   55e30c:	e59f01c8 	ldr	r0, [pc, #456]	; 55e4dc <_ZNK16TrackingLogEntry5debugEv+0x300>
   55e310:	e3a01004 	mov	r1, #4	; 0x4
   55e314:	e08f0000 	add	r0, pc, r0
-  55e318:	ebf8489a 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e318:	ebf8489a 	bl	370588 <printf@plt>
   55e31c:	e5942020 	ldr	r2, [r4, #32]
   55e320:	e3520000 	cmp	r2, #0	; 0x0
   55e324:	ba000003 	blt	55e338 <_ZNK16TrackingLogEntry5debugEv+0x15c>
   55e328:	e59f01b0 	ldr	r0, [pc, #432]	; 55e4e0 <_ZNK16TrackingLogEntry5debugEv+0x304>
   55e32c:	e3a01005 	mov	r1, #5	; 0x5
   55e330:	e08f0000 	add	r0, pc, r0
-  55e334:	ebf84893 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e334:	ebf84893 	bl	370588 <printf@plt>
   55e338:	e5942024 	ldr	r2, [r4, #36]
   55e33c:	e3520000 	cmp	r2, #0	; 0x0
   55e340:	ba000003 	blt	55e354 <_ZNK16TrackingLogEntry5debugEv+0x178>
   55e344:	e59f0198 	ldr	r0, [pc, #408]	; 55e4e4 <_ZNK16TrackingLogEntry5debugEv+0x308>
   55e348:	e3a01006 	mov	r1, #6	; 0x6
   55e34c:	e08f0000 	add	r0, pc, r0
-  55e350:	ebf8488c 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e350:	ebf8488c 	bl	370588 <printf@plt>
   55e354:	e5941030 	ldr	r1, [r4, #48]
   55e358:	e511300c 	ldr	r3, [r1, #-12]
   55e35c:	e3530000 	cmp	r3, #0	; 0x0
   55e360:	0a000002 	beq	55e370 <_ZNK16TrackingLogEntry5debugEv+0x194>
   55e364:	e59f017c 	ldr	r0, [pc, #380]	; 55e4e8 <_ZNK16TrackingLogEntry5debugEv+0x30c>
   55e368:	e08f0000 	add	r0, pc, r0
-  55e36c:	ebf84885 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  55e36c:	ebf84885 	bl	370588 <printf@plt>
   55e370:	e59f0174 	ldr	r0, [pc, #372]	; 55e4ec <_ZNK16TrackingLogEntry5debugEv+0x310>
   55e374:	e08f0000 	add	r0, pc, r0
   55e378:	e8bd4070 	pop	{r4, r5, r6, lr}
-  55e37c:	eaf84911 	b	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  55e37c:	eaf84911 	b	3707c8 <puts@plt>
   55e380:	e30521e1 	movw	r2, #20961	; 0x51e1
   55e384:	e1530002 	cmp	r3, r2
   55e388:	0a000029 	beq	55e434 <_ZNK16TrackingLogEntry5debugEv+0x258>

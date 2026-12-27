@@ -123,7 +123,7 @@
   61b1f8:	4ef07a47 	fcpysmi	s15, s14
   61b1fc:	eeb76ae7 	fcvtds	d6, s15
   61b200:	ec510b16 	vmov	r0, r1, d6
-  61b204:	ebf55752 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  61b204:	ebf55752 	bl	370f54 <acos@plt>
   61b208:	eddf7ab3 	flds	s15, [pc, #716]
   61b20c:	ee287a27 	fmuls	s14, s16, s15
   61b210:	eeb77ac7 	fcvtds	d7, s14
@@ -321,7 +321,7 @@
   61b510:	4ef07a47 	fcpysmi	s15, s14
   61b514:	eeb76ae7 	fcvtds	d6, s15
   61b518:	ec510b16 	vmov	r0, r1, d6
-  61b51c:	ebf5568c 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  61b51c:	ebf5568c 	bl	370f54 <acos@plt>
   61b520:	eef5aac0 	fcmpezs	s21
   61b524:	eef1fa10 	fmstat
   61b528:	ec410b17 	vmov	d7, r0, r1
@@ -355,7 +355,7 @@
   61b598:	4ef07a47 	fcpysmi	s15, s14
   61b59c:	eeb76ae7 	fcvtds	d6, s15
   61b5a0:	ec510b16 	vmov	r0, r1, d6
-  61b5a4:	ebf5566a 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  61b5a4:	ebf5566a 	bl	370f54 <acos@plt>
   61b5a8:	edd77a02 	flds	s15, [r7, #8]
   61b5ac:	eef57ac0 	fcmpezs	s15
   61b5b0:	e59437d0 	ldr	r3, [r4, #2000]

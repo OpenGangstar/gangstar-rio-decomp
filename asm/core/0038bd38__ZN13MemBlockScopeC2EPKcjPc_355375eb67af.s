@@ -43,7 +43,7 @@
   38bda0:	e0873185 	add	r3, r7, r5, lsl #3
   38bda4:	e787a185 	str	sl, [r7, r5, lsl #3]
   38bda8:	e5832004 	str	r2, [r3, #4]
-  38bdac:	ebff92b5 	bl	370888 <_ZN3glf11GlobalsBaseD1Ev-0xcc0>
+  38bdac:	ebff92b5 	bl	370888 <pthread_self@plt>
   38bdb0:	e59f3054 	ldr	r3, [pc, #84]	; 38be0c <_ZN13MemBlockScopeC2EPKcjPc+0xd4>
   38bdb4:	e7942003 	ldr	r2, [r4, r3]
   38bdb8:	e59f3050 	ldr	r3, [pc, #80]	; 38be10 <_ZN13MemBlockScopeC2EPKcjPc+0xd8>

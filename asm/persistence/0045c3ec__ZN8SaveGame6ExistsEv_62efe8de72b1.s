@@ -50,5 +50,5 @@
   45c470:	e28ddfc1 	add	sp, sp, #772	; 0x304
   45c474:	e28ddb02 	add	sp, sp, #2048	; 0x800
   45c478:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  45c47c:	ebfc516a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45c47c:	ebfc516a 	bl	370a2c <__stack_chk_fail@plt>
   45c480:	00a2d0e8 	.word	0x00a2d0e8

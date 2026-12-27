@@ -55,7 +55,7 @@
   56d56c:	e08f0000 	add	r0, pc, r0
   56d570:	e08f2002 	add	r2, pc, r2
   56d574:	e08f3003 	add	r3, pc, r3
-  56d578:	ebf80f80 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56d578:	ebf80f80 	bl	371380 <__assert2@plt>
   56d57c:	e5943024 	ldr	r3, [r4, #36]
   56d580:	eaffffdb 	b	56d4f4 <_ZN9Character7elevateEf+0x20>
   56d584:	e59f0064 	ldr	r0, [pc, #100]	; 56d5f0 <_ZN9Character7elevateEf+0x11c>
@@ -65,7 +65,7 @@
   56d594:	e08f0000 	add	r0, pc, r0
   56d598:	e08f2002 	add	r2, pc, r2
   56d59c:	e08f3003 	add	r3, pc, r3
-  56d5a0:	ebf80f76 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56d5a0:	ebf80f76 	bl	371380 <__assert2@plt>
   56d5a4:	e5940024 	ldr	r0, [r4, #36]
   56d5a8:	e1a01005 	mov	r1, r5
   56d5ac:	eb04a934 	bl	697a84 <_ZN6glitch5scene10ISceneNode25setAbsoluteTransformationERKNS_4core8CMatrix4IfEE>
@@ -79,7 +79,7 @@
   56d5cc:	e08f0000 	add	r0, pc, r0
   56d5d0:	e08f2002 	add	r2, pc, r2
   56d5d4:	e08f3003 	add	r3, pc, r3
-  56d5d8:	ebf80f68 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56d5d8:	ebf80f68 	bl	371380 <__assert2@plt>
   56d5dc:	e5940024 	ldr	r0, [r4, #36]
   56d5e0:	eaffffd8 	b	56d548 <_ZN9Character7elevateEf+0x74>
   56d5e4:	007bc828 	.word	0x007bc828

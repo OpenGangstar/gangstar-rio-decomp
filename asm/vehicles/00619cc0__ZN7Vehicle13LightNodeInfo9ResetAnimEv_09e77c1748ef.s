@@ -75,7 +75,7 @@
   619da8:	e1a00007 	mov	r0, r7
   619dac:	e3a010a6 	mov	r1, #166	; 0xa6
   619db0:	e1a02008 	mov	r2, r8
-  619db4:	ebf55d71 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  619db4:	ebf55d71 	bl	371380 <__assert2@plt>
   619db8:	e5963008 	ldr	r3, [r6, #8]
   619dbc:	eaffffdd 	b	619d38 <_ZN7Vehicle13LightNodeInfo9ResetAnimEv+0x78>
   619dc0:	007100b8 	.word	0x007100b8

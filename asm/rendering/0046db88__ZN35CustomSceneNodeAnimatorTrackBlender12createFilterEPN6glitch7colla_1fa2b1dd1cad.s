@@ -126,7 +126,7 @@
   46dd3c:	e798110a 	ldr	r1, [r8, sl, lsl #2]
   46dd40:	e1a0a004 	mov	sl, r4
   46dd44:	e5900004 	ldr	r0, [r0, #4]
-  46dd48:	ebfc0d6b 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46dd48:	ebfc0d6b 	bl	3712fc <strstr@plt>
   46dd4c:	e1a01006 	mov	r1, r6
   46dd50:	e3a025fe 	mov	r2, #1065353216	; 0x3f800000
   46dd54:	e3500000 	cmp	r0, #0	; 0x0
@@ -193,7 +193,7 @@
   46de48:	e3a010a6 	mov	r1, #166	; 0xa6
   46de4c:	e59d2014 	ldr	r2, [sp, #20]
   46de50:	e59d0010 	ldr	r0, [sp, #16]
-  46de54:	ebfc0d49 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46de54:	ebfc0d49 	bl	371380 <__assert2@plt>
   46de58:	e5983000 	ldr	r3, [r8]
   46de5c:	eaffffb0 	b	46dd24 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x19c>
   46de60:	e59f31bc 	ldr	r3, [pc, #444]	; 46e024 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x49c>
@@ -229,7 +229,7 @@
   46ded8:	e796110a 	ldr	r1, [r6, sl, lsl #2]
   46dedc:	e1a0a004 	mov	sl, r4
   46dee0:	e5900004 	ldr	r0, [r0, #4]
-  46dee4:	ebfc0d04 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46dee4:	ebfc0d04 	bl	3712fc <strstr@plt>
   46dee8:	e59f3144 	ldr	r3, [pc, #324]	; 46e034 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x4ac>
   46deec:	e3a010a6 	mov	r1, #166	; 0xa6
   46def0:	e08f200b 	add	r2, pc, fp
@@ -237,7 +237,7 @@
   46def8:	e3500000 	cmp	r0, #0	; 0x0
   46defc:	e1a00008 	mov	r0, r8
   46df00:	0a000005 	beq	46df1c <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x394>
-  46df04:	ebfc0d1d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46df04:	ebfc0d1d 	bl	371380 <__assert2@plt>
   46df08:	e3a00000 	mov	r0, #0	; 0x0
   46df0c:	e1a01009 	mov	r1, r9
   46df10:	e3a025fe 	mov	r2, #1065353216	; 0x3f800000
@@ -259,7 +259,7 @@
   46df50:	e3a010a6 	mov	r1, #166	; 0xa6
   46df54:	e59d2030 	ldr	r2, [sp, #48]
   46df58:	e59d002c 	ldr	r0, [sp, #44]
-  46df5c:	ebfc0d07 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46df5c:	ebfc0d07 	bl	371380 <__assert2@plt>
   46df60:	e5963000 	ldr	r3, [r6]
   46df64:	eaffffd5 	b	46dec0 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x338>
   46df68:	e59f00c8 	ldr	r0, [pc, #200]	; 46e038 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x4b0>
@@ -269,7 +269,7 @@
   46df78:	e08f0000 	add	r0, pc, r0
   46df7c:	e08f2002 	add	r2, pc, r2
   46df80:	e08f3003 	add	r3, pc, r3
-  46df84:	ebfc0cfd 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46df84:	ebfc0cfd 	bl	371380 <__assert2@plt>
   46df88:	eaffff36 	b	46dc68 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0xe0>
   46df8c:	e59f00b0 	ldr	r0, [pc, #176]	; 46e044 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x4bc>
   46df90:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -278,7 +278,7 @@
   46df9c:	e08f0000 	add	r0, pc, r0
   46dfa0:	e08f2002 	add	r2, pc, r2
   46dfa4:	e08f3003 	add	r3, pc, r3
-  46dfa8:	ebfc0cf4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46dfa8:	ebfc0cf4 	bl	371380 <__assert2@plt>
   46dfac:	e5993014 	ldr	r3, [r9, #20]
   46dfb0:	eaffff87 	b	46ddd4 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x24c>
   46dfb4:	e59f0094 	ldr	r0, [pc, #148]	; 46e050 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x4c8>
@@ -288,7 +288,7 @@
   46dfc4:	e08f0000 	add	r0, pc, r0
   46dfc8:	e08f2002 	add	r2, pc, r2
   46dfcc:	e08f3003 	add	r3, pc, r3
-  46dfd0:	ebfc0cea 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46dfd0:	ebfc0cea 	bl	371380 <__assert2@plt>
   46dfd4:	eaffff7b 	b	46ddc8 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x240>
   46dfd8:	e59f007c 	ldr	r0, [pc, #124]	; 46e05c <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x4d4>
   46dfdc:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -297,7 +297,7 @@
   46dfe8:	e08f0000 	add	r0, pc, r0
   46dfec:	e08f2002 	add	r2, pc, r2
   46dff0:	e08f3003 	add	r3, pc, r3
-  46dff4:	ebfc0ce1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46dff4:	ebfc0ce1 	bl	371380 <__assert2@plt>
   46dff8:	e5943000 	ldr	r3, [r4]
   46dffc:	eaffff24 	b	46dc94 <_ZN35CustomSceneNodeAnimatorTrackBlender12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiRKSt6vectorIPKc13GameAllocatorIS6_EEi+0x10c>
   46e000:	00a17900 	.word	0x00a17900

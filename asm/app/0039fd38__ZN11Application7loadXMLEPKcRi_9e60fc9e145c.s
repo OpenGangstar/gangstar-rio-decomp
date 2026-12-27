@@ -61,7 +61,7 @@
   39fde8:	e28dd03c 	add	sp, sp, #60	; 0x3c
   39fdec:	e28ddb01 	add	sp, sp, #1024	; 0x400
   39fdf0:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  39fdf4:	ebff430c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  39fdf4:	ebff430c 	bl	370a2c <__stack_chk_fail@plt>
   39fdf8:	00ae575c 	.word	0x00ae575c
   39fdfc:	00004038 	.word	0x00004038
   39fe00:	00003058 	.word	0x00003058

@@ -80,7 +80,7 @@
   5bd37c:	e59f1048 	ldr	r1, [pc, #72]	; 5bd3cc <_ZN16InGameTextLayout10setCarNameEi+0x14c>
   5bd380:	e08f1001 	add	r1, pc, r1
   5bd384:	eaffffd0 	b	5bd2cc <_ZN16InGameTextLayout10setCarNameEi+0x4c>
-  5bd388:	ebf6cda7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bd388:	ebf6cda7 	bl	370a2c <__stack_chk_fail@plt>
   5bd38c:	e2850008 	add	r0, r5, #8	; 0x8
   5bd390:	e3e01000 	mvn	r1, #0	; 0x0
   5bd394:	eb1b1ad1 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

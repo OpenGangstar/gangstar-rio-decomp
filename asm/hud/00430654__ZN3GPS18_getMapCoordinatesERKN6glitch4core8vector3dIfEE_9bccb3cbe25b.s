@@ -56,7 +56,7 @@
   4306f0:	e08f0000 	add	r0, pc, r0
   4306f4:	e08f2002 	add	r2, pc, r2
   4306f8:	e08f3003 	add	r3, pc, r3
-  4306fc:	ebfd031f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4306fc:	ebfd031f 	bl	371380 <__assert2@plt>
   430700:	e5943000 	ldr	r3, [r4]
   430704:	eaffffe0 	b	43068c <_ZN3GPS18_getMapCoordinatesERKN6glitch4core8vector3dIfEE+0x38>
   430708:	00000000 	.word	0x00000000

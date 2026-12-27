@@ -185,7 +185,7 @@
   530600:	edcd7a0a 	fsts	s15, [sp, #40]
   530604:	eb02622b 	bl	5c8eb8 <_ZN12EventManager5raiseERK6IEvent>
   530608:	eaffff6e 	b	5303c8 <_ZN15TouchScreenBase10touchEndedERKN3glf5PointIsEEli+0x68>
-  53060c:	ebf90106 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  53060c:	ebf90106 	bl	370a2c <__stack_chk_fail@plt>
   530610:	00000000 	.word	0x00000000
   530614:	00955130 	.word	0x00955130
   530618:	00004038 	.word	0x00004038

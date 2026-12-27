@@ -26,7 +26,7 @@
   44b900:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   44b904:	e89e0007 	ldm	lr, {r0, r1, r2}
   44b908:	e88c0007 	stm	ip, {r0, r1, r2}
-  44b90c:	ebfc96f5 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  44b90c:	ebfc96f5 	bl	3714e8 <lrand48@plt>
   44b910:	e3022493 	movw	r2, #9363	; 0x2493
   44b914:	e3492249 	movt	r2, #37449	; 0x9249
   44b918:	e3a03000 	mov	r3, #0	; 0x0

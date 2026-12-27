@@ -222,7 +222,7 @@
   592720:	e1520003 	cmp	r2, r3
   592724:	03a06000 	moveq	r6, #0	; 0x0
   592728:	0a00000e 	beq	592768 <_ZN9Character18requestCombatTokenEv+0x37c>
-  59272c:	ebf77b6d 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  59272c:	ebf77b6d 	bl	3714e8 <lrand48@plt>
   592730:	e1a09000 	mov	r9, r0
   592734:	e2850d2b 	add	r0, r5, #2752	; 0xac0
   592738:	e2800004 	add	r0, r0, #4	; 0x4

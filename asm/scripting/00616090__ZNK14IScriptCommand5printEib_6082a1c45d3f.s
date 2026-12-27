@@ -59,7 +59,7 @@
   616138:	e08f1001 	add	r1, pc, r1
   61613c:	e1a03000 	mov	r3, r0
   616140:	e1a00004 	mov	r0, r4
-  616144:	ebf56c30 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  616144:	ebf56c30 	bl	37120c <sprintf@plt>
   616148:	e1a00004 	mov	r0, r4
   61614c:	e3a01001 	mov	r1, #1	; 0x1
   616150:	eb081518 	bl	81b5b8 <_ZN6glitch2os7Printer3logEPKcNS_11E_LOG_LEVELE>
@@ -75,7 +75,7 @@
   616178:	e59f301c 	ldr	r3, [pc, #28]	; 61619c <_ZNK14IScriptCommand5printEib+0x10c>
   61617c:	e08f3003 	add	r3, pc, r3
   616180:	eaffffdc 	b	6160f8 <_ZNK14IScriptCommand5printEib+0x68>
-  616184:	ebf56a28 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  616184:	ebf56a28 	bl	370a2c <__stack_chk_fail@plt>
   616188:	0086f404 	.word	0x0086f404
   61618c:	00004038 	.word	0x00004038
   616190:	0075e3f0 	.word	0x0075e3f0

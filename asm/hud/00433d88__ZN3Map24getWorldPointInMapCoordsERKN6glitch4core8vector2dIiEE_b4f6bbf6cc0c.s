@@ -74,7 +74,7 @@
   433e6c:	e08f0000 	add	r0, pc, r0
   433e70:	e08f2002 	add	r2, pc, r2
   433e74:	e08f3003 	add	r3, pc, r3
-  433e78:	ebfcf540 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433e78:	ebfcf540 	bl	371380 <__assert2@plt>
   433e7c:	e5953000 	ldr	r3, [r5]
   433e80:	eafffff2 	b	433e50 <_ZN3Map24getWorldPointInMapCoordsERKN6glitch4core8vector2dIiEE+0xc8>
   433e84:	00a528a0 	.word	0x00a528a0

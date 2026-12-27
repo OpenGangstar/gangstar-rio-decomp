@@ -255,7 +255,7 @@
   53b908:	e28ddb02 	add	sp, sp, #2048	; 0x800
   53b90c:	ecbd8b02 	vldmia	sp!, {d8}
   53b910:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  53b914:	ebf8d444 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  53b914:	ebf8d444 	bl	370a2c <__stack_chk_fail@plt>
   53b918:	42055555 	.word	0x42055555
   53b91c:	00949f3c 	.word	0x00949f3c
   53b920:	00004038 	.word	0x00004038

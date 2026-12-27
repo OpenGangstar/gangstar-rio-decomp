@@ -279,7 +279,7 @@
   481d64:	e28dd04c 	add	sp, sp, #76	; 0x4c
   481d68:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   481d6c:	e1a00005 	mov	r0, r5
-  481d70:	ebfbbc50 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  481d70:	ebfbbc50 	bl	370eb8 <__cxa_guard_acquire@plt>
   481d74:	e3500000 	cmp	r0, #0	; 0x0
   481d78:	0affffd5 	beq	481cd4 <_ZN22RandomEncounterManager4loadEPKc+0x388>
   481d7c:	e59d200c 	ldr	r2, [sp, #12]
@@ -288,14 +288,14 @@
   481d88:	e58d3004 	str	r3, [sp, #4]
   481d8c:	eb033d13 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   481d90:	e1a00005 	mov	r0, r5
-  481d94:	ebfbbcf5 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  481d94:	ebfbbcf5 	bl	371170 <__cxa_guard_release@plt>
   481d98:	e59d3004 	ldr	r3, [sp, #4]
   481d9c:	e1a00003 	mov	r0, r3
   481da0:	e59d3018 	ldr	r3, [sp, #24]
   481da4:	e7991003 	ldr	r1, [r9, r3]
   481da8:	e59d301c 	ldr	r3, [sp, #28]
   481dac:	e7992003 	ldr	r2, [r9, r3]
-  481db0:	ebfbbb1a 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  481db0:	ebfbbb1a 	bl	370a20 <__aeabi_atexit@plt>
   481db4:	eaffffc6 	b	481cd4 <_ZN22RandomEncounterManager4loadEPKc+0x388>
   481db8:	e2870014 	add	r0, r7, #20	; 0x14
   481dbc:	e06c2002 	rsb	r2, ip, r2

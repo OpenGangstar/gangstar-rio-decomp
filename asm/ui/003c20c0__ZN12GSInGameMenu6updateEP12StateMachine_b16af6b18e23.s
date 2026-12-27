@@ -215,7 +215,7 @@
   3c23d8:	eaffff5a 	b	3c2148 <_ZN12GSInGameMenu6updateEP12StateMachine+0x88>
   3c23dc:	e59a3000 	ldr	r3, [sl]
   3c23e0:	eaffffcf 	b	3c2324 <_ZN12GSInGameMenu6updateEP12StateMachine+0x264>
-  3c23e4:	ebfeb990 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3c23e4:	ebfeb990 	bl	370a2c <__stack_chk_fail@plt>
   3c23e8:	00ac33d4 	.word	0x00ac33d4
   3c23ec:	00004038 	.word	0x00004038
   3c23f0:	000047e0 	.word	0x000047e0

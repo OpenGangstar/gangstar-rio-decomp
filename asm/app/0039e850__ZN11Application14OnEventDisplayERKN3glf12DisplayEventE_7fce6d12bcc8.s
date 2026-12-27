@@ -31,7 +31,7 @@
   39e888:	ea000005 	b	39e8a4 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x54>
   39e88c:	e59f00c4 	ldr	r0, [pc, #196]	; 39e958 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x108>
   39e890:	e08f0000 	add	r0, pc, r0
-  39e894:	ebff47cb 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39e894:	ebff47cb 	bl	3707c8 <puts@plt>
   39e898:	e5d55045 	ldrb	r5, [r5, #69]
   39e89c:	e3550001 	cmp	r5, #1	; 0x1
   39e8a0:	0a000387 	beq	39f6c4 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0xe74>
@@ -42,7 +42,7 @@
   39e8b4:	eafffffb 	b	39e8a8 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x58>
   39e8b8:	e59f009c 	ldr	r0, [pc, #156]	; 39e95c <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x10c>
   39e8bc:	e08f0000 	add	r0, pc, r0
-  39e8c0:	ebff47c0 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39e8c0:	ebff47c0 	bl	3707c8 <puts@plt>
   39e8c4:	e5d53045 	ldrb	r3, [r5, #69]
   39e8c8:	e3530001 	cmp	r3, #1	; 0x1
   39e8cc:	1afffff4 	bne	39e8a4 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x54>
@@ -110,7 +110,7 @@
   39e9c4:	00001304 	.word	0x00001304
   39e9c8:	e51f0070 	ldr	r0, [pc, #-112]	; 39e960 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x110>
   39e9cc:	e08f0000 	add	r0, pc, r0
-  39e9d0:	ebff477c 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39e9d0:	ebff477c 	bl	3707c8 <puts@plt>
   39e9d4:	e5d53045 	ldrb	r3, [r5, #69]
   39e9d8:	e3530001 	cmp	r3, #1	; 0x1
   39e9dc:	1affffb0 	bne	39e8a4 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x54>
@@ -726,13 +726,13 @@
   39f364:	e08f1001 	add	r1, pc, r1
   39f368:	e590a004 	ldr	sl, [r0, #4]
   39f36c:	e1a0000a 	mov	r0, sl
-  39f370:	ebff45b0 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39f370:	ebff45b0 	bl	370a38 <strcmp@plt>
   39f374:	e1500008 	cmp	r0, r8
   39f378:	0a0000e5 	beq	39f714 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0xec4>
   39f37c:	e51f19f0 	ldr	r1, [pc, #-2544]	; 39e994 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x144>
   39f380:	e1a0000a 	mov	r0, sl
   39f384:	e08f1001 	add	r1, pc, r1
-  39f388:	ebff45aa 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39f388:	ebff45aa 	bl	370a38 <strcmp@plt>
   39f38c:	e1500008 	cmp	r0, r8
   39f390:	0a0000df 	beq	39f714 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0xec4>
   39f394:	e59d3308 	ldr	r3, [sp, #776]
@@ -870,7 +870,7 @@
   39f5a4:	e59da300 	ldr	sl, [sp, #768]
   39f5a8:	e2888008 	add	r8, r8, #8	; 0x8
   39f5ac:	e1a0000a 	mov	r0, sl
-  39f5b0:	ebff43eb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39f5b0:	ebff43eb 	bl	370564 <strlen@plt>
   39f5b4:	e1a0100a 	mov	r1, sl
   39f5b8:	e1a02000 	mov	r2, r0
   39f5bc:	e1a00008 	mov	r0, r8
@@ -904,7 +904,7 @@
   39f62c:	eafffc9d 	b	39e8a8 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x58>
   39f630:	e51f0c7c 	ldr	r0, [pc, #-3196]	; 39e9bc <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x16c>
   39f634:	e08f0000 	add	r0, pc, r0
-  39f638:	ebff4462 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39f638:	ebff4462 	bl	3707c8 <puts@plt>
   39f63c:	e5d55045 	ldrb	r5, [r5, #69]
   39f640:	e3550001 	cmp	r5, #1	; 0x1
   39f644:	1afffc96 	bne	39e8a4 <_ZN11Application14OnEventDisplayERKN3glf12DisplayEventE+0x54>

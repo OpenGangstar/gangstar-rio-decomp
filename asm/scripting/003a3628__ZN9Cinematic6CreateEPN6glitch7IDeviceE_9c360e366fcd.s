@@ -61,7 +61,7 @@
   3a36d8:	e08f9009 	add	r9, pc, r9
   3a36dc:	ea00000e 	b	3a371c <_ZN9Cinematic6CreateEPN6glitch7IDeviceE+0xf4>
   3a36e0:	e58d1004 	str	r1, [sp, #4]
-  3a36e4:	ebff339e 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a36e4:	ebff339e 	bl	370564 <strlen@plt>
   3a36e8:	e59d1004 	ldr	r1, [sp, #4]
   3a36ec:	e1a02000 	mov	r2, r0
   3a36f0:	e1a00005 	mov	r0, r5

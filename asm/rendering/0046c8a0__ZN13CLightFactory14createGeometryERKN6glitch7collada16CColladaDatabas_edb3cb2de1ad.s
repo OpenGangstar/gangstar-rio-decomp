@@ -23,7 +23,7 @@
   46c8b8:	e59f1388 	ldr	r1, [pc, #904]	; 46cc48 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3a8>
   46c8bc:	e5940004 	ldr	r0, [r4, #4]
   46c8c0:	e08f1001 	add	r1, pc, r1
-  46c8c4:	ebfc128c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c8c4:	ebfc128c 	bl	3712fc <strstr@plt>
   46c8c8:	e3500000 	cmp	r0, #0	; 0x0
   46c8cc:	0a000094 	beq	46cb24 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x284>
   46c8d0:	e5983000 	ldr	r3, [r8]
@@ -185,7 +185,7 @@
   46cb40:	e08f0000 	add	r0, pc, r0
   46cb44:	e08f2002 	add	r2, pc, r2
   46cb48:	e08f3003 	add	r3, pc, r3
-  46cb4c:	ebfc120b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cb4c:	ebfc120b 	bl	371380 <__assert2@plt>
   46cb50:	e59d7044 	ldr	r7, [sp, #68]
   46cb54:	eaffff69 	b	46c900 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x60>
   46cb58:	e59f0100 	ldr	r0, [pc, #256]	; 46cc60 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3c0>
@@ -195,7 +195,7 @@
   46cb68:	e08f0000 	add	r0, pc, r0
   46cb6c:	e08f2002 	add	r2, pc, r2
   46cb70:	e08f3003 	add	r3, pc, r3
-  46cb74:	ebfc1201 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cb74:	ebfc1201 	bl	371380 <__assert2@plt>
   46cb78:	e5974008 	ldr	r4, [r7, #8]
   46cb7c:	eaffff62 	b	46c90c <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x6c>
   46cb80:	e59f00e4 	ldr	r0, [pc, #228]	; 46cc6c <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3cc>
@@ -205,7 +205,7 @@
   46cb90:	e08f0000 	add	r0, pc, r0
   46cb94:	e08f2002 	add	r2, pc, r2
   46cb98:	e08f3003 	add	r3, pc, r3
-  46cb9c:	ebfc11f7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cb9c:	ebfc11f7 	bl	371380 <__assert2@plt>
   46cba0:	e5983000 	ldr	r3, [r8]
   46cba4:	eaffff4c 	b	46c8dc <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3c>
   46cba8:	e59f00c8 	ldr	r0, [pc, #200]	; 46cc78 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3d8>
@@ -215,7 +215,7 @@
   46cbb8:	e08f0000 	add	r0, pc, r0
   46cbbc:	e08f2002 	add	r2, pc, r2
   46cbc0:	e08f3003 	add	r3, pc, r3
-  46cbc4:	ebfc11ed 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cbc4:	ebfc11ed 	bl	371380 <__assert2@plt>
   46cbc8:	e5950000 	ldr	r0, [r5]
   46cbcc:	eaffffa4 	b	46ca64 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x1c4>
   46cbd0:	e59f00ac 	ldr	r0, [pc, #172]	; 46cc84 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3e4>
@@ -225,7 +225,7 @@
   46cbe0:	e08f0000 	add	r0, pc, r0
   46cbe4:	e08f2002 	add	r2, pc, r2
   46cbe8:	e08f3003 	add	r3, pc, r3
-  46cbec:	ebfc11e3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cbec:	ebfc11e3 	bl	371380 <__assert2@plt>
   46cbf0:	e5940024 	ldr	r0, [r4, #36]
   46cbf4:	eaffff57 	b	46c958 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0xb8>
   46cbf8:	e59f0090 	ldr	r0, [pc, #144]	; 46cc90 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3f0>
@@ -235,7 +235,7 @@
   46cc08:	e08f0000 	add	r0, pc, r0
   46cc0c:	e08f2002 	add	r2, pc, r2
   46cc10:	e08f3003 	add	r3, pc, r3
-  46cc14:	ebfc11d9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cc14:	ebfc11d9 	bl	371380 <__assert2@plt>
   46cc18:	e59da040 	ldr	sl, [sp, #64]
   46cc1c:	eaffff65 	b	46c9b8 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x118>
   46cc20:	e59f0074 	ldr	r0, [pc, #116]	; 46cc9c <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x3fc>
@@ -245,7 +245,7 @@
   46cc30:	e08f0000 	add	r0, pc, r0
   46cc34:	e08f2002 	add	r2, pc, r2
   46cc38:	e08f3003 	add	r3, pc, r3
-  46cc3c:	ebfc11cf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46cc3c:	ebfc11cf 	bl	371380 <__assert2@plt>
   46cc40:	e5975008 	ldr	r5, [r7, #8]
   46cc44:	eaffff99 	b	46cab0 <_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE+0x210>
   46cc48:	008cb5dc 	.word	0x008cb5dc

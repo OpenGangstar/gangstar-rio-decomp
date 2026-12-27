@@ -32,7 +32,7 @@
   5b9000:	e59f3224 	ldr	r3, [pc, #548]	; 5b922c <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x268>
   5b9004:	0591100c 	ldreq	r1, [r1, #12]
   5b9008:	e58d3004 	str	r3, [sp, #4]
-  5b900c:	ebf6df0d 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5b900c:	ebf6df0d 	bl	370c48 <strcpy@plt>
   5b9010:	e59f3218 	ldr	r3, [pc, #536]	; 5b9230 <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x26c>
   5b9014:	e7943003 	ldr	r3, [r4, r3]
   5b9018:	e5933000 	ldr	r3, [r3]
@@ -48,7 +48,7 @@
   5b9040:	e08f1001 	add	r1, pc, r1
   5b9044:	e1a03000 	mov	r3, r0
   5b9048:	e1a00006 	mov	r0, r6
-  5b904c:	ebf6e06e 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5b904c:	ebf6e06e 	bl	37120c <sprintf@plt>
   5b9050:	e59d3004 	ldr	r3, [sp, #4]
   5b9054:	e7942003 	ldr	r2, [r4, r3]
   5b9058:	e3a03001 	mov	r3, #1	; 0x1
@@ -67,13 +67,13 @@
   5b908c:	e59f11a4 	ldr	r1, [pc, #420]	; 5b9238 <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x274>
   5b9090:	e1a00007 	mov	r0, r7
   5b9094:	e08f1001 	add	r1, pc, r1
-  5b9098:	ebf6de66 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b9098:	ebf6de66 	bl	370a38 <strcmp@plt>
   5b909c:	e3500000 	cmp	r0, #0	; 0x0
   5b90a0:	0a000005 	beq	5b90bc <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0xf8>
   5b90a4:	e59f1190 	ldr	r1, [pc, #400]	; 5b923c <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x278>
   5b90a8:	e1a00007 	mov	r0, r7
   5b90ac:	e08f1001 	add	r1, pc, r1
-  5b90b0:	ebf6de60 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b90b0:	ebf6de60 	bl	370a38 <strcmp@plt>
   5b90b4:	e3500000 	cmp	r0, #0	; 0x0
   5b90b8:	1a000010 	bne	5b9100 <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x13c>
   5b90bc:	e59d3004 	ldr	r3, [sp, #4]
@@ -98,9 +98,9 @@
   5b9108:	e1a02008 	mov	r2, r8
   5b910c:	e1a00006 	mov	r0, r6
   5b9110:	e08f1001 	add	r1, pc, r1
-  5b9114:	ebf6e03c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5b9114:	ebf6e03c 	bl	37120c <sprintf@plt>
   5b9118:	e1a00006 	mov	r0, r6
-  5b911c:	ebf6dd10 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5b911c:	ebf6dd10 	bl	370564 <strlen@plt>
   5b9120:	e1a01000 	mov	r1, r0
   5b9124:	e1a00005 	mov	r0, r5
   5b9128:	eb0f373e 	bl	986e28 <_ZN7gameswf6String6resizeEi>
@@ -133,7 +133,7 @@
   5b9194:	e59f10ac 	ldr	r1, [pc, #172]	; 5b9248 <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x284>
   5b9198:	e1a00007 	mov	r0, r7
   5b919c:	e08f1001 	add	r1, pc, r1
-  5b91a0:	ebf6de24 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b91a0:	ebf6de24 	bl	370a38 <strcmp@plt>
   5b91a4:	e3500000 	cmp	r0, #0	; 0x0
   5b91a8:	1a00000f 	bne	5b91ec <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x228>
   5b91ac:	e59fa098 	ldr	sl, [pc, #152]	; 5b924c <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x288>
@@ -165,7 +165,7 @@
   5b9214:	e59fa040 	ldr	sl, [pc, #64]	; 5b925c <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x298>
   5b9218:	e08fa00a 	add	sl, pc, sl
   5b921c:	eaffffb7 	b	5b9100 <_ZN15MyHostInterface7getFontERKN7gameswf14FontDescriptorERNS0_9FontInfosE+0x13c>
-  5b9220:	ebf6de01 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b9220:	ebf6de01 	bl	370a2c <__stack_chk_fail@plt>
   5b9224:	008cc4d0 	.word	0x008cc4d0
   5b9228:	00004038 	.word	0x00004038
   5b922c:	000047e0 	.word	0x000047e0

@@ -71,7 +71,7 @@
   431a20:	e08f0000 	add	r0, pc, r0
   431a24:	e08f2002 	add	r2, pc, r2
   431a28:	e08f3003 	add	r3, pc, r3
-  431a2c:	ebfcfe53 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  431a2c:	ebfcfe53 	bl	371380 <__assert2@plt>
   431a30:	e5943000 	ldr	r3, [r4]
   431a34:	eaffffd1 	b	431980 <_ZNK10GPSManager25_getMapToWorldCoordinatesERKN6glitch4core8vector2dIiEE+0x38>
   431a38:	00000000 	.word	0x00000000

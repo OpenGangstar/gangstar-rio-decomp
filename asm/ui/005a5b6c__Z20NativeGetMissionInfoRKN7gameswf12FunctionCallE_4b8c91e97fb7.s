@@ -778,7 +778,7 @@
   5a6750:	e59d1268 	ldr	r1, [sp, #616]
   5a6754:	eb0f811a 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5a6758:	eafffd5e 	b	5a5cd8 <_Z20NativeGetMissionInfoRKN7gameswf12FunctionCallE+0x16c>
-  5a675c:	ebf728b2 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a675c:	ebf728b2 	bl	370a2c <__stack_chk_fail@plt>
   5a6760:	008df928 	.word	0x008df928
   5a6764:	00004038 	.word	0x00004038
   5a6768:	00003d24 	.word	0x00003d24

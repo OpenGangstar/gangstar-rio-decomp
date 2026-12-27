@@ -143,18 +143,18 @@
   590cc0:	ee27bb0c 	fmuld	d11, d7, d12
   590cc4:	ec510b1b 	vmov	r0, r1, d11
   590cc8:	eef1aa6a 	fnegs	s21, s21
-  590ccc:	ebf77ede 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  590ccc:	ebf77ede 	bl	37084c <cos@plt>
   590cd0:	ec410b1e 	vmov	d14, r0, r1
   590cd4:	ec510b1b 	vmov	r0, r1, d11
-  590cd8:	ebf77e87 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  590cd8:	ebf77e87 	bl	3706fc <sin@plt>
   590cdc:	eeb77aea 	fcvtds	d7, s21
   590ce0:	ee27bb0c 	fmuld	d11, d7, d12
   590ce4:	ec410b1d 	vmov	d13, r0, r1
   590ce8:	ec510b1b 	vmov	r0, r1, d11
-  590cec:	ebf77ed6 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  590cec:	ebf77ed6 	bl	37084c <cos@plt>
   590cf0:	ec410b1c 	vmov	d12, r0, r1
   590cf4:	ec510b1b 	vmov	r0, r1, d11
-  590cf8:	ebf77e7f 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  590cf8:	ebf77e7f 	bl	3706fc <sin@plt>
   590cfc:	ec410b1b 	vmov	d11, r0, r1
   590d00:	eaffffa5 	b	590b9c <_ZN9Character10debugGuardEv+0xd4>
   590d04:	e5961000 	ldr	r1, [r6]

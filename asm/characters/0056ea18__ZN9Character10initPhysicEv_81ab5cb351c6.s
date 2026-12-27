@@ -133,7 +133,7 @@
   56ebe8:	e58dc040 	str	ip, [sp, #64]
   56ebec:	e2833001 	add	r3, r3, #1	; 0x1
   56ebf0:	e1cd35ba 	strh	r3, [sp, #90]
-  56ebf4:	ebf808ee 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  56ebf4:	ebf808ee 	bl	370fb4 <memcpy@plt>
   56ebf8:	e5943000 	ldr	r3, [r4]
   56ebfc:	e28d0094 	add	r0, sp, #148	; 0x94
   56ec00:	e1a01004 	mov	r1, r4
@@ -216,7 +216,7 @@
   56ed34:	e08f0000 	add	r0, pc, r0
   56ed38:	e08f2002 	add	r2, pc, r2
   56ed3c:	e08f3003 	add	r3, pc, r3
-  56ed40:	ebf8098e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56ed40:	ebf8098e 	bl	371380 <__assert2@plt>
   56ed44:	e5943024 	ldr	r3, [r4, #36]
   56ed48:	eaffffb6 	b	56ec28 <_ZN9Character10initPhysicEv+0x210>
   56ed4c:	e59f1068 	ldr	r1, [pc, #104]	; 56edbc <_ZN9Character10initPhysicEv+0x3a4>

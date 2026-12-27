@@ -69,7 +69,7 @@
   62a760:	e08f0000 	add	r0, pc, r0
   62a764:	e08f2002 	add	r2, pc, r2
   62a768:	e08f3003 	add	r3, pc, r3
-  62a76c:	ebf51b03 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62a76c:	ebf51b03 	bl	371380 <__assert2@plt>
   62a770:	e5943024 	ldr	r3, [r4, #36]
   62a774:	eaffffca 	b	62a6a4 <_ZN7Vehicle16resetPreviousPosEv+0x14>
   62a778:	42c80000 	.word	0x42c80000

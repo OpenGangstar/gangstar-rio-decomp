@@ -46,6 +46,6 @@
   5bfbe4:	1a000001 	bne	5bfbf0 <_ZN14UnderlayLayout13exitBloodlustEb+0x80>
   5bfbe8:	e28dd03c 	add	sp, sp, #60	; 0x3c
   5bfbec:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5bfbf0:	ebf6c38d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bfbf0:	ebf6c38d 	bl	370a2c <__stack_chk_fail@plt>
   5bfbf4:	008c9964 	.word	0x008c9964
   5bfbf8:	00791f84 	.word	0x00791f84

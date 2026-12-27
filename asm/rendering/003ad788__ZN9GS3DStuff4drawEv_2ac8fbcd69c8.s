@@ -1425,7 +1425,7 @@
   3aed88:	eef1fa10 	fmstat
   3aed8c:	0a000002 	beq	3aed9c <_ZN9GS3DStuff4drawEv+0x1614>
   3aed90:	ee170a90 	fmrs	r0, s15
-  3aed94:	ebff06a3 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3aed94:	ebff06a3 	bl	370828 <sqrtf@plt>
   3aed98:	ee070a10 	fmsr	s14, r0
   3aed9c:	eef77a00 	fconsts	s15, #112
   3aeda0:	eec77a87 	fdivs	s15, s15, s14
@@ -1450,7 +1450,7 @@
   3aedec:	eef1fa10 	fmstat
   3aedf0:	0a000002 	beq	3aee00 <_ZN9GS3DStuff4drawEv+0x1678>
   3aedf4:	ee170a90 	fmrs	r0, s15
-  3aedf8:	ebff068a 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3aedf8:	ebff068a 	bl	370828 <sqrtf@plt>
   3aedfc:	ee070a10 	fmsr	s14, r0
   3aee00:	eef77a00 	fconsts	s15, #112
   3aee04:	eec77a87 	fdivs	s15, s15, s14
@@ -1503,7 +1503,7 @@
   3aeec0:	eef47a67 	fcmps	s15, s15
   3aeec4:	eef1fa10 	fmstat
   3aeec8:	0a000001 	beq	3aeed4 <_ZN9GS3DStuff4drawEv+0x174c>
-  3aeecc:	ebff0655 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3aeecc:	ebff0655 	bl	370828 <sqrtf@plt>
   3aeed0:	ee070a90 	fmsr	s15, r0
   3aeed4:	ee171a90 	fmrs	r1, s15
   3aeed8:	e1a0000a 	mov	r0, sl

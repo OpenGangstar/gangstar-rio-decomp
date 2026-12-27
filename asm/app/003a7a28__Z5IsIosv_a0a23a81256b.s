@@ -21,7 +21,7 @@
   3a7a38:	e5933000 	ldr	r3, [r3]
   3a7a3c:	e08f1001 	add	r1, pc, r1
   3a7a40:	e59300c4 	ldr	r0, [r3, #196]
-  3a7a44:	ebff262c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3a7a44:	ebff262c 	bl	3712fc <strstr@plt>
   3a7a48:	e2500000 	subs	r0, r0, #0	; 0x0
   3a7a4c:	13a00001 	movne	r0, #1	; 0x1
   3a7a50:	e8bd8010 	pop	{r4, pc}

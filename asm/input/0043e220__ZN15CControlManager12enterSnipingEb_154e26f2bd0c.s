@@ -41,7 +41,7 @@
   43e280:	05c32000 	strbeq	r2, [r3]
   43e284:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   43e288:	e1a00007 	mov	r0, r7
-  43e28c:	ebfccb09 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43e28c:	ebfccb09 	bl	370eb8 <__cxa_guard_acquire@plt>
   43e290:	e3500000 	cmp	r0, #0	; 0x0
   43e294:	0affffed 	beq	43e250 <_ZN15CControlManager12enterSnipingEb+0x30>
   43e298:	e59f6034 	ldr	r6, [pc, #52]	; 43e2d4 <_ZN15CControlManager12enterSnipingEb+0xb4>
@@ -49,13 +49,13 @@
   43e2a0:	e1a00008 	mov	r0, r8
   43e2a4:	ebff8813 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   43e2a8:	e1a00007 	mov	r0, r7
-  43e2ac:	ebfccbaf 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43e2ac:	ebfccbaf 	bl	371170 <__cxa_guard_release@plt>
   43e2b0:	e59f3024 	ldr	r3, [pc, #36]	; 43e2dc <_ZN15CControlManager12enterSnipingEb+0xbc>
   43e2b4:	e1a00008 	mov	r0, r8
   43e2b8:	e7941003 	ldr	r1, [r4, r3]
   43e2bc:	e59f301c 	ldr	r3, [pc, #28]	; 43e2e0 <_ZN15CControlManager12enterSnipingEb+0xc0>
   43e2c0:	e7942003 	ldr	r2, [r4, r3]
-  43e2c4:	ebfcc9d5 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43e2c4:	ebfcc9d5 	bl	370a20 <__aeabi_atexit@plt>
   43e2c8:	eaffffe1 	b	43e254 <_ZN15CControlManager12enterSnipingEb+0x34>
   43e2cc:	00a47270 	.word	0x00a47270
   43e2d0:	00002200 	.word	0x00002200

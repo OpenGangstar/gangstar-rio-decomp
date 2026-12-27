@@ -170,7 +170,7 @@
   4ee2dc:	e1a0000a 	mov	r0, sl
   4ee2e0:	e3a010a6 	mov	r1, #166	; 0xa6
   4ee2e4:	e1a02009 	mov	r2, r9
-  4ee2e8:	ebfa0c24 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ee2e8:	ebfa0c24 	bl	371380 <__assert2@plt>
   4ee2ec:	e5943024 	ldr	r3, [r4, #36]
   4ee2f0:	eaffffcc 	b	4ee228 <_ZN7Jetpack12UpdatePhysicEf+0x1b0>
   4ee2f4:	e59f2058 	ldr	r2, [pc, #88]	; 4ee354 <_ZN7Jetpack12UpdatePhysicEf+0x2dc>
@@ -258,7 +258,7 @@
   4ee43c:	4ef07a47 	fcpysmi	s15, s14
   4ee440:	eeb73ae7 	fcvtds	d3, s15
   4ee444:	ec510b13 	vmov	r0, r1, d3
-  4ee448:	ebfa0ac1 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4ee448:	ebfa0ac1 	bl	370f54 <acos@plt>
   4ee44c:	e51f30e8 	ldr	r3, [pc, #-232]	; 4ee36c <_ZN7Jetpack12UpdatePhysicEf+0x2f4>
   4ee450:	e3580000 	cmp	r8, #0	; 0x0
   4ee454:	e7953003 	ldr	r3, [r5, r3]
@@ -421,7 +421,7 @@
   4ee6c8:	ee3bba68 	fsubs	s22, s22, s17
   4ee6cc:	eeb73aed 	fcvtds	d3, s27
   4ee6d0:	ec510b13 	vmov	r0, r1, d3
-  4ee6d4:	ebfa085c 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4ee6d4:	ebfa085c 	bl	37084c <cos@plt>
   4ee6d8:	ee8b7a2b 	fdivs	s14, s22, s23
   4ee6dc:	e2842e81 	add	r2, r4, #2064	; 0x810
   4ee6e0:	e282200c 	add	r2, r2, #12	; 0xc
@@ -582,7 +582,7 @@
   4ee94c:	e2822004 	add	r2, r2, #4	; 0x4
   4ee950:	edd28a00 	flds	s17, [r2]
   4ee954:	ec510b13 	vmov	r0, r1, d3
-  4ee958:	ebfa07bb 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4ee958:	ebfa07bb 	bl	37084c <cos@plt>
   4ee95c:	eeb75b00 	fconstd	d5, #112
   4ee960:	ed966a09 	flds	s12, [r6, #36]
   4ee964:	eeb77ac8 	fcvtds	d7, s16
@@ -670,7 +670,7 @@
   4eeaac:	edd27a00 	flds	s15, [r2]
   4eeab0:	eeb73ae7 	fcvtds	d3, s15
   4eeab4:	ec510b13 	vmov	r0, r1, d3
-  4eeab8:	ebfa0763 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4eeab8:	ebfa0763 	bl	37084c <cos@plt>
   4eeabc:	e2842c07 	add	r2, r4, #1792	; 0x700
   4eeac0:	e2822004 	add	r2, r2, #4	; 0x4
   4eeac4:	edd66a09 	flds	s13, [r6, #36]
@@ -937,7 +937,7 @@
   4eeed8:	e08f0000 	add	r0, pc, r0
   4eeedc:	e08f2002 	add	r2, pc, r2
   4eeee0:	e08f3003 	add	r3, pc, r3
-  4eeee4:	ebfa0925 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4eeee4:	ebfa0925 	bl	371380 <__assert2@plt>
   4eeee8:	e5943024 	ldr	r3, [r4, #36]
   4eeeec:	eafffd33 	b	4ee3c0 <_ZN7Jetpack12UpdatePhysicEf+0x348>
   4eeef0:	33333333 	.word	0x33333333

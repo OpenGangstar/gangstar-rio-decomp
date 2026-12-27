@@ -47,6 +47,6 @@
   535a44:	e28ddf61 	add	sp, sp, #388	; 0x184
   535a48:	e28ddb01 	add	sp, sp, #1024	; 0x400
   535a4c:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  535a50:	ebf8ebf5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  535a50:	ebf8ebf5 	bl	370a2c <__stack_chk_fail@plt>
   535a54:	0094fac8 	.word	0x0094fac8
   535a58:	00004038 	.word	0x00004038

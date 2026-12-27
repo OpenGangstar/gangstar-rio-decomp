@@ -44,7 +44,7 @@
   4b813c:	0a000003 	beq	4b8150 <_ZN6Player14removeFollowerEP9Character+0x80>
   4b8140:	e0612002 	rsb	r2, r1, r2
   4b8144:	e3c22003 	bic	r2, r2, #3	; 0x3
-  4b8148:	ebfae138 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4b8148:	ebfae138 	bl	370630 <memmove@plt>
   4b814c:	e5951000 	ldr	r1, [r5]
   4b8150:	e2411004 	sub	r1, r1, #4	; 0x4
   4b8154:	e5851000 	str	r1, [r5]

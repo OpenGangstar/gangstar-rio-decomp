@@ -215,7 +215,7 @@
   3df078:	e1570006 	cmp	r7, r6
   3df07c:	0a00000c 	beq	3df0b4 <_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUIDRKN6glitch4core8vector3dIfEEffb+0x354>
   3df080:	e3a04004 	mov	r4, #4	; 0x4
-  3df084:	ebfe4917 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3df084:	ebfe4917 	bl	3714e8 <lrand48@plt>
   3df088:	e1a01144 	asr	r1, r4, #2
   3df08c:	e2811001 	add	r1, r1, #1	; 0x1
   3df090:	ebfe895d 	bl	38160c <__aeabi_idivmod>
@@ -350,7 +350,7 @@
   3df294:	e7d2400b 	ldrb	r4, [r2, fp]
   3df298:	e35400fe 	cmp	r4, #254	; 0xfe
   3df29c:	0a00002b 	beq	3df350 <_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUIDRKN6glitch4core8vector3dIfEEffb+0x5f0>
-  3df2a0:	ebfe4890 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3df2a0:	ebfe4890 	bl	3714e8 <lrand48@plt>
   3df2a4:	e59d5080 	ldr	r5, [sp, #128]
   3df2a8:	e7962009 	ldr	r2, [r6, r9]
   3df2ac:	e1a03284 	lsl	r3, r4, #5
@@ -422,7 +422,7 @@
   3df3b4:	e0800003 	add	r0, r0, r3
   3df3b8:	eb005b8b 	bl	3f61ec <_ZNKSt6vectorI8Neighbor13GameAllocatorIS0_EE4sizeEv>
   3df3bc:	e1a08000 	mov	r8, r0
-  3df3c0:	ebfe4848 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3df3c0:	ebfe4848 	bl	3714e8 <lrand48@plt>
   3df3c4:	e3580000 	cmp	r8, #0	; 0x0
   3df3c8:	da000053 	ble	3df51c <_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUIDRKN6glitch4core8vector3dIfEEffb+0x7bc>
   3df3cc:	e1a01008 	mov	r1, r8

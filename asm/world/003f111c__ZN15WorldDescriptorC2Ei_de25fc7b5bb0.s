@@ -73,7 +73,7 @@
   3f11fc:	e28dd038 	add	sp, sp, #56	; 0x38
   3f1200:	e28ddb01 	add	sp, sp, #1024	; 0x400
   3f1204:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  3f1208:	ebfdfe07 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3f1208:	ebfdfe07 	bl	370a2c <__stack_chk_fail@plt>
   3f120c:	00a94378 	.word	0x00a94378
   3f1210:	00004038 	.word	0x00004038
   3f1214:	000041b8 	.word	0x000041b8

@@ -33,7 +33,7 @@
   538d30:	eeb76ae7 	fcvtds	d6, s15
   538d34:	ec510b16 	vmov	r0, r1, d6
   538d38:	ee788ac8 	fsubs	s17, s17, s16
-  538d3c:	ebf8dec2 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  538d3c:	ebf8dec2 	bl	37084c <cos@plt>
   538d40:	eeb76b00 	fconstd	d6, #112
   538d44:	ec410b17 	vmov	d7, r0, r1
   538d48:	ee366b47 	fsubd	d6, d6, d7

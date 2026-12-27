@@ -42,7 +42,7 @@
   4469a0:	e08f0000 	add	r0, pc, r0
   4469a4:	e08f2002 	add	r2, pc, r2
   4469a8:	e08f3003 	add	r3, pc, r3
-  4469ac:	ebfcaa73 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4469ac:	ebfcaa73 	bl	371380 <__assert2@plt>
   4469b0:	e5953160 	ldr	r3, [r5, #352]
   4469b4:	eaffffe6 	b	446954 <_ZNK6Weapon20getSecondWeaponFrontEv+0x18>
   4469b8:	008e33f4 	.word	0x008e33f4

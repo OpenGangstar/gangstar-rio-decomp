@@ -138,7 +138,7 @@
   3a7c40:	eddf7a09 	flds	s15, [pc, #36]
   3a7c44:	eaffffee 	b	3a7c04 <_Z22UpdateFarPlaneDistancev+0x1a8>
   3a7c48:	ee180a10 	fmrs	r0, s16
-  3a7c4c:	ebff22f5 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3a7c4c:	ebff22f5 	bl	370828 <sqrtf@plt>
   3a7c50:	ee070a90 	fmsr	s15, r0
   3a7c54:	eaffffbf 	b	3a7b58 <_Z22UpdateFarPlaneDistancev+0xfc>
   3a7c58:	469c4000 	.word	0x469c4000

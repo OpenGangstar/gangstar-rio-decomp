@@ -47,7 +47,7 @@
   5737e4:	e3a02040 	mov	r2, #64	; 0x40
   5737e8:	e1a01005 	mov	r1, r5
   5737ec:	e1a0000d 	mov	r0, sp
-  5737f0:	ebf7f4de 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5737f0:	ebf7f4de 	bl	370b70 <memset@plt>
   5737f4:	eeb77a00 	fconsts	s14, #112
   5737f8:	e1a0100d 	mov	r1, sp
   5737fc:	e1a00004 	mov	r0, r4

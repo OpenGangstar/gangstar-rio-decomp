@@ -64,7 +64,7 @@
   52e74c:	ec532b16 	vmov	r2, r3, d6
   52e750:	eeb76ae7 	fcvtds	d6, s15
   52e754:	ec510b16 	vmov	r0, r1, d6
-  52e758:	ebf907b1 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  52e758:	ebf907b1 	bl	370624 <atan2@plt>
   52e75c:	ed947a02 	flds	s14, [r4, #8]
   52e760:	ec410b16 	vmov	d6, r0, r1
   52e764:	eef77bc6 	fcvtsd	s15, d6
@@ -81,7 +81,7 @@
   52e790:	ec532b16 	vmov	r2, r3, d6
   52e794:	eeb76ae7 	fcvtds	d6, s15
   52e798:	ec510b16 	vmov	r0, r1, d6
-  52e79c:	ebf907a0 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  52e79c:	ebf907a0 	bl	370624 <atan2@plt>
   52e7a0:	ed947a03 	flds	s14, [r4, #12]
   52e7a4:	ec410b16 	vmov	d6, r0, r1
   52e7a8:	eef77bc6 	fcvtsd	s15, d6
@@ -98,7 +98,7 @@
   52e7d4:	ec532b16 	vmov	r2, r3, d6
   52e7d8:	eeb76ae7 	fcvtds	d6, s15
   52e7dc:	ec510b16 	vmov	r0, r1, d6
-  52e7e0:	ebf9078f 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  52e7e0:	ebf9078f 	bl	370624 <atan2@plt>
   52e7e4:	ec410b16 	vmov	d6, r0, r1
   52e7e8:	eef77bc6 	fcvtsd	s15, d6
   52e7ec:	edc47a12 	fsts	s15, [r4, #72]

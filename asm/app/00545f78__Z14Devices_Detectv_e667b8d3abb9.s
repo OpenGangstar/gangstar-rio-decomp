@@ -45,7 +45,7 @@
   545fe8:	e08f1001 	add	r1, pc, r1
   545fec:	e59f6184 	ldr	r6, [pc, #388]	; 546178 <_Z14Devices_Detectv+0x200>
   545ff0:	e08f2002 	add	r2, pc, r2
-  545ff4:	ebf8ac84 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  545ff4:	ebf8ac84 	bl	37120c <sprintf@plt>
   545ff8:	e59d3000 	ldr	r3, [sp]
   545ffc:	e1a01005 	mov	r1, r5
   546000:	e08f6006 	add	r6, pc, r6
@@ -135,7 +135,7 @@
   546150:	e7943003 	ldr	r3, [r4, r3]
   546154:	e5c35000 	strb	r5, [r3]
   546158:	eaffffe6 	b	5460f8 <_Z14Devices_Detectv+0x180>
-  54615c:	ebf8aa32 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  54615c:	ebf8aa32 	bl	370a2c <__stack_chk_fail@plt>
   546160:	0093f518 	.word	0x0093f518
   546164:	00004038 	.word	0x00004038
   546168:	00001cfc 	.word	0x00001cfc

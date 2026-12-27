@@ -19,7 +19,7 @@
   631444:	e1a05000 	mov	r5, r0
   631448:	e1a07001 	mov	r7, r1
   63144c:	e1a08002 	mov	r8, r2
-  631450:	ebf50024 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  631450:	ebf50024 	bl	3714e8 <lrand48@plt>
   631454:	e59f418c 	ldr	r4, [pc, #396]	; 6315e8 <_ZN10CustomShop13playAnimationEP6PlayerN15ShopItemManager8BodyPartE+0x1ac>
   631458:	e3073abc 	movw	r3, #31420	; 0x7abc
   63145c:	e59f6188 	ldr	r6, [pc, #392]	; 6315ec <_ZN10CustomShop13playAnimationEP6PlayerN15ShopItemManager8BodyPartE+0x1b0>
@@ -69,7 +69,7 @@
   63150c:	e1a0e00f 	mov	lr, pc
   631510:	e593f010 	ldr	pc, [r3, #16]
   631514:	e1a04000 	mov	r4, r0
-  631518:	ebf4fff2 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  631518:	ebf4fff2 	bl	3714e8 <lrand48@plt>
   63151c:	e3063667 	movw	r3, #26215	; 0x6667
   631520:	e2844005 	add	r4, r4, #5	; 0x5
   631524:	e3463666 	movt	r3, #26214	; 0x6666

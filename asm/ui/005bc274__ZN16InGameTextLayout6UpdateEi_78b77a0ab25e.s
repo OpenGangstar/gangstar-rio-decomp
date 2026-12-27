@@ -236,7 +236,7 @@
   5bc5e0:	e1a00008 	mov	r0, r8
   5bc5e4:	eb1170b7 	bl	a188c8 <_ZN7gameswf7ASValue8dropRefsEv>
   5bc5e8:	eaffffb1 	b	5bc4b4 <_ZN16InGameTextLayout6UpdateEi+0x240>
-  5bc5ec:	ebf6d10e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bc5ec:	ebf6d10e 	bl	370a2c <__stack_chk_fail@plt>
   5bc5f0:	008c9220 	.word	0x008c9220
   5bc5f4:	00004038 	.word	0x00004038
   5bc5f8:	00003ec8 	.word	0x00003ec8

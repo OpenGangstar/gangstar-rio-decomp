@@ -626,13 +626,13 @@
   3c8508:	e08f1001 	add	r1, pc, r1
   3c850c:	e590a004 	ldr	sl, [r0, #4]
   3c8510:	e1a0000a 	mov	r0, sl
-  3c8514:	ebfea147 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c8514:	ebfea147 	bl	370a38 <strcmp@plt>
   3c8518:	e1500008 	cmp	r0, r8
   3c851c:	0a0000e2 	beq	3c88ac <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xd28>
   3c8520:	e59f1570 	ldr	r1, [pc, #1392]	; 3c8a98 <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xf14>
   3c8524:	e1a0000a 	mov	r0, sl
   3c8528:	e08f1001 	add	r1, pc, r1
-  3c852c:	ebfea141 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c852c:	ebfea141 	bl	370a38 <strcmp@plt>
   3c8530:	e1500008 	cmp	r0, r8
   3c8534:	0a0000dc 	beq	3c88ac <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xd28>
   3c8538:	e59d3358 	ldr	r3, [sp, #856]
@@ -770,7 +770,7 @@
   3c8748:	e59d9350 	ldr	r9, [sp, #848]
   3c874c:	e28aa008 	add	sl, sl, #8	; 0x8
   3c8750:	e1a00009 	mov	r0, r9
-  3c8754:	ebfe9f82 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3c8754:	ebfe9f82 	bl	370564 <strlen@plt>
   3c8758:	e1a01009 	mov	r1, r9
   3c875c:	e1a02000 	mov	r2, r0
   3c8760:	e1a0000a 	mov	r0, sl
@@ -840,7 +840,7 @@
   3c8860:	e28ddfdb 	add	sp, sp, #876	; 0x36c
   3c8864:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   3c8868:	e1a0000a 	mov	r0, sl
-  3c886c:	ebfea191 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3c886c:	ebfea191 	bl	370eb8 <__cxa_guard_acquire@plt>
   3c8870:	e3500000 	cmp	r0, #0	; 0x0
   3c8874:	0afffcf3 	beq	3c7c48 <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xc4>
   3c8878:	e59f81fc 	ldr	r8, [pc, #508]	; 3c8a7c <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xef8>
@@ -848,13 +848,13 @@
   3c8880:	e1a00009 	mov	r0, r9
   3c8884:	eb0209de 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   3c8888:	e1a0000a 	mov	r0, sl
-  3c888c:	ebfea237 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3c888c:	ebfea237 	bl	371170 <__cxa_guard_release@plt>
   3c8890:	e59f322c 	ldr	r3, [pc, #556]	; 3c8ac4 <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xf40>
   3c8894:	e1a00009 	mov	r0, r9
   3c8898:	e7961003 	ldr	r1, [r6, r3]
   3c889c:	e59f3224 	ldr	r3, [pc, #548]	; 3c8ac8 <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xf44>
   3c88a0:	e7962003 	ldr	r2, [r6, r3]
-  3c88a4:	ebfea05d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  3c88a4:	ebfea05d 	bl	370a20 <__aeabi_atexit@plt>
   3c88a8:	eafffce7 	b	3c7c4c <_ZN16GSWeaponShopMenu4dtorEPK12StateMachine+0xc8>
   3c88ac:	e59d3358 	ldr	r3, [sp, #856]
   3c88b0:	e3a02002 	mov	r2, #2	; 0x2

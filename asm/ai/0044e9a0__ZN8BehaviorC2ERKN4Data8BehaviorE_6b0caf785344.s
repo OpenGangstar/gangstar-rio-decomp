@@ -153,7 +153,7 @@
   44ebc0:	e3570006 	cmp	r7, #6	; 0x6
   44ebc4:	31a02007 	movcc	r2, r7
   44ebc8:	23a02006 	movcs	r2, #6	; 0x6
-  44ebcc:	ebfc8850 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  44ebcc:	ebfc8850 	bl	370d14 <memcmp@plt>
   44ebd0:	e3500000 	cmp	r0, #0	; 0x0
   44ebd4:	1a000014 	bne	44ec2c <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x28c>
   44ebd8:	e3570006 	cmp	r7, #6	; 0x6
@@ -175,7 +175,7 @@
   44ec18:	e5952008 	ldr	r2, [r5, #8]
   44ec1c:	e595100c 	ldr	r1, [r5, #12]
   44ec20:	e1a02102 	lsl	r2, r2, #2
-  44ec24:	ebfc88e2 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  44ec24:	ebfc88e2 	bl	370fb4 <memcpy@plt>
   44ec28:	eaffffd2 	b	44eb78 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x1d8>
   44ec2c:	e59f1134 	ldr	r1, [pc, #308]	; 44ed68 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x3c8>
   44ec30:	e3570003 	cmp	r7, #3	; 0x3
@@ -183,7 +183,7 @@
   44ec38:	23a02003 	movcs	r2, #3	; 0x3
   44ec3c:	e1a00005 	mov	r0, r5
   44ec40:	e08f1001 	add	r1, pc, r1
-  44ec44:	ebfc8832 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  44ec44:	ebfc8832 	bl	370d14 <memcmp@plt>
   44ec48:	e3500000 	cmp	r0, #0	; 0x0
   44ec4c:	1a00002d 	bne	44ed08 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x368>
   44ec50:	e3570003 	cmp	r7, #3	; 0x3
@@ -218,7 +218,7 @@
   44ecc4:	e5942020 	ldr	r2, [r4, #32]
   44ecc8:	e5941024 	ldr	r1, [r4, #36]
   44eccc:	e1a02102 	lsl	r2, r2, #2
-  44ecd0:	ebfc88b7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  44ecd0:	ebfc88b7 	bl	370fb4 <memcpy@plt>
   44ecd4:	eaffff52 	b	44ea24 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x84>
   44ecd8:	e59f109c 	ldr	r1, [pc, #156]	; 44ed7c <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x3dc>
   44ecdc:	e3a02023 	mov	r2, #35	; 0x23
@@ -230,7 +230,7 @@
   44ecf4:	e5942018 	ldr	r2, [r4, #24]
   44ecf8:	e594101c 	ldr	r1, [r4, #28]
   44ecfc:	e1a02102 	lsl	r2, r2, #2
-  44ed00:	ebfc88ab 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  44ed00:	ebfc88ab 	bl	370fb4 <memcpy@plt>
   44ed04:	eaffff3f 	b	44ea08 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x68>
   44ed08:	e59f1070 	ldr	r1, [pc, #112]	; 44ed80 <_ZN8BehaviorC2ERKN4Data8BehaviorE+0x3e0>
   44ed0c:	e2844008 	add	r4, r4, #8	; 0x8

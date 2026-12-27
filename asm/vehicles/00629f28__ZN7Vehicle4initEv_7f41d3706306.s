@@ -236,7 +236,7 @@
   62a294:	e3a010a6 	mov	r1, #166	; 0xa6
   62a298:	e59d000c 	ldr	r0, [sp, #12]
   62a29c:	e59d2010 	ldr	r2, [sp, #16]
-  62a2a0:	ebf51c36 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62a2a0:	ebf51c36 	bl	371380 <__assert2@plt>
   62a2a4:	e5963008 	ldr	r3, [r6, #8]
   62a2a8:	eaffff8f 	b	62a0ec <_ZN7Vehicle4initEv+0x1c4>
   62a2ac:	eb0b9909 	bl	9106d8 <_ZN3vox9VoxEngine12GetVoxEngineEv>

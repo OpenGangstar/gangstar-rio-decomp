@@ -98,7 +98,7 @@
   3cac4c:	e08f0000 	add	r0, pc, r0
   3cac50:	e08f2002 	add	r2, pc, r2
   3cac54:	e08f3003 	add	r3, pc, r3
-  3cac58:	ebfe99c8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cac58:	ebfe99c8 	bl	371380 <__assert2@plt>
   3cac5c:	e5943024 	ldr	r3, [r4, #36]
   3cac60:	eaffffbe 	b	3cab60 <_ZN11LevelObject7ReleaseEv+0x58>
   3cac64:	0095f148 	.word	0x0095f148

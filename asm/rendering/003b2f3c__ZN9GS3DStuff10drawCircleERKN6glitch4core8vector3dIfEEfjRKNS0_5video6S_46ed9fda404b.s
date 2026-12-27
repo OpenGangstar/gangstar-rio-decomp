@@ -108,10 +108,10 @@
   3b30a8:	edcd7a24 	fsts	s15, [sp, #144]
   3b30ac:	ee3aaa0b 	fadds	s20, s20, s22
   3b30b0:	ee1a0a10 	fmrs	r0, s20
-  3b30b4:	ebfef863 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  3b30b4:	ebfef863 	bl	371248 <sinf@plt>
   3b30b8:	ee080a10 	fmsr	s16, r0
   3b30bc:	ee1a0a10 	fmrs	r0, s20
-  3b30c0:	ebfef773 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  3b30c0:	ebfef773 	bl	370e94 <cosf@plt>
   3b30c4:	ee287a2a 	fmuls	s14, s16, s21
   3b30c8:	e5952000 	ldr	r2, [r5]
   3b30cc:	e1a01008 	mov	r1, r8

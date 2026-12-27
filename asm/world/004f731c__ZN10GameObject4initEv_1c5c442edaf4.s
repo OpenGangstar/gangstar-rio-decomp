@@ -96,7 +96,7 @@
   4f7458:	e08f0000 	add	r0, pc, r0
   4f745c:	e08f2002 	add	r2, pc, r2
   4f7460:	e08f3003 	add	r3, pc, r3
-  4f7464:	ebf9e7c5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f7464:	ebf9e7c5 	bl	371380 <__assert2@plt>
   4f7468:	e5941024 	ldr	r1, [r4, #36]
   4f746c:	eaffffbf 	b	4f7370 <_ZN10GameObject4initEv+0x54>
   4f7470:	e1a02001 	mov	r2, r1

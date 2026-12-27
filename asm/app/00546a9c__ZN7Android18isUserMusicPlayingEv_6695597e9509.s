@@ -37,7 +37,7 @@
   546aec:	e1a00005 	mov	r0, r5
   546af0:	e08f1001 	add	r1, pc, r1
   546af4:	e08f2002 	add	r2, pc, r2
-  546af8:	ebf8a9c3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  546af8:	ebf8a9c3 	bl	37120c <sprintf@plt>
   546afc:	e59d3000 	ldr	r3, [sp]
   546b00:	e1a01005 	mov	r1, r5
   546b04:	e1a00003 	mov	r0, r3
@@ -98,7 +98,7 @@
   546be0:	1a000001 	bne	546bec <_ZN7Android18isUserMusicPlayingEv+0x150>
   546be4:	e28dd04c 	add	sp, sp, #76	; 0x4c
   546be8:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  546bec:	ebf8a78e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  546bec:	ebf8a78e 	bl	370a2c <__stack_chk_fail@plt>
   546bf0:	0093e9f4 	.word	0x0093e9f4
   546bf4:	00004038 	.word	0x00004038
   546bf8:	00001cfc 	.word	0x00001cfc

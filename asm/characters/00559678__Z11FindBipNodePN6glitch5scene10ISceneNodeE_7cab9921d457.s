@@ -21,7 +21,7 @@
   559688:	e593f038 	ldr	pc, [r3, #56]
   55968c:	e59f104c 	ldr	r1, [pc, #76]	; 5596e0 <_Z11FindBipNodePN6glitch5scene10ISceneNodeE+0x68>
   559690:	e08f1001 	add	r1, pc, r1
-  559694:	ebf85f18 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  559694:	ebf85f18 	bl	3712fc <strstr@plt>
   559698:	e3500000 	cmp	r0, #0	; 0x0
   55969c:	05b450dc 	ldreq	r5, [r4, #220]!
   5596a0:	0a000002 	beq	5596b0 <_Z11FindBipNodePN6glitch5scene10ISceneNodeE+0x38>

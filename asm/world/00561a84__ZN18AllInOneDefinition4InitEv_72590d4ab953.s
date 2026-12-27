@@ -105,12 +105,12 @@
   561be4:	e0833006 	add	r3, r3, r6
   561be8:	e593b004 	ldr	fp, [r3, #4]
   561bec:	e1a0000b 	mov	r0, fp
-  561bf0:	ebf83dc1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  561bf0:	ebf83dc1 	bl	3712fc <strstr@plt>
   561bf4:	e3500000 	cmp	r0, #0	; 0x0
   561bf8:	0a000004 	beq	561c10 <_ZN18AllInOneDefinition4InitEv+0x18c>
   561bfc:	e1a0000b 	mov	r0, fp
   561c00:	e1a01009 	mov	r1, r9
-  561c04:	ebf83dbc 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  561c04:	ebf83dbc 	bl	3712fc <strstr@plt>
   561c08:	e3500000 	cmp	r0, #0	; 0x0
   561c0c:	0a0000ca 	beq	561f3c <_ZN18AllInOneDefinition4InitEv+0x4b8>
   561c10:	e2877001 	add	r7, r7, #1	; 0x1
@@ -140,12 +140,12 @@
   561c70:	e0833002 	add	r3, r3, r2
   561c74:	e5937004 	ldr	r7, [r3, #4]
   561c78:	e1a00007 	mov	r0, r7
-  561c7c:	ebf83d9e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  561c7c:	ebf83d9e 	bl	3712fc <strstr@plt>
   561c80:	e3500000 	cmp	r0, #0	; 0x0
   561c84:	0a00006c 	beq	561e3c <_ZN18AllInOneDefinition4InitEv+0x3b8>
   561c88:	e1a00007 	mov	r0, r7
   561c8c:	e59d101c 	ldr	r1, [sp, #28]
-  561c90:	ebf83d99 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  561c90:	ebf83d99 	bl	3712fc <strstr@plt>
   561c94:	e3500000 	cmp	r0, #0	; 0x0
   561c98:	e58d000c 	str	r0, [sp, #12]
   561c9c:	0a000066 	beq	561e3c <_ZN18AllInOneDefinition4InitEv+0x3b8>
@@ -188,7 +188,7 @@
   561d30:	e3580005 	cmp	r8, #5	; 0x5
   561d34:	8affffe7 	bhi	561cd8 <_ZN18AllInOneDefinition4InitEv+0x254>
   561d38:	e1a00007 	mov	r0, r7
-  561d3c:	ebf83a08 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  561d3c:	ebf83a08 	bl	370564 <strlen@plt>
   561d40:	e1a0a000 	mov	sl, r0
   561d44:	e7990108 	ldr	r0, [r9, r8, lsl #2]
   561d48:	e37a0113 	cmn	sl, #-1073741820	; 0xc0000004
@@ -248,7 +248,7 @@
   561e20:	0a000042 	beq	561f30 <_ZN18AllInOneDefinition4InitEv+0x4ac>
   561e24:	e1a0200a 	mov	r2, sl
   561e28:	e1a01007 	mov	r1, r7
-  561e2c:	ebf83c60 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  561e2c:	ebf83c60 	bl	370fb4 <memcpy@plt>
   561e30:	eaffffa8 	b	561cd8 <_ZN18AllInOneDefinition4InitEv+0x254>
   561e34:	e59d2018 	ldr	r2, [sp, #24]
   561e38:	e5925008 	ldr	r5, [r2, #8]
@@ -273,7 +273,7 @@
   561e84:	e08f0000 	add	r0, pc, r0
   561e88:	e08f2002 	add	r2, pc, r2
   561e8c:	e08f3003 	add	r3, pc, r3
-  561e90:	ebf83d3a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  561e90:	ebf83d3a 	bl	371380 <__assert2@plt>
   561e94:	e5943014 	ldr	r3, [r4, #20]
   561e98:	eaffff38 	b	561b80 <_ZN18AllInOneDefinition4InitEv+0xfc>
   561e9c:	e5923008 	ldr	r3, [r2, #8]
@@ -291,7 +291,7 @@
   561ecc:	0a000012 	beq	561f1c <_ZN18AllInOneDefinition4InitEv+0x498>
   561ed0:	e1a0200a 	mov	r2, sl
   561ed4:	e1a01007 	mov	r1, r7
-  561ed8:	ebf839d4 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  561ed8:	ebf839d4 	bl	370630 <memmove@plt>
   561edc:	e7992108 	ldr	r2, [r9, r8, lsl #2]
   561ee0:	e242200c 	sub	r2, r2, #12	; 0xc
   561ee4:	e1a03002 	mov	r3, r2
@@ -304,7 +304,7 @@
   561f00:	0a000005 	beq	561f1c <_ZN18AllInOneDefinition4InitEv+0x498>
   561f04:	e1a0200a 	mov	r2, sl
   561f08:	e1a01007 	mov	r1, r7
-  561f0c:	ebf83c28 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  561f0c:	ebf83c28 	bl	370fb4 <memcpy@plt>
   561f10:	e7992108 	ldr	r2, [r9, r8, lsl #2]
   561f14:	e242200c 	sub	r2, r2, #12	; 0xc
   561f18:	eafffff1 	b	561ee4 <_ZN18AllInOneDefinition4InitEv+0x460>
@@ -319,7 +319,7 @@
   561f3c:	e35b0000 	cmp	fp, #0	; 0x0
   561f40:	0a0000e9 	beq	5622ec <_ZN18AllInOneDefinition4InitEv+0x868>
   561f44:	e1a0000b 	mov	r0, fp
-  561f48:	ebf83985 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  561f48:	ebf83985 	bl	370564 <strlen@plt>
   561f4c:	e08b0000 	add	r0, fp, r0
   561f50:	e15b0000 	cmp	fp, r0
   561f54:	0a000084 	beq	56216c <_ZN18AllInOneDefinition4InitEv+0x6e8>
@@ -354,7 +354,7 @@
   561fc8:	e1a0100b 	mov	r1, fp
   561fcc:	e1a02005 	mov	r2, r5
   561fd0:	e98d1008 	stmib	sp, {r3, ip}
-  561fd4:	ebf83bf6 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  561fd4:	ebf83bf6 	bl	370fb4 <memcpy@plt>
   561fd8:	e99d1008 	ldmib	sp, {r3, ip}
   561fdc:	e59d0024 	ldr	r0, [sp, #36]
   561fe0:	e3a01000 	mov	r1, #0	; 0x0
@@ -463,7 +463,7 @@
   56217c:	e1a02003 	mov	r2, r3
   562180:	eaffff9d 	b	561ffc <_ZN18AllInOneDefinition4InitEv+0x578>
   562184:	e1a00006 	mov	r0, r6
-  562188:	ebf83b4a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  562188:	ebf83b4a 	bl	370eb8 <__cxa_guard_acquire@plt>
   56218c:	e3500000 	cmp	r0, #0	; 0x0
   562190:	0afffe4b 	beq	561ac4 <_ZN18AllInOneDefinition4InitEv+0x40>
   562194:	e59d2024 	ldr	r2, [sp, #36]
@@ -473,14 +473,14 @@
   5621a4:	e1a00008 	mov	r0, r8
   5621a8:	ebfc2991 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   5621ac:	e1a00006 	mov	r0, r6
-  5621b0:	ebf83bee 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5621b0:	ebf83bee 	bl	371170 <__cxa_guard_release@plt>
   5621b4:	e59dc024 	ldr	ip, [sp, #36]
   5621b8:	e59f333c 	ldr	r3, [pc, #828]	; 5624fc <_ZN18AllInOneDefinition4InitEv+0xa78>
   5621bc:	e1a00008 	mov	r0, r8
   5621c0:	e79c1003 	ldr	r1, [ip, r3]
   5621c4:	e59f3334 	ldr	r3, [pc, #820]	; 562500 <_ZN18AllInOneDefinition4InitEv+0xa7c>
   5621c8:	e79c2003 	ldr	r2, [ip, r3]
-  5621cc:	ebf83a13 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5621cc:	ebf83a13 	bl	370a20 <__aeabi_atexit@plt>
   5621d0:	eafffe3c 	b	561ac8 <_ZN18AllInOneDefinition4InitEv+0x44>
   5621d4:	e5941038 	ldr	r1, [r4, #56]
   5621d8:	e3a03000 	mov	r3, #0	; 0x0

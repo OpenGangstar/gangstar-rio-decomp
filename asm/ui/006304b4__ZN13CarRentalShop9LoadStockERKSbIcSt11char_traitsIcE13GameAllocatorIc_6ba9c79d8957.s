@@ -118,7 +118,7 @@
   630648:	e15a0009 	cmp	sl, r9
   63064c:	31a0200a 	movcc	r2, sl
   630650:	21a02009 	movcs	r2, r9
-  630654:	ebf501ae 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  630654:	ebf501ae 	bl	370d14 <memcmp@plt>
   630658:	e3500000 	cmp	r0, #0	; 0x0
   63065c:	1a00002a 	bne	63070c <_ZN13CarRentalShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x258>
   630660:	e159000a 	cmp	r9, sl
@@ -305,7 +305,7 @@
   630934:	e3a01000 	mov	r1, #0	; 0x0
   630938:	ebf56e90 	bl	38c380 <_Z10CustomFreePvi>
   63093c:	eaffff82 	b	63074c <_ZN13CarRentalShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x298>
-  630940:	ebf50039 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  630940:	ebf50039 	bl	370a2c <__stack_chk_fail@plt>
   630944:	00854fdc 	.word	0x00854fdc
   630948:	00004038 	.word	0x00004038
   63094c:	00725c70 	.word	0x00725c70

@@ -45,7 +45,7 @@
   43e554:	e5853028 	str	r3, [r5, #40]
   43e558:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   43e55c:	e1a00007 	mov	r0, r7
-  43e560:	ebfcca54 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43e560:	ebfcca54 	bl	370eb8 <__cxa_guard_acquire@plt>
   43e564:	e3500000 	cmp	r0, #0	; 0x0
   43e568:	0affffe6 	beq	43e508 <_ZN15CControlManager6updateEv+0x24>
   43e56c:	e59f61d0 	ldr	r6, [pc, #464]	; 43e744 <_ZN15CControlManager6updateEv+0x260>
@@ -53,13 +53,13 @@
   43e574:	e1a00008 	mov	r0, r8
   43e578:	eb044b18 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   43e57c:	e1a00007 	mov	r0, r7
-  43e580:	ebfccafa 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43e580:	ebfccafa 	bl	371170 <__cxa_guard_release@plt>
   43e584:	e59f31bc 	ldr	r3, [pc, #444]	; 43e748 <_ZN15CControlManager6updateEv+0x264>
   43e588:	e1a00008 	mov	r0, r8
   43e58c:	e7941003 	ldr	r1, [r4, r3]
   43e590:	e59f31b4 	ldr	r3, [pc, #436]	; 43e74c <_ZN15CControlManager6updateEv+0x268>
   43e594:	e7942003 	ldr	r2, [r4, r3]
-  43e598:	ebfcc920 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43e598:	ebfcc920 	bl	370a20 <__aeabi_atexit@plt>
   43e59c:	e7940006 	ldr	r0, [r4, r6]
   43e5a0:	eb0460d9 	bl	55690c <_ZNK13ScriptManager13isInCinematicEv>
   43e5a4:	e3500000 	cmp	r0, #0	; 0x0

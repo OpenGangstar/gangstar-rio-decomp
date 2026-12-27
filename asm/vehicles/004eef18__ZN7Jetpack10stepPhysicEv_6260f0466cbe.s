@@ -310,7 +310,7 @@
   4ef3ac:	4ef07a47 	fcpysmi	s15, s14
   4ef3b0:	eeb76ae7 	fcvtds	d6, s15
   4ef3b4:	ec510b16 	vmov	r0, r1, d6
-  4ef3b8:	ebfa06e5 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4ef3b8:	ebfa06e5 	bl	370f54 <acos@plt>
   4ef3bc:	ed1f7a3e 	flds	s14, [pc, #-248]
   4ef3c0:	eddd6a3c 	flds	s13, [sp, #240]
   4ef3c4:	eddd7a3b 	flds	s15, [sp, #236]
@@ -527,7 +527,7 @@
   4ef710:	e08f0000 	add	r0, pc, r0
   4ef714:	e08f2002 	add	r2, pc, r2
   4ef718:	e08f3003 	add	r3, pc, r3
-  4ef71c:	ebfa0717 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ef71c:	ebfa0717 	bl	371380 <__assert2@plt>
   4ef720:	e5940024 	ldr	r0, [r4, #36]
   4ef724:	eafffea0 	b	4ef1ac <_ZN7Jetpack10stepPhysicEv+0x294>
   4ef728:	e51f0498 	ldr	r0, [pc, #-1176]	; 4ef298 <_ZN7Jetpack10stepPhysicEv+0x380>
@@ -537,7 +537,7 @@
   4ef738:	e08f0000 	add	r0, pc, r0
   4ef73c:	e08f2002 	add	r2, pc, r2
   4ef740:	e08f3003 	add	r3, pc, r3
-  4ef744:	ebfa070d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ef744:	ebfa070d 	bl	371380 <__assert2@plt>
   4ef748:	e5943024 	ldr	r3, [r4, #36]
   4ef74c:	eafffe00 	b	4eef54 <_ZN7Jetpack10stepPhysicEv+0x3c>
   4ef750:	e51f04b4 	ldr	r0, [pc, #-1204]	; 4ef2a4 <_ZN7Jetpack10stepPhysicEv+0x38c>
@@ -547,7 +547,7 @@
   4ef760:	e08f0000 	add	r0, pc, r0
   4ef764:	e08f2002 	add	r2, pc, r2
   4ef768:	e08f3003 	add	r3, pc, r3
-  4ef76c:	ebfa0703 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ef76c:	ebfa0703 	bl	371380 <__assert2@plt>
   4ef770:	e5943024 	ldr	r3, [r4, #36]
   4ef774:	eafffe20 	b	4eeffc <_ZN7Jetpack10stepPhysicEv+0xe4>
   4ef778:	e51f04d0 	ldr	r0, [pc, #-1232]	; 4ef2b0 <_ZN7Jetpack10stepPhysicEv+0x398>
@@ -557,7 +557,7 @@
   4ef788:	e08f0000 	add	r0, pc, r0
   4ef78c:	e08f2002 	add	r2, pc, r2
   4ef790:	e08f3003 	add	r3, pc, r3
-  4ef794:	ebfa06f9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ef794:	ebfa06f9 	bl	371380 <__assert2@plt>
   4ef798:	e5943024 	ldr	r3, [r4, #36]
   4ef79c:	eafffe79 	b	4ef188 <_ZN7Jetpack10stepPhysicEv+0x270>
   4ef7a0:	e51f04ec 	ldr	r0, [pc, #-1260]	; 4ef2bc <_ZN7Jetpack10stepPhysicEv+0x3a4>
@@ -567,6 +567,6 @@
   4ef7b0:	e08f0000 	add	r0, pc, r0
   4ef7b4:	e08f2002 	add	r2, pc, r2
   4ef7b8:	e08f3003 	add	r3, pc, r3
-  4ef7bc:	ebfa06ef 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ef7bc:	ebfa06ef 	bl	371380 <__assert2@plt>
   4ef7c0:	e5947024 	ldr	r7, [r4, #36]
   4ef7c4:	eafffe5e 	b	4ef144 <_ZN7Jetpack10stepPhysicEv+0x22c>

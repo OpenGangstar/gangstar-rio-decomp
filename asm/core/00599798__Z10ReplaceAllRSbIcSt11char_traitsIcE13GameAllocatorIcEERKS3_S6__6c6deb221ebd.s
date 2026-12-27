@@ -57,7 +57,7 @@
   599838:	e1a0100b 	mov	r1, fp
   59983c:	e0870005 	add	r0, r7, r5
   599840:	e59d200c 	ldr	r2, [sp, #12]
-  599844:	ebf75d32 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  599844:	ebf75d32 	bl	370d14 <memcmp@plt>
   599848:	e3500000 	cmp	r0, #0	; 0x0
   59984c:	1afffff1 	bne	599818 <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x80>
   599850:	e3740001 	cmn	r4, #1	; 0x1
@@ -158,7 +158,7 @@
   5999cc:	e0831006 	add	r1, r3, r6
   5999d0:	0a000002 	beq	5999e0 <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x248>
   5999d4:	e1a02005 	mov	r2, r5
-  5999d8:	ebf75d75 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5999d8:	ebf75d75 	bl	370fb4 <memcpy@plt>
   5999dc:	eaffffba 	b	5998cc <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x134>
   5999e0:	e7d32006 	ldrb	r2, [r3, r6]
   5999e4:	e7c32004 	strb	r2, [r3, r4]
@@ -170,7 +170,7 @@
   5999fc:	0a00000c 	beq	599a34 <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x29c>
   599a00:	e1a01006 	mov	r1, r6
   599a04:	e1a02005 	mov	r2, r5
-  599a08:	ebf75d69 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  599a08:	ebf75d69 	bl	370fb4 <memcpy@plt>
   599a0c:	eaffffae 	b	5998cc <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x134>
   599a10:	e59d2004 	ldr	r2, [sp, #4]
   599a14:	e3550001 	cmp	r5, #1	; 0x1
@@ -179,7 +179,7 @@
   599a20:	0a000006 	beq	599a40 <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x2a8>
   599a24:	e1a02005 	mov	r2, r5
   599a28:	e1a01006 	mov	r1, r6
-  599a2c:	ebf75d60 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  599a2c:	ebf75d60 	bl	370fb4 <memcpy@plt>
   599a30:	eaffffca 	b	599960 <_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_+0x1c8>
   599a34:	e5d62000 	ldrb	r2, [r6]
   599a38:	e7c32004 	strb	r2, [r3, r4]

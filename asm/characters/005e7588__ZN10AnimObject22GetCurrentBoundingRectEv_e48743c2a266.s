@@ -32,7 +32,7 @@
   5e75c4:	e3a02010 	mov	r2, #16	; 0x10
   5e75c8:	e1a01000 	mov	r1, r0
   5e75cc:	e1a00005 	mov	r0, r5
-  5e75d0:	ebf62416 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  5e75d0:	ebf62416 	bl	370630 <memmove@plt>
   5e75d4:	e1a00005 	mov	r0, r5
   5e75d8:	e8bd8070 	pop	{r4, r5, r6, pc}
   5e75dc:	e585000c 	str	r0, [r5, #12]

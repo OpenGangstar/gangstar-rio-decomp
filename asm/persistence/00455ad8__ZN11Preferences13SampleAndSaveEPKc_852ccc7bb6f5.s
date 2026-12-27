@@ -342,4 +342,4 @@
   455fec:	e58d3060 	str	r3, [sp, #96]
   455ff0:	e58d3080 	str	r3, [sp, #128]
   455ff4:	eafffeca 	b	455b24 <_ZN11Preferences13SampleAndSaveEPKc+0x4c>
-  455ff8:	ebfc6a8b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  455ff8:	ebfc6a8b 	bl	370a2c <__stack_chk_fail@plt>

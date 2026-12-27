@@ -559,7 +559,7 @@
   60cb68:	ebf7e13c 	bl	405060 <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_>
   60cb6c:	e247100c 	sub	r1, r7, #12	; 0xc
   60cb70:	eaffff07 	b	60c794 <_ZN14ScriptCommands14PlayerSetLevel5setupEv+0x4a4>
-  60cb74:	ebf58fac 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  60cb74:	ebf58fac 	bl	370a2c <__stack_chk_fail@plt>
   60cb78:	008791a4 	.word	0x008791a4
   60cb7c:	00004038 	.word	0x00004038
   60cb80:	00003748 	.word	0x00003748

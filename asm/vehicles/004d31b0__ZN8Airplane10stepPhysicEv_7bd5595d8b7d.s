@@ -237,10 +237,10 @@
   4d3520:	eef67a00 	fconsts	s15, #96
   4d3524:	ee278a27 	fmuls	s16, s14, s15
   4d3528:	ee180a10 	fmrs	r0, s16
-  4d352c:	ebfa7745 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d352c:	ebfa7745 	bl	371248 <sinf@plt>
   4d3530:	ee090a10 	fmsr	s18, r0
   4d3534:	ee180a10 	fmrs	r0, s16
-  4d3538:	ebfa7655 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d3538:	ebfa7655 	bl	370e94 <cosf@plt>
   4d353c:	ee298a28 	fmuls	s16, s18, s17
   4d3540:	e5947024 	ldr	r7, [r4, #36]
   4d3544:	ed8d9a1b 	fsts	s18, [sp, #108]
@@ -269,7 +269,7 @@
   4d35a0:	e08f0000 	add	r0, pc, r0
   4d35a4:	e08f2002 	add	r2, pc, r2
   4d35a8:	e08f3003 	add	r3, pc, r3
-  4d35ac:	ebfa7773 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d35ac:	ebfa7773 	bl	371380 <__assert2@plt>
   4d35b0:	e5943024 	ldr	r3, [r4, #36]
   4d35b4:	ea00012a 	b	4d3a64 <_ZN8Airplane10stepPhysicEv+0x8b4>
   4d35b8:	3c23d70a 	.word	0x3c23d70a
@@ -466,7 +466,7 @@
   4d38b4:	eef1fa10 	fmstat
   4d38b8:	4ef07a47 	fcpysmi	s15, s14
   4d38bc:	ee170a90 	fmrs	r0, s15
-  4d38c0:	ebfa7483 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  4d38c0:	ebfa7483 	bl	370ad4 <acosf@plt>
   4d38c4:	eddd5a1e 	flds	s11, [sp, #120]
   4d38c8:	eddd7a3a 	flds	s15, [sp, #232]
   4d38cc:	ee657aa7 	fmuls	s15, s11, s15
@@ -484,7 +484,7 @@
   4d38fc:	da00009a 	ble	4d3b6c <_ZN8Airplane10stepPhysicEv+0x9bc>
   4d3900:	ee170a90 	fmrs	r0, s15
   4d3904:	eef78a00 	fconsts	s17, #112
-  4d3908:	ebfa7471 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  4d3908:	ebfa7471 	bl	370ad4 <acosf@plt>
   4d390c:	eddd7a43 	flds	s15, [sp, #268]
   4d3910:	ed1f7acc 	flds	s14, [pc, #-816]
   4d3914:	eddd6a42 	flds	s13, [sp, #264]
@@ -738,7 +738,7 @@
   4d3cf4:	e08f0000 	add	r0, pc, r0
   4d3cf8:	e08f2002 	add	r2, pc, r2
   4d3cfc:	e08f3003 	add	r3, pc, r3
-  4d3d00:	ebfa759e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3d00:	ebfa759e 	bl	371380 <__assert2@plt>
   4d3d04:	e5943024 	ldr	r3, [r4, #36]
   4d3d08:	eaffff85 	b	4d3b24 <_ZN8Airplane10stepPhysicEv+0x974>
   4d3d0c:	e59f00f8 	ldr	r0, [pc, #248]	; 4d3e0c <_ZN8Airplane10stepPhysicEv+0xc5c>
@@ -748,7 +748,7 @@
   4d3d1c:	e08f0000 	add	r0, pc, r0
   4d3d20:	e08f2002 	add	r2, pc, r2
   4d3d24:	e08f3003 	add	r3, pc, r3
-  4d3d28:	ebfa7594 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3d28:	ebfa7594 	bl	371380 <__assert2@plt>
   4d3d2c:	e5940024 	ldr	r0, [r4, #36]
   4d3d30:	eaffff63 	b	4d3ac4 <_ZN8Airplane10stepPhysicEv+0x914>
   4d3d34:	e59f00dc 	ldr	r0, [pc, #220]	; 4d3e18 <_ZN8Airplane10stepPhysicEv+0xc68>
@@ -758,7 +758,7 @@
   4d3d44:	e08f0000 	add	r0, pc, r0
   4d3d48:	e08f2002 	add	r2, pc, r2
   4d3d4c:	e08f3003 	add	r3, pc, r3
-  4d3d50:	ebfa758a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3d50:	ebfa758a 	bl	371380 <__assert2@plt>
   4d3d54:	e5943024 	ldr	r3, [r4, #36]
   4d3d58:	eaffff51 	b	4d3aa4 <_ZN8Airplane10stepPhysicEv+0x8f4>
   4d3d5c:	e59f00c0 	ldr	r0, [pc, #192]	; 4d3e24 <_ZN8Airplane10stepPhysicEv+0xc74>
@@ -768,7 +768,7 @@
   4d3d6c:	e08f0000 	add	r0, pc, r0
   4d3d70:	e08f2002 	add	r2, pc, r2
   4d3d74:	e08f3003 	add	r3, pc, r3
-  4d3d78:	ebfa7580 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3d78:	ebfa7580 	bl	371380 <__assert2@plt>
   4d3d7c:	e5943024 	ldr	r3, [r4, #36]
   4d3d80:	eafffd13 	b	4d31d4 <_ZN8Airplane10stepPhysicEv+0x24>
   4d3d84:	e59f00a4 	ldr	r0, [pc, #164]	; 4d3e30 <_ZN8Airplane10stepPhysicEv+0xc80>
@@ -778,7 +778,7 @@
   4d3d94:	e08f0000 	add	r0, pc, r0
   4d3d98:	e08f2002 	add	r2, pc, r2
   4d3d9c:	e08f3003 	add	r3, pc, r3
-  4d3da0:	ebfa7576 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3da0:	ebfa7576 	bl	371380 <__assert2@plt>
   4d3da4:	e5947024 	ldr	r7, [r4, #36]
   4d3da8:	eafffdeb 	b	4d355c <_ZN8Airplane10stepPhysicEv+0x3ac>
   4d3dac:	e59f0088 	ldr	r0, [pc, #136]	; 4d3e3c <_ZN8Airplane10stepPhysicEv+0xc8c>
@@ -788,7 +788,7 @@
   4d3dbc:	e08f0000 	add	r0, pc, r0
   4d3dc0:	e08f2002 	add	r2, pc, r2
   4d3dc4:	e08f3003 	add	r3, pc, r3
-  4d3dc8:	ebfa756c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d3dc8:	ebfa756c 	bl	371380 <__assert2@plt>
   4d3dcc:	e5948024 	ldr	r8, [r4, #36]
   4d3dd0:	eaffff11 	b	4d3a1c <_ZN8Airplane10stepPhysicEv+0x86c>
   4d3dd4:	eddf7a04 	flds	s15, [pc, #16]

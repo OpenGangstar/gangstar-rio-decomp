@@ -372,7 +372,7 @@
   39e68c:	0afffebd 	beq	39e188 <_Z6NewAppiPPc+0x88>
   39e690:	e1a00008 	mov	r0, r8
   39e694:	e2855001 	add	r5, r5, #1	; 0x1
-  39e698:	ebff483e 	bl	370798 <_ZN3glf11GlobalsBaseD1Ev-0xdb0>
+  39e698:	ebff483e 	bl	370798 <atoi@plt>
   39e69c:	e59f3114 	ldr	r3, [pc, #276]	; 39e7b8 <_Z6NewAppiPPc+0x6b8>
   39e6a0:	e7973003 	ldr	r3, [r7, r3]
   39e6a4:	e5830000 	str	r0, [r3]
@@ -392,7 +392,7 @@
   39e6dc:	0afffea9 	beq	39e188 <_Z6NewAppiPPc+0x88>
   39e6e0:	e1a00008 	mov	r0, r8
   39e6e4:	e2855001 	add	r5, r5, #1	; 0x1
-  39e6e8:	ebff482a 	bl	370798 <_ZN3glf11GlobalsBaseD1Ev-0xdb0>
+  39e6e8:	ebff482a 	bl	370798 <atoi@plt>
   39e6ec:	e59f30c8 	ldr	r3, [pc, #200]	; 39e7bc <_Z6NewAppiPPc+0x6bc>
   39e6f0:	e7973003 	ldr	r3, [r7, r3]
   39e6f4:	e5830000 	str	r0, [r3]

@@ -200,7 +200,7 @@
   50eb9c:	ebf9f5f7 	bl	38c380 <_Z10CustomFreePvi>
   50eba0:	e59d3000 	ldr	r3, [sp]
   50eba4:	eaffffb5 	b	50ea80 <_ZN13LightZoneInfo11deserializeESbIcSt11char_traitsIcE13GameAllocatorIcEE+0x1c0>
-  50eba8:	ebf9879f 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  50eba8:	ebf9879f 	bl	370a2c <__stack_chk_fail@plt>
   50ebac:	e2880008 	add	r0, r8, #8	; 0x8
   50ebb0:	e3e01000 	mvn	r1, #0	; 0x0
   50ebb4:	eb1dd4c9 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

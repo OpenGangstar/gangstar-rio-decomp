@@ -94,7 +94,7 @@
   625efc:	e08f0000 	add	r0, pc, r0
   625f00:	e08f2002 	add	r2, pc, r2
   625f04:	e08f3003 	add	r3, pc, r3
-  625f08:	ebf52d1c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  625f08:	ebf52d1c 	bl	371380 <__assert2@plt>
   625f0c:	e5943024 	ldr	r3, [r4, #36]
   625f10:	eaffffc0 	b	625e18 <_ZN7Vehicle7OnSpawnEv+0x50>
   625f14:	00703e98 	.word	0x00703e98

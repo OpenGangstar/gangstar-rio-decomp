@@ -117,7 +117,7 @@
   4334e0:	e08f0000 	add	r0, pc, r0
   4334e4:	e08f2002 	add	r2, pc, r2
   4334e8:	e08f3003 	add	r3, pc, r3
-  4334ec:	ebfcf7a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4334ec:	ebfcf7a3 	bl	371380 <__assert2@plt>
   4334f0:	e5945050 	ldr	r5, [r4, #80]
   4334f4:	e5950004 	ldr	r0, [r5, #4]
   4334f8:	e3500000 	cmp	r0, #0	; 0x0
@@ -129,7 +129,7 @@
   433510:	e08f0000 	add	r0, pc, r0
   433514:	e08f2002 	add	r2, pc, r2
   433518:	e08f3003 	add	r3, pc, r3
-  43351c:	ebfcf797 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  43351c:	ebfcf797 	bl	371380 <__assert2@plt>
   433520:	e3a02000 	mov	r2, #0	; 0x0
   433524:	e5950004 	ldr	r0, [r5, #4]
   433528:	e3a01003 	mov	r1, #3	; 0x3
@@ -146,7 +146,7 @@
   433554:	e08f0000 	add	r0, pc, r0
   433558:	e08f2002 	add	r2, pc, r2
   43355c:	e08f3003 	add	r3, pc, r3
-  433560:	ebfcf786 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433560:	ebfcf786 	bl	371380 <__assert2@plt>
   433564:	e5945050 	ldr	r5, [r4, #80]
   433568:	e5950004 	ldr	r0, [r5, #4]
   43356c:	e3500000 	cmp	r0, #0	; 0x0
@@ -158,7 +158,7 @@
   433584:	e08f0000 	add	r0, pc, r0
   433588:	e08f2002 	add	r2, pc, r2
   43358c:	e08f3003 	add	r3, pc, r3
-  433590:	ebfcf77a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433590:	ebfcf77a 	bl	371380 <__assert2@plt>
   433594:	e5950004 	ldr	r0, [r5, #4]
   433598:	eaffffb8 	b	433480 <_ZN3MapC2Ev+0x130>
   43359c:	e1a00005 	mov	r0, r5

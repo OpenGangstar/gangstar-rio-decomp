@@ -91,7 +91,7 @@
   4f0dac:	e08f0000 	add	r0, pc, r0
   4f0db0:	e08f2002 	add	r2, pc, r2
   4f0db4:	e08f3003 	add	r3, pc, r3
-  4f0db8:	ebfa0170 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f0db8:	ebfa0170 	bl	371380 <__assert2@plt>
   4f0dbc:	e5943024 	ldr	r3, [r4, #36]
   4f0dc0:	eaffffe1 	b	4f0d4c <_ZN7Jetpack16togglePickupModeEb+0xc8>
   4f0dc4:	447a0000 	.word	0x447a0000

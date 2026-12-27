@@ -112,7 +112,7 @@
   503f78:	ee688aa7 	fmuls	s17, s17, s15
   503f7c:	eaffffc8 	b	503ea4 <_ZN13CameraManager5debugEPN6glitch5video12IVideoDriverE+0xa8>
   503f80:	ee170a90 	fmrs	r0, s15
-  503f84:	ebf9b227 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  503f84:	ebf9b227 	bl	370828 <sqrtf@plt>
   503f88:	eef77a00 	fconsts	s15, #112
   503f8c:	ee070a10 	fmsr	s14, r0
   503f90:	eec77a87 	fdivs	s15, s15, s14

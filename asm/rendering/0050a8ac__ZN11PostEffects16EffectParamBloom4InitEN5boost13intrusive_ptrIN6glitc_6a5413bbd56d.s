@@ -129,7 +129,7 @@
   50aa6c:	e08f0000 	add	r0, pc, r0
   50aa70:	e08f2002 	add	r2, pc, r2
   50aa74:	e08f3003 	add	r3, pc, r3
-  50aa78:	ebf99a40 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50aa78:	ebf99a40 	bl	371380 <__assert2@plt>
   50aa7c:	e5945004 	ldr	r5, [r4, #4]
   50aa80:	e5950004 	ldr	r0, [r5, #4]
   50aa84:	e3500000 	cmp	r0, #0	; 0x0
@@ -141,7 +141,7 @@
   50aa9c:	e08f0000 	add	r0, pc, r0
   50aaa0:	e08f2002 	add	r2, pc, r2
   50aaa4:	e08f3003 	add	r3, pc, r3
-  50aaa8:	ebf99a34 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50aaa8:	ebf99a34 	bl	371380 <__assert2@plt>
   50aaac:	e5950004 	ldr	r0, [r5, #4]
   50aab0:	eaffff9f 	b	50a934 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x88>
   50aab4:	e59f013c 	ldr	r0, [pc, #316]	; 50abf8 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x34c>
@@ -151,7 +151,7 @@
   50aac4:	e08f0000 	add	r0, pc, r0
   50aac8:	e08f2002 	add	r2, pc, r2
   50aacc:	e08f3003 	add	r3, pc, r3
-  50aad0:	ebf99a2a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50aad0:	ebf99a2a 	bl	371380 <__assert2@plt>
   50aad4:	e5945004 	ldr	r5, [r4, #4]
   50aad8:	e5950004 	ldr	r0, [r5, #4]
   50aadc:	e3500000 	cmp	r0, #0	; 0x0
@@ -163,7 +163,7 @@
   50aaf4:	e08f0000 	add	r0, pc, r0
   50aaf8:	e08f2002 	add	r2, pc, r2
   50aafc:	e08f3003 	add	r3, pc, r3
-  50ab00:	ebf99a1e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ab00:	ebf99a1e 	bl	371380 <__assert2@plt>
   50ab04:	e5950004 	ldr	r0, [r5, #4]
   50ab08:	eaffff98 	b	50a970 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0xc4>
   50ab0c:	e59f00fc 	ldr	r0, [pc, #252]	; 50ac10 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x364>
@@ -173,7 +173,7 @@
   50ab1c:	e08f0000 	add	r0, pc, r0
   50ab20:	e08f2002 	add	r2, pc, r2
   50ab24:	e08f3003 	add	r3, pc, r3
-  50ab28:	ebf99a14 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ab28:	ebf99a14 	bl	371380 <__assert2@plt>
   50ab2c:	e5945004 	ldr	r5, [r4, #4]
   50ab30:	e5950004 	ldr	r0, [r5, #4]
   50ab34:	e3500000 	cmp	r0, #0	; 0x0
@@ -185,7 +185,7 @@
   50ab4c:	e08f0000 	add	r0, pc, r0
   50ab50:	e08f2002 	add	r2, pc, r2
   50ab54:	e08f3003 	add	r3, pc, r3
-  50ab58:	ebf99a08 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ab58:	ebf99a08 	bl	371380 <__assert2@plt>
   50ab5c:	e5950004 	ldr	r0, [r5, #4]
   50ab60:	eaffff93 	b	50a9b4 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x108>
   50ab64:	e59f00bc 	ldr	r0, [pc, #188]	; 50ac28 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x37c>
@@ -195,7 +195,7 @@
   50ab74:	e08f0000 	add	r0, pc, r0
   50ab78:	e08f2002 	add	r2, pc, r2
   50ab7c:	e08f3003 	add	r3, pc, r3
-  50ab80:	ebf999fe 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ab80:	ebf999fe 	bl	371380 <__assert2@plt>
   50ab84:	e5945004 	ldr	r5, [r4, #4]
   50ab88:	e5950004 	ldr	r0, [r5, #4]
   50ab8c:	e3500000 	cmp	r0, #0	; 0x0
@@ -207,7 +207,7 @@
   50aba4:	e08f0000 	add	r0, pc, r0
   50aba8:	e08f2002 	add	r2, pc, r2
   50abac:	e08f3003 	add	r3, pc, r3
-  50abb0:	ebf999f2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50abb0:	ebf999f2 	bl	371380 <__assert2@plt>
   50abb4:	e5950004 	ldr	r0, [r5, #4]
   50abb8:	eaffff8c 	b	50a9f0 <_ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE+0x144>
   50abbc:	3d4ccccd 	.word	0x3d4ccccd

@@ -32,7 +32,7 @@
   5b29c0:	03e01000 	mvneq	r1, #0	; 0x0
   5b29c4:	0a000002 	beq	5b29d4 <_Z8ToStringIiESbIcSt11char_traitsIcE13GameAllocatorIcEERKT_+0x50>
   5b29c8:	e1a00006 	mov	r0, r6
-  5b29cc:	ebf6f6e4 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5b29cc:	ebf6f6e4 	bl	370564 <strlen@plt>
   5b29d0:	e0861000 	add	r1, r6, r0
   5b29d4:	e28d20c4 	add	r2, sp, #196	; 0xc4
   5b29d8:	e1a00006 	mov	r0, r6

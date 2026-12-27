@@ -91,7 +91,7 @@
   41fae0:	e08f0000 	add	r0, pc, r0
   41fae4:	e08f2002 	add	r2, pc, r2
   41fae8:	e08f3003 	add	r3, pc, r3
-  41faec:	ebfd4623 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  41faec:	ebfd4623 	bl	371380 <__assert2@plt>
   41faf0:	e5940004 	ldr	r0, [r4, #4]
   41faf4:	eaffffda 	b	41fa64 <_ZN11Application27setDefaultMaterialTechniqueEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEESs+0xac>
   41faf8:	e59f0030 	ldr	r0, [pc, #48]	; 41fb30 <_ZN11Application27setDefaultMaterialTechniqueEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEESs+0x178>
@@ -101,7 +101,7 @@
   41fb08:	e08f0000 	add	r0, pc, r0
   41fb0c:	e08f2002 	add	r2, pc, r2
   41fb10:	e08f3003 	add	r3, pc, r3
-  41fb14:	ebfd4619 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  41fb14:	ebfd4619 	bl	371380 <__assert2@plt>
   41fb18:	e5941000 	ldr	r1, [r4]
   41fb1c:	eaffffac 	b	41f9d4 <_ZN11Application27setDefaultMaterialTechniqueEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEESs+0x1c>
   41fb20:	009a5470 	.word	0x009a5470

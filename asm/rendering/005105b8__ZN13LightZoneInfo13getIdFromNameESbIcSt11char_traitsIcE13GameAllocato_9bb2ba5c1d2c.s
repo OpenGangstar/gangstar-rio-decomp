@@ -36,7 +36,7 @@
   510604:	e1550006 	cmp	r5, r6
   510608:	31a02005 	movcc	r2, r5
   51060c:	21a02006 	movcs	r2, r6
-  510610:	ebf981bf 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  510610:	ebf981bf 	bl	370d14 <memcmp@plt>
   510614:	e3500000 	cmp	r0, #0	; 0x0
   510618:	1afffff0 	bne	5105e0 <_ZN13LightZoneInfo13getIdFromNameESbIcSt11char_traitsIcE13GameAllocatorIcEE+0x28>
   51061c:	e1560005 	cmp	r6, r5

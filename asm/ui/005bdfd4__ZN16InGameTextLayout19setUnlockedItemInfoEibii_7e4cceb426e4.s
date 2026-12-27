@@ -176,7 +176,7 @@
   5be250:	e3a01000 	mov	r1, #0	; 0x0
   5be254:	ebf73849 	bl	38c380 <_Z10CustomFreePvi>
   5be258:	eaffffdf 	b	5be1dc <_ZN16InGameTextLayout19setUnlockedItemInfoEibii+0x208>
-  5be25c:	ebf6c9f2 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5be25c:	ebf6c9f2 	bl	370a2c <__stack_chk_fail@plt>
   5be260:	e2860008 	add	r0, r6, #8	; 0x8
   5be264:	e3e01000 	mvn	r1, #0	; 0x0
   5be268:	eb1b171c 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

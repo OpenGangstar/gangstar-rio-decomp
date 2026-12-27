@@ -121,7 +121,7 @@
   59e3dc:	e1570004 	cmp	r7, r4
   59e3e0:	0a000004 	beq	59e3f8 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x1bc>
   59e3e4:	e0d700d1 	ldrsb	r0, [r7], #1
-  59e3e8:	ebf749e9 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  59e3e8:	ebf749e9 	bl	370b94 <tolower@plt>
   59e3ec:	e1570004 	cmp	r7, r4
   59e3f0:	e4c90001 	strb	r0, [r9], #1
   59e3f4:	1afffffa 	bne	59e3e4 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x1a8>
@@ -188,7 +188,7 @@
   59e4e8:	e1570004 	cmp	r7, r4
   59e4ec:	0a000005 	beq	59e508 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x2cc>
   59e4f0:	e0d700d1 	ldrsb	r0, [r7], #1
-  59e4f4:	ebf749a6 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  59e4f4:	ebf749a6 	bl	370b94 <tolower@plt>
   59e4f8:	e1570004 	cmp	r7, r4
   59e4fc:	e4c80001 	strb	r0, [r8], #1
   59e500:	1afffffa 	bne	59e4f0 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x2b4>
@@ -227,13 +227,13 @@
   59e584:	eb11e5e2 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   59e588:	e2504000 	subs	r4, r0, #0	; 0x0
   59e58c:	0affff3f 	beq	59e290 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x54>
-  59e590:	ebf747f3 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  59e590:	ebf747f3 	bl	370564 <strlen@plt>
   59e594:	e0841000 	add	r1, r4, r0
   59e598:	eaffff3e 	b	59e298 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x5c>
   59e59c:	eb11e5dc 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   59e5a0:	e2504000 	subs	r4, r0, #0	; 0x0
   59e5a4:	0affff4a 	beq	59e2d4 <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0x98>
-  59e5a8:	ebf747ed 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  59e5a8:	ebf747ed 	bl	370564 <strlen@plt>
   59e5ac:	e0841000 	add	r1, r4, r0
   59e5b0:	eaffff49 	b	59e2dc <_Z15NativeGetStringRKN7gameswf12FunctionCallE+0xa0>
   59e5b4:	e5934000 	ldr	r4, [r3]

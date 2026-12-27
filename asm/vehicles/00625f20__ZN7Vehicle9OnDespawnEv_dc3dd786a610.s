@@ -117,7 +117,7 @@
   6260b0:	e08f0000 	add	r0, pc, r0
   6260b4:	e08f2002 	add	r2, pc, r2
   6260b8:	e08f3003 	add	r3, pc, r3
-  6260bc:	ebf52caf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  6260bc:	ebf52caf 	bl	371380 <__assert2@plt>
   6260c0:	e5943024 	ldr	r3, [r4, #36]
   6260c4:	eaffffea 	b	626074 <_ZN7Vehicle9OnDespawnEv+0x154>
   6260c8:	00703ce4 	.word	0x00703ce4

@@ -271,7 +271,7 @@
   57aad8:	007af290 	.word	0x007af290
   57aadc:	00000000 	.word	0x00000000
   57aae0:	ee170a90 	fmrs	r0, s15
-  57aae4:	ebf7d74f 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  57aae4:	ebf7d74f 	bl	370828 <sqrtf@plt>
   57aae8:	eef77a00 	fconsts	s15, #112
   57aaec:	ee070a10 	fmsr	s14, r0
   57aaf0:	eec77a87 	fdivs	s15, s15, s14
@@ -281,7 +281,7 @@
   57ab00:	ee688aa7 	fmuls	s17, s17, s15
   57ab04:	eaffff17 	b	57a768 <_ZN9Character17calculateRotationEff+0x88>
   57ab08:	ee170a90 	fmrs	r0, s15
-  57ab0c:	ebf7d745 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  57ab0c:	ebf7d745 	bl	370828 <sqrtf@plt>
   57ab10:	ed9d6a01 	flds	s12, [sp, #4]
   57ab14:	eddd6a02 	flds	s13, [sp, #8]
   57ab18:	ed9d7a03 	flds	s14, [sp, #12]
@@ -295,6 +295,6 @@
   57ab38:	e08f0000 	add	r0, pc, r0
   57ab3c:	e08f2002 	add	r2, pc, r2
   57ab40:	e08f3003 	add	r3, pc, r3
-  57ab44:	ebf7da0d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  57ab44:	ebf7da0d 	bl	371380 <__assert2@plt>
   57ab48:	e5953024 	ldr	r3, [r5, #36]
   57ab4c:	eaffffb6 	b	57aa2c <_ZN9Character17calculateRotationEff+0x34c>

@@ -615,7 +615,7 @@
   4fdeb0:	e3a010a6 	mov	r1, #166	; 0xa6
   4fdeb4:	e59d2018 	ldr	r2, [sp, #24]
   4fdeb8:	e59d0014 	ldr	r0, [sp, #20]
-  4fdebc:	ebf9cd2f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fdebc:	ebf9cd2f 	bl	371380 <__assert2@plt>
   4fdec0:	e5983008 	ldr	r3, [r8, #8]
   4fdec4:	eaffffb1 	b	4fdd90 <_ZN12ExplosiveCar4LoadERKN7Structs12ExplosiveCarE+0x838>
   4fdec8:	e59431c0 	ldr	r3, [r4, #448]
@@ -712,7 +712,7 @@
   4fe034:	e3a010a6 	mov	r1, #166	; 0xa6
   4fe038:	e59d2018 	ldr	r2, [sp, #24]
   4fe03c:	e59d0014 	ldr	r0, [sp, #20]
-  4fe040:	ebf9ccce 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fe040:	ebf9ccce 	bl	371380 <__assert2@plt>
   4fe044:	e5983008 	ldr	r3, [r8, #8]
   4fe048:	eaffffb1 	b	4fdf14 <_ZN12ExplosiveCar4LoadERKN7Structs12ExplosiveCarE+0x9bc>
   4fe04c:	e5943100 	ldr	r3, [r4, #256]
@@ -734,7 +734,7 @@
   4fe08c:	e08f0000 	add	r0, pc, r0
   4fe090:	e08f2002 	add	r2, pc, r2
   4fe094:	e08f3003 	add	r3, pc, r3
-  4fe098:	ebf9ccb8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fe098:	ebf9ccb8 	bl	371380 <__assert2@plt>
   4fe09c:	e5941024 	ldr	r1, [r4, #36]
   4fe0a0:	eafffe95 	b	4fdafc <_ZN12ExplosiveCar4LoadERKN7Structs12ExplosiveCarE+0x5a4>
   4fe0a4:	e1a0b10b 	lsl	fp, fp, #2

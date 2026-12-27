@@ -83,7 +83,7 @@
   5b1800:	e59f0014 	ldr	r0, [pc, #20]	; 5b181c <_Z20NativeOnPromptAnswerRKN7gameswf12FunctionCallE+0x124>
   5b1804:	e08f0000 	add	r0, pc, r0
   5b1808:	e8bd4070 	pop	{r4, r5, r6, lr}
-  5b180c:	eaf6fbed 	b	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5b180c:	eaf6fbed 	b	3707c8 <puts@plt>
   5b1810:	008d3d9c 	.word	0x008d3d9c
   5b1814:	00003b8c 	.word	0x00003b8c
   5b1818:	000047e0 	.word	0x000047e0

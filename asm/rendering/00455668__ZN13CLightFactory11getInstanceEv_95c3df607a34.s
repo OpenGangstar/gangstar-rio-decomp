@@ -26,7 +26,7 @@
   45568c:	e7940005 	ldr	r0, [r4, r5]
   455690:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   455694:	e1a00006 	mov	r0, r6
-  455698:	ebfc6e06 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  455698:	ebfc6e06 	bl	370eb8 <__cxa_guard_acquire@plt>
   45569c:	e3500000 	cmp	r0, #0	; 0x0
   4556a0:	0afffff8 	beq	455688 <_ZN13CLightFactory11getInstanceEv+0x20>
   4556a4:	e59f503c 	ldr	r5, [pc, #60]	; 4556e8 <_ZN13CLightFactory11getInstanceEv+0x80>
@@ -35,13 +35,13 @@
   4556b0:	e1a00007 	mov	r0, r7
   4556b4:	eb005c4e 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   4556b8:	e1a00006 	mov	r0, r6
-  4556bc:	ebfc6eab 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4556bc:	ebfc6eab 	bl	371170 <__cxa_guard_release@plt>
   4556c0:	e59f3024 	ldr	r3, [pc, #36]	; 4556ec <_ZN13CLightFactory11getInstanceEv+0x84>
   4556c4:	e1a00007 	mov	r0, r7
   4556c8:	e7941003 	ldr	r1, [r4, r3]
   4556cc:	e59f301c 	ldr	r3, [pc, #28]	; 4556f0 <_ZN13CLightFactory11getInstanceEv+0x88>
   4556d0:	e7942003 	ldr	r2, [r4, r3]
-  4556d4:	ebfc6cd1 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4556d4:	ebfc6cd1 	bl	370a20 <__aeabi_atexit@plt>
   4556d8:	e7940005 	ldr	r0, [r4, r5]
   4556dc:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   4556e0:	00a2fe30 	.word	0x00a2fe30

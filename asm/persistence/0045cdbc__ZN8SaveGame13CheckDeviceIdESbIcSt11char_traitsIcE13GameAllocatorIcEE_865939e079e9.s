@@ -23,7 +23,7 @@
   45cdd4:	03e01000 	mvneq	r1, #0	; 0x0
   45cdd8:	0a000002 	beq	45cde8 <_ZN8SaveGame13CheckDeviceIdESbIcSt11char_traitsIcE13GameAllocatorIcEE+0x2c>
   45cddc:	e1a00004 	mov	r0, r4
-  45cde0:	ebfc4ddf 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  45cde0:	ebfc4ddf 	bl	370564 <strlen@plt>
   45cde4:	e0841000 	add	r1, r4, r0
   45cde8:	e28d201c 	add	r2, sp, #28	; 0x1c
   45cdec:	e1a00004 	mov	r0, r4

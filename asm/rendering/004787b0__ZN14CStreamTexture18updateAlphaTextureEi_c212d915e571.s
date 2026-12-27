@@ -49,7 +49,7 @@
   478830:	e08f0000 	add	r0, pc, r0
   478834:	e08f2002 	add	r2, pc, r2
   478838:	e08f3003 	add	r3, pc, r3
-  47883c:	ebfbe2cf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47883c:	ebfbe2cf 	bl	371380 <__assert2@plt>
   478840:	e594509c 	ldr	r5, [r4, #156]
   478844:	eaffffe7 	b	4787e8 <_ZN14CStreamTexture18updateAlphaTextureEi+0x38>
   478848:	008b1564 	.word	0x008b1564

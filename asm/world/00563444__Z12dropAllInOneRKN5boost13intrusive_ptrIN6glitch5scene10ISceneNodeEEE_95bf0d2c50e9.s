@@ -89,7 +89,7 @@
   563564:	e1a0e00f 	mov	lr, pc
   563568:	e593f038 	ldr	pc, [r3, #56]
   56356c:	e1a0100a 	mov	r1, sl
-  563570:	ebf83761 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  563570:	ebf83761 	bl	3712fc <strstr@plt>
   563574:	e3500000 	cmp	r0, #0	; 0x0
   563578:	0a000008 	beq	5635a0 <_Z12dropAllInOneRKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0x15c>
   56357c:	e1a00004 	mov	r0, r4
@@ -110,7 +110,7 @@
   5635b8:	e3a010a6 	mov	r1, #166	; 0xa6
   5635bc:	e08f2002 	add	r2, pc, r2
   5635c0:	e08f3003 	add	r3, pc, r3
-  5635c4:	ebf8376d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5635c4:	ebf8376d 	bl	371380 <__assert2@plt>
   5635c8:	e5973000 	ldr	r3, [r7]
   5635cc:	eaffffb3 	b	5634a0 <_Z12dropAllInOneRKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0x5c>
   5635d0:	e3a08000 	mov	r8, #0	; 0x0
@@ -131,7 +131,7 @@
   56360c:	e3a010a6 	mov	r1, #166	; 0xa6
   563610:	e59d2008 	ldr	r2, [sp, #8]
   563614:	e59d300c 	ldr	r3, [sp, #12]
-  563618:	ebf83758 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  563618:	ebf83758 	bl	371380 <__assert2@plt>
   56361c:	e595800c 	ldr	r8, [r5, #12]
   563620:	eaffffb2 	b	5634f0 <_Z12dropAllInOneRKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE+0xac>
   563624:	007c6920 	.word	0x007c6920

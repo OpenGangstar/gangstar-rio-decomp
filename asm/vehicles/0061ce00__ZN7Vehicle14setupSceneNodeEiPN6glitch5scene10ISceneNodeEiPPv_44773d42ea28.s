@@ -489,7 +489,7 @@
   61d560:	e08f0000 	add	r0, pc, r0
   61d564:	e08f2002 	add	r2, pc, r2
   61d568:	e08f3003 	add	r3, pc, r3
-  61d56c:	ebf54f83 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d56c:	ebf54f83 	bl	371380 <__assert2@plt>
   61d570:	eaffff5d 	b	61d2ec <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x4ec>
   61d574:	e1a00007 	mov	r0, r7
   61d578:	e7953008 	ldr	r3, [r5, r8]
@@ -522,7 +522,7 @@
   61d5e4:	e3a010a6 	mov	r1, #166	; 0xa6
   61d5e8:	e59d000c 	ldr	r0, [sp, #12]
   61d5ec:	e59d2010 	ldr	r2, [sp, #16]
-  61d5f0:	ebf54f62 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d5f0:	ebf54f62 	bl	371380 <__assert2@plt>
   61d5f4:	e5993000 	ldr	r3, [r9]
   61d5f8:	eafffeac 	b	61d0b0 <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x2b0>
   61d5fc:	e59dc01c 	ldr	ip, [sp, #28]
@@ -531,7 +531,7 @@
   61d608:	e59d0018 	ldr	r0, [sp, #24]
   61d60c:	e08f200c 	add	r2, pc, ip
   61d610:	e08f3003 	add	r3, pc, r3
-  61d614:	ebf54f59 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d614:	ebf54f59 	bl	371380 <__assert2@plt>
   61d618:	e59d3054 	ldr	r3, [sp, #84]
   61d61c:	eafffe9b 	b	61d090 <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x290>
   61d620:	e59f0108 	ldr	r0, [pc, #264]	; 61d730 <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x930>
@@ -541,7 +541,7 @@
   61d630:	e08f0000 	add	r0, pc, r0
   61d634:	e08f2002 	add	r2, pc, r2
   61d638:	e08f3003 	add	r3, pc, r3
-  61d63c:	ebf54f4f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d63c:	ebf54f4f 	bl	371380 <__assert2@plt>
   61d640:	e5998000 	ldr	r8, [r9]
   61d644:	eafffe8c 	b	61d07c <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x27c>
   61d648:	e59f00ec 	ldr	r0, [pc, #236]	; 61d73c <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x93c>
@@ -551,7 +551,7 @@
   61d658:	e08f0000 	add	r0, pc, r0
   61d65c:	e08f2002 	add	r2, pc, r2
   61d660:	e08f3003 	add	r3, pc, r3
-  61d664:	ebf54f45 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d664:	ebf54f45 	bl	371380 <__assert2@plt>
   61d668:	e59d3054 	ldr	r3, [sp, #84]
   61d66c:	eafffe7a 	b	61d05c <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x25c>
   61d670:	e59f00d0 	ldr	r0, [pc, #208]	; 61d748 <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x948>
@@ -561,7 +561,7 @@
   61d680:	e08f0000 	add	r0, pc, r0
   61d684:	e08f2002 	add	r2, pc, r2
   61d688:	e08f3003 	add	r3, pc, r3
-  61d68c:	ebf54f3b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d68c:	ebf54f3b 	bl	371380 <__assert2@plt>
   61d690:	e5983000 	ldr	r3, [r8]
   61d694:	eafffe68 	b	61d03c <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x23c>
   61d698:	e59f00b4 	ldr	r0, [pc, #180]	; 61d754 <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x954>
@@ -571,7 +571,7 @@
   61d6a8:	e08f0000 	add	r0, pc, r0
   61d6ac:	e08f2002 	add	r2, pc, r2
   61d6b0:	e08f3003 	add	r3, pc, r3
-  61d6b4:	ebf54f31 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61d6b4:	ebf54f31 	bl	371380 <__assert2@plt>
   61d6b8:	e59d3054 	ldr	r3, [sp, #84]
   61d6bc:	eafffe56 	b	61d01c <_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv+0x21c>
   61d6c0:	e1a00006 	mov	r0, r6

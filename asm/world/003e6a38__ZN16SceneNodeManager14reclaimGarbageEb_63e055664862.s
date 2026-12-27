@@ -233,14 +233,14 @@
   3e6d98:	e3a010a6 	mov	r1, #166	; 0xa6
   3e6d9c:	e59d0010 	ldr	r0, [sp, #16]
   3e6da0:	e59d2000 	ldr	r2, [sp]
-  3e6da4:	ebfe2975 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e6da4:	ebfe2975 	bl	371380 <__assert2@plt>
   3e6da8:	e5943004 	ldr	r3, [r4, #4]
   3e6dac:	eaffff76 	b	3e6b8c <_ZN16SceneNodeManager14reclaimGarbageEb+0x154>
   3e6db0:	e59d301c 	ldr	r3, [sp, #28]
   3e6db4:	e3a010a6 	mov	r1, #166	; 0xa6
   3e6db8:	e59d0014 	ldr	r0, [sp, #20]
   3e6dbc:	e59d2018 	ldr	r2, [sp, #24]
-  3e6dc0:	ebfe296e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e6dc0:	ebfe296e 	bl	371380 <__assert2@plt>
   3e6dc4:	e5963004 	ldr	r3, [r6, #4]
   3e6dc8:	eaffffa8 	b	3e6c70 <_ZN16SceneNodeManager14reclaimGarbageEb+0x238>
   3e6dcc:	00ab77c0 	.word	0x00ab77c0

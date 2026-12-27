@@ -55,6 +55,6 @@
   5bda30:	1a000001 	bne	5bda3c <_ZN16InGameTextLayout15setRacePositionEPKc+0xa4>
   5bda34:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5bda38:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  5bda3c:	ebf6cbfa 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bda3c:	ebf6cbfa 	bl	370a2c <__stack_chk_fail@plt>
   5bda40:	008cbb3c 	.word	0x008cbb3c
   5bda44:	00793f44 	.word	0x00793f44

@@ -611,13 +611,13 @@
   5a12e4:	e08f1001 	add	r1, pc, r1
   5a12e8:	e590a004 	ldr	sl, [r0, #4]
   5a12ec:	e1a0000a 	mov	r0, sl
-  5a12f0:	ebf73dd0 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5a12f0:	ebf73dd0 	bl	370a38 <strcmp@plt>
   5a12f4:	e1500008 	cmp	r0, r8
   5a12f8:	0a00039b 	beq	5a216c <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x17d0>
   5a12fc:	e51f190c 	ldr	r1, [pc, #-2316]	; 5a09f8 <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x5c>
   5a1300:	e1a0000a 	mov	r0, sl
   5a1304:	e08f1001 	add	r1, pc, r1
-  5a1308:	ebf73dca 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5a1308:	ebf73dca 	bl	370a38 <strcmp@plt>
   5a130c:	e1500008 	cmp	r0, r8
   5a1310:	0a000395 	beq	5a216c <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x17d0>
   5a1314:	e59d35e4 	ldr	r3, [sp, #1508]
@@ -756,7 +756,7 @@
   5a1528:	e59d95e8 	ldr	r9, [sp, #1512]
   5a152c:	e28aa008 	add	sl, sl, #8	; 0x8
   5a1530:	e1a00009 	mov	r0, r9
-  5a1534:	ebf73c0a 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a1534:	ebf73c0a 	bl	370564 <strlen@plt>
   5a1538:	e1a01009 	mov	r1, r9
   5a153c:	e1a02000 	mov	r2, r0
   5a1540:	e1a0000a 	mov	r0, sl
@@ -1348,13 +1348,13 @@
   5a1e68:	e08f1001 	add	r1, pc, r1
   5a1e6c:	e590a004 	ldr	sl, [r0, #4]
   5a1e70:	e1a0000a 	mov	r0, sl
-  5a1e74:	ebf73aef 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5a1e74:	ebf73aef 	bl	370a38 <strcmp@plt>
   5a1e78:	e1500008 	cmp	r0, r8
   5a1e7c:	0a0000be 	beq	5a217c <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x17e0>
   5a1e80:	e59f15b4 	ldr	r1, [pc, #1460]	; 5a243c <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x1aa0>
   5a1e84:	e1a0000a 	mov	r0, sl
   5a1e88:	e08f1001 	add	r1, pc, r1
-  5a1e8c:	ebf73ae9 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5a1e8c:	ebf73ae9 	bl	370a38 <strcmp@plt>
   5a1e90:	e1500008 	cmp	r0, r8
   5a1e94:	0a0000b8 	beq	5a217c <_Z19NativeResetGameInfoRKN7gameswf12FunctionCallE+0x17e0>
   5a1e98:	e59d35e0 	ldr	r3, [sp, #1504]
@@ -1490,7 +1490,7 @@
   5a20a0:	e28aa008 	add	sl, sl, #8	; 0x8
   5a20a4:	e2868048 	add	r8, r6, #72	; 0x48
   5a20a8:	e1a00009 	mov	r0, r9
-  5a20ac:	ebf7392c 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a20ac:	ebf7392c 	bl	370564 <strlen@plt>
   5a20b0:	e1a01009 	mov	r1, r9
   5a20b4:	e1a02000 	mov	r2, r0
   5a20b8:	e1a0000a 	mov	r0, sl

@@ -25,10 +25,10 @@
   577d40:	e1a04000 	mov	r4, r0
   577d44:	ee278ac9 	fnmuls	s16, s15, s18
   577d48:	ee180a10 	fmrs	r0, s16
-  577d4c:	ebf7e53d 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  577d4c:	ebf7e53d 	bl	371248 <sinf@plt>
   577d50:	ee090a90 	fmsr	s19, r0
   577d54:	ee180a10 	fmrs	r0, s16
-  577d58:	ebf7e44d 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  577d58:	ebf7e44d 	bl	370e94 <cosf@plt>
   577d5c:	e2843d26 	add	r3, r4, #2432	; 0x980
   577d60:	e2833004 	add	r3, r3, #4	; 0x4
   577d64:	edd37a00 	flds	s15, [r3]
@@ -36,10 +36,10 @@
   577d6c:	ee698a8a 	fmuls	s17, s19, s20
   577d70:	ee0a0a90 	fmsr	s21, r0
   577d74:	ee180a10 	fmrs	r0, s16
-  577d78:	ebf7e532 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  577d78:	ebf7e532 	bl	371248 <sinf@plt>
   577d7c:	ee090a10 	fmsr	s18, r0
   577d80:	ee180a10 	fmrs	r0, s16
-  577d84:	ebf7e442 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  577d84:	ebf7e442 	bl	370e94 <cosf@plt>
   577d88:	e5943440 	ldr	r3, [r4, #1088]
   577d8c:	ee298a0a 	fmuls	s16, s18, s20
   577d90:	ee0a0a10 	fmsr	s20, r0

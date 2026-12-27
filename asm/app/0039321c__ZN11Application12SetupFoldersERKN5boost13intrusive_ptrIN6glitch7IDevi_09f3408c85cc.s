@@ -33,7 +33,7 @@
   39325c:	e58dc414 	str	ip, [sp, #1044]
   393260:	eb15e549 	bl	90c78c <_ZN3glf2fs11ResolvePathEPKcNS_3ios8openflagEPcj>
   393264:	e1a00009 	mov	r0, r9
-  393268:	ebff788c 	bl	3714a0 <_ZN3glf11GlobalsBaseD1Ev-0xa8>
+  393268:	ebff788c 	bl	3714a0 <chdir@plt>
   39326c:	e59f34c0 	ldr	r3, [pc, #1216]	; 393734 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x518>
   393270:	e7943003 	ldr	r3, [r4, r3]
   393274:	e5933000 	ldr	r3, [r3]
@@ -103,7 +103,7 @@
   393374:	eb06cf00 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   393378:	e59f13bc 	ldr	r1, [pc, #956]	; 39373c <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x520>
   39337c:	e08f1001 	add	r1, pc, r1
-  393380:	ebff77dd 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  393380:	ebff77dd 	bl	3712fc <strstr@plt>
   393384:	e3500000 	cmp	r0, #0	; 0x0
   393388:	0a00024e 	beq	393cc8 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xaac>
   39338c:	e59f73ac 	ldr	r7, [pc, #940]	; 393740 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x524>
@@ -113,7 +113,7 @@
   39339c:	eb06cef6 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3933a0:	e59f139c 	ldr	r1, [pc, #924]	; 393744 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x528>
   3933a4:	e08f1001 	add	r1, pc, r1
-  3933a8:	ebff77d3 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3933a8:	ebff77d3 	bl	3712fc <strstr@plt>
   3933ac:	e3500000 	cmp	r0, #0	; 0x0
   3933b0:	0a00025d 	beq	393d2c <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xb10>
   3933b4:	e59f738c 	ldr	r7, [pc, #908]	; 393748 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x52c>
@@ -121,7 +121,7 @@
   3933bc:	eb06ceee 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3933c0:	e59f1384 	ldr	r1, [pc, #900]	; 39374c <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x530>
   3933c4:	e08f1001 	add	r1, pc, r1
-  3933c8:	ebff77cb 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3933c8:	ebff77cb 	bl	3712fc <strstr@plt>
   3933cc:	e3500000 	cmp	r0, #0	; 0x0
   3933d0:	0a00023f 	beq	393cd4 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xab8>
   3933d4:	eddf7ad1 	flds	s15, [pc, #836]
@@ -518,7 +518,7 @@
   3939f0:	e08f0000 	add	r0, pc, r0
   3939f4:	e08f2002 	add	r2, pc, r2
   3939f8:	e08f3003 	add	r3, pc, r3
-  3939fc:	ebff765f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3939fc:	ebff765f 	bl	371380 <__assert2@plt>
   393a00:	e5963000 	ldr	r3, [r6]
   393a04:	eafffece 	b	393544 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x328>
   393a08:	e51f0244 	ldr	r0, [pc, #-580]	; 3937cc <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x5b0>
@@ -528,7 +528,7 @@
   393a18:	e08f0000 	add	r0, pc, r0
   393a1c:	e08f2002 	add	r2, pc, r2
   393a20:	e08f3003 	add	r3, pc, r3
-  393a24:	ebff7655 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  393a24:	ebff7655 	bl	371380 <__assert2@plt>
   393a28:	e5963000 	ldr	r3, [r6]
   393a2c:	e5932008 	ldr	r2, [r3, #8]
   393a30:	e59250b4 	ldr	r5, [r2, #180]
@@ -542,7 +542,7 @@
   393a50:	e08f0000 	add	r0, pc, r0
   393a54:	e08f2002 	add	r2, pc, r2
   393a58:	e08f3003 	add	r3, pc, r3
-  393a5c:	ebff7647 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  393a5c:	ebff7647 	bl	371380 <__assert2@plt>
   393a60:	e5152004 	ldr	r2, [r5, #-4]
   393a64:	e5963000 	ldr	r3, [r6]
   393a68:	e5921014 	ldr	r1, [r2, #20]
@@ -557,7 +557,7 @@
   393a8c:	e08f0000 	add	r0, pc, r0
   393a90:	e08f2002 	add	r2, pc, r2
   393a94:	e08f3003 	add	r3, pc, r3
-  393a98:	ebff7638 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  393a98:	ebff7638 	bl	371380 <__assert2@plt>
   393a9c:	e5963000 	ldr	r3, [r6]
   393aa0:	e5933008 	ldr	r3, [r3, #8]
   393aa4:	e59370b4 	ldr	r7, [r3, #180]
@@ -571,7 +571,7 @@
   393ac4:	e08f0000 	add	r0, pc, r0
   393ac8:	e08f2002 	add	r2, pc, r2
   393acc:	e08f3003 	add	r3, pc, r3
-  393ad0:	ebff762a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  393ad0:	ebff762a 	bl	371380 <__assert2@plt>
   393ad4:	e5173004 	ldr	r3, [r7, #-4]
   393ad8:	eafffe06 	b	3932f8 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xdc>
   393adc:	e51f02e8 	ldr	r0, [pc, #-744]	; 3937fc <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x5e0>
@@ -581,13 +581,13 @@
   393aec:	e08f0000 	add	r0, pc, r0
   393af0:	e08f2002 	add	r2, pc, r2
   393af4:	e08f3003 	add	r3, pc, r3
-  393af8:	ebff7620 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  393af8:	ebff7620 	bl	371380 <__assert2@plt>
   393afc:	e5963000 	ldr	r3, [r6]
   393b00:	eafffde4 	b	393298 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x7c>
   393b04:	eb06cd1c 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   393b08:	e51f1308 	ldr	r1, [pc, #-776]	; 393808 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x5ec>
   393b0c:	e08f1001 	add	r1, pc, r1
-  393b10:	ebff75f9 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  393b10:	ebff75f9 	bl	3712fc <strstr@plt>
   393b14:	e3500000 	cmp	r0, #0	; 0x0
   393b18:	0a00007a 	beq	393d08 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xaec>
   393b1c:	ed5f7abf 	flds	s15, [pc, #-764]
@@ -703,7 +703,7 @@
   393cd4:	eb06cca8 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   393cd8:	e59f108c 	ldr	r1, [pc, #140]	; 393d6c <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xb50>
   393cdc:	e08f1001 	add	r1, pc, r1
-  393ce0:	ebff7585 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  393ce0:	ebff7585 	bl	3712fc <strstr@plt>
   393ce4:	e3500000 	cmp	r0, #0	; 0x0
   393ce8:	1afffdb9 	bne	3933d4 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1b8>
   393cec:	eddf7a16 	flds	s15, [pc, #88]
@@ -716,7 +716,7 @@
   393d08:	eb06cc9b 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   393d0c:	e59f105c 	ldr	r1, [pc, #92]	; 393d70 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xb54>
   393d10:	e08f1001 	add	r1, pc, r1
-  393d14:	ebff7578 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  393d14:	ebff7578 	bl	3712fc <strstr@plt>
   393d18:	e3500000 	cmp	r0, #0	; 0x0
   393d1c:	1affff7e 	bne	393b1c <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x900>
   393d20:	e59f704c 	ldr	r7, [pc, #76]	; 393d74 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xb58>
@@ -725,11 +725,11 @@
   393d2c:	eb06cc92 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   393d30:	e59f1040 	ldr	r1, [pc, #64]	; 393d78 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xb5c>
   393d34:	e08f1001 	add	r1, pc, r1
-  393d38:	ebff756f 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  393d38:	ebff756f 	bl	3712fc <strstr@plt>
   393d3c:	e3500000 	cmp	r0, #0	; 0x0
   393d40:	1afffd9b 	bne	3933b4 <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x198>
   393d44:	eafffd9c 	b	3933bc <_ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1a0>
-  393d48:	ebff7337 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  393d48:	ebff7337 	bl	370a2c <__stack_chk_fail@plt>
   393d4c:	3feccccd 	.word	0x3feccccd
   393d50:	00996588 	.word	0x00996588
   393d54:	00996500 	.word	0x00996500

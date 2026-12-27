@@ -82,7 +82,7 @@
   442f58:	e08f0000 	add	r0, pc, r0
   442f5c:	e08f2002 	add	r2, pc, r2
   442f60:	e08f3003 	add	r3, pc, r3
-  442f64:	ebfcb905 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  442f64:	ebfcb905 	bl	371380 <__assert2@plt>
   442f68:	e5963008 	ldr	r3, [r6, #8]
   442f6c:	eaffffda 	b	442edc <_ZN9Explosion13drawExplosionEiRKN6glitch4core8vector3dIfEES3_b+0x88>
   442f70:	447a0000 	.word	0x447a0000

@@ -38,7 +38,7 @@
   5b8c54:	e59f1300 	ldr	r1, [pc, #768]	; 5b8f5c <_ZN15MyHostInterface10getTextureEPKcRN7gameswf12TextureInfosE+0x35c>
   5b8c58:	e1a00007 	mov	r0, r7
   5b8c5c:	e08f1001 	add	r1, pc, r1
-  5b8c60:	ebf6e1a5 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5b8c60:	ebf6e1a5 	bl	3712fc <strstr@plt>
   5b8c64:	e3500000 	cmp	r0, #0	; 0x0
   5b8c68:	0eb78a00 	fconstseq	s16, #112
   5b8c6c:	159f32ec 	ldrne	r3, [pc, #748]	; 5b8f60 <_ZN15MyHostInterface10getTextureEPKcRN7gameswf12TextureInfosE+0x360>
@@ -100,7 +100,7 @@
   5b8d4c:	e08f0000 	add	r0, pc, r0
   5b8d50:	e08f2002 	add	r2, pc, r2
   5b8d54:	e08f3003 	add	r3, pc, r3
-  5b8d58:	ebf6e188 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b8d58:	ebf6e188 	bl	371380 <__assert2@plt>
   5b8d5c:	e59d300c 	ldr	r3, [sp, #12]
   5b8d60:	edd37a06 	flds	s15, [r3, #24]
   5b8d64:	eef87ae7 	fsitos	s15, s15
@@ -116,7 +116,7 @@
   5b8d8c:	e08f0000 	add	r0, pc, r0
   5b8d90:	e08f2002 	add	r2, pc, r2
   5b8d94:	e08f3003 	add	r3, pc, r3
-  5b8d98:	ebf6e178 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b8d98:	ebf6e178 	bl	371380 <__assert2@plt>
   5b8d9c:	e59d300c 	ldr	r3, [sp, #12]
   5b8da0:	edd37a07 	flds	s15, [r3, #28]
   5b8da4:	eef87ae7 	fsitos	s15, s15
@@ -132,7 +132,7 @@
   5b8dcc:	e08f0000 	add	r0, pc, r0
   5b8dd0:	e08f2002 	add	r2, pc, r2
   5b8dd4:	e08f3003 	add	r3, pc, r3
-  5b8dd8:	ebf6e168 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b8dd8:	ebf6e168 	bl	371380 <__assert2@plt>
   5b8ddc:	e59d000c 	ldr	r0, [sp, #12]
   5b8de0:	e3500000 	cmp	r0, #0	; 0x0
   5b8de4:	e5880000 	str	r0, [r8]

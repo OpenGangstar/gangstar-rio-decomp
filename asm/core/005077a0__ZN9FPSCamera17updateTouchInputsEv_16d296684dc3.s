@@ -191,7 +191,7 @@
   507a58:	e58a3060 	str	r3, [sl, #96]
   507a5c:	eaffffba 	b	50794c <_ZN9FPSCamera17updateTouchInputsEv+0x1ac>
   507a60:	ec510b16 	vmov	r0, r1, d6
-  507a64:	ebf9a39f 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  507a64:	ebf9a39f 	bl	3708e8 <sqrt@plt>
   507a68:	ec410b17 	vmov	d7, r0, r1
   507a6c:	e59d1000 	ldr	r1, [sp]
   507a70:	eaffffda 	b	5079e0 <_ZN9FPSCamera17updateTouchInputsEv+0x240>

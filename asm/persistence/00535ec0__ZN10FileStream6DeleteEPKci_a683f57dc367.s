@@ -32,7 +32,7 @@
   535efc:	e59f1094 	ldr	r1, [pc, #148]	; 535f98 <_ZN10FileStream6DeleteEPKci+0xd8>
   535f00:	e1a00004 	mov	r0, r4
   535f04:	e08f1001 	add	r1, pc, r1
-  535f08:	ebf8ecfb 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  535f08:	ebf8ecfb 	bl	3712fc <strstr@plt>
   535f0c:	e3500000 	cmp	r0, #0	; 0x0
   535f10:	0a000014 	beq	535f68 <_ZN10FileStream6DeleteEPKci+0xa8>
   535f14:	e28d4e57 	add	r4, sp, #1392	; 0x570
@@ -42,7 +42,7 @@
   535f24:	e1a01004 	mov	r1, r4
   535f28:	eb0f6179 	bl	90e514 <_ZNK3glf10FileStream8CopyPathEPcj>
   535f2c:	e1a00004 	mov	r0, r4
-  535f30:	ebf8ea60 	bl	3708b8 <_ZN3glf11GlobalsBaseD1Ev-0xc90>
+  535f30:	ebf8ea60 	bl	3708b8 <remove@plt>
   535f34:	e3500000 	cmp	r0, #0	; 0x0
   535f38:	0afffffb 	beq	535f2c <_ZN10FileStream6DeleteEPKci+0x6c>
   535f3c:	e1a0000d 	mov	r0, sp
@@ -59,13 +59,13 @@
   535f68:	e59f102c 	ldr	r1, [pc, #44]	; 535f9c <_ZN10FileStream6DeleteEPKci+0xdc>
   535f6c:	e1a00004 	mov	r0, r4
   535f70:	e08f1001 	add	r1, pc, r1
-  535f74:	ebf8ece0 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  535f74:	ebf8ece0 	bl	3712fc <strstr@plt>
   535f78:	e3500000 	cmp	r0, #0	; 0x0
   535f7c:	028d4e57 	addeq	r4, sp, #1392	; 0x570
   535f80:	0284400c 	addeq	r4, r4, #12	; 0xc
   535f84:	1affffe2 	bne	535f14 <_ZN10FileStream6DeleteEPKci+0x54>
   535f88:	eaffffe7 	b	535f2c <_ZN10FileStream6DeleteEPKci+0x6c>
-  535f8c:	ebf8eaa6 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  535f8c:	ebf8eaa6 	bl	370a2c <__stack_chk_fail@plt>
   535f90:	0094f5d4 	.word	0x0094f5d4
   535f94:	00004038 	.word	0x00004038
   535f98:	008163f4 	.word	0x008163f4

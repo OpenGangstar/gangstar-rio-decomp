@@ -95,13 +95,13 @@
   61c4f0:	e3e03000 	mvn	r3, #0	; 0x0
   61c4f4:	e5843028 	str	r3, [r4, #40]
   61c4f8:	e8bd8070 	pop	{r4, r5, r6, pc}
-  61c4fc:	ebf553f9 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  61c4fc:	ebf553f9 	bl	3714e8 <lrand48@plt>
   61c500:	e0803fa0 	add	r3, r0, r0, lsr #31
   61c504:	e2033001 	and	r3, r3, #1	; 0x1
   61c508:	e0433fa0 	sub	r3, r3, r0, lsr #31
   61c50c:	e5843028 	str	r3, [r4, #40]
   61c510:	eaffffc7 	b	61c434 <_ZN7Vehicle13LightNodeInfo13UpdateVisibleEif+0x7c>
-  61c514:	ebf553f3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  61c514:	ebf553f3 	bl	3714e8 <lrand48@plt>
   61c518:	e3063667 	movw	r3, #26215	; 0x6667
   61c51c:	e3463666 	movt	r3, #26214	; 0x6666
   61c520:	e3a05001 	mov	r5, #1	; 0x1

@@ -302,7 +302,7 @@
   46194c:	e28dd094 	add	sp, sp, #148	; 0x94
   461950:	e28ddb01 	add	sp, sp, #1024	; 0x400
   461954:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  461958:	ebfc3c33 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  461958:	ebfc3c33 	bl	370a2c <__stack_chk_fail@plt>
   46195c:	00a23fbc 	.word	0x00a23fbc
   461960:	00004038 	.word	0x00004038
   461964:	008cc1d0 	.word	0x008cc1d0

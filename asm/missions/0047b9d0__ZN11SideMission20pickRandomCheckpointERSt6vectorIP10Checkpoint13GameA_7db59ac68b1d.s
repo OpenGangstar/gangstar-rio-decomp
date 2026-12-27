@@ -24,7 +24,7 @@
   47b9ec:	e1570004 	cmp	r7, r4
   47b9f0:	0a00000c 	beq	47ba28 <_ZN11SideMission20pickRandomCheckpointERSt6vectorIP10Checkpoint13GameAllocatorIS2_EE+0x58>
   47b9f4:	e3a05004 	mov	r5, #4	; 0x4
-  47b9f8:	ebfbd6ba 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  47b9f8:	ebfbd6ba 	bl	3714e8 <lrand48@plt>
   47b9fc:	e1a01145 	asr	r1, r5, #2
   47ba00:	e2811001 	add	r1, r1, #1	; 0x1
   47ba04:	e2855004 	add	r5, r5, #4	; 0x4

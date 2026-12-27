@@ -106,7 +106,7 @@
   46e870:	e59d300c 	ldr	r3, [sp, #12]
   46e874:	e3a010a6 	mov	r1, #166	; 0xa6
   46e878:	e99d0005 	ldmib	sp, {r0, r2}
-  46e87c:	ebfc0abf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e87c:	ebfc0abf 	bl	371380 <__assert2@plt>
   46e880:	e597a000 	ldr	sl, [r7]
   46e884:	e5da300d 	ldrb	r3, [sl, #13]
   46e888:	e1540003 	cmp	r4, r3
@@ -140,7 +140,7 @@
   46e8f8:	e59d1040 	ldr	r1, [sp, #64]
   46e8fc:	e1a02004 	mov	r2, r4
   46e900:	e59d0014 	ldr	r0, [sp, #20]
-  46e904:	ebfc09aa 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  46e904:	ebfc09aa 	bl	370fb4 <memcpy@plt>
   46e908:	e1a00005 	mov	r0, r5
   46e90c:	ebff9924 	bl	454da4 <_ZN6glitch5video15SMapBufferWriteD1Ev>
   46e910:	e5980000 	ldr	r0, [r8]
@@ -256,7 +256,7 @@
   46eac8:	e08f0000 	add	r0, pc, r0
   46eacc:	e08f2002 	add	r2, pc, r2
   46ead0:	e08f3003 	add	r3, pc, r3
-  46ead4:	ebfc0a29 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46ead4:	ebfc0a29 	bl	371380 <__assert2@plt>
   46ead8:	e597a000 	ldr	sl, [r7]
   46eadc:	eaffff13 	b	46e730 <_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE+0x24>
   46eae0:	e59f0064 	ldr	r0, [pc, #100]	; 46eb4c <_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE+0x440>
@@ -266,7 +266,7 @@
   46eaf0:	e08f0000 	add	r0, pc, r0
   46eaf4:	e08f2002 	add	r2, pc, r2
   46eaf8:	e08f3003 	add	r3, pc, r3
-  46eafc:	ebfc0a1f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46eafc:	ebfc0a1f 	bl	371380 <__assert2@plt>
   46eb00:	e598c000 	ldr	ip, [r8]
   46eb04:	eaffff6f 	b	46e8c8 <_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE+0x1bc>
   46eb08:	e59f0048 	ldr	r0, [pc, #72]	; 46eb58 <_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE+0x44c>
@@ -276,7 +276,7 @@
   46eb18:	e08f0000 	add	r0, pc, r0
   46eb1c:	e08f2002 	add	r2, pc, r2
   46eb20:	e08f3003 	add	r3, pc, r3
-  46eb24:	ebfc0a15 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46eb24:	ebfc0a15 	bl	371380 <__assert2@plt>
   46eb28:	e5980000 	ldr	r0, [r8]
   46eb2c:	eaffff7a 	b	46e91c <_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE+0x210>
   46eb30:	008bb654 	.word	0x008bb654

@@ -36,7 +36,7 @@
   4bd530:	e2800048 	add	r0, r0, #72	; 0x48
   4bd534:	e8bd8070 	pop	{r4, r5, r6, pc}
   4bd538:	e1a00005 	mov	r0, r5
-  4bd53c:	ebface5d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4bd53c:	ebface5d 	bl	370eb8 <__cxa_guard_acquire@plt>
   4bd540:	e3500000 	cmp	r0, #0	; 0x0
   4bd544:	0afffff4 	beq	4bd51c <_ZNK8SpawnMgr19GetCopMetatypeArrayEN9SpawnType4EnumEi+0x38>
   4bd548:	e59f403c 	ldr	r4, [pc, #60]	; 4bd58c <_ZNK8SpawnMgr19GetCopMetatypeArrayEN9SpawnType4EnumEi+0xa8>
@@ -45,13 +45,13 @@
   4bd554:	e5846008 	str	r6, [r4, #8]
   4bd558:	e5846000 	str	r6, [r4]
   4bd55c:	e5846004 	str	r6, [r4, #4]
-  4bd560:	ebfacf02 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4bd560:	ebfacf02 	bl	371170 <__cxa_guard_release@plt>
   4bd564:	e59f3024 	ldr	r3, [pc, #36]	; 4bd590 <_ZNK8SpawnMgr19GetCopMetatypeArrayEN9SpawnType4EnumEi+0xac>
   4bd568:	e1a00004 	mov	r0, r4
   4bd56c:	e79f1003 	ldr	r1, [pc, r3]
   4bd570:	e59f301c 	ldr	r3, [pc, #28]	; 4bd594 <_ZNK8SpawnMgr19GetCopMetatypeArrayEN9SpawnType4EnumEi+0xb0>
   4bd574:	e79f2003 	ldr	r2, [pc, r3]
-  4bd578:	ebfacd28 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4bd578:	ebfacd28 	bl	370a20 <__aeabi_atexit@plt>
   4bd57c:	e1a00004 	mov	r0, r4
   4bd580:	e8bd8070 	pop	{r4, r5, r6, pc}
   4bd584:	00b70c60 	.word	0x00b70c60

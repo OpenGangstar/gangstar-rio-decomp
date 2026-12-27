@@ -178,10 +178,10 @@
   442d38:	e08f0000 	add	r0, pc, r0
   442d3c:	e08f2002 	add	r2, pc, r2
   442d40:	e08f3003 	add	r3, pc, r3
-  442d44:	ebfcb98d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  442d44:	ebfcb98d 	bl	371380 <__assert2@plt>
   442d48:	e79b3109 	ldr	r3, [fp, r9, lsl #2]
   442d4c:	eaffffb8 	b	442c34 <_ZN9Explosion13loadExplosionEi+0x180>
-  442d50:	ebfcb735 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  442d50:	ebfcb735 	bl	370a2c <__stack_chk_fail@plt>
   442d54:	00a429e0 	.word	0x00a429e0
   442d58:	000013dc 	.word	0x000013dc
   442d5c:	00004038 	.word	0x00004038

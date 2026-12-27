@@ -156,7 +156,7 @@
   4ff3b4:	0a000002 	beq	4ff3c4 <_ZN12TrainManager4initEv+0x23c>
   4ff3b8:	e1a0200a 	mov	r2, sl
   4ff3bc:	e3a01000 	mov	r1, #0	; 0x0
-  4ff3c0:	ebf9c5ea 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4ff3c0:	ebf9c5ea 	bl	370b70 <memset@plt>
   4ff3c4:	e59d2098 	ldr	r2, [sp, #152]
   4ff3c8:	e3a03000 	mov	r3, #0	; 0x0
   4ff3cc:	e242100c 	sub	r1, r2, #12	; 0xc
@@ -234,7 +234,7 @@
   4ff4ec:	e35b0000 	cmp	fp, #0	; 0x0
   4ff4f0:	0a0000c6 	beq	4ff810 <_ZN12TrainManager4initEv+0x688>
   4ff4f4:	e1a0000b 	mov	r0, fp
-  4ff4f8:	ebf9c419 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4ff4f8:	ebf9c419 	bl	370564 <strlen@plt>
   4ff4fc:	e08b0000 	add	r0, fp, r0
   4ff500:	e15b0000 	cmp	fp, r0
   4ff504:	059d701c 	ldreq	r7, [sp, #28]
@@ -268,7 +268,7 @@
   4ff574:	e1a0100b 	mov	r1, fp
   4ff578:	e1a00007 	mov	r0, r7
   4ff57c:	e1a02006 	mov	r2, r6
-  4ff580:	ebf9c68b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ff580:	ebf9c68b 	bl	370fb4 <memcpy@plt>
   4ff584:	e3a03000 	mov	r3, #0	; 0x0
   4ff588:	e58a6000 	str	r6, [sl]
   4ff58c:	e58a3008 	str	r3, [sl, #8]
@@ -442,7 +442,7 @@
   4ff82c:	e1a00003 	mov	r0, r3
   4ff830:	e1a0200a 	mov	r2, sl
   4ff834:	e58d3008 	str	r3, [sp, #8]
-  4ff838:	ebf9c5dd 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ff838:	ebf9c5dd 	bl	370fb4 <memcpy@plt>
   4ff83c:	e59d3008 	ldr	r3, [sp, #8]
   4ff840:	eaffff14 	b	4ff498 <_ZN12TrainManager4initEv+0x310>
   4ff844:	e5d12000 	ldrb	r2, [r1]

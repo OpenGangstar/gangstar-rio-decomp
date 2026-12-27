@@ -21,7 +21,7 @@
   5a04ac:	e08f1001 	add	r1, pc, r1
   5a04b0:	e24dd014 	sub	sp, sp, #20	; 0x14
   5a04b4:	e08f2002 	add	r2, pc, r2
-  5a04b8:	ebf740fb 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a04b8:	ebf740fb 	bl	3708ac <__android_log_print@plt>
   5a04bc:	e59f1040 	ldr	r1, [pc, #64]	; 5a0504 <_Z28NativeDisclaimerLicensePressRKN7gameswf12FunctionCallE+0x68>
   5a04c0:	e28d200c 	add	r2, sp, #12	; 0xc
   5a04c4:	e28d0004 	add	r0, sp, #4	; 0x4

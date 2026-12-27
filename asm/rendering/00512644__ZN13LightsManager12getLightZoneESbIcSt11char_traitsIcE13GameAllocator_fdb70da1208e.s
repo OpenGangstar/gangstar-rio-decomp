@@ -42,7 +42,7 @@
   5126a8:	e1550006 	cmp	r5, r6
   5126ac:	31a02005 	movcc	r2, r5
   5126b0:	21a02006 	movcs	r2, r6
-  5126b4:	ebf97996 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5126b4:	ebf97996 	bl	370d14 <memcmp@plt>
   5126b8:	e1a03004 	mov	r3, r4
   5126bc:	e3500000 	cmp	r0, #0	; 0x0
   5126c0:	1affffee 	bne	512680 <_ZN13LightsManager12getLightZoneESbIcSt11char_traitsIcE13GameAllocatorIcEE+0x3c>

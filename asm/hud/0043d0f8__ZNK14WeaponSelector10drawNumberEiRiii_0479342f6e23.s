@@ -32,7 +32,7 @@
   43d134:	e28d7010 	add	r7, sp, #16	; 0x10
   43d138:	e1a00007 	mov	r0, r7
   43d13c:	e08f1001 	add	r1, pc, r1
-  43d140:	ebfcd031 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  43d140:	ebfcd031 	bl	37120c <sprintf@plt>
   43d144:	e5dd9010 	ldrb	r9, [sp, #16]
   43d148:	e3590000 	cmp	r9, #0	; 0x0
   43d14c:	0afffff4 	beq	43d124 <_ZNK14WeaponSelector10drawNumberEiRiii+0x2c>

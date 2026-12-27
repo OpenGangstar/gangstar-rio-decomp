@@ -17,7 +17,7 @@
   60e064:	e92d4070 	push	{r4, r5, r6, lr}
   60e068:	e1a04000 	mov	r4, r0
   60e06c:	e5905014 	ldr	r5, [r0, #20]
-  60e070:	ebf58d1c 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  60e070:	ebf58d1c 	bl	3714e8 <lrand48@plt>
   60e074:	e5941010 	ldr	r1, [r4, #16]
   60e078:	ebf5cd26 	bl	381518 <__aeabi_uidivmod>
   60e07c:	e5940004 	ldr	r0, [r4, #4]

@@ -56,7 +56,7 @@
   547ed8:	eb1c9faa 	bl	c6fd88 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x37c4c>
   547edc:	e59d6008 	ldr	r6, [sp, #8]
   547ee0:	e1a00006 	mov	r0, r6
-  547ee4:	ebf8a19e 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  547ee4:	ebf8a19e 	bl	370564 <strlen@plt>
   547ee8:	e1a01006 	mov	r1, r6
   547eec:	e1a02000 	mov	r2, r0
   547ef0:	e284000c 	add	r0, r4, #12	; 0xc

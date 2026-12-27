@@ -165,7 +165,7 @@
   573a80:	e08f0000 	add	r0, pc, r0
   573a84:	e08f2002 	add	r2, pc, r2
   573a88:	e08f3003 	add	r3, pc, r3
-  573a8c:	ebf7f63b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  573a8c:	ebf7f63b 	bl	371380 <__assert2@plt>
   573a90:	e5943024 	ldr	r3, [r4, #36]
   573a94:	eaffffc4 	b	5739ac <_ZN9Character15reparentToWorldEb+0x17c>
   573a98:	00000000 	.word	0x00000000

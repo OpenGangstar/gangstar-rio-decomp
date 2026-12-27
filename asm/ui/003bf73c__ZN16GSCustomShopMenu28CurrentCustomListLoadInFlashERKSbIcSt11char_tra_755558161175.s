@@ -34,7 +34,7 @@
   3bf780:	e158000a 	cmp	r8, sl
   3bf784:	31a02008 	movcc	r2, r8
   3bf788:	21a0200a 	movcs	r2, sl
-  3bf78c:	ebfec560 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3bf78c:	ebfec560 	bl	370d14 <memcmp@plt>
   3bf790:	e3500000 	cmp	r0, #0	; 0x0
   3bf794:	1a000003 	bne	3bf7a8 <_ZN16GSCustomShopMenu28CurrentCustomListLoadInFlashERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x6c>
   3bf798:	e15a0008 	cmp	sl, r8
@@ -49,7 +49,7 @@
   3bf7bc:	e158000a 	cmp	r8, sl
   3bf7c0:	31a02008 	movcc	r2, r8
   3bf7c4:	21a0200a 	movcs	r2, sl
-  3bf7c8:	ebfec551 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3bf7c8:	ebfec551 	bl	370d14 <memcmp@plt>
   3bf7cc:	e3500000 	cmp	r0, #0	; 0x0
   3bf7d0:	1a000003 	bne	3bf7e4 <_ZN16GSCustomShopMenu28CurrentCustomListLoadInFlashERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0xa8>
   3bf7d4:	e15a0008 	cmp	sl, r8
@@ -64,7 +64,7 @@
   3bf7f8:	e1540007 	cmp	r4, r7
   3bf7fc:	31a02004 	movcc	r2, r4
   3bf800:	21a02007 	movcs	r2, r7
-  3bf804:	ebfec542 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3bf804:	ebfec542 	bl	370d14 <memcmp@plt>
   3bf808:	e3500000 	cmp	r0, #0	; 0x0
   3bf80c:	18bd87f0 	popne	{r4, r5, r6, r7, r8, r9, sl, pc}
   3bf810:	e1570004 	cmp	r7, r4

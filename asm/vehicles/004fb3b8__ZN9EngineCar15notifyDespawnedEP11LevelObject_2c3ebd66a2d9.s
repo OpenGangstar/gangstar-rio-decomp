@@ -90,7 +90,7 @@
   4fb4dc:	0a000003 	beq	4fb4f0 <_ZN9EngineCar15notifyDespawnedEP11LevelObject+0x138>
   4fb4e0:	e0612002 	rsb	r2, r1, r2
   4fb4e4:	e3c22003 	bic	r2, r2, #3	; 0x3
-  4fb4e8:	ebf9d450 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4fb4e8:	ebf9d450 	bl	370630 <memmove@plt>
   4fb4ec:	e5951174 	ldr	r1, [r5, #372]
   4fb4f0:	e2411004 	sub	r1, r1, #4	; 0x4
   4fb4f4:	e5851174 	str	r1, [r5, #372]

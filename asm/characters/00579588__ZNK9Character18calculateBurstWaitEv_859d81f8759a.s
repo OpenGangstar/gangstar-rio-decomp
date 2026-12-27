@@ -22,7 +22,7 @@
   57959c:	e3550000 	cmp	r5, #0	; 0x0
   5795a0:	d3a01000 	movle	r1, #0	; 0x0
   5795a4:	da000003 	ble	5795b8 <_ZNK9Character18calculateBurstWaitEv+0x30>
-  5795a8:	ebf7dfce 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5795a8:	ebf7dfce 	bl	3714e8 <lrand48@plt>
   5795ac:	e1a01005 	mov	r1, r5
   5795b0:	ebf82015 	bl	38160c <__aeabi_idivmod>
   5795b4:	e5943a18 	ldr	r3, [r4, #2584]

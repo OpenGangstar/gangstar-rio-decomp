@@ -153,7 +153,7 @@
   48659c:	eeb47a47 	fcmps	s14, s14
   4865a0:	eef1fa10 	fmstat
   4865a4:	0a000001 	beq	4865b0 <_ZN18BulletTraceManager6renderEPv+0x234>
-  4865a8:	ebfba89e 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4865a8:	ebfba89e 	bl	370828 <sqrtf@plt>
   4865ac:	ee070a10 	fmsr	s14, r0
   4865b0:	eecd7a07 	fdivs	s15, s26, s14
   4865b4:	ee288a27 	fmuls	s16, s16, s15
@@ -217,7 +217,7 @@
   48669c:	e08f0000 	add	r0, pc, r0
   4866a0:	e08f2002 	add	r2, pc, r2
   4866a4:	e08f3003 	add	r3, pc, r3
-  4866a8:	ebfbab34 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4866a8:	ebfbab34 	bl	371380 <__assert2@plt>
   4866ac:	e59610d8 	ldr	r1, [r6, #216]
   4866b0:	eaffff49 	b	4863dc <_ZN18BulletTraceManager6renderEPv+0x60>
   4866b4:	e59f0034 	ldr	r0, [pc, #52]	; 4866f0 <_ZN18BulletTraceManager6renderEPv+0x374>
@@ -227,7 +227,7 @@
   4866c4:	e08f0000 	add	r0, pc, r0
   4866c8:	e08f2002 	add	r2, pc, r2
   4866cc:	e08f3003 	add	r3, pc, r3
-  4866d0:	ebfbab2a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4866d0:	ebfbab2a 	bl	371380 <__assert2@plt>
   4866d4:	e59432f0 	ldr	r3, [r4, #752]
   4866d8:	eaffff2e 	b	486398 <_ZN18BulletTraceManager6renderEPv+0x1c>
   4866dc:	00a0190c 	.word	0x00a0190c

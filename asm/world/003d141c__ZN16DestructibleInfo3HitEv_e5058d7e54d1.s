@@ -177,7 +177,7 @@
   3d169c:	e3001141 	movw	r1, #321	; 0x141
   3d16a0:	e59d2014 	ldr	r2, [sp, #20]
   3d16a4:	e59d3018 	ldr	r3, [sp, #24]
-  3d16a8:	ebfe7f34 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3d16a8:	ebfe7f34 	bl	371380 <__assert2@plt>
   3d16ac:	eaffffd6 	b	3d160c <_ZN16DestructibleInfo3HitEv+0x1f0>
   3d16b0:	0095c5c0 	.word	0x0095c5c0
   3d16b4:	00961218 	.word	0x00961218

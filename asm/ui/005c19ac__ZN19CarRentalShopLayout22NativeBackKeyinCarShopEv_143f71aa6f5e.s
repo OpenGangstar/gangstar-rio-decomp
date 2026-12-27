@@ -38,6 +38,6 @@
   5c1a00:	1a000001 	bne	5c1a0c <_ZN19CarRentalShopLayout22NativeBackKeyinCarShopEv+0x60>
   5c1a04:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5c1a08:	e8bd8030 	pop	{r4, r5, pc}
-  5c1a0c:	ebf6bc06 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c1a0c:	ebf6bc06 	bl	370a2c <__stack_chk_fail@plt>
   5c1a10:	008c7b28 	.word	0x008c7b28
   5c1a14:	007900b0 	.word	0x007900b0

@@ -75,7 +75,7 @@
   508900:	e3a02000 	mov	r2, #0	; 0x0
   508904:	eeb78ac8 	fcvtds	d8, s16
   508908:	ec510b18 	vmov	r0, r1, d8
-  50890c:	ebf9a1f3 	bl	3710e0 <_ZN3glf11GlobalsBaseD1Ev-0x468>
+  50890c:	ebf9a1f3 	bl	3710e0 <pow@plt>
   508910:	ee284b08 	fmuld	d4, d8, d8
   508914:	e59f34a4 	ldr	r3, [pc, #1188]	; 508dc0 <_ZN16JetpackingCamera6updateEf+0x5a8>
   508918:	e7953003 	ldr	r3, [r5, r3]
@@ -236,7 +236,7 @@
   508b84:	ee777aa6 	fadds	s15, s15, s13
   508b88:	ee777a67 	fsubs	s15, s14, s15
   508b8c:	ee278aa8 	fmuls	s16, s15, s17
-  508b90:	ebf99f2d 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  508b90:	ebf99f2d 	bl	37084c <cos@plt>
   508b94:	ed9d7a11 	flds	s14, [sp, #68]
   508b98:	eeb78ac8 	fcvtds	d8, s16
   508b9c:	eeb77ac7 	fcvtds	d7, s14
@@ -245,7 +245,7 @@
   508ba8:	ec510b19 	vmov	r0, r1, d9
   508bac:	eeb77bc7 	fcvtsd	s14, d7
   508bb0:	ed8d7a11 	fsts	s14, [sp, #68]
-  508bb4:	ebf99ed0 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  508bb4:	ebf99ed0 	bl	3706fc <sin@plt>
   508bb8:	ed9d7a12 	flds	s14, [sp, #72]
   508bbc:	eeb77ac7 	fcvtds	d7, s14
   508bc0:	ec410b13 	vmov	d3, r0, r1
@@ -301,7 +301,7 @@
   508c88:	4ef07a47 	fcpysmi	s15, s14
   508c8c:	eeb74ae7 	fcvtds	d4, s15
   508c90:	ec510b14 	vmov	r0, r1, d4
-  508c94:	ebf9a0ae 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  508c94:	ebf9a0ae 	bl	370f54 <acos@plt>
   508c98:	edd47a17 	flds	s15, [r4, #92]
   508c9c:	eef57ac0 	fcmpezs	s15
   508ca0:	ed9f7b3c 	vldr	d7, [pc, #240]	; 508d98 <_ZN16JetpackingCamera6updateEf+0x580>
@@ -344,7 +344,7 @@
   508d34:	e28d60b4 	add	r6, sp, #180	; 0xb4
   508d38:	ed9f8a18 	flds	s16, [pc, #96]
   508d3c:	ec510b16 	vmov	r0, r1, d6
-  508d40:	ebf9a083 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  508d40:	ebf9a083 	bl	370f54 <acos@plt>
   508d44:	ed9f7a15 	flds	s14, [pc, #84]
   508d48:	eddd6a2b 	flds	s13, [sp, #172]
   508d4c:	eddd7a2a 	flds	s15, [sp, #168]
@@ -491,7 +491,7 @@
   508f80:	eef1fa10 	fmstat
   508f84:	0a000002 	beq	508f94 <_ZN16JetpackingCamera6updateEf+0x77c>
   508f88:	ec510b16 	vmov	r0, r1, d6
-  508f8c:	ebf99e55 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  508f8c:	ebf99e55 	bl	3708e8 <sqrt@plt>
   508f90:	ec410b17 	vmov	d7, r0, r1
   508f94:	eeb78bc7 	fcvtsd	s16, d7
   508f98:	e5943000 	ldr	r3, [r4]
@@ -586,7 +586,7 @@
   5090fc:	e3443008 	movt	r3, #16392	; 0x4008
   509100:	e3a02000 	mov	r2, #0	; 0x0
   509104:	ec510b18 	vmov	r0, r1, d8
-  509108:	ebf99ff4 	bl	3710e0 <_ZN3glf11GlobalsBaseD1Ev-0x468>
+  509108:	ebf99ff4 	bl	3710e0 <pow@plt>
   50910c:	ee285b08 	fmuld	d5, d8, d8
   509110:	e51f3340 	ldr	r3, [pc, #-832]	; 508dd8 <_ZN16JetpackingCamera6updateEf+0x5c0>
   509114:	e7953003 	ldr	r3, [r5, r3]

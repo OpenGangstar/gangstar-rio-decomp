@@ -212,7 +212,7 @@
   3d494c:	eef1fa10 	fmstat
   3d4950:	0a000002 	beq	3d4960 <_ZN15ContactListener8PreSolveEP9b2ContactPK10b2Manifold+0x320>
   3d4954:	ee190a10 	fmrs	r0, s18
-  3d4958:	ebfe6fb2 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3d4958:	ebfe6fb2 	bl	370828 <sqrtf@plt>
   3d495c:	ee090a90 	fmsr	s19, r0
   3d4960:	ee687aa9 	fmuls	s15, s17, s19
   3d4964:	eef57a40 	fcmpzs	s15
@@ -245,11 +245,11 @@
   3d49d0:	eef1fa10 	fmstat
   3d49d4:	4ef07a47 	fcpysmi	s15, s14
   3d49d8:	ee170a90 	fmrs	r0, s15
-  3d49dc:	ebfe703c 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  3d49dc:	ebfe703c 	bl	370ad4 <acosf@plt>
   3d49e0:	ee080a10 	fmsr	s16, r0
   3d49e4:	eaffffd4 	b	3d493c <_ZN15ContactListener8PreSolveEP9b2ContactPK10b2Manifold+0x2fc>
   3d49e8:	ee190a10 	fmrs	r0, s18
-  3d49ec:	ebfe6f8d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3d49ec:	ebfe6f8d 	bl	370828 <sqrtf@plt>
   3d49f0:	ee070a10 	fmsr	s14, r0
   3d49f4:	eaffffc8 	b	3d491c <_ZN15ContactListener8PreSolveEP9b2ContactPK10b2Manifold+0x2dc>
   3d49f8:	eddf6a1d 	flds	s13, [pc, #116]
@@ -277,7 +277,7 @@
   3d4a50:	eef1fa10 	fmstat
   3d4a54:	4ef07a47 	fcpysmi	s15, s14
   3d4a58:	ee170a90 	fmrs	r0, s15
-  3d4a5c:	ebfe701c 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  3d4a5c:	ebfe701c 	bl	370ad4 <acosf@plt>
   3d4a60:	ee070a10 	fmsr	s14, r0
   3d4a64:	eaffffc2 	b	3d4974 <_ZN15ContactListener8PreSolveEP9b2ContactPK10b2Manifold+0x334>
   3d4a68:	e3a02001 	mov	r2, #1	; 0x1

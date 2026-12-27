@@ -35,10 +35,10 @@
   5b0a00:	eeb76ac6 	fcvtds	d6, s12
   5b0a04:	ee268b07 	fmuld	d8, d6, d7
   5b0a08:	ec510b18 	vmov	r0, r1, d8
-  5b0a0c:	ebf6ff3a 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  5b0a0c:	ebf6ff3a 	bl	3706fc <sin@plt>
   5b0a10:	ec410b19 	vmov	d9, r0, r1
   5b0a14:	ec510b18 	vmov	r0, r1, d8
-  5b0a18:	ebf6ff8b 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  5b0a18:	ebf6ff8b 	bl	37084c <cos@plt>
   5b0a1c:	ed9f6b9b 	vldr	d6, [pc, #620]	; 5b0c90 <_Z29NativeChangeCharacterRotationRKN7gameswf12FunctionCallE+0x2d8>
   5b0a20:	ee295b06 	fmuld	d5, d9, d6
   5b0a24:	ec410b13 	vmov	d3, r0, r1
@@ -184,7 +184,7 @@
   5b0c54:	edcd7a16 	fsts	s15, [sp, #88]
   5b0c58:	eaffff86 	b	5b0a78 <_Z29NativeChangeCharacterRotationRKN7gameswf12FunctionCallE+0xc0>
   5b0c5c:	ee170a90 	fmrs	r0, s15
-  5b0c60:	ebf6fef0 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5b0c60:	ebf6fef0 	bl	370828 <sqrtf@plt>
   5b0c64:	ee070a10 	fmsr	s14, r0
   5b0c68:	eaffffec 	b	5b0c20 <_Z29NativeChangeCharacterRotationRKN7gameswf12FunctionCallE+0x268>
   5b0c6c:	ebf77f66 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>

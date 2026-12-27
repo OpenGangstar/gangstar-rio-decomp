@@ -35,7 +35,7 @@
   467134:	e08f0000 	add	r0, pc, r0
   467138:	e08f2002 	add	r2, pc, r2
   46713c:	e08f3003 	add	r3, pc, r3
-  467140:	ebfc288e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  467140:	ebfc288e 	bl	371380 <__assert2@plt>
   467144:	e5943014 	ldr	r3, [r4, #20]
   467148:	eaffffef 	b	46710c <_ZN13CCustomCuller19notifyCameraChangedEPN6glitch5scene13CSceneManagerE+0x20>
   46714c:	008c2c60 	.word	0x008c2c60

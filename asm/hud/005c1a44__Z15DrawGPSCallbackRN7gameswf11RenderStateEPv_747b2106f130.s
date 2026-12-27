@@ -417,6 +417,6 @@
   5c2084:	e08f0000 	add	r0, pc, r0
   5c2088:	e08f2002 	add	r2, pc, r2
   5c208c:	e08f3003 	add	r3, pc, r3
-  5c2090:	ebf6bcba 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c2090:	ebf6bcba 	bl	371380 <__assert2@plt>
   5c2094:	e5963000 	ldr	r3, [r6]
   5c2098:	eaffff01 	b	5c1ca4 <_Z15DrawGPSCallbackRN7gameswf11RenderStateEPv+0x260>

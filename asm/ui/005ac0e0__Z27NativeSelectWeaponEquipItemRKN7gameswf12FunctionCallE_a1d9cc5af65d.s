@@ -66,7 +66,7 @@
   5ac1a4:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   5ac1a8:	eafc2084 	b	4b43c0 <_ZN6Player9addWeaponEib>
   5ac1ac:	e1a0000a 	mov	r0, sl
-  5ac1b0:	ebf71340 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5ac1b0:	ebf71340 	bl	370eb8 <__cxa_guard_acquire@plt>
   5ac1b4:	e3500000 	cmp	r0, #0	; 0x0
   5ac1b8:	0affffe1 	beq	5ac144 <_Z27NativeSelectWeaponEquipItemRKN7gameswf12FunctionCallE+0x64>
   5ac1bc:	e59f7058 	ldr	r7, [pc, #88]	; 5ac21c <_Z27NativeSelectWeaponEquipItemRKN7gameswf12FunctionCallE+0x13c>
@@ -74,13 +74,13 @@
   5ac1c4:	e1a00009 	mov	r0, r9
   5ac1c8:	ebfa7b8d 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   5ac1cc:	e1a0000a 	mov	r0, sl
-  5ac1d0:	ebf713e6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5ac1d0:	ebf713e6 	bl	371170 <__cxa_guard_release@plt>
   5ac1d4:	e59f3044 	ldr	r3, [pc, #68]	; 5ac220 <_Z27NativeSelectWeaponEquipItemRKN7gameswf12FunctionCallE+0x140>
   5ac1d8:	e1a00009 	mov	r0, r9
   5ac1dc:	e7941003 	ldr	r1, [r4, r3]
   5ac1e0:	e59f303c 	ldr	r3, [pc, #60]	; 5ac224 <_Z27NativeSelectWeaponEquipItemRKN7gameswf12FunctionCallE+0x144>
   5ac1e4:	e7942003 	ldr	r2, [r4, r3]
-  5ac1e8:	ebf7120c 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5ac1e8:	ebf7120c 	bl	370a20 <__aeabi_atexit@plt>
   5ac1ec:	e7940007 	ldr	r0, [r4, r7]
   5ac1f0:	e1a01005 	mov	r1, r5
   5ac1f4:	e5962700 	ldr	r2, [r6, #1792]

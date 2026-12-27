@@ -17,7 +17,7 @@
   5af6c0:	e59f0034 	ldr	r0, [pc, #52]	; 5af6fc <_Z22NativeCallGameloftLiveRKN7gameswf12FunctionCallE+0x3c>
   5af6c4:	e92d4010 	push	{r4, lr}
   5af6c8:	e08f0000 	add	r0, pc, r0
-  5af6cc:	ebf7043d 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5af6cc:	ebf7043d 	bl	3707c8 <puts@plt>
   5af6d0:	eb1a0552 	bl	c30c20 <_ZN4glot15TrackingManager11GetInstanceEv>
   5af6d4:	e59f3024 	ldr	r3, [pc, #36]	; 5af700 <_Z22NativeCallGameloftLiveRKN7gameswf12FunctionCallE+0x40>
   5af6d8:	e30213d2 	movw	r1, #9170	; 0x23d2

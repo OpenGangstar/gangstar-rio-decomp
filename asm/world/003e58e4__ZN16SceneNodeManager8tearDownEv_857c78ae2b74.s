@@ -166,7 +166,7 @@
   3e5b38:	e3a010a6 	mov	r1, #166	; 0xa6
   3e5b3c:	e59d0008 	ldr	r0, [sp, #8]
   3e5b40:	e59d200c 	ldr	r2, [sp, #12]
-  3e5b44:	ebfe2e0d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e5b44:	ebfe2e0d 	bl	371380 <__assert2@plt>
   3e5b48:	e5943004 	ldr	r3, [r4, #4]
   3e5b4c:	eaffff9b 	b	3e59c0 <_ZN16SceneNodeManager8tearDownEv+0xdc>
   3e5b50:	e59d3004 	ldr	r3, [sp, #4]
@@ -175,7 +175,7 @@
   3e5b5c:	e08f2003 	add	r2, pc, r3
   3e5b60:	e59f3050 	ldr	r3, [pc, #80]	; 3e5bb8 <_ZN16SceneNodeManager8tearDownEv+0x2d4>
   3e5b64:	e08f3003 	add	r3, pc, r3
-  3e5b68:	ebfe2e04 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e5b68:	ebfe2e04 	bl	371380 <__assert2@plt>
   3e5b6c:	e5941004 	ldr	r1, [r4, #4]
   3e5b70:	eaffff8a 	b	3e59a0 <_ZN16SceneNodeManager8tearDownEv+0xbc>
   3e5b74:	e2840008 	add	r0, r4, #8	; 0x8

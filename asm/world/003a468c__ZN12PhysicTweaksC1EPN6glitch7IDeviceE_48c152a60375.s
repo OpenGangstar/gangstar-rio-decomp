@@ -217,7 +217,7 @@
   3a49ac:	e59d0004 	ldr	r0, [sp, #4]
   3a49b0:	e5b32004 	ldr	r2, [r3, #4]!
   3a49b4:	e58d3010 	str	r3, [sp, #16]
-  3a49b8:	ebff3213 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3a49b8:	ebff3213 	bl	37120c <sprintf@plt>
   3a49bc:	e59d1020 	ldr	r1, [sp, #32]
   3a49c0:	e59dc028 	ldr	ip, [sp, #40]
   3a49c4:	e59d2030 	ldr	r2, [sp, #48]
@@ -246,7 +246,7 @@
   3a4a20:	e1560005 	cmp	r6, r5
   3a4a24:	31a02006 	movcc	r2, r6
   3a4a28:	21a02005 	movcs	r2, r5
-  3a4a2c:	ebff30b8 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3a4a2c:	ebff30b8 	bl	370d14 <memcmp@plt>
   3a4a30:	e3500000 	cmp	r0, #0	; 0x0
   3a4a34:	00660005 	rsbeq	r0, r6, r5
   3a4a38:	e3500000 	cmp	r0, #0	; 0x0
@@ -267,7 +267,7 @@
   3a4a74:	e1560004 	cmp	r6, r4
   3a4a78:	31a02006 	movcc	r2, r6
   3a4a7c:	21a02004 	movcs	r2, r4
-  3a4a80:	ebff30a3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3a4a80:	ebff30a3 	bl	370d14 <memcmp@plt>
   3a4a84:	e3500000 	cmp	r0, #0	; 0x0
   3a4a88:	00660004 	rsbeq	r0, r6, r4
   3a4a8c:	e3500000 	cmp	r0, #0	; 0x0
@@ -815,7 +815,7 @@
   3a5304:	e59d1054 	ldr	r1, [sp, #84]
   3a5308:	eb232319 	bl	c6df74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x35e38>
   3a530c:	eafffde3 	b	3a4aa0 <_ZN12PhysicTweaksC1EPN6glitch7IDeviceE+0x414>
-  3a5310:	ebff2dc5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3a5310:	ebff2dc5 	bl	370a2c <__stack_chk_fail@plt>
   3a5314:	e2840008 	add	r0, r4, #8	; 0x8
   3a5318:	e3e01000 	mvn	r1, #0	; 0x0
   3a531c:	eb237aef 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

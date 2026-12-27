@@ -251,7 +251,7 @@
   4fbfd4:	ee688a87 	fmuls	s17, s17, s14
   4fbfd8:	eaffff56 	b	4fbd38 <_ZN9EngineCar15movePointOnPathEbfRN6glitch4core8vector3dIfEERjRb+0x10c>
   4fbfdc:	ee170a10 	fmrs	r0, s14
-  4fbfe0:	ebf9d210 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fbfe0:	ebf9d210 	bl	370828 <sqrtf@plt>
   4fbfe4:	eeb77a00 	fconsts	s14, #112
   4fbfe8:	eddd7a18 	flds	s15, [sp, #96]
   4fbfec:	eddd6a19 	flds	s13, [sp, #100]
@@ -270,7 +270,7 @@
   4fc020:	eeb44a44 	fcmps	s8, s8
   4fc024:	eef1fa10 	fmstat
   4fc028:	0a000007 	beq	4fc04c <_ZN9EngineCar15movePointOnPathEbfRN6glitch4core8vector3dIfEERjRb+0x420>
-  4fc02c:	ebf9d1fd 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fc02c:	ebf9d1fd 	bl	370828 <sqrtf@plt>
   4fc030:	eddd7a18 	flds	s15, [sp, #96]
   4fc034:	eddd6a19 	flds	s13, [sp, #100]
   4fc038:	ed9d6a1a 	flds	s12, [sp, #104]

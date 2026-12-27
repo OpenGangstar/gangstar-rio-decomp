@@ -134,7 +134,7 @@
   504d40:	eef1fa10 	fmstat
   504d44:	0a000003 	beq	504d58 <_ZN11DebugCamera17updateTouchInputsEv+0x1ec>
   504d48:	ec510b16 	vmov	r0, r1, d6
-  504d4c:	ebf9aee5 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  504d4c:	ebf9aee5 	bl	3708e8 <sqrt@plt>
   504d50:	ec410b17 	vmov	d7, r0, r1
   504d54:	e59d1000 	ldr	r1, [sp]
   504d58:	eebd7bc7 	ftosizd	s14, d7

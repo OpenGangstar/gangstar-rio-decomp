@@ -308,7 +308,7 @@
   4b2ed4:	e58dc058 	str	ip, [sp, #88]
   4b2ed8:	e0833006 	add	r3, r3, r6
   4b2edc:	e1cd37b2 	strh	r3, [sp, #114]
-  4b2ee0:	ebfaf833 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4b2ee0:	ebfaf833 	bl	370fb4 <memcpy@plt>
   4b2ee4:	e28d1054 	add	r1, sp, #84	; 0x54
   4b2ee8:	e5940880 	ldr	r0, [r4, #2176]
   4b2eec:	eb12da7c 	bl	9698e4 <_ZN6b2Body13CreateFixtureEPK12b2FixtureDef>

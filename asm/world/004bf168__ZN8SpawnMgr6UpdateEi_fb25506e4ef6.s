@@ -200,7 +200,7 @@
   4bf444:	e15a0007 	cmp	sl, r7
   4bf448:	0a00000b 	beq	4bf47c <_ZN8SpawnMgr6UpdateEi+0x314>
   4bf44c:	e3a08004 	mov	r8, #4	; 0x4
-  4bf450:	ebfac824 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4bf450:	ebfac824 	bl	3714e8 <lrand48@plt>
   4bf454:	e1a01148 	asr	r1, r8, #2
   4bf458:	e2811001 	add	r1, r1, #1	; 0x1
   4bf45c:	e2888004 	add	r8, r8, #4	; 0x4
@@ -332,7 +332,7 @@
   4bf654:	e7943009 	ldr	r3, [r4, r9]
   4bf658:	eaffffe5 	b	4bf5f4 <_ZN8SpawnMgr6UpdateEi+0x48c>
   4bf65c:	e1a00008 	mov	r0, r8
-  4bf660:	ebfac614 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4bf660:	ebfac614 	bl	370eb8 <__cxa_guard_acquire@plt>
   4bf664:	e3500000 	cmp	r0, #0	; 0x0
   4bf668:	0affff88 	beq	4bf490 <_ZN8SpawnMgr6UpdateEi+0x328>
   4bf66c:	e59f719c 	ldr	r7, [pc, #412]	; 4bf810 <_ZN8SpawnMgr6UpdateEi+0x6a8>
@@ -340,13 +340,13 @@
   4bf674:	e1a0000a 	mov	r0, sl
   4bf678:	eb044575 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   4bf67c:	e1a00008 	mov	r0, r8
-  4bf680:	ebfac6ba 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4bf680:	ebfac6ba 	bl	371170 <__cxa_guard_release@plt>
   4bf684:	e59f3188 	ldr	r3, [pc, #392]	; 4bf814 <_ZN8SpawnMgr6UpdateEi+0x6ac>
   4bf688:	e1a0000a 	mov	r0, sl
   4bf68c:	e7961003 	ldr	r1, [r6, r3]
   4bf690:	e59f3180 	ldr	r3, [pc, #384]	; 4bf818 <_ZN8SpawnMgr6UpdateEi+0x6b0>
   4bf694:	e7962003 	ldr	r2, [r6, r3]
-  4bf698:	ebfac4e0 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4bf698:	ebfac4e0 	bl	370a20 <__aeabi_atexit@plt>
   4bf69c:	eaffff7c 	b	4bf494 <_ZN8SpawnMgr6UpdateEi+0x32c>
   4bf6a0:	e3510005 	cmp	r1, #5	; 0x5
   4bf6a4:	0a000012 	beq	4bf6f4 <_ZN8SpawnMgr6UpdateEi+0x58c>

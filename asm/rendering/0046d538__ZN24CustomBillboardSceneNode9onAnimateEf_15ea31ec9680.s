@@ -132,7 +132,7 @@
   46d704:	eef1fa10 	fmstat
   46d708:	0a000002 	beq	46d718 <_ZN24CustomBillboardSceneNode9onAnimateEf+0x1e0>
   46d70c:	ee180a10 	fmrs	r0, s16
-  46d710:	ebfc0c44 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  46d710:	ebfc0c44 	bl	370828 <sqrtf@plt>
   46d714:	ee070a10 	fmsr	s14, r0
   46d718:	eef66a00 	fconsts	s13, #96
   46d71c:	eddd5a01 	flds	s11, [sp, #4]
@@ -317,15 +317,15 @@
   46d9e8:	ee277a87 	fmuls	s14, s15, s14
   46d9ec:	eaffff7d 	b	46d7e8 <_ZN24CustomBillboardSceneNode9onAnimateEf+0x2b0>
   46d9f0:	ee170a90 	fmrs	r0, s15
-  46d9f4:	ebfc0b8b 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  46d9f4:	ebfc0b8b 	bl	370828 <sqrtf@plt>
   46d9f8:	ee060a90 	fmsr	s13, r0
   46d9fc:	eaffffe7 	b	46d9a0 <_ZN24CustomBillboardSceneNode9onAnimateEf+0x468>
   46da00:	ee180a10 	fmrs	r0, s16
-  46da04:	ebfc0b87 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  46da04:	ebfc0b87 	bl	370828 <sqrtf@plt>
   46da08:	ee070a90 	fmsr	s15, r0
   46da0c:	eaffff61 	b	46d798 <_ZN24CustomBillboardSceneNode9onAnimateEf+0x260>
   46da10:	ee190a10 	fmrs	r0, s18
-  46da14:	ebfc0b83 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  46da14:	ebfc0b83 	bl	370828 <sqrtf@plt>
   46da18:	ee070a90 	fmsr	s15, r0
   46da1c:	eaffffc1 	b	46d928 <_ZN24CustomBillboardSceneNode9onAnimateEf+0x3f0>
   46da20:	e1a00004 	mov	r0, r4

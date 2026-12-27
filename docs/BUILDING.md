@@ -1,32 +1,37 @@
 # Build and verification
 
-## ARM tools
+## Toolchain
 
-`disasm`, `disasm-all`, `analyze` and `fallback` call GNU binutils. Commands
-use the `arm-linux-androideabi-` prefix by default. Set `ARM_PREFIX` to another
-prefix or absolute path. The committed listings and analysis snapshot were
-generated with binutils 2.19 from NDK r4b:
+The project uses GCC 4.4.3 and binutils 2.19 from Android NDK r8e. On Windows,
+the installer downloads Google's archive (435 MB), checks its SHA-256, extracts
+the ARM GCC 4.4.3 folder and prints its bin directory:
 
 ```sh
-export ARM_PREFIX=arm-eabi-
-python -m tools analyze
-python -m tools disasm-all
+python config/toolchain/setup_windows.py toolchain
+export PATH="$PWD/toolchain/android-ndk-r8e/toolchains/arm-linux-androideabi-4.4.3/prebuilt/windows/bin:$PATH"
 ```
 
-## Matching toolchain
+These are native Windows programs and need no Cygwin. CI uses the same archive.
+There is no Linux installer yet.
 
-Not established. The retail library was built with GCC 4.4.3, and the build
-tools require exactly that version. Before the first unit:
+Commands use the `arm-linux-androideabi-` prefix. Set `ARM_PREFIX` to use
+another prefix or an absolute path. The build requires compiler version 4.4.3;
+the original game's exact NDK release is not established.
 
-1. Pin an NDK release that contains arm-linux-androideabi GCC 4.4.3, with its
-   SHA-256, in an installer under config/toolchain/.
-2. Add a calibration probe under tests/probes/ and verify it. The Miami project
-   used the libpng version function, which is `png_access_version_number` at
-   0x8633a0 here.
-3. Install the toolchain in the CI report job.
+## Calibration
 
-Until then `python -m tools build` and `ci` have no units to verify and report
-zero progress.
+`tests/probes/libpng.c` holds five libpng functions that compile to the retail
+bytes with these flags:
+
+```text
+-O2 -march=armv7-a -mfloat-abi=softfp -mfpu=vfpv3-d16 -fPIC
+```
+
+The probe earns no game progress, and it does not distinguish `-O2` from `-O3`
+or `-Os`, or one VFP option from another. ARMv5TE flags do not match. An uncommitted
+experiment also reproduced the four `MyMath::Clamp` and `MyMath::Overflow`
+functions with `-O2` and `-O3`; `-Os` failed on the float versions and
+`-mtune=xscale` failed on all four. Settle flags for each unit separately.
 
 ## Commands
 

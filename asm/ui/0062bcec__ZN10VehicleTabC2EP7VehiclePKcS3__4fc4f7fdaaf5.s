@@ -56,7 +56,7 @@
   62bd88:	e1a00007 	mov	r0, r7
   62bd8c:	e08f1001 	add	r1, pc, r1
   62bd90:	e58d8000 	str	r8, [sp]
-  62bd94:	ebf5151c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  62bd94:	ebf5151c 	bl	37120c <sprintf@plt>
   62bd98:	e59f3600 	ldr	r3, [pc, #1536]	; 62c3a0 <_ZN10VehicleTabC2EP7VehiclePKcS3_+0x6b4>
   62bd9c:	e59d8030 	ldr	r8, [sp, #48]
   62bda0:	e7953003 	ldr	r3, [r5, r3]
@@ -65,7 +65,7 @@
   62bdac:	1a00015b 	bne	62c320 <_ZN10VehicleTabC2EP7VehiclePKcS3_+0x634>
   62bdb0:	e1a00007 	mov	r0, r7
   62bdb4:	e284805c 	add	r8, r4, #92	; 0x5c
-  62bdb8:	ebf511e9 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  62bdb8:	ebf511e9 	bl	370564 <strlen@plt>
   62bdbc:	e1a01007 	mov	r1, r7
   62bdc0:	e1a02000 	mov	r2, r0
   62bdc4:	e2840040 	add	r0, r4, #64	; 0x40
@@ -401,7 +401,7 @@
   62c2ec:	e593301c 	ldr	r3, [r3, #28]
   62c2f0:	e584303c 	str	r3, [r4, #60]
   62c2f4:	eafffebe 	b	62bdf4 <_ZN10VehicleTabC2EP7VehiclePKcS3_+0x108>
-  62c2f8:	ebf511cb 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  62c2f8:	ebf511cb 	bl	370a2c <__stack_chk_fail@plt>
   62c2fc:	e2860008 	add	r0, r6, #8	; 0x8
   62c300:	e3e01000 	mvn	r1, #0	; 0x0
   62c304:	eb195ef5 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

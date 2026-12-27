@@ -585,7 +585,7 @@
   56df18:	e08f0000 	add	r0, pc, r0
   56df1c:	e08f2002 	add	r2, pc, r2
   56df20:	e08f3003 	add	r3, pc, r3
-  56df24:	ebf80d15 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56df24:	ebf80d15 	bl	371380 <__assert2@plt>
   56df28:	e5943024 	ldr	r3, [r4, #36]
   56df2c:	eaffff4e 	b	56dc6c <_ZN9Character12updatePhysicEi+0x634>
   56df30:	e59f01b8 	ldr	r0, [pc, #440]	; 56e0f0 <_ZN9Character12updatePhysicEi+0xab8>
@@ -595,7 +595,7 @@
   56df40:	e08f0000 	add	r0, pc, r0
   56df44:	e08f2002 	add	r2, pc, r2
   56df48:	e08f3003 	add	r3, pc, r3
-  56df4c:	ebf80d0b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56df4c:	ebf80d0b 	bl	371380 <__assert2@plt>
   56df50:	e5943024 	ldr	r3, [r4, #36]
   56df54:	eafffead 	b	56da10 <_ZN9Character12updatePhysicEi+0x3d8>
   56df58:	e59f019c 	ldr	r0, [pc, #412]	; 56e0fc <_ZN9Character12updatePhysicEi+0xac4>
@@ -605,7 +605,7 @@
   56df68:	e08f0000 	add	r0, pc, r0
   56df6c:	e08f2002 	add	r2, pc, r2
   56df70:	e08f3003 	add	r3, pc, r3
-  56df74:	ebf80d01 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56df74:	ebf80d01 	bl	371380 <__assert2@plt>
   56df78:	e5940024 	ldr	r0, [r4, #36]
   56df7c:	eaffff2b 	b	56dc30 <_ZN9Character12updatePhysicEi+0x5f8>
   56df80:	e59f0180 	ldr	r0, [pc, #384]	; 56e108 <_ZN9Character12updatePhysicEi+0xad0>
@@ -615,7 +615,7 @@
   56df90:	e08f0000 	add	r0, pc, r0
   56df94:	e08f2002 	add	r2, pc, r2
   56df98:	e08f3003 	add	r3, pc, r3
-  56df9c:	ebf80cf7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56df9c:	ebf80cf7 	bl	371380 <__assert2@plt>
   56dfa0:	e5940024 	ldr	r0, [r4, #36]
   56dfa4:	eaffff1c 	b	56dc1c <_ZN9Character12updatePhysicEi+0x5e4>
   56dfa8:	e2842d1b 	add	r2, r4, #1728	; 0x6c0

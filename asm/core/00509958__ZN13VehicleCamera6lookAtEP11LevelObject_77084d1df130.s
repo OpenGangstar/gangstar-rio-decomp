@@ -24,7 +24,7 @@
   509974:	e1a01008 	mov	r1, r8
   509978:	e1a00007 	mov	r0, r7
   50997c:	e59f5154 	ldr	r5, [pc, #340]	; 509ad8 <_ZN13VehicleCamera6lookAtEP11LevelObject+0x180>
-  509980:	ebf99c7a 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  509980:	ebf99c7a 	bl	370b70 <memset@plt>
   509984:	eef77a00 	fconsts	s15, #112
   509988:	e596304c 	ldr	r3, [r6, #76]
   50998c:	e3a02001 	mov	r2, #1	; 0x1

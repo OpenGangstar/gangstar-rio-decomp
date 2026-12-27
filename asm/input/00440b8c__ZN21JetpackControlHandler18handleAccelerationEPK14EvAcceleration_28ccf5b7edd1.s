@@ -129,7 +129,7 @@
   440d4c:	eef77bc5 	fcvtsd	s15, d5
   440d50:	ed869a09 	fsts	s18, [r6, #36]
   440d54:	ee171a90 	fmrs	r1, s15
-  440d58:	ebfcbddd 	bl	3704d4 <_ZN3glf11GlobalsBaseD1Ev-0x1074>
+  440d58:	ebfcbddd 	bl	3704d4 <atan2f@plt>
   440d5c:	e7943005 	ldr	r3, [r4, r5]
   440d60:	e5930000 	ldr	r0, [r3]
   440d64:	ecbd8b04 	vldmia	sp!, {d8-d9}

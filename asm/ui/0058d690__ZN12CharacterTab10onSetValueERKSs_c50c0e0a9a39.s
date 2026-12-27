@@ -377,7 +377,7 @@
   58dc30:	e3a02002 	mov	r2, #2	; 0x2
   58dc34:	ebffcd0c 	bl	58106c <_ZN9Character25teleportToNearestTriangleEt>
   58dc38:	eafffec7 	b	58d75c <_ZN12CharacterTab10onSetValueERKSs+0xcc>
-  58dc3c:	ebf78b7a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  58dc3c:	ebf78b7a 	bl	370a2c <__stack_chk_fail@plt>
   58dc40:	e5941064 	ldr	r1, [r4, #100]
   58dc44:	e28d0018 	add	r0, sp, #24	; 0x18
   58dc48:	e3a02003 	mov	r2, #3	; 0x3
@@ -884,7 +884,7 @@
   58e41c:	e28d7f61 	add	r7, sp, #388	; 0x184
   58e420:	e1a00007 	mov	r0, r7
   58e424:	e08f1001 	add	r1, pc, r1
-  58e428:	ebf78b77 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  58e428:	ebf78b77 	bl	37120c <sprintf@plt>
   58e42c:	e51f31bc 	ldr	r3, [pc, #-444]	; 58e278 <_ZN12CharacterTab10onSetValueERKSs+0xbe8>
   58e430:	e1a01007 	mov	r1, r7
   58e434:	e5942064 	ldr	r2, [r4, #100]

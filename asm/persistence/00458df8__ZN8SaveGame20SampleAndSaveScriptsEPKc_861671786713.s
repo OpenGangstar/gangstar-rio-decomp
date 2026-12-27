@@ -176,7 +176,7 @@
   459074:	e58d8060 	str	r8, [sp, #96]
   459078:	1affffef 	bne	45903c <_ZN8SaveGame20SampleAndSaveScriptsEPKc+0x244>
   45907c:	e1a00006 	mov	r0, r6
-  459080:	ebfc5f8c 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  459080:	ebfc5f8c 	bl	370eb8 <__cxa_guard_acquire@plt>
   459084:	e3500000 	cmp	r0, #0	; 0x0
   459088:	0affffeb 	beq	45903c <_ZN8SaveGame20SampleAndSaveScriptsEPKc+0x244>
   45908c:	e59d100c 	ldr	r1, [sp, #12]
@@ -185,14 +185,14 @@
   459098:	e58d3000 	str	r3, [sp]
   45909c:	eb03e04f 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   4590a0:	e1a00006 	mov	r0, r6
-  4590a4:	ebfc6031 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4590a4:	ebfc6031 	bl	371170 <__cxa_guard_release@plt>
   4590a8:	e59d3000 	ldr	r3, [sp]
   4590ac:	e59d2014 	ldr	r2, [sp, #20]
   4590b0:	e1a00003 	mov	r0, r3
   4590b4:	e59d3018 	ldr	r3, [sp, #24]
   4590b8:	e7951002 	ldr	r1, [r5, r2]
   4590bc:	e7952003 	ldr	r2, [r5, r3]
-  4590c0:	ebfc5e56 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4590c0:	ebfc5e56 	bl	370a20 <__aeabi_atexit@plt>
   4590c4:	eaffffdc 	b	45903c <_ZN8SaveGame20SampleAndSaveScriptsEPKc+0x244>
   4590c8:	e598301c 	ldr	r3, [r8, #28]
   4590cc:	e3530000 	cmp	r3, #0	; 0x0
@@ -240,7 +240,7 @@
   459174:	e58db038 	str	fp, [sp, #56]
   459178:	e58d306c 	str	r3, [sp, #108]
   45917c:	eaffff45 	b	458e98 <_ZN8SaveGame20SampleAndSaveScriptsEPKc+0xa0>
-  459180:	ebfc5e29 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  459180:	ebfc5e29 	bl	370a2c <__stack_chk_fail@plt>
   459184:	00a2c698 	.word	0x00a2c698
   459188:	00004038 	.word	0x00004038
   45918c:	00bc6b69 	.word	0x00bc6b69

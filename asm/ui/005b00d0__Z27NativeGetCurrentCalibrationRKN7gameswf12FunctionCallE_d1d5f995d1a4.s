@@ -42,7 +42,7 @@
   5b0134:	eeb77ac8 	fcvtds	d7, s16
   5b0138:	eebd8ac8 	ftosizs	s16, s16
   5b013c:	ec532b17 	vmov	r2, r3, d7
-  5b0140:	ebf70110 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  5b0140:	ebf70110 	bl	370588 <printf@plt>
   5b0144:	e1a0000d 	mov	r0, sp
   5b0148:	eb001d61 	bl	5b76d4 <_ZNSt6vectorISbIcSt11char_traitsIcE13GameAllocatorIcEES2_IS4_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS4_S6_EERKS4_+0x47b0>
   5b014c:	e28d0008 	add	r0, sp, #8	; 0x8

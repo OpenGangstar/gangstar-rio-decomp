@@ -52,7 +52,7 @@
   3cc700:	e08f0000 	add	r0, pc, r0
   3cc704:	e08f2002 	add	r2, pc, r2
   3cc708:	e08f3003 	add	r3, pc, r3
-  3cc70c:	ebfe931b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cc70c:	ebfe931b 	bl	371380 <__assert2@plt>
   3cc710:	e5940024 	ldr	r0, [r4, #36]
   3cc714:	e5903000 	ldr	r3, [r0]
   3cc718:	eddf7a2a 	flds	s15, [pc, #168]
@@ -86,7 +86,7 @@
   3cc788:	e08f0000 	add	r0, pc, r0
   3cc78c:	e08f2002 	add	r2, pc, r2
   3cc790:	e08f3003 	add	r3, pc, r3
-  3cc794:	ebfe92f9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cc794:	ebfe92f9 	bl	371380 <__assert2@plt>
   3cc798:	e5940024 	ldr	r0, [r4, #36]
   3cc79c:	eaffffe7 	b	3cc740 <_ZN11LevelObject13grabSceneNodeEiPPPvb+0xcc>
   3cc7a0:	e59f003c 	ldr	r0, [pc, #60]	; 3cc7e4 <_ZN11LevelObject13grabSceneNodeEiPPPvb+0x170>
@@ -96,7 +96,7 @@
   3cc7b0:	e08f0000 	add	r0, pc, r0
   3cc7b4:	e08f2002 	add	r2, pc, r2
   3cc7b8:	e08f3003 	add	r3, pc, r3
-  3cc7bc:	ebfe92ef 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cc7bc:	ebfe92ef 	bl	371380 <__assert2@plt>
   3cc7c0:	e5943024 	ldr	r3, [r4, #36]
   3cc7c4:	eaffffe2 	b	3cc754 <_ZN11LevelObject13grabSceneNodeEiPPPvb+0xe0>
   3cc7c8:	00000000 	.word	0x00000000

@@ -73,7 +73,7 @@
   55e1c0:	e1a00004 	mov	r0, r4
   55e1c4:	ebff5ef3 	bl	535d98 <_ZN10FileStream5CloseEv>
   55e1c8:	eaffffd8 	b	55e130 <_ZN11TrackingLog7SaveLogEv+0x50>
-  55e1cc:	ebf84a16 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  55e1cc:	ebf84a16 	bl	370a2c <__stack_chk_fail@plt>
   55e1d0:	009273b4 	.word	0x009273b4
   55e1d4:	00004038 	.word	0x00004038
   55e1d8:	008cb6d4 	.word	0x008cb6d4

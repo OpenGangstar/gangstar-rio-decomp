@@ -90,7 +90,7 @@
   3cc324:	e58d2008 	str	r2, [sp, #8]
   3cc328:	e28d8070 	add	r8, sp, #112	; 0x70
   3cc32c:	ea000008 	b	3cc354 <_ZN11LevelObject11setLodNodesEv+0x154>
-  3cc330:	ebfe919f 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  3cc330:	ebfe919f 	bl	3709b4 <sscanf@plt>
   3cc334:	e3500001 	cmp	r0, #1	; 0x1
   3cc338:	0a000047 	beq	3cc45c <_ZN11LevelObject11setLodNodesEv+0x25c>
   3cc33c:	e59d305c 	ldr	r3, [sp, #92]
@@ -112,7 +112,7 @@
   3cc37c:	e1a01006 	mov	r1, r6
   3cc380:	e5850000 	str	r0, [r5]
   3cc384:	e1a00003 	mov	r0, r3
-  3cc388:	ebfe93db 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3cc388:	ebfe93db 	bl	3712fc <strstr@plt>
   3cc38c:	e1a05006 	mov	r5, r6
   3cc390:	e1a0100a 	mov	r1, sl
   3cc394:	e1a02008 	mov	r2, r8

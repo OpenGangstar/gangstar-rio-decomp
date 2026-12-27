@@ -88,7 +88,7 @@
   428cec:	e5853094 	str	r3, [r5, #148]
   428cf0:	eaffffe1 	b	428c7c <_ZN4Cash13updateCounterEd+0xac>
   428cf4:	e1a0000a 	mov	r0, sl
-  428cf8:	ebfd206e 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  428cf8:	ebfd206e 	bl	370eb8 <__cxa_guard_acquire@plt>
   428cfc:	e3500000 	cmp	r0, #0	; 0x0
   428d00:	0affffcc 	beq	428c38 <_ZN4Cash13updateCounterEd+0x68>
   428d04:	e59f7150 	ldr	r7, [pc, #336]	; 428e5c <_ZN4Cash13updateCounterEd+0x28c>
@@ -96,13 +96,13 @@
   428d0c:	e1a00009 	mov	r0, r9
   428d10:	ebffdd78 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   428d14:	e1a0000a 	mov	r0, sl
-  428d18:	ebfd2114 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  428d18:	ebfd2114 	bl	371170 <__cxa_guard_release@plt>
   428d1c:	e59f313c 	ldr	r3, [pc, #316]	; 428e60 <_ZN4Cash13updateCounterEd+0x290>
   428d20:	e1a00009 	mov	r0, r9
   428d24:	e7941003 	ldr	r1, [r4, r3]
   428d28:	e59f3134 	ldr	r3, [pc, #308]	; 428e64 <_ZN4Cash13updateCounterEd+0x294>
   428d2c:	e7942003 	ldr	r2, [r4, r3]
-  428d30:	ebfd1f3a 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  428d30:	ebfd1f3a 	bl	370a20 <__aeabi_atexit@plt>
   428d34:	e7943007 	ldr	r3, [r4, r7]
   428d38:	e59330e8 	ldr	r3, [r3, #232]
   428d3c:	e5d330a0 	ldrb	r3, [r3, #160]

@@ -184,7 +184,7 @@
   5ac7e4:	e59d1060 	ldr	r1, [sp, #96]
   5ac7e8:	eb0f68f5 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5ac7ec:	eaffffd2 	b	5ac73c <_Z20NativeGetCurrentCashRKN7gameswf12FunctionCallE+0x1f4>
-  5ac7f0:	ebf7108d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5ac7f0:	ebf7108d 	bl	370a2c <__stack_chk_fail@plt>
   5ac7f4:	e320f000 	nop	{0}
   5ac7f8:	fc000000 	.word	0xfc000000
   5ac7fc:	4197d783 	.word	0x4197d783

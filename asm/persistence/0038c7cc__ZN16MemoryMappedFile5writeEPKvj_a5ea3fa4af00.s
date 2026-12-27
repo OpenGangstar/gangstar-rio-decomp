@@ -25,7 +25,7 @@
   38c7ec:	88bd8070 	pophi	{r4, r5, r6, pc}
   38c7f0:	e5940008 	ldr	r0, [r4, #8]
   38c7f4:	e0800003 	add	r0, r0, r3
-  38c7f8:	ebff91ed 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  38c7f8:	ebff91ed 	bl	370fb4 <memcpy@plt>
   38c7fc:	e5943000 	ldr	r3, [r4]
   38c800:	e3a00001 	mov	r0, #1	; 0x1
   38c804:	e0835005 	add	r5, r3, r5

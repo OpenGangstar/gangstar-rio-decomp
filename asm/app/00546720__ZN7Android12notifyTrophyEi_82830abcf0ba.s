@@ -40,7 +40,7 @@
   54677c:	e1a00005 	mov	r0, r5
   546780:	e08f1001 	add	r1, pc, r1
   546784:	e08f2002 	add	r2, pc, r2
-  546788:	ebf8aa9f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  546788:	ebf8aa9f 	bl	37120c <sprintf@plt>
   54678c:	e59d3000 	ldr	r3, [sp]
   546790:	e1a01005 	mov	r1, r5
   546794:	e1a00003 	mov	r0, r3
@@ -74,7 +74,7 @@
   546804:	1a000001 	bne	546810 <_ZN7Android12notifyTrophyEi+0xf0>
   546808:	e28dd04c 	add	sp, sp, #76	; 0x4c
   54680c:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  546810:	ebf8a885 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  546810:	ebf8a885 	bl	370a2c <__stack_chk_fail@plt>
   546814:	00942db4 	.word	0x00942db4
   546818:	007492f8 	.word	0x007492f8
   54681c:	00940a44 	.word	0x00940a44

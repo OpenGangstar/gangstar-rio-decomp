@@ -40,6 +40,6 @@
   5c486c:	1a000001 	bne	5c4878 <_ZN14CashShopLayout24NativeBackKeyinBoostShopEv+0x68>
   5c4870:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5c4874:	e8bd8030 	pop	{r4, r5, pc}
-  5c4878:	ebf6b06b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c4878:	ebf6b06b 	bl	370a2c <__stack_chk_fail@plt>
   5c487c:	008c4cc4 	.word	0x008c4cc4
   5c4880:	0078bd34 	.word	0x0078bd34

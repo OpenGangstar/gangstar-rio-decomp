@@ -21,7 +21,7 @@
   46927c:	03e0a000 	mvneq	sl, #0	; 0x0
   469280:	0a000036 	beq	469360 <_ZN16CCustomPakReader8findFileEPKc+0xf4>
   469284:	e1a00004 	mov	r0, r4
-  469288:	ebfc1cb5 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  469288:	ebfc1cb5 	bl	370564 <strlen@plt>
   46928c:	e5d6802c 	ldrb	r8, [r6, #44]
   469290:	e3580000 	cmp	r8, #0	; 0x0
   469294:	01a07004 	moveq	r7, r4
@@ -47,7 +47,7 @@
   4692e4:	e1a01007 	mov	r1, r7
   4692e8:	e08a6204 	add	r6, sl, r4, lsl #4
   4692ec:	e5960008 	ldr	r0, [r6, #8]
-  4692f0:	ebfc1dd0 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  4692f0:	ebfc1dd0 	bl	370a38 <strcmp@plt>
   4692f4:	e3500000 	cmp	r0, #0	; 0x0
   4692f8:	aafffff5 	bge	4692d4 <_ZN16CCustomPakReader8findFileEPKc+0x68>
   4692fc:	e2455001 	sub	r5, r5, #1	; 0x1
@@ -60,12 +60,12 @@
   469318:	e59a4008 	ldr	r4, [sl, #8]
   46931c:	e1a01007 	mov	r1, r7
   469320:	e1a00004 	mov	r0, r4
-  469324:	ebfc1dc3 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  469324:	ebfc1dc3 	bl	370a38 <strcmp@plt>
   469328:	e3500000 	cmp	r0, #0	; 0x0
   46932c:	ba000006 	blt	46934c <_ZN16CCustomPakReader8findFileEPKc+0xe0>
   469330:	e1a00007 	mov	r0, r7
   469334:	e1a01004 	mov	r1, r4
-  469338:	ebfc1dbe 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  469338:	ebfc1dbe 	bl	370a38 <strcmp@plt>
   46933c:	e3500000 	cmp	r0, #0	; 0x0
   469340:	a06ba00a 	rsbge	sl, fp, sl
   469344:	a1a0a24a 	asrge	sl, sl, #4

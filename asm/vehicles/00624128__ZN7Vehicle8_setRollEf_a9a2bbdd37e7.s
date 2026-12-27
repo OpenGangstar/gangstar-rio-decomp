@@ -27,11 +27,11 @@
   624150:	eeb76ac6 	fcvtds	d6, s12
   624154:	ee269b07 	fmuld	d9, d6, d7
   624158:	ec510b19 	vmov	r0, r1, d9
-  62415c:	ebf531ba 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  62415c:	ebf531ba 	bl	37084c <cos@plt>
   624160:	ec410b17 	vmov	d7, r0, r1
   624164:	ec510b19 	vmov	r0, r1, d9
   624168:	eef78bc7 	fcvtsd	s17, d7
-  62416c:	ebf53162 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  62416c:	ebf53162 	bl	3706fc <sin@plt>
   624170:	ee287a88 	fmuls	s14, s17, s16
   624174:	ec410b16 	vmov	d6, r0, r1
   624178:	eef77bc6 	fcvtsd	s15, d6

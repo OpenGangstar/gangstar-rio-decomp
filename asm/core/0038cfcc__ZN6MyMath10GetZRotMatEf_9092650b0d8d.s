@@ -27,11 +27,11 @@
   38cff4:	e28da010 	add	sl, sp, #16	; 0x10
   38cff8:	e28d9040 	add	r9, sp, #64	; 0x40
   38cffc:	ec510b19 	vmov	r0, r1, d9
-  38d000:	ebff8e11 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38d000:	ebff8e11 	bl	37084c <cos@plt>
   38d004:	ec410b17 	vmov	d7, r0, r1
   38d008:	ec510b19 	vmov	r0, r1, d9
   38d00c:	eeb78bc7 	fcvtsd	s16, d7
-  38d010:	ebff8db9 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38d010:	ebff8db9 	bl	3706fc <sin@plt>
   38d014:	eddf7a41 	flds	s15, [pc, #260]
   38d018:	edcd7a1e 	fsts	s15, [sp, #120]
   38d01c:	edcd7a1f 	fsts	s15, [sp, #124]

@@ -57,7 +57,7 @@
   4c9670:	e1560007 	cmp	r6, r7
   4c9674:	31a02006 	movcc	r2, r6
   4c9678:	21a02007 	movcs	r2, r7
-  4c967c:	ebfa9da4 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c967c:	ebfa9da4 	bl	370d14 <memcmp@plt>
   4c9680:	e250b000 	subs	fp, r0, #0	; 0x0
   4c9684:	0066b007 	rsbeq	fp, r6, r7
   4c9688:	e1580004 	cmp	r8, r4
@@ -83,7 +83,7 @@
   4c96d8:	e1560007 	cmp	r6, r7
   4c96dc:	31a02006 	movcc	r2, r6
   4c96e0:	21a02007 	movcs	r2, r7
-  4c96e4:	ebfa9d8a 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c96e4:	ebfa9d8a 	bl	370d14 <memcmp@plt>
   4c96e8:	e250b000 	subs	fp, r0, #0	; 0x0
   4c96ec:	0066b007 	rsbeq	fp, r6, r7
   4c96f0:	e1580004 	cmp	r8, r4
@@ -109,7 +109,7 @@
   4c9740:	e1560007 	cmp	r6, r7
   4c9744:	31a02006 	movcc	r2, r6
   4c9748:	21a02007 	movcs	r2, r7
-  4c974c:	ebfa9d70 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c974c:	ebfa9d70 	bl	370d14 <memcmp@plt>
   4c9750:	e250b000 	subs	fp, r0, #0	; 0x0
   4c9754:	0066b007 	rsbeq	fp, r6, r7
   4c9758:	e1580004 	cmp	r8, r4
@@ -135,7 +135,7 @@
   4c97a8:	e1560007 	cmp	r6, r7
   4c97ac:	31a02006 	movcc	r2, r6
   4c97b0:	21a02007 	movcs	r2, r7
-  4c97b4:	ebfa9d56 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c97b4:	ebfa9d56 	bl	370d14 <memcmp@plt>
   4c97b8:	e250b000 	subs	fp, r0, #0	; 0x0
   4c97bc:	0066b007 	rsbeq	fp, r6, r7
   4c97c0:	e1580004 	cmp	r8, r4
@@ -295,7 +295,7 @@
   4c9a28:	e287100c 	add	r1, r7, #12	; 0xc
   4c9a2c:	0a000015 	beq	4c9a88 <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x4b8>
   4c9a30:	e1a00008 	mov	r0, r8
-  4c9a34:	ebfa9d5e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c9a34:	ebfa9d5e 	bl	370fb4 <memcpy@plt>
   4c9a38:	e514300c 	ldr	r3, [r4, #-12]
   4c9a3c:	eaffff9c 	b	4c98b4 <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x2e4>
   4c9a40:	e3520001 	cmp	r2, #1	; 0x1
@@ -303,7 +303,7 @@
   4c9a48:	e28b100c 	add	r1, fp, #12	; 0xc
   4c9a4c:	0a000011 	beq	4c9a98 <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x4c8>
   4c9a50:	e1a00008 	mov	r0, r8
-  4c9a54:	ebfa9d56 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c9a54:	ebfa9d56 	bl	370fb4 <memcpy@plt>
   4c9a58:	e516300c 	ldr	r3, [r6, #-12]
   4c9a5c:	eaffffbe 	b	4c995c <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x38c>
   4c9a60:	e3520001 	cmp	r2, #1	; 0x1
@@ -311,7 +311,7 @@
   4c9a68:	e28b100c 	add	r1, fp, #12	; 0xc
   4c9a6c:	0a00000d 	beq	4c9aa8 <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x4d8>
   4c9a70:	e1a00008 	mov	r0, r8
-  4c9a74:	ebfa9d4e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c9a74:	ebfa9d4e 	bl	370fb4 <memcpy@plt>
   4c9a78:	e516300c 	ldr	r3, [r6, #-12]
   4c9a7c:	eaffffdd 	b	4c99f8 <_ZNK6Skills8GetSkillERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x428>
   4c9a80:	e2855004 	add	r5, r5, #4	; 0x4

@@ -17,7 +17,7 @@
   5af684:	e59f002c 	ldr	r0, [pc, #44]	; 5af6b8 <_Z19NativeCallMoreGamesRKN7gameswf12FunctionCallE+0x34>
   5af688:	e92d4010 	push	{r4, lr}
   5af68c:	e08f0000 	add	r0, pc, r0
-  5af690:	ebf7044c 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5af690:	ebf7044c 	bl	3707c8 <puts@plt>
   5af694:	e59f2020 	ldr	r2, [pc, #32]	; 5af6bc <_Z19NativeCallMoreGamesRKN7gameswf12FunctionCallE+0x38>
   5af698:	e3073ae8 	movw	r3, #31464	; 0x7ae8
   5af69c:	e79f2002 	ldr	r2, [pc, r2]

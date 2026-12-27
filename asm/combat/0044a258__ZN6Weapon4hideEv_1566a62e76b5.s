@@ -58,7 +58,7 @@
   44a2fc:	e08f0000 	add	r0, pc, r0
   44a300:	e08f2002 	add	r2, pc, r2
   44a304:	e08f3003 	add	r3, pc, r3
-  44a308:	ebfc9c1c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44a308:	ebfc9c1c 	bl	371380 <__assert2@plt>
   44a30c:	e5943024 	ldr	r3, [r4, #36]
   44a310:	eaffffd8 	b	44a278 <_ZN6Weapon4hideEv+0x20>
   44a314:	e59f002c 	ldr	r0, [pc, #44]	; 44a348 <_ZN6Weapon4hideEv+0xf0>
@@ -68,7 +68,7 @@
   44a324:	e08f0000 	add	r0, pc, r0
   44a328:	e08f2002 	add	r2, pc, r2
   44a32c:	e08f3003 	add	r3, pc, r3
-  44a330:	ebfc9c12 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44a330:	ebfc9c12 	bl	371380 <__assert2@plt>
   44a334:	e5943160 	ldr	r3, [r4, #352]
   44a338:	eaffffe1 	b	44a2c4 <_ZN6Weapon4hideEv+0x6c>
   44a33c:	008dfa98 	.word	0x008dfa98

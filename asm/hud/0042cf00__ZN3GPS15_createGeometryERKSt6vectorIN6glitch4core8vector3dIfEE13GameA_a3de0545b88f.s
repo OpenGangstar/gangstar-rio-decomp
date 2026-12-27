@@ -378,7 +378,7 @@
   42d4a4:	1e299a27 	fmulsne	s18, s18, s15
   42d4a8:	1e688aa7 	fmulsne	s17, s17, s15
   42d4ac:	1e699aa7 	fmulsne	s19, s19, s15
-  42d4b0:	ebfd0c5b 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  42d4b0:	ebfd0c5b 	bl	370624 <atan2@plt>
   42d4b4:	e59dc004 	ldr	ip, [sp, #4]
   42d4b8:	edd87a01 	flds	s15, [r8, #4]
   42d4bc:	eeb76ae7 	fcvtds	d6, s15
@@ -388,7 +388,7 @@
   42d4cc:	eeb75ac7 	fcvtds	d5, s14
   42d4d0:	ec510b16 	vmov	r0, r1, d6
   42d4d4:	ec532b15 	vmov	r2, r3, d5
-  42d4d8:	ebfd0c51 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  42d4d8:	ebfd0c51 	bl	370624 <atan2@plt>
   42d4dc:	ed1f7ab6 	flds	s14, [pc, #-728]
   42d4e0:	e59dc004 	ldr	ip, [sp, #4]
   42d4e4:	ec410b15 	vmov	d5, r0, r1
@@ -980,7 +980,7 @@
   42de0c:	eef1fa10 	fmstat
   42de10:	0a000002 	beq	42de20 <_ZN3GPS15_createGeometryERKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS4_EERS7_RS0_INS1_5video6SColorES5_ISC_EERS0_ItS5_ItEE+0xf20>
   42de14:	ee170a90 	fmrs	r0, s15
-  42de18:	ebfd0a82 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  42de18:	ebfd0a82 	bl	370828 <sqrtf@plt>
   42de1c:	ee070a10 	fmsr	s14, r0
   42de20:	eec97a87 	fdivs	s15, s19, s14
   42de24:	e59d60c0 	ldr	r6, [sp, #192]
@@ -1356,7 +1356,7 @@
   42e3ec:	0a00000a 	beq	42e41c <_ZN3GPS15_createGeometryERKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS4_EERS7_RS0_INS1_5video6SColorES5_ISC_EERS0_ItS5_ItEE+0x151c>
   42e3f0:	ee170a90 	fmrs	r0, s15
   42e3f4:	e58dc004 	str	ip, [sp, #4]
-  42e3f8:	ebfd090a 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  42e3f8:	ebfd090a 	bl	370828 <sqrtf@plt>
   42e3fc:	e59dc004 	ldr	ip, [sp, #4]
   42e400:	ed985a01 	flds	s10, [r8, #4]
   42e404:	ed986a02 	flds	s12, [r8, #8]
@@ -2400,7 +2400,7 @@
   42f43c:	e08f0000 	add	r0, pc, r0
   42f440:	e08f2002 	add	r2, pc, r2
   42f444:	e08f3003 	add	r3, pc, r3
-  42f448:	ebfd07cc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  42f448:	ebfd07cc 	bl	371380 <__assert2@plt>
   42f44c:	e5961000 	ldr	r1, [r6]
   42f450:	e59b0004 	ldr	r0, [fp, #4]
   42f454:	e59b2000 	ldr	r2, [fp]

@@ -119,7 +119,7 @@
   5affcc:	eb119f50 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   5affd0:	e2505000 	subs	r5, r0, #0	; 0x0
   5affd4:	0affffa4 	beq	5afe6c <_Z17NativeReviewPopupRKN7gameswf12FunctionCallE+0x38>
-  5affd8:	ebf70161 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5affd8:	ebf70161 	bl	370564 <strlen@plt>
   5affdc:	e0851000 	add	r1, r5, r0
   5affe0:	eaffffa3 	b	5afe74 <_Z17NativeReviewPopupRKN7gameswf12FunctionCallE+0x40>
   5affe4:	e59f1064 	ldr	r1, [pc, #100]	; 5b0050 <_Z17NativeReviewPopupRKN7gameswf12FunctionCallE+0x21c>

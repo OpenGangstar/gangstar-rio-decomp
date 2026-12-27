@@ -30,7 +30,7 @@
   3cd7bc:	e593f09c 	ldr	pc, [r3, #156]
   3cd7c0:	e8bd8070 	pop	{r4, r5, r6, pc}
   3cd7c4:	e1a00004 	mov	r0, r4
-  3cd7c8:	ebfe8dba 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3cd7c8:	ebfe8dba 	bl	370eb8 <__cxa_guard_acquire@plt>
   3cd7cc:	e3500000 	cmp	r0, #0	; 0x0
   3cd7d0:	0afffff3 	beq	3cd7a4 <_ZNK11LevelObject11GetRotationEv+0x1c>
   3cd7d4:	e59f3040 	ldr	r3, [pc, #64]	; 3cd81c <_ZNK11LevelObject11GetRotationEv+0x94>
@@ -42,7 +42,7 @@
   3cd7ec:	edc37a01 	fsts	s15, [r3, #4]
   3cd7f0:	eef77a00 	fconsts	s15, #112
   3cd7f4:	edc37a03 	fsts	s15, [r3, #12]
-  3cd7f8:	ebfe8e5c 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3cd7f8:	ebfe8e5c 	bl	371170 <__cxa_guard_release@plt>
   3cd7fc:	e5953024 	ldr	r3, [r5, #36]
   3cd800:	e3530000 	cmp	r3, #0	; 0x0
   3cd804:	1affffe9 	bne	3cd7b0 <_ZNK11LevelObject11GetRotationEv+0x28>

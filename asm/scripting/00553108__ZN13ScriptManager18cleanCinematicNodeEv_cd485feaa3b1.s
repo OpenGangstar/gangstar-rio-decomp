@@ -197,7 +197,7 @@
   5533d8:	e28dd054 	add	sp, sp, #84	; 0x54
   5533dc:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   5533e0:	e1a00006 	mov	r0, r6
-  5533e4:	ebf876b3 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5533e4:	ebf876b3 	bl	370eb8 <__cxa_guard_acquire@plt>
   5533e8:	e3500000 	cmp	r0, #0	; 0x0
   5533ec:	0affff4f 	beq	553130 <_ZN13ScriptManager18cleanCinematicNodeEv+0x28>
   5533f0:	e59f40a8 	ldr	r4, [pc, #168]	; 5534a0 <_ZN13ScriptManager18cleanCinematicNodeEv+0x398>
@@ -205,13 +205,13 @@
   5533f8:	e1a00007 	mov	r0, r7
   5533fc:	eb01f614 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   553400:	e1a00006 	mov	r0, r6
-  553404:	ebf87759 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  553404:	ebf87759 	bl	371170 <__cxa_guard_release@plt>
   553408:	e59f30a0 	ldr	r3, [pc, #160]	; 5534b0 <_ZN13ScriptManager18cleanCinematicNodeEv+0x3a8>
   55340c:	e1a00007 	mov	r0, r7
   553410:	e7951003 	ldr	r1, [r5, r3]
   553414:	e59f3098 	ldr	r3, [pc, #152]	; 5534b4 <_ZN13ScriptManager18cleanCinematicNodeEv+0x3ac>
   553418:	e7952003 	ldr	r2, [r5, r3]
-  55341c:	ebf8757f 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  55341c:	ebf8757f 	bl	370a20 <__aeabi_atexit@plt>
   553420:	eaffff43 	b	553134 <_ZN13ScriptManager18cleanCinematicNodeEv+0x2c>
   553424:	e1a00006 	mov	r0, r6
   553428:	e7943007 	ldr	r3, [r4, r7]
@@ -238,7 +238,7 @@
   55347c:	e08f0000 	add	r0, pc, r0
   553480:	e08f2002 	add	r2, pc, r2
   553484:	e08f3003 	add	r3, pc, r3
-  553488:	ebf877bc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  553488:	ebf877bc 	bl	371380 <__assert2@plt>
   55348c:	e59d1004 	ldr	r1, [sp, #4]
   553490:	e5913540 	ldr	r3, [r1, #1344]
   553494:	eaffffad 	b	553350 <_ZN13ScriptManager18cleanCinematicNodeEv+0x248>

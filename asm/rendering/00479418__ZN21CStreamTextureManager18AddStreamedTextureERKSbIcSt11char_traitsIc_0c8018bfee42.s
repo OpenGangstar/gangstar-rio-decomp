@@ -41,7 +41,7 @@
   479478:	e799a103 	ldr	sl, [r9, r3, lsl #2]
   47947c:	e1a01004 	mov	r1, r4
   479480:	e59a007c 	ldr	r0, [sl, #124]
-  479484:	ebfbdf9c 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  479484:	ebfbdf9c 	bl	3712fc <strstr@plt>
   479488:	e3500000 	cmp	r0, #0	; 0x0
   47948c:	0afffff5 	beq	479468 <_ZN21CStreamTextureManager18AddStreamedTextureERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEEPNS2_7collada6SImageEPKcb+0x50>
   479490:	e1a0100a 	mov	r1, sl

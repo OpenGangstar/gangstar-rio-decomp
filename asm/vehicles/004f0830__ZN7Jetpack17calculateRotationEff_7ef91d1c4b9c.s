@@ -117,7 +117,7 @@
   4f09c0:	edc47a02 	fsts	s15, [r4, #8]
   4f09c4:	eaffffdc 	b	4f093c <_ZN7Jetpack17calculateRotationEff+0x10c>
   4f09c8:	ee170a90 	fmrs	r0, s15
-  4f09cc:	ebf9ff95 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4f09cc:	ebf9ff95 	bl	370828 <sqrtf@plt>
   4f09d0:	ed946a00 	flds	s12, [r4]
   4f09d4:	edd46a01 	flds	s13, [r4, #4]
   4f09d8:	ed947a02 	flds	s14, [r4, #8]
@@ -125,7 +125,7 @@
   4f09e0:	ee050a10 	fmsr	s10, r0
   4f09e4:	eaffffec 	b	4f099c <_ZN7Jetpack17calculateRotationEff+0x16c>
   4f09e8:	ee180a10 	fmrs	r0, s16
-  4f09ec:	ebf9ff8d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4f09ec:	ebf9ff8d 	bl	370828 <sqrtf@plt>
   4f09f0:	ee070a90 	fmsr	s15, r0
   4f09f4:	eaffffd8 	b	4f095c <_ZN7Jetpack17calculateRotationEff+0x12c>
   4f09f8:	00000000 	.word	0x00000000

@@ -338,7 +338,7 @@
   4c9524:	e59dc004 	ldr	ip, [sp, #4]
   4c9528:	e78cb00a 	str	fp, [ip, sl]
   4c952c:	eaffff8d 	b	4c9368 <_ZN6Skills9LoadSkillEPKc+0x348>
-  4c9530:	ebfa9d3d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4c9530:	ebfa9d3d 	bl	370a2c <__stack_chk_fail@plt>
   4c9534:	e28b0008 	add	r0, fp, #8	; 0x8
   4c9538:	e3e01000 	mvn	r1, #0	; 0x0
   4c953c:	eb1eea67 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

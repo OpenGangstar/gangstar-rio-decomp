@@ -42,14 +42,14 @@
   46c660:	e594a004 	ldr	sl, [r4, #4]
   46c664:	17e099d9 	ubfxne	r9, r9, #19, #1
   46c668:	e1a0000a 	mov	r0, sl
-  46c66c:	ebfc1322 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c66c:	ebfc1322 	bl	3712fc <strstr@plt>
   46c670:	e3500000 	cmp	r0, #0	; 0x0
   46c674:	0a000029 	beq	46c720 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x124>
   46c678:	e3a09001 	mov	r9, #1	; 0x1
   46c67c:	e59f1144 	ldr	r1, [pc, #324]	; 46c7c8 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x1cc>
   46c680:	e1a0000a 	mov	r0, sl
   46c684:	e08f1001 	add	r1, pc, r1
-  46c688:	ebfc131b 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c688:	ebfc131b 	bl	3712fc <strstr@plt>
   46c68c:	e3500000 	cmp	r0, #0	; 0x0
   46c690:	0a00001f 	beq	46c714 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x118>
   46c694:	e5940010 	ldr	r0, [r4, #16]
@@ -89,40 +89,40 @@
   46c71c:	eaffffdc 	b	46c694 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x98>
   46c720:	e1a0100b 	mov	r1, fp
   46c724:	e59d004c 	ldr	r0, [sp, #76]
-  46c728:	ebfc12f3 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c728:	ebfc12f3 	bl	3712fc <strstr@plt>
   46c72c:	e3500000 	cmp	r0, #0	; 0x0
   46c730:	1affffd0 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c734:	e59db014 	ldr	fp, [sp, #20]
   46c738:	e1a0000a 	mov	r0, sl
   46c73c:	e1a0100b 	mov	r1, fp
-  46c740:	ebfc12ed 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c740:	ebfc12ed 	bl	3712fc <strstr@plt>
   46c744:	e3500000 	cmp	r0, #0	; 0x0
   46c748:	1affffca 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c74c:	e1a0100b 	mov	r1, fp
   46c750:	e59d004c 	ldr	r0, [sp, #76]
-  46c754:	ebfc12e8 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c754:	ebfc12e8 	bl	3712fc <strstr@plt>
   46c758:	e3500000 	cmp	r0, #0	; 0x0
   46c75c:	1affffc5 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c760:	e59db018 	ldr	fp, [sp, #24]
   46c764:	e1a0000a 	mov	r0, sl
   46c768:	e1a0100b 	mov	r1, fp
-  46c76c:	ebfc12e2 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c76c:	ebfc12e2 	bl	3712fc <strstr@plt>
   46c770:	e3500000 	cmp	r0, #0	; 0x0
   46c774:	1affffbf 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c778:	e1a0100b 	mov	r1, fp
   46c77c:	e59d004c 	ldr	r0, [sp, #76]
-  46c780:	ebfc12dd 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c780:	ebfc12dd 	bl	3712fc <strstr@plt>
   46c784:	e3500000 	cmp	r0, #0	; 0x0
   46c788:	1affffba 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c78c:	e59db01c 	ldr	fp, [sp, #28]
   46c790:	e1a0000a 	mov	r0, sl
   46c794:	e1a0100b 	mov	r1, fp
-  46c798:	ebfc12d7 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c798:	ebfc12d7 	bl	3712fc <strstr@plt>
   46c79c:	e3500000 	cmp	r0, #0	; 0x0
   46c7a0:	1affffb4 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c7a4:	e1a0100b 	mov	r1, fp
   46c7a8:	e59d004c 	ldr	r0, [sp, #76]
-  46c7ac:	ebfc12d2 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46c7ac:	ebfc12d2 	bl	3712fc <strstr@plt>
   46c7b0:	e3500000 	cmp	r0, #0	; 0x0
   46c7b4:	1affffaf 	bne	46c678 <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x7c>
   46c7b8:	eaffffaf 	b	46c67c <_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE+0x80>

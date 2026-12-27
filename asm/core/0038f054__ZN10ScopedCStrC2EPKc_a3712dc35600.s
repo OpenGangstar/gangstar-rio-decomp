@@ -20,11 +20,11 @@
   38f060:	e1a00001 	mov	r0, r1
   38f064:	e5843000 	str	r3, [r4]
   38f068:	e1a05001 	mov	r5, r1
-  38f06c:	ebff853c 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  38f06c:	ebff853c 	bl	370564 <strlen@plt>
   38f070:	e2800001 	add	r0, r0, #1	; 0x1
   38f074:	ebfff579 	bl	38c660 <_Znaj>
   38f078:	e1a01005 	mov	r1, r5
   38f07c:	e5840000 	str	r0, [r4]
-  38f080:	ebff86f0 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  38f080:	ebff86f0 	bl	370c48 <strcpy@plt>
   38f084:	e1a00004 	mov	r0, r4
   38f088:	e8bd8070 	pop	{r4, r5, r6, pc}

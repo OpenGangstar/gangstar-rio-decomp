@@ -493,7 +493,7 @@
   4441e4:	e08f0000 	add	r0, pc, r0
   4441e8:	e08f2002 	add	r2, pc, r2
   4441ec:	e08f3003 	add	r3, pc, r3
-  4441f0:	ebfcb462 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4441f0:	ebfcb462 	bl	371380 <__assert2@plt>
   4441f4:	e5943024 	ldr	r3, [r4, #36]
   4441f8:	eafffe73 	b	443bcc <_ZN10Projectile6UpdateEi+0x158>
   4441fc:	edd47a37 	flds	s15, [r4, #220]

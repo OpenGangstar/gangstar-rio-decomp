@@ -136,7 +136,7 @@
   5beab8:	e1a00006 	mov	r0, r6
   5beabc:	eb0f6bc9 	bl	9999e8 <_ZN7gameswf15CharacterHandleD1Ev>
   5beac0:	eaffffd0 	b	5bea08 <_ZN16InGameTextLayout24showAchievementCompletedEPKN18AchievementManager11AchievementE+0x12c>
-  5beac4:	ebf6c7d8 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5beac4:	ebf6c7d8 	bl	370a2c <__stack_chk_fail@plt>
   5beac8:	e2860008 	add	r0, r6, #8	; 0x8
   5beacc:	e3e01000 	mvn	r1, #0	; 0x0
   5bead0:	eb1b1502 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

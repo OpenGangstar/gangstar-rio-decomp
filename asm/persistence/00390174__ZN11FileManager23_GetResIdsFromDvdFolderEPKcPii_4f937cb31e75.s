@@ -20,7 +20,7 @@
   390180:	e58d0004 	str	r0, [sp, #4]
   390184:	e1a00001 	mov	r0, r1
   390188:	e58d2000 	str	r2, [sp]
-  39018c:	ebff80f4 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39018c:	ebff80f4 	bl	370564 <strlen@plt>
   390190:	e59d3004 	ldr	r3, [sp, #4]
   390194:	e5935000 	ldr	r5, [r3]
   390198:	e1a09005 	mov	r9, r5
@@ -39,7 +39,7 @@
   3901cc:	e1a02004 	mov	r2, r4
   3901d0:	e793a188 	ldr	sl, [r3, r8, lsl #3]
   3901d4:	e1a0000a 	mov	r0, sl
-  3901d8:	ebff80c3 	bl	3704ec <_ZN3glf11GlobalsBaseD1Ev-0x105c>
+  3901d8:	ebff80c3 	bl	3704ec <strncasecmp@plt>
   3901dc:	e3a0102f 	mov	r1, #47	; 0x2f
   3901e0:	e08a3004 	add	r3, sl, r4
   3901e4:	e3500000 	cmp	r0, #0	; 0x0
@@ -48,7 +48,7 @@
   3901f0:	e1520001 	cmp	r2, r1
   3901f4:	02833001 	addeq	r3, r3, #1	; 0x1
   3901f8:	e1a00003 	mov	r0, r3
-  3901fc:	ebff8456 	bl	37135c <_ZN3glf11GlobalsBaseD1Ev-0x1ec>
+  3901fc:	ebff8456 	bl	37135c <strchr@plt>
   390200:	e3500000 	cmp	r0, #0	; 0x0
   390204:	059d3000 	ldreq	r3, [sp]
   390208:	0783810b 	streq	r8, [r3, fp, lsl #2]
@@ -70,7 +70,7 @@
   390248:	e1a01007 	mov	r1, r7
   39024c:	e793a188 	ldr	sl, [r3, r8, lsl #3]
   390250:	e1a0000a 	mov	r0, sl
-  390254:	ebff80a4 	bl	3704ec <_ZN3glf11GlobalsBaseD1Ev-0x105c>
+  390254:	ebff80a4 	bl	3704ec <strncasecmp@plt>
   390258:	e1a03009 	mov	r3, r9
   39025c:	e08a2004 	add	r2, sl, r4
   390260:	e3500000 	cmp	r0, #0	; 0x0
@@ -80,7 +80,7 @@
   390270:	e353002f 	cmp	r3, #47	; 0x2f
   390274:	02822001 	addeq	r2, r2, #1	; 0x1
   390278:	e1a00002 	mov	r0, r2
-  39027c:	ebff8436 	bl	37135c <_ZN3glf11GlobalsBaseD1Ev-0x1ec>
+  39027c:	ebff8436 	bl	37135c <strchr@plt>
   390280:	e5956000 	ldr	r6, [r5]
   390284:	e1a03005 	mov	r3, r5
   390288:	e3500000 	cmp	r0, #0	; 0x0

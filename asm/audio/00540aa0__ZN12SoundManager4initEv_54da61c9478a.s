@@ -40,12 +40,12 @@
   540afc:	e2846004 	add	r6, r4, #4	; 0x4
   540b00:	e08f5005 	add	r5, pc, r5
   540b04:	e1a00005 	mov	r0, r5
-  540b08:	ebf8bf2e 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  540b08:	ebf8bf2e 	bl	3707c8 <puts@plt>
   540b0c:	e59f0338 	ldr	r0, [pc, #824]	; 540e4c <_ZN12SoundManager4initEv+0x3ac>
   540b10:	e08f0000 	add	r0, pc, r0
-  540b14:	ebf8bf2b 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  540b14:	ebf8bf2b 	bl	3707c8 <puts@plt>
   540b18:	e1a00005 	mov	r0, r5
-  540b1c:	ebf8bf29 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  540b1c:	ebf8bf29 	bl	3707c8 <puts@plt>
   540b20:	e59f3328 	ldr	r3, [pc, #808]	; 540e50 <_ZN12SoundManager4initEv+0x3b0>
   540b24:	e1a00006 	mov	r0, r6
   540b28:	e28d2054 	add	r2, sp, #84	; 0x54
@@ -97,7 +97,7 @@
   540be0:	e3500000 	cmp	r0, #0	; 0x0
   540be4:	e1a00009 	mov	r0, r9
   540be8:	1affffec 	bne	540ba0 <_ZN12SoundManager4initEv+0x100>
-  540bec:	ebf8be65 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  540bec:	ebf8be65 	bl	370588 <printf@plt>
   540bf0:	eafffff0 	b	540bb8 <_ZN12SoundManager4initEv+0x118>
   540bf4:	e59f1260 	ldr	r1, [pc, #608]	; 540e5c <_ZN12SoundManager4initEv+0x3bc>
   540bf8:	e1a00007 	mov	r0, r7

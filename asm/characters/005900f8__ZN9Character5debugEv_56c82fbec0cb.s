@@ -341,6 +341,6 @@
   590608:	e08f0000 	add	r0, pc, r0
   59060c:	e08f2002 	add	r2, pc, r2
   590610:	e08f3003 	add	r3, pc, r3
-  590614:	ebf78359 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  590614:	ebf78359 	bl	371380 <__assert2@plt>
   590618:	e5943024 	ldr	r3, [r4, #36]
   59061c:	eafffee9 	b	5901c8 <_ZN9Character5debugEv+0xd0>

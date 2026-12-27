@@ -30,7 +30,7 @@
   5d6eb0:	e1a0e00f 	mov	lr, pc
   5d6eb4:	e593f038 	ldr	pc, [r3, #56]
   5d6eb8:	e1a0100a 	mov	r1, sl
-  5d6ebc:	ebf6690e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5d6ebc:	ebf6690e 	bl	3712fc <strstr@plt>
   5d6ec0:	e3500000 	cmp	r0, #0	; 0x0
   5d6ec4:	e1a00008 	mov	r0, r8
   5d6ec8:	0a00000a 	beq	5d6ef8 <_Z18ParseSceneNodeListRN6glitch5scene10ISceneNodeERi+0x7c>

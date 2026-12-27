@@ -35,7 +35,7 @@
   4cb150:	e08f0000 	add	r0, pc, r0
   4cb154:	e08f2002 	add	r2, pc, r2
   4cb158:	e08f3003 	add	r3, pc, r3
-  4cb15c:	ebfa9887 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb15c:	ebfa9887 	bl	371380 <__assert2@plt>
   4cb160:	e5943000 	ldr	r3, [r4]
   4cb164:	e1a00003 	mov	r0, r3
   4cb168:	e5933000 	ldr	r3, [r3]

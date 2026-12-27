@@ -34,7 +34,7 @@
   578a6c:	e3a01000 	mov	r1, #0	; 0x0
   578a70:	e3a02040 	mov	r2, #64	; 0x40
   578a74:	e1a0000d 	mov	r0, sp
-  578a78:	ebf7e03c 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  578a78:	ebf7e03c 	bl	370b70 <memset@plt>
   578a7c:	eef77a00 	fconsts	s15, #112
   578a80:	e1a0100d 	mov	r1, sp
   578a84:	e1a00005 	mov	r0, r5

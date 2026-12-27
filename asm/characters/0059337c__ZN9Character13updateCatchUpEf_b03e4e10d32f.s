@@ -117,7 +117,7 @@
   59350c:	eef1fa10 	fmstat
   593510:	0a000005 	beq	59352c <_ZN9Character13updateCatchUpEf+0x1b0>
   593514:	ee170a10 	fmrs	r0, s14
-  593518:	ebf774c2 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  593518:	ebf774c2 	bl	370828 <sqrtf@plt>
   59351c:	eddd5a04 	flds	s11, [sp, #16]
   593520:	ed9d5a05 	flds	s10, [sp, #20]
   593524:	eddd4a06 	flds	s9, [sp, #24]

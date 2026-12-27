@@ -64,7 +64,7 @@
   5cc2c8:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   5cc2cc:	eafba62f 	b	4b5b90 <_ZN6Player17clearPhotoTargetsEv>
   5cc2d0:	e1a00007 	mov	r0, r7
-  5cc2d4:	ebf692f7 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cc2d4:	ebf692f7 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cc2d8:	e3500000 	cmp	r0, #0	; 0x0
   5cc2dc:	0affffe3 	beq	5cc270 <_ZN7Mission4failEv+0x64>
   5cc2e0:	e59f6038 	ldr	r6, [pc, #56]	; 5cc320 <_ZN7Mission4failEv+0x114>
@@ -72,13 +72,13 @@
   5cc2e8:	e1a00008 	mov	r0, r8
   5cc2ec:	ebfe13bb 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   5cc2f0:	e1a00007 	mov	r0, r7
-  5cc2f4:	ebf6939d 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cc2f4:	ebf6939d 	bl	371170 <__cxa_guard_release@plt>
   5cc2f8:	e59f302c 	ldr	r3, [pc, #44]	; 5cc32c <_ZN7Mission4failEv+0x120>
   5cc2fc:	e1a00008 	mov	r0, r8
   5cc300:	e7941003 	ldr	r1, [r4, r3]
   5cc304:	e59f3024 	ldr	r3, [pc, #36]	; 5cc330 <_ZN7Mission4failEv+0x124>
   5cc308:	e7942003 	ldr	r2, [r4, r3]
-  5cc30c:	ebf691c3 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cc30c:	ebf691c3 	bl	370a20 <__aeabi_atexit@plt>
   5cc310:	eaffffd7 	b	5cc274 <_ZN7Mission4failEv+0x68>
   5cc314:	008b9284 	.word	0x008b9284
   5cc318:	00001684 	.word	0x00001684

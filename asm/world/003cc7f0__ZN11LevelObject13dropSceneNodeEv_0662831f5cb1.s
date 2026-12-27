@@ -83,7 +83,7 @@
   3cc8f8:	e08f0000 	add	r0, pc, r0
   3cc8fc:	e08f2002 	add	r2, pc, r2
   3cc900:	e08f3003 	add	r3, pc, r3
-  3cc904:	ebfe929d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cc904:	ebfe929d 	bl	371380 <__assert2@plt>
   3cc908:	e5943024 	ldr	r3, [r4, #36]
   3cc90c:	eaffffcb 	b	3cc840 <_ZN11LevelObject13dropSceneNodeEv+0x50>
   3cc910:	0095d49c 	.word	0x0095d49c

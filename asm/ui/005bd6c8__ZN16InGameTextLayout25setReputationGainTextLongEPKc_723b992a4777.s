@@ -26,7 +26,7 @@
   5bd6ec:	e58d308c 	str	r3, [sp, #140]
   5bd6f0:	0a000006 	beq	5bd710 <_ZN16InGameTextLayout25setReputationGainTextLongEPKc+0x48>
   5bd6f4:	e1a00006 	mov	r0, r6
-  5bd6f8:	ebf6cb99 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5bd6f8:	ebf6cb99 	bl	370564 <strlen@plt>
   5bd6fc:	e3500001 	cmp	r0, #1	; 0x1
   5bd700:	9a000002 	bls	5bd710 <_ZN16InGameTextLayout25setReputationGainTextLongEPKc+0x48>
   5bd704:	ebf7efac 	bl	3b95bc <_ZN9GS3DStuff8isInGameEv>
@@ -99,7 +99,7 @@
   5bd810:	1a000001 	bne	5bd81c <_ZN16InGameTextLayout25setReputationGainTextLongEPKc+0x154>
   5bd814:	e28dd094 	add	sp, sp, #148	; 0x94
   5bd818:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5bd81c:	ebf6cc82 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bd81c:	ebf6cc82 	bl	370a2c <__stack_chk_fail@plt>
   5bd820:	008c7dcc 	.word	0x008c7dcc
   5bd824:	00004038 	.word	0x00004038
   5bd828:	007b6da4 	.word	0x007b6da4

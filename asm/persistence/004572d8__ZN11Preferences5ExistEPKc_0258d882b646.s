@@ -35,5 +35,5 @@
   457320:	e28ddf61 	add	sp, sp, #388	; 0x184
   457324:	e28ddb01 	add	sp, sp, #1024	; 0x400
   457328:	e8bd8030 	pop	{r4, r5, pc}
-  45732c:	ebfc65be 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45732c:	ebfc65be 	bl	370a2c <__stack_chk_fail@plt>
   457330:	00a321f8 	.word	0x00a321f8

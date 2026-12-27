@@ -193,7 +193,7 @@
   464800:	e59d0090 	ldr	r0, [sp, #144]
   464804:	e0833183 	add	r3, r3, r3, lsl #3
   464808:	e1a02103 	lsl	r2, r3, #2
-  46480c:	ebfc30d7 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  46480c:	ebfc30d7 	bl	370b70 <memset@plt>
   464810:	e1a00006 	mov	r0, r6
   464814:	ebffc162 	bl	454da4 <_ZN6glitch5video15SMapBufferWriteD1Ev>
   464818:	e594004c 	ldr	r0, [r4, #76]
@@ -562,7 +562,7 @@
   464dc4:	e08f0000 	add	r0, pc, r0
   464dc8:	e08f2002 	add	r2, pc, r2
   464dcc:	e08f3003 	add	r3, pc, r3
-  464dd0:	ebfc316a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464dd0:	ebfc316a 	bl	371380 <__assert2@plt>
   464dd4:	e5940048 	ldr	r0, [r4, #72]
   464dd8:	eaffff5a 	b	464b48 <_ZN5Trail19CreateMeshSceneNodeEv+0x608>
   464ddc:	e59f0214 	ldr	r0, [pc, #532]	; 464ff8 <_ZN5Trail19CreateMeshSceneNodeEv+0xab8>
@@ -572,7 +572,7 @@
   464dec:	e08f0000 	add	r0, pc, r0
   464df0:	e08f2002 	add	r2, pc, r2
   464df4:	e08f3003 	add	r3, pc, r3
-  464df8:	ebfc3160 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464df8:	ebfc3160 	bl	371380 <__assert2@plt>
   464dfc:	e5943054 	ldr	r3, [r4, #84]
   464e00:	eaffffc5 	b	464d1c <_ZN5Trail19CreateMeshSceneNodeEv+0x7dc>
   464e04:	e59f01f8 	ldr	r0, [pc, #504]	; 465004 <_ZN5Trail19CreateMeshSceneNodeEv+0xac4>
@@ -582,7 +582,7 @@
   464e14:	e08f0000 	add	r0, pc, r0
   464e18:	e08f2002 	add	r2, pc, r2
   464e1c:	e08f3003 	add	r3, pc, r3
-  464e20:	ebfc3156 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464e20:	ebfc3156 	bl	371380 <__assert2@plt>
   464e24:	e5940054 	ldr	r0, [r4, #84]
   464e28:	eaffffc4 	b	464d40 <_ZN5Trail19CreateMeshSceneNodeEv+0x800>
   464e2c:	e59f01dc 	ldr	r0, [pc, #476]	; 465010 <_ZN5Trail19CreateMeshSceneNodeEv+0xad0>
@@ -592,7 +592,7 @@
   464e3c:	e08f0000 	add	r0, pc, r0
   464e40:	e08f2002 	add	r2, pc, r2
   464e44:	e08f3003 	add	r3, pc, r3
-  464e48:	ebfc314c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464e48:	ebfc314c 	bl	371380 <__assert2@plt>
   464e4c:	e5943054 	ldr	r3, [r4, #84]
   464e50:	eaffffbf 	b	464d54 <_ZN5Trail19CreateMeshSceneNodeEv+0x814>
   464e54:	e59f01c0 	ldr	r0, [pc, #448]	; 46501c <_ZN5Trail19CreateMeshSceneNodeEv+0xadc>
@@ -602,7 +602,7 @@
   464e64:	e08f0000 	add	r0, pc, r0
   464e68:	e08f2002 	add	r2, pc, r2
   464e6c:	e08f3003 	add	r3, pc, r3
-  464e70:	ebfc3142 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464e70:	ebfc3142 	bl	371380 <__assert2@plt>
   464e74:	eaffff44 	b	464b8c <_ZN5Trail19CreateMeshSceneNodeEv+0x64c>
   464e78:	e59d60a4 	ldr	r6, [sp, #164]
   464e7c:	e3560000 	cmp	r6, #0	; 0x0
@@ -631,7 +631,7 @@
   464ed8:	e08f0000 	add	r0, pc, r0
   464edc:	e08f2002 	add	r2, pc, r2
   464ee0:	e08f3003 	add	r3, pc, r3
-  464ee4:	ebfc3125 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464ee4:	ebfc3125 	bl	371380 <__assert2@plt>
   464ee8:	e5945048 	ldr	r5, [r4, #72]
   464eec:	e5950004 	ldr	r0, [r5, #4]
   464ef0:	e3500000 	cmp	r0, #0	; 0x0
@@ -643,7 +643,7 @@
   464f08:	e08f0000 	add	r0, pc, r0
   464f0c:	e08f2002 	add	r2, pc, r2
   464f10:	e08f3003 	add	r3, pc, r3
-  464f14:	ebfc3119 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464f14:	ebfc3119 	bl	371380 <__assert2@plt>
   464f18:	e5950004 	ldr	r0, [r5, #4]
   464f1c:	eafffefe 	b	464b1c <_ZN5Trail19CreateMeshSceneNodeEv+0x5dc>
   464f20:	e59f011c 	ldr	r0, [pc, #284]	; 465044 <_ZN5Trail19CreateMeshSceneNodeEv+0xb04>
@@ -653,7 +653,7 @@
   464f30:	e08f0000 	add	r0, pc, r0
   464f34:	e08f2002 	add	r2, pc, r2
   464f38:	e08f3003 	add	r3, pc, r3
-  464f3c:	ebfc310f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464f3c:	ebfc310f 	bl	371380 <__assert2@plt>
   464f40:	e59d80b4 	ldr	r8, [sp, #180]
   464f44:	eafffdea 	b	4646f4 <_ZN5Trail19CreateMeshSceneNodeEv+0x1b4>
   464f48:	e59f0100 	ldr	r0, [pc, #256]	; 465050 <_ZN5Trail19CreateMeshSceneNodeEv+0xb10>
@@ -663,7 +663,7 @@
   464f58:	e08f0000 	add	r0, pc, r0
   464f5c:	e08f2002 	add	r2, pc, r2
   464f60:	e08f3003 	add	r3, pc, r3
-  464f64:	ebfc3105 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464f64:	ebfc3105 	bl	371380 <__assert2@plt>
   464f68:	e59d10b4 	ldr	r1, [sp, #180]
   464f6c:	eafffe05 	b	464788 <_ZN5Trail19CreateMeshSceneNodeEv+0x248>
   464f70:	e59f00e4 	ldr	r0, [pc, #228]	; 46505c <_ZN5Trail19CreateMeshSceneNodeEv+0xb1c>
@@ -673,7 +673,7 @@
   464f80:	e08f0000 	add	r0, pc, r0
   464f84:	e08f2002 	add	r2, pc, r2
   464f88:	e08f3003 	add	r3, pc, r3
-  464f8c:	ebfc30fb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464f8c:	ebfc30fb 	bl	371380 <__assert2@plt>
   464f90:	e59d80b4 	ldr	r8, [sp, #180]
   464f94:	eafffdb1 	b	464660 <_ZN5Trail19CreateMeshSceneNodeEv+0x120>
   464f98:	e59f00c8 	ldr	r0, [pc, #200]	; 465068 <_ZN5Trail19CreateMeshSceneNodeEv+0xb28>
@@ -683,7 +683,7 @@
   464fa8:	e08f0000 	add	r0, pc, r0
   464fac:	e08f2002 	add	r2, pc, r2
   464fb0:	e08f3003 	add	r3, pc, r3
-  464fb4:	ebfc30f1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  464fb4:	ebfc30f1 	bl	371380 <__assert2@plt>
   464fb8:	e59d80b4 	ldr	r8, [sp, #180]
   464fbc:	eafffd82 	b	4645cc <_ZN5Trail19CreateMeshSceneNodeEv+0x8c>
   464fc0:	00000000 	.word	0x00000000
@@ -753,7 +753,7 @@
   4650c0:	e08f0000 	add	r0, pc, r0
   4650c4:	e08f2002 	add	r2, pc, r2
   4650c8:	e08f3003 	add	r3, pc, r3
-  4650cc:	ebfc30ab 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4650cc:	ebfc30ab 	bl	371380 <__assert2@plt>
   4650d0:	e594c04c 	ldr	ip, [r4, #76]
   4650d4:	eafffdb9 	b	4647c0 <_ZN5Trail19CreateMeshSceneNodeEv+0x280>
   4650d8:	e51f0060 	ldr	r0, [pc, #-96]	; 465080 <_ZN5Trail19CreateMeshSceneNodeEv+0xb40>
@@ -763,7 +763,7 @@
   4650e8:	e08f0000 	add	r0, pc, r0
   4650ec:	e08f2002 	add	r2, pc, r2
   4650f0:	e08f3003 	add	r3, pc, r3
-  4650f4:	ebfc30a1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4650f4:	ebfc30a1 	bl	371380 <__assert2@plt>
   4650f8:	e594004c 	ldr	r0, [r4, #76]
   4650fc:	eafffdc8 	b	464824 <_ZN5Trail19CreateMeshSceneNodeEv+0x2e4>
   465100:	e51f007c 	ldr	r0, [pc, #-124]	; 46508c <_ZN5Trail19CreateMeshSceneNodeEv+0xb4c>
@@ -773,7 +773,7 @@
   465110:	e08f0000 	add	r0, pc, r0
   465114:	e08f2002 	add	r2, pc, r2
   465118:	e08f3003 	add	r3, pc, r3
-  46511c:	ebfc3097 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46511c:	ebfc3097 	bl	371380 <__assert2@plt>
   465120:	e59dc08c 	ldr	ip, [sp, #140]
   465124:	eafffde1 	b	4648b0 <_ZN5Trail19CreateMeshSceneNodeEv+0x370>
   465128:	e51f0098 	ldr	r0, [pc, #-152]	; 465098 <_ZN5Trail19CreateMeshSceneNodeEv+0xb58>
@@ -783,7 +783,7 @@
   465138:	e08f0000 	add	r0, pc, r0
   46513c:	e08f2002 	add	r2, pc, r2
   465140:	e08f3003 	add	r3, pc, r3
-  465144:	ebfc308d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  465144:	ebfc308d 	bl	371380 <__assert2@plt>
   465148:	e59d008c 	ldr	r0, [sp, #140]
   46514c:	eafffe06 	b	46496c <_ZN5Trail19CreateMeshSceneNodeEv+0x42c>
   465150:	e51f00b4 	ldr	r0, [pc, #-180]	; 4650a4 <_ZN5Trail19CreateMeshSceneNodeEv+0xb64>
@@ -793,6 +793,6 @@
   465160:	e08f0000 	add	r0, pc, r0
   465164:	e08f2002 	add	r2, pc, r2
   465168:	e08f3003 	add	r3, pc, r3
-  46516c:	ebfc3083 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46516c:	ebfc3083 	bl	371380 <__assert2@plt>
   465170:	e59d60a4 	ldr	r6, [sp, #164]
   465174:	eaffff42 	b	464e84 <_ZN5Trail19CreateMeshSceneNodeEv+0x944>

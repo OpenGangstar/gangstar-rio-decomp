@@ -18,7 +18,7 @@
   910694:	e24dd00c 	sub	sp, sp, #12	; 0xc
   910698:	e3a01000 	mov	r1, #0	; 0x0
   91069c:	e1a0000d 	mov	r0, sp
-  9106a0:	ebe981ec 	bl	370e58 <_ZN3glf11GlobalsBaseD1Ev-0x6f0>
+  9106a0:	ebe981ec 	bl	370e58 <gettimeofday@plt>
   9106a4:	ed9d7a00 	flds	s14, [sp]
   9106a8:	eeb87bc7 	fsitod	d7, s14
   9106ac:	ed9d5a01 	flds	s10, [sp, #4]

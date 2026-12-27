@@ -85,7 +85,7 @@
   5796d0:	e58409d8 	str	r0, [r4, #2520]
   5796d4:	e1a00003 	mov	r0, r3
   5796d8:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  5796dc:	ebf7df81 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5796dc:	ebf7df81 	bl	3714e8 <lrand48@plt>
   5796e0:	e0803fa0 	add	r3, r0, r0, lsr #31
   5796e4:	e2033001 	and	r3, r3, #1	; 0x1
   5796e8:	e0433fa0 	sub	r3, r3, r0, lsr #31

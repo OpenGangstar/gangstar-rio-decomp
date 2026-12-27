@@ -37,7 +37,7 @@
   5a2750:	ebfe9209 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   5a2754:	e59f1054 	ldr	r1, [pc, #84]	; 5a27b0 <_Z20NativeIsKindleFire_1RKN7gameswf12FunctionCallE+0xb0>
   5a2758:	e08f1001 	add	r1, pc, r1
-  5a275c:	ebf738b5 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5a275c:	ebf738b5 	bl	370a38 <strcmp@plt>
   5a2760:	e3500000 	cmp	r0, #0	; 0x0
   5a2764:	1a00000d 	bne	5a27a0 <_Z20NativeIsKindleFire_1RKN7gameswf12FunctionCallE+0xa0>
   5a2768:	eeb77b00 	fconstd	d7, #112

@@ -46,7 +46,7 @@
   3a918c:	e08f0000 	add	r0, pc, r0
   3a9190:	e08f2002 	add	r2, pc, r2
   3a9194:	e08f3003 	add	r3, pc, r3
-  3a9198:	ebff2078 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a9198:	ebff2078 	bl	371380 <__assert2@plt>
   3a919c:	e5954000 	ldr	r4, [r5]
   3a91a0:	e5940004 	ldr	r0, [r4, #4]
   3a91a4:	e3500000 	cmp	r0, #0	; 0x0
@@ -58,7 +58,7 @@
   3a91bc:	e08f0000 	add	r0, pc, r0
   3a91c0:	e08f2002 	add	r2, pc, r2
   3a91c4:	e08f3003 	add	r3, pc, r3
-  3a91c8:	ebff206c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a91c8:	ebff206c 	bl	371380 <__assert2@plt>
   3a91cc:	e5940004 	ldr	r0, [r4, #4]
   3a91d0:	eaffffd9 	b	3a913c <_ZN9GS3DStuff21ChangeMaterialTextureERN5boost13intrusive_ptrIN6glitch5video9CMaterialEEERNS1_INS3_8ITextureEEE+0x24>
   3a91d4:	e59f0038 	ldr	r0, [pc, #56]	; 3a9214 <_ZN9GS3DStuff21ChangeMaterialTextureERN5boost13intrusive_ptrIN6glitch5video9CMaterialEEERNS1_INS3_8ITextureEEE+0xfc>
@@ -68,7 +68,7 @@
   3a91e4:	e08f0000 	add	r0, pc, r0
   3a91e8:	e08f2002 	add	r2, pc, r2
   3a91ec:	e08f3003 	add	r3, pc, r3
-  3a91f0:	ebff2062 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a91f0:	ebff2062 	bl	371380 <__assert2@plt>
   3a91f4:	e5950000 	ldr	r0, [r5]
   3a91f8:	eaffffda 	b	3a9168 <_ZN9GS3DStuff21ChangeMaterialTextureERN5boost13intrusive_ptrIN6glitch5video9CMaterialEEERNS1_INS3_8ITextureEEE+0x50>
   3a91fc:	00980c08 	.word	0x00980c08

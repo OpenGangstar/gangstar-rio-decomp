@@ -36,7 +36,7 @@
   3cd6d4:	e08f0000 	add	r0, pc, r0
   3cd6d8:	e08f2002 	add	r2, pc, r2
   3cd6dc:	e08f3003 	add	r3, pc, r3
-  3cd6e0:	ebfe8f26 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cd6e0:	ebfe8f26 	bl	371380 <__assert2@plt>
   3cd6e4:	e5940024 	ldr	r0, [r4, #36]
   3cd6e8:	eafffff2 	b	3cd6b8 <_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE+0x30>
   3cd6ec:	0095c6c0 	.word	0x0095c6c0

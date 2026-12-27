@@ -61,6 +61,6 @@
   5c2fa4:	1a000001 	bne	5c2fb0 <_ZN16InGameMenuLayout18drawGpsDestinationEN6glitch4core8vector2dIiEE+0xbc>
   5c2fa8:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5c2fac:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5c2fb0:	ebf6b69d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c2fb0:	ebf6b69d 	bl	370a2c <__stack_chk_fail@plt>
   5c2fb4:	008c65d0 	.word	0x008c65d0
   5c2fb8:	0078ed0c 	.word	0x0078ed0c

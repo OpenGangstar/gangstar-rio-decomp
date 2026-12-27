@@ -19,7 +19,7 @@
   521e24:	e1a00001 	mov	r0, r1
   521e28:	e1a05002 	mov	r5, r2
   521e2c:	e5941010 	ldr	r1, [r4, #16]
-  521e30:	ebf93c5f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  521e30:	ebf93c5f 	bl	370fb4 <memcpy@plt>
   521e34:	e5942010 	ldr	r2, [r4, #16]
   521e38:	e594300c 	ldr	r3, [r4, #12]
   521e3c:	e1a00005 	mov	r0, r5

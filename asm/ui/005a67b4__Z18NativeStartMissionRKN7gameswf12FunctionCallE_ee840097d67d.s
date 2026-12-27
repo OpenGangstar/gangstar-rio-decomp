@@ -205,7 +205,7 @@
   5a6aa4:	e2501000 	subs	r1, r0, #0	; 0x0
   5a6aa8:	0a00004b 	beq	5a6bdc <_Z18NativeStartMissionRKN7gameswf12FunctionCallE+0x428>
   5a6aac:	e58d1004 	str	r1, [sp, #4]
-  5a6ab0:	ebf726ab 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a6ab0:	ebf726ab 	bl	370564 <strlen@plt>
   5a6ab4:	e59d1004 	ldr	r1, [sp, #4]
   5a6ab8:	e0810000 	add	r0, r1, r0
   5a6abc:	e1510000 	cmp	r1, r0
@@ -240,7 +240,7 @@
   5a6b30:	0a000022 	beq	5a6bc0 <_Z18NativeStartMissionRKN7gameswf12FunctionCallE+0x40c>
   5a6b34:	e1a00008 	mov	r0, r8
   5a6b38:	e1a02005 	mov	r2, r5
-  5a6b3c:	ebf7291c 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5a6b3c:	ebf7291c 	bl	370fb4 <memcpy@plt>
   5a6b40:	e3a01000 	mov	r1, #0	; 0x0
   5a6b44:	e5865000 	str	r5, [r6]
   5a6b48:	e5861008 	str	r1, [r6, #8]

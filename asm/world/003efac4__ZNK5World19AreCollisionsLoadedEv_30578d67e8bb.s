@@ -65,7 +65,7 @@
   3efb84:	e3a010a6 	mov	r1, #166	; 0xa6
   3efb88:	e1a02009 	mov	r2, r9
   3efb8c:	e1a0300b 	mov	r3, fp
-  3efb90:	ebfe05fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3efb90:	ebfe05fa 	bl	371380 <__assert2@plt>
   3efb94:	e5940020 	ldr	r0, [r4, #32]
   3efb98:	e2800010 	add	r0, r0, #16	; 0x10
   3efb9c:	eb142db0 	bl	8fb264 <_ZN3glf5Mutex6UnlockEv>

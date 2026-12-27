@@ -62,7 +62,7 @@
   5c060c:	e1a00005 	mov	r0, r5
   5c0610:	eb0f64f4 	bl	9999e8 <_ZN7gameswf15CharacterHandleD1Ev>
   5c0614:	eaffffe8 	b	5c05bc <_ZN14MainMenuLayout16popConfirmScreenEv+0x64>
-  5c0618:	ebf6c103 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c0618:	ebf6c103 	bl	370a2c <__stack_chk_fail@plt>
   5c061c:	008c4f3c 	.word	0x008c4f3c
   5c0620:	00002ec0 	.word	0x00002ec0
   5c0624:	00004038 	.word	0x00004038

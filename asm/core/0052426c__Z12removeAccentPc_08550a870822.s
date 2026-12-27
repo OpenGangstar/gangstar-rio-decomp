@@ -80,7 +80,7 @@
   524368:	e1a00009 	mov	r0, r9
   52436c:	e5c63000 	strb	r3, [r6]
   524370:	e0851001 	add	r1, r5, r1
-  524374:	ebf93233 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524374:	ebf93233 	bl	370c48 <strcpy@plt>
   524378:	eaffffd2 	b	5242c8 <_Z12removeAccentPc+0x5c>
   52437c:	e2880001 	add	r0, r8, #1	; 0x1
   524380:	e2881002 	add	r1, r8, #2	; 0x2
@@ -88,7 +88,7 @@
   524388:	e0850000 	add	r0, r5, r0
   52438c:	e5c63000 	strb	r3, [r6]
   524390:	e0851001 	add	r1, r5, r1
-  524394:	ebf9322b 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524394:	ebf9322b 	bl	370c48 <strcpy@plt>
   524398:	e5d63000 	ldrb	r3, [r6]
   52439c:	eaffffd4 	b	5242f4 <_Z12removeAccentPc+0x88>
   5243a0:	e2881002 	add	r1, r8, #2	; 0x2
@@ -96,7 +96,7 @@
   5243a8:	e0851001 	add	r1, r5, r1
   5243ac:	e5c63000 	strb	r3, [r6]
   5243b0:	e1a00009 	mov	r0, r9
-  5243b4:	ebf93223 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5243b4:	ebf93223 	bl	370c48 <strcpy@plt>
   5243b8:	e1d630d0 	ldrsb	r3, [r6]
   5243bc:	e373003d 	cmn	r3, #61	; 0x3d
   5243c0:	1affffc0 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -107,7 +107,7 @@
   5243d4:	e0851001 	add	r1, r5, r1
   5243d8:	e5c63000 	strb	r3, [r6]
   5243dc:	e1a00009 	mov	r0, r9
-  5243e0:	ebf93218 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5243e0:	ebf93218 	bl	370c48 <strcpy@plt>
   5243e4:	e1d630d0 	ldrsb	r3, [r6]
   5243e8:	e373003d 	cmn	r3, #61	; 0x3d
   5243ec:	1affffb5 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -118,7 +118,7 @@
   524400:	e0851001 	add	r1, r5, r1
   524404:	e5c63000 	strb	r3, [r6]
   524408:	e1a00009 	mov	r0, r9
-  52440c:	ebf9320d 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  52440c:	ebf9320d 	bl	370c48 <strcpy@plt>
   524410:	e1d630d0 	ldrsb	r3, [r6]
   524414:	e373003d 	cmn	r3, #61	; 0x3d
   524418:	1affffaa 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -129,7 +129,7 @@
   52442c:	e0851001 	add	r1, r5, r1
   524430:	e5c63000 	strb	r3, [r6]
   524434:	e1a00009 	mov	r0, r9
-  524438:	ebf93202 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524438:	ebf93202 	bl	370c48 <strcpy@plt>
   52443c:	e1d630d0 	ldrsb	r3, [r6]
   524440:	e373003d 	cmn	r3, #61	; 0x3d
   524444:	1affff9f 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -140,7 +140,7 @@
   524458:	e0851001 	add	r1, r5, r1
   52445c:	e5c63000 	strb	r3, [r6]
   524460:	e1a00009 	mov	r0, r9
-  524464:	ebf931f7 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524464:	ebf931f7 	bl	370c48 <strcpy@plt>
   524468:	e1d630d0 	ldrsb	r3, [r6]
   52446c:	e373003d 	cmn	r3, #61	; 0x3d
   524470:	1affff94 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -150,7 +150,7 @@
   524480:	e5c6b000 	strb	fp, [r6]
   524484:	e0851001 	add	r1, r5, r1
   524488:	e1a00009 	mov	r0, r9
-  52448c:	ebf931ed 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  52448c:	ebf931ed 	bl	370c48 <strcpy@plt>
   524490:	e1d630d0 	ldrsb	r3, [r6]
   524494:	e373003d 	cmn	r3, #61	; 0x3d
   524498:	1affff8a 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -160,7 +160,7 @@
   5244a8:	e5c6b000 	strb	fp, [r6]
   5244ac:	e0851001 	add	r1, r5, r1
   5244b0:	e1a00009 	mov	r0, r9
-  5244b4:	ebf931e3 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5244b4:	ebf931e3 	bl	370c48 <strcpy@plt>
   5244b8:	e1d630d0 	ldrsb	r3, [r6]
   5244bc:	e373003d 	cmn	r3, #61	; 0x3d
   5244c0:	1affff80 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -170,7 +170,7 @@
   5244d0:	e5c6b000 	strb	fp, [r6]
   5244d4:	e0851001 	add	r1, r5, r1
   5244d8:	e1a00009 	mov	r0, r9
-  5244dc:	ebf931d9 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5244dc:	ebf931d9 	bl	370c48 <strcpy@plt>
   5244e0:	e1d630d0 	ldrsb	r3, [r6]
   5244e4:	e373003d 	cmn	r3, #61	; 0x3d
   5244e8:	1affff76 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -180,7 +180,7 @@
   5244f8:	e5c6b000 	strb	fp, [r6]
   5244fc:	e0851001 	add	r1, r5, r1
   524500:	e1a00009 	mov	r0, r9
-  524504:	ebf931cf 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524504:	ebf931cf 	bl	370c48 <strcpy@plt>
   524508:	e1d630d0 	ldrsb	r3, [r6]
   52450c:	e373003d 	cmn	r3, #61	; 0x3d
   524510:	1affff6c 	bne	5242c8 <_Z12removeAccentPc+0x5c>
@@ -191,7 +191,7 @@
   524524:	e0851001 	add	r1, r5, r1
   524528:	e5c63000 	strb	r3, [r6]
   52452c:	e1a00009 	mov	r0, r9
-  524530:	ebf931c4 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  524530:	ebf931c4 	bl	370c48 <strcpy@plt>
   524534:	e1d630d0 	ldrsb	r3, [r6]
   524538:	e373003d 	cmn	r3, #61	; 0x3d
   52453c:	1affff61 	bne	5242c8 <_Z12removeAccentPc+0x5c>

@@ -27,7 +27,7 @@
   522398:	e0675005 	rsb	r5, r7, r5
   52239c:	e1b05145 	asrs	r5, r5, #2
   5223a0:	0a000012 	beq	5223f0 <_ZN13StringManager8Str2LangEPKc+0x80>
-  5223a4:	ebf9386e 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5223a4:	ebf9386e 	bl	370564 <strlen@plt>
   5223a8:	e3a05000 	mov	r5, #0	; 0x0
   5223ac:	e1a06000 	mov	r6, r0
   5223b0:	e7973105 	ldr	r3, [r7, r5, lsl #2]
@@ -37,7 +37,7 @@
   5223c0:	e1560004 	cmp	r6, r4
   5223c4:	31a02006 	movcc	r2, r6
   5223c8:	21a02004 	movcs	r2, r4
-  5223cc:	ebf93a50 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5223cc:	ebf93a50 	bl	370d14 <memcmp@plt>
   5223d0:	e3500000 	cmp	r0, #0	; 0x0
   5223d4:	1a000001 	bne	5223e0 <_ZN13StringManager8Str2LangEPKc+0x70>
   5223d8:	e1540006 	cmp	r4, r6

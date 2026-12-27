@@ -99,7 +99,7 @@
   630ca8:	e158000a 	cmp	r8, sl
   630cac:	31a02008 	movcc	r2, r8
   630cb0:	21a0200a 	movcs	r2, sl
-  630cb4:	ebf50016 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  630cb4:	ebf50016 	bl	370d14 <memcmp@plt>
   630cb8:	e3500000 	cmp	r0, #0	; 0x0
   630cbc:	1a000055 	bne	630e18 <_ZN10CustomShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x2b8>
   630cc0:	e15a0008 	cmp	sl, r8
@@ -508,7 +508,7 @@
   63130c:	e3a01000 	mov	r1, #0	; 0x0
   631310:	ebf56c1a 	bl	38c380 <_Z10CustomFreePvi>
   631314:	eafffed0 	b	630e5c <_ZN10CustomShop9LoadStockERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x2fc>
-  631318:	ebf4fdc3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  631318:	ebf4fdc3 	bl	370a2c <__stack_chk_fail@plt>
   63131c:	00004038 	.word	0x00004038
   631320:	0085492c 	.word	0x0085492c
   631324:	007255b8 	.word	0x007255b8

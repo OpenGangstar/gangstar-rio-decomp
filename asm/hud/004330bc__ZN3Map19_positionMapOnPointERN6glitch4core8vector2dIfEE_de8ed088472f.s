@@ -163,7 +163,7 @@
   433304:	e08f0000 	add	r0, pc, r0
   433308:	e08f2002 	add	r2, pc, r2
   43330c:	e08f3003 	add	r3, pc, r3
-  433310:	ebfcf81a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433310:	ebfcf81a 	bl	371380 <__assert2@plt>
   433314:	e5977000 	ldr	r7, [r7]
   433318:	e5953000 	ldr	r3, [r5]
   43331c:	eaffff8a 	b	43314c <_ZN3Map19_positionMapOnPointERN6glitch4core8vector2dIfEE+0x90>

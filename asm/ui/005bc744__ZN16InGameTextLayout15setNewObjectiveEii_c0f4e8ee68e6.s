@@ -80,7 +80,7 @@
   5bc840:	e59f1040 	ldr	r1, [pc, #64]	; 5bc888 <_ZN16InGameTextLayout15setNewObjectiveEii+0x144>
   5bc844:	e08f1001 	add	r1, pc, r1
   5bc848:	eaffffd0 	b	5bc790 <_ZN16InGameTextLayout15setNewObjectiveEii+0x4c>
-  5bc84c:	ebf6d076 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bc84c:	ebf6d076 	bl	370a2c <__stack_chk_fail@plt>
   5bc850:	e2850008 	add	r0, r5, #8	; 0x8
   5bc854:	e3e01000 	mvn	r1, #0	; 0x0
   5bc858:	eb1b1da0 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

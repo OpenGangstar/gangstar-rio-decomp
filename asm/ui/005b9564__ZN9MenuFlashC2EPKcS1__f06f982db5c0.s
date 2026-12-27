@@ -32,7 +32,7 @@
   5b95a0:	e08f1001 	add	r1, pc, r1
   5b95a4:	e5840110 	str	r0, [r4, #272]
   5b95a8:	e1a00006 	mov	r0, r6
-  5b95ac:	ebf6dd21 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b95ac:	ebf6dd21 	bl	370a38 <strcmp@plt>
   5b95b0:	e3500000 	cmp	r0, #0	; 0x0
   5b95b4:	1a000004 	bne	5b95cc <_ZN9MenuFlashC2EPKcS1_+0x68>
   5b95b8:	e59f304c 	ldr	r3, [pc, #76]	; 5b960c <_ZN9MenuFlashC2EPKcS1_+0xa8>

@@ -19,7 +19,7 @@
   6108dc:	e1a04000 	mov	r4, r0
   6108e0:	e590001c 	ldr	r0, [r0, #28]
   6108e4:	e5935018 	ldr	r5, [r3, #24]
-  6108e8:	ebf57f1d 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  6108e8:	ebf57f1d 	bl	370564 <strlen@plt>
   6108ec:	e59f3180 	ldr	r3, [pc, #384]	; 610a74 <_ZN14ScriptCommands26StoryWaitCheckpointVehicle6updateEi+0x1a0>
   6108f0:	e79f3003 	ldr	r3, [pc, r3]
   6108f4:	e5933000 	ldr	r3, [r3]
@@ -37,7 +37,7 @@
   610924:	e3500000 	cmp	r0, #0	; 0x0
   610928:	0a000036 	beq	610a08 <_ZN14ScriptCommands26StoryWaitCheckpointVehicle6updateEi+0x134>
   61092c:	e594101c 	ldr	r1, [r4, #28]
-  610930:	ebf58040 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  610930:	ebf58040 	bl	370a38 <strcmp@plt>
   610934:	e2707001 	rsbs	r7, r0, #1	; 0x1
   610938:	33a07000 	movcc	r7, #0	; 0x0
   61093c:	e1a00005 	mov	r0, r5

@@ -112,11 +112,11 @@
   54f92c:	e5846470 	str	r6, [r4, #1136]
   54f930:	e5846474 	str	r6, [r4, #1140]
   54f934:	e58c6000 	str	r6, [ip]
-  54f938:	ebf8848c 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  54f938:	ebf8848c 	bl	370b70 <memset@plt>
   54f93c:	e1a01006 	mov	r1, r6
   54f940:	e287000c 	add	r0, r7, #12	; 0xc
   54f944:	e3a02e17 	mov	r2, #368	; 0x170
-  54f948:	ebf88488 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  54f948:	ebf88488 	bl	370b70 <memset@plt>
   54f94c:	e59f3e68 	ldr	r3, [pc, #3688]	; 5507bc <_ZN13ScriptManagerC2Ev+0x100c>
   54f950:	e1a0100a 	mov	r1, sl
   54f954:	e1a00004 	mov	r0, r4

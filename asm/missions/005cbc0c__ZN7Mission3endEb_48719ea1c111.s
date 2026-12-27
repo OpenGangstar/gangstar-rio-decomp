@@ -203,7 +203,7 @@
   5cbef4:	e3a00001 	mov	r0, #1	; 0x1
   5cbef8:	eaffffb8 	b	5cbde0 <_ZN7Mission3endEb+0x1d4>
   5cbefc:	e1a00009 	mov	r0, r9
-  5cbf00:	ebf693ec 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cbf00:	ebf693ec 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cbf04:	e3500000 	cmp	r0, #0	; 0x0
   5cbf08:	0affff99 	beq	5cbd74 <_ZN7Mission3endEb+0x168>
   5cbf0c:	e59f82d0 	ldr	r8, [pc, #720]	; 5cc1e4 <_ZN7Mission3endEb+0x5d8>
@@ -211,13 +211,13 @@
   5cbf14:	e1a0000b 	mov	r0, fp
   5cbf18:	ebffb84a 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   5cbf1c:	e1a00009 	mov	r0, r9
-  5cbf20:	ebf69492 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cbf20:	ebf69492 	bl	371170 <__cxa_guard_release@plt>
   5cbf24:	e59f32c8 	ldr	r3, [pc, #712]	; 5cc1f4 <_ZN7Mission3endEb+0x5e8>
   5cbf28:	e1a0000b 	mov	r0, fp
   5cbf2c:	e7951003 	ldr	r1, [r5, r3]
   5cbf30:	e59f32c0 	ldr	r3, [pc, #704]	; 5cc1f8 <_ZN7Mission3endEb+0x5ec>
   5cbf34:	e7952003 	ldr	r2, [r5, r3]
-  5cbf38:	ebf692b8 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cbf38:	ebf692b8 	bl	370a20 <__aeabi_atexit@plt>
   5cbf3c:	eaffff8d 	b	5cbd78 <_ZN7Mission3endEb+0x16c>
   5cbf40:	e3a0a000 	mov	sl, #0	; 0x0
   5cbf44:	eaffff85 	b	5cbd60 <_ZN7Mission3endEb+0x154>
@@ -252,7 +252,7 @@
   5cbfb8:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   5cbfbc:	e89e0007 	ldm	lr, {r0, r1, r2}
   5cbfc0:	e88c0007 	stm	ip, {r0, r1, r2}
-  5cbfc4:	ebf69547 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5cbfc4:	ebf69547 	bl	3714e8 <lrand48@plt>
   5cbfc8:	e3022493 	movw	r2, #9363	; 0x2493
   5cbfcc:	e3492249 	movt	r2, #37449	; 0x9249
   5cbfd0:	e594802c 	ldr	r8, [r4, #44]
@@ -310,7 +310,7 @@
   5cc0a0:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   5cc0a4:	e89e0007 	ldm	lr, {r0, r1, r2}
   5cc0a8:	e88c0007 	stm	ip, {r0, r1, r2}
-  5cc0ac:	ebf6950d 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5cc0ac:	ebf6950d 	bl	3714e8 <lrand48@plt>
   5cc0b0:	e3022493 	movw	r2, #9363	; 0x2493
   5cc0b4:	e3492249 	movt	r2, #37449	; 0x9249
   5cc0b8:	e594802c 	ldr	r8, [r4, #44]
@@ -354,7 +354,7 @@
   5cc150:	e8ae000f 	stmia	lr!, {r0, r1, r2, r3}
   5cc154:	e89c0007 	ldm	ip, {r0, r1, r2}
   5cc158:	e88e0007 	stm	lr, {r0, r1, r2}
-  5cc15c:	ebf694e1 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5cc15c:	ebf694e1 	bl	3714e8 <lrand48@plt>
   5cc160:	e3023493 	movw	r3, #9363	; 0x2493
   5cc164:	e3493249 	movt	r3, #37449	; 0x9249
   5cc168:	e5982028 	ldr	r2, [r8, #40]

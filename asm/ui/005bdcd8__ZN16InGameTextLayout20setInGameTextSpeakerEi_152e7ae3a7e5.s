@@ -100,7 +100,7 @@
   5bde24:	e1a01006 	mov	r1, r6
   5bde28:	ebf73954 	bl	38c380 <_Z10CustomFreePvi>
   5bde2c:	eaffffe5 	b	5bddc8 <_ZN16InGameTextLayout20setInGameTextSpeakerEi+0xf0>
-  5bde30:	ebf6cafd 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bde30:	ebf6cafd 	bl	370a2c <__stack_chk_fail@plt>
   5bde34:	008c77bc 	.word	0x008c77bc
   5bde38:	00004038 	.word	0x00004038
   5bde3c:	000041b8 	.word	0x000041b8

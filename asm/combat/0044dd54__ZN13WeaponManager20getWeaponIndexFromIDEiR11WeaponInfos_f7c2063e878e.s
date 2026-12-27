@@ -48,7 +48,7 @@
   44ddd0:	1affffee 	bne	44dd90 <_ZN13WeaponManager20getWeaponIndexFromIDEiR11WeaponInfos+0x3c>
   44ddd4:	e1a00003 	mov	r0, r3
   44ddd8:	e58d3000 	str	r3, [sp]
-  44dddc:	ebfc8c35 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  44dddc:	ebfc8c35 	bl	370eb8 <__cxa_guard_acquire@plt>
   44dde0:	e3500000 	cmp	r0, #0	; 0x0
   44dde4:	0affffe9 	beq	44dd90 <_ZN13WeaponManager20getWeaponIndexFromIDEiR11WeaponInfos+0x3c>
   44dde8:	e7952007 	ldr	r2, [r5, r7]
@@ -57,13 +57,13 @@
   44ddf4:	ebfff482 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   44ddf8:	e59d3000 	ldr	r3, [sp]
   44ddfc:	e1a00003 	mov	r0, r3
-  44de00:	ebfc8cda 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  44de00:	ebfc8cda 	bl	371170 <__cxa_guard_release@plt>
   44de04:	e99d000c 	ldmib	sp, {r2, r3}
   44de08:	e7951003 	ldr	r1, [r5, r3]
   44de0c:	e1a00002 	mov	r0, r2
   44de10:	e59d300c 	ldr	r3, [sp, #12]
   44de14:	e7952003 	ldr	r2, [r5, r3]
-  44de18:	ebfc8b00 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  44de18:	ebfc8b00 	bl	370a20 <__aeabi_atexit@plt>
   44de1c:	e1a01006 	mov	r1, r6
   44de20:	e7950007 	ldr	r0, [r5, r7]
   44de24:	ebffffba 	bl	44dd14 <_ZNK13WeaponManager11getWeaponIDERK6Weapon>

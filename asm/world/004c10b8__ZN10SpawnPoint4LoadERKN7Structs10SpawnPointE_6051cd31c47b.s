@@ -106,7 +106,7 @@
   4c121c:	e1a0000b 	mov	r0, fp
   4c1220:	e59d100c 	ldr	r1, [sp, #12]
   4c1224:	e3a02005 	mov	r2, #5	; 0x5
-  4c1228:	ebfabeb9 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c1228:	ebfabeb9 	bl	370d14 <memcmp@plt>
   4c122c:	e3500000 	cmp	r0, #0	; 0x0
   4c1230:	1afffff2 	bne	4c1200 <_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE+0x148>
   4c1234:	e1a03005 	mov	r3, r5

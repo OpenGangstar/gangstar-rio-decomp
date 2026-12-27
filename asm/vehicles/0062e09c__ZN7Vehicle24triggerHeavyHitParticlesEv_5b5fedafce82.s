@@ -67,7 +67,7 @@
   62e164:	e08f0000 	add	r0, pc, r0
   62e168:	e08f2002 	add	r2, pc, r2
   62e16c:	e08f3003 	add	r3, pc, r3
-  62e170:	ebf50c82 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  62e170:	ebf50c82 	bl	371380 <__assert2@plt>
   62e174:	e5946024 	ldr	r6, [r4, #36]
   62e178:	eaffffd9 	b	62e0e4 <_ZN7Vehicle24triggerHeavyHitParticlesEv+0x48>
   62e17c:	00000000 	.word	0x00000000

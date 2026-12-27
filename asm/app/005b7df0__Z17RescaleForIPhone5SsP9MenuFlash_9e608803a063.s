@@ -79,7 +79,7 @@
   5b7ee8:	e1a00006 	mov	r0, r6
   5b7eec:	e08f1001 	add	r1, pc, r1
   5b7ef0:	ec532b16 	vmov	r2, r3, d6
-  5b7ef4:	ebf6e4c4 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5b7ef4:	ebf6e4c4 	bl	37120c <sprintf@plt>
   5b7ef8:	e1a01006 	mov	r1, r6
   5b7efc:	e1a00005 	mov	r0, r5
   5b7f00:	e3a03000 	mov	r3, #0	; 0x0
@@ -117,7 +117,7 @@
   5b7f80:	eaffffd2 	b	5b7ed0 <_Z17RescaleForIPhone5SsP9MenuFlash+0xe0>
   5b7f84:	e59d800c 	ldr	r8, [sp, #12]
   5b7f88:	eaffffd0 	b	5b7ed0 <_Z17RescaleForIPhone5SsP9MenuFlash+0xe0>
-  5b7f8c:	ebf6e2a6 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b7f8c:	ebf6e2a6 	bl	370a2c <__stack_chk_fail@plt>
   5b7f90:	008cd6a4 	.word	0x008cd6a4
   5b7f94:	00004038 	.word	0x00004038
   5b7f98:	00799964 	.word	0x00799964

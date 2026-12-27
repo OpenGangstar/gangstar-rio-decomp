@@ -59,7 +59,7 @@
   437a04:	e1a00004 	mov	r0, r4
   437a08:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   437a0c:	e1a00007 	mov	r0, r7
-  437a10:	ebfce528 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  437a10:	ebfce528 	bl	370eb8 <__cxa_guard_acquire@plt>
   437a14:	e3500000 	cmp	r0, #0	; 0x0
   437a18:	0afffff3 	beq	4379ec <_ZN9HudScreenC1Ev+0x90>
   437a1c:	e59f6038 	ldr	r6, [pc, #56]	; 437a5c <_ZN9HudScreenC1Ev+0x100>
@@ -67,13 +67,13 @@
   437a24:	e1a00008 	mov	r0, r8
   437a28:	ebffa232 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   437a2c:	e1a00007 	mov	r0, r7
-  437a30:	ebfce5ce 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  437a30:	ebfce5ce 	bl	371170 <__cxa_guard_release@plt>
   437a34:	e59f3024 	ldr	r3, [pc, #36]	; 437a60 <_ZN9HudScreenC1Ev+0x104>
   437a38:	e1a00008 	mov	r0, r8
   437a3c:	e7951003 	ldr	r1, [r5, r3]
   437a40:	e59f301c 	ldr	r3, [pc, #28]	; 437a64 <_ZN9HudScreenC1Ev+0x108>
   437a44:	e7952003 	ldr	r2, [r5, r3]
-  437a48:	ebfce3f4 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  437a48:	ebfce3f4 	bl	370a20 <__aeabi_atexit@plt>
   437a4c:	eaffffe7 	b	4379f0 <_ZN9HudScreenC1Ev+0x94>
   437a50:	00a4db28 	.word	0x00a4db28
   437a54:	00002200 	.word	0x00002200

@@ -101,7 +101,7 @@
   57f0f4:	eddf7a0e 	flds	s15, [pc, #56]
   57f0f8:	ee676a27 	fmuls	s13, s14, s15
   57f0fc:	ee160a90 	fmrs	r0, s13
-  57f100:	ebf7c763 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  57f100:	ebf7c763 	bl	370e94 <cosf@plt>
   57f104:	eddd7a01 	flds	s15, [sp, #4]
   57f108:	ee687a27 	fmuls	s15, s16, s15
   57f10c:	ed9d7a00 	flds	s14, [sp]

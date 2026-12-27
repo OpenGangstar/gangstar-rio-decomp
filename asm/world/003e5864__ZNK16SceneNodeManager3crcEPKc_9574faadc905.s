@@ -18,7 +18,7 @@
   3e5868:	e1a04000 	mov	r4, r0
   3e586c:	e1a00001 	mov	r0, r1
   3e5870:	e1a05001 	mov	r5, r1
-  3e5874:	ebfe2b3a 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3e5874:	ebfe2b3a 	bl	370564 <strlen@plt>
   3e5878:	e3500000 	cmp	r0, #0	; 0x0
   3e587c:	d3a00000 	movle	r0, #0	; 0x0
   3e5880:	d8bd8070 	pople	{r4, r5, r6, pc}

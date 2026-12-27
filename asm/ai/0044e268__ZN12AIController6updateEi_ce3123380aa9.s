@@ -239,7 +239,7 @@
   44e5e0:	e5940184 	ldr	r0, [r4, #388]
   44e5e4:	e3a0205c 	mov	r2, #92	; 0x5c
   44e5e8:	e0800003 	add	r0, r0, r3
-  44e5ec:	ebfc8a70 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  44e5ec:	ebfc8a70 	bl	370fb4 <memcpy@plt>
   44e5f0:	e594c17c 	ldr	ip, [r4, #380]
   44e5f4:	e5943184 	ldr	r3, [r4, #388]
   44e5f8:	e0223c95 	mla	r2, r5, ip, r3

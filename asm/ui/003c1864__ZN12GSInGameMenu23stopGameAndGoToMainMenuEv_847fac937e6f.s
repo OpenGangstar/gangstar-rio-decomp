@@ -528,7 +528,7 @@
   3c2060:	e3a01000 	mov	r1, #0	; 0x0
   3c2064:	eb050093 	bl	5022b8 <_ZN13CameraManager14updateUpVectorEf>
   3c2068:	eafffe6c 	b	3c1a20 <_ZN12GSInGameMenu23stopGameAndGoToMainMenuEv+0x1bc>
-  3c206c:	ebfeba6e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3c206c:	ebfeba6e 	bl	370a2c <__stack_chk_fail@plt>
   3c2070:	00ac3c30 	.word	0x00ac3c30
   3c2074:	00004038 	.word	0x00004038
   3c2078:	00ac8ab8 	.word	0x00ac8ab8

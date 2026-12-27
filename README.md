@@ -71,6 +71,7 @@ config/
   functions.tsv          full function catalogue with game-only statuses
   files.tsv              source paths embedded in the library
   symbols.tsv            section-backed defined symbol map
+  toolchain/             checksum-pinned toolchain installer
 docs/                    build, attribution and binary-analysis findings
 nonmatching/             preserved research candidates and experiment notes
 src/game/<area>/         matched C/C++ reconstructions
@@ -104,8 +105,8 @@ The required SHA-256 is:
 ```
 
 Alternatively, pass `--baselib /path/to/libgl2jni.so` or
-`--baselib /path/to/game.apk` before the subcommand. Disassembly and
-structural analysis also need ARM binutils, described in
+`--baselib /path/to/game.apk` before the subcommand. Verification and
+disassembly need the ARM toolchain, described in
 [Build and verification](docs/BUILDING.md).
 
 ## Documentation
@@ -125,8 +126,8 @@ structural analysis also need ARM binutils, described in
 ## Status
 
 The catalogue, attribution rules, game listings, tooling and CI reporting are
-in place. The matching toolchain is not established yet: that is the first
-open task, before any function can be verified.
+in place. The GCC 4.4.3 toolchain reproduces a libpng calibration probe. No
+game function is verified yet.
 
 ## Related work
 

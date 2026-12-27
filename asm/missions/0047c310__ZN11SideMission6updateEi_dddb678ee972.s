@@ -194,7 +194,7 @@
   47c5d4:	e58dc000 	str	ip, [sp]
   47c5d8:	e1a02000 	mov	r2, r0
   47c5dc:	e1a00007 	mov	r0, r7
-  47c5e0:	ebfbd309 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  47c5e0:	ebfbd309 	bl	37120c <sprintf@plt>
   47c5e4:	e1a01007 	mov	r1, r7
   47c5e8:	e2840024 	add	r0, r4, #36	; 0x24
   47c5ec:	ebfde6a1 	bl	3f6078 <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEaSEPKc>
@@ -321,7 +321,7 @@
   47c7d0:	e7950003 	ldr	r0, [r5, r3]
   47c7d4:	ebff8f47 	bl	4604f8 <_ZN18AchievementManager26recordAmbulanceSideMissionEi>
   47c7d8:	eaffff3e 	b	47c4d8 <_ZN11SideMission6updateEi+0x1c8>
-  47c7dc:	ebfbd092 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  47c7dc:	ebfbd092 	bl	370a2c <__stack_chk_fail@plt>
   47c7e0:	459c4000 	.word	0x459c4000
   47c7e4:	00000000 	.word	0x00000000
   47c7e8:	00a0917c 	.word	0x00a0917c

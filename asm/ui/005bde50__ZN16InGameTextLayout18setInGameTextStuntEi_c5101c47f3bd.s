@@ -63,7 +63,7 @@
   5bdf08:	1a000001 	bne	5bdf14 <_ZN16InGameTextLayout18setInGameTextStuntEi+0xc4>
   5bdf0c:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5bdf10:	e8bd85f0 	pop	{r4, r5, r6, r7, r8, sl, pc}
-  5bdf14:	ebf6cac4 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bdf14:	ebf6cac4 	bl	370a2c <__stack_chk_fail@plt>
   5bdf18:	008cb680 	.word	0x008cb680
   5bdf1c:	008cbe14 	.word	0x008cbe14
   5bdf20:	00793a6c 	.word	0x00793a6c

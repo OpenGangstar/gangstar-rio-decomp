@@ -64,18 +64,18 @@
   555168:	e3130001 	tst	r3, #1	; 0x1
   55516c:	1afffff0 	bne	555134 <_ZN13ScriptManager12skipCutsceneEv+0x88>
   555170:	e1a00008 	mov	r0, r8
-  555174:	ebf86f4f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  555174:	ebf86f4f 	bl	370eb8 <__cxa_guard_acquire@plt>
   555178:	e3500000 	cmp	r0, #0	; 0x0
   55517c:	0affffec 	beq	555134 <_ZN13ScriptManager12skipCutsceneEv+0x88>
   555180:	e795b007 	ldr	fp, [r5, r7]
   555184:	e1a0000b 	mov	r0, fp
   555188:	ebfff014 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   55518c:	e1a00008 	mov	r0, r8
-  555190:	ebf86ff6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  555190:	ebf86ff6 	bl	371170 <__cxa_guard_release@plt>
   555194:	e1a0000b 	mov	r0, fp
   555198:	e795100a 	ldr	r1, [r5, sl]
   55519c:	e7952009 	ldr	r2, [r5, r9]
-  5551a0:	ebf86e1e 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5551a0:	ebf86e1e 	bl	370a20 <__aeabi_atexit@plt>
   5551a4:	eaffffe2 	b	555134 <_ZN13ScriptManager12skipCutsceneEv+0x88>
   5551a8:	e1a00004 	mov	r0, r4
   5551ac:	eb0005bb 	bl	5568a0 <_ZN13ScriptManager20skipBlockingCommandsEv>
@@ -124,7 +124,7 @@
   555258:	e3120001 	tst	r2, #1	; 0x1
   55525c:	1affffe8 	bne	555204 <_ZN13ScriptManager12skipCutsceneEv+0x158>
   555260:	e1a0000a 	mov	r0, sl
-  555264:	ebf86f13 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  555264:	ebf86f13 	bl	370eb8 <__cxa_guard_acquire@plt>
   555268:	e3500000 	cmp	r0, #0	; 0x0
   55526c:	0594355c 	ldreq	r3, [r4, #1372]
   555270:	0affffe3 	beq	555204 <_ZN13ScriptManager12skipCutsceneEv+0x158>
@@ -133,13 +133,13 @@
   55527c:	e58d3000 	str	r3, [sp]
   555280:	ebffefd6 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   555284:	e1a0000a 	mov	r0, sl
-  555288:	ebf86fb8 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  555288:	ebf86fb8 	bl	371170 <__cxa_guard_release@plt>
   55528c:	e59d3000 	ldr	r3, [sp]
   555290:	e795100b 	ldr	r1, [r5, fp]
   555294:	e1a00003 	mov	r0, r3
   555298:	e59d3004 	ldr	r3, [sp, #4]
   55529c:	e7952003 	ldr	r2, [r5, r3]
-  5552a0:	ebf86dde 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5552a0:	ebf86dde 	bl	370a20 <__aeabi_atexit@plt>
   5552a4:	e594355c 	ldr	r3, [r4, #1372]
   5552a8:	eaffffd5 	b	555204 <_ZN13ScriptManager12skipCutsceneEv+0x158>
   5552ac:	e5d45021 	ldrb	r5, [r4, #33]

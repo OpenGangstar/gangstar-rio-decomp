@@ -151,7 +151,7 @@
   436278:	da00001e 	ble	4362f8 <_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb+0x298>
   43627c:	eeb75ae7 	fcvtds	d5, s15
   436280:	ec510b15 	vmov	r0, r1, d5
-  436284:	ebfceb32 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  436284:	ebfceb32 	bl	370f54 <acos@plt>
   436288:	eddd7a09 	flds	s15, [sp, #36]
   43628c:	eef57ac0 	fcmpezs	s15
   436290:	eef1fa10 	fmstat
@@ -174,7 +174,7 @@
   4362d4:	e8850500 	stm	r5, {r8, sl}
   4362d8:	eaffffce 	b	436218 <_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb+0x1b8>
   4362dc:	ee1a0a10 	fmrs	r0, s20
-  4362e0:	ebfce950 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4362e0:	ebfce950 	bl	370828 <sqrtf@plt>
   4362e4:	ee090a90 	fmsr	s19, r0
   4362e8:	eef59a40 	fcmpzs	s19
   4362ec:	eef1fa10 	fmstat
@@ -206,7 +206,7 @@
   436354:	e5853004 	str	r3, [r5, #4]
   436358:	eaffffdb 	b	4362cc <_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb+0x26c>
   43635c:	ee160a90 	fmrs	r0, s13
-  436360:	ebfce930 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  436360:	ebfce930 	bl	370828 <sqrtf@plt>
   436364:	ed9d7a09 	flds	s14, [sp, #36]
   436368:	eddd7a0a 	flds	s15, [sp, #40]
   43636c:	ee060a10 	fmsr	s12, r0
@@ -228,7 +228,7 @@
   4363ac:	eef1fa10 	fmstat
   4363b0:	0a000002 	beq	4363c0 <_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb+0x360>
   4363b4:	ee1a0a10 	fmrs	r0, s20
-  4363b8:	ebfce91a 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4363b8:	ebfce91a 	bl	370828 <sqrtf@plt>
   4363bc:	ee080a10 	fmsr	s16, r0
   4363c0:	ee687aac 	fmuls	s15, s17, s25
   4363c4:	ed1f7a14 	flds	s14, [pc, #-80]
@@ -247,7 +247,7 @@
   4363f8:	4ef07a47 	fcpysmi	s15, s14
   4363fc:	eeb75ae7 	fcvtds	d5, s15
   436400:	ec510b15 	vmov	r0, r1, d5
-  436404:	ebfcead2 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  436404:	ebfcead2 	bl	370f54 <acos@plt>
   436408:	ed9d6a09 	flds	s12, [sp, #36]
   43640c:	eef05a46 	fcpys	s11, s12
   436410:	ed5f6a28 	flds	s13, [pc, #-160]
@@ -291,7 +291,7 @@
   4364a8:	ee658aa9 	fmuls	s17, s11, s19
   4364ac:	0a000002 	beq	4364bc <_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb+0x45c>
   4364b0:	ec510b16 	vmov	r0, r1, d6
-  4364b4:	ebfce90b 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  4364b4:	ebfce90b 	bl	3708e8 <sqrt@plt>
   4364b8:	ec410b17 	vmov	d7, r0, r1
   4364bc:	eebd7bc7 	ftosizd	s14, d7
   4364c0:	ed5f7a52 	flds	s15, [pc, #-328]
@@ -308,11 +308,11 @@
   4364ec:	eeb76ac6 	fcvtds	d6, s12
   4364f0:	ee269b07 	fmuld	d9, d6, d7
   4364f4:	ec510b19 	vmov	r0, r1, d9
-  4364f8:	ebfce8d3 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4364f8:	ebfce8d3 	bl	37084c <cos@plt>
   4364fc:	ec410b17 	vmov	d7, r0, r1
   436500:	ec510b19 	vmov	r0, r1, d9
   436504:	eeb7abc7 	fcvtsd	s20, d7
-  436508:	ebfce87b 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  436508:	ebfce87b 	bl	3706fc <sin@plt>
   43650c:	eddf7ad1 	flds	s15, [pc, #836]
   436510:	e59d6000 	ldr	r6, [sp]
   436514:	e0882fa8 	add	r2, r8, r8, lsr #31

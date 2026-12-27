@@ -133,7 +133,7 @@
   5bb150:	ecbd8b02 	vldmia	sp!, {d8}
   5bb154:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   5bb158:	e1a00007 	mov	r0, r7
-  5bb15c:	ebf6d755 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5bb15c:	ebf6d755 	bl	370eb8 <__cxa_guard_acquire@plt>
   5bb160:	e3500000 	cmp	r0, #0	; 0x0
   5bb164:	0affff94 	beq	5bafbc <_ZN7MenuMgr6UpdateEi+0x3c>
   5bb168:	e59f3410 	ldr	r3, [pc, #1040]	; 5bb580 <_ZN7MenuMgr6UpdateEi+0x600>
@@ -152,7 +152,7 @@
   5bb19c:	edc37a07 	fsts	s15, [r3, #28]
   5bb1a0:	e5c38020 	strb	r8, [r3, #32]
   5bb1a4:	edc37a09 	fsts	s15, [r3, #36]
-  5bb1a8:	ebf6d7f0 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5bb1a8:	ebf6d7f0 	bl	371170 <__cxa_guard_release@plt>
   5bb1ac:	eaffff82 	b	5bafbc <_ZN7MenuMgr6UpdateEi+0x3c>
   5bb1b0:	ebf75615 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   5bb1b4:	e590302c 	ldr	r3, [r0, #44]
@@ -513,4 +513,4 @@
   5bb740:	e3530003 	cmp	r3, #3	; 0x3
   5bb744:	1affff82 	bne	5bb554 <_ZN7MenuMgr6UpdateEi+0x5d4>
   5bb748:	eafffed6 	b	5bb2a8 <_ZN7MenuMgr6UpdateEi+0x328>
-  5bb74c:	ebf6d4b6 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bb74c:	ebf6d4b6 	bl	370a2c <__stack_chk_fail@plt>

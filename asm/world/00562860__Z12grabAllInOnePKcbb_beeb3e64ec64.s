@@ -24,7 +24,7 @@
   56287c:	e08f5005 	add	r5, pc, r5
   562880:	e58d2008 	str	r2, [sp, #8]
   562884:	e08f1001 	add	r1, pc, r1
-  562888:	ebf83a9b 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  562888:	ebf83a9b 	bl	3712fc <strstr@plt>
   56288c:	e3500000 	cmp	r0, #0	; 0x0
   562890:	0a000231 	beq	56315c <_Z12grabAllInOnePKcbb+0x8fc>
   562894:	e59f98d8 	ldr	r9, [pc, #2264]	; 563174 <_Z12grabAllInOnePKcbb+0x914>
@@ -316,7 +316,7 @@
   562d0c:	e08f0000 	add	r0, pc, r0
   562d10:	e08f2002 	add	r2, pc, r2
   562d14:	e08f3003 	add	r3, pc, r3
-  562d18:	ebf83998 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562d18:	ebf83998 	bl	371380 <__assert2@plt>
   562d1c:	e595300c 	ldr	r3, [r5, #12]
   562d20:	e1a00003 	mov	r0, r3
   562d24:	e1a01007 	mov	r1, r7
@@ -336,7 +336,7 @@
   562d5c:	e08f0000 	add	r0, pc, r0
   562d60:	e08f2002 	add	r2, pc, r2
   562d64:	e08f3003 	add	r3, pc, r3
-  562d68:	ebf83984 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562d68:	ebf83984 	bl	371380 <__assert2@plt>
   562d6c:	e595300c 	ldr	r3, [r5, #12]
   562d70:	e1a00003 	mov	r0, r3
   562d74:	e2871008 	add	r1, r7, #8	; 0x8
@@ -356,7 +356,7 @@
   562dac:	e08f0000 	add	r0, pc, r0
   562db0:	e08f2002 	add	r2, pc, r2
   562db4:	e08f3003 	add	r3, pc, r3
-  562db8:	ebf83970 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562db8:	ebf83970 	bl	371380 <__assert2@plt>
   562dbc:	e595300c 	ldr	r3, [r5, #12]
   562dc0:	e1a00003 	mov	r0, r3
   562dc4:	e2871010 	add	r1, r7, #16	; 0x10
@@ -376,7 +376,7 @@
   562dfc:	e08f0000 	add	r0, pc, r0
   562e00:	e08f2002 	add	r2, pc, r2
   562e04:	e08f3003 	add	r3, pc, r3
-  562e08:	ebf8395c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562e08:	ebf8395c 	bl	371380 <__assert2@plt>
   562e0c:	e595300c 	ldr	r3, [r5, #12]
   562e10:	e1a00003 	mov	r0, r3
   562e14:	e2871018 	add	r1, r7, #24	; 0x18
@@ -396,7 +396,7 @@
   562e4c:	e08f0000 	add	r0, pc, r0
   562e50:	e08f2002 	add	r2, pc, r2
   562e54:	e08f3003 	add	r3, pc, r3
-  562e58:	ebf83948 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562e58:	ebf83948 	bl	371380 <__assert2@plt>
   562e5c:	e595300c 	ldr	r3, [r5, #12]
   562e60:	e1a00003 	mov	r0, r3
   562e64:	e2871020 	add	r1, r7, #32	; 0x20
@@ -416,7 +416,7 @@
   562e9c:	e08f0000 	add	r0, pc, r0
   562ea0:	e08f2002 	add	r2, pc, r2
   562ea4:	e08f3003 	add	r3, pc, r3
-  562ea8:	ebf83934 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  562ea8:	ebf83934 	bl	371380 <__assert2@plt>
   562eac:	e595300c 	ldr	r3, [r5, #12]
   562eb0:	e1a00003 	mov	r0, r3
   562eb4:	e2871028 	add	r1, r7, #40	; 0x28
@@ -569,7 +569,7 @@
   563100:	eafffe69 	b	562aac <_Z12grabAllInOnePKcbb+0x24c>
   563104:	e1a00003 	mov	r0, r3
   563108:	e58d3004 	str	r3, [sp, #4]
-  56310c:	ebf83769 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  56310c:	ebf83769 	bl	370eb8 <__cxa_guard_acquire@plt>
   563110:	e3500000 	cmp	r0, #0	; 0x0
   563114:	0afffe27 	beq	5629b8 <_Z12grabAllInOnePKcbb+0x158>
   563118:	e59f80c0 	ldr	r8, [pc, #192]	; 5631e0 <_Z12grabAllInOnePKcbb+0x980>
@@ -579,13 +579,13 @@
   563128:	eb0e6020 	bl	8fb1b0 <_ZN3glf5MutexC1ENS_9MutexTypeE>
   56312c:	e59d3004 	ldr	r3, [sp, #4]
   563130:	e1a00003 	mov	r0, r3
-  563134:	ebf8380d 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  563134:	ebf8380d 	bl	371170 <__cxa_guard_release@plt>
   563138:	e59f30a4 	ldr	r3, [pc, #164]	; 5631e4 <_Z12grabAllInOnePKcbb+0x984>
   56313c:	e1a00008 	mov	r0, r8
   563140:	e7951003 	ldr	r1, [r5, r3]
   563144:	e59f309c 	ldr	r3, [pc, #156]	; 5631e8 <_Z12grabAllInOnePKcbb+0x988>
   563148:	e7952003 	ldr	r2, [r5, r3]
-  56314c:	ebf83633 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  56314c:	ebf83633 	bl	370a20 <__aeabi_atexit@plt>
   563150:	eafffe18 	b	5629b8 <_Z12grabAllInOnePKcbb+0x158>
   563154:	e1a05003 	mov	r5, r3
   563158:	eafffe53 	b	562aac <_Z12grabAllInOnePKcbb+0x24c>

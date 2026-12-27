@@ -1376,4 +1376,4 @@
   5af450:	e59d1334 	ldr	r1, [sp, #820]
   5af454:	eb0f5dda 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5af458:	eafffc02 	b	5ae468 <_Z15NativeGetAchievRKN7gameswf12FunctionCallE+0x554>
-  5af45c:	ebf70572 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5af45c:	ebf70572 	bl	370a2c <__stack_chk_fail@plt>

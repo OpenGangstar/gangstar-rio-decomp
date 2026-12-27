@@ -83,7 +83,7 @@
   62fc74:	e3130001 	tst	r3, #1	; 0x1
   62fc78:	1affffec 	bne	62fc30 <_ZN4Shop6unlockEv+0xc4>
   62fc7c:	e1a00007 	mov	r0, r7
-  62fc80:	ebf5048c 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62fc80:	ebf5048c 	bl	370eb8 <__cxa_guard_acquire@plt>
   62fc84:	e3500000 	cmp	r0, #0	; 0x0
   62fc88:	0affffe8 	beq	62fc30 <_ZN4Shop6unlockEv+0xc4>
   62fc8c:	e59f6038 	ldr	r6, [pc, #56]	; 62fccc <_ZN4Shop6unlockEv+0x160>
@@ -91,13 +91,13 @@
   62fc94:	e1a00008 	mov	r0, r8
   62fc98:	ebf7c196 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   62fc9c:	e1a00007 	mov	r0, r7
-  62fca0:	ebf50532 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62fca0:	ebf50532 	bl	371170 <__cxa_guard_release@plt>
   62fca4:	e59f3024 	ldr	r3, [pc, #36]	; 62fcd0 <_ZN4Shop6unlockEv+0x164>
   62fca8:	e1a00008 	mov	r0, r8
   62fcac:	e7951003 	ldr	r1, [r5, r3]
   62fcb0:	e59f301c 	ldr	r3, [pc, #28]	; 62fcd4 <_ZN4Shop6unlockEv+0x168>
   62fcb4:	e7952003 	ldr	r2, [r5, r3]
-  62fcb8:	ebf50358 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62fcb8:	ebf50358 	bl	370a20 <__aeabi_atexit@plt>
   62fcbc:	eaffffdc 	b	62fc34 <_ZN4Shop6unlockEv+0xc8>
   62fcc0:	4dbebc20 	.word	0x4dbebc20
   62fcc4:	0085590c 	.word	0x0085590c

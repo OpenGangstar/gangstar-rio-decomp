@@ -352,7 +352,7 @@
   45722c:	e08f0000 	add	r0, pc, r0
   457230:	eb12b734 	bl	904f08 <_ZN3glf7Console7PrintlnEPKcz>
   457234:	eaffff9f 	b	4570b8 <_ZN11Preferences20LoadBasicPreferencesEv+0x3c8>
-  457238:	ebfc65fb 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  457238:	ebfc65fb 	bl	370a2c <__stack_chk_fail@plt>
   45723c:	e320f000 	nop	{0}
   457240:	47ae147b 	.word	0x47ae147b
   457244:	3f847ae1 	.word	0x3f847ae1

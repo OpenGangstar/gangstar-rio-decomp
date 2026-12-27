@@ -70,7 +70,7 @@
   5b1a6c:	e59f1d1c 	ldr	r1, [pc, #3356]	; 5b2790 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xdf8>
   5b1a70:	e08f1001 	add	r1, pc, r1
   5b1a74:	e58d0018 	str	r0, [sp, #24]
-  5b1a78:	ebf6fe1f 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5b1a78:	ebf6fe1f 	bl	3712fc <strstr@plt>
   5b1a7c:	e59f1d10 	ldr	r1, [pc, #3344]	; 5b2794 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xdfc>
   5b1a80:	e28d3034 	add	r3, sp, #52	; 0x34
   5b1a84:	e58d300c 	str	r3, [sp, #12]
@@ -85,7 +85,7 @@
   5b1aa8:	e1a07000 	mov	r7, r0
   5b1aac:	e1a00005 	mov	r0, r5
   5b1ab0:	eb12b16e 	bl	a5e070 <_ZNK3iap9StoreItem6GetUidEv>
-  5b1ab4:	ebf6fb37 	bl	370798 <_ZN3glf11GlobalsBaseD1Ev-0xdb0>
+  5b1ab4:	ebf6fb37 	bl	370798 <atoi@plt>
   5b1ab8:	e59f3cd8 	ldr	r3, [pc, #3288]	; 5b2798 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xe00>
   5b1abc:	e7943003 	ldr	r3, [r4, r3]
   5b1ac0:	e5933000 	ldr	r3, [r3]
@@ -643,13 +643,13 @@
   5b2360:	e08f1001 	add	r1, pc, r1
   5b2364:	e590a004 	ldr	sl, [r0, #4]
   5b2368:	e1a0000a 	mov	r0, sl
-  5b236c:	ebf6f9b1 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b236c:	ebf6f9b1 	bl	370a38 <strcmp@plt>
   5b2370:	e1500005 	cmp	r0, r5
   5b2374:	0a0000ab 	beq	5b2628 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xc90>
   5b2378:	e59f1444 	ldr	r1, [pc, #1092]	; 5b27c4 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xe2c>
   5b237c:	e1a0000a 	mov	r0, sl
   5b2380:	e08f1001 	add	r1, pc, r1
-  5b2384:	ebf6f9ab 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5b2384:	ebf6f9ab 	bl	370a38 <strcmp@plt>
   5b2388:	e1500005 	cmp	r0, r5
   5b238c:	0a0000a5 	beq	5b2628 <_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE+0xc90>
   5b2390:	e59d3328 	ldr	r3, [sp, #808]
@@ -787,7 +787,7 @@
   5b25a0:	e59d9320 	ldr	r9, [sp, #800]
   5b25a4:	e28aa008 	add	sl, sl, #8	; 0x8
   5b25a8:	e1a00009 	mov	r0, r9
-  5b25ac:	ebf6f7ec 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5b25ac:	ebf6f7ec 	bl	370564 <strlen@plt>
   5b25b0:	e1a01009 	mov	r1, r9
   5b25b4:	e1a02000 	mov	r2, r0
   5b25b8:	e1a0000a 	mov	r0, sl

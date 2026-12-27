@@ -52,7 +52,7 @@
   5123f4:	e1560005 	cmp	r6, r5
   5123f8:	31a02006 	movcc	r2, r6
   5123fc:	21a02005 	movcs	r2, r5
-  512400:	ebf97a43 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  512400:	ebf97a43 	bl	370d14 <memcmp@plt>
   512404:	e1a03004 	mov	r3, r4
   512408:	e3500000 	cmp	r0, #0	; 0x0
   51240c:	1affffef 	bne	5123d0 <_ZN13LightsManager15renameLightZoneEiSs+0x68>

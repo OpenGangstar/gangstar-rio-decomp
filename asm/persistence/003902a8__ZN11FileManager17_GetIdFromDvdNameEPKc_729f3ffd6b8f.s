@@ -28,7 +28,7 @@
   3902d4:	0a000006 	beq	3902f4 <_ZN11FileManager17_GetIdFromDvdNameEPKc+0x4c>
   3902d8:	e7970184 	ldr	r0, [r7, r4, lsl #3]
   3902dc:	e1a01006 	mov	r1, r6
-  3902e0:	ebff82ca 	bl	370e10 <_ZN3glf11GlobalsBaseD1Ev-0x738>
+  3902e0:	ebff82ca 	bl	370e10 <strcasecmp@plt>
   3902e4:	e3500000 	cmp	r0, #0	; 0x0
   3902e8:	1afffff7 	bne	3902cc <_ZN11FileManager17_GetIdFromDvdNameEPKc+0x24>
   3902ec:	e1a00004 	mov	r0, r4

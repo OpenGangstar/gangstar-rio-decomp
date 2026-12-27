@@ -31,7 +31,7 @@
   38d7a4:	e28da010 	add	sl, sp, #16	; 0x10
   38d7a8:	e28d9040 	add	r9, sp, #64	; 0x40
   38d7ac:	ec510b19 	vmov	r0, r1, d9
-  38d7b0:	ebff8c25 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38d7b0:	ebff8c25 	bl	37084c <cos@plt>
   38d7b4:	ed9dba34 	flds	s22, [sp, #208]
   38d7b8:	ee287a8b 	fmuls	s14, s17, s22
   38d7bc:	ed9d8a35 	flds	s16, [sp, #212]
@@ -41,7 +41,7 @@
   38d7cc:	eeb79b00 	fconstd	d9, #112
   38d7d0:	ee399b4c 	fsubd	d9, d9, d12
   38d7d4:	ee29ab07 	fmuld	d10, d9, d7
-  38d7d8:	ebff8bc7 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38d7d8:	ebff8bc7 	bl	3706fc <sin@plt>
   38d7dc:	eddf7a63 	flds	s15, [pc, #396]
   38d7e0:	edcd7a1f 	fsts	s15, [sp, #124]
   38d7e4:	edcd7a1b 	fsts	s15, [sp, #108]

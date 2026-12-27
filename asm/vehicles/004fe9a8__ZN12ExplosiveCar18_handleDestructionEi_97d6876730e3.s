@@ -141,14 +141,14 @@
   4feb98:	e1a02008 	mov	r2, r8
   4feb9c:	e3a010a6 	mov	r1, #166	; 0xa6
   4feba0:	e1a00007 	mov	r0, r7
-  4feba4:	ebf9c9f5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4feba4:	ebf9c9f5 	bl	371380 <__assert2@plt>
   4feba8:	e5963008 	ldr	r3, [r6, #8]
   4febac:	eaffffce 	b	4feaec <_ZN12ExplosiveCar18_handleDestructionEi+0x144>
   4febb0:	e1a0300a 	mov	r3, sl
   4febb4:	e1a02008 	mov	r2, r8
   4febb8:	e3a010a6 	mov	r1, #166	; 0xa6
   4febbc:	e1a00007 	mov	r0, r7
-  4febc0:	ebf9c9ee 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4febc0:	ebf9c9ee 	bl	371380 <__assert2@plt>
   4febc4:	e5963008 	ldr	r3, [r6, #8]
   4febc8:	eaffff98 	b	4fea30 <_ZN12ExplosiveCar18_handleDestructionEi+0x88>
   4febcc:	ed947a2e 	flds	s14, [r4, #184]
@@ -301,14 +301,14 @@
   4fee18:	e1a02008 	mov	r2, r8
   4fee1c:	e3a010a6 	mov	r1, #166	; 0xa6
   4fee20:	e1a00007 	mov	r0, r7
-  4fee24:	ebf9c955 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fee24:	ebf9c955 	bl	371380 <__assert2@plt>
   4fee28:	e5963008 	ldr	r3, [r6, #8]
   4fee2c:	eaffffa3 	b	4fecc0 <_ZN12ExplosiveCar18_handleDestructionEi+0x318>
   4fee30:	e1a0300a 	mov	r3, sl
   4fee34:	e1a02008 	mov	r2, r8
   4fee38:	e3a010a6 	mov	r1, #166	; 0xa6
   4fee3c:	e1a00007 	mov	r0, r7
-  4fee40:	ebf9c94e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fee40:	ebf9c94e 	bl	371380 <__assert2@plt>
   4fee44:	e5963008 	ldr	r3, [r6, #8]
   4fee48:	eaffff79 	b	4fec34 <_ZN12ExplosiveCar18_handleDestructionEi+0x28c>
   4fee4c:	ebfa47b7 	bl	390d30 <_ZN12SoundManager11getInstanceEv>
@@ -347,7 +347,7 @@
   4feed0:	e1a02008 	mov	r2, r8
   4feed4:	e3a010a6 	mov	r1, #166	; 0xa6
   4feed8:	e1a00007 	mov	r0, r7
-  4feedc:	ebf9c927 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4feedc:	ebf9c927 	bl	371380 <__assert2@plt>
   4feee0:	e5963008 	ldr	r3, [r6, #8]
   4feee4:	eaffffb1 	b	4fedb0 <_ZN12ExplosiveCar18_handleDestructionEi+0x408>
   4feee8:	33333333 	.word	0x33333333

@@ -43,7 +43,7 @@
   6070fc:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   607100:	eaf9ede8 	b	4828a8 <_ZN22RandomEncounterManager5StartEv>
   607104:	e1a00006 	mov	r0, r6
-  607108:	ebf5a76a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  607108:	ebf5a76a 	bl	370eb8 <__cxa_guard_acquire@plt>
   60710c:	e3500000 	cmp	r0, #0	; 0x0
   607110:	0afffff7 	beq	6070f4 <_ZN14ScriptCommands12MissionStart6revertEv+0x60>
   607114:	e59f5038 	ldr	r5, [pc, #56]	; 607154 <_ZN14ScriptCommands12MissionStart6revertEv+0xc0>
@@ -51,13 +51,13 @@
   60711c:	e1a00007 	mov	r0, r7
   607120:	ebf9e968 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   607124:	e1a00006 	mov	r0, r6
-  607128:	ebf5a810 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  607128:	ebf5a810 	bl	371170 <__cxa_guard_release@plt>
   60712c:	e59f3024 	ldr	r3, [pc, #36]	; 607158 <_ZN14ScriptCommands12MissionStart6revertEv+0xc4>
   607130:	e1a00007 	mov	r0, r7
   607134:	e7941003 	ldr	r1, [r4, r3]
   607138:	e59f301c 	ldr	r3, [pc, #28]	; 60715c <_ZN14ScriptCommands12MissionStart6revertEv+0xc8>
   60713c:	e7942003 	ldr	r2, [r4, r3]
-  607140:	ebf5a636 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  607140:	ebf5a636 	bl	370a20 <__aeabi_atexit@plt>
   607144:	eaffffeb 	b	6070f8 <_ZN14ScriptCommands12MissionStart6revertEv+0x64>
   607148:	0087e3fc 	.word	0x0087e3fc
   60714c:	00003748 	.word	0x00003748

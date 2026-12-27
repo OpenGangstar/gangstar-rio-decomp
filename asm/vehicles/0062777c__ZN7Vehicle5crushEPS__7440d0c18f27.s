@@ -131,7 +131,7 @@
   627944:	e08f0000 	add	r0, pc, r0
   627948:	e08f2002 	add	r2, pc, r2
   62794c:	e08f3003 	add	r3, pc, r3
-  627950:	ebf5268a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  627950:	ebf5268a 	bl	371380 <__assert2@plt>
   627954:	e5946024 	ldr	r6, [r4, #36]
   627958:	e5940130 	ldr	r0, [r4, #304]
   62795c:	e5963000 	ldr	r3, [r6]

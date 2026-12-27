@@ -32,7 +32,7 @@
   38a8d4:	e08f0000 	add	r0, pc, r0
   38a8d8:	e08f2002 	add	r2, pc, r2
   38a8dc:	e08f3003 	add	r3, pc, r3
-  38a8e0:	ebff9aa6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  38a8e0:	ebff9aa6 	bl	371380 <__assert2@plt>
   38a8e4:	e5943024 	ldr	r3, [r4, #36]
   38a8e8:	eaffffef 	b	38a8ac <_ZN11LevelObject4showEb+0x14>
   38a8ec:	0099f4c0 	.word	0x0099f4c0

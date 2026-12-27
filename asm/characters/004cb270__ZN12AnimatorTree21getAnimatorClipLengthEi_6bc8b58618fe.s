@@ -38,7 +38,7 @@
   4cb2c4:	e08f0000 	add	r0, pc, r0
   4cb2c8:	e08f2002 	add	r2, pc, r2
   4cb2cc:	e08f3003 	add	r3, pc, r3
-  4cb2d0:	ebfa982a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb2d0:	ebfa982a 	bl	371380 <__assert2@plt>
   4cb2d4:	e5943000 	ldr	r3, [r4]
   4cb2d8:	eaffffed 	b	4cb294 <_ZN12AnimatorTree21getAnimatorClipLengthEi+0x24>
   4cb2dc:	0085ead0 	.word	0x0085ead0

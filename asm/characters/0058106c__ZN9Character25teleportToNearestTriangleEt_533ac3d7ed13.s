@@ -178,7 +178,7 @@
   5812f0:	e08f0000 	add	r0, pc, r0
   5812f4:	e08f2002 	add	r2, pc, r2
   5812f8:	e08f3003 	add	r3, pc, r3
-  5812fc:	ebf7c01f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5812fc:	ebf7c01f 	bl	371380 <__assert2@plt>
   581300:	e5943024 	ldr	r3, [r4, #36]
   581304:	eaffff8c 	b	58113c <_ZN9Character25teleportToNearestTriangleEt+0xd0>
   581308:	00000000 	.word	0x00000000

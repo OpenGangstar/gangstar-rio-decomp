@@ -197,7 +197,7 @@
   5c2cb8:	e08f0000 	add	r0, pc, r0
   5c2cbc:	e08f2002 	add	r2, pc, r2
   5c2cc0:	e08f3003 	add	r3, pc, r3
-  5c2cc4:	ebf6b9ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c2cc4:	ebf6b9ad 	bl	371380 <__assert2@plt>
   5c2cc8:	e5946004 	ldr	r6, [r4, #4]
   5c2ccc:	eaffffcc 	b	5c2c04 <_ZN16InGameMenuLayout9setCameraEv+0x21c>
   5c2cd0:	00000000 	.word	0x00000000

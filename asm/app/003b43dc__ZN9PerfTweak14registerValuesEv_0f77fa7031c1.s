@@ -43,7 +43,7 @@
   3b4444:	e3a02000 	mov	r2, #0	; 0x0
   3b4448:	e1a00005 	mov	r0, r5
   3b444c:	e08fa00a 	add	sl, pc, sl
-  3b4450:	ebfef36d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4450:	ebfef36d 	bl	37120c <sprintf@plt>
   3b4454:	e1a02007 	mov	r2, r7
   3b4458:	e1a01009 	mov	r1, r9
   3b445c:	e1a00004 	mov	r0, r4
@@ -63,7 +63,7 @@
   3b4494:	e3a02000 	mov	r2, #0	; 0x0
   3b4498:	e1a00005 	mov	r0, r5
   3b449c:	e59f970c 	ldr	r9, [pc, #1804]	; 3b4bb0 <_ZN9PerfTweak14registerValuesEv+0x7d4>
-  3b44a0:	ebfef359 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b44a0:	ebfef359 	bl	37120c <sprintf@plt>
   3b44a4:	e1a02007 	mov	r2, r7
   3b44a8:	e1a0100b 	mov	r1, fp
   3b44ac:	e1a00004 	mov	r0, r4
@@ -81,7 +81,7 @@
   3b44dc:	e3a02000 	mov	r2, #0	; 0x0
   3b44e0:	e1a00005 	mov	r0, r5
   3b44e4:	e59fb6c8 	ldr	fp, [pc, #1736]	; 3b4bb4 <_ZN9PerfTweak14registerValuesEv+0x7d8>
-  3b44e8:	ebfef347 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b44e8:	ebfef347 	bl	37120c <sprintf@plt>
   3b44ec:	e1a02007 	mov	r2, r7
   3b44f0:	e1a01009 	mov	r1, r9
   3b44f4:	e1a00004 	mov	r0, r4
@@ -99,7 +99,7 @@
   3b4524:	e2877090 	add	r7, r7, #144	; 0x90
   3b4528:	e3a02000 	mov	r2, #0	; 0x0
   3b452c:	e1a00005 	mov	r0, r5
-  3b4530:	ebfef335 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4530:	ebfef335 	bl	37120c <sprintf@plt>
   3b4534:	e1a02007 	mov	r2, r7
   3b4538:	e1a01009 	mov	r1, r9
   3b453c:	e1a00004 	mov	r0, r4
@@ -117,7 +117,7 @@
   3b456c:	e2877094 	add	r7, r7, #148	; 0x94
   3b4570:	e3a02000 	mov	r2, #0	; 0x0
   3b4574:	e1a00005 	mov	r0, r5
-  3b4578:	ebfef323 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4578:	ebfef323 	bl	37120c <sprintf@plt>
   3b457c:	e1a02007 	mov	r2, r7
   3b4580:	e1a01009 	mov	r1, r9
   3b4584:	e1a00004 	mov	r0, r4
@@ -135,7 +135,7 @@
   3b45b4:	e287708c 	add	r7, r7, #140	; 0x8c
   3b45b8:	e3a02000 	mov	r2, #0	; 0x0
   3b45bc:	e1a00005 	mov	r0, r5
-  3b45c0:	ebfef311 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b45c0:	ebfef311 	bl	37120c <sprintf@plt>
   3b45c4:	e1a02007 	mov	r2, r7
   3b45c8:	e1a01009 	mov	r1, r9
   3b45cc:	e1a00004 	mov	r0, r4
@@ -153,7 +153,7 @@
   3b45fc:	e287709c 	add	r7, r7, #156	; 0x9c
   3b4600:	e3a02000 	mov	r2, #0	; 0x0
   3b4604:	e1a00005 	mov	r0, r5
-  3b4608:	ebfef2ff 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4608:	ebfef2ff 	bl	37120c <sprintf@plt>
   3b460c:	e1a02007 	mov	r2, r7
   3b4610:	e1a01009 	mov	r1, r9
   3b4614:	e1a00004 	mov	r0, r4
@@ -249,7 +249,7 @@
   3b477c:	e1a00005 	mov	r0, r5
   3b4780:	e08fe00e 	add	lr, pc, lr
   3b4784:	e58de014 	str	lr, [sp, #20]
-  3b4788:	ebfef29f 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4788:	ebfef29f 	bl	37120c <sprintf@plt>
   3b478c:	e1a02007 	mov	r2, r7
   3b4790:	e1a01009 	mov	r1, r9
   3b4794:	e1a00004 	mov	r0, r4
@@ -270,7 +270,7 @@
   3b47d0:	e1a00005 	mov	r0, r5
   3b47d4:	e08fe00e 	add	lr, pc, lr
   3b47d8:	e58de018 	str	lr, [sp, #24]
-  3b47dc:	ebfef28a 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b47dc:	ebfef28a 	bl	37120c <sprintf@plt>
   3b47e0:	e1a02007 	mov	r2, r7
   3b47e4:	e1a0100b 	mov	r1, fp
   3b47e8:	e1a00004 	mov	r0, r4
@@ -292,7 +292,7 @@
   3b4828:	e1a00005 	mov	r0, r5
   3b482c:	e08fe00e 	add	lr, pc, lr
   3b4830:	e58de01c 	str	lr, [sp, #28]
-  3b4834:	ebfef274 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4834:	ebfef274 	bl	37120c <sprintf@plt>
   3b4838:	e1a02007 	mov	r2, r7
   3b483c:	e1a00004 	mov	r0, r4
   3b4840:	e59d1004 	ldr	r1, [sp, #4]
@@ -314,7 +314,7 @@
   3b4880:	e1a00005 	mov	r0, r5
   3b4884:	e08fe00e 	add	lr, pc, lr
   3b4888:	e58de004 	str	lr, [sp, #4]
-  3b488c:	ebfef25e 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b488c:	ebfef25e 	bl	37120c <sprintf@plt>
   3b4890:	e1a02007 	mov	r2, r7
   3b4894:	e1a00004 	mov	r0, r4
   3b4898:	e59d1008 	ldr	r1, [sp, #8]
@@ -332,7 +332,7 @@
   3b48c8:	e28770d0 	add	r7, r7, #208	; 0xd0
   3b48cc:	e1a00005 	mov	r0, r5
   3b48d0:	e08fb00b 	add	fp, pc, fp
-  3b48d4:	ebfef24c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b48d4:	ebfef24c 	bl	37120c <sprintf@plt>
   3b48d8:	e1a02007 	mov	r2, r7
   3b48dc:	e1a00004 	mov	r0, r4
   3b48e0:	e59d100c 	ldr	r1, [sp, #12]
@@ -348,7 +348,7 @@
   3b4908:	e3a02000 	mov	r2, #0	; 0x0
   3b490c:	e28770d8 	add	r7, r7, #216	; 0xd8
   3b4910:	e1a00005 	mov	r0, r5
-  3b4914:	ebfef23c 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4914:	ebfef23c 	bl	37120c <sprintf@plt>
   3b4918:	e1a02007 	mov	r2, r7
   3b491c:	e1a00004 	mov	r0, r4
   3b4920:	e59d1010 	ldr	r1, [sp, #16]
@@ -369,7 +369,7 @@
   3b495c:	e1a00005 	mov	r0, r5
   3b4960:	e08fe00e 	add	lr, pc, lr
   3b4964:	e58de008 	str	lr, [sp, #8]
-  3b4968:	ebfef227 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4968:	ebfef227 	bl	37120c <sprintf@plt>
   3b496c:	e1a02007 	mov	r2, r7
   3b4970:	e1a00004 	mov	r0, r4
   3b4974:	e59d1014 	ldr	r1, [sp, #20]
@@ -385,7 +385,7 @@
   3b499c:	e3a02000 	mov	r2, #0	; 0x0
   3b49a0:	e28770e0 	add	r7, r7, #224	; 0xe0
   3b49a4:	e1a00005 	mov	r0, r5
-  3b49a8:	ebfef217 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b49a8:	ebfef217 	bl	37120c <sprintf@plt>
   3b49ac:	e1a02007 	mov	r2, r7
   3b49b0:	e1a00004 	mov	r0, r4
   3b49b4:	e59d1018 	ldr	r1, [sp, #24]
@@ -407,7 +407,7 @@
   3b49f4:	e3a02000 	mov	r2, #0	; 0x0
   3b49f8:	e2877c01 	add	r7, r7, #256	; 0x100
   3b49fc:	e1a00005 	mov	r0, r5
-  3b4a00:	ebfef201 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4a00:	ebfef201 	bl	37120c <sprintf@plt>
   3b4a04:	e1a02007 	mov	r2, r7
   3b4a08:	e1a00004 	mov	r0, r4
   3b4a0c:	e59d101c 	ldr	r1, [sp, #28]
@@ -423,7 +423,7 @@
   3b4a34:	e3a02000 	mov	r2, #0	; 0x0
   3b4a38:	e2877f41 	add	r7, r7, #260	; 0x104
   3b4a3c:	e1a00005 	mov	r0, r5
-  3b4a40:	ebfef1f1 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4a40:	ebfef1f1 	bl	37120c <sprintf@plt>
   3b4a44:	e1a02007 	mov	r2, r7
   3b4a48:	e1a00004 	mov	r0, r4
   3b4a4c:	e59d1004 	ldr	r1, [sp, #4]
@@ -439,7 +439,7 @@
   3b4a74:	e3a02000 	mov	r2, #0	; 0x0
   3b4a78:	e2877f47 	add	r7, r7, #284	; 0x11c
   3b4a7c:	e1a00005 	mov	r0, r5
-  3b4a80:	ebfef1e1 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4a80:	ebfef1e1 	bl	37120c <sprintf@plt>
   3b4a84:	e1a02007 	mov	r2, r7
   3b4a88:	e1a00004 	mov	r0, r4
   3b4a8c:	e1a01009 	mov	r1, r9
@@ -455,7 +455,7 @@
   3b4ab4:	e3a02000 	mov	r2, #0	; 0x0
   3b4ab8:	e2877e12 	add	r7, r7, #288	; 0x120
   3b4abc:	e1a00005 	mov	r0, r5
-  3b4ac0:	ebfef1d1 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4ac0:	ebfef1d1 	bl	37120c <sprintf@plt>
   3b4ac4:	e1a02007 	mov	r2, r7
   3b4ac8:	e1a00004 	mov	r0, r4
   3b4acc:	e1a0100b 	mov	r1, fp
@@ -471,7 +471,7 @@
   3b4af4:	e3a02000 	mov	r2, #0	; 0x0
   3b4af8:	e2877f46 	add	r7, r7, #280	; 0x118
   3b4afc:	e1a00005 	mov	r0, r5
-  3b4b00:	ebfef1c1 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3b4b00:	ebfef1c1 	bl	37120c <sprintf@plt>
   3b4b04:	e1a02007 	mov	r2, r7
   3b4b08:	e1a00004 	mov	r0, r4
   3b4b0c:	e59d1008 	ldr	r1, [sp, #8]
@@ -507,7 +507,7 @@
   3b4b84:	1a000001 	bne	3b4b90 <_ZN9PerfTweak14registerValuesEv+0x7b4>
   3b4b88:	e28dd06c 	add	sp, sp, #108	; 0x6c
   3b4b8c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  3b4b90:	ebfeefa5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3b4b90:	ebfeefa5 	bl	370a2c <__stack_chk_fail@plt>
   3b4b94:	00ad50f8 	.word	0x00ad50f8
   3b4b98:	00ad2aa4 	.word	0x00ad2aa4
   3b4b9c:	009789d0 	.word	0x009789d0

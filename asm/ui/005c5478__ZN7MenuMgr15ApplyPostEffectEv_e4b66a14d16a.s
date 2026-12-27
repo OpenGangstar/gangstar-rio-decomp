@@ -158,7 +158,7 @@
   5c56ac:	e08f0000 	add	r0, pc, r0
   5c56b0:	e08f2002 	add	r2, pc, r2
   5c56b4:	e08f3003 	add	r3, pc, r3
-  5c56b8:	ebf6af30 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c56b8:	ebf6af30 	bl	371380 <__assert2@plt>
   5c56bc:	e5950084 	ldr	r0, [r5, #132]
   5c56c0:	eaffff74 	b	5c5498 <_ZN7MenuMgr15ApplyPostEffectEv+0x20>
   5c56c4:	e59f713c 	ldr	r7, [pc, #316]	; 5c5808 <_ZN7MenuMgr15ApplyPostEffectEv+0x390>
@@ -171,7 +171,7 @@
   5c56e0:	e08f9009 	add	r9, pc, r9
   5c56e4:	e1a0200a 	mov	r2, sl
   5c56e8:	e1a03009 	mov	r3, r9
-  5c56ec:	ebf6af23 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c56ec:	ebf6af23 	bl	371380 <__assert2@plt>
   5c56f0:	e5958084 	ldr	r8, [r5, #132]
   5c56f4:	e3580000 	cmp	r8, #0	; 0x0
   5c56f8:	11a07008 	movne	r7, r8
@@ -180,7 +180,7 @@
   5c5704:	e1a0200a 	mov	r2, sl
   5c5708:	e1a03009 	mov	r3, r9
   5c570c:	e3a010a6 	mov	r1, #166	; 0xa6
-  5c5710:	ebf6af1a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5710:	ebf6af1a 	bl	371380 <__assert2@plt>
   5c5714:	e1a07008 	mov	r7, r8
   5c5718:	e5958084 	ldr	r8, [r5, #132]
   5c571c:	e5980004 	ldr	r0, [r8, #4]
@@ -193,7 +193,7 @@
   5c5738:	e08f0000 	add	r0, pc, r0
   5c573c:	e08f2002 	add	r2, pc, r2
   5c5740:	e08f3003 	add	r3, pc, r3
-  5c5744:	ebf6af0d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5744:	ebf6af0d 	bl	371380 <__assert2@plt>
   5c5748:	e5980004 	ldr	r0, [r8, #4]
   5c574c:	eaffff6c 	b	5c5504 <_ZN7MenuMgr15ApplyPostEffectEv+0x8c>
   5c5750:	e59f70c8 	ldr	r7, [pc, #200]	; 5c5820 <_ZN7MenuMgr15ApplyPostEffectEv+0x3a8>
@@ -206,7 +206,7 @@
   5c576c:	e08fb00b 	add	fp, pc, fp
   5c5770:	e1a02009 	mov	r2, r9
   5c5774:	e1a0300b 	mov	r3, fp
-  5c5778:	ebf6af00 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c5778:	ebf6af00 	bl	371380 <__assert2@plt>
   5c577c:	e595a084 	ldr	sl, [r5, #132]
   5c5780:	e35a0000 	cmp	sl, #0	; 0x0
   5c5784:	11a0700a 	movne	r7, sl
@@ -215,7 +215,7 @@
   5c5790:	e1a02009 	mov	r2, r9
   5c5794:	e1a0300b 	mov	r3, fp
   5c5798:	e3a010a6 	mov	r1, #166	; 0xa6
-  5c579c:	ebf6aef7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c579c:	ebf6aef7 	bl	371380 <__assert2@plt>
   5c57a0:	e1a0700a 	mov	r7, sl
   5c57a4:	e595a084 	ldr	sl, [r5, #132]
   5c57a8:	e59a0004 	ldr	r0, [sl, #4]
@@ -228,7 +228,7 @@
   5c57c4:	e08f0000 	add	r0, pc, r0
   5c57c8:	e08f2002 	add	r2, pc, r2
   5c57cc:	e08f3003 	add	r3, pc, r3
-  5c57d0:	ebf6aeea 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5c57d0:	ebf6aeea 	bl	371380 <__assert2@plt>
   5c57d4:	e59a0004 	ldr	r0, [sl, #4]
   5c57d8:	eaffff80 	b	5c55e0 <_ZN7MenuMgr15ApplyPostEffectEv+0x168>
   5c57dc:	008c0014 	.word	0x008c0014

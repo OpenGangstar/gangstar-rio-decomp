@@ -58,7 +58,7 @@
   50ace4:	e08f0000 	add	r0, pc, r0
   50ace8:	e08f2002 	add	r2, pc, r2
   50acec:	e08f3003 	add	r3, pc, r3
-  50acf0:	ebf999a2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50acf0:	ebf999a2 	bl	371380 <__assert2@plt>
   50acf4:	e5940004 	ldr	r0, [r4, #4]
   50acf8:	e1d413b0 	ldrh	r1, [r4, #48]
   50acfc:	e3a02000 	mov	r2, #0	; 0x0
@@ -74,7 +74,7 @@
   50ad24:	e08f0000 	add	r0, pc, r0
   50ad28:	e08f2002 	add	r2, pc, r2
   50ad2c:	e08f3003 	add	r3, pc, r3
-  50ad30:	ebf99992 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ad30:	ebf99992 	bl	371380 <__assert2@plt>
   50ad34:	e5940004 	ldr	r0, [r4, #4]
   50ad38:	e1d413b2 	ldrh	r1, [r4, #50]
   50ad3c:	e3a02000 	mov	r2, #0	; 0x0
@@ -90,7 +90,7 @@
   50ad64:	e08f0000 	add	r0, pc, r0
   50ad68:	e08f2002 	add	r2, pc, r2
   50ad6c:	e08f3003 	add	r3, pc, r3
-  50ad70:	ebf99982 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50ad70:	ebf99982 	bl	371380 <__assert2@plt>
   50ad74:	e5940004 	ldr	r0, [r4, #4]
   50ad78:	e1d413b4 	ldrh	r1, [r4, #52]
   50ad7c:	e3a02000 	mov	r2, #0	; 0x0
@@ -106,7 +106,7 @@
   50ada4:	e08f0000 	add	r0, pc, r0
   50ada8:	e08f2002 	add	r2, pc, r2
   50adac:	e08f3003 	add	r3, pc, r3
-  50adb0:	ebf99972 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50adb0:	ebf99972 	bl	371380 <__assert2@plt>
   50adb4:	e5940004 	ldr	r0, [r4, #4]
   50adb8:	eaffffbb 	b	50acac <_ZN11PostEffects16EffectParamBloom5ApplyEv+0x6c>
   50adbc:	0097c9d0 	.word	0x0097c9d0

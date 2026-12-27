@@ -34,7 +34,7 @@
   451c78:	ecbd8b02 	vldmia	sp!, {d8}
   451c7c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   451c80:	e1a00006 	mov	r0, r6
-  451c84:	ebfc7c8b 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  451c84:	ebfc7c8b 	bl	370eb8 <__cxa_guard_acquire@plt>
   451c88:	e3500000 	cmp	r0, #0	; 0x0
   451c8c:	0afffff3 	beq	451c60 <_ZNK18WantedLevelManager23getEffectiveWantedLevelEv+0x2c>
   451c90:	e59f5034 	ldr	r5, [pc, #52]	; 451ccc <_ZNK18WantedLevelManager23getEffectiveWantedLevelEv+0x98>
@@ -42,13 +42,13 @@
   451c98:	e1a00007 	mov	r0, r7
   451c9c:	ebff3995 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   451ca0:	e1a00006 	mov	r0, r6
-  451ca4:	ebfc7d31 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  451ca4:	ebfc7d31 	bl	371170 <__cxa_guard_release@plt>
   451ca8:	e59f3020 	ldr	r3, [pc, #32]	; 451cd0 <_ZNK18WantedLevelManager23getEffectiveWantedLevelEv+0x9c>
   451cac:	e1a00007 	mov	r0, r7
   451cb0:	e7941003 	ldr	r1, [r4, r3]
   451cb4:	e59f3018 	ldr	r3, [pc, #24]	; 451cd4 <_ZNK18WantedLevelManager23getEffectiveWantedLevelEv+0xa0>
   451cb8:	e7942003 	ldr	r2, [r4, r3]
-  451cbc:	ebfc7b57 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  451cbc:	ebfc7b57 	bl	370a20 <__aeabi_atexit@plt>
   451cc0:	eaffffe7 	b	451c64 <_ZNK18WantedLevelManager23getEffectiveWantedLevelEv+0x30>
   451cc4:	00a33858 	.word	0x00a33858
   451cc8:	00002200 	.word	0x00002200

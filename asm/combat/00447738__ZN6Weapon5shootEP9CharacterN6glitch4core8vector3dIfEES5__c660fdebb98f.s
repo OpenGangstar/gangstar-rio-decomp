@@ -545,7 +545,7 @@
   447f78:	eef1fa10 	fmstat
   447f7c:	dafffe77 	ble	447960 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x228>
   447f80:	ec510b16 	vmov	r0, r1, d6
-  447f84:	ebfca3f2 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  447f84:	ebfca3f2 	bl	370f54 <acos@plt>
   447f88:	edd74a00 	flds	s9, [r7]
   447f8c:	ed965a02 	flds	s10, [r6, #8]
   447f90:	ed967a00 	flds	s14, [r6]
@@ -575,7 +575,7 @@
   447ff0:	ee677a27 	fmuls	s15, s14, s15
   447ff4:	ee288a27 	fmuls	s16, s16, s15
   447ff8:	ed848a29 	fsts	s16, [r4, #164]
-  447ffc:	ebfca539 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  447ffc:	ebfca539 	bl	3714e8 <lrand48@plt>
   448000:	ee686a09 	fmuls	s13, s16, s18
   448004:	ed9f7ade 	flds	s14, [pc, #888]
   448008:	ee267a87 	fmuls	s14, s13, s14
@@ -588,7 +588,7 @@
   448024:	eef87ae7 	fsitos	s15, s15
   448028:	ee677a27 	fmuls	s15, s14, s15
   44802c:	ee278aa9 	fmuls	s16, s15, s19
-  448030:	ebfca52c 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  448030:	ebfca52c 	bl	3714e8 <lrand48@plt>
   448034:	eddf7ad3 	flds	s15, [pc, #844]
   448038:	ee288a09 	fmuls	s16, s16, s18
   44803c:	e0c8c098 	smull	ip, r8, r8, r0
@@ -601,16 +601,16 @@
   448058:	eeb87ac7 	fsitos	s14, s14
   44805c:	ee677a27 	fmuls	s15, s14, s15
   448060:	ee678aa9 	fmuls	s17, s15, s19
-  448064:	ebfca477 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  448064:	ebfca477 	bl	371248 <sinf@plt>
   448068:	eddf7ac7 	flds	s15, [pc, #796]
   44806c:	ee688a89 	fmuls	s17, s17, s18
   448070:	ee0a0a10 	fmsr	s20, r0
   448074:	ee180a10 	fmrs	r0, s16
   448078:	ee2a8a27 	fmuls	s16, s20, s15
-  44807c:	ebfca384 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  44807c:	ebfca384 	bl	370e94 <cosf@plt>
   448080:	ee0b0a10 	fmsr	s22, r0
   448084:	ee180a90 	fmrs	r0, s17
-  448088:	ebfca46e 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  448088:	ebfca46e 	bl	371248 <sinf@plt>
   44808c:	ed96ca00 	flds	s24, [r6]
   448090:	edd6ba01 	flds	s23, [r6, #4]
   448094:	edd6aa02 	flds	s21, [r6, #8]
@@ -619,7 +619,7 @@
   4480a0:	ee6a9aa7 	fmuls	s19, s21, s15
   4480a4:	ee6c8a27 	fmuls	s17, s24, s15
   4480a8:	ee2b9aa7 	fmuls	s18, s23, s15
-  4480ac:	ebfca378 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4480ac:	ebfca378 	bl	370e94 <cosf@plt>
   4480b0:	ee2b5a29 	fmuls	s10, s22, s19
   4480b4:	ee286a29 	fmuls	s12, s16, s19
   4480b8:	ee060a90 	fmsr	s13, r0
@@ -676,7 +676,7 @@
   448184:	eef1fa10 	fmstat
   448188:	0a000002 	beq	448198 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0xa60>
   44818c:	ee170a90 	fmrs	r0, s15
-  448190:	ebfca1a4 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  448190:	ebfca1a4 	bl	370828 <sqrtf@plt>
   448194:	ee070a10 	fmsr	s14, r0
   448198:	eef77a00 	fconsts	s15, #112
   44819c:	eec77a87 	fdivs	s15, s15, s14
@@ -786,7 +786,7 @@
   44833c:	eef1fa10 	fmstat
   448340:	0a000005 	beq	44835c <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0xc24>
   448344:	ee170a10 	fmrs	r0, s14
-  448348:	ebfca136 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  448348:	ebfca136 	bl	370828 <sqrtf@plt>
   44834c:	ed9d6a83 	flds	s12, [sp, #524]
   448350:	eddd6a84 	flds	s13, [sp, #528]
   448354:	eddd5a85 	flds	s11, [sp, #532]
@@ -811,7 +811,7 @@
   4483a0:	eef1fa10 	fmstat
   4483a4:	0a000002 	beq	4483b4 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0xc7c>
   4483a8:	ee170a90 	fmrs	r0, s15
-  4483ac:	ebfca11d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4483ac:	ebfca11d 	bl	370828 <sqrtf@plt>
   4483b0:	ee070a10 	fmsr	s14, r0
   4483b4:	eef77a00 	fconsts	s15, #112
   4483b8:	edd65a00 	flds	s11, [r6]
@@ -897,12 +897,12 @@
   4484f8:	eef1fa10 	fmstat
   4484fc:	4e170a10 	fmrsmi	r0, s14
   448500:	5a000229 	bpl	448dac <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x1674>
-  448504:	ebfc9fe0 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  448504:	ebfc9fe0 	bl	37048c <asinf@plt>
   448508:	ee050a10 	fmsr	s10, r0
   44850c:	eef17a45 	fnegs	s15, s10
   448510:	eeb76ae7 	fcvtds	d6, s15
   448514:	ec510b16 	vmov	r0, r1, d6
-  448518:	ebfca0cb 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  448518:	ebfca0cb 	bl	37084c <cos@plt>
   44851c:	ec410b17 	vmov	d7, r0, r1
   448520:	eeb76b00 	fconstd	d6, #112
   448524:	ee86db07 	fdivd	d13, d6, d7
@@ -918,7 +918,7 @@
   44854c:	ec510b15 	vmov	r0, r1, d5
   448550:	ee3cca69 	fsubs	s24, s24, s19
   448554:	ec532b16 	vmov	r2, r3, d6
-  448558:	ebfca031 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  448558:	ebfca031 	bl	370624 <atan2@plt>
   44855c:	ee399a28 	fadds	s18, s18, s17
   448560:	eeb7cacc 	fcvtds	d12, s24
   448564:	eeb79ac9 	fcvtds	d9, s18
@@ -926,7 +926,7 @@
   44856c:	ee2d5b09 	fmuld	d5, d13, d9
   448570:	ec532b17 	vmov	r2, r3, d7
   448574:	ec510b15 	vmov	r0, r1, d5
-  448578:	ebfca029 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  448578:	ebfca029 	bl	370624 <atan2@plt>
   44857c:	ed9f7beb 	vldr	d7, [pc, #940]	; 448930 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x11f8>
   448580:	ec410b16 	vmov	d6, r0, r1
   448584:	ee268b07 	fmuld	d8, d6, d7
@@ -942,7 +942,7 @@
   4485ac:	ec532b16 	vmov	r2, r3, d6
   4485b0:	ec510b15 	vmov	r0, r1, d5
   4485b4:	eeb78bc8 	fcvtsd	s16, d8
-  4485b8:	ebfca019 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4485b8:	ebfca019 	bl	370624 <atan2@plt>
   4485bc:	edd67a01 	flds	s15, [r6, #4]
   4485c0:	ed967a00 	flds	s14, [r6]
   4485c4:	eef17a67 	fnegs	s15, s15
@@ -951,7 +951,7 @@
   4485d0:	ec532b16 	vmov	r2, r3, d6
   4485d4:	ec410b19 	vmov	d9, r0, r1
   4485d8:	ec510b15 	vmov	r0, r1, d5
-  4485dc:	ebfca010 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4485dc:	ebfca010 	bl	370624 <atan2@plt>
   4485e0:	eeb79bc9 	fcvtsd	s18, d9
   4485e4:	eddf7ad5 	flds	s15, [pc, #852]
   4485e8:	eddf6ad5 	flds	s13, [pc, #852]
@@ -989,11 +989,11 @@
   448668:	eeb79ac9 	fcvtds	d9, s18
   44866c:	ed968a02 	flds	s16, [r6, #8]
   448670:	ec510b19 	vmov	r0, r1, d9
-  448674:	ebfca020 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  448674:	ebfca020 	bl	3706fc <sin@plt>
   448678:	ec410b1a 	vmov	d10, r0, r1
   44867c:	ec510b19 	vmov	r0, r1, d9
   448680:	eeb79a00 	fconsts	s18, #112
-  448684:	ebfca070 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  448684:	ebfca070 	bl	37084c <cos@plt>
   448688:	ee399a48 	fsubs	s18, s18, s16
   44868c:	eeb79ac9 	fcvtds	d9, s18
   448690:	ee2a7b09 	fmuld	d7, d10, d9
@@ -1397,7 +1397,7 @@
   448cc8:	edc77a02 	fsts	s15, [r7, #8]
   448ccc:	eafffaad 	b	447788 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x50>
   448cd0:	ee170a90 	fmrs	r0, s15
-  448cd4:	ebfc9ed3 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  448cd4:	ebfc9ed3 	bl	370828 <sqrtf@plt>
   448cd8:	eef77a00 	fconsts	s15, #112
   448cdc:	ee070a10 	fmsr	s14, r0
   448ce0:	eec77a87 	fdivs	s15, s15, s14
@@ -1452,12 +1452,12 @@
   448da4:	e58d306c 	str	r3, [sp, #108]
   448da8:	eaffff4b 	b	448adc <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x13a4>
   448dac:	ee170a90 	fmrs	r0, s15
-  448db0:	ebfc9db5 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  448db0:	ebfc9db5 	bl	37048c <asinf@plt>
   448db4:	ee050a10 	fmsr	s10, r0
   448db8:	eef17a45 	fnegs	s15, s10
   448dbc:	eeb76ae7 	fcvtds	d6, s15
   448dc0:	ec510b16 	vmov	r0, r1, d6
-  448dc4:	ebfc9ea0 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  448dc4:	ebfc9ea0 	bl	37084c <cos@plt>
   448dc8:	ed9f6b7a 	vldr	d6, [pc, #488]	; 448fb8 <_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_+0x1880>
   448dcc:	ec410b17 	vmov	d7, r0, r1
   448dd0:	eeb05bc7 	fabsd	d5, d7

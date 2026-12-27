@@ -166,7 +166,7 @@
   542c10:	e3a02f46 	mov	r2, #280	; 0x118
   542c14:	e3a01000 	mov	r1, #0	; 0x0
   542c18:	e1a08000 	mov	r8, r0
-  542c1c:	ebf8b7d3 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  542c1c:	ebf8b7d3 	bl	370b70 <memset@plt>
   542c20:	e1a00008 	mov	r0, r8
   542c24:	e1a01005 	mov	r1, r5
   542c28:	e5886004 	str	r6, [r8, #4]
@@ -195,7 +195,7 @@
   542c84:	e58d3014 	str	r3, [sp, #20]
   542c88:	ebffcd9d 	bl	536304 <_ZN9ResStreamD1Ev>
   542c8c:	eaffff58 	b	5429f4 <_ZN12SoundManager21initVehicleSoundPacksEv+0x38>
-  542c90:	ebf8b765 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  542c90:	ebf8b765 	bl	370a2c <__stack_chk_fail@plt>
   542c94:	00942ad8 	.word	0x00942ad8
   542c98:	0000284c 	.word	0x0000284c
   542c9c:	00004038 	.word	0x00004038

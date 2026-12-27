@@ -123,7 +123,7 @@
   427084:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   427088:	ea065d0b 	b	5be4bc <_ZN16InGameTextLayout10showSniperEbi>
   42708c:	e1a00007 	mov	r0, r7
-  427090:	ebfd2788 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  427090:	ebfd2788 	bl	370eb8 <__cxa_guard_acquire@plt>
   427094:	e3500000 	cmp	r0, #0	; 0x0
   427098:	0afffff4 	beq	427070 <_ZN10CSniperHud4hideEv+0x194>
   42709c:	e59f6034 	ldr	r6, [pc, #52]	; 4270d8 <_ZN10CSniperHud4hideEv+0x1fc>
@@ -131,13 +131,13 @@
   4270a4:	e1a00008 	mov	r0, r8
   4270a8:	eb064be6 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   4270ac:	e1a00007 	mov	r0, r7
-  4270b0:	ebfd282e 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4270b0:	ebfd282e 	bl	371170 <__cxa_guard_release@plt>
   4270b4:	e59f3020 	ldr	r3, [pc, #32]	; 4270dc <_ZN10CSniperHud4hideEv+0x200>
   4270b8:	e1a00008 	mov	r0, r8
   4270bc:	e7951003 	ldr	r1, [r5, r3]
   4270c0:	e59f3018 	ldr	r3, [pc, #24]	; 4270e0 <_ZN10CSniperHud4hideEv+0x204>
   4270c4:	e7952003 	ldr	r2, [r5, r3]
-  4270c8:	ebfd2654 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4270c8:	ebfd2654 	bl	370a20 <__aeabi_atexit@plt>
   4270cc:	eaffffe8 	b	427074 <_ZN10CSniperHud4hideEv+0x198>
   4270d0:	00a5e5ac 	.word	0x00a5e5ac
   4270d4:	00000fd4 	.word	0x00000fd4

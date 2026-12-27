@@ -43,7 +43,7 @@
   4fffe0:	e1a01004 	mov	r1, r4
   4fffe4:	e3c22003 	bic	r2, r2, #3	; 0x3
   4fffe8:	0a000001 	beq	4ffff4 <_ZN12TrainManager15unregisterTrainEP9EngineCar+0x7c>
-  4fffec:	ebf9c18f 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4fffec:	ebf9c18f 	bl	370630 <memmove@plt>
   4ffff0:	e5963010 	ldr	r3, [r6, #16]
   4ffff4:	e2433004 	sub	r3, r3, #4	; 0x4
   4ffff8:	e1a02004 	mov	r2, r4

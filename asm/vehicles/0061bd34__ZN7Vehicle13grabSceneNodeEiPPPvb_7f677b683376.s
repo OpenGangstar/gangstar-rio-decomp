@@ -253,7 +253,7 @@
   61c0e4:	e08f0000 	add	r0, pc, r0
   61c0e8:	e08f2002 	add	r2, pc, r2
   61c0ec:	e08f3003 	add	r3, pc, r3
-  61c0f0:	ebf554a2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61c0f0:	ebf554a2 	bl	371380 <__assert2@plt>
   61c0f4:	e5941024 	ldr	r1, [r4, #36]
   61c0f8:	eaffff9a 	b	61bf68 <_ZN7Vehicle13grabSceneNodeEiPPPvb+0x234>
   61c0fc:	007394e4 	.word	0x007394e4

@@ -24,7 +24,7 @@
   4ff128:	e08f0000 	add	r0, pc, r0
   4ff12c:	e8bd8070 	pop	{r4, r5, r6, pc}
   4ff130:	e1a00004 	mov	r0, r4
-  4ff134:	ebf9c75f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4ff134:	ebf9c75f 	bl	370eb8 <__cxa_guard_acquire@plt>
   4ff138:	e3500000 	cmp	r0, #0	; 0x0
   4ff13c:	0afffff8 	beq	4ff124 <_ZN12TrainManager11getInstanceEv+0x18>
   4ff140:	e59f5034 	ldr	r5, [pc, #52]	; 4ff17c <_ZN12TrainManager11getInstanceEv+0x70>
@@ -32,13 +32,13 @@
   4ff148:	e1a00005 	mov	r0, r5
   4ff14c:	ebffff87 	bl	4fef70 <_ZN12TrainManagerC1Ev>
   4ff150:	e1a00004 	mov	r0, r4
-  4ff154:	ebf9c805 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4ff154:	ebf9c805 	bl	371170 <__cxa_guard_release@plt>
   4ff158:	e59f3020 	ldr	r3, [pc, #32]	; 4ff180 <_ZN12TrainManager11getInstanceEv+0x74>
   4ff15c:	e1a00005 	mov	r0, r5
   4ff160:	e79f1003 	ldr	r1, [pc, r3]
   4ff164:	e59f3018 	ldr	r3, [pc, #24]	; 4ff184 <_ZN12TrainManager11getInstanceEv+0x78>
   4ff168:	e79f2003 	ldr	r2, [pc, r3]
-  4ff16c:	ebf9c62b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4ff16c:	ebf9c62b 	bl	370a20 <__aeabi_atexit@plt>
   4ff170:	eaffffeb 	b	4ff124 <_ZN12TrainManager11getInstanceEv+0x18>
   4ff174:	00b2f3a8 	.word	0x00b2f3a8
   4ff178:	00b2f3a8 	.word	0x00b2f3a8

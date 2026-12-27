@@ -93,7 +93,7 @@
   4b27b4:	ee265aa7 	fmuls	s10, s13, s15
   4b27b8:	eaffffde 	b	4b2738 <_ZN6Player14isFacingTargetEv+0xb4>
   4b27bc:	ee160a90 	fmrs	r0, s13
-  4b27c0:	ebfaf818 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4b27c0:	ebfaf818 	bl	370828 <sqrtf@plt>
   4b27c4:	eef76a00 	fconsts	s13, #112
   4b27c8:	ed9d7a01 	flds	s14, [sp, #4]
   4b27cc:	eddd7a02 	flds	s15, [sp, #8]
@@ -105,7 +105,7 @@
   4b27e4:	ee265aa7 	fmuls	s10, s13, s15
   4b27e8:	eaffffd2 	b	4b2738 <_ZN6Player14isFacingTargetEv+0xb4>
   4b27ec:	ee170a90 	fmrs	r0, s15
-  4b27f0:	ebfaf80c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4b27f0:	ebfaf80c 	bl	370828 <sqrtf@plt>
   4b27f4:	eef77a00 	fconsts	s15, #112
   4b27f8:	ee070a10 	fmsr	s14, r0
   4b27fc:	eec77a87 	fdivs	s15, s15, s14

@@ -46,7 +46,7 @@
   440990:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   440994:	ea03a29f 	b	529418 <_ZN12DebugConsole15activateProfileEi>
   440998:	e1a00007 	mov	r0, r7
-  44099c:	ebfcc145 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  44099c:	ebfcc145 	bl	370eb8 <__cxa_guard_acquire@plt>
   4409a0:	e3500000 	cmp	r0, #0	; 0x0
   4409a4:	0affffe5 	beq	440940 <_ZN21JetpackControlHandler10deactivateEv+0x24>
   4409a8:	e59f6034 	ldr	r6, [pc, #52]	; 4409e4 <_ZN21JetpackControlHandler10deactivateEv+0xc8>
@@ -54,13 +54,13 @@
   4409b0:	e1a00008 	mov	r0, r8
   4409b4:	eb061dee 	bl	5c8174 <_ZN12EventManagerC1Ev>
   4409b8:	e1a00007 	mov	r0, r7
-  4409bc:	ebfcc1eb 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4409bc:	ebfcc1eb 	bl	371170 <__cxa_guard_release@plt>
   4409c0:	e59f3020 	ldr	r3, [pc, #32]	; 4409e8 <_ZN21JetpackControlHandler10deactivateEv+0xcc>
   4409c4:	e1a00008 	mov	r0, r8
   4409c8:	e7941003 	ldr	r1, [r4, r3]
   4409cc:	e59f3018 	ldr	r3, [pc, #24]	; 4409ec <_ZN21JetpackControlHandler10deactivateEv+0xd0>
   4409d0:	e7942003 	ldr	r2, [r4, r3]
-  4409d4:	ebfcc011 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4409d4:	ebfcc011 	bl	370a20 <__aeabi_atexit@plt>
   4409d8:	eaffffd9 	b	440944 <_ZN21JetpackControlHandler10deactivateEv+0x28>
   4409dc:	00a44b78 	.word	0x00a44b78
   4409e0:	000045cc 	.word	0x000045cc

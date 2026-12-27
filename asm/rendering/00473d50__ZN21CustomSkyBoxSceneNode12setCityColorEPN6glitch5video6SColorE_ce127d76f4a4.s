@@ -128,7 +128,7 @@
   473f0c:	e08f2003 	add	r2, pc, r3
   473f10:	e59f3518 	ldr	r3, [pc, #1304]	; 474430 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x6e0>
   473f14:	e08f3003 	add	r3, pc, r3
-  473f18:	ebfbf518 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473f18:	ebfbf518 	bl	371380 <__assert2@plt>
   473f1c:	eaffffd8 	b	473e84 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x134>
   473f20:	e35a0000 	cmp	sl, #0	; 0x0
   473f24:	0a00000c 	beq	473f5c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x20c>
@@ -142,7 +142,7 @@
   473f44:	e08f0000 	add	r0, pc, r0
   473f48:	e08f2002 	add	r2, pc, r2
   473f4c:	e08f3003 	add	r3, pc, r3
-  473f50:	ebfbf50a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473f50:	ebfbf50a 	bl	371380 <__assert2@plt>
   473f54:	e5970000 	ldr	r0, [r7]
   473f58:	ebfc55af 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   473f5c:	e28d0024 	add	r0, sp, #36	; 0x24
@@ -266,7 +266,7 @@
   474134:	e08f2003 	add	r2, pc, r3
   474138:	e59f3314 	ldr	r3, [pc, #788]	; 474454 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x704>
   47413c:	e08f3003 	add	r3, pc, r3
-  474140:	ebfbf48e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474140:	ebfbf48e 	bl	371380 <__assert2@plt>
   474144:	eaffffd8 	b	4740ac <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x35c>
   474148:	e35a0000 	cmp	sl, #0	; 0x0
   47414c:	0a00000c 	beq	474184 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x434>
@@ -280,7 +280,7 @@
   47416c:	e08f0000 	add	r0, pc, r0
   474170:	e08f2002 	add	r2, pc, r2
   474174:	e08f3003 	add	r3, pc, r3
-  474178:	ebfbf480 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474178:	ebfbf480 	bl	371380 <__assert2@plt>
   47417c:	e5970000 	ldr	r0, [r7]
   474180:	ebfc5525 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   474184:	e28d001c 	add	r0, sp, #28	; 0x1c
@@ -299,14 +299,14 @@
   4741b8:	e3a010a6 	mov	r1, #166	; 0xa6
   4741bc:	e59d0008 	ldr	r0, [sp, #8]
   4741c0:	e59d200c 	ldr	r2, [sp, #12]
-  4741c4:	ebfbf46d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4741c4:	ebfbf46d 	bl	371380 <__assert2@plt>
   4741c8:	e59d3020 	ldr	r3, [sp, #32]
   4741cc:	eaffffd1 	b	474118 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x3c8>
   4741d0:	e59d3014 	ldr	r3, [sp, #20]
   4741d4:	e3a010a6 	mov	r1, #166	; 0xa6
   4741d8:	e59d000c 	ldr	r0, [sp, #12]
   4741dc:	e59d2010 	ldr	r2, [sp, #16]
-  4741e0:	ebfbf466 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4741e0:	ebfbf466 	bl	371380 <__assert2@plt>
   4741e4:	e59d3020 	ldr	r3, [sp, #32]
   4741e8:	eaffff40 	b	473ef0 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x1a0>
   4741ec:	e59f0270 	ldr	r0, [pc, #624]	; 474464 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x714>
@@ -316,7 +316,7 @@
   4741fc:	e08f0000 	add	r0, pc, r0
   474200:	e08f2002 	add	r2, pc, r2
   474204:	e08f3003 	add	r3, pc, r3
-  474208:	ebfbf45c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474208:	ebfbf45c 	bl	371380 <__assert2@plt>
   47420c:	e59d0024 	ldr	r0, [sp, #36]
   474210:	eafffeef 	b	473dd4 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x84>
   474214:	e59f0254 	ldr	r0, [pc, #596]	; 474470 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x720>
@@ -326,7 +326,7 @@
   474224:	e08f0000 	add	r0, pc, r0
   474228:	e08f2002 	add	r2, pc, r2
   47422c:	e08f3003 	add	r3, pc, r3
-  474230:	ebfbf452 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474230:	ebfbf452 	bl	371380 <__assert2@plt>
   474234:	e5970000 	ldr	r0, [r7]
   474238:	eaffff77 	b	47401c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x2cc>
   47423c:	e59f0238 	ldr	r0, [pc, #568]	; 47447c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x72c>
@@ -336,7 +336,7 @@
   47424c:	e08f0000 	add	r0, pc, r0
   474250:	e08f2002 	add	r2, pc, r2
   474254:	e08f3003 	add	r3, pc, r3
-  474258:	ebfbf448 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474258:	ebfbf448 	bl	371380 <__assert2@plt>
   47425c:	e59d001c 	ldr	r0, [sp, #28]
   474260:	eaffff65 	b	473ffc <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x2ac>
   474264:	e59f021c 	ldr	r0, [pc, #540]	; 474488 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x738>
@@ -346,7 +346,7 @@
   474274:	e08f0000 	add	r0, pc, r0
   474278:	e08f2002 	add	r2, pc, r2
   47427c:	e08f3003 	add	r3, pc, r3
-  474280:	ebfbf43e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474280:	ebfbf43e 	bl	371380 <__assert2@plt>
   474284:	e59d3024 	ldr	r3, [sp, #36]
   474288:	eaffff49 	b	473fb4 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x264>
   47428c:	e59f0200 	ldr	r0, [pc, #512]	; 474494 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x744>
@@ -356,7 +356,7 @@
   47429c:	e08f0000 	add	r0, pc, r0
   4742a0:	e08f2002 	add	r2, pc, r2
   4742a4:	e08f3003 	add	r3, pc, r3
-  4742a8:	ebfbf434 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4742a8:	ebfbf434 	bl	371380 <__assert2@plt>
   4742ac:	e59d5020 	ldr	r5, [sp, #32]
   4742b0:	eaffff62 	b	474040 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x2f0>
   4742b4:	e59f01e4 	ldr	r0, [pc, #484]	; 4744a0 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x750>
@@ -366,7 +366,7 @@
   4742c4:	e08f0000 	add	r0, pc, r0
   4742c8:	e08f2002 	add	r2, pc, r2
   4742cc:	e08f3003 	add	r3, pc, r3
-  4742d0:	ebfbf42a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4742d0:	ebfbf42a 	bl	371380 <__assert2@plt>
   4742d4:	e5954008 	ldr	r4, [r5, #8]
   4742d8:	eaffff5b 	b	47404c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x2fc>
   4742dc:	e59f01c8 	ldr	r0, [pc, #456]	; 4744ac <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x75c>
@@ -376,7 +376,7 @@
   4742ec:	e08f0000 	add	r0, pc, r0
   4742f0:	e08f2002 	add	r2, pc, r2
   4742f4:	e08f3003 	add	r3, pc, r3
-  4742f8:	ebfbf420 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4742f8:	ebfbf420 	bl	371380 <__assert2@plt>
   4742fc:	e5943014 	ldr	r3, [r4, #20]
   474300:	eaffff55 	b	47405c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x30c>
   474304:	e59f01ac 	ldr	r0, [pc, #428]	; 4744b8 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x768>
@@ -386,7 +386,7 @@
   474314:	e08f0000 	add	r0, pc, r0
   474318:	e08f2002 	add	r2, pc, r2
   47431c:	e08f3003 	add	r3, pc, r3
-  474320:	ebfbf416 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474320:	ebfbf416 	bl	371380 <__assert2@plt>
   474324:	e59d3020 	ldr	r3, [sp, #32]
   474328:	eaffff2a 	b	473fd8 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x288>
   47432c:	e59f0190 	ldr	r0, [pc, #400]	; 4744c4 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x774>
@@ -396,7 +396,7 @@
   47433c:	e08f0000 	add	r0, pc, r0
   474340:	e08f2002 	add	r2, pc, r2
   474344:	e08f3003 	add	r3, pc, r3
-  474348:	ebfbf40c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474348:	ebfbf40c 	bl	371380 <__assert2@plt>
   47434c:	e5954008 	ldr	r4, [r5, #8]
   474350:	eafffeb3 	b	473e24 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0xd4>
   474354:	e59f0174 	ldr	r0, [pc, #372]	; 4744d0 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x780>
@@ -406,7 +406,7 @@
   474364:	e08f0000 	add	r0, pc, r0
   474368:	e08f2002 	add	r2, pc, r2
   47436c:	e08f3003 	add	r3, pc, r3
-  474370:	ebfbf402 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474370:	ebfbf402 	bl	371380 <__assert2@plt>
   474374:	e59d5020 	ldr	r5, [sp, #32]
   474378:	eafffea6 	b	473e18 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0xc8>
   47437c:	e59f0158 	ldr	r0, [pc, #344]	; 4744dc <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x78c>
@@ -416,7 +416,7 @@
   47438c:	e08f0000 	add	r0, pc, r0
   474390:	e08f2002 	add	r2, pc, r2
   474394:	e08f3003 	add	r3, pc, r3
-  474398:	ebfbf3f8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474398:	ebfbf3f8 	bl	371380 <__assert2@plt>
   47439c:	e5943014 	ldr	r3, [r4, #20]
   4743a0:	eafffea3 	b	473e34 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0xe4>
   4743a4:	e59f013c 	ldr	r0, [pc, #316]	; 4744e8 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x798>
@@ -426,7 +426,7 @@
   4743b4:	e08f0000 	add	r0, pc, r0
   4743b8:	e08f2002 	add	r2, pc, r2
   4743bc:	e08f3003 	add	r3, pc, r3
-  4743c0:	ebfbf3ee 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4743c0:	ebfbf3ee 	bl	371380 <__assert2@plt>
   4743c4:	e59d301c 	ldr	r3, [sp, #28]
   4743c8:	eafffe6f 	b	473d8c <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x3c>
   4743cc:	e59f0120 	ldr	r0, [pc, #288]	; 4744f4 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x7a4>
@@ -436,7 +436,7 @@
   4743dc:	e08f0000 	add	r0, pc, r0
   4743e0:	e08f2002 	add	r2, pc, r2
   4743e4:	e08f3003 	add	r3, pc, r3
-  4743e8:	ebfbf3e4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4743e8:	ebfbf3e4 	bl	371380 <__assert2@plt>
   4743ec:	e5970000 	ldr	r0, [r7]
   4743f0:	eafffe7f 	b	473df4 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0xa4>
   4743f4:	e59f0104 	ldr	r0, [pc, #260]	; 474500 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x7b0>
@@ -446,7 +446,7 @@
   474404:	e08f0000 	add	r0, pc, r0
   474408:	e08f2002 	add	r2, pc, r2
   47440c:	e08f3003 	add	r3, pc, r3
-  474410:	ebfbf3da 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474410:	ebfbf3da 	bl	371380 <__assert2@plt>
   474414:	e59d3020 	ldr	r3, [sp, #32]
   474418:	eafffe64 	b	473db0 <_ZN21CustomSkyBoxSceneNode12setCityColorEPN6glitch5video6SColorE+0x60>
   47441c:	008c59f0 	.word	0x008c59f0

@@ -100,7 +100,7 @@
   5c3ff8:	e2501000 	subs	r1, r0, #0	; 0x0
   5c3ffc:	0a00005b 	beq	5c4170 <_ZN7MenuMgr30AssociateTrackingSpotAndScriptEv+0x2c4>
   5c4000:	e58d1004 	str	r1, [sp, #4]
-  5c4004:	ebf6b156 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5c4004:	ebf6b156 	bl	370564 <strlen@plt>
   5c4008:	e59d1004 	ldr	r1, [sp, #4]
   5c400c:	e0810000 	add	r0, r1, r0
   5c4010:	e1510000 	cmp	r1, r0
@@ -135,7 +135,7 @@
   5c4084:	0a00002e 	beq	5c4144 <_ZN7MenuMgr30AssociateTrackingSpotAndScriptEv+0x298>
   5c4088:	e1a00009 	mov	r0, r9
   5c408c:	e1a02007 	mov	r2, r7
-  5c4090:	ebf6b3c7 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5c4090:	ebf6b3c7 	bl	370fb4 <memcpy@plt>
   5c4094:	e3a01000 	mov	r1, #0	; 0x0
   5c4098:	e58a7000 	str	r7, [sl]
   5c409c:	e58a1008 	str	r1, [sl, #8]

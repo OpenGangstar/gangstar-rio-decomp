@@ -22,11 +22,11 @@
   38fefc:	da000018 	ble	38ff64 <_ZN11FileManager21_GetFirstIdFromPrefixEPKc+0x7c>
   38ff00:	e1a00001 	mov	r0, r1
   38ff04:	e593a004 	ldr	sl, [r3, #4]
-  38ff08:	ebff8195 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  38ff08:	ebff8195 	bl	370564 <strlen@plt>
   38ff0c:	e3a04000 	mov	r4, #0	; 0x0
   38ff10:	e1a07000 	mov	r7, r0
   38ff14:	ea000005 	b	38ff30 <_ZN11FileManager21_GetFirstIdFromPrefixEPKc+0x48>
-  38ff18:	ebff8173 	bl	3704ec <_ZN3glf11GlobalsBaseD1Ev-0x105c>
+  38ff18:	ebff8173 	bl	3704ec <strncasecmp@plt>
   38ff1c:	e3500000 	cmp	r0, #0	; 0x0
   38ff20:	0a00000d 	beq	38ff5c <_ZN11FileManager21_GetFirstIdFromPrefixEPKc+0x74>
   38ff24:	e2844001 	add	r4, r4, #1	; 0x1
@@ -37,7 +37,7 @@
   38ff38:	e1a02007 	mov	r2, r7
   38ff3c:	e5935004 	ldr	r5, [r3, #4]
   38ff40:	e1a00005 	mov	r0, r5
-  38ff44:	ebff8519 	bl	3713b0 <_ZN3glf11GlobalsBaseD1Ev-0x198>
+  38ff44:	ebff8519 	bl	3713b0 <strncmp@plt>
   38ff48:	e1a01006 	mov	r1, r6
   38ff4c:	e1a02007 	mov	r2, r7
   38ff50:	e3500000 	cmp	r0, #0	; 0x0

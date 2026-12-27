@@ -55,7 +55,7 @@
   48a810:	edcd7a03 	fsts	s15, [sp, #12]
   48a814:	edcd7a01 	fsts	s15, [sp, #4]
   48a818:	edcd7a02 	fsts	s15, [sp, #8]
-  48a81c:	ebfb9b31 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  48a81c:	ebfb9b31 	bl	3714e8 <lrand48@plt>
   48a820:	e301a979 	movw	sl, #6521	; 0x1979
   48a824:	e340a28c 	movt	sl, #652	; 0x28c
   48a828:	e3a090c9 	mov	r9, #201	; 0xc9
@@ -69,7 +69,7 @@
   48a848:	eef87ae7 	fsitos	s15, s15
   48a84c:	ee677a88 	fmuls	s15, s15, s16
   48a850:	edcd7a01 	fsts	s15, [sp, #4]
-  48a854:	ebfb9b23 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  48a854:	ebfb9b23 	bl	3714e8 <lrand48@plt>
   48a858:	ed9d6a01 	flds	s12, [sp, #4]
   48a85c:	ed9d7a03 	flds	s14, [sp, #12]
   48a860:	e0ca309a 	smull	r3, sl, sl, r0

@@ -73,7 +73,7 @@
   3a979c:	e08f0000 	add	r0, pc, r0
   3a97a0:	e08f2002 	add	r2, pc, r2
   3a97a4:	e08f3003 	add	r3, pc, r3
-  3a97a8:	ebff1ef4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a97a8:	ebff1ef4 	bl	371380 <__assert2@plt>
   3a97ac:	e5950004 	ldr	r0, [r5, #4]
   3a97b0:	eaffffe4 	b	3a9748 <_ZN9GS3DStuff8SetAlphaEPN6glitch5scene10ISceneNodeESbIcSt11char_traitsIcE13GameAllocatorIcEEf+0x8c>
   3a97b4:	009832bc 	.word	0x009832bc

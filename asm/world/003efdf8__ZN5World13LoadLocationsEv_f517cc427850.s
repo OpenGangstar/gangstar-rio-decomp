@@ -136,7 +136,7 @@
   3effd4:	e3a01000 	mov	r1, #0	; 0x0
   3effd8:	ebfe70e8 	bl	38c380 <_Z10CustomFreePvi>
   3effdc:	eaffffd5 	b	3eff38 <_ZN5World13LoadLocationsEv+0x140>
-  3effe0:	ebfe0291 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3effe0:	ebfe0291 	bl	370a2c <__stack_chk_fail@plt>
   3effe4:	00004038 	.word	0x00004038
   3effe8:	00a95694 	.word	0x00a95694
   3effec:	0093e640 	.word	0x0093e640

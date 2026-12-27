@@ -259,7 +259,7 @@
   559238:	e3a010a6 	mov	r1, #166	; 0xa6
   55923c:	e28d0014 	add	r0, sp, #20	; 0x14
   559240:	e890000d 	ldm	r0, {r0, r2, r3}
-  559244:	ebf8604d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  559244:	ebf8604d 	bl	371380 <__assert2@plt>
   559248:	e5942030 	ldr	r2, [r4, #48]
   55924c:	e5961540 	ldr	r1, [r6, #1344]
   559250:	eaffff39 	b	558f3c <_ZN13ScriptManager20swapNodesWithObjectsEv+0xcc>
@@ -297,7 +297,7 @@
   5592d0:	e08f0000 	add	r0, pc, r0
   5592d4:	e08f2002 	add	r2, pc, r2
   5592d8:	e08f3003 	add	r3, pc, r3
-  5592dc:	ebf86027 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5592dc:	ebf86027 	bl	371380 <__assert2@plt>
   5592e0:	e5961540 	ldr	r1, [r6, #1344]
   5592e4:	eaffff76 	b	5590c4 <_ZN13ScriptManager20swapNodesWithObjectsEv+0x254>
   5592e8:	0092fc24 	.word	0x0092fc24

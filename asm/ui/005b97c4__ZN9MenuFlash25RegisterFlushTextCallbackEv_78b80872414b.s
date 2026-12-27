@@ -102,7 +102,7 @@
   5b9918:	e2844024 	add	r4, r4, #36	; 0x24
   5b991c:	1afffff7 	bne	5b9900 <_ZN9MenuFlash25RegisterFlushTextCallbackEv+0x13c>
   5b9920:	eaffffde 	b	5b98a0 <_ZN9MenuFlash25RegisterFlushTextCallbackEv+0xdc>
-  5b9924:	ebf6dc40 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b9924:	ebf6dc40 	bl	370a2c <__stack_chk_fail@plt>
   5b9928:	008cbcd0 	.word	0x008cbcd0
   5b992c:	00004038 	.word	0x00004038
   5b9930:	00798060 	.word	0x00798060

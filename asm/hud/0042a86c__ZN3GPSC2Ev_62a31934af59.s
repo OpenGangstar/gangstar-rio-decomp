@@ -402,7 +402,7 @@
   42ae70:	e08f0000 	add	r0, pc, r0
   42ae74:	e08f2002 	add	r2, pc, r2
   42ae78:	e08f3003 	add	r3, pc, r3
-  42ae7c:	ebfd193f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  42ae7c:	ebfd193f 	bl	371380 <__assert2@plt>
   42ae80:	e594a0c4 	ldr	sl, [r4, #196]
   42ae84:	eaffff52 	b	42abd4 <_ZN3GPSC2Ev+0x368>
   42ae88:	e1a00007 	mov	r0, r7
@@ -473,7 +473,7 @@
   42af8c:	e08f0000 	add	r0, pc, r0
   42af90:	e08f2002 	add	r2, pc, r2
   42af94:	e08f3003 	add	r3, pc, r3
-  42af98:	ebfd18f8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  42af98:	ebfd18f8 	bl	371380 <__assert2@plt>
   42af9c:	e594a0c4 	ldr	sl, [r4, #196]
   42afa0:	eaffff42 	b	42acb0 <_ZN3GPSC2Ev+0x444>
   42afa4:	e1a00005 	mov	r0, r5

@@ -239,7 +239,7 @@
   5c24c4:	1a000001 	bne	5c24d0 <_ZN16InGameMenuLayoutC2Ev+0x384>
   5c24c8:	e28ddf7b 	add	sp, sp, #492	; 0x1ec
   5c24cc:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5c24d0:	ebf6b955 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c24d0:	ebf6b955 	bl	370a2c <__stack_chk_fail@plt>
   5c24d4:	008c3348 	.word	0x008c3348
   5c24d8:	00004038 	.word	0x00004038
   5c24dc:	0078f62c 	.word	0x0078f62c

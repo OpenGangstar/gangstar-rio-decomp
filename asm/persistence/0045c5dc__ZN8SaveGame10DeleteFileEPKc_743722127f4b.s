@@ -136,7 +136,7 @@
   45c7b8:	eb03650a 	bl	535be8 <_ZN10FileStreamD1Ev>
   45c7bc:	eaffffb9 	b	45c6a8 <_ZN8SaveGame10DeleteFileEPKc+0xcc>
   45c7c0:	e58d3004 	str	r3, [sp, #4]
-  45c7c4:	ebfc5152 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  45c7c4:	ebfc5152 	bl	370d14 <memcmp@plt>
   45c7c8:	e59d3004 	ldr	r3, [sp, #4]
   45c7cc:	e270b001 	rsbs	fp, r0, #1	; 0x1
   45c7d0:	33a0b000 	movcc	fp, #0	; 0x0
@@ -148,7 +148,7 @@
   45c7e8:	e1a00006 	mov	r0, r6
   45c7ec:	ebffd697 	bl	452250 <_ZN11Persistence11BlockStringD1Ev>
   45c7f0:	eaffffb2 	b	45c6c0 <_ZN8SaveGame10DeleteFileEPKc+0xe4>
-  45c7f4:	ebfc508c 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45c7f4:	ebfc508c 	bl	370a2c <__stack_chk_fail@plt>
   45c7f8:	00a28eb8 	.word	0x00a28eb8
   45c7fc:	00004038 	.word	0x00004038
   45c800:	000009d8 	.word	0x000009d8

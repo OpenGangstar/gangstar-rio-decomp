@@ -24,7 +24,7 @@
   38c39c:	e3530000 	cmp	r3, #0	; 0x0
   38c3a0:	0a000003 	beq	38c3b4 <_Z10CustomFreePvi+0x34>
   38c3a4:	e5938018 	ldr	r8, [r3, #24]
-  38c3a8:	ebff9136 	bl	370888 <_ZN3glf11GlobalsBaseD1Ev-0xcc0>
+  38c3a8:	ebff9136 	bl	370888 <pthread_self@plt>
   38c3ac:	e1580000 	cmp	r8, r0
   38c3b0:	0a000009 	beq	38c3dc <_Z10CustomFreePvi+0x5c>
   38c3b4:	e3560000 	cmp	r6, #0	; 0x0
@@ -36,7 +36,7 @@
   38c3cc:	08bd81f0 	popeq	{r4, r5, r6, r7, r8, pc}
   38c3d0:	e1a00006 	mov	r0, r6
   38c3d4:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
-  38c3d8:	eaff9088 	b	370600 <_ZN3glf11GlobalsBaseD1Ev-0xf48>
+  38c3d8:	eaff9088 	b	370600 <free@plt>
   38c3dc:	e5944000 	ldr	r4, [r4]
   38c3e0:	e5943004 	ldr	r3, [r4, #4]
   38c3e4:	e1560003 	cmp	r6, r3

@@ -26,7 +26,7 @@
   5e724c:	ee777aa8 	fadds	s15, s15, s17
   5e7250:	ee181a90 	fmrs	r1, s17
   5e7254:	ee170a90 	fmrs	r0, s15
-  5e7258:	ebf62737 	bl	370f3c <_ZN3glf11GlobalsBaseD1Ev-0x60c>
+  5e7258:	ebf62737 	bl	370f3c <fmodf@plt>
   5e725c:	ee182a90 	fmrs	r2, s17
   5e7260:	e3a01000 	mov	r1, #0	; 0x0
   5e7264:	ee080a10 	fmsr	s16, r0
@@ -40,4 +40,4 @@
   5e7284:	ee181a90 	fmrs	r1, s17
   5e7288:	ecbd8b02 	vldmia	sp!, {d8}
   5e728c:	e8bd4010 	pop	{r4, lr}
-  5e7290:	eaf62729 	b	370f3c <_ZN3glf11GlobalsBaseD1Ev-0x60c>
+  5e7290:	eaf62729 	b	370f3c <fmodf@plt>

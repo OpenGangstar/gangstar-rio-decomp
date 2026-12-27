@@ -74,7 +74,7 @@
   4b5a80:	e1a0200a 	mov	r2, sl
   4b5a84:	e1a01000 	mov	r1, r0
   4b5a88:	e1a00007 	mov	r0, r7
-  4b5a8c:	ebfaedde 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4b5a8c:	ebfaedde 	bl	37120c <sprintf@plt>
   4b5a90:	ebfb6bdd 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   4b5a94:	e5903004 	ldr	r3, [r0, #4]
   4b5a98:	e3530000 	cmp	r3, #0	; 0x0
@@ -95,7 +95,7 @@
   4b5ad4:	03a08064 	moveq	r8, #100	; 0x64
   4b5ad8:	0affffd8 	beq	4b5a40 <_ZN6Player12jumpFinishedEv+0xa4>
   4b5adc:	eaffffd6 	b	4b5a3c <_ZN6Player12jumpFinishedEv+0xa0>
-  4b5ae0:	ebfaebd1 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4b5ae0:	ebfaebd1 	bl	370a2c <__stack_chk_fail@plt>
   4b5ae4:	009cfae4 	.word	0x009cfae4
   4b5ae8:	00004038 	.word	0x00004038
   4b5aec:	00001670 	.word	0x00001670

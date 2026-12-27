@@ -188,7 +188,7 @@
   5d824c:	e8bd4ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
   5d8250:	ea0cb32c 	b	904f08 <_ZN3glf7Console7PrintlnEPKcz>
   5d8254:	e1a00007 	mov	r0, r7
-  5d8258:	ebf66316 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d8258:	ebf66316 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d825c:	e3500000 	cmp	r0, #0	; 0x0
   5d8260:	0affff5b 	beq	5d7fd4 <_ZN7DayTime5SleepEv+0x34>
   5d8264:	e59f52b0 	ldr	r5, [pc, #688]	; 5d851c <_ZN7DayTime5SleepEv+0x57c>
@@ -196,13 +196,13 @@
   5d826c:	e1a00008 	mov	r0, r8
   5d8270:	ebffe277 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d8274:	e1a00007 	mov	r0, r7
-  5d8278:	ebf663bc 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d8278:	ebf663bc 	bl	371170 <__cxa_guard_release@plt>
   5d827c:	e59f32d0 	ldr	r3, [pc, #720]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d8280:	e1a00008 	mov	r0, r8
   5d8284:	e7941003 	ldr	r1, [r4, r3]
   5d8288:	e59f32c8 	ldr	r3, [pc, #712]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d828c:	e7942003 	ldr	r2, [r4, r3]
-  5d8290:	ebf661e2 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d8290:	ebf661e2 	bl	370a20 <__aeabi_atexit@plt>
   5d8294:	e7948005 	ldr	r8, [r4, r5]
   5d8298:	e1a00008 	mov	r0, r8
   5d829c:	ebffe8cd 	bl	5d25d8 <_ZNK7DayTime7getTimeEv>
@@ -212,82 +212,82 @@
   5d82ac:	ee080a10 	fmsr	s16, r0
   5d82b0:	1affff50 	bne	5d7ff8 <_ZN7DayTime5SleepEv+0x58>
   5d82b4:	e1a00007 	mov	r0, r7
-  5d82b8:	ebf662fe 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d82b8:	ebf662fe 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d82bc:	e3500000 	cmp	r0, #0	; 0x0
   5d82c0:	0affff4c 	beq	5d7ff8 <_ZN7DayTime5SleepEv+0x58>
   5d82c4:	e1a00008 	mov	r0, r8
   5d82c8:	ebffe261 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d82cc:	e1a00007 	mov	r0, r7
-  5d82d0:	ebf663a6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d82d0:	ebf663a6 	bl	371170 <__cxa_guard_release@plt>
   5d82d4:	e59f3278 	ldr	r3, [pc, #632]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d82d8:	e1a00008 	mov	r0, r8
   5d82dc:	e7941003 	ldr	r1, [r4, r3]
   5d82e0:	e59f3270 	ldr	r3, [pc, #624]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d82e4:	e7942003 	ldr	r2, [r4, r3]
-  5d82e8:	ebf661cc 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d82e8:	ebf661cc 	bl	370a20 <__aeabi_atexit@plt>
   5d82ec:	eaffff41 	b	5d7ff8 <_ZN7DayTime5SleepEv+0x58>
   5d82f0:	e1a00003 	mov	r0, r3
   5d82f4:	e58d3004 	str	r3, [sp, #4]
-  5d82f8:	ebf662ee 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d82f8:	ebf662ee 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d82fc:	e3500000 	cmp	r0, #0	; 0x0
   5d8300:	0affff92 	beq	5d8150 <_ZN7DayTime5SleepEv+0x1b0>
   5d8304:	e1a00007 	mov	r0, r7
   5d8308:	ebffe251 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d830c:	e59d3004 	ldr	r3, [sp, #4]
   5d8310:	e1a00003 	mov	r0, r3
-  5d8314:	ebf66395 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d8314:	ebf66395 	bl	371170 <__cxa_guard_release@plt>
   5d8318:	e59f3234 	ldr	r3, [pc, #564]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d831c:	e1a00007 	mov	r0, r7
   5d8320:	e7941003 	ldr	r1, [r4, r3]
   5d8324:	e59f322c 	ldr	r3, [pc, #556]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d8328:	e7942003 	ldr	r2, [r4, r3]
-  5d832c:	ebf661bb 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d832c:	ebf661bb 	bl	370a20 <__aeabi_atexit@plt>
   5d8330:	eaffff86 	b	5d8150 <_ZN7DayTime5SleepEv+0x1b0>
   5d8334:	e1a00008 	mov	r0, r8
-  5d8338:	ebf662de 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d8338:	ebf662de 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d833c:	e3500000 	cmp	r0, #0	; 0x0
   5d8340:	0affff39 	beq	5d802c <_ZN7DayTime5SleepEv+0x8c>
   5d8344:	e1a00007 	mov	r0, r7
   5d8348:	ebffe241 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d834c:	e1a00008 	mov	r0, r8
-  5d8350:	ebf66386 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d8350:	ebf66386 	bl	371170 <__cxa_guard_release@plt>
   5d8354:	e59f31f8 	ldr	r3, [pc, #504]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d8358:	e1a00007 	mov	r0, r7
   5d835c:	e7941003 	ldr	r1, [r4, r3]
   5d8360:	e59f31f0 	ldr	r3, [pc, #496]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d8364:	e7942003 	ldr	r2, [r4, r3]
-  5d8368:	ebf661ac 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d8368:	ebf661ac 	bl	370a20 <__aeabi_atexit@plt>
   5d836c:	eaffff2e 	b	5d802c <_ZN7DayTime5SleepEv+0x8c>
   5d8370:	e1a00006 	mov	r0, r6
-  5d8374:	ebf662cf 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d8374:	ebf662cf 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d8378:	e3500000 	cmp	r0, #0	; 0x0
   5d837c:	0affffaa 	beq	5d822c <_ZN7DayTime5SleepEv+0x28c>
   5d8380:	e1a00008 	mov	r0, r8
   5d8384:	ebffe232 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d8388:	e1a00006 	mov	r0, r6
-  5d838c:	ebf66377 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d838c:	ebf66377 	bl	371170 <__cxa_guard_release@plt>
   5d8390:	e59f31bc 	ldr	r3, [pc, #444]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d8394:	e1a00008 	mov	r0, r8
   5d8398:	e7941003 	ldr	r1, [r4, r3]
   5d839c:	e59f31b4 	ldr	r3, [pc, #436]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d83a0:	e7942003 	ldr	r2, [r4, r3]
-  5d83a4:	ebf6619d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d83a4:	ebf6619d 	bl	370a20 <__aeabi_atexit@plt>
   5d83a8:	eaffff9f 	b	5d822c <_ZN7DayTime5SleepEv+0x28c>
   5d83ac:	e1a00008 	mov	r0, r8
-  5d83b0:	ebf662c0 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d83b0:	ebf662c0 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d83b4:	e3500000 	cmp	r0, #0	; 0x0
   5d83b8:	0affff8c 	beq	5d81f0 <_ZN7DayTime5SleepEv+0x250>
   5d83bc:	e794b005 	ldr	fp, [r4, r5]
   5d83c0:	e1a0000b 	mov	r0, fp
   5d83c4:	ebffe222 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d83c8:	e1a00008 	mov	r0, r8
-  5d83cc:	ebf66367 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d83cc:	ebf66367 	bl	371170 <__cxa_guard_release@plt>
   5d83d0:	e59f317c 	ldr	r3, [pc, #380]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d83d4:	e1a0000b 	mov	r0, fp
   5d83d8:	e7941003 	ldr	r1, [r4, r3]
   5d83dc:	e59f3174 	ldr	r3, [pc, #372]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d83e0:	e7942003 	ldr	r2, [r4, r3]
-  5d83e4:	ebf6618d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d83e4:	ebf6618d 	bl	370a20 <__aeabi_atexit@plt>
   5d83e8:	eaffff80 	b	5d81f0 <_ZN7DayTime5SleepEv+0x250>
   5d83ec:	e59f0168 	ldr	r0, [pc, #360]	; 5d855c <_ZN7DayTime5SleepEv+0x5bc>
   5d83f0:	e06aa007 	rsb	sl, sl, r7
@@ -333,34 +333,34 @@
   5d8490:	e8bd4ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
   5d8494:	ea0cb29b 	b	904f08 <_ZN3glf7Console7PrintlnEPKcz>
   5d8498:	e1a0000a 	mov	r0, sl
-  5d849c:	ebf66285 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d849c:	ebf66285 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d84a0:	e3500000 	cmp	r0, #0	; 0x0
   5d84a4:	0affffe2 	beq	5d8434 <_ZN7DayTime5SleepEv+0x494>
   5d84a8:	e59d000c 	ldr	r0, [sp, #12]
   5d84ac:	ebffe1e8 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d84b0:	e1a0000a 	mov	r0, sl
-  5d84b4:	ebf6632d 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d84b4:	ebf6632d 	bl	371170 <__cxa_guard_release@plt>
   5d84b8:	e59f3094 	ldr	r3, [pc, #148]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d84bc:	e59d000c 	ldr	r0, [sp, #12]
   5d84c0:	e7941003 	ldr	r1, [r4, r3]
   5d84c4:	e59f308c 	ldr	r3, [pc, #140]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d84c8:	e7942003 	ldr	r2, [r4, r3]
-  5d84cc:	ebf66153 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d84cc:	ebf66153 	bl	370a20 <__aeabi_atexit@plt>
   5d84d0:	eaffffd7 	b	5d8434 <_ZN7DayTime5SleepEv+0x494>
   5d84d4:	e1a00006 	mov	r0, r6
-  5d84d8:	ebf66276 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5d84d8:	ebf66276 	bl	370eb8 <__cxa_guard_acquire@plt>
   5d84dc:	e3500000 	cmp	r0, #0	; 0x0
   5d84e0:	0affffe2 	beq	5d8470 <_ZN7DayTime5SleepEv+0x4d0>
   5d84e4:	e1a0000a 	mov	r0, sl
   5d84e8:	ebffe1d9 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5d84ec:	e1a00006 	mov	r0, r6
-  5d84f0:	ebf6631e 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5d84f0:	ebf6631e 	bl	371170 <__cxa_guard_release@plt>
   5d84f4:	e59f3058 	ldr	r3, [pc, #88]	; 5d8554 <_ZN7DayTime5SleepEv+0x5b4>
   5d84f8:	e1a0000a 	mov	r0, sl
   5d84fc:	e7941003 	ldr	r1, [r4, r3]
   5d8500:	e59f3050 	ldr	r3, [pc, #80]	; 5d8558 <_ZN7DayTime5SleepEv+0x5b8>
   5d8504:	e7942003 	ldr	r2, [r4, r3]
-  5d8508:	ebf66144 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5d8508:	ebf66144 	bl	370a20 <__aeabi_atexit@plt>
   5d850c:	eaffffd7 	b	5d8470 <_ZN7DayTime5SleepEv+0x4d0>
   5d8510:	008ad4ec 	.word	0x008ad4ec
   5d8514:	00002a20 	.word	0x00002a20

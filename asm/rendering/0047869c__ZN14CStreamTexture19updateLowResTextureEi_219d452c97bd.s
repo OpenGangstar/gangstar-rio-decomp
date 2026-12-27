@@ -77,7 +77,7 @@
   47878c:	e08f0000 	add	r0, pc, r0
   478790:	e08f2002 	add	r2, pc, r2
   478794:	e08f3003 	add	r3, pc, r3
-  478798:	ebfbe2f8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  478798:	ebfbe2f8 	bl	371380 <__assert2@plt>
   47879c:	e5947098 	ldr	r7, [r4, #152]
   4787a0:	eaffffcd 	b	4786dc <_ZN14CStreamTexture19updateLowResTextureEi+0x40>
   4787a4:	008b1608 	.word	0x008b1608

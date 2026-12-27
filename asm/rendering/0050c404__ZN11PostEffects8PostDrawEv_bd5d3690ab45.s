@@ -71,7 +71,7 @@
   50c4dc:	e08f0000 	add	r0, pc, r0
   50c4e0:	e08f2002 	add	r2, pc, r2
   50c4e4:	e08f3003 	add	r3, pc, r3
-  50c4e8:	ebf993a4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c4e8:	ebf993a4 	bl	371380 <__assert2@plt>
   50c4ec:	e79a0108 	ldr	r0, [sl, r8, lsl #2]
   50c4f0:	e3a01001 	mov	r1, #1	; 0x1
   50c4f4:	eb09495d 	bl	75ea70 <_ZN6glitch5video8ITexture12setMinFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -88,7 +88,7 @@
   50c520:	e08f0000 	add	r0, pc, r0
   50c524:	e08f2002 	add	r2, pc, r2
   50c528:	e08f3003 	add	r3, pc, r3
-  50c52c:	ebf99393 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c52c:	ebf99393 	bl	371380 <__assert2@plt>
   50c530:	e79a0108 	ldr	r0, [sl, r8, lsl #2]
   50c534:	ea00001e 	b	50c5b4 <_ZN11PostEffects8PostDrawEv+0x1b0>
   50c538:	e59f61b8 	ldr	r6, [pc, #440]	; 50c6f8 <_ZN11PostEffects8PostDrawEv+0x2f4>
@@ -188,7 +188,7 @@
   50c6b0:	e08f0000 	add	r0, pc, r0
   50c6b4:	e08f2002 	add	r2, pc, r2
   50c6b8:	e08f3003 	add	r3, pc, r3
-  50c6bc:	ebf9932f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c6bc:	ebf9932f 	bl	371380 <__assert2@plt>
   50c6c0:	e7940105 	ldr	r0, [r4, r5, lsl #2]
   50c6c4:	eafffff1 	b	50c690 <_ZN11PostEffects8PostDrawEv+0x28c>
   50c6c8:	e59f0064 	ldr	r0, [pc, #100]	; 50c734 <_ZN11PostEffects8PostDrawEv+0x330>
@@ -198,7 +198,7 @@
   50c6d8:	e08f0000 	add	r0, pc, r0
   50c6dc:	e08f2002 	add	r2, pc, r2
   50c6e0:	e08f3003 	add	r3, pc, r3
-  50c6e4:	ebf99325 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50c6e4:	ebf99325 	bl	371380 <__assert2@plt>
   50c6e8:	e7980104 	ldr	r0, [r8, r4, lsl #2]
   50c6ec:	eaffffdf 	b	50c670 <_ZN11PostEffects8PostDrawEv+0x26c>
   50c6f0:	0097908c 	.word	0x0097908c

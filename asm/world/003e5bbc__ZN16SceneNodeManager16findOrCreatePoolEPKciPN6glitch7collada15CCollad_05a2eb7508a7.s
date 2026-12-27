@@ -99,7 +99,7 @@
   3e5d04:	e08f0000 	add	r0, pc, r0
   3e5d08:	e08f2002 	add	r2, pc, r2
   3e5d0c:	e08f3003 	add	r3, pc, r3
-  3e5d10:	ebfe2d9a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e5d10:	ebfe2d9a 	bl	371380 <__assert2@plt>
   3e5d14:	eaffffc6 	b	3e5c34 <_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE+0x78>
   3e5d18:	e2862018 	add	r2, r6, #24	; 0x18
   3e5d1c:	e58d2010 	str	r2, [sp, #16]

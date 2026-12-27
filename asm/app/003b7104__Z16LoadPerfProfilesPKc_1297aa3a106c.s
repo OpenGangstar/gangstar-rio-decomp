@@ -549,7 +549,7 @@
   3b7954:	e022a092 	mla	r2, r2, r0, sl
   3b7958:	e5832004 	str	r2, [r3, #4]
   3b795c:	eafffedb 	b	3b74d0 <_Z16LoadPerfProfilesPKc+0x3cc>
-  3b7960:	ebfee431 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3b7960:	ebfee431 	bl	370a2c <__stack_chk_fail@plt>
   3b7964:	e2840008 	add	r0, r4, #8	; 0x8
   3b7968:	e3e01000 	mvn	r1, #0	; 0x0
   3b796c:	eb23315b 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

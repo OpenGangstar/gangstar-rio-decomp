@@ -31,7 +31,7 @@
   5b7a80:	e08f0000 	add	r0, pc, r0
   5b7a84:	e08f2002 	add	r2, pc, r2
   5b7a88:	e08f3003 	add	r3, pc, r3
-  5b7a8c:	ebf6e63b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b7a8c:	ebf6e63b 	bl	371380 <__assert2@plt>
   5b7a90:	e5943020 	ldr	r3, [r4, #32]
   5b7a94:	e1a00003 	mov	r0, r3
   5b7a98:	e5933000 	ldr	r3, [r3]

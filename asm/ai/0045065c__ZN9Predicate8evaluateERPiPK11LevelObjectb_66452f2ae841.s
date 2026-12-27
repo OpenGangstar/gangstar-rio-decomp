@@ -109,7 +109,7 @@
   4507cc:	e1a04000 	mov	r4, r0
   4507d0:	10000890 	mulne	r0, r0, r8
   4507d4:	1affffdc 	bne	45074c <_ZN9Predicate8evaluateERPiPK11LevelObjectb+0xf0>
-  4507d8:	ebfc8342 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4507d8:	ebfc8342 	bl	3714e8 <lrand48@plt>
   4507dc:	e1a01004 	mov	r1, r4
   4507e0:	ebfcc389 	bl	38160c <__aeabi_idivmod>
   4507e4:	e0000198 	mul	r0, r8, r1

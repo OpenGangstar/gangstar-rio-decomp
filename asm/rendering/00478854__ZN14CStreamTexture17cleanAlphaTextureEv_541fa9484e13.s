@@ -64,7 +64,7 @@
   478910:	e08f0000 	add	r0, pc, r0
   478914:	e08f2002 	add	r2, pc, r2
   478918:	e08f3003 	add	r3, pc, r3
-  47891c:	ebfbe297 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47891c:	ebfbe297 	bl	371380 <__assert2@plt>
   478920:	e594509c 	ldr	r5, [r4, #156]
   478924:	eaffffe5 	b	4788c0 <_ZN14CStreamTexture17cleanAlphaTextureEv+0x6c>
   478928:	008b1484 	.word	0x008b1484

@@ -129,7 +129,7 @@
   473ba0:	e59d0004 	ldr	r0, [sp, #4]
   473ba4:	e3a010a6 	mov	r1, #166	; 0xa6
   473ba8:	e08f3003 	add	r3, pc, r3
-  473bac:	ebfbf5f3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473bac:	ebfbf5f3 	bl	371380 <__assert2@plt>
   473bb0:	eaffffdd 	b	473b2c <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x14c>
   473bb4:	e3580000 	cmp	r8, #0	; 0x0
   473bb8:	0a00000c 	beq	473bf0 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x210>
@@ -143,7 +143,7 @@
   473bd8:	e08f0000 	add	r0, pc, r0
   473bdc:	e08f2002 	add	r2, pc, r2
   473be0:	e08f3003 	add	r3, pc, r3
-  473be4:	ebfbf5e5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473be4:	ebfbf5e5 	bl	371380 <__assert2@plt>
   473be8:	e5970000 	ldr	r0, [r7]
   473bec:	ebfc568a 	bl	38961c <_ZNK6glitch5video7IBuffer5unmapEv>
   473bf0:	e28d001c 	add	r0, sp, #28	; 0x1c
@@ -169,7 +169,7 @@
   473c40:	e3a010a6 	mov	r1, #166	; 0xa6
   473c44:	e59d0008 	ldr	r0, [sp, #8]
   473c48:	e59d200c 	ldr	r2, [sp, #12]
-  473c4c:	ebfbf5cb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473c4c:	ebfbf5cb 	bl	371380 <__assert2@plt>
   473c50:	e59d3020 	ldr	r3, [sp, #32]
   473c54:	eaffffcb 	b	473b88 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x1a8>
   473c58:	e59f00c0 	ldr	r0, [pc, #192]	; 473d20 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x340>
@@ -179,7 +179,7 @@
   473c68:	e08f0000 	add	r0, pc, r0
   473c6c:	e08f2002 	add	r2, pc, r2
   473c70:	e08f3003 	add	r3, pc, r3
-  473c74:	ebfbf5c1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473c74:	ebfbf5c1 	bl	371380 <__assert2@plt>
   473c78:	e59d001c 	ldr	r0, [sp, #28]
   473c7c:	eaffff8c 	b	473ab4 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0xd4>
   473c80:	e59f00a4 	ldr	r0, [pc, #164]	; 473d2c <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x34c>
@@ -189,7 +189,7 @@
   473c90:	e08f0000 	add	r0, pc, r0
   473c94:	e08f2002 	add	r2, pc, r2
   473c98:	e08f3003 	add	r3, pc, r3
-  473c9c:	ebfbf5b7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473c9c:	ebfbf5b7 	bl	371380 <__assert2@plt>
   473ca0:	e59d3020 	ldr	r3, [sp, #32]
   473ca4:	eaffff79 	b	473a90 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0xb0>
   473ca8:	e59f0088 	ldr	r0, [pc, #136]	; 473d38 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x358>
@@ -199,7 +199,7 @@
   473cb8:	e08f0000 	add	r0, pc, r0
   473cbc:	e08f2002 	add	r2, pc, r2
   473cc0:	e08f3003 	add	r3, pc, r3
-  473cc4:	ebfbf5ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473cc4:	ebfbf5ad 	bl	371380 <__assert2@plt>
   473cc8:	e5970000 	ldr	r0, [r7]
   473ccc:	eaffff80 	b	473ad4 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0xf4>
   473cd0:	e59f006c 	ldr	r0, [pc, #108]	; 473d44 <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x364>
@@ -209,7 +209,7 @@
   473ce0:	e08f0000 	add	r0, pc, r0
   473ce4:	e08f2002 	add	r2, pc, r2
   473ce8:	e08f3003 	add	r3, pc, r3
-  473cec:	ebfbf5a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  473cec:	ebfbf5a3 	bl	371380 <__assert2@plt>
   473cf0:	e59d3024 	ldr	r3, [sp, #36]
   473cf4:	eaffff5c 	b	473a6c <_ZN21CustomSkyBoxSceneNode13setNightStateEb+0x8c>
   473cf8:	00000000 	.word	0x00000000

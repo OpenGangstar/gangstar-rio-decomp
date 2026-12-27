@@ -184,7 +184,7 @@
   4e8df4:	e1a00008 	mov	r0, r8
   4e8df8:	e3a010a6 	mov	r1, #166	; 0xa6
   4e8dfc:	e1a0200a 	mov	r2, sl
-  4e8e00:	ebfa215e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e8e00:	ebfa215e 	bl	371380 <__assert2@plt>
   4e8e04:	e5943024 	ldr	r3, [r4, #36]
   4e8e08:	eaffffcc 	b	4e8d40 <_ZN10Helicopter12UpdatePhysicEf+0x1e8>
   4e8e0c:	00000000 	.word	0x00000000
@@ -208,11 +208,11 @@
   4e8e54:	ee269b07 	fmuld	d9, d6, d7
   4e8e58:	ec510b19 	vmov	r0, r1, d9
   4e8e5c:	eef7aa00 	fconsts	s21, #112
-  4e8e60:	ebfa1e79 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4e8e60:	ebfa1e79 	bl	37084c <cos@plt>
   4e8e64:	ec410b14 	vmov	d4, r0, r1
   4e8e68:	ec510b19 	vmov	r0, r1, d9
   4e8e6c:	eef78bc4 	fcvtsd	s17, d4
-  4e8e70:	ebfa1e21 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  4e8e70:	ebfa1e21 	bl	3706fc <sin@plt>
   4e8e74:	e59422d8 	ldr	r2, [r4, #728]
   4e8e78:	ee183a10 	fmrs	r3, s16
   4e8e7c:	ec410b15 	vmov	d5, r0, r1
@@ -254,7 +254,7 @@
   4e8f0c:	da0001ba 	ble	4e95fc <_ZN10Helicopter12UpdatePhysicEf+0xaa4>
   4e8f10:	eeb77ac6 	fcvtds	d7, s12
   4e8f14:	ec510b17 	vmov	r0, r1, d7
-  4e8f18:	ebfa200d 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4e8f18:	ebfa200d 	bl	370f54 <acos@plt>
   4e8f1c:	eddd6a17 	flds	s13, [sp, #92]
   4e8f20:	ed9d6a18 	flds	s12, [sp, #96]
   4e8f24:	ed9d7a19 	flds	s14, [sp, #100]
@@ -272,11 +272,11 @@
   4e8f54:	eeb76ac6 	fcvtds	d6, s12
   4e8f58:	ee268b07 	fmuld	d8, d6, d7
   4e8f5c:	ec510b18 	vmov	r0, r1, d8
-  4e8f60:	ebfa1e39 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4e8f60:	ebfa1e39 	bl	37084c <cos@plt>
   4e8f64:	ec410b15 	vmov	d5, r0, r1
   4e8f68:	ec510b18 	vmov	r0, r1, d8
   4e8f6c:	eeb79bc5 	fcvtsd	s18, d5
-  4e8f70:	ebfa1de1 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  4e8f70:	ebfa1de1 	bl	3706fc <sin@plt>
   4e8f74:	eddd7a1b 	flds	s15, [sp, #108]
   4e8f78:	ed9d6a1a 	flds	s12, [sp, #104]
   4e8f7c:	eddf6aab 	flds	s13, [pc, #684]
@@ -890,7 +890,7 @@
   4e98fc:	eef1fa10 	fmstat
   4e9900:	0a000003 	beq	4e9914 <_ZN10Helicopter12UpdatePhysicEf+0xdbc>
   4e9904:	ee1a0a90 	fmrs	r0, s21
-  4e9908:	ebfa1bc6 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4e9908:	ebfa1bc6 	bl	370828 <sqrtf@plt>
   4e990c:	e5945184 	ldr	r5, [r4, #388]
   4e9910:	ee070a90 	fmsr	s15, r0
   4e9914:	ed9f7ab9 	flds	s14, [pc, #740]
@@ -1025,7 +1025,7 @@
   4e9b18:	4ef07a47 	fcpysmi	s15, s14
   4e9b1c:	eeb74ae7 	fcvtds	d4, s15
   4e9b20:	ec510b14 	vmov	r0, r1, d4
-  4e9b24:	ebfa1d0a 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4e9b24:	ebfa1d0a 	bl	370f54 <acos@plt>
   4e9b28:	eddd6a0c 	flds	s13, [sp, #48]
   4e9b2c:	eddd7a0b 	flds	s15, [sp, #44]
   4e9b30:	ed9f7a2e 	flds	s14, [pc, #184]
@@ -1065,7 +1065,7 @@
   4e9bb8:	4ef07a47 	fcpysmi	s15, s14
   4e9bbc:	eeb74ae7 	fcvtds	d4, s15
   4e9bc0:	ec510b14 	vmov	r0, r1, d4
-  4e9bc4:	ebfa1ce2 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  4e9bc4:	ebfa1ce2 	bl	370f54 <acos@plt>
   4e9bc8:	ec410b15 	vmov	d5, r0, r1
   4e9bcc:	eeb77bc5 	fcvtsd	s14, d5
   4e9bd0:	eaffff14 	b	4e9828 <_ZN10Helicopter12UpdatePhysicEf+0xcd0>

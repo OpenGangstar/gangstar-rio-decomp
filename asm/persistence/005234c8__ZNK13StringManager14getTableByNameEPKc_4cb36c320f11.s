@@ -28,7 +28,7 @@
   5234f4:	0a000018 	beq	52355c <_ZNK13StringManager14getTableByNameEPKc+0x94>
   5234f8:	e1a00001 	mov	r0, r1
   5234fc:	e3a04000 	mov	r4, #0	; 0x0
-  523500:	ebf93417 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  523500:	ebf93417 	bl	370564 <strlen@plt>
   523504:	e1a05004 	mov	r5, r4
   523508:	e1a08000 	mov	r8, r0
   52350c:	ea000001 	b	523518 <_ZNK13StringManager14getTableByNameEPKc+0x50>
@@ -44,7 +44,7 @@
   523534:	e1580006 	cmp	r8, r6
   523538:	31a02008 	movcc	r2, r8
   52353c:	21a02006 	movcs	r2, r6
-  523540:	ebf935f3 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  523540:	ebf935f3 	bl	370d14 <memcmp@plt>
   523544:	e3500000 	cmp	r0, #0	; 0x0
   523548:	1afffff0 	bne	523510 <_ZNK13StringManager14getTableByNameEPKc+0x48>
   52354c:	e1560008 	cmp	r6, r8

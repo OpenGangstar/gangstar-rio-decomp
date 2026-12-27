@@ -175,7 +175,7 @@
   50bbd0:	e08f0000 	add	r0, pc, r0
   50bbd4:	e08f2002 	add	r2, pc, r2
   50bbd8:	e08f3003 	add	r3, pc, r3
-  50bbdc:	ebf995e7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bbdc:	ebf995e7 	bl	371380 <__assert2@plt>
   50bbe0:	e5940004 	ldr	r0, [r4, #4]
   50bbe4:	e1d414ba 	ldrh	r1, [r4, #74]
   50bbe8:	e3a02000 	mov	r2, #0	; 0x0
@@ -191,7 +191,7 @@
   50bc10:	e08f0000 	add	r0, pc, r0
   50bc14:	e08f2002 	add	r2, pc, r2
   50bc18:	e08f3003 	add	r3, pc, r3
-  50bc1c:	ebf995d7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bc1c:	ebf995d7 	bl	371380 <__assert2@plt>
   50bc20:	e5940004 	ldr	r0, [r4, #4]
   50bc24:	e1d414bc 	ldrh	r1, [r4, #76]
   50bc28:	e3a02000 	mov	r2, #0	; 0x0
@@ -207,7 +207,7 @@
   50bc50:	e08f0000 	add	r0, pc, r0
   50bc54:	e08f2002 	add	r2, pc, r2
   50bc58:	e08f3003 	add	r3, pc, r3
-  50bc5c:	ebf995c7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bc5c:	ebf995c7 	bl	371380 <__assert2@plt>
   50bc60:	e5940004 	ldr	r0, [r4, #4]
   50bc64:	e1d414be 	ldrh	r1, [r4, #78]
   50bc68:	e3a02000 	mov	r2, #0	; 0x0
@@ -223,7 +223,7 @@
   50bc90:	e08f0000 	add	r0, pc, r0
   50bc94:	e08f2002 	add	r2, pc, r2
   50bc98:	e08f3003 	add	r3, pc, r3
-  50bc9c:	ebf995b7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bc9c:	ebf995b7 	bl	371380 <__assert2@plt>
   50bca0:	e5940004 	ldr	r0, [r4, #4]
   50bca4:	eaffff49 	b	50b9d0 <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0x78>
   50bca8:	e59f00d4 	ldr	r0, [pc, #212]	; 50bd84 <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0x42c>
@@ -233,7 +233,7 @@
   50bcb8:	e08f0000 	add	r0, pc, r0
   50bcbc:	e08f2002 	add	r2, pc, r2
   50bcc0:	e08f3003 	add	r3, pc, r3
-  50bcc4:	ebf995ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bcc4:	ebf995ad 	bl	371380 <__assert2@plt>
   50bcc8:	e5940004 	ldr	r0, [r4, #4]
   50bccc:	eaffff4a 	b	50b9fc <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0xa4>
   50bcd0:	e59f00b8 	ldr	r0, [pc, #184]	; 50bd90 <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0x438>
@@ -243,7 +243,7 @@
   50bce0:	e08f0000 	add	r0, pc, r0
   50bce4:	e08f2002 	add	r2, pc, r2
   50bce8:	e08f3003 	add	r3, pc, r3
-  50bcec:	ebf995a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bcec:	ebf995a3 	bl	371380 <__assert2@plt>
   50bcf0:	e5940004 	ldr	r0, [r4, #4]
   50bcf4:	e1d415b2 	ldrh	r1, [r4, #82]
   50bcf8:	e3a02000 	mov	r2, #0	; 0x0
@@ -259,7 +259,7 @@
   50bd20:	e08f0000 	add	r0, pc, r0
   50bd24:	e08f2002 	add	r2, pc, r2
   50bd28:	e08f3003 	add	r3, pc, r3
-  50bd2c:	ebf99593 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bd2c:	ebf99593 	bl	371380 <__assert2@plt>
   50bd30:	e594003c 	ldr	r0, [r4, #60]
   50bd34:	eaffff43 	b	50ba48 <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0xf0>
   50bd38:	3a800000 	.word	0x3a800000
@@ -306,7 +306,7 @@
   50bddc:	e08f9009 	add	r9, pc, r9
   50bde0:	e1a0200a 	mov	r2, sl
   50bde4:	e1a03009 	mov	r3, r9
-  50bde8:	ebf99564 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50bde8:	ebf99564 	bl	371380 <__assert2@plt>
   50bdec:	e594603c 	ldr	r6, [r4, #60]
   50bdf0:	e3560000 	cmp	r6, #0	; 0x0
   50bdf4:	e1a07006 	mov	r7, r6
@@ -315,7 +315,7 @@
   50be00:	e1a0200a 	mov	r2, sl
   50be04:	e1a03009 	mov	r3, r9
   50be08:	e3a010a6 	mov	r1, #166	; 0xa6
-  50be0c:	ebf9955b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50be0c:	ebf9955b 	bl	371380 <__assert2@plt>
   50be10:	e594603c 	ldr	r6, [r4, #60]
   50be14:	e5960004 	ldr	r0, [r6, #4]
   50be18:	e3500000 	cmp	r0, #0	; 0x0
@@ -327,6 +327,6 @@
   50be30:	e08f0000 	add	r0, pc, r0
   50be34:	e08f2002 	add	r2, pc, r2
   50be38:	e08f3003 	add	r3, pc, r3
-  50be3c:	ebf9954f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  50be3c:	ebf9954f 	bl	371380 <__assert2@plt>
   50be40:	e5960004 	ldr	r0, [r6, #4]
   50be44:	eaffff0d 	b	50ba80 <_ZN11PostEffects18EffectParamBloomHD5ApplyEv+0x128>

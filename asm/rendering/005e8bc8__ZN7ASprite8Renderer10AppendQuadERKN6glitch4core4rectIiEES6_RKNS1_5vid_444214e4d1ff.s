@@ -206,7 +206,7 @@
   5e8ebc:	e08f0000 	add	r0, pc, r0
   5e8ec0:	e08f2002 	add	r2, pc, r2
   5e8ec4:	e08f3003 	add	r3, pc, r3
-  5e8ec8:	ebf6212c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8ec8:	ebf6212c 	bl	371380 <__assert2@plt>
   5e8ecc:	e5963014 	ldr	r3, [r6, #20]
   5e8ed0:	e5934014 	ldr	r4, [r3, #20]
   5e8ed4:	e3540000 	cmp	r4, #0	; 0x0
@@ -218,7 +218,7 @@
   5e8eec:	e08f0000 	add	r0, pc, r0
   5e8ef0:	e08f2002 	add	r2, pc, r2
   5e8ef4:	e08f3003 	add	r3, pc, r3
-  5e8ef8:	ebf62120 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8ef8:	ebf62120 	bl	371380 <__assert2@plt>
   5e8efc:	eaffff51 	b	5e8c48 <_ZN7ASprite8Renderer10AppendQuadERKN6glitch4core4rectIiEES6_RKNS1_5video6SColorE+0x80>
   5e8f00:	e59f004c 	ldr	r0, [pc, #76]	; 5e8f54 <_ZN7ASprite8Renderer10AppendQuadERKN6glitch4core4rectIiEES6_RKNS1_5video6SColorE+0x38c>
   5e8f04:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -227,7 +227,7 @@
   5e8f10:	e08f0000 	add	r0, pc, r0
   5e8f14:	e08f2002 	add	r2, pc, r2
   5e8f18:	e08f3003 	add	r3, pc, r3
-  5e8f1c:	ebf62117 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8f1c:	ebf62117 	bl	371380 <__assert2@plt>
   5e8f20:	eaffff9f 	b	5e8da4 <_ZN7ASprite8Renderer10AppendQuadERKN6glitch4core4rectIiEES6_RKNS1_5video6SColorE+0x1dc>
   5e8f24:	e5943000 	ldr	r3, [r4]
   5e8f28:	e1a00004 	mov	r0, r4

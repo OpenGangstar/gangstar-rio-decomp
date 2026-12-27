@@ -593,7 +593,7 @@
   5ad54c:	e59d11f0 	ldr	r1, [sp, #496]
   5ad550:	eb0f659b 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5ad554:	eaffffc9 	b	5ad480 <_Z22NativeGetDefaultValuesRKN7gameswf12FunctionCallE+0x834>
-  5ad558:	ebf70d33 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5ad558:	ebf70d33 	bl	370a2c <__stack_chk_fail@plt>
   5ad55c:	00004038 	.word	0x00004038
   5ad560:	008d8834 	.word	0x008d8834
   5ad564:	000047e0 	.word	0x000047e0

@@ -182,7 +182,7 @@
   519868:	e08f0000 	add	r0, pc, r0
   51986c:	e08f2002 	add	r2, pc, r2
   519870:	e08f3003 	add	r3, pc, r3
-  519874:	ebf95ec1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  519874:	ebf95ec1 	bl	371380 <__assert2@plt>
   519878:	e5948004 	ldr	r8, [r4, #4]
   51987c:	eaffff9c 	b	5196f4 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x120>
   519880:	e59f00fc 	ldr	r0, [pc, #252]	; 519984 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x3b0>
@@ -192,7 +192,7 @@
   519890:	e08f0000 	add	r0, pc, r0
   519894:	e08f2002 	add	r2, pc, r2
   519898:	e08f3003 	add	r3, pc, r3
-  51989c:	ebf95eb7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51989c:	ebf95eb7 	bl	371380 <__assert2@plt>
   5198a0:	e5945004 	ldr	r5, [r4, #4]
   5198a4:	eaffffab 	b	519758 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x184>
   5198a8:	e59f00e0 	ldr	r0, [pc, #224]	; 519990 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x3bc>
@@ -202,7 +202,7 @@
   5198b8:	e08f0000 	add	r0, pc, r0
   5198bc:	e08f2002 	add	r2, pc, r2
   5198c0:	e08f3003 	add	r3, pc, r3
-  5198c4:	ebf95ead 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5198c4:	ebf95ead 	bl	371380 <__assert2@plt>
   5198c8:	e5943004 	ldr	r3, [r4, #4]
   5198cc:	e1a00003 	mov	r0, r3
   5198d0:	e5933000 	ldr	r3, [r3]
@@ -218,7 +218,7 @@
   5198f8:	e08f0000 	add	r0, pc, r0
   5198fc:	e08f2002 	add	r2, pc, r2
   519900:	e08f3003 	add	r3, pc, r3
-  519904:	ebf95e9d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  519904:	ebf95e9d 	bl	371380 <__assert2@plt>
   519908:	e5943004 	ldr	r3, [r4, #4]
   51990c:	eaffffb1 	b	5197d8 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x204>
   519910:	e59f0090 	ldr	r0, [pc, #144]	; 5199a8 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x3d4>
@@ -228,7 +228,7 @@
   519920:	e08f0000 	add	r0, pc, r0
   519924:	e08f2002 	add	r2, pc, r2
   519928:	e08f3003 	add	r3, pc, r3
-  51992c:	ebf95e93 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51992c:	ebf95e93 	bl	371380 <__assert2@plt>
   519930:	e5943004 	ldr	r3, [r4, #4]
   519934:	eaffffb3 	b	519808 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x234>
   519938:	e59f0074 	ldr	r0, [pc, #116]	; 5199b4 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x3e0>
@@ -238,7 +238,7 @@
   519948:	e08f0000 	add	r0, pc, r0
   51994c:	e08f2002 	add	r2, pc, r2
   519950:	e08f3003 	add	r3, pc, r3
-  519954:	ebf95e89 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  519954:	ebf95e89 	bl	371380 <__assert2@plt>
   519958:	e5943004 	ldr	r3, [r4, #4]
   51995c:	eaffffb5 	b	519838 <_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x264>
   519960:	0096bec0 	.word	0x0096bec0

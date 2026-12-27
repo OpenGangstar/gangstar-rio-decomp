@@ -117,7 +117,7 @@
   5bf7ac:	e28d10d4 	add	r1, sp, #212	; 0xd4
   5bf7b0:	eb1ab9ef 	bl	c6df74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x35e38>
   5bf7b4:	eaffffec 	b	5bf76c <_ZN15CinematicLayout9setDialogEi+0x150>
-  5bf7b8:	ebf6c49b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bf7b8:	ebf6c49b 	bl	370a2c <__stack_chk_fail@plt>
   5bf7bc:	e2860008 	add	r0, r6, #8	; 0x8
   5bf7c0:	e3e01000 	mvn	r1, #0	; 0x0
   5bf7c4:	eb1b11c5 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

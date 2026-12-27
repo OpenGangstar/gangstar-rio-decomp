@@ -57,7 +57,7 @@
   507050:	eef67a00 	fconsts	s15, #96
   507054:	ee278a27 	fmuls	s16, s14, s15
   507058:	ee180a10 	fmrs	r0, s16
-  50705c:	ebf9a879 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  50705c:	ebf9a879 	bl	371248 <sinf@plt>
   507060:	ed9d7a18 	flds	s14, [sp, #96]
   507064:	ee070a90 	fmsr	s15, r0
   507068:	ee180a10 	fmrs	r0, s16
@@ -66,7 +66,7 @@
   507074:	ee279a87 	fmuls	s18, s15, s14
   507078:	ed9d7a17 	flds	s14, [sp, #92]
   50707c:	ee678a87 	fmuls	s17, s15, s14
-  507080:	ebf9a783 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  507080:	ebf9a783 	bl	370e94 <cosf@plt>
   507084:	ed8d8a02 	fsts	s16, [sp, #8]
   507088:	ed8d9a03 	fsts	s18, [sp, #12]
   50708c:	ee687a08 	fmuls	s15, s16, s16
@@ -130,7 +130,7 @@
   507174:	da00001b 	ble	5071e8 <_ZN9FPSCamera5enterEv+0x238>
   507178:	ee170a90 	fmrs	r0, s15
   50717c:	e28d6014 	add	r6, sp, #20	; 0x14
-  507180:	ebf9a653 	bl	370ad4 <_ZN3glf11GlobalsBaseD1Ev-0xa74>
+  507180:	ebf9a653 	bl	370ad4 <acosf@plt>
   507184:	eddd7a0d 	flds	s15, [sp, #52]
   507188:	eeb77a00 	fconsts	s14, #112
   50718c:	eef57ac0 	fcmpezs	s15
@@ -181,7 +181,7 @@
   507240:	edcd7a03 	fsts	s15, [sp, #12]
   507244:	eaffff9a 	b	5070b4 <_ZN9FPSCamera5enterEv+0x104>
   507248:	ee170a90 	fmrs	r0, s15
-  50724c:	ebf9a575 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  50724c:	ebf9a575 	bl	370828 <sqrtf@plt>
   507250:	ee070a10 	fmsr	s14, r0
   507254:	eaffffec 	b	50720c <_ZN9FPSCamera5enterEv+0x25c>
   507258:	00000000 	.word	0x00000000

@@ -80,7 +80,7 @@
   5938b8:	e1a00009 	mov	r0, r9
   5938bc:	e3a010a6 	mov	r1, #166	; 0xa6
   5938c0:	e1a0200b 	mov	r2, fp
-  5938c4:	ebf776ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5938c4:	ebf776ad 	bl	371380 <__assert2@plt>
   5938c8:	e7943107 	ldr	r3, [r4, r7, lsl #2]
   5938cc:	eaffffe9 	b	593878 <_ZN9Character10setVehicleEP7Vehicle+0xbc>
   5938d0:	e1570004 	cmp	r7, r4
@@ -154,7 +154,7 @@
   5939e0:	e1a00006 	mov	r0, r6
   5939e4:	e3a010a6 	mov	r1, #166	; 0xa6
   5939e8:	e1a0200a 	mov	r2, sl
-  5939ec:	ebf77663 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5939ec:	ebf77663 	bl	371380 <__assert2@plt>
   5939f0:	e7943108 	ldr	r3, [r4, r8, lsl #2]
   5939f4:	eaffffe9 	b	5939a0 <_ZN9Character10setVehicleEP7Vehicle+0x1e4>
   5939f8:	e59f8138 	ldr	r8, [pc, #312]	; 593b38 <_ZN9Character10setVehicleEP7Vehicle+0x37c>
@@ -185,7 +185,7 @@
   593a5c:	e1a00008 	mov	r0, r8
   593a60:	e3a010a6 	mov	r1, #166	; 0xa6
   593a64:	e1a0200a 	mov	r2, sl
-  593a68:	ebf77644 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593a68:	ebf77644 	bl	371380 <__assert2@plt>
   593a6c:	e7943106 	ldr	r3, [r4, r6, lsl #2]
   593a70:	eaffffe9 	b	593a1c <_ZN9Character10setVehicleEP7Vehicle+0x260>
   593a74:	e59f90c8 	ldr	r9, [pc, #200]	; 593b44 <_ZN9Character10setVehicleEP7Vehicle+0x388>
@@ -217,7 +217,7 @@
   593adc:	e1a00009 	mov	r0, r9
   593ae0:	e3a010a6 	mov	r1, #166	; 0xa6
   593ae4:	e1a0200b 	mov	r2, fp
-  593ae8:	ebf77624 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593ae8:	ebf77624 	bl	371380 <__assert2@plt>
   593aec:	e7943107 	ldr	r3, [r4, r7, lsl #2]
   593af0:	eaffffe9 	b	593a9c <_ZN9Character10setVehicleEP7Vehicle+0x2e0>
   593af4:	e59f0054 	ldr	r0, [pc, #84]	; 593b50 <_ZN9Character10setVehicleEP7Vehicle+0x394>
@@ -227,7 +227,7 @@
   593b04:	e08f0000 	add	r0, pc, r0
   593b08:	e08f2002 	add	r2, pc, r2
   593b0c:	e08f3003 	add	r3, pc, r3
-  593b10:	ebf7761a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  593b10:	ebf7761a 	bl	371380 <__assert2@plt>
   593b14:	e5960024 	ldr	r0, [r6, #36]
   593b18:	eaffff8d 	b	593954 <_ZN9Character10setVehicleEP7Vehicle+0x198>
   593b1c:	008f5294 	.word	0x008f5294

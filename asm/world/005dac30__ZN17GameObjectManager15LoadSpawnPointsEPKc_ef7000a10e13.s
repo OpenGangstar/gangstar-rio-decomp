@@ -85,7 +85,7 @@
   5dad40:	e2833008 	add	r3, r3, #8	; 0x8
   5dad44:	e58d3004 	str	r3, [sp, #4]
   5dad48:	eaffffca 	b	5dac78 <_ZN17GameObjectManager15LoadSpawnPointsEPKc+0x48>
-  5dad4c:	ebf65736 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5dad4c:	ebf65736 	bl	370a2c <__stack_chk_fail@plt>
   5dad50:	008aa864 	.word	0x008aa864
   5dad54:	00004038 	.word	0x00004038
   5dad58:	00003058 	.word	0x00003058

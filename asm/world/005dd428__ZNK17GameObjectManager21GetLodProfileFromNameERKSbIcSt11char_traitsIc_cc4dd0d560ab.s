@@ -42,7 +42,7 @@
   5dd48c:	e1560007 	cmp	r6, r7
   5dd490:	31a02006 	movcc	r2, r6
   5dd494:	21a02007 	movcs	r2, r7
-  5dd498:	ebf64e1d 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5dd498:	ebf64e1d 	bl	370d14 <memcmp@plt>
   5dd49c:	e3500000 	cmp	r0, #0	; 0x0
   5dd4a0:	1afffff0 	bne	5dd468 <_ZNK17GameObjectManager21GetLodProfileFromNameERKSbIcSt11char_traitsIcE13GameAllocatorIcEE+0x40>
   5dd4a4:	e1570006 	cmp	r7, r6

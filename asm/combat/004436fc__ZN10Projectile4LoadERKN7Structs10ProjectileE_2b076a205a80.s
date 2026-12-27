@@ -181,7 +181,7 @@
   44398c:	e08f0000 	add	r0, pc, r0
   443990:	e08f2002 	add	r2, pc, r2
   443994:	e08f3003 	add	r3, pc, r3
-  443998:	ebfcb678 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  443998:	ebfcb678 	bl	371380 <__assert2@plt>
   44399c:	e5941024 	ldr	r1, [r4, #36]
   4439a0:	eaffffb6 	b	443880 <_ZN10Projectile4LoadERKN7Structs10ProjectileE+0x184>
   4439a4:	e1a00005 	mov	r0, r5

@@ -171,7 +171,7 @@
   45d4ac:	e58d2018 	str	r2, [sp, #24]
   45d4b0:	e58d3040 	str	r3, [sp, #64]
   45d4b4:	eaffff82 	b	45d2c4 <_ZN8Tracking13sampleAndSaveEv+0x80>
-  45d4b8:	ebfc4d5b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45d4b8:	ebfc4d5b 	bl	370a2c <__stack_chk_fail@plt>
   45d4bc:	00a28250 	.word	0x00a28250
   45d4c0:	00004038 	.word	0x00004038
   45d4c4:	008da6a4 	.word	0x008da6a4

@@ -85,7 +85,7 @@
   3b9228:	ee788a89 	fadds	s17, s17, s18
   3b922c:	e1a01007 	mov	r1, r7
   3b9230:	ee180a90 	fmrs	r0, s17
-  3b9234:	ebfee018 	bl	37129c <_ZN3glf11GlobalsBaseD1Ev-0x2ac>
+  3b9234:	ebfee018 	bl	37129c <powf@plt>
   3b9238:	e59d302c 	ldr	r3, [sp, #44]
   3b923c:	e3530000 	cmp	r3, #0	; 0x0
   3b9240:	ee070a90 	fmsr	s15, r0
@@ -208,7 +208,7 @@
   3b9414:	eef47a67 	fcmps	s15, s15
   3b9418:	eef1fa10 	fmstat
   3b941c:	0a000001 	beq	3b9428 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x310>
-  3b9420:	ebfedd00 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3b9420:	ebfedd00 	bl	370828 <sqrtf@plt>
   3b9424:	ee070a90 	fmsr	s15, r0
   3b9428:	eec77aa8 	fdivs	s15, s15, s17
   3b942c:	e1a01007 	mov	r1, r7
@@ -217,7 +217,7 @@
   3b9438:	eef1fa10 	fmstat
   3b943c:	de190a90 	fmrsle	r0, s19
   3b9440:	ce170a90 	fmrsgt	r0, s15
-  3b9444:	ebfedf94 	bl	37129c <_ZN3glf11GlobalsBaseD1Ev-0x2ac>
+  3b9444:	ebfedf94 	bl	37129c <powf@plt>
   3b9448:	e59d302c 	ldr	r3, [sp, #44]
   3b944c:	e3530000 	cmp	r3, #0	; 0x0
   3b9450:	ee070a10 	fmsr	s14, r0
@@ -249,14 +249,14 @@
   3b94b8:	e1a00009 	mov	r0, r9
   3b94bc:	e3a010a6 	mov	r1, #166	; 0xa6
   3b94c0:	e1a0200b 	mov	r2, fp
-  3b94c4:	ebfedfad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b94c4:	ebfedfad 	bl	371380 <__assert2@plt>
   3b94c8:	e59d302c 	ldr	r3, [sp, #44]
   3b94cc:	eaffffe3 	b	3b9460 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x348>
   3b94d0:	e59d300c 	ldr	r3, [sp, #12]
   3b94d4:	e1a00009 	mov	r0, r9
   3b94d8:	e1a0200b 	mov	r2, fp
   3b94dc:	e3a010a6 	mov	r1, #166	; 0xa6
-  3b94e0:	ebfedfa6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b94e0:	ebfedfa6 	bl	371380 <__assert2@plt>
   3b94e4:	e59d302c 	ldr	r3, [sp, #44]
   3b94e8:	eaffff58 	b	3b9250 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x138>
   3b94ec:	e59f00a4 	ldr	r0, [pc, #164]	; 3b9598 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x480>
@@ -266,7 +266,7 @@
   3b94fc:	e08f0000 	add	r0, pc, r0
   3b9500:	e08f2002 	add	r2, pc, r2
   3b9504:	e08f3003 	add	r3, pc, r3
-  3b9508:	ebfedf9c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b9508:	ebfedf9c 	bl	371380 <__assert2@plt>
   3b950c:	e59a4000 	ldr	r4, [sl]
   3b9510:	eaffff86 	b	3b9330 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x218>
   3b9514:	e59f0088 	ldr	r0, [pc, #136]	; 3b95a4 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x48c>
@@ -276,7 +276,7 @@
   3b9524:	e08f0000 	add	r0, pc, r0
   3b9528:	e08f2002 	add	r2, pc, r2
   3b952c:	e08f3003 	add	r3, pc, r3
-  3b9530:	ebfedf92 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b9530:	ebfedf92 	bl	371380 <__assert2@plt>
   3b9534:	e59a0000 	ldr	r0, [sl]
   3b9538:	e3a01001 	mov	r1, #1	; 0x1
   3b953c:	eb0e955d 	bl	75eab8 <_ZN6glitch5video8ITexture12setMagFilterENS0_21E_TEXTURE_FILTER_TYPEE>
@@ -290,7 +290,7 @@
   3b955c:	e08f0000 	add	r0, pc, r0
   3b9560:	e08f2002 	add	r2, pc, r2
   3b9564:	e08f3003 	add	r3, pc, r3
-  3b9568:	ebfedf84 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3b9568:	ebfedf84 	bl	371380 <__assert2@plt>
   3b956c:	e59a0000 	ldr	r0, [sl]
   3b9570:	eaffff82 	b	3b9380 <_ZN9GS3DStuff15generateSpecLUTERN5boost13intrusive_ptrIN6glitch5video8ITextureEEEifPKcb+0x268>
   3b9574:	00000000 	.word	0x00000000

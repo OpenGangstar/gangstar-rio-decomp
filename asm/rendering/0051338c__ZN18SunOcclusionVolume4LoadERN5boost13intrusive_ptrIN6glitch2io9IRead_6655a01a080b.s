@@ -166,7 +166,7 @@
   5135e0:	e08f0000 	add	r0, pc, r0
   5135e4:	e08f2002 	add	r2, pc, r2
   5135e8:	e08f3003 	add	r3, pc, r3
-  5135ec:	ebf97763 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5135ec:	ebf97763 	bl	371380 <__assert2@plt>
   5135f0:	e5943000 	ldr	r3, [r4]
   5135f4:	eaffffbe 	b	5134f4 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x168>
   5135f8:	e59f0198 	ldr	r0, [pc, #408]	; 513798 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x40c>
@@ -176,7 +176,7 @@
   513608:	e08f0000 	add	r0, pc, r0
   51360c:	e08f2002 	add	r2, pc, r2
   513610:	e08f3003 	add	r3, pc, r3
-  513614:	ebf97759 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  513614:	ebf97759 	bl	371380 <__assert2@plt>
   513618:	e5943000 	ldr	r3, [r4]
   51361c:	eaffffd0 	b	513564 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x1d8>
   513620:	e59f017c 	ldr	r0, [pc, #380]	; 5137a4 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x418>
@@ -186,7 +186,7 @@
   513630:	e08f0000 	add	r0, pc, r0
   513634:	e08f2002 	add	r2, pc, r2
   513638:	e08f3003 	add	r3, pc, r3
-  51363c:	ebf9774f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51363c:	ebf9774f 	bl	371380 <__assert2@plt>
   513640:	e5943000 	ldr	r3, [r4]
   513644:	eaffffd4 	b	51359c <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x210>
   513648:	e59f0160 	ldr	r0, [pc, #352]	; 5137b0 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x424>
@@ -196,7 +196,7 @@
   513658:	e08f0000 	add	r0, pc, r0
   51365c:	e08f2002 	add	r2, pc, r2
   513660:	e08f3003 	add	r3, pc, r3
-  513664:	ebf97745 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  513664:	ebf97745 	bl	371380 <__assert2@plt>
   513668:	e5943000 	ldr	r3, [r4]
   51366c:	eaffff4e 	b	5133ac <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x20>
   513670:	e59f0144 	ldr	r0, [pc, #324]	; 5137bc <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x430>
@@ -206,7 +206,7 @@
   513680:	e08f0000 	add	r0, pc, r0
   513684:	e08f2002 	add	r2, pc, r2
   513688:	e08f3003 	add	r3, pc, r3
-  51368c:	ebf9773b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51368c:	ebf9773b 	bl	371380 <__assert2@plt>
   513690:	e5943000 	ldr	r3, [r4]
   513694:	eaffff4d 	b	5133d0 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x44>
   513698:	e59f0128 	ldr	r0, [pc, #296]	; 5137c8 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x43c>
@@ -216,7 +216,7 @@
   5136a8:	e08f0000 	add	r0, pc, r0
   5136ac:	e08f2002 	add	r2, pc, r2
   5136b0:	e08f3003 	add	r3, pc, r3
-  5136b4:	ebf97731 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5136b4:	ebf97731 	bl	371380 <__assert2@plt>
   5136b8:	e5943000 	ldr	r3, [r4]
   5136bc:	eaffff4c 	b	5133f4 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x68>
   5136c0:	e59f010c 	ldr	r0, [pc, #268]	; 5137d4 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x448>
@@ -226,7 +226,7 @@
   5136d0:	e08f0000 	add	r0, pc, r0
   5136d4:	e08f2002 	add	r2, pc, r2
   5136d8:	e08f3003 	add	r3, pc, r3
-  5136dc:	ebf97727 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5136dc:	ebf97727 	bl	371380 <__assert2@plt>
   5136e0:	e5943000 	ldr	r3, [r4]
   5136e4:	eaffff4b 	b	513418 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x8c>
   5136e8:	e59f00f0 	ldr	r0, [pc, #240]	; 5137e0 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x454>
@@ -236,7 +236,7 @@
   5136f8:	e08f0000 	add	r0, pc, r0
   5136fc:	e08f2002 	add	r2, pc, r2
   513700:	e08f3003 	add	r3, pc, r3
-  513704:	ebf9771d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  513704:	ebf9771d 	bl	371380 <__assert2@plt>
   513708:	e5943000 	ldr	r3, [r4]
   51370c:	eaffff4a 	b	51343c <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0xb0>
   513710:	e59f00d4 	ldr	r0, [pc, #212]	; 5137ec <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x460>
@@ -246,7 +246,7 @@
   513720:	e08f0000 	add	r0, pc, r0
   513724:	e08f2002 	add	r2, pc, r2
   513728:	e08f3003 	add	r3, pc, r3
-  51372c:	ebf97713 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51372c:	ebf97713 	bl	371380 <__assert2@plt>
   513730:	e5943000 	ldr	r3, [r4]
   513734:	eaffff49 	b	513460 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0xd4>
   513738:	e59f00b8 	ldr	r0, [pc, #184]	; 5137f8 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x46c>
@@ -256,7 +256,7 @@
   513748:	e08f0000 	add	r0, pc, r0
   51374c:	e08f2002 	add	r2, pc, r2
   513750:	e08f3003 	add	r3, pc, r3
-  513754:	ebf97709 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  513754:	ebf97709 	bl	371380 <__assert2@plt>
   513758:	e5943000 	ldr	r3, [r4]
   51375c:	eaffff48 	b	513484 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0xf8>
   513760:	e59f009c 	ldr	r0, [pc, #156]	; 513804 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x478>
@@ -266,7 +266,7 @@
   513770:	e08f0000 	add	r0, pc, r0
   513774:	e08f2002 	add	r2, pc, r2
   513778:	e08f3003 	add	r3, pc, r3
-  51377c:	ebf976ff 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  51377c:	ebf976ff 	bl	371380 <__assert2@plt>
   513780:	e5943000 	ldr	r3, [r4]
   513784:	eaffff4d 	b	5134c0 <_ZN18SunOcclusionVolume4LoadERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEEi+0x134>
   513788:	00830f94 	.word	0x00830f94

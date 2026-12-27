@@ -67,7 +67,7 @@
   5fcfb0:	e3130001 	tst	r3, #1	; 0x1
   5fcfb4:	1affffef 	bne	5fcf78 <_ZN14ScriptCommands13ActorDriveBad6revertEv+0x90>
   5fcfb8:	e1a00008 	mov	r0, r8
-  5fcfbc:	ebf5cfbd 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5fcfbc:	ebf5cfbd 	bl	370eb8 <__cxa_guard_acquire@plt>
   5fcfc0:	e3500000 	cmp	r0, #0	; 0x0
   5fcfc4:	0affffeb 	beq	5fcf78 <_ZN14ScriptCommands13ActorDriveBad6revertEv+0x90>
   5fcfc8:	e797300a 	ldr	r3, [r7, sl]
@@ -75,12 +75,12 @@
   5fcfd0:	e58d3004 	str	r3, [sp, #4]
   5fcfd4:	ebfd5081 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   5fcfd8:	e1a00008 	mov	r0, r8
-  5fcfdc:	ebf5d063 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5fcfdc:	ebf5d063 	bl	371170 <__cxa_guard_release@plt>
   5fcfe0:	e59d3004 	ldr	r3, [sp, #4]
   5fcfe4:	e7971009 	ldr	r1, [r7, r9]
   5fcfe8:	e1a00003 	mov	r0, r3
   5fcfec:	e797200b 	ldr	r2, [r7, fp]
-  5fcff0:	ebf5ce8a 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5fcff0:	ebf5ce8a 	bl	370a20 <__aeabi_atexit@plt>
   5fcff4:	e5953014 	ldr	r3, [r5, #20]
   5fcff8:	e3a02000 	mov	r2, #0	; 0x0
   5fcffc:	e797000a 	ldr	r0, [r7, sl]

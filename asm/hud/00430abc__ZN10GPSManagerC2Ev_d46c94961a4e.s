@@ -193,7 +193,7 @@
   430d7c:	e08f0000 	add	r0, pc, r0
   430d80:	e08f2002 	add	r2, pc, r2
   430d84:	e08f3003 	add	r3, pc, r3
-  430d88:	ebfd017c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  430d88:	ebfd017c 	bl	371380 <__assert2@plt>
   430d8c:	e59d0020 	ldr	r0, [sp, #32]
   430d90:	e5945040 	ldr	r5, [r4, #64]
   430d94:	e3500000 	cmp	r0, #0	; 0x0
@@ -205,7 +205,7 @@
   430dac:	e08f0000 	add	r0, pc, r0
   430db0:	e08f2002 	add	r2, pc, r2
   430db4:	e08f3003 	add	r3, pc, r3
-  430db8:	ebfd0170 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  430db8:	ebfd0170 	bl	371380 <__assert2@plt>
   430dbc:	e59d0020 	ldr	r0, [sp, #32]
   430dc0:	eaffffbe 	b	430cc0 <_ZN10GPSManagerC2Ev+0x204>
   430dc4:	e1a00005 	mov	r0, r5

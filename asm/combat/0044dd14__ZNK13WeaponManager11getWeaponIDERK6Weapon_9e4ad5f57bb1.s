@@ -23,10 +23,10 @@
   44dd2c:	e0413183 	sub	r3, r1, r3, lsl #3
   44dd30:	e7924003 	ldr	r4, [r2, r3]
   44dd34:	e1a00004 	mov	r0, r4
-  44dd38:	ebfc8a09 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  44dd38:	ebfc8a09 	bl	370564 <strlen@plt>
   44dd3c:	e1a01004 	mov	r1, r4
   44dd40:	e1a02000 	mov	r2, r0
   44dd44:	e3a00000 	mov	r0, #0	; 0x0
   44dd48:	e8bd4010 	pop	{r4, lr}
-  44dd4c:	eafc8dca 	b	37147c <_ZN3glf11GlobalsBaseD1Ev-0xcc>
+  44dd4c:	eafc8dca 	b	37147c <adler32@plt>
   44dd50:	00a3ad84 	.word	0x00a3ad84

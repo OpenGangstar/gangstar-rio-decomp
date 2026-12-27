@@ -29,7 +29,7 @@
   4899d0:	e1a01007 	mov	r1, r7
   4899d4:	e2844001 	add	r4, r4, #1	; 0x1
   4899d8:	e5950030 	ldr	r0, [r5, #48]
-  4899dc:	ebfb9e46 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  4899dc:	ebfb9e46 	bl	3712fc <strstr@plt>
   4899e0:	e3500000 	cmp	r0, #0	; 0x0
   4899e4:	0afffff6 	beq	4899c4 <_ZN10EnvZoneMgr7GetZoneEPKc+0x24>
   4899e8:	e1a00005 	mov	r0, r5

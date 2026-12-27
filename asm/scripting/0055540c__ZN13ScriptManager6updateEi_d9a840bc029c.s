@@ -130,7 +130,7 @@
   5555d0:	e5843824 	str	r3, [r4, #2084]
   5555d4:	e594171c 	ldr	r1, [r4, #1820]
   5555d8:	e1a00006 	mov	r0, r6
-  5555dc:	ebf86f0a 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5555dc:	ebf86f0a 	bl	37120c <sprintf@plt>
   5555e0:	ebf8ed09 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   5555e4:	e5903004 	ldr	r3, [r0, #4]
   5555e8:	e3530000 	cmp	r3, #0	; 0x0

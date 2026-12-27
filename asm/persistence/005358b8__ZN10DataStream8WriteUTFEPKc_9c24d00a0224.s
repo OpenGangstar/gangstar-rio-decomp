@@ -18,7 +18,7 @@
   5358bc:	e1a04000 	mov	r4, r0
   5358c0:	e1a00001 	mov	r0, r1
   5358c4:	e1a06001 	mov	r6, r1
-  5358c8:	ebf8eb25 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5358c8:	ebf8eb25 	bl	370564 <strlen@plt>
   5358cc:	e1a05000 	mov	r5, r0
   5358d0:	e1a00004 	mov	r0, r4
   5358d4:	e1a01005 	mov	r1, r5

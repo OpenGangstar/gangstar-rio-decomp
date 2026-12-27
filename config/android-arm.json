@@ -6,5 +6,40 @@
     ".data.rel.ro",
     ".data"
   ],
-  "units": {}
+  "units": {
+    "libpng-probe": {
+      "source": "tests/probes/libpng.c",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "png_access_version_number": {
+          "address": "0x8633a0",
+          "kind": "code"
+        },
+        "png_get_rowbytes": {
+          "address": "0x866418",
+          "kind": "code"
+        },
+        "png_get_channels": {
+          "address": "0x866938",
+          "kind": "code"
+        },
+        "png_get_uint_32": {
+          "address": "0x86ea90",
+          "kind": "code"
+        },
+        "png_save_uint_32": {
+          "address": "0x878230",
+          "kind": "code"
+        }
+      }
+    }
+  }
 }

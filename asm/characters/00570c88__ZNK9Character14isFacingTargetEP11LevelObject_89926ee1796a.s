@@ -96,7 +96,7 @@
   570dc4:	ee265aa7 	fmuls	s10, s13, s15
   570dc8:	eaffffdf 	b	570d4c <_ZNK9Character14isFacingTargetEP11LevelObject+0xc4>
   570dcc:	ee160a90 	fmrs	r0, s13
-  570dd0:	ebf7fe94 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  570dd0:	ebf7fe94 	bl	370828 <sqrtf@plt>
   570dd4:	eef76a00 	fconsts	s13, #112
   570dd8:	ed9d7a01 	flds	s14, [sp, #4]
   570ddc:	eddd7a02 	flds	s15, [sp, #8]
@@ -108,7 +108,7 @@
   570df4:	ee265aa7 	fmuls	s10, s13, s15
   570df8:	eaffffd3 	b	570d4c <_ZNK9Character14isFacingTargetEP11LevelObject+0xc4>
   570dfc:	ee170a90 	fmrs	r0, s15
-  570e00:	ebf7fe88 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  570e00:	ebf7fe88 	bl	370828 <sqrtf@plt>
   570e04:	eef77a00 	fconsts	s15, #112
   570e08:	ee070a10 	fmsr	s14, r0
   570e0c:	eec77a87 	fdivs	s15, s15, s14

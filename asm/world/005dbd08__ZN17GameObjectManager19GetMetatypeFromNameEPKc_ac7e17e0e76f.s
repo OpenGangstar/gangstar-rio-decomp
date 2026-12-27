@@ -42,7 +42,7 @@
   5dbd6c:	e1a02005 	mov	r2, r5
   5dbd70:	9a000004 	bls	5dbd88 <_ZN17GameObjectManager19GetMetatypeFromNameEPKc+0x80>
   5dbd74:	e7961003 	ldr	r1, [r6, r3]
-  5dbd78:	ebf651db 	bl	3704ec <_ZN3glf11GlobalsBaseD1Ev-0x105c>
+  5dbd78:	ebf651db 	bl	3704ec <strncasecmp@plt>
   5dbd7c:	e3500000 	cmp	r0, #0	; 0x0
   5dbd80:	01a0a004 	moveq	sl, r4
   5dbd84:	01a07005 	moveq	r7, r5

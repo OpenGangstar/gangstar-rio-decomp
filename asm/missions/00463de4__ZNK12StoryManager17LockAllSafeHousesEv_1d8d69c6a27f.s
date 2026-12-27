@@ -101,36 +101,36 @@
   463f34:	ebfca111 	bl	38c380 <_Z10CustomFreePvi>
   463f38:	eaffffe3 	b	463ecc <_ZNK12StoryManager17LockAllSafeHousesEv+0xe8>
   463f3c:	e1a00009 	mov	r0, r9
-  463f40:	ebfc33dc 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  463f40:	ebfc33dc 	bl	370eb8 <__cxa_guard_acquire@plt>
   463f44:	e3500000 	cmp	r0, #0	; 0x0
   463f48:	0affffd6 	beq	463ea8 <_ZNK12StoryManager17LockAllSafeHousesEv+0xc4>
   463f4c:	e794b006 	ldr	fp, [r4, r6]
   463f50:	e1a0000b 	mov	r0, fp
   463f54:	eb05583b 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   463f58:	e1a00009 	mov	r0, r9
-  463f5c:	ebfc3483 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  463f5c:	ebfc3483 	bl	371170 <__cxa_guard_release@plt>
   463f60:	e59d3010 	ldr	r3, [sp, #16]
   463f64:	e1a0000b 	mov	r0, fp
   463f68:	e7941003 	ldr	r1, [r4, r3]
   463f6c:	e59d300c 	ldr	r3, [sp, #12]
   463f70:	e7942003 	ldr	r2, [r4, r3]
-  463f74:	ebfc32a9 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  463f74:	ebfc32a9 	bl	370a20 <__aeabi_atexit@plt>
   463f78:	eaffffca 	b	463ea8 <_ZNK12StoryManager17LockAllSafeHousesEv+0xc4>
   463f7c:	e1a00009 	mov	r0, r9
-  463f80:	ebfc33cc 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  463f80:	ebfc33cc 	bl	370eb8 <__cxa_guard_acquire@plt>
   463f84:	e3500000 	cmp	r0, #0	; 0x0
   463f88:	0affffbb 	beq	463e7c <_ZNK12StoryManager17LockAllSafeHousesEv+0x98>
   463f8c:	e794b00a 	ldr	fp, [r4, sl]
   463f90:	e1a0000b 	mov	r0, fp
   463f94:	ebfef0d7 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   463f98:	e1a00009 	mov	r0, r9
-  463f9c:	ebfc3473 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  463f9c:	ebfc3473 	bl	371170 <__cxa_guard_release@plt>
   463fa0:	e59d3014 	ldr	r3, [sp, #20]
   463fa4:	e1a0000b 	mov	r0, fp
   463fa8:	e7941003 	ldr	r1, [r4, r3]
   463fac:	e59d300c 	ldr	r3, [sp, #12]
   463fb0:	e7942003 	ldr	r2, [r4, r3]
-  463fb4:	ebfc3299 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  463fb4:	ebfc3299 	bl	370a20 <__aeabi_atexit@plt>
   463fb8:	eaffffaf 	b	463e7c <_ZNK12StoryManager17LockAllSafeHousesEv+0x98>
   463fbc:	00a216b0 	.word	0x00a216b0
   463fc0:	00003600 	.word	0x00003600

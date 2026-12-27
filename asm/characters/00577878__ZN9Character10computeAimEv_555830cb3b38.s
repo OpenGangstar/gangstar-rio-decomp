@@ -105,7 +105,7 @@
   5779d8:	4ef07a47 	fcpysmi	s15, s14
   5779dc:	eeb76ae7 	fcvtds	d6, s15
   5779e0:	ec510b16 	vmov	r0, r1, d6
-  5779e4:	ebf7e55a 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  5779e4:	ebf7e55a 	bl	370f54 <acos@plt>
   5779e8:	eeb59ac0 	fcmpezs	s18
   5779ec:	eef1fa10 	fmstat
   5779f0:	ec410b16 	vmov	d6, r0, r1
@@ -145,7 +145,7 @@
   577a78:	4ef07a47 	fcpysmi	s15, s14
   577a7c:	eeb76ae7 	fcvtds	d6, s15
   577a80:	ec510b16 	vmov	r0, r1, d6
-  577a84:	ebf7e532 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  577a84:	ebf7e532 	bl	370f54 <acos@plt>
   577a88:	e5943000 	ldr	r3, [r4]
   577a8c:	ec410b16 	vmov	d6, r0, r1
   577a90:	eef77bc6 	fcvtsd	s15, d6
@@ -278,15 +278,15 @@
   577c8c:	e5843990 	str	r3, [r4, #2448]
   577c90:	eaffff2f 	b	577954 <_ZN9Character10computeAimEv+0xdc>
   577c94:	ee160a90 	fmrs	r0, s13
-  577c98:	ebf7e2e2 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  577c98:	ebf7e2e2 	bl	370828 <sqrtf@plt>
   577c9c:	ee070a90 	fmsr	s15, r0
   577ca0:	eaffffe7 	b	577c44 <_ZN9Character10computeAimEv+0x3cc>
   577ca4:	ee170a10 	fmrs	r0, s14
-  577ca8:	ebf7e2de 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  577ca8:	ebf7e2de 	bl	370828 <sqrtf@plt>
   577cac:	ee070a90 	fmsr	s15, r0
   577cb0:	eaffffcb 	b	577be4 <_ZN9Character10computeAimEv+0x36c>
   577cb4:	ee160a90 	fmrs	r0, s13
-  577cb8:	ebf7e2da 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  577cb8:	ebf7e2da 	bl	370828 <sqrtf@plt>
   577cbc:	eeb77a00 	fconsts	s14, #112
   577cc0:	ee070a90 	fmsr	s15, r0
   577cc4:	eec77a27 	fdivs	s15, s14, s15

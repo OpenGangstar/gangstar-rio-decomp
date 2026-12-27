@@ -141,7 +141,7 @@
   5be490:	e1a0100a 	mov	r1, sl
   5be494:	ebf79f5a 	bl	3a6204 <_ZN12StateMachine10_pushStateEP9StateBase>
   5be498:	eaffff99 	b	5be304 <_ZN16InGameTextLayout12showTutorialEiii+0x64>
-  5be49c:	ebf6c962 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5be49c:	ebf6c962 	bl	370a2c <__stack_chk_fail@plt>
   5be4a0:	008c71f4 	.word	0x008c71f4
   5be4a4:	00004038 	.word	0x00004038
   5be4a8:	000047e0 	.word	0x000047e0

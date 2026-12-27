@@ -54,6 +54,6 @@
   5364b8:	e28dd008 	add	sp, sp, #8	; 0x8
   5364bc:	e28ddb01 	add	sp, sp, #1024	; 0x400
   5364c0:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
-  5364c4:	ebf8e958 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5364c4:	ebf8e958 	bl	370a2c <__stack_chk_fail@plt>
   5364c8:	0094f070 	.word	0x0094f070
   5364cc:	00004038 	.word	0x00004038

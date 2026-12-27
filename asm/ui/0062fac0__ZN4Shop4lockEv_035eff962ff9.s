@@ -36,7 +36,7 @@
   62fb0c:	e593f014 	ldr	pc, [r3, #20]
   62fb10:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   62fb14:	e1a00007 	mov	r0, r7
-  62fb18:	ebf504e6 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62fb18:	ebf504e6 	bl	370eb8 <__cxa_guard_acquire@plt>
   62fb1c:	e3500000 	cmp	r0, #0	; 0x0
   62fb20:	0affffef 	beq	62fae4 <_ZN4Shop4lockEv+0x24>
   62fb24:	e59f6034 	ldr	r6, [pc, #52]	; 62fb60 <_ZN4Shop4lockEv+0xa0>
@@ -44,13 +44,13 @@
   62fb2c:	e1a00008 	mov	r0, r8
   62fb30:	ebf7c1f0 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   62fb34:	e1a00007 	mov	r0, r7
-  62fb38:	ebf5058c 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62fb38:	ebf5058c 	bl	371170 <__cxa_guard_release@plt>
   62fb3c:	e59f3020 	ldr	r3, [pc, #32]	; 62fb64 <_ZN4Shop4lockEv+0xa4>
   62fb40:	e1a00008 	mov	r0, r8
   62fb44:	e7941003 	ldr	r1, [r4, r3]
   62fb48:	e59f3018 	ldr	r3, [pc, #24]	; 62fb68 <_ZN4Shop4lockEv+0xa8>
   62fb4c:	e7942003 	ldr	r2, [r4, r3]
-  62fb50:	ebf503b2 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62fb50:	ebf503b2 	bl	370a20 <__aeabi_atexit@plt>
   62fb54:	eaffffe3 	b	62fae8 <_ZN4Shop4lockEv+0x28>
   62fb58:	008559d4 	.word	0x008559d4
   62fb5c:	00002200 	.word	0x00002200

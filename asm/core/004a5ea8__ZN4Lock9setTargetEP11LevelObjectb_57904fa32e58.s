@@ -217,7 +217,7 @@
   4a61c8:	e08f0000 	add	r0, pc, r0
   4a61cc:	e08f2002 	add	r2, pc, r2
   4a61d0:	e08f3003 	add	r3, pc, r3
-  4a61d4:	ebfb2c69 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a61d4:	ebfb2c69 	bl	371380 <__assert2@plt>
   4a61d8:	e5943010 	ldr	r3, [r4, #16]
   4a61dc:	eaffff3d 	b	4a5ed8 <_ZN4Lock9setTargetEP11LevelObjectb+0x30>
   4a61e0:	e59f0134 	ldr	r0, [pc, #308]	; 4a631c <_ZN4Lock9setTargetEP11LevelObjectb+0x474>
@@ -227,7 +227,7 @@
   4a61f0:	e08f0000 	add	r0, pc, r0
   4a61f4:	e08f2002 	add	r2, pc, r2
   4a61f8:	e08f3003 	add	r3, pc, r3
-  4a61fc:	ebfb2c5f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a61fc:	ebfb2c5f 	bl	371380 <__assert2@plt>
   4a6200:	e5943010 	ldr	r3, [r4, #16]
   4a6204:	eaffff5e 	b	4a5f84 <_ZN4Lock9setTargetEP11LevelObjectb+0xdc>
   4a6208:	e59f0118 	ldr	r0, [pc, #280]	; 4a6328 <_ZN4Lock9setTargetEP11LevelObjectb+0x480>
@@ -237,7 +237,7 @@
   4a6218:	e08f0000 	add	r0, pc, r0
   4a621c:	e08f2002 	add	r2, pc, r2
   4a6220:	e08f3003 	add	r3, pc, r3
-  4a6224:	ebfb2c55 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6224:	ebfb2c55 	bl	371380 <__assert2@plt>
   4a6228:	e5940008 	ldr	r0, [r4, #8]
   4a622c:	edd47a08 	flds	s15, [r4, #32]
   4a6230:	eaffff64 	b	4a5fc8 <_ZN4Lock9setTargetEP11LevelObjectb+0x120>
@@ -248,7 +248,7 @@
   4a6244:	e08f0000 	add	r0, pc, r0
   4a6248:	e08f2002 	add	r2, pc, r2
   4a624c:	e08f3003 	add	r3, pc, r3
-  4a6250:	ebfb2c4a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6250:	ebfb2c4a 	bl	371380 <__assert2@plt>
   4a6254:	e5940008 	ldr	r0, [r4, #8]
   4a6258:	eaffff6c 	b	4a6010 <_ZN4Lock9setTargetEP11LevelObjectb+0x168>
   4a625c:	e59f00dc 	ldr	r0, [pc, #220]	; 4a6340 <_ZN4Lock9setTargetEP11LevelObjectb+0x498>
@@ -258,7 +258,7 @@
   4a626c:	e08f0000 	add	r0, pc, r0
   4a6270:	e08f2002 	add	r2, pc, r2
   4a6274:	e08f3003 	add	r3, pc, r3
-  4a6278:	ebfb2c40 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a6278:	ebfb2c40 	bl	371380 <__assert2@plt>
   4a627c:	e5940008 	ldr	r0, [r4, #8]
   4a6280:	eaffff86 	b	4a60a0 <_ZN4Lock9setTargetEP11LevelObjectb+0x1f8>
   4a6284:	e59f00c0 	ldr	r0, [pc, #192]	; 4a634c <_ZN4Lock9setTargetEP11LevelObjectb+0x4a4>
@@ -268,7 +268,7 @@
   4a6294:	e08f0000 	add	r0, pc, r0
   4a6298:	e08f2002 	add	r2, pc, r2
   4a629c:	e08f3003 	add	r3, pc, r3
-  4a62a0:	ebfb2c36 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a62a0:	ebfb2c36 	bl	371380 <__assert2@plt>
   4a62a4:	e5940008 	ldr	r0, [r4, #8]
   4a62a8:	edd47a08 	flds	s15, [r4, #32]
   4a62ac:	eaffff6b 	b	4a6060 <_ZN4Lock9setTargetEP11LevelObjectb+0x1b8>
@@ -279,7 +279,7 @@
   4a62c0:	e08f0000 	add	r0, pc, r0
   4a62c4:	e08f2002 	add	r2, pc, r2
   4a62c8:	e08f3003 	add	r3, pc, r3
-  4a62cc:	ebfb2c2b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a62cc:	ebfb2c2b 	bl	371380 <__assert2@plt>
   4a62d0:	e5945008 	ldr	r5, [r4, #8]
   4a62d4:	eaffff96 	b	4a6134 <_ZN4Lock9setTargetEP11LevelObjectb+0x28c>
   4a62d8:	e59f0084 	ldr	r0, [pc, #132]	; 4a6364 <_ZN4Lock9setTargetEP11LevelObjectb+0x4bc>
@@ -289,7 +289,7 @@
   4a62e8:	e08f0000 	add	r0, pc, r0
   4a62ec:	e08f2002 	add	r2, pc, r2
   4a62f0:	e08f3003 	add	r3, pc, r3
-  4a62f4:	ebfb2c21 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a62f4:	ebfb2c21 	bl	371380 <__assert2@plt>
   4a62f8:	e5940008 	ldr	r0, [r4, #8]
   4a62fc:	e5942020 	ldr	r2, [r4, #32]
   4a6300:	eaffff7a 	b	4a60f0 <_ZN4Lock9setTargetEP11LevelObjectb+0x248>

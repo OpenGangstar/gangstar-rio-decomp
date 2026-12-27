@@ -900,7 +900,7 @@
   3abe3c:	e1a0200a 	mov	r2, sl
   3abe40:	e1a01000 	mov	r1, r0
   3abe44:	e1a00007 	mov	r0, r7
-  3abe48:	ebff14ef 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3abe48:	ebff14ef 	bl	37120c <sprintf@plt>
   3abe4c:	ebff92ee 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   3abe50:	e5903004 	ldr	r3, [r0, #4]
   3abe54:	e3530000 	cmp	r3, #0	; 0x0
@@ -1711,7 +1711,7 @@
   3acae8:	e08f0000 	add	r0, pc, r0
   3acaec:	e08f2002 	add	r2, pc, r2
   3acaf0:	e08f3003 	add	r3, pc, r3
-  3acaf4:	ebff1221 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3acaf4:	ebff1221 	bl	371380 <__assert2@plt>
   3acaf8:	eafffd2f 	b	3abfbc <_ZN9GS3DStuff6updateEP12StateMachine+0xf4c>
   3acafc:	e51f1620 	ldr	r1, [pc, #-1568]	; 3ac4e4 <_ZN9GS3DStuff6updateEP12StateMachine+0x1474>
   3acb00:	e3a03001 	mov	r3, #1	; 0x1
@@ -1741,7 +1741,7 @@
   3acb60:	e08f0000 	add	r0, pc, r0
   3acb64:	e08f2002 	add	r2, pc, r2
   3acb68:	e08f3003 	add	r3, pc, r3
-  3acb6c:	ebff1203 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3acb6c:	ebff1203 	bl	371380 <__assert2@plt>
   3acb70:	eafff94f 	b	3ab0b4 <_ZN9GS3DStuff6updateEP12StateMachine+0x44>
   3acb74:	e51f3684 	ldr	r3, [pc, #-1668]	; 3ac4f8 <_ZN9GS3DStuff6updateEP12StateMachine+0x1488>
   3acb78:	e7943003 	ldr	r3, [r4, r3]
@@ -2196,4 +2196,4 @@
   3ad27c:	e1a0000b 	mov	r0, fp
   3ad280:	ebff7c9d 	bl	38c4fc <_Z10GlitchFreePv>
   3ad284:	eafffb92 	b	3ac0d4 <_ZN9GS3DStuff6updateEP12StateMachine+0x1064>
-  3ad288:	ebff0de7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3ad288:	ebff0de7 	bl	370a2c <__stack_chk_fail@plt>

@@ -90,7 +90,7 @@
   4cc250:	e08f0000 	add	r0, pc, r0
   4cc254:	e08f2002 	add	r2, pc, r2
   4cc258:	e08f3003 	add	r3, pc, r3
-  4cc25c:	ebfa9447 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc25c:	ebfa9447 	bl	371380 <__assert2@plt>
   4cc260:	e5963000 	ldr	r3, [r6]
   4cc264:	eaffffbd 	b	4cc160 <_ZN12AnimatorTree20synchronizeAnimatorsEii+0x34>
   4cc268:	e59f007c 	ldr	r0, [pc, #124]	; 4cc2ec <_ZN12AnimatorTree20synchronizeAnimatorsEii+0x1c0>
@@ -100,7 +100,7 @@
   4cc278:	e08f0000 	add	r0, pc, r0
   4cc27c:	e08f2002 	add	r2, pc, r2
   4cc280:	e08f3003 	add	r3, pc, r3
-  4cc284:	ebfa943d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc284:	ebfa943d 	bl	371380 <__assert2@plt>
   4cc288:	e5963000 	ldr	r3, [r6]
   4cc28c:	eaffffbe 	b	4cc18c <_ZN12AnimatorTree20synchronizeAnimatorsEii+0x60>
   4cc290:	e59f0060 	ldr	r0, [pc, #96]	; 4cc2f8 <_ZN12AnimatorTree20synchronizeAnimatorsEii+0x1cc>
@@ -110,7 +110,7 @@
   4cc2a0:	e08f0000 	add	r0, pc, r0
   4cc2a4:	e08f2002 	add	r2, pc, r2
   4cc2a8:	e08f3003 	add	r3, pc, r3
-  4cc2ac:	ebfa9433 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc2ac:	ebfa9433 	bl	371380 <__assert2@plt>
   4cc2b0:	e5963000 	ldr	r3, [r6]
   4cc2b4:	eaffffc5 	b	4cc1d0 <_ZN12AnimatorTree20synchronizeAnimatorsEii+0xa4>
   4cc2b8:	e59f0044 	ldr	r0, [pc, #68]	; 4cc304 <_ZN12AnimatorTree20synchronizeAnimatorsEii+0x1d8>
@@ -120,7 +120,7 @@
   4cc2c8:	e08f0000 	add	r0, pc, r0
   4cc2cc:	e08f2002 	add	r2, pc, r2
   4cc2d0:	e08f3003 	add	r3, pc, r3
-  4cc2d4:	ebfa9429 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cc2d4:	ebfa9429 	bl	371380 <__assert2@plt>
   4cc2d8:	e5943000 	ldr	r3, [r4]
   4cc2dc:	eaffffcb 	b	4cc210 <_ZN12AnimatorTree20synchronizeAnimatorsEii+0xe4>
   4cc2e0:	0085db44 	.word	0x0085db44

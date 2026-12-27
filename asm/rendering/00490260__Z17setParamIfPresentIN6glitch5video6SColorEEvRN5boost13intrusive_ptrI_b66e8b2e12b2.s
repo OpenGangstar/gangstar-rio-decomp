@@ -49,7 +49,7 @@
   4902e0:	e08f0000 	add	r0, pc, r0
   4902e4:	e08f2002 	add	r2, pc, r2
   4902e8:	e08f3003 	add	r3, pc, r3
-  4902ec:	ebfb8423 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4902ec:	ebfb8423 	bl	371380 <__assert2@plt>
   4902f0:	e5954000 	ldr	r4, [r5]
   4902f4:	e5940004 	ldr	r0, [r4, #4]
   4902f8:	e3500000 	cmp	r0, #0	; 0x0
@@ -61,7 +61,7 @@
   490310:	e08f0000 	add	r0, pc, r0
   490314:	e08f2002 	add	r2, pc, r2
   490318:	e08f3003 	add	r3, pc, r3
-  49031c:	ebfb8417 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  49031c:	ebfb8417 	bl	371380 <__assert2@plt>
   490320:	e5940004 	ldr	r0, [r4, #4]
   490324:	eaffffd8 	b	49028c <_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_+0x2c>
   490328:	e59f0038 	ldr	r0, [pc, #56]	; 490368 <_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_+0x108>
@@ -71,7 +71,7 @@
   490338:	e08f0000 	add	r0, pc, r0
   49033c:	e08f2002 	add	r2, pc, r2
   490340:	e08f3003 	add	r3, pc, r3
-  490344:	ebfb840d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  490344:	ebfb840d 	bl	371380 <__assert2@plt>
   490348:	e5950000 	ldr	r0, [r5]
   49034c:	eaffffd9 	b	4902b8 <_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_+0x58>
   490350:	00899ab4 	.word	0x00899ab4

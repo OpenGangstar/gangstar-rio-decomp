@@ -762,13 +762,13 @@
   394920:	e08f1001 	add	r1, pc, r1
   394924:	e590a004 	ldr	sl, [r0, #4]
   394928:	e1a0000a 	mov	r0, sl
-  39492c:	ebff7041 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39492c:	ebff7041 	bl	370a38 <strcmp@plt>
   394930:	e1500008 	cmp	r0, r8
   394934:	0a0001d0 	beq	39507c <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1300>
   394938:	e59f1478 	ldr	r1, [pc, #1144]	; 394db8 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x103c>
   39493c:	e1a0000a 	mov	r0, sl
   394940:	e08f1001 	add	r1, pc, r1
-  394944:	ebff703b 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  394944:	ebff703b 	bl	370a38 <strcmp@plt>
   394948:	e1500008 	cmp	r0, r8
   39494c:	0a0001ca 	beq	39507c <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1300>
   394950:	e59d33e4 	ldr	r3, [sp, #996]
@@ -910,7 +910,7 @@
   394b70:	e28bb008 	add	fp, fp, #8	; 0x8
   394b74:	e1a00001 	mov	r0, r1
   394b78:	e58d1008 	str	r1, [sp, #8]
-  394b7c:	ebff6e78 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  394b7c:	ebff6e78 	bl	370564 <strlen@plt>
   394b80:	e59d1008 	ldr	r1, [sp, #8]
   394b84:	e1a02000 	mov	r2, r0
   394b88:	e1a0000b 	mov	r0, fp
@@ -1156,14 +1156,14 @@
   394f48:	ed8d7a4f 	fsts	s14, [sp, #316]
   394f4c:	edcd7a4e 	fsts	s15, [sp, #312]
   394f50:	edcd7a4d 	fsts	s15, [sp, #308]
-  394f54:	ebff7016 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  394f54:	ebff7016 	bl	370fb4 <memcpy@plt>
   394f58:	e3a01903 	mov	r1, #49152	; 0xc000
   394f5c:	e3a00001 	mov	r0, #1	; 0x1
   394f60:	eb1223f2 	bl	81df30 <_ZN6glitch4task15CCpuTaskHandler4initEii>
   394f64:	eb06c804 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   394f68:	e51f117c 	ldr	r1, [pc, #-380]	; 394df4 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1078>
   394f6c:	e08f1001 	add	r1, pc, r1
-  394f70:	ebff70e1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  394f70:	ebff70e1 	bl	3712fc <strstr@plt>
   394f74:	e150000a 	cmp	r0, sl
   394f78:	0a0000a6 	beq	395218 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x149c>
   394f7c:	e51f318c 	ldr	r3, [pc, #-396]	; 394df8 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x107c>
@@ -1328,7 +1328,7 @@
   3951f8:	e08f0000 	add	r0, pc, r0
   3951fc:	e08f2002 	add	r2, pc, r2
   395200:	e08f3003 	add	r3, pc, r3
-  395204:	ebff705d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  395204:	ebff705d 	bl	371380 <__assert2@plt>
   395208:	e3073abc 	movw	r3, #31420	; 0x7abc
   39520c:	e3403001 	movt	r3, #1	; 0x1
   395210:	e7940003 	ldr	r0, [r4, r3]
@@ -1336,13 +1336,13 @@
   395218:	eb06c757 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   39521c:	e51f1400 	ldr	r1, [pc, #-1024]	; 394e24 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x10a8>
   395220:	e08f1001 	add	r1, pc, r1
-  395224:	ebff7034 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  395224:	ebff7034 	bl	3712fc <strstr@plt>
   395228:	e150000a 	cmp	r0, sl
   39522c:	1affff52 	bne	394f7c <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1200>
   395230:	eb06c751 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   395234:	e51f1414 	ldr	r1, [pc, #-1044]	; 394e28 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x10ac>
   395238:	e08f1001 	add	r1, pc, r1
-  39523c:	ebff702e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39523c:	ebff702e 	bl	3712fc <strstr@plt>
   395240:	e150000a 	cmp	r0, sl
   395244:	1affff4c 	bne	394f7c <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1200>
   395248:	eaffff4f 	b	394f8c <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0x1210>
@@ -1351,7 +1351,7 @@
   395254:	e243100c 	sub	r1, r3, #12	; 0xc
   395258:	eb01eb2b 	bl	40ff0c <_ZNSt5dequeIPN4glot14CollectedEventESaIS2_EE16_M_push_back_auxERKS2_>
   39525c:	eafffe5d 	b	394bd8 <_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE+0xe5c>
-  395260:	ebff6df1 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  395260:	ebff6df1 	bl	370a2c <__stack_chk_fail@plt>
   395264:	e28a0008 	add	r0, sl, #8	; 0x8
   395268:	e3e01000 	mvn	r1, #0	; 0x0
   39526c:	eb23bb1b 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

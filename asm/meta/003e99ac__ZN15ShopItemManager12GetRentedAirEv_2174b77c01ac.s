@@ -47,7 +47,7 @@
   3e9a24:	e1560007 	cmp	r6, r7
   3e9a28:	31a02006 	movcc	r2, r6
   3e9a2c:	21a02007 	movcs	r2, r7
-  3e9a30:	ebfe1cb7 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e9a30:	ebfe1cb7 	bl	370d14 <memcmp@plt>
   3e9a34:	e250b000 	subs	fp, r0, #0	; 0x0
   3e9a38:	0066b007 	rsbeq	fp, r6, r7
   3e9a3c:	e155000a 	cmp	r5, sl
@@ -117,7 +117,7 @@
   3e9b3c:	e287100c 	add	r1, r7, #12	; 0xc
   3e9b40:	0a000005 	beq	3e9b5c <_ZN15ShopItemManager12GetRentedAirEv+0x1b0>
   3e9b44:	e1a0000a 	mov	r0, sl
-  3e9b48:	ebfe1d19 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3e9b48:	ebfe1d19 	bl	370fb4 <memcpy@plt>
   3e9b4c:	e515300c 	ldr	r3, [r5, #-12]
   3e9b50:	eafffff0 	b	3e9b18 <_ZN15ShopItemManager12GetRentedAirEv+0x16c>
   3e9b54:	e1a00004 	mov	r0, r4

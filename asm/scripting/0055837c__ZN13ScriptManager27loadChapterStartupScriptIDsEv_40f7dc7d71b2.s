@@ -79,7 +79,7 @@
   558474:	e28dd038 	add	sp, sp, #56	; 0x38
   558478:	e28ddb01 	add	sp, sp, #1024	; 0x400
   55847c:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
-  558480:	ebf86169 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  558480:	ebf86169 	bl	370a2c <__stack_chk_fail@plt>
   558484:	0092d118 	.word	0x0092d118
   558488:	00004038 	.word	0x00004038
   55848c:	007f3aac 	.word	0x007f3aac

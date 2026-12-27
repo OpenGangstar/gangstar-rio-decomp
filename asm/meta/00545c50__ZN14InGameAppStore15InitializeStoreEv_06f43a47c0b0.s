@@ -38,7 +38,7 @@
   545ca4:	e58d8000 	str	r8, [sp]
   545ca8:	e5860010 	str	r0, [r6, #16]
   545cac:	e28d00a4 	add	r0, sp, #164	; 0xa4
-  545cb0:	ebf8ad55 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  545cb0:	ebf8ad55 	bl	37120c <sprintf@plt>
   545cb4:	e3a01000 	mov	r1, #0	; 0x0
   545cb8:	e3a02001 	mov	r2, #1	; 0x1
   545cbc:	e1a00005 	mov	r0, r5
@@ -150,7 +150,7 @@
   545e64:	1a000001 	bne	545e70 <_ZN14InGameAppStore15InitializeStoreEv+0x220>
   545e68:	e28dd0c8 	add	sp, sp, #200	; 0xc8
   545e6c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  545e70:	ebf8aaed 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  545e70:	ebf8aaed 	bl	370a2c <__stack_chk_fail@plt>
   545e74:	0093f844 	.word	0x0093f844
   545e78:	00004038 	.word	0x00004038
   545e7c:	007f1b3c 	.word	0x007f1b3c

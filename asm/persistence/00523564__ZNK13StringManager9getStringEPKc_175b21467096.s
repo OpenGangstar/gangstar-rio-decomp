@@ -47,16 +47,16 @@
   5235dc:	e4823004 	str	r3, [r2], #4
   5235e0:	e58c3000 	str	r3, [ip]
   5235e4:	e5823000 	str	r3, [r2]
-  5235e8:	ebf9375b 	bl	37135c <_ZN3glf11GlobalsBaseD1Ev-0x1ec>
+  5235e8:	ebf9375b 	bl	37135c <strchr@plt>
   5235ec:	e250a000 	subs	sl, r0, #0	; 0x0
   5235f0:	0a000014 	beq	523648 <_ZNK13StringManager9getStringEPKc+0xe4>
   5235f4:	e069200a 	rsb	r2, r9, sl
   5235f8:	e1a01009 	mov	r1, r9
   5235fc:	e1a00006 	mov	r0, r6
-  523600:	ebf93524 	bl	370a98 <_ZN3glf11GlobalsBaseD1Ev-0xab0>
+  523600:	ebf93524 	bl	370a98 <strncat@plt>
   523604:	e28a1001 	add	r1, sl, #1	; 0x1
   523608:	e1a00005 	mov	r0, r5
-  52360c:	ebf937af 	bl	3714d0 <_ZN3glf11GlobalsBaseD1Ev-0x78>
+  52360c:	ebf937af 	bl	3714d0 <strcat@plt>
   523610:	e1a01006 	mov	r1, r6
   523614:	e1a00008 	mov	r0, r8
   523618:	e1a02005 	mov	r2, r5
@@ -75,6 +75,6 @@
   52364c:	e3e01000 	mvn	r1, #0	; 0x0
   523650:	eb0003bc 	bl	524548 <_ZNK13StringManager9getStringEi>
   523654:	eafffff4 	b	52362c <_ZNK13StringManager9getStringEPKc+0xc8>
-  523658:	ebf934f3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  523658:	ebf934f3 	bl	370a2c <__stack_chk_fail@plt>
   52365c:	00961f30 	.word	0x00961f30
   523660:	00004038 	.word	0x00004038

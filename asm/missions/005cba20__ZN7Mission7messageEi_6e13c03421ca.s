@@ -80,7 +80,7 @@
   5cbb1c:	e3130001 	tst	r3, #1	; 0x1
   5cbb20:	1affffee 	bne	5cbae0 <_ZN7Mission7messageEi+0xc0>
   5cbb24:	e1a00007 	mov	r0, r7
-  5cbb28:	ebf694e2 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5cbb28:	ebf694e2 	bl	370eb8 <__cxa_guard_acquire@plt>
   5cbb2c:	e3500000 	cmp	r0, #0	; 0x0
   5cbb30:	1a000010 	bne	5cbb78 <_ZN7Mission7messageEi+0x158>
   5cbb34:	e595201c 	ldr	r2, [r5, #28]
@@ -105,13 +105,13 @@
   5cbb80:	e1a00008 	mov	r0, r8
   5cbb84:	ebf951db 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   5cbb88:	e1a00007 	mov	r0, r7
-  5cbb8c:	ebf69577 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5cbb8c:	ebf69577 	bl	371170 <__cxa_guard_release@plt>
   5cbb90:	e59f3068 	ldr	r3, [pc, #104]	; 5cbc00 <_ZN7Mission7messageEi+0x1e0>
   5cbb94:	e1a00008 	mov	r0, r8
   5cbb98:	e7941003 	ldr	r1, [r4, r3]
   5cbb9c:	e59f3060 	ldr	r3, [pc, #96]	; 5cbc04 <_ZN7Mission7messageEi+0x1e4>
   5cbba0:	e7942003 	ldr	r2, [r4, r3]
-  5cbba4:	ebf6939d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5cbba4:	ebf6939d 	bl	370a20 <__aeabi_atexit@plt>
   5cbba8:	e595201c 	ldr	r2, [r5, #28]
   5cbbac:	eaffffcc 	b	5cbae4 <_ZN7Mission7messageEi+0xc4>
   5cbbb0:	eb0d12c8 	bl	9106d8 <_ZN3vox9VoxEngine12GetVoxEngineEv>

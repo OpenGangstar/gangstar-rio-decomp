@@ -24,7 +24,7 @@
   4b5364:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   4b5368:	e89e0007 	ldm	lr, {r0, r1, r2}
   4b536c:	e88c0007 	stm	ip, {r0, r1, r2}
-  4b5370:	ebfaf05c 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4b5370:	ebfaf05c 	bl	3714e8 <lrand48@plt>
   4b5374:	e3022493 	movw	r2, #9363	; 0x2493
   4b5378:	e3492249 	movt	r2, #37449	; 0x9249
   4b537c:	e5945c10 	ldr	r5, [r4, #3088]

@@ -73,7 +73,7 @@
   4cb468:	e08f0000 	add	r0, pc, r0
   4cb46c:	e08f2002 	add	r2, pc, r2
   4cb470:	e08f3003 	add	r3, pc, r3
-  4cb474:	ebfa97c1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb474:	ebfa97c1 	bl	371380 <__assert2@plt>
   4cb478:	e5943024 	ldr	r3, [r4, #36]
   4cb47c:	eaffffcf 	b	4cb3c0 <_ZN12AnimatorTree19enableInterpolationEb+0x38>
   4cb480:	e59f0194 	ldr	r0, [pc, #404]	; 4cb61c <_ZN12AnimatorTree19enableInterpolationEb+0x294>
@@ -83,7 +83,7 @@
   4cb490:	e08f0000 	add	r0, pc, r0
   4cb494:	e08f2002 	add	r2, pc, r2
   4cb498:	e08f3003 	add	r3, pc, r3
-  4cb49c:	ebfa97b7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb49c:	ebfa97b7 	bl	371380 <__assert2@plt>
   4cb4a0:	e5943014 	ldr	r3, [r4, #20]
   4cb4a4:	eaffffc9 	b	4cb3d0 <_ZN12AnimatorTree19enableInterpolationEb+0x48>
   4cb4a8:	e59f0178 	ldr	r0, [pc, #376]	; 4cb628 <_ZN12AnimatorTree19enableInterpolationEb+0x2a0>
@@ -93,7 +93,7 @@
   4cb4b8:	e08f0000 	add	r0, pc, r0
   4cb4bc:	e08f2002 	add	r2, pc, r2
   4cb4c0:	e08f3003 	add	r3, pc, r3
-  4cb4c4:	ebfa97ad 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb4c4:	ebfa97ad 	bl	371380 <__assert2@plt>
   4cb4c8:	e5943044 	ldr	r3, [r4, #68]
   4cb4cc:	eaffffc7 	b	4cb3f0 <_ZN12AnimatorTree19enableInterpolationEb+0x68>
   4cb4d0:	e59f015c 	ldr	r0, [pc, #348]	; 4cb634 <_ZN12AnimatorTree19enableInterpolationEb+0x2ac>
@@ -103,7 +103,7 @@
   4cb4e0:	e08f0000 	add	r0, pc, r0
   4cb4e4:	e08f2002 	add	r2, pc, r2
   4cb4e8:	e08f3003 	add	r3, pc, r3
-  4cb4ec:	ebfa97a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb4ec:	ebfa97a3 	bl	371380 <__assert2@plt>
   4cb4f0:	e5943034 	ldr	r3, [r4, #52]
   4cb4f4:	eaffffc1 	b	4cb400 <_ZN12AnimatorTree19enableInterpolationEb+0x78>
   4cb4f8:	e59f0140 	ldr	r0, [pc, #320]	; 4cb640 <_ZN12AnimatorTree19enableInterpolationEb+0x2b8>
@@ -113,7 +113,7 @@
   4cb508:	e08f0000 	add	r0, pc, r0
   4cb50c:	e08f2002 	add	r2, pc, r2
   4cb510:	e08f3003 	add	r3, pc, r3
-  4cb514:	ebfa9799 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb514:	ebfa9799 	bl	371380 <__assert2@plt>
   4cb518:	e594302c 	ldr	r3, [r4, #44]
   4cb51c:	eaffffbf 	b	4cb420 <_ZN12AnimatorTree19enableInterpolationEb+0x98>
   4cb520:	e59f0124 	ldr	r0, [pc, #292]	; 4cb64c <_ZN12AnimatorTree19enableInterpolationEb+0x2c4>
@@ -123,7 +123,7 @@
   4cb530:	e08f0000 	add	r0, pc, r0
   4cb534:	e08f2002 	add	r2, pc, r2
   4cb538:	e08f3003 	add	r3, pc, r3
-  4cb53c:	ebfa978f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb53c:	ebfa978f 	bl	371380 <__assert2@plt>
   4cb540:	e594300c 	ldr	r3, [r4, #12]
   4cb544:	eaffffb9 	b	4cb430 <_ZN12AnimatorTree19enableInterpolationEb+0xa8>
   4cb548:	e59f0108 	ldr	r0, [pc, #264]	; 4cb658 <_ZN12AnimatorTree19enableInterpolationEb+0x2d0>
@@ -133,7 +133,7 @@
   4cb558:	e08f0000 	add	r0, pc, r0
   4cb55c:	e08f2002 	add	r2, pc, r2
   4cb560:	e08f3003 	add	r3, pc, r3
-  4cb564:	ebfa9785 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb564:	ebfa9785 	bl	371380 <__assert2@plt>
   4cb568:	e5943004 	ldr	r3, [r4, #4]
   4cb56c:	eaffffb7 	b	4cb450 <_ZN12AnimatorTree19enableInterpolationEb+0xc8>
   4cb570:	e59f00ec 	ldr	r0, [pc, #236]	; 4cb664 <_ZN12AnimatorTree19enableInterpolationEb+0x2dc>
@@ -143,7 +143,7 @@
   4cb580:	e08f0000 	add	r0, pc, r0
   4cb584:	e08f2002 	add	r2, pc, r2
   4cb588:	e08f3003 	add	r3, pc, r3
-  4cb58c:	ebfa977b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb58c:	ebfa977b 	bl	371380 <__assert2@plt>
   4cb590:	e5943054 	ldr	r3, [r4, #84]
   4cb594:	eaffffa9 	b	4cb440 <_ZN12AnimatorTree19enableInterpolationEb+0xb8>
   4cb598:	e59f00d0 	ldr	r0, [pc, #208]	; 4cb670 <_ZN12AnimatorTree19enableInterpolationEb+0x2e8>
@@ -153,7 +153,7 @@
   4cb5a8:	e08f0000 	add	r0, pc, r0
   4cb5ac:	e08f2002 	add	r2, pc, r2
   4cb5b0:	e08f3003 	add	r3, pc, r3
-  4cb5b4:	ebfa9771 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb5b4:	ebfa9771 	bl	371380 <__assert2@plt>
   4cb5b8:	e594304c 	ldr	r3, [r4, #76]
   4cb5bc:	eaffff93 	b	4cb410 <_ZN12AnimatorTree19enableInterpolationEb+0x88>
   4cb5c0:	e59f00b4 	ldr	r0, [pc, #180]	; 4cb67c <_ZN12AnimatorTree19enableInterpolationEb+0x2f4>
@@ -163,7 +163,7 @@
   4cb5d0:	e08f0000 	add	r0, pc, r0
   4cb5d4:	e08f2002 	add	r2, pc, r2
   4cb5d8:	e08f3003 	add	r3, pc, r3
-  4cb5dc:	ebfa9767 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb5dc:	ebfa9767 	bl	371380 <__assert2@plt>
   4cb5e0:	e594303c 	ldr	r3, [r4, #60]
   4cb5e4:	eaffff7d 	b	4cb3e0 <_ZN12AnimatorTree19enableInterpolationEb+0x58>
   4cb5e8:	e59f0098 	ldr	r0, [pc, #152]	; 4cb688 <_ZN12AnimatorTree19enableInterpolationEb+0x300>
@@ -173,7 +173,7 @@
   4cb5f8:	e08f0000 	add	r0, pc, r0
   4cb5fc:	e08f2002 	add	r2, pc, r2
   4cb600:	e08f3003 	add	r3, pc, r3
-  4cb604:	ebfa975d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cb604:	ebfa975d 	bl	371380 <__assert2@plt>
   4cb608:	e594301c 	ldr	r3, [r4, #28]
   4cb60c:	eaffff67 	b	4cb3b0 <_ZN12AnimatorTree19enableInterpolationEb+0x28>
   4cb610:	0085e92c 	.word	0x0085e92c

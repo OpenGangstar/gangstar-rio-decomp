@@ -173,7 +173,7 @@
   480e94:	eb03685d 	bl	55b010 <_ZNK13ScriptManager19getScriptNameFromIDEi>
   480e98:	e2506000 	subs	r6, r0, #0	; 0x0
   480e9c:	0a0000b7 	beq	481180 <_ZN22RandomEncountersTweaksC1Ev+0x55c>
-  480ea0:	ebfbbdaf 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  480ea0:	ebfbbdaf 	bl	370564 <strlen@plt>
   480ea4:	e1a01006 	mov	r1, r6
   480ea8:	e1a02000 	mov	r2, r0
   480eac:	e1a00007 	mov	r0, r7
@@ -191,20 +191,20 @@
   480edc:	e3130001 	tst	r3, #1	; 0x1
   480ee0:	1affffce 	bne	480e20 <_ZN22RandomEncountersTweaksC1Ev+0x1fc>
   480ee4:	e1a00006 	mov	r0, r6
-  480ee8:	ebfbbff2 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  480ee8:	ebfbbff2 	bl	370eb8 <__cxa_guard_acquire@plt>
   480eec:	e3500000 	cmp	r0, #0	; 0x0
   480ef0:	0affffca 	beq	480e20 <_ZN22RandomEncountersTweaksC1Ev+0x1fc>
   480ef4:	e7947008 	ldr	r7, [r4, r8]
   480ef8:	e1a00007 	mov	r0, r7
   480efc:	eb0001f1 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   480f00:	e1a00006 	mov	r0, r6
-  480f04:	ebfbc099 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  480f04:	ebfbc099 	bl	371170 <__cxa_guard_release@plt>
   480f08:	e59d201c 	ldr	r2, [sp, #28]
   480f0c:	e59d3018 	ldr	r3, [sp, #24]
   480f10:	e1a00007 	mov	r0, r7
   480f14:	e7941002 	ldr	r1, [r4, r2]
   480f18:	e7942003 	ldr	r2, [r4, r3]
-  480f1c:	ebfbbebf 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  480f1c:	ebfbbebf 	bl	370a20 <__aeabi_atexit@plt>
   480f20:	e7947008 	ldr	r7, [r4, r8]
   480f24:	e5973008 	ldr	r3, [r7, #8]
   480f28:	e1550003 	cmp	r5, r3
@@ -241,7 +241,7 @@
   480fa4:	e1570005 	cmp	r7, r5
   480fa8:	31a02007 	movcc	r2, r7
   480fac:	21a02005 	movcs	r2, r5
-  480fb0:	ebfbbf57 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  480fb0:	ebfbbf57 	bl	370d14 <memcmp@plt>
   480fb4:	e3500000 	cmp	r0, #0	; 0x0
   480fb8:	00670005 	rsbeq	r0, r7, r5
   480fbc:	e3500000 	cmp	r0, #0	; 0x0
@@ -264,7 +264,7 @@
   481000:	e159000a 	cmp	r9, sl
   481004:	0a00000a 	beq	481034 <_ZN22RandomEncountersTweaksC1Ev+0x410>
   481008:	e59d000c 	ldr	r0, [sp, #12]
-  48100c:	ebfbbd54 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  48100c:	ebfbbd54 	bl	370564 <strlen@plt>
   481010:	e59d100c 	ldr	r1, [sp, #12]
   481014:	e1a02000 	mov	r2, r0
   481018:	e28a001c 	add	r0, sl, #28	; 0x1c
@@ -319,23 +319,23 @@
   4810dc:	e28ddf4d 	add	sp, sp, #308	; 0x134
   4810e0:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   4810e4:	e1a00006 	mov	r0, r6
-  4810e8:	ebfbbf72 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4810e8:	ebfbbf72 	bl	370eb8 <__cxa_guard_acquire@plt>
   4810ec:	e3500000 	cmp	r0, #0	; 0x0
   4810f0:	0affff52 	beq	480e40 <_ZN22RandomEncountersTweaksC1Ev+0x21c>
   4810f4:	e1a00007 	mov	r0, r7
   4810f8:	eb000172 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   4810fc:	e1a00006 	mov	r0, r6
-  481100:	ebfbc01a 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  481100:	ebfbc01a 	bl	371170 <__cxa_guard_release@plt>
   481104:	e59d201c 	ldr	r2, [sp, #28]
   481108:	e59d3018 	ldr	r3, [sp, #24]
   48110c:	e1a00007 	mov	r0, r7
   481110:	e7941002 	ldr	r1, [r4, r2]
   481114:	e7942003 	ldr	r2, [r4, r3]
-  481118:	ebfbbe40 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  481118:	ebfbbe40 	bl	370a20 <__aeabi_atexit@plt>
   48111c:	eaffff47 	b	480e40 <_ZN22RandomEncountersTweaksC1Ev+0x21c>
   481120:	e1a00003 	mov	r0, r3
   481124:	e58d3000 	str	r3, [sp]
-  481128:	ebfbbf62 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  481128:	ebfbbf62 	bl	370eb8 <__cxa_guard_acquire@plt>
   48112c:	e3500000 	cmp	r0, #0	; 0x0
   481130:	0affff55 	beq	480e8c <_ZN22RandomEncountersTweaksC1Ev+0x268>
   481134:	e794200b 	ldr	r2, [r4, fp]
@@ -344,14 +344,14 @@
   481140:	eb034026 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   481144:	e59d3000 	ldr	r3, [sp]
   481148:	e1a00003 	mov	r0, r3
-  48114c:	ebfbc007 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  48114c:	ebfbc007 	bl	371170 <__cxa_guard_release@plt>
   481150:	e59d303c 	ldr	r3, [sp, #60]
   481154:	e59d2004 	ldr	r2, [sp, #4]
   481158:	e7941003 	ldr	r1, [r4, r3]
   48115c:	e1a00002 	mov	r0, r2
   481160:	e59d3018 	ldr	r3, [sp, #24]
   481164:	e7942003 	ldr	r2, [r4, r3]
-  481168:	ebfbbe2c 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  481168:	ebfbbe2c 	bl	370a20 <__aeabi_atexit@plt>
   48116c:	e1a01006 	mov	r1, r6
   481170:	e794000b 	ldr	r0, [r4, fp]
   481174:	eb0367a5 	bl	55b010 <_ZNK13ScriptManager19getScriptNameFromIDEi>

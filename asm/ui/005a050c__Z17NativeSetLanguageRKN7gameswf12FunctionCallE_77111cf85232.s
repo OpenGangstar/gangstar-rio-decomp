@@ -37,7 +37,7 @@
   5a055c:	e08f0000 	add	r0, pc, r0
   5a0560:	e08f1001 	add	r1, pc, r1
   5a0564:	ee169a90 	fmrs	r9, s13
-  5a0568:	ebf741ad 	bl	370c24 <_ZN3glf11GlobalsBaseD1Ev-0x924>
+  5a0568:	ebf741ad 	bl	370c24 <fopen@plt>
   5a056c:	e2493001 	sub	r3, r9, #1	; 0x1
   5a0570:	e1a08000 	mov	r8, r0
   5a0574:	e3530008 	cmp	r3, #8	; 0x8
@@ -61,20 +61,20 @@
   5a05bc:	e08f5005 	add	r5, pc, r5
   5a05c0:	e08f2002 	add	r2, pc, r2
   5a05c4:	e1a01005 	mov	r1, r5
-  5a05c8:	ebf740b7 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a05c8:	ebf740b7 	bl	3708ac <__android_log_print@plt>
   5a05cc:	e59f228c 	ldr	r2, [pc, #652]	; 5a0860 <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x354>
   5a05d0:	e1a01005 	mov	r1, r5
   5a05d4:	e1a03007 	mov	r3, r7
   5a05d8:	e08f2002 	add	r2, pc, r2
   5a05dc:	e3a00004 	mov	r0, #4	; 0x4
-  5a05e0:	ebf740b1 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a05e0:	ebf740b1 	bl	3708ac <__android_log_print@plt>
   5a05e4:	e3a02002 	mov	r2, #2	; 0x2
   5a05e8:	e1a03008 	mov	r3, r8
   5a05ec:	e3a01001 	mov	r1, #1	; 0x1
   5a05f0:	e1a00007 	mov	r0, r7
-  5a05f4:	ebf741ae 	bl	370cb4 <_ZN3glf11GlobalsBaseD1Ev-0x894>
+  5a05f4:	ebf741ae 	bl	370cb4 <fwrite@plt>
   5a05f8:	e1a00008 	mov	r0, r8
-  5a05fc:	ebf74314 	bl	371254 <_ZN3glf11GlobalsBaseD1Ev-0x2f4>
+  5a05fc:	ebf74314 	bl	371254 <fclose@plt>
   5a0600:	e594200c 	ldr	r2, [r4, #12]
   5a0604:	e5943014 	ldr	r3, [r4, #20]
   5a0608:	e5922000 	ldr	r2, [r2]
@@ -195,7 +195,7 @@
   5a07d4:	e08f7007 	add	r7, pc, r7
   5a07d8:	eaffff73 	b	5a05ac <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0xa0>
   5a07dc:	e1a00004 	mov	r0, r4
-  5a07e0:	ebf741b4 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5a07e0:	ebf741b4 	bl	370eb8 <__cxa_guard_acquire@plt>
   5a07e4:	e3500000 	cmp	r0, #0	; 0x0
   5a07e8:	0affffbb 	beq	5a06dc <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x1d0>
   5a07ec:	e59f50a4 	ldr	r5, [pc, #164]	; 5a0898 <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x38c>
@@ -203,13 +203,13 @@
   5a07f4:	e1a00005 	mov	r0, r5
   5a07f8:	ebfdfe84 	bl	520210 <_ZN3vox13EmitterHandleC1Ev>
   5a07fc:	e1a00004 	mov	r0, r4
-  5a0800:	ebf7425a 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5a0800:	ebf7425a 	bl	371170 <__cxa_guard_release@plt>
   5a0804:	e59f3090 	ldr	r3, [pc, #144]	; 5a089c <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x390>
   5a0808:	e1a00005 	mov	r0, r5
   5a080c:	e79f1003 	ldr	r1, [pc, r3]
   5a0810:	e59f3088 	ldr	r3, [pc, #136]	; 5a08a0 <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x394>
   5a0814:	e79f2003 	ldr	r2, [pc, r3]
-  5a0818:	ebf74080 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5a0818:	ebf74080 	bl	370a20 <__aeabi_atexit@plt>
   5a081c:	eaffffae 	b	5a06dc <_Z17NativeSetLanguageRKN7gameswf12FunctionCallE+0x1d0>
   5a0820:	e1a0000a 	mov	r0, sl
   5a0824:	ebfe0711 	bl	522470 <_ZN13StringManager7isAsianEi>

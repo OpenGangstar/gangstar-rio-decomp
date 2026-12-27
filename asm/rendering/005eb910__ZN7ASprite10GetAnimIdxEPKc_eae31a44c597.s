@@ -39,7 +39,7 @@
   5eb968:	e1811802 	orr	r1, r1, r2, lsl #16
   5eb96c:	e1811c03 	orr	r1, r1, r3, lsl #24
   5eb970:	e0861001 	add	r1, r6, r1
-  5eb974:	ebf6142f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5eb974:	ebf6142f 	bl	370a38 <strcmp@plt>
   5eb978:	e3500000 	cmp	r0, #0	; 0x0
   5eb97c:	1affffee 	bne	5eb93c <_ZN7ASprite10GetAnimIdxEPKc+0x2c>
   5eb980:	e1a00005 	mov	r0, r5

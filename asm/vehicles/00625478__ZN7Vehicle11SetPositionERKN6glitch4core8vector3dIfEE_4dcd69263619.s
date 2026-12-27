@@ -102,7 +102,7 @@
   6255cc:	e08f0000 	add	r0, pc, r0
   6255d0:	e08f2002 	add	r2, pc, r2
   6255d4:	e08f3003 	add	r3, pc, r3
-  6255d8:	ebf52f68 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  6255d8:	ebf52f68 	bl	371380 <__assert2@plt>
   6255dc:	e5943024 	ldr	r3, [r4, #36]
   6255e0:	eaffffd4 	b	625538 <_ZN7Vehicle11SetPositionERKN6glitch4core8vector3dIfEE+0xc0>
   6255e4:	00000000 	.word	0x00000000

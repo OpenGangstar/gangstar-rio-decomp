@@ -84,7 +84,7 @@
   5df300:	e8bd4ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
   5df304:	eafffa53 	b	5ddc58 <_ZN17GameObjectManager3AddEP11LevelObjecti>
   5df308:	e1a00008 	mov	r0, r8
-  5df30c:	ebf646e9 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5df30c:	ebf646e9 	bl	370eb8 <__cxa_guard_acquire@plt>
   5df310:	e3500000 	cmp	r0, #0	; 0x0
   5df314:	0affffe7 	beq	5df2b8 <_ZN17GameObjectManager13delayedDeleteEP11LevelObject+0xc4>
   5df318:	e59f7078 	ldr	r7, [pc, #120]	; 5df398 <_ZN17GameObjectManager13delayedDeleteEP11LevelObject+0x1a4>
@@ -92,13 +92,13 @@
   5df320:	e1a0000a 	mov	r0, sl
   5df324:	ebf903f3 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   5df328:	e1a00008 	mov	r0, r8
-  5df32c:	ebf6478f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5df32c:	ebf6478f 	bl	371170 <__cxa_guard_release@plt>
   5df330:	e59f3064 	ldr	r3, [pc, #100]	; 5df39c <_ZN17GameObjectManager13delayedDeleteEP11LevelObject+0x1a8>
   5df334:	e1a0000a 	mov	r0, sl
   5df338:	e7951003 	ldr	r1, [r5, r3]
   5df33c:	e59f305c 	ldr	r3, [pc, #92]	; 5df3a0 <_ZN17GameObjectManager13delayedDeleteEP11LevelObject+0x1ac>
   5df340:	e7952003 	ldr	r2, [r5, r3]
-  5df344:	ebf645b5 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5df344:	ebf645b5 	bl	370a20 <__aeabi_atexit@plt>
   5df348:	eaffffdb 	b	5df2bc <_ZN17GameObjectManager13delayedDeleteEP11LevelObject+0xc8>
   5df34c:	e1a00004 	mov	r0, r4
   5df350:	ebfc6efa 	bl	4faf40 <_ZN8TrainCar16removeCollisionsEv>

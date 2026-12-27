@@ -254,18 +254,18 @@
   47e210:	e3130001 	tst	r3, #1	; 0x1
   47e214:	1afffff0 	bne	47e1dc <_ZN25MissionConditionDriveWell8evaluateEi+0x380>
   47e218:	e1a00007 	mov	r0, r7
-  47e21c:	ebfbcb25 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  47e21c:	ebfbcb25 	bl	370eb8 <__cxa_guard_acquire@plt>
   47e220:	e3500000 	cmp	r0, #0	; 0x0
   47e224:	0affffec 	beq	47e1dc <_ZN25MissionConditionDriveWell8evaluateEi+0x380>
   47e228:	e795b008 	ldr	fp, [r5, r8]
   47e22c:	e1a0000b 	mov	r0, fp
   47e230:	eb034bea 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   47e234:	e1a00007 	mov	r0, r7
-  47e238:	ebfbcbcc 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  47e238:	ebfbcbcc 	bl	371170 <__cxa_guard_release@plt>
   47e23c:	e795100a 	ldr	r1, [r5, sl]
   47e240:	e7952009 	ldr	r2, [r5, r9]
   47e244:	e1a0000b 	mov	r0, fp
-  47e248:	ebfbc9f4 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  47e248:	ebfbc9f4 	bl	370a20 <__aeabi_atexit@plt>
   47e24c:	e5943010 	ldr	r3, [r4, #16]
   47e250:	e3a02000 	mov	r2, #0	; 0x0
   47e254:	e7950008 	ldr	r0, [r5, r8]

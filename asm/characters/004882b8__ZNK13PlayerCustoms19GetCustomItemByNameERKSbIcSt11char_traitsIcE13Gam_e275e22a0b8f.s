@@ -34,7 +34,7 @@
   4882fc:	eb027091 	bl	524548 <_ZNK13StringManager9getStringEi>
   488300:	e59a6000 	ldr	r6, [sl]
   488304:	e1a0b000 	mov	fp, r0
-  488308:	ebfba095 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  488308:	ebfba095 	bl	370564 <strlen@plt>
   48830c:	e1a0100b 	mov	r1, fp
   488310:	e1a05000 	mov	r5, r0
   488314:	e1a00006 	mov	r0, r6
@@ -42,7 +42,7 @@
   48831c:	e1550006 	cmp	r5, r6
   488320:	31a02005 	movcc	r2, r5
   488324:	21a02006 	movcs	r2, r6
-  488328:	ebfba279 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  488328:	ebfba279 	bl	370d14 <memcmp@plt>
   48832c:	e3500000 	cmp	r0, #0	; 0x0
   488330:	1affffea 	bne	4882e0 <_ZNK13PlayerCustoms19GetCustomItemByNameERKSbIcSt11char_traitsIcE13GameAllocatorIcEERKSt6vectorI10CustomItemS2_IS8_EE+0x28>
   488334:	e1560005 	cmp	r6, r5

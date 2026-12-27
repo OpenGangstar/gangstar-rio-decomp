@@ -46,7 +46,7 @@
   4c606c:	e15b0007 	cmp	fp, r7
   4c6070:	0a00000b 	beq	4c60a4 <_ZN9SpawnZone5SpawnERK14SpawnPointInfoRKN6glitch4core8vector3dIfEEiib+0xac>
   4c6074:	e3a08004 	mov	r8, #4	; 0x4
-  4c6078:	ebfaad1a 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c6078:	ebfaad1a 	bl	3714e8 <lrand48@plt>
   4c607c:	e1a01148 	asr	r1, r8, #2
   4c6080:	e2811001 	add	r1, r1, #1	; 0x1
   4c6084:	e2888004 	add	r8, r8, #4	; 0x4

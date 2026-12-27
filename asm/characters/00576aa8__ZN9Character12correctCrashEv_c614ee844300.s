@@ -110,7 +110,7 @@
   576c1c:	eef1fa10 	fmstat
   576c20:	0a000002 	beq	576c30 <_ZN9Character12correctCrashEv+0x188>
   576c24:	ee180a10 	fmrs	r0, s16
-  576c28:	ebf7e6fe 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  576c28:	ebf7e6fe 	bl	370828 <sqrtf@plt>
   576c2c:	ee090a90 	fmsr	s19, r0
   576c30:	e5943884 	ldr	r3, [r4, #2180]
   576c34:	e28d001c 	add	r0, sp, #28	; 0x1c
@@ -139,7 +139,7 @@
   576c90:	eeb76ae7 	fcvtds	d6, s15
   576c94:	ec510b16 	vmov	r0, r1, d6
   576c98:	eeb78ac8 	fcvtds	d8, s16
-  576c9c:	ebf7e8ac 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  576c9c:	ebf7e8ac 	bl	370f54 <acos@plt>
   576ca0:	ed9f7b5a 	vldr	d7, [pc, #360]	; 576e10 <_ZN9Character12correctCrashEv+0x368>
   576ca4:	e59436d4 	ldr	r3, [r4, #1748]
   576ca8:	eeb48bc7 	fcmped	d8, d7

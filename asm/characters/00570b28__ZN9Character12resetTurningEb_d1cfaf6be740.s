@@ -84,7 +84,7 @@
   570c34:	eef1fa10 	fmstat
   570c38:	0a000006 	beq	570c58 <_ZN9Character12resetTurningEb+0x130>
   570c3c:	ee170a90 	fmrs	r0, s15
-  570c40:	ebf7fef8 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  570c40:	ebf7fef8 	bl	370828 <sqrtf@plt>
   570c44:	ed9d6a00 	flds	s12, [sp]
   570c48:	eddd6a01 	flds	s13, [sp, #4]
   570c4c:	ed9d7a02 	flds	s14, [sp, #8]

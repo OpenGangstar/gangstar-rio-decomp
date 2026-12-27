@@ -334,7 +334,7 @@
   5dbc98:	e3a01000 	mov	r1, #0	; 0x0
   5dbc9c:	ebf6c1b7 	bl	38c380 <_Z10CustomFreePvi>
   5dbca0:	eaffff7f 	b	5dbaa4 <_ZN17GameObjectManager13LoadMetatypesEv+0x300>
-  5dbca4:	ebf65360 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5dbca4:	ebf65360 	bl	370a2c <__stack_chk_fail@plt>
   5dbca8:	e2840008 	add	r0, r4, #8	; 0x8
   5dbcac:	e3e01000 	mvn	r1, #0	; 0x0
   5dbcb0:	eb1aa08a 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

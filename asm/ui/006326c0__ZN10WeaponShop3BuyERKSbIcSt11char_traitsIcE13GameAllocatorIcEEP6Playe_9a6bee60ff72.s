@@ -36,7 +36,7 @@
   63270c:	ebfbc78d 	bl	524548 <_ZNK13StringManager9getStringEi>
   632710:	e59a6000 	ldr	r6, [sl]
   632714:	e58d0004 	str	r0, [sp, #4]
-  632718:	ebf4f791 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  632718:	ebf4f791 	bl	370564 <strlen@plt>
   63271c:	e59d1004 	ldr	r1, [sp, #4]
   632720:	e1a05000 	mov	r5, r0
   632724:	e1a00006 	mov	r0, r6
@@ -44,7 +44,7 @@
   63272c:	e1550006 	cmp	r5, r6
   632730:	31a02005 	movcc	r2, r5
   632734:	21a02006 	movcs	r2, r6
-  632738:	ebf4f975 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  632738:	ebf4f975 	bl	370d14 <memcmp@plt>
   63273c:	e3500000 	cmp	r0, #0	; 0x0
   632740:	1affffea 	bne	6326f0 <_ZN10WeaponShop3BuyERKSbIcSt11char_traitsIcE13GameAllocatorIcEEP6Player+0x30>
   632744:	e1560005 	cmp	r6, r5
@@ -68,7 +68,7 @@
   63278c:	ebfbc76d 	bl	524548 <_ZNK13StringManager9getStringEi>
   632790:	e59a6000 	ldr	r6, [sl]
   632794:	e58d0004 	str	r0, [sp, #4]
-  632798:	ebf4f771 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  632798:	ebf4f771 	bl	370564 <strlen@plt>
   63279c:	e59d1004 	ldr	r1, [sp, #4]
   6327a0:	e1a05000 	mov	r5, r0
   6327a4:	e1a00006 	mov	r0, r6
@@ -76,7 +76,7 @@
   6327ac:	e1550006 	cmp	r5, r6
   6327b0:	31a02005 	movcc	r2, r5
   6327b4:	21a02006 	movcs	r2, r6
-  6327b8:	ebf4f955 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  6327b8:	ebf4f955 	bl	370d14 <memcmp@plt>
   6327bc:	e3500000 	cmp	r0, #0	; 0x0
   6327c0:	1affffea 	bne	632770 <_ZN10WeaponShop3BuyERKSbIcSt11char_traitsIcE13GameAllocatorIcEEP6Player+0xb0>
   6327c4:	e1560005 	cmp	r6, r5

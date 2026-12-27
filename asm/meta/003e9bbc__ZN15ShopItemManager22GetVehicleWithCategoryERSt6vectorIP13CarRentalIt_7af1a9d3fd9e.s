@@ -84,7 +84,7 @@
   3e9cc8:	e1560007 	cmp	r6, r7
   3e9ccc:	31a02006 	movcc	r2, r6
   3e9cd0:	21a02007 	movcs	r2, r7
-  3e9cd4:	ebfe1c0e 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e9cd4:	ebfe1c0e 	bl	370d14 <memcmp@plt>
   3e9cd8:	e250b000 	subs	fp, r0, #0	; 0x0
   3e9cdc:	0066b007 	rsbeq	fp, r6, r7
   3e9ce0:	e1580005 	cmp	r8, r5
@@ -141,7 +141,7 @@
   3e9dac:	e1570008 	cmp	r7, r8
   3e9db0:	31a02007 	movcc	r2, r7
   3e9db4:	21a02008 	movcs	r2, r8
-  3e9db8:	ebfe1bd5 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3e9db8:	ebfe1bd5 	bl	370d14 <memcmp@plt>
   3e9dbc:	e250b000 	subs	fp, r0, #0	; 0x0
   3e9dc0:	0067b008 	rsbeq	fp, r7, r8
   3e9dc4:	e1590005 	cmp	r9, r5

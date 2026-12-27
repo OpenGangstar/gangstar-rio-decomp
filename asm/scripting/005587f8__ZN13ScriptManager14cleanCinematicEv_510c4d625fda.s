@@ -102,7 +102,7 @@
   55894c:	e8bd4ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
   558950:	ea01fb54 	b	5d76a8 <_ZN7DayTime23ClearCinematicLightZoneEv>
   558954:	e1a00006 	mov	r0, r6
-  558958:	ebf86156 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  558958:	ebf86156 	bl	370eb8 <__cxa_guard_acquire@plt>
   55895c:	e3500000 	cmp	r0, #0	; 0x0
   558960:	0afffff6 	beq	558940 <_ZN13ScriptManager14cleanCinematicEv+0x148>
   558964:	e59f4280 	ldr	r4, [pc, #640]	; 558bec <_ZN13ScriptManager14cleanCinematicEv+0x3f4>
@@ -110,13 +110,13 @@
   55896c:	e1a00007 	mov	r0, r7
   558970:	eb01e0b7 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   558974:	e1a00006 	mov	r0, r6
-  558978:	ebf861fc 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  558978:	ebf861fc 	bl	371170 <__cxa_guard_release@plt>
   55897c:	e59f326c 	ldr	r3, [pc, #620]	; 558bf0 <_ZN13ScriptManager14cleanCinematicEv+0x3f8>
   558980:	e1a00007 	mov	r0, r7
   558984:	e7951003 	ldr	r1, [r5, r3]
   558988:	e59f3264 	ldr	r3, [pc, #612]	; 558bf4 <_ZN13ScriptManager14cleanCinematicEv+0x3fc>
   55898c:	e7952003 	ldr	r2, [r5, r3]
-  558990:	ebf86022 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  558990:	ebf86022 	bl	370a20 <__aeabi_atexit@plt>
   558994:	eaffffea 	b	558944 <_ZN13ScriptManager14cleanCinematicEv+0x14c>
   558998:	e28dd014 	add	sp, sp, #20	; 0x14
   55899c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
@@ -179,7 +179,7 @@
   558a80:	ebfca788 	bl	4828a8 <_ZN22RandomEncounterManager5StartEv>
   558a84:	eaffff96 	b	5588e4 <_ZN13ScriptManager14cleanCinematicEv+0xec>
   558a88:	e1a00007 	mov	r0, r7
-  558a8c:	ebf86109 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  558a8c:	ebf86109 	bl	370eb8 <__cxa_guard_acquire@plt>
   558a90:	e3500000 	cmp	r0, #0	; 0x0
   558a94:	0afffff7 	beq	558a78 <_ZN13ScriptManager14cleanCinematicEv+0x280>
   558a98:	e59f6160 	ldr	r6, [pc, #352]	; 558c00 <_ZN13ScriptManager14cleanCinematicEv+0x408>
@@ -187,13 +187,13 @@
   558aa0:	e1a00008 	mov	r0, r8
   558aa4:	ebfca307 	bl	4816c8 <_ZN22RandomEncounterManagerC1Ev>
   558aa8:	e1a00007 	mov	r0, r7
-  558aac:	ebf861af 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  558aac:	ebf861af 	bl	371170 <__cxa_guard_release@plt>
   558ab0:	e59f314c 	ldr	r3, [pc, #332]	; 558c04 <_ZN13ScriptManager14cleanCinematicEv+0x40c>
   558ab4:	e1a00008 	mov	r0, r8
   558ab8:	e7951003 	ldr	r1, [r5, r3]
   558abc:	e59f3130 	ldr	r3, [pc, #304]	; 558bf4 <_ZN13ScriptManager14cleanCinematicEv+0x3fc>
   558ac0:	e7952003 	ldr	r2, [r5, r3]
-  558ac4:	ebf85fd5 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  558ac4:	ebf85fd5 	bl	370a20 <__aeabi_atexit@plt>
   558ac8:	eaffffeb 	b	558a7c <_ZN13ScriptManager14cleanCinematicEv+0x284>
   558acc:	e3590000 	cmp	r9, #0	; 0x0
   558ad0:	1affffce 	bne	558a10 <_ZN13ScriptManager14cleanCinematicEv+0x218>

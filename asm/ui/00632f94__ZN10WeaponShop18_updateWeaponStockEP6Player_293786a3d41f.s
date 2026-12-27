@@ -325,7 +325,7 @@
   633464:	1affff66 	bne	633204 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x270>
   633468:	eaffff98 	b	6332d0 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x33c>
   63346c:	e1a00004 	mov	r0, r4
-  633470:	ebf4f690 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  633470:	ebf4f690 	bl	370eb8 <__cxa_guard_acquire@plt>
   633474:	e3500000 	cmp	r0, #0	; 0x0
   633478:	0afffed2 	beq	632fc8 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x34>
   63347c:	e59f3288 	ldr	r3, [pc, #648]	; 63370c <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x778>
@@ -333,13 +333,13 @@
   633484:	e1a00006 	mov	r0, r6
   633488:	ebf85edd 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   63348c:	e1a00004 	mov	r0, r4
-  633490:	ebf4f736 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  633490:	ebf4f736 	bl	371170 <__cxa_guard_release@plt>
   633494:	e59f3278 	ldr	r3, [pc, #632]	; 633714 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x780>
   633498:	e1a00006 	mov	r0, r6
   63349c:	e7991003 	ldr	r1, [r9, r3]
   6334a0:	e59f3270 	ldr	r3, [pc, #624]	; 633718 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x784>
   6334a4:	e7992003 	ldr	r2, [r9, r3]
-  6334a8:	ebf4f55c 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  6334a8:	ebf4f55c 	bl	370a20 <__aeabi_atexit@plt>
   6334ac:	eafffec5 	b	632fc8 <_ZN10WeaponShop18_updateWeaponStockEP6Player+0x34>
   6334b0:	e5980b54 	ldr	r0, [r8, #2900]
   6334b4:	ebf94e4b 	bl	486de8 <_ZN14ConsumableItem9getAmountEv>

@@ -71,7 +71,7 @@
   3c2ac8:	ee175a10 	fmrs	r5, s14
   3c2acc:	ee172a90 	fmrs	r2, s15
   3c2ad0:	ee176a90 	fmrs	r6, s15
-  3c2ad4:	ebfeb6ab 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  3c2ad4:	ebfeb6ab 	bl	370588 <printf@plt>
   3c2ad8:	e3550000 	cmp	r5, #0	; 0x0
   3c2adc:	1a000029 	bne	3c2b88 <_ZN12GSInGameMenu10_scrollMapERKSt4listIPN3glf5PointIsEE13GameAllocatorIS4_EE+0x198>
   3c2ae0:	e1c486b0 	strh	r8, [r4, #96]
@@ -146,7 +146,7 @@
   3c2bf4:	ee175a10 	fmrs	r5, s14
   3c2bf8:	ee172a90 	fmrs	r2, s15
   3c2bfc:	ee17aa90 	fmrs	sl, s15
-  3c2c00:	ebfeb660 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  3c2c00:	ebfeb660 	bl	370588 <printf@plt>
   3c2c04:	e3550000 	cmp	r5, #0	; 0x0
   3c2c08:	0a000001 	beq	3c2c14 <_ZN12GSInGameMenu10_scrollMapERKSt4listIPN3glf5PointIsEE13GameAllocatorIS4_EE+0x224>
   3c2c0c:	e35a0000 	cmp	sl, #0	; 0x0

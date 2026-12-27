@@ -81,7 +81,7 @@
   4c2604:	0a000005 	beq	4c2620 <_ZN9SpawnZone6RemoveEPS_+0x11c>
   4c2608:	e0612002 	rsb	r2, r1, r2
   4c260c:	e3c22003 	bic	r2, r2, #3	; 0x3
-  4c2610:	ebfab806 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4c2610:	ebfab806 	bl	370630 <memmove@plt>
   4c2614:	e7942005 	ldr	r2, [r4, r5]
   4c2618:	e30e30a4 	movw	r3, #57508	; 0xe0a4
   4c261c:	e7921003 	ldr	r1, [r2, r3]

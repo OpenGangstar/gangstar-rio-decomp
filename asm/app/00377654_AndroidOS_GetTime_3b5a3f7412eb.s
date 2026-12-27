@@ -18,7 +18,7 @@
   377658:	e24dd00c 	sub	sp, sp, #12	; 0xc
   37765c:	e3a01000 	mov	r1, #0	; 0x0
   377660:	e1a0000d 	mov	r0, sp
-  377664:	ebffe5fb 	bl	370e58 <_ZN3glf11GlobalsBaseD1Ev-0x6f0>
+  377664:	ebffe5fb 	bl	370e58 <gettimeofday@plt>
   377668:	e59d2004 	ldr	r2, [sp, #4]
   37766c:	e3043dd3 	movw	r3, #19923	; 0x4dd3
   377670:	e59d0000 	ldr	r0, [sp]

@@ -28,13 +28,13 @@
   4badc4:	e1a00005 	mov	r0, r5
   4badc8:	e5933000 	ldr	r3, [r3]
   4badcc:	e58d3044 	str	r3, [sp, #68]
-  4badd0:	ebfad766 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4badd0:	ebfad766 	bl	370b70 <memset@plt>
   4badd4:	e59f1084 	ldr	r1, [pc, #132]	; 4bae60 <_ZN10CustomItem15EquipSkinModuleEP6Player+0xc8>
   4badd8:	e1a00005 	mov	r0, r5
   4baddc:	e5963038 	ldr	r3, [r6, #56]
   4bade0:	e08f1001 	add	r1, pc, r1
   4bade4:	e596203c 	ldr	r2, [r6, #60]
-  4bade8:	ebfad907 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4bade8:	ebfad907 	bl	37120c <sprintf@plt>
   4badec:	e1a00008 	mov	r0, r8
   4badf0:	e596103c 	ldr	r1, [r6, #60]
   4badf4:	e1a02005 	mov	r2, r5
@@ -61,7 +61,7 @@
   4bae48:	1a000001 	bne	4bae54 <_ZN10CustomItem15EquipSkinModuleEP6Player+0xbc>
   4bae4c:	e28dd048 	add	sp, sp, #72	; 0x48
   4bae50:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  4bae54:	ebfad6f4 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4bae54:	ebfad6f4 	bl	370a2c <__stack_chk_fail@plt>
   4bae58:	009ca6fc 	.word	0x009ca6fc
   4bae5c:	00004038 	.word	0x00004038
   4bae60:	008802d0 	.word	0x008802d0

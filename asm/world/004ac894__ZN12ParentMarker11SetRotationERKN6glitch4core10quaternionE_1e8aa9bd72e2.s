@@ -25,7 +25,7 @@
   4ac8b4:	e3a02040 	mov	r2, #64	; 0x40
   4ac8b8:	e1a01004 	mov	r1, r4
   4ac8bc:	e1a00005 	mov	r0, r5
-  4ac8c0:	ebfb10aa 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4ac8c0:	ebfb10aa 	bl	370b70 <memset@plt>
   4ac8c4:	e3a0b001 	mov	fp, #1	; 0x1
   4ac8c8:	e1a00006 	mov	r0, r6
   4ac8cc:	e5cdb0dc 	strb	fp, [sp, #220]
@@ -87,7 +87,7 @@
   4ac9ac:	e1a0000a 	mov	r0, sl
   4ac9b0:	e3a01000 	mov	r1, #0	; 0x0
   4ac9b4:	e1a05284 	lsl	r5, r4, #5
-  4ac9b8:	ebfb106c 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4ac9b8:	ebfb106c 	bl	370b70 <memset@plt>
   4ac9bc:	e5967094 	ldr	r7, [r6, #148]
   4ac9c0:	edcd8a16 	fsts	s17, [sp, #88]
   4ac9c4:	edcd8a1b 	fsts	s17, [sp, #108]
@@ -254,7 +254,7 @@
   4acc48:	0a000004 	beq	4acc60 <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x3cc>
   4acc4c:	ee160a90 	fmrs	r0, s13
   4acc50:	e58d3004 	str	r3, [sp, #4]
-  4acc54:	ebfb0ef3 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4acc54:	ebfb0ef3 	bl	370828 <sqrtf@plt>
   4acc58:	e59d3004 	ldr	r3, [sp, #4]
   4acc5c:	ee060a10 	fmsr	s12, r0
   4acc60:	eec97a06 	fdivs	s15, s18, s12
@@ -296,7 +296,7 @@
   4accf0:	0a000005 	beq	4acd0c <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x478>
   4accf4:	ee170a90 	fmrs	r0, s15
   4accf8:	e58d3004 	str	r3, [sp, #4]
-  4accfc:	ebfb0ec9 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4accfc:	ebfb0ec9 	bl	370828 <sqrtf@plt>
   4acd00:	e59d3004 	ldr	r3, [sp, #4]
   4acd04:	ed9d6a3b 	flds	s12, [sp, #236]
   4acd08:	ee070a10 	fmsr	s14, r0
@@ -326,7 +326,7 @@
   4acd68:	0a000004 	beq	4acd80 <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x4ec>
   4acd6c:	ee160a90 	fmrs	r0, s13
   4acd70:	e58d3004 	str	r3, [sp, #4]
-  4acd74:	ebfb0eab 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4acd74:	ebfb0eab 	bl	370828 <sqrtf@plt>
   4acd78:	e59d3004 	ldr	r3, [sp, #4]
   4acd7c:	ee060a10 	fmsr	s12, r0
   4acd80:	eec97a06 	fdivs	s15, s18, s12
@@ -355,7 +355,7 @@
   4acddc:	0a000004 	beq	4acdf4 <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x560>
   4acde0:	ee160a10 	fmrs	r0, s12
   4acde4:	e58d3004 	str	r3, [sp, #4]
-  4acde8:	ebfb0e8e 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4acde8:	ebfb0e8e 	bl	370828 <sqrtf@plt>
   4acdec:	e59d3004 	ldr	r3, [sp, #4]
   4acdf0:	ee070a90 	fmsr	s15, r0
   4acdf4:	ee897a27 	fdivs	s14, s18, s15
@@ -381,7 +381,7 @@
   4ace44:	e1a00009 	mov	r0, r9
   4ace48:	e1a0100a 	mov	r1, sl
   4ace4c:	e3a02041 	mov	r2, #65	; 0x41
-  4ace50:	ebfb1057 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4ace50:	ebfb1057 	bl	370fb4 <memcpy@plt>
   4ace54:	e5967094 	ldr	r7, [r6, #148]
   4ace58:	eaffff56 	b	4acbb8 <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x324>
   4ace5c:	ee766aa8 	fadds	s13, s13, s17
@@ -393,7 +393,7 @@
   4ace74:	0a000004 	beq	4ace8c <_ZN12ParentMarker11SetRotationERKN6glitch4core10quaternionE+0x5f8>
   4ace78:	ee170a90 	fmrs	r0, s15
   4ace7c:	e58d3004 	str	r3, [sp, #4]
-  4ace80:	ebfb0e68 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4ace80:	ebfb0e68 	bl	370828 <sqrtf@plt>
   4ace84:	e59d3004 	ldr	r3, [sp, #4]
   4ace88:	ee060a10 	fmsr	s12, r0
   4ace8c:	eec97a06 	fdivs	s15, s18, s12

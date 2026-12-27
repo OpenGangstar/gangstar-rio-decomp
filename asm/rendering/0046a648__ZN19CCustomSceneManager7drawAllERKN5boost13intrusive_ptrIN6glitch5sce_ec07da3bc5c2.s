@@ -940,7 +940,7 @@
   46b4b4:	e08f0000 	add	r0, pc, r0
   46b4b8:	e08f2002 	add	r2, pc, r2
   46b4bc:	e08f3003 	add	r3, pc, r3
-  46b4c0:	ebfc17ae 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b4c0:	ebfc17ae 	bl	371380 <__assert2@plt>
   46b4c4:	e59410d8 	ldr	r1, [r4, #216]
   46b4c8:	eafffc75 	b	46a6a4 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x5c>
   46b4cc:	e59f00f0 	ldr	r0, [pc, #240]	; 46b5c4 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xf7c>
@@ -950,7 +950,7 @@
   46b4dc:	e08f0000 	add	r0, pc, r0
   46b4e0:	e08f2002 	add	r2, pc, r2
   46b4e4:	e08f3003 	add	r3, pc, r3
-  46b4e8:	ebfc17a4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b4e8:	ebfc17a4 	bl	371380 <__assert2@plt>
   46b4ec:	e5963000 	ldr	r3, [r6]
   46b4f0:	eafffd05 	b	46a90c <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x2c4>
   46b4f4:	e59f00d4 	ldr	r0, [pc, #212]	; 46b5d0 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xf88>
@@ -960,7 +960,7 @@
   46b504:	e08f0000 	add	r0, pc, r0
   46b508:	e08f2002 	add	r2, pc, r2
   46b50c:	e08f3003 	add	r3, pc, r3
-  46b510:	ebfc179a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b510:	ebfc179a 	bl	371380 <__assert2@plt>
   46b514:	e59480d8 	ldr	r8, [r4, #216]
   46b518:	eafffca4 	b	46a7b0 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x168>
   46b51c:	e59f10b8 	ldr	r1, [pc, #184]	; 46b5dc <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xf94>
@@ -1169,7 +1169,7 @@
   46b848:	e08f0000 	add	r0, pc, r0
   46b84c:	e08f2002 	add	r2, pc, r2
   46b850:	e08f3003 	add	r3, pc, r3
-  46b854:	ebfc16c9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b854:	ebfc16c9 	bl	371380 <__assert2@plt>
   46b858:	e5940140 	ldr	r0, [r4, #320]
   46b85c:	eafffd4c 	b	46ad94 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x74c>
   46b860:	e51f0278 	ldr	r0, [pc, #-632]	; 46b5f0 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xfa8>
@@ -1179,7 +1179,7 @@
   46b870:	e08f0000 	add	r0, pc, r0
   46b874:	e08f2002 	add	r2, pc, r2
   46b878:	e08f3003 	add	r3, pc, r3
-  46b87c:	ebfc16bf 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b87c:	ebfc16bf 	bl	371380 <__assert2@plt>
   46b880:	e59430d8 	ldr	r3, [r4, #216]
   46b884:	eafffd49 	b	46adb0 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x768>
   46b888:	e51f0294 	ldr	r0, [pc, #-660]	; 46b5fc <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xfb4>
@@ -1189,7 +1189,7 @@
   46b898:	e08f0000 	add	r0, pc, r0
   46b89c:	e08f2002 	add	r2, pc, r2
   46b8a0:	e08f3003 	add	r3, pc, r3
-  46b8a4:	ebfc16b5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b8a4:	ebfc16b5 	bl	371380 <__assert2@plt>
   46b8a8:	e59410d8 	ldr	r1, [r4, #216]
   46b8ac:	eafffbde 	b	46a82c <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0x1e4>
   46b8b0:	e28400d8 	add	r0, r4, #216	; 0xd8
@@ -1259,7 +1259,7 @@
   46b9b0:	e08f0000 	add	r0, pc, r0
   46b9b4:	e08f2002 	add	r2, pc, r2
   46b9b8:	e08f3003 	add	r3, pc, r3
-  46b9bc:	ebfc166f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46b9bc:	ebfc166f 	bl	371380 <__assert2@plt>
   46b9c0:	e5963000 	ldr	r3, [r6]
   46b9c4:	eafffdd6 	b	46b124 <_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb+0xadc>
   46b9c8:	e284a0d8 	add	sl, r4, #216	; 0xd8

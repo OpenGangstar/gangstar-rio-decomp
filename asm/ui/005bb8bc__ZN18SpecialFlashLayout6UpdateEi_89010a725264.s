@@ -180,7 +180,7 @@
   5bbb48:	e5832000 	str	r2, [r3]
   5bbb4c:	eaffff79 	b	5bb938 <_ZN18SpecialFlashLayout6UpdateEi+0x7c>
   5bbb50:	e1a00004 	mov	r0, r4
-  5bbb54:	ebf6d4d7 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5bbb54:	ebf6d4d7 	bl	370eb8 <__cxa_guard_acquire@plt>
   5bbb58:	e3500000 	cmp	r0, #0	; 0x0
   5bbb5c:	0affff7a 	beq	5bb94c <_ZN18SpecialFlashLayout6UpdateEi+0x90>
   5bbb60:	e59f3360 	ldr	r3, [pc, #864]	; 5bbec8 <_ZN18SpecialFlashLayout6UpdateEi+0x60c>
@@ -199,7 +199,7 @@
   5bbb94:	edc37a07 	fsts	s15, [r3, #28]
   5bbb98:	e5c35020 	strb	r5, [r3, #32]
   5bbb9c:	edc37a09 	fsts	s15, [r3, #36]
-  5bbba0:	ebf6d572 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5bbba0:	ebf6d572 	bl	371170 <__cxa_guard_release@plt>
   5bbba4:	eaffff68 	b	5bb94c <_ZN18SpecialFlashLayout6UpdateEi+0x90>
   5bbba8:	e59d3004 	ldr	r3, [sp, #4]
   5bbbac:	e28300f6 	add	r0, r3, #246	; 0xf6
@@ -296,7 +296,7 @@
   5bbd18:	e7963003 	ldr	r3, [r6, r3]
   5bbd1c:	e5832000 	str	r2, [r3]
   5bbd20:	eaffff04 	b	5bb938 <_ZN18SpecialFlashLayout6UpdateEi+0x7c>
-  5bbd24:	ebf6d340 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bbd24:	ebf6d340 	bl	370a2c <__stack_chk_fail@plt>
   5bbd28:	e59d3004 	ldr	r3, [sp, #4]
   5bbd2c:	e2830098 	add	r0, r3, #152	; 0x98
   5bbd30:	eb0d2609 	bl	90555c <_ZNK3glf12SimpleButton11WasReleasedEv>

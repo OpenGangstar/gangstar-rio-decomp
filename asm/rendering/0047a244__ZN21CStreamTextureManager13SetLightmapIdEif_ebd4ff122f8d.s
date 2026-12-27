@@ -136,7 +136,7 @@
   47a420:	e3a010a6 	mov	r1, #166	; 0xa6
   47a424:	e1a0200a 	mov	r2, sl
   47a428:	e1a03009 	mov	r3, r9
-  47a42c:	ebfbdbd3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47a42c:	ebfbdbd3 	bl	371380 <__assert2@plt>
   47a430:	e5950004 	ldr	r0, [r5, #4]
   47a434:	e3500000 	cmp	r0, #0	; 0x0
   47a438:	1affffab 	bne	47a2ec <_ZN21CStreamTextureManager13SetLightmapIdEif+0xa8>
@@ -146,7 +146,7 @@
   47a448:	e08f2003 	add	r2, pc, r3
   47a44c:	e59f31a4 	ldr	r3, [pc, #420]	; 47a5f8 <_ZN21CStreamTextureManager13SetLightmapIdEif+0x3b4>
   47a450:	e08f3003 	add	r3, pc, r3
-  47a454:	ebfbdbc9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47a454:	ebfbdbc9 	bl	371380 <__assert2@plt>
   47a458:	e5950004 	ldr	r0, [r5, #4]
   47a45c:	eaffffa2 	b	47a2ec <_ZN21CStreamTextureManager13SetLightmapIdEif+0xa8>
   47a460:	e1a0100b 	mov	r1, fp
@@ -222,7 +222,7 @@
   47a578:	e3a010a6 	mov	r1, #166	; 0xa6
   47a57c:	e1a0200b 	mov	r2, fp
   47a580:	e59d3004 	ldr	r3, [sp, #4]
-  47a584:	ebfbdb7d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47a584:	ebfbdb7d 	bl	371380 <__assert2@plt>
   47a588:	e5950004 	ldr	r0, [r5, #4]
   47a58c:	e3500000 	cmp	r0, #0	; 0x0
   47a590:	1affffcf 	bne	47a4d4 <_ZN21CStreamTextureManager13SetLightmapIdEif+0x290>
@@ -232,7 +232,7 @@
   47a5a0:	e08f2003 	add	r2, pc, r3
   47a5a4:	e59f3068 	ldr	r3, [pc, #104]	; 47a614 <_ZN21CStreamTextureManager13SetLightmapIdEif+0x3d0>
   47a5a8:	e08f3003 	add	r3, pc, r3
-  47a5ac:	ebfbdb73 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  47a5ac:	ebfbdb73 	bl	371380 <__assert2@plt>
   47a5b0:	e5950004 	ldr	r0, [r5, #4]
   47a5b4:	eaffffc6 	b	47a4d4 <_ZN21CStreamTextureManager13SetLightmapIdEif+0x290>
   47a5b8:	e5d41001 	ldrb	r1, [r4, #1]

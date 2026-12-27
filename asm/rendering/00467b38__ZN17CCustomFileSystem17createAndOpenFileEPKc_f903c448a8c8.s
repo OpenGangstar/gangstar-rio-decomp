@@ -32,7 +32,7 @@
   467b74:	eb1271dd 	bl	9042f0 <_ZN3glf18ReadWriteMutexLock9writeLockEj>
   467b78:	e1a01007 	mov	r1, r7
   467b7c:	e1a00009 	mov	r0, r9
-  467b80:	ebfc2430 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  467b80:	ebfc2430 	bl	370c48 <strcpy@plt>
   467b84:	e59f3120 	ldr	r3, [pc, #288]	; 467cac <_ZN17CCustomFileSystem17createAndOpenFileEPKc+0x174>
   467b88:	e1a00007 	mov	r0, r7
   467b8c:	e7947003 	ldr	r7, [r4, r3]
@@ -43,7 +43,7 @@
   467ba0:	e5977000 	ldr	r7, [r7]
   467ba4:	e1a00009 	mov	r0, r9
   467ba8:	e1a01007 	mov	r1, r7
-  467bac:	ebfc25d2 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  467bac:	ebfc25d2 	bl	3712fc <strstr@plt>
   467bb0:	e250b000 	subs	fp, r0, #0	; 0x0
   467bb4:	1a000031 	bne	467c80 <_ZN17CCustomFileSystem17createAndOpenFileEPKc+0x148>
   467bb8:	e28d7004 	add	r7, sp, #4	; 0x4
@@ -72,7 +72,7 @@
   467c14:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   467c18:	e3a0102f 	mov	r1, #47	; 0x2f
   467c1c:	e1a00007 	mov	r0, r7
-  467c20:	ebfc23c0 	bl	370b28 <_ZN3glf11GlobalsBaseD1Ev-0xa20>
+  467c20:	ebfc23c0 	bl	370b28 <strrchr@plt>
   467c24:	e1a01006 	mov	r1, r6
   467c28:	e5963000 	ldr	r3, [r6]
   467c2c:	e3500000 	cmp	r0, #0	; 0x0
@@ -97,13 +97,13 @@
   467c78:	ebfc8657 	bl	3895dc <_ZN6glitch21intrusive_ptr_releaseEPKNS_17IReferenceCountedE>
   467c7c:	eaffffdb 	b	467bf0 <_ZN17CCustomFileSystem17createAndOpenFileEPKc+0xb8>
   467c80:	e1a00007 	mov	r0, r7
-  467c84:	ebfc2236 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  467c84:	ebfc2236 	bl	370564 <strlen@plt>
   467c88:	e2801001 	add	r1, r0, #1	; 0x1
   467c8c:	e1a00009 	mov	r0, r9
   467c90:	e08b1001 	add	r1, fp, r1
-  467c94:	ebfc23eb 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  467c94:	ebfc23eb 	bl	370c48 <strcpy@plt>
   467c98:	eaffffc6 	b	467bb8 <_ZN17CCustomFileSystem17createAndOpenFileEPKc+0x80>
-  467c9c:	ebfc2362 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  467c9c:	ebfc2362 	bl	370a2c <__stack_chk_fail@plt>
   467ca0:	00a1d95c 	.word	0x00a1d95c
   467ca4:	00004038 	.word	0x00004038
   467ca8:	000015cc 	.word	0x000015cc

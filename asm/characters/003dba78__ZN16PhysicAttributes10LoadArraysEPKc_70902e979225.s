@@ -41,7 +41,7 @@
   3dbad8:	0a000012 	beq	3dbb28 <_ZN16PhysicAttributes10LoadArraysEPKc+0xb0>
   3dbadc:	e59f13f8 	ldr	r1, [pc, #1016]	; 3dbedc <_ZN16PhysicAttributes10LoadArraysEPKc+0x464>
   3dbae0:	e08f1001 	add	r1, pc, r1
-  3dbae4:	ebfe5604 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3dbae4:	ebfe5604 	bl	3712fc <strstr@plt>
   3dbae8:	e3500000 	cmp	r0, #0	; 0x0
   3dbaec:	0a00000d 	beq	3dbb28 <_ZN16PhysicAttributes10LoadArraysEPKc+0xb0>
   3dbaf0:	e28d8e12 	add	r8, sp, #288	; 0x120
@@ -49,15 +49,15 @@
   3dbaf8:	e1a0100a 	mov	r1, sl
   3dbafc:	e5687104 	strb	r7, [r8, #-260]!
   3dbb00:	e1a00008 	mov	r0, r8
-  3dbb04:	ebfe53e3 	bl	370a98 <_ZN3glf11GlobalsBaseD1Ev-0xab0>
+  3dbb04:	ebfe53e3 	bl	370a98 <strncat@plt>
   3dbb08:	e1a00008 	mov	r0, r8
-  3dbb0c:	ebfe5294 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3dbb0c:	ebfe5294 	bl	370564 <strlen@plt>
   3dbb10:	e59f13c8 	ldr	r1, [pc, #968]	; 3dbee0 <_ZN16PhysicAttributes10LoadArraysEPKc+0x468>
   3dbb14:	e3a0200c 	mov	r2, #12	; 0xc
   3dbb18:	e1a0a008 	mov	sl, r8
   3dbb1c:	e08f1001 	add	r1, pc, r1
   3dbb20:	e0880000 	add	r0, r8, r0
-  3dbb24:	ebfe5522 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3dbb24:	ebfe5522 	bl	370fb4 <memcpy@plt>
   3dbb28:	e59f13b4 	ldr	r1, [pc, #948]	; 3dbee4 <_ZN16PhysicAttributes10LoadArraysEPKc+0x46c>
   3dbb2c:	e3073abc 	movw	r3, #31420	; 0x7abc
   3dbb30:	e3403001 	movt	r3, #1	; 0x1
@@ -285,7 +285,7 @@
   3dbea8:	e1a0b08a 	lsl	fp, sl, #1
   3dbeac:	0affffbb 	beq	3dbda0 <_ZN16PhysicAttributes10LoadArraysEPKc+0x328>
   3dbeb0:	eaffffb3 	b	3dbd84 <_ZN16PhysicAttributes10LoadArraysEPKc+0x30c>
-  3dbeb4:	ebfe52dc 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3dbeb4:	ebfe52dc 	bl	370a2c <__stack_chk_fail@plt>
   3dbeb8:	e59f0034 	ldr	r0, [pc, #52]	; 3dbef4 <_ZN16PhysicAttributes10LoadArraysEPKc+0x47c>
   3dbebc:	e08f0000 	add	r0, pc, r0
   3dbec0:	eb21759a 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>

@@ -127,7 +127,7 @@
   5ab4c8:	e59d00a8 	ldr	r0, [sp, #168]
   5ab4cc:	e3a0200b 	mov	r2, #11	; 0xb
   5ab4d0:	e08f1001 	add	r1, pc, r1
-  5ab4d4:	ebf716b6 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5ab4d4:	ebf716b6 	bl	370fb4 <memcpy@plt>
   5ab4d8:	e1a00007 	mov	r0, r7
   5ab4dc:	ebfa7a8d 	bl	449f18 <_ZNK6Weapon9isGrenadeEv>
   5ab4e0:	e3500000 	cmp	r0, #0	; 0x0
@@ -381,7 +381,7 @@
   5ab8c0:	e3130001 	tst	r3, #1	; 0x1
   5ab8c4:	1affffac 	bne	5ab77c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x46c>
   5ab8c8:	e1a0000a 	mov	r0, sl
-  5ab8cc:	ebf71579 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5ab8cc:	ebf71579 	bl	370eb8 <__cxa_guard_acquire@plt>
   5ab8d0:	e3500000 	cmp	r0, #0	; 0x0
   5ab8d4:	0affffa8 	beq	5ab77c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x46c>
   5ab8d8:	e59d3004 	ldr	r3, [sp, #4]
@@ -389,13 +389,13 @@
   5ab8e0:	e1a0000b 	mov	r0, fp
   5ab8e4:	ebfa7dc6 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   5ab8e8:	e1a0000a 	mov	r0, sl
-  5ab8ec:	ebf7161f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5ab8ec:	ebf7161f 	bl	371170 <__cxa_guard_release@plt>
   5ab8f0:	e59f3624 	ldr	r3, [pc, #1572]	; 5abf1c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc0c>
   5ab8f4:	e1a0000b 	mov	r0, fp
   5ab8f8:	e7961003 	ldr	r1, [r6, r3]
   5ab8fc:	e59f361c 	ldr	r3, [pc, #1564]	; 5abf20 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc10>
   5ab900:	e7962003 	ldr	r2, [r6, r3]
-  5ab904:	ebf71445 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5ab904:	ebf71445 	bl	370a20 <__aeabi_atexit@plt>
   5ab908:	eaffff9b 	b	5ab77c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x46c>
   5ab90c:	e59f15e4 	ldr	r1, [pc, #1508]	; 5abef8 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xbe8>
   5ab910:	e59d00a8 	ldr	r0, [sp, #168]
@@ -418,7 +418,7 @@
   5ab954:	e3a02009 	mov	r2, #9	; 0x9
   5ab958:	e59d00a8 	ldr	r0, [sp, #168]
   5ab95c:	e08f1001 	add	r1, pc, r1
-  5ab960:	ebf71593 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5ab960:	ebf71593 	bl	370fb4 <memcpy@plt>
   5ab964:	e1a00007 	mov	r0, r7
   5ab968:	ebfa796a 	bl	449f18 <_ZNK6Weapon9isGrenadeEv>
   5ab96c:	e3500000 	cmp	r0, #0	; 0x0
@@ -458,7 +458,7 @@
   5ab9f4:	e59d00a8 	ldr	r0, [sp, #168]
   5ab9f8:	e3a02008 	mov	r2, #8	; 0x8
   5ab9fc:	e08f1001 	add	r1, pc, r1
-  5aba00:	ebf7156b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5aba00:	ebf7156b 	bl	370fb4 <memcpy@plt>
   5aba04:	eafffec2 	b	5ab514 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x204>
   5aba08:	e3530f5f 	cmp	r3, #380	; 0x17c
   5aba0c:	ca000010 	bgt	5aba54 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x744>
@@ -727,7 +727,7 @@
   5abe28:	eb0f6b65 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5abe2c:	eafffe4d 	b	5ab768 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x458>
   5abe30:	e1a00008 	mov	r0, r8
-  5abe34:	ebf7141f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5abe34:	ebf7141f 	bl	370eb8 <__cxa_guard_acquire@plt>
   5abe38:	e3500000 	cmp	r0, #0	; 0x0
   5abe3c:	0afffed1 	beq	5ab988 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x678>
   5abe40:	e59d2004 	ldr	r2, [sp, #4]
@@ -735,13 +735,13 @@
   5abe48:	e1a0000a 	mov	r0, sl
   5abe4c:	ebfa7c6c 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   5abe50:	e1a00008 	mov	r0, r8
-  5abe54:	ebf714c5 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5abe54:	ebf714c5 	bl	371170 <__cxa_guard_release@plt>
   5abe58:	e59f30bc 	ldr	r3, [pc, #188]	; 5abf1c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc0c>
   5abe5c:	e1a0000a 	mov	r0, sl
   5abe60:	e7961003 	ldr	r1, [r6, r3]
   5abe64:	e59f30b4 	ldr	r3, [pc, #180]	; 5abf20 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc10>
   5abe68:	e7962003 	ldr	r2, [r6, r3]
-  5abe6c:	ebf712eb 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5abe6c:	ebf712eb 	bl	370a20 <__aeabi_atexit@plt>
   5abe70:	eafffec4 	b	5ab988 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x678>
   5abe74:	e28d00a8 	add	r0, sp, #168	; 0xa8
   5abe78:	e59d102c 	ldr	r1, [sp, #44]
@@ -753,7 +753,7 @@
   5abe90:	e3530000 	cmp	r3, #0	; 0x0
   5abe94:	0a000003 	beq	5abea8 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xb98>
   5abe98:	e3a02008 	mov	r2, #8	; 0x8
-  5abe9c:	ebf71444 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5abe9c:	ebf71444 	bl	370fb4 <memcpy@plt>
   5abea0:	e59dc0a8 	ldr	ip, [sp, #168]
   5abea4:	e24cc00c 	sub	ip, ip, #12	; 0xc
   5abea8:	e3a03000 	mov	r3, #0	; 0x0
@@ -793,7 +793,7 @@
   5abf30:	e3520000 	cmp	r2, #0	; 0x0
   5abf34:	0a000003 	beq	5abf48 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc38>
   5abf38:	e3a0200b 	mov	r2, #11	; 0xb
-  5abf3c:	ebf7141c 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5abf3c:	ebf7141c 	bl	370fb4 <memcpy@plt>
   5abf40:	e59d30a8 	ldr	r3, [sp, #168]
   5abf44:	e243300c 	sub	r3, r3, #12	; 0xc
   5abf48:	e3a02000 	mov	r2, #0	; 0x0
@@ -808,7 +808,7 @@
   5abf6c:	e3520000 	cmp	r2, #0	; 0x0
   5abf70:	0a000003 	beq	5abf84 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc74>
   5abf74:	e3a02009 	mov	r2, #9	; 0x9
-  5abf78:	ebf7140d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5abf78:	ebf7140d 	bl	370fb4 <memcpy@plt>
   5abf7c:	e59d30a8 	ldr	r3, [sp, #168]
   5abf80:	e243300c 	sub	r3, r3, #12	; 0xc
   5abf84:	e3a02000 	mov	r2, #0	; 0x0
@@ -855,7 +855,7 @@
   5ac028:	e3a08000 	mov	r8, #0	; 0x0
   5ac02c:	eafffdcd 	b	5ab768 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x458>
   5ac030:	e1a00005 	mov	r0, r5
-  5ac034:	ebf7139f 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5ac034:	ebf7139f 	bl	370eb8 <__cxa_guard_acquire@plt>
   5ac038:	e3500000 	cmp	r0, #0	; 0x0
   5ac03c:	1a00000e 	bne	5ac07c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xd6c>
   5ac040:	e51f0130 	ldr	r0, [pc, #-304]	; 5abf18 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc08>
@@ -879,13 +879,13 @@
   5ac088:	e1a00007 	mov	r0, r7
   5ac08c:	ebfa7bdc 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   5ac090:	e1a00005 	mov	r0, r5
-  5ac094:	ebf71435 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5ac094:	ebf71435 	bl	371170 <__cxa_guard_release@plt>
   5ac098:	e51f3184 	ldr	r3, [pc, #-388]	; 5abf1c <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc0c>
   5ac09c:	e1a00007 	mov	r0, r7
   5ac0a0:	e7961003 	ldr	r1, [r6, r3]
   5ac0a4:	e51f318c 	ldr	r3, [pc, #-396]	; 5abf20 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0xc10>
   5ac0a8:	e7962003 	ldr	r2, [r6, r3]
-  5ac0ac:	ebf7125b 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5ac0ac:	ebf7125b 	bl	370a20 <__aeabi_atexit@plt>
   5ac0b0:	eafffcbd 	b	5ab3ac <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x9c>
   5ac0b4:	e2850008 	add	r0, r5, #8	; 0x8
   5ac0b8:	e3e01000 	mvn	r1, #0	; 0x0
@@ -896,4 +896,4 @@
   5ac0cc:	e3a01000 	mov	r1, #0	; 0x0
   5ac0d0:	ebf780aa 	bl	38c380 <_Z10CustomFreePvi>
   5ac0d4:	eafffde6 	b	5ab874 <_Z24NativeGetWeaponEquipInfoRKN7gameswf12FunctionCallE+0x564>
-  5ac0d8:	ebf71253 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5ac0d8:	ebf71253 	bl	370a2c <__stack_chk_fail@plt>

@@ -69,7 +69,7 @@
   4826bc:	e0674004 	rsb	r4, r7, r4
   4826c0:	e1b03144 	asrs	r3, r4, #2
   4826c4:	0a000027 	beq	482768 <_ZNK22RandomEncounterManager30findClosestRandomEncounterSpotERKN6glitch4core8vector3dIfEEi+0x17c>
-  4826c8:	ebfbbb86 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4826c8:	ebfbbb86 	bl	3714e8 <lrand48@plt>
   4826cc:	e59d7000 	ldr	r7, [sp]
   4826d0:	e59d1004 	ldr	r1, [sp, #4]
   4826d4:	e0671001 	rsb	r1, r7, r1

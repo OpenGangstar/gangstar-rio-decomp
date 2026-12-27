@@ -117,7 +117,7 @@
   5db3b8:	e1550006 	cmp	r5, r6
   5db3bc:	31a02005 	movcc	r2, r5
   5db3c0:	21a02006 	movcs	r2, r6
-  5db3c4:	ebf65652 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5db3c4:	ebf65652 	bl	370d14 <memcmp@plt>
   5db3c8:	e3500000 	cmp	r0, #0	; 0x0
   5db3cc:	1a000001 	bne	5db3d8 <_ZN17GameObjectManager15OverrideLodDescERKSt6vectorIN7Structs12ALodOverrideE13GameAllocatorIS2_EE+0x1b0>
   5db3d0:	e1560005 	cmp	r6, r5

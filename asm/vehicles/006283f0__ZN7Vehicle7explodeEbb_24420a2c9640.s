@@ -238,7 +238,7 @@
   628764:	e08f0000 	add	r0, pc, r0
   628768:	e08f2002 	add	r2, pc, r2
   62876c:	e08f3003 	add	r3, pc, r3
-  628770:	ebf52302 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  628770:	ebf52302 	bl	371380 <__assert2@plt>
   628774:	e5943024 	ldr	r3, [r4, #36]
   628778:	eaffff4f 	b	6284bc <_ZN7Vehicle7explodeEbb+0xcc>
   62877c:	ebfa254d 	bl	4b1cb8 <_ZN6Player18setLastUsedVehicleEP7Vehicle>

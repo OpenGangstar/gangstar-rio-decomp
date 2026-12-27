@@ -56,7 +56,7 @@
   480328:	e2833001 	add	r3, r3, #1	; 0x1
   48032c:	e1a00007 	mov	r0, r7
   480330:	e08f1001 	add	r1, pc, r1
-  480334:	ebfbc3b4 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  480334:	ebfbc3b4 	bl	37120c <sprintf@plt>
   480338:	ebfc41b3 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   48033c:	e5903004 	ldr	r3, [r0, #4]
   480340:	e3530000 	cmp	r3, #0	; 0x0
@@ -441,4 +441,4 @@
   48092c:	e1a0e00f 	mov	lr, pc
   480930:	e593f07c 	ldr	pc, [r3, #124]
   480934:	eaffff35 	b	480610 <_ZN4Race8evaluateEv+0x384>
-  480938:	ebfbc03b 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  480938:	ebfbc03b 	bl	370a2c <__stack_chk_fail@plt>

@@ -234,7 +234,7 @@
   46e560:	e08f0000 	add	r0, pc, r0
   46e564:	e08f2002 	add	r2, pc, r2
   46e568:	e08f3003 	add	r3, pc, r3
-  46e56c:	ebfc0b83 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e56c:	ebfc0b83 	bl	371380 <__assert2@plt>
   46e570:	e59da054 	ldr	sl, [sp, #84]
   46e574:	e59a0004 	ldr	r0, [sl, #4]
   46e578:	e3500000 	cmp	r0, #0	; 0x0
@@ -246,7 +246,7 @@
   46e590:	e08f0000 	add	r0, pc, r0
   46e594:	e08f2002 	add	r2, pc, r2
   46e598:	e08f3003 	add	r3, pc, r3
-  46e59c:	ebfc0b77 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e59c:	ebfc0b77 	bl	371380 <__assert2@plt>
   46e5a0:	e59a0004 	ldr	r0, [sl, #4]
   46e5a4:	eaffff97 	b	46e408 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x20c>
   46e5a8:	e1a00005 	mov	r0, r5
@@ -295,7 +295,7 @@
   46e654:	e08f0000 	add	r0, pc, r0
   46e658:	e08f2002 	add	r2, pc, r2
   46e65c:	e08f3003 	add	r3, pc, r3
-  46e660:	ebfc0b46 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e660:	ebfc0b46 	bl	371380 <__assert2@plt>
   46e664:	e59d0050 	ldr	r0, [sp, #80]
   46e668:	eaffff5c 	b	46e3e0 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x1e4>
   46e66c:	e51f0060 	ldr	r0, [pc, #-96]	; 46e614 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x418>
@@ -305,7 +305,7 @@
   46e67c:	e08f0000 	add	r0, pc, r0
   46e680:	e08f2002 	add	r2, pc, r2
   46e684:	e08f3003 	add	r3, pc, r3
-  46e688:	ebfc0b3c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e688:	ebfc0b3c 	bl	371380 <__assert2@plt>
   46e68c:	e59da054 	ldr	sl, [sp, #84]
   46e690:	eaffffa4 	b	46e528 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x32c>
   46e694:	e51f007c 	ldr	r0, [pc, #-124]	; 46e620 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x424>
@@ -315,7 +315,7 @@
   46e6a4:	e08f0000 	add	r0, pc, r0
   46e6a8:	e08f2002 	add	r2, pc, r2
   46e6ac:	e08f3003 	add	r3, pc, r3
-  46e6b0:	ebfc0b32 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e6b0:	ebfc0b32 	bl	371380 <__assert2@plt>
   46e6b4:	e59d0050 	ldr	r0, [sp, #80]
   46e6b8:	eaffff9d 	b	46e534 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x338>
   46e6bc:	e51f0098 	ldr	r0, [pc, #-152]	; 46e62c <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x430>
@@ -325,7 +325,7 @@
   46e6cc:	e08f0000 	add	r0, pc, r0
   46e6d0:	e08f2002 	add	r2, pc, r2
   46e6d4:	e08f3003 	add	r3, pc, r3
-  46e6d8:	ebfc0b28 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e6d8:	ebfc0b28 	bl	371380 <__assert2@plt>
   46e6dc:	e59da054 	ldr	sl, [sp, #84]
   46e6e0:	eaffff3b 	b	46e3d4 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x1d8>
   46e6e4:	e51f00b4 	ldr	r0, [pc, #-180]	; 46e638 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x43c>
@@ -335,6 +335,6 @@
   46e6f4:	e08f0000 	add	r0, pc, r0
   46e6f8:	e08f2002 	add	r2, pc, r2
   46e6fc:	e08f3003 	add	r3, pc, r3
-  46e700:	ebfc0b1e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46e700:	ebfc0b1e 	bl	371380 <__assert2@plt>
   46e704:	e59d0054 	ldr	r0, [sp, #84]
   46e708:	eaffff46 	b	46e428 <_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb+0x22c>

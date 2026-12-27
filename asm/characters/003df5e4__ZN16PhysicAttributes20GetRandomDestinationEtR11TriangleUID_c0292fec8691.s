@@ -62,7 +62,7 @@
   3df698:	e7d26005 	ldrb	r6, [r2, r5]
   3df69c:	e35600fe 	cmp	r6, #254	; 0xfe
   3df6a0:	0a000031 	beq	3df76c <_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUID+0x188>
-  3df6a4:	ebfe478f 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3df6a4:	ebfe478f 	bl	3714e8 <lrand48@plt>
   3df6a8:	e59d704c 	ldr	r7, [sp, #76]
   3df6ac:	e598200c 	ldr	r2, [r8, #12]
   3df6b0:	e1a03286 	lsl	r3, r6, #5
@@ -132,7 +132,7 @@
   3df7b0:	e58d304c 	str	r3, [sp, #76]
   3df7b4:	e0823101 	add	r3, r2, r1, lsl #2
   3df7b8:	e7d36005 	ldrb	r6, [r3, r5]
-  3df7bc:	ebfe4749 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3df7bc:	ebfe4749 	bl	3714e8 <lrand48@plt>
   3df7c0:	e59d504c 	ldr	r5, [sp, #76]
   3df7c4:	e597200c 	ldr	r2, [r7, #12]
   3df7c8:	e1a03286 	lsl	r3, r6, #5

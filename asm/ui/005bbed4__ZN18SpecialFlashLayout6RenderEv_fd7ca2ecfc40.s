@@ -55,7 +55,7 @@
   5bbf6c:	e8bd4070 	pop	{r4, r5, r6, lr}
   5bbf70:	ea118daf 	b	a1f634 <_ZN7gameswf8RenderFX6renderENS_10ScreenTypeE>
   5bbf74:	e1a00004 	mov	r0, r4
-  5bbf78:	ebf6d3ce 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5bbf78:	ebf6d3ce 	bl	370eb8 <__cxa_guard_acquire@plt>
   5bbf7c:	e3500000 	cmp	r0, #0	; 0x0
   5bbf80:	0affffe5 	beq	5bbf1c <_ZN18SpecialFlashLayout6RenderEv+0x48>
   5bbf84:	e59f3020 	ldr	r3, [pc, #32]	; 5bbfac <_ZN18SpecialFlashLayout6RenderEv+0xd8>
@@ -63,7 +63,7 @@
   5bbf8c:	e1a00004 	mov	r0, r4
   5bbf90:	e08f3003 	add	r3, pc, r3
   5bbf94:	edc37a00 	fsts	s15, [r3]
-  5bbf98:	ebf6d474 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5bbf98:	ebf6d474 	bl	371170 <__cxa_guard_release@plt>
   5bbf9c:	eaffffde 	b	5bbf1c <_ZN18SpecialFlashLayout6RenderEv+0x48>
   5bbfa0:	3faaaaab 	.word	0x3faaaaab
   5bbfa4:	00a74840 	.word	0x00a74840

@@ -37,19 +37,19 @@
   59fdd0:	e59f1134 	ldr	r1, [pc, #308]	; 59ff0c <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0x18c>
   59fdd4:	e1a00004 	mov	r0, r4
   59fdd8:	e08f1001 	add	r1, pc, r1
-  59fddc:	ebf74315 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  59fddc:	ebf74315 	bl	370a38 <strcmp@plt>
   59fde0:	e3500000 	cmp	r0, #0	; 0x0
   59fde4:	0a000028 	beq	59fe8c <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0x10c>
   59fde8:	e59f1120 	ldr	r1, [pc, #288]	; 59ff10 <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0x190>
   59fdec:	e1a00004 	mov	r0, r4
   59fdf0:	e08f1001 	add	r1, pc, r1
-  59fdf4:	ebf7430f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  59fdf4:	ebf7430f 	bl	370a38 <strcmp@plt>
   59fdf8:	e3500000 	cmp	r0, #0	; 0x0
   59fdfc:	0a00003a 	beq	59feec <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0x16c>
   59fe00:	e59f110c 	ldr	r1, [pc, #268]	; 59ff14 <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0x194>
   59fe04:	e1a00004 	mov	r0, r4
   59fe08:	e08f1001 	add	r1, pc, r1
-  59fe0c:	ebf74309 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  59fe0c:	ebf74309 	bl	370a38 <strcmp@plt>
   59fe10:	e3500000 	cmp	r0, #0	; 0x0
   59fe14:	0a00000b 	beq	59fe48 <_Z19NativeSetSoundValueRKN7gameswf12FunctionCallE+0xc8>
   59fe18:	e1a0000d 	mov	r0, sp

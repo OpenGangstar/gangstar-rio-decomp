@@ -115,7 +115,7 @@
   5bcb5c:	e1a01005 	mov	r1, r5
   5bcb60:	ebf73e06 	bl	38c380 <_Z10CustomFreePvi>
   5bcb64:	eaffffe1 	b	5bcaf0 <_ZN16InGameTextLayout22setXtraMissionCompleteEiii+0x11c>
-  5bcb68:	ebf6cfaf 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bcb68:	ebf6cfaf 	bl	370a2c <__stack_chk_fail@plt>
   5bcb6c:	e2850008 	add	r0, r5, #8	; 0x8
   5bcb70:	e3e01000 	mvn	r1, #0	; 0x0
   5bcb74:	eb1b1cd9 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

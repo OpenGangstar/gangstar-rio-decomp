@@ -92,7 +92,7 @@
   469914:	e08f0000 	add	r0, pc, r0
   469918:	e08f2002 	add	r2, pc, r2
   46991c:	e08f3003 	add	r3, pc, r3
-  469920:	ebfc1e96 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469920:	ebfc1e96 	bl	371380 <__assert2@plt>
   469924:	e5953000 	ldr	r3, [r5]
   469928:	eaffffd0 	b	469870 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x88>
   46992c:	e59f0080 	ldr	r0, [pc, #128]	; 4699b4 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x1cc>
@@ -102,7 +102,7 @@
   46993c:	e08f0000 	add	r0, pc, r0
   469940:	e08f2002 	add	r2, pc, r2
   469944:	e08f3003 	add	r3, pc, r3
-  469948:	ebfc1e8c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469948:	ebfc1e8c 	bl	371380 <__assert2@plt>
   46994c:	e5953000 	ldr	r3, [r5]
   469950:	eaffffe0 	b	4698d8 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0xf0>
   469954:	e59f0064 	ldr	r0, [pc, #100]	; 4699c0 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x1d8>
@@ -112,7 +112,7 @@
   469964:	e08f0000 	add	r0, pc, r0
   469968:	e08f2002 	add	r2, pc, r2
   46996c:	e08f3003 	add	r3, pc, r3
-  469970:	ebfc1e82 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469970:	ebfc1e82 	bl	371380 <__assert2@plt>
   469974:	e5953000 	ldr	r3, [r5]
   469978:	eaffffa6 	b	469818 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x30>
   46997c:	e59f0048 	ldr	r0, [pc, #72]	; 4699cc <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x1e4>
@@ -122,7 +122,7 @@
   46998c:	e08f0000 	add	r0, pc, r0
   469990:	e08f2002 	add	r2, pc, r2
   469994:	e08f3003 	add	r3, pc, r3
-  469998:	ebfc1e78 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  469998:	ebfc1e78 	bl	371380 <__assert2@plt>
   46999c:	e5953000 	ldr	r3, [r5]
   4699a0:	eaffffa4 	b	469838 <_Z21ComputeFadeParametersRKN5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEEffb+0x50>
   4699a4:	3c23d70a 	.word	0x3c23d70a

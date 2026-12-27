@@ -34,7 +34,7 @@
   52f0ac:	e08f0000 	add	r0, pc, r0
   52f0b0:	e08f2002 	add	r2, pc, r2
   52f0b4:	e08f3003 	add	r3, pc, r3
-  52f0b8:	ebf908b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  52f0b8:	ebf908b0 	bl	371380 <__assert2@plt>
   52f0bc:	e5943004 	ldr	r3, [r4, #4]
   52f0c0:	eaffffee 	b	52f080 <_ZN14IFileStreamGlf4seekEy+0x18>
   52f0c4:	007face8 	.word	0x007face8

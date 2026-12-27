@@ -81,7 +81,7 @@
   4fa044:	e08f0000 	add	r0, pc, r0
   4fa048:	e08f2002 	add	r2, pc, r2
   4fa04c:	e08f3003 	add	r3, pc, r3
-  4fa050:	ebf9dcca 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fa050:	ebf9dcca 	bl	371380 <__assert2@plt>
   4fa054:	e5943024 	ldr	r3, [r4, #36]
   4fa058:	eaffffce 	b	4f9f98 <_ZN8TrainCar11SetPositionERKN6glitch4core8vector3dIfEE+0x54>
   4fa05c:	42c80000 	.word	0x42c80000

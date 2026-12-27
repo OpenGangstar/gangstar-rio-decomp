@@ -184,7 +184,7 @@
   47782c:	e3a010a6 	mov	r1, #166	; 0xa6
   477830:	e59d2018 	ldr	r2, [sp, #24]
   477834:	e59d301c 	ldr	r3, [sp, #28]
-  477838:	ebfbe6d0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  477838:	ebfbe6d0 	bl	371380 <__assert2@plt>
   47783c:	e5940008 	ldr	r0, [r4, #8]
   477840:	eaffffe4 	b	4777d8 <_ZN14CStreamTexture15updateMaterialsERN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x248>
   477844:	e1a00005 	mov	r0, r5

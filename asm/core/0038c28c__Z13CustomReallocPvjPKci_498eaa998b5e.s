@@ -21,4 +21,4 @@
   38c29c:	e1a00004 	mov	r0, r4
   38c2a0:	e1a01005 	mov	r1, r5
   38c2a4:	e8bd4070 	pop	{r4, r5, r6, lr}
-  38c2a8:	eaff941f 	b	37132c <_ZN3glf11GlobalsBaseD1Ev-0x21c>
+  38c2a8:	eaff941f 	b	37132c <realloc@plt>

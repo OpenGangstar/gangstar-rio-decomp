@@ -41,7 +41,7 @@
   446b94:	e08f0000 	add	r0, pc, r0
   446b98:	e08f2002 	add	r2, pc, r2
   446b9c:	e08f3003 	add	r3, pc, r3
-  446ba0:	ebfca9f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  446ba0:	ebfca9f6 	bl	371380 <__assert2@plt>
   446ba4:	e5940000 	ldr	r0, [r4]
   446ba8:	eb0946b7 	bl	69868c <_ZNK6glitch5scene10ISceneNode12getAnimatorsEv>
   446bac:	e5903000 	ldr	r3, [r0]

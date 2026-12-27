@@ -48,7 +48,7 @@
   4305c4:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   4305c8:	ea0011f0 	b	434d90 <_ZN7MiniMap24deregisterForMapTrackingEi>
   4305cc:	e1a00006 	mov	r0, r6
-  4305d0:	ebfd0238 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4305d0:	ebfd0238 	bl	370eb8 <__cxa_guard_acquire@plt>
   4305d4:	e3500000 	cmp	r0, #0	; 0x0
   4305d8:	0afffff3 	beq	4305ac <_ZN3GPS5cleanEv+0x64>
   4305dc:	e59f5048 	ldr	r5, [pc, #72]	; 43062c <_ZN3GPS5cleanEv+0xe4>
@@ -56,13 +56,13 @@
   4305e4:	e1a00007 	mov	r0, r7
   4305e8:	ebffbf42 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   4305ec:	e1a00006 	mov	r0, r6
-  4305f0:	ebfd02de 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4305f0:	ebfd02de 	bl	371170 <__cxa_guard_release@plt>
   4305f4:	e59f3034 	ldr	r3, [pc, #52]	; 430630 <_ZN3GPS5cleanEv+0xe8>
   4305f8:	e1a00007 	mov	r0, r7
   4305fc:	e7941003 	ldr	r1, [r4, r3]
   430600:	e59f302c 	ldr	r3, [pc, #44]	; 430634 <_ZN3GPS5cleanEv+0xec>
   430604:	e7942003 	ldr	r2, [r4, r3]
-  430608:	ebfd0104 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  430608:	ebfd0104 	bl	370a20 <__aeabi_atexit@plt>
   43060c:	e7943005 	ldr	r3, [r4, r5]
   430610:	e59300c8 	ldr	r0, [r3, #200]
   430614:	e3500000 	cmp	r0, #0	; 0x0

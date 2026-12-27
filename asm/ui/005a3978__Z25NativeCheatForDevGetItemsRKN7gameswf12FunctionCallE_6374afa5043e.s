@@ -97,7 +97,7 @@
   5a3ab8:	e08f1001 	add	r1, pc, r1
   5a3abc:	e5953004 	ldr	r3, [r5, #4]
   5a3ac0:	e08f2002 	add	r2, pc, r2
-  5a3ac4:	ebf735d0 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a3ac4:	ebf735d0 	bl	37120c <sprintf@plt>
   5a3ac8:	e5943000 	ldr	r3, [r4]
   5a3acc:	e28da090 	add	sl, sp, #144	; 0x90
   5a3ad0:	e1a0000a 	mov	r0, sl
@@ -305,7 +305,7 @@
   5a3df8:	e1a00006 	mov	r0, r6
   5a3dfc:	e08f2003 	add	r2, pc, r3
   5a3e00:	e5953004 	ldr	r3, [r5, #4]
-  5a3e04:	ebf73500 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a3e04:	ebf73500 	bl	37120c <sprintf@plt>
   5a3e08:	eaffff2e 	b	5a3ac8 <_Z25NativeCheatForDevGetItemsRKN7gameswf12FunctionCallE+0x150>
   5a3e0c:	e59d0088 	ldr	r0, [sp, #136]
   5a3e10:	e59d1084 	ldr	r1, [sp, #132]
@@ -319,7 +319,7 @@
   5a3e30:	e59d1098 	ldr	r1, [sp, #152]
   5a3e34:	eb0f8b62 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5a3e38:	eaffff4a 	b	5a3b68 <_Z25NativeCheatForDevGetItemsRKN7gameswf12FunctionCallE+0x1f0>
-  5a3e3c:	ebf732fa 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a3e3c:	ebf732fa 	bl	370a2c <__stack_chk_fail@plt>
   5a3e40:	008e1b1c 	.word	0x008e1b1c
   5a3e44:	00003ba0 	.word	0x00003ba0
   5a3e48:	00004038 	.word	0x00004038

@@ -212,7 +212,7 @@
   48a040:	e1a00004 	mov	r0, r4
   48a044:	e5835080 	str	r5, [r3, #128]
   48a048:	eaffffe0 	b	489fd0 <_ZN15FactionsManager4initEv+0x29c>
-  48a04c:	ebfb9a76 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  48a04c:	ebfb9a76 	bl	370a2c <__stack_chk_fail@plt>
   48a050:	009fb760 	.word	0x009fb760
   48a054:	00004038 	.word	0x00004038
   48a058:	008af264 	.word	0x008af264

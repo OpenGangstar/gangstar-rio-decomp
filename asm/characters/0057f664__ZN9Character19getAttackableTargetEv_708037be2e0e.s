@@ -577,7 +577,7 @@
   57ff24:	eef1fa10 	fmstat
   57ff28:	0a000002 	beq	57ff38 <_ZN9Character19getAttackableTargetEv+0x8d4>
   57ff2c:	ee170a90 	fmrs	r0, s15
-  57ff30:	ebf7c23c 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  57ff30:	ebf7c23c 	bl	370828 <sqrtf@plt>
   57ff34:	ee070a10 	fmsr	s14, r0
   57ff38:	eecf7a07 	fdivs	s15, s30, s14
   57ff3c:	ee699aa7 	fmuls	s19, s19, s15
@@ -589,7 +589,7 @@
   57ff54:	eef1fa10 	fmstat
   57ff58:	0a000002 	beq	57ff68 <_ZN9Character19getAttackableTargetEv+0x904>
   57ff5c:	ee170a90 	fmrs	r0, s15
-  57ff60:	ebf7c230 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  57ff60:	ebf7c230 	bl	370828 <sqrtf@plt>
   57ff64:	ee070a10 	fmsr	s14, r0
   57ff68:	eef77a00 	fconsts	s15, #112
   57ff6c:	eec77a87 	fdivs	s15, s15, s14

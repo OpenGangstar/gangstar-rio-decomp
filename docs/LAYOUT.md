@@ -10,11 +10,12 @@
 | config/android-arm.json | Fingerprint, source units, flags and addresses |
 | config/android-arm-evidence.json | Recorded hashes and inventory totals |
 | config/areas.json | Explicit component and subsystem rules |
+| config/toolchain/ | Checksum-pinned toolchain installer |
 | src/game/ | Selected C/C++ reconstructions |
 | nonmatching/ | Preserved candidates and experiment notes |
 | docs/ | Analysis, build procedure and matching evidence |
 | tools/ | Python analysis, verification, catalogue and progress commands |
-| tests/ | Tooling regression tests |
+| tests/ | Tooling regression tests and calibration probes |
 | baselib/ | Ignored, user-supplied retail library |
 | build/ | Ignored objects, section slices, linked images and reports |
 

@@ -277,7 +277,7 @@
   554c30:	e28dd064 	add	sp, sp, #100	; 0x64
   554c34:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
   554c38:	e1a0000a 	mov	r0, sl
-  554c3c:	ebf8709d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  554c3c:	ebf8709d 	bl	370eb8 <__cxa_guard_acquire@plt>
   554c40:	e3500000 	cmp	r0, #0	; 0x0
   554c44:	0affff66 	beq	5549e4 <_ZN13ScriptManager9loadPropsEv+0x1c4>
   554c48:	e59d300c 	ldr	r3, [sp, #12]
@@ -286,13 +286,13 @@
   554c54:	e1a0000b 	mov	r0, fp
   554c58:	ebfc5ee5 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   554c5c:	e1a0000a 	mov	r0, sl
-  554c60:	ebf87142 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  554c60:	ebf87142 	bl	371170 <__cxa_guard_release@plt>
   554c64:	e59d2028 	ldr	r2, [sp, #40]
   554c68:	e59d302c 	ldr	r3, [sp, #44]
   554c6c:	e1a0000b 	mov	r0, fp
   554c70:	e7961002 	ldr	r1, [r6, r2]
   554c74:	e7962003 	ldr	r2, [r6, r3]
-  554c78:	ebf86f68 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  554c78:	ebf86f68 	bl	370a20 <__aeabi_atexit@plt>
   554c7c:	eaffff58 	b	5549e4 <_ZN13ScriptManager9loadPropsEv+0x1c4>
   554c80:	e1a00009 	mov	r0, r9
   554c84:	e59d1024 	ldr	r1, [sp, #36]

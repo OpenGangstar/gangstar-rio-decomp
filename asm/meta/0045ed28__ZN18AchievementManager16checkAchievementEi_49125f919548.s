@@ -602,13 +602,13 @@
   45f64c:	e08f1001 	add	r1, pc, r1
   45f650:	e590a004 	ldr	sl, [r0, #4]
   45f654:	e1a0000a 	mov	r0, sl
-  45f658:	ebfc44f6 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  45f658:	ebfc44f6 	bl	370a38 <strcmp@plt>
   45f65c:	e1500008 	cmp	r0, r8
   45f660:	0a0000be 	beq	45f960 <_ZN18AchievementManager16checkAchievementEi+0xc38>
   45f664:	e59f147c 	ldr	r1, [pc, #1148]	; 45fae8 <_ZN18AchievementManager16checkAchievementEi+0xdc0>
   45f668:	e1a0000a 	mov	r0, sl
   45f66c:	e08f1001 	add	r1, pc, r1
-  45f670:	ebfc44f0 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  45f670:	ebfc44f0 	bl	370a38 <strcmp@plt>
   45f674:	e1500008 	cmp	r0, r8
   45f678:	0a0000b8 	beq	45f960 <_ZN18AchievementManager16checkAchievementEi+0xc38>
   45f67c:	e59d3310 	ldr	r3, [sp, #784]
@@ -746,7 +746,7 @@
   45f88c:	e59da308 	ldr	sl, [sp, #776]
   45f890:	e2888008 	add	r8, r8, #8	; 0x8
   45f894:	e1a0000a 	mov	r0, sl
-  45f898:	ebfc4331 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  45f898:	ebfc4331 	bl	370564 <strlen@plt>
   45f89c:	e1a0100a 	mov	r1, sl
   45f8a0:	e1a02000 	mov	r2, r0
   45f8a4:	e1a00008 	mov	r0, r8

@@ -101,25 +101,25 @@
   47569c:	e594a01c 	ldr	sl, [r4, #28]
   4756a0:	e7e562d6 	ubfx	r6, r6, #5, #6
   4756a4:	e5d4703b 	ldrb	r7, [r4, #59]
-  4756a8:	ebfbeed7 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4756a8:	ebfbeed7 	bl	37120c <sprintf@plt>
   4756ac:	e59d0024 	ldr	r0, [sp, #36]
   4756b0:	e59d1034 	ldr	r1, [sp, #52]
-  4756b4:	ebfbed5a 	bl	370c24 <_ZN3glf11GlobalsBaseD1Ev-0x924>
+  4756b4:	ebfbed5a 	bl	370c24 <fopen@plt>
   4756b8:	e2504000 	subs	r4, r0, #0	; 0x0
   4756bc:	0a0001d3 	beq	475e10 <_Z9CheckVramb+0x8c4>
   4756c0:	e1a03004 	mov	r3, r4
   4756c4:	e3a01034 	mov	r1, #52	; 0x34
   4756c8:	e3a02001 	mov	r2, #1	; 0x1
   4756cc:	e28d0054 	add	r0, sp, #84	; 0x54
-  4756d0:	ebfbeccf 	bl	370a14 <_ZN3glf11GlobalsBaseD1Ev-0xb34>
+  4756d0:	ebfbeccf 	bl	370a14 <fread@plt>
   4756d4:	e3a02002 	mov	r2, #2	; 0x2
   4756d8:	e3a01000 	mov	r1, #0	; 0x0
   4756dc:	e1a00004 	mov	r0, r4
-  4756e0:	ebfbed8e 	bl	370d20 <_ZN3glf11GlobalsBaseD1Ev-0x828>
+  4756e0:	ebfbed8e 	bl	370d20 <fseek@plt>
   4756e4:	e1a00004 	mov	r0, r4
-  4756e8:	ebfbeb97 	bl	37054c <_ZN3glf11GlobalsBaseD1Ev-0xffc>
+  4756e8:	ebfbeb97 	bl	37054c <ftell@plt>
   4756ec:	e1a00004 	mov	r0, r4
-  4756f0:	ebfbeed7 	bl	371254 <_ZN3glf11GlobalsBaseD1Ev-0x2f4>
+  4756f0:	ebfbeed7 	bl	371254 <fclose@plt>
   4756f4:	e59d2064 	ldr	r2, [sp, #100]
   4756f8:	e6ef3072 	uxtb	r3, r2
   4756fc:	e2433001 	sub	r3, r3, #1	; 0x1
@@ -343,12 +343,12 @@
   475a64:	e1a00001 	mov	r0, r1
   475a68:	e58d1014 	str	r1, [sp, #20]
   475a6c:	e7929103 	ldr	r9, [r2, r3, lsl #2]
-  475a70:	ebfbeabb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  475a70:	ebfbeabb 	bl	370564 <strlen@plt>
   475a74:	e59d1014 	ldr	r1, [sp, #20]
   475a78:	e3a03020 	mov	r3, #32	; 0x20
   475a7c:	e2602040 	rsb	r2, r0, #64	; 0x40
   475a80:	e59d0018 	ldr	r0, [sp, #24]
-  475a84:	ebfbeabf 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  475a84:	ebfbeabf 	bl	370588 <printf@plt>
   475a88:	e595c010 	ldr	ip, [r5, #16]
   475a8c:	e5952004 	ldr	r2, [r5, #4]
   475a90:	e1a00008 	mov	r0, r8
@@ -358,9 +358,9 @@
   475aa0:	e59d101c 	ldr	r1, [sp, #28]
   475aa4:	e79ac10c 	ldr	ip, [sl, ip, lsl #2]
   475aa8:	e58dc004 	str	ip, [sp, #4]
-  475aac:	ebfbedd6 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  475aac:	ebfbedd6 	bl	37120c <sprintf@plt>
   475ab0:	e1a00008 	mov	r0, r8
-  475ab4:	ebfbeaaa 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  475ab4:	ebfbeaaa 	bl	370564 <strlen@plt>
   475ab8:	e59d5020 	ldr	r5, [sp, #32]
   475abc:	e1a01008 	mov	r1, r8
   475ac0:	e3a03020 	mov	r3, #32	; 0x20
@@ -368,7 +368,7 @@
   475ac8:	ed8d8b00 	vstr	d8, [sp]
   475acc:	e2602040 	rsb	r2, r0, #64	; 0x40
   475ad0:	e08f0005 	add	r0, pc, r5
-  475ad4:	ebfbeaab 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  475ad4:	ebfbeaab 	bl	370588 <printf@plt>
   475ad8:	e59d00a0 	ldr	r0, [sp, #160]
   475adc:	e59d90a4 	ldr	r9, [sp, #164]
   475ae0:	e0609009 	rsb	r9, r0, r9
@@ -411,7 +411,7 @@
   475b74:	e79ec10c 	ldr	ip, [lr, ip, lsl #2]
   475b78:	ec532b16 	vmov	r2, r3, d6
   475b7c:	e58dc000 	str	ip, [sp]
-  475b80:	ebfbea80 	bl	370588 <_ZN3glf11GlobalsBaseD1Ev-0xfc0>
+  475b80:	ebfbea80 	bl	370588 <printf@plt>
   475b84:	e59d00a0 	ldr	r0, [sp, #160]
   475b88:	e3500000 	cmp	r0, #0	; 0x0
   475b8c:	0a000000 	beq	475b94 <_Z9CheckVramb+0x648>
@@ -577,16 +577,16 @@
   475e0c:	008b4018 	.word	0x008b4018
   475e10:	e59d0018 	ldr	r0, [sp, #24]
   475e14:	e3a01029 	mov	r1, #41	; 0x29
-  475e18:	ebfbeb42 	bl	370b28 <_ZN3glf11GlobalsBaseD1Ev-0xa20>
+  475e18:	ebfbeb42 	bl	370b28 <strrchr@plt>
   475e1c:	e3500000 	cmp	r0, #0	; 0x0
   475e20:	0afffe70 	beq	4757e8 <_Z9CheckVramb+0x29c>
   475e24:	e2802001 	add	r2, r0, #1	; 0x1
   475e28:	e59d1030 	ldr	r1, [sp, #48]
   475e2c:	e59d0024 	ldr	r0, [sp, #36]
-  475e30:	ebfbecf5 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  475e30:	ebfbecf5 	bl	37120c <sprintf@plt>
   475e34:	e59d0024 	ldr	r0, [sp, #36]
   475e38:	e59d1034 	ldr	r1, [sp, #52]
-  475e3c:	ebfbeb78 	bl	370c24 <_ZN3glf11GlobalsBaseD1Ev-0x924>
+  475e3c:	ebfbeb78 	bl	370c24 <fopen@plt>
   475e40:	e2504000 	subs	r4, r0, #0	; 0x0
   475e44:	0afffe67 	beq	4757e8 <_Z9CheckVramb+0x29c>
   475e48:	eafffe1c 	b	4756c0 <_Z9CheckVramb+0x174>
@@ -602,7 +602,7 @@
   475e70:	81a0c003 	movhi	ip, r3
   475e74:	8affff6f 	bhi	475c38 <_Z9CheckVramb+0x6ec>
   475e78:	eaffff6a 	b	475c28 <_Z9CheckVramb+0x6dc>
-  475e7c:	ebfbeaea 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  475e7c:	ebfbeaea 	bl	370a2c <__stack_chk_fail@plt>
   475e80:	e51f007c 	ldr	r0, [pc, #-124]	; 475e0c <_Z9CheckVramb+0x8c0>
   475e84:	e08f0000 	add	r0, pc, r0
   475e88:	eb1f0da8 	bl	c39530 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x13f4>

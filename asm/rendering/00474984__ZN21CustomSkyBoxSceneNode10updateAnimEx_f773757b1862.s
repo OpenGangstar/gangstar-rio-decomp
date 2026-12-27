@@ -63,7 +63,7 @@
   474a3c:	ecbd8b02 	vldmia	sp!, {d8}
   474a40:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   474a44:	e1a00004 	mov	r0, r4
-  474a48:	ebfbf11a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  474a48:	ebfbf11a 	bl	370eb8 <__cxa_guard_acquire@plt>
   474a4c:	e3500000 	cmp	r0, #0	; 0x0
   474a50:	0affffd5 	beq	4749ac <_ZN21CustomSkyBoxSceneNode10updateAnimEx+0x28>
   474a54:	e5953188 	ldr	r3, [r5, #392]
@@ -78,7 +78,7 @@
   474a78:	eefd7ae6 	ftosizs	s15, s13
   474a7c:	e1a00004 	mov	r0, r4
   474a80:	edc37a00 	fsts	s15, [r3]
-  474a84:	ebfbf1b9 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  474a84:	ebfbf1b9 	bl	371170 <__cxa_guard_release@plt>
   474a88:	eaffffc7 	b	4749ac <_ZN21CustomSkyBoxSceneNode10updateAnimEx+0x28>
   474a8c:	e59f0030 	ldr	r0, [pc, #48]	; 474ac4 <_ZN21CustomSkyBoxSceneNode10updateAnimEx+0x140>
   474a90:	e3a010a6 	mov	r1, #166	; 0xa6
@@ -87,7 +87,7 @@
   474a9c:	e08f0000 	add	r0, pc, r0
   474aa0:	e08f2002 	add	r2, pc, r2
   474aa4:	e08f3003 	add	r3, pc, r3
-  474aa8:	ebfbf234 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  474aa8:	ebfbf234 	bl	371380 <__assert2@plt>
   474aac:	e5953184 	ldr	r3, [r5, #388]
   474ab0:	eaffffdc 	b	474a28 <_ZN21CustomSkyBoxSceneNode10updateAnimEx+0xa4>
   474ab4:	00baaff8 	.word	0x00baaff8

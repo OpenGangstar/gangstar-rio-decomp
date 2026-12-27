@@ -126,7 +126,7 @@
   483978:	e5802004 	str	r2, [r0, #4]
   48397c:	e1a00007 	mov	r0, r7
   483980:	e5854008 	str	r4, [r5, #8]
-  483984:	ebfbb58a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  483984:	ebfbb58a 	bl	370fb4 <memcpy@plt>
   483988:	e5854008 	str	r4, [r5, #8]
   48398c:	e3a03006 	mov	r3, #6	; 0x6
   483990:	e5853000 	str	r3, [r5]
@@ -151,7 +151,7 @@
   4839dc:	e5806004 	str	r6, [r0, #4]
   4839e0:	e1a00007 	mov	r0, r7
   4839e4:	e5854008 	str	r4, [r5, #8]
-  4839e8:	ebfbb571 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4839e8:	ebfbb571 	bl	370fb4 <memcpy@plt>
   4839ec:	e5856000 	str	r6, [r5]
   4839f0:	e5854008 	str	r4, [r5, #8]
   4839f4:	e1a0000a 	mov	r0, sl
@@ -175,7 +175,7 @@
   483a3c:	e5802004 	str	r2, [r0, #4]
   483a40:	e1a00007 	mov	r0, r7
   483a44:	e5854008 	str	r4, [r5, #8]
-  483a48:	ebfbb559 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  483a48:	ebfbb559 	bl	370fb4 <memcpy@plt>
   483a4c:	e5854008 	str	r4, [r5, #8]
   483a50:	e3a02007 	mov	r2, #7	; 0x7
   483a54:	e5852000 	str	r2, [r5]
@@ -200,7 +200,7 @@
   483aa0:	e5806004 	str	r6, [r0, #4]
   483aa4:	e1a00007 	mov	r0, r7
   483aa8:	e5854008 	str	r4, [r5, #8]
-  483aac:	ebfbb540 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  483aac:	ebfbb540 	bl	370fb4 <memcpy@plt>
   483ab0:	e5856000 	str	r6, [r5]
   483ab4:	e5854008 	str	r4, [r5, #8]
   483ab8:	e1a0000a 	mov	r0, sl
@@ -242,7 +242,7 @@
   483b48:	e5809004 	str	r9, [r0, #4]
   483b4c:	e1a00005 	mov	r0, r5
   483b50:	e5848008 	str	r8, [r4, #8]
-  483b54:	ebfbb516 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  483b54:	ebfbb516 	bl	370fb4 <memcpy@plt>
   483b58:	e5849000 	str	r9, [r4]
   483b5c:	e5848008 	str	r8, [r4, #8]
   483b60:	e1a00006 	mov	r0, r6

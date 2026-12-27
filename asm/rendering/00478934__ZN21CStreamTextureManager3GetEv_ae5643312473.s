@@ -24,7 +24,7 @@
   478950:	e08f0000 	add	r0, pc, r0
   478954:	e8bd8070 	pop	{r4, r5, r6, pc}
   478958:	e1a00004 	mov	r0, r4
-  47895c:	ebfbe155 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  47895c:	ebfbe155 	bl	370eb8 <__cxa_guard_acquire@plt>
   478960:	e3500000 	cmp	r0, #0	; 0x0
   478964:	0afffff8 	beq	47894c <_ZN21CStreamTextureManager3GetEv+0x18>
   478968:	e59f5034 	ldr	r5, [pc, #52]	; 4789a4 <_ZN21CStreamTextureManager3GetEv+0x70>
@@ -32,13 +32,13 @@
   478970:	e1a00005 	mov	r0, r5
   478974:	eb0000fc 	bl	478d6c <_ZN21CStreamTextureManagerC1Ev>
   478978:	e1a00004 	mov	r0, r4
-  47897c:	ebfbe1fb 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  47897c:	ebfbe1fb 	bl	371170 <__cxa_guard_release@plt>
   478980:	e59f3020 	ldr	r3, [pc, #32]	; 4789a8 <_ZN21CStreamTextureManager3GetEv+0x74>
   478984:	e1a00005 	mov	r0, r5
   478988:	e79f1003 	ldr	r1, [pc, r3]
   47898c:	e59f3018 	ldr	r3, [pc, #24]	; 4789ac <_ZN21CStreamTextureManager3GetEv+0x78>
   478990:	e79f2003 	ldr	r2, [pc, r3]
-  478994:	ebfbe021 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  478994:	ebfbe021 	bl	370a20 <__aeabi_atexit@plt>
   478998:	eaffffeb 	b	47894c <_ZN21CStreamTextureManager3GetEv+0x18>
   47899c:	00ba7090 	.word	0x00ba7090
   4789a0:	00ba70a0 	.word	0x00ba70a0

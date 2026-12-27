@@ -157,7 +157,7 @@
   4dfff0:	e08f0000 	add	r0, pc, r0
   4dfff4:	e08f2002 	add	r2, pc, r2
   4dfff8:	e08f3003 	add	r3, pc, r3
-  4dfffc:	ebfa44df 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4dfffc:	ebfa44df 	bl	371380 <__assert2@plt>
   4e0000:	e5943024 	ldr	r3, [r4, #36]
   4e0004:	eaffff8a 	b	4dfe34 <_ZN3Car17ResetBodyPositionEv+0x74>
   4e0008:	00000000 	.word	0x00000000

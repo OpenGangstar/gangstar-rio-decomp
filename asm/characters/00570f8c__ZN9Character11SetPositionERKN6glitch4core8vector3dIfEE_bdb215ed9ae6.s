@@ -88,7 +88,7 @@
   5710a8:	e08f0000 	add	r0, pc, r0
   5710ac:	e08f2002 	add	r2, pc, r2
   5710b0:	e08f3003 	add	r3, pc, r3
-  5710b4:	ebf800b1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5710b4:	ebf800b1 	bl	371380 <__assert2@plt>
   5710b8:	e5943024 	ldr	r3, [r4, #36]
   5710bc:	eaffffd1 	b	571008 <_ZN9Character11SetPositionERKN6glitch4core8vector3dIfEE+0x7c>
   5710c0:	00000000 	.word	0x00000000

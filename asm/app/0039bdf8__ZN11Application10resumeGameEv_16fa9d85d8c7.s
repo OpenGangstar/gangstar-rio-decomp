@@ -168,7 +168,7 @@
   39c054:	eeb67b00 	fconstd	d7, #96
   39c058:	ee365b07 	faddd	d5, d6, d7
   39c05c:	ec510b15 	vmov	r0, r1, d5
-  39c060:	ebff545d 	bl	3711dc <_ZN3glf11GlobalsBaseD1Ev-0x36c>
+  39c060:	ebff545d 	bl	3711dc <floor@plt>
   39c064:	e1cd01f8 	strd	r0, [sp, #24]
   39c068:	e59f33a8 	ldr	r3, [pc, #936]	; 39c418 <_ZN11Application10resumeGameEv+0x620>
   39c06c:	e58d300c 	str	r3, [sp, #12]
@@ -202,7 +202,7 @@
   39c0dc:	eeb67b00 	fconstd	d7, #96
   39c0e0:	ee365b07 	faddd	d5, d6, d7
   39c0e4:	ec510b15 	vmov	r0, r1, d5
-  39c0e8:	ebff543b 	bl	3711dc <_ZN3glf11GlobalsBaseD1Ev-0x36c>
+  39c0e8:	ebff543b 	bl	3711dc <floor@plt>
   39c0ec:	e59f232c 	ldr	r2, [pc, #812]	; 39c420 <_ZN11Application10resumeGameEv+0x628>
   39c0f0:	e7943005 	ldr	r3, [r4, r5]
   39c0f4:	e305c1ec 	movw	ip, #20972	; 0x51ec
@@ -797,13 +797,13 @@
   39ca28:	e08f1001 	add	r1, pc, r1
   39ca2c:	e5905004 	ldr	r5, [r0, #4]
   39ca30:	e1a00005 	mov	r0, r5
-  39ca34:	ebff4fff 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39ca34:	ebff4fff 	bl	370a38 <strcmp@plt>
   39ca38:	e3500000 	cmp	r0, #0	; 0x0
   39ca3c:	0a0003fb 	beq	39da30 <_ZN11Application10resumeGameEv+0x1c38>
   39ca40:	e51f15f8 	ldr	r1, [pc, #-1528]	; 39c450 <_ZN11Application10resumeGameEv+0x658>
   39ca44:	e1a00005 	mov	r0, r5
   39ca48:	e08f1001 	add	r1, pc, r1
-  39ca4c:	ebff4ff9 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39ca4c:	ebff4ff9 	bl	370a38 <strcmp@plt>
   39ca50:	e3500000 	cmp	r0, #0	; 0x0
   39ca54:	0a0003f5 	beq	39da30 <_ZN11Application10resumeGameEv+0x1c38>
   39ca58:	e59d354c 	ldr	r3, [sp, #1356]
@@ -942,7 +942,7 @@
   39cc6c:	e59d9550 	ldr	r9, [sp, #1360]
   39cc70:	e2888008 	add	r8, r8, #8	; 0x8
   39cc74:	e1a00009 	mov	r0, r9
-  39cc78:	ebff4e39 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39cc78:	ebff4e39 	bl	370564 <strlen@plt>
   39cc7c:	e1a01009 	mov	r1, r9
   39cc80:	e1a02000 	mov	r2, r0
   39cc84:	e1a00008 	mov	r0, r8
@@ -1015,7 +1015,7 @@
   39cd90:	eafffcb4 	b	39c068 <_ZN11Application10resumeGameEv+0x270>
   39cd94:	e51f0924 	ldr	r0, [pc, #-2340]	; 39c478 <_ZN11Application10resumeGameEv+0x680>
   39cd98:	e08f0000 	add	r0, pc, r0
-  39cd9c:	ebff4e89 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39cd9c:	ebff4e89 	bl	3707c8 <puts@plt>
   39cda0:	e3073b16 	movw	r3, #31510	; 0x7b16
   39cda4:	e3403001 	movt	r3, #1	; 0x1
   39cda8:	e7c57003 	strb	r7, [r5, r3]
@@ -1039,7 +1039,7 @@
   39cdf0:	eeb67b00 	fconstd	d7, #96
   39cdf4:	ee365b07 	faddd	d5, d6, d7
   39cdf8:	ec510b15 	vmov	r0, r1, d5
-  39cdfc:	ebff50f6 	bl	3711dc <_ZN3glf11GlobalsBaseD1Ev-0x36c>
+  39cdfc:	ebff50f6 	bl	3711dc <floor@plt>
   39ce00:	e59f23c0 	ldr	r2, [pc, #960]	; 39d1c8 <_ZN11Application10resumeGameEv+0x13d0>
   39ce04:	e7943005 	ldr	r3, [r4, r5]
   39ce08:	e302c3d5 	movw	ip, #9173	; 0x23d5
@@ -1643,13 +1643,13 @@
   39d760:	e08f1001 	add	r1, pc, r1
   39d764:	e5908004 	ldr	r8, [r0, #4]
   39d768:	e1a00008 	mov	r0, r8
-  39d76c:	ebff4cb1 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39d76c:	ebff4cb1 	bl	370a38 <strcmp@plt>
   39d770:	e1500005 	cmp	r0, r5
   39d774:	0a0000df 	beq	39daf8 <_ZN11Application10resumeGameEv+0x1d00>
   39d778:	e51f1588 	ldr	r1, [pc, #-1416]	; 39d1f8 <_ZN11Application10resumeGameEv+0x1400>
   39d77c:	e1a00008 	mov	r0, r8
   39d780:	e08f1001 	add	r1, pc, r1
-  39d784:	ebff4cab 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  39d784:	ebff4cab 	bl	370a38 <strcmp@plt>
   39d788:	e1500005 	cmp	r0, r5
   39d78c:	0a0000d9 	beq	39daf8 <_ZN11Application10resumeGameEv+0x1d00>
   39d790:	e59d3548 	ldr	r3, [sp, #1352]
@@ -1788,7 +1788,7 @@
   39d9a4:	e59d8540 	ldr	r8, [sp, #1344]
   39d9a8:	e2855008 	add	r5, r5, #8	; 0x8
   39d9ac:	e1a00008 	mov	r0, r8
-  39d9b0:	ebff4aeb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  39d9b0:	ebff4aeb 	bl	370564 <strlen@plt>
   39d9b4:	e1a01008 	mov	r1, r8
   39d9b8:	e1a02000 	mov	r2, r0
   39d9bc:	e1a00005 	mov	r0, r5
@@ -1865,7 +1865,7 @@
   39dad8:	eafffc84 	b	39ccf0 <_ZN11Application10resumeGameEv+0xef8>
   39dadc:	e51f08c8 	ldr	r0, [pc, #-2248]	; 39d21c <_ZN11Application10resumeGameEv+0x1424>
   39dae0:	e08f0000 	add	r0, pc, r0
-  39dae4:	ebff4b37 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  39dae4:	ebff4b37 	bl	3707c8 <puts@plt>
   39dae8:	e1a00005 	mov	r0, r5
   39daec:	e1a01006 	mov	r1, r6
   39daf0:	ebff5f51 	bl	37583c <_ZN3glf3App14ConnectDisplayEi>

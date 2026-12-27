@@ -41,7 +41,7 @@
   4c77f4:	e3560000 	cmp	r6, #0	; 0x0
   4c77f8:	0a00015b 	beq	4c7d6c <_ZN8Teleport15PairUpTeleportsEv+0x5d8>
   4c77fc:	e1a00006 	mov	r0, r6
-  4c7800:	ebfaa357 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4c7800:	ebfaa357 	bl	370564 <strlen@plt>
   4c7804:	e0860000 	add	r0, r6, r0
   4c7808:	e1560000 	cmp	r6, r0
   4c780c:	0a000150 	beq	4c7d54 <_ZN8Teleport15PairUpTeleportsEv+0x5c0>
@@ -75,7 +75,7 @@
   4c787c:	e1a01006 	mov	r1, r6
   4c7880:	e59d0008 	ldr	r0, [sp, #8]
   4c7884:	e1a02004 	mov	r2, r4
-  4c7888:	ebfaa5c9 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c7888:	ebfaa5c9 	bl	370fb4 <memcpy@plt>
   4c788c:	e59d3010 	ldr	r3, [sp, #16]
   4c7890:	e5854000 	str	r4, [r5]
   4c7894:	e79b2003 	ldr	r2, [fp, r3]
@@ -106,7 +106,7 @@
   4c78f8:	e1a00006 	mov	r0, r6
   4c78fc:	e59d1024 	ldr	r1, [sp, #36]
   4c7900:	e3a02004 	mov	r2, #4	; 0x4
-  4c7904:	ebfaa502 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c7904:	ebfaa502 	bl	370d14 <memcmp@plt>
   4c7908:	e3500000 	cmp	r0, #0	; 0x0
   4c790c:	1afffff2 	bne	4c78dc <_ZN8Teleport15PairUpTeleportsEv+0x148>
   4c7910:	e58d8018 	str	r8, [sp, #24]
@@ -122,7 +122,7 @@
   4c7938:	e3560000 	cmp	r6, #0	; 0x0
   4c793c:	0a0000dc 	beq	4c7cb4 <_ZN8Teleport15PairUpTeleportsEv+0x520>
   4c7940:	e1a00006 	mov	r0, r6
-  4c7944:	ebfaa306 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  4c7944:	ebfaa306 	bl	370564 <strlen@plt>
   4c7948:	e0860000 	add	r0, r6, r0
   4c794c:	e1560000 	cmp	r6, r0
   4c7950:	0a0000d3 	beq	4c7ca4 <_ZN8Teleport15PairUpTeleportsEv+0x510>
@@ -154,7 +154,7 @@
   4c79b8:	e1a01006 	mov	r1, r6
   4c79bc:	e1a00007 	mov	r0, r7
   4c79c0:	e1a02004 	mov	r2, r4
-  4c79c4:	ebfaa57a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c79c4:	ebfaa57a 	bl	370fb4 <memcpy@plt>
   4c79c8:	e3a03000 	mov	r3, #0	; 0x0
   4c79cc:	e5854000 	str	r4, [r5]
   4c79d0:	e5853008 	str	r3, [r5, #8]
@@ -178,7 +178,7 @@
   4c7a18:	e1a00005 	mov	r0, r5
   4c7a1c:	e59d1014 	ldr	r1, [sp, #20]
   4c7a20:	e3a02003 	mov	r2, #3	; 0x3
-  4c7a24:	ebfaa4ba 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c7a24:	ebfaa4ba 	bl	370d14 <memcmp@plt>
   4c7a28:	e3500000 	cmp	r0, #0	; 0x0
   4c7a2c:	1afffff2 	bne	4c79fc <_ZN8Teleport15PairUpTeleportsEv+0x268>
   4c7a30:	e59d3018 	ldr	r3, [sp, #24]
@@ -226,7 +226,7 @@
   4c7ad8:	e1a00005 	mov	r0, r5
   4c7adc:	e59d1008 	ldr	r1, [sp, #8]
   4c7ae0:	e1a02004 	mov	r2, r4
-  4c7ae4:	ebfaa532 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c7ae4:	ebfaa532 	bl	370fb4 <memcpy@plt>
   4c7ae8:	e5884000 	str	r4, [r8]
   4c7aec:	e3a02000 	mov	r2, #0	; 0x0
   4c7af0:	e5882008 	str	r2, [r8, #8]
@@ -268,7 +268,7 @@
   4c7b80:	e1a01007 	mov	r1, r7
   4c7b84:	e1a00004 	mov	r0, r4
   4c7b88:	e1a02006 	mov	r2, r6
-  4c7b8c:	ebfaa508 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4c7b8c:	ebfaa508 	bl	370fb4 <memcpy@plt>
   4c7b90:	e3a01000 	mov	r1, #0	; 0x0
   4c7b94:	e5886000 	str	r6, [r8]
   4c7b98:	e5881008 	str	r1, [r8, #8]
@@ -282,7 +282,7 @@
   4c7bb8:	e1570006 	cmp	r7, r6
   4c7bbc:	31a02007 	movcc	r2, r7
   4c7bc0:	21a02006 	movcs	r2, r6
-  4c7bc4:	ebfaa452 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  4c7bc4:	ebfaa452 	bl	370d14 <memcmp@plt>
   4c7bc8:	e3500000 	cmp	r0, #0	; 0x0
   4c7bcc:	1a000009 	bne	4c7bf8 <_ZN8Teleport15PairUpTeleportsEv+0x464>
   4c7bd0:	e1560007 	cmp	r6, r7

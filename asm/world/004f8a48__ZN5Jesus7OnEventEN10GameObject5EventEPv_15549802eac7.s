@@ -90,7 +90,7 @@
   4f8b6c:	e08f0000 	add	r0, pc, r0
   4f8b70:	e08f2002 	add	r2, pc, r2
   4f8b74:	e08f3003 	add	r3, pc, r3
-  4f8b78:	ebf9e200 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f8b78:	ebf9e200 	bl	371380 <__assert2@plt>
   4f8b7c:	eaffffdc 	b	4f8af4 <_ZN5Jesus7OnEventEN10GameObject5EventEPv+0xac>
   4f8b80:	0084b25c 	.word	0x0084b25c
   4f8b84:	009912d4 	.word	0x009912d4

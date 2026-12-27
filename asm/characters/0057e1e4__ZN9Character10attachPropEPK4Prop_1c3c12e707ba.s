@@ -52,7 +52,7 @@
   57e270:	e3a01000 	mov	r1, #0	; 0x0
   57e274:	e1a00008 	mov	r0, r8
   57e278:	e3a02040 	mov	r2, #64	; 0x40
-  57e27c:	ebf7ca3b 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  57e27c:	ebf7ca3b 	bl	370b70 <memset@plt>
   57e280:	eef77a00 	fconsts	s15, #112
   57e284:	e59d0048 	ldr	r0, [sp, #72]
   57e288:	e3a03001 	mov	r3, #1	; 0x1
@@ -111,7 +111,7 @@
   57e35c:	e08f0000 	add	r0, pc, r0
   57e360:	e08f2002 	add	r2, pc, r2
   57e364:	e08f3003 	add	r3, pc, r3
-  57e368:	ebf7cc04 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  57e368:	ebf7cc04 	bl	371380 <__assert2@plt>
   57e36c:	e5951000 	ldr	r1, [r5]
   57e370:	eaffffb4 	b	57e248 <_ZN9Character10attachPropEPK4Prop+0x64>
   57e374:	eb000010 	bl	57e3bc <_ZN9Character10detachPropEv>
@@ -123,7 +123,7 @@
   57e38c:	e08f0000 	add	r0, pc, r0
   57e390:	e08f2002 	add	r2, pc, r2
   57e394:	e08f3003 	add	r3, pc, r3
-  57e398:	ebf7cbf8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  57e398:	ebf7cbf8 	bl	371380 <__assert2@plt>
   57e39c:	e59d0048 	ldr	r0, [sp, #72]
   57e3a0:	eaffffc0 	b	57e2a8 <_ZN9Character10attachPropEPK4Prop+0xc4>
   57e3a4:	007aba38 	.word	0x007aba38

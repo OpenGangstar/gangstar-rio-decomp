@@ -239,7 +239,7 @@
   5c2894:	1a000001 	bne	5c28a0 <_ZN16InGameMenuLayoutC1Ev+0x384>
   5c2898:	e28ddf7b 	add	sp, sp, #492	; 0x1ec
   5c289c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5c28a0:	ebf6b861 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c28a0:	ebf6b861 	bl	370a2c <__stack_chk_fail@plt>
   5c28a4:	008c2f78 	.word	0x008c2f78
   5c28a8:	00004038 	.word	0x00004038
   5c28ac:	0078f25c 	.word	0x0078f25c

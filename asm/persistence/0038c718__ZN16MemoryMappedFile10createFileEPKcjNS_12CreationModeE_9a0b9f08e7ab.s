@@ -46,6 +46,6 @@
   38c78c:	e1a00006 	mov	r0, r6
   38c790:	eb160021 	bl	90c81c <_ZN3glf2fs13DoesFileExistEPKc>
   38c794:	eafffff4 	b	38c76c <_ZN16MemoryMappedFile10createFileEPKcjNS_12CreationModeE+0x54>
-  38c798:	ebff90a3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  38c798:	ebff90a3 	bl	370a2c <__stack_chk_fail@plt>
   38c79c:	00af8d7c 	.word	0x00af8d7c
   38c7a0:	00004038 	.word	0x00004038

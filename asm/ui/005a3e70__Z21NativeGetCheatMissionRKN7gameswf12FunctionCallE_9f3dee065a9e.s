@@ -73,7 +73,7 @@
   5a3f50:	e1a02008 	mov	r2, r8
   5a3f54:	e59d0004 	ldr	r0, [sp, #4]
   5a3f58:	e08f1001 	add	r1, pc, r1
-  5a3f5c:	ebf734aa 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a3f5c:	ebf734aa 	bl	37120c <sprintf@plt>
   5a3f60:	e59d200c 	ldr	r2, [sp, #12]
   5a3f64:	e592600c 	ldr	r6, [r2, #12]
   5a3f68:	e5964068 	ldr	r4, [r6, #104]
@@ -316,7 +316,7 @@
   5a431c:	e5cd309c 	strb	r3, [sp, #156]
   5a4320:	e3a03000 	mov	r3, #0	; 0x0
   5a4324:	e5cd309d 	strb	r3, [sp, #157]
-  5a4328:	ebf7308d 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a4328:	ebf7308d 	bl	370564 <strlen@plt>
   5a432c:	e1a07000 	mov	r7, r0
   5a4330:	e1a00004 	mov	r0, r4
   5a4334:	e1a01007 	mov	r1, r7
@@ -378,7 +378,7 @@
   5a4414:	e08f1001 	add	r1, pc, r1
   5a4418:	e5903018 	ldr	r3, [r0, #24]
   5a441c:	e1a00009 	mov	r0, r9
-  5a4420:	ebf73379 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a4420:	ebf73379 	bl	37120c <sprintf@plt>
   5a4424:	e59a301c 	ldr	r3, [sl, #28]
   5a4428:	e3530001 	cmp	r3, #1	; 0x1
   5a442c:	1affff4c 	bne	5a4164 <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x2f4>
@@ -390,7 +390,7 @@
   5a4444:	e08f100c 	add	r1, pc, ip
   5a4448:	e5903018 	ldr	r3, [r0, #24]
   5a444c:	e1a00009 	mov	r0, r9
-  5a4450:	ebf7336d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a4450:	ebf7336d 	bl	37120c <sprintf@plt>
   5a4454:	e59a301c 	ldr	r3, [sl, #28]
   5a4458:	e3530002 	cmp	r3, #2	; 0x2
   5a445c:	1affff42 	bne	5a416c <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x2fc>
@@ -400,7 +400,7 @@
   5a446c:	e59d1028 	ldr	r1, [sp, #40]
   5a4470:	e5902018 	ldr	r2, [r0, #24]
   5a4474:	e1a00009 	mov	r0, r9
-  5a4478:	ebf73363 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a4478:	ebf73363 	bl	37120c <sprintf@plt>
   5a447c:	e59a301c 	ldr	r3, [sl, #28]
   5a4480:	e3530004 	cmp	r3, #4	; 0x4
   5a4484:	1affff3a 	bne	5a4174 <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x304>
@@ -409,7 +409,7 @@
   5a4490:	eb009bfc 	bl	5cb488 <_ZNK7Mission7missionEi>
   5a4494:	e5901020 	ldr	r1, [r0, #32]
   5a4498:	e1a00009 	mov	r0, r9
-  5a449c:	ebf731e9 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5a449c:	ebf731e9 	bl	370c48 <strcpy@plt>
   5a44a0:	eaffff33 	b	5a4174 <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x304>
   5a44a4:	e59d00e4 	ldr	r0, [sp, #228]
   5a44a8:	e59d10e0 	ldr	r1, [sp, #224]
@@ -430,7 +430,7 @@
   5a44e4:	e08f1001 	add	r1, pc, r1
   5a44e8:	e5903018 	ldr	r3, [r0, #24]
   5a44ec:	e1a00009 	mov	r0, r9
-  5a44f0:	ebf73345 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a44f0:	ebf73345 	bl	37120c <sprintf@plt>
   5a44f4:	e59a301c 	ldr	r3, [sl, #28]
   5a44f8:	eaffff15 	b	5a4154 <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x2e4>
   5a44fc:	e59d00bc 	ldr	r0, [sp, #188]
@@ -441,7 +441,7 @@
   5a4510:	e59d10cc 	ldr	r1, [sp, #204]
   5a4514:	eb0f89aa 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5a4518:	eaffff3d 	b	5a4214 <_Z21NativeGetCheatMissionRKN7gameswf12FunctionCallE+0x3a4>
-  5a451c:	ebf73142 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a451c:	ebf73142 	bl	370a2c <__stack_chk_fail@plt>
   5a4520:	00004038 	.word	0x00004038
   5a4524:	008e161c 	.word	0x008e161c
   5a4528:	007abf10 	.word	0x007abf10

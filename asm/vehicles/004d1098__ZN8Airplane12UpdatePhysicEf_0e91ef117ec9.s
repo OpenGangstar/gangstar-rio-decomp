@@ -153,7 +153,7 @@
   4d12b8:	e1a00008 	mov	r0, r8
   4d12bc:	e3a010a6 	mov	r1, #166	; 0xa6
   4d12c0:	e1a0200a 	mov	r2, sl
-  4d12c4:	ebfa802d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d12c4:	ebfa802d 	bl	371380 <__assert2@plt>
   4d12c8:	e5943024 	ldr	r3, [r4, #36]
   4d12cc:	eaffffcc 	b	4d1204 <_ZN8Airplane12UpdatePhysicEf+0x16c>
   4d12d0:	3c23d70a 	.word	0x3c23d70a
@@ -200,10 +200,10 @@
   4d1374:	0a0004d1 	beq	4d26c0 <_ZN8Airplane12UpdatePhysicEf+0x1628>
   4d1378:	e5945198 	ldr	r5, [r4, #408]
   4d137c:	e1a00005 	mov	r0, r5
-  4d1380:	ebfa7ec3 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4d1380:	ebfa7ec3 	bl	370e94 <cosf@plt>
   4d1384:	ee080a10 	fmsr	s16, r0
   4d1388:	e1a00005 	mov	r0, r5
-  4d138c:	ebfa7fad 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4d138c:	ebfa7fad 	bl	371248 <sinf@plt>
   4d1390:	e5943184 	ldr	r3, [r4, #388]
   4d1394:	edd37a08 	flds	s15, [r3, #32]
   4d1398:	ed935a07 	flds	s10, [r3, #28]
@@ -1664,7 +1664,7 @@
   4d2a54:	eef1fa10 	fmstat
   4d2a58:	0afffb6b 	beq	4d180c <_ZN8Airplane12UpdatePhysicEf+0x774>
   4d2a5c:	ee170a90 	fmrs	r0, s15
-  4d2a60:	ebfa7770 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4d2a60:	ebfa7770 	bl	370828 <sqrtf@plt>
   4d2a64:	eafffb68 	b	4d180c <_ZN8Airplane12UpdatePhysicEf+0x774>
   4d2a68:	e5943000 	ldr	r3, [r4]
   4d2a6c:	e28d007c 	add	r0, sp, #124	; 0x7c
@@ -2106,7 +2106,7 @@
   4d313c:	e3a0220a 	mov	r2, #-1610612736	; 0xa0000000
   4d3140:	e3433ff9 	movt	r3, #16377	; 0x3ff9
   4d3144:	ec510b16 	vmov	r0, r1, d6
-  4d3148:	ebfa77e4 	bl	3710e0 <_ZN3glf11GlobalsBaseD1Ev-0x468>
+  4d3148:	ebfa77e4 	bl	3710e0 <pow@plt>
   4d314c:	ec410b17 	vmov	d7, r0, r1
   4d3150:	eeb75bc7 	fcvtsd	s10, d7
   4d3154:	eafffa74 	b	4d1b2c <_ZN8Airplane12UpdatePhysicEf+0xa94>

@@ -73,7 +73,7 @@
   44f560:	1affffea 	bne	44f510 <_ZN8Behavior14resolveScriptsEv+0x90>
   44f564:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   44f568:	e1a00004 	mov	r0, r4
-  44f56c:	ebfc8651 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  44f56c:	ebfc8651 	bl	370eb8 <__cxa_guard_acquire@plt>
   44f570:	e3500000 	cmp	r0, #0	; 0x0
   44f574:	0affffca 	beq	44f4a4 <_ZN8Behavior14resolveScriptsEv+0x24>
   44f578:	e59f3034 	ldr	r3, [pc, #52]	; 44f5b4 <_ZN8Behavior14resolveScriptsEv+0x134>
@@ -81,13 +81,13 @@
   44f580:	e1a00005 	mov	r0, r5
   44f584:	eb040715 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   44f588:	e1a00004 	mov	r0, r4
-  44f58c:	ebfc86f7 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  44f58c:	ebfc86f7 	bl	371170 <__cxa_guard_release@plt>
   44f590:	e59f3020 	ldr	r3, [pc, #32]	; 44f5b8 <_ZN8Behavior14resolveScriptsEv+0x138>
   44f594:	e1a00005 	mov	r0, r5
   44f598:	e7971003 	ldr	r1, [r7, r3]
   44f59c:	e59f3018 	ldr	r3, [pc, #24]	; 44f5bc <_ZN8Behavior14resolveScriptsEv+0x13c>
   44f5a0:	e7972003 	ldr	r2, [r7, r3]
-  44f5a4:	ebfc851d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  44f5a4:	ebfc851d 	bl	370a20 <__aeabi_atexit@plt>
   44f5a8:	eaffffbd 	b	44f4a4 <_ZN8Behavior14resolveScriptsEv+0x24>
   44f5ac:	00a36014 	.word	0x00a36014
   44f5b0:	00001684 	.word	0x00001684

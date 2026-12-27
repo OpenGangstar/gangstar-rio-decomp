@@ -74,7 +74,7 @@
   5ad680:	ecbd8b02 	vldmia	sp!, {d8}
   5ad684:	e8bd8030 	pop	{r4, r5, pc}
   5ad688:	e1a00004 	mov	r0, r4
-  5ad68c:	ebf70e09 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5ad68c:	ebf70e09 	bl	370eb8 <__cxa_guard_acquire@plt>
   5ad690:	e3500000 	cmp	r0, #0	; 0x0
   5ad694:	0affffd7 	beq	5ad5f8 <_Z27NativeSetControlSensitivityRKN7gameswf12FunctionCallE+0x5c>
   5ad698:	e59f5040 	ldr	r5, [pc, #64]	; 5ad6e0 <_Z27NativeSetControlSensitivityRKN7gameswf12FunctionCallE+0x144>
@@ -82,13 +82,13 @@
   5ad6a0:	e1a00005 	mov	r0, r5
   5ad6a4:	ebfdcad9 	bl	520210 <_ZN3vox13EmitterHandleC1Ev>
   5ad6a8:	e1a00004 	mov	r0, r4
-  5ad6ac:	ebf70eaf 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5ad6ac:	ebf70eaf 	bl	371170 <__cxa_guard_release@plt>
   5ad6b0:	e59f302c 	ldr	r3, [pc, #44]	; 5ad6e4 <_Z27NativeSetControlSensitivityRKN7gameswf12FunctionCallE+0x148>
   5ad6b4:	e1a00005 	mov	r0, r5
   5ad6b8:	e79f1003 	ldr	r1, [pc, r3]
   5ad6bc:	e59f3024 	ldr	r3, [pc, #36]	; 5ad6e8 <_Z27NativeSetControlSensitivityRKN7gameswf12FunctionCallE+0x14c>
   5ad6c0:	e79f2003 	ldr	r2, [pc, r3]
-  5ad6c4:	ebf70cd5 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5ad6c4:	ebf70cd5 	bl	370a20 <__aeabi_atexit@plt>
   5ad6c8:	eaffffca 	b	5ad5f8 <_Z27NativeSetControlSensitivityRKN7gameswf12FunctionCallE+0x5c>
   5ad6cc:	3dcccccd 	.word	0x3dcccccd
   5ad6d0:	00a83018 	.word	0x00a83018

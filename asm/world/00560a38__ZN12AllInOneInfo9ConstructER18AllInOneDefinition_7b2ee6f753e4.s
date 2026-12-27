@@ -801,7 +801,7 @@
   561678:	e3a010a6 	mov	r1, #166	; 0xa6
   56167c:	e28d0034 	add	r0, sp, #52	; 0x34
   561680:	e890000d 	ldm	r0, {r0, r2, r3}
-  561684:	ebf83f3d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  561684:	ebf83f3d 	bl	371380 <__assert2@plt>
   561688:	e59de010 	ldr	lr, [sp, #16]
   56168c:	e5162004 	ldr	r2, [r6, #-4]
   561690:	e59e100c 	ldr	r1, [lr, #12]
@@ -843,7 +843,7 @@
   561720:	e08f0000 	add	r0, pc, r0
   561724:	e08f2002 	add	r2, pc, r2
   561728:	e08f3003 	add	r3, pc, r3
-  56172c:	ebf83f13 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56172c:	ebf83f13 	bl	371380 <__assert2@plt>
   561730:	e59d2010 	ldr	r2, [sp, #16]
   561734:	e592400c 	ldr	r4, [r2, #12]
   561738:	eafffcf6 	b	560b18 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xe0>
@@ -954,7 +954,7 @@
   5618dc:	eb093f1e 	bl	7b155c <_ZN6glitch7collada16CColladaDatabaseD1Ev>
   5618e0:	eafffc5d 	b	560a5c <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0x24>
   5618e4:	e1a00006 	mov	r0, r6
-  5618e8:	ebf83d72 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5618e8:	ebf83d72 	bl	370eb8 <__cxa_guard_acquire@plt>
   5618ec:	e3500000 	cmp	r0, #0	; 0x0
   5618f0:	0affffdb 	beq	561864 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xe2c>
   5618f4:	e59f5084 	ldr	r5, [pc, #132]	; 561980 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xf48>
@@ -963,13 +963,13 @@
   561900:	e1a00008 	mov	r0, r8
   561904:	ebfc2bba 	bl	46c7f4 <_ZN13CLightFactoryC1Eb>
   561908:	e1a00006 	mov	r0, r6
-  56190c:	ebf83e17 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  56190c:	ebf83e17 	bl	371170 <__cxa_guard_release@plt>
   561910:	e59f306c 	ldr	r3, [pc, #108]	; 561984 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xf4c>
   561914:	e1a00008 	mov	r0, r8
   561918:	e7941003 	ldr	r1, [r4, r3]
   56191c:	e59f3064 	ldr	r3, [pc, #100]	; 561988 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xf50>
   561920:	e7942003 	ldr	r2, [r4, r3]
-  561924:	ebf83c3d 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  561924:	ebf83c3d 	bl	370a20 <__aeabi_atexit@plt>
   561928:	eaffffce 	b	561868 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0xe30>
   56192c:	00924a58 	.word	0x00924a58
   561930:	007d732c 	.word	0x007d732c
@@ -1037,7 +1037,7 @@
   561a28:	e08f0000 	add	r0, pc, r0
   561a2c:	e08f2002 	add	r2, pc, r2
   561a30:	e08f3003 	add	r3, pc, r3
-  561a34:	ebf83e51 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  561a34:	ebf83e51 	bl	371380 <__assert2@plt>
   561a38:	e59d2010 	ldr	r2, [sp, #16]
   561a3c:	e592100c 	ldr	r1, [r2, #12]
   561a40:	eafffde7 	b	5611e4 <_ZN12AllInOneInfo9ConstructER18AllInOneDefinition+0x7ac>

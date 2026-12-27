@@ -25,17 +25,17 @@
   5b9280:	e7943006 	ldr	r3, [r4, r6]
   5b9284:	e5933000 	ldr	r3, [r3]
   5b9288:	e58d3104 	str	r3, [sp, #260]
-  5b928c:	ebf6de6d 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5b928c:	ebf6de6d 	bl	370c48 <strcpy@plt>
   5b9290:	e59f1094 	ldr	r1, [pc, #148]	; 5b932c <_ZN15MyHostInterface7getFileEPKcS1_+0xcc>
   5b9294:	e1a00005 	mov	r0, r5
   5b9298:	e08f1001 	add	r1, pc, r1
-  5b929c:	ebf6e016 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5b929c:	ebf6e016 	bl	3712fc <strstr@plt>
   5b92a0:	e3500000 	cmp	r0, #0	; 0x0
   5b92a4:	0a000003 	beq	5b92b8 <_ZN15MyHostInterface7getFileEPKcS1_+0x58>
   5b92a8:	e59f1080 	ldr	r1, [pc, #128]	; 5b9330 <_ZN15MyHostInterface7getFileEPKcS1_+0xd0>
   5b92ac:	e3a02005 	mov	r2, #5	; 0x5
   5b92b0:	e08f1001 	add	r1, pc, r1
-  5b92b4:	ebf6df3e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5b92b4:	ebf6df3e 	bl	370fb4 <memcpy@plt>
   5b92b8:	e59f1074 	ldr	r1, [pc, #116]	; 5b9334 <_ZN15MyHostInterface7getFileEPKcS1_+0xd4>
   5b92bc:	e3002163 	movw	r2, #355	; 0x163
   5b92c0:	e3a03001 	mov	r3, #1	; 0x1
@@ -62,7 +62,7 @@
   5b9314:	1a000001 	bne	5b9320 <_ZN15MyHostInterface7getFileEPKcS1_+0xc0>
   5b9318:	e28ddf42 	add	sp, sp, #264	; 0x108
   5b931c:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  5b9320:	ebf6ddc1 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5b9320:	ebf6ddc1 	bl	370a2c <__stack_chk_fail@plt>
   5b9324:	008cc234 	.word	0x008cc234
   5b9328:	00004038 	.word	0x00004038
   5b932c:	007985dc 	.word	0x007985dc

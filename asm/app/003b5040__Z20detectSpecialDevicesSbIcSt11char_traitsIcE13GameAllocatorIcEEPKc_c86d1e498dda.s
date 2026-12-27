@@ -27,7 +27,7 @@
   3b5068:	e59f10f4 	ldr	r1, [pc, #244]	; 3b5164 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x124>
   3b506c:	e1a00006 	mov	r0, r6
   3b5070:	e08f1001 	add	r1, pc, r1
-  3b5074:	ebfeee6f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b5074:	ebfeee6f 	bl	370a38 <strcmp@plt>
   3b5078:	e3500000 	cmp	r0, #0	; 0x0
   3b507c:	1a000004 	bne	3b5094 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x54>
   3b5080:	e59f30e0 	ldr	r3, [pc, #224]	; 3b5168 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x128>
@@ -44,7 +44,7 @@
   3b50ac:	e59f10bc 	ldr	r1, [pc, #188]	; 3b5170 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x130>
   3b50b0:	e1a00006 	mov	r0, r6
   3b50b4:	e08f1001 	add	r1, pc, r1
-  3b50b8:	ebfeee5e 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b50b8:	ebfeee5e 	bl	370a38 <strcmp@plt>
   3b50bc:	e3500000 	cmp	r0, #0	; 0x0
   3b50c0:	1a000004 	bne	3b50d8 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x98>
   3b50c4:	e59f30a8 	ldr	r3, [pc, #168]	; 3b5174 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x134>
@@ -67,7 +67,7 @@
   3b5108:	e59f1070 	ldr	r1, [pc, #112]	; 3b5180 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x140>
   3b510c:	e1a00006 	mov	r0, r6
   3b5110:	e08f1001 	add	r1, pc, r1
-  3b5114:	ebfeee47 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b5114:	ebfeee47 	bl	370a38 <strcmp@plt>
   3b5118:	e3500000 	cmp	r0, #0	; 0x0
   3b511c:	059f3060 	ldreq	r3, [pc, #96]	; 3b5184 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x144>
   3b5120:	03a02001 	moveq	r2, #1	; 0x1
@@ -77,7 +77,7 @@
   3b5130:	e59f1050 	ldr	r1, [pc, #80]	; 3b5188 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x148>
   3b5134:	e1a00006 	mov	r0, r6
   3b5138:	e08f1001 	add	r1, pc, r1
-  3b513c:	ebfeee3d 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b513c:	ebfeee3d 	bl	370a38 <strcmp@plt>
   3b5140:	e3500000 	cmp	r0, #0	; 0x0
   3b5144:	1affffe9 	bne	3b50f0 <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0xb0>
   3b5148:	e59f303c 	ldr	r3, [pc, #60]	; 3b518c <_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc+0x14c>

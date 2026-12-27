@@ -122,7 +122,7 @@
   4c1d48:	0a00000d 	beq	4c1d84 <_ZN10SpawnPoint14GetCopMetatypeERK14SpawnPointInfoi+0x1e0>
   4c1d4c:	e1a06007 	mov	r6, r7
   4c1d50:	e0607007 	rsb	r7, r0, r7
-  4c1d54:	ebfabde3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c1d54:	ebfabde3 	bl	3714e8 <lrand48@plt>
   4c1d58:	e1a01147 	asr	r1, r7, #2
   4c1d5c:	e2811001 	add	r1, r1, #1	; 0x1
   4c1d60:	e2877004 	add	r7, r7, #4	; 0x4

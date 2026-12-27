@@ -63,7 +63,7 @@
   546f54:	e593f2a4 	ldr	pc, [r3, #676]
   546f58:	e1a01000 	mov	r1, r0
   546f5c:	e1a00005 	mov	r0, r5
-  546f60:	ebf8a738 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  546f60:	ebf8a738 	bl	370c48 <strcpy@plt>
   546f64:	e28dd00c 	add	sp, sp, #12	; 0xc
   546f68:	e8bd8030 	pop	{r4, r5, pc}
   546f6c:	009402f8 	.word	0x009402f8

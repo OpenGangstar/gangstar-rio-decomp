@@ -290,7 +290,7 @@
   3aa210:	e1a0e00f 	mov	lr, pc
   3aa214:	e593f038 	ldr	pc, [r3, #56]
   3aa218:	e08f1008 	add	r1, pc, r8
-  3aa21c:	ebff1c36 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3aa21c:	ebff1c36 	bl	3712fc <strstr@plt>
   3aa220:	e3500000 	cmp	r0, #0	; 0x0
   3aa224:	1affffe3 	bne	3aa1b8 <_ZN9GS3DStuff4loadEiRi+0x3ec>
   3aa228:	e59d0044 	ldr	r0, [sp, #68]
@@ -800,7 +800,7 @@
   3aaa08:	e5c53000 	strb	r3, [r5]
   3aaa0c:	eaffff54 	b	3aa764 <_ZN9GS3DStuff4loadEiRi+0x998>
   3aaa10:	e1a00005 	mov	r0, r5
-  3aaa14:	ebff1927 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3aaa14:	ebff1927 	bl	370eb8 <__cxa_guard_acquire@plt>
   3aaa18:	e3500000 	cmp	r0, #0	; 0x0
   3aaa1c:	0afffdad 	beq	3aa0d8 <_ZN9GS3DStuff4loadEiRi+0x30c>
   3aaa20:	e59f71b8 	ldr	r7, [pc, #440]	; 3aabe0 <_ZN9GS3DStuff4loadEiRi+0xe14>
@@ -813,13 +813,13 @@
   3aaa3c:	e7943003 	ldr	r3, [r4, r3]
   3aaa40:	e2833008 	add	r3, r3, #8	; 0x8
   3aaa44:	e5863000 	str	r3, [r6]
-  3aaa48:	ebff19c8 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3aaa48:	ebff19c8 	bl	371170 <__cxa_guard_release@plt>
   3aaa4c:	e59f325c 	ldr	r3, [pc, #604]	; 3aacb0 <_ZN9GS3DStuff4loadEiRi+0xee4>
   3aaa50:	e1a00006 	mov	r0, r6
   3aaa54:	e7941003 	ldr	r1, [r4, r3]
   3aaa58:	e59f3254 	ldr	r3, [pc, #596]	; 3aacb4 <_ZN9GS3DStuff4loadEiRi+0xee8>
   3aaa5c:	e7942003 	ldr	r2, [r4, r3]
-  3aaa60:	ebff17ee 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  3aaa60:	ebff17ee 	bl	370a20 <__aeabi_atexit@plt>
   3aaa64:	eafffd9c 	b	3aa0dc <_ZN9GS3DStuff4loadEiRi+0x310>
   3aaa68:	e59f3164 	ldr	r3, [pc, #356]	; 3aabd4 <_ZN9GS3DStuff4loadEiRi+0xe08>
   3aaa6c:	e58d3020 	str	r3, [sp, #32]
@@ -840,7 +840,7 @@
   3aaaa8:	e1a02009 	mov	r2, r9
   3aaaac:	e1a0000a 	mov	r0, sl
   3aaab0:	e3a010a6 	mov	r1, #166	; 0xa6
-  3aaab4:	ebff1a31 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3aaab4:	ebff1a31 	bl	371380 <__assert2@plt>
   3aaab8:	e7963105 	ldr	r3, [r6, r5, lsl #2]
   3aaabc:	eafffdd0 	b	3aa204 <_ZN9GS3DStuff4loadEiRi+0x438>
   3aaac0:	e1a04007 	mov	r4, r7
@@ -1020,7 +1020,7 @@
   3aad78:	e3a010a6 	mov	r1, #166	; 0xa6
   3aad7c:	e59d201c 	ldr	r2, [sp, #28]
   3aad80:	e59d0018 	ldr	r0, [sp, #24]
-  3aad84:	ebff197d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3aad84:	ebff197d 	bl	371380 <__assert2@plt>
   3aad88:	e7963105 	ldr	r3, [r6, r5, lsl #2]
   3aad8c:	eaffffd6 	b	3aacec <_ZN9GS3DStuff4loadEiRi+0xf20>
   3aad90:	e51f00c0 	ldr	r0, [pc, #-192]	; 3aacd8 <_ZN9GS3DStuff4loadEiRi+0xf0c>
@@ -1030,7 +1030,7 @@
   3aada0:	e08f0000 	add	r0, pc, r0
   3aada4:	e08f2002 	add	r2, pc, r2
   3aada8:	e08f3003 	add	r3, pc, r3
-  3aadac:	ebff1973 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3aadac:	ebff1973 	bl	371380 <__assert2@plt>
   3aadb0:	e59d3068 	ldr	r3, [sp, #104]
   3aadb4:	eaffffdf 	b	3aad38 <_ZN9GS3DStuff4loadEiRi+0xf6c>
   3aadb8:	e59d302c 	ldr	r3, [sp, #44]
@@ -1039,7 +1039,7 @@
   3aadc4:	e08f2003 	add	r2, pc, r3
   3aadc8:	e51f30ec 	ldr	r3, [pc, #-236]	; 3aace4 <_ZN9GS3DStuff4loadEiRi+0xf18>
   3aadcc:	e08f3003 	add	r3, pc, r3
-  3aadd0:	ebff196a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3aadd0:	ebff196a 	bl	371380 <__assert2@plt>
   3aadd4:	e7963004 	ldr	r3, [r6, r4]
   3aadd8:	eaffffcd 	b	3aad14 <_ZN9GS3DStuff4loadEiRi+0xf48>
   3aaddc:	e1a04007 	mov	r4, r7
@@ -1065,7 +1065,7 @@
   3aae2c:	e08f2003 	add	r2, pc, r3
   3aae30:	e51f3150 	ldr	r3, [pc, #-336]	; 3aace8 <_ZN9GS3DStuff4loadEiRi+0xf1c>
   3aae34:	e08f3003 	add	r3, pc, r3
-  3aae38:	ebff1950 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3aae38:	ebff1950 	bl	371380 <__assert2@plt>
   3aae3c:	e7963004 	ldr	r3, [r6, r4]
   3aae40:	eafffce0 	b	3aa1c8 <_ZN9GS3DStuff4loadEiRi+0x3fc>
   3aae44:	eb0550b0 	bl	4ff10c <_ZN12TrainManager11getInstanceEv>

@@ -45,7 +45,7 @@
   50ec50:	e1570004 	cmp	r7, r4
   50ec54:	31a02007 	movcc	r2, r7
   50ec58:	21a02004 	movcs	r2, r4
-  50ec5c:	ebf9882c 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  50ec5c:	ebf9882c 	bl	370d14 <memcmp@plt>
   50ec60:	e1a03005 	mov	r3, r5
   50ec64:	e3500000 	cmp	r0, #0	; 0x0
   50ec68:	1afffff1 	bne	50ec34 <_ZN13LightZoneInfo8addLightESs+0x54>

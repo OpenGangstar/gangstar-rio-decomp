@@ -61,6 +61,6 @@
   5c06e4:	1a000001 	bne	5c06f0 <_ZN14MainMenuLayout13ApplyParallaxEii+0xbc>
   5c06e8:	e28dd04c 	add	sp, sp, #76	; 0x4c
   5c06ec:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5c06f0:	ebf6c0cd 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c06f0:	ebf6c0cd 	bl	370a2c <__stack_chk_fail@plt>
   5c06f4:	008c8e90 	.word	0x008c8e90
   5c06f8:	007914d4 	.word	0x007914d4

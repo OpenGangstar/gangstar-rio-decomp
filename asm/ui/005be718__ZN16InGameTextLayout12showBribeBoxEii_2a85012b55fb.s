@@ -110,7 +110,7 @@
   5be88c:	e59f1044 	ldr	r1, [pc, #68]	; 5be8d8 <_ZN16InGameTextLayout12showBribeBoxEii+0x1c0>
   5be890:	e08f1001 	add	r1, pc, r1
   5be894:	eaffffb4 	b	5be76c <_ZN16InGameTextLayout12showBribeBoxEii+0x54>
-  5be898:	ebf6c863 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5be898:	ebf6c863 	bl	370a2c <__stack_chk_fail@plt>
   5be89c:	e2850008 	add	r0, r5, #8	; 0x8
   5be8a0:	e3e01000 	mvn	r1, #0	; 0x0
   5be8a4:	eb1b158d 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

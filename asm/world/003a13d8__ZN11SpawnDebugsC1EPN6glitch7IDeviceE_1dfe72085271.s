@@ -289,7 +289,7 @@
   3a1818:	e35a0000 	cmp	sl, #0	; 0x0
   3a181c:	0a0003ea 	beq	3a27cc <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x13f4>
   3a1820:	e1a0000a 	mov	r0, sl
-  3a1824:	ebff3b4e 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a1824:	ebff3b4e 	bl	370564 <strlen@plt>
   3a1828:	e1a0100a 	mov	r1, sl
   3a182c:	e1a02000 	mov	r2, r0
   3a1830:	e1a00008 	mov	r0, r8
@@ -312,7 +312,7 @@
   3a1874:	e35a0000 	cmp	sl, #0	; 0x0
   3a1878:	0a0003db 	beq	3a27ec <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x1414>
   3a187c:	e1a0000a 	mov	r0, sl
-  3a1880:	ebff3b37 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a1880:	ebff3b37 	bl	370564 <strlen@plt>
   3a1884:	e1a0100a 	mov	r1, sl
   3a1888:	e1a02000 	mov	r2, r0
   3a188c:	e1a00008 	mov	r0, r8
@@ -335,7 +335,7 @@
   3a18d0:	e35a0000 	cmp	sl, #0	; 0x0
   3a18d4:	0a0003cc 	beq	3a280c <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x1434>
   3a18d8:	e1a0000a 	mov	r0, sl
-  3a18dc:	ebff3b20 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a18dc:	ebff3b20 	bl	370564 <strlen@plt>
   3a18e0:	e1a0100a 	mov	r1, sl
   3a18e4:	e1a02000 	mov	r2, r0
   3a18e8:	e1a00008 	mov	r0, r8
@@ -358,7 +358,7 @@
   3a192c:	e35a0000 	cmp	sl, #0	; 0x0
   3a1930:	0a0003bd 	beq	3a282c <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x1454>
   3a1934:	e1a0000a 	mov	r0, sl
-  3a1938:	ebff3b09 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a1938:	ebff3b09 	bl	370564 <strlen@plt>
   3a193c:	e1a0100a 	mov	r1, sl
   3a1940:	e1a02000 	mov	r2, r0
   3a1944:	e1a00008 	mov	r0, r8
@@ -381,7 +381,7 @@
   3a1988:	e35a0000 	cmp	sl, #0	; 0x0
   3a198c:	0a0003ae 	beq	3a284c <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x1474>
   3a1990:	e1a0000a 	mov	r0, sl
-  3a1994:	ebff3af2 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a1994:	ebff3af2 	bl	370564 <strlen@plt>
   3a1998:	e1a0100a 	mov	r1, sl
   3a199c:	e1a02000 	mov	r2, r0
   3a19a0:	e1a00008 	mov	r0, r8
@@ -404,7 +404,7 @@
   3a19e4:	e3560000 	cmp	r6, #0	; 0x0
   3a19e8:	0a00036f 	beq	3a27ac <_ZN11SpawnDebugsC1EPN6glitch7IDeviceE+0x13d4>
   3a19ec:	e1a00006 	mov	r0, r6
-  3a19f0:	ebff3adb 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3a19f0:	ebff3adb 	bl	370564 <strlen@plt>
   3a19f4:	e1a01006 	mov	r1, r6
   3a19f8:	e1a02000 	mov	r2, r0
   3a19fc:	e1a00008 	mov	r0, r8

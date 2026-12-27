@@ -91,7 +91,7 @@
   544128:	e59f33a0 	ldr	r3, [pc, #928]	; 5444d0 <_ZN14InGameAppStore6UpdateEi+0x4d0>
   54412c:	e7953003 	ldr	r3, [r5, r3]
   544130:	e5931000 	ldr	r1, [r3]
-  544134:	ebf8b23f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  544134:	ebf8b23f 	bl	370a38 <strcmp@plt>
   544138:	e59f1394 	ldr	r1, [pc, #916]	; 5444d4 <_ZN14InGameAppStore6UpdateEi+0x4d4>
   54413c:	e5973000 	ldr	r3, [r7]
   544140:	e08f1001 	add	r1, pc, r1
@@ -105,7 +105,7 @@
   544160:	e59f1370 	ldr	r1, [pc, #880]	; 5444d8 <_ZN14InGameAppStore6UpdateEi+0x4d8>
   544164:	e1a0000a 	mov	r0, sl
   544168:	e08f1001 	add	r1, pc, r1
-  54416c:	ebf8b231 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  54416c:	ebf8b231 	bl	370a38 <strcmp@plt>
   544170:	e3500000 	cmp	r0, #0	; 0x0
   544174:	158d900c 	strne	r9, [sp, #12]
   544178:	13a00000 	movne	r0, #0	; 0x0
@@ -157,7 +157,7 @@
   544230:	e59f12a4 	ldr	r1, [pc, #676]	; 5444dc <_ZN14InGameAppStore6UpdateEi+0x4dc>
   544234:	e08f1001 	add	r1, pc, r1
   544238:	e58d0034 	str	r0, [sp, #52]
-  54423c:	ebf8b42e 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  54423c:	ebf8b42e 	bl	3712fc <strstr@plt>
   544240:	e59f1298 	ldr	r1, [pc, #664]	; 5444e0 <_ZN14InGameAppStore6UpdateEi+0x4e0>
   544244:	e28b2008 	add	r2, fp, #8	; 0x8
   544248:	e58d2014 	str	r2, [sp, #20]
@@ -204,7 +204,7 @@
   5442ec:	e28aa001 	add	sl, sl, #1	; 0x1
   5442f0:	eb14675e 	bl	a5e070 <_ZNK3iap9StoreItem6GetUidEv>
   5442f4:	e1a01009 	mov	r1, r9
-  5442f8:	ebf8b1ce 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  5442f8:	ebf8b1ce 	bl	370a38 <strcmp@plt>
   5442fc:	e3500000 	cmp	r0, #0	; 0x0
   544300:	1affffea 	bne	5442b0 <_ZN14InGameAppStore6UpdateEi+0x2b0>
   544304:	e1a09000 	mov	r9, r0
@@ -216,7 +216,7 @@
   54431c:	e593f008 	ldr	pc, [r3, #8]
   544320:	e28d3054 	add	r3, sp, #84	; 0x54
   544324:	e58d3014 	str	r3, [sp, #20]
-  544328:	ebf8b11a 	bl	370798 <_ZN3glf11GlobalsBaseD1Ev-0xdb0>
+  544328:	ebf8b11a 	bl	370798 <atoi@plt>
   54432c:	e7953008 	ldr	r3, [r5, r8]
   544330:	e59dc014 	ldr	ip, [sp, #20]
   544334:	e5933000 	ldr	r3, [r3]
@@ -1038,13 +1038,13 @@
   544ff4:	e08f1001 	add	r1, pc, r1
   544ff8:	e5908004 	ldr	r8, [r0, #4]
   544ffc:	e1a00008 	mov	r0, r8
-  545000:	ebf8ae8c 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  545000:	ebf8ae8c 	bl	370a38 <strcmp@plt>
   545004:	e3500000 	cmp	r0, #0	; 0x0
   545008:	0a0000fd 	beq	545404 <_ZN14InGameAppStore6UpdateEi+0x1404>
   54500c:	e51f1aec 	ldr	r1, [pc, #-2796]	; 544528 <_ZN14InGameAppStore6UpdateEi+0x528>
   545010:	e1a00008 	mov	r0, r8
   545014:	e08f1001 	add	r1, pc, r1
-  545018:	ebf8ae86 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  545018:	ebf8ae86 	bl	370a38 <strcmp@plt>
   54501c:	e3500000 	cmp	r0, #0	; 0x0
   545020:	0a0000f7 	beq	545404 <_ZN14InGameAppStore6UpdateEi+0x1404>
   545024:	e59d336c 	ldr	r3, [sp, #876]
@@ -1071,7 +1071,7 @@
   545078:	e59d1364 	ldr	r1, [sp, #868]
   54507c:	e1a00001 	mov	r0, r1
   545080:	e58d1008 	str	r1, [sp, #8]
-  545084:	ebf8ad36 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  545084:	ebf8ad36 	bl	370564 <strlen@plt>
   545088:	e59d3000 	ldr	r3, [sp]
   54508c:	e59d1008 	ldr	r1, [sp, #8]
   545090:	e1a02000 	mov	r2, r0

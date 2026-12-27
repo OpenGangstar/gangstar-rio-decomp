@@ -147,7 +147,7 @@
   3b2040:	e2888001 	add	r8, r8, #1	; 0x1
   3b2044:	e3a02002 	mov	r2, #2	; 0x2
   3b2048:	e0850000 	add	r0, r5, r0
-  3b204c:	ebfefbd8 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  3b204c:	ebfefbd8 	bl	370fb4 <memcpy@plt>
   3b2050:	e0863004 	add	r3, r6, r4
   3b2054:	e158000b 	cmp	r8, fp
   3b2058:	e586a008 	str	sl, [r6, #8]

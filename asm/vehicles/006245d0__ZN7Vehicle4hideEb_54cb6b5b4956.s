@@ -40,7 +40,7 @@
   62462c:	e08f0000 	add	r0, pc, r0
   624630:	e08f2002 	add	r2, pc, r2
   624634:	e08f3003 	add	r3, pc, r3
-  624638:	ebf53350 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  624638:	ebf53350 	bl	371380 <__assert2@plt>
   62463c:	e5943024 	ldr	r3, [r4, #36]
   624640:	eaffffe7 	b	6245e4 <_ZN7Vehicle4hideEb+0x14>
   624644:	00705768 	.word	0x00705768

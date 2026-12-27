@@ -47,7 +47,7 @@
   429a24:	e28dd018 	add	sp, sp, #24	; 0x18
   429a28:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   429a2c:	e1a00007 	mov	r0, r7
-  429a30:	ebfd1d20 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  429a30:	ebfd1d20 	bl	370eb8 <__cxa_guard_acquire@plt>
   429a34:	e3500000 	cmp	r0, #0	; 0x0
   429a38:	0affffe5 	beq	4299d4 <_ZN18ConsumableSelector16replaceByDefaultEv+0x28>
   429a3c:	e59f5034 	ldr	r5, [pc, #52]	; 429a78 <_ZN18ConsumableSelector16replaceByDefaultEv+0xcc>
@@ -55,13 +55,13 @@
   429a44:	e1a00008 	mov	r0, r8
   429a48:	eb0679c9 	bl	5c8174 <_ZN12EventManagerC1Ev>
   429a4c:	e1a00007 	mov	r0, r7
-  429a50:	ebfd1dc6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  429a50:	ebfd1dc6 	bl	371170 <__cxa_guard_release@plt>
   429a54:	e59f3024 	ldr	r3, [pc, #36]	; 429a80 <_ZN18ConsumableSelector16replaceByDefaultEv+0xd4>
   429a58:	e1a00008 	mov	r0, r8
   429a5c:	e7941003 	ldr	r1, [r4, r3]
   429a60:	e59f301c 	ldr	r3, [pc, #28]	; 429a84 <_ZN18ConsumableSelector16replaceByDefaultEv+0xd8>
   429a64:	e7942003 	ldr	r2, [r4, r3]
-  429a68:	ebfd1bec 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  429a68:	ebfd1bec 	bl	370a20 <__aeabi_atexit@plt>
   429a6c:	eaffffd9 	b	4299d8 <_ZN18ConsumableSelector16replaceByDefaultEv+0x2c>
   429a70:	00a5bae8 	.word	0x00a5bae8
   429a74:	000045cc 	.word	0x000045cc

@@ -58,7 +58,7 @@
   52f680:	e3a02004 	mov	r2, #4	; 0x4
   52f684:	e5963004 	ldr	r3, [r6, #4]
   52f688:	e5873018 	str	r3, [r7, #24]
-  52f68c:	ebf90648 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52f68c:	ebf90648 	bl	370fb4 <memcpy@plt>
   52f690:	e3a03001 	mov	r3, #1	; 0x1
   52f694:	e5c73034 	strb	r3, [r7, #52]
   52f698:	e5c73028 	strb	r3, [r7, #40]
@@ -80,7 +80,7 @@
   52f6d8:	e58d3004 	str	r3, [sp, #4]
   52f6dc:	e085018a 	add	r0, r5, sl, lsl #3
   52f6e0:	e58dc000 	str	ip, [sp]
-  52f6e4:	ebf90632 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52f6e4:	ebf90632 	bl	370fb4 <memcpy@plt>
   52f6e8:	e59d100c 	ldr	r1, [sp, #12]
   52f6ec:	e795218a 	ldr	r2, [r5, sl, lsl #3]
   52f6f0:	e58b1030 	str	r1, [fp, #48]
@@ -302,7 +302,7 @@
   52fa50:	eddf7a02 	flds	s15, [pc, #8]
   52fa54:	edc07a24 	fsts	s15, [r0, #144]
   52fa58:	eaffffa6 	b	52f8f8 <_ZN15TouchScreenBase10touchBeganERKN3glf5PointIsEEli+0x31c>
-  52fa5c:	ebf903f2 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  52fa5c:	ebf903f2 	bl	370a2c <__stack_chk_fail@plt>
   52fa60:	00000000 	.word	0x00000000
   52fa64:	00955eb8 	.word	0x00955eb8
   52fa68:	00004038 	.word	0x00004038

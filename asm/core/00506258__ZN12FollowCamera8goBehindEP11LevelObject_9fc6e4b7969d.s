@@ -77,7 +77,7 @@
   506348:	ecbd8b02 	vldmia	sp!, {d8}
   50634c:	e8bd8010 	pop	{r4, pc}
   506350:	ec510b16 	vmov	r0, r1, d6
-  506354:	ebf9a963 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  506354:	ebf9a963 	bl	3708e8 <sqrt@plt>
   506358:	ec410b17 	vmov	d7, r0, r1
   50635c:	eaffffe4 	b	5062f4 <_ZN12FollowCamera8goBehindEP11LevelObject+0x9c>
   506360:	00000000 	.word	0x00000000

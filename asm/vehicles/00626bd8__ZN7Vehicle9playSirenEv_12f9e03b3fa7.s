@@ -26,7 +26,7 @@
   626bfc:	e2888008 	add	r8, r8, #8	; 0x8
   626c00:	e08f4004 	add	r4, pc, r4
   626c04:	e88c000f 	stm	ip, {r0, r1, r2, r3}
-  626c08:	ebf52a36 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  626c08:	ebf52a36 	bl	3714e8 <lrand48@plt>
   626c0c:	e59f212c 	ldr	r2, [pc, #300]	; 626d40 <_ZN7Vehicle9playSirenEv+0x168>
   626c10:	e7947002 	ldr	r7, [r4, r2]
   626c14:	e5976000 	ldr	r6, [r7]

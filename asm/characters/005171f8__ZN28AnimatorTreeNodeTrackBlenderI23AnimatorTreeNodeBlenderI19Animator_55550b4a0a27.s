@@ -173,7 +173,7 @@
   517468:	e7971105 	ldr	r1, [r7, r5, lsl #2]
   51746c:	e1a05004 	mov	r5, r4
   517470:	e5900004 	ldr	r0, [r0, #4]
-  517474:	ebf967a0 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  517474:	ebf967a0 	bl	3712fc <strstr@plt>
   517478:	e3500000 	cmp	r0, #0	; 0x0
   51747c:	0a000006 	beq	51749c <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x2a4>
   517480:	e59d002c 	ldr	r0, [sp, #44]
@@ -195,7 +195,7 @@
   5174c0:	e3a010a6 	mov	r1, #166	; 0xa6
   5174c4:	e59d200c 	ldr	r2, [sp, #12]
   5174c8:	e1a0000b 	mov	r0, fp
-  5174cc:	ebf967ab 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5174cc:	ebf967ab 	bl	371380 <__assert2@plt>
   5174d0:	e5983004 	ldr	r3, [r8, #4]
   5174d4:	eaffffd5 	b	517430 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x238>
   5174d8:	e59f316c 	ldr	r3, [pc, #364]	; 51764c <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x454>
@@ -203,7 +203,7 @@
   5174e0:	e59d0014 	ldr	r0, [sp, #20]
   5174e4:	e3a010a6 	mov	r1, #166	; 0xa6
   5174e8:	e08f3003 	add	r3, pc, r3
-  5174ec:	ebf967a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5174ec:	ebf967a3 	bl	371380 <__assert2@plt>
   5174f0:	e5973000 	ldr	r3, [r7]
   5174f4:	eaffffd5 	b	517450 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x258>
   5174f8:	e2866001 	add	r6, r6, #1	; 0x1
@@ -232,7 +232,7 @@
   517554:	e08f0000 	add	r0, pc, r0
   517558:	e08f2002 	add	r2, pc, r2
   51755c:	e08f3003 	add	r3, pc, r3
-  517560:	ebf96786 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  517560:	ebf96786 	bl	371380 <__assert2@plt>
   517564:	e59d002c 	ldr	r0, [sp, #44]
   517568:	eaffffc7 	b	51748c <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x294>
   51756c:	e59f00e8 	ldr	r0, [pc, #232]	; 51765c <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x464>
@@ -242,7 +242,7 @@
   51757c:	e08f0000 	add	r0, pc, r0
   517580:	e08f2002 	add	r2, pc, r2
   517584:	e08f3003 	add	r3, pc, r3
-  517588:	ebf9677c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  517588:	ebf9677c 	bl	371380 <__assert2@plt>
   51758c:	e5983004 	ldr	r3, [r8, #4]
   517590:	eaffff86 	b	5173b0 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x1b8>
   517594:	e59f00cc 	ldr	r0, [pc, #204]	; 517668 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x470>
@@ -252,7 +252,7 @@
   5175a4:	e08f0000 	add	r0, pc, r0
   5175a8:	e08f2002 	add	r2, pc, r2
   5175ac:	e08f3003 	add	r3, pc, r3
-  5175b0:	ebf96772 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5175b0:	ebf96772 	bl	371380 <__assert2@plt>
   5175b4:	e5943000 	ldr	r3, [r4]
   5175b8:	eaffff84 	b	5173d0 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x1d8>
   5175bc:	e59f00b0 	ldr	r0, [pc, #176]	; 517674 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x47c>
@@ -262,7 +262,7 @@
   5175cc:	e08f0000 	add	r0, pc, r0
   5175d0:	e08f2002 	add	r2, pc, r2
   5175d4:	e08f3003 	add	r3, pc, r3
-  5175d8:	ebf96768 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5175d8:	ebf96768 	bl	371380 <__assert2@plt>
   5175dc:	e5980004 	ldr	r0, [r8, #4]
   5175e0:	eaffffca 	b	517510 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x318>
   5175e4:	e59f0094 	ldr	r0, [pc, #148]	; 517680 <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x488>
@@ -272,7 +272,7 @@
   5175f4:	e08f0000 	add	r0, pc, r0
   5175f8:	e08f2002 	add	r2, pc, r2
   5175fc:	e08f3003 	add	r3, pc, r3
-  517600:	ebf9675e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  517600:	ebf9675e 	bl	371380 <__assert2@plt>
   517604:	e59d002c 	ldr	r0, [sp, #44]
   517608:	eaffff63 	b	51739c <_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE7compileEv+0x1a4>
   51760c:	00820cd8 	.word	0x00820cd8

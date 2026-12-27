@@ -92,7 +92,7 @@
   3cbba8:	e1a0000b 	mov	r0, fp
   3cbbac:	e3a010a6 	mov	r1, #166	; 0xa6
   3cbbb0:	e59d2004 	ldr	r2, [sp, #4]
-  3cbbb4:	ebfe95f1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cbbb4:	ebfe95f1 	bl	371380 <__assert2@plt>
   3cbbb8:	e5953124 	ldr	r3, [r5, #292]
   3cbbbc:	e5933010 	ldr	r3, [r3, #16]
   3cbbc0:	e5933020 	ldr	r3, [r3, #32]
@@ -117,7 +117,7 @@
   3cbc0c:	e59f3028 	ldr	r3, [pc, #40]	; 3cbc3c <_ZN11LevelObject12SunOcclusion4initEPN6glitch7collada14CRootSceneNodeE+0x1c0>
   3cbc10:	e08f2002 	add	r2, pc, r2
   3cbc14:	e08f3003 	add	r3, pc, r3
-  3cbc18:	ebfe95d8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cbc18:	ebfe95d8 	bl	371380 <__assert2@plt>
   3cbc1c:	e5960004 	ldr	r0, [r6, #4]
   3cbc20:	eaffffbe 	b	3cbb20 <_ZN11LevelObject12SunOcclusion4initEPN6glitch7collada14CRootSceneNodeE+0xa4>
   3cbc24:	0096a604 	.word	0x0096a604

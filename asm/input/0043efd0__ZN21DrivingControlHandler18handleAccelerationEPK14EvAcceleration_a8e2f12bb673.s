@@ -142,7 +142,7 @@
   43f1c4:	eeb77bc5 	fcvtsd	s14, d5
   43f1c8:	ed849a07 	fsts	s18, [r4, #28]
   43f1cc:	ee171a10 	fmrs	r1, s14
-  43f1d0:	ebfcc4bf 	bl	3704d4 <_ZN3glf11GlobalsBaseD1Ev-0x1074>
+  43f1d0:	ebfcc4bf 	bl	3704d4 <atan2f@plt>
   43f1d4:	e7953006 	ldr	r3, [r5, r6]
   43f1d8:	ee080a10 	fmsr	s16, r0
   43f1dc:	e5930000 	ldr	r0, [r3]
@@ -182,7 +182,7 @@
   43f264:	eeb18a48 	fnegs	s16, s16
   43f268:	eaffff99 	b	43f0d4 <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x104>
   43f26c:	e1a00007 	mov	r0, r7
-  43f270:	ebfcc710 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43f270:	ebfcc710 	bl	370eb8 <__cxa_guard_acquire@plt>
   43f274:	e3500000 	cmp	r0, #0	; 0x0
   43f278:	0affff66 	beq	43f018 <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x48>
   43f27c:	e59f609c 	ldr	r6, [pc, #156]	; 43f320 <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x350>
@@ -190,13 +190,13 @@
   43f284:	e1a00008 	mov	r0, r8
   43f288:	ebff841a 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   43f28c:	e1a00007 	mov	r0, r7
-  43f290:	ebfcc7b6 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43f290:	ebfcc7b6 	bl	371170 <__cxa_guard_release@plt>
   43f294:	e59f3090 	ldr	r3, [pc, #144]	; 43f32c <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x35c>
   43f298:	e1a00008 	mov	r0, r8
   43f29c:	e7951003 	ldr	r1, [r5, r3]
   43f2a0:	e59f3088 	ldr	r3, [pc, #136]	; 43f330 <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x360>
   43f2a4:	e7952003 	ldr	r2, [r5, r3]
-  43f2a8:	ebfcc5dc 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43f2a8:	ebfcc5dc 	bl	370a20 <__aeabi_atexit@plt>
   43f2ac:	eaffff5a 	b	43f01c <_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration+0x4c>
   43f2b0:	ed9f6a17 	flds	s12, [pc, #92]
   43f2b4:	ee386a06 	fadds	s12, s16, s12

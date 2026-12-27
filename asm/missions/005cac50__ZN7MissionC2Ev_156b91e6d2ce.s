@@ -63,7 +63,7 @@
   5cad08:	e5c450c5 	strb	r5, [r4, #197]
   5cad0c:	e5c450c6 	strb	r5, [r4, #198]
   5cad10:	e88c0007 	stm	ip, {r0, r1, r2}
-  5cad14:	ebf699f3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5cad14:	ebf699f3 	bl	3714e8 <lrand48@plt>
   5cad18:	e3021493 	movw	r1, #9363	; 0x2493
   5cad1c:	e3491249 	movt	r1, #37449	; 0x9249
   5cad20:	e594602c 	ldr	r6, [r4, #44]

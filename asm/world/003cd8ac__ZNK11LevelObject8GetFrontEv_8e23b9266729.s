@@ -42,7 +42,7 @@
   3cd910:	e08f0000 	add	r0, pc, r0
   3cd914:	e08f2002 	add	r2, pc, r2
   3cd918:	e08f3003 	add	r3, pc, r3
-  3cd91c:	ebfe8e97 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cd91c:	ebfe8e97 	bl	371380 <__assert2@plt>
   3cd920:	e5953024 	ldr	r3, [r5, #36]
   3cd924:	eaffffe6 	b	3cd8c4 <_ZNK11LevelObject8GetFrontEv+0x18>
   3cd928:	0095c484 	.word	0x0095c484

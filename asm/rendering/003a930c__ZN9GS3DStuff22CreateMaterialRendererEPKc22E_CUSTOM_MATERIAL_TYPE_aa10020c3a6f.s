@@ -79,7 +79,7 @@
   3a9404:	e58d3014 	str	r3, [sp, #20]
   3a9408:	e58d304c 	str	r3, [sp, #76]
   3a940c:	eb227d15 	bl	c48868 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x1072c>
-  3a9410:	ebff2034 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  3a9410:	ebff2034 	bl	3714e8 <lrand48@plt>
   3a9414:	e794e00a 	ldr	lr, [r4, sl]
   3a9418:	e2866001 	add	r6, r6, #1	; 0x1
   3a941c:	e1a01009 	mov	r1, r9

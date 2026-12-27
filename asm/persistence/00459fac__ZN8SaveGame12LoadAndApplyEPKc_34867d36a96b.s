@@ -1086,7 +1086,7 @@
   45b060:	e1a01000 	mov	r1, r0
   45b064:	0affff4f 	beq	45ada8 <_ZN8SaveGame12LoadAndApplyEPKc+0xdfc>
   45b068:	e1a0000b 	mov	r0, fp
-  45b06c:	ebfc58a2 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  45b06c:	ebfc58a2 	bl	3712fc <strstr@plt>
   45b070:	e250b000 	subs	fp, r0, #0	; 0x0
   45b074:	1affff4b 	bne	45ada8 <_ZN8SaveGame12LoadAndApplyEPKc+0xdfc>
   45b078:	eb0004d3 	bl	45c3cc <_ZN8SaveGame18GetDefaultFilenameEv>
@@ -1243,7 +1243,7 @@
   45b2d4:	0afffff4 	beq	45b2ac <_ZN8SaveGame12LoadAndApplyEPKc+0x1300>
   45b2d8:	e59b0030 	ldr	r0, [fp, #48]
   45b2dc:	e59d1044 	ldr	r1, [sp, #68]
-  45b2e0:	ebfc55d4 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  45b2e0:	ebfc55d4 	bl	370a38 <strcmp@plt>
   45b2e4:	e3500000 	cmp	r0, #0	; 0x0
   45b2e8:	1affffef 	bne	45b2ac <_ZN8SaveGame12LoadAndApplyEPKc+0x1300>
   45b2ec:	e1a0000b 	mov	r0, fp
@@ -1374,7 +1374,7 @@
   45b4e0:	0afffff4 	beq	45b4b8 <_ZN8SaveGame12LoadAndApplyEPKc+0x150c>
   45b4e4:	e59b0030 	ldr	r0, [fp, #48]
   45b4e8:	e59d1044 	ldr	r1, [sp, #68]
-  45b4ec:	ebfc5551 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  45b4ec:	ebfc5551 	bl	370a38 <strcmp@plt>
   45b4f0:	e3500000 	cmp	r0, #0	; 0x0
   45b4f4:	1affffef 	bne	45b4b8 <_ZN8SaveGame12LoadAndApplyEPKc+0x150c>
   45b4f8:	e1a0000b 	mov	r0, fp
@@ -1409,7 +1409,7 @@
   45b56c:	0afffff4 	beq	45b544 <_ZN8SaveGame12LoadAndApplyEPKc+0x1598>
   45b570:	e59b0030 	ldr	r0, [fp, #48]
   45b574:	e59d1044 	ldr	r1, [sp, #68]
-  45b578:	ebfc552e 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  45b578:	ebfc552e 	bl	370a38 <strcmp@plt>
   45b57c:	e3500000 	cmp	r0, #0	; 0x0
   45b580:	1affffef 	bne	45b544 <_ZN8SaveGame12LoadAndApplyEPKc+0x1598>
   45b584:	e1a0000b 	mov	r0, fp
@@ -2086,4 +2086,4 @@
   45c000:	e2833008 	add	r3, r3, #8	; 0x8
   45c004:	e58d3ab8 	str	r3, [sp, #2744]
   45c008:	eafff991 	b	45a654 <_ZN8SaveGame12LoadAndApplyEPKc+0x6a8>
-  45c00c:	ebfc5286 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45c00c:	ebfc5286 	bl	370a2c <__stack_chk_fail@plt>

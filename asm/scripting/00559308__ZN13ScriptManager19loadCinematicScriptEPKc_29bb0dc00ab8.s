@@ -141,7 +141,7 @@
   5594f8:	e5943560 	ldr	r3, [r4, #1376]
   5594fc:	e594955c 	ldr	r9, [r4, #1372]
   559500:	eaffffcb 	b	559434 <_ZN13ScriptManager19loadCinematicScriptEPKc+0x12c>
-  559504:	ebf85d48 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  559504:	ebf85d48 	bl	370a2c <__stack_chk_fail@plt>
   559508:	0092c18c 	.word	0x0092c18c
   55950c:	00004038 	.word	0x00004038
   559510:	007f2a50 	.word	0x007f2a50

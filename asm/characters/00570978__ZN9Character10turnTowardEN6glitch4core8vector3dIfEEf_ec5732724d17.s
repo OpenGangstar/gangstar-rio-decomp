@@ -114,7 +114,7 @@
   570afc:	e08f0000 	add	r0, pc, r0
   570b00:	e08f2002 	add	r2, pc, r2
   570b04:	e08f3003 	add	r3, pc, r3
-  570b08:	ebf8021c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  570b08:	ebf8021c 	bl	371380 <__assert2@plt>
   570b0c:	e5956024 	ldr	r6, [r5, #36]
   570b10:	eaffffb5 	b	5709ec <_ZN9Character10turnTowardEN6glitch4core8vector3dIfEEf+0x74>
   570b14:	3c8efa35 	.word	0x3c8efa35

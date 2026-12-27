@@ -84,7 +84,7 @@
   5c027c:	e28d1028 	add	r1, sp, #40	; 0x28
   5c0280:	eb1ab73b 	bl	c6df74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x35e38>
   5c0284:	eaffffef 	b	5c0248 <_ZN14MainMenuLayout9showAlertEi+0xd8>
-  5c0288:	ebf6c1e7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c0288:	ebf6c1e7 	bl	370a2c <__stack_chk_fail@plt>
   5c028c:	e320f000 	nop	{0}
   5c0290:	00000000 	.word	0x00000000
   5c0294:	00000000 	.word	0x00000000

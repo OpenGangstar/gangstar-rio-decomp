@@ -133,7 +133,7 @@
   55e09c:	ebf8b8b7 	bl	38c380 <_Z10CustomFreePvi>
   55e0a0:	e59d3004 	ldr	r3, [sp, #4]
   55e0a4:	eaffffee 	b	55e064 <_ZN11TrackingLog7LoadLogEv+0x198>
-  55e0a8:	ebf84a5f 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  55e0a8:	ebf84a5f 	bl	370a2c <__stack_chk_fail@plt>
   55e0ac:	e28a0008 	add	r0, sl, #8	; 0x8
   55e0b0:	e3e01000 	mvn	r1, #0	; 0x0
   55e0b4:	eb1c9789 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

@@ -102,10 +102,10 @@
   56e7fc:	eef67a00 	fconsts	s15, #96
   56e800:	ee688aa7 	fmuls	s17, s17, s15
   56e804:	ee180a90 	fmrs	r0, s17
-  56e808:	ebf80a8e 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  56e808:	ebf80a8e 	bl	371248 <sinf@plt>
   56e80c:	ee090a10 	fmsr	s18, r0
   56e810:	ee180a90 	fmrs	r0, s17
-  56e814:	ebf8099e 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  56e814:	ebf8099e 	bl	370e94 <cosf@plt>
   56e818:	ee298a08 	fmuls	s16, s18, s16
   56e81c:	ed9d4a03 	flds	s8, [sp, #12]
   56e820:	eddd5a00 	flds	s11, [sp]
@@ -202,7 +202,7 @@
   56e98c:	e08f0000 	add	r0, pc, r0
   56e990:	e08f2002 	add	r2, pc, r2
   56e994:	e08f3003 	add	r3, pc, r3
-  56e998:	ebf80a78 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56e998:	ebf80a78 	bl	371380 <__assert2@plt>
   56e99c:	e5946024 	ldr	r6, [r4, #36]
   56e9a0:	eaffff55 	b	56e6fc <_ZN9Character15updateSceneNodeEv+0x54>
   56e9a4:	e28d0050 	add	r0, sp, #80	; 0x50
@@ -223,7 +223,7 @@
   56e9e0:	e08f0000 	add	r0, pc, r0
   56e9e4:	e08f2002 	add	r2, pc, r2
   56e9e8:	e08f3003 	add	r3, pc, r3
-  56e9ec:	ebf80a63 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56e9ec:	ebf80a63 	bl	371380 <__assert2@plt>
   56e9f0:	e5941024 	ldr	r1, [r4, #36]
   56e9f4:	eaffff53 	b	56e748 <_ZN9Character15updateSceneNodeEv+0xa0>
   56e9f8:	00000000 	.word	0x00000000

@@ -412,7 +412,7 @@
   5e86c8:	e08f0000 	add	r0, pc, r0
   5e86cc:	e08f2002 	add	r2, pc, r2
   5e86d0:	e08f3003 	add	r3, pc, r3
-  5e86d4:	ebf62329 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e86d4:	ebf62329 	bl	371380 <__assert2@plt>
   5e86d8:	e5948014 	ldr	r8, [r4, #20]
   5e86dc:	eaffff64 	b	5e8474 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x3d8>
   5e86e0:	e1a00006 	mov	r0, r6
@@ -433,7 +433,7 @@
   5e871c:	e08f0000 	add	r0, pc, r0
   5e8720:	e08f2002 	add	r2, pc, r2
   5e8724:	e08f3003 	add	r3, pc, r3
-  5e8728:	ebf62314 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8728:	ebf62314 	bl	371380 <__assert2@plt>
   5e872c:	e5948014 	ldr	r8, [r4, #20]
   5e8730:	eaffff25 	b	5e83cc <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x330>
   5e8734:	e1a00005 	mov	r0, r5
@@ -463,7 +463,7 @@
   5e8794:	e08f0000 	add	r0, pc, r0
   5e8798:	e08f2002 	add	r2, pc, r2
   5e879c:	e08f3003 	add	r3, pc, r3
-  5e87a0:	ebf622f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e87a0:	ebf622f6 	bl	371380 <__assert2@plt>
   5e87a4:	e5943014 	ldr	r3, [r4, #20]
   5e87a8:	e3a02b01 	mov	r2, #1024	; 0x400
   5e87ac:	e5832008 	str	r2, [r3, #8]
@@ -477,7 +477,7 @@
   5e87cc:	e08f0000 	add	r0, pc, r0
   5e87d0:	e08f2002 	add	r2, pc, r2
   5e87d4:	e08f3003 	add	r3, pc, r3
-  5e87d8:	ebf622e8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e87d8:	ebf622e8 	bl	371380 <__assert2@plt>
   5e87dc:	e59d5018 	ldr	r5, [sp, #24]
   5e87e0:	eaffff52 	b	5e8530 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x494>
   5e87e4:	e59f0118 	ldr	r0, [pc, #280]	; 5e8904 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x868>
@@ -487,7 +487,7 @@
   5e87f4:	e08f0000 	add	r0, pc, r0
   5e87f8:	e08f2002 	add	r2, pc, r2
   5e87fc:	e08f3003 	add	r3, pc, r3
-  5e8800:	ebf622de 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8800:	ebf622de 	bl	371380 <__assert2@plt>
   5e8804:	e59d3020 	ldr	r3, [sp, #32]
   5e8808:	eafffe93 	b	5e825c <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x1c0>
   5e880c:	e1a00006 	mov	r0, r6
@@ -503,7 +503,7 @@
   5e8834:	e08f0000 	add	r0, pc, r0
   5e8838:	e08f2002 	add	r2, pc, r2
   5e883c:	e08f3003 	add	r3, pc, r3
-  5e8840:	ebf622ce 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8840:	ebf622ce 	bl	371380 <__assert2@plt>
   5e8844:	e5948014 	ldr	r8, [r4, #20]
   5e8848:	eafffeb6 	b	5e8328 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x28c>
   5e884c:	e59f00c8 	ldr	r0, [pc, #200]	; 5e891c <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x880>
@@ -513,7 +513,7 @@
   5e885c:	e08f0000 	add	r0, pc, r0
   5e8860:	e08f2002 	add	r2, pc, r2
   5e8864:	e08f3003 	add	r3, pc, r3
-  5e8868:	ebf622c4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8868:	ebf622c4 	bl	371380 <__assert2@plt>
   5e886c:	e5946008 	ldr	r6, [r4, #8]
   5e8870:	eafffe64 	b	5e8208 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x16c>
   5e8874:	e59f00ac 	ldr	r0, [pc, #172]	; 5e8928 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x88c>
@@ -523,7 +523,7 @@
   5e8884:	e08f0000 	add	r0, pc, r0
   5e8888:	e08f2002 	add	r2, pc, r2
   5e888c:	e08f3003 	add	r3, pc, r3
-  5e8890:	ebf622ba 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e8890:	ebf622ba 	bl	371380 <__assert2@plt>
   5e8894:	e5960004 	ldr	r0, [r6, #4]
   5e8898:	eafffe5d 	b	5e8214 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x178>
   5e889c:	e59f0090 	ldr	r0, [pc, #144]	; 5e8934 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x898>
@@ -533,7 +533,7 @@
   5e88ac:	e08f0000 	add	r0, pc, r0
   5e88b0:	e08f2002 	add	r2, pc, r2
   5e88b4:	e08f3003 	add	r3, pc, r3
-  5e88b8:	ebf622b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5e88b8:	ebf622b0 	bl	371380 <__assert2@plt>
   5e88bc:	e5940008 	ldr	r0, [r4, #8]
   5e88c0:	eafffe5e 	b	5e8240 <_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE+0x1a4>
   5e88c4:	0089d3f8 	.word	0x0089d3f8

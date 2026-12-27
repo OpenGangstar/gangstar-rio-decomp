@@ -24,7 +24,7 @@
   486e54:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   486e58:	e89e0007 	ldm	lr, {r0, r1, r2}
   486e5c:	e88c0007 	stm	ip, {r0, r1, r2}
-  486e60:	ebfba9a0 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  486e60:	ebfba9a0 	bl	3714e8 <lrand48@plt>
   486e64:	e3023493 	movw	r3, #9363	; 0x2493
   486e68:	e3493249 	movt	r3, #37449	; 0x9249
   486e6c:	e5942010 	ldr	r2, [r4, #16]

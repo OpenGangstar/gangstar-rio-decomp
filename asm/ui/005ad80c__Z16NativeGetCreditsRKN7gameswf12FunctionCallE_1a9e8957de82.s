@@ -113,10 +113,10 @@
   5ad98c:	e1a01000 	mov	r1, r0
   5ad990:	1affffeb 	bne	5ad944 <_Z16NativeGetCreditsRKN7gameswf12FunctionCallE+0x138>
   5ad994:	e1a0000a 	mov	r0, sl
-  5ad998:	ebf70caa 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  5ad998:	ebf70caa 	bl	370c48 <strcpy@plt>
   5ad99c:	e59d1008 	ldr	r1, [sp, #8]
   5ad9a0:	e1a0000a 	mov	r0, sl
-  5ad9a4:	ebf70e54 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5ad9a4:	ebf70e54 	bl	3712fc <strstr@plt>
   5ad9a8:	e250b000 	subs	fp, r0, #0	; 0x0
   5ad9ac:	059d1010 	ldreq	r1, [sp, #16]
   5ad9b0:	0affffe3 	beq	5ad944 <_Z16NativeGetCreditsRKN7gameswf12FunctionCallE+0x138>
@@ -127,7 +127,7 @@
   5ad9c4:	e1a0100a 	mov	r1, sl
   5ad9c8:	e59d0004 	ldr	r0, [sp, #4]
   5ad9cc:	e1a02009 	mov	r2, r9
-  5ad9d0:	ebf70e0d 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5ad9d0:	ebf70e0d 	bl	37120c <sprintf@plt>
   5ad9d4:	e59d1004 	ldr	r1, [sp, #4]
   5ad9d8:	eaffffd9 	b	5ad944 <_Z16NativeGetCreditsRKN7gameswf12FunctionCallE+0x138>
   5ad9dc:	e1a00004 	mov	r0, r4
@@ -186,7 +186,7 @@
   5adab0:	e59d14d0 	ldr	r1, [sp, #1232]
   5adab4:	eb0f6442 	bl	986bc4 <_ZN7gameswf13free_internalEPvj>
   5adab8:	eaffffea 	b	5ada68 <_Z16NativeGetCreditsRKN7gameswf12FunctionCallE+0x25c>
-  5adabc:	ebf70bda 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5adabc:	ebf70bda 	bl	370a2c <__stack_chk_fail@plt>
   5adac0:	00004038 	.word	0x00004038
   5adac4:	008d7c84 	.word	0x008d7c84
   5adac8:	0077ca60 	.word	0x0077ca60

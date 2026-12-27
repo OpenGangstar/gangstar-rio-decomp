@@ -77,7 +77,7 @@
   44246c:	e28dd040 	add	sp, sp, #64	; 0x40
   442470:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   442474:	e1a00006 	mov	r0, r6
-  442478:	ebfcba8e 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  442478:	ebfcba8e 	bl	370eb8 <__cxa_guard_acquire@plt>
   44247c:	e3500000 	cmp	r0, #0	; 0x0
   442480:	0affffeb 	beq	442434 <_ZN20SniperControlHandler8activateEv+0xb8>
   442484:	e59f50fc 	ldr	r5, [pc, #252]	; 442588 <_ZN20SniperControlHandler8activateEv+0x20c>
@@ -85,16 +85,16 @@
   44248c:	e1a00008 	mov	r0, r8
   442490:	eb061737 	bl	5c8174 <_ZN12EventManagerC1Ev>
   442494:	e1a00006 	mov	r0, r6
-  442498:	ebfcbb34 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  442498:	ebfcbb34 	bl	371170 <__cxa_guard_release@plt>
   44249c:	e59f30e8 	ldr	r3, [pc, #232]	; 44258c <_ZN20SniperControlHandler8activateEv+0x210>
   4424a0:	e1a00008 	mov	r0, r8
   4424a4:	e7941003 	ldr	r1, [r4, r3]
   4424a8:	e59f30e0 	ldr	r3, [pc, #224]	; 442590 <_ZN20SniperControlHandler8activateEv+0x214>
   4424ac:	e7942003 	ldr	r2, [r4, r3]
-  4424b0:	ebfcb95a 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4424b0:	ebfcb95a 	bl	370a20 <__aeabi_atexit@plt>
   4424b4:	eaffffdf 	b	442438 <_ZN20SniperControlHandler8activateEv+0xbc>
   4424b8:	e1a00006 	mov	r0, r6
-  4424bc:	ebfcba7d 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4424bc:	ebfcba7d 	bl	370eb8 <__cxa_guard_acquire@plt>
   4424c0:	e3500000 	cmp	r0, #0	; 0x0
   4424c4:	0affffd2 	beq	442414 <_ZN20SniperControlHandler8activateEv+0x98>
   4424c8:	e59f50b0 	ldr	r5, [pc, #176]	; 442580 <_ZN20SniperControlHandler8activateEv+0x204>
@@ -102,13 +102,13 @@
   4424d0:	e1a00008 	mov	r0, r8
   4424d4:	ebff7787 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   4424d8:	e1a00006 	mov	r0, r6
-  4424dc:	ebfcbb23 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4424dc:	ebfcbb23 	bl	371170 <__cxa_guard_release@plt>
   4424e0:	e59f30ac 	ldr	r3, [pc, #172]	; 442594 <_ZN20SniperControlHandler8activateEv+0x218>
   4424e4:	e1a00008 	mov	r0, r8
   4424e8:	e7941003 	ldr	r1, [r4, r3]
   4424ec:	e59f309c 	ldr	r3, [pc, #156]	; 442590 <_ZN20SniperControlHandler8activateEv+0x214>
   4424f0:	e7942003 	ldr	r2, [r4, r3]
-  4424f4:	ebfcb949 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4424f4:	ebfcb949 	bl	370a20 <__aeabi_atexit@plt>
   4424f8:	eaffffc6 	b	442418 <_ZN20SniperControlHandler8activateEv+0x9c>
   4424fc:	e59f2094 	ldr	r2, [pc, #148]	; 442598 <_ZN20SniperControlHandler8activateEv+0x21c>
   442500:	e28d8040 	add	r8, sp, #64	; 0x40

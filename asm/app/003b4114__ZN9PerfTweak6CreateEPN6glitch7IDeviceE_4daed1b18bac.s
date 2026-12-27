@@ -86,7 +86,7 @@
   3b4228:	e2844001 	add	r4, r4, #1	; 0x1
   3b422c:	e1a00001 	mov	r0, r1
   3b4230:	e58d1000 	str	r1, [sp]
-  3b4234:	ebfef0ca 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3b4234:	ebfef0ca 	bl	370564 <strlen@plt>
   3b4238:	e59d1000 	ldr	r1, [sp]
   3b423c:	e1a02000 	mov	r2, r0
   3b4240:	e1a00005 	mov	r0, r5

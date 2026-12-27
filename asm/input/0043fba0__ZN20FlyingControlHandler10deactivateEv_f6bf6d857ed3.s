@@ -64,7 +64,7 @@
   43fc5c:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   43fc60:	eaff7daa 	b	41f310 <_ZN11CHudManager15setSteeringModeENS_12SteeringModeE>
   43fc64:	e1a00007 	mov	r0, r7
-  43fc68:	ebfcc492 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43fc68:	ebfcc492 	bl	370eb8 <__cxa_guard_acquire@plt>
   43fc6c:	e3500000 	cmp	r0, #0	; 0x0
   43fc70:	0affffd3 	beq	43fbc4 <_ZN20FlyingControlHandler10deactivateEv+0x24>
   43fc74:	e59f6034 	ldr	r6, [pc, #52]	; 43fcb0 <_ZN20FlyingControlHandler10deactivateEv+0x110>
@@ -72,13 +72,13 @@
   43fc7c:	e1a00008 	mov	r0, r8
   43fc80:	eb06213b 	bl	5c8174 <_ZN12EventManagerC1Ev>
   43fc84:	e1a00007 	mov	r0, r7
-  43fc88:	ebfcc538 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43fc88:	ebfcc538 	bl	371170 <__cxa_guard_release@plt>
   43fc8c:	e59f3024 	ldr	r3, [pc, #36]	; 43fcb8 <_ZN20FlyingControlHandler10deactivateEv+0x118>
   43fc90:	e1a00008 	mov	r0, r8
   43fc94:	e7951003 	ldr	r1, [r5, r3]
   43fc98:	e59f301c 	ldr	r3, [pc, #28]	; 43fcbc <_ZN20FlyingControlHandler10deactivateEv+0x11c>
   43fc9c:	e7952003 	ldr	r2, [r5, r3]
-  43fca0:	ebfcc35e 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43fca0:	ebfcc35e 	bl	370a20 <__aeabi_atexit@plt>
   43fca4:	eaffffc7 	b	43fbc8 <_ZN20FlyingControlHandler10deactivateEv+0x28>
   43fca8:	00a458f4 	.word	0x00a458f4
   43fcac:	000045cc 	.word	0x000045cc

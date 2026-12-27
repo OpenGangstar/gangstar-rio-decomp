@@ -114,7 +114,7 @@
   3f0398:	edcd7a0d 	fsts	s15, [sp, #52]
   3f039c:	e59d1060 	ldr	r1, [sp, #96]
   3f03a0:	e1a0000b 	mov	r0, fp
-  3f03a4:	ebfe0398 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3f03a4:	ebfe0398 	bl	37120c <sprintf@plt>
   3f03a8:	e59d1008 	ldr	r1, [sp, #8]
   3f03ac:	edd17a0e 	flds	s15, [r1, #56]
   3f03b0:	eeb48ae7 	fcmpes	s16, s15
@@ -151,7 +151,7 @@
   3f042c:	e1570004 	cmp	r7, r4
   3f0430:	31a02007 	movcc	r2, r7
   3f0434:	21a02004 	movcs	r2, r4
-  3f0438:	ebfe0235 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f0438:	ebfe0235 	bl	370d14 <memcmp@plt>
   3f043c:	e3500000 	cmp	r0, #0	; 0x0
   3f0440:	00670004 	rsbeq	r0, r7, r4
   3f0444:	e3500000 	cmp	r0, #0	; 0x0
@@ -173,7 +173,7 @@
   3f0484:	e1570005 	cmp	r7, r5
   3f0488:	31a02007 	movcc	r2, r7
   3f048c:	21a02005 	movcs	r2, r5
-  3f0490:	ebfe021f 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f0490:	ebfe021f 	bl	370d14 <memcmp@plt>
   3f0494:	e3500000 	cmp	r0, #0	; 0x0
   3f0498:	00670005 	rsbeq	r0, r7, r5
   3f049c:	e3500000 	cmp	r0, #0	; 0x0
@@ -225,7 +225,7 @@
   3f0554:	e3a02000 	mov	r2, #0	; 0x0
   3f0558:	e59d1064 	ldr	r1, [sp, #100]
   3f055c:	e59d0010 	ldr	r0, [sp, #16]
-  3f0560:	ebfe0329 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3f0560:	ebfe0329 	bl	37120c <sprintf@plt>
   3f0564:	e59d0038 	ldr	r0, [sp, #56]
   3f0568:	e1a0100b 	mov	r1, fp
   3f056c:	e59d204c 	ldr	r2, [sp, #76]
@@ -250,7 +250,7 @@
   3f05b8:	e1540007 	cmp	r4, r7
   3f05bc:	31a02004 	movcc	r2, r4
   3f05c0:	21a02007 	movcs	r2, r7
-  3f05c4:	ebfe01d2 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f05c4:	ebfe01d2 	bl	370d14 <memcmp@plt>
   3f05c8:	e3500000 	cmp	r0, #0	; 0x0
   3f05cc:	00670004 	rsbeq	r0, r7, r4
   3f05d0:	e3500000 	cmp	r0, #0	; 0x0
@@ -272,7 +272,7 @@
   3f0610:	e1570005 	cmp	r7, r5
   3f0614:	31a02007 	movcc	r2, r7
   3f0618:	21a02005 	movcs	r2, r5
-  3f061c:	ebfe01bc 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f061c:	ebfe01bc 	bl	370d14 <memcmp@plt>
   3f0620:	e3500000 	cmp	r0, #0	; 0x0
   3f0624:	00670005 	rsbeq	r0, r7, r5
   3f0628:	e3500000 	cmp	r0, #0	; 0x0
@@ -283,7 +283,7 @@
   3f063c:	e1540006 	cmp	r4, r6
   3f0640:	0a000009 	beq	3f066c <_ZN10WorldTweak14SwitchSelectorEj+0x458>
   3f0644:	e59d0010 	ldr	r0, [sp, #16]
-  3f0648:	ebfdffc5 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3f0648:	ebfdffc5 	bl	370564 <strlen@plt>
   3f064c:	e59d1010 	ldr	r1, [sp, #16]
   3f0650:	e1a02000 	mov	r2, r0
   3f0654:	e286001c 	add	r0, r6, #28	; 0x1c
@@ -295,7 +295,7 @@
   3f066c:	e59d1068 	ldr	r1, [sp, #104]
   3f0670:	e1a0000b 	mov	r0, fp
   3f0674:	e59d2004 	ldr	r2, [sp, #4]
-  3f0678:	ebfe02e3 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  3f0678:	ebfe02e3 	bl	37120c <sprintf@plt>
   3f067c:	e59d2008 	ldr	r2, [sp, #8]
   3f0680:	edd27a18 	flds	s15, [r2, #96]
   3f0684:	eeb48ae7 	fcmpes	s16, s15
@@ -342,7 +342,7 @@
   3f0728:	e1570004 	cmp	r7, r4
   3f072c:	31a02007 	movcc	r2, r7
   3f0730:	21a02004 	movcs	r2, r4
-  3f0734:	ebfe0176 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f0734:	ebfe0176 	bl	370d14 <memcmp@plt>
   3f0738:	e3500000 	cmp	r0, #0	; 0x0
   3f073c:	00670004 	rsbeq	r0, r7, r4
   3f0740:	e3500000 	cmp	r0, #0	; 0x0
@@ -364,7 +364,7 @@
   3f0780:	e1570005 	cmp	r7, r5
   3f0784:	31a02007 	movcc	r2, r7
   3f0788:	21a02005 	movcs	r2, r5
-  3f078c:	ebfe0160 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f078c:	ebfe0160 	bl	370d14 <memcmp@plt>
   3f0790:	e3500000 	cmp	r0, #0	; 0x0
   3f0794:	00670005 	rsbeq	r0, r7, r5
   3f0798:	e3500000 	cmp	r0, #0	; 0x0
@@ -436,7 +436,7 @@
   3f08a0:	e1570004 	cmp	r7, r4
   3f08a4:	31a02007 	movcc	r2, r7
   3f08a8:	21a02004 	movcs	r2, r4
-  3f08ac:	ebfe0118 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f08ac:	ebfe0118 	bl	370d14 <memcmp@plt>
   3f08b0:	e3500000 	cmp	r0, #0	; 0x0
   3f08b4:	00670004 	rsbeq	r0, r7, r4
   3f08b8:	e3500000 	cmp	r0, #0	; 0x0
@@ -458,7 +458,7 @@
   3f08f8:	e1570005 	cmp	r7, r5
   3f08fc:	31a02007 	movcc	r2, r7
   3f0900:	21a02005 	movcs	r2, r5
-  3f0904:	ebfe0102 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3f0904:	ebfe0102 	bl	370d14 <memcmp@plt>
   3f0908:	e3500000 	cmp	r0, #0	; 0x0
   3f090c:	00670005 	rsbeq	r0, r7, r5
   3f0910:	e3500000 	cmp	r0, #0	; 0x0
@@ -469,7 +469,7 @@
   3f0924:	e1540006 	cmp	r4, r6
   3f0928:	0a000009 	beq	3f0954 <_ZN10WorldTweak14SwitchSelectorEj+0x740>
   3f092c:	e59d0010 	ldr	r0, [sp, #16]
-  3f0930:	ebfdff0b 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  3f0930:	ebfdff0b 	bl	370564 <strlen@plt>
   3f0934:	e59d1010 	ldr	r1, [sp, #16]
   3f0938:	e1a02000 	mov	r2, r0
   3f093c:	e286001c 	add	r0, r6, #28	; 0x1c
@@ -584,7 +584,7 @@
   3f0af0:	e28d1f43 	add	r1, sp, #268	; 0x10c
   3f0af4:	eb21f51e 	bl	c6df74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x35e38>
   3f0af8:	eafffe6c 	b	3f04b0 <_ZN10WorldTweak14SwitchSelectorEj+0x29c>
-  3f0afc:	ebfdffca 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3f0afc:	ebfdffca 	bl	370a2c <__stack_chk_fail@plt>
   3f0b00:	e2810008 	add	r0, r1, #8	; 0x8
   3f0b04:	e3e01000 	mvn	r1, #0	; 0x0
   3f0b08:	eb224cf4 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

@@ -54,7 +54,7 @@
   44adf4:	e08f0000 	add	r0, pc, r0
   44adf8:	e08f2002 	add	r2, pc, r2
   44adfc:	e08f3003 	add	r3, pc, r3
-  44ae00:	ebfc995e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44ae00:	ebfc995e 	bl	371380 <__assert2@plt>
   44ae04:	e594017c 	ldr	r0, [r4, #380]
   44ae08:	eb09361f 	bl	69868c <_ZNK6glitch5scene10ISceneNode12getAnimatorsEv>
   44ae0c:	e5904000 	ldr	r4, [r0]
@@ -68,7 +68,7 @@
   44ae2c:	e08f0000 	add	r0, pc, r0
   44ae30:	e08f2002 	add	r2, pc, r2
   44ae34:	e08f3003 	add	r3, pc, r3
-  44ae38:	ebfc9950 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  44ae38:	ebfc9950 	bl	371380 <__assert2@plt>
   44ae3c:	e5943008 	ldr	r3, [r4, #8]
   44ae40:	eaffffd0 	b	44ad88 <_ZN6Weapon26stopChainsawSmokeParticlesEv+0x28>
   44ae44:	008defa0 	.word	0x008defa0

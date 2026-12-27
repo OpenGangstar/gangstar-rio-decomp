@@ -73,7 +73,7 @@
   3cbd20:	e3a010a6 	mov	r1, #166	; 0xa6
   3cbd24:	e1a02009 	mov	r2, r9
   3cbd28:	e1a0300b 	mov	r3, fp
-  3cbd2c:	ebfe9593 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cbd2c:	ebfe9593 	bl	371380 <__assert2@plt>
   3cbd30:	e7960104 	ldr	r0, [r6, r4, lsl #2]
   3cbd34:	eaffffea 	b	3cbce4 <_ZN11LevelObject12SunOcclusion6updateEN6glitch4core8vector3dIfEEbRPK18SunOcclusionVolumeRfb+0xa4>
   3cbd38:	e59d0014 	ldr	r0, [sp, #20]

@@ -46,6 +46,6 @@
   5c0324:	1a000001 	bne	5c0330 <_ZN14MainMenuLayout14isAlertVisibleEv+0x80>
   5c0328:	e28dd054 	add	sp, sp, #84	; 0x54
   5c032c:	e8bd80f0 	pop	{r4, r5, r6, r7, pc}
-  5c0330:	ebf6c1bd 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5c0330:	ebf6c1bd 	bl	370a2c <__stack_chk_fail@plt>
   5c0334:	008c9220 	.word	0x008c9220
   5c0338:	00791888 	.word	0x00791888

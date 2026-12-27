@@ -466,7 +466,7 @@
   3d2514:	e5903078 	ldr	r3, [r0, #120]
   3d2518:	ed939a0b 	flds	s18, [r3, #44]
   3d251c:	ee170a90 	fmrs	r0, s15
-  3d2520:	ebfe7b5d 	bl	37129c <_ZN3glf11GlobalsBaseD1Ev-0x2ac>
+  3d2520:	ebfe7b5d 	bl	37129c <powf@plt>
   3d2524:	e5943000 	ldr	r3, [r4]
   3d2528:	e5945084 	ldr	r5, [r4, #132]
   3d252c:	ed9baa01 	flds	s20, [fp, #4]

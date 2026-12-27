@@ -30,7 +30,7 @@
   523698:	0a000018 	beq	523700 <_ZNK13StringManager11getStringIdEPKcS1_+0x9c>
   52369c:	e1a00001 	mov	r0, r1
   5236a0:	e3a05000 	mov	r5, #0	; 0x0
-  5236a4:	ebf933ae 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5236a4:	ebf933ae 	bl	370564 <strlen@plt>
   5236a8:	e1a04005 	mov	r4, r5
   5236ac:	e3e08000 	mvn	r8, #0	; 0x0
   5236b0:	e1a07000 	mov	r7, r0
@@ -43,7 +43,7 @@
   5236cc:	e1570006 	cmp	r7, r6
   5236d0:	31a02007 	movcc	r2, r7
   5236d4:	21a02006 	movcs	r2, r6
-  5236d8:	ebf9358d 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5236d8:	ebf9358d 	bl	370d14 <memcmp@plt>
   5236dc:	e3500000 	cmp	r0, #0	; 0x0
   5236e0:	1a000001 	bne	5236ec <_ZNK13StringManager11getStringIdEPKcS1_+0x88>
   5236e4:	e1560007 	cmp	r6, r7

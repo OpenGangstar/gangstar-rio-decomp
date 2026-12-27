@@ -398,7 +398,7 @@
   4b1450:	e08f0000 	add	r0, pc, r0
   4b1454:	e08f2002 	add	r2, pc, r2
   4b1458:	e08f3003 	add	r3, pc, r3
-  4b145c:	ebfaffc7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4b145c:	ebfaffc7 	bl	371380 <__assert2@plt>
   4b1460:	e5943024 	ldr	r3, [r4, #36]
   4b1464:	eaffff2e 	b	4b1124 <_ZN6Player6UpdateEi+0x2c8>
   4b1468:	e51f3108 	ldr	r3, [pc, #-264]	; 4b1368 <_ZN6Player6UpdateEi+0x50c>

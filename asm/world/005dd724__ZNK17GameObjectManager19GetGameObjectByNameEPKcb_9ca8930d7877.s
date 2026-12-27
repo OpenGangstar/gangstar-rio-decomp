@@ -92,7 +92,7 @@
   5dd850:	e1b0b14b 	asrs	fp, fp, #2
   5dd854:	0a000016 	beq	5dd8b4 <_ZNK17GameObjectManager19GetGameObjectByNameEPKcb+0x190>
   5dd858:	e1a00004 	mov	r0, r4
-  5dd85c:	ebf64b40 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5dd85c:	ebf64b40 	bl	370564 <strlen@plt>
   5dd860:	e1a03005 	mov	r3, r5
   5dd864:	e1a0a000 	mov	sl, r0
   5dd868:	ea000001 	b	5dd874 <_ZNK17GameObjectManager19GetGameObjectByNameEPKcb+0x150>
@@ -107,7 +107,7 @@
   5dd88c:	e15a0006 	cmp	sl, r6
   5dd890:	31a0200a 	movcc	r2, sl
   5dd894:	21a02006 	movcs	r2, r6
-  5dd898:	ebf64d1d 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  5dd898:	ebf64d1d 	bl	370d14 <memcmp@plt>
   5dd89c:	e1a03005 	mov	r3, r5
   5dd8a0:	e3500000 	cmp	r0, #0	; 0x0
   5dd8a4:	1afffff0 	bne	5dd86c <_ZNK17GameObjectManager19GetGameObjectByNameEPKcb+0x148>

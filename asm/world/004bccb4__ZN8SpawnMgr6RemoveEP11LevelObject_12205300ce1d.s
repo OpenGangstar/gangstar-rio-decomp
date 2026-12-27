@@ -73,7 +73,7 @@
   4bcd94:	0a000004 	beq	4bcdac <_ZN8SpawnMgr6RemoveEP11LevelObject+0xf8>
   4bcd98:	e0612002 	rsb	r2, r1, r2
   4bcd9c:	e3c22003 	bic	r2, r2, #3	; 0x3
-  4bcda0:	ebface22 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4bcda0:	ebface22 	bl	370630 <memmove@plt>
   4bcda4:	e30e30a4 	movw	r3, #57508	; 0xe0a4
   4bcda8:	e7941003 	ldr	r1, [r4, r3]
   4bcdac:	e30e30a4 	movw	r3, #57508	; 0xe0a4
@@ -140,7 +140,7 @@
   4bcea0:	0a000004 	beq	4bceb8 <_ZN8SpawnMgr6RemoveEP11LevelObject+0x204>
   4bcea4:	e0612002 	rsb	r2, r1, r2
   4bcea8:	e3c22003 	bic	r2, r2, #3	; 0x3
-  4bceac:	ebfacddf 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  4bceac:	ebfacddf 	bl	370630 <memmove@plt>
   4bceb0:	e30e30b0 	movw	r3, #57520	; 0xe0b0
   4bceb4:	e7941003 	ldr	r1, [r4, r3]
   4bceb8:	e30e30b0 	movw	r3, #57520	; 0xe0b0

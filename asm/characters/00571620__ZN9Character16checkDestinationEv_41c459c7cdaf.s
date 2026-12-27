@@ -1861,7 +1861,7 @@
   5732f0:	eafffc68 	b	572498 <_ZN9Character16checkDestinationEv+0xe78>
   5732f4:	eeb76ae7 	fcvtds	d6, s15
   5732f8:	ec510b16 	vmov	r0, r1, d6
-  5732fc:	ebf7f714 	bl	370f54 <_ZN3glf11GlobalsBaseD1Ev-0x5f4>
+  5732fc:	ebf7f714 	bl	370f54 <acos@plt>
   573300:	e30a35dc 	movw	r3, #42460	; 0xa5dc
   573304:	e3a02000 	mov	r2, #0	; 0x0
   573308:	e344304c 	movt	r3, #16460	; 0x404c

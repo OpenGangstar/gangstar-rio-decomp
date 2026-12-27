@@ -226,7 +226,7 @@
   45d830:	e58d3020 	str	r3, [sp, #32]
   45d834:	e1a07000 	mov	r7, r0
   45d838:	eaffff95 	b	45d694 <_ZN8Tracking12loadAndApplyEv+0x1a8>
-  45d83c:	ebfc4c7a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  45d83c:	ebfc4c7a 	bl	370a2c <__stack_chk_fail@plt>
   45d840:	00a27fa8 	.word	0x00a27fa8
   45d844:	00004038 	.word	0x00004038
   45d848:	008da42c 	.word	0x008da42c

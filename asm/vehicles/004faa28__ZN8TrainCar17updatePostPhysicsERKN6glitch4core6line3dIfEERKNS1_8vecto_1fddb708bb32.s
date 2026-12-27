@@ -72,10 +72,10 @@
   4fab04:	ed8d8a09 	fsts	s16, [sp, #36]
   4fab08:	ed8d8a0a 	fsts	s16, [sp, #40]
   4fab0c:	ed8d8a0b 	fsts	s16, [sp, #44]
-  4fab10:	ebf9d9cc 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4fab10:	ebf9d9cc 	bl	371248 <sinf@plt>
   4fab14:	ee0a0a90 	fmsr	s21, r0
   4fab18:	ee1a0a10 	fmrs	r0, s20
-  4fab1c:	ebf9d8dc 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4fab1c:	ebf9d8dc 	bl	370e94 <cosf@plt>
   4fab20:	ee687a88 	fmuls	s15, s17, s16
   4fab24:	edcdaa07 	fsts	s21, [sp, #28]
   4fab28:	ee597a08 	fmscs	s15, s18, s16
@@ -110,15 +110,15 @@
   4fab9c:	ee497a87 	fmacs	s15, s19, s14
   4faba0:	eeb76ae7 	fcvtds	d6, s15
   4faba4:	ec532b16 	vmov	r2, r3, d6
-  4faba8:	ebf9d69d 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4faba8:	ebf9d69d 	bl	370624 <atan2@plt>
   4fabac:	ec410b16 	vmov	d6, r0, r1
   4fabb0:	eef77bc6 	fcvtsd	s15, d6
   4fabb4:	ee278a8b 	fmuls	s16, s15, s22
   4fabb8:	ee180a10 	fmrs	r0, s16
-  4fabbc:	ebf9d9a1 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  4fabbc:	ebf9d9a1 	bl	371248 <sinf@plt>
   4fabc0:	ee080a90 	fmsr	s17, r0
   4fabc4:	ee180a10 	fmrs	r0, s16
-  4fabc8:	ebf9d8b1 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  4fabc8:	ebf9d8b1 	bl	370e94 <cosf@plt>
   4fabcc:	ee6a7a28 	fmuls	s15, s20, s17
   4fabd0:	e28d1024 	add	r1, sp, #36	; 0x24
   4fabd4:	e28d2014 	add	r2, sp, #20	; 0x14
@@ -160,7 +160,7 @@
   4fac64:	ee688aa7 	fmuls	s17, s17, s15
   4fac68:	eaffff82 	b	4faa78 <_ZN8TrainCar17updatePostPhysicsERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE+0x50>
   4fac6c:	ee170a90 	fmrs	r0, s15
-  4fac70:	ebf9d6ec 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fac70:	ebf9d6ec 	bl	370828 <sqrtf@plt>
   4fac74:	eef77a00 	fconsts	s15, #112
   4fac78:	ee070a10 	fmsr	s14, r0
   4fac7c:	eec77a87 	fdivs	s15, s15, s14
@@ -175,7 +175,7 @@
   4faca0:	e08f0000 	add	r0, pc, r0
   4faca4:	e08f2002 	add	r2, pc, r2
   4faca8:	e08f3003 	add	r3, pc, r3
-  4facac:	ebf9d9b3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4facac:	ebf9d9b3 	bl	371380 <__assert2@plt>
   4facb0:	e5940024 	ldr	r0, [r4, #36]
   4facb4:	eaffff7c 	b	4faaac <_ZN8TrainCar17updatePostPhysicsERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE+0x84>
   4facb8:	e59f0034 	ldr	r0, [pc, #52]	; 4facf4 <_ZN8TrainCar17updatePostPhysicsERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE+0x2cc>
@@ -185,7 +185,7 @@
   4facc8:	e08f0000 	add	r0, pc, r0
   4faccc:	e08f2002 	add	r2, pc, r2
   4facd0:	e08f3003 	add	r3, pc, r3
-  4facd4:	ebf9d9a9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4facd4:	ebf9d9a9 	bl	371380 <__assert2@plt>
   4facd8:	e5943024 	ldr	r3, [r4, #36]
   4facdc:	eaffffd0 	b	4fac24 <_ZN8TrainCar17updatePostPhysicsERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE+0x1fc>
   4face0:	42c80000 	.word	0x42c80000

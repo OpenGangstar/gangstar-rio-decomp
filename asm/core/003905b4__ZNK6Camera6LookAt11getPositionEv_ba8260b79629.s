@@ -92,7 +92,7 @@
   3906e0:	eef1fa10 	fmstat
   3906e4:	0a000002 	beq	3906f4 <_ZNK6Camera6LookAt11getPositionEv+0x140>
   3906e8:	ee160a90 	fmrs	r0, s13
-  3906ec:	ebff804d 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  3906ec:	ebff804d 	bl	370828 <sqrtf@plt>
   3906f0:	ee060a10 	fmsr	s12, r0
   3906f4:	eeb67a00 	fconsts	s14, #96
   3906f8:	edd43a01 	flds	s7, [r4, #4]
@@ -123,7 +123,7 @@
   39075c:	eef1fa10 	fmstat
   390760:	0a000002 	beq	390770 <_ZNK6Camera6LookAt11getPositionEv+0x1bc>
   390764:	ee160a10 	fmrs	r0, s12
-  390768:	ebff802e 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  390768:	ebff802e 	bl	370828 <sqrtf@plt>
   39076c:	ee070a90 	fmsr	s15, r0
   390770:	eef66a00 	fconsts	s13, #96
   390774:	edd43a09 	flds	s7, [r4, #36]
@@ -239,7 +239,7 @@
   39092c:	eef1fa10 	fmstat
   390930:	0a000002 	beq	390940 <_ZNK6Camera6LookAt11getPositionEv+0x38c>
   390934:	ee170a90 	fmrs	r0, s15
-  390938:	ebff7fba 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  390938:	ebff7fba 	bl	370828 <sqrtf@plt>
   39093c:	ee060a10 	fmsr	s12, r0
   390940:	eeb67a00 	fconsts	s14, #96
   390944:	edd43a02 	flds	s7, [r4, #8]
@@ -263,7 +263,7 @@
   39098c:	edc07a01 	fsts	s15, [r0, #4]
   390990:	eaffff69 	b	39073c <_ZNK6Camera6LookAt11getPositionEv+0x188>
   390994:	ee160a90 	fmrs	r0, s13
-  390998:	ebff7fa2 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  390998:	ebff7fa2 	bl	370828 <sqrtf@plt>
   39099c:	ee060a10 	fmsr	s12, r0
   3909a0:	eaffff35 	b	39067c <_ZNK6Camera6LookAt11getPositionEv+0xc8>
   3909a4:	00000000 	.word	0x00000000

@@ -105,7 +105,7 @@
   4f0b60:	eeb76ac7 	fcvtds	d6, s14
   4f0b64:	ec532b15 	vmov	r2, r3, d5
   4f0b68:	ec510b16 	vmov	r0, r1, d6
-  4f0b6c:	ebf9feac 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4f0b6c:	ebf9feac 	bl	370624 <atan2@plt>
   4f0b70:	ed9f6b28 	vldr	d6, [pc, #160]	; 4f0c18 <_ZN7Jetpack10updateLeanEf+0x218>
   4f0b74:	eddd7a08 	flds	s15, [sp, #32]
   4f0b78:	ee677aa7 	fmuls	s15, s15, s15
@@ -145,7 +145,7 @@
   4f0c00:	e08f0000 	add	r0, pc, r0
   4f0c04:	e08f2002 	add	r2, pc, r2
   4f0c08:	e08f3003 	add	r3, pc, r3
-  4f0c0c:	ebfa01db 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4f0c0c:	ebfa01db 	bl	371380 <__assert2@plt>
   4f0c10:	e5943024 	ldr	r3, [r4, #36]
   4f0c14:	eaffffaa 	b	4f0ac4 <_ZN7Jetpack10updateLeanEf+0xc4>
   4f0c18:	20000000 	.word	0x20000000

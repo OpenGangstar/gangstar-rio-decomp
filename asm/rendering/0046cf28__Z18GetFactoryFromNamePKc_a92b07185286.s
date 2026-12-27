@@ -32,7 +32,7 @@
   46cf64:	e88c000f 	stm	ip, {r0, r1, r2, r3}
   46cf68:	e5b41004 	ldr	r1, [r4, #4]!
   46cf6c:	e1a00005 	mov	r0, r5
-  46cf70:	ebfc10e1 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  46cf70:	ebfc10e1 	bl	3712fc <strstr@plt>
   46cf74:	e3500000 	cmp	r0, #0	; 0x0
   46cf78:	0a000004 	beq	46cf90 <_Z18GetFactoryFromNamePKc+0x68>
   46cf7c:	e1500005 	cmp	r0, r5
@@ -54,7 +54,7 @@
   46cfbc:	e7970003 	ldr	r0, [r7, r3]
   46cfc0:	eafffff5 	b	46cf9c <_Z18GetFactoryFromNamePKc+0x74>
   46cfc4:	e1a00005 	mov	r0, r5
-  46cfc8:	ebfc0fba 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  46cfc8:	ebfc0fba 	bl	370eb8 <__cxa_guard_acquire@plt>
   46cfcc:	e3500000 	cmp	r0, #0	; 0x0
   46cfd0:	0afffff8 	beq	46cfb8 <_Z18GetFactoryFromNamePKc+0x90>
   46cfd4:	e59f3050 	ldr	r3, [pc, #80]	; 46d02c <_Z18GetFactoryFromNamePKc+0x104>
@@ -67,13 +67,13 @@
   46cff0:	e7973003 	ldr	r3, [r7, r3]
   46cff4:	e2833008 	add	r3, r3, #8	; 0x8
   46cff8:	e5843000 	str	r3, [r4]
-  46cffc:	ebfc105b 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  46cffc:	ebfc105b 	bl	371170 <__cxa_guard_release@plt>
   46d000:	e59f302c 	ldr	r3, [pc, #44]	; 46d034 <_Z18GetFactoryFromNamePKc+0x10c>
   46d004:	e1a00004 	mov	r0, r4
   46d008:	e7971003 	ldr	r1, [r7, r3]
   46d00c:	e59f3024 	ldr	r3, [pc, #36]	; 46d038 <_Z18GetFactoryFromNamePKc+0x110>
   46d010:	e7972003 	ldr	r2, [r7, r3]
-  46d014:	ebfc0e81 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  46d014:	ebfc0e81 	bl	370a20 <__aeabi_atexit@plt>
   46d018:	e1a00004 	mov	r0, r4
   46d01c:	eaffffde 	b	46cf9c <_Z18GetFactoryFromNamePKc+0x74>
   46d020:	009bc834 	.word	0x009bc834

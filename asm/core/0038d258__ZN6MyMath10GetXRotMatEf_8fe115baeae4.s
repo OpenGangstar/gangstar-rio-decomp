@@ -33,11 +33,11 @@
   38d298:	eeb7aac6 	fcvtds	d10, s12
   38d29c:	ed8d9a1c 	fsts	s18, [sp, #112]
   38d2a0:	ec510b1a 	vmov	r0, r1, d10
-  38d2a4:	ebff8d68 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38d2a4:	ebff8d68 	bl	37084c <cos@plt>
   38d2a8:	ec410b17 	vmov	d7, r0, r1
   38d2ac:	ec510b1a 	vmov	r0, r1, d10
   38d2b0:	eeb78bc7 	fcvtsd	s16, d7
-  38d2b4:	ebff8d10 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38d2b4:	ebff8d10 	bl	3706fc <sin@plt>
   38d2b8:	e28d3070 	add	r3, sp, #112	; 0x70
   38d2bc:	edcd8a18 	fsts	s17, [sp, #96]
   38d2c0:	edcd8a1b 	fsts	s17, [sp, #108]

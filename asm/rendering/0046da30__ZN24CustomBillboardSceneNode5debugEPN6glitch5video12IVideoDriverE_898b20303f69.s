@@ -31,7 +31,7 @@
   46da68:	ed9f8a45 	flds	s16, [pc, #276]
   46da6c:	e1a01000 	mov	r1, r0
   46da70:	e28d0004 	add	r0, sp, #4	; 0x4
-  46da74:	ebfc0d4e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  46da74:	ebfc0d4e 	bl	370fb4 <memcpy@plt>
   46da78:	e1a01006 	mov	r1, r6
   46da7c:	e1a00005 	mov	r0, r5
   46da80:	eddd8a01 	flds	s17, [sp, #4]

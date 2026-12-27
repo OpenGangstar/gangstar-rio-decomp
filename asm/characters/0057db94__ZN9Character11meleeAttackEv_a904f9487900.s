@@ -62,7 +62,7 @@
   57dc48:	d58435f0 	strle	r3, [r4, #1520]
   57dc4c:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   57dc50:	ea000ca4 	b	580ee8 <_ZN9Character8onCombatEv>
-  57dc54:	ebf7ce23 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  57dc54:	ebf7ce23 	bl	3714e8 <lrand48@plt>
   57dc58:	e59f2100 	ldr	r2, [pc, #256]	; 57dd60 <_ZN9Character11meleeAttackEv+0x1cc>
   57dc5c:	e594c050 	ldr	ip, [r4, #80]
   57dc60:	e308351f 	movw	r3, #34079	; 0x851f

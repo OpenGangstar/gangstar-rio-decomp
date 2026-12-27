@@ -220,7 +220,7 @@
   4fa6f4:	ed8dca3a 	fsts	s24, [sp, #232]
   4fa6f8:	e58d7178 	str	r7, [sp, #376]
   4fa6fc:	edcdaa3c 	fsts	s21, [sp, #240]
-  4fa700:	ebf9da2b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4fa700:	ebf9da2b 	bl	370fb4 <memcpy@plt>
   4fa704:	e30feed6 	movw	lr, #65238	; 0xfed6
   4fa708:	e30f3eda 	movw	r3, #65242	; 0xfeda
   4fa70c:	e30fced8 	movw	ip, #65240	; 0xfed8
@@ -252,7 +252,7 @@
   4fa774:	ed8d9a63 	fsts	s18, [sp, #396]
   4fa778:	e58d715c 	str	r7, [sp, #348]
   4fa77c:	edcd9a64 	fsts	s19, [sp, #400]
-  4fa780:	ebf9da0b 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  4fa780:	ebf9da0b 	bl	370fb4 <memcpy@plt>
   4fa784:	e59400b0 	ldr	r0, [r4, #176]
   4fa788:	e28d10dc 	add	r1, sp, #220	; 0xdc
   4fa78c:	e28d3f57 	add	r3, sp, #348	; 0x15c
@@ -389,7 +389,7 @@
   4fa998:	e08f0000 	add	r0, pc, r0
   4fa99c:	e08f2002 	add	r2, pc, r2
   4fa9a0:	e08f3003 	add	r3, pc, r3
-  4fa9a4:	ebf9da75 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fa9a4:	ebf9da75 	bl	371380 <__assert2@plt>
   4fa9a8:	e5940024 	ldr	r0, [r4, #36]
   4fa9ac:	eafffea9 	b	4fa458 <_ZN8TrainCar10createBodyEv+0x90>
   4fa9b0:	e51f01a4 	ldr	r0, [pc, #-420]	; 4fa814 <_ZN8TrainCar10createBodyEv+0x44c>
@@ -399,7 +399,7 @@
   4fa9c0:	e08f0000 	add	r0, pc, r0
   4fa9c4:	e08f2002 	add	r2, pc, r2
   4fa9c8:	e08f3003 	add	r3, pc, r3
-  4fa9cc:	ebf9da6b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fa9cc:	ebf9da6b 	bl	371380 <__assert2@plt>
   4fa9d0:	e5940024 	ldr	r0, [r4, #36]
   4fa9d4:	eafffe92 	b	4fa424 <_ZN8TrainCar10createBodyEv+0x5c>
   4fa9d8:	e51f01c0 	ldr	r0, [pc, #-448]	; 4fa820 <_ZN8TrainCar10createBodyEv+0x458>
@@ -409,7 +409,7 @@
   4fa9e8:	e08f0000 	add	r0, pc, r0
   4fa9ec:	e08f2002 	add	r2, pc, r2
   4fa9f0:	e08f3003 	add	r3, pc, r3
-  4fa9f4:	ebf9da61 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fa9f4:	ebf9da61 	bl	371380 <__assert2@plt>
   4fa9f8:	e5943024 	ldr	r3, [r4, #36]
   4fa9fc:	eaffff91 	b	4fa848 <_ZN8TrainCar10createBodyEv+0x480>
   4faa00:	e51f01dc 	ldr	r0, [pc, #-476]	; 4fa82c <_ZN8TrainCar10createBodyEv+0x464>
@@ -419,6 +419,6 @@
   4faa10:	e08f0000 	add	r0, pc, r0
   4faa14:	e08f2002 	add	r2, pc, r2
   4faa18:	e08f3003 	add	r3, pc, r3
-  4faa1c:	ebf9da57 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4faa1c:	ebf9da57 	bl	371380 <__assert2@plt>
   4faa20:	e5943024 	ldr	r3, [r4, #36]
   4faa24:	eafffe90 	b	4fa46c <_ZN8TrainCar10createBodyEv+0xa4>

@@ -35,7 +35,7 @@
   5b7afc:	e08f0000 	add	r0, pc, r0
   5b7b00:	e08f2002 	add	r2, pc, r2
   5b7b04:	e08f3003 	add	r3, pc, r3
-  5b7b08:	ebf6e61c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5b7b08:	ebf6e61c 	bl	371380 <__assert2@plt>
   5b7b0c:	e5943020 	ldr	r3, [r4, #32]
   5b7b10:	eaffffee 	b	5b7ad0 <_ZN10MyIoStream4ReadEPvj+0x1c>
   5b7b14:	00772298 	.word	0x00772298

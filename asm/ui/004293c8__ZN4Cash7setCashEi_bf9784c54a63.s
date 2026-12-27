@@ -62,7 +62,7 @@
   42947c:	e5843054 	str	r3, [r4, #84]
   429480:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   429484:	e1a00008 	mov	r0, r8
-  429488:	ebfd1e8a 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  429488:	ebfd1e8a 	bl	370eb8 <__cxa_guard_acquire@plt>
   42948c:	e3500000 	cmp	r0, #0	; 0x0
   429490:	0affffd6 	beq	4293f0 <_ZN4Cash7setCashEi+0x28>
   429494:	e59f70fc 	ldr	r7, [pc, #252]	; 429598 <_ZN4Cash7setCashEi+0x1d0>
@@ -70,13 +70,13 @@
   42949c:	e1a0000a 	mov	r0, sl
   4294a0:	ebffdb94 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   4294a4:	e1a00008 	mov	r0, r8
-  4294a8:	ebfd1f30 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4294a8:	ebfd1f30 	bl	371170 <__cxa_guard_release@plt>
   4294ac:	e59f30ec 	ldr	r3, [pc, #236]	; 4295a0 <_ZN4Cash7setCashEi+0x1d8>
   4294b0:	e1a0000a 	mov	r0, sl
   4294b4:	e7951003 	ldr	r1, [r5, r3]
   4294b8:	e59f30e4 	ldr	r3, [pc, #228]	; 4295a4 <_ZN4Cash7setCashEi+0x1dc>
   4294bc:	e7952003 	ldr	r2, [r5, r3]
-  4294c0:	ebfd1d56 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4294c0:	ebfd1d56 	bl	370a20 <__aeabi_atexit@plt>
   4294c4:	e7953007 	ldr	r3, [r5, r7]
   4294c8:	e59330e4 	ldr	r3, [r3, #228]
   4294cc:	e5933094 	ldr	r3, [r3, #148]

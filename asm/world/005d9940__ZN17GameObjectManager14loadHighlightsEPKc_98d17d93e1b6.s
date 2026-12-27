@@ -98,7 +98,7 @@
   5d9a84:	e28dd044 	add	sp, sp, #68	; 0x44
   5d9a88:	e28ddb01 	add	sp, sp, #1024	; 0x400
   5d9a8c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5d9a90:	ebf65be5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5d9a90:	ebf65be5 	bl	370a2c <__stack_chk_fail@plt>
   5d9a94:	00004038 	.word	0x00004038
   5d9a98:	008abb4c 	.word	0x008abb4c
   5d9a9c:	00003058 	.word	0x00003058

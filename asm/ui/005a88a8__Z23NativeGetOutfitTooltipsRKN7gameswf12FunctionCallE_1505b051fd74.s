@@ -90,7 +90,7 @@
   5a89cc:	e08f1001 	add	r1, pc, r1
   5a89d0:	e1a02000 	mov	r2, r0
   5a89d4:	e1a00006 	mov	r0, r6
-  5a89d8:	ebf7220b 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a89d8:	ebf7220b 	bl	37120c <sprintf@plt>
   5a89dc:	e5971074 	ldr	r1, [r7, #116]
   5a89e0:	e1a0000a 	mov	r0, sl
   5a89e4:	ebfdeed7 	bl	524548 <_ZNK13StringManager9getStringEi>
@@ -124,7 +124,7 @@
   5a8a54:	e08f1001 	add	r1, pc, r1
   5a8a58:	e1a02000 	mov	r2, r0
   5a8a5c:	e1a00006 	mov	r0, r6
-  5a8a60:	ebf721e9 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a8a60:	ebf721e9 	bl	37120c <sprintf@plt>
   5a8a64:	e5971064 	ldr	r1, [r7, #100]
   5a8a68:	e1a0000a 	mov	r0, sl
   5a8a6c:	ebfdeeb5 	bl	524548 <_ZNK13StringManager9getStringEi>
@@ -158,7 +158,7 @@
   5a8adc:	e08f1001 	add	r1, pc, r1
   5a8ae0:	e1a02000 	mov	r2, r0
   5a8ae4:	e1a00006 	mov	r0, r6
-  5a8ae8:	ebf721c7 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a8ae8:	ebf721c7 	bl	37120c <sprintf@plt>
   5a8aec:	e597106c 	ldr	r1, [r7, #108]
   5a8af0:	e1a0000a 	mov	r0, sl
   5a8af4:	ebfdee93 	bl	524548 <_ZNK13StringManager9getStringEi>
@@ -192,7 +192,7 @@
   5a8b64:	e08f1001 	add	r1, pc, r1
   5a8b68:	e1a02000 	mov	r2, r0
   5a8b6c:	e1a00006 	mov	r0, r6
-  5a8b70:	ebf721a5 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  5a8b70:	ebf721a5 	bl	37120c <sprintf@plt>
   5a8b74:	e597107c 	ldr	r1, [r7, #124]
   5a8b78:	e1a0000a 	mov	r0, sl
   5a8b7c:	ebfdee71 	bl	524548 <_ZNK13StringManager9getStringEi>
@@ -210,7 +210,7 @@
   5a8bac:	ea000000 	b	5a8bb4 <_Z23NativeGetOutfitTooltipsRKN7gameswf12FunctionCallE+0x30c>
   5a8bb0:	e28d605c 	add	r6, sp, #92	; 0x5c
   5a8bb4:	e1a00006 	mov	r0, r6
-  5a8bb8:	ebf71e69 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a8bb8:	ebf71e69 	bl	370564 <strlen@plt>
   5a8bbc:	e28d2048 	add	r2, sp, #72	; 0x48
   5a8bc0:	e0861000 	add	r1, r6, r0
   5a8bc4:	e1a00006 	mov	r0, r6
@@ -292,7 +292,7 @@
   5a8cf4:	e3a01000 	mov	r1, #0	; 0x0
   5a8cf8:	ebf78da0 	bl	38c380 <_Z10CustomFreePvi>
   5a8cfc:	eaffffe1 	b	5a8c88 <_Z23NativeGetOutfitTooltipsRKN7gameswf12FunctionCallE+0x3e0>
-  5a8d00:	ebf71f49 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5a8d00:	ebf71f49 	bl	370a2c <__stack_chk_fail@plt>
   5a8d04:	008dcbe8 	.word	0x008dcbe8
   5a8d08:	00004038 	.word	0x00004038
   5a8d0c:	00003748 	.word	0x00003748

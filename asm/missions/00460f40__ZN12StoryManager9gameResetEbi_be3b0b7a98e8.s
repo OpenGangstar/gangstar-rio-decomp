@@ -170,7 +170,7 @@
   4611a4:	e3a02e17 	mov	r2, #368	; 0x170
   4611a8:	e2800e5a 	add	r0, r0, #1440	; 0x5a0
   4611ac:	e280000c 	add	r0, r0, #12	; 0xc
-  4611b0:	ebfc3e6e 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  4611b0:	ebfc3e6e 	bl	370b70 <memset@plt>
   4611b4:	ebfcbe99 	bl	390c20 <_ZN13ScriptManager11getInstanceEv>
   4611b8:	e1a01009 	mov	r1, r9
   4611bc:	e59d2010 	ldr	r2, [sp, #16]
@@ -320,7 +320,7 @@
   4613fc:	ebfcabdf 	bl	38c380 <_Z10CustomFreePvi>
   461400:	eafffefb 	b	460ff4 <_ZN12StoryManager9gameResetEbi+0xb4>
   461404:	e1a0000b 	mov	r0, fp
-  461408:	ebfc3eaa 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  461408:	ebfc3eaa 	bl	370eb8 <__cxa_guard_acquire@plt>
   46140c:	e3500000 	cmp	r0, #0	; 0x0
   461410:	0afffeef 	beq	460fd4 <_ZN12StoryManager9gameResetEbi+0x94>
   461414:	e7943007 	ldr	r3, [r4, r7]
@@ -328,13 +328,13 @@
   46141c:	e58d300c 	str	r3, [sp, #12]
   461420:	eb056308 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   461424:	e1a0000b 	mov	r0, fp
-  461428:	ebfc3f50 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  461428:	ebfc3f50 	bl	371170 <__cxa_guard_release@plt>
   46142c:	e59d300c 	ldr	r3, [sp, #12]
   461430:	e794100a 	ldr	r1, [r4, sl]
   461434:	e1a00003 	mov	r0, r3
   461438:	e59d3014 	ldr	r3, [sp, #20]
   46143c:	e7942003 	ldr	r2, [r4, r3]
-  461440:	ebfc3d76 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  461440:	ebfc3d76 	bl	370a20 <__aeabi_atexit@plt>
   461444:	eafffee2 	b	460fd4 <_ZN12StoryManager9gameResetEbi+0x94>
   461448:	e1a00006 	mov	r0, r6
   46144c:	eb000021 	bl	4614d8 <_ZN12StoryManager26UnlockSpecialLevelFeaturesEv>

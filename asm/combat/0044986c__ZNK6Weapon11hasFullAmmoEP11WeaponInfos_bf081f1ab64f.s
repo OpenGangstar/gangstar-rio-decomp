@@ -47,7 +47,7 @@
   4498e4:	a3a00001 	movge	r0, #1	; 0x1
   4498e8:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
   4498ec:	e1a00007 	mov	r0, r7
-  4498f0:	ebfc9d70 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4498f0:	ebfc9d70 	bl	370eb8 <__cxa_guard_acquire@plt>
   4498f4:	e3500000 	cmp	r0, #0	; 0x0
   4498f8:	0affffe5 	beq	449894 <_ZNK6Weapon11hasFullAmmoEP11WeaponInfos+0x28>
   4498fc:	e59f3034 	ldr	r3, [pc, #52]	; 449938 <_ZNK6Weapon11hasFullAmmoEP11WeaponInfos+0xcc>
@@ -55,13 +55,13 @@
   449904:	e1a00008 	mov	r0, r8
   449908:	eb0005bd 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   44990c:	e1a00007 	mov	r0, r7
-  449910:	ebfc9e16 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  449910:	ebfc9e16 	bl	371170 <__cxa_guard_release@plt>
   449914:	e59f3020 	ldr	r3, [pc, #32]	; 44993c <_ZNK6Weapon11hasFullAmmoEP11WeaponInfos+0xd0>
   449918:	e1a00008 	mov	r0, r8
   44991c:	e7941003 	ldr	r1, [r4, r3]
   449920:	e59f3018 	ldr	r3, [pc, #24]	; 449940 <_ZNK6Weapon11hasFullAmmoEP11WeaponInfos+0xd4>
   449924:	e7942003 	ldr	r2, [r4, r3]
-  449928:	ebfc9c3c 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  449928:	ebfc9c3c 	bl	370a20 <__aeabi_atexit@plt>
   44992c:	eaffffd8 	b	449894 <_ZNK6Weapon11hasFullAmmoEP11WeaponInfos+0x28>
   449930:	00a3bc28 	.word	0x00a3bc28
   449934:	000021d8 	.word	0x000021d8

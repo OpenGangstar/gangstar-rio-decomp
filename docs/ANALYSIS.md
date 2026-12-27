@@ -23,8 +23,9 @@ establish the flags of each unit.
 
 The .comment section contains 819 `GCC: (GNU) 4.4.3` strings and one
 `GCC: (GNU) 4.6 20120106 (prerelease)` string. The owner of the 4.6 record is
-unknown. There is no DWARF information. The NDK release and compiler flags are
-not established.
+unknown. There is no DWARF information. GCC 4.4.3 from NDK r8e
+reproduces small functions (see BUILDING.md), but the original NDK release and
+most compiler flags are not established.
 
 ## Symbols
 
@@ -64,6 +65,6 @@ Functions without a matching rule stay unassigned and outside game progress.
 
 ## Open questions
 
-- Which NDK release and flags reproduce representative ARM functions.
+- Which flags reproduce larger game functions, and which NDK release was used.
 - Which file-local functions occupy the unnamed .text ranges.
 - Ownership of the 1,444,931 unnamed bytes in the stored data sections.

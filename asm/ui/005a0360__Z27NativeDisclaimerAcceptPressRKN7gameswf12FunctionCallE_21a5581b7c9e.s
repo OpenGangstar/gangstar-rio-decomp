@@ -20,7 +20,7 @@
   5a036c:	e92d4010 	push	{r4, lr}
   5a0370:	e08f1001 	add	r1, pc, r1
   5a0374:	e08f2002 	add	r2, pc, r2
-  5a0378:	ebf7414b 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  5a0378:	ebf7414b 	bl	3708ac <__android_log_print@plt>
   5a037c:	e59f3018 	ldr	r3, [pc, #24]	; 5a039c <_Z27NativeDisclaimerAcceptPressRKN7gameswf12FunctionCallE+0x3c>
   5a0380:	e3a02000 	mov	r2, #0	; 0x0
   5a0384:	e79f3003 	ldr	r3, [pc, r3]

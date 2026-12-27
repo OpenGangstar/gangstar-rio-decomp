@@ -71,7 +71,7 @@
   3e6240:	e08f0000 	add	r0, pc, r0
   3e6244:	e08f2002 	add	r2, pc, r2
   3e6248:	e08f3003 	add	r3, pc, r3
-  3e624c:	ebfe2c4b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3e624c:	ebfe2c4b 	bl	371380 <__assert2@plt>
   3e6250:	eaffffd4 	b	3e61a8 <_ZNK16SceneNodeManager9getPoolIDEPKc+0x40>
   3e6254:	e2870008 	add	r0, r7, #8	; 0x8
   3e6258:	e3e01000 	mvn	r1, #0	; 0x0

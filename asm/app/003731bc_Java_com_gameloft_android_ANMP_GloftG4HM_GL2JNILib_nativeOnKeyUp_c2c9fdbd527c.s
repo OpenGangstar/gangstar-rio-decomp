@@ -22,7 +22,7 @@
   3731d0:	e3a00004 	mov	r0, #4	; 0x4
   3731d4:	e08f1001 	add	r1, pc, r1
   3731d8:	e08f2002 	add	r2, pc, r2
-  3731dc:	ebfff5b2 	bl	3708ac <_ZN3glf11GlobalsBaseD1Ev-0xc9c>
+  3731dc:	ebfff5b2 	bl	3708ac <__android_log_print@plt>
   3731e0:	e1a00004 	mov	r0, r4
   3731e4:	eb0003fa 	bl	3741d4 <_ZN3glf14onKeyUp_XPERIAEi>
   3731e8:	e3a00001 	mov	r0, #1	; 0x1

@@ -121,7 +121,7 @@
   4c20e0:	e1540007 	cmp	r4, r7
   4c20e4:	0a000011 	beq	4c2130 <_ZN10SpawnPoint8SpawnCopERK14SpawnPointInfoi+0x1f0>
   4c20e8:	e3a05004 	mov	r5, #4	; 0x4
-  4c20ec:	ebfabcfd 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  4c20ec:	ebfabcfd 	bl	3714e8 <lrand48@plt>
   4c20f0:	e1a01145 	asr	r1, r5, #2
   4c20f4:	e2811001 	add	r1, r1, #1	; 0x1
   4c20f8:	e2855004 	add	r5, r5, #4	; 0x4

@@ -226,14 +226,14 @@
   3cec98:	e59f2048 	ldr	r2, [pc, #72]	; 3cece8 <_ZN11LevelObject15updateParticlesEv+0x394>
   3cec9c:	e08f3003 	add	r3, pc, r3
   3ceca0:	e08f2002 	add	r2, pc, r2
-  3ceca4:	ebfe89b5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3ceca4:	ebfe89b5 	bl	371380 <__assert2@plt>
   3ceca8:	e5960004 	ldr	r0, [r6, #4]
   3cecac:	eaffff80 	b	3ceab4 <_ZN11LevelObject15updateParticlesEv+0x160>
   3cecb0:	e59d000c 	ldr	r0, [sp, #12]
   3cecb4:	e3a010a6 	mov	r1, #166	; 0xa6
   3cecb8:	e59d2010 	ldr	r2, [sp, #16]
   3cecbc:	e59d3014 	ldr	r3, [sp, #20]
-  3cecc0:	ebfe89ae 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cecc0:	ebfe89ae 	bl	371380 <__assert2@plt>
   3cecc4:	e59d0024 	ldr	r0, [sp, #36]
   3cecc8:	eaffff82 	b	3cead8 <_ZN11LevelObject15updateParticlesEv+0x184>
   3ceccc:	0095e088 	.word	0x0095e088

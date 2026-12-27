@@ -61,7 +61,7 @@
   4cf370:	e08f0000 	add	r0, pc, r0
   4cf374:	e08f2002 	add	r2, pc, r2
   4cf378:	e08f3003 	add	r3, pc, r3
-  4cf37c:	ebfa87ff 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cf37c:	ebfa87ff 	bl	371380 <__assert2@plt>
   4cf380:	e5946004 	ldr	r6, [r4, #4]
   4cf384:	eaffffe5 	b	4cf320 <_ZN17SceneAnimationSet17setAnimDataBaseIdEi+0x60>
   4cf388:	e59f0044 	ldr	r0, [pc, #68]	; 4cf3d4 <_ZN17SceneAnimationSet17setAnimDataBaseIdEi+0x114>
@@ -71,7 +71,7 @@
   4cf398:	e08f0000 	add	r0, pc, r0
   4cf39c:	e08f2002 	add	r2, pc, r2
   4cf3a0:	e08f3003 	add	r3, pc, r3
-  4cf3a4:	ebfa87f5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4cf3a4:	ebfa87f5 	bl	371380 <__assert2@plt>
   4cf3a8:	e5943004 	ldr	r3, [r4, #4]
   4cf3ac:	e1a00003 	mov	r0, r3
   4cf3b0:	e5933000 	ldr	r3, [r3]

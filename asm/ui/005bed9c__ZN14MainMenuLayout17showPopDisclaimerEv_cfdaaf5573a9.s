@@ -38,6 +38,6 @@
   5bedf0:	1a000001 	bne	5bedfc <_ZN14MainMenuLayout17showPopDisclaimerEv+0x60>
   5bedf4:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5bedf8:	e8bd8030 	pop	{r4, r5, pc}
-  5bedfc:	ebf6c70a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bedfc:	ebf6c70a 	bl	370a2c <__stack_chk_fail@plt>
   5bee00:	008ca738 	.word	0x008ca738
   5bee04:	00792c9c 	.word	0x00792c9c

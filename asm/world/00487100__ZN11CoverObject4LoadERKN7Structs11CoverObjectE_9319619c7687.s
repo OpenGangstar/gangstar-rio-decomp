@@ -183,12 +183,12 @@
   487398:	eef1fa10 	fmstat
   48739c:	4e170a10 	fmrsmi	r0, s14
   4873a0:	5a0000bd 	bpl	48769c <_ZN11CoverObject4LoadERKN7Structs11CoverObjectE+0x59c>
-  4873a4:	ebfba438 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  4873a4:	ebfba438 	bl	37048c <asinf@plt>
   4873a8:	ee050a90 	fmsr	s11, r0
   4873ac:	eef17a65 	fnegs	s15, s11
   4873b0:	eeb76ae7 	fcvtds	d6, s15
   4873b4:	ec510b16 	vmov	r0, r1, d6
-  4873b8:	ebfba523 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4873b8:	ebfba523 	bl	37084c <cos@plt>
   4873bc:	ec410b17 	vmov	d7, r0, r1
   4873c0:	eeb76b00 	fconstd	d6, #112
   4873c4:	ee86db07 	fdivd	d13, d6, d7
@@ -204,7 +204,7 @@
   4873ec:	ec510b15 	vmov	r0, r1, d5
   4873f0:	ee39aa8a 	fadds	s20, s19, s20
   4873f4:	ec532b16 	vmov	r2, r3, d6
-  4873f8:	ebfba489 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  4873f8:	ebfba489 	bl	370624 <atan2@plt>
   4873fc:	ee3b9ac9 	fsubs	s18, s23, s18
   487400:	eeb7aaca 	fcvtds	d10, s20
   487404:	eeb79ac9 	fcvtds	d9, s18
@@ -212,7 +212,7 @@
   48740c:	ee2d7b09 	fmuld	d7, d13, d9
   487410:	ec532b17 	vmov	r2, r3, d7
   487414:	ec510b15 	vmov	r0, r1, d5
-  487418:	ebfba481 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  487418:	ebfba481 	bl	370624 <atan2@plt>
   48741c:	ed9f7b29 	vldr	d7, [pc, #164]	; 4874c8 <_ZN11CoverObject4LoadERKN7Structs11CoverObjectE+0x3c8>
   487420:	ec410b16 	vmov	d6, r0, r1
   487424:	ee267b07 	fmuld	d7, d6, d7
@@ -374,12 +374,12 @@
   487694:	ecbd8b10 	vldmia	sp!, {d8-d15}
   487698:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
   48769c:	ee170a90 	fmrs	r0, s15
-  4876a0:	ebfba379 	bl	37048c <_ZN3glf11GlobalsBaseD1Ev-0x10bc>
+  4876a0:	ebfba379 	bl	37048c <asinf@plt>
   4876a4:	ee050a10 	fmsr	s10, r0
   4876a8:	eef17a45 	fnegs	s15, s10
   4876ac:	eeb76ae7 	fcvtds	d6, s15
   4876b0:	ec510b16 	vmov	r0, r1, d6
-  4876b4:	ebfba464 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  4876b4:	ebfba464 	bl	37084c <cos@plt>
   4876b8:	ed9f6b16 	vldr	d6, [pc, #88]	; 487718 <_ZN11CoverObject4LoadERKN7Structs11CoverObjectE+0x618>
   4876bc:	ec410b17 	vmov	d7, r0, r1
   4876c0:	eeb05bc7 	fabsd	d5, d7
@@ -401,7 +401,7 @@
   487700:	e08f0000 	add	r0, pc, r0
   487704:	e08f2002 	add	r2, pc, r2
   487708:	e08f3003 	add	r3, pc, r3
-  48770c:	ebfba71b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  48770c:	ebfba71b 	bl	371380 <__assert2@plt>
   487710:	e5943024 	ldr	r3, [r4, #36]
   487714:	eaffffd8 	b	48767c <_ZN11CoverObject4LoadERKN7Structs11CoverObjectE+0x57c>
   487718:	e2308c3a 	.word	0xe2308c3a

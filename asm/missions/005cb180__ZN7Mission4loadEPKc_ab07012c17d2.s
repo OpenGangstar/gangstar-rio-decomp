@@ -54,7 +54,7 @@
   5cb214:	e3a01000 	mov	r1, #0	; 0x0
   5cb218:	e1a02102 	lsl	r2, r2, #2
   5cb21c:	e5860070 	str	r0, [r6, #112]
-  5cb220:	ebf69652 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5cb220:	ebf69652 	bl	370b70 <memset@plt>
   5cb224:	e5963078 	ldr	r3, [r6, #120]
   5cb228:	e3530000 	cmp	r3, #0	; 0x0
   5cb22c:	da000080 	ble	5cb434 <_ZN7Mission4loadEPKc+0x2b4>
@@ -202,7 +202,7 @@
   5cb464:	e28dd044 	add	sp, sp, #68	; 0x44
   5cb468:	e28ddb01 	add	sp, sp, #1024	; 0x400
   5cb46c:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5cb470:	ebf6956d 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5cb470:	ebf6956d 	bl	370a2c <__stack_chk_fail@plt>
   5cb474:	00004038 	.word	0x00004038
   5cb478:	008ba30c 	.word	0x008ba30c
   5cb47c:	00786f84 	.word	0x00786f84

@@ -66,7 +66,7 @@
   5753bc:	e08f0000 	add	r0, pc, r0
   5753c0:	e08f2002 	add	r2, pc, r2
   5753c4:	e08f3003 	add	r3, pc, r3
-  5753c8:	ebf7efec 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5753c8:	ebf7efec 	bl	371380 <__assert2@plt>
   5753cc:	e5946024 	ldr	r6, [r4, #36]
   5753d0:	eaffffd9 	b	57533c <_ZN9Character22triggerVoodooParticlesEv+0x44>
   5753d4:	00000000 	.word	0x00000000

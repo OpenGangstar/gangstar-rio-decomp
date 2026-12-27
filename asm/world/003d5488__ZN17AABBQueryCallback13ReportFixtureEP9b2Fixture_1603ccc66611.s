@@ -382,7 +382,7 @@
   3d5a3c:	ee865b07 	fdivd	d5, d6, d7
   3d5a40:	e1a06000 	mov	r6, r0
   3d5a44:	ec510b15 	vmov	r0, r1, d5
-  3d5a48:	ebfe6b7f 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  3d5a48:	ebfe6b7f 	bl	37084c <cos@plt>
   3d5a4c:	ed965a01 	flds	s10, [r6, #4]
   3d5a50:	edd47a0a 	flds	s15, [r4, #40]
   3d5a54:	ee657a27 	fmuls	s15, s10, s15
@@ -525,7 +525,7 @@
   3d5c78:	ee865b07 	fdivd	d5, d6, d7
   3d5c7c:	e1a06000 	mov	r6, r0
   3d5c80:	ec510b15 	vmov	r0, r1, d5
-  3d5c84:	ebfe6af0 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  3d5c84:	ebfe6af0 	bl	37084c <cos@plt>
   3d5c88:	ed965a01 	flds	s10, [r6, #4]
   3d5c8c:	edd47a0a 	flds	s15, [r4, #40]
   3d5c90:	ee657a27 	fmuls	s15, s10, s15

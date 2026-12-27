@@ -78,7 +78,7 @@
   4fc82c:	edcd7a02 	fsts	s15, [sp, #8]
   4fc830:	eaffffe7 	b	4fc7d4 <_ZN9EngineCar16ForceCarRotationEP8TrainCar+0x9c>
   4fc834:	ee180a10 	fmrs	r0, s16
-  4fc838:	ebf9cffa 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  4fc838:	ebf9cffa 	bl	370828 <sqrtf@plt>
   4fc83c:	ee070a90 	fmsr	s15, r0
   4fc840:	eaffffef 	b	4fc804 <_ZN9EngineCar16ForceCarRotationEP8TrainCar+0xcc>
   4fc844:	00000000 	.word	0x00000000

@@ -164,7 +164,7 @@
   5544c8:	0a000002 	beq	5544d8 <_ZN13ScriptManager15loadScriptNamesEv+0x25c>
   5544cc:	e1a0200b 	mov	r2, fp
   5544d0:	e3a01000 	mov	r1, #0	; 0x0
-  5544d4:	ebf871a5 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5544d4:	ebf871a5 	bl	370b70 <memset@plt>
   5544d8:	e79a3005 	ldr	r3, [sl, r5]
   5544dc:	e3a00000 	mov	r0, #0	; 0x0
   5544e0:	e243200c 	sub	r2, r3, #12	; 0xc

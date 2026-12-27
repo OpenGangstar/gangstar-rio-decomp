@@ -129,7 +129,7 @@
   5d35d4:	e08f0000 	add	r0, pc, r0
   5d35d8:	e08f2002 	add	r2, pc, r2
   5d35dc:	e08f3003 	add	r3, pc, r3
-  5d35e0:	ebf67766 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d35e0:	ebf67766 	bl	371380 <__assert2@plt>
   5d35e4:	eaffffab 	b	5d3498 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x84>
   5d35e8:	e1a00007 	mov	r0, r7
   5d35ec:	e5973000 	ldr	r3, [r7]
@@ -167,7 +167,7 @@
   5d366c:	e08f0000 	add	r0, pc, r0
   5d3670:	e08f2002 	add	r2, pc, r2
   5d3674:	e08f3003 	add	r3, pc, r3
-  5d3678:	ebf67740 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d3678:	ebf67740 	bl	371380 <__assert2@plt>
   5d367c:	e59d5004 	ldr	r5, [sp, #4]
   5d3680:	eaffff74 	b	5d3458 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x44>
   5d3684:	e59f0098 	ldr	r0, [pc, #152]	; 5d3724 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x310>
@@ -177,7 +177,7 @@
   5d3694:	e08f0000 	add	r0, pc, r0
   5d3698:	e08f2002 	add	r2, pc, r2
   5d369c:	e08f3003 	add	r3, pc, r3
-  5d36a0:	ebf67736 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d36a0:	ebf67736 	bl	371380 <__assert2@plt>
   5d36a4:	e5943000 	ldr	r3, [r4]
   5d36a8:	eaffff61 	b	5d3434 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x20>
   5d36ac:	e59f007c 	ldr	r0, [pc, #124]	; 5d3730 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x31c>
@@ -187,7 +187,7 @@
   5d36bc:	e08f0000 	add	r0, pc, r0
   5d36c0:	e08f2002 	add	r2, pc, r2
   5d36c4:	e08f3003 	add	r3, pc, r3
-  5d36c8:	ebf6772c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d36c8:	ebf6772c 	bl	371380 <__assert2@plt>
   5d36cc:	e5940014 	ldr	r0, [r4, #20]
   5d36d0:	eaffff82 	b	5d34e0 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0xcc>
   5d36d4:	e5973000 	ldr	r3, [r7]
@@ -202,7 +202,7 @@
   5d36f8:	e08f0000 	add	r0, pc, r0
   5d36fc:	e08f2002 	add	r2, pc, r2
   5d3700:	e08f3003 	add	r3, pc, r3
-  5d3704:	ebf6771d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d3704:	ebf6771d 	bl	371380 <__assert2@plt>
   5d3708:	eaffff89 	b	5d3534 <_Z19OverrideVertexColorN5boost13intrusive_ptrIN6glitch5scene5IMeshEEEiRKNS1_5video6SColorE+0x120>
   5d370c:	007567c0 	.word	0x007567c0
   5d3710:	0077f158 	.word	0x0077f158

@@ -361,7 +361,7 @@
   5cfcfc:	ee266a27 	fmuls	s12, s12, s15
   5cfd00:	eafffebb 	b	5cf7f4 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x58>
   5cfd04:	ee170a90 	fmrs	r0, s15
-  5cfd08:	ebf682c6 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5cfd08:	ebf682c6 	bl	370828 <sqrtf@plt>
   5cfd0c:	eef77a00 	fconsts	s15, #112
   5cfd10:	ed9d6a0d 	flds	s12, [sp, #52]
   5cfd14:	eddd6a0e 	flds	s13, [sp, #56]
@@ -382,7 +382,7 @@
   5cfd50:	e08f0000 	add	r0, pc, r0
   5cfd54:	e08f2002 	add	r2, pc, r2
   5cfd58:	e08f3003 	add	r3, pc, r3
-  5cfd5c:	ebf68587 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfd5c:	ebf68587 	bl	371380 <__assert2@plt>
   5cfd60:	e59d7054 	ldr	r7, [sp, #84]
   5cfd64:	eaffff04 	b	5cf97c <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x1e0>
   5cfd68:	e51f018c 	ldr	r0, [pc, #-396]	; 5cfbe4 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x448>
@@ -392,7 +392,7 @@
   5cfd78:	e08f0000 	add	r0, pc, r0
   5cfd7c:	e08f2002 	add	r2, pc, r2
   5cfd80:	e08f3003 	add	r3, pc, r3
-  5cfd84:	ebf6857d 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfd84:	ebf6857d 	bl	371380 <__assert2@plt>
   5cfd88:	e5943000 	ldr	r3, [r4]
   5cfd8c:	eafffec8 	b	5cf8b4 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x118>
   5cfd90:	e51f01a8 	ldr	r0, [pc, #-424]	; 5cfbf0 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x454>
@@ -402,7 +402,7 @@
   5cfda0:	e08f0000 	add	r0, pc, r0
   5cfda4:	e08f2002 	add	r2, pc, r2
   5cfda8:	e08f3003 	add	r3, pc, r3
-  5cfdac:	ebf68573 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfdac:	ebf68573 	bl	371380 <__assert2@plt>
   5cfdb0:	e59970d8 	ldr	r7, [r9, #216]
   5cfdb4:	eaffff11 	b	5cfa00 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x264>
   5cfdb8:	e51f01c4 	ldr	r0, [pc, #-452]	; 5cfbfc <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x460>
@@ -412,7 +412,7 @@
   5cfdc8:	e08f0000 	add	r0, pc, r0
   5cfdcc:	e08f2002 	add	r2, pc, r2
   5cfdd0:	e08f3003 	add	r3, pc, r3
-  5cfdd4:	ebf68569 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfdd4:	ebf68569 	bl	371380 <__assert2@plt>
   5cfdd8:	e5943000 	ldr	r3, [r4]
   5cfddc:	eafffeac 	b	5cf894 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0xf8>
   5cfde0:	e51f01e0 	ldr	r0, [pc, #-480]	; 5cfc08 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x46c>
@@ -422,7 +422,7 @@
   5cfdf0:	e08f0000 	add	r0, pc, r0
   5cfdf4:	e08f2002 	add	r2, pc, r2
   5cfdf8:	e08f3003 	add	r3, pc, r3
-  5cfdfc:	ebf6855f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfdfc:	ebf6855f 	bl	371380 <__assert2@plt>
   5cfe00:	e59d7054 	ldr	r7, [sp, #84]
   5cfe04:	e5970004 	ldr	r0, [r7, #4]
   5cfe08:	e3500000 	cmp	r0, #0	; 0x0
@@ -434,7 +434,7 @@
   5cfe20:	e08f0000 	add	r0, pc, r0
   5cfe24:	e08f2002 	add	r2, pc, r2
   5cfe28:	e08f3003 	add	r3, pc, r3
-  5cfe2c:	ebf68553 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfe2c:	ebf68553 	bl	371380 <__assert2@plt>
   5cfe30:	e5970004 	ldr	r0, [r7, #4]
   5cfe34:	eafffedd 	b	5cf9b0 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x214>
   5cfe38:	e51f0220 	ldr	r0, [pc, #-544]	; 5cfc20 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x484>
@@ -444,7 +444,7 @@
   5cfe48:	e08f0000 	add	r0, pc, r0
   5cfe4c:	e08f2002 	add	r2, pc, r2
   5cfe50:	e08f3003 	add	r3, pc, r3
-  5cfe54:	ebf68549 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfe54:	ebf68549 	bl	371380 <__assert2@plt>
   5cfe58:	e59d0054 	ldr	r0, [sp, #84]
   5cfe5c:	e1a01007 	mov	r1, r7
   5cfe60:	e1a03008 	mov	r3, r8
@@ -460,7 +460,7 @@
   5cfe88:	e08f0000 	add	r0, pc, r0
   5cfe8c:	e08f2002 	add	r2, pc, r2
   5cfe90:	e08f3003 	add	r3, pc, r3
-  5cfe94:	ebf68539 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfe94:	ebf68539 	bl	371380 <__assert2@plt>
   5cfe98:	e5940000 	ldr	r0, [r4]
   5cfe9c:	eafffed2 	b	5cf9ec <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x250>
   5cfea0:	e51f0270 	ldr	r0, [pc, #-624]	; 5cfc38 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x49c>
@@ -470,7 +470,7 @@
   5cfeb0:	e08f0000 	add	r0, pc, r0
   5cfeb4:	e08f2002 	add	r2, pc, r2
   5cfeb8:	e08f3003 	add	r3, pc, r3
-  5cfebc:	ebf6852f 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfebc:	ebf6852f 	bl	371380 <__assert2@plt>
   5cfec0:	e59970d8 	ldr	r7, [r9, #216]
   5cfec4:	eafffeee 	b	5cfa84 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x2e8>
   5cfec8:	e51f028c 	ldr	r0, [pc, #-652]	; 5cfc44 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x4a8>
@@ -480,6 +480,6 @@
   5cfed8:	e08f0000 	add	r0, pc, r0
   5cfedc:	e08f2002 	add	r2, pc, r2
   5cfee0:	e08f3003 	add	r3, pc, r3
-  5cfee4:	ebf68525 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5cfee4:	ebf68525 	bl	371380 <__assert2@plt>
   5cfee8:	e59d005c 	ldr	r0, [sp, #92]
   5cfeec:	eafffea5 	b	5cf988 <_Z12SunMoonSetupPN6glitch5scene13CSceneManagerEPNS0_10ISceneNodeEPKcS4_+0x1ec>

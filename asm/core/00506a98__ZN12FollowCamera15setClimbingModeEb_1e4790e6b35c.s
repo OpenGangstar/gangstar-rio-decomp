@@ -106,7 +106,7 @@
   506bfc:	e08f0000 	add	r0, pc, r0
   506c00:	e08f2002 	add	r2, pc, r2
   506c04:	e08f3003 	add	r3, pc, r3
-  506c08:	ebf9a9dc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  506c08:	ebf9a9dc 	bl	371380 <__assert2@plt>
   506c0c:	e59d500c 	ldr	r5, [sp, #12]
   506c10:	eaffffb3 	b	506ae4 <_ZN12FollowCamera15setClimbingModeEb+0x4c>
   506c14:	e59f0038 	ldr	r0, [pc, #56]	; 506c54 <_ZN12FollowCamera15setClimbingModeEb+0x1bc>
@@ -116,7 +116,7 @@
   506c24:	e08f0000 	add	r0, pc, r0
   506c28:	e08f2002 	add	r2, pc, r2
   506c2c:	e08f3003 	add	r3, pc, r3
-  506c30:	ebf9a9d2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  506c30:	ebf9a9d2 	bl	371380 <__assert2@plt>
   506c34:	e59d300c 	ldr	r3, [sp, #12]
   506c38:	eaffffbd 	b	506b34 <_ZN12FollowCamera15setClimbingModeEb+0x9c>
   506c3c:	00831420 	.word	0x00831420

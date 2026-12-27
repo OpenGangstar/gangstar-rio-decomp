@@ -68,7 +68,7 @@
   48b528:	e08f1001 	add	r1, pc, r1
   48b52c:	e1a03000 	mov	r3, r0
   48b530:	e1a00005 	mov	r0, r5
-  48b534:	ebfb9734 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  48b534:	ebfb9734 	bl	37120c <sprintf@plt>
   48b538:	e59f21ec 	ldr	r2, [pc, #492]	; 48b72c <_ZN4Item14displayCounterEv+0x2d0>
   48b53c:	e3073ae8 	movw	r3, #31464	; 0x7ae8
   48b540:	e30311f6 	movw	r1, #12790	; 0x31f6
@@ -79,7 +79,7 @@
   48b554:	eb0263fb 	bl	524548 <_ZNK13StringManager9getStringEi>
   48b558:	e1a01000 	mov	r1, r0
   48b55c:	e1a00005 	mov	r0, r5
-  48b560:	ebfb97da 	bl	3714d0 <_ZN3glf11GlobalsBaseD1Ev-0x78>
+  48b560:	ebfb97da 	bl	3714d0 <strcat@plt>
   48b564:	ebfc1528 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   48b568:	e5903004 	ldr	r3, [r0, #4]
   48b56c:	e3530000 	cmp	r3, #0	; 0x0
@@ -115,7 +115,7 @@
   48b5e4:	e08f1001 	add	r1, pc, r1
   48b5e8:	e1a03000 	mov	r3, r0
   48b5ec:	e1a00007 	mov	r0, r7
-  48b5f0:	ebfb9705 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  48b5f0:	ebfb9705 	bl	37120c <sprintf@plt>
   48b5f4:	e59f2130 	ldr	r2, [pc, #304]	; 48b72c <_ZN4Item14displayCounterEv+0x2d0>
   48b5f8:	e3073ae8 	movw	r3, #31464	; 0x7ae8
   48b5fc:	e30311f9 	movw	r1, #12793	; 0x31f9
@@ -126,7 +126,7 @@
   48b610:	eb0263cc 	bl	524548 <_ZNK13StringManager9getStringEi>
   48b614:	e1a01000 	mov	r1, r0
   48b618:	e1a00007 	mov	r0, r7
-  48b61c:	ebfb97ab 	bl	3714d0 <_ZN3glf11GlobalsBaseD1Ev-0x78>
+  48b61c:	ebfb97ab 	bl	3714d0 <strcat@plt>
   48b620:	ebfc14f9 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   48b624:	e5903004 	ldr	r3, [r0, #4]
   48b628:	e3530000 	cmp	r3, #0	; 0x0
@@ -163,7 +163,7 @@
   48b6a4:	e08f1001 	add	r1, pc, r1
   48b6a8:	e1a03000 	mov	r3, r0
   48b6ac:	e1a00007 	mov	r0, r7
-  48b6b0:	ebfb96d5 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  48b6b0:	ebfb96d5 	bl	37120c <sprintf@plt>
   48b6b4:	e59f2070 	ldr	r2, [pc, #112]	; 48b72c <_ZN4Item14displayCounterEv+0x2d0>
   48b6b8:	e3073ae8 	movw	r3, #31464	; 0x7ae8
   48b6bc:	e30311f7 	movw	r1, #12791	; 0x31f7
@@ -174,7 +174,7 @@
   48b6d0:	eb02639c 	bl	524548 <_ZNK13StringManager9getStringEi>
   48b6d4:	e1a01000 	mov	r1, r0
   48b6d8:	e1a00007 	mov	r0, r7
-  48b6dc:	ebfb977b 	bl	3714d0 <_ZN3glf11GlobalsBaseD1Ev-0x78>
+  48b6dc:	ebfb977b 	bl	3714d0 <strcat@plt>
   48b6e0:	ebfc14c9 	bl	390a0c <_ZN7MenuMgr11getInstanceEv>
   48b6e4:	e5903004 	ldr	r3, [r0, #4]
   48b6e8:	e3530000 	cmp	r3, #0	; 0x0
@@ -189,7 +189,7 @@
   48b70c:	e5832000 	str	r2, [r3]
   48b710:	e5953050 	ldr	r3, [r5, #80]
   48b714:	eaffff5c 	b	48b48c <_ZN4Item14displayCounterEv+0x30>
-  48b718:	ebfb94c3 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  48b718:	ebfb94c3 	bl	370a2c <__stack_chk_fail@plt>
   48b71c:	009fa038 	.word	0x009fa038
   48b720:	00004038 	.word	0x00004038
   48b724:	000045dc 	.word	0x000045dc

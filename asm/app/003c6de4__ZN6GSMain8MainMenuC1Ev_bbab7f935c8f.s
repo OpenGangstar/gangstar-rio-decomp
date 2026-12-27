@@ -107,7 +107,7 @@
   3c6f4c:	e3530000 	cmp	r3, #0	; 0x0
   3c6f50:	0a000003 	beq	3c6f64 <_ZN6GSMain8MainMenuC1Ev+0x180>
   3c6f54:	e1a0100a 	mov	r1, sl
-  3c6f58:	ebfea6b6 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c6f58:	ebfea6b6 	bl	370a38 <strcmp@plt>
   3c6f5c:	e3500000 	cmp	r0, #0	; 0x0
   3c6f60:	ba000012 	blt	3c6fb0 <_ZN6GSMain8MainMenuC1Ev+0x1cc>
   3c6f64:	e28d6058 	add	r6, sp, #88	; 0x58
@@ -194,7 +194,7 @@
   3c70a8:	e59d5060 	ldr	r5, [sp, #96]
   3c70ac:	e7940006 	ldr	r0, [r4, r6]
   3c70b0:	e1a01005 	mov	r1, r5
-  3c70b4:	ebfea65f 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3c70b4:	ebfea65f 	bl	370a38 <strcmp@plt>
   3c70b8:	e3500000 	cmp	r0, #0	; 0x0
   3c70bc:	aaffffe8 	bge	3c7064 <_ZN6GSMain8MainMenuC1Ev+0x280>
   3c70c0:	e59d0010 	ldr	r0, [sp, #16]
@@ -207,7 +207,7 @@
   3c70dc:	e59d801c 	ldr	r8, [sp, #28]
   3c70e0:	e7940006 	ldr	r0, [r4, r6]
   3c70e4:	e1a0100a 	mov	r1, sl
-  3c70e8:	ebfea6d6 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  3c70e8:	ebfea6d6 	bl	370c48 <strcpy@plt>
   3c70ec:	e59f3074 	ldr	r3, [pc, #116]	; 3c7168 <_ZN6GSMain8MainMenuC1Ev+0x384>
   3c70f0:	e59d0008 	ldr	r0, [sp, #8]
   3c70f4:	e7943003 	ldr	r3, [r4, r3]
@@ -224,7 +224,7 @@
   3c7120:	e3a01000 	mov	r1, #0	; 0x0
   3c7124:	ebff1495 	bl	38c380 <_Z10CustomFreePvi>
   3c7128:	eaffffd1 	b	3c7074 <_ZN6GSMain8MainMenuC1Ev+0x290>
-  3c712c:	ebfea63e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3c712c:	ebfea63e 	bl	370a2c <__stack_chk_fail@plt>
   3c7130:	00000000 	.word	0x00000000
   3c7134:	c9742400 	.word	0xc9742400
   3c7138:	49742400 	.word	0x49742400

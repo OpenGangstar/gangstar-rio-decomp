@@ -321,7 +321,7 @@
   3cf460:	e08f0000 	add	r0, pc, r0
   3cf464:	e08f2002 	add	r2, pc, r2
   3cf468:	e08f3003 	add	r3, pc, r3
-  3cf46c:	ebfe87c3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf46c:	ebfe87c3 	bl	371380 <__assert2@plt>
   3cf470:	e59d2004 	ldr	r2, [sp, #4]
   3cf474:	e592000c 	ldr	r0, [r2, #12]
   3cf478:	eaffffe8 	b	3cf420 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x480>
@@ -332,7 +332,7 @@
   3cf48c:	e08f0000 	add	r0, pc, r0
   3cf490:	e08f2002 	add	r2, pc, r2
   3cf494:	e08f3003 	add	r3, pc, r3
-  3cf498:	ebfe87b8 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf498:	ebfe87b8 	bl	371380 <__assert2@plt>
   3cf49c:	e59a0000 	ldr	r0, [sl]
   3cf4a0:	eaffffd6 	b	3cf400 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x460>
   3cf4a4:	e59f0148 	ldr	r0, [pc, #328]	; 3cf5f4 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x654>
@@ -342,7 +342,7 @@
   3cf4b4:	e08f0000 	add	r0, pc, r0
   3cf4b8:	e08f2002 	add	r2, pc, r2
   3cf4bc:	e08f3003 	add	r3, pc, r3
-  3cf4c0:	ebfe87ae 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf4c0:	ebfe87ae 	bl	371380 <__assert2@plt>
   3cf4c4:	e59d3004 	ldr	r3, [sp, #4]
   3cf4c8:	e593000c 	ldr	r0, [r3, #12]
   3cf4cc:	eaffffb9 	b	3cf3b8 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x418>
@@ -353,7 +353,7 @@
   3cf4e0:	e08f0000 	add	r0, pc, r0
   3cf4e4:	e08f2002 	add	r2, pc, r2
   3cf4e8:	e08f3003 	add	r3, pc, r3
-  3cf4ec:	ebfe87a3 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf4ec:	ebfe87a3 	bl	371380 <__assert2@plt>
   3cf4f0:	e59a0000 	ldr	r0, [sl]
   3cf4f4:	eaffffa7 	b	3cf398 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x3f8>
   3cf4f8:	e59d3020 	ldr	r3, [sp, #32]
@@ -362,7 +362,7 @@
   3cf504:	e08f2003 	add	r2, pc, r3
   3cf508:	e59f30fc 	ldr	r3, [pc, #252]	; 3cf60c <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x66c>
   3cf50c:	e08f3003 	add	r3, pc, r3
-  3cf510:	ebfe879a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf510:	ebfe879a 	bl	371380 <__assert2@plt>
   3cf514:	e59d2004 	ldr	r2, [sp, #4]
   3cf518:	e592000c 	ldr	r0, [r2, #12]
   3cf51c:	e3500000 	cmp	r0, #0	; 0x0
@@ -374,7 +374,7 @@
   3cf534:	e08f0000 	add	r0, pc, r0
   3cf538:	e08f2002 	add	r2, pc, r2
   3cf53c:	e08f3003 	add	r3, pc, r3
-  3cf540:	ebfe878e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf540:	ebfe878e 	bl	371380 <__assert2@plt>
   3cf544:	e59d3004 	ldr	r3, [sp, #4]
   3cf548:	e593000c 	ldr	r0, [r3, #12]
   3cf54c:	eaffff4c 	b	3cf284 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x2e4>
@@ -385,7 +385,7 @@
   3cf560:	e08f0000 	add	r0, pc, r0
   3cf564:	e08f2002 	add	r2, pc, r2
   3cf568:	e08f3003 	add	r3, pc, r3
-  3cf56c:	ebfe8783 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf56c:	ebfe8783 	bl	371380 <__assert2@plt>
   3cf570:	e59d3004 	ldr	r3, [sp, #4]
   3cf574:	e5934008 	ldr	r4, [r3, #8]
   3cf578:	e284a014 	add	sl, r4, #20	; 0x14
@@ -399,14 +399,14 @@
   3cf598:	e08f0000 	add	r0, pc, r0
   3cf59c:	e08f2002 	add	r2, pc, r2
   3cf5a0:	e08f3003 	add	r3, pc, r3
-  3cf5a4:	ebfe8775 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf5a4:	ebfe8775 	bl	371380 <__assert2@plt>
   3cf5a8:	e5940014 	ldr	r0, [r4, #20]
   3cf5ac:	eaffff41 	b	3cf2b8 <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x318>
   3cf5b0:	e59d0024 	ldr	r0, [sp, #36]
   3cf5b4:	e3a010a6 	mov	r1, #166	; 0xa6
   3cf5b8:	e59d2028 	ldr	r2, [sp, #40]
   3cf5bc:	e59d302c 	ldr	r3, [sp, #44]
-  3cf5c0:	ebfe876e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cf5c0:	ebfe876e 	bl	371380 <__assert2@plt>
   3cf5c4:	eaffff18 	b	3cf22c <_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE+0x28c>
   3cf5c8:	0095abac 	.word	0x0095abac
   3cf5cc:	00966dfc 	.word	0x00966dfc

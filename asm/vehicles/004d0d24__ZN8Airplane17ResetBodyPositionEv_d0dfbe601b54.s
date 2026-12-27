@@ -143,7 +143,7 @@
   4d0f1c:	e08f0000 	add	r0, pc, r0
   4d0f20:	e08f2002 	add	r2, pc, r2
   4d0f24:	e08f3003 	add	r3, pc, r3
-  4d0f28:	ebfa8114 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0f28:	ebfa8114 	bl	371380 <__assert2@plt>
   4d0f2c:	e5943024 	ldr	r3, [r4, #36]
   4d0f30:	eaffff98 	b	4d0d98 <_ZN8Airplane17ResetBodyPositionEv+0x74>
   4d0f34:	ed9f8a01 	flds	s16, [pc, #4]

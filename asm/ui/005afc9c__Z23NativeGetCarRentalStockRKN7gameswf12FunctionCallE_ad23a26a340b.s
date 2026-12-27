@@ -75,7 +75,7 @@
   5afd84:	eb119fe2 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   5afd88:	e2505000 	subs	r5, r0, #0	; 0x0
   5afd8c:	0affffda 	beq	5afcfc <_Z23NativeGetCarRentalStockRKN7gameswf12FunctionCallE+0x60>
-  5afd90:	ebf701f3 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5afd90:	ebf701f3 	bl	370564 <strlen@plt>
   5afd94:	e0851000 	add	r1, r5, r0
   5afd98:	eaffffd9 	b	5afd04 <_Z23NativeGetCarRentalStockRKN7gameswf12FunctionCallE+0x68>
   5afd9c:	008d9fdc 	.word	0x008d9fdc

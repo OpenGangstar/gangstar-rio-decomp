@@ -33,7 +33,7 @@
   5327d0:	e594140c 	ldr	r1, [r4, #1036]
   5327d4:	e2833001 	add	r3, r3, #1	; 0x1
   5327d8:	e0811003 	add	r1, r1, r3
-  5327dc:	ebf8f9f4 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  5327dc:	ebf8f9f4 	bl	370fb4 <memcpy@plt>
   5327e0:	e5973000 	ldr	r3, [r7]
   5327e4:	e3a02000 	mov	r2, #0	; 0x0
   5327e8:	e1a00005 	mov	r0, r5

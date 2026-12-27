@@ -187,7 +187,7 @@
   3cb8a8:	e08f0000 	add	r0, pc, r0
   3cb8ac:	e08f2002 	add	r2, pc, r2
   3cb8b0:	e08f3003 	add	r3, pc, r3
-  3cb8b4:	ebfe96b1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cb8b4:	ebfe96b1 	bl	371380 <__assert2@plt>
   3cb8b8:	e5953000 	ldr	r3, [r5]
   3cb8bc:	eaffffd4 	b	3cb814 <_ZN11LevelObject13showHighlightEi+0x214>
   3cb8c0:	e59f002c 	ldr	r0, [pc, #44]	; 3cb8f4 <_ZN11LevelObject13showHighlightEi+0x2f4>
@@ -197,7 +197,7 @@
   3cb8d0:	e08f0000 	add	r0, pc, r0
   3cb8d4:	e08f2002 	add	r2, pc, r2
   3cb8d8:	e08f3003 	add	r3, pc, r3
-  3cb8dc:	ebfe96a7 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3cb8dc:	ebfe96a7 	bl	371380 <__assert2@plt>
   3cb8e0:	e5953008 	ldr	r3, [r5, #8]
   3cb8e4:	eaffffc2 	b	3cb7f4 <_ZN11LevelObject13showHighlightEi+0x1f4>
   3cb8e8:	0095e4ec 	.word	0x0095e4ec

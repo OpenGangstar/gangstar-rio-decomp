@@ -133,7 +133,7 @@
   5db200:	e28dd09c 	add	sp, sp, #156	; 0x9c
   5db204:	e28ddb01 	add	sp, sp, #1024	; 0x400
   5db208:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
-  5db20c:	ebf65606 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5db20c:	ebf65606 	bl	370a2c <__stack_chk_fail@plt>
   5db210:	008aa464 	.word	0x008aa464
   5db214:	00004038 	.word	0x00004038
   5db218:	00777b48 	.word	0x00777b48

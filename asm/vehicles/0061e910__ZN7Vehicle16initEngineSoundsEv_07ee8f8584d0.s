@@ -118,21 +118,21 @@
   61eaa4:	e0612002 	rsb	r2, r1, r2
   61eaa8:	e59d01ec 	ldr	r0, [sp, #492]
   61eaac:	e3c22003 	bic	r2, r2, #3	; 0x3
-  61eab0:	ebf5493f 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eab0:	ebf5493f 	bl	370fb4 <memcpy@plt>
   61eab4:	e59534a8 	ldr	r3, [r5, #1192]
   61eab8:	e59524ac 	ldr	r2, [r5, #1196]
   61eabc:	e1a01003 	mov	r1, r3
   61eac0:	e59d01f0 	ldr	r0, [sp, #496]
   61eac4:	e0633002 	rsb	r3, r3, r2
   61eac8:	e3c32003 	bic	r2, r3, #3	; 0x3
-  61eacc:	ebf54938 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eacc:	ebf54938 	bl	370fb4 <memcpy@plt>
   61ead0:	e59534b4 	ldr	r3, [r5, #1204]
   61ead4:	e59524b8 	ldr	r2, [r5, #1208]
   61ead8:	e1a01003 	mov	r1, r3
   61eadc:	e59d01f4 	ldr	r0, [sp, #500]
   61eae0:	e0633002 	rsb	r3, r3, r2
   61eae4:	e3c32003 	bic	r2, r3, #3	; 0x3
-  61eae8:	ebf54931 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eae8:	ebf54931 	bl	370fb4 <memcpy@plt>
   61eaec:	e2857d13 	add	r7, r5, #1216	; 0x4c0
   61eaf0:	e284105c 	add	r1, r4, #92	; 0x5c
   61eaf4:	e1a00007 	mov	r0, r7
@@ -161,21 +161,21 @@
   61eb50:	e0612002 	rsb	r2, r1, r2
   61eb54:	e59d039c 	ldr	r0, [sp, #924]
   61eb58:	e3c22003 	bic	r2, r2, #3	; 0x3
-  61eb5c:	ebf54914 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eb5c:	ebf54914 	bl	370fb4 <memcpy@plt>
   61eb60:	e59534cc 	ldr	r3, [r5, #1228]
   61eb64:	e59524d0 	ldr	r2, [r5, #1232]
   61eb68:	e1a01003 	mov	r1, r3
   61eb6c:	e59d03a0 	ldr	r0, [sp, #928]
   61eb70:	e0633002 	rsb	r3, r3, r2
   61eb74:	e3c32003 	bic	r2, r3, #3	; 0x3
-  61eb78:	ebf5490d 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eb78:	ebf5490d 	bl	370fb4 <memcpy@plt>
   61eb7c:	e59534d8 	ldr	r3, [r5, #1240]
   61eb80:	e59524dc 	ldr	r2, [r5, #1244]
   61eb84:	e1a01003 	mov	r1, r3
   61eb88:	e59d03a4 	ldr	r0, [sp, #932]
   61eb8c:	e0633002 	rsb	r3, r3, r2
   61eb90:	e3c32003 	bic	r2, r3, #3	; 0x3
-  61eb94:	ebf54906 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  61eb94:	ebf54906 	bl	370fb4 <memcpy@plt>
   61eb98:	e5d43017 	ldrb	r3, [r4, #23]
   61eb9c:	e1a00005 	mov	r0, r5
   61eba0:	e1a0100d 	mov	r1, sp

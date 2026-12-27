@@ -90,7 +90,7 @@
   5be5e0:	ebf8dea4 	bl	3f6078 <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEaSEPKc>
   5be5e4:	e59d101c 	ldr	r1, [sp, #28]
   5be5e8:	eaffffc7 	b	5be50c <_ZN16InGameTextLayout10showSniperEbi+0x50>
-  5be5ec:	ebf6c90e 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5be5ec:	ebf6c90e 	bl	370a2c <__stack_chk_fail@plt>
   5be5f0:	e2850008 	add	r0, r5, #8	; 0x8
   5be5f4:	e3e01000 	mvn	r1, #0	; 0x0
   5be5f8:	eb1b1638 	bl	c83ee0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x4bda4>

@@ -82,7 +82,7 @@
   43ebf0:	e3130001 	tst	r3, #1	; 0x1
   43ebf4:	1affffd4 	bne	43eb4c <_ZN21DrivingControlHandler8activateEv+0x60>
   43ebf8:	e1a00007 	mov	r0, r7
-  43ebfc:	ebfcc8ad 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  43ebfc:	ebfcc8ad 	bl	370eb8 <__cxa_guard_acquire@plt>
   43ec00:	e3500000 	cmp	r0, #0	; 0x0
   43ec04:	0affffd0 	beq	43eb4c <_ZN21DrivingControlHandler8activateEv+0x60>
   43ec08:	e59f6038 	ldr	r6, [pc, #56]	; 43ec48 <_ZN21DrivingControlHandler8activateEv+0x15c>
@@ -90,13 +90,13 @@
   43ec10:	e1a00008 	mov	r0, r8
   43ec14:	eb062556 	bl	5c8174 <_ZN12EventManagerC1Ev>
   43ec18:	e1a00007 	mov	r0, r7
-  43ec1c:	ebfcc953 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  43ec1c:	ebfcc953 	bl	371170 <__cxa_guard_release@plt>
   43ec20:	e59f3028 	ldr	r3, [pc, #40]	; 43ec50 <_ZN21DrivingControlHandler8activateEv+0x164>
   43ec24:	e1a00008 	mov	r0, r8
   43ec28:	e7951003 	ldr	r1, [r5, r3]
   43ec2c:	e59f3020 	ldr	r3, [pc, #32]	; 43ec54 <_ZN21DrivingControlHandler8activateEv+0x168>
   43ec30:	e7952003 	ldr	r2, [r5, r3]
-  43ec34:	ebfcc779 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  43ec34:	ebfcc779 	bl	370a20 <__aeabi_atexit@plt>
   43ec38:	eaffffc4 	b	43eb50 <_ZN21DrivingControlHandler8activateEv+0x64>
   43ec3c:	00000000 	.word	0x00000000
   43ec40:	00a46984 	.word	0x00a46984

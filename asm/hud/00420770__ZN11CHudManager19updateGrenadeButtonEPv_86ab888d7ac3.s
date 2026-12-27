@@ -49,7 +49,7 @@
   4207f0:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   4207f4:	ea00492c 	b	432cac <_ZN10HudElement8SetFrameEi>
   4207f8:	e1a00008 	mov	r0, r8
-  4207fc:	ebfd41ad 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4207fc:	ebfd41ad 	bl	370eb8 <__cxa_guard_acquire@plt>
   420800:	e3500000 	cmp	r0, #0	; 0x0
   420804:	05951000 	ldreq	r1, [r5]
   420808:	0affffe6 	beq	4207a8 <_ZN11CHudManager19updateGrenadeButtonEPv+0x38>
@@ -58,13 +58,13 @@
   420814:	e1a0000a 	mov	r0, sl
   420818:	eb00a9f9 	bl	44b004 <_ZN13WeaponManagerC1Ev>
   42081c:	e1a00008 	mov	r0, r8
-  420820:	ebfd4252 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  420820:	ebfd4252 	bl	371170 <__cxa_guard_release@plt>
   420824:	e59f303c 	ldr	r3, [pc, #60]	; 420868 <_ZN11CHudManager19updateGrenadeButtonEPv+0xf8>
   420828:	e1a0000a 	mov	r0, sl
   42082c:	e7941003 	ldr	r1, [r4, r3]
   420830:	e59f3034 	ldr	r3, [pc, #52]	; 42086c <_ZN11CHudManager19updateGrenadeButtonEPv+0xfc>
   420834:	e7942003 	ldr	r2, [r4, r3]
-  420838:	ebfd4078 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  420838:	ebfd4078 	bl	370a20 <__aeabi_atexit@plt>
   42083c:	e5951000 	ldr	r1, [r5]
   420840:	e7940007 	ldr	r0, [r4, r7]
   420844:	e3a02004 	mov	r2, #4	; 0x4

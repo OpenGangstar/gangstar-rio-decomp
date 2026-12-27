@@ -39,7 +39,7 @@
   495818:	e08f0000 	add	r0, pc, r0
   49581c:	e08f2002 	add	r2, pc, r2
   495820:	e08f3003 	add	r3, pc, r3
-  495824:	ebfb6ed5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  495824:	ebfb6ed5 	bl	371380 <__assert2@plt>
   495828:	e5943058 	ldr	r3, [r4, #88]
   49582c:	e5132004 	ldr	r2, [r3, #-4]
   495830:	e1150002 	tst	r5, r2
@@ -58,7 +58,7 @@
   495864:	e08f0000 	add	r0, pc, r0
   495868:	e08f2002 	add	r2, pc, r2
   49586c:	e08f3003 	add	r3, pc, r3
-  495870:	ebfb6ec2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  495870:	ebfb6ec2 	bl	371380 <__assert2@plt>
   495874:	e5940054 	ldr	r0, [r4, #84]
   495878:	e3500000 	cmp	r0, #0	; 0x0
   49587c:	0a000000 	beq	495884 <_ZN13CCustomCullerD1Ev+0xc4>

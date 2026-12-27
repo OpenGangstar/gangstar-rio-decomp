@@ -60,7 +60,7 @@
   4a3c9c:	e08f0000 	add	r0, pc, r0
   4a3ca0:	e08f2002 	add	r2, pc, r2
   4a3ca4:	e08f3003 	add	r3, pc, r3
-  4a3ca8:	ebfb35b4 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4a3ca8:	ebfb35b4 	bl	371380 <__assert2@plt>
   4a3cac:	e5946004 	ldr	r6, [r4, #4]
   4a3cb0:	eaffffee 	b	4a3c70 <_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti+0x80>
   4a3cb4:	009e18ac 	.word	0x009e18ac

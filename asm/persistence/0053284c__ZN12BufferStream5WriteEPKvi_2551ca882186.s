@@ -34,7 +34,7 @@
   532890:	e1a02005 	mov	r2, r5
   532894:	e1a01006 	mov	r1, r6
   532898:	e0800003 	add	r0, r0, r3
-  53289c:	ebf8f9c4 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  53289c:	ebf8f9c4 	bl	370fb4 <memcpy@plt>
   5328a0:	e5943418 	ldr	r3, [r4, #1048]
   5328a4:	e1a00005 	mov	r0, r5
   5328a8:	e0835005 	add	r5, r3, r5

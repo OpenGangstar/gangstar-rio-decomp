@@ -71,7 +71,7 @@
   5708a4:	edcd7a03 	fsts	s15, [sp, #12]
   5708a8:	eaffffe5 	b	570844 <_ZN9Character10turnTowardEN6glitch4core8vector3dIfEE+0x78>
   5708ac:	ee170a90 	fmrs	r0, s15
-  5708b0:	ebf7ffdc 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  5708b0:	ebf7ffdc 	bl	370828 <sqrtf@plt>
   5708b4:	ed9d6a01 	flds	s12, [sp, #4]
   5708b8:	eddd6a02 	flds	s13, [sp, #8]
   5708bc:	ed9d7a03 	flds	s14, [sp, #12]

@@ -173,7 +173,7 @@
   477bfc:	e3a010a6 	mov	r1, #166	; 0xa6
   477c00:	e59d2010 	ldr	r2, [sp, #16]
   477c04:	e59d3014 	ldr	r3, [sp, #20]
-  477c08:	ebfbe5dc 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  477c08:	ebfbe5dc 	bl	371380 <__assert2@plt>
   477c0c:	e5950008 	ldr	r0, [r5, #8]
   477c10:	eaffffeb 	b	477bc4 <_ZN14CStreamTexture6updateEv+0x238>
   477c14:	008b23a8 	.word	0x008b23a8

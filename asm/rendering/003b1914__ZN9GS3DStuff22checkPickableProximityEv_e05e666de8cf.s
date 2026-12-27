@@ -148,7 +148,7 @@
   3b1b20:	eb026d04 	bl	44cf38 <_ZN13WeaponManager10nearWeaponEP4Item>
   3b1b24:	eaffff95 	b	3b1980 <_ZN9GS3DStuff22checkPickableProximityEv+0x6c>
   3b1b28:	e1a00004 	mov	r0, r4
-  3b1b2c:	ebfefce1 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  3b1b2c:	ebfefce1 	bl	370eb8 <__cxa_guard_acquire@plt>
   3b1b30:	e3500000 	cmp	r0, #0	; 0x0
   3b1b34:	0affff80 	beq	3b193c <_ZN9GS3DStuff22checkPickableProximityEv+0x28>
   3b1b38:	ebff6410 	bl	38ab80 <_ZN11Application7getTimeEv>
@@ -156,7 +156,7 @@
   3b1b40:	e08f3003 	add	r3, pc, r3
   3b1b44:	e5830000 	str	r0, [r3]
   3b1b48:	e1a00004 	mov	r0, r4
-  3b1b4c:	ebfefd87 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  3b1b4c:	ebfefd87 	bl	371170 <__cxa_guard_release@plt>
   3b1b50:	eaffff79 	b	3b193c <_ZN9GS3DStuff22checkPickableProximityEv+0x28>
   3b1b54:	eef5aac0 	fcmpezs	s21
   3b1b58:	eef1fa10 	fmstat

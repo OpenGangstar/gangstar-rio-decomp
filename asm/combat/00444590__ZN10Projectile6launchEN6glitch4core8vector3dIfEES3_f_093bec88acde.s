@@ -73,7 +73,7 @@
   444670:	e5cd3044 	strb	r3, [sp, #68]
   444674:	e1a01000 	mov	r1, r0
   444678:	e1a00008 	mov	r0, r8
-  44467c:	ebfcb24c 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  44467c:	ebfcb24c 	bl	370fb4 <memcpy@plt>
   444680:	e59f334c 	ldr	r3, [pc, #844]	; 4449d4 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x444>
   444684:	e7950003 	ldr	r0, [r5, r3]
   444688:	ebfea6da 	bl	3ee1f8 <_ZN5World13GetObjectRootEv>
@@ -490,7 +490,7 @@
   444cf4:	e12fff33 	blx	r3
   444cf8:	eaffffc6 	b	444c18 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x688>
   444cfc:	ee170a90 	fmrs	r0, s15
-  444d00:	ebfcaec8 	bl	370828 <_ZN3glf11GlobalsBaseD1Ev-0xd20>
+  444d00:	ebfcaec8 	bl	370828 <sqrtf@plt>
   444d04:	ed9d6a30 	flds	s12, [sp, #192]
   444d08:	eddd6a31 	flds	s13, [sp, #196]
   444d0c:	ed9d7a32 	flds	s14, [sp, #200]
@@ -510,7 +510,7 @@
   444d44:	e08f0000 	add	r0, pc, r0
   444d48:	e08f2002 	add	r2, pc, r2
   444d4c:	e08f3003 	add	r3, pc, r3
-  444d50:	ebfcb18a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  444d50:	ebfcb18a 	bl	371380 <__assert2@plt>
   444d54:	e5940024 	ldr	r0, [r4, #36]
   444d58:	e3a01000 	mov	r1, #0	; 0x0
   444d5c:	eb094fe7 	bl	698d00 <_ZN6glitch5scene10ISceneNode22updateAbsolutePositionEb>
@@ -524,7 +524,7 @@
   444d7c:	e08f0000 	add	r0, pc, r0
   444d80:	e08f2002 	add	r2, pc, r2
   444d84:	e08f3003 	add	r3, pc, r3
-  444d88:	ebfcb17c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  444d88:	ebfcb17c 	bl	371380 <__assert2@plt>
   444d8c:	e5943024 	ldr	r3, [r4, #36]
   444d90:	eafffe6e 	b	444750 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x1c0>
   444d94:	e51f0398 	ldr	r0, [pc, #-920]	; 444a04 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x474>
@@ -534,7 +534,7 @@
   444da4:	e08f0000 	add	r0, pc, r0
   444da8:	e08f2002 	add	r2, pc, r2
   444dac:	e08f3003 	add	r3, pc, r3
-  444db0:	ebfcb172 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  444db0:	ebfcb172 	bl	371380 <__assert2@plt>
   444db4:	e5943024 	ldr	r3, [r4, #36]
   444db8:	eafffeae 	b	444878 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x2e8>
   444dbc:	e51f03b4 	ldr	r0, [pc, #-948]	; 444a10 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x480>
@@ -544,7 +544,7 @@
   444dcc:	e08f0000 	add	r0, pc, r0
   444dd0:	e08f2002 	add	r2, pc, r2
   444dd4:	e08f3003 	add	r3, pc, r3
-  444dd8:	ebfcb168 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  444dd8:	ebfcb168 	bl	371380 <__assert2@plt>
   444ddc:	e5943024 	ldr	r3, [r4, #36]
   444de0:	eafffe1b 	b	444654 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0xc4>
   444de4:	e51f03d0 	ldr	r0, [pc, #-976]	; 444a1c <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x48c>
@@ -554,6 +554,6 @@
   444df4:	e08f0000 	add	r0, pc, r0
   444df8:	e08f2002 	add	r2, pc, r2
   444dfc:	e08f3003 	add	r3, pc, r3
-  444e00:	ebfcb15e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  444e00:	ebfcb15e 	bl	371380 <__assert2@plt>
   444e04:	e5940024 	ldr	r0, [r4, #36]
   444e08:	eafffe26 	b	4446a8 <_ZN10Projectile6launchEN6glitch4core8vector3dIfEES3_f+0x118>

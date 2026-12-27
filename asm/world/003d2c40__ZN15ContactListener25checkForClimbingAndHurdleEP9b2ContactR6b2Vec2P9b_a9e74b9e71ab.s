@@ -565,11 +565,11 @@
   3d34d0:	ee279a27 	fmuls	s18, s14, s15
   3d34d4:	ee190a10 	fmrs	r0, s18
   3d34d8:	eeb1ca4c 	fnegs	s24, s24
-  3d34dc:	ebfe7759 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  3d34dc:	ebfe7759 	bl	371248 <sinf@plt>
   3d34e0:	eef1ca6c 	fnegs	s25, s25
   3d34e4:	ee080a10 	fmsr	s16, r0
   3d34e8:	ee190a10 	fmrs	r0, s18
-  3d34ec:	ebfe7668 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  3d34ec:	ebfe7668 	bl	370e94 <cosf@plt>
   3d34f0:	ee687a28 	fmuls	s15, s16, s17
   3d34f4:	e28d1028 	add	r1, sp, #40	; 0x28
   3d34f8:	e1a02005 	mov	r2, r5

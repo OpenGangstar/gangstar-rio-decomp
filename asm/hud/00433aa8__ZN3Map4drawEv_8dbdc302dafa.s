@@ -30,10 +30,10 @@
   433adc:	e5945004 	ldr	r5, [r4, #4]
   433ae0:	edd48a02 	flds	s17, [r4, #8]
   433ae4:	e1a00005 	mov	r0, r5
-  433ae8:	ebfcf4e9 	bl	370e94 <_ZN3glf11GlobalsBaseD1Ev-0x6b4>
+  433ae8:	ebfcf4e9 	bl	370e94 <cosf@plt>
   433aec:	ee090a10 	fmsr	s18, r0
   433af0:	e1a00005 	mov	r0, r5
-  433af4:	ebfcf5d3 	bl	371248 <_ZN3glf11GlobalsBaseD1Ev-0x300>
+  433af4:	ebfcf5d3 	bl	371248 <sinf@plt>
   433af8:	ed945a05 	flds	s10, [r4, #20]
   433afc:	ee387a45 	fsubs	s14, s16, s10
   433b00:	edd45a04 	flds	s11, [r4, #16]
@@ -170,7 +170,7 @@
   433d0c:	e08f0000 	add	r0, pc, r0
   433d10:	e08f2002 	add	r2, pc, r2
   433d14:	e08f3003 	add	r3, pc, r3
-  433d18:	ebfcf598 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433d18:	ebfcf598 	bl	371380 <__assert2@plt>
   433d1c:	e5940050 	ldr	r0, [r4, #80]
   433d20:	e1d415b4 	ldrh	r1, [r4, #84]
   433d24:	e3a02000 	mov	r2, #0	; 0x0
@@ -186,7 +186,7 @@
   433d4c:	e08f0000 	add	r0, pc, r0
   433d50:	e08f2002 	add	r2, pc, r2
   433d54:	e08f3003 	add	r3, pc, r3
-  433d58:	ebfcf588 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  433d58:	ebfcf588 	bl	371380 <__assert2@plt>
   433d5c:	e5940050 	ldr	r0, [r4, #80]
   433d60:	eaffff90 	b	433ba8 <_ZN3Map4drawEv+0x100>
   433d64:	00000000 	.word	0x00000000

@@ -38,6 +38,6 @@
   5beb84:	1a000001 	bne	5beb90 <_ZN16InGameTextLayout13closeTutorialEv+0x60>
   5beb88:	e28dd02c 	add	sp, sp, #44	; 0x2c
   5beb8c:	e8bd8030 	pop	{r4, r5, pc}
-  5beb90:	ebf6c7a5 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5beb90:	ebf6c7a5 	bl	370a2c <__stack_chk_fail@plt>
   5beb94:	008ca9a4 	.word	0x008ca9a4
   5beb98:	00792ea4 	.word	0x00792ea4

@@ -147,7 +147,7 @@
   5b0938:	e7945003 	ldr	r5, [r4, r3]
   5b093c:	eaffffe6 	b	5b08dc <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0x1ac>
   5b0940:	e1a00006 	mov	r0, r6
-  5b0944:	ebf7015b 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5b0944:	ebf7015b 	bl	370eb8 <__cxa_guard_acquire@plt>
   5b0948:	e3500000 	cmp	r0, #0	; 0x0
   5b094c:	0affff9e 	beq	5b07cc <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0x9c>
   5b0950:	e59f5034 	ldr	r5, [pc, #52]	; 5b098c <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0x25c>
@@ -155,13 +155,13 @@
   5b0958:	e1a00007 	mov	r0, r7
   5b095c:	eb0080bc 	bl	5d0c54 <_ZN7DayTimeC1Ev>
   5b0960:	e1a00006 	mov	r0, r6
-  5b0964:	ebf70201 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5b0964:	ebf70201 	bl	371170 <__cxa_guard_release@plt>
   5b0968:	e59f3040 	ldr	r3, [pc, #64]	; 5b09b0 <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0x280>
   5b096c:	e1a00007 	mov	r0, r7
   5b0970:	e7941003 	ldr	r1, [r4, r3]
   5b0974:	e59f3038 	ldr	r3, [pc, #56]	; 5b09b4 <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0x284>
   5b0978:	e7942003 	ldr	r2, [r4, r3]
-  5b097c:	ebf70027 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5b097c:	ebf70027 	bl	370a20 <__aeabi_atexit@plt>
   5b0980:	eaffff92 	b	5b07d0 <_Z19NativeActivateSpawnRKN7gameswf12FunctionCallE+0xa0>
   5b0984:	008d4d54 	.word	0x008d4d54
   5b0988:	00002a20 	.word	0x00002a20

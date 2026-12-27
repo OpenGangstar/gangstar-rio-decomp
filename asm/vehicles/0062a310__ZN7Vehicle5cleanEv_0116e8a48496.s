@@ -107,7 +107,7 @@
   62a478:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   62a47c:	ea000b60 	b	62d204 <_ZN7Vehicle11setAttackedEb>
   62a480:	e1a00006 	mov	r0, r6
-  62a484:	ebf51a8b 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  62a484:	ebf51a8b 	bl	370eb8 <__cxa_guard_acquire@plt>
   62a488:	e3500000 	cmp	r0, #0	; 0x0
   62a48c:	0affffe1 	beq	62a418 <_ZN7Vehicle5cleanEv+0x108>
   62a490:	e59f5058 	ldr	r5, [pc, #88]	; 62a4f0 <_ZN7Vehicle5cleanEv+0x1e0>
@@ -115,13 +115,13 @@
   62a498:	e1a00008 	mov	r0, r8
   62a49c:	ebfc9b4f 	bl	5511e0 <_ZN13ScriptManagerC1Ev>
   62a4a0:	e1a00006 	mov	r0, r6
-  62a4a4:	ebf51b31 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  62a4a4:	ebf51b31 	bl	371170 <__cxa_guard_release@plt>
   62a4a8:	e59f3044 	ldr	r3, [pc, #68]	; 62a4f4 <_ZN7Vehicle5cleanEv+0x1e4>
   62a4ac:	e1a00008 	mov	r0, r8
   62a4b0:	e7971003 	ldr	r1, [r7, r3]
   62a4b4:	e59f303c 	ldr	r3, [pc, #60]	; 62a4f8 <_ZN7Vehicle5cleanEv+0x1e8>
   62a4b8:	e7972003 	ldr	r2, [r7, r3]
-  62a4bc:	ebf51957 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  62a4bc:	ebf51957 	bl	370a20 <__aeabi_atexit@plt>
   62a4c0:	e7973005 	ldr	r3, [r7, r5]
   62a4c4:	e59334ac 	ldr	r3, [r3, #1196]
   62a4c8:	e1540003 	cmp	r4, r3

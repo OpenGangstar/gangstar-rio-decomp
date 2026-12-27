@@ -25,7 +25,7 @@
   488de0:	e1550006 	cmp	r5, r6
   488de4:	31a02005 	movcc	r2, r5
   488de8:	21a02006 	movcs	r2, r6
-  488dec:	ebfb9fc8 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  488dec:	ebfb9fc8 	bl	370d14 <memcmp@plt>
   488df0:	e3500000 	cmp	r0, #0	; 0x0
   488df4:	1a000001 	bne	488e00 <_ZN7EnvZone18SwitchAmbientSoundEb+0x40>
   488df8:	e1560005 	cmp	r6, r5

@@ -39,7 +39,7 @@
   45da64:	e59f10e8 	ldr	r1, [pc, #232]	; 45db54 <_ZN18AchievementManager4Stat12formatStringEPc+0x148>
   45da68:	e1a00004 	mov	r0, r4
   45da6c:	e08f1001 	add	r1, pc, r1
-  45da70:	ebfc4de5 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  45da70:	ebfc4de5 	bl	37120c <sprintf@plt>
   45da74:	e1a00004 	mov	r0, r4
   45da78:	e28dd008 	add	sp, sp, #8	; 0x8
   45da7c:	e8bd8070 	pop	{r4, r5, r6, pc}
@@ -66,7 +66,7 @@
   45dad0:	e1a0e30c 	lsl	lr, ip, #6
   45dad4:	e04ec10c 	sub	ip, lr, ip, lsl #2
   45dad8:	e06c3003 	rsb	r3, ip, r3
-  45dadc:	ebfc4dca 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  45dadc:	ebfc4dca 	bl	37120c <sprintf@plt>
   45dae0:	eaffffe3 	b	45da74 <_ZN18AchievementManager4Stat12formatStringEPc+0x68>
   45dae4:	ebffffbb 	bl	45d9d8 <_ZN18AchievementManager4Stat8getValueEv>
   45dae8:	e59f106c 	ldr	r1, [pc, #108]	; 45db5c <_ZN18AchievementManager4Stat12formatStringEPc+0x150>
@@ -75,7 +75,7 @@
   45daf4:	c3a02000 	movgt	r2, #0	; 0x0
   45daf8:	d3a02001 	movle	r2, #1	; 0x1
   45dafc:	e1a00004 	mov	r0, r4
-  45db00:	ebfc4dc1 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  45db00:	ebfc4dc1 	bl	37120c <sprintf@plt>
   45db04:	eaffffda 	b	45da74 <_ZN18AchievementManager4Stat12formatStringEPc+0x68>
   45db08:	e59f2050 	ldr	r2, [pc, #80]	; 45db60 <_ZN18AchievementManager4Stat12formatStringEPc+0x154>
   45db0c:	e3073ae8 	movw	r3, #31464	; 0x7ae8
@@ -94,7 +94,7 @@
   45db40:	eb031b2f 	bl	524804 <_ZNK13StringManager12formatAmountEibb>
   45db44:	e1a01000 	mov	r1, r0
   45db48:	e1a00004 	mov	r0, r4
-  45db4c:	ebfc4c3d 	bl	370c48 <_ZN3glf11GlobalsBaseD1Ev-0x900>
+  45db4c:	ebfc4c3d 	bl	370c48 <strcpy@plt>
   45db50:	eaffffc7 	b	45da74 <_ZN18AchievementManager4Stat12formatStringEPc+0x68>
   45db54:	008f2310 	.word	0x008f2310
   45db58:	008d9ed4 	.word	0x008d9ed4

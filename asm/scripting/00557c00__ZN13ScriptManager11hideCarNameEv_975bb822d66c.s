@@ -33,7 +33,7 @@
   557c40:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
   557c44:	ea01958d 	b	5bd280 <_ZN16InGameTextLayout10setCarNameEi>
   557c48:	e1a00006 	mov	r0, r6
-  557c4c:	ebf86499 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  557c4c:	ebf86499 	bl	370eb8 <__cxa_guard_acquire@plt>
   557c50:	e3500000 	cmp	r0, #0	; 0x0
   557c54:	0afffff1 	beq	557c20 <_ZN13ScriptManager11hideCarNameEv+0x20>
   557c58:	e59f5044 	ldr	r5, [pc, #68]	; 557ca4 <_ZN13ScriptManager11hideCarNameEv+0xa4>
@@ -41,13 +41,13 @@
   557c60:	e1a00007 	mov	r0, r7
   557c64:	eb0188f7 	bl	5ba048 <_ZN7MenuMgrC1Ev>
   557c68:	e1a00006 	mov	r0, r6
-  557c6c:	ebf8653f 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  557c6c:	ebf8653f 	bl	371170 <__cxa_guard_release@plt>
   557c70:	e59f3030 	ldr	r3, [pc, #48]	; 557ca8 <_ZN13ScriptManager11hideCarNameEv+0xa8>
   557c74:	e1a00007 	mov	r0, r7
   557c78:	e7941003 	ldr	r1, [r4, r3]
   557c7c:	e59f3028 	ldr	r3, [pc, #40]	; 557cac <_ZN13ScriptManager11hideCarNameEv+0xac>
   557c80:	e7942003 	ldr	r2, [r4, r3]
-  557c84:	ebf86365 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  557c84:	ebf86365 	bl	370a20 <__aeabi_atexit@plt>
   557c88:	e7943005 	ldr	r3, [r4, r5]
   557c8c:	e5933004 	ldr	r3, [r3, #4]
   557c90:	e3530000 	cmp	r3, #0	; 0x0

@@ -24,7 +24,7 @@
   38c2c8:	e3530000 	cmp	r3, #0	; 0x0
   38c2cc:	0a000003 	beq	38c2e0 <_Z11CustomAllocjPKcii+0x34>
   38c2d0:	e5935018 	ldr	r5, [r3, #24]
-  38c2d4:	ebff916b 	bl	370888 <_ZN3glf11GlobalsBaseD1Ev-0xcc0>
+  38c2d4:	ebff916b 	bl	370888 <pthread_self@plt>
   38c2d8:	e1550000 	cmp	r5, r0
   38c2dc:	0a000006 	beq	38c2fc <_Z11CustomAllocjPKcii+0x50>
   38c2e0:	e3560000 	cmp	r6, #0	; 0x0
@@ -33,7 +33,7 @@
   38c2ec:	ebffffae 	bl	38c1ac <_Z9GetMemMgrv>
   38c2f0:	e1a00006 	mov	r0, r6
   38c2f4:	e8bd41f0 	pop	{r4, r5, r6, r7, r8, lr}
-  38c2f8:	eaff92ca 	b	370e28 <_ZN3glf11GlobalsBaseD1Ev-0x720>
+  38c2f8:	eaff92ca 	b	370e28 <malloc@plt>
   38c2fc:	e5945000 	ldr	r5, [r4]
   38c300:	e595300c 	ldr	r3, [r5, #12]
   38c304:	e5952008 	ldr	r2, [r5, #8]

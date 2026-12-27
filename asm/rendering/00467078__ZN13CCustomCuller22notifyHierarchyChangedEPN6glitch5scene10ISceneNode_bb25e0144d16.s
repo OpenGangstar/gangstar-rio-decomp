@@ -37,7 +37,7 @@
   4670c8:	e08f0000 	add	r0, pc, r0
   4670cc:	e08f2002 	add	r2, pc, r2
   4670d0:	e08f3003 	add	r3, pc, r3
-  4670d4:	ebfc28a9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4670d4:	ebfc28a9 	bl	371380 <__assert2@plt>
   4670d8:	e5943014 	ldr	r3, [r4, #20]
   4670dc:	eaffffee 	b	46709c <_ZN13CCustomCuller22notifyHierarchyChangedEPN6glitch5scene10ISceneNodeES3_+0x24>
   4670e0:	008c2ccc 	.word	0x008c2ccc

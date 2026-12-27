@@ -32,7 +32,7 @@
   560628:	e1a00005 	mov	r0, r5
   56062c:	e245500c 	sub	r5, r5, #12	; 0xc
   560630:	e5931000 	ldr	r1, [r3]
-  560634:	ebf840ff 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  560634:	ebf840ff 	bl	370a38 <strcmp@plt>
   560638:	e59f3054 	ldr	r3, [pc, #84]	; 560694 <_ZNK9Character13getDebugColorEv+0xa8>
   56063c:	e79f3003 	ldr	r3, [pc, r3]
   560640:	e1550003 	cmp	r5, r3

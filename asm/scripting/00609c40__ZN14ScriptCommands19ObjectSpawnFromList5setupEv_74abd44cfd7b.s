@@ -17,7 +17,7 @@
   609c40:	e92d4070 	push	{r4, r5, r6, lr}
   609c44:	e1a04000 	mov	r4, r0
   609c48:	e5905018 	ldr	r5, [r0, #24]
-  609c4c:	ebf59e25 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  609c4c:	ebf59e25 	bl	3714e8 <lrand48@plt>
   609c50:	e5941014 	ldr	r1, [r4, #20]
   609c54:	ebf5de2f 	bl	381518 <__aeabi_uidivmod>
   609c58:	e5940004 	ldr	r0, [r4, #4]

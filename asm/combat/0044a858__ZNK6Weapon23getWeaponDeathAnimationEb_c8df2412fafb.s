@@ -68,7 +68,7 @@
   44a924:	e08f3003 	add	r3, pc, r3
   44a928:	e7930100 	ldr	r0, [r3, r0, lsl #2]
   44a92c:	e8bd8010 	pop	{r4, pc}
-  44a930:	ebfc9aec 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  44a930:	ebfc9aec 	bl	3714e8 <lrand48@plt>
   44a934:	e3053556 	movw	r3, #21846	; 0x5556
   44a938:	e3453555 	movt	r3, #21845	; 0x5555
   44a93c:	e0c32093 	smull	r2, r3, r3, r0
@@ -77,7 +77,7 @@
   44a948:	e0630000 	rsb	r0, r3, r0
   44a94c:	e28000e4 	add	r0, r0, #228	; 0xe4
   44a950:	e8bd8010 	pop	{r4, pc}
-  44a954:	ebfc9ae3 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  44a954:	ebfc9ae3 	bl	3714e8 <lrand48@plt>
   44a958:	e3053556 	movw	r3, #21846	; 0x5556
   44a95c:	e3453555 	movt	r3, #21845	; 0x5555
   44a960:	e0c32093 	smull	r2, r3, r3, r0
@@ -86,7 +86,7 @@
   44a96c:	e0630000 	rsb	r0, r3, r0
   44a970:	e28000de 	add	r0, r0, #222	; 0xde
   44a974:	e8bd8010 	pop	{r4, pc}
-  44a978:	ebfc9ada 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  44a978:	ebfc9ada 	bl	3714e8 <lrand48@plt>
   44a97c:	e3053556 	movw	r3, #21846	; 0x5556
   44a980:	e3453555 	movt	r3, #21845	; 0x5555
   44a984:	e0c32093 	smull	r2, r3, r3, r0
@@ -95,7 +95,7 @@
   44a990:	e0630000 	rsb	r0, r3, r0
   44a994:	e28000e8 	add	r0, r0, #232	; 0xe8
   44a998:	e8bd8010 	pop	{r4, pc}
-  44a99c:	ebfc9ad1 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  44a99c:	ebfc9ad1 	bl	3714e8 <lrand48@plt>
   44a9a0:	e3053556 	movw	r3, #21846	; 0x5556
   44a9a4:	e3453555 	movt	r3, #21845	; 0x5555
   44a9a8:	e0c32093 	smull	r2, r3, r3, r0

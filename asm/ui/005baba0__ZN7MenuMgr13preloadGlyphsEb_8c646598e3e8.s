@@ -92,7 +92,7 @@
   5baccc:	eaffffc6 	b	5babec <_ZN7MenuMgr13preloadGlyphsEb+0x4c>
   5bacd0:	e1a03006 	mov	r3, r6
   5bacd4:	eaffffe9 	b	5bac80 <_ZN7MenuMgr13preloadGlyphsEb+0xe0>
-  5bacd8:	ebf6d753 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5bacd8:	ebf6d753 	bl	370a2c <__stack_chk_fail@plt>
   5bacdc:	008ca8f0 	.word	0x008ca8f0
   5bace0:	00004038 	.word	0x00004038
   5bace4:	000047e0 	.word	0x000047e0

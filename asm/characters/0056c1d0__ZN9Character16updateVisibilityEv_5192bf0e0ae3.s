@@ -109,7 +109,7 @@
   56c340:	e08f0000 	add	r0, pc, r0
   56c344:	e08f2002 	add	r2, pc, r2
   56c348:	e08f3003 	add	r3, pc, r3
-  56c34c:	ebf8140b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56c34c:	ebf8140b 	bl	371380 <__assert2@plt>
   56c350:	e5943024 	ldr	r3, [r4, #36]
   56c354:	eaffffaa 	b	56c204 <_ZN9Character16updateVisibilityEv+0x34>
   56c358:	e2840024 	add	r0, r4, #36	; 0x24
@@ -126,7 +126,7 @@
   56c384:	e08f0000 	add	r0, pc, r0
   56c388:	e08f2002 	add	r2, pc, r2
   56c38c:	e08f3003 	add	r3, pc, r3
-  56c390:	ebf813fa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  56c390:	ebf813fa 	bl	371380 <__assert2@plt>
   56c394:	e5943024 	ldr	r3, [r4, #36]
   56c398:	eaffffd3 	b	56c2ec <_ZN9Character16updateVisibilityEv+0x11c>
   56c39c:	007bda54 	.word	0x007bda54

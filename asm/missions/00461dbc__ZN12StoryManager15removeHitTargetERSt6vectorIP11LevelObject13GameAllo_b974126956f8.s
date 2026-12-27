@@ -29,7 +29,7 @@
   461dec:	0a000003 	beq	461e00 <_ZN12StoryManager15removeHitTargetERSt6vectorIP11LevelObject13GameAllocatorIS2_EES2_+0x44>
   461df0:	e061200c 	rsb	r2, r1, ip
   461df4:	e3c22003 	bic	r2, r2, #3	; 0x3
-  461df8:	ebfc3a0c 	bl	370630 <_ZN3glf11GlobalsBaseD1Ev-0xf18>
+  461df8:	ebfc3a0c 	bl	370630 <memmove@plt>
   461dfc:	e594c004 	ldr	ip, [r4, #4]
   461e00:	e24cc004 	sub	ip, ip, #4	; 0x4
   461e04:	e584c004 	str	ip, [r4, #4]

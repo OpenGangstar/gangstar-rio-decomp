@@ -705,7 +705,7 @@
   462f68:	e3a01000 	mov	r1, #0	; 0x0
   462f6c:	ebfca503 	bl	38c380 <_Z10CustomFreePvi>
   462f70:	eaffff0e 	b	462bb0 <_ZN12StoryManager20loadReputationLevelsEPKc+0x708>
-  462f74:	ebfc36ac 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  462f74:	ebfc36ac 	bl	370a2c <__stack_chk_fail@plt>
   462f78:	00a22fe0 	.word	0x00a22fe0
   462f7c:	00004038 	.word	0x00004038
   462f80:	008c795c 	.word	0x008c795c

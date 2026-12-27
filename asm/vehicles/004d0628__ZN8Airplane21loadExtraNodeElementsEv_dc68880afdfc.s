@@ -210,7 +210,7 @@
   4d092c:	e08f0000 	add	r0, pc, r0
   4d0930:	e08f2002 	add	r2, pc, r2
   4d0934:	e08f3003 	add	r3, pc, r3
-  4d0938:	ebfa8290 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0938:	ebfa8290 	bl	371380 <__assert2@plt>
   4d093c:	e5941024 	ldr	r1, [r4, #36]
   4d0940:	eaffffa3 	b	4d07d4 <_ZN8Airplane21loadExtraNodeElementsEv+0x1ac>
   4d0944:	e59f01c0 	ldr	r0, [pc, #448]	; 4d0b0c <_ZN8Airplane21loadExtraNodeElementsEv+0x4e4>
@@ -220,7 +220,7 @@
   4d0954:	e08f0000 	add	r0, pc, r0
   4d0958:	e08f2002 	add	r2, pc, r2
   4d095c:	e08f3003 	add	r3, pc, r3
-  4d0960:	ebfa8286 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0960:	ebfa8286 	bl	371380 <__assert2@plt>
   4d0964:	e5941024 	ldr	r1, [r4, #36]
   4d0968:	eaffff7b 	b	4d075c <_ZN8Airplane21loadExtraNodeElementsEv+0x134>
   4d096c:	e59f01a4 	ldr	r0, [pc, #420]	; 4d0b18 <_ZN8Airplane21loadExtraNodeElementsEv+0x4f0>
@@ -230,7 +230,7 @@
   4d097c:	e08f0000 	add	r0, pc, r0
   4d0980:	e08f2002 	add	r2, pc, r2
   4d0984:	e08f3003 	add	r3, pc, r3
-  4d0988:	ebfa827c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0988:	ebfa827c 	bl	371380 <__assert2@plt>
   4d098c:	e5941024 	ldr	r1, [r4, #36]
   4d0990:	eaffff80 	b	4d0798 <_ZN8Airplane21loadExtraNodeElementsEv+0x170>
   4d0994:	e59f0188 	ldr	r0, [pc, #392]	; 4d0b24 <_ZN8Airplane21loadExtraNodeElementsEv+0x4fc>
@@ -240,7 +240,7 @@
   4d09a4:	e08f0000 	add	r0, pc, r0
   4d09a8:	e08f2002 	add	r2, pc, r2
   4d09ac:	e08f3003 	add	r3, pc, r3
-  4d09b0:	ebfa8272 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d09b0:	ebfa8272 	bl	371380 <__assert2@plt>
   4d09b4:	e5941024 	ldr	r1, [r4, #36]
   4d09b8:	eaffff46 	b	4d06d8 <_ZN8Airplane21loadExtraNodeElementsEv+0xb0>
   4d09bc:	e59f016c 	ldr	r0, [pc, #364]	; 4d0b30 <_ZN8Airplane21loadExtraNodeElementsEv+0x508>
@@ -250,7 +250,7 @@
   4d09cc:	e08f0000 	add	r0, pc, r0
   4d09d0:	e08f2002 	add	r2, pc, r2
   4d09d4:	e08f3003 	add	r3, pc, r3
-  4d09d8:	ebfa8268 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d09d8:	ebfa8268 	bl	371380 <__assert2@plt>
   4d09dc:	e5941024 	ldr	r1, [r4, #36]
   4d09e0:	eaffff4d 	b	4d071c <_ZN8Airplane21loadExtraNodeElementsEv+0xf4>
   4d09e4:	e59f0150 	ldr	r0, [pc, #336]	; 4d0b3c <_ZN8Airplane21loadExtraNodeElementsEv+0x514>
@@ -260,7 +260,7 @@
   4d09f4:	e08f0000 	add	r0, pc, r0
   4d09f8:	e08f2002 	add	r2, pc, r2
   4d09fc:	e08f3003 	add	r3, pc, r3
-  4d0a00:	ebfa825e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0a00:	ebfa825e 	bl	371380 <__assert2@plt>
   4d0a04:	e5941024 	ldr	r1, [r4, #36]
   4d0a08:	eaffff10 	b	4d0650 <_ZN8Airplane21loadExtraNodeElementsEv+0x28>
   4d0a0c:	e59f0134 	ldr	r0, [pc, #308]	; 4d0b48 <_ZN8Airplane21loadExtraNodeElementsEv+0x520>
@@ -270,7 +270,7 @@
   4d0a1c:	e08f0000 	add	r0, pc, r0
   4d0a20:	e08f2002 	add	r2, pc, r2
   4d0a24:	e08f3003 	add	r3, pc, r3
-  4d0a28:	ebfa8254 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0a28:	ebfa8254 	bl	371380 <__assert2@plt>
   4d0a2c:	e5941024 	ldr	r1, [r4, #36]
   4d0a30:	eaffff17 	b	4d0694 <_ZN8Airplane21loadExtraNodeElementsEv+0x6c>
   4d0a34:	e59f0118 	ldr	r0, [pc, #280]	; 4d0b54 <_ZN8Airplane21loadExtraNodeElementsEv+0x52c>
@@ -280,7 +280,7 @@
   4d0a44:	e08f0000 	add	r0, pc, r0
   4d0a48:	e08f2002 	add	r2, pc, r2
   4d0a4c:	e08f3003 	add	r3, pc, r3
-  4d0a50:	ebfa824a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0a50:	ebfa824a 	bl	371380 <__assert2@plt>
   4d0a54:	e5941024 	ldr	r1, [r4, #36]
   4d0a58:	eaffffa5 	b	4d08f4 <_ZN8Airplane21loadExtraNodeElementsEv+0x2cc>
   4d0a5c:	e59f00fc 	ldr	r0, [pc, #252]	; 4d0b60 <_ZN8Airplane21loadExtraNodeElementsEv+0x538>
@@ -290,7 +290,7 @@
   4d0a6c:	e08f0000 	add	r0, pc, r0
   4d0a70:	e08f2002 	add	r2, pc, r2
   4d0a74:	e08f3003 	add	r3, pc, r3
-  4d0a78:	ebfa8240 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0a78:	ebfa8240 	bl	371380 <__assert2@plt>
   4d0a7c:	e5941024 	ldr	r1, [r4, #36]
   4d0a80:	eaffff68 	b	4d0828 <_ZN8Airplane21loadExtraNodeElementsEv+0x200>
   4d0a84:	e59f00e0 	ldr	r0, [pc, #224]	; 4d0b6c <_ZN8Airplane21loadExtraNodeElementsEv+0x544>
@@ -300,7 +300,7 @@
   4d0a94:	e08f0000 	add	r0, pc, r0
   4d0a98:	e08f2002 	add	r2, pc, r2
   4d0a9c:	e08f3003 	add	r3, pc, r3
-  4d0aa0:	ebfa8236 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0aa0:	ebfa8236 	bl	371380 <__assert2@plt>
   4d0aa4:	e5941024 	ldr	r1, [r4, #36]
   4d0aa8:	eaffff6f 	b	4d086c <_ZN8Airplane21loadExtraNodeElementsEv+0x244>
   4d0aac:	e59f00c4 	ldr	r0, [pc, #196]	; 4d0b78 <_ZN8Airplane21loadExtraNodeElementsEv+0x550>
@@ -310,7 +310,7 @@
   4d0abc:	e08f0000 	add	r0, pc, r0
   4d0ac0:	e08f2002 	add	r2, pc, r2
   4d0ac4:	e08f3003 	add	r3, pc, r3
-  4d0ac8:	ebfa822c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4d0ac8:	ebfa822c 	bl	371380 <__assert2@plt>
   4d0acc:	e5941024 	ldr	r1, [r4, #36]
   4d0ad0:	eaffff76 	b	4d08b0 <_ZN8Airplane21loadExtraNodeElementsEv+0x288>
   4d0ad4:	00872dd4 	.word	0x00872dd4

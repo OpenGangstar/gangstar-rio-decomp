@@ -80,7 +80,7 @@
   553af4:	e5830458 	str	r0, [r3, #1112]
   553af8:	e5942004 	ldr	r2, [r4, #4]
   553afc:	e1a02102 	lsl	r2, r2, #2
-  553b00:	ebf8741a 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  553b00:	ebf8741a 	bl	370b70 <memset@plt>
   553b04:	e5943004 	ldr	r3, [r4, #4]
   553b08:	e3530000 	cmp	r3, #0	; 0x0
   553b0c:	da000088 	ble	553d34 <_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE+0x33c>

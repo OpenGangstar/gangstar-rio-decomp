@@ -57,7 +57,7 @@
   57d308:	e5967000 	ldr	r7, [r6]
   57d30c:	e1570003 	cmp	r7, r3
   57d310:	0a00006c 	beq	57d4c8 <_ZN9Character9meleeKickEv+0x260>
-  57d314:	ebf7d073 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  57d314:	ebf7d073 	bl	3714e8 <lrand48@plt>
   57d318:	e2856070 	add	r6, r5, #112	; 0x70
   57d31c:	e1a01006 	mov	r1, r6
   57d320:	e3a02077 	mov	r2, #119	; 0x77

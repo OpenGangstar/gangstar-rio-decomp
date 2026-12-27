@@ -47,7 +47,7 @@
   3b6048:	e582c000 	str	ip, [r2]
   3b604c:	e7943003 	ldr	r3, [r4, r3]
   3b6050:	e5831000 	str	r1, [r3]
-  3b6054:	ebfeea59 	bl	3709c0 <_ZN3glf11GlobalsBaseD1Ev-0xb88>
+  3b6054:	ebfeea59 	bl	3709c0 <glGetString@plt>
   3b6058:	e28d2048 	add	r2, sp, #72	; 0x48
   3b605c:	e1a01000 	mov	r1, r0
   3b6060:	e59d0018 	ldr	r0, [sp, #24]
@@ -64,7 +64,7 @@
   3b608c:	eb0643ba 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3b6090:	e59f18a0 	ldr	r1, [pc, #2208]	; 3b6938 <_Z17ChoosePerfProfilei+0x968>
   3b6094:	e08f1001 	add	r1, pc, r1
-  3b6098:	ebfeec97 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3b6098:	ebfeec97 	bl	3712fc <strstr@plt>
   3b609c:	e3500000 	cmp	r0, #0	; 0x0
   3b60a0:	0a000002 	beq	3b60b0 <_Z17ChoosePerfProfilei+0xe0>
   3b60a4:	e59d000c 	ldr	r0, [sp, #12]
@@ -134,7 +134,7 @@
   3b61a4:	e354000e 	cmp	r4, #14	; 0xe
   3b61a8:	31a02004 	movcc	r2, r4
   3b61ac:	23a0200e 	movcs	r2, #14	; 0xe
-  3b61b0:	ebfeead7 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3b61b0:	ebfeead7 	bl	370d14 <memcmp@plt>
   3b61b4:	e3500000 	cmp	r0, #0	; 0x0
   3b61b8:	1afffff0 	bne	3b6180 <_Z17ChoosePerfProfilei+0x1b0>
   3b61bc:	e354000e 	cmp	r4, #14	; 0xe
@@ -276,7 +276,7 @@
   3b63dc:	eb0642e6 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3b63e0:	e59f157c 	ldr	r1, [pc, #1404]	; 3b6964 <_Z17ChoosePerfProfilei+0x994>
   3b63e4:	e08f1001 	add	r1, pc, r1
-  3b63e8:	ebfeebc3 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3b63e8:	ebfeebc3 	bl	3712fc <strstr@plt>
   3b63ec:	e3500000 	cmp	r0, #0	; 0x0
   3b63f0:	0a0000fc 	beq	3b67e8 <_Z17ChoosePerfProfilei+0x818>
   3b63f4:	e59f6558 	ldr	r6, [pc, #1368]	; 3b6954 <_Z17ChoosePerfProfilei+0x984>
@@ -369,7 +369,7 @@
   3b6550:	e15b0004 	cmp	fp, r4
   3b6554:	31a0200b 	movcc	r2, fp
   3b6558:	21a02004 	movcs	r2, r4
-  3b655c:	ebfee9ec 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  3b655c:	ebfee9ec 	bl	370d14 <memcmp@plt>
   3b6560:	e3500000 	cmp	r0, #0	; 0x0
   3b6564:	1afffff0 	bne	3b652c <_Z17ChoosePerfProfilei+0x55c>
   3b6568:	e154000b 	cmp	r4, fp
@@ -397,7 +397,7 @@
   3b65c0:	e59f13a8 	ldr	r1, [pc, #936]	; 3b6970 <_Z17ChoosePerfProfilei+0x9a0>
   3b65c4:	e59d0024 	ldr	r0, [sp, #36]
   3b65c8:	e08f1001 	add	r1, pc, r1
-  3b65cc:	ebfee919 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b65cc:	ebfee919 	bl	370a38 <strcmp@plt>
   3b65d0:	e59d2014 	ldr	r2, [sp, #20]
   3b65d4:	e3003438 	movw	r3, #1080	; 0x438
   3b65d8:	e3500000 	cmp	r0, #0	; 0x0
@@ -493,7 +493,7 @@
   3b6740:	e59f1240 	ldr	r1, [pc, #576]	; 3b6988 <_Z17ChoosePerfProfilei+0x9b8>
   3b6744:	e59d0024 	ldr	r0, [sp, #36]
   3b6748:	e08f1001 	add	r1, pc, r1
-  3b674c:	ebfee8b9 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b674c:	ebfee8b9 	bl	370a38 <strcmp@plt>
   3b6750:	e59d1014 	ldr	r1, [sp, #20]
   3b6754:	e3003438 	movw	r3, #1080	; 0x438
   3b6758:	e3500000 	cmp	r0, #0	; 0x0
@@ -517,7 +517,7 @@
   3b67a0:	e59f11ec 	ldr	r1, [pc, #492]	; 3b6994 <_Z17ChoosePerfProfilei+0x9c4>
   3b67a4:	e59d0024 	ldr	r0, [sp, #36]
   3b67a8:	e08f1001 	add	r1, pc, r1
-  3b67ac:	ebfee8a1 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b67ac:	ebfee8a1 	bl	370a38 <strcmp@plt>
   3b67b0:	e59dc014 	ldr	ip, [sp, #20]
   3b67b4:	e3003438 	movw	r3, #1080	; 0x438
   3b67b8:	e3500000 	cmp	r0, #0	; 0x0
@@ -535,19 +535,19 @@
   3b67e8:	eb0641e3 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3b67ec:	e59f11a8 	ldr	r1, [pc, #424]	; 3b699c <_Z17ChoosePerfProfilei+0x9cc>
   3b67f0:	e08f1001 	add	r1, pc, r1
-  3b67f4:	ebfeeac0 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3b67f4:	ebfeeac0 	bl	3712fc <strstr@plt>
   3b67f8:	e3500000 	cmp	r0, #0	; 0x0
   3b67fc:	1afffefc 	bne	3b63f4 <_Z17ChoosePerfProfilei+0x424>
   3b6800:	eb0641dd 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3b6804:	e59f1194 	ldr	r1, [pc, #404]	; 3b69a0 <_Z17ChoosePerfProfilei+0x9d0>
   3b6808:	e08f1001 	add	r1, pc, r1
-  3b680c:	ebfeeaba 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3b680c:	ebfeeaba 	bl	3712fc <strstr@plt>
   3b6810:	e3500000 	cmp	r0, #0	; 0x0
   3b6814:	1afffef6 	bne	3b63f4 <_Z17ChoosePerfProfilei+0x424>
   3b6818:	eb0641d7 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3b681c:	e59f1180 	ldr	r1, [pc, #384]	; 3b69a4 <_Z17ChoosePerfProfilei+0x9d4>
   3b6820:	e08f1001 	add	r1, pc, r1
-  3b6824:	ebfeeab4 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3b6824:	ebfeeab4 	bl	3712fc <strstr@plt>
   3b6828:	e3500000 	cmp	r0, #0	; 0x0
   3b682c:	1afffef0 	bne	3b63f4 <_Z17ChoosePerfProfilei+0x424>
   3b6830:	eafffef4 	b	3b6408 <_Z17ChoosePerfProfilei+0x438>
@@ -566,7 +566,7 @@
   3b6864:	e59f1144 	ldr	r1, [pc, #324]	; 3b69b0 <_Z17ChoosePerfProfilei+0x9e0>
   3b6868:	e59d0024 	ldr	r0, [sp, #36]
   3b686c:	e08f1001 	add	r1, pc, r1
-  3b6870:	ebfee870 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  3b6870:	ebfee870 	bl	370a38 <strcmp@plt>
   3b6874:	e59d1014 	ldr	r1, [sp, #20]
   3b6878:	e3003438 	movw	r3, #1080	; 0x438
   3b687c:	e3500000 	cmp	r0, #0	; 0x0

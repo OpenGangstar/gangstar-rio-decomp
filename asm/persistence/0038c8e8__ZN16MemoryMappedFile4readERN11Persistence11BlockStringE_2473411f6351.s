@@ -103,7 +103,7 @@
   38ca40:	e2451014 	sub	r1, r5, #20	; 0x14
   38ca44:	eb01e185 	bl	405060 <_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_>
   38ca48:	eaffffc1 	b	38c954 <_ZN16MemoryMappedFile4readERN11Persistence11BlockStringE+0x6c>
-  38ca4c:	ebff8ff6 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  38ca4c:	ebff8ff6 	bl	370a2c <__stack_chk_fail@plt>
   38ca50:	00af8bac 	.word	0x00af8bac
   38ca54:	00004038 	.word	0x00004038
   38ca58:	00003e40 	.word	0x00003e40

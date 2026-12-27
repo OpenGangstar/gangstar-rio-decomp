@@ -121,7 +121,7 @@
   3a8044:	e59d300c 	ldr	r3, [sp, #12]
   3a8048:	e3a010a6 	mov	r1, #166	; 0xa6
   3a804c:	e99d0005 	ldmib	sp, {r0, r2}
-  3a8050:	ebff24ca 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8050:	ebff24ca 	bl	371380 <__assert2@plt>
   3a8054:	e3001000 	movw	r1, #0	; 0x0
   3a8058:	e5160004 	ldr	r0, [r6, #-4]
   3a805c:	e3441080 	movt	r1, #16512	; 0x4080
@@ -137,7 +137,7 @@
   3a8084:	e08f2003 	add	r2, pc, r3
   3a8088:	e59f3770 	ldr	r3, [pc, #1904]	; 3a8800 <_Z15PreloadTexturesv+0x95c>
   3a808c:	e08f3003 	add	r3, pc, r3
-  3a8090:	ebff24ba 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8090:	ebff24ba 	bl	371380 <__assert2@plt>
   3a8094:	e5160004 	ldr	r0, [r6, #-4]
   3a8098:	eaffffb4 	b	3a7f70 <_Z15PreloadTexturesv+0xcc>
   3a809c:	e59f0760 	ldr	r0, [pc, #1888]	; 3a8804 <_Z15PreloadTexturesv+0x960>
@@ -147,7 +147,7 @@
   3a80ac:	e08f0000 	add	r0, pc, r0
   3a80b0:	e08f2002 	add	r2, pc, r2
   3a80b4:	e08f3003 	add	r3, pc, r3
-  3a80b8:	ebff24b0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a80b8:	ebff24b0 	bl	371380 <__assert2@plt>
   3a80bc:	e5983000 	ldr	r3, [r8]
   3a80c0:	e1a00006 	mov	r0, r6
   3a80c4:	e5d3103b 	ldrb	r1, [r3, #59]
@@ -171,7 +171,7 @@
   3a810c:	e08f0000 	add	r0, pc, r0
   3a8110:	e08f2002 	add	r2, pc, r2
   3a8114:	e08f3003 	add	r3, pc, r3
-  3a8118:	ebff2498 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8118:	ebff2498 	bl	371380 <__assert2@plt>
   3a811c:	e5983004 	ldr	r3, [r8, #4]
   3a8120:	e5166004 	ldr	r6, [r6, #-4]
   3a8124:	e2438004 	sub	r8, r3, #4	; 0x4
@@ -377,7 +377,7 @@
   3a8444:	e08f0000 	add	r0, pc, r0
   3a8448:	e08f2002 	add	r2, pc, r2
   3a844c:	e08f3003 	add	r3, pc, r3
-  3a8450:	ebff23ca 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8450:	ebff23ca 	bl	371380 <__assert2@plt>
   3a8454:	e5170004 	ldr	r0, [r7, #-4]
   3a8458:	eaffff4a 	b	3a8188 <_Z15PreloadTexturesv+0x2e4>
   3a845c:	e59f03cc 	ldr	r0, [pc, #972]	; 3a8830 <_Z15PreloadTexturesv+0x98c>
@@ -387,7 +387,7 @@
   3a846c:	e08f0000 	add	r0, pc, r0
   3a8470:	e08f2002 	add	r2, pc, r2
   3a8474:	e08f3003 	add	r3, pc, r3
-  3a8478:	ebff23c0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8478:	ebff23c0 	bl	371380 <__assert2@plt>
   3a847c:	e5170004 	ldr	r0, [r7, #-4]
   3a8480:	eaffff48 	b	3a81a8 <_Z15PreloadTexturesv+0x304>
   3a8484:	e59fa3b0 	ldr	sl, [pc, #944]	; 3a883c <_Z15PreloadTexturesv+0x998>
@@ -401,7 +401,7 @@
   3a84a4:	e1a0200b 	mov	r2, fp
   3a84a8:	e1a0300c 	mov	r3, ip
   3a84ac:	e58dc000 	str	ip, [sp]
-  3a84b0:	ebff23b2 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a84b0:	ebff23b2 	bl	371380 <__assert2@plt>
   3a84b4:	e5977004 	ldr	r7, [r7, #4]
   3a84b8:	e59dc000 	ldr	ip, [sp]
   3a84bc:	e58d7004 	str	r7, [sp, #4]
@@ -414,7 +414,7 @@
   3a84d8:	e1a0300c 	mov	r3, ip
   3a84dc:	e1a0000a 	mov	r0, sl
   3a84e0:	e3a010a6 	mov	r1, #166	; 0xa6
-  3a84e4:	ebff23a5 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a84e4:	ebff23a5 	bl	371380 <__assert2@plt>
   3a84e8:	e59d2004 	ldr	r2, [sp, #4]
   3a84ec:	e5123004 	ldr	r3, [r2, #-4]
   3a84f0:	eaffff34 	b	3a81c8 <_Z15PreloadTexturesv+0x324>
@@ -425,7 +425,7 @@
   3a8504:	e08f0000 	add	r0, pc, r0
   3a8508:	e08f2002 	add	r2, pc, r2
   3a850c:	e08f3003 	add	r3, pc, r3
-  3a8510:	ebff239a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8510:	ebff239a 	bl	371380 <__assert2@plt>
   3a8514:	e5170004 	ldr	r0, [r7, #-4]
   3a8518:	eaffff3e 	b	3a8218 <_Z15PreloadTexturesv+0x374>
   3a851c:	e59f0330 	ldr	r0, [pc, #816]	; 3a8854 <_Z15PreloadTexturesv+0x9b0>
@@ -435,7 +435,7 @@
   3a852c:	e08f0000 	add	r0, pc, r0
   3a8530:	e08f2002 	add	r2, pc, r2
   3a8534:	e08f3003 	add	r3, pc, r3
-  3a8538:	ebff2390 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8538:	ebff2390 	bl	371380 <__assert2@plt>
   3a853c:	e5170004 	ldr	r0, [r7, #-4]
   3a8540:	eaffff3c 	b	3a8238 <_Z15PreloadTexturesv+0x394>
   3a8544:	e59fa314 	ldr	sl, [pc, #788]	; 3a8860 <_Z15PreloadTexturesv+0x9bc>
@@ -449,7 +449,7 @@
   3a8564:	e1a0200b 	mov	r2, fp
   3a8568:	e1a0300c 	mov	r3, ip
   3a856c:	e58dc000 	str	ip, [sp]
-  3a8570:	ebff2382 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8570:	ebff2382 	bl	371380 <__assert2@plt>
   3a8574:	e5977004 	ldr	r7, [r7, #4]
   3a8578:	e59dc000 	ldr	ip, [sp]
   3a857c:	e58d7004 	str	r7, [sp, #4]
@@ -462,7 +462,7 @@
   3a8598:	e1a0300c 	mov	r3, ip
   3a859c:	e1a0000a 	mov	r0, sl
   3a85a0:	e3a010a6 	mov	r1, #166	; 0xa6
-  3a85a4:	ebff2375 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a85a4:	ebff2375 	bl	371380 <__assert2@plt>
   3a85a8:	e59d2004 	ldr	r2, [sp, #4]
   3a85ac:	e5123004 	ldr	r3, [r2, #-4]
   3a85b0:	eaffff28 	b	3a8258 <_Z15PreloadTexturesv+0x3b4>
@@ -473,7 +473,7 @@
   3a85c4:	e08f0000 	add	r0, pc, r0
   3a85c8:	e08f2002 	add	r2, pc, r2
   3a85cc:	e08f3003 	add	r3, pc, r3
-  3a85d0:	ebff236a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a85d0:	ebff236a 	bl	371380 <__assert2@plt>
   3a85d4:	e5170004 	ldr	r0, [r7, #-4]
   3a85d8:	eaffff32 	b	3a82a8 <_Z15PreloadTexturesv+0x404>
   3a85dc:	e59f0294 	ldr	r0, [pc, #660]	; 3a8878 <_Z15PreloadTexturesv+0x9d4>
@@ -483,7 +483,7 @@
   3a85ec:	e08f0000 	add	r0, pc, r0
   3a85f0:	e08f2002 	add	r2, pc, r2
   3a85f4:	e08f3003 	add	r3, pc, r3
-  3a85f8:	ebff2360 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a85f8:	ebff2360 	bl	371380 <__assert2@plt>
   3a85fc:	e5170004 	ldr	r0, [r7, #-4]
   3a8600:	eaffff30 	b	3a82c8 <_Z15PreloadTexturesv+0x424>
   3a8604:	e59fa278 	ldr	sl, [pc, #632]	; 3a8884 <_Z15PreloadTexturesv+0x9e0>
@@ -497,7 +497,7 @@
   3a8624:	e1a0200b 	mov	r2, fp
   3a8628:	e1a0300c 	mov	r3, ip
   3a862c:	e58dc000 	str	ip, [sp]
-  3a8630:	ebff2352 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8630:	ebff2352 	bl	371380 <__assert2@plt>
   3a8634:	e5977004 	ldr	r7, [r7, #4]
   3a8638:	e59dc000 	ldr	ip, [sp]
   3a863c:	e58d7004 	str	r7, [sp, #4]
@@ -510,7 +510,7 @@
   3a8658:	e1a0300c 	mov	r3, ip
   3a865c:	e1a0000a 	mov	r0, sl
   3a8660:	e3a010a6 	mov	r1, #166	; 0xa6
-  3a8664:	ebff2345 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8664:	ebff2345 	bl	371380 <__assert2@plt>
   3a8668:	e59d2004 	ldr	r2, [sp, #4]
   3a866c:	e5123004 	ldr	r3, [r2, #-4]
   3a8670:	eaffff1c 	b	3a82e8 <_Z15PreloadTexturesv+0x444>
@@ -521,7 +521,7 @@
   3a8684:	e08f0000 	add	r0, pc, r0
   3a8688:	e08f2002 	add	r2, pc, r2
   3a868c:	e08f3003 	add	r3, pc, r3
-  3a8690:	ebff233a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8690:	ebff233a 	bl	371380 <__assert2@plt>
   3a8694:	e5170004 	ldr	r0, [r7, #-4]
   3a8698:	eaffff26 	b	3a8338 <_Z15PreloadTexturesv+0x494>
   3a869c:	e59f01f8 	ldr	r0, [pc, #504]	; 3a889c <_Z15PreloadTexturesv+0x9f8>
@@ -531,7 +531,7 @@
   3a86ac:	e08f0000 	add	r0, pc, r0
   3a86b0:	e08f2002 	add	r2, pc, r2
   3a86b4:	e08f3003 	add	r3, pc, r3
-  3a86b8:	ebff2330 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a86b8:	ebff2330 	bl	371380 <__assert2@plt>
   3a86bc:	e5170004 	ldr	r0, [r7, #-4]
   3a86c0:	eaffff24 	b	3a8358 <_Z15PreloadTexturesv+0x4b4>
   3a86c4:	e59fa1dc 	ldr	sl, [pc, #476]	; 3a88a8 <_Z15PreloadTexturesv+0xa04>
@@ -545,7 +545,7 @@
   3a86e4:	e1a0200b 	mov	r2, fp
   3a86e8:	e1a0300c 	mov	r3, ip
   3a86ec:	e58dc000 	str	ip, [sp]
-  3a86f0:	ebff2322 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a86f0:	ebff2322 	bl	371380 <__assert2@plt>
   3a86f4:	e5977004 	ldr	r7, [r7, #4]
   3a86f8:	e59dc000 	ldr	ip, [sp]
   3a86fc:	e58d7004 	str	r7, [sp, #4]
@@ -558,7 +558,7 @@
   3a8718:	e1a0300c 	mov	r3, ip
   3a871c:	e1a0000a 	mov	r0, sl
   3a8720:	e3a010a6 	mov	r1, #166	; 0xa6
-  3a8724:	ebff2315 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8724:	ebff2315 	bl	371380 <__assert2@plt>
   3a8728:	e59d2004 	ldr	r2, [sp, #4]
   3a872c:	e5123004 	ldr	r3, [r2, #-4]
   3a8730:	eaffff10 	b	3a8378 <_Z15PreloadTexturesv+0x4d4>
@@ -569,7 +569,7 @@
   3a8744:	e08f0000 	add	r0, pc, r0
   3a8748:	e08f2002 	add	r2, pc, r2
   3a874c:	e08f3003 	add	r3, pc, r3
-  3a8750:	ebff230a 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8750:	ebff230a 	bl	371380 <__assert2@plt>
   3a8754:	e5160004 	ldr	r0, [r6, #-4]
   3a8758:	eaffff1a 	b	3a83c8 <_Z15PreloadTexturesv+0x524>
   3a875c:	e59f015c 	ldr	r0, [pc, #348]	; 3a88c0 <_Z15PreloadTexturesv+0xa1c>
@@ -579,7 +579,7 @@
   3a876c:	e08f0000 	add	r0, pc, r0
   3a8770:	e08f2002 	add	r2, pc, r2
   3a8774:	e08f3003 	add	r3, pc, r3
-  3a8778:	ebff2300 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a8778:	ebff2300 	bl	371380 <__assert2@plt>
   3a877c:	e5160004 	ldr	r0, [r6, #-4]
   3a8780:	eaffff18 	b	3a83e8 <_Z15PreloadTexturesv+0x544>
   3a8784:	e59f0140 	ldr	r0, [pc, #320]	; 3a88cc <_Z15PreloadTexturesv+0xa28>
@@ -589,7 +589,7 @@
   3a8794:	e08f0000 	add	r0, pc, r0
   3a8798:	e08f2002 	add	r2, pc, r2
   3a879c:	e08f3003 	add	r3, pc, r3
-  3a87a0:	ebff22f6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a87a0:	ebff22f6 	bl	371380 <__assert2@plt>
   3a87a4:	e5963004 	ldr	r3, [r6, #4]
   3a87a8:	e5154004 	ldr	r4, [r5, #-4]
   3a87ac:	e2435004 	sub	r5, r3, #4	; 0x4
@@ -602,7 +602,7 @@
   3a87c8:	e08f0000 	add	r0, pc, r0
   3a87cc:	e08f2002 	add	r2, pc, r2
   3a87d0:	e08f3003 	add	r3, pc, r3
-  3a87d4:	ebff22e9 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3a87d4:	ebff22e9 	bl	371380 <__assert2@plt>
   3a87d8:	e5953000 	ldr	r3, [r5]
   3a87dc:	eaffff0d 	b	3a8418 <_Z15PreloadTexturesv+0x574>
   3a87e0:	00981ed8 	.word	0x00981ed8

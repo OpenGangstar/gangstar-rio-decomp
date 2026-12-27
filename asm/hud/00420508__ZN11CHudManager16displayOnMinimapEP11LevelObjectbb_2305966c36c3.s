@@ -53,7 +53,7 @@
   420598:	e8bd47f0 	pop	{r4, r5, r6, r7, r8, r9, sl, lr}
   42059c:	ea005231 	b	434e68 <_ZN7MiniMap24deregisterForMapTrackingEP11LevelObject>
   4205a0:	e1a00008 	mov	r0, r8
-  4205a4:	ebfd4243 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  4205a4:	ebfd4243 	bl	370eb8 <__cxa_guard_acquire@plt>
   4205a8:	e3500000 	cmp	r0, #0	; 0x0
   4205ac:	0affffe0 	beq	420534 <_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb+0x2c>
   4205b0:	e59f3034 	ldr	r3, [pc, #52]	; 4205ec <_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb+0xe4>
@@ -61,13 +61,13 @@
   4205b8:	e1a0000a 	mov	r0, sl
   4205bc:	ebffff4d 	bl	4202f8 <_ZN11CHudManagerC1Ev>
   4205c0:	e1a00008 	mov	r0, r8
-  4205c4:	ebfd42e9 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  4205c4:	ebfd42e9 	bl	371170 <__cxa_guard_release@plt>
   4205c8:	e59f3020 	ldr	r3, [pc, #32]	; 4205f0 <_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb+0xe8>
   4205cc:	e1a0000a 	mov	r0, sl
   4205d0:	e7941003 	ldr	r1, [r4, r3]
   4205d4:	e59f3018 	ldr	r3, [pc, #24]	; 4205f4 <_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb+0xec>
   4205d8:	e7942003 	ldr	r2, [r4, r3]
-  4205dc:	ebfd410f 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  4205dc:	ebfd410f 	bl	370a20 <__aeabi_atexit@plt>
   4205e0:	eaffffd3 	b	420534 <_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb+0x2c>
   4205e4:	00a64f8c 	.word	0x00a64f8c
   4205e8:	00002200 	.word	0x00002200

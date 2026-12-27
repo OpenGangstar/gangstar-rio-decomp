@@ -17,7 +17,7 @@
   5af7c0:	e59f0030 	ldr	r0, [pc, #48]	; 5af7f8 <_Z18NativeCallFacebookRKN7gameswf12FunctionCallE+0x38>
   5af7c4:	e92d4010 	push	{r4, lr}
   5af7c8:	e08f0000 	add	r0, pc, r0
-  5af7cc:	ebf703fd 	bl	3707c8 <_ZN3glf11GlobalsBaseD1Ev-0xd80>
+  5af7cc:	ebf703fd 	bl	3707c8 <puts@plt>
   5af7d0:	eb1a0512 	bl	c30c20 <_ZN4glot15TrackingManager11GetInstanceEv>
   5af7d4:	e59f3020 	ldr	r3, [pc, #32]	; 5af7fc <_Z18NativeCallFacebookRKN7gameswf12FunctionCallE+0x3c>
   5af7d8:	e30213d1 	movw	r1, #9169	; 0x23d1

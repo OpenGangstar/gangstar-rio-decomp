@@ -21,7 +21,7 @@
   608664:	e1a04000 	mov	r4, r0
   608668:	e5931000 	ldr	r1, [r3]
   60866c:	e5900030 	ldr	r0, [r0, #48]
-  608670:	ebf5a321 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  608670:	ebf5a321 	bl	3712fc <strstr@plt>
   608674:	e3500000 	cmp	r0, #0	; 0x0
   608678:	0a00001f 	beq	6086fc <_ZN14ScriptCommands23ObjectFindClosestByName8testFuncEP11LevelObject+0xa8>
   60867c:	e59f3084 	ldr	r3, [pc, #132]	; 608708 <_ZN14ScriptCommands23ObjectFindClosestByName8testFuncEP11LevelObject+0xb4>

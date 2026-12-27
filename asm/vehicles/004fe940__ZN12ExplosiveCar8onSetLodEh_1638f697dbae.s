@@ -33,7 +33,7 @@
   4fe980:	e08f0000 	add	r0, pc, r0
   4fe984:	e08f2002 	add	r2, pc, r2
   4fe988:	e08f3003 	add	r3, pc, r3
-  4fe98c:	ebf9ca7b 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4fe98c:	ebf9ca7b 	bl	371380 <__assert2@plt>
   4fe990:	e5943158 	ldr	r3, [r4, #344]
   4fe994:	eaffffee 	b	4fe954 <_ZN12ExplosiveCar8onSetLodEh+0x14>
   4fe998:	0082b414 	.word	0x0082b414

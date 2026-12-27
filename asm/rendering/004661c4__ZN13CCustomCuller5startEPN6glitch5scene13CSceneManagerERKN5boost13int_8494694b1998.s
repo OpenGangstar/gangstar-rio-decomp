@@ -119,7 +119,7 @@
   46635c:	e08f0000 	add	r0, pc, r0
   466360:	e08f2002 	add	r2, pc, r2
   466364:	e08f3003 	add	r3, pc, r3
-  466368:	ebfc2c04 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466368:	ebfc2c04 	bl	371380 <__assert2@plt>
   46636c:	e5943014 	ldr	r3, [r4, #20]
   466370:	eaffffd2 	b	4662c0 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0xfc>
   466374:	e59f00ac 	ldr	r0, [pc, #172]	; 466428 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0x264>
@@ -129,7 +129,7 @@
   466384:	e08f0000 	add	r0, pc, r0
   466388:	e08f2002 	add	r2, pc, r2
   46638c:	e08f3003 	add	r3, pc, r3
-  466390:	ebfc2bfa 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  466390:	ebfc2bfa 	bl	371380 <__assert2@plt>
   466394:	e5943014 	ldr	r3, [r4, #20]
   466398:	eaffffb4 	b	466270 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0xac>
   46639c:	e59f0090 	ldr	r0, [pc, #144]	; 466434 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0x270>
@@ -139,7 +139,7 @@
   4663ac:	e08f0000 	add	r0, pc, r0
   4663b0:	e08f2002 	add	r2, pc, r2
   4663b4:	e08f3003 	add	r3, pc, r3
-  4663b8:	ebfc2bf0 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4663b8:	ebfc2bf0 	bl	371380 <__assert2@plt>
   4663bc:	e5943014 	ldr	r3, [r4, #20]
   4663c0:	eaffffb4 	b	466298 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0xd4>
   4663c4:	e59f0074 	ldr	r0, [pc, #116]	; 466440 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0x27c>
@@ -149,7 +149,7 @@
   4663d4:	e08f0000 	add	r0, pc, r0
   4663d8:	e08f2002 	add	r2, pc, r2
   4663dc:	e08f3003 	add	r3, pc, r3
-  4663e0:	ebfc2be6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4663e0:	ebfc2be6 	bl	371380 <__assert2@plt>
   4663e4:	e5948014 	ldr	r8, [r4, #20]
   4663e8:	e3580000 	cmp	r8, #0	; 0x0
   4663ec:	1affff84 	bne	466204 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0x40>
@@ -160,7 +160,7 @@
   466400:	e08f0000 	add	r0, pc, r0
   466404:	e08f2002 	add	r2, pc, r2
   466408:	e08f3003 	add	r3, pc, r3
-  46640c:	ebfc2bdb 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  46640c:	ebfc2bdb 	bl	371380 <__assert2@plt>
   466410:	e5948014 	ldr	r8, [r4, #20]
   466414:	eaffff7a 	b	466204 <_ZN13CCustomCuller5startEPN6glitch5scene13CSceneManagerERKN5boost13intrusive_ptrINS1_10ISceneNodeEEE+0x40>
   466418:	00a21768 	.word	0x00a21768

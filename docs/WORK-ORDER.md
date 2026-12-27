@@ -1,7 +1,7 @@
 # Research order
 
-1. Establish the matching toolchain with a calibration probe; see BUILDING.md.
-2. Match small functions without calls or GOT references to establish flags.
+1. Install the calibrated toolchain; see BUILDING.md.
+2. Match small game functions without calls or GOT references to establish flags.
 3. Bring in relocation-aware verification before larger functions.
 4. Prefer functions with a verified relative in the sibling projects.
 5. Preserve useful near matches with exact differences, and revisit them when

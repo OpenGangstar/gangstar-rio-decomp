@@ -48,7 +48,7 @@
   52fb28:	e0880002 	add	r0, r8, r2
   52fb2c:	e5983004 	ldr	r3, [r8, #4]
   52fb30:	e5863018 	str	r3, [r6, #24]
-  52fb34:	ebf9051e 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52fb34:	ebf9051e 	bl	370fb4 <memcpy@plt>
   52fb38:	e3a02f72 	mov	r2, #456	; 0x1c8
   52fb3c:	e0822007 	add	r2, r2, r7
   52fb40:	e2863028 	add	r3, r6, #40	; 0x28
@@ -533,7 +533,7 @@
   5302bc:	eef1fa10 	fmstat
   5302c0:	0a000002 	beq	5302d0 <_ZN15TouchScreenBase10touchMovedERKN3glf5PointIsEEli+0x824>
   5302c4:	ec510b16 	vmov	r0, r1, d6
-  5302c8:	ebf90186 	bl	3708e8 <_ZN3glf11GlobalsBaseD1Ev-0xc60>
+  5302c8:	ebf90186 	bl	3708e8 <sqrt@plt>
   5302cc:	ec410b17 	vmov	d7, r0, r1
   5302d0:	eeb77bc7 	fcvtsd	s14, d7
   5302d4:	ed5f7a13 	flds	s15, [pc, #-76]
@@ -558,14 +558,14 @@
   530320:	eeb77ae8 	fcvtds	d7, s17
   530324:	ec510b16 	vmov	r0, r1, d6
   530328:	ec532b17 	vmov	r2, r3, d7
-  53032c:	ebf900bc 	bl	370624 <_ZN3glf11GlobalsBaseD1Ev-0xf24>
+  53032c:	ebf900bc 	bl	370624 <atan2@plt>
   530330:	e7943007 	ldr	r3, [r4, r7]
   530334:	ec410b16 	vmov	d6, r0, r1
   530338:	eef77bc6 	fcvtsd	s15, d6
   53033c:	eef17a67 	fnegs	s15, s15
   530340:	edc37a00 	fsts	s15, [r3]
   530344:	eaffff4e 	b	530084 <_ZN15TouchScreenBase10touchMovedERKN3glf5PointIsEEli+0x5d8>
-  530348:	ebf901b7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  530348:	ebf901b7 	bl	370a2c <__stack_chk_fail@plt>
   53034c:	eec77a27 	fdivs	s15, s14, s15
   530350:	e51f60cc 	ldr	r6, [pc, #-204]	; 53028c <_ZN15TouchScreenBase10touchMovedERKN3glf5PointIsEEli+0x7e0>
   530354:	e7943006 	ldr	r3, [r4, r6]

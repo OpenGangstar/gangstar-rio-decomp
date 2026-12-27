@@ -86,7 +86,7 @@
   4ed63c:	e1a0200a 	mov	r2, sl
   4ed640:	e3a010a6 	mov	r1, #166	; 0xa6
   4ed644:	e1a00008 	mov	r0, r8
-  4ed648:	ebfa0f4c 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4ed648:	ebfa0f4c 	bl	371380 <__assert2@plt>
   4ed64c:	e5953008 	ldr	r3, [r5, #8]
   4ed650:	eaffffcd 	b	4ed58c <_ZN7Jetpack12setSmokeAnimEb+0x64>
   4ed654:	0083c850 	.word	0x0083c850

@@ -68,7 +68,7 @@
   5a7088:	e8ac000f 	stmia	ip!, {r0, r1, r2, r3}
   5a708c:	e89e0007 	ldm	lr, {r0, r1, r2}
   5a7090:	e88c0007 	stm	ip, {r0, r1, r2}
-  5a7094:	ebf72913 	bl	3714e8 <_ZN3glf11GlobalsBaseD1Ev-0x60>
+  5a7094:	ebf72913 	bl	3714e8 <lrand48@plt>
   5a7098:	e3022493 	movw	r2, #9363	; 0x2493
   5a709c:	e3492249 	movt	r2, #37449	; 0x9249
   5a70a0:	e595e02c 	ldr	lr, [r5, #44]

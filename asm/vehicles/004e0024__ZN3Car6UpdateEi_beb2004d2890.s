@@ -69,7 +69,7 @@
   4e00f4:	e1a00008 	mov	r0, r8
   4e00f8:	e3a010a6 	mov	r1, #166	; 0xa6
   4e00fc:	e1a0200a 	mov	r2, sl
-  4e0100:	ebfa449e 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  4e0100:	ebfa449e 	bl	371380 <__assert2@plt>
   4e0104:	e5953124 	ldr	r3, [r5, #292]
   4e0108:	eaffffda 	b	4e0078 <_ZN3Car6UpdateEi+0x54>
   4e010c:	e59f3150 	ldr	r3, [pc, #336]	; 4e0264 <_ZN3Car6UpdateEi+0x240>

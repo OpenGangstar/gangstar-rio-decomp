@@ -87,7 +87,7 @@
   61cc68:	e08f0000 	add	r0, pc, r0
   61cc6c:	e08f2002 	add	r2, pc, r2
   61cc70:	e08f3003 	add	r3, pc, r3
-  61cc74:	ebf551c1 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  61cc74:	ebf551c1 	bl	371380 <__assert2@plt>
   61cc78:	e5943008 	ldr	r3, [r4, #8]
   61cc7c:	eaffffda 	b	61cbec <_ZN7Vehicle11getFireNodeEb+0x9c>
   61cc80:	00868f6c 	.word	0x00868f6c

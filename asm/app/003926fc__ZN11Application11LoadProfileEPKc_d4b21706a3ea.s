@@ -239,7 +239,7 @@
   392a74:	9affff93 	bls	3928c8 <_ZN11Application11LoadProfileEPKc+0x1cc>
   392a78:	e59d0034 	ldr	r0, [sp, #52]
   392a7c:	e59d104c 	ldr	r1, [sp, #76]
-  392a80:	ebff7a1d 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  392a80:	ebff7a1d 	bl	3712fc <strstr@plt>
   392a84:	e2502000 	subs	r2, r0, #0	; 0x0
   392a88:	03a02080 	moveq	r2, #128	; 0x80
   392a8c:	159d1034 	ldrne	r1, [sp, #52]
@@ -359,7 +359,7 @@
   392c54:	e3a010a6 	mov	r1, #166	; 0xa6
   392c58:	e59d0058 	ldr	r0, [sp, #88]
   392c5c:	e59d205c 	ldr	r2, [sp, #92]
-  392c60:	ebff79c6 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  392c60:	ebff79c6 	bl	371380 <__assert2@plt>
   392c64:	e59d30f8 	ldr	r3, [sp, #248]
   392c68:	eaffff0e 	b	3928a8 <_ZN11Application11LoadProfileEPKc+0x1ac>
   392c6c:	e1a05006 	mov	r5, r6
@@ -404,7 +404,7 @@
   392d08:	e1590008 	cmp	r9, r8
   392d0c:	0a000004 	beq	392d24 <_ZN11Application11LoadProfileEPKc+0x628>
   392d10:	e0d800d1 	ldrsb	r0, [r8], #1
-  392d14:	ebff779e 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  392d14:	ebff779e 	bl	370b94 <tolower@plt>
   392d18:	e1580009 	cmp	r8, r9
   392d1c:	e4ca0001 	strb	r0, [sl], #1
   392d20:	1afffffa 	bne	392d10 <_ZN11Application11LoadProfileEPKc+0x614>
@@ -435,7 +435,7 @@
   392d84:	e1590008 	cmp	r9, r8
   392d88:	0a000004 	beq	392da0 <_ZN11Application11LoadProfileEPKc+0x6a4>
   392d8c:	e0d800d1 	ldrsb	r0, [r8], #1
-  392d90:	ebff777f 	bl	370b94 <_ZN3glf11GlobalsBaseD1Ev-0x9b4>
+  392d90:	ebff777f 	bl	370b94 <tolower@plt>
   392d94:	e1580009 	cmp	r8, r9
   392d98:	e4ca0001 	strb	r0, [sl], #1
   392d9c:	1afffffa 	bne	392d8c <_ZN11Application11LoadProfileEPKc+0x690>
@@ -445,7 +445,7 @@
   392dac:	e511300c 	ldr	r3, [r1, #-12]
   392db0:	e1520003 	cmp	r2, r3
   392db4:	1affffa1 	bne	392c40 <_ZN11Application11LoadProfileEPKc+0x544>
-  392db8:	ebff77d5 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  392db8:	ebff77d5 	bl	370d14 <memcmp@plt>
   392dbc:	e3500000 	cmp	r0, #0	; 0x0
   392dc0:	1affff9e 	bne	392c40 <_ZN11Application11LoadProfileEPKc+0x544>
   392dc4:	e5950000 	ldr	r0, [r5]
@@ -454,7 +454,7 @@
   392dd0:	e511300c 	ldr	r3, [r1, #-12]
   392dd4:	e1520003 	cmp	r2, r3
   392dd8:	1affff98 	bne	392c40 <_ZN11Application11LoadProfileEPKc+0x544>
-  392ddc:	ebff77cc 	bl	370d14 <_ZN3glf11GlobalsBaseD1Ev-0x834>
+  392ddc:	ebff77cc 	bl	370d14 <memcmp@plt>
   392de0:	e3500000 	cmp	r0, #0	; 0x0
   392de4:	1affff95 	bne	392c40 <_ZN11Application11LoadProfileEPKc+0x544>
   392de8:	e59f5404 	ldr	r5, [pc, #1028]	; 3931f4 <_ZN11Application11LoadProfileEPKc+0xaf8>
@@ -465,60 +465,60 @@
   392dfc:	e1a02008 	mov	r2, r8
   392e00:	e1a01005 	mov	r1, r5
   392e04:	e28d70d0 	add	r7, sp, #208	; 0xd0
-  392e08:	ebff76e9 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e08:	ebff76e9 	bl	3709b4 <sscanf@plt>
   392e0c:	e1a01005 	mov	r1, r5
   392e10:	e2882004 	add	r2, r8, #4	; 0x4
   392e14:	e5960010 	ldr	r0, [r6, #16]
-  392e18:	ebff76e5 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e18:	ebff76e5 	bl	3709b4 <sscanf@plt>
   392e1c:	e1a0200a 	mov	r2, sl
   392e20:	e1a01005 	mov	r1, r5
   392e24:	e247a004 	sub	sl, r7, #4	; 0x4
   392e28:	e5960014 	ldr	r0, [r6, #20]
   392e2c:	e28d90c0 	add	r9, sp, #192	; 0xc0
-  392e30:	ebff76df 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e30:	ebff76df 	bl	3709b4 <sscanf@plt>
   392e34:	e1a01005 	mov	r1, r5
   392e38:	e1a0200a 	mov	r2, sl
   392e3c:	e5960018 	ldr	r0, [r6, #24]
-  392e40:	ebff76db 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e40:	ebff76db 	bl	3709b4 <sscanf@plt>
   392e44:	e1a01005 	mov	r1, r5
   392e48:	e1a02007 	mov	r2, r7
   392e4c:	e596001c 	ldr	r0, [r6, #28]
-  392e50:	ebff76d7 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e50:	ebff76d7 	bl	3709b4 <sscanf@plt>
   392e54:	e2872004 	add	r2, r7, #4	; 0x4
   392e58:	e1a01005 	mov	r1, r5
   392e5c:	e5960020 	ldr	r0, [r6, #32]
-  392e60:	ebff76d3 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e60:	ebff76d3 	bl	3709b4 <sscanf@plt>
   392e64:	e1a01005 	mov	r1, r5
   392e68:	e1a02009 	mov	r2, r9
   392e6c:	e5960024 	ldr	r0, [r6, #36]
-  392e70:	ebff76cf 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e70:	ebff76cf 	bl	3709b4 <sscanf@plt>
   392e74:	e1a01005 	mov	r1, r5
   392e78:	e2892004 	add	r2, r9, #4	; 0x4
   392e7c:	e5960028 	ldr	r0, [r6, #40]
-  392e80:	ebff76cb 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e80:	ebff76cb 	bl	3709b4 <sscanf@plt>
   392e84:	e249700c 	sub	r7, r9, #12	; 0xc
   392e88:	e1a01005 	mov	r1, r5
   392e8c:	e2892008 	add	r2, r9, #8	; 0x8
   392e90:	e596002c 	ldr	r0, [r6, #44]
   392e94:	e3a0b001 	mov	fp, #1	; 0x1
-  392e98:	ebff76c5 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392e98:	ebff76c5 	bl	3709b4 <sscanf@plt>
   392e9c:	e1a01005 	mov	r1, r5
   392ea0:	e1a02007 	mov	r2, r7
   392ea4:	e5960030 	ldr	r0, [r6, #48]
-  392ea8:	ebff76c1 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392ea8:	ebff76c1 	bl	3709b4 <sscanf@plt>
   392eac:	e1a01005 	mov	r1, r5
   392eb0:	e2872004 	add	r2, r7, #4	; 0x4
   392eb4:	e5960034 	ldr	r0, [r6, #52]
-  392eb8:	ebff76bd 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392eb8:	ebff76bd 	bl	3709b4 <sscanf@plt>
   392ebc:	e1a01005 	mov	r1, r5
   392ec0:	e2872008 	add	r2, r7, #8	; 0x8
   392ec4:	e5960038 	ldr	r0, [r6, #56]
-  392ec8:	ebff76b9 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392ec8:	ebff76b9 	bl	3709b4 <sscanf@plt>
   392ecc:	e59d3044 	ldr	r3, [sp, #68]
   392ed0:	e1a01005 	mov	r1, r5
   392ed4:	e596003c 	ldr	r0, [r6, #60]
   392ed8:	e2432008 	sub	r2, r3, #8	; 0x8
-  392edc:	ebff76b4 	bl	3709b4 <_ZN3glf11GlobalsBaseD1Ev-0xb94>
+  392edc:	ebff76b4 	bl	3709b4 <sscanf@plt>
   392ee0:	e59f0310 	ldr	r0, [pc, #784]	; 3931f8 <_ZN11Application11LoadProfileEPKc+0xafc>
   392ee4:	e08f0000 	add	r0, pc, r0
   392ee8:	eb15c806 	bl	904f08 <_ZN3glf7Console7PrintlnEPKcz>
@@ -528,7 +528,7 @@
   392ef8:	e59f1300 	ldr	r1, [pc, #768]	; 393200 <_ZN11Application11LoadProfileEPKc+0xb04>
   392efc:	e79c0003 	ldr	r0, [ip, r3]
   392f00:	e08f1001 	add	r1, pc, r1
-  392f04:	ebff782a 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  392f04:	ebff782a 	bl	370fb4 <memcpy@plt>
   392f08:	eafffe77 	b	3928ec <_ZN11Application11LoadProfileEPKc+0x1f0>
   392f0c:	e0653004 	rsb	r3, r5, r4
   392f10:	e1a03143 	asr	r3, r3, #2
@@ -577,7 +577,7 @@
   392fbc:	e59f2244 	ldr	r2, [pc, #580]	; 393208 <_ZN11Application11LoadProfileEPKc+0xb0c>
   392fc0:	e08f3003 	add	r3, pc, r3
   392fc4:	e08f2002 	add	r2, pc, r2
-  392fc8:	ebff78ec 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  392fc8:	ebff78ec 	bl	371380 <__assert2@plt>
   392fcc:	e59d30f8 	ldr	r3, [sp, #248]
   392fd0:	eafffeb4 	b	392aa8 <_ZN11Application11LoadProfileEPKc+0x3ac>
   392fd4:	e1a03103 	lsl	r3, r3, #2
@@ -638,7 +638,7 @@
   3930b0:	e08f0000 	add	r0, pc, r0
   3930b4:	e08f2002 	add	r2, pc, r2
   3930b8:	e08f3003 	add	r3, pc, r3
-  3930bc:	ebff78af 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3930bc:	ebff78af 	bl	371380 <__assert2@plt>
   3930c0:	e59d30f8 	ldr	r3, [sp, #248]
   3930c4:	eafffdda 	b	392834 <_ZN11Application11LoadProfileEPKc+0x138>
   3930c8:	e2850008 	add	r0, r5, #8	; 0x8
@@ -702,7 +702,7 @@
   3931b0:	eb236b6f 	bl	c6df74 <_ZN4glot18TrackingConnection8sendDataEbPKc+0x35e38>
   3931b4:	eafffe9d 	b	392c30 <_ZN11Application11LoadProfileEPKc+0x534>
   3931b8:	eb229740 	bl	c38ec0 <_ZN4glot18TrackingConnection8sendDataEbPKc+0xd84>
-  3931bc:	ebff761a 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  3931bc:	ebff761a 	bl	370a2c <__stack_chk_fail@plt>
   3931c0:	00af2d90 	.word	0x00af2d90
   3931c4:	00004038 	.word	0x00004038
   3931c8:	00997900 	.word	0x00997900

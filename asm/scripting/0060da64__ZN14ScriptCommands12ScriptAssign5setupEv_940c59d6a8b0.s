@@ -25,7 +25,7 @@
   60da84:	e08f1001 	add	r1, pc, r1
   60da88:	e1a07000 	mov	r7, r0
   60da8c:	e1a00005 	mov	r0, r5
-  60da90:	ebf58be8 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60da90:	ebf58be8 	bl	370a38 <strcmp@plt>
   60da94:	e3500000 	cmp	r0, #0	; 0x0
   60da98:	0a000026 	beq	60db38 <_ZN14ScriptCommands12ScriptAssign5setupEv+0xd4>
   60da9c:	e5943004 	ldr	r3, [r4, #4]
@@ -35,26 +35,26 @@
   60daac:	e59f11d4 	ldr	r1, [pc, #468]	; 60dc88 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x224>
   60dab0:	e1a00005 	mov	r0, r5
   60dab4:	e08f1001 	add	r1, pc, r1
-  60dab8:	ebf58bde 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60dab8:	ebf58bde 	bl	370a38 <strcmp@plt>
   60dabc:	e3500000 	cmp	r0, #0	; 0x0
   60dac0:	05867834 	streq	r7, [r6, #2100]
   60dac4:	0a000019 	beq	60db30 <_ZN14ScriptCommands12ScriptAssign5setupEv+0xcc>
   60dac8:	e59f11bc 	ldr	r1, [pc, #444]	; 60dc8c <_ZN14ScriptCommands12ScriptAssign5setupEv+0x228>
   60dacc:	e1a00005 	mov	r0, r5
   60dad0:	e08f1001 	add	r1, pc, r1
-  60dad4:	ebf58bd7 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60dad4:	ebf58bd7 	bl	370a38 <strcmp@plt>
   60dad8:	e3500000 	cmp	r0, #0	; 0x0
   60dadc:	0a000018 	beq	60db44 <_ZN14ScriptCommands12ScriptAssign5setupEv+0xe0>
   60dae0:	e59f11a8 	ldr	r1, [pc, #424]	; 60dc90 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x22c>
   60dae4:	e1a00005 	mov	r0, r5
   60dae8:	e08f1001 	add	r1, pc, r1
-  60daec:	ebf58bd1 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60daec:	ebf58bd1 	bl	370a38 <strcmp@plt>
   60daf0:	e3500000 	cmp	r0, #0	; 0x0
   60daf4:	0a00002c 	beq	60dbac <_ZN14ScriptCommands12ScriptAssign5setupEv+0x148>
   60daf8:	e59f1194 	ldr	r1, [pc, #404]	; 60dc94 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x230>
   60dafc:	e1a00005 	mov	r0, r5
   60db00:	e08f1001 	add	r1, pc, r1
-  60db04:	ebf58bcb 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60db04:	ebf58bcb 	bl	370a38 <strcmp@plt>
   60db08:	e2504000 	subs	r4, r0, #0	; 0x0
   60db0c:	1a00002a 	bne	60dbbc <_ZN14ScriptCommands12ScriptAssign5setupEv+0x158>
   60db10:	e596304c 	ldr	r3, [r6, #76]
@@ -73,7 +73,7 @@
   60db44:	e59f114c 	ldr	r1, [pc, #332]	; 60dc98 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x234>
   60db48:	e5940010 	ldr	r0, [r4, #16]
   60db4c:	e08f1001 	add	r1, pc, r1
-  60db50:	ebf58bb8 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60db50:	ebf58bb8 	bl	370a38 <strcmp@plt>
   60db54:	e2504000 	subs	r4, r0, #0	; 0x0
   60db58:	1a000013 	bne	60dbac <_ZN14ScriptCommands12ScriptAssign5setupEv+0x148>
   60db5c:	e596304c 	ldr	r3, [r6, #76]
@@ -103,13 +103,13 @@
   60dbbc:	e59f10d8 	ldr	r1, [pc, #216]	; 60dc9c <_ZN14ScriptCommands12ScriptAssign5setupEv+0x238>
   60dbc0:	e1a00005 	mov	r0, r5
   60dbc4:	e08f1001 	add	r1, pc, r1
-  60dbc8:	ebf58b9a 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60dbc8:	ebf58b9a 	bl	370a38 <strcmp@plt>
   60dbcc:	e3500000 	cmp	r0, #0	; 0x0
   60dbd0:	0a00000d 	beq	60dc0c <_ZN14ScriptCommands12ScriptAssign5setupEv+0x1a8>
   60dbd4:	e59f10c4 	ldr	r1, [pc, #196]	; 60dca0 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x23c>
   60dbd8:	e1a00005 	mov	r0, r5
   60dbdc:	e08f1001 	add	r1, pc, r1
-  60dbe0:	ebf58b94 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60dbe0:	ebf58b94 	bl	370a38 <strcmp@plt>
   60dbe4:	e3500000 	cmp	r0, #0	; 0x0
   60dbe8:	1a00000b 	bne	60dc1c <_ZN14ScriptCommands12ScriptAssign5setupEv+0x1b8>
   60dbec:	e596304c 	ldr	r3, [r6, #76]
@@ -127,7 +127,7 @@
   60dc1c:	e59f1080 	ldr	r1, [pc, #128]	; 60dca4 <_ZN14ScriptCommands12ScriptAssign5setupEv+0x240>
   60dc20:	e1a00005 	mov	r0, r5
   60dc24:	e08f1001 	add	r1, pc, r1
-  60dc28:	ebf58b82 	bl	370a38 <_ZN3glf11GlobalsBaseD1Ev-0xb10>
+  60dc28:	ebf58b82 	bl	370a38 <strcmp@plt>
   60dc2c:	e3500000 	cmp	r0, #0	; 0x0
   60dc30:	1affffbe 	bne	60db30 <_ZN14ScriptCommands12ScriptAssign5setupEv+0xcc>
   60dc34:	e597304c 	ldr	r3, [r7, #76]

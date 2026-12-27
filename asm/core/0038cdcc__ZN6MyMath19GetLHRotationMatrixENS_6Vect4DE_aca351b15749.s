@@ -30,26 +30,26 @@
   38ce00:	e28da010 	add	sl, sp, #16	; 0x10
   38ce04:	e28d9040 	add	r9, sp, #64	; 0x40
   38ce08:	ec510b1d 	vmov	r0, r1, d13
-  38ce0c:	ebff8e8e 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38ce0c:	ebff8e8e 	bl	37084c <cos@plt>
   38ce10:	ed9d9a37 	flds	s18, [sp, #220]
   38ce14:	eeb79ac9 	fcvtds	d9, s18
   38ce18:	ec410b1b 	vmov	d11, r0, r1
   38ce1c:	ec510b19 	vmov	r0, r1, d9
-  38ce20:	ebff8e89 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38ce20:	ebff8e89 	bl	37084c <cos@plt>
   38ce24:	ed9dca35 	flds	s24, [sp, #212]
   38ce28:	eeb7cacc 	fcvtds	d12, s24
   38ce2c:	ec410b18 	vmov	d8, r0, r1
   38ce30:	ec510b1c 	vmov	r0, r1, d12
-  38ce34:	ebff8e84 	bl	37084c <_ZN3glf11GlobalsBaseD1Ev-0xcfc>
+  38ce34:	ebff8e84 	bl	37084c <cos@plt>
   38ce38:	ec410b1a 	vmov	d10, r0, r1
   38ce3c:	ec510b19 	vmov	r0, r1, d9
-  38ce40:	ebff8e2d 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38ce40:	ebff8e2d 	bl	3706fc <sin@plt>
   38ce44:	ec410b19 	vmov	d9, r0, r1
   38ce48:	ec510b1c 	vmov	r0, r1, d12
-  38ce4c:	ebff8e2a 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38ce4c:	ebff8e2a 	bl	3706fc <sin@plt>
   38ce50:	ec410b1c 	vmov	d12, r0, r1
   38ce54:	ec510b1d 	vmov	r0, r1, d13
-  38ce58:	ebff8e27 	bl	3706fc <_ZN3glf11GlobalsBaseD1Ev-0xe4c>
+  38ce58:	ebff8e27 	bl	3706fc <sin@plt>
   38ce5c:	eddf7a59 	flds	s15, [pc, #356]
   38ce60:	edcd7a1f 	fsts	s15, [sp, #124]
   38ce64:	edcd7a1b 	fsts	s15, [sp, #108]

@@ -98,7 +98,7 @@
   52b890:	e1a00006 	mov	r0, r6
   52b894:	e1a01008 	mov	r1, r8
   52b898:	e3a0200a 	mov	r2, #10	; 0xa
-  52b89c:	ebf915c4 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52b89c:	ebf915c4 	bl	370fb4 <memcpy@plt>
   52b8a0:	e5946008 	ldr	r6, [r4, #8]
   52b8a4:	e286600a 	add	r6, r6, #10	; 0xa
   52b8a8:	e5846008 	str	r6, [r4, #8]
@@ -159,7 +159,7 @@
   52b984:	0a000002 	beq	52b994 <_ZrsI11SSegmentExtER10ReadStreamS2_RT_+0x248>
   52b988:	e1a01008 	mov	r1, r8
   52b98c:	e3a0200a 	mov	r2, #10	; 0xa
-  52b990:	ebf91587 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52b990:	ebf91587 	bl	370fb4 <memcpy@plt>
   52b994:	e594b004 	ldr	fp, [r4, #4]
   52b998:	e156000b 	cmp	r6, fp
   52b99c:	059d900c 	ldreq	r9, [sp, #12]
@@ -182,7 +182,7 @@
   52b9e0:	0a000002 	beq	52b9f0 <_ZrsI11SSegmentExtER10ReadStreamS2_RT_+0x2a4>
   52b9e4:	e08b1009 	add	r1, fp, r9
   52b9e8:	e3a0200a 	mov	r2, #10	; 0xa
-  52b9ec:	ebf91570 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52b9ec:	ebf91570 	bl	370fb4 <memcpy@plt>
   52b9f0:	e289900a 	add	r9, r9, #10	; 0xa
   52b9f4:	e1590006 	cmp	r9, r6
   52b9f8:	1afffff7 	bne	52b9dc <_ZrsI11SSegmentExtER10ReadStreamS2_RT_+0x290>
@@ -208,7 +208,7 @@
   52ba48:	e1a0000b 	mov	r0, fp
   52ba4c:	e1a01009 	mov	r1, r9
   52ba50:	e3a0200a 	mov	r2, #10	; 0xa
-  52ba54:	ebf91556 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  52ba54:	ebf91556 	bl	370fb4 <memcpy@plt>
   52ba58:	e289900a 	add	r9, r9, #10	; 0xa
   52ba5c:	e28bb00a 	add	fp, fp, #10	; 0xa
   52ba60:	e1550009 	cmp	r5, r9

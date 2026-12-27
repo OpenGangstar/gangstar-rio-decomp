@@ -160,7 +160,7 @@
   5ebe24:	e1a0000a 	mov	r0, sl
   5ebe28:	ed8d8a25 	fsts	s16, [sp, #148]
   5ebe2c:	ed8d8a24 	fsts	s16, [sp, #144]
-  5ebe30:	ebf6134e 	bl	370b70 <_ZN3glf11GlobalsBaseD1Ev-0x9d8>
+  5ebe30:	ebf6134e 	bl	370b70 <memset@plt>
   5ebe34:	e28d2090 	add	r2, sp, #144	; 0x90
   5ebe38:	e28d1094 	add	r1, sp, #148	; 0x94
   5ebe3c:	e59d0014 	ldr	r0, [sp, #20]

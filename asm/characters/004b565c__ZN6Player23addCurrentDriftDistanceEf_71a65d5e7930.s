@@ -56,7 +56,7 @@
   4b56f8:	e1a03006 	mov	r3, r6
   4b56fc:	e1a01000 	mov	r1, r0
   4b5700:	e1a00007 	mov	r0, r7
-  4b5704:	ebfaeec0 	bl	37120c <_ZN3glf11GlobalsBaseD1Ev-0x33c>
+  4b5704:	ebfaeec0 	bl	37120c <sprintf@plt>
   4b5708:	e59f305c 	ldr	r3, [pc, #92]	; 4b576c <_ZN6Player23addCurrentDriftDistanceEf+0x110>
   4b570c:	e08f3003 	add	r3, pc, r3
   4b5710:	e5932000 	ldr	r2, [r3]
@@ -78,7 +78,7 @@
   4b5750:	1a000001 	bne	4b575c <_ZN6Player23addCurrentDriftDistanceEf+0x100>
   4b5754:	e28ddf42 	add	sp, sp, #264	; 0x108
   4b5758:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
-  4b575c:	ebfaecb2 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  4b575c:	ebfaecb2 	bl	370a2c <__stack_chk_fail@plt>
   4b5760:	009cfe28 	.word	0x009cfe28
   4b5764:	00004038 	.word	0x00004038
   4b5768:	000047e0 	.word	0x000047e0

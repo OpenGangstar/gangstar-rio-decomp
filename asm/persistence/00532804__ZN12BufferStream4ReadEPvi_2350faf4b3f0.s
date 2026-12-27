@@ -26,7 +26,7 @@
   532828:	c0635002 	rsbgt	r5, r3, r2
   53282c:	e08c1003 	add	r1, ip, r3
   532830:	e1a02005 	mov	r2, r5
-  532834:	ebf8f9de 	bl	370fb4 <_ZN3glf11GlobalsBaseD1Ev-0x594>
+  532834:	ebf8f9de 	bl	370fb4 <memcpy@plt>
   532838:	e5943418 	ldr	r3, [r4, #1048]
   53283c:	e1a00005 	mov	r0, r5
   532840:	e0835005 	add	r5, r3, r5

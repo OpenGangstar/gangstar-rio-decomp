@@ -120,7 +120,7 @@
   397e54:	eb06bc48 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   397e58:	e59f14b8 	ldr	r1, [pc, #1208]	; 398318 <_ZN11Application16UpdateAfterMovieEv+0x660>
   397e5c:	e08f1001 	add	r1, pc, r1
-  397e60:	ebff6525 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  397e60:	ebff6525 	bl	3712fc <strstr@plt>
   397e64:	e3500000 	cmp	r0, #0	; 0x0
   397e68:	0a0000de 	beq	3981e8 <_ZN11Application16UpdateAfterMovieEv+0x530>
   397e6c:	e59f24a8 	ldr	r2, [pc, #1192]	; 39831c <_ZN11Application16UpdateAfterMovieEv+0x664>
@@ -343,19 +343,19 @@
   3981d0:	e08f0000 	add	r0, pc, r0
   3981d4:	e08f2002 	add	r2, pc, r2
   3981d8:	e08f3003 	add	r3, pc, r3
-  3981dc:	ebff6467 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  3981dc:	ebff6467 	bl	371380 <__assert2@plt>
   3981e0:	e7950008 	ldr	r0, [r5, r8]
   3981e4:	eafffefa 	b	397dd4 <_ZN11Application16UpdateAfterMovieEv+0x11c>
   3981e8:	eb06bb63 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3981ec:	e59f116c 	ldr	r1, [pc, #364]	; 398360 <_ZN11Application16UpdateAfterMovieEv+0x6a8>
   3981f0:	e08f1001 	add	r1, pc, r1
-  3981f4:	ebff6440 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3981f4:	ebff6440 	bl	3712fc <strstr@plt>
   3981f8:	e3500000 	cmp	r0, #0	; 0x0
   3981fc:	1affff1a 	bne	397e6c <_ZN11Application16UpdateAfterMovieEv+0x1b4>
   398200:	eb06bb5d 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   398204:	e59f1158 	ldr	r1, [pc, #344]	; 398364 <_ZN11Application16UpdateAfterMovieEv+0x6ac>
   398208:	e08f1001 	add	r1, pc, r1
-  39820c:	ebff643a 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39820c:	ebff643a 	bl	3712fc <strstr@plt>
   398210:	e3500000 	cmp	r0, #0	; 0x0
   398214:	0795100b 	ldreq	r1, [r5, fp]
   398218:	1affff13 	bne	397e6c <_ZN11Application16UpdateAfterMovieEv+0x1b4>
@@ -363,7 +363,7 @@
   398220:	eb06bb55 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   398224:	e59f113c 	ldr	r1, [pc, #316]	; 398368 <_ZN11Application16UpdateAfterMovieEv+0x6b0>
   398228:	e08f1001 	add	r1, pc, r1
-  39822c:	ebff6432 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  39822c:	ebff6432 	bl	3712fc <strstr@plt>
   398230:	e3500000 	cmp	r0, #0	; 0x0
   398234:	0a00001c 	beq	3982ac <_ZN11Application16UpdateAfterMovieEv+0x5f4>
   398238:	e794300b 	ldr	r3, [r4, fp]
@@ -398,13 +398,13 @@
   3982ac:	eb06bb32 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3982b0:	e59f10b8 	ldr	r1, [pc, #184]	; 398370 <_ZN11Application16UpdateAfterMovieEv+0x6b8>
   3982b4:	e08f1001 	add	r1, pc, r1
-  3982b8:	ebff640f 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3982b8:	ebff640f 	bl	3712fc <strstr@plt>
   3982bc:	e3500000 	cmp	r0, #0	; 0x0
   3982c0:	1affffdc 	bne	398238 <_ZN11Application16UpdateAfterMovieEv+0x580>
   3982c4:	eb06bb2c 	bl	546f7c <_Z21AndroidGetDeviceModelv>
   3982c8:	e59f10a4 	ldr	r1, [pc, #164]	; 398374 <_ZN11Application16UpdateAfterMovieEv+0x6bc>
   3982cc:	e08f1001 	add	r1, pc, r1
-  3982d0:	ebff6409 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  3982d0:	ebff6409 	bl	3712fc <strstr@plt>
   3982d4:	e3500000 	cmp	r0, #0	; 0x0
   3982d8:	1affffd6 	bne	398238 <_ZN11Application16UpdateAfterMovieEv+0x580>
   3982dc:	e1a00005 	mov	r0, r5

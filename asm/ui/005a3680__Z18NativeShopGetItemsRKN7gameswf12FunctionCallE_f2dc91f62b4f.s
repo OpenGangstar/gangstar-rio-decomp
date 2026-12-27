@@ -166,7 +166,7 @@
   5a38d4:	eb11d10e 	bl	a17d14 <_ZNK7gameswf7ASValue6toCStrEv>
   5a38d8:	e2506000 	subs	r6, r0, #0	; 0x0
   5a38dc:	0affff76 	beq	5a36bc <_Z18NativeShopGetItemsRKN7gameswf12FunctionCallE+0x3c>
-  5a38e0:	ebf7331f 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  5a38e0:	ebf7331f 	bl	370564 <strlen@plt>
   5a38e4:	e0861000 	add	r1, r6, r0
   5a38e8:	eaffff75 	b	5a36c4 <_Z18NativeShopGetItemsRKN7gameswf12FunctionCallE+0x44>
   5a38ec:	008e1e04 	.word	0x008e1e04

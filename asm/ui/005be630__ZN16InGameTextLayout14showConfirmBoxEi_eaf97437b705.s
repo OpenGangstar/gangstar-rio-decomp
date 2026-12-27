@@ -68,7 +68,7 @@
   5be6fc:	1a000001 	bne	5be708 <_ZN16InGameTextLayout14showConfirmBoxEi+0xd8>
   5be700:	e28dd048 	add	sp, sp, #72	; 0x48
   5be704:	e8bd87f0 	pop	{r4, r5, r6, r7, r8, r9, sl, pc}
-  5be708:	ebf6c8c7 	bl	370a2c <_ZN3glf11GlobalsBaseD1Ev-0xb1c>
+  5be708:	ebf6c8c7 	bl	370a2c <__stack_chk_fail@plt>
   5be70c:	008caea4 	.word	0x008caea4
   5be710:	008cb608 	.word	0x008cb608
   5be714:	00793278 	.word	0x00793278

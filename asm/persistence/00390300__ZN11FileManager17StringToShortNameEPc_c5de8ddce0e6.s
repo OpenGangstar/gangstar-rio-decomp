@@ -16,7 +16,7 @@
 00390300 <_ZN11FileManager17StringToShortNameEPc>:
   390300:	e92d4010 	push	{r4, lr}
   390304:	e1a04000 	mov	r4, r0
-  390308:	ebff8095 	bl	370564 <_ZN3glf11GlobalsBaseD1Ev-0xfe4>
+  390308:	ebff8095 	bl	370564 <strlen@plt>
   39030c:	e1a01000 	mov	r1, r0
   390310:	e1a00004 	mov	r0, r4
   390314:	e8bd4010 	pop	{r4, lr}

@@ -222,7 +222,7 @@
   5a524c:	ebfe709c 	bl	5414c4 <_ZN12SoundManager4stopERN3vox13EmitterHandleEf>
   5a5250:	eaffff5f 	b	5a4fd4 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0xbc>
   5a5254:	e1a00006 	mov	r0, r6
-  5a5258:	ebf72f16 	bl	370eb8 <_ZN3glf11GlobalsBaseD1Ev-0x690>
+  5a5258:	ebf72f16 	bl	370eb8 <__cxa_guard_acquire@plt>
   5a525c:	e3500000 	cmp	r0, #0	; 0x0
   5a5260:	0affff54 	beq	5a4fb8 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0xa0>
   5a5264:	e59f7234 	ldr	r7, [pc, #564]	; 5a54a0 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0x588>
@@ -230,13 +230,13 @@
   5a526c:	e1a00007 	mov	r0, r7
   5a5270:	ebfdebe6 	bl	520210 <_ZN3vox13EmitterHandleC1Ev>
   5a5274:	e1a00006 	mov	r0, r6
-  5a5278:	ebf72fbc 	bl	371170 <_ZN3glf11GlobalsBaseD1Ev-0x3d8>
+  5a5278:	ebf72fbc 	bl	371170 <__cxa_guard_release@plt>
   5a527c:	e59f3220 	ldr	r3, [pc, #544]	; 5a54a4 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0x58c>
   5a5280:	e1a00007 	mov	r0, r7
   5a5284:	e7951003 	ldr	r1, [r5, r3]
   5a5288:	e59f3218 	ldr	r3, [pc, #536]	; 5a54a8 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0x590>
   5a528c:	e7952003 	ldr	r2, [r5, r3]
-  5a5290:	ebf72de2 	bl	370a20 <_ZN3glf11GlobalsBaseD1Ev-0xb28>
+  5a5290:	ebf72de2 	bl	370a20 <__aeabi_atexit@plt>
   5a5294:	eaffff47 	b	5a4fb8 <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0xa0>
   5a5298:	e59f31ec 	ldr	r3, [pc, #492]	; 5a548c <_Z14NativeSetSkillRKN7gameswf12FunctionCallE+0x574>
   5a529c:	e28d609c 	add	r6, sp, #156	; 0x9c

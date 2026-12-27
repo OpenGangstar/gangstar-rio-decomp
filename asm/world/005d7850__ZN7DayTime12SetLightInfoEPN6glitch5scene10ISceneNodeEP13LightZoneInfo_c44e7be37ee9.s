@@ -78,7 +78,7 @@
   5d7944:	1a0000a3 	bne	5d7bd8 <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x388>
   5d7948:	e59f1488 	ldr	r1, [pc, #1160]	; 5d7dd8 <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x588>
   5d794c:	e08f1001 	add	r1, pc, r1
-  5d7950:	ebf66669 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5d7950:	ebf66669 	bl	3712fc <strstr@plt>
   5d7954:	e3500000 	cmp	r0, #0	; 0x0
   5d7958:	0a0000aa 	beq	5d7c08 <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x3b8>
   5d795c:	e5943000 	ldr	r3, [r4]
@@ -243,13 +243,13 @@
   5d7bd8:	e35b0002 	cmp	fp, #2	; 0x2
   5d7bdc:	1a000009 	bne	5d7c08 <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x3b8>
   5d7be0:	e1a01007 	mov	r1, r7
-  5d7be4:	ebf665c4 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5d7be4:	ebf665c4 	bl	3712fc <strstr@plt>
   5d7be8:	e3500000 	cmp	r0, #0	; 0x0
   5d7bec:	1affff5a 	bne	5d795c <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x10c>
   5d7bf0:	e59dc014 	ldr	ip, [sp, #20]
   5d7bf4:	e1a00009 	mov	r0, r9
   5d7bf8:	e08f100c 	add	r1, pc, ip
-  5d7bfc:	ebf665be 	bl	3712fc <_ZN3glf11GlobalsBaseD1Ev-0x24c>
+  5d7bfc:	ebf665be 	bl	3712fc <strstr@plt>
   5d7c00:	e3500000 	cmp	r0, #0	; 0x0
   5d7c04:	1affff54 	bne	5d795c <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0x10c>
   5d7c08:	e595318c 	ldr	r3, [r5, #396]
@@ -266,7 +266,7 @@
   5d7c34:	e1a00008 	mov	r0, r8
   5d7c38:	e3a010a6 	mov	r1, #166	; 0xa6
   5d7c3c:	e59d300c 	ldr	r3, [sp, #12]
-  5d7c40:	ebf665ce 	bl	371380 <_ZN3glf11GlobalsBaseD1Ev-0x1c8>
+  5d7c40:	ebf665ce 	bl	371380 <__assert2@plt>
   5d7c44:	e594210c 	ldr	r2, [r4, #268]
   5d7c48:	eaffff33 	b	5d791c <_ZN7DayTime12SetLightInfoEPN6glitch5scene10ISceneNodeEP13LightZoneInfo+0xcc>
   5d7c4c:	e59d0010 	ldr	r0, [sp, #16]
