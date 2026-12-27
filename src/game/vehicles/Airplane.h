@@ -166,6 +166,7 @@ public:
 };
 class Box2DUserInfo;
 class LevelObject;
+class Vehicle;
 
 extern "C" float sqrtf(float value);
 extern "C" float sinf(float value);
@@ -589,6 +590,12 @@ inline ChildReference::~ChildReference()
 
 typedef glitch::core::vector3d<float> vector3df;
 
+// Airplane::UpdatePhysic keeps the separate copies of three inline functions. The compiler then
+// weighs their calls by frequency, which the partial expansion in the original needs.
+#ifndef AIRPLANE_KEEP_COPY
+#define AIRPLANE_KEEP_COPY
+#endif
+
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
@@ -619,7 +626,19 @@ struct b2Vec2 {
 inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
 inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
 inline b2Vec2 operator*(float s, const b2Vec2 &a) { return b2Vec2(s * a.x, s * a.y); }
+inline b2Vec2 operator-(const b2Vec2 &a) { return b2Vec2(-a.x, -a.y); }
+inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b) { return a.x * b.x + a.y * b.y; }
 inline b2Vec2 b2Cross(float s, const b2Vec2 &a) { return b2Vec2(-s * a.y, s * a.x); }
+
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+
+inline b2Vec2 b2Mul(const b2Mat22 &A, const b2Vec2 &v)
+{
+    return b2Vec2(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
+}
 
 class b2Fixture;
 
@@ -677,13 +696,28 @@ public:
 #ifdef BODY_VELOCITY_OUT_OF_LINE // retail calls this function in Jetpack::UpdatePhysic
     void SetLinearVelocity(const b2Vec2 &velocity);
 #else
-    void SetLinearVelocity(const b2Vec2 &velocity)
+    AIRPLANE_KEEP_COPY void SetLinearVelocity(const b2Vec2 &velocity)
     {
         if (type == 0)
             return;
+        if (b2Dot(velocity, velocity) > 0.0f)
+            WakeUp();
         linearVelocity = velocity;
     }
 #endif
+    AIRPLANE_KEEP_COPY void SetAngularVelocity(float velocity)
+    {
+        if (type == 0)
+            return;
+        if (velocity * velocity > 0.0f)
+            WakeUp();
+        angularVelocity = velocity;
+    }
+    int GetType() const { return type; }
+    void WakeUp(); // unnamed in retail, the name comes from Box2D
+    void ApplyLinearImpulse(const b2Vec2 &impulse, const b2Vec2 &point);
+    float GetAngularVelocity() const { return angularVelocity; }
+    const b2Mat22 &GetRotation() const { return rotation; }
     void SetActive(bool active);
     void SetTransformZ(float z, const float *axis);
     void SetTransform(const b2Vec2 &position, float angle);
@@ -693,7 +727,7 @@ public:
     const b2Vec2 &GetLinearVelocity() const { return linearVelocity; }
     const b2Vec2 &GetPosition() const { return position; }
     float GetAngle() const { return angle; }
-    b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &point) const
+    AIRPLANE_KEEP_COPY b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &point) const
     {
         return linearVelocity + b2Cross(angularVelocity, point - center);
     }
@@ -704,10 +738,14 @@ public:
     void *GetUserData() const { return userData; }
 
 private:
+    enum { AWAKE = 0x400 };
+
     int type; // 0 is a static body
-    unsigned char unknown_04[8];
+    unsigned short flags;
+    unsigned char unknown_06[6];
     b2Vec2 position;
-    unsigned char unknown_14[48];
+    b2Mat22 rotation;
+    unsigned char unknown_24[32];
     b2Vec2 center;
     unsigned char unknown_4c[4];
     float angle;
@@ -715,7 +753,8 @@ private:
     float angularVelocity;
     unsigned char unknown_60[40];
     float mass;
-    unsigned char unknown_8c[24];
+    unsigned char unknown_8c[20];
+    float sleepTime;
     void *userData;
 };
 
@@ -1027,7 +1066,7 @@ public:
     virtual void unknownSlot134();
     virtual void unknownSlot138();
     virtual void unknownSlot13c();
-    virtual void unknownSlot140();
+    virtual Vehicle *getVehicle();
     virtual void unknownSlot144();
     virtual void unknownSlot148();
     virtual void unknownSlot14c();
@@ -1068,11 +1107,14 @@ public:
     virtual void unknownSlot1d8();
     virtual void unknownSlot1dc();
     virtual void unknownSlot1e0();
+    bool isCurrentPlayer() const;
     void jetpackLean(float angle, float vertical, float strength);
 
     unsigned char unknown_0004[32];
     boost::intrusive_ptr<glitch::scene::ISceneNode> sceneNode;
-    unsigned char unknown_0028[2192];
+    unsigned char unknown_0028[1704];
+    int controlMode; // the name is inferred
+    unsigned char unknown_06d4[484];
     unsigned long long stateFlags; // the name is inferred
 };
 
@@ -1149,10 +1191,13 @@ class PhysicInfo {
 public:
     bool IsCurrentMaterialID(int material);
 
-    unsigned char unknown_00[40];
+    int triangle; // the name is inferred, -1 when there is none
+    unsigned char unknown_04[36];
     vector3df normal;
     unsigned char unknown_34[544];
     float ceiling; // the name is inferred
+    vector3df ceilingNormal; // the name is inferred
+    unsigned char unknown_264[4];
 };
 
 struct CSUpdateParameters {
@@ -1190,11 +1235,14 @@ public:
     static b2World *s_world;
 
     int id; // the name is inferred
-    unsigned char unknown_004[144];
-    PhysicInfo *ground;
+    unsigned char unknown_004[40];
+    bool blocked; // the name is inferred
+    unsigned char unknown_02d[103];
+    PhysicInfo *ground; // the object and then each wheel
     unsigned char unknown_098[8];
 
     float GetHeight(const vector3df &position, float size, int unknown, float limit);
+    float GetHeightFrom(int unknown, float size, const vector3df &position, int index);
 };
 
 struct BoundingBox {
@@ -1202,6 +1250,11 @@ struct BoundingBox {
 
     vector3df MinEdge;
     vector3df MaxEdge;
+};
+
+struct TireTrail { // the name is inferred
+    unsigned char unknown_00[68];
+    bool restart;
 };
 
 struct VehicleWheel { // the name is inferred
@@ -1244,7 +1297,7 @@ struct VehicleWheel { // the name is inferred
     float speed;
     bool onGround; // the name is inferred
     vector3df unknown_38;
-    int unknown_44;
+    TireTrail *unknown_44;
     bool unknown_48;
     float unknown_4c;
 };
@@ -1401,6 +1454,9 @@ public:
     void enableSkinning(bool enabled);
     void enableBackfaceCulling(bool enabled);
     void toggleInterior(bool visible);
+    float getTargetSpeed() const;
+    void HandleLights(float elapsed);
+    bool shouldLeaveWheelTrail() const;
     void _adjustEnginePitch(unsigned int gear);
     Character *getDriver() const { return driverCount > 0 ? drivers[0] : 0; } // the name is inferred
     bool isDrivenByPlayer() const; // the name is inferred
@@ -1435,14 +1491,18 @@ public:
     float maxSpeed;
     unsigned char unknown_0f8[4];
     unsigned char unknown_0fc; // bit 0 blocks the stop condition
-    unsigned char unknown_0fd[23];
+    unsigned char unknown_0fd[3];
+    float driftAmount; // the name is inferred
+    unsigned char unknown_104[16];
     vector3df transformedOffset; // the name is inferred
     unsigned char unknown_120[24];
     vector3df previousVelocity; // the name is inferred
     vector3df linearVelocity;
     void *unknown_150;
     void *unknown_154;
-    unsigned char unknown_158[32];
+    unsigned char unknown_158[4];
+    b2Vec2 driveForce; // the name is inferred
+    unsigned char unknown_164[20];
     vector3df wheelCenter;
     b2Body *body;
     b2MassData massData;
@@ -1461,7 +1521,15 @@ public:
     VehicleWheel *wheels;
     unsigned char unknown_2e4[12];
     unsigned int mass;
-    unsigned char unknown_2f4[48];
+    float skidThreshold; // the names up to waterOffset are inferred
+    unsigned char unknown_2f8[8];
+    float steeringLimit;
+    unsigned char unknown_304[4];
+    float driftRearGrip;
+    unsigned char unknown_30c[8];
+    float dragFactor;
+    unsigned char unknown_318[8];
+    float waterOffset;
     bool unknown_324;
     unsigned char unknown_325[3];
     float length;
@@ -1474,9 +1542,15 @@ public:
     const char *softImpactSound;
     const char *mediumImpactSound;
     const char *hardImpactSound;
-    unsigned char unknown_470[24];
+    unsigned char unknown_470[8];
+    float suspensionUp; // the names are inferred
+    float suspensionDown;
+    unsigned char unknown_480[8];
     unsigned int unknown_488;
-    unsigned char unknown_48c[92];
+    unsigned char unknown_48c[8];
+    float steeringSpeedFactor; // the names are inferred
+    float steeringScale;
+    unsigned char unknown_49c[76];
     int soundType; // the name is inferred
     unsigned char unknown_4ec[8];
     bool unknown_4f4;
@@ -1491,9 +1565,13 @@ public:
     unsigned char unknown_528[4];
     float unknown_52c;
     int gear;
-    unsigned char unknown_534[26];
+    unsigned char unknown_534[16];
+    bool noLandingSound; // the name is inferred
+    unsigned char unknown_545[9];
     bool unknown_54e;
-    unsigned char unknown_54f[30];
+    unsigned char unknown_54f[1];
+    float thrust; // the name is inferred
+    unsigned char unknown_554[25];
     bool unknown_56d;
     unsigned char unknown_56e[14];
     CarSounds *carSounds;
@@ -1558,6 +1636,7 @@ public:
 class Player : public Character {
 public:
     void addDistanceTravelled(float distance, int vehicle);
+    void driftFinished();
 
     static Player *s_player;
 };

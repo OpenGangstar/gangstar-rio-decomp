@@ -1,8 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished functions of src/game/vehicles/Helicopter.cpp, all semantically complete:
+// Unfinished constructors; the other functions are in src/game/vehicles. They are semantically complete:
 // - Constructors: 804 bytes, retail 796. Only the order of the member initializers differs. Retail stores the
 //   vtables of startEmitter and stopEmitter first and the one of loopEmitter last.
-// - startDriving: 17 of 148 words. Retail places the call with text 12917 after the one with text 12889.
 //
 #include "../../src/game/vehicles/Helicopter.h"
 
@@ -16,31 +15,4 @@ Helicopter::Helicopter(bool unknown)
         VehicleWheel[4];
     for (int i = 0; i < wheelCount; ++i)
         wheels[i].reset();
-}
-
-void Helicopter::startDriving()
-{
-    engineState = ENGINE_STARTING;
-    if (SoundManager::createInstance()->isSoundPlaying(stopEmitter)) {
-        SoundManager::getInstance()->stop(stopEmitter, 0.5f);
-        startEmitter = SoundManager::getInstance()->play("helicopter_start", 0, 0.5f);
-    } else if (!SoundManager::getInstance()->isSoundPlaying(startEmitter)) {
-        startEmitter = SoundManager::getInstance()->play("helicopter_start", 0, 0.0f);
-    }
-    if ((StoryManager::getInstance()->flags & 1) && !s_helicopterTutorial
-        && !ScriptManager::getInstance()->isInCinematic()) {
-        s_helicopterTutorial = true;
-        if (MenuMgr::getInstance()->inGameText) {
-            if (Application::s_application->getPowerAConnected())
-                MenuMgr::getInstance()->inGameText->showTutorial(12556, 12917, 0);
-            else if (isFlagPowerAOnHelicopter)
-                ;
-            else if (glf::App::GetInstance()->isXperia())
-                MenuMgr::getInstance()->inGameText->showTutorial(12556, 12889, 0);
-            else
-                MenuMgr::getInstance()->inGameText->showTutorial(12556, 12557, 0);
-            isFlagPowerAOnHelicopter = false;
-        }
-    }
-    Vehicle::startDriving();
 }

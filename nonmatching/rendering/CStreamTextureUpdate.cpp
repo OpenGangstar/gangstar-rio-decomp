@@ -1,67 +1,94 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+#define LIST_RELEASE_IN_LINE
 #include "../../src/game/rendering/CStreamTexture.h"
 
-// Retail calls this constructor in update().
-namespace boost {
-template <> intrusive_ptr<glitch::video::ITexture>::intrusive_ptr(glitch::video::ITexture *object);
-}
-
 // The part of libstdc++'s vector that updateMaterials() uses.
+void throwBadAlloc() __asm__("_ZSt17__throw_bad_allocv") __attribute__((noreturn));
+
+template <class T> inline const T &larger(const T &a, const T &b) { return a < b ? b : a; }
+template <class T> inline const T &smaller(const T &a, const T &b) { return b < a ? b : a; }
 template <class T> class Vector {
 public:
-    Vector() : first(0), last(0), limit(0) {}
-    ~Vector()
-    {
-        if (first)
-            ::operator delete(first);
-    }
-    size_t size() const { return last - first; }
-    T &operator[](size_t index) { return first[index]; }
+    Vector() : start(0), finish(0), endOfStorage(0) {}
+    ~Vector() { deallocateRange(start, endOfStorage - start); }
+
+    T *begin() { return start; }
+    T *end() { return finish; }
+    size_t size() const { return finish - start; }
+    size_t max_size() const { return 0x3fffffff; }
+    bool empty() const { return start == finish; }
+    T &operator[](size_t index) { return start[index]; }
+
     void push_back(const T &value)
     {
-        if (limit != last) {
-            ::new (static_cast<void *>(last)) T(value);
-            ++last;
+        if (finish != endOfStorage) {
+            ::new (static_cast<void *>(finish)) T(value);
+            ++finish;
         } else {
-            grow(value);
+            _M_insert_aux(end(), value);
         }
     }
+    void clear() { finish = start; }
 
 private:
-    static T *copy(T *from, T *to, T *result)
+    static T *allocate(size_t count)
     {
-        for (; from != to; ++from, ++result)
-            ::new (static_cast<void *>(result)) T(*from);
+        if (count > size_t(-1) / sizeof(T))
+            throwBadAlloc();
+        return static_cast<T *>(::operator new(count * sizeof(T)));
+    }
+    T *allocateRange(size_t count) { return count != 0 ? allocate(count) : 0; }
+    void deallocateRange(T *memory, size_t)
+    {
+        if (memory)
+            ::operator delete(memory);
+    }
+    static T *copyRange(T *first, T *last, T *result)
+    {
+        for (; first != last; ++first, ++result)
+            ::new (static_cast<void *>(result)) T(*first);
         return result;
     }
-    size_t grownSize() const
+    size_t checkLength(size_t count, const char *message) const
     {
-        const size_t largest = size_t(-1) / sizeof(T);
-        const size_t length = size() != 0 ? 2 * size() : 1;
-        if (length < size())
-            return largest;
-        return length < largest ? length : largest;
+        if (max_size() - size() < count)
+            throwLengthError(message);
+        const size_t length = size() + larger(size(), count);
+        return length < size() ? max_size() : smaller(length, max_size());
     }
-    void grow(const T &value)
+    void _M_insert_aux(T *position, const T &value)
     {
-        const size_t length = grownSize();
-        const size_t before = last - first;
-        T *storage = length != 0 ? static_cast<T *>(::operator new(length * sizeof(T))) : 0;
-        ::new (static_cast<void *>(storage + before)) T(value);
-        T *finish = copy(first, last, storage) + 1;
-        if (first)
-            ::operator delete(first);
-        first = storage;
-        last = finish;
-        limit = storage + length;
+        if (finish != endOfStorage) {
+            ::new (static_cast<void *>(finish)) T(*(finish - 1));
+            ++finish;
+            T copy = value;
+            for (T *to = finish - 2; to > position; --to)
+                *to = *(to - 1);
+            *position = copy;
+            return;
+        }
+        const size_t length = checkLength(1, "vector::_M_insert_aux");
+        const size_t before = position - begin();
+        T *newStart = allocateRange(length);
+        T *newFinish = newStart;
+        ::new (static_cast<void *>(newStart + before)) T(value);
+        newFinish = copyRange(start, position, newStart);
+        ++newFinish;
+        newFinish = copyRange(position, finish, newFinish);
+        deallocateRange(start, endOfStorage - start);
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newStart + length;
     }
 
-    T *first;
-    T *last;
-    T *limit;
+    T *start;
+    T *finish;
+    T *endOfStorage;
 };
 
 typedef List<MaterialSlot>::iterator SlotIterator;
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+template void List<MaterialSlot>::remove(const MaterialSlot &);
 
 // Sets the texture of a material that is still in use. The name is inferred.
 static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot, TexturePointer &texture)
@@ -73,27 +100,21 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
     return false;
 }
 
-// NONMATCHING: 1,012 bytes, retail has 1,020: registers, and retail places the call of setParameter() and the
-// growth of the vector behind the loop. That size needs LIST_RELEASE_IN_LINE before the include, which makes
-// update() longer than retail. This function has to stay in the file of update(): with two callers GCC inlines List::remove() late,
-// and that keeps the pointer to the value in a register, as in retail.
+// NONMATCHING: 1,012 bytes, retail has 1,020. Three places differ: retail keeps a second copy of the
+// index of the last loop, adds the new element to the end pointer after the test of the old storage, and
+// does not move an argument of ~CMaterial() above the branch in clear(). The destructor of the class
+// differs in the same way. Moving a ListNode pointer and local copies of the end were tried for clear().
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);
     Vector<SlotIterator> unused;
-    SlotIterator slot = materials.begin();
+    ListNode *node = materials.begin().node;
     CStreamTextureManager *manager = CStreamTextureManager::Get();
-    while (slot != materials.end()) {
-        SlotIterator current = slot;
-        switch (manager->HasMaterialReference(slot->material.get())) {
-        case false:
-            break;
-        default:
-            slot->material->setParameter(slot->parameter, 0, texture);
+    while (node != materials.end().node) {
+        SlotIterator current = node;
+        if (updateSlot(manager, *SlotIterator(node), texture))
             current = materials.end();
-            break;
-        }
-        ++slot;
+        node = node->next;
         if (current != materials.end())
             unused.push_back(current);
     }
@@ -103,37 +124,4 @@ void CStreamTexture::updateMaterials(TexturePointer &texture)
         for (unsigned int i = 0; i < unused.size(); ++i)
             materials.remove(*unused[i]);
     }
-}
-
-// NONMATCHING: retail has 660 bytes. Retail places the call of setParameter() behind the loop and swaps the
-// operands of the following comparison; the rest is equal.
-bool CStreamTexture::update()
-{
-    if (state != 1)
-        return false;
-    if (unknown_080) {
-        updateMaterials(highResTexture);
-        return true;
-    }
-    updateMaterials(lowResTexture);
-    MutexLock lock(mutex);
-    SlotIterator slot = materials.begin();
-    CStreamTextureManager *manager = CStreamTextureManager::Get();
-    while (slot != materials.end()) {
-        SlotIterator unused = slot;
-        if (updateSlot(manager, *slot, lowResTexture))
-            unused = materials.end();
-        ++slot;
-        if (unused != materials.end())
-            materials.remove(*unused);
-    }
-    if (glitch::video::ITexture *texture = highResTexture.get()) {
-        CStreamTextureManager::Get()->memoryUsage -= memorySize;
-        memorySize = 0;
-        texture->setAlphaTexture(TexturePointer(0), 0);
-        highResTexture = 0;
-        alphaTexture = 0;
-    }
-    state = -1;
-    return true;
 }

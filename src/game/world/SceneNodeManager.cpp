@@ -15,6 +15,7 @@ void operator delete[](void *memory);
 template <class T> class GameAllocator {
 public:
     static void deallocate(void *memory) { CustomFree(memory, 0); }
+    static void destroy(T *object) { object->~T(); }
 };
 
 namespace glf {
@@ -178,12 +179,29 @@ public:
     const T &operator[](unsigned int index) const { return _M_start[index]; }
     iterator begin() { return iterator(_M_start); }
     iterator end() { return iterator(_M_finish); }
-    T const *begin() const { return _M_start; }
-    T const *end() const { return _M_finish; }
-    void clear() { _M_finish = _M_start; }
+    struct const_iterator {
+        explicit const_iterator(const T *current) : current(current) {}
+        const T &operator*() const { return *current; }
+        const_iterator operator++(int) { return const_iterator(current++); }
+        bool operator!=(const const_iterator &other) const { return current != other.current; }
+
+        const T *current;
+    };
+    const_iterator begin() const { return const_iterator(_M_start); }
+    const_iterator end() const { return const_iterator(_M_finish); }
+    void clear() { _M_erase_at_end(_M_start); }
     void pop_back() { --_M_finish; }
 
 private:
+    // The loop does nothing for pointers, but libstdc++ has it for every allocator that is not std::allocator, and it
+    // changes the order of the operands of the loops around it.
+    void _M_erase_at_end(T *position)
+    {
+        for (T *element = position; element != _M_finish; ++element)
+            Allocator::destroy(element);
+        _M_finish = position;
+    }
+
     T *_M_start;
     T *_M_finish;
     T *_M_end_of_storage;
@@ -512,6 +530,15 @@ void SceneNodeManager::update(int elapsed)
     }
 }
 
+void SceneNodeManager::tearDown()
+{
+    MutexLock lock(sceneNodeManagerMutex);
+    for (PoolList::iterator pool = pools.begin(); pool != pools.end();)
+        delete *pool++;
+    pools.clear();
+    poolIndex.clear();
+}
+
 int SceneNodeManager::getPoolID(int key) const
 {
     PoolIndex::const_iterator result = poolIndex.find(key);
@@ -580,4 +607,53 @@ bool SceneNodeManager::drop(int poolID, glitch::scene::ISceneNode *sceneNode)
         }
     }
     return false;
+}
+
+// Prints a table of the pools: nodes, minimum, use and idle time.
+void SceneNodeManager::report() const
+{
+    MutexLock lock(sceneNodeManagerMutex);
+    int poolCount = 0;
+    int nodeTotal = 0;
+    int idle = 0;
+    int usage = 0;
+    int minimumTotal = 0;
+    glf::Console::Println("+-- SceneNodeManager Report - BEGIN --------------------------------------------\n");
+    glf::Console::Println("| Pool    Nodes   Minimum Usage   Idle    Mesh\n");
+    PoolList::const_iterator it = pools.begin();
+    const unsigned int now = Application::GetInstance()->device->timer->getRealTime();
+    while (it != pools.end()) {
+        const Pool *pool = *it++;
+        int used = 0;
+        for (NodeList::const_iterator node = pool->nodes.begin(); node != pool->nodes.end();) {
+            if (!(*node++)->active)
+                ++used;
+        }
+        const int nodes = pool->nodes.size();
+        nodeTotal += nodes;
+        minimumTotal += pool->minimum;
+        int poolUsage = 0;
+        if (nodes) {
+            usage += used;
+            poolUsage = used * 100 / pool->nodes.size();
+        }
+        int poolIdle = 0;
+        if (pool->usedCount < nodes) {
+            poolIdle = (now - pool->releaseTime) / 1000;
+            idle += poolIdle;
+        }
+        glf::Console::Println("| %04d    %04d    %04d    %3d%%    %3ds    %s\n", poolCount, nodes, pool->minimum,
+                              poolUsage, poolIdle, pool->fileName.c_str());
+        ++poolCount;
+    }
+    if (nodeTotal > 0) {
+        usage = usage * 100 / nodeTotal;
+        idle /= nodeTotal;
+    } else {
+        usage = 0;
+    }
+    glf::Console::Println("+---- TOTALS -------------------------------------------------------------------\n");
+    glf::Console::Println("| Pools   Nodes   Minimum Usage   IdleAVG\n");
+    glf::Console::Println("| %04d    %04d    %04d    %3d%%    %3ds\n", poolCount, nodeTotal, minimumTotal, usage, idle);
+    glf::Console::Println("+-- SceneNodeManager Report - END ----------------------------------------------\n\n");
 }

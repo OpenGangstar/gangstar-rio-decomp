@@ -183,6 +183,11 @@ For a function over about 2,000 bytes, work section by section from the top, and
 apply the six-attempt limit to each section. Never pad a file with dummy code or
 dummy strings to shift registers or stack slots; only real functions count.
 
+If inlining depends on another caller, the file may show the body of that caller
+as `extern inline __attribute__((gnu_inline, used))`, which emits no code. The
+caller must be a named retail function whose source already matches elsewhere,
+with the same body, and a comment must say why it is there.
+
 ## Reporting and verification
 
 Every worker reports to the coordinator when it is done. A report is a claim,

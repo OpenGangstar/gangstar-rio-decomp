@@ -1,80 +1,54 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Differs from retail: the first and third words of each element are copied through separate pointers there
-// (size 388, retail 396). MaterialMesh::operator= (1044 bytes) is not written.
+// MaterialMesh::operator=, apart from the copy constructor in src/game/rendering/MaterialMesh.cpp.
+// Differs from retail: 1040 bytes instead of 1044. Retail compares size() with the length of the other vector in
+// the opposite order (first at +0x190) and places the copy into the used part of the index vector before the
+// blocks that allocate. Every other instruction agrees.
+// Tried: comparison forms, empty _Destroy overloads, attributes of size(), inlining limits, -fno-early-inlining.
 // Partial layouts; member names are inferred.
-#include <stddef.h>
-
-void *CustomAlloc(size_t size);
-void CustomFree(void *memory, int unknown);
-inline void *operator new(size_t, void *place) throw() { return place; }
+#define GAME_VECTOR_COPY
+#include "../../src/game/core/LibraryContainers.h"
 
 namespace std {
-
-template <typename T>
-class allocator {
+struct random_access_iterator_tag {
 };
 
-template <typename T, typename Alloc>
-class _Vector_base : private Alloc {
-protected:
-    explicit _Vector_base(size_t count) : start(0), finish(0), endOfStorage(0)
-    {
-        start = count ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
-        finish = start;
-        endOfStorage = start + count;
-    }
-    ~_Vector_base()
-    {
-        if (start)
-            CustomFree(start, 0);
-    }
-
-    T *start;
-    T *finish;
-    T *endOfStorage;
+template <bool IsMove, bool IsSimple, class Category>
+struct __copy_move {
+    template <class T>
+    static T *__copy_m(const T *first, const T *last, T *result);
 };
 
-template <typename T, typename Alloc>
-class vector : private _Vector_base<T, Alloc> {
-    typedef _Vector_base<T, Alloc> Base;
-
-public:
-    vector(const vector &other) : Base(other.finish - other.start)
-    {
-        T *place = this->start;
-        for (const T *item = other.start, *last = other.finish; item != last; ++item, ++place)
-            new (place) T(*item);
-        this->finish = place;
-    }
-};
-
+template <>
+inline unsigned short *__copy_m(const unsigned short *first, const unsigned short *last, unsigned short *result)
+{
+    return __copy_move<false, true, random_access_iterator_tag>::__copy_m(first, last, result);
 }
 
-template <typename T>
-class GameAllocator : public std::allocator<T> {
-};
+template <>
+inline unsigned short *__copy_m(unsigned short *first, unsigned short *last, unsigned short *result)
+{
+    return __copy_move<false, true, random_access_iterator_tag>::__copy_m<unsigned short>(first, last, result);
+}
+}
 
 // A neighbouring triangle or edge; only the member sizes are known.
 struct Neighbor {
-    struct Position {
-        Position(const Position &other) : x(other.x), y(other.y), z(other.z) {}
+    struct Reference {
+        Reference(const Reference &other) : value(other.value) {}
 
-        int x;
-        int y;
-        int z;
+        Reference &operator=(const Reference &other)
+        {
+            value = other.value;
+            return *this;
+        }
+
+        int value;
     };
     struct Indices {
         unsigned short values[3];
     };
 
-    Neighbor(const Neighbor &other)
-        : unknown_00(other.unknown_00), unknown_0c(other.unknown_0c), unknown_12(other.unknown_12),
-          unknown_13(other.unknown_13), unknown_14(other.unknown_14), unknown_18(other.unknown_18),
-          unknown_1c(other.unknown_1c)
-    {
-    }
-
-    Position unknown_00;
+    Reference unknown_00[3];
     Indices unknown_0c;
     unsigned char unknown_12;
     unsigned char unknown_13;
@@ -83,9 +57,41 @@ struct Neighbor {
     unsigned short unknown_1c;
 };
 
+namespace std {
+
+// Retail calls size() here, except for the length of the other vector.
+template <>
+size_t vector<Neighbor, GameAllocator<Neighbor> >::size() const;
+
+template <>
+inline vector<Neighbor, GameAllocator<Neighbor> > &
+vector<Neighbor, GameAllocator<Neighbor> >::operator=(const vector &other)
+{
+    if (&other != this) {
+        const size_t length = other.inlineSize();
+        if (length > capacity()) {
+            Neighbor *storage = _M_allocate_and_copy(length, other.begin(), other.end());
+            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+            this->_M_impl._M_start = storage;
+            this->_M_impl._M_end_of_storage = this->_M_impl._M_start + length;
+        } else if (size() >= length) {
+            std::_Destroy(std::copy(other.begin(), other.end(), begin()), end(), this->_M_get_Tp_allocator());
+        } else {
+            std::copy(other._M_impl._M_start, other._M_impl._M_start + size(), this->_M_impl._M_start);
+            std::__uninitialized_copy_a(other._M_impl._M_start + size(), other._M_impl._M_finish,
+                                        this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+        }
+        this->_M_impl._M_finish = this->_M_impl._M_start + length;
+    }
+    return *this;
+}
+
+}
+
 class MaterialMesh {
 public:
-    MaterialMesh(const MaterialMesh &other);
+    MaterialMesh &operator=(const MaterialMesh &other);
 
 private:
     std::vector<Neighbor, GameAllocator<Neighbor> > neighbors;
@@ -93,7 +99,10 @@ private:
     bool unknown_18;
 };
 
-MaterialMesh::MaterialMesh(const MaterialMesh &other)
-    : neighbors(other.neighbors), indices(other.indices), unknown_18(other.unknown_18)
+MaterialMesh &MaterialMesh::operator=(const MaterialMesh &other)
 {
+    neighbors = other.neighbors;
+    indices = other.indices;
+    unknown_18 = other.unknown_18;
+    return *this;
 }

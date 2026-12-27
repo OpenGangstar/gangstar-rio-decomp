@@ -109,7 +109,7 @@ public:
     bool hasFlags(unsigned long long mask) const { return (flags & mask) == mask; }
 
     unsigned char unknownData_04[1796];
-    void *unknown_708;
+    int unknown_708; // retail tests it as a number, which sets the order of the blocks of show
     unsigned char unknown_70c[428];
     unsigned long long flags;
 };
@@ -223,6 +223,80 @@ CDrivingHud::CDrivingHud(CHudManager *manager) : IHud(manager)
 
 CDrivingHud::~CDrivingHud()
 {
+}
+
+void CDrivingHud::show()
+{
+    visible = true;
+    if (Player::s_player->hasFlags(Player::FLAG_IN_VEHICLE) && Player::s_player->unknown_708 == 0) {
+        if (visibilityBits & (1ULL << 0))
+            manager->element56->show();
+        if (visibilityBits & (1ULL << 1))
+            manager->element60->show();
+        if (visibilityBits & (1ULL << 2)) {
+            manager->element72->show();
+            manager->element76->show();
+        }
+        if (visibilityBits & (1ULL << 3)) {
+            manager->element80->show();
+            manager->element84->show();
+        }
+        if (visibilityBits & (1ULL << 15))
+            manager->element64->show();
+        if (visibilityBits & (1ULL << 18))
+            manager->element104->show();
+        if (visibilityBits & (1ULL << 19))
+            manager->element112->show();
+        if (visibilityBits & (1ULL << 17))
+            manager->element116->show();
+        if (visibilityBits & (1ULL << 21))
+            manager->element124->show();
+        if (visibilityBits & (1ULL << 41))
+            manager->element144->show();
+    }
+    if (visibilityBits & (1ULL << 14))
+        manager->element68->show();
+    if (visibilityBits & (1ULL << 16))
+        manager->element120->show();
+    if (visibilityBits & (1ULL << 20))
+        manager->element128->show();
+    if (visibilityBits & (1ULL << 7))
+        manager->element200->show();
+    if (visibilityBits & (1ULL << 8))
+        manager->element248->show();
+    if (visibilityBits & (1ULL << 12))
+        manager->element240->show();
+    if (visibilityBits & (1ULL << 10))
+        manager->element204->show();
+    if (visibilityBits & (1ULL << 29))
+        manager->element212->show();
+    if (visibilityBits & (1ULL << 27))
+        manager->element216->show();
+    if (visibilityBits & (1ULL << 13))
+        manager->element228->show();
+    if (visibilityBits & (1ULL << 24))
+        manager->element164->show();
+    if (visibilityBits & (1ULL << 25))
+        manager->element224->show();
+    if (visibilityBits & (1ULL << 28))
+        manager->element244->show();
+    if (visibilityBits & (1ULL << 32))
+        manager->element168->show();
+    if (visibilityBits & (1ULL << 4)) {
+        if (Player::s_player->getVehicle()) {
+            switch (Player::s_player->getVehicle()->metatype) {
+            case 404:
+            case 496:
+            case 11:
+                manager->element196->show();
+                break;
+            }
+        }
+    }
+    if (visibilityBits & (1ULL << 23)) {
+        activateAccelerometer(true);
+        Application::GetInstance()->controlManager->drivingHandler->enableAccelerometer();
+    }
 }
 
 void CDrivingHud::hide()

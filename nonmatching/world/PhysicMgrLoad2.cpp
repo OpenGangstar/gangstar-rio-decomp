@@ -1,0 +1,350 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// Not matching: 8,508 of 8,516 bytes. In the loop that reads the triangle lists retail keeps the start of the
+// materials in two registers and copies one to the other for each step; here GCC uses one register, which removes
+// two instructions (first difference at +0xd58). Everything after it is the same code at other addresses, apart from
+// the operand order of some unsigned loop comparisons.
+// GCC inlines vector::_M_check_len() for the triangle list and calls it for the other two vectors only when the
+// file also holds another user of it, hence the explicit instantiations.
+#define GAME_VECTOR_FILL
+#define GAME_VECTOR_GROWTH
+#include "../../src/game/core/LibraryContainers.h"
+
+extern "C" {
+void __assert2(const char *file, int line, const char *function, const char *expression);
+int printf(const char *format, ...);
+void *memset(void *memory, int value, size_t count);
+}
+void operator delete(void *memory) throw();
+
+namespace glitch {
+namespace io {
+class IReadFile {
+public:
+    virtual ~IReadFile();
+    virtual void unknown_08();
+    virtual int read(void *buffer, unsigned int size);
+};
+} // namespace io
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d &operator=(const vector3d &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+
+    T X, Y, Z;
+};
+} // namespace core
+} // namespace glitch
+
+typedef glitch::core::vector3d<float> vector3df;
+
+namespace boost {
+template <class T> class intrusive_ptr {
+public:
+    T *operator->() const
+    {
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
+        return px;
+    }
+
+private:
+    T *px;
+};
+} // namespace boost
+
+typedef boost::intrusive_ptr<glitch::io::IReadFile> ReadFilePtr;
+
+namespace std {
+template <class T>
+class list {
+    struct Node {
+        Node *next;
+        Node *previous;
+    };
+
+public:
+    list()
+    {
+        head.next = &head;
+        head.previous = &head;
+    }
+    ~list()
+    {
+        for (Node *node = head.next; node != &head;) {
+            Node *const next = node->next;
+            ::operator delete(node);
+            node = next;
+        }
+    }
+
+private:
+    Node head;
+};
+} // namespace std
+
+class TriangleUID;
+struct KDTreeNode;
+struct Neighbor;
+struct PackedPosition;
+namespace std {
+// These types need no destruction. Retail has no trace of the loop in the block frequencies.
+}
+
+class TriangleUID {
+public:
+    TriangleUID() : value(-1) {}
+    TriangleUID(const TriangleUID &other) : value(other.value) {}
+
+    int value;
+};
+
+struct PackedPosition {
+    PackedPosition() : x(0), y(0), z(0) {}
+
+    short x, y, z;
+};
+
+// The triangles of one material layer refer to their neighbours by index.
+struct Neighbor {
+    Neighbor() : lanes(0) {}
+
+    TriangleUID triangles[3];
+    unsigned short unknown_0c[3];
+    unsigned char lanes;
+    int flagIndex;
+    int firstTriangle;
+    unsigned short triangleCount;
+};
+
+class MaterialMesh {
+public:
+    std::vector<Neighbor> neighbors;
+    std::vector<unsigned short> unknown_0c;
+    bool hasLanes;
+};
+
+class PhysicMesh {
+public:
+    PhysicMesh() {}
+    PhysicMesh(const PhysicMesh &other);
+
+    char unknown_00[8];
+    std::vector<MaterialMesh> materials;
+    std::vector<PackedPosition> positions;
+    int unknown_20;
+};
+
+class Intersection {
+public:
+    Intersection() {}
+
+    std::list<int> unknown_00;
+    vector3df position;
+    float radius;
+};
+
+struct NeighborsFlag {
+    unsigned short value;
+};
+
+class PhysicMgr {
+public:
+    void load2(ReadFilePtr &file);
+
+private:
+    std::vector<Intersection> intersections;
+    std::vector<PhysicMesh> meshes;
+    int unknown_18[2];
+    std::vector<TriangleUID> triangles;
+    std::vector<NeighborsFlag> neighborsFlags;
+};
+
+struct KDTreeNode {
+    unsigned char isInner : 1;
+    unsigned char axis : 7;
+    float split;
+    union {
+        KDTreeNode *left;
+        unsigned int firstTriangle;
+    };
+    union {
+        KDTreeNode *right;
+        unsigned short triangleCount;
+    };
+};
+
+class PhysicAttributes {
+public:
+    static KDTreeNode *s_KDTree;
+    static std::vector<TriangleUID> s_kdTreeTriangles;
+};
+
+extern std::vector<KDTreeNode> s_serialisedKDTree;
+
+// Retail calls a local copy of vector::size() for this one vector, at 0x41ec60. The name is inferred.
+static __attribute__((noinline)) size_t getNodeCount()
+{
+    return s_serialisedKDTree.inlineSize();
+}
+
+namespace std {
+template <>
+inline size_t vector<KDTreeNode>::size() const
+{
+    return getNodeCount();
+}
+
+template <>
+inline void vector<KDTreeNode>::resize(size_t count, KDTreeNode value)
+{
+    if (count < inlineSize())
+        _M_erase_at_end(this->_M_impl._M_start + count);
+    else
+        insert(end(), count - inlineSize(), value);
+}
+
+template <>
+size_t vector<unsigned short>::_M_check_len(size_t count, const char *message) const;
+template void vector<unsigned short>::resize(size_t, unsigned short);
+template void vector<TriangleUID>::_M_insert_aux(iterator, const TriangleUID &);
+
+extern template void vector<PhysicMesh>::_M_fill_insert(iterator, size_t, const PhysicMesh &);
+extern template void vector<Intersection>::_M_fill_insert(iterator, size_t, const Intersection &);
+extern template void vector<MaterialMesh>::_M_fill_insert(iterator, size_t, const MaterialMesh &);
+extern template void vector<Neighbor>::_M_fill_insert(iterator, size_t, const Neighbor &);
+extern template void vector<PackedPosition>::_M_fill_insert(iterator, size_t, const PackedPosition &);
+} // namespace std
+
+template <class T>
+static inline T readValue(ReadFilePtr &file)
+{
+    T value;
+    file->read(&value, sizeof(T));
+    return value;
+}
+
+static inline void readData(ReadFilePtr &file, void *buffer, unsigned int size)
+{
+    file->read(buffer, size);
+}
+
+template <class T>
+static inline void readArray(ReadFilePtr &file, T *items, unsigned int count)
+{
+    file->read(items, count * sizeof(T));
+}
+
+void PhysicMgr::load2(ReadFilePtr &file)
+{
+    meshes.resize(readValue<unsigned int>(file));
+    const unsigned int triangleTotal = readValue<unsigned int>(file);
+    triangles.reserve(triangleTotal);
+    intersections.resize(readValue<unsigned short>(file));
+    for (int i = 0; i < intersections.size(); ++i)
+        intersections[i].position = readValue<vector3df>(file);
+    for (int i = 0; i < intersections.size(); ++i)
+        intersections[i].radius = readValue<float>(file);
+    int triangleCount = 0;
+    for (int i = 0; i < meshes.size(); ++i) {
+        PhysicMesh &mesh = meshes[i];
+        mesh.materials.resize(readValue<unsigned int>(file));
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            material.neighbors.resize(readValue<unsigned short>(file));
+        }
+        readValue<unsigned int>(file);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            for (int k = 0; k < material.neighbors.size(); ++k)
+                readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
+            for (int k = 0; k < material.neighbors.size(); ++k) {
+                material.neighbors[k].flagIndex = triangleCount;
+                readData(file, &neighborsFlags[triangleCount++], sizeof(NeighborsFlag));
+            }
+        }
+        readValue<unsigned int>(file);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            material.hasLanes = readValue<char>(file) != 0;
+            if (material.hasLanes) {
+                for (int k = 0; k < material.neighbors.size(); ++k)
+                    readData(file, &material.neighbors[k].lanes, sizeof(material.neighbors[k].lanes));
+            }
+        }
+        readValue<unsigned int>(file);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            if (readValue<char>(file) != 0) {
+                material.unknown_0c.resize(material.neighbors.size());
+                readData(file, &material.unknown_0c[0], material.neighbors.size() * sizeof(unsigned short));
+            }
+        }
+        readValue<unsigned int>(file);
+        readData(file, mesh.unknown_00, sizeof(mesh.unknown_00));
+        readValue<unsigned int>(file);
+        readValue<unsigned int>(file);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            for (int k = 0; k < material.neighbors.size(); ++k) {
+                Neighbor &neighbor = material.neighbors[k];
+                neighbor.firstTriangle = triangles.size();
+                readData(file, &neighbor.triangleCount, sizeof(neighbor.triangleCount));
+                triangles.resize(triangles.size() + neighbor.triangleCount);
+                if (neighbor.triangleCount != 0)
+                    readArray(file, &triangles[neighbor.firstTriangle], neighbor.triangleCount);
+            }
+        }
+        readValue<unsigned int>(file);
+        mesh.positions.resize(readValue<unsigned short>(file));
+        for (int j = 0; j < mesh.positions.size(); ++j) {
+            readData(file, &mesh.positions[j].x, sizeof(short));
+            readData(file, &mesh.positions[j].y, sizeof(short));
+            readData(file, &mesh.positions[j].z, sizeof(short));
+        }
+        readValue<unsigned int>(file);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            for (int k = 0; k < material.neighbors.size(); ++k)
+                readData(file, material.neighbors[k].unknown_0c, sizeof(material.neighbors[k].unknown_0c));
+        }
+    }
+    printf("numTri %d\n", triangleCount);
+
+    const unsigned int nodeCount = readValue<unsigned int>(file);
+    s_serialisedKDTree.resize(nodeCount);
+    PhysicAttributes::s_kdTreeTriangles.reserve(readValue<unsigned int>(file));
+    for (unsigned int i = 0; i < nodeCount; ++i) {
+        KDTreeNode &node = s_serialisedKDTree[i];
+        node.left = 0;
+        node.right = 0;
+        node.axis = readValue<unsigned char>(file);
+        readData(file, &node.split, sizeof(node.split));
+        const unsigned char isLeft = readValue<unsigned char>(file);
+        const int parent = readValue<int>(file);
+        const unsigned short count = readValue<unsigned short>(file);
+        node.firstTriangle = -1;
+        if (count != 0) {
+            node.firstTriangle = PhysicAttributes::s_kdTreeTriangles.size();
+            node.triangleCount = count;
+            PhysicAttributes::s_kdTreeTriangles.resize(PhysicAttributes::s_kdTreeTriangles.size() + count);
+            if (node.triangleCount != 0)
+                readArray(file, &PhysicAttributes::s_kdTreeTriangles[node.firstTriangle], count);
+        }
+        if (parent != -1) {
+            KDTreeNode &parentNode = s_serialisedKDTree[parent];
+            parentNode.isInner = true;
+            if (isLeft)
+                parentNode.left = &node;
+            else
+                parentNode.right = &node;
+        }
+    }
+    PhysicAttributes::s_KDTree = &s_serialisedKDTree[0];
+}

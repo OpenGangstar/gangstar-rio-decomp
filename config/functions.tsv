@@ -696,7 +696,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x38ba60	204	arm	7	14369	libraries	glitch	glitch	excluded	
 0x38bb2c	244	arm	7	28024	libraries	glitch	glitch	excluded	
 0x38bc20	272	arm	7	22949	libraries	glitch	glitch	excluded	
-0x38bd30	4	arm	7	8985	core		game	pending	
+0x38bd30	4	arm	7	8985	core		game	matched	src/game/core/registerAllocation.cpp
 0x38bd34	4	arm	7	27888	core		game	matched	src/game/core/unregisterAllocation.cpp
 0x38bd38	224	arm	7	9656	core		game	matched	src/game/core/MemBlockScope.cpp
 0x38be18	224	arm	7	18829	core		game	matched	src/game/core/MemBlockScope.cpp
@@ -745,7 +745,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x38c660	4	arm	7	6962	core		game	pending	
 0x38c664	8	arm	7	11249	core		game	pending	
 0x38c66c	8	arm	7	6902	core		game	pending	
-0x38c674	16	arm	7	30836	core		game	pending	
+0x38c674	16	arm	7	30836	core		game	matched	src/game/core/Assert.cpp
 0x38c684	28	arm	7	36129	persistence		game	matched	src/game/persistence/MemoryMappedFile.cpp
 0x38c6a0	28	arm	7	29658	persistence		game	matched	src/game/persistence/MemoryMappedFile.cpp
 0x38c6bc	36	arm	7	11366	persistence		game	matched	src/game/persistence/MemoryMappedFile.cpp
@@ -795,9 +795,9 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x38f08c	56	arm	7	10009	core		game	matched	src/game/core/ScopedCStr.cpp
 0x38f0c4	40	arm	7	23831	core		game	matched	src/game/core/ScopedCStr.cpp
 0x38f0ec	40	arm	7	31070	core		game	matched	src/game/core/ScopedCStr.cpp
-0x38f114	48	arm	7	24863	core		game	pending	
+0x38f114	48	arm	7	24863	core		game	matched	src/game/core/md5.cpp
 0x38f144	412	arm	7	26990	app		game	matched	src/game/app/getMacAddressList.cpp
-0x38f2e0	44	arm	7	36128	app		game	pending	
+0x38f2e0	44	arm	7	36128	app		game	matched	src/game/app/getDeviceIdentifier.cpp
 0x38f30c	180	arm	7	20685	persistence		game	matched	src/game/persistence/StreamReader.cpp
 0x38f3c0	96	arm	7	15992	persistence		game	matched	src/game/persistence/StreamReader.cpp
 0x38f420	60	arm	7	15603	persistence		game	matched	src/game/persistence/StreamReader.cpp
@@ -907,12 +907,12 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x391550	4	arm	7	21414	app		game	matched	src/game/app/setisinGLLive.cpp
 0x391554	8	arm	7	24956	app		game	matched	src/game/app/isInIGPExtern.cpp
 0x39155c	8	arm	7	8283	app		game	matched	src/game/app/paintIGP.cpp
-0x391564	8	arm	7	22463	app		game	pending	
+0x391564	8	arm	7	22463	app		game	matched	src/game/app/releaseIGP.cpp
 0x39156c	4	arm	7	29008	app		game	matched	src/game/app/SendAppleUserInfo.cpp
 0x391570	4	arm	7	36108	app		game	matched	src/game/app/showStatusBar.cpp
 0x391574	4	arm	7	23353	app		game	matched	src/game/app/setPromptOrientation.cpp
 0x391578	4	arm	7	9615	app		game	matched	src/game/app/SendInfoIGP.cpp
-0x39157c	44	arm	7	19675	app		game	pending	
+0x39157c	44	arm	7	19675	app		game	matched	src/game/app/UseVoxProfiler.cpp
 0x3915a8	32	arm	7	14907	app		game	matched	src/game/app/GetDevice.cpp
 0x3915c8	16	arm	7	12998	rendering		game	matched	src/game/rendering/GetVideoDriver.cpp
 0x3915d8	16	arm	7	7847	rendering		game	matched	src/game/rendering/GetTextureManager.cpp
@@ -1077,7 +1077,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a7a5c	560	arm	7	36411	rendering		game	pending	
 0x3a7c8c	20	arm	7	9245	rendering		game	matched	src/game/rendering/GetHiResFarPlaneDistance.cpp
 0x3a7ca0	20	arm	7	14043	rendering		game	matched	src/game/rendering/GetLowResFarPlaneDistance.cpp
-0x3a7cb4	20	arm	7	13360	rendering		game	pending	
+0x3a7cb4	20	arm	7	13360	rendering		game	matched	src/game/rendering/GetZBufferOffsetFactor.cpp
 0x3a7cc8	92	arm	7	10896	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3a7d24	92	arm	7	13358	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3a7d80	96	arm	7	31605	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -1152,13 +1152,13 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3b4114	712	arm	7	20692	app		game	matched	src/game/app/PerfTweakCreate.cpp
 0x3b43dc	2124	arm	7	33107	app		game	matched	src/game/app/PerfTweak.cpp
 0x3b4c28	656	arm	7	13859	app		game	matched	src/game/app/PerfTweak.cpp
-0x3b4eb8	40	arm	7	7531	app		game	pending	
-0x3b4ee0	32	arm	7	25916	app		game	pending	
+0x3b4eb8	40	arm	7	7531	app		game	matched	src/game/app/has_GPU_Names.cpp
+0x3b4ee0	32	arm	7	25916	app		game	matched	src/game/app/has_Memory_Range.cpp
 0x3b4f00	32	arm	7	10433	app		game	matched	src/game/app/has_ScreenWidth_Range.cpp
 0x3b4f20	32	arm	7	8495	app		game	matched	src/game/app/has_ScreenHeight_Range.cpp
 0x3b4f40	40	arm	7	11965	app		game	pending	
 0x3b4f68	116	arm	7	25531	app		game	matched	src/game/app/isExist.cpp
-0x3b4fdc	100	arm	7	7557	app		game	pending	
+0x3b4fdc	100	arm	7	7557	app		game	matched	src/game/app/isInRange.cpp
 0x3b5040	336	arm	7	6436	app		game	matched	src/game/app/detectSpecialDevices.cpp
 0x3b5190	172	arm	7	1659	app		game	matched	src/game/app/chooseProfileForSpecialDevice.cpp
 0x3b523c	64	arm	7	26757	app		game	matched	src/game/app/customProfileForSpecialDevices.cpp
@@ -1224,38 +1224,38 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ba844	16	arm	7	13078	ui		game	matched	src/game/ui/GSCashShopMenu.cpp
 0x3ba854	16	arm	7	26297	ui		game	matched	src/game/ui/GSFailSkipMenu.cpp
 0x3ba864	176	arm	7	3329	meta		game	matched	src/game/meta/buyMercenary.cpp
-0x3ba914	32	arm	7	25739	meta		game	pending	
+0x3ba914	32	arm	7	25739	meta		game	matched	src/game/meta/buyMoney.cpp
 0x3ba934	28	arm	7	33127	meta		game	matched	src/game/meta/buySkillsPoints.cpp
-0x3ba950	52	arm	7	25907	meta		game	pending	
+0x3ba950	52	arm	7	25907	meta		game	matched	src/game/meta/buyLeveUp.cpp
 0x3ba984	68	arm	7	33667	meta		game	pending	
-0x3ba9c8	32	arm	7	32580	meta		game	pending	
-0x3ba9e8	24	arm	7	6323	meta		game	pending	
+0x3ba9c8	32	arm	7	32580	meta		game	matched	src/game/meta/buyUnlockCloths.cpp
+0x3ba9e8	24	arm	7	6323	meta		game	matched	src/game/meta/godMode.cpp
 0x3baa00	44	arm	7	27560	meta		game	matched	src/game/meta/infiniteAmmo.cpp
 0x3baa2c	24	arm	7	22730	meta		game	pending	
 0x3baa44	20	arm	7	2881	meta		game	matched	src/game/meta/showHideFPS.cpp
 0x3baa58	28	arm	7	31282	meta		game	matched	src/game/meta/reviewPopup.cpp
-0x3baa74	124	arm	7	26527	meta		game	pending	
+0x3baa74	124	arm	7	26527	meta		game	matched	src/game/meta/playerPosition.cpp
 0x3baaf0	68	arm	7	19196	meta		game	matched	src/game/meta/increaseCaracterSpeed.cpp
-0x3bab34	60	arm	7	34017	meta		game	pending	
+0x3bab34	60	arm	7	34017	meta		game	matched	src/game/meta/decreaseCaracterSpeed.cpp
 0x3bab70	120	arm	7	29026	meta		game	matched	src/game/meta/increaseWantedLevel.cpp
 0x3babe8	108	arm	7	6809	meta		game	matched	src/game/meta/decreaseWantedLevel.cpp
-0x3bac54	108	arm	7	9423	meta		game	pending	
-0x3bacc0	52	arm	7	12186	meta		game	pending	
+0x3bac54	108	arm	7	9423	meta		game	matched	src/game/meta/allWeapons.cpp
+0x3bacc0	52	arm	7	12186	meta		game	matched	src/game/meta/allCloths.cpp
 0x3bacf4	52	arm	7	9409	meta		game	matched	src/game/meta/fullLife.cpp
-0x3bad28	28	arm	7	14497	meta		game	pending	
+0x3bad28	28	arm	7	14497	meta		game	matched	src/game/meta/giveCash.cpp
 0x3bad44	424	arm	7	19446	meta		game	matched	src/game/meta/nextCheckpoint.cpp
 0x3baeec	52	arm	7	1998	meta		game	matched	src/game/meta/saveStateAfterItemBought.cpp
-0x3baf20	40	arm	7	35512	meta		game	pending	
-0x3baf48	40	arm	7	26258	meta		game	pending	
+0x3baf20	40	arm	7	35512	meta		game	matched	src/game/meta/smallMoney.cpp
+0x3baf48	40	arm	7	26258	meta		game	matched	src/game/meta/mediumMoney.cpp
 0x3baf70	44	arm	7	34481	meta		game	matched	src/game/meta/bigMoney.cpp
 0x3baf9c	36	arm	7	30112	meta		game	matched	src/game/meta/oneLevel.cpp
 0x3bafc0	36	arm	7	35851	meta		game	matched	src/game/meta/twoLevel.cpp
-0x3bafe4	36	arm	7	18856	meta		game	pending	
+0x3bafe4	36	arm	7	18856	meta		game	matched	src/game/meta/ThreeLevel.cpp
 0x3bb008	148	arm	7	12357	persistence		game	matched	src/game/persistence/DeletePreferences.cpp
 0x3bb09c	32	arm	7	19904	meta		game	matched	src/game/meta/SpawnABoat.cpp
-0x3bb0bc	32	arm	7	28536	meta		game	pending	
+0x3bb0bc	32	arm	7	28536	meta		game	matched	src/game/meta/SpawnATank.cpp
 0x3bb0dc	12	arm	7	21665	app		game	matched	src/game/app/genCrashReport.cpp
-0x3bb0e8	184	arm	7	12398	meta		game	pending	
+0x3bb0e8	184	arm	7	12398	meta		game	matched	src/game/meta/DevPayToCheat.cpp
 0x3bb1a0	7156	arm	7	13448	ui		game	matched	src/game/ui/GSCashShopMenu.cpp
 0x3bcd94	7156	arm	7	9975	ui		game	matched	src/game/ui/GSCashShopMenu.cpp
 0x3be988	96	arm	7	6213	ui		game	matched	src/game/ui/GSCashShopMenu.cpp
@@ -1334,7 +1334,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3c15d0	28	arm	7	23523	ui		game	matched	src/game/ui/GSInGameMenu.cpp
 0x3c15ec	208	arm	7	4841	ui		game	matched	src/game/ui/GSInGameMenu.cpp
 0x3c16bc	424	arm	7	2052	ui		game	matched	src/game/ui/GSInGameMenuDtor.cpp
-0x3c1864	2140	arm	7	1473	ui		game	pending	
+0x3c1864	2140	arm	7	1473	ui		game	matched	src/game/ui/GSInGameMenuStop.cpp
 0x3c20c0	856	arm	7	9535	ui		game	matched	src/game/ui/GSInGameMenu.cpp
 0x3c2418	624	arm	7	11647	ui		game	pending	
 0x3c2688	4	arm	7	12767	ui		game	matched	src/game/ui/GSInGameMenu.cpp
@@ -1346,8 +1346,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3c277c	20	arm	7	23537	ui		game	matched	src/game/ui/GSInGameMenu.cpp
 0x3c2790	336	arm	7	7115	ui		game	pending	
 0x3c28e0	272	arm	7	187	ui		game	matched	src/game/ui/GSInGameMenu.cpp
-0x3c29f0	600	arm	7	29863	ui		game	pending	
-0x3c2c48	564	arm	7	22	ui		game	pending	
+0x3c29f0	600	arm	7	29863	ui		game	matched	src/game/ui/GSInGameMenuMap.cpp
+0x3c2c48	564	arm	7	22	ui		game	matched	src/game/ui/GSInGameMenuMap.cpp
 0x3c2e7c	60	arm	7	9035	ui		game	matched	src/game/ui/GSInGameMenu.cpp
 0x3c2eb8	208	arm	7	18657	ui		game	pending	
 0x3c2f88	48	arm	7	5459	ui		game	matched	src/game/ui/GSInGameMenu.cpp
@@ -1625,10 +1625,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d2b18	296	arm	7	19964	world		game	matched	src/game/world/ContactListener.cpp
 0x3d2c40	4044	arm	7	3374	world		game	pending	
 0x3d3c0c	2016	arm	7	9275	world		game	pending	
-0x3d43ec	596	arm	7	12358	world		game	pending	
+0x3d43ec	596	arm	7	12358	world		game	matched	src/game/world/ContactListenerSolve.cpp
 0x3d4640	1080	arm	7	26642	world		game	pending	
 0x3d4a78	376	arm	7	9065	world		game	matched	src/game/world/ContactListenerPostSolve.cpp
-0x3d4bf0	548	arm	7	24508	world		game	pending	
+0x3d4bf0	548	arm	7	24508	world		game	matched	src/game/world/ContactFilterShouldCollide.cpp
 0x3d4e14	36	arm	7	5486	world		game	matched	src/game/world/RayCastCallback.cpp
 0x3d4e38	36	arm	7	25965	world		game	matched	src/game/world/RayCastCallback.cpp
 0x3d4e5c	72	arm	7	1469	world		game	matched	src/game/world/RayCastCallback.cpp
@@ -1661,7 +1661,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d9370	272	arm	7	31697	characters		game	pending	
 0x3d9480	4	arm	7	2061	world		game	matched	src/game/world/PhysicMgr.cpp
 0x3d9484	804	arm	7	14643	world		game	matched	src/game/world/PhysicMesh.cpp
-0x3d97a8	396	arm	7	28760	rendering		game	pending	
+0x3d97a8	396	arm	7	28760	rendering		game	matched	src/game/rendering/MaterialMesh.cpp
 0x3d9934	8516	arm	7	13910	world		game	pending	
 0x3dba78	1152	arm	7	16328	characters		game	matched	src/game/characters/PhysicAttributesLoadArrays.cpp
 0x3dbef8	124	arm	7	8622	characters		game	matched	src/game/characters/PhysicAttributes.cpp
@@ -1721,7 +1721,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e5864	80	arm	7	26112	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e58b4	4	arm	7	25922	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e58b8	44	arm	7	9075	world		game	matched	src/game/world/SceneNodeManager.cpp
-0x3e58e4	728	arm	7	34328	world		game	pending	
+0x3e58e4	728	arm	7	34328	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e5bbc	1452	arm	7	2362	world		game	matched	src/game/world/SceneNodeManagerPool.cpp
 0x3e6168	320	arm	7	10962	world		game	matched	src/game/world/SceneNodeManagerPath.cpp
 0x3e62a8	84	arm	7	24311	world		game	matched	src/game/world/SceneNodeManager.cpp
@@ -1729,7 +1729,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e640c	1192	arm	7	1164	world		game	pending	
 0x3e68b4	388	arm	7	12682	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e6a38	952	arm	7	619	world		game	pending	
-0x3e6df0	556	arm	7	4272	world		game	pending	
+0x3e6df0	556	arm	7	4272	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e701c	240	arm	7	22943	meta		game	matched	src/game/meta/ShopItemManager.cpp
 0x3e710c	240	arm	7	13229	meta		game	matched	src/game/meta/ShopItemManager.cpp
 0x3e71fc	620	arm	7	16863	meta		game	matched	src/game/meta/ShopItemManager.cpp
@@ -1819,7 +1819,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ecf5c	2432	arm	7	17538	world		game	pending	
 0x3ed8dc	1636	arm	7	8813	world		game	pending	
 0x3edf40	48	arm	7	3147	world		game	pending	
-0x3edf70	28	arm	7	5176	world		game	pending	
+0x3edf70	28	arm	7	5176	world		game	matched	src/game/world/getCurrentLodStreamingAlgo.cpp
 0x3edf8c	28	arm	7	30819	world		game	matched	src/game/world/getCurrentStreamedBatchSceneNode.cpp
 0x3edfa8	28	arm	7	21634	world		game	matched	src/game/world/getCurrentStreamedBatchMesh.cpp
 0x3edfc4	132	arm	7	14628	world		game	matched	src/game/world/World.cpp
@@ -1869,7 +1869,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3f1da8	72	arm	7	26235	hud		game	matched	src/game/hud/CDrivingHud.cpp
 0x3f1df0	4	arm	7	16278	hud		game	matched	src/game/hud/CDrivingHud.cpp
 0x3f1df4	4	arm	7	14273	hud		game	matched	src/game/hud/CDrivingHud.cpp
-0x3f1df8	1700	arm	7	25679	hud		game	pending	
+0x3f1df8	1700	arm	7	25679	hud		game	matched	src/game/hud/CDrivingHud.cpp
 0x3f249c	716	arm	7	2485	hud		game	matched	src/game/hud/CDrivingHud.cpp
 0x3f2768	452	arm	7	28001	hud		game	matched	src/game/hud/CDrivingHud.cpp
 0x3f292c	120	arm	7	26639	hud		game	matched	src/game/hud/CDrivingHud.cpp
@@ -2674,8 +2674,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4275bc	8	arm	7	9522	input		game	matched	src/game/input/AnalogStick.cpp
 0x4275c4	8	arm	7	3113	input		game	matched	src/game/input/AnalogStick.cpp
 0x4275cc	1304	arm	7	4842	input		game	matched	src/game/input/AnalogStick.cpp
-0x427ae4	8	arm	7	1341	input		game	pending	
-0x427aec	396	arm	7	22754	input		game	pending	
+0x427ae4	8	arm	7	1341	input		game	matched	src/game/input/AnalogStickRelease.cpp
+0x427aec	396	arm	7	22754	input		game	matched	src/game/input/AnalogStickRelease.cpp
 0x427c78	216	arm	7	28998	input		game	matched	src/game/input/AnalogStick.cpp
 0x427d50	8	arm	7	23742	input		game	matched	src/game/input/AnalogStick.cpp
 0x427d58	144	arm	7	4672	input		game	matched	src/game/input/AnalogStick.cpp
@@ -3703,7 +3703,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4573a4	68	arm	7	25101	missions		game	matched	src/game/missions/Checkpoint.cpp
 0x4573e8	8	arm	7	17726	missions		game	matched	src/game/missions/Checkpoint.cpp
 0x4573f0	116	arm	7	28307	meta		game	matched	src/game/meta/Race.cpp
-0x457464	100	arm	7	766	persistence		game	pending	
+0x457464	100	arm	7	766	persistence		game	matched	src/game/persistence/InitEncryptionKey.cpp
 0x4574c8	56	arm	7	17763	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x457500	56	arm	7	28800	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x457538	52	arm	7	10456	persistence		game	matched	src/game/persistence/SaveGame.cpp
@@ -4141,7 +4141,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x47713c	764	arm	7	32024	rendering		game	pending	
 0x477438	344	arm	7	19936	rendering		game	matched	src/game/rendering/CStreamTextureAttach.cpp
 0x477590	1020	arm	7	12551	rendering		game	pending	
-0x47798c	660	arm	7	7642	rendering		game	pending	
+0x47798c	660	arm	7	7642	rendering		game	matched	src/game/rendering/CStreamTextureUpdate.cpp
 0x477c20	44	arm	7	29469	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c4c	44	arm	7	21121	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c78	1252	arm	7	10151	rendering		game	pending	
@@ -5390,8 +5390,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c34e8	160	arm	7	13940	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c3588	316	arm	7	31899	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c36c4	312	arm	7	24712	world		game	matched	src/game/world/SpawnZone.cpp
-0x4c37fc	116	arm	7	744	world		game	pending	
-0x4c3870	404	arm	7	14729	world		game	pending	
+0x4c37fc	116	arm	7	744	world		game	matched	src/game/world/GetArea.cpp
+0x4c3870	404	arm	7	14729	world		game	matched	src/game/world/AreaFromTri.cpp
 0x4c3a04	1412	arm	7	32004	world		game	matched	src/game/world/SpawnZoneVisiblePoints.cpp
 0x4c3f88	1200	arm	7	25466	world		game	pending	
 0x4c4438	60	arm	7	16246	world		game	matched	src/game/world/SpawnZone.cpp
@@ -5410,7 +5410,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c5814	696	arm	7	23348	world		game	matched	src/game/world/SpawnMgrZombie.cpp
 0x4c5acc	372	arm	7	22411	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4c5c40	952	arm	7	30224	world		game	pending	
-0x4c5ff8	476	arm	7	3425	world		game	pending	
+0x4c5ff8	476	arm	7	3425	world		game	matched	src/game/world/SpawnZoneSpawn.cpp
 0x4c61d4	100	arm	7	4110	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c6238	96	arm	7	27417	world		game	matched	src/game/world/SpawnPointInfo.cpp
 0x4c6298	1792	arm	7	18661	world		game	pending	
@@ -5672,7 +5672,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4ea760	1480	arm	7	12549	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4ead28	376	arm	7	5975	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4eaea0	4	arm	7	1403	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
-0x4eaea4	592	arm	7	2238	vehicles		game	pending	
+0x4eaea4	592	arm	7	2238	vehicles		game	matched	src/game/vehicles/HelicopterStartDriving.cpp
 0x4eb0f4	156	arm	7	9050	vehicles		game	matched	src/game/vehicles/HelicopterIsStopped.cpp
 0x4eb190	676	arm	7	19156	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4eb434	20	arm	7	29060	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
@@ -6245,7 +6245,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x510f24	328	arm	7	35310	rendering		game	matched	src/game/rendering/LightsManager.cpp
 0x51106c	572	arm	7	29597	rendering		game	pending	
 0x5112a8	248	arm	7	15775	rendering		game	pending	
-0x5113a0	1116	arm	7	5939	rendering		game	pending	
+0x5113a0	1116	arm	7	5939	rendering		game	matched	src/game/rendering/LightZoneInfoCopy.cpp
 0x5117fc	2192	arm	7	14048	rendering		game	pending	
 0x51208c	732	arm	7	20317	rendering		game	matched	src/game/rendering/LightsManagerCreateZone.cpp
 0x512368	372	arm	7	3867	rendering		game	pending	
@@ -6548,7 +6548,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x529a14	100	arm	7	35828	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
 0x529a78	100	arm	7	30386	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
 0x529adc	16	arm	7	34434	rendering		game	pending	
-0x529aec	16	arm	7	592	rendering		game	pending	
+0x529aec	16	arm	7	592	rendering		game	matched	src/game/rendering/Show.cpp
 0x529afc	280	arm	7	24260	world		game	matched	src/game/world/GetCollWallName.cpp
 0x529c14	96	arm	7	27846	rendering		game	matched	src/game/rendering/BatchUserData.cpp
 0x529c74	1192	arm	7	27702	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
@@ -6659,7 +6659,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x52ec8c	4	arm	7	15867	input		game	matched	src/game/input/GyroscopeBase.cpp
 0x52ec90	68	arm	7	10310	input		game	matched	src/game/input/GyroscopeBaseGlf.cpp
 0x52ecd4	68	arm	7	9778	input		game	matched	src/game/input/GyroscopeBaseGlf.cpp
-0x52ed18	4	arm	7	19530	input		game	pending	
+0x52ed18	4	arm	7	19530	input		game	matched	src/game/input/printGyroValue.cpp
 0x52ed1c	4	arm	7	3519	input		game	matched	src/game/input/GyroscopeBaseGlf.cpp
 0x52ed20	52	arm	7	35391	persistence		game	matched	src/game/persistence/FileSystemBase.cpp
 0x52ed54	52	arm	7	27797	persistence		game	matched	src/game/persistence/FileSystemBase.cpp
@@ -6724,8 +6724,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x531e80	8	arm	7	21060	app		game	pending	
 0x531e88	484	arm	7	34558	core		game	matched	src/game/core/PrepareCryptTable.cpp
 0x53206c	120	arm	7	24934	core		game	matched	src/game/core/Hash.cpp
-0x5320e4	300	arm	7	36077	core		game	pending	
-0x532210	288	arm	7	23424	core		game	pending	
+0x5320e4	300	arm	7	36077	core		game	matched	src/game/core/Encrypt.cpp
+0x532210	288	arm	7	23424	core		game	matched	src/game/core/Decrypt.cpp
 0x532330	128	arm	7	30049	persistence		game	matched	src/game/persistence/BufferStream.cpp
 0x5323b0	80	arm	7	17527	persistence		game	matched	src/game/persistence/BufferStream.cpp
 0x532400	80	arm	7	19456	persistence		game	matched	src/game/persistence/BufferStream.cpp
@@ -6746,82 +6746,82 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x532964	16	arm	7	19318	persistence		game	matched	src/game/persistence/BufferStream.cpp
 0x532974	48	arm	7	12462	persistence		game	matched	src/game/persistence/BufferStream.cpp
 0x5329a4	112	arm	7	8126	persistence		game	matched	src/game/persistence/BufferStream.cpp
-0x532a14	92	arm	7	12774	persistence		game	pending	
-0x532a70	92	arm	7	28486	persistence		game	pending	
-0x532acc	92	arm	7	12974	persistence		game	pending	
-0x532b28	92	arm	7	31486	persistence		game	pending	
-0x532b84	260	arm	7	24037	persistence		game	pending	
-0x532c88	260	arm	7	11922	persistence		game	pending	
-0x532d8c	56	arm	7	18410	persistence		game	pending	
-0x532dc4	104	arm	7	12090	persistence		game	pending	
-0x532e2c	88	arm	7	9048	persistence		game	pending	
-0x532e84	64	arm	7	19805	persistence		game	pending	
-0x532ec4	36	arm	7	15422	persistence		game	pending	
-0x532ee8	64	arm	7	642	persistence		game	pending	
-0x532f28	36	arm	7	12877	persistence		game	pending	
-0x532f4c	64	arm	7	17596	persistence		game	pending	
-0x532f8c	28	arm	7	34195	persistence		game	pending	
-0x532fa8	64	arm	7	5138	persistence		game	pending	
-0x532fe8	28	arm	7	35577	persistence		game	pending	
-0x533004	64	arm	7	23960	persistence		game	pending	
-0x533044	28	arm	7	6833	persistence		game	pending	
-0x533060	64	arm	7	28080	persistence		game	pending	
-0x5330a0	28	arm	7	22015	persistence		game	pending	
-0x5330bc	80	arm	7	22238	persistence		game	pending	
-0x53310c	44	arm	7	1449	persistence		game	pending	
-0x533138	80	arm	7	4932	persistence		game	pending	
-0x533188	68	arm	7	34181	persistence		game	pending	
-0x5331cc	80	arm	7	9508	persistence		game	pending	
-0x53321c	68	arm	7	2326	persistence		game	pending	
-0x533260	112	arm	7	13867	persistence		game	pending	
-0x5332d0	84	arm	7	34119	persistence		game	pending	
-0x533324	112	arm	7	32527	persistence		game	pending	
-0x533394	124	arm	7	7462	persistence		game	pending	
-0x533410	112	arm	7	785	persistence		game	pending	
-0x533480	124	arm	7	12072	persistence		game	pending	
-0x5334fc	112	arm	7	25785	persistence		game	pending	
-0x53356c	112	arm	7	3439	persistence		game	pending	
-0x5335dc	112	arm	7	18964	persistence		game	pending	
-0x53364c	124	arm	7	31081	persistence		game	pending	
-0x5336c8	160	arm	7	11278	persistence		game	pending	
-0x533768	384	arm	7	12396	persistence		game	pending	
-0x5338e8	124	arm	7	23115	persistence		game	pending	
-0x533964	240	arm	7	21797	persistence		game	pending	
-0x533a54	112	arm	7	22507	persistence		game	pending	
-0x533ac4	108	arm	7	10134	persistence		game	pending	
-0x533b30	468	arm	7	33064	persistence		game	pending	
-0x533d04	112	arm	7	4586	persistence		game	pending	
-0x533d74	468	arm	7	19315	persistence		game	pending	
-0x533f48	48	arm	7	6789	persistence		game	pending	
-0x533f78	48	arm	7	14567	persistence		game	pending	
-0x533fa8	36	arm	7	11643	persistence		game	pending	
-0x533fcc	36	arm	7	22679	persistence		game	pending	
-0x533ff0	60	arm	7	34518	persistence		game	pending	
-0x53402c	60	arm	7	16994	persistence		game	pending	
-0x534068	28	arm	7	29940	persistence		game	pending	
-0x534084	24	arm	7	5268	persistence		game	pending	
-0x53409c	36	arm	7	34974	persistence		game	pending	
-0x5340c0	36	arm	7	4185	persistence		game	pending	
-0x5340e4	68	arm	7	19715	persistence		game	pending	
-0x534128	28	arm	7	4266	persistence		game	pending	
-0x534144	24	arm	7	19385	persistence		game	pending	
-0x53415c	36	arm	7	8317	persistence		game	pending	
-0x534180	36	arm	7	2283	persistence		game	pending	
-0x5341a4	64	arm	7	26708	persistence		game	pending	
-0x5341e4	84	arm	7	8851	persistence		game	pending	
-0x534238	48	arm	7	23747	persistence		game	pending	
-0x534268	28	arm	7	2309	persistence		game	pending	
+0x532a14	92	arm	7	12774	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532a70	92	arm	7	28486	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532acc	92	arm	7	12974	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532b28	92	arm	7	31486	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532b84	260	arm	7	24037	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532c88	260	arm	7	11922	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532d8c	56	arm	7	18410	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532dc4	104	arm	7	12090	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532e2c	88	arm	7	9048	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532e84	64	arm	7	19805	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532ec4	36	arm	7	15422	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532ee8	64	arm	7	642	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532f28	36	arm	7	12877	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532f4c	64	arm	7	17596	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532f8c	28	arm	7	34195	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532fa8	64	arm	7	5138	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x532fe8	28	arm	7	35577	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533004	64	arm	7	23960	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533044	28	arm	7	6833	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533060	64	arm	7	28080	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5330a0	28	arm	7	22015	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5330bc	80	arm	7	22238	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53310c	44	arm	7	1449	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533138	80	arm	7	4932	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533188	68	arm	7	34181	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5331cc	80	arm	7	9508	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53321c	68	arm	7	2326	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533260	112	arm	7	13867	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5332d0	84	arm	7	34119	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533324	112	arm	7	32527	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533394	124	arm	7	7462	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533410	112	arm	7	785	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533480	124	arm	7	12072	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5334fc	112	arm	7	25785	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53356c	112	arm	7	3439	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5335dc	112	arm	7	18964	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53364c	124	arm	7	31081	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5336c8	160	arm	7	11278	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533768	384	arm	7	12396	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x5338e8	124	arm	7	23115	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533964	240	arm	7	21797	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533a54	112	arm	7	22507	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533ac4	108	arm	7	10134	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533b30	468	arm	7	33064	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533d04	112	arm	7	4586	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533d74	468	arm	7	19315	persistence		game	matched	src/game/persistence/CByteStreamStrings.cpp
+0x533f48	48	arm	7	6789	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533f78	48	arm	7	14567	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533fa8	36	arm	7	11643	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533fcc	36	arm	7	22679	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x533ff0	60	arm	7	34518	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53402c	60	arm	7	16994	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534068	28	arm	7	29940	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534084	24	arm	7	5268	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53409c	36	arm	7	34974	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5340c0	36	arm	7	4185	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5340e4	68	arm	7	19715	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534128	28	arm	7	4266	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534144	24	arm	7	19385	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x53415c	36	arm	7	8317	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534180	36	arm	7	2283	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5341a4	64	arm	7	26708	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x5341e4	84	arm	7	8851	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534238	48	arm	7	23747	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534268	28	arm	7	2309	persistence		game	matched	src/game/persistence/CByteStream.cpp
 0x534284	80	arm	7	10042	core		game	matched	src/game/core/ComputeCRC.cpp
-0x5342d4	68	arm	7	4195	persistence		game	pending	
-0x534318	400	arm	7	32681	persistence		game	pending	
+0x5342d4	68	arm	7	4195	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534318	400	arm	7	32681	persistence		game	matched	src/game/persistence/CByteStream.cpp
 0x5344a8	984	arm	7	30630	persistence		game	pending	
-0x534880	956	arm	7	4488	persistence		game	pending	
-0x534c3c	496	arm	7	32722	persistence		game	pending	
-0x534e2c	228	arm	7	27300	persistence		game	pending	
+0x534880	956	arm	7	4488	persistence		game	matched	src/game/persistence/CByteStreamSetDictionary.cpp
+0x534c3c	496	arm	7	32722	persistence		game	matched	src/game/persistence/CByteStream.cpp
+0x534e2c	228	arm	7	27300	persistence		game	matched	src/game/persistence/CByteStream.cpp
 0x534f10	208	arm	7	15557	persistence		game	pending	
-0x534fe0	176	arm	7	16697	persistence		game	pending	
+0x534fe0	176	arm	7	16697	persistence		game	matched	src/game/persistence/CByteStream.cpp
 0x535090	204	arm	7	1327	persistence		game	pending	
-0x53515c	176	arm	7	8018	persistence		game	pending	
+0x53515c	176	arm	7	8018	persistence		game	matched	src/game/persistence/CByteStream.cpp
 0x53520c	96	arm	7	23350	persistence		game	matched	src/game/persistence/DataStream.cpp
 0x53526c	96	arm	7	34347	persistence		game	matched	src/game/persistence/DataStream.cpp
 0x5352cc	28	arm	7	31052	persistence		game	matched	src/game/persistence/DataStream.cpp
@@ -6924,9 +6924,9 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x539910	1008	arm	7	18339	audio		game	pending	
 0x539d00	1028	arm	7	20535	audio		game	matched	src/game/audio/CarSounds.cpp
 0x53a104	128	arm	7	32714	audio		game	matched	src/game/audio/CarSounds.cpp
-0x53a184	732	arm	7	10466	audio		game	pending	
+0x53a184	732	arm	7	10466	audio		game	matched	src/game/audio/CarSoundsRumble.cpp
 0x53a460	380	arm	7	24184	audio		game	matched	src/game/audio/CarSoundsStartup.cpp
-0x53a5dc	1204	arm	7	34500	audio		game	pending	
+0x53a5dc	1204	arm	7	34500	audio		game	matched	src/game/audio/CarSoundsStartup.cpp
 0x53aa90	1144	arm	7	28558	core		game	matched	src/game/core/Structs.cpp
 0x53af08	8	arm	7	2847	libraries	vox	vox	excluded	
 0x53af10	108	arm	7	5370	libraries	vox	vox	excluded	
@@ -6943,8 +6943,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x53cd08	2116	arm	7	3016	audio		game	pending	
 0x53d54c	132	arm	7	17030	audio		game	matched	src/game/audio/CharacterSFXManager.cpp
 0x53d5d0	320	arm	7	7643	audio		game	matched	src/game/audio/CharacterSFXManager.cpp
-0x53d710	1744	arm	7	32817	audio		game	pending	
-0x53dde0	2068	arm	7	29520	audio		game	pending	
+0x53d710	1744	arm	7	32817	audio		game	matched	src/game/audio/RadioStationControllerConstructor.cpp
+0x53dde0	2068	arm	7	29520	audio		game	matched	src/game/audio/RadioStationControllerConstructor.cpp
 0x53e5f4	1176	arm	7	17217	audio		game	matched	src/game/audio/RadioStationControllerDestructor.cpp
 0x53ea8c	1176	arm	7	1472	audio		game	matched	src/game/audio/RadioStationControllerDestructor.cpp
 0x53ef24	328	arm	7	16391	audio		game	matched	src/game/audio/RadioStationController.cpp
@@ -7076,8 +7076,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x543a10	64	arm	7	25613	audio		game	matched	src/game/audio/SoundManager.cpp
 0x543a50	44	arm	7	24970	audio		game	matched	src/game/audio/SoundManager.cpp
 0x543a7c	44	arm	7	33971	audio		game	matched	src/game/audio/SoundManager.cpp
-0x543aa8	56	arm	7	23997	app		game	pending	
-0x543ae0	116	arm	7	10784	meta		game	pending	
+0x543aa8	56	arm	7	23997	app		game	matched	src/game/app/GenerateVersionNumber.cpp
+0x543ae0	116	arm	7	10784	meta		game	matched	src/game/meta/dismissInAppPurchaseAlertView.cpp
 0x543b54	272	arm	7	18528	meta		game	matched	src/game/meta/showTransactionResultDialog.cpp
 0x543c64	128	arm	7	28631	meta		game	matched	src/game/meta/showTransactionSuccess.cpp
 0x543ce4	252	arm	7	17222	meta		game	pending	
@@ -7354,14 +7354,14 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55b824	32	arm	7	21157	libraries	libstdc++	libstdc++	excluded	
 0x55b844	152	arm	7	10094	libraries	libstdc++	libstdc++	excluded	
 0x55b8dc	136	arm	7	24962	libraries	libstdc++	libstdc++	excluded	
-0x55bb08	24	arm	7	34372	core		game	pending	
+0x55bb08	24	arm	7	34372	core		game	matched	src/game/core/GetCurrentDate.cpp
 0x55bb20	4	arm	7	31407	core		game	pending	
 0x55bb24	4	arm	7	9305	libraries	glwebtools	glwebtools	excluded	
 0x55bb28	20	arm	7	17135	libraries	glwebtools	glwebtools	excluded	
 0x55bb3c	104	arm	7	34202	libraries	in-app-purchase	in-app-purchase	excluded	
 0x55bba4	104	arm	7	24953	libraries	in-app-purchase	in-app-purchase	excluded	
-0x55bc10	64	arm	7	20107	core		game	pending	
-0x55bc50	40	arm	7	29529	core		game	pending	
+0x55bc10	64	arm	7	20107	core		game	matched	src/game/core/mstom.cpp
+0x55bc50	40	arm	7	29529	core		game	matched	src/game/core/mstom.cpp
 0x55bc78	40	arm	7	18387	core		game	matched	src/game/core/mstos.cpp
 0x55bca0	64	arm	7	9064	core		game	matched	src/game/core/mstos.cpp
 0x55bce0	84	arm	7	14581	persistence		game	matched	src/game/persistence/TrackingLog.cpp
@@ -7423,13 +7423,13 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x560970	4	arm	7	11804	world		game	matched	src/game/world/AllInOneInfo.cpp
 0x560974	4	arm	7	25031	world		game	matched	src/game/world/AllInOneInfo.cpp
 0x560978	192	arm	7	24168	rendering		game	pending	
-0x560a38	4108	arm	7	32627	world		game	pending	
+0x560a38	4108	arm	7	32627	world		game	matched	src/game/world/AllInOneInfoConstruct.cpp
 0x561a44	64	arm	7	12586	world		game	matched	src/game/world/DeinitAllInOnes.cpp
 0x561a84	2716	arm	7	16067	world		game	pending	
 0x562520	176	arm	7	27284	world		game	matched	src/game/world/AllInOneDefinition.cpp
 0x5625d0	140	arm	7	645	world		game	matched	src/game/world/InitAllInOnes.cpp
-0x56265c	320	arm	7	12490	world		game	pending	
-0x56279c	172	arm	7	31774	world		game	pending	
+0x56265c	320	arm	7	12490	world		game	matched	src/game/world/grabAnyOne.cpp
+0x56279c	172	arm	7	31774	world		game	matched	src/game/world/grabAnyOne.cpp
 0x562848	24	arm	7	20721	world		game	matched	src/game/world/grabAllInOne.cpp
 0x562860	2444	arm	7	26526	world		game	pending	
 0x5631ec	24	arm	7	35766	world		game	matched	src/game/world/grabAllInOne.cpp
@@ -7524,7 +7524,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56ef0c	4	arm	7	32072	characters		game	matched	src/game/characters/Character.cpp
 0x56ef10	296	arm	7	7072	characters		game	pending	
 0x56f038	4	arm	7	4663	characters		game	matched	src/game/characters/Character.cpp
-0x56f03c	1700	arm	7	10560	characters		game	pending	
+0x56f03c	1700	arm	7	10560	characters		game	matched	src/game/characters/CharacterInlined.cpp
 0x56f6e0	948	arm	7	32653	characters		game	pending	
 0x56fa94	128	arm	7	28712	characters		game	matched	src/game/characters/Character.cpp
 0x56fb14	80	arm	7	1072	characters		game	matched	src/game/characters/Character.cpp
@@ -7547,7 +7547,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57119c	344	arm	7	18431	characters		game	pending	
 0x5712f4	812	arm	7	7583	characters		game	pending	
 0x571620	7716	arm	7	8094	characters		game	pending	
-0x573444	468	arm	7	16712	characters		game	pending	
+0x573444	468	arm	7	16712	characters		game	matched	src/game/characters/CharacterPark.cpp
 0x573618	340	arm	7	21497	characters		game	matched	src/game/characters/CharacterLateInline.cpp
 0x57376c	196	arm	7	29025	characters		game	pending	
 0x573830	644	arm	7	13396	characters		game	matched	src/game/characters/CharacterReleaseLate.cpp
@@ -7617,7 +7617,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57a0b8	356	arm	7	32833	characters		game	matched	src/game/characters/Character.cpp
 0x57a21c	32	arm	7	19844	characters		game	matched	src/game/characters/Character.cpp
 0x57a23c	84	arm	7	29833	characters		game	matched	src/game/characters/Character.cpp
-0x57a290	708	arm	7	3126	characters		game	pending	
+0x57a290	708	arm	7	3126	characters		game	matched	src/game/characters/CharacterReload.cpp
 0x57a554	344	arm	7	1700	characters		game	pending	
 0x57a6ac	32	arm	7	13306	characters		game	matched	src/game/characters/Character.cpp
 0x57a6cc	20	arm	7	25865	characters		game	matched	src/game/characters/Character.cpp
@@ -7811,10 +7811,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5991a0	84	arm	7	26401	libraries	gameswf	gameswf	excluded	
 0x5991f4	140	arm	7	35117	ui		game	matched	src/game/ui/GetShopState.cpp
 0x599280	96	arm	7	12114	core		game	matched	src/game/core/EraseArray.cpp
-0x5992e0	64	arm	7	4406	ui		game	pending	
+0x5992e0	64	arm	7	4406	ui		game	matched	src/game/ui/NormalizeDiscountPercent.cpp
 0x599320	148	arm	7	18471	ui		game	pending	
 0x5993b4	852	arm	7	34388	ui		game	pending	
-0x599708	144	arm	7	13426	ui		game	pending	
+0x599708	144	arm	7	13426	ui		game	matched	src/game/ui/CalcPriceDiscount.cpp
 0x599798	732	arm	7	1923	core		game	pending	
 0x599a74	480	arm	7	29314	ui		game	matched	src/game/ui/FormatAmount.cpp
 0x599c58	7864	arm	7	23274	ui		game	pending	
@@ -7966,7 +7966,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5b0058	120	arm	7	10400	ui		game	matched	src/game/ui/NativeSetCalibration.cpp
 0x5b00d0	272	arm	7	35822	ui		game	matched	src/game/ui/NativeGetCurrentCalibration.cpp
 0x5b01e0	176	arm	7	22351	ui		game	matched	src/game/ui/NativeGetPreviousCalibration.cpp
-0x5b0290	12	arm	7	20728	ui		game	pending	
+0x5b0290	12	arm	7	20728	ui		game	matched	src/game/ui/SetNotNull.cpp
 0x5b029c	492	arm	7	15075	ui		game	pending	
 0x5b0488	84	arm	7	29394	ui		game	matched	src/game/ui/NativeShowCheatShop.cpp
 0x5b04dc	596	arm	7	12512	ui		game	matched	src/game/ui/NativeGetCheatSpawn.cpp
@@ -8008,7 +8008,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5b194c	76	arm	7	28319	ui		game	matched	src/game/ui/NativeShowSkipButton.cpp
 0x5b1998	3676	arm	7	4130	ui		game	pending	
 0x5b27f4	80	arm	7	4624	ui		game	matched	src/game/ui/NativeOpenCustomerSupport.cpp
-0x5b2844	264	arm	7	14113	ui		game	pending	
+0x5b2844	264	arm	7	14113	ui		game	matched	src/game/ui/InAppShopDisplayedMessage.cpp
 0x5b294c	56	arm	7	4644	app		game	pending	
 0x5b2984	132	arm	7	33698	core		game	matched	src/game/core/ToString.cpp
 0x5b2a08	76	arm	7	33545	libraries	libstdc++	libstdc++	excluded	
@@ -8057,7 +8057,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5b9754	28	arm	7	26970	ui		game	matched	src/game/ui/MenuFlash.cpp
 0x5b9770	56	arm	7	25699	ui		game	pending	
 0x5b97a8	20	arm	7	34312	ui		game	matched	src/game/ui/MenuFlash.cpp
-0x5b97bc	8	arm	7	2224	ui		game	pending	
+0x5b97bc	8	arm	7	2224	ui		game	matched	src/game/ui/NativeFlushTextCallback.cpp
 0x5b97c4	372	arm	7	31195	ui		game	matched	src/game/ui/MenuFlashCallbacks.cpp
 0x5b9938	440	arm	7	18559	ui		game	matched	src/game/ui/MenuFlash.cpp
 0x5b9af0	132	arm	7	4394	ui		game	matched	src/game/ui/MenuFlash.cpp
@@ -8089,7 +8089,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5ba924	76	arm	7	27938	ui		game	pending	
 0x5ba970	560	arm	7	17344	ui		game	pending	
 0x5baba0	336	arm	7	25919	ui		game	matched	src/game/ui/MenuMgrPreloadGlyphs.cpp
-0x5bacf0	76	arm	7	742	ui		game	pending	
+0x5bacf0	76	arm	7	742	ui		game	matched	src/game/ui/isFlash.cpp
 0x5bad3c	580	arm	7	19387	ui		game	pending	
 0x5baf80	2000	arm	7	19322	ui		game	pending	
 0x5bb750	300	arm	7	20891	ui		game	matched	src/game/ui/MenuMgrRender.cpp
@@ -11191,7 +11191,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x6200e4	132	arm	7	7297	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x620168	352	arm	7	5273	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x6202c8	476	arm	7	29236	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x6204a8	72	arm	7	19066	audio		game	pending	
+0x6204a8	72	arm	7	19066	audio		game	matched	src/game/audio/npcEngineCallback.cpp
 0x6204f0	76	arm	7	24150	vehicles		game	matched	src/game/vehicles/VehicleTraffic.cpp
 0x620540	1576	arm	7	360	vehicles		game	pending	
 0x620b68	144	arm	7	701	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

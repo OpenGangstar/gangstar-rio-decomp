@@ -1,7 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NOT MATCHING GSInGameMenu::translate: one compare has swapped operands at +0x7c.
-// NOT MATCHING GSInGameMenu::_scrollMap: block order differs from +0x9c.
-// NOT MATCHING GSInGameMenu::_zoomMap: block order differs from +0x9c.
 // NOT MATCHING GSInGameMenu::UpdateMap: 16 of 156 words differ, a block and two registers are placed differently.
 // NOT MATCHING GSInGameMenu::saveTouch: 3 of 52 words differ; retail keeps the center's x as an int until the store.
 // The __builtin_expect only shows the block order of retail; its cause is unknown.
@@ -720,95 +718,6 @@ void GSInGameMenu::translate(vector2di offset)
     gameswf::ASValue arguments[2] = {gameswf::ASValue(static_cast<double>(mapPosition.X)),
                                      gameswf::ASValue(static_cast<double>(mapPosition.Y))};
     MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("CallBack_mapTranslation", arguments, 2);
-}
-
-void GSInGameMenu::_scrollMap(const PointList &points)
-{
-    if (glf::App::GetInstance()->stickX == 0.0f && glf::App::GetInstance()->stickY == 0.0f) {
-        scrolling = true;
-        float scaleX = 0.0f;
-        float scaleY = 0.0f;
-        Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-        const glf::Point<short> *point = points.front();
-        short x = point->x;
-        short y = point->y;
-        if (restartScroll) {
-            touches[0].x = x;
-            touches[0].y = y;
-            restartScroll = false;
-        } else {
-            int offsetX = static_cast<int>(static_cast<float>(x - touches[0].x) / scaleX);
-            int offsetY = static_cast<int>(static_cast<float>(y - touches[0].y) / scaleY);
-            printf("diff x %i, y %i\n", offsetX, offsetY);
-            if (offsetX != 0 && offsetY != 0)
-                mapMoved = true;
-            touches[0].x = x;
-            touches[0].y = y;
-            translate(vector2di(offsetX, offsetY));
-        }
-    }
-    if (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f) {
-        scrolling = true;
-        float scaleX = 0.0f;
-        float scaleY = 0.0f;
-        Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-        int x = static_cast<int>(glf::App::GetInstance()->stickX * -10.0f);
-        int y = static_cast<int>(glf::App::GetInstance()->stickY * -10.0f);
-        if (!restartScroll) {
-            int offsetX = static_cast<int>(static_cast<float>(x) / scaleX);
-            int offsetY = static_cast<int>(static_cast<float>(y) / scaleY);
-            printf("diff x %i, y %i\n", offsetX, offsetY);
-            if (offsetX != 0 && offsetY != 0)
-                mapMoved = true;
-            touches[0].x = x;
-            touches[0].y = y;
-            translate(vector2di(offsetX, offsetY));
-        } else {
-            touches[0].x = x;
-            touches[0].y = y;
-            restartScroll = false;
-        }
-    }
-}
-
-void GSInGameMenu::_zoomMap(const PointList &points)
-{
-    restartScroll = true;
-    float scaleX = 0.0f;
-    float scaleY = 0.0f;
-    Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-    const glf::Point<short> *first = points.front();
-    const glf::Point<short> *second = points.back();
-    float height = static_cast<float>(second->y - first->y) / scaleY;
-    float width = static_cast<float>(second->x - first->x) / scaleX;
-    int distance = static_cast<int>(width * width + height * height);
-    if (scrolling) {
-        touchDistance = distance;
-        memcpy(&touches[0], first, sizeof(touches[0]));
-        memcpy(&touches[1], second, sizeof(touches[1]));
-        scrolling = false;
-        touchCenter = glf::Point<short>((first->x + second->x) / 2, (first->y + second->y) / 2);
-        return;
-    }
-    glf::Point<short> center((first->x + second->x) / 2, (first->y + second->y) / 2);
-    if (touchCenter != center) {
-        mapMoved = true;
-        if (touches[0] != *first && touches[1] != *second && touchCenter != center) {
-            glf::Point<short> offset(center.x - touchCenter.x, center.y - touchCenter.y);
-            touchCenter = center;
-            translate(vector2di(offset.x, offset.y));
-            restartScroll = true;
-        }
-    }
-    if (touchDistance != distance) {
-        int change = distance - touchDistance;
-        if (change != 0)
-            mapMoved = true;
-        zoom(change);
-        touchDistance = distance;
-        touchCenter = center;
-        _replacement();
-    }
 }
 
 void GSInGameMenu::saveTouch(const PointList &points)

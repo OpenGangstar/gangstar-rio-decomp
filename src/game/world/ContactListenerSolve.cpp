@@ -1,6 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING EndContact: 14 of 149 words; only the place of the block that returns "crushed != 0" differs.
-
 // EndContact of ContactListener, which needs the vehicle layouts instead of the Box2D vector types that
 // ContactListener.cpp declares. Partial layouts: only the members used here have names, and the names of the members of
 // the game classes are inferred.
@@ -297,7 +295,9 @@ void ContactListener::EndContact(b2Contact *contact)
     } else if (fixtureB->IsSensor() && objectB && objectB->isVehicle() && objectA) {
         if (!fixtureA->IsSensor() && (objectA->isVehicle() || (objectA->type->flags & 2)))
             --reinterpret_cast<Vehicle *>(objectB)->sensorContacts;
-    } else if (objectB && objectA && objectA->isVehicle() && objectB->isVehicle()) {
+    } else if (objectA && objectB) {
+        if (!objectA->isVehicle() || !objectB->isVehicle())
+            return;
         Vehicle *crushing = 0;
         Vehicle *crushed = 0;
         if (getCrushPair(reinterpret_cast<Vehicle *>(objectA), reinterpret_cast<Vehicle *>(objectB), crushing, crushed))

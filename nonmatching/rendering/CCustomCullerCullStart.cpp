@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// Not matching yet: 3112 bytes, retail has 3100. Same stack frame and calls.
-// Retail tests the resize of the visited set the other way round (the insertion
-// is the unlikely side), and it places the step of the segment iterator before
-// the test of the visited set instead of after it.
+// Not matching yet: 3116 bytes, retail has 3100. Same stack frame and calls, and
+// the first loop has the retail instructions apart from registers and spill
+// slots. The first difference is the slot of the GOT address at +0x24. In the
+// second loop retail lets the test for a box that is completely inside fall
+// through to the planes; here the overlap test comes first.
 // Retail did not rotate the outer loops because they counted as cold. That needs
 // the loops over the replaced parts written out in this function.
 typedef __SIZE_TYPE__ size_t;
@@ -149,7 +150,8 @@ public:
     bool isFullInside(const aabbox3d &other) const { return MinEdge >= other.MinEdge && MaxEdge <= other.MaxEdge; }
     bool intersectsWithBox(const aabbox3d &other) const
     {
-        return MinEdge <= other.MaxEdge && MaxEdge >= other.MinEdge;
+        return MinEdge.X <= other.MaxEdge.X && MinEdge.Y <= other.MaxEdge.Y && MinEdge.Z <= other.MaxEdge.Z
+            && MaxEdge.X >= other.MinEdge.X && MaxEdge.Y >= other.MinEdge.Y && MaxEdge.Z >= other.MinEdge.Z;
     }
 
     vector3d<T> MinEdge;
@@ -162,9 +164,9 @@ public:
     // The corner of the box that lies farthest against the normal.
     bool isInFront(const aabbox3d<T> &box) const
     {
-        const vector3d<T> nearest(Normal.X < 0 ? box.MaxEdge.X : box.MinEdge.X,
-                                  Normal.Y < 0 ? box.MaxEdge.Y : box.MinEdge.Y,
-                                  Normal.Z < 0 ? box.MaxEdge.Z : box.MinEdge.Z);
+        const vector3d<T> nearest(Normal.X >= 0 ? box.MinEdge.X : box.MaxEdge.X,
+                                  Normal.Y >= 0 ? box.MinEdge.Y : box.MaxEdge.Y,
+                                  Normal.Z >= 0 ? box.MinEdge.Z : box.MaxEdge.Z);
         return Normal.X * nearest.X + Normal.Y * nearest.Y + Normal.Z * nearest.Z + D > 0;
     }
 
@@ -217,18 +219,20 @@ public:
         // A distance takes one, three or seven bytes.
         static T read(const unsigned char *&data)
         {
-            if (*data != 255)
-                return *data++;
-            ++data;
-            if (data[0] != 255 || data[1] != 255) {
-                const T value = data[0] << 8 | data[1];
+            if (*data == 255) {
+                T value;
+                ++data;
+                if (data[0] == 255 && data[1] == 255) {
+                    data += 2;
+                    value = data[0] << 24 | data[1] << 16 | data[2] << 8 | data[3];
+                    data += 4;
+                    return value;
+                }
+                value = data[0] << 8 | data[1];
                 data += 2;
                 return value;
             }
-            data += 2;
-            const T value = data[0] << 24 | data[1] << 16 | data[2] << 8 | data[3];
-            data += 4;
-            return value;
+            return *data++;
         }
 
         const unsigned char *position;

@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: both functions have the retail size (256 bytes) but 10 of 64 words differ, first
-// at +0x5c. Retail tests the digit limit before the character and updates the count with
-// conditional instructions; this source gives a separate block for the update.
+// Not matching: 260 bytes, retail 256. The only difference is the loop that counts the digits: retail
+// updates the count with conditional instructions, this source jumps over a separate block.
 #include "../../src/game/hud/HudElement.h"
 
 extern "C" int sprintf(char *text, const char *format, ...);
@@ -14,11 +13,8 @@ void HudElement::drawNumber(int number, int x, int y, int spacing) const
     char text[8];
     sprintf(text, "%i", number);
     int count = 0;
-    while (true) {
-        if (text[count] == 0 || count >= 5)
-            break;
+    while (text[count] != 0 && count < 5)
         count++;
-    }
     for (int i = count - 1; i >= 0; i--) {
         const int digitFrame = text[i] + 4;
         x -= sprite->GetFrameWidth(digitFrame) + spacing;
@@ -33,11 +29,8 @@ void HudElement::drawBigNumber(int number, int x, int y, int spacing) const
     char text[8];
     sprintf(text, "%i", number);
     int count = 0;
-    while (true) {
-        if (text[count] == 0 || count >= 5)
-            break;
+    while (text[count] != 0 && count < 5)
         count++;
-    }
     for (int i = count - 1; i >= 0; i--) {
         const int digitFrame = text[i] + 17;
         x -= sprite->GetFrameWidth(digitFrame) + spacing;

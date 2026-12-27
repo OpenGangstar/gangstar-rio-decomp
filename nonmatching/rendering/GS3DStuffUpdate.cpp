@@ -1,9 +1,27 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8748).
+// Every call, constant and statement is in place. What is left:
+//  - +0x6b0, +0x808: the two operands of two loop compares are swapped.
+//  - +0x1190: the second string release block is not shared with the first one.
+//  - The far blocks from +0x121c on come in another order (block frequencies),
+//    which also moves four spill slots.
 // GS3DStuff::update, which advances the 3D world by one frame: managers, objects by kind, physics in fixed steps,
 // then streaming. The outline follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
 #define GAME_VECTOR_GROWTH
 #define GAME_INLINE_STRING_RELEASE
+
+#include <stddef.h>
+template <class T> class GameAllocator;
+namespace std {
+// LibraryContainers.h leaves out the loop for pointers. This function has it: the loop does nothing, but it changes the
+// order of the operands of the compare at +0x844.
+template <class T> inline void _Destroy(T **first, T **last, GameAllocator<T *> &allocator)
+{
+    for (; first != last; ++first)
+        allocator.destroy(first);
+}
+}
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" {

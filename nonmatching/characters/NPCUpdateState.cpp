@@ -1,0 +1,454 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
+// chase driving and cover.
+// Not matching: 7728 bytes against 7716, with the same stack frame. The calls and tests agree with retail, except
+// where noted. What is left:
+// - the order of the cold blocks: retail places the search for an attackable target before the test for a new
+//   follower, and keeps aiSetVehicle(0) after canBeEntered in line;
+// - retail merges the two writes of unknown_6b1, and expands isCop with shifts in the chase condition where this
+//   version uses a multiplication.
+// Tried: nested ifs and named conditions for every && and || test, other forms of the vehicle search, of the
+// follow branches, of the seat change and of the burst counters.
+// The names of the vehicleFlags bits are inferred.
+#define SINGLETONS_OUT_OF_LINE
+#include "../../src/game/characters/CharacterInternal.h"
+
+extern bool gCoverFromTarget;
+
+namespace GS3DStuff {
+bool checkVehicleProximity(Character *character, int door);
+}
+
+// Members of Vehicle that Character.h does not declare.
+class VehicleSeats : public Vehicle {
+public:
+    bool canBeEntered(Character *character);
+    bool hasAccessibleSeat() const;
+    int getAccessibleSeat() const;
+    bool isDoorClosing(int seat) const;
+
+    // Name inferred.
+    int getDoorSeat(int door) const { return door >= 0 && door < doorCount ? doors[door].seat : -1; }
+};
+
+// Members of WantedLevelManager that CharacterInternal.h does not declare.
+class WantedLevel : public WantedLevelManager {
+public:
+    bool isAffected(const LevelObject &object) const;
+    void incrementMayhemPoints(int offence);
+    // Name inferred.
+    int getLevel() const { return *reinterpret_cast<const int *>(&unknown_00[4]); }
+};
+
+
+class FollowedPlayer : public Player {
+public:
+    bool hasRoomForFollower(int type) const; // A member of Player.
+};
+
+// Body of FactionsManager::getInstance, which retail expanded in the first use only.
+inline FactionsManager *expandedFactionsManager()
+{
+    if (!FactionsManager::s_factionsManager) {
+        FactionsManager::s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54, 1) FactionsManager;
+        FactionsManager::s_factionsManager->init();
+    }
+    return FactionsManager::s_factionsManager;
+}
+
+class NPC : public Character {
+public:
+    virtual void updateState();
+
+private:
+    // Bits of vehicleFlags; the names are inferred.
+    enum {
+        WANTS_VEHICLE = 0x2,
+        HOSTILE = 0x10,
+        ENTERING = 0x20,
+        WAITING_FOR_BURST = 0x40,
+        HIJACKING = 0x100,
+        SHOOTING_FROM_AFAR = 0x200
+    };
+    static const unsigned long long STATE_100000 = 0x100000ULL;
+    static const unsigned long long STATE_GIVES_UP_SEAT = 0x800000000ULL; // Name inferred.
+
+    bool isInvolvedCop() const { return GameObjectManager::isCop(metatype) && static_cast<WantedLevel *>(WantedLevelManager::getInstance())->isAffected(*this); }
+    unsigned int burstInterval() const { return *reinterpret_cast<const unsigned int *>(unknown_a44); }
+    int maximumBurstCount() const { return *reinterpret_cast<const int *>(unknown_a24); }
+    // Tells the driver of the vehicle to leave the seat to this character.
+    void takeDriversSeat(Vehicle *stolen)
+    {
+        Character *driver = static_cast<Character *>(stolen->getDriver());
+        if (driver && driver != this && driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
+            driver->setState(STATE_GIVES_UP_SEAT, true);
+            static_cast<Character *>(stolen->getDriver())->unknown_6f4 = this;
+        }
+    }
+    void forgetVehicleDoor()
+    {
+        assignedVehicleDoor = -1;
+        setState(STATE_THROWN_OUT, false);
+    }
+};
+
+void NPC::updateState()
+{
+    Character::updateState();
+
+    const float playerDistance = (GetPosition() - Player::s_player->GetPosition()).getLengthSQ();
+    unknown_a70 = playerDistance <= 1000000.0f;
+    if (unknown_95c[0] && playerDistance <= maxGuardRadius * maxGuardRadius)
+        vehicleFlags |= HOSTILE;
+
+    if (followTarget) {
+        if (getProperty(7)) {
+            setProperty(159, 0);
+        } else if (getProperty(41)) {
+            if (getProperty(21)) {
+                if (hasState(STATE_IN_VEHICLE) && vehicleDoor == 0) {
+                    if (getProperty(25)) {
+                        setDriveRecklessly(false);
+                        setState(STATE_DRIVING, false);
+                    } else {
+                        setDriveRecklessly(true);
+                        setState(STATE_DRIVING, true);
+                        aiSetDestination(followTarget);
+                    }
+                } else if (lastVehicle) {
+                    aiSetVehicle(lastVehicle);
+                }
+            } else if (getProperty(38)) {
+                triggerExitVehicle(true, false);
+            } else if (getProperty(138)) {
+                setProperty(138, 0);
+                setProperty(142, 0);
+            }
+        } else if (!isInAVehicle()) {
+            if (getProperty(21)) {
+                Vehicle *followed = static_cast<Character *>(followTarget)->getVehicle();
+                if (followed->getFreeSeat(-1) != -1) {
+                    aiSetVehicle(followed);
+                    setProperty(155, 0);
+                    vehicleFlags &= ~ENTERING;
+                    triggerEnterVehicle(true, followed, true);
+                } else if (lastVehicle) {
+                    aiSetVehicle(lastVehicle);
+                    setProperty(155, 1);
+                    vehicleFlags &= ~ENTERING;
+                    triggerEnterVehicle(true, lastVehicle, true);
+                } else {
+                    vehicleFlags |= HIJACKING;
+                    vehicleFlags |= WANTS_VEHICLE;
+                }
+            } else if (getProperty(24) && !getProperty(25) && !getProperty(28)) {
+                setProperty(153, 0);
+            } else if (getProperty(23)) {
+                vehicleFlags &= ~ENTERING;
+                setProperty(153, 1);
+            } else if (getProperty(25) && (!getProperty(146) || !target)) {
+                vehicleFlags &= ~ENTERING;
+                aiSetVehicle(0);
+                setProperty(138, 0);
+                setProperty(142, 0);
+                setProperty(153, 0);
+            }
+        }
+    }
+
+    if (unknown_77e) {
+        unknown_780 = isUnderVehicle();
+        if (unknown_780)
+            applyDamage(0, 9, collidingVehicle, -1);
+    }
+
+    if (isAggressive()) {
+        if (unknown_62c > 2) {
+            setAttacked(unknown_628, true);
+            unknown_628 = 0;
+            unknown_62c = 0;
+        }
+        if (isAttacked) {
+            if (unknown_8f4)
+                vehicleFlags |= HOSTILE;
+            setAttacked(0, false);
+        } else if ((vehicleFlags & HOSTILE) && !target) {
+            unknown_6a8 = false;
+            if (unknown_9c8 == 0) {
+                unknown_9c8 = Application::getTime();
+            } else if (Application::getTime() >= unknown_9c8 + 15000u) {
+                unknown_9c8 = 0;
+                vehicleFlags &= ~HOSTILE;
+            }
+        }
+    } else if (isAttacked) {
+        isFleeing = true;
+        setAttacked(0, false);
+    }
+
+    if (GameObjectManager::isCop(metatype) && static_cast<WantedLevel *>(WantedLevelManager::getInstance())->isAffected(*this)) {
+        if (static_cast<WantedLevel *>(WantedLevelManager::getInstance())->getLevel() > 0) {
+            if (Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= guard.currentRadius * guard.currentRadius
+                && canSeeTarget(Player::s_player)) {
+                static_cast<WantedLevel *>(WantedLevelManager::getInstance())->unknown_6b = true;
+                vehicleFlags |= HOSTILE;
+            } else if (s_hasCopsTargetLastKnowPosition) {
+                vehicleFlags |= HOSTILE;
+            } else if ((vehicleFlags & HOSTILE) && Application::getTime() >= unknown_9c8 + 30000u) {
+                vehicleFlags &= ~HOSTILE;
+            }
+            if (vehicleFlags & HOSTILE) {
+                target = Player::s_player;
+                vehicleFlags |= HOSTILE;
+                unknown_9c8 = Application::getTime();
+                if (unknown_8f4
+                    && (unknown_774
+                        || (Player::s_player->isInAVehicle()
+                            && GameObjectManager::isJetpack(Player::s_player->getVehicle()->metatype))
+                        || (static_cast<WantedLevel *>(WantedLevelManager::getInstance())->getLevel() > 1 && !isInAVehicle())
+                        || (vehicle && (GameObjectManager::isBoat(vehicle->metatype) || vehicle->turretWeapon))))
+                    vehicleFlags |= SHOOTING_FROM_AFAR;
+                else
+                    vehicleFlags &= ~(SHOOTING_FROM_AFAR | ENTERING);
+            }
+        } else if (target == Player::s_player) {
+            target = 0;
+            vehicleFlags &= ~HOSTILE;
+        }
+    } else if ((vehicleFlags & HOSTILE) && hasGun()) {
+        vehicleFlags |= SHOOTING_FROM_AFAR;
+    }
+
+    if (expandedFactionsManager()->isFriendly(faction, Player::s_player->faction)) {
+        if (!isActor() && !hasState(STATE_FOLLOWING)
+            && Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= 1440000.0f
+            && static_cast<FollowedPlayer *>(Player::s_player)->hasRoomForFollower(level))
+            setFollowTarget(Player::s_player);
+    } else if (guard.radius > 0.0f && !ScriptManager::getInstance()->isInCinematic()) {
+        if (unknown_948 && hasGun() && !path && (vehicleFlags & HOSTILE)
+            && GetPosition().getDistanceFromSQ(getGuardZone()->GetPosition()) > guard.radius * guard.radius) {
+            setProperty(146, 0);
+            setProperty(153, 1);
+        } else if (Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= guard.radius * guard.radius
+            && canDetectTarget(Player::s_player) && canSeeTarget(Player::s_player)) {
+            target = Player::s_player;
+            setProperty(146, 1);
+            setProperty(145, 1);
+            if (GameObjectManager::isCop(metatype) && static_cast<WantedLevel *>(WantedLevelManager::getInstance())->isAffected(*this))
+                static_cast<WantedLevel *>(WantedLevelManager::getInstance())->incrementMayhemPoints(15);
+        }
+    }
+
+    if (vehicleFlags & HOSTILE) {
+        LevelObject *attackable = getAttackableTarget();
+        if (attackable) {
+            target = attackable;
+            if (attackable->info->flags & 2) {
+                const float range = guard.currentRadius * guard.currentRadius;
+                const float distance = attackable->GetPosition().getDistanceFromSQ(GetPosition());
+                unknown_6de = distance <= range && canSeeTarget(attackable);
+                if (unknown_8f7 && !isInAVehicle() && !hasState(STATE_ENTERING_VEHICLE) && !hasState(STATE_EXITING_VEHICLE)
+                    && !enterVehicleInstantly) {
+                    Character *enemy = static_cast<Character *>(attackable);
+                    if (distance >= range * 0.75f) {
+                        Vehicle *closest = lastVehicle;
+                        if (!closest && !GameObjectManager::isCop(metatype) && GS3DStuff::checkVehicleProximity(this, -2))
+                            closest = unknown_770;
+                        if (closest) {
+                            const int closestDistance = static_cast<int>(closest->GetPosition().getDistanceFromSQ(GetPosition()));
+                            if (distance >= closestDistance) {
+                            assignedVehicleDoor = -1;
+                            aiSetVehicle(closest);
+                            unknown_770 = 0;
+                            setState(STATE_DRIVING, true);
+                            vehicleFlags |= WANTS_VEHICLE;
+                            } else {
+                                forgetVehicleDoor();
+                                vehicleFlags &= ~WANTS_VEHICLE;
+                            }
+                        } else {
+                            forgetVehicleDoor();
+                            vehicleFlags &= ~WANTS_VEHICLE;
+                        }
+                    } else if (enemy->isInAVehicle()
+                        && !(enemy->getVehicle()->unknown_7d8
+                            && static_cast<VehicleSeats *>(enemy->getVehicle())
+                                   ->isDoorClosing(static_cast<VehicleSeats *>(enemy->getVehicle())->getDoorSeat(enemy->vehicleDoor)))
+                        && (distance <= 900000.0f || !(vehicleFlags & SHOOTING_FROM_AFAR))) {
+                        Vehicle *stolen = enemy->getVehicle();
+                        if (GameObjectManager::isJetpack(stolen->metatype)) {
+                            target = stolen;
+                            aiSetVehicle(stolen);
+                            setAssignedVehicleDoor(-2, stolen);
+                        } else {
+                            vehicleFlags |= HIJACKING;
+                            aiSetVehicle(stolen);
+                            setAssignedVehicleDoor(-2, stolen);
+                            if (hasAssignedVehicleDoor(stolen)) {
+                                setState(STATE_100000, true);
+                                Character *driver = static_cast<Character *>(stolen->getDriver());
+                                if (driver && driver != this && driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
+                                    driver->setState(STATE_GIVES_UP_SEAT, true);
+                                    static_cast<Character *>(stolen->getDriver())->unknown_6f4 = this;
+                                }
+                            } else {
+                                forgetVehicleDoor();
+                                vehicleFlags &= ~HIJACKING;
+                                vehicleFlags &= ~WANTS_VEHICLE;
+                            }
+                        }
+                    } else if (!followTarget) {
+                        forgetVehicleDoor();
+                        vehicleFlags &= ~HIJACKING;
+                        vehicleFlags &= ~WANTS_VEHICLE;
+                    }
+                }
+            } else {
+                unknown_6de = true;
+            }
+            if (unknown_6de || unknown_6a8) {
+                setTargetLastKnowPosition(attackable->GetPosition());
+                unknown_6b0 = true;
+            }
+        }
+    }
+
+    if (isInAVehicle()) {
+        if ((!isAggressive() && isAttacked) || getVehicle()->getHealth() <= 0 || getVehicle()->getProperty(168))
+            triggerExitVehicle(false, getVehicle()->getHealth() <= 0);
+        if (hasState(STATE_GIVES_UP_SEAT) && unknown_6f4) {
+            if (FactionsManager::getInstance()->isFriendly(faction, static_cast<Character *>(unknown_6f4)->faction)
+                && vehicleDoor == static_cast<Character *>(unknown_6f4)->vehicleDoor) {
+                if (static_cast<VehicleSeats *>(vehicle)->hasAccessibleSeat()) {
+                    vehicleDoor = static_cast<VehicleSeats *>(vehicle)->getAccessibleSeat();
+                    setInSeat();
+                } else {
+                    triggerExitVehicle(false, false);
+                    unknown_6f4 = 0;
+                    setState(STATE_GIVES_UP_SEAT, false);
+                }
+            }
+        }
+        if (hasState(STATE_IN_VEHICLE) && vehicleDoor == 0) {
+            if ((!isActor() || hasState(STATE_20000000)) && !(vehicleFlags & 0xc)) {
+                const bool hostile = isFleeing || ((vehicleFlags & HOSTILE) && target);
+                if (hostile) {
+                    if (!hasState(STATE_DRIVING))
+                        setState(STATE_DRIVING, true);
+                    if (!hasState(STATE_BOATING))
+                        setDriveRecklessly(true);
+                } else if (!isActor() && hasState(STATE_BOATING) && !followTarget) {
+                    setDriveRecklessly(false);
+                }
+            }
+        } else if (hasState(STATE_DRIVING) && !getVehicle()->getDriver()) {
+            getVehicle()->swapSeats(vehicleDoor, 0, false);
+        }
+    } else if ((vehicleFlags & (HIJACKING | WANTS_VEHICLE)) && !enterVehicleInstantly) {
+        if ((vehicleFlags & WANTS_VEHICLE) && aiVehicle
+            && !static_cast<VehicleSeats *>(aiVehicle)->canBeEntered(this))
+            aiSetVehicle(0);
+        Vehicle *entered = static_cast<Vehicle *>(aiVehicle);
+        if (!entered) {
+            if (GS3DStuff::checkVehicleProximity(this, -2)) {
+                assignedVehicleDoor = -1;
+                aiSetVehicle(unknown_770);
+                unknown_770 = 0;
+            }
+            entered = static_cast<Vehicle *>(aiVehicle);
+        }
+        if (entered) {
+            setAssignedVehicleDoor(-2, entered);
+            if (hasAssignedVehicleDoor(entered) && (vehicleFlags & HIJACKING)) {
+                Character *driver = static_cast<Character *>(entered->getDriver());
+                if (driver && driver != this && driver->hasState(STATE_IN_VEHICLE) && driver->hasState(STATE_DRIVING)) {
+                    driver->setState(STATE_GIVES_UP_SEAT, true);
+                    static_cast<Character *>(entered->getDriver())->unknown_6f4 = this;
+                }
+            }
+        }
+    }
+
+    if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING) && !(vehicleFlags & 0xc) && hasState(STATE_BOATING) && target
+        && unknown_8f4 && (isActor() || unknown_66d || GameObjectManager::isCop(metatype))) {
+        if (unknown_af5) {
+            if (getDrivingManeuver() != 9)
+                setDrivingManeuver(static_cast<eChaseDrivingAction>(9));
+        } else if (unknown_6de) {
+            if (getDrivingManeuver() == CHASE_NONE) {
+                if (!(getProperty(33) && getProperty(35)) && getProperty(93)) {
+                    const int chance = lrand48() % 100;
+                    if (chance < 20)
+                        setDrivingManeuver(CHASE_2);
+                    else if (chance < 40)
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
+                    else if (chance < 60)
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(6));
+                    else if (chance < 80)
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(5));
+                    else
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(4));
+                } else {
+                    if (GetRight().dotProduct(target->GetRight()) > 0.0f)
+                        setDrivingManeuver(static_cast<eChaseDrivingAction>(1));
+                    else
+                        setDrivingManeuver(CHASE_2);
+                }
+            } else if (getDrivingManeuver() == CHASE_3) {
+                if (!(getProperty(33) && getProperty(35)) && getProperty(93))
+                    setDrivingManeuver(static_cast<eChaseDrivingAction>(8));
+                else
+                    setDrivingManeuver(static_cast<eChaseDrivingAction>(9));
+            }
+        } else if (getDrivingManeuver() != CHASE_NONE) {
+            clearDrivingManeuver();
+            setDestination(getTargetLastKnowPosition(), 100, true, false, false);
+            setHasTargetLastKnowPosition(false);
+        } else {
+            setDestination(getTargetLastKnowPosition(), 100, true, false, false);
+            setHasTargetLastKnowPosition(false);
+        }
+    }
+
+    if (!unknown_554)
+        return;
+    if (!unknown_6de)
+        unknown_6b0 = false;
+    if (!gCoverFromTarget) {
+        unknown_6b1 = true;
+    } else if (target) {
+        Vector3 from = GetPosition();
+        Vector3 to = target->GetPosition();
+        from.Z += 50.0f;
+        to.Z += 50.0f;
+        b2Fixture *hit = 0;
+        TestRay(from, to - from, false, false, false, true, 0, 0, &hit, 0);
+        unknown_6b1 = hit && hit->body == coverFixture->body;
+    }
+
+    if (isCovered()) {
+        if (!getProperty(13)) {
+            if (unknown_6b4 != 0 && canMoveInCover(unknown_6b4 == 1))
+                coverFacingLeft = unknown_6b4 == 1;
+            else
+                unknown_6b4 = 0;
+            if ((vehicleFlags & HOSTILE) && Application::getTime() > unknown_9e0 + reloadingTimer2) {
+                if (vehicleFlags & WAITING_FOR_BURST) {
+                    burstCount = lrand48() % maximumBurstCount() + 1;
+                    unknown_a4c = burstInterval() - lrand48() % burstInterval();
+                    unknown_a50 = 0;
+                    unknown_a48 = Application::getTime() + unknown_a4c;
+                    vehicleFlags &= ~WAITING_FOR_BURST;
+                }
+            } else if (unknown_6b4 == 0) {
+                unknown_6b4 = lrand48() % 100 < 5 ? lrand48() % 2 + 1 : 0;
+            }
+        }
+    } else if (!unknown_a07 && Application::getTime() > lastShotTime + 300 && (getProperty(13) || burstCount == 0)
+        && !(vehicleFlags & WAITING_FOR_BURST)) {
+        unknown_a50 = burstInterval() - unknown_a4c;
+        unknown_a4c = 0;
+        unknown_a48 = currentTime() + unknown_a50;
+        vehicleFlags |= WAITING_FOR_BURST;
+    }
+}

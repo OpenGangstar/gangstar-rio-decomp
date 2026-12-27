@@ -242,7 +242,7 @@ void WeaponShop::_updateWeaponStock(Player *player)
                 for (WeaponStock::iterator ammunition = m_ammunitions.begin(); ammunition != m_ammunitions.end(); ++ammunition) {
                     if ((*ammunition)->ammoType == ammoType) {
                         item = *ammunition;
-                                               break;
+                        break;
                     }
                 }
                 for (WeaponStock::iterator other = m_stock.begin(); other != m_stock.end(); ++other) {

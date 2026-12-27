@@ -20,6 +20,7 @@
 //   VEHICLE_CALLS_NODE_RELEASE   intrusive_ptr_release
 //   VEHICLE_EXPANDS_POINTER_DESTROY always expands ~intrusive_ptr, so that only the releases inside
 //                                compete for the inlining limit
+//   VEHICLE_USES_LIBRARY_CONTAINERS takes std::vector and std::basic_string from core/LibraryContainers.h
 //   VEHICLE_USES_SOUND_VECTORS   declares std::vector members that would change the limits of Vehicle.cpp
 //   VEHICLE_TESTS_POINTERS       the conversion of intrusive_ptr to bool
 //   VEHICLE_CALLS_ROTATION       vector3d<float>::rotateXYBy
@@ -40,7 +41,9 @@ extern "C" float sqrtf(float);
 extern "C" long lrand48();
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
+#ifndef VEHICLE_USES_LIBRARY_CONTAINERS
 inline void *operator new(unsigned int, void *place) throw() { return place; }
+#endif
 
 #define VEHICLE_FILE "../../project_vs2008/../sources_spec/Game/Gangstar/Vehicle/Vehicle.cpp"
 #define VEHICLE_NEW(line) new (VEHICLE_FILE, line)
@@ -650,6 +653,9 @@ template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 
 int exchangeAndAdd(int *value, int amount);  // __gnu_cxx::__exchange_and_add, unnamed in retail
 
+#ifdef VEHICLE_USES_LIBRARY_CONTAINERS
+#include "../core/LibraryContainers.h"
+#else
 template <class T> class GameAllocator {
 public:
     static void release(void *pointer) { CustomFree(pointer, 0); }
@@ -687,6 +693,8 @@ private:
 };
 }
 
+#endif
+
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 
 void GlitchFree(void *pointer);
@@ -705,6 +713,7 @@ public:
 
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::E_MEMORY_HINT_0> > GlitchString;
 
+#ifndef VEHICLE_USES_LIBRARY_CONTAINERS
 namespace std {
 // Only what reads a vector.
 template <class T, class Allocator> class vector {
@@ -723,6 +732,7 @@ private:
     T *limit;
 };
 }
+#endif
 
 class CCarMorphingMesh {
 public:
@@ -1096,8 +1106,10 @@ class Weapon;
 class IMesh;
 
 namespace Structs {
+struct GameObjectBasic;
 struct Vehicle;
 struct VehicleSoundPack;
+struct NPCVehicleSoundPack;
 }
 
 struct CSInitParameters;
@@ -1372,6 +1384,8 @@ public:
 
 class GS3DStuff {
 public:
+    enum eColorType { COLOR_2 = 2, COLOR_3 };  // the names of the values are inferred
+    static void SetColor(ISceneNode *node, glitch::video::SColor color, eColorType type);
     static TrailMgr *GetTrailMgr();
     static void draw3DLineBuffered(const vector3df &start, const vector3df &end, glitch::video::SColor color);
     static void forceDespawn(LevelObject *object);
@@ -1553,6 +1567,8 @@ public:
     vox::EmitterHandle playSound(const char *name);  // unnamed in retail
     void playEmitter(vox::EmitterHandle handle, const vector3df &position);  // unnamed in retail
     static bool isSuspended();
+    static Structs::VehicleSoundPack *getVehicleSoundPack(int vehicle);
+    static Structs::NPCVehicleSoundPack *getNPCVehicleSoundPack(int vehicle);
     static void resetRadioListeningTime();
     void playRadio(int station);
     vox::EmitterHandle playEx(const char *name, const vector3df *position, bool loop, float volume, float fadeTime,
@@ -1759,6 +1775,8 @@ public:
     void setLod(unsigned char lod);
     void showHighlight(int unknown);
     bool hasNodePool() const;
+    void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    void setTypeFlag(int type);
     int getNodePoolID() const;
     void initSunOcclusion();
 
@@ -1782,14 +1800,14 @@ public:
     virtual void setSpawnType(int);
     virtual int getSpawnType();
     virtual int getReputationReward() const;
-    virtual float getHighlightOffset() const;
+    virtual int getHighlightOffset() const;
     virtual int GetMeshID() const;
     virtual int GetMatID() const;
     virtual int GetTriID() const;
     virtual int GetTriUID() const;
     virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
-    virtual vector3df GetRotation() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
     virtual vector3df GetRight() const;
     virtual vector3df GetFront() const;
     virtual void SetPosition(const vector3df &);
@@ -1850,7 +1868,10 @@ public:
     unsigned char unknown_0a4[56];
     ISceneNode *unknown_0dc;
     ISceneNode *secondaryNode;
-    unsigned char unknown_0e4[16];
+    int unknown_0e4;
+    unsigned char unknown_0e8[4];
+    float unknown_0ec;
+    float unknown_0f0;
     float maxSpeed;
     float baseMaxSpeed;
     unsigned char objectFlags;
@@ -2357,7 +2378,7 @@ public:
     virtual void OnDespawn();
     virtual void setSpawnType(int);
     virtual int getSpawnType();
-    virtual float getHighlightOffset() const;
+    virtual int getHighlightOffset() const;
     virtual void SetPosition(const vector3df &);
     virtual void SetRotation(const glitch::core::quaternion &);
     virtual b2Body *getBody() const;
@@ -2660,7 +2681,19 @@ public:
     float braking;
     unsigned int mass;
     float tireGrip;
-    unsigned char unknown_2f8[48];
+    float unknown_2f8;
+    float unknown_2fc;
+    float unknown_300;
+    float weight;  // name inferred
+    float unknown_308;
+    float unknown_30c;
+    float unknown_310;
+    float unknown_314;
+    int unknown_318;
+    float unknown_31c;
+    float unknown_320;
+    bool unknown_324;
+    unsigned char unknown_325[3];
     float bodyLength;  // names inferred
     float bodyWidth;
     float wheelieForce;  // name inferred
@@ -2695,7 +2728,8 @@ public:
     Vehicle *collisionVehicle;
     int pendingCollisions;
     int radioStation;
-    unsigned char unknown_3a8[8];
+    int unknown_3a8;
+    int unknown_3ac;
     GameString npcEngineSound;
     GameString npcSecondEngineSound;
     vox::EmitterHandle npcEngineHandle;
@@ -2704,16 +2738,28 @@ public:
     vox::EmitterHandle secondEngineHandle;
     int unknown_458;
     int unknown_45c;
-    unsigned char unknown_460[4];
+    bool unknown_460;
+    unsigned char unknown_461[3];
+#ifdef VEHICLE_USES_LIBRARY_CONTAINERS
+    GameString smallImpactSound;
+    GameString mediumImpactSound;
+    GameString hardImpactSound;
+#else
     const char *smallImpactSound;
     const char *mediumImpactSound;
     const char *hardImpactSound;
-    unsigned char unknown_470[20];
+#endif
+    float unknown_470;
+    float unknown_474;
+    float unknown_478;
+    float unknown_47c;
+    float unknown_480;
     unsigned int trailWidth;
     unsigned int unknown_488;
     unsigned int fireStartTime;
     unsigned int fireUpdateTime;
-    unsigned char unknown_494[8];
+    float unknown_494;
+    float unknown_498;
     std::vector<int, GameAllocator<int> > loadReferenceRpm;  // names from the sound settings
     std::vector<int, GameAllocator<int> > loadLowerRpm;
     std::vector<int, GameAllocator<int> > loadUpperRpm;
@@ -2725,7 +2771,8 @@ public:
     float gearProgress;
     int defaultRadioStation;
     bool unknown_4f4;
-    unsigned char unknown_4f5[3];
+    bool unknown_4f5;
+    unsigned char unknown_4f6[2];
     float unknown_4f8;
     bool usingNitro;
     unsigned char unknown_4fd[3];
@@ -2744,7 +2791,9 @@ public:
     vector3df crashDirection;
     unsigned char unknown_540[4];
     bool unknown_544;
-    unsigned char unknown_545[9];
+    unsigned char unknown_545[3];
+    int unknown_548;
+    unsigned char unknown_54c[2];
     bool stopWhenSlow;
     unsigned char unknown_54f[1];
     float engineForce;
@@ -2758,7 +2807,7 @@ public:
     unsigned char unknown_56e[2];
     int uniqueId;
     int explosionType;  // name inferred
-    float highlightOffset;
+    int highlightOffset;
     CarSounds *carSounds;
     CSUpdateParameters *soundParameters;
     unsigned int idleRpm;
@@ -2792,10 +2841,16 @@ public:
     int baseMaxHealth;  // name inferred
     int achievementId;
     int unknown_5ec;
-    unsigned char unknown_5f0[8];
+    int unknown_5f0;
+    unsigned char unknown_5f4[4];
     vox::EmitterHandle sirenHandle;
     vox::EmitterHandle turretHandle;
-    unsigned char unknown_648[100];
+    unsigned char unknown_648[80];
+    int unknown_698;
+    int unknown_69c;
+    int unknown_6a0;
+    int unknown_6a4;
+    int unknown_6a8;
     float unknown_6ac;
     boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator> explosionAnimator;
     glitch::scene::ITimelineController *explosionTimeline;
@@ -2808,11 +2863,15 @@ public:
     bool unknown_6c8;
     unsigned char unknown_6c9[7];
     bool immobilized;
-    unsigned char unknown_6d1[39];
+    unsigned char unknown_6d1[23];
+    float unknown_6e8;
+    unsigned char unknown_6ec[12];
     Structs::VehicleSoundPack *soundPack;
     float capAngle;  // name inferred
     bool unknown_700;
-    unsigned char unknown_701[11];
+    unsigned char unknown_701[3];
+    float unknown_704;
+    float unknown_708;
     bool unknown_70c;
     unsigned char unknown_70d[3];
     ISceneNode *lodNodes[32];  // indexed by LodNode
@@ -2841,7 +2900,8 @@ public:
     unsigned char unknown_7ec[2];
     bool logDamage;  // name inferred
     bool logDoorUsers;
-    unsigned char unknown_7f0[8];
+    unsigned char unknown_7f0[4];
+    float unknown_7f4;
     AttachedParticleSystem nitroParticles;
     bool nitroActive;
     unsigned char unknown_805[3];

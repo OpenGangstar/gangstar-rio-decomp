@@ -50,6 +50,11 @@ template<class T> inline const T &min(const T &first, const T &second)
 }
 
 template<class T> struct char_traits {
+    static void assign(T &destination, const T &source) { destination = source; }
+    static T *copy(T *destination, const T *source, size_t count)
+    {
+        return static_cast<T *>(__builtin_memcpy(destination, source, count));
+    }
     static int compare(const T *first, const T *second, size_t count) { return __builtin_memcmp(first, second, count); }
     static size_t length(const T *text) { return __builtin_strlen(text); }
 };
@@ -80,6 +85,15 @@ template<class C, class Traits, class Allocator> class basic_string {
         }
 #endif
         C *_M_clone(const Allocator &allocator, size_t extra = 0);
+        bool _M_is_shared() const { return this->_M_refcount > 0; }
+        void _M_set_sharable() { this->_M_refcount = 0; }
+        void _M_set_length_and_sharable(size_t length)
+        {
+            this->_M_set_sharable();
+            this->_M_length = length;
+            this->_M_refdata()[length] = C();
+        }
+        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator);
         C *_M_refcopy() throw()
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
@@ -116,7 +130,11 @@ public:
     basic_string &assign(const C *text);
     basic_string &assign(const basic_string &other);
 
+    basic_string &append(const basic_string &other);
+    void reserve(size_t capacity);
+
     size_t size() const { return _M_rep()->_M_length; }
+    size_t capacity() const { return _M_rep()->_M_capacity; }
     bool empty() const { return this->size() == 0; }
     const C *c_str() const { return _M_data(); }
     const C *data() const { return _M_data(); }
@@ -134,6 +152,14 @@ public:
     }
 
 private:
+    static C *_S_construct(const C *first, const C *last, const Allocator &allocator);
+    static void _M_copy(C *destination, const C *source, size_t count)
+    {
+        if (count == 1)
+            Traits::assign(*destination, *source);
+        else
+            memcpy(destination, source, count);
+    }
     static int _S_compare(size_t size, size_t otherSize)
     {
         const int difference = int(size - otherSize);
@@ -530,6 +556,7 @@ struct TimedValues {
 class LightZoneInfo {
 public:
     LightZoneInfo();
+    LightZoneInfo(const LightZoneInfo &other);
 
     bool serialize(GameString &file);
     void deserialize(GameString file);
@@ -539,7 +566,8 @@ public:
     int addTime(int hour);
     int removeTime(int index);
 
-private:
+    ~LightZoneInfo();
+
     int unknown_00;
     GameString name;
     bool unknown_08;

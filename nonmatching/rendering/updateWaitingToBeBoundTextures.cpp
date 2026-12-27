@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=69
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_SIZE_CALLED
-// Not matching: 1,780 bytes, retail 1,824. The calls and their order agree, but retail places the test of
+// Not matching: 1,776 bytes, retail 1,824. The calls and their order agree, but retail places the test of
 // unknown_36 after the loop, reloads the list for each size, and gives the stack slots other offsets.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
@@ -133,14 +133,17 @@ typedef std::vector<WaitingTexture, GameAllocator<WaitingTexture> > WaitingTextu
 extern template WaitingTexture *std::__uninitialized_move_a<WaitingTexture *, WaitingTexture, GameAllocator<WaitingTexture> >(
     WaitingTexture *, WaitingTexture *, WaitingTexture *, GameAllocator<WaitingTexture> &);
 
-// Retail calls this copy at 0x4a19c0; its name is inferred.
+// The size of the list below. The compiler specialised it for that list, so that it takes no argument.
+// Not named in retail (0x4a19c0); the name is inferred.
+size_t getWaitingTextureCount() __attribute__((pure, visibility("hidden")));
+
 namespace std {
 template <>
-size_t WaitingTextureList::size() const __attribute__((pure));
+inline size_t WaitingTextureList::size() const { return getWaitingTextureCount(); }
 }
 
 extern WaitingTextureList gTexturesToCheckIfBinded;
-extern glf::Mutex gTexturesToCheckMutex; // Not named in retail; at 0x101f99c.
+extern glf::Mutex gTexturesToCheckMutex __attribute__((visibility("hidden"))); // Not named in retail; at 0x101f99c.
 
 // Closes the source files of the textures that have been bound, and forgets those textures.
 void updateWaitingToBeBoundTextures()

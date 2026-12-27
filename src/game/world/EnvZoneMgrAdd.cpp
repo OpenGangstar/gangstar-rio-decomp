@@ -494,8 +494,6 @@ extern int gEnvZoneTransitionTime;
 extern float gEnvZoneNightStart;
 extern float gEnvZoneDayStart;
 
-// Not matching: 320 bytes instead of 316; GCC recomputes the insert position from the first
-// copy loop (one add), where retail keeps the original value.
 void EnvZoneMgr::Add(EnvZone *zone)
 {
     zones.push_back(zone);

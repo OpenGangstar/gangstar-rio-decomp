@@ -160,3 +160,104 @@ bool Character::hasGun() const
 {
     return !WeaponManager::getInstance()->getWeaponInList(lastUsedWeapon, *weaponInfos)->isMelee();
 }
+
+class AchievementManager {
+public:
+    static AchievementManager *getInstance()
+    {
+        static AchievementManager s_achievementManager;
+        return &s_achievementManager;
+    }
+    void recordDeath(Character &character);
+    void recordNumPplBurntStat();
+
+private:
+    unsigned char unknown_00[4]; // Uncertain size.
+};
+
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+    void recordKill();
+};
+
+void Character::die(bool animated, bool)
+{
+    if (getWeapon())
+        getWeapon()->stopShootSound(GetPosition(), this);
+    SoundManager::getInstance()->stop(emitter, 0.0f);
+    resetAnimationToMonitor();
+    if (unknown_554)
+        leaveCover(true);
+    unknown_6b0 = false;
+    if (!unknown_908)
+        removeSubAnimation(0);
+
+    if (isCurrentMainAnimation(109)) {
+        stateFlags |= STATE_DEAD;
+    } else if (mainAnimation.clip.action == 70 || mainAnimation.clip.action == 65 || mainAnimation.clip.action == 67) {
+        setAnimation(65, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DYING;
+    } else if (animated && !isCurrentMainAnimation(66) && !isCurrentMainAnimation(65) && !isCurrentMainAnimation(62)
+        && !isCurrentMainAnimation(63) && !isCurrentMainAnimation(67) && !isCurrentMainAnimation(25)
+        && !isCurrentMainAnimation(26) && !isCurrentMainAnimation(31) && !isCurrentMainAnimation(34)
+        && !isCurrentMainAnimation(37) && !isInAVehicle() && sceneNode.get()->isTrulyVisible() && !unknown_908
+        && !hasState(STATE_HIDDEN)) {
+        if (isInDeepWater())
+            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
+        else
+            setAnimation(64, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DYING;
+    } else {
+        removeCollisions(false);
+        if (isInDeepWater())
+            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
+        else
+            setAnimation(62, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DEAD;
+    }
+
+    if (isInAVehicle() && getVehicle()->unknown_4f4) {
+        playSFX(53);
+    } else {
+        if (unknown_778 == 8)
+            playSFX(25);
+        if (unknown_778 != 9)
+            playSFX(22);
+    }
+
+    if (!isPlayer() && attacker) {
+        LevelObject *source = attacker;
+        Character *killer = 0;
+        if (source->isHuman()) {
+            killer = static_cast<Character *>(source);
+        } else if (source->info->flags & 8) {
+            LevelObject *owner = static_cast<Character *>(source)->getAttacker();
+            if (owner && owner->isHuman())
+                killer = static_cast<Character *>(owner);
+        }
+        Player *player = Player::s_player;
+        if (killer == player) {
+            if (isOnFire)
+                AchievementManager::getInstance()->recordNumPplBurntStat();
+            AchievementManager::getInstance()->recordDeath(*this);
+            StoryManager::getInstance()->recordKill();
+            player->setLastKillTime();
+            if (killer->getWeapon()->getWeaponType() == 7 && player->getTotalTimedKillStreak(true) > 2)
+                player->resetBloodlustTimer();
+        }
+    } else if (isPlayer()) {
+        AchievementManager::getInstance()->recordDeath(*this);
+    }
+
+    if (vehicle && vehicle->getDriver() == this)
+        vehicle->clearDriver();
+    setAttacked(0, false);
+    unknown_97d = false;
+    stateFlags &= ~STATE_IDLE;
+    stopShooting();
+    GameObjectManager::sGom.SetInteraction(this, -1, -1, -1, -1, -1.0f);
+    aiSetVehicle(0);
+    if (objectFlags & 0x80000)
+        objectFlags |= 0x800;
+}

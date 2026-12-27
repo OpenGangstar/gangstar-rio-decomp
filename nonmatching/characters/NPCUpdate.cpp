@@ -124,7 +124,7 @@ private:
         coverMovingLeft = false;
         unknown_559 = false;
         coverCameraState = 4;
-        unknown_560 = -1;
+        coverEdge = -1;
         unknown_564 = 0.0f;
         coverFixture = 0;
         unknown_5b0 = false;

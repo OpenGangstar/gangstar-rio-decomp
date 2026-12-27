@@ -1,7 +1,8 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-vrp
 // Unfinished candidates adapted from gangstar-mv-decomp src/game/scripting/EventManager.cpp.
-// _attach: right size (760); GCC emits the return blocks of the inlined
-// _Rb_tree::_M_insert_unique_ in another order, 22 of 190 words from +0x110.
+// _attach: 4 of 190 words differ from +0x294. The inlined _Rb_tree::_M_insert_unique_ has two
+// blocks that call _M_insert_unique for the end hint and for the key after the hint; they stand in
+// the other order. Without -fno-tree-vrp more of its return blocks move (22 words).
 
 #include "../../src/game/scripting/EventManager.h"
 

@@ -35,50 +35,9 @@ void Character::drawWeapon()
         setAnimation(animation, 1.0f, 125, onAnimationEnd, false);
 }
 
-// Difference: 14 of 282 words differ, first at +0x2b8.
-void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
-{
-    if (GameObjectManager::isCritter(this) || !weapon || weapon->isVehicleMounted())
-        return;
-    const bool swapped = hasState(STATE_IN_VEHICLE) && vehicleDoor == 0 && !(GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5) && !GameObjectManager::isBoat(vehicle->metatype) && !GameObjectManager::isJetpack(vehicle->metatype);
-    glitch::scene::ISceneNode *second = 0;
-    glitch::scene::ISceneNode *main = 0;
-    if (weapon->getWeaponType() != 1) { main = weapon->model ? weapon->model : weapon->sceneNode.get();
-    if (weapon->isDouble()) second = weapon->secondModel ? weapon->secondModel : weapon->unknown_160;
-    }
-    if (swapped) {
-        attachWeaponToHand(otherHandNode, main);
-        attachWeaponToHand(handNode, second);
-    } else {
-        attachWeaponToHand(otherHandNode, second);
-        attachWeaponToHand(handNode, main);
-    }
-    AnimationManager::getInstance()->getCombatAnimList(*this, *weapon);
-    unknown_a54 = true;
-    weapon->unknown_a8 = 0.0f;
-    if (lower)
-        aimingTimer = 0;
-    if (!animate || isDead() || unknown_778 || isFallenDown || unknown_77d || unknown_77e || (unknown_8fa && busted) || unknown_af2)
-        return;
-    if (isCovered()) {
-        if (aimingTimer) {
-            const int animation = getAimAnimation();
-            if (AnimationManager::getInstance()->getAnimation(animations, animation) > 0)
-                setAnimationSet(1, animation, 1.0f, 125.0f);
-        } else {
-            moveCovered(0.0f, 0.0f);
-        }
-        return;
-    }
-    if (!unknown_554 && !(vehicle && hasState(STATE_IN_VEHICLE) && !isInTurret())) { if (hasState(0x80000000ULL) || hasState(0x100000000ULL) || hasState(0x200000000ULL)) return;     updateSubAnimation();
-    if (!hasState(0x80000ULL) && !hasState(0x200000ULL) && !hasState(0x100000ULL) && !hasState(0x400000ULL))
-        setMoveAnimation(0.0f, rotatesClockwise);
-    if (aimingTimer)
-        lowerWeapon(true);
- }
-}
-
 // Difference: 22 of 119 words differ, first at +0xc4.
+// Only the fallDown block differs in position; retail puts it at the end.
+// Tried: helpers for both conditions and nested forms.
 void Character::meleeFlinch(Character *source)
 {
     if (!isInAVehicle() && !isFallenDown) {
@@ -108,30 +67,9 @@ void Character::meleeFlinch(Character *source)
     }
 }
 
-// Difference: 57 of 117 words differ, first at +0x34.
-void Character::parkVehicle(const Vector3 &near, bool)
-{
-    Vehicle *car = Player::s_player->lastUsedVehicle;
-    if (!(car->driveFlags & 0x10000)) {
-    if (car->IsVisible()) {
-    if (!car->isActor() || (car->objectFlags & 0x800)) {
-        Vector3 position;
-        glitch::core::quaternion rotation;
-        SpawnMgr::Get()->Update(1);
-        if (!gSpawnMgr.GetValidPosition(position, rotation, near, SpawnType::UNKNOWN_2, car, (car->driveFlags & 0x10000) != 0, GameObjectManager::sGom.groups[car->metatype].kind == 4)) {
-            Player::s_player->setLastUsedVehicle(0);
-            GameObjectManager::sGom.disable(car, false);
-            return;
-        }
-            position.Z = car->physicAttributes->GetHeight(position, boxHeight(getBoundingBox()), 0, 0.0f);
-            car->SetRotation(rotation);
-            car->SetPosition(position);
-            car->objectFlags &= ~0x20000;
-            car->resetCollisions();
-    }}}
-}
-
 // Difference: size 348, retail 344.
+// Retail loads cornerOffset.Z with conditional instructions; here a block is
+// moved out of line. Tried: member tests, exchanged branches and five flags.
 void Character::roundCorner(const Vector3 &corner)
 {
     if (cornerOffset == Vector3(0.0f, 0.0f, 0.0f)) {
@@ -390,63 +328,6 @@ void Character::setProperty(int property, int value)
     }
 }
 
-// Difference: 40 of 177 words differ, first at +0x8.
-void Character::reloadWeapon()
-{
-    IsVisible();
-    if (isCurrentMainAnimation(144) || isCurrentSubAnimation(150) || isCurrentSubAnimation(169) || isInDeepWater())
-        return;
-    if (isInAVehicle() && getWeapon()) {
-        const unsigned int timer = reloadingTimer;
-        if (timer == 0) {
-            setReloadingTimer();
-        } else if (Application::getTime() + getWeapon()->reloadDelay < timer) {
-            reloadingTimer = 0;
-            getWeapon()->reload(weaponInfos);
-            return;
-        }
-    }
-    if (isCovered() && !isBehindCover() && !mainAnimation.clip.unknown_02 && !(getWeapon()->hasSpecialHUD() && isCurrentPlayer()))
-        return;
-    if (!isCovered() && !subAnimation.clip.unknown_02)
-        return;
-    if (isInSnipingHUD()) {
-        unknown_a08 = true;
-        unknown_9f4 = GetPosition() + CameraManager::getInstance()->camera->getDirection();
-        Application::s_application->controls->exitSniping(true, false);
-    } else if (AnimationManager::getInstance()->getAnimation(animations, 144) > 0) {
-        unknown_555 = true;
-        setAnimation(144, reloadSpeed, 0, onAnimationEnd, false);
-        getWeapon()->playReloadSound(this);
-    }
-}
-
-// Difference: size 832, retail 948.
-// With -fno-early-inlining: size 924, retail 948.
-void Character::finalizeDeath()
-{
-    stateFlags &= ~0x1000ULL;
-    stateFlags |= 0x2000ULL;
-    if (b_isBloodOn)
-        triggerBloodPuddle();
-    glitch::video::MaterialPointer material = sceneNode.get()->getMaterial(0);
-    if (material.get()) {
-        if (!strstr(material.get()->getName(), "char_"))
-            material = sceneNode.get()->getMaterial(1).get();
-        if (material.get() && !isCurrentPlayer()) {
-            const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
-            if (technique != 255)
-                material->technique = technique;
-        }
-    }
-    if (GameObjectManager::isCop(metatype) && !info->isVehicle) {
-        objectFlags &= ~32;
-        MiniMap *map = CHudManager::getInstance()->miniMap;
-        if (map)
-            map->deregisterForMapTracking(this);
-    }
-}
-
 // Difference: size 1256, retail 1284.
 void Character::loadParticles()
 {
@@ -525,6 +406,8 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 }
 
 // Difference: 13 of 115 words differ, first at +0xec.
+// With -fno-tree-ter only the operand order of seven multiplications differs
+// (direction.Z must be the second factor).
 // With -fno-early-inlining: 83 of 115 words differ, first at +0x2c.
 float Character::updateCatchUp(float amount)
 {
@@ -954,6 +837,9 @@ void Character::animationPlayerAdd(int animation)
 }
 
 // Difference: size 316, retail 320.
+// With -fno-early-inlining the size is equal and only the block that selects
+// animation 149 differs in position; retail puts it at the end. Tried: a switch,
+// joined conditions and helpers that return the animation.
 // With -fno-early-inlining: 27 of 80 words differ, first at +0x4c.
 void Character::updateSubAnimation()
 {
@@ -981,6 +867,8 @@ void Character::updateSubAnimation()
 }
 
 // Difference: size 200, retail 196.
+// The block for a door without a close index is duplicated here. Tried: other
+// forms of the getters, a named node and two flags.
 void Character::endPushOutOfVehicle(Vehicle *, int)
 {
     if (!vehicle)
@@ -1018,6 +906,9 @@ void Character::setRandomDestination()
 }
 
 // Difference: size 976, retail 980.
+// Alone in a file only the order of the two sceneNode assertions and three
+// registers differ. Tried: helpers for each condition, and the preamble of every
+// other Character file.
 void Character::startThrownOutVehicle(Vehicle *car)
 {
     setVehicle(car);
@@ -1118,6 +1009,8 @@ Weapon *weapon = character->getWeapon(); if (weapon && weapon->metatype == 80) {
 }
 
 // Difference: 37 of 86 words differ, first at +0x44.
+// With SINGLETONS_OUT_OF_LINE defined the size is equal and only the grenade
+// block differs in position. Tried: five helpers for the grenade test.
 void Character::reloadWeaponImmediately()
 {
     if (!getWeapon()->hasAmmo(weaponInfos))
@@ -1225,6 +1118,9 @@ void Character::setDestinationFromAIDestination()
 }
 
 // Difference: size 192, retail 196.
+// With -fno-early-inlining only the zero for definitelyIdentity (loaded before
+// memset) and one unused copy of the matrix address differ. Tried: operator[],
+// the identity constructor, both orders and helpers.
 void Character::reparentNodeAndInheritOrientation(glitch::scene::ISceneNode *parent)
 {
     glitch::scene::ISceneNode *node = getSceneNode();
@@ -1238,23 +1134,6 @@ void Character::reparentNodeAndInheritOrientation(glitch::scene::ISceneNode *par
     node->setRelativeTransformation(matrix);
     node->updateAbsolutePosition(false);
     }
-}
-
-// Difference: size 364, retail 360.
-void Character::Stop()
-{
-    LevelObject::Stop();
-    stateFlags >>= 8;
-    stateFlags <<= 8;
-    stateFlags &= ~STATE_IDLE;
-    if (!isDead() && !isInAVehicle() && !hasState(STATE_ENTERING_VEHICLE) && !hasState(STATE_EXITING_VEHICLE)
-        && !hasState(STATE_THROWN_OUT) && !isCurrentMainAnimation(109)) {
-        stopSprinting();
-        move(0.0f, 0.0f);
-        return;
-    }
-    if (getVehicle())
-        getVehicle()->Stop();
 }
 
 // Difference: size 1132, retail 564.
@@ -1353,14 +1232,6 @@ unknown_520 = true;
     }
 }
 
-// Difference: size 316, retail 296.
-void Character::goToIdle()
-{
-    if (!isInAVehicle() && !hasState(STATE_ENTERING_VEHICLE) && !hasState(STATE_EXITING_VEHICLE)
-        && !hasState(STATE_THROWN_OUT) && !isCurrentMainAnimation(79))
-        setAnimation(79, 1.0f, 125, onAnimationEnd, false);
-}
-
 // Difference: 9 of 189 words differ, first at +0x60.
 void Character::onBumped(Character *other, Vector3 direction)
 {
@@ -1452,6 +1323,8 @@ unsigned char Character::onSetLod(unsigned char newLod)
 }
 
 // Difference: 27 of 86 words differ, first at +0x20.
+// Only the common tail is placed differently: retail puts it after the turret
+// block. Tried: exchanged and nested branches, helpers and conditional values.
 void Character::setInSeat()
 {
     const int door = vehicleDoor;
@@ -3016,110 +2889,160 @@ void Character::clean()
     }
 }
 
-// Difference (die): size and every instruction agree, but the block that creates
-// the SoundManager (13 words) comes before the out-of-line playSFX(25) call in
-// retail and after the setAnimation(62) block here. GCC orders these blocks by
-// frequency: it estimates 672 for the creation and 973 for playSFX(25), so retail
-// must have estimated the creation as likelier. Tried: six forms of getInstance(),
-// the forms of the conditions around it, inlining options. __builtin_expect was
-// not tried.
-class StoryManager {
-public:
-    static StoryManager *getInstance();
-    void recordKill();
-};
-
-// The character behind an attack: a character itself or the owner of a
-// projectile. Name inferred.
-inline Character *killerBehind(LevelObject *object)
+// Difference (finalizeDeath): with -fno-tree-dominator-opts 940 bytes against 948;
+// the only difference is that retail repeats the load after the release of the
+// temporary material (two instructions) and moves the deletion out of line. The
+// helper matters: with strstr() tested in the function GCC takes the branch as
+// too unlikely to inline the releases.
+inline bool contains(const char *text, const char *part)
 {
-    if (object->isHuman())
-        return static_cast<Character *>(object);
-    if (object->info->flags & 8) {
-        LevelObject *owner = static_cast<Character *>(object)->getAttacker();
-        if (owner && owner->isHuman())
-            return static_cast<Character *>(owner);
-    }
-    return 0;
+    if (strstr(text, part))
+        return true;
+    return false;
 }
 
-void Character::die(bool animated, bool)
+void Character::finalizeDeath()
 {
-    if (getWeapon())
-        getWeapon()->stopShootSound(GetPosition(), this);
-    SoundManager::getInstance()->stop(emitter, 0.0f);
-    resetAnimationToMonitor();
-    if (unknown_554)
-        leaveCover(true);
-    unknown_6b0 = false;
-    if (!unknown_908)
-        removeSubAnimation(0);
-
-    if (isCurrentMainAnimation(109)) {
-        stateFlags |= STATE_DEAD;
-    } else if (mainAnimation.clip.action == 70 || mainAnimation.clip.action == 65 || mainAnimation.clip.action == 67) {
-        setAnimation(65, 1.0f, 125, onAnimationEnd, false);
-        stateFlags |= STATE_DYING;
-    } else if (animated && !isCurrentMainAnimation(66) && !isCurrentMainAnimation(65) && !isCurrentMainAnimation(62)
-        && !isCurrentMainAnimation(63) && !isCurrentMainAnimation(67) && !isCurrentMainAnimation(25)
-        && !isCurrentMainAnimation(26) && !isCurrentMainAnimation(31) && !isCurrentMainAnimation(34)
-        && !isCurrentMainAnimation(37) && !isInAVehicle() && sceneNode.get()->isTrulyVisible() && !unknown_908
-        && !hasState(STATE_HIDDEN)) {
-        if (isInDeepWater())
-            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
-        else
-            setAnimation(64, 1.0f, 125, onAnimationEnd, false);
-        stateFlags |= STATE_DYING;
-    } else {
-        removeCollisions(false);
-        if (isInDeepWater())
-            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
-        else
-            setAnimation(62, 1.0f, 125, onAnimationEnd, false);
-        stateFlags |= STATE_DEAD;
-    }
-
-    if (isInAVehicle() && getVehicle()->unknown_4f4) {
-        playSFX(53);
-    } else {
-        if (unknown_778 == 8)
-            playSFX(25);
-        if (unknown_778 != 9)
-            playSFX(22);
-    }
-
-    if (!isPlayer() && attacker) {
-        LevelObject *source = attacker;
-        Character *killer = 0;
-        if (source->isHuman()) {
-            killer = static_cast<Character *>(source);
-        } else if (source->info->flags & 8) {
-            LevelObject *owner = static_cast<Character *>(source)->getAttacker();
-            if (owner && owner->isHuman())
-                killer = static_cast<Character *>(owner);
+    stateFlags &= ~0x1000ULL;
+    stateFlags |= 0x2000ULL;
+    if (b_isBloodOn)
+        triggerBloodPuddle();
+    glitch::video::MaterialPointer material = sceneNode.get()->getMaterial(0);
+    glitch::video::CMaterial *current = material.get();
+    if (current) {
+        if (!contains(current->getName(), "char_")) {
+            material = sceneNode.get()->getMaterial(1).get();
+            current = material.get();
         }
-        Player *player = Player::s_player;
-        if (killer == player) {
-            if (isOnFire)
-                AchievementManager::getInstance()->recordNumPplBurntStat();
-            AchievementManager::getInstance()->recordDeath(*this);
-            StoryManager::getInstance()->recordKill();
-            player->setLastKillTime();
-            if (killer->getWeapon()->getWeaponType() == 7 && player->getTotalTimedKillStreak(true) > 2)
-                player->resetBloodlustTimer();
+        if (current && !isCurrentPlayer()) {
+            const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
+            if (technique != 255)
+                material->technique = technique;
         }
-    } else if (isPlayer()) {
-        AchievementManager::getInstance()->recordDeath(*this);
     }
+    if (GameObjectManager::isCop(metatype) && !info->isVehicle) {
+        objectFlags &= ~32;
+        MiniMap *map = CHudManager::getInstance()->miniMap;
+        if (map)
+            map->deregisterForMapTracking(this);
+    }
+}
 
-    if (vehicle && vehicle->getDriver() == this)
-        vehicle->clearDriver();
-    setAttacked(0, false);
-    unknown_97d = false;
+// Difference (equipWeapon): with --param large-unit-insns=0 --param
+// inline-unit-growth=0 the size is equal and only the order of two of the blocks
+// that hold the second half of a 64-bit state test differs: retail puts the block of
+// state 0x80000 last. Tried: helpers for each subset of the four states, nested
+// tests, and the preamble of every other Character file.
+// Names inferred.
+inline bool isChangingVehicleState(const Character *character)
+{
+    if (character->hasState(0x80000000ULL) || character->hasState(0x100000000ULL) || character->hasState(0x200000000ULL))
+        return true;
+    return false;
+}
+
+inline bool isInFirstMoveState(const Character *character)
+{
+    if (character->hasState(0x80000ULL))
+        return true;
+    return false;
+}
+
+void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
+{
+    if (GameObjectManager::isCritter(this) || !weapon || weapon->isVehicleMounted())
+        return;
+    const bool swapped = hasState(STATE_IN_VEHICLE) && vehicleDoor == 0 && !(GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5) && !GameObjectManager::isBoat(vehicle->metatype) && !GameObjectManager::isJetpack(vehicle->metatype);
+    glitch::scene::ISceneNode *second = 0;
+    glitch::scene::ISceneNode *main = 0;
+    if (weapon->getWeaponType() != 1) { main = weapon->model ? weapon->model : weapon->sceneNode.get();
+    if (weapon->isDouble()) second = weapon->secondModel ? weapon->secondModel : weapon->unknown_160;
+    }
+    if (swapped) {
+        attachWeaponToHand(otherHandNode, main);
+        attachWeaponToHand(handNode, second);
+    } else {
+        attachWeaponToHand(otherHandNode, second);
+        attachWeaponToHand(handNode, main);
+    }
+    AnimationManager::getInstance()->getCombatAnimList(*this, *weapon);
+    unknown_a54 = true;
+    weapon->unknown_a8 = 0.0f;
+    if (lower)
+        aimingTimer = 0;
+    if (!animate || isDead() || unknown_778 || isFallenDown || unknown_77d || unknown_77e || (unknown_8fa && busted) || unknown_af2)
+        return;
+    if (isCovered()) {
+        if (aimingTimer) {
+            const int animation = getAimAnimation();
+            if (AnimationManager::getInstance()->getAnimation(animations, animation) > 0)
+                setAnimationSet(1, animation, 1.0f, 125.0f);
+        } else {
+            moveCovered(0.0f, 0.0f);
+        }
+        return;
+    }
+    if (!unknown_554 && !(vehicle && hasState(STATE_IN_VEHICLE) && !isInTurret())) { if (isChangingVehicleState(this)) return;     updateSubAnimation();
+    if (!isInFirstMoveState(this) && !hasState(0x200000ULL) && !hasState(0x100000ULL) && !hasState(0x400000ULL))
+        setMoveAnimation(0.0f, rotatesClockwise);
+    if (aimingTimer)
+        lowerWeapon(true);
+ }
+}
+
+// Difference (Stop): size equal; two blocks out of line are exchanged (the reload
+// of the state without a vehicle must come before the test of
+// STATE_EXITING_VEHICLE). The helper with two return statements is needed; the
+// test written in the function gives four bytes more. Tried: nine forms of the
+// helper, five flags and the preamble of every other Character file.
+// Name inferred.
+inline bool isBusyWithVehicle(const Character *character)
+{
+    if (character->isInAVehicle() || character->hasState(Character::STATE_ENTERING_VEHICLE) || character->hasState(Character::STATE_EXITING_VEHICLE) || character->hasState(Character::STATE_THROWN_OUT))
+        return true;
+    return false;
+}
+
+void Character::Stop()
+{
+    LevelObject::Stop();
+    stateFlags >>= 8;
+    stateFlags <<= 8;
     stateFlags &= ~STATE_IDLE;
-    stopShooting();
-    GameObjectManager::sGom.SetInteraction(this, -1, -1, -1, -1, -1.0f);
-    aiSetVehicle(0);
-    if (objectFlags & 0x80000)
-        objectFlags |= 0x800;
+    if (!isDead() && !isBusyWithVehicle(this) && !isCurrentMainAnimation(109)) {
+        stopSprinting();
+        move(0.0f, 0.0f);
+        return;
+    }
+    if (getVehicle())
+        getVehicle()->Stop();
+}
+
+// Difference (goToIdle): size equal; GCC threads the test of STATE_ENTERING_VEHICLE
+// in retail and the test of STATE_THROWN_OUT here. Tried: ten forms of the helpers
+// and -fno-early-inlining, -fno-tree-vrp and -fno-tree-dominator-opts.
+// Names inferred.
+inline bool hasStateOf(const Character *character, unsigned long long state)
+{
+    return (character->stateFlags & state) == state;
+}
+
+inline bool isInVehicleOf(const Character *character)
+{
+    if (character->vehicle && hasStateOf(character, Character::STATE_IN_VEHICLE))
+        return true;
+    return false;
+}
+
+inline bool isUsingVehicle(const Character *character)
+{
+    if (isInVehicleOf(character) || hasStateOf(character, Character::STATE_ENTERING_VEHICLE) || hasStateOf(character, Character::STATE_EXITING_VEHICLE) || hasStateOf(character, Character::STATE_THROWN_OUT))
+        return true;
+    return false;
+}
+
+void Character::goToIdle()
+{
+    if (!isUsingVehicle(this) && !isCurrentMainAnimation(79))
+        setAnimation(79, 1.0f, 125, onAnimationEnd, false);
 }

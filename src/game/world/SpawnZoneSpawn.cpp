@@ -708,10 +708,18 @@ private:
     bool unknown_e4;
 };
 
-// NONMATCHING: 464 bytes, retail 476. Retail keeps the address of the variants for the test at the end of the loop.
-// With -fno-early-inlining and a shuffle that compares plain pointers, everything up to the loop matches (504 bytes);
-// then only the order of the blocks in the loop differs. "object = 0; for (...) { ...; if (object) break; }
-// if (object) PostLoad(...)" comes closest there (480 bytes with --param max-grow-copy-bb-insns=2).
+// Whether a variant still has to be unlocked. The name is inferred.
+template <class Info> inline bool isLocked(const Info &info)
+{
+    return !info.locks.empty() && info.locks[0] >= 0;
+}
+
+// These explicit instances keep an offline copy, so GCC expands the calls late. That decides the order of the constants
+// and of the instructions in the loop.
+template bool isLocked<MetatypeInfo>(const MetatypeInfo &);
+template size_t std::vector<int>::size() const;
+template void std::random_shuffle(std::vector<int>::iterator, std::vector<int>::iterator);
+
 // Spawns a police officer, or a random free variant of the metatype of the zone.
 int SpawnZone::Spawn(const SpawnPointInfo &info, const vector3df &position, int unknown_1, int unknown_2, bool cop)
 {
@@ -723,19 +731,20 @@ int SpawnZone::Spawn(const SpawnPointInfo &info, const vector3df &position, int 
         std::vector<int> &variants = gSpawnMgr.metatypes[type].variants;
         std::random_shuffle(variants.begin(), variants.end());
         Player::s_player->unknownSlot140();
+        object = 0;
         for (int i = 0; i < variants.size(); ++i) {
             const int variant = gSpawnMgr.metatypes[type].variants[i];
             if (variant == -1)
                 continue;
             const MetatypeInfo &metatypeInfo = GameObjectManager::sGom.metatypes[variant];
-            if (!metatypeInfo.locks.empty() && metatypeInfo.locks[0] >= 0)
+            if (isLocked(metatypeInfo))
                 continue;
             object = getSpawnObject(static_cast<Metatype::Enum>(variant));
-            if (object) {
-                PostLoad(object, info, position, unknown_1, unknown_2, 0);
+            if (object)
                 break;
-            }
         }
+        if (object)
+            PostLoad(object, info, position, unknown_1, unknown_2, 0);
     } else {
         object = SpawnCop(info, WantedLevelManager::getInstance()->level);
         if (object)

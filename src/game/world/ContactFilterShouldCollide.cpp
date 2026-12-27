@@ -1,7 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished ContactFilter function; the destructors are in src/game/world.
-// ShouldCollide: 540 bytes against 548. The registers of the two owners and the place of the
-//   tests on the carried object differ; the tests themselves agree with retail.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dce
+// ContactFilter::ShouldCollide; the destructors are in ContactFilter.cpp. Without -fno-tree-dce only the operand order
+// of the last subtraction differs from retail.
 //
 // The class shape and the filter tests follow gangstar-mv-decomp src/game/world/PhysicAttributes.cpp;
 // the rest of ShouldCollide differs in Rio. Members named unknown have no known meaning, and the
@@ -100,11 +99,16 @@ private:
 class CarriedObject : public LevelObject {
 public:
     bool isUnknown156() const { return unknown156 != 0; }
-    bool hasUnknown2012() const { return unknown2000 > 0 && *unknown2012 != 0; }
+    bool hasUnknown2012() const
+    {
+        if (unknown2000 <= 0)
+            return false;
+        return *unknown2012 != 0;
+    }
 
 private:
     unsigned char unknown80[76];
-    int unknown156;
+    const void* unknown156;  // a pointer: GCC expects it to be set
     unsigned char unknown160[1840];
     int unknown2000;
     unsigned char unknown2004[8];
@@ -131,9 +135,43 @@ struct PhysicsBodyData {
 
 class ContactFilter : public b2ContactFilter {
 public:
-    virtual ~ContactFilter() {}
+    virtual ~ContactFilter();
     virtual bool ShouldCollide(b2Fixture* first, b2Fixture* second);
 };
+
+// The name is inferred. The attribute keeps a copy of the function, so that GCC inlines it into ShouldCollide late; that
+// gives the retail registers and the second "return true" at the end.
+__attribute__((used)) inline bool shouldObjectsCollide(const PhysicsBodyData* info1, const PhysicsBodyData* info2)
+{
+    if (info1->owner && info2->owner) {
+        CarrierObject* carrier = 0;
+        CarriedObject* carried = 0;
+        if (info1->owner->isCarrier() && info2->owner->canBeCarried()) {
+            carried = static_cast<CarriedObject*>(info2->owner);
+            carrier = static_cast<CarrierObject*>(info1->owner);
+        } else if (info2->owner->isCarrier() && info1->owner->canBeCarried()) {
+            carried = static_cast<CarriedObject*>(info1->owner);
+            carrier = static_cast<CarrierObject*>(info2->owner);
+        }
+        if (carrier) {
+            if (carried == carrier->getCarriedObject() && carrier->hasState(2ULL << 32))
+                return false;
+            if (carried->isUnknown156() && !carried->hasUnknown2012() && carrier->isUnknown2735())
+                return false;
+        }
+        if (info1->owner->getType() == LevelObject::TYPE_OWNED) {
+            const LevelObject* owner = static_cast<const OwnedObject*>(info1->owner)->getOwner();
+            if (owner && owner == info2->owner)
+                return false;
+        }
+        if (info2->owner->getType() == LevelObject::TYPE_OWNED) {
+            const LevelObject* owner = static_cast<const OwnedObject*>(info2->owner)->getOwner();
+            if (owner && owner == info1->owner)
+                return false;
+        }
+    }
+    return true;
+}
 
 bool ContactFilter::ShouldCollide(b2Fixture* first, b2Fixture* second)
 {
@@ -149,39 +187,10 @@ bool ContactFilter::ShouldCollide(b2Fixture* first, b2Fixture* second)
         return false;
 
     const PhysicsBodyData* info1 = static_cast<const PhysicsBodyData*>(first->GetBody()->GetUserData());
-    if (info1) {
+    if (!info1)
+        return true;
     const PhysicsBodyData* info2 = static_cast<const PhysicsBodyData*>(second->GetBody()->GetUserData());
-    if (info2) {
-    if (info1->owner && info2->owner) {
-        CarrierObject* carrier = 0;
-        CarriedObject* carried = 0;
-        if (info1->owner->isCarrier() && info2->owner->canBeCarried()) {
-            carrier = static_cast<CarrierObject*>(info1->owner);
-            carried = static_cast<CarriedObject*>(info2->owner);
-        } else if (info2->owner->isCarrier() && info1->owner->canBeCarried()) {
-            carrier = static_cast<CarrierObject*>(info2->owner);
-            carried = static_cast<CarriedObject*>(info1->owner);
-        }
-        if (carrier && carried) {
-            if (carried == carrier->getCarriedObject() && carrier->hasState(2ULL << 32))
-                return false;
-            if (carried->isUnknown156() && !carried->hasUnknown2012() && carrier->isUnknown2735())
-                return false;
-        }
-
-        if (info1->owner->getType() == LevelObject::TYPE_OWNED) {
-            const LevelObject* owner = static_cast<const OwnedObject*>(info1->owner)->getOwner();
-            if (owner && owner == info2->owner)
-                return false;
-        }
-        if (info2->owner->getType() == LevelObject::TYPE_OWNED) {
-            const LevelObject* owner = static_cast<const OwnedObject*>(info2->owner)->getOwner();
-            if (owner)
-                return owner != info1->owner;
-        }
-    }
-    return true;
-    }
-    }
-    return true;
+    if (!info2)
+        return true;
+    return shouldObjectsCollide(info1, info2);
 }

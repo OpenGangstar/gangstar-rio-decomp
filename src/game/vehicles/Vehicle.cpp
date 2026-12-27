@@ -749,7 +749,7 @@ void Vehicle::addHealth(int amount, bool raiseMaximum)
     }
 }
 
-float Vehicle::getHighlightOffset() const { return highlightOffset; }
+int Vehicle::getHighlightOffset() const { return highlightOffset; }
 void Vehicle::RegisterCarSoundsCallbacks() {}
 void Vehicle::UnRegisterCarSoundsCallbacks() {}
 void Vehicle::setHasBeenStolen() { stolen = true; }
