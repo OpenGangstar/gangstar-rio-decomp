@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1210
 //
 // Does not match yet: the size is right (2,192 bytes) and 489 of 538 instructions agree. Retail places the block that
-// checks whether the prefix copy is shared before the one that strips '\\r', and the block that grows the vector before
+// checks whether the prefix copy is shared before the one that strips '\r', and the block that grows the vector before
 // the copies of leaked strings, so two branch probabilities still differ; some stack slots of allocators differ too.
 // Tried: both early-inlining modes, seven sets of explicit instances, inline and plain reserve().
 //

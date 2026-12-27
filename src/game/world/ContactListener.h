@@ -128,7 +128,7 @@ struct ObjectType {
     int type;
     unsigned char unknown_14[4];
     unsigned long long flags;
-    bool isVehicle;
+    unsigned char isVehicle; // Loaded once and reused as a byte in ProcessBeginContact.
 };
 
 class b2Body;
@@ -220,6 +220,7 @@ public:
     struct ObjectPhysics *physics;
     unsigned char unknown_030[28];
     const ObjectType *type;
+    int getMetatype() const { return metatype; }
     int metatype;
 };
 

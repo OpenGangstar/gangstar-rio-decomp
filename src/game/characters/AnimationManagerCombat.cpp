@@ -1,6 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing
-// NOT MATCHING AnimationManager::getCombatAnimList: 6 of 61 words differ; r6 and r7 (this and the
-// animation set) are swapped. The switch with one case gives retail's block order.
+// AnimationManager::getCombatAnimList: chooses the combat animations for the weapon that a character holds.
 // Adapted from gangstar-mv-decomp src/game/characters/AnimationManager.cpp.
 void *CustomAlloc(unsigned int size, const char *file, int line, int flags);
 
@@ -216,7 +215,7 @@ public:
     AnimationManager();
     ~AnimationManager();
 
-    __attribute__((used)) static AnimationManager *getInstance()
+    static AnimationManager *getInstance()
     {
         if (!s_animMgr) {
             s_animMgr = new ("../../sources/Game\\Gangstar\\AnimationManager.h", 192) AnimationManager();
@@ -264,24 +263,33 @@ private:
     int animationCount;
 };
 
+// Whether characters of a type have animation sets of their own. The names of both helpers are inferred.
+static inline bool hasAnimationSet(const GameObjectManager::ObjectType &type)
+{
+    return !type.unknown_24.empty() && type.unknown_24[0] >= 0;
+}
+
+static inline void playSet(const AnimationManager *manager, Character &character, Data::AnimationSet &target, int set)
+{
+    manager->switchAnimations(character, target, s_animationSet[set]);
+}
+
 void AnimationManager::getCombatAnimList(Character &character, const Weapon &weapon) const
 {
     Data::AnimationSet &target = character.animationSet;
-    switch (character.unknown_8d0) {
-    case 6:
+    if (character.unknown_8d0 == 6)
         return;
-    }
     if (character.unknown_554) {
-        switchAnimations(character, target, s_animationSet[weapon.unknown_78]);
+        playSet(this, character, target, weapon.unknown_78);
         return;
     }
     const GameObjectManager::ObjectType &type = GameObjectManager::sGom.types[character.typeIndex];
-    if (!type.unknown_24.empty() && type.unknown_24[0] >= 0 && weapon.unknown_74 != -1) {
-        switchAnimations(character, target, s_animationSet[weapon.unknown_74]);
+    if (hasAnimationSet(type) && weapon.unknown_74 != -1) {
+        playSet(this, character, target, weapon.unknown_74);
         return;
     }
     if (character.combatStance == 1)
-        switchAnimations(character, target, s_animationSet[weapon.primaryAnimationSet]);
+        playSet(this, character, target, weapon.primaryAnimationSet);
     else
-        switchAnimations(character, target, s_animationSet[weapon.secondaryAnimationSet]);
+        playSet(this, character, target, weapon.secondaryAnimationSet);
 }

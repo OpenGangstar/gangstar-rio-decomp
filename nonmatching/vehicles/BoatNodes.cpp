@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/vehicles/Boat.h"
 
 namespace glf {
@@ -99,8 +99,8 @@ struct PhonePerf {
 extern PhonePerf *gPhonePerf;
 static inline const int &std_min(const int &a, const int &b) { return b < a ? b : a; }
 static inline int smaller(int a, int b) { return a < b ? a : b; }
-// Not matching: the seven out-of-line assertion blocks after the first six come in another order (retail puts the one
-// for the mesh before those for the wake nodes); 14 of 469 words differ.
+// Not matching: 1876 = 1876 bytes; retail puts the out-of-line assertion block for the water node's mesh before those
+// for the two wake nodes, so 8 of 469 words differ.
 void Boat::loadExtraNodeElements()
 {
     wheels[0].node = sceneNode->getSceneNodeFromUID("wheel_front-node").get();
@@ -112,7 +112,7 @@ void Boat::loadExtraNodeElements()
     wakeParents[0] = sceneNode->getSceneNodeFromUID("dummy_p_water_boat_00-node").get();
     wakeParents[1] = sceneNode->getSceneNodeFromUID("dummy_p_water_boat_01-node").get();
     SceneNodeManager *const manager = SceneNodeManager::getInstance();
-    const bool hasWake = wakeParents[0] || wakeParents[1]; if (hasWake) {
+    if (wakeParents[0] || wakeParents[1]) {
         int count = gPhonePerf->unknown_98 + gPhonePerf->unknown_94; if (count >= gPhonePerf->maximumWakeCount) count = gPhonePerf->maximumWakeCount;
         wakePool = SceneNodeManager::getInstance()->findOrCreatePool("./p_water_boat_00.bdae", count, 0);
         if (wakeParents[0]) {

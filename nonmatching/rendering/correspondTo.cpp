@@ -1,0 +1,91 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// Not matching: 356 bytes, retail 364. Retail does not simplify the comparison of the end with itself when std::find
+// finds nothing, but here GCC returns false directly in that case. The unrolled loop agrees. Tried: pointers and a
+// class as iterator, eight forms of the return, a named end and result, and turning off single optimization passes.
+namespace std {
+struct random_access_iterator_tag {};
+template <class T> class Iter {
+public:
+    explicit Iter(T *const &position) : current(position) {}
+    T &operator*() const { return *current; }
+    Iter &operator++() { ++current; return *this; }
+    T *const &base() const { return current; }
+
+    T *current;
+};
+template <class T> inline bool operator!=(const Iter<T> &a, const Iter<T> &b) { return a.base() != b.base(); }
+template <class T> inline bool operator==(const Iter<T> &a, const Iter<T> &b) { return a.base() == b.base(); }
+template <class T> struct vector {
+    typedef Iter<T> iterator;
+    iterator begin() { return iterator(start); }
+    iterator end() { return iterator(finish); }
+    T *start; T *finish; T *endOfStorage;
+};
+template <class Iterator, class T>
+inline Iterator __find(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
+{
+    for (int trips = (last.base() - first.base()) >> 2; trips > 0; --trips) {
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+    }
+    switch (last.base() - first.base()) {
+    case 3:
+        if (*first == value)
+            return first;
+        ++first;
+    case 2:
+        if (*first == value)
+            return first;
+        ++first;
+    case 1:
+        if (*first == value)
+            return first;
+        ++first;
+    case 0:
+    default:
+        return last;
+    }
+}
+
+template <class Iterator, class T>
+inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    return __find(first, last, value, random_access_iterator_tag());
+}
+
+}
+namespace glitch { namespace video { class ITexture; } }
+class CStreamTexture {
+public:
+    unsigned char unknown_000[0x98];
+    glitch::video::ITexture *lowResTexture;
+    glitch::video::ITexture *highResTexture;
+    glitch::video::ITexture *alphaTexture;
+    std::vector<glitch::video::ITexture *> lowResTextures;
+    unsigned char unknown_0b0[0x1c];
+    bool hasLowResTextures;
+};
+class correspondTo {
+public:
+    bool operator()(CStreamTexture *texture);
+private:
+    glitch::video::ITexture *m_texture;
+};
+bool correspondTo::operator()(CStreamTexture *texture)
+{
+    if (m_texture == texture->lowResTexture || m_texture == texture->highResTexture)
+        return true;
+    if (texture->hasLowResTextures)
+        return std::find(texture->lowResTextures.begin(), texture->lowResTextures.end(), m_texture) != texture->lowResTextures.end();
+    return false;
+}

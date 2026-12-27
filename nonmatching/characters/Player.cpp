@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: triggerEnterVehicle: register pair allocation of the 64-bit flags differs in 11 of 74 words
 // NONMATCHING: resetBloodlustTimer: 388 of 396 bytes; retail duplicates the isSuspended test after the singleton is created
-// NONMATCHING: getThreatFactor: two tail blocks in the other order, 12 of 135 words
 // NONMATCHING: canDetect: 940 of 944 bytes; retail moves the test of a human followTarget to the end
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;
@@ -2468,38 +2467,6 @@ void Player::triggerEnterVehicle(bool unknown1, Vehicle *vehicle, bool unknown2)
     Character::triggerEnterVehicle(unknown1, vehicle, unknown2);
 }
 
-float Player::getThreatFactor(LevelObject *object)
-{
-    if (object->isHuman()) {
-        Player *other = static_cast<Player *>(object);
-        bool friendly = FactionsManager::getInstance()->isFriendly(faction, other->faction);
-        float factor = 1.0f;
-        if (object == getTarget() && !friendly && !other->animator.isCurrentMainAnimation(-1)
-            && !other->animator.isCurrentMainAnimation(65) && !other->isKnockedOut())
-            factor = 1.5f;
-        if (other->isInsideVehicle())
-            factor *= 0.5f;
-        if (other->faction == 2)
-            return 2.0f;
-        if (this == other->getTarget())
-            factor *= 1.8f;
-        if (other->animator.isCurrentMainAnimation(-1) || other->animator.isCurrentMainAnimation(65))
-            factor *= 0.1f;
-        if (other->isKnockedOut())
-            factor *= 0.0f;
-        if (other->faction == 1 || friendly)
-            factor *= 0.0f;
-        else
-            factor *= 1.5f;
-        return factor - FactionsManager::getInstance()->getReputationLevel(faction, other->faction);
-    }
-    float threat = 1.0f;
-    if (object->info->flags & 8)
-        threat = static_cast<ThreateningObject *>(object)->getThreat() * 0.01f;
-    else if (object->info->isVehicle)
-        threat = 0.0f;
-    return threat;
-}
 
 void Player::resetBloodlustTimer()
 {

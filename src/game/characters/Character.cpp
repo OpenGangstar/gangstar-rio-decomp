@@ -1164,7 +1164,7 @@ bool Character::removeMainAnimation(int blend)
     return setAnimationClip(clip, blend);
 }
 
-void Character::removeSubAnimation(int blend)
+bool Character::removeSubAnimation(int blend)
 {
     AnimationManager::Clip &clip = pendingAnimation.clip;
     clip.fallback = -2;
@@ -1176,7 +1176,7 @@ void Character::removeSubAnimation(int blend)
     clip.unknown_02 = false;
     clip.callback = 0;
     clip.blend = blend;
-    setAnimationClip(clip, blend);
+    return setAnimationClip(clip, blend);
 }
 
 void Character::computeAim()

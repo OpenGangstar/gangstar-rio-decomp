@@ -15,28 +15,28 @@ inline bool Vehicle::canDriverLean() const
 void Vehicle::_handleDriverLean()
 {
     if (burnoutEnabled && getDriver()->isDriving()) {
-        if ((getDriver()->accelerationInput < 0.0f && unknown_2c4 == 0) || burnoutActive) {
+        if ((getDriver()->accelerationInput < 0.0f && driveDirection == 0) || burnoutActive) {
             if (!getDriver()->getAnimator().isCurrentMainAnimation(24))
                 getDriver()->setAnimation(getBurnoutAnimation(), 1.0f, 125, Character::onAnimationEnd, false);
         } else if (canDriverLean()) {
-            if (unknown_2c4 == 0) {
+            if (driveDirection == 0) {
                 getDriver()->setAnimationSet(191, 177, 1.0f, 125.0f);
-            } else if (unknown_2c4 == 1) {
+            } else if (driveDirection == 1) {
                 getDriver()->setAnimationSet(191, 194, 1.0f, 125.0f);
-            } else if (unknown_2c4 == 3) {
+            } else if (driveDirection == 3) {
                 if (AnimationManager::getInstance()->getAnimation(getDriver()->getAnimationSet(), 204) > 0)
                     getDriver()->setAnimation(204, 1.0f, 125, Character::onAnimationEnd, false);
             }
         }
-        if (getDriver()->accelerationInput < 0.0f && acceleratorAmount > 0.0f && (unknown_2c4 < 1 || unknown_2c4 > 2))
+        if (getDriver()->accelerationInput < 0.0f && acceleratorAmount > 0.0f && (driveDirection < 1 || driveDirection > 2))
             burnoutActive = true;
         if (getDriver()->accelerationInput >= 0.0f || acceleratorAmount == 0.0f)
             burnoutActive = false;
     } else if (getDriver()->isInVehicle() && getDriver()->unknown_61f && !getDriver()->unknown_9c0
                && !getDriver()->isMovingBetweenSeats()) {
-        if (unknown_2c4 == 0 || unknown_2c4 == 1) {
+        if (driveDirection == 0 || driveDirection == 1) {
             getDriver()->setAnimationSet(191, 177, 1.0f, 125.0f);
-        } else if (unknown_2c4 == 3) {
+        } else if (driveDirection == 3) {
             if (AnimationManager::getInstance()->getAnimation(getDriver()->getAnimationSet(), 204) > 0)
                 getDriver()->setAnimation(204, 1.0f, 125, Character::onAnimationEnd, false);
         }

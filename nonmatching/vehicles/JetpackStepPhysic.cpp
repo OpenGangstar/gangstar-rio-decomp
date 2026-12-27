@@ -1,6 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 2,224 bytes like retail, 51 words differ. The instructions agree except for the
-// place of the block that chooses the forward mode, which retail puts before the call of LevelObject::GetFront().
+// NONMATCHING: 2,224 bytes like retail, 51 words differ. The instructions agree except for the place of the block
+// that calls LevelObject::GetFront(): retail puts it after the block that chooses the forward mode, here it comes
+// before. GCC orders these blocks by estimated frequency. The call block gets 1,130 (29% of its parent, from the
+// prediction that calls are rare); retail's order needs a value between 526 and 650, or 500 and more for the forward
+// block, which gets 244. Tried without effect: named conditions, goto, do/while (0), inline helpers with early
+// returns, other forms and orders of the flight mode tests, and the inverted test of exploded.
 #define VECTOR_DISTANCE_OUT_OF_LINE
 #include "../../src/game/vehicles/Jetpack.h"
 

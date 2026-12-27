@@ -1,14 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2080
-// NONMATCHING: 8,460 bytes, retail has 8,472. The same functions are called the same number
-// of times, and about 660 instruction lines differ, mostly in block placement:
-// - 0xdf4: in the wheel loop the original starts with the shared "position += elapsed * speed" block.
-//   Written as one || condition, the loop is rotated around the water test instead.
-// - 0x18b4: the original falls through to the path without a wall; here the call to getTargetSpeed makes
-//   the compiler predict that path as unlikely. The drag block (0x1680) moves with it.
-// - 0x584 and 0x1670: register choice for the zero stores and the scaled inputs.
-// - 0xaf8 and 0xbfc: order of the loads around the vertical speed loop.
+// NONMATCHING: 8,456 bytes, retail has 8,472; the first difference is at 0x584. The stack frame, the
+// calls and the first 1,412 bytes are the same. What differs is mostly block placement:
+// - 0x584 and 0x1630: register choice for the zero stores and the scaled inputs.
+// - 0x690: retail puts the block for "not diving" after the end of the function (0x146c), here it
+//   follows its test.
+// - 0xbbc: s14 and s15 are swapped in the vertical speed loop.
+// - 0xfec: the wheel loop compares its counter with the wheel count in the other order.
+// - 0x18b4: the original falls through to the path without a wall; here the path along the wall comes
+//   first. The drag block (0x1680) moves with it.
 // Tried: 28 forms of the height limit and water test, both orders of the wall branches, separate locals
-// for the velocities, all orders of the zero stores, and each -O3 pass on its own.
+// for the velocities, all orders of the zero stores, six forms of the direction, explicit instances of 17
+// inline functions, and large-unit-insns from 1500 to 2800.
 //
 // The inlining limits reproduce the partial expansion of the b2Body setters, of normalize and of
 // operator-; without them every call is expanded.
@@ -69,6 +71,8 @@ static inline float steeringCurve(float amount)
     return powf(amount, 1.618034f);
 }
 
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
+template glitch::core::vector3d<float> &glitch::core::vector3d<float>::operator/=(float);
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
 {
@@ -89,7 +93,10 @@ void Airplane::UpdatePhysic(float elapsed)
     if (getDriver() && unknown_5dc > 0) {
         if (engineState == 1 || engineState == 3) {
             float scale;
- if (engineState != 1) scale = 0.0f; else scale = propellerSpeed / 0.03f;
+            if (engineState != 1)
+                scale = 0.0f;
+            else
+                scale = propellerSpeed / 0.03f;
             unknown_094 *= scale;
             unknown_524 *= scale;
             unknown_510 *= scale;
@@ -103,7 +110,6 @@ void Airplane::UpdatePhysic(float elapsed)
     }
 
     // The wheels resist sideways movement.
-    b2Vec2 drag;
     const b2Vec2 heading(cosf(steeringAngle), sinf(steeringAngle));
     b2Vec2 frontImpulse = b2Mul(body->GetRotation(), heading);
     b2Vec2 rearImpulse = body->GetRotation().col1;
@@ -166,10 +172,11 @@ void Airplane::UpdatePhysic(float elapsed)
     else if (speedRatio >= 1.0f && (unknown_094 != 0.0f || unknown_524 != 0.0f))
         unknown_960 = false;
 
+    const float pitchRatio = fabsf(pitch) / (0.5f * PI);
     const float rollRatio = fabsf(roll) / (0.5f * PI);
     const float rollForce = rollRatio * g_planeZRollForce;
-    const float pitchRatio = fabsf(pitch) / (0.5f * PI);
 
+    b2Vec2 drag;
     if (!unknown_54e || !(speed > 0.5f)) {
         drag = b2Vec2(0.0f, 0.0f);
     } else {
@@ -250,7 +257,8 @@ void Airplane::UpdatePhysic(float elapsed)
                     maximum *= 1.0f - ratio;
                 }
             }
-            if (physicAttributes && !physicAttributes->blocked) {
+            const bool open = physicAttributes && !physicAttributes->blocked;
+            if (open) {
                 const float speedSQ = b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity());
                 const float limitSQ = getTargetSpeed() * getTargetSpeed();
                 if (speedSQ > limitSQ)
@@ -354,7 +362,7 @@ void Airplane::UpdatePhysic(float elapsed)
         steeringAngle = -angle;
     }
 
-    const vector3df delta = linearVelocity - previousVelocity;
+    const vector3df delta(linearVelocity.X - previousVelocity.X, linearVelocity.Y - previousVelocity.Y, linearVelocity.Z - previousVelocity.Z);
     float slope = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         if (physicAttributes) {
@@ -364,9 +372,10 @@ void Airplane::UpdatePhysic(float elapsed)
         const float acceleration = elapsed * -1961.33f + slope;
         const float lift = climb - acceleration + verticalFall + rollForce;
         physicAttributes->GetWaterHeight(wheels[i].position);
-        const float cap = glitch::core::clamp(pitchRatio + rollRatio * g_planeRollCapScaler * 0.01f, 0.0f, 1.0f);
-        const float fastest = pitchRatio * g_planeMaxPosZVelocity * KMH * 100.0f;
+        float cap = pitchRatio + rollRatio * g_planeRollCapScaler * 0.01f;
+        cap = glitch::core::clamp(cap, 0.0f, 1.0f);
         const float slowest = g_planeMaxNegZVelocity * cap * KMH * 100.0f;
+        const float fastest = pitchRatio * g_planeMaxPosZVelocity * KMH * 100.0f;
         wheels[i].speed = glitch::core::clamp(acceleration + wheels[i].speed + lift, slowest, fastest);
     }
     if ((wheels[0].unknown_24.Y < 0.0f && wheels[3].unknown_24.Y < 0.0f && wheels[1].unknown_24.Y > 0.0f && wheels[2].unknown_24.Y > 0.0f)
@@ -389,9 +398,8 @@ void Airplane::UpdatePhysic(float elapsed)
             : physicAttributes->GetHeightFrom(0, getBoundingBox().getExtent().Z, wheel.position, i + 1);
         wheel.unknown_24.Y = (wheel.unknown_24.X - wheel.position.Z) * physicAttributes->ground[i + 1].normal.Z;
         wheel.unknown_24.Y = glitch::core::clamp(wheel.unknown_24.Y, -suspensionDown, suspensionUp);
-        if (wheel.position.Z < 20000.0f) {
-            wheel.position.Z += elapsed * wheel.speed;
-        } else if (wheel.speed < 0.0f) {
+        const bool moving = wheel.position.Z < 20000.0f || wheel.speed < 0.0f;
+        if (moving) {
             wheel.position.Z += elapsed * wheel.speed;
         } else {
             wheel.position.Z = 20000.0f;
@@ -404,8 +412,7 @@ void Airplane::UpdatePhysic(float elapsed)
                 fall = (-physicAttributes->ground->normal).dotProduct(linearVelocity) * 100.0f;
             wheel.speed = fall;
             const vector3df surface = physicAttributes->ground->normal;
-            const vector3df current = GetPosition();
-            const float impact = fabsf(surface.dotProduct((current - previousPosition) * 1000.0f / static_cast<unsigned int>(GS3DStuff::s_dt)));
+            const float impact = fabsf(surface.dotProduct((GetPosition() - previousPosition) * 1000.0f / static_cast<unsigned int>(GS3DStuff::s_dt)));
             if (!hasWaterSound && !damaged) {
                 const float safe = g_planeSafeWaterLanding * KMH * 100.0f;
                 if (safe <= impact) {
@@ -420,8 +427,7 @@ void Airplane::UpdatePhysic(float elapsed)
                 fall = (-physicAttributes->ground->normal).dotProduct(linearVelocity) * 100.0f;
             wheel.speed = fall;
             const vector3df surface = physicAttributes->ground->normal;
-            const vector3df current = GetPosition();
-            const float impact = fabsf(surface.dotProduct((current - previousPosition) * 1000.0f / static_cast<unsigned int>(GS3DStuff::s_dt)));
+            const float impact = fabsf(surface.dotProduct((GetPosition() - previousPosition) * 1000.0f / static_cast<unsigned int>(GS3DStuff::s_dt)));
             if (!damaged) {
                 const float fatal = g_planeFatalGroundLanding * KMH * 100.0f;
                 if (fatal <= impact) {
@@ -431,9 +437,8 @@ void Airplane::UpdatePhysic(float elapsed)
                 }
             }
         } else {
-            const float ceiling = physicAttributes->ground[i + 1].ceiling;
-            if (wheel.position.Z + getBoundingBox().getExtent().Z > ceiling) {
-                wheel.position.Z = ceiling - getBoundingBox().getExtent().Z;
+            if (wheel.position.Z + getBoundingBox().getExtent().Z > physicAttributes->ground[i + 1].ceiling) {
+                wheel.position.Z = physicAttributes->ground[i + 1].ceiling - getBoundingBox().getExtent().Z;
                 const float safe = g_planeSafeGroundLanding * KMH * 100.0f;
                 const float fatal = g_planeFatalGroundLanding * KMH * 100.0f;
                 applyDamage(glitch::core::clamp(static_cast<int>((-fabs(wheel.speed) - safe) / (fatal - safe) * 100.0), 0, 100), 13, 0, -1);

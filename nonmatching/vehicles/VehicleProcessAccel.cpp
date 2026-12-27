@@ -7,7 +7,7 @@
 
 void Vehicle::_processAccel(int time)
 {
-    if (unknown_2c4 == 3) {
+    if (driveDirection == 3) {
         engineForce = GetBraking() * acceleratorAmount;
     } else {
         float low;

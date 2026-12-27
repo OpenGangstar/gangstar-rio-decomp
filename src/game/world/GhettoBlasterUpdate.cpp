@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=6
-// NOT MATCHING GhettoBlaster::Update: same size, but retail places the branch for a silent radio after the main path.
-#include "../../src/game/world/GameObject.h"
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// GhettoBlaster::Update: plays the radio while the camera is near, and turns it down while the player drives.
+#include "GameObject.h"
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -170,25 +170,30 @@ void GhettoBlaster::Update(int elapsed)
 {
     GameObject::Update(elapsed);
     SoundManager *sounds = SoundManager::getInstance();
-    if (!destroyed && getDistanceSquared(CameraManager::getInstance()->getPosition(), GetPosition()) < 25000000.0f) {
-        if (!sounds->isSoundPlaying(emitter) && !sounds->IsSoundPaused(emitter)) {
-            const char *track = radio.getNextTrackId();
-            if (tuneLocked)
-                track = lockedTune.c_str();
-            emitter = sounds->play(track, GetPosition(), 0, true, 0.0f);
-        } else {
-            sounds->setSourcePos(emitter, GetPosition());
-        }
-        if (Player::s_player->hasStateFlags(256) && Player::s_player->hasStateFlags(0x800000)) {
-            int metatype = Player::s_player->getVehicle()->getMetatype();
-            if (GameObjectManager::sGom.getMetatype(metatype).type != 5 && metatype != 5 && !volumeChanged) {
-                previousVolume = sounds->getSfxVolume();
-                sounds->setVolume(emitter, volume);
-                volumeChanged = true;
+    if (!destroyed) {
+        const float distance = getDistanceSquared(CameraManager::getInstance()->getPosition(), GetPosition());
+        if (distance < 25000000.0f) {
+            if (!sounds->isSoundPlaying(emitter) && !sounds->IsSoundPaused(emitter)) {
+                const char *track = radio.getNextTrackId();
+                if (tuneLocked)
+                    track = lockedTune.c_str();
+                emitter = sounds->play(track, GetPosition(), 0, true, 0.0f);
+            } else {
+                sounds->setSourcePos(emitter, GetPosition());
             }
-        } else if (volumeChanged) {
-            sounds->setVolume(emitter, previousVolume);
-            volumeChanged = false;
+            if (Player::s_player->hasStateFlags(256) && Player::s_player->hasStateFlags(0x800000)) {
+                int metatype = Player::s_player->getVehicle()->getMetatype();
+                if (GameObjectManager::sGom.getMetatype(metatype).type != 5 && metatype != 5 && !volumeChanged) {
+                    previousVolume = sounds->getSfxVolume();
+                    sounds->setVolume(emitter, volume);
+                    volumeChanged = true;
+                }
+            } else if (volumeChanged) {
+                sounds->setVolume(emitter, previousVolume);
+                volumeChanged = false;
+            }
+        } else if (sounds->isSoundPlaying(emitter)) {
+            _cleanupSounds();
         }
     } else if (sounds->isSoundPlaying(emitter)) {
         _cleanupSounds();

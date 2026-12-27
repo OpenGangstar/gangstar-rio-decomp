@@ -1,50 +1,87 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-ch
+// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
 #include "../../src/game/characters/PhysicAttributes.h"
 
-namespace std {
-struct _Rb_tree_node_base { int color; _Rb_tree_node_base *parent, *left, *right; };
-_Rb_tree_node_base *_Rb_tree_rebalance_for_erase(_Rb_tree_node_base *node, _Rb_tree_node_base &header);
-}
 typedef std::vector<b2Body *, GameAllocator<b2Body *> > BodyList;
-struct BodyEntry { int triangle; BodyList bodies; };
-struct BodyNode : std::_Rb_tree_node_base { BodyEntry entry; };
-class TriangleBodyMap { public:
-    int compare; std::_Rb_tree_node_base header; unsigned int count;
-    struct iterator { explicit iterator(std::_Rb_tree_node_base *n) : node(n) {} bool operator==(const iterator &o) const { return node == o.node; } bool operator!=(const iterator &o) const { return node != o.node; } BodyEntry &operator*() const { return static_cast<BodyNode *>(node)->entry; } std::_Rb_tree_node_base *node; };
-    iterator end() { return iterator(&header); }
-    static std::_Rb_tree_node_base *lower(BodyNode *node, std::_Rb_tree_node_base *best, const int &key) {
-        if (!node) return best;
-        if (!(node->entry.triangle < key)) return lower(static_cast<BodyNode *>(node->left), node, key);
-        return lower(static_cast<BodyNode *>(node->right), best, key);
-    }
-    iterator find(const int &key) {
-        BodyNode *node = static_cast<BodyNode *>(header.parent);
-        std::_Rb_tree_node_base *best = &header;
-        while (node) {
-            if (!(node->entry.triangle < key)) { best = node; node = static_cast<BodyNode *>(node->left); }
-            else node = static_cast<BodyNode *>(node->right);
-        }
 
-        iterator j(best);
-        return j == end() || key < (*j).triangle ? end() : j;
+namespace std {
+struct _Rb_tree_node_base {
+    int color;
+    _Rb_tree_node_base *parent;
+    _Rb_tree_node_base *left;
+    _Rb_tree_node_base *right;
+};
+_Rb_tree_node_base *_Rb_tree_rebalance_for_erase(_Rb_tree_node_base *node, _Rb_tree_node_base &header);
+
+template <class T> struct less {
+    bool operator()(const T &a, const T &b) const { return a < b; }
+};
+} // namespace std
+
+struct BodyEntry {
+    int first;
+    BodyList second;
+};
+// The library's tree, reduced to the members used here.
+class TriangleBodyMap {
+    struct Node : std::_Rb_tree_node_base {
+        BodyEntry value;
+    };
+
+public:
+    struct iterator {
+        explicit iterator(std::_Rb_tree_node_base *node) : node(node) {}
+        BodyEntry &operator*() const { return static_cast<Node *>(node)->value; }
+        BodyEntry *operator->() const { return &static_cast<Node *>(node)->value; }
+        bool operator==(const iterator &other) const { return node == other.node; }
+        bool operator!=(const iterator &other) const { return node != other.node; }
+
+        std::_Rb_tree_node_base *node;
+    };
+
+    iterator end() { return iterator(&header); }
+    iterator find(const int &key)
+    {
+        iterator position = lowerBound(static_cast<Node *>(header.parent), static_cast<Node *>(&header), key);
+        std::_Rb_tree_node_base *const last = &header;
+        return iterator(position.node == last || compare(key, position->first) ? last : position.node);
     }
-    void erase(iterator position) {
-        BodyNode *node = static_cast<BodyNode *>(std::_Rb_tree_rebalance_for_erase(position.node, header));
-        node->entry.~BodyEntry();
+    void erase(iterator position)
+    {
+        Node *const node = static_cast<Node *>(std::_Rb_tree_rebalance_for_erase(position.node, header));
+        node->value.~BodyEntry();
         ::operator delete(node);
         --count;
     }
+
+private:
+    iterator lowerBound(Node *node, Node *bound, const int &key)
+    {
+        while (node != 0)
+            if (!compare(node->value.first, key)) {
+                bound = node;
+                node = static_cast<Node *>(node->left);
+            } else {
+                node = static_cast<Node *>(node->right);
+            }
+        return iterator(bound);
+    }
+
+    std::less<int> compare;
+    std::_Rb_tree_node_base header;
+    size_t count;
 };
-#define MAP s_triCollisionMap
-// Not matching: retail does not copy the header of the search loop but does copy that of the loop over the bodies;
-// 264 bytes, retail 280.
+
+// Destroys the bodies of a triangle and forgets them.
+// Not matching: 280 = 280 bytes and the same instructions; 21 of 70 words name another register (retail keeps the GOT
+// pointer in r8, the map's offset in sl, the position in r6 and the world in r7).
 void PhysicAttributes::DeleteCollisionForTri(TriangleUID triangle)
 {
-    const int key = triangle.getValue(); TriangleBodyMap::iterator position = MAP.find(key);
-    if (position != MAP.end()) {
-        BodyList &bodies = (*position).bodies;
-        if (bodies.size() != 0) { unsigned int i = 0; do { DestroyBody(s_world, bodies[i], true); ++i; } while (i < bodies.size()); }
-
-        MAP.erase(position);
+    const int key = triangle.getValue();
+    TriangleBodyMap::iterator position = s_triCollisionMap.find(key);
+    if (position != s_triCollisionMap.end()) {
+        BodyList &bodies = position->second;
+        for (int i = 0; i < bodies.size(); ++i)
+            DestroyBody(s_world, position->second[i], true);
+        s_triCollisionMap.erase(position);
     }
 }

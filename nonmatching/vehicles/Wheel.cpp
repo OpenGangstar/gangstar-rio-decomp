@@ -1,6 +1,6 @@
 // FLAGS: -fno-strict-aliasing
-// NONMATCHING: Wheel::processTouch: id and the previous touch swap r7 and r8 (5 of 93 words).
-// NONMATCHING: Wheel::draw2d: one load is scheduled two slots late (3 of 126 words, first at +0xa4).
+// NONMATCHING: Wheel::processTouch: id and the previous touch swap r7 and r8 (5 of 93 words, first at +0x20).
+// Tried: nested conditions, locals and references for the touches, int for the id, and 30 flags.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Adapted from gangstar-mv-decomp src/game/vehicles/Wheel.cpp; offsets and logic follow Rio.
 
@@ -27,7 +27,7 @@ public:
     }
 
     // Rio expands the identity in place here but calls makeIdentity() for the default matrix.
-    explicit CMatrix4(T diagonal)
+    explicit CMatrix4(T diagonal) : definitelyIdentityMatrix(false)
     {
         memset(M, 0, 16 * sizeof(T));
         M[0] = diagonal;
@@ -393,36 +393,4 @@ Wheel::Wheel(ASprite* sprite, int frame)
     const float centerX = part->x + m_range;
     m_centerX = centerX;
     m_centerY = centerY;
-}
-
-// Turns the wheel's sprite about its own centre while the wheel is touched.
-// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/vehicles/Wheel.cpp:221. See src/game/world/WCH-LICENSE.txt.
-void Wheel::draw2d() const
-{
-    if (!(m_flags & 1))
-        return;
-    if (m_flags & 2)
-    {
-        float rotation = m_amount;
-        if (!m_direction)
-            rotation = -rotation;
-        const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
-        const SpriteFModule* frameModule = sprite->GetFModule(spriteFrame->firstFModule);
-        const SpriteModule* module = sprite->GetModule(frameModule->module);
-        const float x = (module->width >> 1) + frameModule->x;
-        const float y = (module->height >> 1) + frameModule->y;
-        glitch::core::CMatrix4<float> matrix(1.0f);
-        matrix.setRotationRadians(glitch::core::vector3d<float>(0, 0, rotation));
-        glitch::core::vector3d<float> translation(-x, -y, 0);
-        matrix.rotateVect(translation);
-        matrix.setTranslation(glitch::core::vector3d<float>(x, y, 0) + translation);
-        ASprite::s_global_transform = matrix;
-        sprite->PaintFrame(frame, 0, 0, 0);
-        ASprite::s_global_transform = glitch::core::CMatrix4<float>();
-    }
-    else
-    {
-        HudElement::draw2d();
-    }
 }

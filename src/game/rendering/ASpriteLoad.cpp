@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Unfinished: ASprite::ASprite(const char*), both variants. 3092 bytes, retail 3096. The code agrees except for:
-//   the pointer check in front of getWidth: retail moves its assertion to the end of the function;
-//   the replacement of the stream: r6 and sl are exchanged;
-//   the second copy of the last loop: retail compares the number of modules with the index, not the reverse.
-// __builtin_expect only stands for an unknown reason why retail places that block last.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param hot-bb-frequency-fraction=1500
+// Both constructors of ASprite that load a sprite file and its texture.
+//
+// The helpers marked used are inferred from code generation: GCC keeps a copy of them and expands them late, as in
+// retail. The hot block parameter lets GCC expand the rarely executed getTextureScale; always_inline makes the
+// recursive destructor of the texture pointer expand in the same order as in retail.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows
 // gangstar-wch-decomp. The record tables are Miami's. Rio moves members, counts
@@ -59,7 +59,7 @@ public:
     mutable int ReferenceCounter;           // +4
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { atomicIncrement(&object->ReferenceCounter); }
+__attribute__((used)) inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { atomicIncrement(&object->ReferenceCounter); }
 inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
     if (atomicDecrement(&object->ReferenceCounter) == 0) {
@@ -344,7 +344,7 @@ namespace glitch {
 namespace video {
 
 // The texture manager holds one reference, so the last user removes the texture there.
-inline void intrusive_ptr_release(const ITexture* texture)
+__attribute__((always_inline)) inline void intrusive_ptr_release(const ITexture* texture)
 {
     if (atomicDecrement(&texture->ReferenceCounter) == 0) {
         delete texture;
@@ -778,6 +778,8 @@ public:
     ASprite(unsigned char* bytes);
     ASprite(IFileStream* stream);
     ASprite(const char* name);
+    int GetModuleCount() const;
+    float getTextureScale(const ASpriteData::Image* image) const;
     virtual ~ASprite();
 
     static void DestroyRenderer();
@@ -844,13 +846,20 @@ private:
 };
 
 namespace boost {
-template intrusive_ptr<glitch::video::ITexture>& intrusive_ptr<glitch::video::ITexture>::operator=(const intrusive_ptr<glitch::video::ITexture>&);
-template intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
 }
 
 // Loads a sprite and the texture of the same name. The sprite is then scaled to the texture or
 // to the device, and modules beyond the middle of the 960 x 640 layout move to the far edges
 // of the screen.
+inline float ASprite::getTextureScale(const ASpriteData::Image* image) const
+{
+    return static_cast<float>(texture->getWidth()) / image->width;
+}
+// Inferred: the order of the operands of the comparison shows an accessor.
+inline int ASprite::GetModuleCount() const
+{
+    return data->moduleCount;
+}
 ASprite::ASprite(const char* name)
     : data(0), ownsData(true), texture(0), measuring(false), hasMargin(true),
       clipLeft(0), clipTop(0), clipWidth(-1), clipHeight(-1)
@@ -915,8 +924,8 @@ ASprite::ASprite(const char* name)
         if (texture) {
             const ASpriteData::Image* image = GetImage(0);
             scale = gPhonePerf->spriteScale;
-            if (__builtin_expect(gPhonePerf->spriteScale == 1.0f, false))
-                scale = static_cast<float>(texture->getWidth()) / image->width;
+            if (gPhonePerf->spriteScale == 1.0f)
+                scale = getTextureScale(image);
             if (gIsIPad3)
                 scale = gIPad3Scale;
             data->Scale(scale);
@@ -940,7 +949,7 @@ ASprite::ASprite(const char* name)
         ASpriteData::FModule* record = const_cast<ASpriteData::FModule*>(GetFModule(i));
         if (hasSights && FixSightFrame(i, width, height))
             continue;
-        if (record->module < data->moduleCount) {
+        if (GetModuleCount() > record->module) {
             const ASpriteData::PackedModule* module =
                 reinterpret_cast<const ASpriteData::PackedModule*>(GetModule(record->module));
             if (static_cast<int>(module->width - (layoutWidth * 0.5f - record->x)) > module->width / 2 + 1)

@@ -821,7 +821,8 @@ class b2Fixture {
 public:
     void SetFilterData(const b2Filter &filter);
 
-    unsigned char unknown_00[28];
+    b2Segment bounds; // The box that encloses the shape; name inferred.
+    unsigned char unknown_10[12];
     b2Fixture *next;
     b2Body *body;
     b2CircleShape *shape;
@@ -993,7 +994,9 @@ public:
         float unknown_38;
         float unknown_3c;
         float unknown_40;
-        unsigned char unknown_44[24];
+        unsigned char unknown_44[20];
+        unsigned short unknown_58;
+        unsigned char unknown_5a[2];
         bool unknown_5c;
         Vector3 unknown_60;
         TriangleUID unknown_6c;
@@ -1012,6 +1015,7 @@ public:
     float GetHeight(const Vector3 &position, float height, int unknown, float unknown2);
     void Update(int elapsed, BoundingBox box);
     Vector3 GetPathPos(int index, Vector3 position, bool unknown);
+    bool UpdateCurrentLane();
 
     // Uncertain name.
     void clearSlope()
@@ -1042,7 +1046,7 @@ public:
     bool unknown_66;
     b2Vec2 unknown_68;
     b2Vec2 unknown_70;
-    unsigned char unknown_78[12];
+    Vector3 unknown_78;
     bool unknown_84;
     bool unknown_85;
     unsigned char unknown_86[2];
@@ -1434,7 +1438,7 @@ public:
     virtual void unknown_1b4();
     virtual void unknown_1b8();
     virtual void unknown_1bc();
-    virtual void unknown_1c0();
+    virtual float getMaxSpeed() const;
     virtual bool isDoorBlocked(int seat, Character *character, class b2Fixture **obstacle, int unknown); // Name inferred.
 
     void accelerate(float amount);
@@ -1467,8 +1471,10 @@ public:
         float height; // Name inferred.
     };
 
+    bool areDoorsClosed() const;
     Wheel *getWheel(int wheel);
     void setTargetSpeed(float speed, bool unknown);
+    static float getSpawnInitialSpeed(int, int, int);
     void driveRecklessly()
     {
         setTargetSpeed(maxTargetSpeed, false);
@@ -1925,7 +1931,7 @@ public:
     bool setAnimation(int, float, int, AnimationCallback, bool);
     void setNextAnimation(int, float, int, AnimationCallback);
     bool removeMainAnimation(int);
-    void removeSubAnimation(int);
+    bool removeSubAnimation(int);
     void computeAim();
     void applyAim();
     void updateAim();

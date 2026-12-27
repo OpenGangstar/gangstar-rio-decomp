@@ -569,6 +569,16 @@
       "base_path": "build/android-arm/resolved/audio-CharacterSFXManager.o"
     },
     {
+      "name": "audio-CharacterSFXManagerGetRandom",
+      "target_path": "build/android-arm/target/audio-CharacterSFXManagerGetRandom.o",
+      "base_path": "build/android-arm/resolved/audio-CharacterSFXManagerGetRandom.o"
+    },
+    {
+      "name": "audio-CSInitParameters",
+      "target_path": "build/android-arm/target/audio-CSInitParameters.o",
+      "base_path": "build/android-arm/resolved/audio-CSInitParameters.o"
+    },
+    {
       "name": "audio-npcEngineCallback",
       "target_path": "build/android-arm/target/audio-npcEngineCallback.o",
       "base_path": "build/android-arm/resolved/audio-npcEngineCallback.o"
@@ -647,6 +657,16 @@
       "name": "characters-AnimationManagerAccess",
       "target_path": "build/android-arm/target/characters-AnimationManagerAccess.o",
       "base_path": "build/android-arm/resolved/characters-AnimationManagerAccess.o"
+    },
+    {
+      "name": "characters-AnimationManagerCombat",
+      "target_path": "build/android-arm/target/characters-AnimationManagerCombat.o",
+      "base_path": "build/android-arm/resolved/characters-AnimationManagerCombat.o"
+    },
+    {
+      "name": "characters-AnimationManagerLoadAnimations",
+      "target_path": "build/android-arm/target/characters-AnimationManagerLoadAnimations.o",
+      "base_path": "build/android-arm/resolved/characters-AnimationManagerLoadAnimations.o"
     },
     {
       "name": "characters-AnimatorTree",
@@ -777,6 +797,11 @@
       "name": "characters-CharacterManagers",
       "target_path": "build/android-arm/target/characters-CharacterManagers.o",
       "base_path": "build/android-arm/resolved/characters-CharacterManagers.o"
+    },
+    {
+      "name": "characters-CharacterOnAnimationEnd",
+      "target_path": "build/android-arm/target/characters-CharacterOnAnimationEnd.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterOnAnimationEnd.o"
     },
     {
       "name": "characters-CharacterPark",
@@ -947,6 +972,11 @@
       "name": "characters-PlayerRelease",
       "target_path": "build/android-arm/target/characters-PlayerRelease.o",
       "base_path": "build/android-arm/resolved/characters-PlayerRelease.o"
+    },
+    {
+      "name": "characters-PlayerThreatFactor",
+      "target_path": "build/android-arm/target/characters-PlayerThreatFactor.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerThreatFactor.o"
     },
     {
       "name": "characters-RenderObject",
@@ -1594,6 +1624,11 @@
       "base_path": "build/android-arm/resolved/core-Structs.o"
     },
     {
+      "name": "core-StructsCharacterSoundFX",
+      "target_path": "build/android-arm/target/core-StructsCharacterSoundFX.o",
+      "base_path": "build/android-arm/resolved/core-StructsCharacterSoundFX.o"
+    },
+    {
       "name": "core-StructsDoorsAndSeats",
       "target_path": "build/android-arm/target/core-StructsDoorsAndSeats.o",
       "base_path": "build/android-arm/resolved/core-StructsDoorsAndSeats.o"
@@ -1672,6 +1707,11 @@
       "name": "core-unregisterAllocation",
       "target_path": "build/android-arm/target/core-unregisterAllocation.o",
       "base_path": "build/android-arm/resolved/core-unregisterAllocation.o"
+    },
+    {
+      "name": "core-Update2Debugs",
+      "target_path": "build/android-arm/target/core-Update2Debugs.o",
+      "base_path": "build/android-arm/resolved/core-Update2Debugs.o"
     },
     {
       "name": "core-UpdateMemValues",
@@ -2274,6 +2314,11 @@
       "base_path": "build/android-arm/resolved/meta-InGameAppStoreInitialize.o"
     },
     {
+      "name": "meta-InGameAppStoreItems",
+      "target_path": "build/android-arm/target/meta-InGameAppStoreItems.o",
+      "base_path": "build/android-arm/resolved/meta-InGameAppStoreItems.o"
+    },
+    {
       "name": "meta-Item",
       "target_path": "build/android-arm/target/meta-Item.o",
       "base_path": "build/android-arm/resolved/meta-Item.o"
@@ -2849,6 +2894,11 @@
       "base_path": "build/android-arm/resolved/persistence-StringManagerInit.o"
     },
     {
+      "name": "persistence-StringManagerLanguage",
+      "target_path": "build/android-arm/target/persistence-StringManagerLanguage.o",
+      "base_path": "build/android-arm/resolved/persistence-StringManagerLanguage.o"
+    },
+    {
       "name": "persistence-StringManagerLookup",
       "target_path": "build/android-arm/target/persistence-StringManagerLookup.o",
       "base_path": "build/android-arm/resolved/persistence-StringManagerLookup.o"
@@ -2862,6 +2912,11 @@
       "name": "persistence-StringManagerSheetCopy",
       "target_path": "build/android-arm/target/persistence-StringManagerSheetCopy.o",
       "base_path": "build/android-arm/resolved/persistence-StringManagerSheetCopy.o"
+    },
+    {
+      "name": "persistence-StringManagerUnload",
+      "target_path": "build/android-arm/target/persistence-StringManagerUnload.o",
+      "base_path": "build/android-arm/resolved/persistence-StringManagerUnload.o"
     },
     {
       "name": "persistence-tellWrapper",
@@ -2912,6 +2967,11 @@
       "name": "rendering-ASpriteData",
       "target_path": "build/android-arm/target/rendering-ASpriteData.o",
       "base_path": "build/android-arm/resolved/rendering-ASpriteData.o"
+    },
+    {
+      "name": "rendering-ASpriteLoad",
+      "target_path": "build/android-arm/target/rendering-ASpriteLoad.o",
+      "base_path": "build/android-arm/resolved/rendering-ASpriteLoad.o"
     },
     {
       "name": "rendering-BatchUserData",
@@ -3489,6 +3549,16 @@
       "base_path": "build/android-arm/resolved/rendering-SunOcclusionVolumePointPosition.o"
     },
     {
+      "name": "rendering-TimedValues",
+      "target_path": "build/android-arm/target/rendering-TimedValues.o",
+      "base_path": "build/android-arm/resolved/rendering-TimedValues.o"
+    },
+    {
+      "name": "rendering-TimedValuesCopy",
+      "target_path": "build/android-arm/target/rendering-TimedValuesCopy.o",
+      "base_path": "build/android-arm/resolved/rendering-TimedValuesCopy.o"
+    },
+    {
       "name": "rendering-util_number_is_power_2",
       "target_path": "build/android-arm/target/rendering-util_number_is_power_2.o",
       "base_path": "build/android-arm/resolved/rendering-util_number_is_power_2.o"
@@ -3507,6 +3577,11 @@
       "name": "scripting-CinematicCreate",
       "target_path": "build/android-arm/target/scripting-CinematicCreate.o",
       "base_path": "build/android-arm/resolved/scripting-CinematicCreate.o"
+    },
+    {
+      "name": "scripting-CineMeshMapping",
+      "target_path": "build/android-arm/target/scripting-CineMeshMapping.o",
+      "base_path": "build/android-arm/resolved/scripting-CineMeshMapping.o"
     },
     {
       "name": "scripting-Data",
@@ -3937,6 +4012,11 @@
       "name": "ui-MenuMgrDestructor",
       "target_path": "build/android-arm/target/ui-MenuMgrDestructor.o",
       "base_path": "build/android-arm/resolved/ui-MenuMgrDestructor.o"
+    },
+    {
+      "name": "ui-MenuMgrGetFlash",
+      "target_path": "build/android-arm/target/ui-MenuMgrGetFlash.o",
+      "base_path": "build/android-arm/resolved/ui-MenuMgrGetFlash.o"
     },
     {
       "name": "ui-MenuMgrLoadFlash",
@@ -4939,6 +5019,11 @@
       "base_path": "build/android-arm/resolved/vehicles-AirplaneCarSounds.o"
     },
     {
+      "name": "vehicles-AirplaneStepPhysic",
+      "target_path": "build/android-arm/target/vehicles-AirplaneStepPhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-AirplaneStepPhysic.o"
+    },
+    {
       "name": "vehicles-AirplaneTransparency",
       "target_path": "build/android-arm/target/vehicles-AirplaneTransparency.o",
       "base_path": "build/android-arm/resolved/vehicles-AirplaneTransparency.o"
@@ -5084,6 +5169,11 @@
       "base_path": "build/android-arm/resolved/vehicles-JetpackUpdate.o"
     },
     {
+      "name": "vehicles-JetpackUpdatePhysic",
+      "target_path": "build/android-arm/target/vehicles-JetpackUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-JetpackUpdatePhysic.o"
+    },
+    {
       "name": "vehicles-Moto",
       "target_path": "build/android-arm/target/vehicles-Moto.o",
       "base_path": "build/android-arm/resolved/vehicles-Moto.o"
@@ -5112,6 +5202,11 @@
       "name": "vehicles-TrainManager",
       "target_path": "build/android-arm/target/vehicles-TrainManager.o",
       "base_path": "build/android-arm/resolved/vehicles-TrainManager.o"
+    },
+    {
+      "name": "vehicles-TrainManagerSounds",
+      "target_path": "build/android-arm/target/vehicles-TrainManagerSounds.o",
+      "base_path": "build/android-arm/resolved/vehicles-TrainManagerSounds.o"
     },
     {
       "name": "vehicles-TrainManagerTrains",
@@ -5574,6 +5669,11 @@
       "base_path": "build/android-arm/resolved/world-GameObjectManagerLodDesc.o"
     },
     {
+      "name": "world-GameObjectManagerMakeAlias",
+      "target_path": "build/android-arm/target/world-GameObjectManagerMakeAlias.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerMakeAlias.o"
+    },
+    {
       "name": "world-GameObjectManagerMetatype",
       "target_path": "build/android-arm/target/world-GameObjectManagerMetatype.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerMetatype.o"
@@ -5592,6 +5692,11 @@
       "name": "world-GameObjectManagerPools",
       "target_path": "build/android-arm/target/world-GameObjectManagerPools.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerPools.o"
+    },
+    {
+      "name": "world-GameObjectManagerRemoveAlias",
+      "target_path": "build/android-arm/target/world-GameObjectManagerRemoveAlias.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerRemoveAlias.o"
     },
     {
       "name": "world-GameObjectManagerShop",
@@ -5644,9 +5749,19 @@
       "base_path": "build/android-arm/resolved/world-GetRandomPosInsideTriangle.o"
     },
     {
+      "name": "world-GetRotationFromTri",
+      "target_path": "build/android-arm/target/world-GetRotationFromTri.o",
+      "base_path": "build/android-arm/resolved/world-GetRotationFromTri.o"
+    },
+    {
       "name": "world-GhettoBlaster",
       "target_path": "build/android-arm/target/world-GhettoBlaster.o",
       "base_path": "build/android-arm/resolved/world-GhettoBlaster.o"
+    },
+    {
+      "name": "world-GhettoBlasterUpdate",
+      "target_path": "build/android-arm/target/world-GhettoBlasterUpdate.o",
+      "base_path": "build/android-arm/resolved/world-GhettoBlasterUpdate.o"
     },
     {
       "name": "world-grabAllInOne",
@@ -5677,6 +5792,11 @@
       "name": "world-Intersect",
       "target_path": "build/android-arm/target/world-Intersect.o",
       "base_path": "build/android-arm/resolved/world-Intersect.o"
+    },
+    {
+      "name": "world-Intersection",
+      "target_path": "build/android-arm/target/world-Intersection.o",
+      "base_path": "build/android-arm/resolved/world-Intersection.o"
     },
     {
       "name": "world-IsPointInsideTriangle",
@@ -6072,6 +6192,11 @@
       "name": "world-WorldPart",
       "target_path": "build/android-arm/target/world-WorldPart.o",
       "base_path": "build/android-arm/resolved/world-WorldPart.o"
+    },
+    {
+      "name": "world-WorldRemove",
+      "target_path": "build/android-arm/target/world-WorldRemove.o",
+      "base_path": "build/android-arm/resolved/world-WorldRemove.o"
     },
     {
       "name": "world-WorldReset",

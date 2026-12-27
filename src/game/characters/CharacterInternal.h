@@ -62,6 +62,7 @@ class CControlManager {
 public:
     bool isLocked() const;
     void enterSniping(bool transition);
+    void unlock();
     void exitSniping(bool transition, bool unknown);
 };
 

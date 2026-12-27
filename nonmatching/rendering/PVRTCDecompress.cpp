@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 8,284 of 7,900 bytes (102 literal words are placed inside the function in both).
+// Not matching yet: 8,280 of 7,900 bytes (102 literal words are placed inside the function in both).
 // The statements, frame arrays and inlining agree with retail. First difference at +0x4: a frame
 // 16 bytes larger, because GCC moves four assertion strings of the first TwiddleUV call out of the
 // loops. Retail also keeps the YPos assertion block of the last three TwiddleUV calls in line, so

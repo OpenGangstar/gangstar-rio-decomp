@@ -1,4 +1,17 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=970
+// The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set. With the
+// plain flags GCC inlines every call and the function has 4,136 bytes.
+//
+// GPS::_filterPath does not match yet: 3,520 bytes, retail 3,604. 555 of the 901 instructions agree when registers are
+// ignored, and the code is exact only up to 0x8. Known differences:
+// - retail divides the byte size of the path by 12 and compares the count with 1, GCC folds this to a comparison of the
+//   byte size with 23 here. Taking the count from the path for the copy too (no second size()) removes the fold, but
+//   then GCC keeps the test for an empty allocation that retail does not have
+// - retail calls erase() in the loop that merges points and inlines it in the two tests before the loop, ours does the
+//   opposite
+// Tried: explicit instances of size(), erase(), the copy constructor and getDistanceFromSQ() (only the last one helps),
+// limits from 850 to 1,100, and loops with and without the final "continue", which moves the loop bodies out of line
+// as in retail.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

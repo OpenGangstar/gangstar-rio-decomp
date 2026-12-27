@@ -3,6 +3,8 @@
 // The SpawnZoneTweaker constructors are 884 bytes here and 872 in retail. The instructions agree up to
 // the search of the variable: retail keeps the header of the range name in r4 after the loop, this
 // version reloads it from the stack, which also exchanges two registers of the second comparison.
+// With -fno-early-inlining it is 880 bytes and 185 instead of 183 of 196 instructions agree. A faithful copy of the
+// library's tree, other forms of size, compare and the destructor, and explicit instances of them change nothing.
 
 typedef unsigned int size_t;
 

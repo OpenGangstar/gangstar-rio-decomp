@@ -1,10 +1,10 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// initGrid has the right size, but 20 of 153 words differ from +0x6c: retail uses mla for the new end
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-copyrename
+// initGrid has the right size, but 7 of 153 words differ from +0x6c: retail uses mla for the new end
 // of the columns, loads the first cell of the empty column into two registers at +0xd4 and has the
 // other operand order in two compares of the second loop. An inline function for the columns gives
-// the stack order of retail for the two empty values. -fno-tree-copyrename brings it to 7 words.
-// Also tried: iterators, other loop counters, explicit empty values, wrappers around each part and 30
-// other optimization flags.
+// the stack order of retail for the two empty values.
+// Also tried: iterators, other loop counters, explicit empty values, wrappers around each part, pairs of
+// optimization flags and limits on the size of functions.
 
 #define GAME_LIBRARY_CONTAINERS
 #include "../../src/game/world/GameObjectManager.h"

@@ -2,7 +2,10 @@
 // The performance profiles of the phone models. No function matches yet:
 // - PerfProfile::PerfProfile(const PerfProfile&): 4 of 333 words differ from +0x138, all of them
 //   stack offsets of the empty allocator temporaries. Retail numbers them in source order; here
-//   GCC inlines the string copies of the two element loops after the others.
+//   GCC inlines the string copies of the two element loops after the others. When the vector of
+//   ALodOverride is copied only here (operator= external), the offsets are right, but r7 and r8 are
+//   exchanged and the two blocks that clone a string change places (86 words). Forcing single
+//   levels of the copy inline and other inliner limits give one of the two results.
 // - PerfProfile::operator= has 3392 bytes against 3412.
 // - ChoosePerfProfile and LoadPerfProfiles (736 bytes against 2508) are smaller than in retail,
 //   which inlines more of the string comparisons and of the vector growth.

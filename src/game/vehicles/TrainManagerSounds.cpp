@@ -1,10 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// 2 of 213 words differ: retail reads the first element of trains before the end, this build the end
-// first. Tried: other loop forms and comparison orders, list constructors, helper variables and
-// eight optimization flags.
 // The engine sounds of the trains: each sound follows the nearest car that has none yet.
 
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 namespace std {
 
@@ -262,16 +259,17 @@ void TrainManager::updateTrainSounds()
     std::list<AudibleCar> audibleCars;
     for (std::vector<EngineCar *>::iterator it = trains.begin(); it != trains.end(); ++it) {
         EngineCar *const train = *it;
-        if (train->unknown_17c && train->isMoving()) {
-            const float distance = (train->GetPosition() - listener).getLengthSQ();
+        // The early continue reproduces the order in which retail loads the two ends of trains.
+        if (!train->unknown_17c || !train->isMoving())
+            continue;
+        const float distance = (train->GetPosition() - listener).getLengthSQ();
+        if (distance < maximumDistance)
+            audibleCars.push_back(AudibleCar((2.0f - train->soundVolume) * distance, train));
+        for (std::vector<TrainCar *>::iterator carIt = train->cars.begin(); carIt != train->cars.end(); ++carIt) {
+            TrainCar *const car = *carIt;
+            const float distance = (car->GetPosition() - listener).getLengthSQ();
             if (distance < maximumDistance)
-                audibleCars.push_back(AudibleCar((2.0f - train->soundVolume) * distance, train));
-            for (std::vector<TrainCar *>::iterator carIt = train->cars.begin(); carIt != train->cars.end(); ++carIt) {
-                TrainCar *const car = *carIt;
-                const float distance = (car->GetPosition() - listener).getLengthSQ();
-                if (distance < maximumDistance)
-                    audibleCars.push_back(AudibleCar((2.0f - train->soundVolume) * distance, car));
-            }
+                audibleCars.push_back(AudibleCar((2.0f - train->soundVolume) * distance, car));
         }
     }
     SoundManager *const soundManager = SoundManager::getInstance();

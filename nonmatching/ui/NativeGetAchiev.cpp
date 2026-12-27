@@ -3,6 +3,10 @@
 // a few blocks elsewhere. Retail has the loop increment after the page of category 3 and the release of the
 // weak pointer in category 0 out of line; this source has the increment after category 0 and the release in line.
 // All 120 orders of the cases were tried; this one is the closest.
+// The release would move out of line if GCC estimated the entry of the function about 27% higher relative to the loop.
+// Also tried: "default" for the last case or as an extra one, further empty cases, an unsigned category, and while, do
+// and continue forms of the loop. A returning default moves the release, but then other calls are expanded, with every
+// limit from 1240 to 1300.
 // The two parameters limit the inline expansion as in retail: only the first three member names of category 0 and
 // two calls of getPlayer are expanded, everything else calls StringI::StringI and getPlayer.
 // Partial layouts; members without a name in the binary are named after their use.

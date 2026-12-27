@@ -5,6 +5,7 @@
 // address of the location in r11 (ours keeps the offset of sGom there), and
 // places several cold blocks (the acos clamp, the assertion, the singleton
 // creation) in another order.
+// The order of the operands of that scissor edge does not matter: nine forms give the same code.
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float sqrtf(float);
 extern "C" double sqrt(double);

@@ -564,8 +564,9 @@ void FPSCamera::update(float)
     }
 }
 
-// Not matching: 31 of 158 words differ from +0x8c, all in the choice of floating-point registers (height and width are
-// swapped between s16 and s17). Tried: all orders of the two results and of the stores, named speeds and ratios, int sizes.
+// Not matching: 25 of 158 words differ from +0x8c, all in the choice of floating-point registers (height and width are
+// swapped between s16 and s17). Tried: all orders of the two results and of the stores, named speeds and ratios, int sizes,
+// a structure for the screen size or the angles, other operand orders and 20 single compiler flags.
 void FPSCamera::updateScroll()
 {
     if (scrollX * scrollX + scrollY * scrollY <= 0.0f && velocityX * velocityX + velocityY * velocityY <= 0.01f
@@ -583,10 +584,10 @@ void FPSCamera::updateScroll()
         velocityX = 0.0f;
         velocityY = 0.0f;
         const float factor = g_recoilReturnInertiaFactor;
-        recoilY *= factor;
         recoilX *= factor;
-        vertical = degrees / height * g_swipeSpeed * recoilY;
+        recoilY *= factor;
         horizontal = degrees / width * g_swipeSpeed * recoilX;
+        vertical = degrees / height * g_swipeSpeed * recoilY;
     } else {
         velocityX = (previousX - scrollX) * (1.0f - g_inertiaFactor) + velocityX * g_inertiaFactor;
         velocityY = (previousY - scrollY) * (1.0f - g_inertiaFactor) + velocityY * g_inertiaFactor;

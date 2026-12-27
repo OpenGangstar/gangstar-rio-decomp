@@ -19,11 +19,11 @@ void Vehicle::HandleLights(float dt)
         head->SetVisible(false, false);
 
     if ((vehicleFlags & 2) && brake->HasDummies() && (!morphingMesh || morphingMesh->getBackWeight() < 0.35)) {
-        if (unknown_2c4 == 3) {
+        if (driveDirection == 3) {
             brake->SetVisible(false);
             reverse->SetVisible(true);
             reverse->StartAnim(false);
-        } else if (unknown_2c4 == 1) {
+        } else if (driveDirection == 1) {
             brake->SetVisible(true);
             reverse->SetVisible(false);
             brake->StartAnim(false);

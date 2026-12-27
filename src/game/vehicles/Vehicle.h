@@ -215,6 +215,7 @@ public:
     }
     vector3d<T> operator+(const vector3d<T> &other) const { return vector3d<T>(*this) += other; }
     vector3d<T> &operator*=(T factor) { X *= factor; Y *= factor; Z *= factor; return *this; }
+    vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
     vector3d<T> operator*(T factor) const
     {
         vector3d<T> result(*this);
@@ -741,6 +742,7 @@ public:
     void setTopWeight(float weight);
     void addFrontWeight(float weight);
     void addBackWeight(float weight);
+    void addTopWeight(float weight);
     float getFrontWeight();
     float getBackWeight();
     int getWeightCount() const { return weights.size(); }  // name from Miami Vindication
@@ -1055,6 +1057,7 @@ public:
     ~PhysicAttributes();
     void SetIsOnGround(int index, bool grounded);
     float GetWaterHeight(const vector3df &position);
+    void Update(int elapsed, glitch::core::aabbox3d<float> box);
 
     unsigned int getInfoCount() const { return infoCount; }
 
@@ -1266,6 +1269,8 @@ extern int gFirePoolId;
 extern int gCrushedPoolId;
 extern int gSmoke01PoolId;
 extern bool g_lockFreelook;
+extern bool g_updateVehicleMaterialsNow;
+extern bool gTweakEnableShadow;
 
 class Camera {
 public:
@@ -1334,6 +1339,7 @@ public:
 #endif
     void setLockedVehicle(Vehicle *vehicle);
     bool isInCinematic() const;
+    void taggedKilled();
     bool areBlockingCommandsSkipped() const;
 
     unsigned char unknown_000[1196];
@@ -1388,6 +1394,8 @@ public:
     static void SetColor(ISceneNode *node, glitch::video::SColor color, eColorType type);
     static TrailMgr *GetTrailMgr();
     static void draw3DLineBuffered(const vector3df &start, const vector3df &end, glitch::video::SColor color);
+    static void drawLine(vector3df start, vector3df end, float duration, glitch::video::SColor color);
+    static void drawPoint(vector3df position, float duration, float size, glitch::video::SColor color);  // parameter names inferred
     static void forceDespawn(LevelObject *object);
     static void SetVisibility(ISceneNode *node, bool visible);
     static void SetAlpha(ISceneNode *node, GameString material, float alpha);
@@ -1401,7 +1409,7 @@ struct Timer {
     virtual void slot_00();
     virtual void slot_04();
     virtual void slot_08();
-    virtual void slot_0c();
+    virtual unsigned int getRealTime();  // name from the sibling projects
     virtual unsigned int getTime();
 };
 
@@ -1570,6 +1578,8 @@ public:
     static Structs::VehicleSoundPack *getVehicleSoundPack(int vehicle);
     static Structs::NPCVehicleSoundPack *getNPCVehicleSoundPack(int vehicle);
     static void resetRadioListeningTime();
+    void recordRadioListeningTime();
+    void setInteractiveMusicState(vox::EmitterHandle &handle, const char *state);
     void playRadio(int station);
     vox::EmitterHandle playEx(const char *name, const vector3df *position, bool loop, float volume, float fadeTime,
                               bool unknown, float pitch,
@@ -1605,6 +1615,7 @@ public:
 class AchievementManager {
 public:
     void recordDamage(int amount);
+    void recordVehicleSpeed(int speed);
     void recordDeath(Character &character);
     void recordCrushedVehicle(const Vehicle &vehicle);
     void recordDestroyedVehicle(const Vehicle &vehicle);
@@ -1906,9 +1917,13 @@ public:
     float groundHeight;
 };
 
+struct WeaponInfos;
+
 class Weapon : public LevelObject {
 public:
     int getWeaponType() const;
+    bool reloadProjectile(WeaponInfos *infos);
+    void playReloadSound(Character *character);
     void stopShootSound(vector3df position, Character *character);
 };
 
@@ -2064,7 +2079,7 @@ public:
     virtual void slot_138();
     virtual void setVehicle(Vehicle *vehicle);  // name inferred
     virtual Vehicle *getVehicle() const;
-    virtual void slot_144();
+    virtual bool slot_144();
     virtual void slot_148();
     virtual void slot_14c();
     virtual void slot_150();
@@ -2119,7 +2134,11 @@ public:
     bool isPlayer() const;
     void reparentToWorld(bool unknown);
     void setAssignedVehicleDoor(int door, Vehicle *vehicle);
-    unsigned char unknown_1a0[1140];
+    unsigned char unknown_1a0[656];
+    ISceneNode *unknown_430;
+    unsigned char unknown_434[8];
+    ISceneNode *unknown_43c;
+    unsigned char unknown_440[468];
     float accelerationScale;
     unsigned char unknown_618[4];
     bool unknown_61c;
@@ -2140,13 +2159,13 @@ public:
     unsigned char unknown_774[200];
     Vehicle *assignedVehicle;
     unsigned char unknown_840[68];
-    int unknown_884;
+    Vehicle *unknown_884;  // the block order of Vehicle::Update shows a pointer; the type is inferred
     unsigned char unknown_888[48];
     unsigned long long stateFlags;
     unsigned char unknown_8c0[16];
     int faction;
     unsigned char unknown_8d4[140];
-    void *unknown_960;
+    LevelObject *unknown_960;
     unsigned char unknown_964[77];
     bool unknown_9b1;
     unsigned char unknown_9b2[14];
@@ -2337,7 +2356,8 @@ public:
         vector3df position;
         unsigned char unknown_18[12];
         float squishHeight;
-        unsigned char unknown_28[12];
+        float unknown_28[2];
+        float unknown_30;
         bool grounded;
         unsigned char unknown_35[3];
         b2Vec2 load;  // name from the sibling projects
@@ -2664,13 +2684,14 @@ public:
     LightNodeInfo rearLights;
     LightNodeInfo sirenLights;
     std::vector<int, GameAllocator<int> > unknown_284;
-    unsigned char unknown_290[12];
+    vector3df unknown_290;
     vector3df basisY;
     vector3df basisX;
     vector3df basisZ;
     float impactSpeed;  // name inferred
-    int unknown_2c4;
-    unsigned char unknown_2c8[8];
+    int driveDirection;  // name inferred
+    int previousDriveDirection;  // name inferred
+    unsigned char unknown_2cc[4];
     float rotationZ;
     float rotationX;
     float rotationY;
@@ -2783,7 +2804,8 @@ public:
     float turnIntensity;
     float pitchMotion;
     unsigned int vehicleFlags;
-    unsigned char unknown_51c[8];
+    unsigned int stopTime;  // name inferred
+    unsigned char unknown_520[4];
     float acceleratorAmount;
     unsigned char unknown_528[4];
     float throttle;
@@ -2793,12 +2815,14 @@ public:
     bool unknown_544;
     unsigned char unknown_545[3];
     int unknown_548;
-    unsigned char unknown_54c[2];
+    bool unknown_54c;
+    bool unknown_54d;
     bool stopWhenSlow;
     unsigned char unknown_54f[1];
     float engineForce;
     float unknown_554;
-    unsigned char unknown_558[8];
+    int unknown_558;
+    unsigned char unknown_55c[4];
     glitch::video::ITexture *unknown_560;
     glitch::video::ITexture *unknown_564;
     ISceneNode *unknown_568;
@@ -2897,10 +2921,12 @@ public:
     bool unknown_7e0;
     unsigned char unknown_7e1[7];
     Door *doors;
-    unsigned char unknown_7ec[2];
+    bool drawDoorsAndSeats;  // name inferred
+    unsigned char unknown_7ed;
     bool logDamage;  // name inferred
     bool logDoorUsers;
-    unsigned char unknown_7f0[4];
+    bool drawVelocity;  // name inferred
+    unsigned char unknown_7f1[3];
     float unknown_7f4;
     AttachedParticleSystem nitroParticles;
     bool nitroActive;

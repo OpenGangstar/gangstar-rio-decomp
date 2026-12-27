@@ -1,14 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // NON_MATCHING: SCustomSegmentCompileCallback::PostBatchCompilationStep (0x52a3f0, 1020 bytes). The size
-// agrees and 246 of 255 words agree. The first difference is at +0x48. Two comparisons have their
-// operands exchanged: `cmp r5, r8` at the end of the first loop (retail `cmp r8, r5`) and `cmp r7, r8`,
-// twice, at the end of the quantize loop (retail `cmp r8, r7`). In the second loop r6 and r8 are exchanged
-// (end of gSegExtToNodeGroups and the entry of gNodeToSegmentCollisions).
+// agrees and 249 of 255 words agree. In the second loop r6 and r8 are exchanged (end of
+// gSegExtToNodeGroups and the entry of gNodeToSegmentCollisions); the first word is at +0x5c.
 //
-// Tried: a plain and a layered map and tree like the library's, forms of the iterator, of the loop
-// headers, of vector::size, of the assignment and swap of intrusive_ptr, and 37 optimization switches.
-// -fno-tree-ccp corrects the first comparison only.
+// The inline function for the quantize loop is what gives the operand order of retail in the compares
+// of the first and the last loop. Tried for the registers: a plain and a layered map and tree like the
+// library's, inline functions around each loop and the lookup, references to the maps, forms of the
+// iterators and the loops, and 45 optimization switches.
 //
 // The last step of the batch compiler: hands the extra data to the batch, connects the collisions and
 // the neon lights of the segments and quantizes the vertices.
@@ -412,6 +411,20 @@ private:
     std::map<unsigned int, SSegmentExt *> segments;
 };
 
+// Name inferred.
+static inline void quantizeBatches(BatchMesh &mesh, const glitch::core::SQuantizeInfo &info,
+                                   glitch::video::IVideoDriver *driver)
+{
+    const unsigned int count = mesh.getBatchCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        const glitch::scene::SBatch &batch = mesh.getBatch(i);
+        if (batch.solidSegmentCount != batch.segments.size())
+            continue;
+        if (batch.buffer->getVertexStreams()->getPositionStream() != 0)
+            mesh.getBatch(i).buffer = glitch::core::createQuantizedBuffer(mesh.getBatch(i).buffer, info, driver);
+    }
+}
+
 void SCustomSegmentCompileCallback::PostBatchCompilationStep(BatchMesh &mesh)
 {
     for (std::map<unsigned int, SSegmentExt *>::const_iterator it = segments.begin(); it != segments.end(); ++it) {
@@ -447,13 +460,6 @@ void SCustomSegmentCompileCallback::PostBatchCompilationStep(BatchMesh &mesh)
         glitch::core::SQuantizeInfo info = {0, 7, 2};
         info.unknown_0c[0] = 7;
         glitch::video::IVideoDriver *const driver = sceneManager->getVideoDriver();
-        const unsigned int count = mesh.getBatchCount();
-        for (unsigned int i = 0; i < count; ++i) {
-            const glitch::scene::SBatch &batch = mesh.getBatch(i);
-            if (batch.solidSegmentCount != batch.segments.size())
-                continue;
-            if (batch.buffer->getVertexStreams()->getPositionStream() != 0)
-                mesh.getBatch(i).buffer = glitch::core::createQuantizedBuffer(mesh.getBatch(i).buffer, info, driver);
-        }
+        quantizeBatches(mesh, info, driver);
     }
 }

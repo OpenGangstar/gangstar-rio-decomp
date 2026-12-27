@@ -888,7 +888,7 @@ bool Vehicle::shouldLeaveWheelTrail() const
 {
     if (!hasWheels())
         return false;
-    if ((vehicleFlags & VEHICLE_BRAKING) && unknown_2c4 == 1)
+    if ((vehicleFlags & VEHICLE_BRAKING) && driveDirection == 1)
         return true;
     return unknown_100 > 0.0f || unknown_4f8 > 0.01f;
 }
@@ -1263,7 +1263,7 @@ void Vehicle::_processBrake(int)
 {
     if (unknown_554 < 80.0f)
         unknown_554 = 80.0f;
-    if (unknown_2c4 == 1) {
+    if (driveDirection == 1) {
         engineForce = -GetBraking() * throttle;
         return;
     }

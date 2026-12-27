@@ -12,7 +12,7 @@ int Vehicle::getNearestDoor(const Character &character)
     vector3df point = character.GetPosition();
     point.Z = 0.0f;
     for (int i = 0; i < doorCount; ++i) {
-        if (character.hasState(0x800000) && !(seatCount > 0 && (i == seats[0].unknown_08 || i == seats[0].door)))
+        if (character.hasState(0x800000) && !(seatCount > 0 && (i == seats[0].firstDoor || i == seats[0].door)))
             continue;
         if (i == 0) {
             Character *driver = getSeatOccupant(0);

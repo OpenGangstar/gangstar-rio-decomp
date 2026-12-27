@@ -24,43 +24,91 @@ template <class T> class intrusive_ptr;
 inline void *operator new(unsigned int, void *memory) throw() { return memory; }
 void *CustomAlloc(unsigned int size);
 
+// The parts of the library containers that this file uses, laid out like libstdc++ 4.4.3.
 template <class T> class GameAllocator {
 public:
-    T *allocate(unsigned int count) const { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
-    void deallocate(T *elements) const { CustomFree(elements, 0); }
+    GameAllocator() throw() {}
+    GameAllocator(const GameAllocator &) throw() {}
+    ~GameAllocator() throw() {}
+
+    T *allocate(unsigned int count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, unsigned int) { CustomFree(memory, 0); }
+    void construct(T *place, const T &value) { ::new (static_cast<void *>(place)) T(value); }
+    void destroy(T *object) { object->~T(); }
 };
 
 namespace __gnu_cxx {
-template <class Iterator, class Container> class __normal_iterator {
+template <class Pointer, class Container> class __normal_iterator {
 public:
-    explicit __normal_iterator(const Iterator &iterator) : current(iterator) {}
-    const Iterator &base() const { return current; }
+    typedef __PTRDIFF_TYPE__ difference_type;
+
+    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
+    const Pointer &base() const { return current; }
+    __typeof__(*Pointer()) &operator*() const { return *current; }
 
 private:
-    Iterator current;
+    Pointer current;
 };
-template <class Iterator, class Container>
-int operator-(const __normal_iterator<Iterator, Container> &left, const __normal_iterator<Iterator, Container> &right);
+
+// Retail calls this one out of line.
+template <class Pointer, class Container>
+typename __normal_iterator<Pointer, Container>::difference_type
+operator-(const __normal_iterator<Pointer, Container> &left, const __normal_iterator<Pointer, Container> &right);
 }
 
 namespace std {
-// The parts of the library containers that this file uses.
-template <class T, class Allocator> class vector {
+template <class InputIterator, class T, class Alloc>
+inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
+{
+    T *current = result;
+    for (; first != last; ++first, ++current)
+        allocator.construct(&*current, *first);
+    return current;
+}
+
+template <class T> inline T *copy_backward(T *first, T *last, T *result)
+{
+    for (int count = last - first; count > 0; --count)
+        *--result = *--last;
+    return result;
+}
+
+template <class T, class Alloc> inline void _Destroy(T **, T **, Alloc &) {}
+
+template <class T, class Alloc> struct _Vector_base {
+    struct _Vector_impl : Alloc {
+        T *_M_start;
+        T *_M_finish;
+        T *_M_end_of_storage;
+    };
+
+    Alloc &_M_get_Tp_allocator() { return *static_cast<Alloc *>(&this->_M_impl); }
+    T *_M_allocate(unsigned int count) { return count != 0 ? _M_impl.allocate(count) : 0; }
+    void _M_deallocate(T *memory, unsigned int count)
+    {
+        if (memory)
+            _M_impl.deallocate(memory, count);
+    }
+
+    _Vector_impl _M_impl;
+};
+
+template <class T, class Alloc> class vector : protected _Vector_base<T, Alloc> {
 public:
     typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
 
-    unsigned int size() const { return finish - start; }
-    T &operator[](unsigned int index) { return start[index]; }
-    iterator begin() { return iterator(start); }
-    iterator end() { return iterator(finish); }
+    iterator begin() { return iterator(this->_M_impl._M_start); }
+    iterator end() { return iterator(this->_M_impl._M_finish); }
+    unsigned int size() const { return static_cast<unsigned int>(this->_M_impl._M_finish - this->_M_impl._M_start); }
+    T &operator[](unsigned int index) { return *(this->_M_impl._M_start + index); }
     void push_back(const T &value);
 
     // The compiler expanded push_back for the results of SceneNodeManager::grab only.
     void appendInline(const T &value)
     {
-        if (finish != limit) {
-            new (static_cast<void *>(finish)) T(value);
-            ++finish;
+        if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+            this->_M_impl.construct(this->_M_impl._M_finish, value);
+            ++this->_M_impl._M_finish;
         } else {
             _M_insert_aux(end(), value);
         }
@@ -68,32 +116,33 @@ public:
 
 private:
     unsigned int _M_check_len(unsigned int count, const char *message) const;
-    T *_M_allocate(unsigned int count) { return count ? Allocator().allocate(count) : 0; }
-    static T *uninitialized_copy(T *first, T *last, T *target)
-    {
-        for (; first != last; ++first, ++target)
-            new (static_cast<void *>(target)) T(*first);
-        return target;
-    }
     void _M_insert_aux(iterator position, const T &value)
     {
-        const unsigned int length = _M_check_len(1, "vector::_M_insert_aux");
-        const unsigned int before = position - begin();
-        T *const elements = _M_allocate(length);
-        new (static_cast<void *>(elements + before)) T(value);
-        T *last = uninitialized_copy(start, position.base(), elements);
-        ++last;
-        last = uninitialized_copy(position.base(), finish, last);
-        if (start)
-            Allocator().deallocate(start);
-        start = elements;
-        finish = last;
-        limit = elements + length;
+        if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+            this->_M_impl.construct(this->_M_impl._M_finish, *(this->_M_impl._M_finish - 1));
+            ++this->_M_impl._M_finish;
+            T copy = value;
+            std::copy_backward(position.base(), this->_M_impl._M_finish - 2, this->_M_impl._M_finish - 1);
+            *position = copy;
+        } else {
+            const unsigned int length = _M_check_len(1u, "vector::_M_insert_aux");
+            const unsigned int before = position - begin();
+            T *newStart(this->_M_allocate(length));
+            T *newFinish(newStart);
+            this->_M_impl.construct(newStart + before, value);
+            newFinish = 0;
+            newFinish = std::__uninitialized_copy_a(this->_M_impl._M_start, position.base(), newStart,
+                                                    this->_M_get_Tp_allocator());
+            ++newFinish;
+            newFinish = std::__uninitialized_copy_a(position.base(), this->_M_impl._M_finish, newFinish,
+                                                    this->_M_get_Tp_allocator());
+            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+            this->_M_impl._M_start = newStart;
+            this->_M_impl._M_finish = newFinish;
+            this->_M_impl._M_end_of_storage = newStart + length;
+        }
     }
-
-    T *start;
-    T *finish;
-    T *limit;
 };
 }
 
@@ -101,12 +150,15 @@ void *GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
 void GlitchFree(void *memory);
 
 // A list whose copy constructor and destructor are expanded in the retail function.
-struct ListNodeBase {
-    ListNodeBase *next;
-    ListNodeBase *previous;
+namespace std {
+struct _List_node_base {
+    _List_node_base *next;
+    _List_node_base *previous;
     // File-local clone at 0xc3b420 of the library function.
-    void hook(ListNodeBase *position);
+    void hook(_List_node_base *position);
 };
+}
+typedef std::_List_node_base ListNodeBase;
 
 template <class T> class NodeList {
 public:
@@ -139,10 +191,7 @@ private:
         head.next = &head;
         head.previous = &head;
     }
-    void push_back(const T &value);
-
-    // The compiler expanded push_back for the results of SceneNodeManager::grab only.
-    void appendInline(const T &value)
+    void push_back(const T &value)
     {
         Node *const node = static_cast<Node *>(GlitchAlloc(sizeof(Node), glitch::memory::HINT_NONE));
         new (static_cast<void *>(&node->value)) T(value);

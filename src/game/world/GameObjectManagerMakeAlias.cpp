@@ -1,20 +1,31 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-early-inlining --param large-unit-insns=100 --param inline-unit-growth=18
-// MakeAlias has the retail size and the retail calls, but 200 words differ from +0x8: other registers
-// and stack slots, and another block order.
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=24 -fno-tree-copy-prop
+// Alias names of game objects.
+// The inliner limits select which releases of the strings GCC expands, and -fno-tree-copy-prop the
+// operand order of a pointer comparison in the growth of the vector.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
-#include "../../src/game/world/GameObjectManager.h"
+#include "GameObjectManager.h"
+
+namespace std {
+
+// As in the library's headers.
+extern template class basic_string<char, std::char_traits<char>, std::allocator<char> >;
+
+// Retail calls the shared copy.
+template <>
+size_t vector<GameObjectManager::Alias>::_M_check_len(size_t count, const char *message) const;
+
+}
 
 extern bool gDebugAliasAssignment;
 
 void GameObjectManager::MakeAlias(const char *name, LevelObject *object)
 {
-    int i = 0;
-    while (i < aliases.size()) {
+    for (size_t i = 0; i < aliases.size();) {
         if (aliases[i].name.compare(name) == 0) {
-            aliases[i] = aliases.back();
+            aliases[i] = aliases[aliases.size() - 1];
             aliases.resize(aliases.size() - 1);
             glf::Console::Println("WARNING: Alias %s already in use\n", name);
         } else {

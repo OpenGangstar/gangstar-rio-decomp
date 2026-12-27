@@ -9,6 +9,9 @@
 // draft, -O2 and every -fno- flag of -O3.
 // Also tried: explicit instances of the vector and string helpers, which make GCC inline them late, with limits of 435
 // to 560. None came closer.
+// Cause of the second difference: GCC estimates 8 runs of that block here, and it moves blocks of about 4 or fewer. The
+// standalone push_back of this file already has retail's order; only the inlined copy differs. Explicit instances of
+// max_size, _M_check_len, _M_insert_aux, end and std::max with limits from 200 to 800 did not change it.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

@@ -12,6 +12,10 @@
 // Tried: library helper layers, explicit instantiation of each vector member, -fno-early-inlining, all
 // limits of the unit size from 400 to 1700, nested ifs, loop forms and the types of size and position
 // (int position gives the operand order of the loop test).
+// With pointers instead of begin() and end() as arguments of _M_allocate_and_copy in vector::operator=, the size is
+// 2848 bytes as in retail and the registers of the copy loop agree. Then only the path "length > size()" is placed too
+// early and two stack slots are exchanged. GCC gives that path 29 percent of the paths without a new array, and
+// retail needs about 14 to 22 percent. TimedValues::operator= has the same difference in its frequencies.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING

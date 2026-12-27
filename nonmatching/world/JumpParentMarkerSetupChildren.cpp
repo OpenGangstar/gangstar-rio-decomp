@@ -1,0 +1,659 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1248 --param inline-unit-growth=0
+// JumpParentMarker::setupChildren, apart from JumpParentMarker.cpp because it needs the editing members of
+// the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
+// inferred. The two inlining limits stand for the size of the original source file.
+//
+// Unfinished: 865 of 867 instructions, first difference at +0x60. The code before the "End" loop, the loop and the
+// code after it have the retail instructions, except for
+// - the operand order of "i != count" and of "capacity > oldCapacity" in the expanded _S_create;
+// - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
+// - the cold block of number.append, which retail places after the cold blocks of the loop: GCC estimates that
+//   block at 450 of 1421 here and retail needs less than a fifth.
+// Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
+// of newArray, of the clamp and of the append call.
+
+typedef __SIZE_TYPE__ size_t;
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+}
+
+void *CustomAlloc(size_t size, const char *file, int line, int category);
+void CustomFree(void *memory, int hint);
+void *GlitchAlloc(size_t size, glitch::memory::E_MEMORY_HINT hint);
+void GlitchFree(void *memory);
+void atomicAdd(volatile int *value, int amount);
+
+extern "C" {
+int atoi(const char *text);
+int sprintf(char *text, const char *format, ...);
+}
+
+inline void *operator new(size_t, void *place) { return place; }
+
+namespace glitch {
+namespace core {
+
+template <typename T, memory::E_MEMORY_HINT Hint>
+class SAllocator {
+public:
+    template <typename U>
+    struct rebind {
+        typedef SAllocator<U, Hint> other;
+    };
+
+    SAllocator() {}
+    template <typename U>
+    SAllocator(const SAllocator<U, Hint> &) {}
+
+    T *allocate(size_t count) { return static_cast<T *>(GlitchAlloc(count * sizeof(T), Hint)); }
+    void deallocate(T *memory, size_t) { GlitchFree(memory); }
+};
+
+template <typename T, memory::E_MEMORY_HINT Hint>
+inline bool operator==(const SAllocator<T, Hint> &, const SAllocator<T, Hint> &)
+{
+    return true;
+}
+
+}
+}
+
+template <typename T>
+class GameAllocator {
+public:
+    template <typename U>
+    struct rebind {
+        typedef GameAllocator<U> other;
+    };
+
+    GameAllocator() {}
+    GameAllocator(const GameAllocator &) {}
+    template <typename U>
+    GameAllocator(const GameAllocator<U> &) {}
+    ~GameAllocator() {}
+
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+};
+
+namespace __gnu_cxx {
+int __exchange_and_add(volatile int *value, int amount);
+
+inline int __exchange_and_add_dispatch(int *value, int amount) { return __exchange_and_add(value, amount); }
+inline void __atomic_add_dispatch(int *value, int amount) { atomicAdd(value, amount); }
+}
+
+namespace std {
+
+void __throw_logic_error(const char *text) __attribute__((noreturn));
+void __throw_length_error(const char *text) __attribute__((noreturn));
+void __throw_out_of_range(const char *text) __attribute__((noreturn));
+
+template <typename Char>
+struct char_traits;
+
+template <>
+struct char_traits<char> {
+    static void assign(char &target, const char &value) { target = value; }
+    static size_t length(const char *text) { return __builtin_strlen(text); }
+    static char *copy(char *target, const char *source, size_t count)
+    {
+        return static_cast<char *>(__builtin_memcpy(target, source, count));
+    }
+};
+
+struct __false_type {};
+struct forward_iterator_tag {};
+
+template <typename T>
+inline bool __is_null_pointer(T *pointer)
+{
+    return pointer == 0;
+}
+
+template <typename T>
+inline int __distance(const T *first, const T *last)
+{
+    return last - first;
+}
+
+template <typename T>
+inline int distance(const T *first, const T *last)
+{
+    return std::__distance(first, last);
+}
+
+template <typename T>
+struct less {
+    bool operator()(const T &left, const T &right) const { return left < right; }
+};
+
+template <typename Char, typename Traits, typename Alloc>
+class basic_string {
+    struct _Rep_base {
+        size_t _M_length;
+        size_t _M_capacity;
+        int _M_refcount;
+    };
+
+    struct _Rep : _Rep_base {
+        typedef typename Alloc::template rebind<char>::other RawBytesAllocator;
+
+        static const size_t _S_max_size = ((size_t(-1) - sizeof(_Rep_base)) / sizeof(Char) - 1) / 4;
+        static const Char _S_terminal = Char();
+        static size_t _S_empty_rep_storage[];
+        static _Rep &_S_empty_rep()
+        {
+            void *storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
+
+        bool _M_is_leaked() const { return this->_M_refcount < 0; }
+        bool _M_is_shared() const { return this->_M_refcount > 0; }
+        void _M_set_sharable() { this->_M_refcount = 0; }
+        void _M_set_length_and_sharable(size_t length)
+        {
+            this->_M_set_sharable();
+            this->_M_length = length;
+            Traits::assign(this->_M_refdata()[length], _S_terminal);
+        }
+        Char *_M_refdata() throw() { return reinterpret_cast<Char *>(this + 1); }
+        Char *_M_grab(const Alloc &first, const Alloc &second)
+        {
+            return (!_M_is_leaked() && first == second) ? _M_refcopy() : _M_clone(first);
+        }
+        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Alloc &allocator);
+        void _M_dispose(const Alloc &allocator)
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                if (__gnu_cxx::__exchange_and_add_dispatch(&this->_M_refcount, -1) <= 0)
+                    _M_destroy(allocator);
+        }
+        void _M_destroy(const Alloc &allocator) throw()
+        {
+            const size_t size = sizeof(_Rep_base) + (this->_M_capacity + 1) * sizeof(Char);
+            RawBytesAllocator(allocator).deallocate(reinterpret_cast<char *>(this), size);
+        }
+        Char *_M_refcopy() throw()
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                __gnu_cxx::__atomic_add_dispatch(&this->_M_refcount, 1);
+            return _M_refdata();
+        }
+        Char *_M_clone(const Alloc &allocator, size_t extra = 0);
+    };
+
+    struct _Alloc_hider : Alloc {
+        _Alloc_hider(Char *text, const Alloc &allocator) : Alloc(allocator), _M_p(text) {}
+        Char *_M_p;
+    };
+
+public:
+    basic_string() : _M_dataplus(_Rep::_S_empty_rep()._M_refdata(), Alloc()) {}
+    basic_string(const basic_string &other)
+        : _M_dataplus(other._M_rep()->_M_grab(Alloc(other.get_allocator()), other.get_allocator()), other.get_allocator())
+    {
+    }
+    basic_string(const Char *text, const Alloc &allocator = Alloc())
+        : _M_dataplus(_S_construct(text, text ? text + Traits::length(text) : text + size_t(-1), allocator), allocator)
+    {
+    }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    basic_string &operator=(const basic_string &other) { return this->assign(other); }
+    basic_string &assign(const basic_string &other)
+    {
+        if (_M_rep() != other._M_rep()) {
+            const Alloc allocator = this->get_allocator();
+            Char *const text = other._M_rep()->_M_grab(allocator, other.get_allocator());
+            _M_rep()->_M_dispose(allocator);
+            _M_data(text);
+        }
+        return *this;
+    }
+
+    size_t size() const { return _M_rep()->_M_length; }
+    size_t length() const { return _M_rep()->_M_length; }
+    size_t capacity() const { return _M_rep()->_M_capacity; }
+    static size_t max_size() { return _Rep::_S_max_size; }
+    const Char *c_str() const { return _M_data(); }
+    Alloc get_allocator() const { return _M_dataplus; }
+
+    void reserve(size_t capacity);
+    basic_string &append(const basic_string &other);
+    basic_string &append(const basic_string &other, size_t position, size_t count);
+    basic_string &append(const Char *text, size_t count);
+    basic_string &append(const Char *text) { return this->append(text, Traits::length(text)); }
+
+private:
+    Char *_M_data() const { return _M_dataplus._M_p; }
+    Char *_M_data(Char *text) { return (_M_dataplus._M_p = text); }
+    _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
+    size_t _M_check(size_t position, const char *text) const
+    {
+        if (position > this->size())
+            __throw_out_of_range(text);
+        return position;
+    }
+    void _M_check_length(size_t removed, size_t added, const char *text) const
+    {
+        if (this->max_size() - (this->size() - removed) < added)
+            __throw_length_error(text);
+    }
+    size_t _M_limit(size_t position, size_t offset) const
+    {
+        const bool isInside = offset < this->size() - position;
+        return isInside ? offset : this->size() - position;
+    }
+    bool _M_disjunct(const Char *text) const
+    {
+        return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + this->size(), text);
+    }
+    static void _M_copy(Char *target, const Char *source, size_t count)
+    {
+        if (count == 1)
+            Traits::assign(*target, *source);
+        else
+            Traits::copy(target, source, count);
+    }
+    static void _S_copy_chars(Char *target, const Char *first, const Char *last) { _M_copy(target, first, last - first); }
+    template <typename Iterator>
+    static Char *_S_construct_aux(Iterator first, Iterator last, const Alloc &allocator, __false_type)
+    {
+        return _S_construct(first, last, allocator, forward_iterator_tag());
+    }
+    template <typename Iterator>
+    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator)
+    {
+        return _S_construct_aux(first, last, allocator, __false_type());
+    }
+    template <typename Iterator>
+    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator, forward_iterator_tag);
+
+    mutable _Alloc_hider _M_dataplus;
+};
+
+template <typename Char, typename Traits, typename Alloc>
+typename basic_string<Char, Traits, Alloc>::_Rep *
+basic_string<Char, Traits, Alloc>::_Rep::_S_create(size_t capacity, size_t oldCapacity, const Alloc &allocator)
+{
+    if (capacity > _S_max_size)
+        __throw_length_error("basic_string::_S_create");
+
+    const size_t pageSize = 4096;
+    const size_t mallocHeaderSize = 4 * sizeof(void *);
+    if (capacity > oldCapacity && capacity < 2 * oldCapacity)
+        capacity = 2 * oldCapacity;
+
+    size_t size = (capacity + 1) * sizeof(Char) + sizeof(_Rep);
+    const size_t adjustedSize = size + mallocHeaderSize;
+    if (adjustedSize > pageSize && capacity > oldCapacity) {
+        const size_t extra = pageSize - adjustedSize % pageSize;
+        capacity += extra / sizeof(Char);
+        capacity = capacity > _S_max_size ? _S_max_size : capacity;
+        size = (capacity + 1) * sizeof(Char) + sizeof(_Rep);
+    }
+
+    void *place = RawBytesAllocator(allocator).allocate(size);
+    _Rep *rep = new (place) _Rep;
+    rep->_M_capacity = capacity;
+    rep->_M_set_sharable();
+    return rep;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
+{
+    const size_t requested = this->_M_length + extra;
+    _Rep *rep = _Rep::_S_create(requested, this->_M_capacity, allocator);
+    if (this->_M_length)
+        _M_copy(rep->_M_refdata(), _M_refdata(), this->_M_length);
+    rep->_M_set_length_and_sharable(this->_M_length);
+    return rep->_M_refdata();
+}
+
+template <typename Char, typename Traits, typename Alloc>
+template <typename Iterator>
+Char *basic_string<Char, Traits, Alloc>::_S_construct(Iterator first, Iterator last, const Alloc &allocator, forward_iterator_tag)
+{
+    if (first == last && allocator == Alloc())
+        return _Rep::_S_empty_rep()._M_refdata();
+    if (__builtin_expect(__is_null_pointer(first) && first != last, 0))
+        __throw_logic_error("basic_string::_S_construct null not valid");
+
+    const size_t length = static_cast<size_t>(std::distance(first, last));
+    _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
+    _S_copy_chars(rep->_M_refdata(), first, last);
+    rep->_M_set_length_and_sharable(length);
+    return rep->_M_refdata();
+}
+
+template <typename Char, typename Traits, typename Alloc>
+void basic_string<Char, Traits, Alloc>::reserve(size_t capacity)
+{
+    if (capacity != this->capacity() || _M_rep()->_M_is_shared()) {
+        if (capacity < this->size())
+            capacity = this->size();
+        const Alloc allocator = get_allocator();
+        Char *text = _M_rep()->_M_clone(allocator, capacity - this->size());
+        _M_rep()->_M_dispose(allocator);
+        _M_data(text);
+    }
+}
+
+template <typename Char, typename Traits, typename Alloc>
+basic_string<Char, Traits, Alloc> &basic_string<Char, Traits, Alloc>::append(const Char *text, size_t count)
+{
+    if (count) {
+        _M_check_length(size_t(0), count, "basic_string::append");
+        const size_t length = count + this->size();
+        if (length > this->capacity() || _M_rep()->_M_is_shared()) {
+            if (_M_disjunct(text)) {
+                this->reserve(length);
+            } else {
+                const size_t offset = text - _M_data();
+                this->reserve(length);
+                text = _M_data() + offset;
+            }
+        }
+        _M_copy(_M_data() + this->size(), text, count);
+        _M_rep()->_M_set_length_and_sharable(length);
+    }
+    return *this;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+basic_string<Char, Traits, Alloc> &basic_string<Char, Traits, Alloc>::append(const basic_string &other)
+{
+    const size_t size = other.size();
+    if (size) {
+        const size_t length = size + this->size();
+        if (length > this->capacity() || _M_rep()->_M_is_shared())
+            this->reserve(length);
+        _M_copy(_M_data() + this->size(), other._M_data(), size);
+        _M_rep()->_M_set_length_and_sharable(length);
+    }
+    return *this;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+basic_string<Char, Traits, Alloc> &
+basic_string<Char, Traits, Alloc>::append(const basic_string &other, size_t position, size_t count)
+{
+    other._M_check(position, "basic_string::append");
+    count = other._M_limit(position, count);
+    if (count) {
+        const size_t length = count + this->size();
+        if (length > this->capacity() || _M_rep()->_M_is_shared())
+            this->reserve(length);
+        _M_copy(_M_data() + this->size(), other._M_data() + position, count);
+        _M_rep()->_M_set_length_and_sharable(length);
+    }
+    return *this;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+basic_string<Char, Traits, Alloc> operator+(const Char *left, const basic_string<Char, Traits, Alloc> &right)
+{
+    const size_t length = Traits::length(left);
+    basic_string<Char, Traits, Alloc> result;
+    result.reserve(length + right.size());
+    result.append(left, length);
+    result.append(right);
+    return result;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+inline basic_string<Char, Traits, Alloc> operator+(const basic_string<Char, Traits, Alloc> &left, const Char *right)
+{
+    basic_string<Char, Traits, Alloc> result(left);
+    result.append(right);
+    return result;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+inline basic_string<Char, Traits, Alloc>
+operator+(const basic_string<Char, Traits, Alloc> &left, const basic_string<Char, Traits, Alloc> &right)
+{
+    basic_string<Char, Traits, Alloc> result(left);
+    result.append(right);
+    return result;
+}
+
+template <typename Iterator>
+inline void _Destroy(Iterator first, Iterator last)
+{
+    for (; first != last; ++first)
+        first->~basic_string();
+}
+
+template <typename T, typename Alloc>
+class vector {
+public:
+    void clear() { _M_erase_at_end(start); }
+
+private:
+    void _M_erase_at_end(T *position)
+    {
+        std::_Destroy(position, finish);
+        finish = position;
+    }
+
+    T *start;
+    T *finish;
+    T *endOfStorage;
+};
+
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> >
+    GlitchString;
+
+template std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > &std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> >::append(const char *);
+
+namespace glitch {
+namespace core {
+
+template <typename T>
+class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T> &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T> &operator=(const vector3d<T> &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator-(const vector3d<T> &other) const
+    {
+        vector3d<T> result(*this);
+        result.X -= other.X;
+        result.Y -= other.Y;
+        result.Z -= other.Z;
+        return result;
+    }
+
+    T X;
+    T Y;
+    T Z;
+};
+
+class quaternion {
+public:
+    quaternion() : X(0), Y(0), Z(0), W(1) {}
+    quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
+    quaternion &operator=(const quaternion &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        W = other.W;
+        return *this;
+    }
+
+    float X;
+    float Y;
+    float Z;
+    float W;
+};
+
+}
+}
+
+// Only the position of the two getters in the virtual table is used.
+class LevelObject {
+public:
+    virtual void unknown_slot_00();
+    virtual void unknown_slot_04();
+    virtual void unknown_slot_08();
+    virtual void unknown_slot_0c();
+    virtual void unknown_slot_10();
+    virtual void unknown_slot_14();
+    virtual void unknown_slot_18();
+    virtual void unknown_slot_1c();
+    virtual void unknown_slot_20();
+    virtual void unknown_slot_24();
+    virtual void unknown_slot_28();
+    virtual void unknown_slot_2c();
+    virtual void unknown_slot_30();
+    virtual void unknown_slot_34();
+    virtual void unknown_slot_38();
+    virtual void unknown_slot_3c();
+    virtual void unknown_slot_40();
+    virtual void unknown_slot_44();
+    virtual void unknown_slot_48();
+    virtual void unknown_slot_4c();
+    virtual void unknown_slot_50();
+    virtual void unknown_slot_54();
+    virtual void unknown_slot_58();
+    virtual void unknown_slot_5c();
+    virtual void unknown_slot_60();
+    virtual void unknown_slot_64();
+    virtual void unknown_slot_68();
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+
+protected:
+    unsigned char unknown_04[44];
+    GameString name;
+    unsigned char unknown_34[84];
+};
+
+class GameObjectManager {
+public:
+    void Add(LevelObject *object, int type);
+    LevelObject *GetGameObjectByName(const char *name, bool unknown) const;
+    void Remove(LevelObject *object);
+
+    static GameObjectManager sGom;
+};
+
+class ParentMarker : public LevelObject {
+public:
+    // The place of a child as seen from the marker.
+    struct ChildrenInfo {
+        ChildrenInfo() : object(0) {}
+        ChildrenInfo(LevelObject *child, LevelObject *parent);
+        ChildrenInfo &operator=(const ChildrenInfo &other)
+        {
+            object = other.object;
+            offset = other.offset;
+            rotation = other.rotation;
+            return *this;
+        }
+
+        LevelObject *object;
+        glitch::core::vector3d<float> offset;
+        glitch::core::quaternion rotation;
+    };
+
+protected:
+    std::vector<GameString, GameAllocator<GameString> > childNames;
+    ChildrenInfo *children;
+    int childCount;
+};
+
+inline glitch::core::quaternion operator*(const glitch::core::quaternion &left, const glitch::core::quaternion &right)
+{
+    return glitch::core::quaternion(right.W * left.X + left.W * right.X + right.Y * left.Z - right.Z * left.Y,
+                                    right.W * left.Y + left.W * right.Y + right.Z * left.X - right.X * left.Z,
+                                    right.W * left.Z + left.W * right.Z + right.X * left.Y - right.Y * left.X,
+                                    right.W * left.W - right.X * left.X - right.Y * left.Y - right.Z * left.Z);
+}
+
+inline glitch::core::quaternion getInverse(const glitch::core::quaternion &rotation)
+{
+    glitch::core::quaternion inverse(0, 0, 0, 1);
+    inverse = rotation;
+    inverse.Z = -inverse.Z;
+    inverse.Y = -inverse.Y;
+    inverse.X = -inverse.X;
+    return inverse;
+}
+
+class JumpParentMarker : public ParentMarker {
+public:
+    void setupChildren();
+
+private:
+    enum { FIRST_LANDING_CHILD = 2, OBJECT_TYPE_2 = 2 };
+
+    glitch::core::vector3d<float> minimum;
+    glitch::core::vector3d<float> maximum;
+    int index;
+};
+
+// The game's helper for arrays of objects, inline in retail; its name is inferred.
+template <class T>
+inline T *newArray(int count, const char *file, int line, int category)
+{
+    T *items = static_cast<T *>(CustomAlloc(count * sizeof(T), file, line, category));
+    for (int i = 0; i != count; ++i)
+        new (&items[i]) T;
+    return items;
+}
+
+// Finds the objects of a jump by name. The last two characters of the marker's own name are the number of the
+// jump: the first child is its camera, the second its start area and the others its landing areas.
+void JumpParentMarker::setupChildren()
+{
+    children = 0;
+    if (childCount <= 0)
+        return;
+    children = newArray<ChildrenInfo>(childCount, "e:\\HRP\\GangstarRio\\project_vs2008/../sources/Game/Gangstar/ParentMarker.cpp", 145, 2);
+
+    char text[4];
+    GlitchString childName;
+    GlitchString number;
+    number.append(name.c_str(), name.length() - 2, 2);
+    index = atoi(number.c_str());
+
+    childName = "SceneCamera_Jump_" + number;
+    children[0] = ChildrenInfo(GameObjectManager::sGom.GetGameObjectByName(childName.c_str(), false), this);
+    childName = "JumpParentMarker_Start_" + number;
+    children[1] = ChildrenInfo(GameObjectManager::sGom.GetGameObjectByName(childName.c_str(), false), this);
+    for (int i = 0; i < childCount - FIRST_LANDING_CHILD; ++i) {
+        sprintf(text, "%u", i);
+        childName = "JumpParentMarker_End" + GlitchString(text) + "_" + number;
+        ChildrenInfo &child = children[i + FIRST_LANDING_CHILD];
+        LevelObject *object = GameObjectManager::sGom.GetGameObjectByName(childName.c_str(), false);
+        const glitch::core::vector3d<float> offset = object->GetPosition() - GetPosition();
+        const glitch::core::quaternion own = GetRotation();
+        const glitch::core::quaternion inverse = getInverse(own);
+        const glitch::core::quaternion rotation = object->GetRotation() * inverse;
+        child.object = object;
+        child.offset = offset;
+        child.rotation = rotation;
+    }
+
+    for (int i = 0; i < childCount; ++i) {
+        GameObjectManager::sGom.Remove(children[i].object);
+        GameObjectManager::sGom.Add(children[i].object, OBJECT_TYPE_2);
+    }
+    childNames.clear();
+}

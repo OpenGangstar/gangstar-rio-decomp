@@ -27,7 +27,7 @@ template <class Char> struct char_traits;
 template <class Char, class Traits, class Allocator> class basic_string {
 public:
     basic_string() : data(_Rep::empty()->text()) {}
-    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
+    basic_string(const basic_string &other) : data(other.copy()) {}
     basic_string(const Char *text, const Allocator &allocator);
     basic_string &operator=(const Char *text);
     basic_string &operator=(const basic_string &other)
@@ -68,6 +68,7 @@ private:
         int references;
     };
 
+    Char *copy() const { return rep()->_M_grab(Allocator(), Allocator()); }
     static const size_t &min(const size_t &left, const size_t &right) { return right < left ? right : left; }
     _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
 

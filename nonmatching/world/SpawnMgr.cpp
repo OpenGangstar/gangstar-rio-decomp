@@ -1,5 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: Remove: 688 of 712 bytes, see the function
 // NONMATCHING: CreateAllSpawnInstances: 1396 of 1384 bytes, see the function
 // NONMATCHING: GetClosestSpawnPoint: 2 of 138 words, see the function
 // The other functions here match and live in src/game; they are kept so the file compiles.
@@ -161,23 +160,6 @@ private:
 };
 
 static SpawnZoneTweaker *sTweaker;
-
-// Differs from retail in size: 688 bytes against 712. The iterator returned by
-// std::find is merged with its loop pointer here; retail keeps them apart.
-// The object is either a zone or a point.
-void SpawnMgr::Remove(LevelObject *object)
-{
-    std::vector<SpawnZone *, GameAllocator<SpawnZone *> >::iterator zone =
-        std::find(zones.begin(), zones.end(), object);
-    if (zone != zones.end()) {
-        zones.erase(zone);
-        return;
-    }
-    std::vector<SpawnPoint *, GameAllocator<SpawnPoint *> >::iterator point =
-        std::find(points.begin(), points.end(), object);
-    if (point != points.end())
-        points.erase(point);
-}
 
 // Differs from retail in size: 1396 bytes against 1384. The loop is laid out and
 // its registers are assigned differently; retail places the increment first.

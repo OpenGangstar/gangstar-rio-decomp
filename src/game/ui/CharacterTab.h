@@ -1070,6 +1070,8 @@ private:
 
     // A module of the character's skin and the variant that the debugger selected.
     struct ModuleInfo {
+        ModuleInfo() {} // leaves the module uninitialised, as in retail
+
         GameString category;
         int module;
     };

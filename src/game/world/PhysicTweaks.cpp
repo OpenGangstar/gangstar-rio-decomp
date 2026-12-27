@@ -242,14 +242,14 @@ public:
     static std::GameVector<Vehicle *> s_vehicles;
 };
 
-class Car {
+class Car : public Vehicle {
 public:
-    static void LoadPhysicsTweakParams();
+    void LoadPhysicsTweakParams();
 };
 
-class Moto {
+class Moto : public Vehicle {
 public:
-    static void LoadPhysicsTweakParams();
+    void LoadPhysicsTweakParams();
 };
 
 class PhysicTweaks : public glitch::debugger::CTweakable {
@@ -263,4 +263,31 @@ public:
 PhysicTweaks *PhysicTweaks::Create(glitch::IDevice *device)
 {
     return new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources/Core/tweak.cpp", 1333, 1) PhysicTweaks(device);
+}
+
+void PhysicTweaks::onSetValue(const std::string &name)
+{
+    if (name == "gDebugCollisionMesh") {
+        for (int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
+            Node *const node = GS3DStuff::s_vehicles[i]->node;
+            if (node) {
+                if ((node->flags & 24) == 24)
+                    node->setVisible(false);
+                else
+                    node->setVisible(true);
+            }
+        }
+    }
+    if (name == "Refresh") {
+        Vehicle *const vehicle = Player::s_player->getVehicle();
+        if (vehicle && GameObjectManager::sGom.getType(vehicle->metatype) == 4)
+            static_cast<Car *>(vehicle)->LoadPhysicsTweakParams();
+        SendValues();
+    }
+    if (name == "RefreshMoto") {
+        Vehicle *const vehicle = Player::s_player->getVehicle();
+        if (vehicle && (GameObjectManager::sGom.getType(vehicle->metatype) == 5 || vehicle->metatype == 5))
+            static_cast<Moto *>(vehicle)->LoadPhysicsTweakParams();
+        SendValues();
+    }
 }

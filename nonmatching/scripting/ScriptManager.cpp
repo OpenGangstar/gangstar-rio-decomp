@@ -62,7 +62,8 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 
 // Not matching: 4 of 56 words differ. r6 and r7 are exchanged between the context and the script offset.
 // Tried: switch in both orders, continue, nested conditions, a local script or script list, other places for the
-// context, chained assignments of the fades, a getter for the script or the context, -O2.
+// context, chained assignments of the fades, a getter for the script or the context, -O2,
+// an unsigned index, a named player or state, a while loop, and 40 single compiler flags.
 void ScriptManager::rewindToCineStart()
 {
     s_fadeTime = NO_FADE;

@@ -6,6 +6,8 @@
 // through to the planes; here the overlap test comes first.
 // Retail did not rotate the outer loops because they counted as cold. That needs
 // the loops over the replaced parts written out in this function.
+// Tried for the box test: a positive test around the loop, a negated "or" and the size comparison of resize() the
+// other way round (the same code), nested tests and a flag for the result (worse).
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

@@ -2,7 +2,8 @@
 // Creation of a pedestrian of a random kind.
 // Not matching: 1 of 327 words. The cmp at +0x288, the end test of the shuffle loop, has its operands
 // swapped. Without the two -fno flags that cmp is right, but the start of the metatypes is loaded
-// before their end at +0x74 and +0x228 (4 words).
+// before their end at +0x74 and +0x228 (4 words). Also tried: nine forms of
+// the shuffle loop, helper functions around the parts, forms of the metatype loop, -O3 and inliner limits.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH

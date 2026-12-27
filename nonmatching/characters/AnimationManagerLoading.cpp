@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fno-early-inlining
-// NOT MATCHING AnimationManager::loadAnimations: size 872, retail 868. Retail calls vector::size() out of line (the
-// unnamed function at 0x5e71ac) and does not run the destructor of the default value. With size() made pure and
-// noinline and -fno-inline-small-functions instead of -fno-early-inlining, only that destructor and the registers differ.
+// FLAGS: -O3 -fno-strict-aliasing -fno-inline-small-functions
+// NOT MATCHING AnimationManager::loadAnimationSets: same size, 2 of 303 words differ, first at +0x34c. In the loop that
+// destroys the old elements after a reallocation, retail compares (first, last) and this code compares (last, first).
+// Tried without effect: other forms of _Destroy, of the copying helpers and of _M_fill_insert, other forms of the loop
+// and of the read, and other inlining flags.
 #define GAME_VECTOR_FILL
-#define GAME_VECTOR_SIZE_CALLED
 #include "../../src/game/core/LibraryContainers.h"
 
 class IStreamBase {
@@ -13,7 +13,7 @@ public:
     virtual void slot_08();
     virtual void slot_0c();
     virtual void slot_10();
-    virtual int read(void *buffer, unsigned int size, unsigned int unknown);
+    virtual unsigned long long read(unsigned char *buffer, unsigned long long size);
 };
 
 class FileSystemBase {
@@ -34,7 +34,6 @@ namespace Data {
 class AnimationDescriptor {
 public:
     AnimationDescriptor() {}
-    ~AnimationDescriptor() {}
     virtual void finalize();
     virtual void read(IStreamBase *stream);
 
@@ -51,7 +50,6 @@ public:
     AnimationSet() {}
     AnimationSet(const AnimationSet &);
     AnimationSet &operator=(const AnimationSet &);
-    ~AnimationSet() {}
     virtual void finalize();
     virtual void read(IStreamBase *stream);
 
@@ -68,13 +66,13 @@ public:
     void loadAnimations(const char *file);
 };
 
-void AnimationManager::loadAnimations(const char *file)
+void AnimationManager::loadAnimationSets(const char *file)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(file);
-    int count;
-    stream->read(&count, sizeof(count), 0);
-    s_animationDescriptor.resize(count);
+    int count = 0;
+    stream->read(reinterpret_cast<unsigned char *>(&count), sizeof(count));
+    s_animationSet.resize(count);
     for (int i = 0; i < count; ++i)
-        s_animationDescriptor[i].read(stream);
+        s_animationSet[i].read(stream);
     FileSystemBase::s_fileSystemBase->close(&stream);
 }

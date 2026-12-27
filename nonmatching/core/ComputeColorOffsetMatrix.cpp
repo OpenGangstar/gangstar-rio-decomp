@@ -2,7 +2,7 @@
 //
 // MyMath::ComputeColorOffsetMatrix, apart from MyMath.cpp because it needs matrix operators.
 //
-// Not matching: 1073 words against 1092. The arithmetic is complete: the numbers of fmacs, fmuls and fadds are
+// Not matching: 1072 words against 1092. The arithmetic is complete: the numbers of fmacs, fmuls and fadds are
 // those of retail and the code agrees up to the call of GetZRotMat, apart from stack offsets and scheduling.
 // Retail has two more matrices on its stack: three locals between color and x (here one), and six temporaries
 // before the copies of x and y, which are the last slots (here three before and three after them). The
@@ -10,6 +10,11 @@
 // Tried: Transpose by value and by reference, a product with the transposed matrix, copies of x and y as
 // locals, the forms and orders of all loops, and the products as one expression or as separate statements.
 // Named transposed matrices (with Transpose by value) give a frame of 1204 bytes; retail has 1272, this source 1128.
+// Also tried, in sweeps past the usual limit of attempts: scaling and saturations assigned to locals that are
+// declared before x and y, transposing by value in the main function, result declared before it is assigned, and
+// products with a transposed right side. A frame near 1272 bytes is possible (named transposed matrices by value,
+// with result assigned after its declaration, give 1268), but its slots are in another order than those of retail
+// and fewer instructions agree. Transposing the two parameters in place, as here, agrees best.
 
 namespace MyMath {
 
@@ -83,7 +88,9 @@ inline Mat4D Transpose(const Mat4D &matrix)
 
 inline Mat4D undoRotation(const Mat4D &matrix, Mat4D x, Mat4D y)
 {
-    return matrix * Transpose(y) * Transpose(x);
+    x = Transpose(x);
+    y = Transpose(y);
+    return matrix * y * x;
 }
 
 Mat4D GetXRotMat(float angle);

@@ -4,6 +4,10 @@
 // StringManager::Sheet::operator= at 0x54d7e8: 9 of 303 words differ, the first at +0x164.
 // They are the operand order of one loop comparison, the choice of r9 and fp in the copy
 // limited by size(), and the stack slots of the temporaries in the last loop.
+// With the containers of src/game/persistence/StringManagerLibrary.h, explicit instantiations of
+// vector::size, _M_dispose, _M_clone and _M_copy, and --param large-unit-insns=464, only the six stack
+// slots of the allocator temporaries differ. In retail the temporaries of the name's copy constructor
+// come after those of the text, so GCC expanded the name's constructor later than the text's.
 extern "C" {
 void *memcpy(void *destination, const void *source, unsigned int size);
 void *memmove(void *destination, const void *source, unsigned int size);

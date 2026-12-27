@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=10
-// The constructor of StringManager and the search for a string by name, apart from StringManager.cpp
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=20
+// The constructor of StringManager and its searches by name, apart from StringManager.cpp
 // because they need the complete library containers. Retail reached the growth limit of its larger
 // file between the two string comparisons of getStringId; the two parameters set that limit here.
 #define GAME_INLINE_STRING_COMPARE
@@ -21,6 +21,20 @@ template <class Char> struct ci_traits;
 typedef String GameString;
 typedef std::basic_string<char, ci_traits<char>, std::allocator<char> > CaseInsensitiveString;
 
+class StringManager;
+
+class Application {
+public:
+    static Application *GetInstance() { return s_application; }
+    StringManager *getStringManager() const { return stringManager; }
+
+private:
+    static Application *s_application;
+
+    char unknown_00000[0x17ae8];
+    StringManager *stringManager; // +0x17ae8
+};
+
 class StringManager {
 public:
     struct String {
@@ -37,6 +51,7 @@ public:
     StringManager();
     virtual ~StringManager();
     bool init();
+    static int Str2Lang(const char *name);
     int findString(unsigned int sheet, const char *name) const;
     int getStringId(const char *table, const char *name) const;
 
@@ -50,6 +65,18 @@ StringManager::StringManager()
     : currentPack(-1)
 {
     init();
+}
+
+// Gives the number of a language pack. The loop tests only that there are packs, so the name must be one
+// of them.
+int StringManager::Str2Lang(const char *name)
+{
+    const StringManager *manager = Application::GetInstance()->getStringManager();
+    for (unsigned int pack = 0; manager->packNames.size() != 0; ++pack) {
+        if (manager->packNames[pack] == name)
+            return pack;
+    }
+    return 0;
 }
 
 // Gives the identifier of a string of a sheet, or -1. An identifier holds the sheet in bits 12

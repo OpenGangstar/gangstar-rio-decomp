@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: onSetLod 680 bytes against 676 (one block moved), getLodNodes 1488 against 1460 (release
-// blocks moved). An if/else form of onSetLod had the retail size with 29 different words.
+// Does not match yet: onSetLod has the retail size, 160 of 169
+// instructions equal (retail has the block that lowers the level behind the one that tests for levels 2 and 3), getLodNodes 1488 against 1460 (release
+// blocks moved). A switch in place of the if/else chain adds a jump table.
 //
 // The nodes of a vehicle for each level of detail.
 
@@ -62,9 +63,7 @@ unsigned char Vehicle::onSetLod(unsigned char lod)
     unknown_1a9 = false;
     if (isAnyDoorOpened())
         lod = 0;
-    switch (lod) {
-    case 0:
-    case 1:
+    if (lod <= 1) {
         lodNodes[LOD_BODY]->setVisible(true);
         if (lodNodes[LOD_WHEEL_BACK])
             lodNodes[LOD_WHEEL_BACK]->setVisible(true);
@@ -83,15 +82,12 @@ unsigned char Vehicle::onSetLod(unsigned char lod)
             if (unknown_1a8 && lodNodes[LOD_INTERIOR])
                 lodNodes[LOD_INTERIOR]->setVisible(true);
         }
-        break;
-    case 2:
+    } else if (lod == 2) {
         if (lodNodes[LOD_BODY_2])
             lodNodes[LOD_BODY_2]->setVisible(true);
-        break;
-    case 3:
+    } else if (lod == 3) {
         if (lodNodes[LOD_BODY_3])
             lodNodes[LOD_BODY_3]->setVisible(true);
-        break;
     }
     return lod;
 }

@@ -1,10 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 3,224 bytes, the right size. The structure, the stack slots and the calls agree. Retail divides the
-// sum of the wheel speeds before it tests unknown_960; here the compiler moves the division into the branch that uses
-// it, and the floating-point registers around it follow from that. First difference at +0x224. -fno-tree-sink keeps the
-// division in its place but also moves 1 - stall, so it is not the flag that retail used.
 #define VECTOR_DIVISION_OUT_OF_LINE
-#include "../../src/game/vehicles/Airplane.h"
+#include "Airplane.h"
 
 extern "C" double fabs(double value);
 extern "C" float fabsf(float value);
@@ -47,9 +43,10 @@ void Airplane::stepPhysic()
         float climb = 0.0f;
         for (int i = 0; i < wheelCount; ++i)
             climb += wheels[i].speed;
-        climb /= wheelCount;
-        const vector3df velocity(bodyVelocity.x, bodyVelocity.y, 0.0f);
+        vector3df velocity(bodyVelocity.x, bodyVelocity.y, climb / wheelCount);
         const float pitchRate = g_planeMaxPitchRate * 0.017453292f * unknown_81c;
+        climb = velocity.Z; // the vertical part only counts for the climb
+        velocity.Z = 0.0f;
         if (unknown_960) {
             const float stall = g_planeMinStallInfluence * 0.01f;
             pitch = pitchAngle + (stall + glitch::core::clamp((maximumPitch + pitch) / (maximumPitch + maximumPitch), 1.0f - stall, 1.0f)) * pitchRate;
@@ -70,7 +67,7 @@ void Airplane::stepPhysic()
 
         glitch::core::quaternion tilt(pitchAngle, rollAngle, 0.0f);
         glitch::core::quaternion yaw;
-        yawDegrees = body->GetAngle() * 57.29578f;
+        yawDegrees = body->GetAngle() * 57.295776f;
         _setYaw(yawDegrees * 0.017453292f);
         yaw.setAngleAxis(yawDegrees * 0.017453292f, vector3df(0.0f, 0.0f, 1.0f));
         sceneNode->setRotation(yaw * tilt);

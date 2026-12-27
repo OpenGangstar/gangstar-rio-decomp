@@ -1,14 +1,19 @@
-// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 3,736 bytes, retail has 3,744. The calls, the stack frame and almost all
-// instructions agree. Three conditions differ in the placement of their blocks: retail moves out of line the block
-// that stores a master volume of 1, the damping test for a negative speed and the lower limit of the speed near the
-// maximum height. Two operand orders and a few floating-point registers also differ.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #define BODY_VELOCITY_OUT_OF_LINE
 #define VECTOR_DISTANCE_OUT_OF_LINE
-#include "../../src/game/vehicles/Jetpack.h"
+#include "Jetpack.h"
 
 extern "C" double cos(double value);
 extern "C" float fabsf(float value);
+
+// The explicit instances give the estimated block frequencies, and with them the block order, that retail has.
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
+
+static inline float interpolate(float from, float to, float ratio) // the name is inferred
+{
+    return from * (1.0f - ratio) + to * ratio;
+}
 
 static inline float clampSpeed(float value, float low, float high) // the name is inferred
 {
@@ -34,18 +39,15 @@ void Jetpack::UpdatePhysic(float elapsed)
         else
             power *= 2.0f;
     }
+    float maximumSpeed = power * maxSpeed;
     setMasterVolume(power);
-    float maximumSpeed = maxSpeed;
-    maximumSpeed *= power;
 
     // Under water the engine fades out.
     float control = 1.0f;
-    bool submerged = false;
     if (physicAttributes->ground->IsCurrentMaterialID(6)) {
         const vector3df position = GetPosition();
         const float water = physicAttributes->GetWaterHeight(position);
         if (water > position.Z) {
-            submerged = true;
             const float depth = position.Z - water;
             if (unknown_87c == -1)
                 unknown_87c = 1000;
@@ -55,9 +57,11 @@ void Jetpack::UpdatePhysic(float elapsed)
             control = 1.0f - ratio;
             maximumSpeed *= control;
             setMasterVolume(unknown_87c * 0.6 / 1000.0 + control * 0.4);
+        } else if (unknown_87c != -1) {
+            unknown_87c = -1;
+            setMasterVolume(1.0f);
         }
-    }
-    if (!submerged && unknown_87c != -1) {
+    } else if (unknown_87c != -1) {
         unknown_87c = -1;
         setMasterVolume(1.0f);
     }
@@ -122,8 +126,7 @@ void Jetpack::UpdatePhysic(float elapsed)
     const float water = physicAttributes->GetWaterHeight(wheel.position);
     const float hoverHeight = glitch::core::max_(wheel.unknown_24.X, water) + 30.0f;
     float lift = 0.0f;
-    switch (fabsf(height - hoverHeight) < 200.0f && boostAmount == 0.0f) {
-    case true: {
+    if (fabsf(height - hoverHeight) < 200.0f && boostAmount == 0.0f) {
         // The jetpack floats above the ground, and the damping slows its vertical movement.
         const float cosine = cos(angle * 2.0f);
         lift = -gravity * ((hoverHeight - height) / 200.0f + 1.0f);
@@ -132,10 +135,6 @@ void Jetpack::UpdatePhysic(float elapsed)
             lift -= damping;
         else if (wheel.speed < -damping)
             lift += damping;
-        break;
-    }
-    default:
-        break;
     }
     float change = lift + gravity;
     float ratio;
@@ -148,7 +147,7 @@ void Jetpack::UpdatePhysic(float elapsed)
         modifier = g_jetpackMaxUpMod;
     }
     if (unknown_524 > 0.0f)
-        upwardThrust *= modifier * (1.0f - ratio) + ratio;
+        upwardThrust *= interpolate(modifier, 1.0f, ratio);
     change += upwardThrust * control * elapsed;
     if (change > 0.0f)
         change *= power;
@@ -156,14 +155,10 @@ void Jetpack::UpdatePhysic(float elapsed)
     wheel.speed = clampSpeed(wheel.speed, g_jetpackMaxDownSpeed, power * g_jetpackMaxUpSpeed);
     if (height > water || !physicAttributes->ground->IsCurrentMaterialID(6))
         wheel.speed = _accelerateVelocity(wheel.speed, 0.0f, 100.0f, elapsed);
-    switch (height > g_jetpackMaxFullUpSpeedHeight && wheel.speed > 0.0f) {
-    case true:
+    if (height > g_jetpackMaxFullUpSpeedHeight && wheel.speed > 0.0f) {
         wheel.speed = clampSpeed(wheel.speed, g_jetpackMaxDownSpeed,
-                                          (g_jetpackMaxHeight - height) / (g_jetpackMaxHeight - g_jetpackMaxFullUpSpeedHeight)
-                                              * g_jetpackMaxUpSpeed);
-        break;
-    default:
-        break;
+                                 (g_jetpackMaxHeight - height) / (g_jetpackMaxHeight - g_jetpackMaxFullUpSpeedHeight)
+                                     * g_jetpackMaxUpSpeed);
     }
     if (height < g_jetpackMaxHeight || wheel.speed < 0.0f) {
         wheel.position.Z += elapsed * wheel.speed;
@@ -181,15 +176,10 @@ void Jetpack::UpdatePhysic(float elapsed)
         wheel.unknown_24.X = physicAttributes->GetHeight(wheel.position, getBoundingBox().getExtent().Z, 0, 0.0f);
     groundHeight = wheel.unknown_24.X;
     if (bottom + heightOffset * (1.0 - cos(unknown_890)) < wheel.unknown_24.X) {
-        switch (wheel.speed < g_jetpackMinDamageSpeed && bottom > 0.0f) {
-        case true: {
+        if (wheel.speed < g_jetpackMinDamageSpeed && bottom > 0.0f) {
             const float impact = (wheel.speed - g_jetpackMinDamageSpeed) / (g_jetpackMaxDownSpeed - g_jetpackMinDamageSpeed);
             applyDamage(static_cast<int>(impact * impact * g_jetpackMaxDamage), 10,
                         reinterpret_cast<LevelObject *>(getDriver()), -1);
-            break;
-        }
-        default:
-            break;
         }
         const char *const sound = getImpactSound(fabsf(wheel.speed * maxSpeed / g_jetpackMaxDownSpeed), 41, 0);
         if (sound)

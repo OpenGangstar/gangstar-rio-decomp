@@ -3,8 +3,8 @@
 // Character::updatePhysic: moves a character with the ground, along slopes and
 // through a fall, and keeps it inside the world.
 //
-// Difference: 10 of 785 words. Four are the operand order of two additions and
-// a product in the slope and world-edge code, two are the address of a literal,
+// Difference: 11 of 785 words. Some are the operand order of two additions and
+// a product in the slope and world-edge code,
 // and the rest is the order in which the last block computes the two parts of
 // its velocity (first difference at +0x17c).
 #define VECTOR_DIFFERENCE_OUT_OF_LINE

@@ -1,22 +1,13 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=1180
-//
-// NON_MATCHING: Structs::CharacterSoundFX::~CharacterSoundFX (0x53b93c, 1828 bytes). The size agrees
-// and 450 of 457 words agree. The seven words that differ, the first at +0xbc, are the comparisons of
-// the second to eighth string of SoundGroup with the empty representation: this source gives
-// `cmp r5, r6`, retail has `cmp r6, r5`.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=1180 -fno-tree-copy-prop -fno-tree-dominator-opts
+// The names of the sounds of a character.
 //
 // Retail releases 86 of the 94 strings by a call of the shared _M_dispose and has it inline for eight
-// neighbors, +0x134 to +0x150. A nested record of eight strings reproduces exactly that; an array of
-// eight or 94 plain members does not. The unit limit selects how many calls the inliner expands.
-//
-// The order of the comparison follows the numbers of the temporaries. It agrees when the destructors of
-// the strings are already inline in ~SoundGroup before ~SoundGroup is copied (tested with
-// always_inline on ~basic_string), but then ~SoundGroup is either not inlined, or the eight inlined
-// releases are the first ones of the outer record. Also tried: the forms of the comparison and of
-// _S_empty_rep, two and four nested groups, and 35 optimization switches one at a time.
+// neighbors, +0x134 to +0x150. A nested record of eight strings reproduces that. The unit limit selects
+// how many calls GCC expands. Without the two -fno-tree flags seven comparisons with the shared empty
+// string have their operands swapped.
 
 #define GAME_INLINE_STRING_RELEASE
-#include "../../src/game/core/LibraryContainers.h"
+#include "LibraryContainers.h"
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 
