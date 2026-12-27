@@ -1,6 +1,8 @@
 # Gangstar Rio: City of Saints — decompilation
 
 [![CI](https://github.com/OpenGangstar/gangstar-rio-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/gangstar-rio-decomp/actions/workflows/ci.yml)
+[![Code](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp)
+[![Functions](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp)
 
 A reverse-engineering research and matching-decompilation project for the
 Android native library of **Gangstar Rio: City of Saints** (Gameloft).

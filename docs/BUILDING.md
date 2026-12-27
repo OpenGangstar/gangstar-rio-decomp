@@ -111,3 +111,29 @@ a function of equal size does not match yet.
 `tests/probes/relocations.cpp` exercises these paths on seven library functions
 and one vtable, which earn no game progress. Its libpng function needs
 `-fno-strict-aliasing`.
+
+## Progress and ByteMatch
+
+Progress is tracked at https://bytematch.dev/OpenGangstar/gangstar-rio-decomp. CI uploads
+`build/android-arm/report.json` as the `android-arm_report` artifact, and
+ByteMatch imports it from successful runs on main. No upload token is needed.
+`python -m tools ci` writes the same report locally.
+
+The report lists every classified game function and data object, grouped into
+units under their gameplay area:
+
+- A verified symbol belongs to its reconstructed source file, which the unit
+  links to.
+- An open symbol belongs to the retail source file named by an embedded path,
+  such as `vehicles/Vehicle.cpp`, or otherwise to its class, such as
+  `ui/CharacterTab`. It joins the reconstructed source of the same area and name
+  when there is one.
+- Symbols without either appear under `<no-class>`.
+
+Class units are an organization for the viewer, not a claim about original
+source files. For that reason no unit is reported as complete, and the fully
+linked measures stay at zero. Open functions count as 0% matched, so the fuzzy
+percentage equals the matched percentage.
+
+The exporter fails unless the unit totals equal the retail inventory. Library
+functions and calibration probes are not part of the report.

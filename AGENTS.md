@@ -52,3 +52,15 @@ python -m tools progress --check
 ```
 
 When source or verification settings change, also run the retail build.
+
+## Push reports and ByteMatch
+
+After every push, tell the user the verified code match percentage for the
+pushed commit, `100 * matched_code / total_code`, with both byte counts. While
+verification is pending, say so and follow up with the result.
+
+After a merge or a push to main, confirm that CI succeeded and published the
+`android-arm_report` artifact for that commit. Check that ByteMatch shows that
+commit and that its measures agree with the artifact, and follow up on any
+failed job, delayed import or discrepancy. Never present a pull request report
+as main.
