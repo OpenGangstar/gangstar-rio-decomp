@@ -54,9 +54,12 @@ public:
         return *this;
     }
     vector3d operator*(T scalar) const { return vector3d(*this) *= scalar; }
-    vector3d operator+(const vector3d &other) const { vector3d result(*this);
+    vector3d operator+(const vector3d &other) const
+    {
+        vector3d result(*this);
         result += other;
-        return result; }
+        return result;
+    }
     vector3d operator-(const vector3d &other) const 
     {
         vector3d result(*this);
@@ -71,6 +74,18 @@ public:
     T X;
     T Y;
     T Z;
+};
+
+template<class T> struct vector2d {
+    vector2d() : X(0), Y(0) {}
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d &o) : X(o.X), Y(o.Y) {}
+    vector2d &operator=(const vector2d &o) { X = o.X; Y = o.Y; return *this; }
+    vector2d operator*(T s) const { return vector2d(X * s, Y * s); }
+    vector2d &operator*=(T s) { X *= s; Y *= s; return *this; }
+    T getLengthSQ() const { return X * X + Y * Y; }
+
+    T X, Y;
 };
 
 class quaternion {
@@ -406,8 +421,8 @@ public:
 
     CameraVector GetUp() const;
 
-unsigned char unknown_04[32];
-glitch::scene::ISceneNode *sceneNode;;
+    unsigned char unknown_04[32];
+    glitch::scene::ISceneNode *sceneNode;
 };
 
 class Weapon : public LevelObject {
@@ -415,16 +430,16 @@ public:
     bool hasSpecialHUD() const;
     glitch::scene::ISceneNode *getNode() const { return muzzleNode ? muzzleNode : sceneNode; }
 
-unsigned char unknown_28[320];
-glitch::scene::ISceneNode *muzzleNode;;
+    unsigned char unknown_28[320];
+    glitch::scene::ISceneNode *muzzleNode;
 };
 
 class Character : public LevelObject {
 public:
     void setTurnTowardPoint(const CameraVector &point);
 
-unsigned char unknown_28[2360];
-LevelObject *attachment;;
+    unsigned char unknown_28[2360];
+    LevelObject *attachment;
 };
 
 class Player : public Character {
@@ -458,10 +473,10 @@ public:
     void setLookAt(const CameraVector &lookAt);
 
 protected:
-Character *target;;
-unsigned char unknown_08[24];
-bool active;;
-unsigned char unknown_21[39];
+    Character *target;
+    unsigned char unknown_08[24];
+    bool active;
+    unsigned char unknown_21[39];
 };
 
 class FPSCamera : public Camera {
@@ -494,8 +509,7 @@ private:
     int scrollY;
     float velocityX;
     float velocityY;
-    float recoilX;
-    float recoilY;
+    glitch::core::vector2d<float> recoil;
     float fov;
     float zoomStep;
 };
@@ -520,29 +534,29 @@ extern float g_recoilReturnRatioY;
 
 bool AndroidIsPowerAConnected();
 
-// Not matching: 8 of 260 words differ from +0x28. Only the registers of the xpe_vecTouch test differ: retail holds the
-// offset, the address and the value in r1, r2 and r0, this version in r2, r0 and r1. The two nested tests of the stick,
-// operator+ through operator+= and -fno-early-inlining gave the retail block order. Tried for the registers: an array,
-// a reference, a copy, setters, isZero(), other orders and nested tests.
+// "moved" is a named value: GCC then expects the touch vector to be zero, which sets the registers of its test.
+// The two nested tests of the stick and operator+ through operator+= give the order of the blocks.
 void FPSCamera::update(float)
 {
-    if (XPERIAisSTU && (xpe_vecTouch.x != 0 || xpe_vecTouch.y != 0)) {
+    const bool moved = XPERIAisSTU && (xpe_vecTouch.x != 0 || xpe_vecTouch.y != 0);
+    if (moved) {
         velocityX = xpe_vecTouch.x;
         velocityY = xpe_vecTouch.y;
         xpe_vecTouch.x = 0;
         xpe_vecTouch.y = 0;
     }
-    if (Player::s_player && Player::s_player->isAiming())
+    if (Player::s_player && Player::s_player->isAiming()) {
         if (AndroidIsPowerAConnected()
             && (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f)) {
-        if (glf::App::GetInstance()->stickX > 0.1)
-            velocityX = -20.0f;
-        else if (glf::App::GetInstance()->stickX < -0.1)
-            velocityX = 20.0f;
-        if (glf::App::GetInstance()->stickY > 0.1)
-            velocityY = -15.0f;
-        else if (glf::App::GetInstance()->stickY < -0.1)
-            velocityY = 15.0f;
+            if (glf::App::GetInstance()->stickX > 0.1)
+                velocityX = -20.0f;
+            else if (glf::App::GetInstance()->stickX < -0.1)
+                velocityX = 20.0f;
+            if (glf::App::GetInstance()->stickY > 0.1)
+                velocityY = -15.0f;
+            else if (glf::App::GetInstance()->stickY < -0.1)
+                velocityY = 15.0f;
+        }
     }
     if (active) {
         updateTouchInputs();
@@ -564,13 +578,15 @@ void FPSCamera::update(float)
     }
 }
 
-// Not matching: 25 of 158 words differ from +0x8c, all in the choice of floating-point registers (height and width are
-// swapped between s16 and s17). Tried: all orders of the two results and of the stores, named speeds and ratios, int sizes,
-// a structure for the screen size or the angles, other operand orders and 20 single compiler flags.
+// Both conditions are named values. That places the block of the recoil behind the end of the function until late in the
+// compiler, so "vertical" gets its register before "horizontal". The scaled recoil is a temporary vector, which sets the
+// operand order of the last two products.
 void FPSCamera::updateScroll()
 {
-    if (scrollX * scrollX + scrollY * scrollY <= 0.0f && velocityX * velocityX + velocityY * velocityY <= 0.01f
-        && recoilX * recoilX + recoilY * recoilY <= 0.1f) {
+    const bool still = scrollX * scrollX + scrollY * scrollY <= 0.0f
+        && velocityX * velocityX + velocityY * velocityY <= 0.01f
+        && recoil.X * recoil.X + recoil.Y * recoil.Y <= 0.1f;
+    if (still) {
         velocityX = 0.0f;
         velocityY = 0.0f;
         return;
@@ -580,19 +596,18 @@ void FPSCamera::updateScroll()
     const float degrees = CameraManager::getInstance()->getFOV();
     float horizontal;
     float vertical;
-    if (velocityY < g_recoilReturnCutoff && recoilX * recoilX + recoilY * recoilY > 0.1f) {
+    const bool recoiling = velocityY < g_recoilReturnCutoff && recoil.X * recoil.X + recoil.Y * recoil.Y > 0.1f;
+    if (recoiling) {
         velocityX = 0.0f;
         velocityY = 0.0f;
-        const float factor = g_recoilReturnInertiaFactor;
-        recoilX *= factor;
-        recoilY *= factor;
-        horizontal = degrees / width * g_swipeSpeed * recoilX;
-        vertical = degrees / height * g_swipeSpeed * recoilY;
+        recoil = recoil * g_recoilReturnInertiaFactor;
+        horizontal = degrees / width * g_swipeSpeed * recoil.X;
+        vertical = degrees / height * g_swipeSpeed * recoil.Y;
     } else {
         velocityX = (previousX - scrollX) * (1.0f - g_inertiaFactor) + velocityX * g_inertiaFactor;
         velocityY = (previousY - scrollY) * (1.0f - g_inertiaFactor) + velocityY * g_inertiaFactor;
-        vertical = degrees / height * g_swipeSpeed * velocityY;
         horizontal = degrees / width * g_swipeSpeed * velocityX;
+        vertical = degrees / height * g_swipeSpeed * velocityY;
         previousX = scrollX;
         previousY = scrollY;
         scrollX = 0;

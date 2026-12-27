@@ -7,6 +7,9 @@
 // plus step as a sum of two registers where the step is known to be -1. Tried: the steps in the other order, at the
 // start and at the end of the loop, "next" as a copy that is advanced, an unsigned "current", the step from ?: or two
 // ifs, the early exit first, a closest point initialised by the call (1156 bytes), and single optimisation flags.
+// Round 8 tried 27 further forms: other loops (1028 to 1200 bytes), a constant step, and "next" not as a variable but as
+// current + step at each use (1096 with an unsigned "current", else 1112). Retail's test for the first point compares
+// the sum next + step with step, so the induction variable optimisation there kept both counters.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
 {
     const Path *track = path;

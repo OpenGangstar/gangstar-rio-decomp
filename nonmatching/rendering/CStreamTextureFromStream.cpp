@@ -6,6 +6,9 @@
 // An inline helper around addTexture gives the retail stack slots of the string allocators.
 // Tried later without gain: 60 forms of reserve(), its three stores, its loop and size(), and the conversion of the
 // pointer to bool. Storing limit, last and first in this order gives 1,344 bytes, but not retail's registers.
+// Round 11, one attempt: an explicit instance of operator->, which gives the same code. The cause of the first place: on
+// the path without a destroy loop first and last are equal, and the second value range pass (vrp2) then replaces first
+// by last as the released memory. Retail keeps first there.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.

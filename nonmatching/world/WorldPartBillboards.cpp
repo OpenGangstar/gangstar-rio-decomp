@@ -1,14 +1,38 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=500
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=514
 // WorldPart::updateBillboards. The function follows CCustomBatchGridSceneNode::updateBillboards of gangstar-mv-decomp,
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2612 bytes, retail has 2712. The calls agree in number and order, except that retail expands
-// operator-> for the first and last use of the mesh and for the buffer in changeVertices. First difference: at +0x48
-// retail returns in line when there are no billboards. Retail also does not copy the header of the loop over the
-// set (the only such loop in the image) and puts the cleanup of skipped billboards behind the loop body.
-// Tried: one or two tests at the start, nested ifs in place of continue, a separate function with early returns for
-// one billboard, two increments, the expansion of BOOST_FOREACH, -O2 and limits for the expansion from 200 to 640.
+// The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
+// value is fitted, not recovered.
+// NONMATCHING: 2764 bytes, retail has 2712. All 60 calls agree in number and kind; their order in the image differs.
+// Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
+// numbers and stack offsets, both by a sequence comparison against the whole function):
+//   +0x000 tests at the start                 same  90%, shape  90%
+//   +0x058 direction of the camera            same  73%, shape  96%
+//   +0x0c0 test for a turned camera           same  80%, shape  91%
+//   +0x14c lock, start of the loop            same  45%, shape  83%
+//   +0x1ac flags of one billboard             same  62%, shape  87%
+//   +0x1ec centre and distance                same  78%, shape  92%
+//   +0x290 buffer, streams and segment        same  67%, shape  92%
+//   +0x330 corners, unlock, static direction  same  67%, shape  88%
+//   +0x4dc normal and angle                   same  71%, shape  95%
+//   +0x5a0 rotation, stream offsets           same  70%, shape  90%
+//   +0x6c0 jobs, byte normals                 same  71%, shape  96%
+//   +0x7a0 positions, float normals, cleanup  same  77%, shape 100%
+//   +0x89c second cleanup, short normals      same  81%, shape  96%
+//   +0x99c unlikely blocks                    same  37%, shape  48%
+// Differences left:
+// - Retail does not copy the header of the loop over the set: the increment stands before the test, and the end of the
+//   function stands behind the billboard code. Here GCC copies the test.
+// - Retail returns in line when there is no billboard, with its own copy of the epilogue.
+// - The cleanup of a billboard that needs no turn stands behind the end of the loop in retail.
+// What helped in this version: the switch over the type of the normals, a normal stored as one vector, safeAcos() in
+// place of clamp(), one test at the start, the direction built from differences, and the explicit instance of the
+// mesh's operator->, which leaves the calls in the loop and expands the first and the last use.
+// Tried without effect on the loop header: an increment before each continue (GCC then keeps five calls), a loop
+// without condition and a break, a flag for the first turn, nested ifs, a separate function with early returns, and
+// the expansion of BOOST_FOREACH. Attempts in this round: 6 on the whole function.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -433,15 +457,16 @@ struct BillboardWriter {
         point.Y = yx * x + yy * y + moveY;
         if (normalOffset != 0xffff) {
             char *const target = vertex + normalOffset;
-            if (normalType == glitch::video::EVCT_BYTE) {
+            switch (normalType) {
+            case glitch::video::EVCT_BYTE:
                 setNormal(reinterpret_cast<signed char *>(target), -128.0f, 127.0f);
-            } else if (normalType == glitch::video::EVCT_SHORT) {
+                break;
+            case glitch::video::EVCT_SHORT:
                 setNormal(reinterpret_cast<short *>(target), -32768.0f, 32767.0f);
-            } else {
-                float *const values = reinterpret_cast<float *>(target);
-                values[0] = -normal.X;
-                values[1] = -normal.Y;
-                values[2] = -normal.Z;
+                break;
+            default: {
+                *reinterpret_cast<vector3df *>(target) = vector3df(-normal.X, -normal.Y, -normal.Z);
+            }
             }
         }
     }
@@ -492,18 +517,26 @@ private:
 
 // Turns each billboard about the vertical axis through its centre until it faces the camera direction. Billboards
 // behind the camera or too far away, and those less than 0.01 rad off, stay as they are.
+template SegmentBatchMesh *boost::intrusive_ptr<SegmentBatchMesh>::operator->() const;
+
+static inline float safeAcos(float value)
+{
+    if (value > 1.0f)
+        return 0.0f;
+    if (value < -1.0f)
+        return 3.14159265f;
+    return acosf(value);
+}
+
 __attribute__((used)) inline void WorldPart::updateBillboards()
 {
     glitch::scene::CSceneManager *const scene = Application::s_application->device->getSceneManager();
-    if (!scene->getActiveCamera().get())
-        return;
-    if (billboards.empty())
+    if (!scene->getActiveCamera().get() || billboards.empty())
         return;
 
     const vector3df position = scene->getActiveCamera()->getAbsolutePosition();
-    vector3df direction = scene->getActiveCamera()->getTarget();
-    direction -= position;
-    direction.Z = 0.0f;
+    const vector3df &target = scene->getActiveCamera()->getTarget();
+    vector3df direction(target.X - position.X, target.Y - position.Y, 0.0f);
     direction.normalize();
 
     static vector3df lastCamFront(1.0f, 0.0f, 0.0f);
@@ -560,7 +593,7 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         normal.Z = 0.0f;
         normal.normalize();
 
-        float angle = acosf(glitch::core::clamp(direction.dotProduct(normal), -1.0f, 1.0f));
+        float angle = safeAcos(direction.dotProduct(normal));
         if (__builtin_fabsf(angle) < 0.01f)
             continue;
         if (-normal.Y * direction.X + normal.X * direction.Y + 0.0f * direction.Z < 0.0f)

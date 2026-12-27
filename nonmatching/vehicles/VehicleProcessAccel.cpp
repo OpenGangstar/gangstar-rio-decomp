@@ -11,7 +11,9 @@
 // The other word is the address register, r8 in retail and r0 here, which reload chooses.
 //
 // Three attempts: an assignment before the test, an if/else for the high ratio and the opposite order of the two stores
-// of SetAwake change nothing or give 684 bytes. -O2 gives the same 7 words, -fno-if-conversion2 gives 704 bytes. Next:
+// of SetAwake change nothing or give 684 bytes. -O2 gives the same 7 words, -fno-if-conversion2 gives 704 bytes.
+// Round 10, one attempt: helpers for the first gear, the two gears, the force, SetAwake and the cooling, alone and in
+// pairs, used or not (30 variants), give 7 or 15 words or 692 bytes. Next:
 // a source form in which both blocks hold an instruction that has no conditional form when that pass runs.
 
 #include "../../src/game/vehicles/Vehicle.h"

@@ -570,6 +570,13 @@ template<> void vector<GameString>::push_back(const GameString &value);
 // With LightZoneInfoLibrary.h, early inlining and __attribute__((used)) on push_back() and _M_insert_aux(), everything
 // matches except that retail calls _M_dispose() at the last release of newName (780 bytes). Retail expanded
 // _M_insert_aux() late although its budget no longer allowed _M_dispose(); no combination of limits gives both.
+// Round 9 (limit reached): in one file with renameLight() and LightZoneInfoLibrary.h, with early inlining, an explicit
+// instance of _Vector_base<LightValues>::_M_allocate(), __attribute__((used)) on push_back() and large-unit-insns from
+// 570 to 650, renameLight() matches and addLight() makes the same calls as retail (776 bytes). What is left are the
+// registers of the growth part: retail needs a frequency of 682 for the call of _M_check_len() and 46 for the blocks
+// after it, which GCC gives only when _M_insert_aux() is expanded after the branch prediction; here all of them have
+// 46. With only the growing half of _M_insert_aux() and large-unit-insns=460 all have 682: 772 bytes, 31 words differ,
+// only r9/fp, r2/r3 and the two spill slots.
 void LightZoneInfo::addLight(std::string name)
 {
     GameString newName(name.c_str());

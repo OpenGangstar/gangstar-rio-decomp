@@ -8,6 +8,11 @@
 // The string helpers are marked as used because GCC must expand them only after it has estimated the branch
 // probabilities, as it does for the library's own functions; that moves the cloning of a string behind the loops.
 //
+// Round 10: the address of the empty string is prephitmp.235_384 and needs a number below 87, that of the header. The
+// last free low name (5) goes to pretmp.234_5 just before it. About 130 variants (explicit instances of the string
+// members, used on each helper, pairs of source changes, helpers for the prefix tests) keep the one word or are worse.
+// Attempts are used up.
+//
 // TrackingLog::TrackingLogCallback handles the answer of the tracking server.
 
 #define GAME_INLINE_STRING_RELEASE

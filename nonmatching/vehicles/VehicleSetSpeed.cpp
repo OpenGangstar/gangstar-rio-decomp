@@ -13,6 +13,9 @@
 //
 // About 21 variants were tried before round 9. Round 9, one attempt by dump (hasState, getDriver and SetLinearVelocity
 // expanded late, a local for the driver, getDriver through a seat index): no change of the 872. Attempts are used up.
+// Round 10, helpers marked as used (about 60 variants, three attempts): with the driver test in a helper and
+// SetLinearVelocity kept out of early inlining, WakeUp gets its 626, but the mask block stays above it (7 words). Tests
+// that return early give 17 or 21 words, and a second call of getTargetSpeed 18 or 19.
 //
 // Vehicle::setSpeed gives a spawned vehicle the speed of its road.
 

@@ -1013,6 +1013,8 @@ inline bool isInRange(long long time, int start, int duration)
 //   0x1380 sky colours                 63 /  32 /   1   0x2d00 light copy at night, checks 109 / 122 / 220
 //   0x1500 day and dusk                96 /  73 /  40
 // Known differences:
+// - All 280 calls agree in kind and number. Retail's frame has 564 bytes of locals and ours 556, so two stack slots
+//   are missing, together with 14 instructions.
 // - The blocks at 0x1844 are a placement difference: ours has the same code after the block of 0x1a04. The cause
 //   is not proved; the order of blocks with equal estimated frequency depends on the rest of the function.
 // - Retail has the loop that sets the scale back to 1 (0x0d48) inside the hot path.

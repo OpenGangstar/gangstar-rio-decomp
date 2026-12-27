@@ -10,19 +10,20 @@ extern vector3df s_currentC;
 extern float s_currentT;
 extern bool s_doHeightmapCollisionTest;
 
-// Retail calls TriangleUID::getNeighborsFlag() const, which PhysicAttributes.h does not declare yet.
-NeighborsFlag &getNeighborsFlag(const TriangleUID &triangle);
-bool intersectRayTriangle(const vector3df &origin, const vector3df &direction, vector3df *triangle, float &distance,
+bool intersectRayTriangle(const vector3df &origin, const vector3df &direction, const vector3df *triangle, float &distance,
                           vector3df &intersection);
 
 static inline bool isSolid(const NeighborsFlag &flags) { return flags.unknown_1 && !flags.unknown_2; }
 
 static inline const TriangleUID &getItem(const TriangleUID *list, const unsigned int &index) { return list[index]; }
 
-// NONMATCHING: 1104 bytes, retail 1100. The instructions and blocks agree, the registers of the loop do not: retail keeps
-// the previous use counter in r6 and the address of the triangle on the stack, here it is the reverse and the count has an
-// extra copy. Tried: ten forms of the two tests, 36 loop and counter types, 15 forms of the result, eight flags.
-// Finds the nearest triangle that the current ray meets between the two distances.
+// NONMATCHING: 1104 bytes, retail 1100. The instructions and blocks agree, the registers of the loop do not: retail
+// keeps the previous use counter in r6 and the address of the triangle on the stack, here it is the reverse and the
+// count has an extra copy. Tried: ten forms of the two tests, 36 loop and counter types, 15 forms of the result, eight
+// flags. Attempts in round 8: 3 (type and place of `previous`, helpers with and without "used", a hint on the last
+// test). An `isBetween` helper marked "used" gives 1100 bytes, but 217 of 275 words differ: retail moves the block that
+// restores the use counter behind the recursive calls, there it stays in the loop. Finds the nearest triangle that the
+// current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {
     if (node->isInner) {
@@ -68,7 +69,7 @@ bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
                     s_intersection = intersection;
                     found = true;
                 } else {
-                    getNeighborsFlag(triangle).lastUsed = previous;
+                    triangle.getNeighborsFlag()->lastUsed = previous;
                 }
             }
         }

@@ -13,6 +13,8 @@
 // is the order in retail; the block of lrand48 has 261, because a call is predicted at 29%. It would have to be below
 // the unmap. Helpers for the index give 351, pointer tests expanded early leave it at 261. Masks written as & 0xff on
 // int or unsigned int all become uxtb. releaseObject is an inferred helper.
+// Round 10, idea of late inlining: used on unmap, getStream, getStreams and the release overloads, an instance of
+// SMapBuffer and an unsigned char index, alone and in pairs (45 variants), all give 1,808 bytes.
 
 #define VEHICLE_CALLS_NODE_RELEASE
 #include "../../src/game/vehicles/Vehicle.h"

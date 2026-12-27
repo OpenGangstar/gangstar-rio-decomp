@@ -13,6 +13,10 @@
 //   exchanges other registers.
 // Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
 // in the set, second callers of insert, front, empty, push, operator== and operator->, and limits from 200 to 460.
+// Latest round, 5 attempts, none better: a set with the full _M_insert_unique and _M_insert_ of libstdc++ (1720 bytes, or
+// 1604 with a forced expansion of _M_insert_), 30 variants of explicit instances, limits from 348 to 370, and the
+// distance test in a helper that returns true early (1604 bytes, more lines differ). A set::insert that is expanded late
+// repairs the operands of the reversed pointer comparisons, but then the last two calls of operator-> are expanded too.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

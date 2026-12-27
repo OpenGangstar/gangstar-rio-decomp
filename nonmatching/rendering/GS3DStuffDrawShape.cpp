@@ -8,6 +8,11 @@
 // made -fno-tree-ccp unnecessary. Tried for the last four words: subtraction with b2Vec2 operators, in place, through
 // named end points or a negated side; other constructions of the side and the centres; accessors for the shape,
 // the body and the count; sweeps of all optimisation and register allocation flags.
+// Cause, from -fdump-rtl-ira: the result has copies of equal weight to both operands that end at the subtraction, the
+// vertex in s21 and s19 and the side in s14 and s15. The allocator colors the side before the result, so the result
+// takes the registers of the side. In retail the side did not end there or was colored after the result. Round 8 tried
+// six more forms: a loop over both ends and operator-= that returns a reference (4 words), the vertices in reverse order
+// (1908 bytes), and named, copied and plain end points (6 words).
 namespace glitch {
 namespace core {
 template <class T>

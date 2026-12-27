@@ -14,6 +14,10 @@
 // test appears and disappears with unrelated changes elsewhere in the function.
 // Tried: 8 forms of the car button, 5 of the bars, 5 of the driver flags, 3 of the nitro test, and
 // both directions of the tests for sprint, cover, getup, attack, vehicle and sniping.
+// Round 8 (one sweep of 32 forms with and without -fno-early-inlining, then 10 forms by hand): when the
+// tests of the car button stand in a statement of their own, 0x88c becomes exact, but the car button is
+// not (3,072 or 3,080 bytes; 3,076 without -fno-early-inlining). Retail asks for the HUD first and
+// tests after it, as the helper does, so the helper stays.
 //
 // Player::updateHUD, apart from the rest of the class because it needs the game objects and shops.
 

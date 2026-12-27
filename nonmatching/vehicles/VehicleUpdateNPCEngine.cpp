@@ -9,6 +9,8 @@
 // Retail also keeps the fade time in r7 in both branches, where 2000 joins behind the store. One attempt in round 9 (32
 // variants): a local for the fade time gives 1,584 bytes, getDriver() in the test of the driver 1,568, and another
 // order of the three assignments in the reset block changes nothing.
+// Round 10, one attempt: helpers for five of the tests, alone and in pairs, used or not (28 variants), give 91 words at
+// best.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

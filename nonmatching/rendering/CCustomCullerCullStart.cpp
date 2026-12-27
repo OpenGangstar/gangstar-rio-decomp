@@ -10,6 +10,19 @@
 // other way round (the same code), nested tests and a flag for the result (worse).
 // Also four forms of intersects() with helpers, three of the loop conditions and three sets of flags: never below 3116
 // at -O3, and 2920 at -O2 with -finline-functions.
+// Sections of retail (round 11); ours has the same calls and the same frame of 124 bytes:
+//   +0x000..0x168 camera, locks, resize and reset of the set: exact but for registers and the order of two compares
+//   +0x168..0x478 first loop over the ranges: same shape, other spill slots
+//   +0x478..0x574 cold blocks between the loops: ours has the exit of the function here
+//   +0x574..0x6c0 second loop, start: same shape, other registers
+//   +0x6c0..0x8c0 test of the box and the three planes: different. Ours has 3 instructions more, one for each plane:
+//                 retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 * index", ours adds 8 first.
+//   +0x8c0..0xa40 visible segment: same shape, other registers
+//   +0xa40..0xc1c overlap test and cold blocks: different order
+// -fno-early-inlining is fitted. It keeps the outer loops cold, so that GCC does not copy their tests. Without it the
+// function has 3,224 bytes and a frame of 132, also with "used" on each of 17 members, one or several at a time.
+// Tried in round 11: 6 forms of the box test in a helper, 10 of the plane test (none changes the addition of 8), 7 of
+// the loops. Testing the end first in the body of the first loop gives 3,108 bytes, but loses a load that retail has.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -442,13 +455,20 @@ class SViewFrustum {
 public:
     bool intersects(const core::aabbox3d<float> &box) const
     {
-        if (!box.isFullInside(boundingBox) && !box.intersectsWithBox(boundingBox))
+        if (!isBoxVisible(box))
             return false;
         for (int i = 0; i < 3; ++i) {
             if (planes[testedPlanes[i]].isInFront(box))
                 return false;
         }
         return true;
+    }
+
+    bool isBoxVisible(const core::aabbox3d<float> &box) const
+    {
+        if (box.isFullInside(boundingBox))
+            return true;
+        return box.intersectsWithBox(boundingBox);
     }
 
 private:

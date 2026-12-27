@@ -12,6 +12,9 @@
 // cold: the calls stay, but the blocks move to the end of the function.
 // __attribute__((used)) on _M_grab() and _M_dispose() stands for their copies in other files of retail. The inlining
 // limits are fitted; every value from 872 to 936 gives the same code.
+// Round 9: an explicit instance or __attribute__((used)) on __copy_m(), on copy() or on operator= of the string does not
+// make the second loop lose (2,180 to 4,072 bytes over limits from 700 to 1,100). The copy of the names behind that loop
+// is expanded in retail although its frequency is lower, so retail met the two calls of the loop later than all others.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

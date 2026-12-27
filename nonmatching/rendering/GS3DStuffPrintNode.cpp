@@ -6,7 +6,10 @@
 // Tried: other loop forms, getChildren(), append(), an early return, a sum of its own for the children, a reference to
 // the list of children, a named literal, a string made at the start, the pass and register-allocator flags. A counter
 // that runs down gives 1132 bytes, but retail counts up. "used" on char_traits::length as well gives 1132 bytes with
-// 218 different words.
+// 218 different words. Round 8: "used" on each other member of the string, alone and in pairs, changes nothing or brings
+// back calls (944 to 1144 bytes), and the literals and PIC labels before the function have no influence. The register
+// allocator stores node around the loop over depth, because that costs less than the three uses of the literal "  " in
+// the cold blocks of the loop; in retail those blocks must be rarer or the loop must be entered more often.
 // GS3DStuff::PrintNodeProperties, a debug dump of a scene graph. It has its own file because retail inlines the
 // whole string append here. The string follows libstdc++ 4.4.3; the other class views are partial.
 // The function follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp.

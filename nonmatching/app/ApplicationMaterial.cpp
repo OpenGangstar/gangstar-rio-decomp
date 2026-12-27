@@ -8,6 +8,9 @@
 // A second null test in the release of the node (reference count zero && object) gives the block order of retail, but
 // leaves that test in the code; the last two assertion blocks stay exchanged. Tried without effect: the declaration and
 // condition forms here, casts of the node, explicit instantiation of the intrusive_ptr members, and other null tests.
+// Round 9, two attempts, 372 bytes each: the counter of IReferenceCounted as a base class with external functions for the
+// decrement, and in addition the assertion of intrusive_ptr as a conditional expression. VRP1 still knows after the
+// release that the node is not null.
 // Member names are inferred from use; unknown_ members are padding.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

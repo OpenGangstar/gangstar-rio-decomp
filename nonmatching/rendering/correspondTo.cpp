@@ -5,6 +5,7 @@
 // Round 6: the pass that simplifies it is -ftree-pre, which moves the comparison into the predecessors of the result.
 // Without that pass the count of the loop is not shared either, and retail shares it. Intrusive pointers as elements
 // give 348 bytes.
+// Round 9, one attempt: without the fitted flag -fno-early-inlining both -O2 and -O3 give 376 bytes.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

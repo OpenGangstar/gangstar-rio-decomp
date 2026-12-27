@@ -1,6 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=700
-// Not matching: 2828 bytes, retail 2848. The calls and their order agree. The first differences are in the register
-// assignment and the stack frame at the start (284 bytes, retail 308: retail does not share the slots of the temporary
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Not matching: 2840 bytes, retail 2848 (2828 in rounds 8 and 9, which the paragraphs up to round 10 describe).
+// The calls and their order agree. The first differences are in the register
+// assignment and the stack frame at the start (268 bytes, 284 before round 10, retail 308: retail does not share the slots of the temporary
 // vectors); retail also places the tests of the top and bottom sides in the opposite order.
 // Sections of retail (offset, instructions, those equal here); none is exact:
 //   +000 86/33  +164 89/19  +2c8 89/34  +42c 89/38  +590 89/43  +6f4 89/48  +858 89/45  +9bc 89/12
@@ -11,8 +12,14 @@
 // __builtin_expect does, but it also moves the vehicle loop to the front and turns operator- into a call.
 // Other values of the large-unit-insns parameter (300 to 1200) were also run in this round; none was adopted.
 // Without early inlining and without the two parameters the size is 2,844, but the hit code gets another shape.
-// The two parameters in the flags are fitted: they make the compiler call some vector operators and inline the others
-// as retail does.
+// The two parameters were fitted: they made the compiler call some vector operators and inline the others as retail
+// does. Round 10 replaced them by the explicit instances below, which give the same calls.
+// Round 10: retail loads the address of the world once, before the loop, and multiplies direction / length by 2000 before
+// the count. Retail calls operator/ in the last branch but inlines operator* and operator+ there, although all three
+// have the same frequency, so its inliner ran into a size limit. The first branch, "length > 0", is in line in retail. The
+// compiler keeps an ordered float comparison in a temporary (it may trap), so the prediction for "greater than zero"
+// does not apply and only the 29% for a branch with a call is left. With __builtin_expect there and a unit limit of 705
+// instructions the calls are those of retail except for one operator* that is inlined (2,832 bytes, frame 268).
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -97,8 +104,10 @@ public:
 }
 }
 
-// Retail shares the copies of these operators with the rest of the game.
-extern template class glitch::core::vector3d<float>;
+// Explicit instances delay the expansion of these operators.
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator/(const float) const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator*(const float) const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator+(const glitch::core::vector3d<float> &) const;
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -468,6 +477,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     int count = 0;
     RayCastCallback callback;
     callback.reset(this, vehicles, kind);
+    b2World *const world = PhysicAttributes::s_world;
     while (travelled < length - 1.0f) {
         travelled += 2000.0f;
         ++count;
@@ -479,7 +489,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         const b2Vec2 segmentEnd((position.X + step.X) / 100.0f, (position.Y + step.Y) / 100.0f);
         callback.endHeight = (position.Z + step.Z) / 100.0f;
         callback.reset(this, vehicles, kind);
-        PhysicAttributes::s_world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
+        world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
                                            callback.endHeight);
         if (callback.fraction < 1.0f && callback.fraction >= 0.0f) {
             if (hitPoint)
@@ -497,7 +507,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         GS3DStuff::drawShape(*hitFixture, glitch::video::SColor(255, 0, 0, 255));
     if (callback.fraction < 1.0f)
         return physics->IntersectSegmentWithHeightMap(
-                   start, step * callback.fraction + direction / length * float(count - 1) * 2000.0f, hitPoint,
+                   start, step * callback.fraction + direction / length * 2000.0f * float(count - 1), hitPoint,
                    hitNormal, unknown)
                && callback.fraction == 1.0f;
     return physics->IntersectSegmentWithHeightMap(start, direction, hitPoint, hitNormal, unknown)

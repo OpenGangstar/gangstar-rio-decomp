@@ -34,6 +34,8 @@ public:
     }
 
     T *get() const { return px; }
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
     T *operator->() const
     {
         if (!px)
@@ -728,7 +730,16 @@ inline void intrusive_ptr_release(CMaterial *material)
 {
     if (material->references == 2)
         material->removeFromRootSceneNode();
+#ifdef MATERIAL_DESTROYED_DIRECTLY
+    // The same without the null test of a delete expression. It changes how likely GCC takes the branch
+    // to be; Character::finalizeDeath needs it.
+    if (lowerReferences(material, 1) == 0) {
+        material->~CMaterial();
+        ::operator delete(material);
+    }
+#else
     material->drop();
+#endif
 }
 
 typedef boost::intrusive_ptr<CMaterial> MaterialPointer;

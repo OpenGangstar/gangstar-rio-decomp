@@ -1,21 +1,33 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::_handleDestruction differs in 11 of 396 words. Retail compares the height with the water level
-// with fcmps and this source with fcmpes (+0x248): the combine pass picks fcmps when it moves the result of the call
-// into a comparison whose jump already skips the body, so retail had no block between the two there. The two last cold blocks (the arguments of
-// setLastUsedVehicle and of Lock::setTarget) are in the other order.
+// Vehicle::_handleDestruction differs in 1 of 396 words. Retail compares the height with the water level with fcmps and
+// this source with fcmpes (+0x248). The jump behind it is the same (bpl). GCC uses fcmps for a jump on "not less", so
+// retail expanded the jump that way: the block for a wheel under water followed the comparison directly. Here the block
+// that leads to the next wheel follows it, GCC expands a jump on "less" and turns it round later.
+//
+// Three attempts in round 10. The helper isStandingStill settled ten words. About 35 other forms of the loop
+// (helpers for the wheel, the comparison and the whole loop, a negated flag, nested tests, the end of the loop in its
+// condition) keep the word or change the size to 1,544, 1,548, 1,620 or 1,628 bytes. With !(height >= water) the
+// comparison is fcmps, but the jump differs.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"
+
+// The name is inferred. As a function of its own, the test puts the last two cold blocks in the order of retail.
+static inline bool isStandingStill(const Vehicle *vehicle)
+{
+    return vehicle->velocity.X == 0.0f && vehicle->velocity.Y == 0.0f && vehicle->velocity.Z == 0.0f;
+}
 
 void Vehicle::_handleDestruction(int elapsed)
 {
     bool inWater = false;
     for (int i = 0; i <= wheelCount; ++i) {
-        inWater = physics && physics->info[i].IsCurrentMaterialID(6)
-                  && GetPosition().Z < physics->GetWaterHeight(GetPosition());
-        if (inWater)
+        if (physics && physics->info[i].IsCurrentMaterialID(6)
+            && GetPosition().Z < physics->GetWaterHeight(GetPosition())) {
+            inWater = true;
             break;
+        }
     }
 
     if (!inWater || GameObjectManager::isAirplane(metaType)) {
@@ -87,7 +99,7 @@ void Vehicle::_handleDestruction(int elapsed)
     } else if (this != Player::s_player->getVehicle()) {
         const float height = unknown_0dc->getLocalBoundingBox().MaxEdge.Z;
         const float bottom = GetPosition().Z;
-        if (velocity.X == 0.0f && velocity.Y == 0.0f && velocity.Z == 0.0f && bottom + height < 0.0f) {
+        if (isStandingStill(this) && bottom + height < 0.0f) {
             if (static_cast<LevelObject *>(this) == Player::s_player->currentVehicle)
                 Player::s_player->setLastUsedVehicle(0);
             exploded = true;

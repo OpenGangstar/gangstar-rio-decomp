@@ -4,6 +4,14 @@
 // has 41 here and direction.X has 46. With the distance in a helper it has 114, and then the factors of
 // ahead.Y are exchanged instead, because direction.Y has 66.
 //
+// Why these numbers (read from -fdump-tree-ssa, -forwprop1 and -esra, round 8): the names of direction.X
+// and direction.Y are not new. SRA inserts their PHI nodes first and takes the names that were released
+// last, so X gets 46, the test "i < 6" of the loop, and Y gets 66, a copy of &camera. forwprop1 releases both
+// in the order of the blocks. distance is numbered in the first SSA pass, 41, before the loop. Retail needs
+// X < distance < Y. So the name released last must stand before distance in the function, for example a
+// condition above it, and the test of the loop must not be released last. The scales of the loop (52 and 56)
+// must also stay between X and Y. No form of this has been compiled.
+//
 // What fixed the other words:
 // - The members of direction are set in the order Z, Y, X, so that X gets the lower register.
 // - intrusive_ptr_add_ref takes the counter base: retail adds 4 to the offset of the virtual base first.

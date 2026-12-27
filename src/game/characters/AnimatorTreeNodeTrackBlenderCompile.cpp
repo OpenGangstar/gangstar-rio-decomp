@@ -1,12 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-//
-// 0x5171f8: 1172 bytes as in retail, 31 of 293 words differ. Retail puts the block of the first
-// failed check of "weights" behind the three checks of the animator, GCC in front of them, and
-// retail holds the track in r6 and the size of the list in r7 where GCC has them the other way
-// round. Nothing else differs. The three blocks have the same estimated frequency, so their order is
-// a tie in the block ordering of GCC. Tried without effect: 9 ways to take a reference, the vector
-// destructor with 1 and 2 helpers, 7 forms of the loops and of the creation of "weights".
-//
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // AnimatorTreeNodeTrackBlender::compile. The tree nodes are reused from AnimatorTreeNodeBlender.cpp;
 // only the parts of the animators that compile needs are declared.
 typedef __SIZE_TYPE__ size_t;
@@ -247,6 +239,12 @@ private:
 typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet> SetBlender;
 typedef AnimatorTreeNodeBlender<SetBlender, AnimatorTreeNodeSet> NestedSetBlender;
 typedef AnimatorTreeNodeTrackBlender<SetBlender, NestedSetBlender> SetTrackBlender;
+
+// Explicit instances keep these two checks calls until GCC has estimated the frequencies, which orders
+// the blocks of the failed checks. Retail has the one of CAnimationSet as a function of its own; the
+// other is inferred from the matching bytes and stands for other callers in the retail unit.
+template CustomSceneNodeAnimatorTrackBlender *boost::intrusive_ptr<CustomSceneNodeAnimatorTrackBlender>::operator->() const;
+template glitch::collada::CAnimationSet *boost::intrusive_ptr<glitch::collada::CAnimationSet>::operator->() const;
 
 // Gives the tracks of the upper body the full weight and all others none.
 template <typename First, typename Second>

@@ -12,6 +12,12 @@
 // Cause of the second difference: GCC estimates 8 runs of that block here, and it moves blocks of about 4 or fewer. The
 // standalone push_back of this file already has retail's order; only the inlined copy differs. Explicit instances of
 // max_size, _M_check_len, _M_insert_aux, end and std::max with limits from 200 to 800 did not change it.
+// Round 8 (attempts used up): one cause explains both differences. The estimated frequency of the token block is
+// 0.645 of the match block here (29 percent for !skipEmpty, 50 for length != 0); retail's must lie between about 0.4 and
+// 0.57. With a named bool for the condition it is 0.29: then the block of the smaller length moves behind the function as
+// in retail, but GCC no longer moves the load of _S_empty_rep into the growth path (that needs a frequency of 10), and the
+// hoisted constant 0 takes fp. Not found: a condition that gives 0.5. Also tried: helpers for the token block (early and
+// "used"), a late _M_insert_aux, iterators built in push_back, and inline functions for both comparisons.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

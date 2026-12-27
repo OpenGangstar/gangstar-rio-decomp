@@ -7,6 +7,8 @@
 // door >= doorCount have the frequency 1801, below the limit of 2000 of the block reordering pass, so this block
 // starts the next trace. With -fno-early-inlining and a helper isFree(seats, seat) the occupant tests fall through
 // as in retail, and only that block is left. About 16 variants tried.
+// Round 10, one attempt with Vehicle.h: helpers for the seat, the door and the occupant, used or not (23 variants), give
+// 120 or 128 bytes.
 //
 // Vehicle, the shared base of cars, motorbikes, boats and helicopters.
 // Function bodies that also exist in Miami Vindication and West Coast Hustle

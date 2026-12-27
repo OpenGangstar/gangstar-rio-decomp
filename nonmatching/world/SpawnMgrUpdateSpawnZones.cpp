@@ -13,6 +13,12 @@
 // SpawnZoneRemove.cpp, signed and unsigned indices, early continue, a switch.
 // Also a contains() helper, the level by value and "used" on both helpers, with and without
 // -fno-early-inlining and -fno-tree-copy-prop: 2236 to 2320 bytes, none closer.
+// Round 8 (one sweep of 32 forms: search with difference_type operator-, the element passed directly, a
+// named result, "end == find", early continue, each with and without early inlining): 2252 to 2396 bytes,
+// none closer. Cause of the first two sections (-fdump-tree-optimized): in retail the three stepped
+// pointers of the first trip have variables of their own, so their addresses stay [start, #4]. Here they
+// share one with the result of the search, which gives "ldr r0, [r1, #4]!". In SpawnMgr::Remove, which
+// matches, the result shares its variable with the start of the vector instead.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 

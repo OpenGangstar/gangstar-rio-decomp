@@ -71,12 +71,12 @@ private:
     size_t count;
 };
 
-// Destroys the bodies of a triangle and forgets them.
-// NONMATCHING: 280 = 280 bytes, 9 of 70 words: retail keeps the address of s_world in r7 and the GOT pointer in r8, this
-// swaps them. The allocator serves them by the sum of their block frequencies: with the guard "found" at 78 percent the
-// GOT pointer has 834 and the address 777; the address wins once the guard is above 86 percent. Comparing the node
-// pointers directly gave 78 percent; through operator!= it is 39 percent and three more registers differ.
-// Attempts: 6 (forms of the guard, of the loop, switch, helpers, "used" members, no -fno-early-inlining).
+// Destroys the bodies of a triangle and forgets them. NONMATCHING: 280 = 280 bytes, 9 of 70 words: retail keeps the
+// address of s_world in r7 and the GOT pointer in r8, this swaps them. The allocator serves them by the sum of their
+// block frequencies: with the guard "found" at 78 percent the GOT pointer has 834 and the address 777; the address wins
+// once the guard is above 86 percent. Comparing the node pointers directly gave 78 percent; through operator!= it is 39
+// percent and three more registers differ. Attempts: 6 (forms of the guard, of the loop, switch, helpers, "used"
+// members, no -fno-early-inlining).
 void PhysicAttributes::DeleteCollisionForTri(TriangleUID triangle)
 {
     const int key = triangle.getValue();

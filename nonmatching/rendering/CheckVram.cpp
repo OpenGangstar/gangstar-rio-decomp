@@ -8,6 +8,7 @@
 // block frequencies; that gave retail's second computation of the new size in the vector's growth.
 // Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy),
 // "used" on the other 27 small functions, and 20 forms of the last loop.
+// Round 11, one attempt: PFDTable with its real bound, so that GCC treats it as read-only. The code stays the same.
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
 #include <stddef.h>
@@ -324,7 +325,7 @@ struct SPixelFormatDescription {
     unsigned char bytesPerPixel;
     unsigned char unknown_16[18];
 };
-extern const SPixelFormatDescription PFDTable[];
+extern const SPixelFormatDescription PFDTable[50]; // the symbol has 2,000 bytes
 }
 }
 

@@ -8,6 +8,10 @@
 // form of the plain if does. A switch on the flag in either order gives 1,920 and 1,932 bytes with other registers.
 // Tried: getters for the skip value and for the texture, a named string, a named texture, references to the member in
 // both branches or before the condition, and helpers for the assignment, for either branch and for loading a texture.
+// Round 11, two attempts. An early return at the end of the branch with low resolution textures: 1,940 bytes and other
+// registers. Two tests, if (flag) and then if (!flag): 1,916 bytes, and the first branch is unlikely without the hint,
+// because GCC's call heuristic looks only at the first block of each arm and the other arm then begins without a call.
+// But the address is still forwarded, and the code of previous() differs.
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.

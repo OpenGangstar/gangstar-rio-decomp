@@ -12,6 +12,8 @@
 // code also keeps that edge, while it threads the one above 20000. No written form that does both was found.
 // Earlier rounds, without success: the clamp by value, as conditional expression and after the merge; a flag for the
 // comparison; the targets and the blend computed first; the height and the vehicle test as inline functions.
+// Round 9, two attempts, the same 576 bytes: a separate altitude inside the player test that is clamped into the height,
+// with the zero of the height before the test or in an else branch.
 
 extern "C" float sqrtf(float value);
 

@@ -13,6 +13,9 @@
 // Five attempts. One index shared by both loops, swapped operands and an int index in the second loop only change
 // nothing. Round 9: all 16 choices of int and unsigned for the four loops (loops three and four must be int, the first
 // must be unsigned), then five other forms of the library's growth code with both choices: no change.
+// Round 10, two more attempts: used on ten members of the vector and iterator, alone and in pairs, and the same with an
+// int index in the second loop. 2 words at best; used on _M_insert_aux with the int index gives 4, on _M_allocate 3008
+// bytes and on _M_deallocate 3064.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);

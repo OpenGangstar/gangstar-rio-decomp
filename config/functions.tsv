@@ -1654,10 +1654,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d763c	112	arm	7	24870	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3d76ac	32	arm	7	5581	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3d76cc	124	arm	7	12633	characters		game	matched	src/game/characters/PhysicAttributes.cpp
-0x3d7748	1524	arm	7	34577	characters		game	pending	
+0x3d7748	1524	arm	7	34577	characters		game	matched	src/game/characters/PhysicAttributesGetHeightForTriangleUID.cpp
 0x3d7d3c	1396	arm	7	17736	characters		game	pending	
 0x3d82b0	1288	arm	7	26813	characters		game	pending	
-0x3d87b8	3000	arm	7	9419	characters		game	pending	
+0x3d87b8	3000	arm	7	9419	characters		game	matched	src/game/characters/PhysicAttributesSetHeight.cpp
 0x3d9370	272	arm	7	31697	characters		game	pending	
 0x3d9480	4	arm	7	2061	world		game	matched	src/game/world/PhysicMgr.cpp
 0x3d9484	804	arm	7	14643	world		game	matched	src/game/world/PhysicMesh.cpp
@@ -5268,8 +5268,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4ba2e8	16	arm	7	23477	meta		game	matched	src/game/meta/CarRentalItem.cpp
 0x4ba2f8	888	arm	7	31567	meta		game	matched	src/game/meta/CarRentalItem.cpp
 0x4ba670	104	arm	7	34182	meta		game	matched	src/game/meta/CarRentalItem.cpp
-0x4ba6d8	788	arm	7	32456	meta		game	pending	
-0x4ba9ec	796	arm	7	5758	meta		game	pending	
+0x4ba6d8	788	arm	7	32456	meta		game	matched	src/game/meta/CustomItemConstructor.cpp
+0x4ba9ec	796	arm	7	5758	meta		game	matched	src/game/meta/CustomItemConstructor.cpp
 0x4bad08	68	arm	7	21536	meta		game	matched	src/game/meta/CustomItem.cpp
 0x4bad4c	76	arm	7	25303	meta		game	matched	src/game/meta/CustomItem.cpp
 0x4bad98	204	arm	7	17714	meta		game	matched	src/game/meta/CustomItem.cpp
@@ -5926,7 +5926,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4fb2c0	40	arm	7	16473	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fb2e8	4	arm	7	34052	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fb2ec	204	arm	7	17670	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
-0x4fb3b8	416	arm	7	15350	vehicles		game	pending	
+0x4fb3b8	416	arm	7	15350	vehicles		game	matched	src/game/vehicles/EngineCarNotify.cpp
 0x4fb558	4	arm	7	22397	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fb55c	16	arm	7	5929	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fb56c	880	arm	7	9940	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
@@ -6134,10 +6134,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x507268	120	arm	7	13849	core		game	matched	src/game/core/FPSCamera.cpp
 0x5072e0	92	arm	7	30634	core		game	matched	src/game/core/FPSCamera.cpp
 0x50733c	76	arm	7	21627	core		game	matched	src/game/core/FPSCamera.cpp
-0x507388	1040	arm	7	3279	core		game	pending	
+0x507388	1040	arm	7	3279	core		game	matched	src/game/core/FPSCameraUpdate.cpp
 0x507798	4	arm	7	5538	core		game	matched	src/game/core/FPSCamera.cpp
 0x5077a0	780	arm	7	2517	core		game	matched	src/game/core/FPSCameraTouch.cpp
-0x507ab0	632	arm	7	33516	core		game	pending	
+0x507ab0	632	arm	7	33516	core		game	matched	src/game/core/FPSCameraUpdate.cpp
 0x507d28	28	arm	7	3993	core		game	matched	src/game/core/FPSCamera.cpp
 0x507d44	28	arm	7	20251	core		game	matched	src/game/core/FPSCamera.cpp
 0x507d60	268	arm	7	2720	core		game	matched	src/game/core/FPSCamera.cpp
@@ -6335,7 +6335,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5170d8	272	arm	7	21778	characters		game	matched	src/game/characters/AnimatorTreeNodeBlender.cpp
 0x5171e8	8	arm	7	9444	characters		game	matched	src/game/characters/TypedAnimatorTreeNode.cpp
 0x5171f0	8	arm	7	27595	characters		game	matched	src/game/characters/TypedAnimatorTreeNode.cpp
-0x5171f8	1172	arm	7	19986	characters		game	pending	
+0x5171f8	1172	arm	7	19986	characters		game	matched	src/game/characters/AnimatorTreeNodeTrackBlenderCompile.cpp
 0x51768c	4	arm	7	5420	characters		game	matched	src/game/characters/TypedAnimatorTreeNode.cpp
 0x517690	808	arm	7	31979	libraries	libstdc++	libstdc++	excluded	
 0x5179b8	1512	arm	7	19434	libraries	libstdc++	libstdc++	excluded	
@@ -7285,7 +7285,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55713c	100	arm	7	5003	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5571a0	88	arm	7	13158	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5571f8	844	arm	7	21229	scripting		game	matched	src/game/scripting/ScriptManager.cpp
-0x557544	224	arm	7	33553	scripting		game	pending	
+0x557544	224	arm	7	33553	scripting		game	matched	src/game/scripting/ScriptManagerRewind.cpp
 0x557624	160	arm	7	23383	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5576c4	452	arm	7	27895	scripting		game	matched	src/game/scripting/ScriptManagerMissions.cpp
 0x557888	280	arm	7	13458	scripting		game	matched	src/game/scripting/ScriptManager.cpp
@@ -7395,7 +7395,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55cfd8	156	arm	7	7632	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55d074	200	arm	7	31682	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55d13c	172	arm	7	35359	persistence		game	matched	src/game/persistence/TrackingLog.cpp
-0x55d1e8	576	arm	7	14416	persistence		game	pending	
+0x55d1e8	576	arm	7	14416	persistence		game	matched	src/game/persistence/TrackingLogEntrySetStringParam.cpp
 0x55d428	300	arm	7	2391	persistence		game	matched	src/game/persistence/TrackingLogEntry.cpp
 0x55d554	2040	arm	7	3934	persistence		game	pending	
 0x55dd4c	384	arm	7	8338	persistence		game	matched	src/game/persistence/TrackingLogEntry.cpp
@@ -7525,7 +7525,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56ef10	296	arm	7	7072	characters		game	pending	
 0x56f038	4	arm	7	4663	characters		game	matched	src/game/characters/Character.cpp
 0x56f03c	1700	arm	7	10560	characters		game	matched	src/game/characters/CharacterInlined.cpp
-0x56f6e0	948	arm	7	32653	characters		game	pending	
+0x56f6e0	948	arm	7	32653	characters		game	matched	src/game/characters/CharacterFinalizeDeath.cpp
 0x56fa94	128	arm	7	28712	characters		game	matched	src/game/characters/Character.cpp
 0x56fb14	80	arm	7	1072	characters		game	matched	src/game/characters/Character.cpp
 0x56fb64	1504	arm	7	7965	characters		game	pending	
@@ -7559,7 +7559,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x573c44	272	arm	7	5412	characters		game	matched	src/game/characters/Character.cpp
 0x573d54	1108	arm	7	4063	characters		game	matched	src/game/characters/CharacterInit.cpp
 0x5741a8	2212	arm	7	5933	characters		game	pending	
-0x574a4c	1284	arm	7	30679	characters		game	pending	
+0x574a4c	1284	arm	7	30679	characters		game	matched	src/game/characters/CharacterLoadParticles.cpp
 0x574f50	308	arm	7	20183	characters		game	matched	src/game/characters/CharacterFreeParticles.cpp
 0x575084	100	arm	7	36166	characters		game	matched	src/game/characters/Character.cpp
 0x5750e8	288	arm	7	8343	characters		game	matched	src/game/characters/CharacterParticles.cpp
@@ -8626,10 +8626,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5eb88c	132	arm	7	26704	rendering		game	matched	src/game/rendering/ASprite.cpp
 0x5eb910	132	arm	7	33921	rendering		game	matched	src/game/rendering/ASprite.cpp
 0x5eb994	4	arm	7	18537	rendering		game	matched	src/game/rendering/ASprite.cpp
-0x5eb998	108	arm	7	18794	rendering		game	matched	src/game/rendering/ASprite.cpp
-0x5eba04	124	arm	7	22462	rendering		game	matched	src/game/rendering/ASprite.cpp
+0x5eb998	108	arm	7	18794	rendering		game	matched	src/game/rendering/ASpritePaintModule.cpp
+0x5eba04	124	arm	7	22462	rendering		game	matched	src/game/rendering/ASpritePaintModule.cpp
 0x5eba80	360	arm	7	29527	rendering		game	matched	src/game/rendering/ASprite.cpp
-0x5ebbe8	1424	arm	7	30513	rendering		game	pending	
+0x5ebbe8	1424	arm	7	30513	rendering		game	matched	src/game/rendering/ASpritePaintModule.cpp
 0x5ec208	4	arm	7	34004	scripting		game	matched	src/game/scripting/IScriptCommand.cpp
 0x5ec20c	4	arm	7	25751	scripting		game	matched	src/game/scripting/IScriptCommand.cpp
 0x5ec210	4	arm	7	8314	scripting		game	matched	src/game/scripting/IScriptCommand.cpp
@@ -11163,7 +11163,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x61c548	1224	arm	7	5032	vehicles		game	matched	src/game/vehicles/VehicleHandleLights.cpp
 0x61ca10	320	arm	7	21676	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61cb50	320	arm	7	26434	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x61cc90	368	arm	7	31499	vehicles		game	pending	
+0x61cc90	368	arm	7	31499	vehicles		game	matched	src/game/vehicles/VehicleGetCrushedDebrisNode.cpp
 0x61ce00	2400	arm	7	8149	vehicles		game	matched	src/game/vehicles/VehicleSetupSceneNode.cpp
 0x61d760	556	arm	7	23068	rendering		game	matched	src/game/rendering/GetLodSceneNode.cpp
 0x61d990	3968	arm	7	31815	vehicles		game	pending	
@@ -11338,7 +11338,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x62adcc	572	arm	7	210	vehicles		game	matched	src/game/vehicles/VehicleCanBeEntered.cpp
 0x62b008	644	arm	7	18063	vehicles		game	matched	src/game/vehicles/VehicleInitDoorsAndSeats.cpp
 0x62b28c	1460	arm	7	31999	vehicles		game	pending	
-0x62b840	676	arm	7	5489	vehicles		game	pending	
+0x62b840	676	arm	7	5489	vehicles		game	matched	src/game/vehicles/VehicleOnSetLod.cpp
 0x62bae4	520	arm	7	2775	vehicles		game	matched	src/game/vehicles/VehicleSetShaderTechniques.cpp
 0x62bcec	1932	arm	7	31756	ui		game	matched	src/game/ui/VehicleTab.cpp
 0x62c478	1932	arm	7	28233	ui		game	matched	src/game/ui/VehicleTab.cpp

@@ -8,6 +8,9 @@
 // the loop; missions = 90 before the loop + 484 in it. GCC gives the branch of the side mission 50%, because both
 // branches start with a call. An estimate of 39% or 29% there would give retail's order. Returns at the end of the
 // branches and "continue" in the loop change no estimate; nested tests instead of && change the block order (113 words).
+// Round 10 (two attempts, 59 forms): "used" on each of the 25 small functions changes nothing, so the estimates do not
+// come from a delayed expansion. Helpers for the two conditions leave the slots alone or move the string blocks. One
+// expected branch at any of the tests changes the code; only "script is set" also gives retail's slots (3,148 bytes).
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

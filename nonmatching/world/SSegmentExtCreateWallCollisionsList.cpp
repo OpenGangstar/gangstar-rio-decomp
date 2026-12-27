@@ -11,6 +11,37 @@
 // the calls of unmap and intrusive_ptr_release that retail does not expand. always_inline stands in for a limit
 // that expands getCorner but not unmap. With 1480 the number and order of the calls of unmap and intrusive_ptr_release
 // are those of retail. The comparisons of the lowest and highest corner are those of retail.
+//
+// Round 8: the loop over i as "while" with its own increment on the "continue" path gives retail's size of 6800 bytes
+// (the for loop gave 6776, so the missing 24 bytes were blocks of that loop). The instructions still differ.
+// Sections of 100 retail instructions. "equal" ignores branch and literal addresses, "registers" counts instructions
+// that differ only in registers or stack offsets.
+//   offset  equal  registers  result      content
+//   0x0        62         25  different   matrix copy, body definition, maps of the first mesh buffer
+//   0x190      53         22  different   loop over i: test, contains, corners a, b and c
+//   0x320      89          6  different   corners a and b (rest), corner c
+//   0x4b0      71         16  different   second mesh buffer, maps, start of the loop over j
+//   0x640      98          0  different   corners d, e and f
+//   0x7d0      71         12  different   first three tests of a pair and FindWallOrder
+//   0x960      35         19  different   tests four to six
+//   0xaf0      65         13  different   tests seven to nine
+//   0xc80      70         15  different   ninth test, end of the loops, unmap
+//   0xe10      46          1  different   push_back calls, second unmap
+//   0xfa0      73          3  different   asserts, end of the loop over i
+//   0x1130     38          6  different   unmap and release, count of the first branch
+//   0x12c0     88          4  different   count of the circle branch, its mesh buffer
+//   0x1450    100          0  exact       corners of the circle, lowest and highest
+//   0x15e0     69         10  different   edges, centre, radius, fixture
+//   0x1770     89          1  different   shape, push_back, other radius cases
+//   0x1900     32          0  different   warning and the asserts at the end
+// Tried in round 8, attempts used up for every section: explicit instances of operator==, operator-, operator+,
+// operator*, getLengthSQ, transformVect and the whole vector3d; "used" on contains and getCorner; both operand orders
+// of the comparisons and both orders of each pair; an else-if chain, single ifs and an early continue; the corners
+// declared outside the loops, at their start and together; while loops over j and over the mesh buffers; an unsigned
+// buffer index; limits from 1420 to 1580. None of the vector instances (idea B) helps.
+// What remains: retail does not copy the test of the loop over i before the loop and compares the outer corner first
+// (fcmps of the reloaded corner with the new one); here the new corner is the first operand.
+//
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //
@@ -703,9 +734,12 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             const IndexMap indices(buffer->getIndexStream());
             const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
             const VertexMap vertices(stream);
-            for (int i = 0; i < indexCount; i += 3) {
-                if (contains(combined, i))
+            int i = 0;
+            while (i < indexCount) {
+                if (contains(combined, i)) {
+                    i += 3;
                     continue;
+                }
                 const unsigned int indexA = indices.get()[i];
                 const unsigned int indexB = indices.get()[i + 1];
                 const unsigned int indexC = indices.get()[i + 2];
@@ -742,6 +776,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                         break;
                     }
                 }
+                i += 3;
             }
         }
         const int count = mesh->getMeshBuffer(0)->getIndexStream().getCount() / 3;

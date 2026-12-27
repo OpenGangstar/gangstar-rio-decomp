@@ -55,29 +55,6 @@ glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filename,
                                                                glitch::collada::CColladaFactory *factory);
 
-// Not matching: 4 of 56 words differ. r6 and r7 are exchanged between the context and the script offset.
-// Tried: switch in both orders, continue, nested conditions, a local script or script list, other places for the
-// context, chained assignments of the fades, a getter for the script or the context, -O2,
-// an unsigned index, a named player or state, a while loop, and 40 single compiler flags.
-// Cause: the register allocator takes the more frequent value first, the context (10000) before the offset (9250); retail
-// has them the other way round. 64 more forms of the index, the context and the conditions do not change it.
-void ScriptManager::rewindToCineStart()
-{
-    s_fadeTime = NO_FADE;
-    s_fadeIntensity = NO_FADE;
-    Player::eContext context = Player::s_player->context;
-    for (int i = 0; i < scriptCounts[Script::STORY]; ++i) {
-        if (scripts[Script::STORY][i]->context == context && scripts[Script::STORY][i]->cinematic) {
-            if (scripts[Script::STORY][i]->state == Script::RUNNING) {
-                scripts[Script::STORY][i]->rewindTo(109);
-            } else if (scripts[Script::STORY][i]->state == Script::STATE_3) {
-                scripts[Script::STORY][i]->rewind(109, false);
-                scripts[Script::STORY][i]->setState(Script::RUNNING, Player::AnyContext);
-            }
-        }
-    }
-}
-
 // Not matching: 948 bytes against 944. Retail exchanges the operands of the comparison in the second and third
 // byte-swapping loop, holds this in r7 instead of r8, and adds the script type to this before the offset of scripts.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a

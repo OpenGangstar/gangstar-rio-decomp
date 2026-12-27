@@ -4,6 +4,9 @@
 //   a fifth of the frequency of the entry. Ours has 6,567 of 7,135. Closest so far: the cases in the order
 //   of their numbers and the test in a member with separate returns (266 of 452 lines have the same shape).
 //   Tried: both case orders, a shared helper for the waves (it is called instead of inlined), an early return.
+//   Round 8, 3 attempts: the message test as an inline member called once or by every case (1916 and 1928
+//   bytes), int instead of bool for the calls and members that the cases test (no change), and 12 switched-off
+//   passes (none has the layout of retail).
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

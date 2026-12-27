@@ -1221,33 +1221,6 @@ void ASprite::PaintFModule(int frame, int module, int x, int y, int flags) const
     }
 }
 
-void ASprite::PaintFrame(int frame, int x, int y, int flags) const
-{
-    const int count = sectionRecord<ASpriteData::Frame>(data, data->frames, frame)->moduleCount;
-    for (int i = 0; i < count; ++i)
-        PaintFModule(frame, i, x, y, flags);
-}
-
-// Serialized 12-byte animation record.
-struct __attribute__((packed)) SpriteAnimation {
-    short count;
-    short firstFrame;
-    unsigned char unknown4[8];
-};
-
-void ASprite::PaintAFrame(int animation, int frame, int x, int y, int flags) const
-{
-    const SpriteData* blob = data;
-    const char* bytes = reinterpret_cast<const char*>(blob);
-    unsigned int frameOffset = blob->animationFrames;
-    unsigned int animationOffset = blob->animations;
-    const SpriteAnimationFrame* frames = reinterpret_cast<const SpriteAnimationFrame*>(bytes + frameOffset);
-    const char* animationBase = bytes + animation * 12;
-    const SpriteAnimation* entry = reinterpret_cast<const SpriteAnimation*>(animationBase + animationOffset);
-    const SpriteAnimationFrame* record = frames + (entry->firstFrame + frame);
-    PaintFrame(record->frame, x, y, flags ^ ((record->flags << 4) & 0xff));
-}
-
 ASprite::Renderer::~Renderer()
 {
     s_renderer = 0;

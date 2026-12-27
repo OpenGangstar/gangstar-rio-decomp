@@ -1,10 +1,19 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dce
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
 // Not matching: equal size, 5 of 1929 words differ. All five are branches of the test before the exchange of seats
 // (+0x6cc to +0x72c). Their targets, +0x4a8 and +0x788, are two copies of the same block, and retail chooses
-// the other copy. Without -fno-tree-dce the size is 7720. That flag is fitted: only the bytes support it.
-// The section table below describes the version before this one, of 7720 bytes; the other sections are now exact.
+// the other copy. -fno-tree-dce is no longer needed, and "used" on expandedFactionsManager replaced its stand-in caller.
+// Why: partial redundancy elimination puts a load of stateFlags on every edge into the test of isDriving(). The cross
+// jumping of the csa pass then merges these loads in the order of the predecessors: those that stand before the first
+// predecessor without a load form the copy at +0x788, the others the copy at +0x4a8.
+// With the conditions nested as "hasAssignedVehicleDoor", "HIJACKING && driver && driver != this" and "IN_VEHICLE &&
+// DRIVING" all five branches are right, but then cold blocks of equal frequency change places (114 words; 109 with the
+// first if/else for the followed vehicle written the natural way round): the creation of the FactionsManager (+0x1144)
+// comes before the block at +0x10f0, both with a frequency of 1013. GCC takes such ties from a Fibonacci heap, so their
+// order depends on the number of all cold blocks.
+// Round 8, five attempts: "used" and other callers for the helpers, 32 ways to nest the conditions, helpers for the
+// exchange, 29 inverted if/else pairs, forms of the search for the closest vehicle.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two
@@ -15,10 +24,9 @@
 //   1144-1e24 cold blocks                                  order differs in eight places
 // Useful forms: a guard helper (isDriving, isLookingForVehicle, hasLostTarget) gives a condition its final 50%
 // test, which decides the order of the cold blocks.
-// Order of the cold blocks: equal frequencies are ordered by the numbers of the blocks, so inverting an if/else
-// elsewhere moves them. Two frequencies need a helper that the compiler does not expand early, because it has a
-// second caller: expandedFactionsManager (1013 against 672) and isNearFreeVehicle (12 against 27). The two functions
-// before updateState only stand in for those callers in the original file, which are not known.
+// Two frequencies need a helper that the compiler does not expand early: expandedFactionsManager (1013 against 672)
+// and isNearFreeVehicle (12 against 27). "used" does that for the first. With "used" the second is not expanded at
+// all (7660 bytes), so the function before updateState still stands in for a caller that is not known.
 // Tried for the last five words: every way to split the six conditions into nested ifs, the same in a helper with
 // early returns, helpers for one or two of the conditions, and every if/else of the function inverted.
 // Tried for takeDriversSeat: early returns, nested ifs, a named condition, and the body written at the call.
@@ -61,7 +69,7 @@ public:
 };
 
 // Body of FactionsManager::getInstance, which retail expanded in the first use only.
-inline FactionsManager *expandedFactionsManager()
+inline __attribute__((used)) FactionsManager *expandedFactionsManager()
 {
     if (!FactionsManager::s_factionsManager) {
         FactionsManager::s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54, 1) FactionsManager;
@@ -120,7 +128,6 @@ public:
     }
 };
 
-FactionsManager *secondCallerOfFactionsManager() { return expandedFactionsManager(); }
 bool secondCallerOfIsNearFreeVehicle(NPC *npc) { return npc->isNearFreeVehicle(); }
 
 void NPC::updateState()

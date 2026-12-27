@@ -527,6 +527,11 @@ private:
 // here they are second, first, reset(), copy. An explicit instance of std::swap gives reset(), copy, first, second.
 // Written out instead of std::swap the body grows by 4 bytes, so retail does call std::swap.
 // Tried: every pair of delayed inline functions, other spellings of the loop, of swap, reset and the assignment.
+// Round 10 (three attempts, 110 forms): the slot order follows the order in which the inliner creates the temporaries.
+// Retail's order needs reset() expanded first and std::swap late, but with both assignments in their written order. Every
+// subset of three to six delayed functions ("used"), always_inline with -fno-early-inlining, an assignment of a null
+// pointer and nested reset() helpers give other orders. A while loop that advances only when nothing was removed
+// gives retail's compare, because the index then keeps its own number, but the function becomes 8 bytes too short.
 void MenuMgr::RemoveUnusedTexture()
 {
     int count = textures.size();

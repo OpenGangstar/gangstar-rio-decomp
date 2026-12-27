@@ -557,7 +557,10 @@ public:
 
 namespace glitch {
 namespace collada {
-class CColladaFactory {};
+class CColladaFactory {
+public:
+    virtual ~CColladaFactory();
+};
 }
 
 namespace os {
@@ -580,7 +583,7 @@ public:
     }
 
 private:
-    unsigned char unknown_00[8]; // Size unknown.
+    int unknown_04;
 };
 
 class TimedScope {
@@ -589,7 +592,9 @@ public:
     ~TimedScope();
 
 private:
-    unsigned char unknown_00[16];
+    const char *name;
+    bool enabled;
+    int startTime;
 };
 
 extern int gFirePoolId;

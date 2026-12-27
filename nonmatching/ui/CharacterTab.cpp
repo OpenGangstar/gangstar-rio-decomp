@@ -44,6 +44,25 @@
 // Tried: limits from 80 to 1000, onSetValue before or after the constructor in the same file, 1 to 44 further callers
 // of reserve before the constructor, and explicit instances of every combination of the string members on the way to
 // reserve. Each changes the pattern; none gives retail's (at best 12 of the 40 places differ).
+//
+// Round 8: which reserve calls each constructor expands in retail. These are the only calls whose number or kind
+// differs between C1 and C2. Each append of the five lists contains two calls of reserve, one for a text outside the
+// string (in line) and one for a text inside it (out of line). The out-of-line calls were assigned by the address
+// they jump back to. First letter: outside, second letter: inside; R = call, C = expanded; four appends per list.
+//   list          C1            C2
+//   Action        RR RR RC CR   RR RC RC CR
+//   Next action   CR RR RC RC   CR RC RC CR
+//   Animation     CR RR CR RC   RR RC CR CR
+//   Animation1    RC RC RC RC   RR CR CR RR
+//   Animation2    RC RC RC RC   RC RC CR CR
+// Only C1 expands: the inner call of appends 8, 12, 13, 14, 15, 16, 19 and 20 and the outer call of append 9.
+// Only C2 expands: the inner call of appends 2, 6 and 10 and the outer call of appends 8, 12, 14, 15, 19 and 20.
+// No append has both calls expanded. Four appends have none: 1, 2, 6 and 10 in C1; 1, 9, 13 and 16 in C2.
+// Both constructors therefore stop after 16 expansions, and only the choice among equal candidates differs.
+// Tried in round 8 (idea A): std::string as an extern template, alone and with bodies for its constructors,
+// assignment and copy; the same bodies without the declaration; GameString as an extern template; an explicit
+// instance of GameString. The first three change the choice; C1 differs in 14 to 28 of the 40 places and C2 in 18 to
+// 20, against 24 and 18 for this source; with GameString declared extern or instantiated the lists are not expanded at all.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

@@ -2,16 +2,21 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: 1668 bytes, retail 1664. The attribute "used" on isDespawnable delays its expansion and brings the code
-// closer to retail than -fno-early-inlining did (1664 bytes, but more lines of the comparison differed). What is left:
-// retail keeps the centre for people, the list s_loH and the call of disable in line behind the test of isVehicle, and
-// moves the part for vehicles away; here it is the other way round. Some stack slots of the positions also differ.
+// NONMATCHING: the size is right (1664 bytes), 335 of 416 words differ, mostly because blocks stand elsewhere. The
+// attribute "used" on isDespawnable delays its expansion and brings the code closer to retail than -fno-early-inlining
+// did. Round 8: isBike tests the category before the metatype, which gave the missing 4 bytes.
+// What is left: at the test of isVehicle after the test for a living character both ways have 50 %, and GCC continues
+// with the rarer of the two blocks (-fdump-rtl-bbro: 412 for the vehicle, 495 for the centre). Retail continues with the
+// centre for people, the list s_loH and the call of disable, so there the vehicle's part must be the more frequent one.
+// The vehicle's part then moves away, and the stack slots of some positions follow. In retail two compares, with
+// stealVehicle and lastUsedVehicle, also have the member first; GCC orders them by SSA version, not by the source.
 // Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the first test
 // is one condition with ||; the offset of a police officer is a named local; the limit stands on the left of the
 // compare with the distance.
 // Tried: -O2 and -O3, the vehicle's part as a further function, the driver tests written out, nested and joined
 // conditions, goto, "used" on every other helper, the choice of the centre inverted, and an early return at the start
-// or in checkForDespawn.
+// or in checkForDespawn, the limit and the last conditions written as separate returns, helpers for the first tests,
+// explicit instances of the vector members, and the parameter as a reference (swaps the wrong compares).
 namespace glitch {
 namespace core {
 template <class T>
@@ -174,7 +179,7 @@ public:
     LevelObject *disable(LevelObject *object, bool unknown);
     static bool isAirplane(int metatype);
     static bool isCar(int metatype) { return sGom.types[metatype].category == 4; }
-    static bool isBike(int metatype) { return metatype == 5 || sGom.types[metatype].category == 5; }
+    static bool isBike(int metatype) { return sGom.types[metatype].category == 5 || metatype == 5; }
     static bool isBoat(int metatype) { return sGom.types[metatype].category == 6; }
     static bool isHelicopter(int metatype) { return sGom.types[metatype].category == 7; }
     // Whether objects of this metatype share the police force's knowledge.

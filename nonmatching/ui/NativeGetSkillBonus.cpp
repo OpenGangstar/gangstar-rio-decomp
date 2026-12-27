@@ -9,6 +9,9 @@
 // named string, the vector ends exchanged). Four change nothing (91 instructions differ); the two that read the names
 // through the skill are worse (134). Retail keeps the address of the names in r11 and the skill in r6; here that
 // address is spilled to the stack and the skill is in r9.
+// Round 10 (two attempts, 70 forms): "used" on fourteen string and vector functions and "extern template" for seven string
+// members, each with and without the limits, are all farther away: without the limits the constructors in the four cases are
+// expanded too (1,604 to 1,648 bytes), with them other functions become calls. Exchanged loop tests change nothing.
 // The flags without early inlining and the two limits reproduce which string functions retail calls and which it
 // expands.
 // Partial layouts; members without a name in the binary are named after their use.

@@ -10,7 +10,8 @@ template <class Char> struct char_traits;
 // The parts of the copy-on-write string that are used here.
 template <class Char, class Traits, class Allocator> class basic_string {
 public:
-    // "used" delays the expansion until after branch prediction, which keeps the clearing of a null text out of the test.
+    // "used" delays the expansion until after branch prediction, which keeps the clearing of a null text out of the
+    // test.
     __attribute__((used)) basic_string(const Char *text, const Allocator &allocator = Allocator())
         // The hint is the one of libstdc++'s string helpers; it keeps the strlen block out of line.
         : data(_S_construct(text, __builtin_expect(text != 0, 0) ? text + strlen(text) : text - 1, allocator))

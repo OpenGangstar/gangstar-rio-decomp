@@ -1,16 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished ASprite::PaintModule: 1424 bytes as in retail, 1 of 356 words differs. At +0x3a4 retail has
-// "fmacs s27, s25, s5" and this version "fmacs s27, s5, s25": the factors of first.M[14] * second.M[3] in the
-// matrix product.
+// ASprite::PaintAFrame, PaintFrame and PaintModule, in the order of their retail addresses.
 //
-// Why: GCC 4.4 puts the factor with the lower SSA name number first (tree_swap_operands_p). The scalars that replace
-// the copy "temp" take their numbers from the list of freed names. Element 14 is the fifth to be named, and in this
-// version its number belonged to the cleanup flag of the temporary of GetTexture (PHI <0, 0>, number 120), below that
-// of second.M[3] (221). Retail's number lies between those of second.M[3] and second.M[7]. With the test of
-// gUseDraw2dOptim in an "if" of its own, that flag gets number 257 and all products are as in retail, but the block
-// is then estimated at 71% instead of 50%, and the pointer in GetTexture stays in r9 instead of r0. Another object
-// built in front of "scaleX" repairs the 50% and leaves only r8 and sl exchanged (7 words). So retail's condition has
-// a form in which the flag is not set on the path where gUseDraw2dOptim is false.
+// They are together because the match of PaintModule depends on what stands before it in the file. GCC numbers every
+// declaration, and those numbers decide which freed SSA names the scalars of the matrix product get. That sets the
+// order of the factors of first.M[14] * second.M[3]. Behind the two smaller functions, its neighbours in retail,
+// PaintModule gets numbers with which all products are as in retail; alone in a file one word differs.
 //
 // Retail calls the destructor of intrusive_ptr<ITexture>, so it is only declared here. GetTexture has "used" because
 // the rest of retail's file calls it too; GCC then expands it late, which keeps the pointer in r0.
@@ -893,6 +887,33 @@ struct QuadVertex {
 } // namespace
 
 
+// Serialized 12-byte animation record.
+struct __attribute__((packed)) SpriteAnimation {
+    short count;
+    short firstFrame;
+    unsigned char unknown4[8];
+};
+
+void ASprite::PaintAFrame(int animation, int frame, int x, int y, int flags) const
+{
+    const SpriteData* blob = data;
+    const char* bytes = reinterpret_cast<const char*>(blob);
+    unsigned int frameOffset = blob->animationFrames;
+    unsigned int animationOffset = blob->animations;
+    const SpriteAnimationFrame* frames = reinterpret_cast<const SpriteAnimationFrame*>(bytes + frameOffset);
+    const char* animationBase = bytes + animation * 12;
+    const SpriteAnimation* entry = reinterpret_cast<const SpriteAnimation*>(animationBase + animationOffset);
+    const SpriteAnimationFrame* record = frames + (entry->firstFrame + frame);
+    PaintFrame(record->frame, x, y, flags ^ ((record->flags << 4) & 0xff));
+}
+
+void ASprite::PaintFrame(int frame, int x, int y, int flags) const
+{
+    const int count = sectionRecord<ASpriteData::Frame>(data, data->frames, frame)->moduleCount;
+    for (int i = 0; i < count; ++i)
+        PaintFModule(frame, i, x, y, flags);
+}
+
 // Draws one module, or only extends the measured bounds. Modules of the batch texture
 // go to the sprite renderer; others are drawn through the 2D driver under the sprite
 // transform.
@@ -975,13 +996,6 @@ void ASprite::PaintModule(int module, int x, int y, int flags) const
         }
     }
 }
-
-// Serialized 12-byte animation record.
-struct __attribute__((packed)) SpriteAnimation {
-    short count;
-    short firstFrame;
-    unsigned char unknown4[8];
-};
 
 #define ASPRITE_FILE "../../project_vs2008/../sources/Data/ASprite/ASprite.cpp"
 

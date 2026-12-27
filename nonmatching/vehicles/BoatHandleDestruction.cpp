@@ -93,12 +93,13 @@ static inline void assignMaterial(boost::intrusive_ptr<glitch::video::CMaterial>
     boost::intrusive_ptr<glitch::video::CMaterial>(source).swap(material);
 }
 
-// Not matching: size equal, 4 of 496 words differ. The two failed-assertion blocks of the stopEffect calls (smoke
-// node and fire node) stand in the opposite order in retail, which changes the four branches to and from them.
-// The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with the fire and smoke
-// effects and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects and the
-// sound stop. Retail tests the ratio again for the second part. Below 30% health the hull
-// material switches once to the damaged texture.
+// Not matching: size equal, 4 of 496 words differ. The two failed-assertion blocks of the stopEffect calls (smoke node
+// and fire node) stand in the opposite order in retail, which changes the four branches to and from them. Attempts in
+// round 8: 2 (28 forms of the two ratio tests, of the effect helpers and of "used" on them); none changes the order
+// without other differences. The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with
+// the fire and smoke effects and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects
+// and the sound stop. Retail tests the ratio again for the second part. Below 30% health the hull material switches
+// once to the damaged texture.
 void Boat::_handleDestruction(int elapsed)
 {
     if (effectsParent && isDead()) {

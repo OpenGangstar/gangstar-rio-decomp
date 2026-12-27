@@ -1,19 +1,24 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4bf168: 1704 bytes, retail 1716; 129 instructions differ, 47 when registers and stack slots are ignored.
+// 0x4bf168: 1724 bytes, retail 1716.
 //
 //   section                                    retail offset   state
 //   debug switches, updates, statistics        0x000-0x178     exact
-//   totals, police numbers                     0x178-0x274     same shape, other registers
-//   loads of the limits                        0x274-0x2c4     different order of loads
-//   shuffle of the zones, test for the day     0x2c4-0x35c     same shape, other registers
-//   missing numbers                            0x35c-0x3fc     different: retail makes all differences first
-//                                                              and clamps them after; here each is clamped at once
-//   loop over the zones                        0x3fc-0x6b4     same shape; two moves of the first zone differ
+//   totals, police numbers                     0x178-0x274     exact
+//   loads of the limits                        0x274-0x2c4     same loads, other order and stack slots
+//   shuffle of the zones, test for the day     0x2c4-0x35c     same shape, the first zone in r1 instead of r3
+//   missing numbers                            0x35c-0x3fc     same shape, other registers and one more move
+//   loop over the zones                        0x3fc-0x6b4     same shape; two moves of the first zone too many
 //
-// Tried for the missing numbers: clamping before and after the shuffle, all orders of the five numbers,
-// separate copies, max by reference and by value, and "if (number < 0) number = 0".
-// Also 31 combinations of four orders with each form of the clamp; clamping at once gives 1724 bytes.
+// Clamping each number in its own declaration is right: retail keeps a difference and its clamped value in
+// one register, and that needs the difference to be expanded into the target of the MAX_EXPR. With a separate
+// statement for the clamp the two get registers of their own.
+// What is left are the two extra moves (-fdump-tree-optimized: "temp = D.7161"). The start of visibleZones
+// has two equal PHI nodes at the top of the loop: loop header copying makes one for the start that size()
+// loads, and PRE makes the other for the reload after the calls. Retail has one. FRE joins the load of
+// visibleZones[i] with the one in size() before that, so the source must keep them apart in some way.
+// Attempts in round 8: 6 (mask instead of MAX, limits first, clamps in place, one sweep of 20 forms of the
+// loop and of the numbers, clamping at once, do-while and test inside the loop). Earlier rounds: 31 orders.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.
@@ -149,7 +154,7 @@ void SpawnMgr::Update(int elapsed)
     if (!GS3DStuff::IsAllStreamingDone())
         return;
 
-    int spawned = stats.cars + stats.people + stats.others;
+    int spawned = stats.people + stats.cars + stats.others;
     const int maximum = gPhonePerf->maxObjects;
     unknown_e11c += elapsed;
     if (maximum <= spawned)
@@ -164,16 +169,11 @@ void SpawnMgr::Update(int elapsed)
         copCarShare = 0.75f;
     }
     const int copCount = copCounts[level];
-    int missingCopCars = static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars;
-    int missingCops = static_cast<int>(copShare * copCount + 0.5f) - stats.cops;
-    int missingPeople = gPhonePerf->maxPeople - stats.people;
-    int missingCars = gPhonePerf->maxCars - stats.cars;
-    int missingOthers = gPhonePerf->maxOthers - stats.others;
-    missingPeople = atLeastZero(missingPeople);
-    missingCars = atLeastZero(missingCars);
-    missingOthers = atLeastZero(missingOthers);
-    missingCops = atLeastZero(missingCops);
-    missingCopCars = atLeastZero(missingCopCars);
+    int missingCops = atLeastZero(static_cast<int>(copShare * copCount + 0.5f) - stats.cops);
+    int missingCopCars = atLeastZero(static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars);
+    int missingPeople = atLeastZero(gPhonePerf->maxPeople - stats.people);
+    int missingCars = atLeastZero(gPhonePerf->maxCars - stats.cars);
+    int missingOthers = atLeastZero(gPhonePerf->maxOthers - stats.others);
 
     std::random_shuffle(visibleZones.begin(), visibleZones.end());
 

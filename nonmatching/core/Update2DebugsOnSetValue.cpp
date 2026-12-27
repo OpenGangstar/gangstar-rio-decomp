@@ -7,6 +7,9 @@
 // conflict with each other and have the same free registers, and IRA colours "this" directly before the object, so that it
 // takes r5. In retail the object is coloured first. The rest follows: in retail r6 is free again after the last read of
 // "this", so the 64-bit value of the type test takes r6 and r7; here the object still holds r6 and the value goes to r8.
+// Round 9, two attempts: the work in an inline member without a result, with the two flags as values (20 words, the flags
+// are then read before the call) or as references (the same 19 words). The coordinator's test with 6 to 180 PIC labels
+// in front or behind changed nothing either.
 #include <stddef.h>
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int category);

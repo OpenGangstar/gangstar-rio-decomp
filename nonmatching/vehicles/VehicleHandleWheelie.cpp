@@ -5,7 +5,12 @@
 // s12 and s13 are swapped in the first half. The six have equal costs in the register allocator, so their order
 // follows the numbers of the pseudo registers. Local copies of both vectors change the order, but not to retail's.
 // The lift is computed in both branches: the compiler merges the two copies late, so the product is not fused with
-// the sum. Six variants tried.
+// the sum.
+//
+// Nine attempts. Round 10: the six values are pseudo registers of the RTL gcse pass (r264 to r269). The allocator
+// orders them by a reverse scan of the last block, which gives Z, X, Y with front and velocity alternating. Explicit
+// instances of the vector operators and a used division (28 variants) and 24 forms of the dot product give 25 words at
+// best, local copies 25 or 26.
 //
 // Vehicle::_handleWheelie computes the force that lifts the front wheel of a motorbike.
 

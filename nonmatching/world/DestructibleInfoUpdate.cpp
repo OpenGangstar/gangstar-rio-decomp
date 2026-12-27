@@ -10,6 +10,11 @@
 // __attribute__((used)) on the constructor of quaternion, on normalize() and on crossProduct() delays their expansion,
 // as copies in other files of retail would. Their temporaries then get higher SSA numbers than the vertex, which gives
 // the operand order of retail in the products. The first sum in PointMover must go into the vertex itself for that.
+// Round 9 (six more attempts, limit reached): the block layout of retail needs a frequency of the "px != 0" block between
+// that of the code after the loop (55) and that of the failed check of the buffer in the loop (60). The forms tried give
+// 30 (check before the reference), 66 (if/else, which also raises the priority of the address of the counter above that
+// of the mesh pointer) and 133 (reference before the check, limit 1 instead of 2, dominator passes on). An unlock() call
+// inside the branch instead of the test in the destructor gives 1840 bytes.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

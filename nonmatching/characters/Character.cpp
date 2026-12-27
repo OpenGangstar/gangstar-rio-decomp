@@ -47,23 +47,6 @@ void Character::meleeFlinch(Character *source)
     }
 }
 
-// Difference: size 1256, retail 1284.
-void Character::loadParticles()
-{
-    TimedScope scope("load particles", true);
-    SceneNodeManager *manager = SceneNodeManager::getInstance();
-    s_fireParticlePoolId = gFirePoolId;
-    s_bloodSplashParticlePoolId = manager->findOrCreatePool("./p_blood_00.bdae", 8, CLightFactory::getInstance());
-    s_bloodPuddleParticlePoolId = manager->findOrCreatePool("./blood_puddle.bdae", 8, CLightFactory::getInstance());
-    s_bigWaterSplashParticlePoolId = manager->findOrCreatePool("./p_water_01.bdae", 8, CLightFactory::getInstance());
-    s_smallWaterSplashParticlePoolId = manager->findOrCreatePool("./p_water_00.bdae", 8, CLightFactory::getInstance());
-    s_bloodExplosionParticlePoolId = manager->findOrCreatePool("./p_explosion_blood.bdae", 8, CLightFactory::getInstance());
-    s_miniBloodExplosionParticlePoolId = manager->findOrCreatePool("./p_shotgun_blood.bdae", 8, CLightFactory::getInstance());
-    s_voodooParticlePoolId = manager->findOrCreatePool("./p_voodoo.bdae", 8, CLightFactory::getInstance());
-    s_shieldParticlePoolId = manager->findOrCreatePool("./p_sculls_01.bdae", 8, CLightFactory::getInstance());
-    s_secondShieldParticlePoolId = manager->findOrCreatePool("./p_sculls_02.bdae", 8, CLightFactory::getInstance());
-}
-
 // Difference: 139 words without relocations differ, first at +0x18; .LC0: contents differ from retail at 0xd369ec.
 void Character::moveToVehicle(Vehicle *car, bool drive)
 {
@@ -1472,45 +1455,6 @@ void Character::slowToStop(bool approaching)
             GS3DStuff::drawBox(vehicle->GetPosition() + Vector3(0.0f, 0.0f, 300.0f), glitch::video::SColor(255, 0, 0, 255));
         }
         vehicle->brake(1.0f);
-    }
-}
-
-// Difference (finalizeDeath): with -fno-tree-dominator-opts 940 bytes against 948;
-// the only difference is that retail repeats the load after the release of the
-// temporary material (two instructions) and moves the deletion out of line. The
-// helper matters: with strstr() tested in the function GCC takes the branch as
-// too unlikely to inline the releases.
-inline bool contains(const char *text, const char *part)
-{
-    if (strstr(text, part))
-        return true;
-    return false;
-}
-
-void Character::finalizeDeath()
-{
-    stateFlags &= ~0x1000ULL;
-    stateFlags |= 0x2000ULL;
-    if (b_isBloodOn)
-        triggerBloodPuddle();
-    glitch::video::MaterialPointer material = sceneNode.get()->getMaterial(0);
-    glitch::video::CMaterial *current = material.get();
-    if (current) {
-        if (!contains(current->getName(), "char_")) {
-            material = sceneNode.get()->getMaterial(1).get();
-            current = material.get();
-        }
-        if (current && !isCurrentPlayer()) {
-            const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
-            if (technique != 255)
-                material->technique = technique;
-        }
-    }
-    if (GameObjectManager::isCop(metatype) && !info->isVehicle) {
-        objectFlags &= ~32;
-        MiniMap *map = CHudManager::getInstance()->miniMap;
-        if (map)
-            map->deregisterForMapTracking(this);
     }
 }
 

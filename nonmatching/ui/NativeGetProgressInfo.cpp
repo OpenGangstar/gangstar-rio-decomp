@@ -19,6 +19,10 @@
 // test for an outside pointer is a separate value. In ours the compiler merges it with the destination address, which
 // then conflicts with the old size. No effect: std::less, member and negated forms of that test, void pointers, a
 // named, __restrict__ or indexed destination, the allocator base of the text pointer, _Rep_base, and about 40 flags.
+// Round 8, one attempt for each new idea: "used" on or an explicit instance of the test for an outside pointer keeps it
+// out of early inlining, but the budget then expands more string code (7476 or 7580 bytes; larger budgets give more).
+// "used" on size(), capacity(), _M_rep(), _M_data(), _M_copy() and get_allocator(), and "extern template" for the
+// explicit instances, change nothing.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

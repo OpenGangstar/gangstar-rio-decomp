@@ -3,6 +3,8 @@
 // Vehicle::UpdateCarSounds is 640 bytes, retail 648. Retail tests bit 0 of vehicleFlags a second time for the
 // engine load; this source folds the two tests.
 // A bool or unsigned local, an accessor, a bit field and a masking helper fold them too. About 10 variants tried.
+// Round 10, one attempt: helpers for the flag, the load and the whole condition, used or not (30 variants), give 640 or
+// 592 bytes.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

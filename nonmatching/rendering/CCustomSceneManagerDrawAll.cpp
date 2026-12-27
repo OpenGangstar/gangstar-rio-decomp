@@ -1,17 +1,25 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matched: 6,196 bytes as in retail, but 10 of 1,549 words differ. Nothing else is different.
-// - Before the last camera->render: retail loads the vtables of driver (0x46b050) and camera (0x46b068) before it
-//   sets the zero argument; here the zero is set first.
-// - Two comparisons have their operands swapped: the end of the copy loop in the growth of unsortedNodes (0x46b410)
-//   and "it != transparentNodes.end()" before the insertion (0x46b638).
-// - Two spilled values of the insertion have each other's stack slot (sp+48 and sp+52).
-// Tried: other spellings of these comparisons, of the search loop and of the insertion; camera and driver through
-// other pointers and helper functions; explicit instances of each vector helper; about 35 single compiler flags.
-// What is known: the explicit instances of _M_insert_aux and operator-> stand for retail's late inlining and give its
-// block order, and so does the test of the pointers through unspecified_bool_type. The specialisations that are only
-// declared are functions that retail calls. DefaultNodes::size() is also one, so the first size is written with
-// std::distance, because retail expands only that one. g_midZVal is set twice when gUseFixedDepthField is true: the
-// first store leaves no instruction but gives retail's registers.
+// Not matched: 6,196 bytes as in retail, but 6 of 1,549 words differ. Nothing else is different.
+// - The last calls of the function: retail loads the vtables of driver (0x46b050) and camera (0x46b068) before it sets
+//   the zero argument; here the zero is set first. Why: in the first scheduling pass equal instructions are ordered by
+//   the number of later ones that depend on them. In retail the block with these calls ended in a jump, which adds one
+//   dependence to each load of a vtable but none to the constants. So one more block stood behind the return when
+//   retail was scheduled. Every version that had such a block gave retail's order here, but its search loop was wrong.
+// - Two comparisons have their operands swapped: the end of the copy loop in the growth of unsortedNodes (0x46b410) and
+//   "it != transparentNodes.end()" before the insertion (0x46b638). GCC puts the lower SSA name first, and the names of
+//   these values are made when loop headers are copied, from the list of names that earlier passes freed. The missing
+//   block probably shifts that list too.
+// Attempts of round 11: tail 4 (test of camera, setDepthRange with a result, onRegisterSceneNode with a result, the same
+// with a block behind the return), search loop and insertion 6 (local end, one && condition, separate result, library
+// layers of insert, insertion at end(), no outer test), list growth 3 (renderList with a cull flag, first size() without
+// iterators, fixed g_midZVal), depth range 1 (both arms written out, 6,212 bytes).
+// What is known: slot 0x10 of the scene nodes is onRegisterSceneNode (0x6814f4 in the vtable of CCameraSceneNode) and
+// returns a bool, which is why r0 is set last for it. The layers of vector::insert with their category tags fix the two
+// stack slots of the insertion. The explicit instances of _M_insert_aux and operator-> stand for retail's late inlining
+// and give its block order, and so does the test of the pointers through unspecified_bool_type. The specialisations that
+// are only declared are functions that retail calls. DefaultNodes::size() is also one, so the first size, the only one
+// that retail expands, goes through expandedSize(). g_midZVal is set twice when gUseFixedDepthField is true: the first
+// store leaves no instruction but gives retail's registers.
 //
 // CCustomSceneManager::drawAll draws one frame. Adapted from gangstar-mv-decomp
 // src/game/rendering/CCustomSceneManager.cpp; the vectors follow the libstdc++ headers of the NDK.
@@ -133,6 +141,16 @@ inline bool operator!=(const __normal_iterator<Pointer, Container> &left,
 
 namespace std {
 
+struct input_iterator_tag {};
+struct forward_iterator_tag : public input_iterator_tag {};
+struct bidirectional_iterator_tag : public forward_iterator_tag {};
+struct random_access_iterator_tag : public bidirectional_iterator_tag {};
+struct __false_type {};
+template <class Iterator> inline random_access_iterator_tag __iterator_category(const Iterator &)
+{
+    return random_access_iterator_tag();
+}
+
 void __throw_length_error(const char *message) __attribute__((noreturn));
 
 template <class T> inline const T &max(const T &left, const T &right)
@@ -160,12 +178,23 @@ inline To __uninitialized_move_a(From first, From last, To result, Alloc &alloca
 {
     return std::__uninitialized_copy_a(first, last, result, allocator);
 }
-template <class Iterator> inline int __distance(Iterator first, Iterator last) { return last - first; }
+template <class Iterator> inline int __distance(Iterator first, Iterator last, random_access_iterator_tag)
+{
+    return last - first;
+}
 template <class Iterator> inline int distance(Iterator first, Iterator last)
 {
-    return std::__distance(first, last);
+    return std::__distance(first, last, std::__iterator_category(first));
 }
-template <class Iterator> inline void advance(Iterator &iterator, int count) { iterator += count; }
+template <class Iterator> inline void __advance(Iterator &iterator, int count, random_access_iterator_tag)
+{
+    iterator += count;
+}
+template <class Iterator, class Distance> inline void advance(Iterator &iterator, Distance count)
+{
+    int difference = count;
+    std::__advance(iterator, difference, std::__iterator_category(iterator));
+}
 template <class From, class To> inline To copy_backward(From first, From last, To result)
 {
     for (int count = last - first; count > 0; --count)
@@ -195,6 +224,8 @@ public:
     iterator begin() { return iterator(_M_impl._M_start); }
     iterator end() { return iterator(_M_impl._M_finish); }
     size_type size() const { return _M_impl._M_finish - _M_impl._M_start; }
+    // The body of size() for the one call of DefaultNodes::size() that retail expands.
+    size_type expandedSize() const { return _M_impl._M_finish - _M_impl._M_start; }
     size_type max_size() const { return allocator().max_size(); }
     size_type capacity() const { return _M_impl._M_end_of_storage - _M_impl._M_start; }
     bool empty() const { return _M_impl._M_start == _M_impl._M_finish; }
@@ -225,7 +256,7 @@ public:
     }
     template <class Iterator> void insert(iterator position, Iterator first, Iterator last)
     {
-        _M_range_insert(position, first, last);
+        _M_insert_dispatch(position, first, last, __false_type());
     }
 
 private:
@@ -313,7 +344,13 @@ private:
             }
         }
     }
-    template <class Iterator> void _M_range_insert(iterator position, Iterator first, Iterator last)
+    template <class Iterator>
+    void _M_insert_dispatch(iterator position, Iterator first, Iterator last, __false_type)
+    {
+        _M_range_insert(position, first, last, random_access_iterator_tag());
+    }
+    template <class Iterator>
+    void _M_range_insert(iterator position, Iterator first, Iterator last, forward_iterator_tag)
     {
         if (first != last) {
             const size_type count = std::distance(first, last);
@@ -329,7 +366,7 @@ private:
                 } else {
                     Iterator middle = first;
                     std::advance(middle, after);
-                    std::__uninitialized_copy_a(middle.base(), last.base(), _M_impl._M_finish, allocator());
+                    std::__uninitialized_copy_a(middle, last, _M_impl._M_finish, allocator());
                     _M_impl._M_finish += count - after;
                     std::__uninitialized_move_a(position.base(), oldFinish, _M_impl._M_finish, allocator());
                     _M_impl._M_finish += after;
@@ -340,7 +377,7 @@ private:
                 T *newStart(_M_allocate(length));
                 T *newFinish(newStart);
                 newFinish = std::__uninitialized_move_a(_M_impl._M_start, position.base(), newStart, allocator());
-                newFinish = std::__uninitialized_copy_a(first.base(), last.base(), newFinish, allocator());
+                newFinish = std::__uninitialized_copy_a(first, last, newFinish, allocator());
                 newFinish = std::__uninitialized_move_a(position.base(), _M_impl._M_finish, newFinish, allocator());
                 std::_Destroy(_M_impl._M_start, _M_impl._M_finish, allocator());
                 _M_deallocate(_M_impl._M_start, _M_impl._M_end_of_storage - _M_impl._M_start);
@@ -482,7 +519,7 @@ public:
     virtual void slot_80();
     virtual void slot_84();
     virtual void slot_88();
-    virtual void setUnknown8c(int value);
+    virtual void clearBuffers(int buffers);
     virtual void slot_90();
     virtual void slot_94();
     virtual void slot_98();
@@ -533,7 +570,7 @@ public:
     virtual void slot_04();
     virtual void slot_08();
     virtual void slot_0c();
-    virtual void updateAbsolutePosition(bool recursive);
+    virtual bool onRegisterSceneNode(const void *data);
     virtual void slot_14();
     virtual void slot_18();
     virtual void slot_1c();
@@ -991,7 +1028,7 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
     cameraPosition = glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f);
     glitch::video::CGlobalMaterialParameterManager *const parameters = driver->globalParameters;
     if (activeCamera) {
-        activeCamera->updateAbsolutePosition(false);
+        activeCamera->onRegisterSceneNode(0);
         cameraPosition = activeCamera->getAbsolutePosition();
         const unsigned short fade = getParameterId(parameters, fadeParameterId, "FadeDistanceParameters");
         if (fade != 0xffff)
@@ -1004,7 +1041,7 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
     gOceanScene->setVisible(false);
     registerSceneNodes(root);
     if (!StateMachine::s_isInShopMenu && !StateMachine::s_isInInGameMenu)
-        driver->setUnknown8c(3);
+        driver->clearBuffers(3);
     ScriptManager::getInstance()->delayedUpdateCinematic();
 
     if (!root) {
@@ -1034,7 +1071,7 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
 
     glitch::scene::ISceneNode *const sky = DayTime::Get()->sky;
     driver->setDepthRange(0.0f, g_midZVal);
-    if (static_cast<unsigned int>(std::distance(defaultNodes.begin(), defaultNodes.end())) > 1)
+    if (defaultNodes.expandedSize() > 1)
         glitch::core::heapsort(&defaultNodes[0], defaultNodes.size());
     renderListAutoBatching(defaultNodes, false);
     if (lowResCity) {
@@ -1042,7 +1079,7 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
         driver->setDepthRange(g_midZVal, 1.0f);
         lowResCity->drawAllLowRes(this);
         attributes->changed = changed;
-        activeCamera->updateAbsolutePosition(false);
+        activeCamera->onRegisterSceneNode(0);
     }
     driver->setDepthRange(0.0f, g_midZVal);
     renderList(6, sortedNodes, false);
@@ -1126,14 +1163,14 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
     mutex.Unlock();
 
     if (glitch::scene::ISceneNode *const bullets = GS3DStuff::GetBulletManager()) {
-        bullets->updateAbsolutePosition(false);
+        bullets->onRegisterSceneNode(0);
         bullets->render(0);
     }
     glitch::scene::ICameraSceneNode *const camera = CameraManager::getInstance()->getCamera();
     camera->setNearValue(nearPlane);
     camera->setFarValue(middlePlane);
     driver->setDepthRange(0.0f, g_midZVal);
-    camera->updateAbsolutePosition(false);
+    camera->onRegisterSceneNode(0);
     camera->render(0);
     clearDeletionList();
     currentPass = 9;

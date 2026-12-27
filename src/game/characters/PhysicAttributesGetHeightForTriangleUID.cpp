@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #define PHYSIC_VECTOR_OPERATORS_CALLED
 #define PHYSIC_CROSS_PRODUCT_CALLED
-#include "../../src/game/characters/PhysicAttributes.h"
+#include "PhysicAttributes.h"
 
 namespace glf {
 class Console {
@@ -26,23 +26,14 @@ static inline vector3df difference(const vector3df &a, const vector3df &b)
     return result;
 }
 
-// Makes a triangle the current one of a record.
-static inline bool isPresent(const TriangleUID &triangle)
-{
-    switch (triangle.isValid()) {
-    case false:
-        return false;
-    default:
-        return true;
-    }
-}
-
-static inline void setTriangle(PhysicInfo &info, const TriangleUID &triangle)
+// Makes a triangle the current one of a record. "used" delays the expansion of this function and of isUnused, which
+// decides the order of the temporaries on the stack and the estimate of the first branch.
+__attribute__((used)) static inline void setTriangle(PhysicInfo &info, const TriangleUID &triangle)
 {
     info.triangle = triangle;
     info.triangle.getHeightmapPositions(info.vertex0, info.vertex1, info.vertex2);
-    const vector3df edge1 = difference(info.vertex2, info.vertex1);
-    const vector3df edge0 = difference(info.vertex0, info.vertex1);
+    const vector3df &edge1 = difference(info.vertex2, info.vertex1);
+    const vector3df &edge0 = difference(info.vertex0, info.vertex1);
     info.normal = edge1.crossProduct(edge0).normalize();
     info.active = true;
 }
@@ -64,25 +55,30 @@ static inline void loadPositions(PhysicInfo &info)
     info.vertex2 = toPosition(segment.vertices[vertices[2]]);
 }
 
-static inline bool isInside(const vector3df p, const vector3df a, const vector3df b, const vector3df c)
+__attribute__((used)) static inline bool isUnused(const TriangleUID &triangle, const unsigned short &used)
 {
-    return (p.Y - a.Y) * (b.X - a.X) - (p.X - a.X) * (b.Y - a.Y) >= 0.0f
-        && (p.Y - b.Y) * (c.X - b.X) - (p.X - b.X) * (c.Y - b.Y) >= 0.0f
-        && (p.Y - c.Y) * (a.X - c.X) - (p.X - c.X) * (a.Y - c.Y) >= 0.0f;
+    if (used == triangle.getFlags()->lastUsed)
+        return false;
+    return true;
 }
 
-// Not matching: size equal, 181 of 381 words. The block with the epilogue stands after the first return instead of
-// inside the loop, and the addresses of the corners are set up in another order; all other code is retail's.
+// Whether the way from one position to another crosses an edge.
+static inline bool crosses(const vector3df &a, const vector3df &b, const vector3df &from, const vector3df &to)
+{
+    return PhysicAttributes::SegmentsIntersect(from, to, a, b);
+}
+
 // The height below a position, looked up in a neighbour of the triangle that the record holds. When that neighbour was
 // already visited, the triangles around the corners are tried.
 float PhysicAttributes::GetHeightForTriangleUID(int index, TriangleUID triangle, PhysicInfo *info,
                                                 const vector3df &position, bool crossing)
 {
-    if (triangle.isValid() && s_currentUsed != triangle.getFlags()->lastUsed) {
+    if (triangle.isValid() && isUnused(triangle, s_currentUsed)) {
         setTriangle(*info, triangle);
         return GetHeight(index, position, crossing, false);
     }
-    const TriangleUID previous = info->triangle;
+    TriangleUID previous;
+    previous = info->triangle;
     triangle = previous;
     const int count = triangle.getTriangle().cornerNeighborCount;
     for (int i = 0; i < count; ++i) {
@@ -95,9 +91,9 @@ float PhysicAttributes::GetHeightForTriangleUID(int index, TriangleUID triangle,
             const vector3df ab = difference(info->vertex1, info->vertex0);
             const vector3df bc = difference(info->vertex2, info->vertex1);
             const vector3df ca = difference(info->vertex0, info->vertex2);
-            if (SegmentsIntersect(info->position, position, info->vertex0, info->vertex1)
-                || SegmentsIntersect(info->position, position, info->vertex1, info->vertex2)
-                || SegmentsIntersect(info->position, position, info->vertex2, info->vertex0))
+            if (crosses(info->vertex0, info->vertex1, info->position, position)
+                || crosses(info->vertex1, info->vertex2, info->position, position)
+                || crosses(info->vertex2, info->vertex0, info->position, position))
                 return GetHeight(index, position, true, false);
             const bool inside = pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
                 && pc.Y * ca.X - pc.X * ca.Y >= 0.0f;
@@ -105,9 +101,8 @@ float PhysicAttributes::GetHeightForTriangleUID(int index, TriangleUID triangle,
                 return GetHeight(index, position, false, false);
         }
     }
-    vector3df center;
     if (index == 0) {
-        center = (triangle.getHeightmapPosition(0) + triangle.getHeightmapPosition(1)
+        const vector3df center = (triangle.getHeightmapPosition(0) + triangle.getHeightmapPosition(1)
                                   + triangle.getHeightmapPosition(2)) / 3.0f;
         glf::Console::Println("WARNING: FOUND NO MATCHING NEIGHBORS OR OVERLAPPING TRI FOR TRI: %d, %d, %d. "
                               "Current triangle center pos is: %f %f %f\n",

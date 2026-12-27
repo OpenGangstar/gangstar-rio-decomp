@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,828 bytes for 16,024. Both functions make the same 132 calls, but not in the same
+// NONMATCHING: GS3DStuff::draw, 15,916 bytes for 16,024. Both functions make the same 132 calls, but not in the same
 // order: retail places the paths, the camera target, the police cars and the jump markers before the current triangle.
 // The stack frame is 1,468 bytes for 1,476; the difference is spill slots.
 // Proved by trial:
@@ -14,44 +14,48 @@
 // hoisted out of the object loop), while the neighbor loop is cold. Here both are cold. Forms that warm the path loop
 // (the heightmap test with a continue, a hint on the size of the path) gave 15,484 to 15,724 bytes. One of them, the
 // continue, gives retail's stack frame of 1,476 bytes.
+// Round 8 tried about 60 further forms. An early return for an invalid neighbor in isIntersection and a hint on the
+// test for layers without intersections bring the first part of the wrong way section closer (15,828 to 15,916 bytes).
+// Three lines for the neighbors in two separate loops (15,776), an int compare of the path size (15,704), a hint on the
+// heightmap test (15,628 to 15,704) and other forms of nextObject (15,816 and 15,856) did not restore the call order.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
-//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 81 same shape, 54 equal)
-//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 6 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 126 same shape, 55 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 163 same shape, 112 equal)
-//   3ade94-3ae070 wrong way, loops and flags: different (119 words, 100 same shape, 38 equal)
-//   3ae070-3ae238 wrong way, crossing edge: different (114 words, 78 same shape, 38 equal)
-//   3ae238-3ae368 wrong way, arrows of the crossing edge: different (76 words, 70 same shape, 34 equal)
-//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 139 same shape, 38 equal)
-//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 94 same shape, 17 equal)
-//   3ae890-3aeb3c wrong way, red edge: different (171 words, 80 same shape, 13 equal)
-//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 152 same shape, 85 equal)
-//   3aee30-3aef20 intersection queue: different (60 words, 49 same shape, 37 equal)
-//   3aef20-3af000 bodies: different (41 words, 39 same shape, 31 equal)
-//   3af000-3af1c0 contacts, points of the first body: different (112 words, 110 same shape, 75 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 41 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 31 same shape, 21 equal)
-//   3af44c-3af5fc player axes: different (101 words, 100 same shape, 54 equal)
-//   3af5fc-3af7c0 path, node list: different (113 words, 65 same shape, 37 equal)
-//   3af7c0-3af980 path, lines between nodes: different (112 words, 97 same shape, 35 equal)
-//   3af980-3afb20 path, destination: different (104 words, 94 same shape, 40 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 73 same shape, 31 equal)
+//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 81 same shape, 41 equal)
+//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 5 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 126 same shape, 34 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 163 same shape, 106 equal)
+//   3ade94-3ae070 wrong way, loops and flags: different (119 words, 103 same shape, 21 equal)
+//   3ae070-3ae238 wrong way, crossing edge: different (114 words, 110 same shape, 60 equal)
+//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 33 equal)
+//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 138 same shape, 51 equal)
+//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 132 same shape, 42 equal)
+//   3ae890-3aeb3c wrong way, red edge: different (171 words, 90 same shape, 22 equal)
+//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 171 same shape, 88 equal)
+//   3aee30-3aef20 intersection queue: different (60 words, 49 same shape, 29 equal)
+//   3aef20-3af000 bodies: different (41 words, 39 same shape, 22 equal)
+//   3af000-3af1c0 contacts, points of the first body: different (112 words, 110 same shape, 73 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 96 same shape, 39 equal)
+//   3af394-3af44c end and flag tests: different (46 words, 31 same shape, 12 equal)
+//   3af44c-3af5fc player axes: different (101 words, 100 same shape, 50 equal)
+//   3af5fc-3af7c0 path, node list: different (113 words, 65 same shape, 31 equal)
+//   3af7c0-3af980 path, lines between nodes: different (112 words, 97 same shape, 36 equal)
+//   3af980-3afb20 path, destination: different (104 words, 94 same shape, 37 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 73 same shape, 25 equal)
 //   3afce0-3afeb0 path, drive destination: different (116 words, 79 same shape, 25 equal)
-//   3afeb0-3b0080 path, remaining lines: different (116 words, 103 same shape, 34 equal)
-//   3b0080-3b0244 camera target: different (113 words, 106 same shape, 60 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 55 same shape, 45 equal)
-//   3b0344-3b0430 jump markers: different (50 words, 46 same shape, 31 equal)
-//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 84 same shape, 33 equal)
-//   3b0620-3b0810 current triangle, further corners: different (124 words, 123 same shape, 38 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 55 same shape, 17 equal)
-//   3b0a00-3b0c00 current triangle, positions: different (128 words, 112 same shape, 65 equal)
-//   3b0c00-3b0efc current triangle, lines: different (185 words, 175 same shape, 136 equal)
+//   3afeb0-3b0080 path, remaining lines: different (116 words, 103 same shape, 33 equal)
+//   3b0080-3b0244 camera target: different (113 words, 106 same shape, 57 equal)
+//   3b0244-3b0344 police cars, flag tests: different (64 words, 55 same shape, 38 equal)
+//   3b0344-3b0430 jump markers: different (50 words, 46 same shape, 25 equal)
+//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 79 same shape, 28 equal)
+//   3b0620-3b0810 current triangle, further corners: different (124 words, 123 same shape, 45 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 55 same shape, 15 equal)
+//   3b0a00-3b0c00 current triangle, positions: different (128 words, 113 same shape, 57 equal)
+//   3b0c00-3b0efc current triangle, lines: different (185 words, 174 same shape, 130 equal)
 //   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 79 same shape, 40 equal)
-//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 87 same shape, 33 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 83 same shape, 24 equal)
-//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 95 same shape, 67 equal)
-// 35 sections, 0 exact, 1 same shape; 3947 words, 3164 same shape, 1540 equal
+//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 87 same shape, 39 equal)
+//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 83 same shape, 23 equal)
+//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 95 same shape, 59 equal)
+// 35 sections, 0 exact, 2 same shape; 3947 words, 3265 same shape, 1471 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -488,7 +492,9 @@ inline const HeightmapTriangle &TriangleUID::getTriangle() const { return getLay
 inline bool TriangleUID::isInMainLayer() const { return layer == getSegment().materials[0]; }
 inline bool TriangleUID::isIntersection() const
 {
-    return isValid() && getLayer().hasIntersections && !isInMainLayer();
+    if (!isValid())
+        return false;
+    return getLayer().hasIntersections && !isInMainLayer();
 }
 inline Vector3 TriangleUID::getPosition(int corner) const
 {
@@ -885,7 +891,8 @@ void GS3DStuff::draw()
             const HeightmapSegment &segment = gPhysicMgr.segments[i];
             for (size_t j = 0; j < segment.layers.size(); ++j) {
                 const HeightmapLayer &layer = segment.layers[j];
-                if (!layer.hasIntersections)
+                // The only branch hint: it moves the rare exit out of the loop, as in retail. No plain form was found.
+                if (__builtin_expect(!layer.hasIntersections, 0))
                     continue;
                 for (size_t k = 0; k < layer.triangles.size(); ++k) {
                     const TriangleUID uid(i, j, k);

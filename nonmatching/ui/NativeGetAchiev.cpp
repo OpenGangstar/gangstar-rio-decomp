@@ -9,6 +9,28 @@
 // limit from 1240 to 1300.
 // The two parameters limit the inline expansion as in retail: only the first three member names of category 0 and
 // two calls of getPlayer are expanded, everything else calls StringI::StringI and getPlayer.
+// Sections of 100 retail instructions. "equal" ignores branch and literal addresses, "registers" counts instructions
+// that differ only in registers or stack offsets.
+//   offset  equal  registers  result      content
+//   0x0        99          1  same shape  arguments, first five arrays
+//   0x190     100          0  exact
+//   0x320     100          0  exact
+//   0x4b0      95          0  different   retail has the loop increment (5 instructions) here
+//   0x640     100          0  exact
+//   0x7d0     100          0  exact
+//   0x960     100          0  exact
+//   0xaf0      99          0  different   retail branches to free_internal, here it is in line
+//   0xc80     100          0  exact
+//   0xe10     100          0  exact
+//   0xfa0      99          0  different   this source has the loop increment here
+//   0x1130    100          0  exact
+//   0x12c0     88         10  different   out-of-line blocks, free_internal
+//   0x1450     63 in all: 41 equal, 18 registers; the end of the out-of-line blocks
+// Tried in round 8, attempts used up for the three places that differ: dropRef and get with early returns, nested
+// tests, helpers for the dead proxy, do and while loops, the category as a named value; "used" on dropRef, get,
+// getPlayer (idea B) with limits from 1200 to 1320, and a returning default case, also with "used" on
+// StringI::StringI or getPlayer. "used" on
+// getPlayer changes nothing at this limit; the other variants give the same code or more differences.
 // Partial layouts; members without a name in the binary are named after their use.
 extern "C" __SIZE_TYPE__ strlen(const char *text);
 

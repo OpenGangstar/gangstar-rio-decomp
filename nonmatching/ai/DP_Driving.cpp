@@ -7,6 +7,9 @@
 // (3768 bytes). More than 10,000 orders of the cases and 25 forms of key 13 did not give both at once.
 // The nested tests of helicopter in the keys 12 and 33 and the two tests at the release of key 10 give the branch
 // probabilities of retail.
+// Round 8 (attempts used up): after the trace of key 12, bbro takes the shared store first (frequency 94), then key 38
+// (88). The 94 are the 88 of key 13 plus 6 of the helicopter branch of key 12, whatever the form of key 13 is. A switch
+// for the pressed test of key 38 gives 157 and moves it too far up; other forms of the keys 12, 13 and 38 change nothing.
 // Class views are partial; the key numbers and several field names are uncertain.
 namespace glf {
 struct CoreEvent {

@@ -1,17 +1,23 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=46
-// Not matching yet: 2,724 bytes for 2,736. Retail stopped inlining at GCC's unit growth limit: it
-// inlines two of the six _M_insert_ calls of the hinted insertion, and calls string::compare in
-// one. This source calls the same functions except for one more inlined _M_insert_. The other
-// differences are the register order of the lower_bound loop and the stack order of the strings.
-// Explicit instances of push_back, ~vector or vector::size with large-unit-insns 780 to 900 give
-// retail's exact call counts, but a worse block order.
-// The library's layers of small functions (_S_value, _S_key for links, _M_data, the named storage in
-// _S_empty_rep) change nothing.
-// None of the seven 400-byte sections is exact: 6 to 24 of the 100 words in each have another
-// instruction, most of them from the different stack frame; the other words agree or use other registers.
-// Round 7, one search: retail's frame is 2508 bytes and this one 2516. An else if chain for the property gives 2508, but
-// retail makes the four comparisons separately, and fewer instructions agree. The place and order of the declarations
-// of the strings, value, property and text, and locals for the map, the list and the fix, change next to nothing.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=42
+// Not matching yet: 2,728 bytes for 2,736. The calls, their number, the frame of 2,508 bytes and the places of all named
+// variables are those of retail. 655 of retail's 684 words have the same instruction, registers and stack places aside.
+// Round 9 found, each by trial:
+// 1. The three strings are one array. Retail places them between the 8-byte pairs and the 16-byte stream, and GCC sorts
+//    the stack by size; the array also removes two temporary allocators (8 bytes of the frame).
+// 2. "value" is declared before "line": variables of equal size take their places in the order of declaration.
+// 3. The growth limit 42 to 44 gives retail's list of calls exactly; 46, used before, left out one _M_insert_ body.
+// 4. The constructors of the tree iterators take the typed node, as in the library. The search loop then agrees.
+// What is left, as retail words per section of 400 bytes that have no counterpart of the same shape:
+//   0x000: 3    0x190: 0    0x320: 1    0x4b0: 4    0x640: 1    0x7d0: 5    0x960: 1, and the 14 words of literals
+// Causes known so far, which could not be combined yet:
+//   - Retail copies the found position once before the comparison (0x380). The library's map::insert between operator[]
+//     and _M_insert_unique_, without the explicit instance of lower_bound and with growth 38 to 41, gives that copy and
+//     the order of the three returned pairs, but then the stream's address takes the register of the tree.
+//   - An explicit instance of vector::_M_check_len places the allocation of push_back (0x880) as in retail, but moves
+//     other blocks.
+// findFlashFixes is in truth a local copy of map<string, FlashFixMap>::operator[] with a constant map.
+// 26 written forms in round 9, for the whole function, and one search of 24 growth values. value_type(key, T()) with the copy constructor of
+// vector in view gives fewer calls than retail.
 // Reads the position and scale corrections that a wide screen needs. The library classes follow
 // the headers of GCC 4.4.3; only the members that this file uses are declared.
 #define GAME_VECTOR_GROWTH
@@ -232,7 +238,7 @@ template <class Value> struct _Rb_tree_node : _Rb_tree_node_base {
 
 template <class Value> struct _Rb_tree_iterator {
     _Rb_tree_iterator() : _M_node() {}
-    explicit _Rb_tree_iterator(_Rb_tree_node_base *node) : _M_node(node) {}
+    explicit _Rb_tree_iterator(_Rb_tree_node<Value> *node) : _M_node(node) {}
     Value &operator*() const { return static_cast<_Rb_tree_node<Value> *>(_M_node)->_M_value_field; }
     _Rb_tree_iterator &operator--()
     {
@@ -245,7 +251,7 @@ template <class Value> struct _Rb_tree_iterator {
 };
 
 template <class Value> struct _Rb_tree_const_iterator {
-    explicit _Rb_tree_const_iterator(const _Rb_tree_node_base *node) : _M_node(node) {}
+    explicit _Rb_tree_const_iterator(const _Rb_tree_node<Value> *node) : _M_node(node) {}
     _Rb_tree_const_iterator(const _Rb_tree_iterator<Value> &other) : _M_node(other._M_node) {}
     _Rb_tree_const_iterator &operator++()
     {
@@ -559,24 +565,24 @@ void LoadRescaleForIPhone5Data()
     ResStream file("./RescaleForIPhone5Data.array", 1);
     DataStream stream(file, DataStream::LittleEndian);
     const int count = stream.ReadInt();
-    std::string menu, element, propertyName;
+    std::string names[3]; // menu, element and property
     for (int i = 0; i < count; ++i) {
+        float value;
         char text[1024];
         stream.ReadString(text, sizeof(text));
         std::string line(text);
         std::istringstream words(line);
-        float value;
-        words >> menu >> element >> propertyName >> value;
+        words >> names[0] >> names[1] >> names[2] >> value;
         FlashElementFix::eProperty property;
-        if (propertyName == "_x")
+        if (names[2] == "_x")
             property = FlashElementFix::PROPERTY_X;
-        if (propertyName == "_y")
+        if (names[2] == "_y")
             property = FlashElementFix::PROPERTY_Y;
-        if (propertyName == "_xscale")
+        if (names[2] == "_xscale")
             property = FlashElementFix::PROPERTY_XSCALE;
-        if (propertyName == "_yscale")
+        if (names[2] == "_yscale")
             property = FlashElementFix::PROPERTY_YSCALE;
-        findFlashFixes(menu)[element].push_back(FlashElementFix(property, value));
+        findFlashFixes(names[0])[names[1]].push_back(FlashElementFix(property, value));
     }
     stream.Close();
     file.Close();

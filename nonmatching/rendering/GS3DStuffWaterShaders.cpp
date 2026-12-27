@@ -10,9 +10,11 @@
 // function; both give the exact retail bytes, and no other count from 1 to 329 does. The dummy is not part of this
 // source, because it is not retail code. The functions that precede this one in the retail unit (load, update and
 // draw, still open) hold the real literals, so this function should be tried again in one file with them.
-// Counted in the present sources, the functions before this one in retail use 60 different literals. An experiment with
-// these 60 literals in the order of the functions gives 14 different words instead of 22, with 58 of them 8. The order
-// or the number of the real literals is therefore still slightly different.
+// Round 8: the hash also holds the number of the PIC label. Two positions with exact bytes are known (above), so the
+// source is complete and also the last 8 words of other positions only depend on the position. The labels and literals
+// of the 30 matching GS3DStuff functions that stand before this one in retail were counted and simulated in retail's
+// order: 10 words differ with all of them, 16 to 22 with the last ones only, and none of 2,300 selections in that order
+// gives 0. Retail compiled this class as a part of a much larger file (docs/UNITS.md, unit 2), with more literals.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 void operator delete(void *memory);

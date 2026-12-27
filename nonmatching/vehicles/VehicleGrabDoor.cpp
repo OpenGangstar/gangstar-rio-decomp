@@ -3,7 +3,8 @@
 // Does not match yet: 184 bytes, 14 of 46 words differ: r5 and r6 (this and the door) are swapped, instructions and
 // order are the same. The register allocator ranks this at 29650, the character at 27590 and the door at 32430;
 // retail needs the door between the other two. A local copy of the door ranks at 24370, which is too low.
-// About 13 variants tried.
+// About 13 variants tried. Round 10, one attempt: helpers for the search, the first test and the last two calls, used or
+// not (14 variants), give 14 or 23 words or 152 to 180 bytes.
 //
 // Vehicle::grabDoor reserves a usable door for a character.
 

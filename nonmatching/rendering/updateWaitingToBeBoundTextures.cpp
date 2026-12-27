@@ -7,6 +7,9 @@
 // constructor). The instance is nearest in size (1,800 bytes) but 641 instructions differ, 638 before. Retail calls
 // the copy constructor for the value that resize() inserts and frees; the stores before that call are its two other
 // members.
+// Round 10 (one attempt, 39 forms): "used" on ten small functions, alone and in pairs, with and without the two limits.
+// Without the limits the size is 1,516 to 1,540 bytes, so they are still needed. "used" on isBound() is nearest (1,784
+// bytes) in differing lines; "used" on the pointer's constructor from an object gives 1,812 bytes. Neither is adopted.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

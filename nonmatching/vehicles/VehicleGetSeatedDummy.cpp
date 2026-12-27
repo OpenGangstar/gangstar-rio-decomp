@@ -3,6 +3,8 @@
 // Does not match yet: 196 of 196 bytes. The test for seat 3 stands before the code of seat 2's
 // neighbour and branches to it, where retail branches past it to `return 0`.
 // 15 of 49 words differ. Loops, a switch and joined conditions are worse. About 9 variants tried.
+// Round 10, one attempt: helpers for the dummy, the vehicle type and the last seat and joined tests (15 variants) give
+// 15 words at best.
 #include "../../src/game/vehicles/Vehicle.h"
 
 ISceneNode *Vehicle::getSeatedDummy(int seat)

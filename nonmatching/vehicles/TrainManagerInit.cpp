@@ -17,7 +17,8 @@
 // The opposite test gives 2312 bytes, but more differences.
 // Tried: three forms of the clamp in _M_check_len and of the one in _S_create, both orders of the locals of init(), the
 // body of read() as a member, a helper, a template, outside the class and written out in init(), limits of the
-// inliner from 480 to 880, single optimization flags.
+// inliner from 480 to 880, single optimization flags; _S_copy_chars() with an end pointer and _Destroy() without the
+// overload for pointers (both change nothing).
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

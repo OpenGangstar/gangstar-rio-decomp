@@ -1,9 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished: setStringParam has 568 bytes against 576 in retail. The two missing instructions are copies: retail keeps
-// the pointer to the string header in two registers from the length check to _M_set_length_and_sharable. The rest of the
-// code agrees. load has 1976 bytes against 2040; the same copies are missing there at seven places, and retail expands
-// _M_copy once more. The attribute "used" stands for the library's own copies of the string functions.
-// The other functions match in src/game/persistence/TrackingLogEntry.cpp.
+// Unfinished TrackingLogEntry::load: 2036 bytes against 2040 in retail.
+// The header copies of retail are explained: size(), capacity() and the reference tests read through the base class
+// of _Rep, the other functions through _Rep, so GCC keeps two registers (this gave the match of setStringParam). What
+// still differs: retail leaves the call of _M_set_length_and_sharable once more at the end of the shrinking path of
+// resize(), the variant here joins it with the growing path; and retail tests the capacity before the reference count
+// in assign(), with the count as the fall-through. The attribute "used" stands for the library's own copies.
+// The other functions match in src/game/persistence/TrackingLogEntry.cpp and TrackingLogEntrySetStringParam.cpp.
 //
 // One statistic of the tracking log: an event number, up to seven numbers and a text. The event names come from debug().
 // Members named unknown have no known meaning.
@@ -74,17 +76,18 @@ public:
         return pointer[position];
     }
 
-    size_type size() const { return _M_rep()->_M_length; }
-    size_type capacity() const { return _M_rep()->_M_capacity; }
+    size_type size() const { return _M_header()->_M_length; }
+    size_type capacity() const { return _M_header()->_M_capacity; }
     bool empty() const { return size() == 0; }
     const C *c_str() const { return pointer; }
 
     basic_string &assign(const C *text) { return assign(text, Traits::length(text)); }
     basic_string &assign(const C *text, size_type count)
     {
-        _M_check_length(size(), count, "basic_string::assign");
+        const size_type length = size();
+        _M_check_length(length, count, "basic_string::assign");
         if (_M_disjunct(text) || _M_rep()->_M_is_shared())
-            return _M_replace_safe(0, size(), text, count);
+            return _M_replace_safe(0, length, text, count);
         const size_type position = text - pointer;
         if (position >= count)
             _M_copy(pointer, text, count);
@@ -137,35 +140,39 @@ public:
     }
 
 private:
-    struct _Rep {
+    struct _Rep_base {
         size_type _M_length;
         size_type _M_capacity;
         int _M_refcount;
+
+        bool _M_is_shared() const { return this->_M_refcount > 0; }
+        bool _M_is_leaked() const { return this->_M_refcount < 0; }
+    };
+
+    struct _Rep : _Rep_base {
 
         static const size_type _S_max_size = 0x3ffffffc;
         static size_type _S_empty_rep_storage[];
 
         static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
-        bool _M_is_leaked() const { return _M_refcount < 0; }
-        bool _M_is_shared() const { return _M_refcount > 0; }
-        void _M_set_leaked() { _M_refcount = -1; }
-        void _M_set_sharable() { _M_refcount = 0; }
+        void _M_set_leaked() { this->_M_refcount = -1; }
+        void _M_set_sharable() { this->_M_refcount = 0; }
         void _M_set_length_and_sharable(size_type length)
         {
-            _M_set_sharable();
-            _M_length = length;
-            Traits::assign(_M_refdata()[length], C());
+            this->_M_set_sharable();
+            this->_M_length = length;
+            Traits::assign(this->_M_refdata()[length], C());
         }
         C *_M_refdata() { return reinterpret_cast<C *>(this + 1); }
         C *_M_grab(const Allocator &first, const Allocator &)
         {
-            return !_M_is_leaked() ? _M_refcopy() : _M_clone(first);
+            return !this->_M_is_leaked() ? _M_refcopy() : _M_clone(first);
         }
         C *_M_refcopy()
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
-                atomicAdd(&_M_refcount, 1);
-            return _M_refdata();
+                atomicAdd(&this->_M_refcount, 1);
+            return this->_M_refdata();
         }
 
         __attribute__((used)) static _Rep *_S_create(size_type capacity, size_type oldCapacity, const Allocator &)
@@ -196,10 +203,11 @@ private:
         void _M_destroy(const Allocator &) { CustomFree(this, 0); }
     };
 
-    _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(pointer)[-1]; }
+    _Rep_base *_M_header() const { return &reinterpret_cast<_Rep_base *>(pointer)[-1]; }
+    _Rep *_M_rep() const { return static_cast<_Rep *>(_M_header()); }
     void _M_check_length(size_type removed, size_type added, const char *message) const
     {
-        if (_Rep::_S_max_size - (size() - removed) < added)
+        if (_Rep::_S_max_size - (static_cast<const _Rep_base *>(_M_rep())->_M_length - removed) < added)
             throwLengthError(message);
     }
     bool _M_disjunct(const C *text) const { return text < pointer || pointer + size() < text; }
@@ -228,14 +236,14 @@ private:
 
     void _M_leak()
     {
-        if (!_M_rep()->_M_is_leaked())
+        if (!_M_header()->_M_is_leaked())
             _M_leak_hard();
     }
     void _M_leak_hard()
     {
         if (_M_rep() == &_Rep::_S_empty_rep())
             return;
-        if (_M_rep()->_M_is_shared())
+        if (_M_header()->_M_is_shared())
             _M_mutate(0, 0, 0);
         _M_rep()->_M_set_leaked();
     }
@@ -252,7 +260,7 @@ private:
         const size_type oldSize = size();
         const size_type newSize = oldSize + added - removed;
         const size_type rest = oldSize - position - removed;
-        if (newSize > capacity() || _M_rep()->_M_is_shared()) {
+        if (newSize > capacity() || _M_header()->_M_is_shared()) {
             const Allocator allocator = Allocator();
             _Rep *const rep = _Rep::_S_create(newSize, capacity(), allocator);
             if (position)
@@ -273,11 +281,11 @@ private:
 template <class C, class Traits, class Allocator>
 C *basic_string<C, Traits, Allocator>::_Rep::_M_clone(const Allocator &allocator, size_type extra)
 {
-    const size_type requested = _M_length + extra;
-    _Rep *const rep = _S_create(requested, _M_capacity, allocator);
-    if (_M_length)
-        _M_copy(rep->_M_refdata(), _M_refdata(), _M_length);
-    rep->_M_set_length_and_sharable(_M_length);
+    const size_type requested = this->_M_length + extra;
+    _Rep *const rep = _S_create(requested, this->_M_capacity, allocator);
+    if (this->_M_length)
+        _M_copy(rep->_M_refdata(), this->_M_refdata(), this->_M_length);
+    rep->_M_set_length_and_sharable(this->_M_length);
     return rep->_M_refdata();
 }
 
@@ -285,7 +293,7 @@ template <class C, class Traits, class Allocator>
 inline void basic_string<C, Traits, Allocator>::_Rep::_M_dispose(const Allocator &allocator)
 {
     if (__builtin_expect(this != &_S_empty_rep(), false))
-        if (exchangeAndAdd(&_M_refcount, -1) <= 0)
+        if (exchangeAndAdd(&this->_M_refcount, -1) <= 0)
             _M_destroy(allocator);
 }
 }
@@ -326,16 +334,6 @@ private:
     int unknown44;
     GameString text;                 // +48
 };
-
-void TrackingLogEntry::setStringParam(const char *text)
-{
-    if (!text)
-        return;
-    int length = strlen(text);
-    if (length > MAX_TEXT_LENGTH)
-        length = MAX_TEXT_LENGTH;
-    this->text.assign(text, length);
-}
 
 void TrackingLogEntry::load(FileStream &stream)
 {

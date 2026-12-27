@@ -3,6 +3,8 @@
 // Does not match yet: 724 bytes, 119 of 181 words differ. Retail moves the friendship test of the driver and the update
 // of the nearest door out of line, and keeps the end of the loop between them; here both stay in line.
 // A helper that returns the driver test as a bool gives 732 bytes. Six variants tried.
+// Round 10, two attempts: helpers for the driver test, the seat test, the door test and the distance, used or not, and
+// 24 combinations of nested and joined tests. 119 words at best, other forms have 692 to 784 bytes.
 //
 // Vehicle::getNearestDoor finds the usable door that is nearest to a character.
 

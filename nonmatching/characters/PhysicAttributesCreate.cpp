@@ -19,9 +19,10 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
     return TriangleUID(segment, layer, lrand48() % gPhysicMgr.segments[segment].layers[layer].triangles.size());
 }
 
-// NONMATCHING: 4 of 170 words differ at +0x188. Retail increments the loop index in r1 and copies it to r3; here the two
-// registers are exchanged. Retail joins the incremented index with the index of the segment lookup and copies it for the
-// path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a scoped index, postfix increment, a switch, accessors, -O2, no VRP.
+// NONMATCHING: 4 of 170 words differ at +0x188. Retail increments the loop index in r1 and copies it to r3; here the
+// two registers are exchanged. Retail joins the incremented index with the index of the segment lookup and copies it
+// for the path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a
+// scoped index, postfix increment, a switch, accessors, -O2, no VRP.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;
@@ -48,8 +49,9 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
     return position;
 }
 
-// NONMATCHING: 696 bytes, retail 724. Retail computes the number of triangles again after each call; here GCC reuses the
-// difference. 48 variants of the loops and accessors were tried.
+// NONMATCHING: 696 bytes, retail 724. Retail computes the number of triangles again after each call; here GCC reuses
+// the difference. 48 variants of the loops and accessors were tried, and in round 8 one attempt with 24 more: "used"
+// accessors, unsigned indices, a helper for the flag test, single passes switched off (684 to 760 bytes).
 void PhysicAttributes::CreateStaticCollisions()
 {
     const int bodyCount = s_world->GetBodyCount();

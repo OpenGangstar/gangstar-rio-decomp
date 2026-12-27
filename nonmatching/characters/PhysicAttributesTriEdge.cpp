@@ -62,11 +62,12 @@ static inline bool isInside(const vector3df p, const vector3df a, const vector3d
 }
 
 // Not matching: 12 of 349 words. Only the setup of the loop differs (+0x1cc): the address of the first corner is
-// computed one instruction too early and so gets another register. The tree optimiser hoists the three addresses ahead of
-// the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted them. Attempts: 5 (loop
-// forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers, -O2).
-// Continues a segment test in the triangle behind an edge. When that triangle was already visited, the triangles
-// around the corners are tried.
+// computed one instruction too early and so gets another register. The tree optimiser hoists the three addresses ahead
+// of the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted them. Attempts: 6
+// (loop forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers, -O2, and the forms
+// that matched GetHeightForTriangleUID: isUnused, crosses, setTriangle with references, a separate assignment of
+// `previous`). Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
+// triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,
                                                   const vector3df &start, const vector3df &end, vector3df *point,
                                                   vector3df *normal)

@@ -1,20 +1,25 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,516 bytes, retail 3,472. The set of calls is the same.
+// Not matching: 3,500 bytes, retail 3,472. The set of calls is the same.
 //
 // Sections (offset in retail), none exact:
 //   0x000 loop head, player and visibility tests   same shape, other registers
 //   0x1a4 bounding box, distance and its limits    different: retail tests 300 before 1; written in that order, GCC
 //                                                  moves the block of 300 instead of making conditional moves
 //   0x240 centre, enlarged box, debug lists        same shape, other registers
-//   0x2e0 segment against the X planes             same shape, comparisons with swapped operands
-//   0x36c segment against the Y and Z planes       same shape, comparisons with swapped operands
+//   0x2e0 segment against the X planes             same shape; retail keeps 0.0 in s24, ours keeps 300.0 in a register
+//   0x36c segment against the Y and Z planes       same shape, other registers
 //   0x464 ray test and distances                   different: other order of the stores and loads
-//   0x5b8 cold halves of the plane tests           same shape, comparisons with swapped operands
+//   0x5b8 cold halves of the plane tests           same shape, other registers
 //   0x8b0 growth of the two lists                  same shape, one more value on the stack
 // intersectsWithLine_impl_1d is a retail function (0x40e28c). Alone, this body differs from it in the final comparison.
 // Tried: the three axes written out, a loop over the axes, nine bodies of the helper, nine ways to build the enlarged
 // box, five ways to copy the first box, fourteen forms of the limits, and 13 flags (none reaches 3,472).
 // Nearest in size: -fno-early-inlining -fno-gcse with 3,476 bytes, but fewer instructions agree.
+// Round 11: "used" on operator+ delays its expansion, so that the edges of the box get their names after the ends of the
+// segment; that gives the comparisons the order of operands that retail has. Computing the direction before "hit" and
+// "normal" lets GCC reuse the three differences of the plane tests, as retail does (16 bytes less); but retail has the
+// direction below those two on the stack, so its source declares it after them.
+// Tried in round 11: 11 sets of delayed members, 9 forms of the limits, 5 of the enlarged box, 2 orders of the locals.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -35,7 +40,7 @@ public:
         Z = other.Z;
         return *this;
     }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    __attribute__((used)) vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d &normalize()
@@ -344,10 +349,10 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             tboxes.push_back(padded);
         if (!padded.intersectsWithSegment(ray))
             continue;
+        const vector3df direction = ray.getVector();
         vector3df hit;
         vector3df normal;
         b2Fixture *fixture = 0;
-        const vector3df direction = ray.getVector();
         Player::s_player->TestRay(ray.start, direction, true, true, false, true, &hit, &normal, &fixture, 0);
         if (!fixture || fixture->body == object->getBody())
             return object;

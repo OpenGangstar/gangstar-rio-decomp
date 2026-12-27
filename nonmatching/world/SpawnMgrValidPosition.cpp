@@ -5,6 +5,14 @@
 // counter at the top of the loop, where GCC falls out of the counter; the order of the blocks that
 // find the kind and the registers follow from that.
 //
+// Round 8, 6 attempts. The first scheduling pass (-fdump-rtl-sched1) moves the two increments of the inner
+// loop from its last block up to its first one, because it schedules the whole loop as one region. In retail
+// they stay in the last block, which stands in front of the loop. That fits a loop of more than 10 blocks
+// (--param max-sched-region-blocks), where this source gives 8, or a last block that is rarely reached.
+// Without effect: continue instead of a nested if, an int or an uncounted limit. Farther away: "continue"
+// before "goto found" (it does fall out of the test of the distance, 1292 bytes), a flag in both loop
+// conditions or with break (1328, 1300, 1324), the search as a helper that returns the point (1296, 1276).
+//
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
 #include "../../src/game/world/SpawnMgr.h"

@@ -32,6 +32,17 @@ before relying on it: each only says what worked elsewhere.
   library's, which refers to `_S_empty_rep` directly.
 - At a tight inlining limit, writing out `size()` and `capacity()` keeps them from
   staying calls.
+- `copy_backward` as a `memmove` changes the frequencies of vector growth.
+- Reading the size and capacity of a string through `_Rep_base` gives retail's
+  second register for its header.
+- Calls with equal priority are expanded in the order in which they stand, calls
+  of other functions in the file included.
+- The library's `_Destroy` loop over plain pointers is removed by GCC, but it
+  counts for the block frequencies and can reverse the order of cold blocks
+  (`GAME_POINTER_DESTROY_LOOP` in `core/LibraryContainers.h`).
+- `delete p` behind a test of `p` moves later cold blocks.
+- `map::operator[]` through `insert(position, value)` fixes the block order of
+  `_M_insert_unique_`.
 - For vector growth that is expanded in place, keep the unused first half of
   `_M_insert_aux` and use the iterator difference.
 - `extern template` together with an `inline` body expands a member late and
@@ -96,6 +107,11 @@ before relying on it: each only says what worked elsewhere.
   globals or strings can therefore depend on the functions that stand before them
   in retail's file, although their source is complete. `-fdump-rtl-gcse1` shows
   the buckets.
+- A second effect of the neighbours: GCC numbers all declarations of a file, and
+  these numbers decide which freed SSA names are used again, and so the order of
+  the factors of a product. `ASprite::PaintModule` matches only behind the two
+  functions that stand before it in retail. Use real neighbours in the order of
+  their addresses, never padding.
 - `-fdump-rtl-ira` shows which registers were chosen (this GCC has no
   `-fdump-rtl-greg`), `-fdump-rtl-sched2` the final order.
 - Copying a changed parameter into a local lowers its register priority.
@@ -133,6 +149,16 @@ before relying on it: each only says what worked elsewhere.
 - The order of the cases of a switch controls which tails are merged.
 - Computing the choice between two calls into a bool first changes the block
   order, and an inline `isType()` keeps GCC from joining tests into a range test.
+- `do {} while (!x && ++i != n);` avoids the prediction for loop exits.
+- The prediction for calls (29 percent) needs the call in the first block after
+  the branch. The label of an inlined constructor in front of it hides the call.
+- GCC moves a load into a colder path (PRE) only if that edge has an estimated
+  frequency of 10 or more.
+- A part of an `&&` test in a small inline bool helper, without "used", changes
+  block frequencies and registers.
+- Comparing the nodes of a map directly, in place of iterators, changes the
+  estimate of a guard (39 to 78 percent).
+- Passing vectors by value changes registers.
 - A named bool for a compound condition changes the block order.
 - For `resize()`, an unsigned count that the loop test casts to int fixes a
   swapped compare.
@@ -146,6 +172,14 @@ before relying on it: each only says what worked elsewhere.
 - The stack slots of retail show which locals share a scope.
 - A constant argument can make GCC clone an inline function, which swaps the
   stack slots of its temporaries.
+- The order in which members are assigned decides the order in which an object is
+  split into registers.
+- An extra level of inlined helpers reorders the stack slots of temporaries.
+- Stack slots are sorted by size. Three strings that lie between objects of 8 and
+  16 bytes were one array.
+- Each level of inlining reverses the order of the two halves of a returned pair.
+- A reference bound to a temporary keeps its stack slot from being shared.
+- The order of a helper's arguments sets the order of addresses hoisted from a loop.
 - Same-type locals share a stack slot only if each branch is a real block. An
   inline wrapper reverses stack temporaries. The nesting depth of members and
   helpers decides the stack slots of allocators.
@@ -222,6 +256,17 @@ before relying on it: each only says what worked elsewhere.
 - The literal `0x3fffffff` in `_M_check_len` gives retail's minimum.
 - An allocator without a declared copy constructor avoids a conditional move for
   a null text.
+- Where a value is stored as another type, put the pun on the store, not on the load.
+- An unsigned index with `!=` keeps `cmp count, index`.
+- The label of an inlined constructor stops the copying of a loop header.
+- Testing the end of a loop first in its body fixes the operand order of an
+  iterator compare.
+- `extern const T table[]` without a bound does not count as read-only, so later
+  stores keep their order against its loads. Declare the real size.
+- Explicit instances of further string members stop the clones that IPA-CP makes.
+- An iterator constructor of the tree that takes the typed node fixes the loop of
+  `lower_bound`.
+- `intrusive_ptr_add_ref(const ReferenceCounter *)` folds the offset of 4.
 - Use real list iterators, not node pointers.
 - `string::find` with count 0 returns the position unchecked.
 - A faithful `vector` has `__normal_iterator`, `begin() + n` and real destroy

@@ -15,6 +15,10 @@
 // The order of the two blocks depends on frequencies: GCC gives the null root 12 and needs 19 (a fifth of the entry) to
 // place it one round earlier. A 50 percent state test overshoots. Tried without effect: forms of the loop, of the state
 // test and of the comparison with end(), and instances of the members of set, deque and queue.
+// Read from the block order dump: the block for "found" must stay at 47 or less while the null root needs 19, so the
+// probability of a null root must lie between 6.8 and 17 percent; GCC estimates 4.5 percent here. The state test cannot
+// be the cause. Latest round, 2 attempts: 9 forms of the state test and of the helpers, and 36 single or paired explicit
+// instances of the set and tree members. None is better than 7 words.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

@@ -9,6 +9,9 @@
 // Tried without a gain: the count as conditional, max or test, declared after the counter; back()
 // through rbegin, end or a pointer; "used" on each helper of the deque; and each scalar pass switched
 // off in turn (-fno-tree-copyrename with end() gives 860 bytes, but 184 words differ).
+// Round 8, 6 attempts (one sweep of 45 forms of count, loop and element): 844 to 1084 bytes, none
+// closer. The allocator spills "this" where retail spills the end of the last node. Reading the count
+// again in the loop spills the right value (856 bytes), but retail computes the count once.
 //
 // SpawnMetatype::Grab, apart from the other spawn code because it expands the resize of the
 // library's deque in line. The deque follows libstdc++ 4.4.3. The names of the members are
