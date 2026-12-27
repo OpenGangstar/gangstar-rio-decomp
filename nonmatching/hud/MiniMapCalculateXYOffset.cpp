@@ -167,7 +167,7 @@ struct vector3d {
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLength() const { return sqrtf(X * X + Y * Y + Z * Z); }
-    vector3d &normalize()
+    __attribute__((used)) vector3d &normalize()
     {
         const T length = X * X + Y * Y + Z * Z;
         if (length == 0)
@@ -733,9 +733,16 @@ inline float clampCosine(float value)
     return value;
 }
 
-// 201 of 519 words differ, but the instructions are the same: r7 (north) and r8 (width) are swapped, and three cold
-// blocks (the two calls of sqrtf and the lower limit of the second cosine) come in another order.
-// Tried: six forms of the clamp with six orders of the four sizes and of the test for the centre; none is nearer.
+// Not matching: 2,076 bytes in both, 55 of 519 words differ. Sections of retail:
+//   +0x000..0x130 size of the frame, camera direction: exact but for r7 (north) and r8 (width), which are swapped
+//   +0x130..0x27c centred case, angle of an absolute position: same shape, other registers
+//   +0x27c..0x2ac two cold blocks, the call of sqrtf and the lower limit of the cosine: here in the other order
+//   +0x2ac..0x818 angle of an object, point inside the map, point on the border: same shape, other registers
+// Why: IRA gives the first register to the value with the higher frequency. "north" counts 2000 and "width" 2363
+// here, so retail's width has fewer or colder uses. The two cold blocks tie at 2500.
+// "used" on normalize() delays its expansion, which set the place of its call of sqrtf (201 words before that).
+// Tried: 13 forms of the clamp and the angle helper, 8 of the centred case, 14 of the declarations (attempts 1 to 5 of
+// round 11), and before that six orders of the four sizes and seven sets of flags.
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const

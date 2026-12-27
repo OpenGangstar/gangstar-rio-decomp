@@ -3,7 +3,13 @@
 // assignment and the stack frame at the start (284 bytes, retail 308: retail does not share the slots of the temporary
 // vectors); retail also places the tests of the top and bottom sides in the opposite order.
 // Sections of retail (offset, instructions, those equal here); none is exact:
-//   +000 86/29  +164 89/20  +2c8 89/35  +42c 89/19  +590 89/4  +6f4 89/47  +858 89/45  +9bc 89/12
+//   +000 86/33  +164 89/19  +2c8 89/34  +42c 89/38  +590 89/43  +6f4 89/48  +858 89/45  +9bc 89/12
+// Round 9: the test of a level direction returns early, which puts the ray loop before the loop over the vehicles as in
+// retail (615 instructions differ, 755 before). The step in the loop is direction * remaining / length, from the order
+// of retail's products. Still open: retail keeps the block of "length > 0" in line, while the compiler here gives it
+// 29% (call heuristic) and moves it to the end. Eight spellings of that test and of the step did not change this;
+// __builtin_expect does, but it also moves the vehicle loop to the front and turns operator- into a call.
+// Other values of the large-unit-insns parameter (300 to 1200) were also run in this round; none was adopted.
 // Without early inlining and without the two parameters the size is 2,844, but the hit code gets another shape.
 // The two parameters in the flags are fitted: they make the compiler call some vector operators and inline the others
 // as retail does.
@@ -449,52 +455,51 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         }
     }
 
-    if ((direction.X / 100.0f != 0.0f || direction.Y / 100.0f != 0.0f) && objects) {
-        direction *= fraction;
-        const float length = __builtin_sqrtf(direction.X * direction.X + direction.Y * direction.Y + direction.Z * direction.Z);
-        Vector3 step(direction);
-        if (length > 0.0f)
-            step = direction / length * 2000.0f;
-        Vector3 position = start - step;
-        float travelled = 0.0f;
-        int count = 0;
-        RayCastCallback callback;
-        callback.reset(this, vehicles, kind);
-        while (travelled < length - 1.0f) {
-            travelled += 2000.0f;
-            ++count;
-            position += step;
-            if (travelled >= length - 1.0f)
-                step = direction / length * (length - (travelled - 2000.0f));
-            const b2Vec2 segmentStart(position.X / 100.0f, position.Y / 100.0f);
-            callback.startHeight = position.Z / 100.0f;
-            const b2Vec2 segmentEnd((position.X + step.X) / 100.0f, (position.Y + step.Y) / 100.0f);
-            callback.endHeight = (position.Z + step.Z) / 100.0f;
-            callback.reset(this, vehicles, kind);
-            PhysicAttributes::s_world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
-                                               callback.endHeight);
-            if (callback.fraction < 1.0f && callback.fraction >= 0.0f) {
-                if (hitPoint)
-                    *hitPoint = position + step * callback.fraction;
-                if (hitNormal)
-                    *hitNormal = Vector3(callback.normal.x, callback.normal.y, 0.0f);
-                if (hitFixture)
-                    *hitFixture = callback.fixture;
-                if (hitChild)
-                    *hitChild = callback.child;
-                break;
-            }
-        }
-        if (gDebugTestRay && hitFixture && *hitFixture)
-            GS3DStuff::drawShape(*hitFixture, glitch::video::SColor(255, 0, 0, 255));
-        if (callback.fraction < 1.0f)
-            return physics->IntersectSegmentWithHeightMap(
-                       start, step * callback.fraction + direction / length * 2000.0f * float(count - 1), hitPoint,
-                       hitNormal, unknown)
-                   && callback.fraction == 1.0f;
-        return physics->IntersectSegmentWithHeightMap(start, direction, hitPoint, hitNormal, unknown)
+    if ((direction.X / 100.0f == 0.0f && direction.Y / 100.0f == 0.0f) || !objects)
+        return physics->IntersectSegmentWithHeightMap(start, direction * fraction, hitPoint, hitNormal, true)
                && fraction == 1.0f;
+    direction *= fraction;
+    const float length = __builtin_sqrtf(direction.X * direction.X + direction.Y * direction.Y + direction.Z * direction.Z);
+    Vector3 step(direction);
+    if (length > 0.0f)
+        step = direction / length * 2000.0f;
+    Vector3 position = start - step;
+    float travelled = 0.0f;
+    int count = 0;
+    RayCastCallback callback;
+    callback.reset(this, vehicles, kind);
+    while (travelled < length - 1.0f) {
+        travelled += 2000.0f;
+        ++count;
+        position += step;
+        if (travelled >= length - 1.0f)
+            step = direction * (length - (travelled - 2000.0f)) / length;
+        const b2Vec2 segmentStart(position.X / 100.0f, position.Y / 100.0f);
+        callback.startHeight = position.Z / 100.0f;
+        const b2Vec2 segmentEnd((position.X + step.X) / 100.0f, (position.Y + step.Y) / 100.0f);
+        callback.endHeight = (position.Z + step.Z) / 100.0f;
+        callback.reset(this, vehicles, kind);
+        PhysicAttributes::s_world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
+                                           callback.endHeight);
+        if (callback.fraction < 1.0f && callback.fraction >= 0.0f) {
+            if (hitPoint)
+                *hitPoint = position + step * callback.fraction;
+            if (hitNormal)
+                *hitNormal = Vector3(callback.normal.x, callback.normal.y, 0.0f);
+            if (hitFixture)
+                *hitFixture = callback.fixture;
+            if (hitChild)
+                *hitChild = callback.child;
+            break;
+        }
     }
-    return physics->IntersectSegmentWithHeightMap(start, direction * fraction, hitPoint, hitNormal, true)
+    if (gDebugTestRay && hitFixture && *hitFixture)
+        GS3DStuff::drawShape(*hitFixture, glitch::video::SColor(255, 0, 0, 255));
+    if (callback.fraction < 1.0f)
+        return physics->IntersectSegmentWithHeightMap(
+                   start, step * callback.fraction + direction / length * float(count - 1) * 2000.0f, hitPoint,
+                   hitNormal, unknown)
+               && callback.fraction == 1.0f;
+    return physics->IntersectSegmentWithHeightMap(start, direction, hitPoint, hitNormal, unknown)
            && fraction == 1.0f;
 }

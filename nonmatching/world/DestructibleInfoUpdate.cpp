@@ -1,12 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::update: the size (1848 bytes) matches, 118 words differ.
-// The differences are the operand order of commutative float operations (retail multiplies the sine
-// by the axis and the vertex by the rotation, this file the other way round), the float registers
-// that follow from it, and the position of the "px != 0" report of the mesh (retail +0x540, here
-// after the square root). The normalisation needs its early return to get this close.
-// Changes to the axis, the rotation, the cross product and the mover do not change the operand order, and neither does
-// the removal of the two last flags, which are fitted: without them GCC threads the second null test of the mesh.
-// __attribute__((used)), -fno-early-inlining and other forms of normalize() and the sums do not change it either.
+// DestructibleInfo::update: the size (1848 bytes) matches, 102 words differ, nearly all of them branch distances.
+// Two real differences are left:
+// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, before the code after the loop. Here
+//    its estimated frequency (30 of 440) is below that of the code after the loop, so it follows the square root.
+// 2. The centre of the box adds MaxEdge to MinEdge for Y and Z, and s27 and s28 are swapped for X. The operands follow
+//    the numbers of the SSA names that partial redundancy elimination creates after normalize().
+// The two last flags are fitted: without them GCC threads the second null test of the mesh. With the dominator passes
+// on, difference 2 disappears, but the test is threaded (1864 bytes).
+// __attribute__((used)) on the constructor of quaternion, on normalize() and on crossProduct() delays their expansion,
+// as copies in other files of retail would. Their temporaries then get higher SSA numbers than the vertex, which gives
+// the operand order of retail in the products. The first sum in PointMover must go into the vertex itself for that.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -57,7 +60,7 @@ public:
         Z *= factor;
         return *this;
     }
-    vector3d crossProduct(const vector3d &other) const
+    __attribute__((used)) vector3d crossProduct(const vector3d &other) const
     {
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
     }
@@ -69,7 +72,7 @@ public:
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     static T reciprocalSquareRoot(T value) { return 1.0f / sqrtf(value); }
-    vector3d &normalize()
+    __attribute__((used)) vector3d &normalize()
     {
         const T square = getLengthSQ();
         if (square == 0)
@@ -84,7 +87,7 @@ public:
 
 class quaternion {
 public:
-    quaternion(float angle, const vector3d<float> &axis)
+    __attribute__((used)) quaternion(float angle, const vector3d<float> &axis)
     {
         const float half = 0.5f * angle;
         const float sine = sinf(half);
@@ -873,8 +876,8 @@ struct PointMover {
     void operator()(char *vertex)
     {
         glitch::core::vector3d<float> &point = *reinterpret_cast<glitch::core::vector3d<float> *>(vertex);
-        const glitch::core::vector3d<float> moved = offset - center + point;
-        point = center + rotation * moved;
+        point += offset - center;
+        point = center + rotation * point;
     }
 
     glitch::core::vector3d<float> offset;

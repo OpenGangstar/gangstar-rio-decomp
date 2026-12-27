@@ -452,11 +452,15 @@ public:
     iterator end() { return tree.end(); }
     iterator find(const Key& key) { return tree.find(key); }
     size_t erase(const Key& key) { return tree.erase(key); }
+    iterator insert(iterator position, const value_type& value)
+    {
+        return tree._M_insert_unique_(position, value);
+    }
     T& operator[](const Key& key)
     {
         iterator position = tree.lower_bound(key);
         if (position == end() || Compare()(key, (*position).first))
-            position = tree._M_insert_unique_(position, value_type(key, T()));
+            position = insert(position, value_type(key, T()));
         return (*position).second;
     }
 

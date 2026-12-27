@@ -21,6 +21,17 @@
 // Round 7, three searches: reading the size of the other string first in compare() brought 28 words to 16. No effect:
 // the order of the operands in the iterator compares, other forms of find, min and SetRangeDesc,
 // -fno-toplevel-reorder.
+// Round 8, three attempts. (1) compare() as in the library, own size first: 28 words, but the operands of all four last
+// compares then agree ("node < key") and only r5 and r7 are exchanged there. (2) Direct subtraction in place of
+// _S_compare: the same code. (3) A constructor of Mapping per type, which PhysicTweaks needs: the same code. -fdump-rtl-ira shows why: both sizes have equal costs and conflicts, so the lower allocno
+// number is coloured first and takes r5. IRA numbers in reverse order of the instructions and meets "key - node" first,
+// which gives the node the lower number. In retail the key's size has it, as if the block with the minimum came after the
+// block with the subtraction. The two operand orders that are left (the loop of the first SetRangeDesc and
+// "position != end()") follow the numbers of SSA versions that inlining reuses.
+//
+// Round 9, one attempt: GCSE's hash buckets are not the cause. With the matching constructor of Update2Debugs in front, which
+// moves every label number, GCSE numbers some shared registers differently, but the code stays the same, 16 words. The functions
+// before this one in retail are those of World.
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.

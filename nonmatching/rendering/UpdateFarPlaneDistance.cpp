@@ -1,13 +1,28 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
-// 580 bytes, retail 560: retail places the height clamp inline and evaluates the
-// 5000 comparison after merging the paths; the blend arithmetic already agrees.
-// In retail the paths without a player and above 20000 keep a known result of that comparison, but GCC threads only
-// the second one. Tried without success: the clamp as min by value and by reference, as conditional expression and
-// after the merge; a flag for the comparison; the targets and the blend computed first; the height and the vehicle
-// test as inline functions.
+// 576 bytes, retail 560. The blend arithmetic agrees.
+// Round 8, two attempts:
+// 1. The clamp stands inside the player test but after the vehicle test: the zero of the paths without a vehicle merges
+//    with the clamped height before the comparison, as in retail.
+// 2. The clamp is std::min by reference. The height is then addressable, so VRP1 does not know its value and PRE moves the
+//    comparison with 5000 in front of the two stores (retail's movlt/movge into r3).
+// What is left: DOM1 threads the path without a player through the last test, because it sees the store of 0 to the
+// height. That path gets its own two stores. In retail it joins the others with a known false comparison and the value of
+// m_hiResFarDistance that is still in r6 ("mov r1, r6"), so there the zero was not known before PRE. After PRE the retail
+// code also keeps that edge, while it threads the one above 20000. No written form that does both was found.
+// Earlier rounds, without success: the clamp by value, as conditional expression and after the merge; a flag for the
+// comparison; the targets and the blend computed first; the height and the vehicle test as inline functions.
 
 extern "C" float sqrtf(float value);
+
+namespace std {
+template <class T> inline const T &min(const T &a, const T &b)
+{
+    if (b < a)
+        return b;
+    return a;
+}
+}
 
 namespace glitch {
 namespace core {
@@ -104,11 +119,9 @@ void UpdateFarPlaneDistance()
         Vehicle *vehicle = Player::s_player->getVehicle();
         if (vehicle
             && (GameObjectManager::isAirplane(vehicle->m_type)
-                || GameObjectManager::sGom.getTypeInfo(vehicle->m_type).m_category == 7)) {
+                || GameObjectManager::sGom.getTypeInfo(vehicle->m_type).m_category == 7))
             height = Player::s_player->getPosition().Z;
-            if (height > 20000.0f)
-                height = 20000.0f;
-        }
+        height = std::min(height, 20000.0f);
     }
     gHiResFarDistance = gPhonePerf->m_hiResFarDistance;
     gLoResFarDistance = gPhonePerf->m_loResFarDistance;

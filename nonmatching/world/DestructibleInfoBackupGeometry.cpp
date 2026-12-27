@@ -1,8 +1,14 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2452 bytes, retail 2512. The operations and the stack slots
-// agree. Retail moves the reallocation of vector::reserve and the reports of failed checks behind
-// the loop, and tests the target of a copied point with conditional instructions; here the
-// reallocation stays in the loop and the test is a branch.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=1
+// DestructibleInfo::BackupGeometry: 2456 bytes, retail 2512. The operations agree. What differs:
+// +0x000 to +0x230: other order. Retail puts the release of the mesh without a lock before GetSegmentInfo.
+// +0x230 to +0x3b0: same shape, other registers (retail keeps the address of the mesh entry on the stack).
+// +0x3b0 to +0x630: retail keeps the old and the new end of the points in two registers (r6, fp), so the copy of a
+//     point becomes conditional instructions. Here both share r6 and the copy stays a branch.
+// +0x630 to +0x770: retail keeps the buffer in ip and saves it around calls; here it has r9.
+// +0x770 to the end: same blocks, other order.
+// __attribute__((used)) on _M_allocate_and_copy, SetLinearVelocity and the destructor of intrusive_ptr delays their
+// expansion, as copies in other files of retail would. The growth in vector::reserve then moves behind the loop and
+// the test of the body type gets the order of retail. The flag is the one that RestoreGeometry needs to match.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -189,7 +195,7 @@ public:
     }
 
 private:
-    T *_M_allocate_and_copy(unsigned int count, T *first, T *last)
+    __attribute__((used)) T *_M_allocate_and_copy(unsigned int count, T *first, T *last)
     {
         T *result = _M_allocate(count);
         _M_move(first, last, result);
@@ -290,7 +296,7 @@ public:
             __sync_add_and_fetch(&px->referenceCount, 1);
     }
 
-    ~intrusive_ptr()
+    __attribute__((used)) ~intrusive_ptr()
     {
         if (px)
             intrusive_ptr_release(px);
@@ -930,11 +936,12 @@ inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b)
 class b2Body {
 public:
     void SetAwake(bool awake);
-    void SetLinearVelocity(const b2Vec2 &velocity)
+    void WakeUp();
+    __attribute__((used)) void SetLinearVelocity(const b2Vec2 &velocity)
     {
         if (type != 0) {
             if (b2Dot(velocity, velocity) > 0.0f)
-                SetAwake(true);
+                WakeUp();
             linearVelocity = velocity;
         }
     }

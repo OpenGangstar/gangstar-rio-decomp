@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#include "../../src/game/characters/PhysicAttributes.h"
+#include "PhysicAttributes.h"
 
 // Partial layouts of the owner of a body.
 struct ObjectProperties {
@@ -54,7 +54,6 @@ public:
     ObjectMetatype *metatypes;
 };
 
-
 static inline void advanceUseCounter()
 {
     const int next = static_cast<unsigned short>(s_currentUsed + 1);
@@ -62,17 +61,19 @@ static inline void advanceUseCounter()
     if (next >= 1024)
         s_currentUsed = 0;
 }
-static inline bool isAbove(const vector3df &p, float g) { return g > p.Z - 10.0f; }
-static inline float max_(float a, float b) { return a > b ? a : b; }
+static inline float larger(float a, float b) { return a > b ? a : b; }
 
-static inline bool canLeaveGround(Character *c)
+// The early returns are the original form as far as the block order shows: GCC takes them for the less likely way.
+static inline bool isStandingOnCar(Character *const *info)
 {
-    return GameObjectManager::isAirplane(c->metatype)
-        || GameObjectManager::sGom.metatypes[c->metatype].category == ObjectMetatype::HELICOPTER;
+    if (!info || !*info || !(*info)->isCharacter() || !(*info)->carUnderneath)
+        return false;
+    if ((*info)->vehicle && (*info)->hasState(Character::STATE_DRIVING))
+        return false;
+    return (*info)->isOnCar && !(*info)->unknown_624;
 }
 
-// NONMATCHING: 8 of 207 words differ. Only the last two cold blocks are exchanged: the test of the driving state and the
-// reload of the height records.
+// Finds the ground below a position and keeps the result in the height record with the given index.
 float PhysicAttributes::GetHeight(const vector3df &position, float height, int index, float margin)
 {
     m_infos[index].active = false;
@@ -80,31 +81,32 @@ float PhysicAttributes::GetHeight(const vector3df &position, float height, int i
     int material = 0;
     float ground = SetHeightAttributes(position, m_infos[index], height, material);
     Character *const *info = 0;
-    if (m_body && m_body->GetUserData()) info = &m_body->GetUserData()->object;
+    if (m_body && m_body->GetUserData())
+        info = &m_body->GetUserData()->object;
     if (margin == 0.0f) {
-        if (info && (*info) && (*info)->properties->unknown_20 && (*info)->unknown_5c9)
+        if (info && *info && (*info)->properties->unknown_20 && (*info)->unknown_5c9)
             margin = 10000.0f;
         else
             margin = 1000.0f;
     }
-    if (ground != 999999.0f && (ground < m_infos[index].lastPosition.Z + margin
-        || (info && (*info) && (GameObjectManager::isAirplane((*info)->metatype)
-        || GameObjectManager::sGom.metatypes[(*info)->metatype].category == ObjectMetatype::HELICOPTER
-        || ((*info)->isCharacter() && (*info)->unknown_669))))) {
-    m_infos[index].position = position;
-    if (ground > position.Z - 10.0f && height + position.Z + 20.0f > m_infos[index].maxHeight)
-        unknown_2c = true;
-    m_infos[index].unknown_264 = -999999.0f;
-    if (info && (*info) && (*info)->isCharacter() && (*info)->carUnderneath
-        && (!(*info)->vehicle || !(*info)->hasState(Character::STATE_DRIVING))
-        && (*info)->isOnCar && !(*info)->unknown_624)
-        m_infos[index].FindHeightWithCar((*info));
-    ground = max_(ground, m_infos[index].unknown_264);
-    m_infos[index].position.Z = ground;
-    m_infos[index].lastPosition = position;
-    m_infos[index].lastPosition.Z = ground;
-    return ground;
- }
+    if (ground != 999999.0f
+        && (ground < m_infos[index].lastPosition.Z + margin
+            || (info && *info
+                && (GameObjectManager::isAirplane((*info)->metatype)
+                    || GameObjectManager::sGom.metatypes[(*info)->metatype].category == ObjectMetatype::HELICOPTER
+                    || ((*info)->isCharacter() && (*info)->unknown_669))))) {
+        m_infos[index].position = position;
+        if (ground > position.Z - 10.0f && height + position.Z + 20.0f > m_infos[index].maxHeight)
+            unknown_2c = true;
+        m_infos[index].unknown_264 = -999999.0f;
+        if (isStandingOnCar(info))
+            m_infos[index].FindHeightWithCar(*info);
+        ground = larger(ground, m_infos[index].unknown_264);
+        m_infos[index].position.Z = ground;
         m_infos[index].lastPosition = position;
-        return position.Z;
+        m_infos[index].lastPosition.Z = ground;
+        return ground;
+    }
+    m_infos[index].lastPosition = position;
+    return position.Z;
 }

@@ -13,6 +13,7 @@
 //
 // Tried for the missing numbers: clamping before and after the shuffle, all orders of the five numbers,
 // separate copies, max by reference and by value, and "if (number < 0) number = 0".
+// Also 31 combinations of four orders with each form of the clamp; clamping at once gives 1724 bytes.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

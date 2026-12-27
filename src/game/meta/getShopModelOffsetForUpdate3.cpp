@@ -1,9 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 260 bytes, retail 248, but the block order and all tests agree. No branch returns early: this gives the
-// retail value of X in a register at the test of item 300, because item 520 changes it. The rest is the zero for Y:
-// retail takes it from the same register for items 324 and 20, so that these stores become conditional instructions,
-// but here it is loaded again. Tried: else-if chains and returns, tests of 20 and 160 together, operator+, operator+=
-// and operator- written by member and through a copy, and constructed vectors.
+//
+// The written operator= decides the order of the stores: the implicit one is split into members from the last to the first.
 
 namespace glitch {
 namespace core {
@@ -11,14 +8,13 @@ template <class T> struct vector3d {
     vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
-    vector3d &operator+=(const vector3d &other)
+    vector3d &operator=(const vector3d &other)
     {
-        X += other.X;
-        Y += other.Y;
-        Z += other.Z;
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
         return *this;
     }
-
     vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
 
     T X, Y, Z;
@@ -31,9 +27,8 @@ typedef glitch::core::vector3d<float> vector3df;
 vector3df getShopModelOffsetForUpdate3(int item)
 {
     vector3df offset(0.0f, 0.0f, 0.0f);
-    if (item == 311) {
+    if (item == 311)
         offset.Z += 6.0f;
-    }
     if (item == 520) {
         offset.X -= 30.0f;
         offset.Z -= 15.0f;

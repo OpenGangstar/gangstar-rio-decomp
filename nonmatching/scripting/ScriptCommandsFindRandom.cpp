@@ -24,6 +24,9 @@ namespace {
 
 // The objects that satisfy the search, with the parts of libstdc++'s vector
 // that retail expands in place.
+// Cause of the exchange of r7 and r8: the address of the temporary has a reference frequency of about 173, the offset
+// of the global about 122, and the higher one gets the register first. Retail needs a higher estimate for the block
+// that handles a name that is not empty (here 50 % times 29 %).
 class FoundObjects : public std::vector<LevelObject *, GameAllocator<LevelObject *> > {
 public:
     ~FoundObjects() { release(); }

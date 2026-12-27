@@ -8,6 +8,8 @@
 // the loops over the replaced parts written out in this function.
 // Tried for the box test: a positive test around the loop, a negated "or" and the size comparison of resize() the
 // other way round (the same code), nested tests and a flag for the result (worse).
+// Also four forms of intersects() with helpers, three of the loop conditions and three sets of flags: never below 3116
+// at -O3, and 2920 at -O2 with -finline-functions.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

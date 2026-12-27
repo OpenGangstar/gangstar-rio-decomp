@@ -3,6 +3,10 @@
 #define GAME_VECTOR_SIZE_CALLED
 // Not matching: 1,788 bytes, retail 1,824. One copy constructor of the texture pointer seems to be a call in retail
 // and is inlined here. Retail also places the test of unknown_36 after the loop, reloads the list for each size, and gives the stack slots other offsets.
+// Round 9: six forms (unsigned index, negated test, no texture variable, while loop, i -= 1, explicit instance of the copy
+// constructor). The instance is nearest in size (1,800 bytes) but 641 instructions differ, 638 before. Retail calls
+// the copy constructor for the value that resize() inserts and frees; the stores before that call are its two other
+// members.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

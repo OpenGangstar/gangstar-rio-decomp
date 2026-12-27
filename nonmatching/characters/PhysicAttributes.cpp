@@ -1,9 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/characters/PhysicAttributes.h"
 
-// Not matching: only the VFP register numbers differ; retail holds b.X in s12 and b.Y in s14; 18 of 68 words. The
-// allocator orders these values by block frequency. A plain `if` for the first test gives retail's registers for b, but
-// moves the block of the first return. The two nested tests give retail's block order without -fno-tree-vrp.
+// NONMATCHING: 272 bytes, 18 of 68 words differ: only VFP register numbers; retail holds b.X in s12 and b.Y in s14.
+// The allocator serves these values by the sum of their block frequencies. Retail needs a.X, then the denominator, c.X
+// and b.X. With f for the block of the second test and g for the body (the entry counts 1000) that is
+// 4.5g >= 2f + 2g > 2000 + g, so f = 750 and g = 603: the second pair of tests is estimated as 50 and 39 percent.
+// This form gives g = 457, a plain `if` for the second pair gives g = 491, and a plain `if` for the first pair gives
+// f = 805, g = 603 and moves the block of the first return.
+// Attempts: 6 (named, nested, positive and helper forms of both tests, a shared result, returns in either order).
 bool PhysicAttributes::SegmentsIntersect(const vector3df &a, const vector3df &b, const vector3df &c,
                                          const vector3df &d)
 {

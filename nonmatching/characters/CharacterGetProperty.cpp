@@ -15,6 +15,28 @@
 // Character.cpp was one file with many callers. With six more callers of isCop
 // in this file the size is exact (9268), the "mla" appears, and only the order
 // of the out-of-line blocks with equal frequencies differs.
+//
+// Round 8 proves this with real functions: together with the seven matching
+// functions of Character that call isCop (onCombat, setScared, isAggressive,
+// getTargetLastKnowPosition, hasTargetLastKnowPosition, meleeAttack, canDetect)
+// the size is 9268 and 269 of 2317 words differ, first at +0x3b8. A "used" helper
+// around isCop does not replace them: GCC keeps the rare calls (9172 bytes).
+// Attempts in round 8: 5.
+//
+// Sections of that version (464 bytes each; words that differ, without relocations):
+//   +0x0000 jump table, first cases           exact
+//   +0x01d0                                   exact
+//   +0x03a0, +0x0570                          exact but for 3 branch targets
+//   +0x0740, +0x0910                          exact
+//   +0x0ae0, +0x0cb0, +0x0e80                 exact but for 12 branch targets
+//   +0x1050 sweet spot ranges                 2 branch targets, s13 for s14 (2)
+//   +0x1220                                   exact
+//   +0x13f0, +0x15c0, +0x1790                 exact but for 10 branch targets
+//   +0x1960                                   1 branch target, 3 pool offsets
+//   +0x1b30 end of the main blocks            8 branch targets, 1 pool offset, 3
+//   +0x1d00 out-of-line blocks                98, same blocks in another order
+//   +0x1ed0, +0x20a0 out-of-line blocks       21, same blocks in another order
+//   +0x2270 out-of-line blocks                87, same blocks in another order
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

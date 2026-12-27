@@ -1,22 +1,24 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=800
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=800 -fno-tree-dominator-opts
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
 // Not matching: 2,664 of 2,756 bytes. Sections of the retail function (instructions that are the same, that have the
 // same shape with other registers or offsets, and that are different):
-//   +0x0000..+0x0190  same shape, other registers (68, 23, 9)
-//   +0x0190..+0x0320  same shape, other registers (60, 31, 9)
-//   +0x0320..+0x04b0  same shape, other registers (62, 28, 10)
-//   +0x04b0..+0x0640  different (27, 22, 51)
-//   +0x0640..+0x07d0  same shape, other registers (50, 37, 13)
-//   +0x07d0..+0x0960  different (24, 18, 58)
-//   +0x0960..+0x0ac4  different (28, 16, 45)
-// Open differences: retail keeps the result of the position test in a register and tests it again, where GCC threads
-// the jump here (lower limits for the threading, volatile, switch and value forms do not stop it); retail expands the
-// first pop_front() fully, and in the second calls __deque_buf_size(), CustomFree() and _M_set_node(); it keeps the
-// two stores to the local array of both segments and the added radius on the stack; and it loads the difference to
-// the target in the order X, Z, Y.
+//   +0x0000..+0x0190  same shape, other registers (76, 15, 9)
+//   +0x0190..+0x0320  same shape, other registers (61, 30, 9)
+//   +0x0320..+0x04b0  same shape, other registers (55, 31, 14)
+//   +0x04b0..+0x0640  same shape, other registers (30, 61, 9)
+//   +0x0640..+0x07d0  same shape, other registers (46, 41, 13)
+//   +0x07d0..+0x0960  different (28, 14, 58)
+//   +0x0960..+0x0ac4  different (36, 8, 45)
+// Open differences: retail keeps the result of the position test in a register and tests it again. GCC threads that
+// jump unless both -fno-tree-dominator-opts and -fno-tree-vrp are given, and the second flag makes the other parts
+// worse. Retail expands the first pop_front() fully, and in the second calls __deque_buf_size(), CustomFree() and
+// _M_set_node(); it keeps the two stores to the local array of both segments and the added radius on the stack.
+// The old value of currentPart is read once, after the position test: that gives the comparison in both branches.
+// __attribute__((used)) on the destructor of intrusive_ptr stands for its copies in other files of retail. The flags
+// after -fsigned-char are fitted.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -149,7 +151,7 @@ public:
         if (px)
             intrusive_ptr_add_ref(px);
     }
-    ~intrusive_ptr()
+    __attribute__((used)) ~intrusive_ptr()
     {
         if (px)
             intrusive_ptr_release(px);
@@ -666,7 +668,7 @@ inline bool isOutside(const vector3d<float> &position) // name inferred
 }
 
 // The differences are listed at the top of this file.
-// Tried: six forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
+// Tried: ten forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
 // explicit instantiations, four forms of the queue loops.
 void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe)
 {
@@ -714,21 +716,21 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     WorldPart *second = &parts[1];
     WorldPart *active;
     WorldPart *inactive;
-    bool changed;
     aabbox3d box(-100206.078125f, -106975.71875f, -100000.0f, 100206.078125f, 100963.078125f, 100000.0f);
-    if (!box.isPointInside(center)) {
-        changed = second != currentPart;
+    WorldPart *const previous = currentPart;
+    const bool outside = !box.isPointInside(center);
+    if (outside) {
         active = second;
         inactive = first;
         currentPart = active;
         inFirstPart = false;
     } else {
-        changed = first != currentPart;
         active = first;
         inactive = second;
         currentPart = active;
         inFirstPart = true;
     }
+    const bool changed = active != previous;
     inactive->Remove();
     if (inactive->node && changed) {
         while (!inactive->isLoaded()) {

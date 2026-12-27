@@ -1,10 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining
-// Differs from retail in 10 of 500 words, first at +0x638: retail loads the left edge of the first zone after the other
-// three edges, and two addresses in another order. -fno-early-inlining is fitted: without it the stack slots of the two
-// temporary handles in each isCashVisible() are exchanged.
-// Tried: order of the products, copies of the zones, plain arrays, a loop, and optimisation switches; the factors as
-// integers, in the calls or in scaled(); all 24 orders of the four edges, as values and as products; the index of the
-// touched zone in a variable. None of them moves the load.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // Partial layouts; members named unknown_ and most other member names are inferred.
 typedef __SIZE_TYPE__ size_t;
 
@@ -108,12 +102,17 @@ struct TouchZone {
     TouchZone(float left_, float top_, float right_, float bottom_)
         : left(left_), top(top_), right(right_), bottom(bottom_) {}
     TouchZone scaled(float x, float y) const { return TouchZone(left * x, top * y, right * x, bottom * y); }
-    void set(float left_, float top_, float right_, float bottom_)
+    // Reads all four edges of the source before it writes the first: this decides the order of the loads.
+    void setScaled(const TouchZone &zone, float x, float y)
     {
-        left = left_;
-        top = top_;
-        right = right_;
-        bottom = bottom_;
+        const float zoneLeft = zone.left;
+        const float zoneTop = zone.top;
+        const float zoneRight = zone.right;
+        const float zoneBottom = zone.bottom;
+        left = zoneLeft * x;
+        top = zoneTop * y;
+        right = zoneRight * x;
+        bottom = zoneBottom * y;
     }
     float left;
     float top;
@@ -238,7 +237,8 @@ class MenuFlash : public gameswf::RenderFX {
 // Owns the flash movie of a menu.
 class MenuHolder {
 public:
-    gameswf::CharacterHandle find(const char *name) const { return flash->find(name); }
+    // "used" delays the expansion of find(), which gives the two temporary handles of isCashVisible() their stack slots.
+    __attribute__((used)) gameswf::CharacterHandle find(const char *name) const { return flash->find(name); }
     bool isCashVisible() const { return flash && find("menu_cash").isVisible(); }
 
     int unknown_00;
@@ -261,7 +261,8 @@ private:
 
     static int s_currentSequenceId;
     static TouchZone s_cheatActivationZones[2];
-    static const int s_cheatActivationSequence[];
+    // The compiler treats the array as read-only only if its size is known; retail's symbol has 32 bytes.
+    static const int s_cheatActivationSequence[8];
 
     unsigned char unknown_00[24];
     MenuHolder *unknown_18;
@@ -305,7 +306,7 @@ void MenuMgr::Update(int)
         const int height = Application::GetViewportHeight();
         const float scaleX = width / 960.0f;
         const float scaleY = height / 640.0f;
-        s_cheatActivationZones[0] = cheatZones[0].scaled(scaleX, scaleY);
+        s_cheatActivationZones[0].setScaled(cheatZones[0], scaleX, scaleY);
         s_cheatActivationZones[1] = cheatZones[1].scaled(scaleX, scaleY);
         if (touchScreen->isZoneTouched(s_cheatActivationZones[s_cheatActivationSequence[s_currentSequenceId]])) {
             ++s_currentSequenceId;

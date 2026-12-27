@@ -5,6 +5,13 @@
 // (it replaces -fno-early-inlining), the null test of _S_construct in a helper of its own without a hint, and the end of
 // the text computed in each branch of the conditional. Tried without effect: other loops over the list and the scripts,
 // named temporaries, the order of the locals, -O2.
+// Round 10 (three attempts, 33 forms): the first scheduling pass decides it. It issues two instructions per cycle and
+// takes ties in their original order. Here the hoisted address of the temporary name is the second hoisted value and fills
+// the free slot of the cycle in which "finish" is loaded, before the load of the list; it then takes r2, and the reload of the list
+// address gets r1. In retail another hoisted value (a constant without a register of its own later) must stand before
+// the address. Tried: "used" on the iterator constructor, end(), both operator!= and the destructor of the vector; iterators
+// without a constructor and a named end of the list (both copy the loop header, 796 to 820 bytes); the place of
+// "changed" and "index", other loops over the commands, references instead of iterators and pointers.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

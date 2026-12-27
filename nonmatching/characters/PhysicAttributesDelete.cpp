@@ -72,13 +72,16 @@ private:
 };
 
 // Destroys the bodies of a triangle and forgets them.
-// Not matching: 280 = 280 bytes and the same instructions; 21 of 70 words name another register (retail keeps the GOT
-// pointer in r8, the map's offset in sl, the position in r6 and the world in r7).
+// NONMATCHING: 280 = 280 bytes, 9 of 70 words: retail keeps the address of s_world in r7 and the GOT pointer in r8, this
+// swaps them. The allocator serves them by the sum of their block frequencies: with the guard "found" at 78 percent the
+// GOT pointer has 834 and the address 777; the address wins once the guard is above 86 percent. Comparing the node
+// pointers directly gave 78 percent; through operator!= it is 39 percent and three more registers differ.
+// Attempts: 6 (forms of the guard, of the loop, switch, helpers, "used" members, no -fno-early-inlining).
 void PhysicAttributes::DeleteCollisionForTri(TriangleUID triangle)
 {
     const int key = triangle.getValue();
     TriangleBodyMap::iterator position = s_triCollisionMap.find(key);
-    if (position != s_triCollisionMap.end()) {
+    if (position.node != s_triCollisionMap.end().node) {
         BodyList &bodies = position->second;
         for (int i = 0; i < bodies.size(); ++i)
             DestroyBody(s_world, position->second[i], true);

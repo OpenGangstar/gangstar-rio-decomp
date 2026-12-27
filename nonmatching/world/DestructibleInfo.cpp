@@ -4,6 +4,9 @@
 // The slots follow the estimated block frequencies. Without the extra test of the count, the slots are right but
 // r5 and r6 are swapped (25 words). Do-while loops, continue statements and other forms of the search: no match.
 // A continue statement for an empty level gives 10 words, and __attribute__((used)) on the helpers changes nothing.
+// Cause: the pseudo registers of this (r5 in retail) and of the byte offset of the level (r6) have nearly the same
+// reference frequency. The extra test of the count doubles the frequency of the outer blocks, which gives the
+// registers of retail, but it also moves the spill slot of the lock.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

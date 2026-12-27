@@ -1,16 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: CStreamTexture::CStreamTexture, 0x475e8c and 0x476610, retail 1,924 bytes; 1,916 bytes here, the same
-// difference in both. Registers, block order and calls agree. Open, all in the branch without low resolution textures
-// and in the stack slots of the empty allocator objects:
-// 1. Retail computes &lowResTexture before the call of getTextureFromStream() and keeps it in r8 (one move more), and that
-//    extra instruction keeps the two stores of the last arguments apart (here one stmib). So the address is used in
-//    another block than the one it is computed in, or twice.
-// 2. Slots: retail has the allocator of that branch at sp+224 and those of _M_grab() at sp+216 and 220; here at 216, 228
-//    and 232. The variables of the copied string's constructor are laid out before those of the branch.
+// difference in both. Registers, block order, calls and stack slots agree. One place is open, in the branch without low
+// resolution textures: retail computes &lowResTexture before the call of getTextureFromStream() and keeps it in r8 (one
+// move more), and that extra instruction keeps the two stores of the last arguments apart (here one stmib). GCC forwards
+// an address into its only use in the same block, so retail uses it twice or in another block; no such form was found.
 // equals() is a branch hint, the only one: retail treats the branch with low resolution textures as unlikely, and neither
 // form of the plain if does. A switch on the flag in either order gives 1,920 and 1,932 bytes with other registers.
-// Tried for 1 and 2: getters for the skip value and for the texture, a named string, a named texture, a reference to the
-// member, an explicit instance or the used attribute on the copy constructor and destructor of the string, get_allocator().
+// Tried: getters for the skip value and for the texture, a named string, a named texture, references to the member in
+// both branches or before the condition, and helpers for the assignment, for either branch and for loading a texture.
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -93,7 +90,9 @@ public:
         : data(_S_construct(text, text ? text + strlen(text) : text + size_t(-1), allocator))
     {
     }
-    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
+    // Retail has a separate copy of this constructor. "used" keeps one, which decides the stack slots of the allocators.
+    __attribute__((used)) basic_string(const basic_string &other) : data(other.copy(Allocator())) {}
+    T *copy(const Allocator &first) const { return rep()->_M_grab(Allocator(), first); }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
     basic_string &operator=(const basic_string &other);
     const T *c_str() const { return data; }

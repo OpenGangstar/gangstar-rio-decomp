@@ -10,6 +10,8 @@
 // Power A tutorial, and 152..222 for the waits test (230 here; 113 when the loop advances its iterator in the body).
 // Tried: nested ifs and helpers for all three tutorials, eight forms of the finished missions loop, six of the script loop.
 // isWait() with two returns puts waits.push_back() in line; the allDone flag gives the missions loop its shape.
+// Also tried: every if/else of the function inverted once, helpers with a second caller (they are then not expanded with
+// this limit of the inliner), and about 65 single flags. None matches.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

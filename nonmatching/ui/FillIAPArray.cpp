@@ -29,6 +29,17 @@
 //   +0x1a90  same shape, other registers (93% of the instructions agree)
 //   +0x1c20  different (82% of the instructions agree)
 //   +0x1db0  different (72% of the instructions agree)
+// Round 9 (six more attempts on the cold blocks): retail's copies of one character stand among the blocks of frequency
+// 549 to 568, so their share is 28.0% to 29.0% of the entry; here it is 29.8% (61% times 48.8%). Tried without gain:
+// the string parts of the matching ReplaceAll.cpp ("used" on _M_copy, _M_dispose and find(), which gives the copies
+// 23.1% and puts them after the frees of the names), a trivial or derived allocator, _S_copy_chars, std::distance,
+// char_traits::copy, the full test of the position in find(), "used" on ten other string members, and the limits
+// 2200 to 3000. In the two price texts retail keeps the end of the text in r9, the register of the length.
+// Round 10 (three more attempts): "used" or an instance on 24 members of the string, ObjectArrayRef, String and ASValue,
+// extern template for the class, the constructor, the destructor and _S_create, __builtin_expect in the null test of
+// _S_construct (which only shifts the limit to 2375), and nine forms of "position > size()". None changes the 48.8%:
+// it combines the guesses "not equal" (72%) and "block with a call" (29%), and a separate _M_copy adds the early
+// return (37.8%). Retail needs 46% to 47.5% after the same 61%.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

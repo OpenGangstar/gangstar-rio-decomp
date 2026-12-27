@@ -30,6 +30,8 @@ before relying on it: each only says what worked elsewhere.
   template` in the real headers: the body can be expanded, but the file emits no
   copy. An explicit instance without `extern` emits a copy that differs from the
   library's, which refers to `_S_empty_rep` directly.
+- At a tight inlining limit, writing out `size()` and `capacity()` keeps them from
+  staying calls.
 - For vector growth that is expanded in place, keep the unused first half of
   `_M_insert_aux` and use the iterator difference.
 - `extern template` together with an `inline` body expands a member late and
@@ -87,6 +89,13 @@ before relying on it: each only says what worked elsewhere.
 - Declare scene nodes as `intrusive_ptr`, not as raw pointers. Test one through
   `unspecified_bool_type`, clear it with `p = intrusive_ptr<T>()`.
 - Use an external `atomicAdd(&references, 1)`, not `__sync_*`.
+- Spill slots follow the frequency of use: the most used value gets the lowest
+  slot. Ties in the first scheduling pass go to the instruction where operands die.
+- GCSE sorts expressions by a hash that includes the number of the PIC label and
+  the `.LC` name of a string. Registers and stack slots of functions with many
+  globals or strings can therefore depend on the functions that stand before them
+  in retail's file, although their source is complete. `-fdump-rtl-gcse1` shows
+  the buckets.
 - `-fdump-rtl-ira` shows which registers were chosen (this GCC has no
   `-fdump-rtl-greg`), `-fdump-rtl-sched2` the final order.
 - Copying a changed parameter into a local lowers its register priority.
@@ -101,6 +110,11 @@ before relying on it: each only says what worked elsewhere.
 - Vector `==` as `if (X != o.X || ...) return false; return true;` in Character.
 - Setters that return early, a default value that is assigned first, and `||`
   split into separate returns each change the block order.
+- An inline accessor instead of the member itself swaps the operands of a compare.
+- The order of the two branches in `push_back` decides register ties.
+- Commutative operands follow the SSA numbers; moving a loop into a helper swaps
+  them.
+- The part before an early return as a bool helper changes register priorities.
 - Reading the size of the other string first in `compare()` swaps the operands of
   its compare.
 - A static that retail holds in `.rodata` must be declared `const`; its loads then
@@ -111,6 +125,14 @@ before relying on it: each only says what worked elsewhere.
 - A `bool advanced` flag in a loop condition stops the copying of loop headers.
 - Exchanging the branches of an if/else can stop if-conversion and the
   duplication of blocks.
+- A release function with an early return is entered in 29 instead of 39 percent
+  of the cases, which moves its body out of line (seen in dumps only).
+- A helper with one caller is expanded before GCC estimates frequencies; with a
+  second real caller it is expanded later.
+- `if (a || b) { if (a) X else Y }` and `else if` give different probabilities.
+- The order of the cases of a switch controls which tails are merged.
+- Computing the choice between two calls into a bool first changes the block
+  order, and an inline `isType()` keeps GCC from joining tests into a range test.
 - A named bool for a compound condition changes the block order.
 - For `resize()`, an unsigned count that the loop test casts to int fixes a
   swapped compare.
@@ -122,6 +144,8 @@ before relying on it: each only says what worked elsewhere.
 - Temporaries that share one stack slot can come from a small loop over a member
   array that GCC unrolls.
 - The stack slots of retail show which locals share a scope.
+- A constant argument can make GCC clone an inline function, which swaps the
+  stack slots of its temporaries.
 - Same-type locals share a stack slot only if each branch is a real block. An
   inline wrapper reverses stack temporaries. The nesting depth of members and
   helpers decides the stack slots of allocators.
@@ -156,6 +180,16 @@ before relying on it: each only says what worked elsewhere.
   branches and merged late.
 - Blocks with a frequency below 10 multiply with `mul` instead of shifts.
 - GCC hoists about nine constants out of a loop, the first occurrence first.
+- `operator-` that fills a default-constructed result, besides the explicit
+  `operator*`, was needed for `VehicleCamera::goToSide`.
+- Vector temporaries as constructor arguments change the order of evaluation, and
+  `box = f();` after the declaration fixes the order of the loads.
+- A sum that is computed before its `if` sinks below the branch, but keeps its
+  operand order.
+- A box test that takes the position by value gives retail's frame.
+- `* -(a - c) + b` gives `fnmacs`.
+- A written `operator=` of `vector3d` stores X, Y, Z in order; the implicit one
+  stores them in reverse.
 - `operator*` as a copy followed by `*=`, instantiated explicitly, gives retail's
   operand order of `fmuls`.
 - The operand order of `fmacs`: a helper that takes `const float &`, and a

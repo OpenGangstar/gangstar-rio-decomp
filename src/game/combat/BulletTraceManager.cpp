@@ -459,6 +459,9 @@ public:
     enum eImpactSize { ImpactSmall, ImpactLarge };
 
     struct Impact {
+        // Inferred; the end of this inline function decides the block order of onAnimate.
+        boost::intrusive_ptr<ISceneNode> getNode(eImpactSize size) const { return size ? large : small; }
+
         boost::intrusive_ptr<ISceneNode> small;
         boost::intrusive_ptr<ISceneNode> large;
     };
@@ -571,4 +574,34 @@ void BulletTraceManager::render(void *)
     }
     glitch::video::drawStreams(sceneManager->videoDriver, vertexStreams,
         glitch::video::CPrimitiveStream(traceCount * 3, 0, traceCount * 3, 0xff, 6));
+}
+
+// Advances every trace. A trace that has reached its target shows its impact
+// and is replaced by the last active trace.
+void BulletTraceManager::onAnimate(float)
+{
+    for (int i = 0; i < traceCount; ++i) {
+        traces[i].current += traces[i].progress;
+        if (traces[i].current > 1.0f) {
+            if (traces[i].showImpact) {
+                const boost::intrusive_ptr<ISceneNode> impact = impacts[i].getNode(traces[i].size);
+                impact->setVisible(true);
+                impact->setPosition(traces[i].target);
+                glitch::core::quaternion rotation;
+                rotation.rotationFromTo(vector3df(0.0f, -1.0f, 0.0f), traces[i].normal);
+                impact->setRotation(rotation);
+                impact->updateAbsolutePosition(true);
+                glitch::scene::ITimelineController *const controller =
+                    impact->getAnimators().next->value->getTimelineCtrl().get();
+                if (controller) {
+                    controller->setLoop(false);
+                    controller->setTime(controller->startTime);
+                    controller->setCallback(BulletAnimCallback, impact.get());
+                }
+            }
+            --traceCount;
+            traces[i] = traces[traceCount];
+            --i;
+        }
+    }
 }

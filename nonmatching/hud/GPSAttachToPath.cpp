@@ -445,6 +445,8 @@ private:
 // Proved: hasPath() and getLastIndex() (both names inferred) and the explicit instances of getLength and /= are
 // needed for the block order and the late divisions. Tried on the insert: 29 combinations of named room, end(),
 // a finish accessor, std::distance, reference parameters and a dispatch helper.
+// Tried in round 11 (attempt 6): 22 combinations of "used" on the vector helpers and a copy loop with the test inside.
+// "used" on insert() moves the destination of the first copy from r2 to r0; none reaches retail.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

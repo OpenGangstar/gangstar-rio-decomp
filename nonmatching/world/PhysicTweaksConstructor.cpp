@@ -1,30 +1,31 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
 // The constructor of PhysicTweaks. The other members are in src/game/world/PhysicTweaks.cpp.
 //
-// 0x3a468c: 3880 bytes, retail 3884. Every registration, string and stack slot of the temporaries
-// equals retail. In the loop over the heightmap layers retail keeps the address of the empty
-// string twice (the missing "mov fp, r6"), takes the address of the Mapping temporary in the entry
-// block instead of just before the loop, and compares the disposed key as "cmp fp, r2" where GCC
-// gives "cmp r2, fp". The numbers of the other registers and spill slots follow from that.
+// 0x3a468c: 3884 bytes as in retail, 6 of 971 words differ, all in the last compare of the find that is expanded in line.
+// There retail holds the size of the key in r4 and that of the node in r6, and GCC here takes r6 and r4.
 //
-// Without -fno-early-inlining the size is 3884 as in retail and "mov fp, r6" and "cmp fp, r2" appear, but the
-// address of the map's header is spilled, the disposed key's address is computed again after the last compare,
-// and more registers differ. The separate _S_value and _S_key functions that settled the stack slots of
-// WorldTweak::SwitchSelector do not help here, with or without that flag.
-// Round 7: a local "const Mapping mapping(type, variable)" that is then assigned, without -fno-early-inlining, gives 3888
-// bytes. The spilled map header, the operands of "cmp fp, r4" and two pairs of exchanged slots remain.
-//
-// Sections by retail offset (literal offsets not compared):
-//   0x000-0x190  entry, first registrations        different (order of two instructions, registers)
-//   0x190-0x320  registrations, layer names        different (the missing "mov fp, r6")
-//   0x320-0x4b0  find, push_back                   same shape, other registers
-//   0x4b0-0x640  Mapping, releases, second group   same shape, one register differs
+// Sections by retail offset:
+//   0x000-0x190  entry, first registrations        exact
+//   0x190-0x320  registrations, layer names        exact
+//   0x320-0x4b0  find, push_back                   same shape, two registers exchanged (6 words)
+//   0x4b0-0x640  Mapping, releases, second group   exact
 //   0x640-0xaf0  Airplane, Car, Moto (3 sections)  exact
-//   0xaf0-0xcf4  Moto, return, out-of-line find    same shape, other registers
-#ifndef GANGSTAR_RIO_WORLD_TWEAK_REGISTRATION_H
-#define GANGSTAR_RIO_WORLD_TWEAK_REGISTRATION_H
-
+//   0xaf0-0xf2c  Moto, return, releases, literals  exact
+//
+// Round 8, two attempts (before: 3880 bytes with -fno-early-inlining):
+// 1. The library templates of WorldTweakSwitchSelector.cpp, compare() in the library's order and no fitted flag: 13 words.
+// 2. A constructor of Mapping and a registerInline for the type of the variable, in place of a type argument: 6 words.
+//    With the constant argument, ipa-cp makes a clone of registerInline, and that extra copy reversed the stack slots of
+//    the two temporary keys.
+// What is left: both sizes have equal costs and conflicts in IRA, so the lower allocno number is coloured first and takes
+// r4. IRA numbers in reverse order of the instructions and meets "key - node" first, which gives the node the lower
+// number. In retail the key has it. WorldTweak::SwitchSelector has the same difference four times.
+//
+// Round 9, one attempt: this is not the effect of GCSE's hash buckets that BulletTraceManager's constructors show. Neither size
+// is an expression that GCSE shares, so no label number reaches them. Checked with the constructor and Create of Update2Debugs and
+// PhysicTweaks::Create in front, in one file (all three match there): the 6 words stay, and the two temporary keys exchange their
+// stack slots as well (13 words). In retail SpawnZoneTweaker's constructors have the key in the lower register, too.
 #include <stddef.h>
 
 extern "C" {
@@ -35,6 +36,8 @@ int sprintf(char *buffer, const char *format, ...);
 
 namespace __gnu_cxx {
 int __exchange_and_add(volatile int *value, int amount);
+
+inline int __exchange_and_add_dispatch(int *value, int amount) { return __exchange_and_add(value, amount); }
 }
 
 namespace std {
@@ -51,7 +54,12 @@ public:
     ~allocator() throw() {}
 };
 
-template <class T> inline const T &min(const T &left, const T &right) { return right < left ? right : left; }
+template <class T> inline const T &min(const T &left, const T &right)
+{
+    if (right < left)
+        return right;
+    return left;
+}
 
 template <class T> struct char_traits {
     static size_t length(const T *text) { return strlen(text); }
@@ -64,10 +72,14 @@ template <class Char, class Traits, class Alloc> class basic_string {
         void _M_dispose(const Alloc &allocator)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
-                if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
+                if (__gnu_cxx::__exchange_and_add_dispatch(&references, -1) <= 0)
                     _M_destroy(allocator);
         }
-        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+        static _Rep &_S_empty_rep()
+        {
+            void *const storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
         Char *_M_refdata() { return reinterpret_cast<Char *>(this + 1); }
 
         size_t length;
@@ -85,29 +97,41 @@ public:
     basic_string() : _M_dataplus(_Rep::_S_empty_rep()._M_refdata(), Alloc()) {}
     basic_string(const Char *text, const Alloc &allocator = Alloc());
     basic_string(const basic_string &other);
-    ~basic_string() { _M_rep()->_M_dispose(get_allocator()); }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
     basic_string &operator=(const Char *text) { return assign(text); }
     basic_string &operator=(const basic_string &other) { return assign(other); }
     basic_string &assign(const basic_string &other);
     basic_string &assign(const Char *text) { return assign(text, Traits::length(text)); }
     basic_string &assign(const Char *text, size_t count);
     size_t size() const { return _M_rep()->length; }
+    const Char *data() const { return _M_data(); }
     // Compares the common part first, then the lengths.
     int compare(const basic_string &other) const
     {
-        const size_t ownSize = size();
-        const size_t otherSize = other.size();
+        size_t ownSize = this->size();
+        size_t otherSize = other.size();
         const size_t length = min(ownSize, otherSize);
-        int result = Traits::compare(_M_dataplus._M_p, other._M_dataplus._M_p, length);
+        int result = Traits::compare(_M_data(), other.data(), length);
         if (!result)
-            result = ownSize - otherSize;
+            result = _S_compare(ownSize, otherSize);
         return result;
+    }
+    static int _S_compare(size_t left, size_t right)
+    {
+        const ptrdiff_t difference = ptrdiff_t(left - right);
+        if (difference > 0x7fffffff)
+            return 0x7fffffff;
+        else if (difference < -0x7fffffff - 1)
+            return -0x7fffffff - 1;
+        else
+            return int(difference);
     }
     const Char *c_str() const { return _M_dataplus._M_p; }
     Alloc get_allocator() const { return _M_dataplus; }
 
 private:
-    _Rep *_M_rep() const { return reinterpret_cast<_Rep *>(_M_dataplus._M_p) - 1; }
+    Char *_M_data() const { return _M_dataplus._M_p; }
+    _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
 
     _Alloc_hider _M_dataplus;
 };
@@ -122,6 +146,11 @@ inline bool operator<(const basic_string<Char, Traits, Alloc> &left, const basic
 template <class T, class Alloc = allocator<T> > class vector {
 public:
     void push_back(const T &value);
+    size_t size() const { return last - first; }
+    T *begin() const { return first; }
+    T *end() const { return last; }
+    bool empty() const { return first == last; }
+    T &operator[](size_t index) { return first[index]; }
 
 private:
     T *first;
@@ -155,6 +184,8 @@ template <class Value> struct _Rb_tree_iterator {
     bool operator==(const _Rb_tree_iterator &other) const { return _M_node == other._M_node; }
     bool operator!=(const _Rb_tree_iterator &other) const { return _M_node != other._M_node; }
 
+    Value *operator->() const { return &static_cast<_Rb_tree_node<Value> *>(_M_node)->value; }
+
     _Rb_tree_node_base *_M_node;
 };
 
@@ -178,10 +209,12 @@ public:
     }
 
 private:
-    static const Key &_S_key(const _Rb_tree_node_base *node)
-    {
-        return KeyOfValue()(static_cast<const _Rb_tree_node<Value> *>(node)->value);
-    }
+    typedef const _Rb_tree_node<Value> *_Const_Link_type;
+    typedef const _Rb_tree_node_base *_Const_Base_ptr;
+    static const Value &_S_value(_Const_Link_type node) { return node->value; }
+    static const Key &_S_key(_Const_Link_type node) { return KeyOfValue()(_S_value(node)); }
+    static const Value &_S_value(_Const_Base_ptr node) { return static_cast<_Const_Link_type>(node)->value; }
+    static const Key &_S_key(_Const_Base_ptr node) { return KeyOfValue()(_S_value(node)); }
     static _Link_type _S_left(_Rb_tree_node_base *node) { return static_cast<_Link_type>(node->left); }
     static _Link_type _S_right(_Rb_tree_node_base *node) { return static_cast<_Link_type>(node->right); }
     _Link_type _M_begin() { return static_cast<_Link_type>(_M_impl._M_header.parent); }
@@ -242,7 +275,7 @@ protected:
 
     // What the menu knows about one registered variable.
     struct Mapping {
-        Mapping(Type type, void *variable) : type(type), variable(variable) {}
+        Mapping(bool *variable) : type(TYPE_BOOL), variable(variable) {}
 
         Type type;
         void *variable;
@@ -262,13 +295,22 @@ protected:
 
     __attribute__((used)) void RegisterVariableName(const char *name)
     {
-        if (variables.end() == variables.find(name))
+        if (variables.find(name) == variables.end())
             currentGroup->names.push_back(name);
     }
-    void registerInline(const char *name, Type type, void *variable)
+    void registerInline(const char *name, bool *variable)
     {
         RegisterVariableName(name);
-        variables[name] = Mapping(type, variable);
+        variables[name] = Mapping(variable);
+    }
+
+    __attribute__((used)) void SetRangeDesc(const char *name, const char *range, const char *description)
+    {
+        std::map<std::string, Mapping>::iterator position = variables.find(name);
+        if (position != variables.end()) {
+            position->second.range = range;
+            position->second.description = description;
+        }
     }
 
     std::map<std::string, Mapping> variables;
@@ -304,8 +346,6 @@ protected:
 };
 }
 }
-
-#endif
 
 static const int HEIGHTMAP_LAYERS = 9;
 
@@ -404,7 +444,7 @@ PhysicTweaks::PhysicTweaks(glitch::IDevice *device) : CTweakable(device)
     for (int i = 0; i < HEIGHTMAP_LAYERS; ++i) {
         char name[256];
         sprintf(name, "show %s", layers[i]);
-        registerInline(name, TYPE_BOOL, &gDebugHeightmap[i]);
+        registerInline(name, &gDebugHeightmap[i]);
     }
     registerVariable("gDebugAllHeightmap", gDebugAllHeightmap);
     popGroup();

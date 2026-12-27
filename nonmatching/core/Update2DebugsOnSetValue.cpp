@@ -3,6 +3,10 @@
 // object: retail has r6 and r5, but here they are r5 and r6 (19 words, with the pair that takes the free register).
 // The named result of the driver test gives the block order of retail. Tried for the registers: the work in an inline
 // member with a result, a named result of the last test, an early return, and no early inlining.
+// Round 8, no new attempt; what the compiler decides, from -fdump-rtl-ira: "this" (pseudo 142) and the object (137)
+// conflict with each other and have the same free registers, and IRA colours "this" directly before the object, so that it
+// takes r5. In retail the object is coloured first. The rest follows: in retail r6 is free again after the last read of
+// "this", so the 64-bit value of the type test takes r6 and r7; here the object still holds r6 and the value goes to r8.
 #include <stddef.h>
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int category);

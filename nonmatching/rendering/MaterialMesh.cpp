@@ -8,6 +8,9 @@
 // index vector, and single and paired optimisation switches.
 // Eight forms of operator= for the index vector with four sets of flags keep the order of the two blocks: GCC gives
 // both a frequency of 158, so an estimate that favours the copy without growth is missing.
+// Round 9: four forms. The function with its own specialisation of operator= for the index vector is unchanged. A
+// __builtin_expect on size() >= length does put the copy without growth first, but moves the growing copy out of line
+// and gives 1020 bytes and 71 differing instructions, so the estimate that is missing must be a weak one.
 // Partial layouts; member names are inferred.
 #define GAME_VECTOR_COPY
 #include "../../src/game/core/LibraryContainers.h"

@@ -4,6 +4,10 @@
 // GCC gives the slots in order of use frequency: 600 for result and 574 for missions here (-fdump-rtl-ira-details), so
 // retail's estimate for missions is higher, or the one for result lower. 90 forms of the test of a spot, of the first two
 // conditions, of hasIcon() and of the loop keep result at 600 and lower missions, or change the code.
+// Round 9 (three attempts): result = 254 for its definition + 164 for the two pushes before the loop + 182 for the one in
+// the loop; missions = 90 before the loop + 484 in it. GCC gives the branch of the side mission 50%, because both
+// branches start with a call. An estimate of 39% or 29% there would give retail's order. Returns at the end of the
+// branches and "continue" in the loop change no estimate; nested tests instead of && change the block order (113 words).
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

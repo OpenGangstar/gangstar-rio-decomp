@@ -15,6 +15,9 @@ static inline bool isSame(const LevelObject *left, const LevelObject *right)
 // Difference: 22 of 119 words differ, first at +0xc4.
 // Only the fallDown block differs in position; retail puts it at the end.
 // Tried: helpers for both conditions and nested forms.
+// Reason (bbro dump): the edge to the fallDown block has 1160, the one to setTurnTowardPoint 647, and the
+// larger comes first. With "== 2 ||" (28 percent) the order is right, but then GCC puts the fallDown block
+// in line. Attempts in round 8: 4 (exchanged branches, named flags in both senses).
 void Character::meleeFlinch(Character *source)
 {
     if (!isInAVehicle() && !isFallenDown) {
@@ -121,30 +124,11 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: 5 of 115 words differ, first at +0xfc: in five multiplications
-// direction.Z is the second factor in retail and the first here. The order in
-// the source does not change it. Tried: five forms of the point, five of the
-// direction, five of the normalization, -fno-tree-ter, -fno-early-inlining.
-float Character::updateCatchUp(float amount)
-{
-    Vector3 next;
-    if (!path || !path->getWaypoint(waypoint, next))
-        return -1.0f;
-    const Vector3 position = GetPosition();
-    Vector3 direction(next.X - position.X, next.Y - position.Y, next.Z - position.Z);
-    const Vector3 target = catchUpTarget->GetPosition();
-    const Vector3 offset(target.X - position.X, target.Y - position.Y, target.Z - position.Z);
-    normalizeVector(direction);
-    const float along = offset.dotProduct(direction);
-    const Vector3 point = position + direction * along + direction * float(unknown_6a4);
-    const float distance = difference(position, point).dotProduct(direction) / float(unknown_6a0);
-    const float factor = -glitch::core::clamp(distance, -1.0f, 1.0f);
-    return amount + factor * catchUpFactor * amount;
-}
-
 // Difference: size 580, retail 584. Retail places the comparison with metatype 408 and the call
 // of triggerShieldParticles out of line; here they follow the call of isJetpack at +0x7c.
 // Tried: helpers with a reference, nested tests, a named flag and -fno-early-inlining.
+// Attempts in round 8: 6, so the limit is reached: "used" helpers for the condition, for the whole test
+// and with early returns, isShieldVehicle, a helper on the character and nested tests.
 void Character::endExitVehicle()
 {
     if (!vehicle)
@@ -230,40 +214,16 @@ void Character::setDestination(const Vector3 &position, int radius, bool findPat
     hasDestination(true);
 }
 
-// Difference: size 632, retail 624.
-void Character::debugFollowPath()
+// Difference: 5 of 159 words, first at +0x138. Retail has one block that sets the
+// factor to 0 for a harmless object or a vehicle; here it is copied and becomes a conditional load.
+// The late helper for isCop moves the block of the current player out of line, as in retail.
+// Attempts in round 8: 6, so the limit is reached.
+// The marked type of the character is a police officer's; name inferred.
+__attribute__((used)) inline bool isPolice(const Character *character)
 {
-    if (!path)
-        return;
-    Vector3 position;
-    Vector3 last;
-    Vector3 next;
-    for (int i = 0; i < path->getWaypointCount(); ++i) {
-        const glitch::video::SColor color = i == waypoint ? glitch::video::SColor(255, 0, 0, 255) : glitch::video::SColor(255, 255, 255, 255);
-        path->getWaypoint(i, position);
-        position.Z += 200.0f;
-        GS3DStuff::drawCircle(position, 100.0f, 360, color);
-        if (i == 0) {
-            GS3DStuff::drawCircle(position, 10.0f, 360, color);
-            if (!reversePath) {
-                if (path->getWaypointCount() < 2)
-                    break;
-                path->getWaypoint(1, next);
-                next.Z += 200.0f;
-                GS3DStuff::drawLine(position, next, 0.0f, color);
-            }
-        }
-    }
-    if (loopPath && !unknown_91d) {
-        path->getWaypoint(0, last);
-        path->getWaypoint(path->getWaypointCount() - 1, next);
-        GS3DStuff::drawLine(last, next, 200.0f, glitch::video::SColor(255, 255, 255, 255));
-    }
+    return GameObjectManager::isCop(character->metatype);
 }
 
-// Difference: size 640, retail 636.
-// In a file of its own the size is equal: 74 of 159 words differ, first at +0x4c. Retail places
-// the block of the current player out of line and loads 1.5 without a second register.
 float Character::getThreatFactor(LevelObject *object)
 {
     float factor = 1.0f;
@@ -277,7 +237,7 @@ float Character::getThreatFactor(LevelObject *object)
             factor *= 0.5f;
         if (character->isCurrentPlayer()) {
             factor += factor;
-            if (GameObjectManager::isCop(metatype))
+            if (isPolice(this))
                 factor += factor;
         }
         if (this == character->target)
@@ -286,7 +246,10 @@ float Character::getThreatFactor(LevelObject *object)
             factor *= 0.099999994f;
         if (character->isKnockedOut())
             factor *= 0.0f;
-        factor *= character->faction == 1 ? 0.0f : 1.5f;
+        if (character->faction == 1)
+            factor *= 0.0f;
+        else
+            factor *= 1.5f;
         factor -= FactionsManager::getInstance()->getReputationLevel(faction, character->faction);
     } else if ((object->info->flags & 8) || object->isVehicle()) {
         factor = 0.0f;
@@ -370,31 +333,40 @@ void Character::notifyDespawned(LevelObject *object)
     }
 }
 
-// Difference: 82 of 98 words differ, first at +0x20.
+// Difference: 2 of 98 words, first at +0x160. Retail ends the test of the stamina with a branch to the
+// common code and a separate return; here the return is conditional and the branch follows.
+// Attempts in round 8: 6 forms in 8 compiled variants, so the limit is reached. The local copy of s_player gives retail's early load, the negated comparison
+// its condition and the named bool the position of the stamina test.
 void Character::SprintManagement::Update(bool &sprinting, Character *owner)
 {
-    if (!sprinting) {
-        const bool recovering = exhausted || stamina < 1.0f;
-        if (!recovering)
+    // The switch is a hint: with "if", GCC guesses that the branch with the call is
+    // rare and moves it out of line, which retail does not.
+    switch (sprinting) {
+    case false:
+        break;
+    default: {
+        const float used = (float(currentTime()) - float(startTime)) / float(duration);
+        const Character *player = Player::s_player;
+        if (!(stamina - used <= 0.0f))
             return;
+        if (owner == player && static_cast<Player *>(owner)->unknown_b40 > 0)
+            return;
+        exhausted = true;
+        stamina = 0.0f;
+        sprinting = false;
+        if (!stopTime)
+            stopTime = Application::getTime();
+        return;
+    }
+    }
+    const bool recovering = exhausted || stamina < 1.0f;
+    if (recovering) {
         const float restored = (float(currentTime()) - float(stopTime)) / float((unsigned int)unknown_0c) + stamina;
         if (restored >= 1.0f) {
             stamina = 1.0f;
             if (exhausted)
                 exhausted = false;
         }
-    } else {
-        const float used = (float(currentTime()) - float(startTime)) / float(duration);
-        const float left = stamina - used;
-        if (left > 0.0f)
-            return;
-        if (owner == Player::s_player && static_cast<Player *>(owner)->unknown_b40 > 0)
-            return;
-            exhausted = true;
-            stamina = 0.0f;
-            sprinting = false;
-            if (!stopTime)
-                stopTime = Application::getTime();
     }
 }
 
@@ -428,6 +400,8 @@ void Character::closeVehicleDoor(Vehicle *car)
 // Two blocks out of line are exchanged: retail has the block of STATE_DRIVING first, then
 // the one that uses the door. Tried: four forms of the door, of the teleport and of the state
 // test, and about 50 flags.
+// Attempts in round 8: 3 ("used" getInstance and two late helpers for the door's seat), no change. The block
+// of the seat has the frequency 3102 and that of STATE_DRIVING 2800; retail needs the reverse order.
 void Character::moveOutOfVehicle()
 {
     initializeExitVehicle(true);
@@ -521,6 +495,11 @@ void Character::startEjectVehicle(Vehicle *car)
 // animation 149 differs in position; retail puts it at the end. Tried: a switch,
 // joined conditions and helpers that return the animation.
 // With -fno-early-inlining: 27 of 80 words differ, first at +0x4c.
+// Attempts in round 8: 6, so the limit is reached. A helper for the inner tests that is expanded late
+// ("used") gives their place out of line, and "used" on AnimationManager::getInstance the early return
+// at the top, each as in retail. Together they fail: the call of the helper then has a frequency of 0.08
+// and the inline dump says "call is unlikely and code size would grow". Not tried: the helper as a
+// static function without "inline", which GCC expands as a function that is called once.
 void Character::updateSubAnimation()
 {
     if (AnimationManager::isFullAnimation(mainAnimation.clip.id))
@@ -546,27 +525,30 @@ void Character::updateSubAnimation()
     setAnimation(action, 1.0f, 125, onAnimationEnd, false);
 }
 
-// Difference: size 580, retail 540.
+// Difference: size equal (540), 75 of 135 words, first at +0xc. In retail the frame has 8 bytes less,
+// the numbers of the segment and of the layer have their registers exchanged (r6, r5), and the return
+// follows the last store. The helper for the two state tests and the static GetRandomDestination that
+// returns a vector give the size. Attempts in round 8: 6, so the limit is reached.
+// Name inferred.
+static inline bool isDriver(const Character *character)
+{
+    return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);
+}
+
 void Character::setRandomDestination()
 {
     const TriangleUID &current = physicAttributes->ground->triangle;
-    if (current.value != -1) {
-        const HeightmapSegment &segment = gPhysicMgr.segments[current.segment];
-        if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING)) {
-            if (!segment.layers[current.layer].hasIntersections) {
-                physicAttributes->GetRandomDestination(0, destinationTriangle);
-                return;
-            }
-        } else if (segment.materials[1] == 254) {
-            physicAttributes->GetRandomDestination(hasState(STATE_IN_VEHICLE) ? !hasState(STATE_DRIVING) : 1, destinationTriangle);
-            return;
-        }
-        const int layer = segment.materials[hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING) ? 0 : 1];
+    if (current.value != -1
+        && (isDriver(this)
+                ? gPhysicMgr.segments[current.segment].layers[current.layer].hasIntersections
+                : gPhysicMgr.segments[current.segment].materials[1] != 254)) {
+        const int segment = current.segment;
+        const int layer = gPhysicMgr.segments[segment].materials[isDriver(this) ? 0 : 1];
         const int triangle = lrand48() % gPhysicMgr.segments[current.segment].layers[layer].getTriangleCount();
-        destinationTriangle = TriangleUID(current.segment, layer, triangle);
+        destinationTriangle = TriangleUID(segment, layer, triangle);
         return;
     }
-    physicAttributes->GetRandomDestination(hasState(STATE_IN_VEHICLE) ? !hasState(STATE_DRIVING) : 1, destinationTriangle);
+    PhysicAttributes::GetRandomDestination(isDriver(this) ? 0 : 1, destinationTriangle);
 }
 
 // Difference: size 976, retail 980.
@@ -672,39 +654,39 @@ Weapon *weapon = character->getWeapon(); if (weapon && weapon->metatype == 80) {
     return result;
 }
 
-// Difference: 37 of 86 words differ, first at +0x44.
-// With SINGLETONS_OUT_OF_LINE defined the size is equal and only the grenade
-// block differs in position. Tried: five helpers for the grenade test.
+// Difference: 16 of 86 words with SINGLETONS_OUT_OF_LINE, first at +0x44. Retail puts the block of the
+// invisible character directly before the shared playReloadSound; here it follows it. The
+// __builtin_expect is a hint that makes that block too rare: a frequency between 490 and 990 is needed.
+// Without the hint 51 words differ. Attempts in round 8: 5.
 void Character::reloadWeaponImmediately()
 {
     if (!getWeapon()->hasAmmo(weaponInfos))
         return;
-    if (IsVisible()) {
-        if (isCurrentMainAnimation(144))
-            return;
-        bool holdsGrenade = false;
-        if (getWeapon())
-            holdsGrenade = getWeapon()->isGrenade();
-        if (holdsGrenade) {
-            getWeapon()->reload(weaponInfos);
-            getWeapon()->reloadProjectile(weaponInfos);
-            setAimingTimer();
-            return;
+    if (__builtin_expect(IsVisible(), true)) {
+        if (!isCurrentMainAnimation(144)) {
+            if (getWeapon() && getWeapon()->isGrenade()) {
+                getWeapon()->reload(weaponInfos);
+                getWeapon()->reloadProjectile(weaponInfos);
+                setAimingTimer();
+            } else if (AnimationManager::getInstance()->getAnimation(animations, 144) > 0) {
+                unknown_555 = true;
+                setAnimation(144, 1.0f, 0, onAnimationEnd, false);
+                getWeapon()->playReloadSound(this);
+            }
         }
-        if (AnimationManager::getInstance()->getAnimation(animations, 144) <= 0)
-            return;
-        unknown_555 = true;
-        setAnimation(144, 1.0f, 0, onAnimationEnd, false);
     } else {
         getWeapon()->reload(weaponInfos);
+        getWeapon()->playReloadSound(this);
     }
-    getWeapon()->playReloadSound(this);
 }
 
 // Difference: 37 of 92 words differ, first at +0x50, block order only.
 // The order of the three calls here gives the retail stack slots of the positions.
 // Retail puts the door block last; here it comes before the block for other objects.
 // The hint keeps the test of the scene node in line, as in retail.
+// Reason (bbro dump): the door block starts a trace in round 3 with frequency 795; retail's must be
+// below 500 to come after the driving block. Round 8, 5 attempts without a match: early returns
+// (two forms), nested tests, no hint, a helper for the driving test.
 void Character::setDestinationFromAIDestination()
 {
     LevelObject *object = aiDestination;
@@ -781,31 +763,29 @@ unknown_520 = true;
     }
 }
 
-// Difference: 17 of 89 words differ, first at +0x8, registers only: retail keeps this in r6 and
-// the offset of the last loop in r4, here they are exchanged.
-unsigned char Character::onSetLod(unsigned char newLod)
+// Difference: 72 of 119 words, first at +0x50. Retail places the change of the turn side out of line, and
+// the second comparison of aimYaw after its first half. The __builtin_expect is a hint. A static function
+// without "inline" is expanded, but with "used" the call stays (252 bytes). Also tried: the hint on the first
+// comparison only (92 words), no hint (468 bytes) and an early return. Attempts in round 8: 6.
+// Turns the character in place toward the other side; name inferred.
+static void changeTurnSide(Character *character)
 {
-    for (int i = 0; i < 6; ++i) {
-        if (skinMeshes[i].node.get())
-            skinMeshes[i].node->setVisible(false);
+    character->unknown_550 = true;
+    character->animationPlayerBlend = 1;
+    character->rotatesClockwise = !character->rotatesClockwise;
+    if (character->rotatesClockwise) {
+        if (character->hasState(0x200000ULL))
+            { character->stateFlags &= ~0x200000ULL; character->stateFlags |= 0x80000ULL; }
+        else
+            { character->stateFlags &= ~0x400000ULL; character->stateFlags |= 0x100000ULL; }
+    } else {
+        if (character->hasState(0x80000ULL))
+            { character->stateFlags &= ~0x80000ULL; character->stateFlags |= 0x200000ULL; }
+        else
+            { character->stateFlags &= ~0x100000ULL; character->stateFlags |= 0x400000ULL; }
     }
-    int shown = newLod;
-    glitch::scene::ISceneNode *node;
-    do {
-        node = skinMeshes[shown].node.get();
-    } while (!node && --shown >= 0);
-    node->setVisible(true);
-    const int count = newLod + 1;
-    int i = 0;
-    do {
-        // The hint moves the step of the loop out of line, as in retail.
-        if (__builtin_expect(skinMeshes[newLod - i].node.get() != 0, true))
-            return newLod - i;
-    } while (++i != count);
-    return 255;
 }
 
-// Difference: 80 of 119 words differ, first at +0x50.
 void Character::updateAim()
 {
     if (isCovered() || isCurrentMainAnimation(163)) {
@@ -818,20 +798,7 @@ void Character::updateAim()
     if (__builtin_expect(aimYaw < -1.57079637f || aimYaw > 1.57079637f, true)) {
         unknown_9b6 = true;
         if ((stateFlags & STATE_IDLE) != 0) {
-            unknown_550 = true;
-            animationPlayerBlend = 1;
-            rotatesClockwise = !rotatesClockwise;
-            if (rotatesClockwise) {
-                if (hasState(0x200000ULL))
-                    { stateFlags &= ~0x200000ULL; stateFlags |= 0x80000ULL; }
-                else
-                    { stateFlags &= ~0x400000ULL; stateFlags |= 0x100000ULL; }
-            } else {
-                if (hasState(0x80000ULL))
-                    { stateFlags &= ~0x80000ULL; stateFlags |= 0x200000ULL; }
-                else
-                    { stateFlags &= ~0x100000ULL; stateFlags |= 0x400000ULL; }
-            }
+            changeTurnSide(this);
         }
         if (!hasTurnTowardPoint)
             rotate(3.1415927f, !isInTurret());
@@ -842,7 +809,12 @@ void Character::updateAim()
 }
 
 
-// Difference: 30 words without relocations differ, first at +0x10; .LC0: contents differ from retail at 0xd36a20.
+// Difference: 30 words here, 16 of 117 in a file of its own (first at +0x60): only the cold block that
+// selects animation 5 differs in position. Retail puts it before the creation of the animation manager.
+// Reason (bbro dump): both start a trace in round 4, by the frequency of the edge that leads to them:
+// 344 for the manager, 166 for the animation. Attempts in round 8: 6 ("used" on getInstance, a helper
+// for the first, the last or both state tests, the last two branches exchanged, one return at the end).
+// The helper for STATE_IDLE leaves 11 words, because it moves the block of animation 3 as well.
 int Character::getAimAnimation() const
 {
     if (isInAVehicle()) {
@@ -1016,6 +988,9 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
     }
 }
 
+// Compiler dumps (sched2): both instructions have priority 64 and two dependents, so their order in
+// the RTL decides, and the colour is a temporary that is computed before the arguments are placed.
+// Retail must have formed the address first; no source form for that is known yet.
 // Difference: 2 of 344 words. Retail forms the address of the cover segment one
 // instruction before the colour for drawSegment; here they are exchanged. Tried:
 // named and shared colours, a copy of the segment, inline helpers and references.
@@ -1606,6 +1581,9 @@ void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
 // STATE_EXITING_VEHICLE). The helper with two return statements is needed; the
 // test written in the function gives four bytes more. Tried: nine forms of the
 // helper, five flags and the preamble of every other Character file.
+// Reason (bbro dump): the cold blocks are placed by the frequency of the edges that lead to them.
+// The reload has 750 (15 percent of 5000), the test of STATE_EXITING_VEHICLE 900; retail needs the
+// latter below 750. Round 8, no match: "used" on the helper, helpers nested once and twice.
 // Name inferred.
 inline bool isBusyWithVehicle(const Character *character)
 {
@@ -1631,7 +1609,8 @@ void Character::Stop()
 
 // Difference (goToIdle): size equal; GCC threads the test of STATE_ENTERING_VEHICLE
 // in retail and the test of STATE_THROWN_OUT here. Tried: ten forms of the helpers
-// and -fno-early-inlining, -fno-tree-vrp and -fno-tree-dominator-opts.
+// and -fno-early-inlining, -fno-tree-vrp and -fno-tree-dominator-opts. Round 8, no match: "used"
+// on each helper, helpers nested once and twice.
 // Names inferred.
 inline bool hasStateOf(const Character *character, unsigned long long state)
 {

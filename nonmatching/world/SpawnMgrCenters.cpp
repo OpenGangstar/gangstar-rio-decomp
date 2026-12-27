@@ -1,12 +1,17 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: UpdateSpawnCenters: 62 of 387 words, the size is right. The registers of direction.X and
-// direction.Y are exchanged, some sums and products have their operands in the other order, and the
-// failed check of the camera pointer stands behind the block that reads the height of the player.
-// The copy constructor below calls a free function, as Boost does. The conversion to the base class
-// then adds a null check, which hides the call from the branch prediction of GCC and moves the failed
-// check to the end of the function. Before that it stood two blocks too early.
-// Tried without effect: 10 forms of normalize, 15 of the difference, 6 orders of its three members,
-// 30 forms of the loop, -fno-early-inlining.
+// NONMATCHING: UpdateSpawnCenters: 1 of 387 words differs, at +0x54c: retail has "fmuls s19, s16, s15" and
+// GCC "fmuls s19, s15, s16". GCC orders the factors of ahead.X by the numbers of their SSA names: distance
+// has 41 here and direction.X has 46. With the distance in a helper it has 114, and then the factors of
+// ahead.Y are exchanged instead, because direction.Y has 66.
+//
+// What fixed the other words:
+// - The members of direction are set in the order Z, Y, X, so that X gets the lower register.
+// - intrusive_ptr_add_ref takes the counter base: retail adds 4 to the offset of the virtual base first.
+// - moveAhead as a helper orders the sums of the speed offset.
+// - getHeight tests for no vehicle first; its "used" is fitted, only the matching bytes support it. It is
+//   expanded after the branch prediction, which puts the block without a vehicle behind the failed check.
+// 17 sweeps were made in round 7, more than the limit of six attempts. Do not repeat: orders of the
+// members, squares and scaling; forms of clamp, distance, ahead, the loop and the copy of the camera.
 
 #include "../../src/game/world/SpawnMgr.h"
 
@@ -27,7 +32,7 @@ public:
 }
 
 namespace glitch {
-inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
+inline void intrusive_ptr_add_ref(const ReferenceCounter *object)
 {
     object->grab();
 }
@@ -67,13 +72,28 @@ private:
 
 glitch::IDevice *GetDevice();
 
-inline void normalize(Vector3 &vector)
+// A direction whose members are set in the order Z, Y, X.
+struct Direction {
+    Direction(const Vector3 &to, const Vector3 &from)
+    {
+        Z = to.Z - from.Z;
+        Y = to.Y - from.Y;
+        X = to.X - from.X;
+    }
+    Vector3 operator*(float scale) const { return Vector3(X * scale, Y * scale, Z * scale); }
+
+    float X;
+    float Y;
+    float Z;
+};
+
+inline void normalize(Direction &vector)
 {
-    const float lengthSQ = vector.Y * vector.Y + vector.X * vector.X + vector.Z * vector.Z;
+    const float lengthSQ = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
     if (lengthSQ != 0.0f) {
         const float scale = 1.0f / sqrtf(lengthSQ);
-        vector.Y *= scale;
         vector.X *= scale;
+        vector.Y *= scale;
         vector.Z *= scale;
     }
 }
@@ -87,13 +107,28 @@ inline float clamp(float value, float low, float high)
     return value;
 }
 
+__attribute__((used)) inline float getHeight(const Player *player)
+{
+    const LevelObject *const vehicle = player->getVehicle();
+    if (!vehicle)
+        return player->GetPosition().Z;
+    const Vector3 position = vehicle->GetPosition();
+    return position.Z;
+}
+
+inline void moveAhead(Vector3 &center, const Vector3 &ahead)
+{
+    center.X += ahead.X;
+    center.Y += ahead.Y;
+}
+
 // Moves the circles in which objects appear in front of the camera, and further
 // ahead when the player drives fast.
 void SpawnMgr::UpdateSpawnCenters(int elapsed)
 {
     const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> camera = GetDevice()->getSceneManager()->getActiveCamera();
     const Vector3 position = camera->getAbsolutePosition();
-    Vector3 direction = camera->getTarget().subtract(position);
+    Direction direction(camera->getTarget(), position);
     normalize(direction);
     if (forceRespawnTimer > 0)
         forceRespawnTimer -= elapsed;
@@ -105,17 +140,14 @@ void SpawnMgr::UpdateSpawnCenters(int elapsed)
         ahead = direction * distance;
     }
     const Player *const player = Player::s_player;
-    const LevelObject *const ridden = player->getVehicle();
-    const float height = ridden ? ridden->GetPosition().Z : player->GetPosition().Z;
+    const float height = getHeight(player);
     for (int i = 0; i < 6; ++i) {
         const SpawnConstants *const constants = gSpawnInfos[i].constants;
         gSpawnInfos[i].innerCenter = position + direction * constants->innerOffset;
         gSpawnInfos[i].outerCenter = position + direction * constants->outerOffset;
         if (constants->followsSpeed) {
-            gSpawnInfos[i].innerCenter.X += ahead.X;
-            gSpawnInfos[i].innerCenter.Y += ahead.Y;
-            gSpawnInfos[i].outerCenter.X += ahead.X;
-            gSpawnInfos[i].outerCenter.Y += ahead.Y;
+            moveAhead(gSpawnInfos[i].innerCenter, ahead);
+            moveAhead(gSpawnInfos[i].outerCenter, ahead);
         }
         gSpawnInfos[i].innerCenter.Z = height;
         gSpawnInfos[i].outerCenter.Z = height;

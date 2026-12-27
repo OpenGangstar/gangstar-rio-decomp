@@ -224,6 +224,15 @@ void DataStream::WriteInt(int value)
     Write(&value, 4);
 }
 
+// The pun is on the store: GCC then keeps the word in memory until both branches have read it.
+void DataStream::WriteFloat(float value)
+{
+    unsigned int word;
+    reinterpret_cast<float &>(word) = value;
+    word = swapBytes ? swap32(word) : word;
+    Write(&word, 4);
+}
+
 unsigned char DataStream::Peek1()
 {
     unsigned char value;

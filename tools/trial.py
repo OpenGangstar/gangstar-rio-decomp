@@ -82,7 +82,8 @@ def compare(retail, compiled, symbol, section):
         sites = {site.location - extent.offset for site in relocation_sites(compiled).get(extent.section, ())}
         wrong = [i for i in range(0, len(ours), 4) if i not in sites and ours[i:i + 4] != expected[i:i + 4]]
         raise ValueError(f"{len(wrong)} words without relocations differ"
-                         + (f", first at +0x{wrong[0]:x}" if wrong else "") + f"; {error}") from error
+                         + (f", first at +0x{wrong[0]:x}; may only follow from them: {error}" if wrong
+                            else f"; {error}")) from error
     data, _ = relocated(compiled, symbol_table(compiled), relocation_sites(compiled), extent, bindings, retail.got)
     expected = symbol_bytes(retail.elf, named)
     if data != expected:

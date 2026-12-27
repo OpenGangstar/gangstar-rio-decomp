@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fsigned-char -fno-strict-aliasing -fno-early-inlining
+// FLAGS: -O3 -fsigned-char -fno-strict-aliasing
 // Reused from gangstar-mv-decomp (src/game/world/MeshCollision.cpp) and adapted to Rio.
 // Partial views; only the members used here are named.
 
@@ -8,23 +8,20 @@ int atomicAdd(volatile int* value, int amount); // Unnamed in retail (0x386c40);
 
 namespace glitch {
 
-class IReferenceCounted {
+class ReferenceCounter {
+public:
+    mutable int references;
+};
+
+class IReferenceCounted : public ReferenceCounter {
 public:
     virtual ~IReferenceCounted();
     virtual void onDelete();
-    void grab() const { atomicAdd(&ReferenceCounter, 1); }
-
-private:
-    mutable int ReferenceCounter;
 };
 
-template<class T> inline void intrusive_ptr_add_ref(const T* object)
+inline void intrusive_ptr_add_ref(const ReferenceCounter* counter)
 {
-    const IReferenceCounted* counted = object;
-    if (object) {
-        if (counted)
-            counted->grab();
-    }
+    atomicAdd(&counter->references, 1);
 }
 void intrusive_ptr_release(const IReferenceCounted* object);
 
@@ -68,7 +65,6 @@ template<class T> class triangle3d {
 public:
     triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
         : pointA(a), pointB(b), pointC(c) {}
-    triangle3d() {} void set(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c) { pointA = a; pointB = b; pointC = c; }
     bool getIntersectionWithLine(const vector3d<T>& linePoint, const vector3d<T>& lineVect,
         vector3d<T>& outIntersection) const;
     vector3d<T> pointA;
@@ -110,12 +106,14 @@ class intrusive_ptr {
 public:
     intrusive_ptr(T* p) : px(p)
     {
-        intrusive_ptr_add_ref(px);
+        if (px)
+            intrusive_ptr_add_ref(px);
     }
     template<class U>
     intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
     {
-        intrusive_ptr_add_ref(px);
+        if (px)
+            intrusive_ptr_add_ref(px);
     }
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
     {
@@ -138,6 +136,14 @@ public:
 private:
     T* px;
 };
+}
+
+namespace boost {
+template<class T, class U>
+inline intrusive_ptr<T> const_pointer_cast(const intrusive_ptr<U>& pointer)
+{
+    return const_cast<T*>(pointer.get());
+}
 }
 
 namespace glitch {
@@ -169,7 +175,7 @@ public:
 }
 
 namespace scene {
-class IMeshBuffer : public IReferenceCounted {
+class CMeshBuffer : public IReferenceCounted {
 public:
     boost::intrusive_ptr<video::CVertexStreams> VertexStreams; // +8
     boost::intrusive_ptr<video::IBuffer> IndexBuffer;          // +12
@@ -181,7 +187,7 @@ class IMesh : public IReferenceCounted {
 public:
     virtual void method12() const;
     virtual unsigned int getMeshBufferCount() const;                       // +16
-    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int i) const; // +20
+    virtual boost::intrusive_ptr<const CMeshBuffer> getMeshBuffer(unsigned int i) const; // +20
 };
 
 class ISceneNode : public IReferenceCounted {
@@ -208,6 +214,11 @@ public:
 }
 }
 
+// Retail's unit has other users of these members. The explicit instances stand for them: they delay the expansion of
+// the members until after branch prediction, which fixes the order of the cold blocks and the hot normalisation.
+template glitch::core::vector3d<float> &glitch::core::vector3d<float>::normalize();
+template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
+template boost::intrusive_ptr<glitch::scene::CMeshBuffer>::intrusive_ptr(glitch::scene::CMeshBuffer *);
 class MeshCollision {
 public:
     MeshCollision(const glitch::scene::IMesh* mesh, const glitch::scene::ISceneNode* node);
@@ -223,7 +234,7 @@ private:
     mutable glitch::core::vector3d<float> rayDirection;                 // +36
 };
 
-static inline void unmapIndices(const unsigned char* indices, const boost::intrusive_ptr<const glitch::scene::IMeshBuffer>& buffer)
+static inline void unmapIndices(const unsigned char* indices, const boost::intrusive_ptr<glitch::scene::CMeshBuffer>& buffer)
 {
     if (indices)
         buffer->IndexBuffer->unmap();
@@ -242,14 +253,6 @@ static inline const glitch::core::vector3d<float>& vertexAt(
     return *reinterpret_cast<const glitch::core::vector3d<float>*>(vertices + stream->Stride * index);
 }
 
-// Right size, 10 of 421 words differ, all of them stack slots: the five hoisted addresses for the assertions of
-// "meshRef" and "buffer" lie at sp + 28 to sp + 44. Retail gives the two of "buffer" the lowest slots, this source
-// the three of "meshRef". GCC orders the slots by use frequency and all five tie at 53 here, so retail must have
-// counted the null block of "buffer" slightly higher (90 to 99 instead of 89).
-// The form of intrusive_ptr_add_ref decides the place of that block: the base pointer has to be taken before the test,
-// and the converting constructor must not test it as well. The helper at the end of the loop moves the four unmap
-// assertions into retail's order. Tried on the slots: 48 forms of add_ref and the constructors, 45 of the unmap calls
-// and the return, 32 of result types and flags.
 // Moves the ray into mesh space, caches its bounds, direction and squared length, then tests every
 // vertex triple of each mesh buffer's position stream.
 bool MeshCollision::isRayCollideMesh(const glitch::core::line3d<float>& input) const
@@ -273,7 +276,8 @@ bool MeshCollision::isRayCollideMesh(const glitch::core::line3d<float>& input) c
     const unsigned int bufferCount = mesh->getMeshBufferCount();
     boost::intrusive_ptr<const glitch::scene::IMesh> meshRef(mesh);
     for (unsigned int b = 0; b < bufferCount; ++b) {
-        boost::intrusive_ptr<const glitch::scene::IMeshBuffer> buffer(meshRef->getMeshBuffer(b));
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer =
+            boost::const_pointer_cast<glitch::scene::CMeshBuffer>(meshRef->getMeshBuffer(b));
         const unsigned char* indices = static_cast<const unsigned char*>(
             buffer->IndexBuffer->map(EBRMA_READ)) + buffer->IndexOffset;
         CVertexStreams* streams = buffer->VertexStreams.operator->();

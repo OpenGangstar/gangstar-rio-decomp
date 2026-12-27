@@ -1,41 +1,44 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8712).
-// Every call, constant and statement is in place. What is left:
-//  - +0x178c: for the main player, retail has a copy of the test of flag 0x100000000 behind the test of the sign flag.
-//    Ours jumps back to the first test. The compiler copies a block only if the edge has a frequency of 10 or more,
-//    and here it has 7. The main path would need a frequency of about 130 instead of 89.
-//  - Some far blocks from +0x1200 on come in another order (block frequencies).
-// Solved: the attribute "used" on the release of a string delays its expansion until the branches have their
+// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8732). 2 of 2183 words differ.
+// What is left is the order of two additions at +0xf40, the address of the reference counter of the camera. Retail adds
+// 4 to the offset of the virtual base and then the node; ours adds the node first.
+// Cause: retail's order needs intrusive_ptr_add_ref(const ReferenceCounter *), where the conversion folds both offsets.
+// That form matches here, but it has two instructions less before the first gcse pass (2143 against 2145). The size of
+// the hash table of that pass is count / 4 | 1, so it falls from 537 to 535, the pseudo registers get another order and
+// four stack slots (80, 84, 88, 92) and r5/r6 of the matrix test change places (25 words). Some other expression of
+// retail must have one to eight instructions more there; about 150 equivalent forms were counted without finding it.
+// Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
+// matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
+// the cold blocks; setRotationDegrees() returns the matrix.
+// Solved before: the attribute "used" on the release of a string delays its expansion until the branches have their
 // probabilities. The releases of the two messages of the queue loop then share one place, as in retail.
-// Tried for the tests of the vehicle, without gain: && instead of the conditional operator (8700 bytes), an if with an
-// early return (no effect), return true and return false (8680), the flag test written out (8612).
-// Sections (words of code, each against the most similar place of ours):
-//   3ab070-3ab238 flush of the caches, frame time, day time and HUD zones: same shape, other registers (114 words, 114 same shape, 112 equal)
-//   3ab238-3ab2a8 cinematic tests, scene nodes, rebalance of the physics tree: exact (28 words, 28 same shape, 28 equal)
-//   3ab2a8-3ab358 environment zone, round robin, clearing the object lists: exact (44 words, 44 same shape, 44 equal)
-//   3ab358-3ab4bc sorting of the active objects into the three lists: exact (50 words, 50 same shape, 50 equal)
-//   3ab4bc-3ab5ec purge, time accumulator and step count: same shape, other registers (76 words, 76 same shape, 74 equal)
-//   3ab5ec-3ab6a0 physics box around the camera, static collisions: exact (45 words, 45 same shape, 45 equal)
-//   3ab6a0-3ab8c0 queues of the intersections: different (136 words, 135 same shape, 133 equal)
-//   3ab8c0-3aba48 camera without physics, scene nodes of the characters: same shape, other registers (98 words, 98 same shape, 72 equal)
-//   3aba48-3abbb8 scene nodes of the players: same shape, other registers (79 words, 79 same shape, 64 equal)
-//   3abbb8-3abca0 scene node of the main player, plane grounds of the vehicles: same shape, other registers (58 words, 58 same shape, 52 equal)
-//   3abca0-3abd90 proximity checks, scripts, camera, wanted level: same shape, other registers (60 words, 60 same shape, 52 equal)
-//   3abd90-3abe90 reputation gained by an escape: same shape, other registers (64 words, 64 same shape, 55 equal)
-//   3abe90-3abfa0 trails, spawning, locks, destructibles, event receiver: same shape, other registers (68 words, 68 same shape, 67 equal)
-//   3abfa0-3ac068 scene update, end of the frame: different (50 words, 49 same shape, 47 equal)
-//   3ac068-3ac140 cold: cache flush, message and box of a crossing vehicle: exact (54 words, 54 same shape, 54 equal)
-//   3ac140-3ac304 cold: kinds of object, second message, flag reads: different (113 words, 104 same shape, 95 equal)
-//   3ac304-3ac428 cold: matrix benchmark: different (73 words, 72 same shape, 61 equal)
-//   3ac428-3ac5e4 cold: encounters, streaming, trains, side missions: different (80 words, 67 same shape, 65 equal)
-//   3ac5e4-3ac7ec cold: physics report, cash messages, busted timer: exact (130 words, 130 same shape, 130 equal)
-//   3ac7ec-3aca18 cold: physics steps, objects updated every fourth frame: different (139 words, 125 same shape, 123 equal)
-//   3aca18-3accd4 cold: updates by list, assertions, wanted level allocation: different (175 words, 152 same shape, 149 equal)
-//   3accd4-3ace28 cold: cash after death, busted menu, controls and player: different (85 words, 69 same shape, 66 equal)
-//   3ace28-3acf80 cold: growth of the vehicle list: different (86 words, 85 same shape, 85 equal)
-//   3acf80-3ad0d0 cold: cash after arrest, growth of the player list: different (84 words, 83 same shape, 83 equal)
-//   3ad0d0-3ad28c cold: growth of the character list, length errors, string release: different (111 words, 103 same shape, 103 equal)
-// 25 sections, 6 exact, 8 same shape; 2100 words, 2012 same shape, 1909 equal
+// Sections (words of code):
+//   3ab070-3ab238 flush of the caches, frame time, day time and HUD zones: exact (114 words)
+//   3ab238-3ab2a8 cinematic tests, scene nodes, rebalance of the physics tree: exact (28 words)
+//   3ab2a8-3ab358 environment zone, round robin, clearing the object lists: exact (44 words)
+//   3ab358-3ab4bc sorting of the active objects into the three lists: exact (50 words)
+//   3ab4bc-3ab5ec purge, time accumulator and step count: exact (76 words)
+//   3ab5ec-3ab6a0 physics box around the camera, static collisions: exact (45 words)
+//   3ab6a0-3ab8c0 queues of the intersections: exact (136 words)
+//   3ab8c0-3aba48 camera without physics, scene nodes of the characters: exact (98 words)
+//   3aba48-3abbb8 scene nodes of the players: exact (79 words)
+//   3abbb8-3abca0 scene node of the main player, plane grounds of the vehicles: exact (58 words)
+//   3abca0-3abd90 proximity checks, scripts, camera, wanted level: exact (60 words)
+//   3abd90-3abe90 reputation gained by an escape: exact (64 words)
+//   3abe90-3abfa0 trails, spawning, locks, destructibles, event receiver: exact (68 words)
+//   3abfa0-3ac068 scene update, end of the frame: different (50 words, 48 equal)
+//   3ac068-3ac140 cold: cache flush, message and box of a crossing vehicle: exact (54 words)
+//   3ac140-3ac304 cold: kinds of object, second message, flag reads: exact (113 words)
+//   3ac304-3ac428 cold: matrix benchmark: exact (73 words)
+//   3ac428-3ac5e4 cold: encounters, streaming, trains, side missions: exact (80 words)
+//   3ac5e4-3ac7ec cold: physics report, cash messages, busted timer: exact (130 words)
+//   3ac7ec-3aca18 cold: physics steps, objects updated every fourth frame: exact (139 words)
+//   3aca18-3accd4 cold: updates by list, assertions, wanted level allocation: exact (175 words)
+//   3accd4-3ace28 cold: cash after death, busted menu, controls and player: exact (85 words)
+//   3ace28-3acf80 cold: growth of the vehicle list: exact (86 words)
+//   3acf80-3ad0d0 cold: cash after arrest, growth of the player list: exact (84 words)
+//   3ad0d0-3ad28c cold: growth of the character list, length errors, string release: exact (111 words)
+// 25 sections, 24 exact.
 // GS3DStuff::update, which advances the 3D world by one frame: managers, objects by kind, physics in fixed steps,
 // then streaming. The outline follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
@@ -168,7 +171,7 @@ public:
     virtual ~IReferenceCounted();
 };
 
-inline void intrusive_ptr_add_ref(const ReferenceCounter *object) { object->grab(); }
+inline void intrusive_ptr_add_ref(const IReferenceCounted *object) { object->grab(); }
 void intrusive_ptr_release(const IReferenceCounted *object);
 
 namespace memory {
@@ -213,7 +216,7 @@ template <class T> class CMatrix4 {
 public:
     CMatrix4() : isIdentity(false) { makeIdentity(); }
     void makeIdentity();
-    void setRotationDegrees(const vector3d<T> &rotation);
+    CMatrix4 &setRotationDegrees(const vector3d<T> &rotation);
     void setTranslation(const vector3d<T> &translation)
     {
         isIdentity = false;
@@ -731,7 +734,8 @@ public:
     bool isPlayer() const;
     void updateSceneNode();
     bool hasFlag(unsigned long long flag) const { return (m_flags & flag) == flag; }
-    bool isInAVehicle() const { return m_vehicle ? hasFlag(0x100) : false; }
+    bool isInAVehicle() const { return m_vehicle && hasFlag(0x100); }
+    bool isChangingVehicle() const { return hasFlag(0x80000000ull) || hasFlag(0x100000000ull); }
     AIState *getAI() const { return reinterpret_cast<AIState *>(m_physics); }
 
 protected:
@@ -814,6 +818,11 @@ extern PhonePerf *gPhonePerf;
 extern bool g_MatrixPerfTest;
 extern int g_MatrixPerfTestCount;
 
+// Other functions of this unit use these members too, so retail had them as separate functions. The explicit instances
+// stand for that: they delay the expansion, which gives retail's branch frequencies.
+template boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::intrusive_ptr(const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> &);
+template boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::~intrusive_ptr();
+template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;
 class GS3DStuff : public StateBase, public IEventReceiver {
 public:
     void update(StateMachine *machine);
@@ -1078,22 +1087,20 @@ void GS3DStuff::update(StateMachine *machine)
     }
 
     for (int i = 0; i < s_npcs.size(); ++i) {
-        if (s_npcs[i] && s_npcs[i]->isEnabled() && !s_npcs[i]->isInAVehicle() && !s_npcs[i]->hasFlag(0x80000000ull)
-            && !s_npcs[i]->hasFlag(0x100000000ull) && s_npcs[i]->getSceneNode()) {
+        if (s_npcs[i] && s_npcs[i]->isEnabled() && !s_npcs[i]->isInAVehicle() && !s_npcs[i]->isChangingVehicle()
+            && s_npcs[i]->getSceneNode()) {
             s_npcs[i]->updateSceneNode();
             s_npcs[i]->getPhysics()->ResetPlaneGrounds();
         }
     }
     for (int i = 0; i < s_players.size(); ++i) {
         if (s_players[i] && s_players[i]->isEnabled() && !s_players[i]->isInAVehicle()
-            && !s_players[i]->hasFlag(0x80000000ull) && !s_players[i]->hasFlag(0x100000000ull)
-            && s_players[i]->getSceneNode()) {
+            && !s_players[i]->isChangingVehicle() && s_players[i]->getSceneNode()) {
             s_players[i]->updateSceneNode();
             s_players[i]->getPhysics()->ResetPlaneGrounds();
         }
     }
-    if (!Player::s_player->isInAVehicle() && !Player::s_player->hasFlag(0x80000000ull)
-        && !Player::s_player->hasFlag(0x100000000ull)) {
+    if (!Player::s_player->isInAVehicle() && !Player::s_player->isChangingVehicle()) {
         Player::s_player->updateSceneNode();
         Player::s_player->getPhysics()->ResetPlaneGrounds();
     }

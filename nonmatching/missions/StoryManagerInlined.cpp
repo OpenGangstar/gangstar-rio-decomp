@@ -29,6 +29,9 @@ inline MenuMgr *MenuMgr::getInstance()
 // StoryManager::LockAllSafeHouses at 0x463de4: 5 of 127 words differ, the first at +0x38. Retail keeps
 // the offset of the CHudManager guard in r8 and that of the CHudManager in sl, GCC the opposite. About
 // 30 forms of the loop, the list of tracking spots and the singletons did not change it.
+// The allocator dump (-fdump-rtl-ira) gives the reason: registers are handed out by falling frequency,
+// and the offset of the CHudManager has 970 (one use in the loop, one on the path that constructs it)
+// against 900 for the guard (one use). Retail must have seen the guard at least as often.
 void StoryManager::LockAllSafeHouses() const
 {
     ObjectList houses;

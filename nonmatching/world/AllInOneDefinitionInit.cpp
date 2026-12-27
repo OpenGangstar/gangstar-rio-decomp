@@ -25,6 +25,10 @@
 // -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
 // the conditions and of the temporary mesh; string functions with all the layers of libstdc++ (the same code as this
 // file); 43 single compiler flags; 18 sets of types for the indices.
+// Round 9, one search of 48 forms (the infos loop, the test of count, named conditions, order of the nodeCount test):
+// the test "count != 0" with the empty case in the else branch lowers the differing instructions from 139 to 126 and is
+// kept; the size stays 2,728. Reading infos[i] again gives 2,732 bytes, infos.size() as the limit 2,740. The order of the
+// nodeCount test and a name for isLoaded() changed nothing.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.
@@ -723,15 +727,15 @@ void AllInOneDefinition::Init()
             }
         }
     }
-    if (count == 0) {
+    if (count != 0) {
+        infos.resize(count);
+        for (int i = 0; i < count; ++i) {
+            AllInOneInfo *info = new (CHARACTER_FILE, 558, 1) AllInOneInfo;
+            infos[i] = info;
+            info->Construct(*this);
+        }
+    } else {
         database = glitch::collada::CColladaDatabase();
-        return;
-    }
-    infos.resize(count);
-    for (int i = 0; i < count; ++i) {
-        AllInOneInfo *info = new (CHARACTER_FILE, 558, 1) AllInOneInfo;
-        infos[i] = info;
-        info->Construct(*this);
     }
 }
 

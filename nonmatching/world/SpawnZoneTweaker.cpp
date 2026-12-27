@@ -1,10 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// The SpawnZoneTweaker constructors are 884 bytes here and 872 in retail. The instructions agree up to
-// the search of the variable: retail keeps the header of the range name in r4 after the loop, this
-// version reloads it from the stack, which also exchanges two registers of the second comparison.
-// With -fno-early-inlining it is 880 bytes and 185 instead of 183 of 196 instructions agree. A faithful copy of the
-// library's tree, other forms of size, compare and the destructor, and explicit instances of them change nothing.
+// The SpawnZoneTweaker constructors are 880 bytes here and 872 in retail. "used" on the search of the variable map
+// delays its expansion; the header of the range name and its length are then computed before the loop as in retail,
+// and all stack slots agree. Before that the draft was 884 bytes.
+//
+// What is left: retail holds the address of the header in two pseudo registers, one that is spilled over the loop
+// ([sp, #20]) and one behind the loop (r4, loaded once). GCC's copyrename4 pass merges the two here ("Coalesced
+// pretmp.146 to prephitmp.155"), so the merged value lives in the stack slot and is loaded twice. The exchanged
+// registers of the second comparison follow from that. With -fno-tree-copyrename r4 appears, but the rest changes, so
+// the flag is not used.
+//
+// Attempts: eight. Without effect: a faithful copy of the library's tree and of its base class for the string header, a
+// const header for size(), the length read through the base class, "extern template", and "used" on size, rep, compare,
+// min, the disposal, the destructor and setRangeDesc, alone and in pairs. "used" on operator< as well gives 876
+// bytes, but moves the "not found" block in line.
 
 typedef unsigned int size_t;
 
@@ -134,7 +143,7 @@ protected:
             }
             return iterator(y);
         }
-        iterator find(const std::string &name)
+        __attribute__((used)) iterator find(const std::string &name)
         {
             iterator found = lowerBound(static_cast<VariableNode *>(header.parent), static_cast<VariableNode *>(&header), name);
             return found == end() || name.compare(found->name) < 0 ? end() : found;

@@ -1,10 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING after six attempts: 2,360 bytes; retail has 2,368. The control flow and the stack frame agree. Open:
-// - where the vector grows, retail computes the size of the new memory twice (GCC took the block for cold), here the
-//   product is computed once and kept;
-// - the last loop compares i with the count, here the operands are exchanged;
-// - the number of mipmaps is loaded one instruction too early.
-// Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy).
+// NONMATCHING after seven attempts: 2,360 bytes; retail has 2,368. The control flow, the stack frame and the growth of
+// the vector agree. Open:
+// - the last loop keeps isVerbose in fp and spills the address of unitNames in retail, here it is the other way round
+//   (two instructions, and with them the slots of the spilled values);
+// - the comparisons of the insertion sort (0x3e0) and of i with the count (0x5c4) have their operands exchanged.
+// "used" on _M_check_len() and getTexture() keeps their own copies, so that GCC expands them late and with their own
+// block frequencies; that gave retail's second computation of the new size in the vector's growth.
+// Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy),
+// "used" on the other 27 small functions, and 20 forms of the last loop.
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
 #include <stddef.h>
@@ -151,7 +154,7 @@ private:
     {
         return count != 0 ? static_cast<Alloc *>(this)->allocate(count) : 0;
     }
-    size_t _M_check_len(size_t count, const char *message) const
+    __attribute__((used)) size_t _M_check_len(size_t count, const char *message) const
     {
         if (max_size() - size() < count)
             __throw_length_error(message);
@@ -419,7 +422,7 @@ public:
                                           core::detail::sidedcollection::SValueTraits>
         Collection;
 
-    boost::intrusive_ptr<const ITexture> getTexture(unsigned short id)
+    __attribute__((used)) boost::intrusive_ptr<const ITexture> getTexture(unsigned short id)
     {
         mutex.Lock();
         const boost::intrusive_ptr<const ITexture> texture(collection.get(id).get());
@@ -556,8 +559,8 @@ unsigned int CheckVram(bool isVerbose)
             texture = texture->source;
         const int width = texture->width;
         const int height = texture->height;
-        E_PIXEL_FORMAT format = static_cast<E_PIXEL_FORMAT>((texture->unknown_30 >> 5) & 63);
         const int mipMapCount = texture->mipMapCount;
+        E_PIXEL_FORMAT format = static_cast<E_PIXEL_FORMAT>((texture->unknown_30 >> 5) & 63);
 
         char path[256];
         sprintf(path, "_packIos/%s", name);

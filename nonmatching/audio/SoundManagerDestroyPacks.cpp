@@ -1,9 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: SoundManager::destroyVehicleSoundPacks, 1492 bytes, retail 1496. All statements are in place. Two stack
-// slots at +0x30 and +0x48 are swapped, which moves the callee-saved registers and merges two loads at +0x2c0, and
-// retail puts the string release blocks of the second loop last. Class views are partial.
-// Tried: other forms of the outer loops and of the deletes, single optimization flags (-O2 gives 1496 bytes, but another
-// operand order in a comparison), and allocators without declared constructors or destructor.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// NONMATCHING: SoundManager::destroyVehicleSoundPacks has the right size, but 2 of 374 words differ: the operands of
+// "rep != empty rep" are swapped in the first string release of the first loop (+0x7c) and in the second one of the
+// second loop (+0x38c). GCC orders them by the numbers of their SSA names.
+// The order of the cold release blocks proves the explicit call of finalize() before the delete: the null test of the
+// delete is folded later, but it lowers the estimated frequency of the blocks of the destructor, so that they come
+// after those of finalize(). Clearing the vectors with a library-like erase(begin(), end()) gives the first compare
+// its order. Tried for the second: forms of both loops, layouts and destructors of the small pack, forms of the
+// string release in the container header, and single optimization flags. Class views are partial.
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -16,7 +19,6 @@ struct VehicleSoundPack {
     typedef std::vector<String, GameAllocator<String> > Labels;
     typedef std::vector<int, GameAllocator<int> > Values;
 
-    ~VehicleSoundPack() { finalize(); }
     void finalize()
     {
         labels6c.clear();
@@ -78,26 +80,16 @@ private:
     static int s_numNpcVehicleSoundPacks;
 };
 
-template <class T> inline void safeDelete(T *&object)
-{
-    if (object) {
-        delete object;
-    }
-    object = 0;
-}
-
-template <class T> inline void safeDeleteArray(T *&array)
-{
-    if (array)
-        delete[] array;
-    array = 0;
-}
-
 void SoundManager::destroyVehicleSoundPacks()
 {
     if (s_vehicleSoundPacks) {
-        for (int i = 0; i < s_numVehicleSoundPacks; ++i)
-            delete s_vehicleSoundPacks[i];
+        for (int i = 0; i < s_numVehicleSoundPacks; ++i) {
+            Structs::VehicleSoundPack *const pack = s_vehicleSoundPacks[i];
+            if (pack) {
+                pack->finalize();
+                delete pack;
+            }
+        }
         delete[] s_vehicleSoundPacks;
         s_vehicleSoundPacks = 0;
         s_numVehicleSoundPacks = 0;
@@ -105,9 +97,12 @@ void SoundManager::destroyVehicleSoundPacks()
     if (s_npcVehicleSoundPacks) {
         for (int i = 0; i < s_numNpcVehicleSoundPacks; ++i) {
             NPCVehicleSoundPack *&pack = s_npcVehicleSoundPacks[i];
-            delete pack;
+            if (pack)
+                delete pack;
             pack = 0;
         }
-        safeDeleteArray(s_npcVehicleSoundPacks);
+        if (s_npcVehicleSoundPacks)
+            delete[] s_npcVehicleSoundPacks;
+        s_npcVehicleSoundPacks = 0;
     }
 }

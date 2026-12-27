@@ -127,7 +127,7 @@ static inline vector3df getCenter(const TriangleUID &triangle)
     return center;
 }
 
-// Not matching: 2,128 bytes in retail; the size here is close, no section is exact except the read of the layer. Sections:
+// Not matching: 2,100 bytes, retail 2,128. Sections, by retail offset:
 //   0x000 lists of materials                        same shape, other registers
 //   0x040 test of the outer loop, first segment     different: retail steps the outer index at the bottom
 //   0x0d4 layer and triangle count of a segment     exact

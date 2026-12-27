@@ -17,6 +17,7 @@
 // the members invert the memcmp jump as in retail but move the loop), 12 forms of the call, 45 sets of explicit
 // instances with the limit from 18 to 42, other forms of the list loop, of the null tests of the scene and the
 // database, and goto, break and else instead of the early return.
+// With -fno-sched-spec or -fno-sched-interblock the size is equal, but 178 words still differ, so neither is used here.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #include "../../src/game/scripting/ScriptManager.h"
 

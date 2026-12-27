@@ -1,9 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 8,288 of 8,292 bytes. Every switch case has the instructions of retail; the order of some
-// case blocks and the registers that hold reloaded spill slots differ. Both depend on the order of the
-// cases in the source, which is not known: the order here is the best of about 240 that were compiled.
-// Retail reloads BCOL, CCOL, CACO, PCOL from ip, lr, r1, r2 and PEGO from r3. Each reload takes the next
-// free register, so these cases stand in that order in the source, with other reloads in between.
+// Not matching: 8,292 bytes, the size of retail, but the order of the case blocks and some registers differ.
+//   The order of the cases in the source is not known. This order comes from a local search over about 1,300
+//   orders, scored by the block layout and by the registers of the reloaded spill slots of retail.
+// Section table: one section per case (named after the tag of the block) and one for the code before the
+//   switch, 54 in all. Branch targets, literal pool offsets and the position of a section are ignored.
+// Exact (32): TCOV, RDON, PCUS, ARMR, MEDK, LVL, WAVE, WEPN, PPOS, SMDN, NITR, DFV, CSMB, MDON, AMMO, -1,
+//   REVE, BCOL, CASH, TMOT, CBUS, CCOL, TSAV, TSNI, STAT, TCAM, OCLT, FAOG, WEQU, RCAR, -2, -3.
+// Same shape, other registers (6): ARAB, PNID, TWEP, PCOL, ENDX, WEPV.
+// Different (16): the part before the switch, CFAL, SKIP, TIME, CACO, USHP, ECAR, PEGO, THEL, CDIE, TWAN,
+//   TCON, PCON, JUMP, WLIM, PSKI.
+// GCC gave only four block layouts for 45 random orders of the cases, none of them the one of retail. So the
+//   order of the cases alone probably does not decide the layout; the contents of a case (its block
+//   frequency) are the next thing to examine.
+// Retail stores the address of the block at [sp, #36] before the loop and reloads BCOL, CCOL, CACO, PCOL
+//   from ip, lr, r1, r2 and PEGO from r3.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.
@@ -1133,19 +1143,6 @@ int SaveGame::LoadAndApply(const char *name)
         loaded = true;
         while (!finished && loaded && PeekBlock(next)) {
             switch (next.id) {
-            case -3: {
-                BlockHeader3 block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    int size = buffer.getSize() - buffer.getPosition();
-                    if (size != 0)
-                        size = (size + 7) & ~7;
-                    encrypted = true;
-                    Decrypt(buffer.getData() + buffer.getPosition(), size, block.unknown_10, block.key);
-                    memcpy(&gEncryptionKey, block.key, sizeof(gEncryptionKey));
-                }
-                break;
-            }
             case 0x42434f4c: { // BCOL
                 BlockInt block;
                 loaded = ReadBlock(block);
@@ -1154,19 +1151,34 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x4341434f: { // CACO
-                BlockInt block;
+            case 0x44465620: { // DFV 
+                BlockString block;
                 loaded = ReadBlock(block);
-                if (loaded) {
-                    s_cashCollectibleSwitch.push_back(block.value & 1);
+                const char *const saved = block.value.data();
+                const char *const current = glot::GetDeviceHDIDFV();
+                if (loaded && !strstr(saved, current)) {
+                    DeleteFile(GetDefaultFilename());
+                    MenuMgr::getInstance()->mainMenu->showAlert(16391);
+                    return false;
                 }
                 break;
             }
-            case 0x50434f4c: { // PCOL
+            default:
+                loaded = false;
+                break;
+            case 0x54534156: { // TSAV
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_minisaveTutoPopped = true;
+                }
+                break;
+            }
+            case 0x43434f4c: { // CCOL
                 BlockInt block;
                 loaded = ReadBlock(block);
                 if (loaded) {
-                    s_parrotCollectibleSwitch.push_back(block.value & 1);
+                    s_carCollectibleSwitch.push_back(block.value & 1);
                 }
                 break;
             }
@@ -1197,82 +1209,46 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x44465620: { // DFV 
-                BlockString block;
-                loaded = ReadBlock(block);
-                const char *const saved = block.value.data();
-                const char *const current = glot::GetDeviceHDIDFV();
-                if (loaded && !strstr(saved, current)) {
-                    DeleteFile(GetDefaultFilename());
-                    MenuMgr::getInstance()->mainMenu->showAlert(16391);
-                    return false;
-                }
-                break;
-            }
-            case 0x46414f47: { // FAOG
-                BlockString block;
-                loaded = ReadBlock(block);
-                glot::GetDeviceUDID();
-                break;
-            }
-            case 0x43415348: { // CASH
+            case 0x54574550: { // TWEP
                 BlockInt block;
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->setCash(block.value);
+                    Player::s_weaponTutoPopped = true;
                 }
                 break;
             }
-            case 0x57455056: { // WEPV
+            case 0x534d444e: { // SMDN
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager::getInstance()->mission->setSideDone(block.value);
+                }
+                break;
+            }
+            case 0x41524142: { // ARAB
                 BlockInt block;
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
-                    weaponVersion = block.value;
+                    Player::s_player->unknown_60c = block.value;
                 }
                 break;
             }
-            case EndTag: {
+            case 0x57415645: { // WAVE
                 BlockInt block;
-                if (encrypted) {
-                    PeekBlock(block);
-                    corrupted = Hash(buffer.getData(), buffer.getPosition(), 0) != static_cast<unsigned int>(block.value);
-                }
-                ReadBlock(block);
-                finished = true;
-                break;
-            }
-            case 0x5745504e: { // WEPN
-                BlockWeapon block;
                 loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
-                    if (weaponVersion == 1)
-                        block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
-                    else
-                        block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
-                    if (block.weaponId != -1) {
-                        Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
-                        weapon->clip = block.clip;
-                        weapon->setClipSize(block.clipSize);
-                        if (!block.locked)
-                            Player::s_player->addWeapon(block.weaponId, false);
-                    }
+                if (loaded) {
+                    StoryManager::getInstance()->setBestWavesSurvived(block.value);
                 }
                 break;
             }
-            case 0x57455155: { // WEQU
-                BlockWeaponEquip block;
+            case 0x4a554d50: { // JUMP
+                BlockJump block;
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
-                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
-                    block.unknown_0c = weapons->getWeaponIndexFromID(block.unknown_0c, infos);
-                    if (block.unknown_0c != -1) {
-                        Weapon *const weapon = weapons->getWeaponInList(block.unknown_0c, infos);
-                        if (block.unknown_10 && weapon->nameId != 326 && weapon->nameId != 268 && weapon->nameId != 248) {
-                            Player::s_player->addWeapon(block.unknown_0c, true);
-                            if (block.unknown_11)
-                                equipped = block.unknown_0c;
-                        }
+                    if (block.unknown_0c < g_JumpCount) {
+                        g_isJumpCompleted[block.unknown_0c] = block.unknown_10;
+                        if (block.unknown_10)
+                            AchievementManager::getInstance()->recordStunt();
                     }
                 }
                 break;
@@ -1285,69 +1261,6 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x50504f53: { // PPOS
-                BlockV3D block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    const float x = block.x;
-                    const float y = block.y;
-                    const float z = block.z;
-                    glitch::core::vector3d<float> position(clamp(x, -200000.0f, 200000.0f), clamp(y, -200000.0f, 200000.0f), clamp(z, -200000.0f, 200000.0f));
-                    Player::s_player->setPosition(position);
-                    Player::s_player->Respawn(386, true);
-                    Player::s_player->miniReset();
-                }
-                break;
-            }
-            case 0x55534850: { // USHP
-                BlockString block;
-                loaded = ReadBlock(block);
-                break;
-            }
-            case 0x54434f4e: { // TCON
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    ScriptManager::s_bTutoCallContact = block.value > 0;
-                }
-                break;
-            }
-            case 0x5457414e: { // TWAN
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    WantedLevelManager::s_bTutoWantedLevel = block.value > 0;
-                }
-                break;
-            }
-            case 0x53544154: { // STAT
-                BlockIntPair block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    if (block.first < AchievementManager::s_statCount) {
-                        AchievementManager::s_stats[block.first].setValue(block.second);
-                        AchievementManager::getInstance()->updateStat(block.first);
-                    }
-                }
-                break;
-            }
-            case -2: {
-                BlockHeader block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    encrypted = true;
-                    Decrypt(buffer.getData() + buffer.getPosition(), buffer.getSize() - buffer.getPosition(), block.unknown_10, 0);
-                }
-                break;
-            }
-            case 0x43444945: { // CDIE
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    GSFailure::s_bCutsceneDie = block.value > 0;
-                }
-                break;
-            }
             case 0x43425553: { // CBUS
                 BlockInt block;
                 loaded = ReadBlock(block);
@@ -1356,11 +1269,11 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x4346414c: { // CFAL
+            case 0x50434f4c: { // PCOL
                 BlockInt block;
                 loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    GSFailure::s_bCutsceneMissionFailed = block.value > 0;
+                if (loaded) {
+                    s_parrotCollectibleSwitch.push_back(block.value & 1);
                 }
                 break;
             }
@@ -1369,146 +1282,6 @@ int SaveGame::LoadAndApply(const char *name)
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
                     Player::s_player->switchContext(static_cast<Player::eContext>(block.value), false);
-                }
-                break;
-            }
-            case 0x574c494d: { // WLIM
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    // Obsolete block.
-                }
-                break;
-            }
-            case 0x54574550: { // TWEP
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_weaponTutoPopped = true;
-                }
-                break;
-            }
-            case 0x54534156: { // TSAV
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_minisaveTutoPopped = true;
-                }
-                break;
-            }
-            case 0x41524d52: { // ARMR
-                BlockIntPair block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->setArmor(block.second);
-                }
-                break;
-            }
-            case 0x5443414d: { // TCAM
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    CControlManager::s_cameraTutorial = block.value > 0;
-                }
-                break;
-            }
-            case 0x50435553: { // PCUS
-                BlockCustoms block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    StringManager *const strings = Application::s_application->stringManager;
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_0c));
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_10));
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_14));
-                }
-                break;
-            }
-            case 0x54534e49: { // TSNI
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    CControlManager::s_sniperTutorial = block.value > 0;
-                }
-                break;
-            }
-            case 0x544d4f54: { // TMOT
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Moto::s_motoTutorial = block.value > 0;
-                }
-                break;
-            }
-            case 0x5448454c: { // THEL
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Helicopter::s_helicopterTutorial = block.value > 0;
-                }
-                break;
-            }
-            case 0x54434f56: { // TCOV
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_coverTutoPopped = block.value > 0;
-                }
-                break;
-            }
-            case -1: { // the file version
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    version = block.value;
-                    glf::Console::Println("version %d.%d.%d.%d ", static_cast<unsigned int>(version) >> 24, (version >> 16) & 0xff, (version >> 8) & 0xff, version & 0xff);
-                }
-                break;
-            }
-            case 0x52455645: { // REVE
-                BlockBool block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::s_reviewPopup = block.value;
-                }
-                break;
-            }
-            case 0x4d444f4e: { // MDON
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::getInstance()->mission->setDone(block.value);
-                }
-                break;
-            }
-            case 0x534d444e: { // SMDN
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::getInstance()->mission->setSideDone(block.value);
-                }
-                break;
-            }
-            case 0x52444f4e: { // RDON
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::getInstance()->progress->setCount(block.value);
-                }
-                break;
-            }
-            case 0x534b4950: { // SKIP
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::getInstance()->mission->addSkipped(block.value);
-                }
-                break;
-            }
-            case 0x43434f4c: { // CCOL
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    s_carCollectibleSwitch.push_back(block.value & 1);
                 }
                 break;
             }
@@ -1530,6 +1303,329 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
+            case 0x4f434c54: { // OCLT
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    Application::s_application->shopItemManager->getCustomItem(block.value)->owned = true;
+                }
+                break;
+            }
+            case 0x46414f47: { // FAOG
+                BlockString block;
+                loaded = ReadBlock(block);
+                glot::GetDeviceUDID();
+                break;
+            }
+            case 0x4d444f4e: { // MDON
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager::getInstance()->mission->setDone(block.value);
+                }
+                break;
+            }
+            case -1: { // the file version
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    version = block.value;
+                    glf::Console::Println("version %d.%d.%d.%d ", static_cast<unsigned int>(version) >> 24, (version >> 16) & 0xff, (version >> 8) & 0xff, version & 0xff);
+                }
+                break;
+            }
+            case 0x4341434f: { // CACO
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    s_cashCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 0x5448454c: { // THEL
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Helicopter::s_helicopterTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 0x41524d52: { // ARMR
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->setArmor(block.second);
+                }
+                break;
+            }
+            case 0x54534e49: { // TSNI
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    CControlManager::s_sniperTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 0x54434f4e: { // TCON
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    ScriptManager::s_bTutoCallContact = block.value > 0;
+                }
+                break;
+            }
+            case 0x43444945: { // CDIE
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    GSFailure::s_bCutsceneDie = block.value > 0;
+                }
+                break;
+            }
+            case 0x534b4950: { // SKIP
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager::getInstance()->mission->addSkipped(block.value);
+                }
+                break;
+            }
+            case 0x5457414e: { // TWAN
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    WantedLevelManager::s_bTutoWantedLevel = block.value > 0;
+                }
+                break;
+            }
+            case -3: {
+                BlockHeader3 block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    int size = buffer.getSize() - buffer.getPosition();
+                    if (size != 0)
+                        size = (size + 7) & ~7;
+                    encrypted = true;
+                    Decrypt(buffer.getData() + buffer.getPosition(), size, block.unknown_10, block.key);
+                    memcpy(&gEncryptionKey, block.key, sizeof(gEncryptionKey));
+                }
+                break;
+            }
+            case 0x55534850: { // USHP
+                BlockString block;
+                loaded = ReadBlock(block);
+                break;
+            }
+            case 0x574c494d: { // WLIM
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    // Obsolete block.
+                }
+                break;
+            }
+            case 0x50504f53: { // PPOS
+                BlockV3D block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    const float x = block.x;
+                    const float y = block.y;
+                    const float z = block.z;
+                    glitch::core::vector3d<float> position(clamp(x, -200000.0f, 200000.0f), clamp(y, -200000.0f, 200000.0f), clamp(z, -200000.0f, 200000.0f));
+                    Player::s_player->setPosition(position);
+                    Player::s_player->Respawn(386, true);
+                    Player::s_player->miniReset();
+                }
+                break;
+            }
+            case -2: {
+                BlockHeader block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    encrypted = true;
+                    Decrypt(buffer.getData() + buffer.getPosition(), buffer.getSize() - buffer.getPosition(), block.unknown_10, 0);
+                }
+                break;
+            }
+            case 0x54434f56: { // TCOV
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_coverTutoPopped = block.value > 0;
+                }
+                break;
+            }
+            case 0x53544154: { // STAT
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    if (block.first < AchievementManager::s_statCount) {
+                        AchievementManager::s_stats[block.first].setValue(block.second);
+                        AchievementManager::getInstance()->updateStat(block.first);
+                    }
+                }
+                break;
+            }
+            case 0x57455155: { // WEQU
+                BlockWeaponEquip block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
+                    block.unknown_0c = weapons->getWeaponIndexFromID(block.unknown_0c, infos);
+                    if (block.unknown_0c != -1) {
+                        Weapon *const weapon = weapons->getWeaponInList(block.unknown_0c, infos);
+                        if (block.unknown_10 && weapon->nameId != 326 && weapon->nameId != 268 && weapon->nameId != 248) {
+                            Player::s_player->addWeapon(block.unknown_0c, true);
+                            if (block.unknown_11)
+                                equipped = block.unknown_0c;
+                        }
+                    }
+                }
+                break;
+            }
+            case EndTag: {
+                BlockInt block;
+                if (encrypted) {
+                    PeekBlock(block);
+                    corrupted = Hash(buffer.getData(), buffer.getPosition(), 0) != static_cast<unsigned int>(block.value);
+                }
+                ReadBlock(block);
+                finished = true;
+                break;
+            }
+            case 0x52434152: { // RCAR
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    CarRentalItem *const item = Application::s_application->shopItemManager->getCarRentalItem(block.value);
+                    if (item)
+                        item->owned = true;
+                }
+                break;
+            }
+            case 0x5443414d: { // TCAM
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    CControlManager::s_cameraTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 0x4e495452: { // NITR
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->setNitro(block.value);
+                }
+                break;
+            }
+            case 0x45434152: { // ECAR
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    Application::s_application->shopItemManager->Buy(block.value, Player::s_player);
+                }
+                break;
+            }
+            case 0x4d45444b: { // MEDK
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->consumables[0]->setAmount(block.value);
+                }
+                break;
+            }
+            case 0x5745504e: { // WEPN
+                BlockWeapon block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
+                    if (weaponVersion == 1)
+                        block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
+                    else
+                        block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
+                    if (block.weaponId != -1) {
+                        Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
+                        weapon->clip = block.clip;
+                        weapon->setClipSize(block.clipSize);
+                        if (!block.locked)
+                            Player::s_player->addWeapon(block.weaponId, false);
+                    }
+                }
+                break;
+            }
+            case 0x43415348: { // CASH
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->setCash(block.value);
+                }
+                break;
+            }
+            case 0x54494d45: { // TIME
+                BlockInt block;
+                loaded = ReadBlock(block);
+                break;
+            }
+            case 0x50435553: { // PCUS
+                BlockCustoms block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    StringManager *const strings = Application::s_application->stringManager;
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_0c));
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_10));
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_14));
+                }
+                break;
+            }
+            case 0x544d4f54: { // TMOT
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Moto::s_motoTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 0x4346414c: { // CFAL
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    GSFailure::s_bCutsceneMissionFailed = block.value > 0;
+                }
+                break;
+            }
+            case 0x52444f4e: { // RDON
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager::getInstance()->progress->setCount(block.value);
+                }
+                break;
+            }
+            case 0x52455645: { // REVE
+                BlockBool block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager::s_reviewPopup = block.value;
+                }
+                break;
+            }
+            case 0x43534d42: { // CSMB
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->consumables[block.value & 0xffff]->setAmount(static_cast<unsigned int>(block.value) >> 16);
+                }
+                break;
+            }
+            case 0x504e4944: { // PNID
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    Player::s_player->setNameStrID(block.value);
+                }
+                break;
+            }
             case 0x50534b49: { // PSKI
                 BlockSkills block;
                 loaded = ReadBlock(block);
@@ -1548,100 +1644,14 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x4f434c54: { // OCLT
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    Application::s_application->shopItemManager->getCustomItem(block.value)->owned = true;
-                }
-                break;
-            }
-            case 0x52434152: { // RCAR
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    CarRentalItem *const item = Application::s_application->shopItemManager->getCarRentalItem(block.value);
-                    if (item)
-                        item->owned = true;
-                }
-                break;
-            }
-            case 0x45434152: { // ECAR
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    Application::s_application->shopItemManager->Buy(block.value, Player::s_player);
-                }
-                break;
-            }
-            case 0x4a554d50: { // JUMP
-                BlockJump block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    if (block.unknown_0c < g_JumpCount) {
-                        g_isJumpCompleted[block.unknown_0c] = block.unknown_10;
-                        if (block.unknown_10)
-                            AchievementManager::getInstance()->recordStunt();
-                    }
-                }
-                break;
-            }
-            case 0x504e4944: { // PNID
+            case 0x57455056: { // WEPV
                 BlockInt block;
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->setNameStrID(block.value);
+                    weaponVersion = block.value;
                 }
                 break;
             }
-            case 0x41524142: { // ARAB
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->unknown_60c = block.value;
-                }
-                break;
-            }
-            case 0x4e495452: { // NITR
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->setNitro(block.value);
-                }
-                break;
-            }
-            case 0x4d45444b: { // MEDK
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->consumables[0]->setAmount(block.value);
-                }
-                break;
-            }
-            case 0x43534d42: { // CSMB
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    Player::s_player->consumables[block.value & 0xffff]->setAmount(static_cast<unsigned int>(block.value) >> 16);
-                }
-                break;
-            }
-            case 0x57415645: { // WAVE
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    StoryManager::getInstance()->setBestWavesSurvived(block.value);
-                }
-                break;
-            }
-            case 0x54494d45: { // TIME
-                BlockInt block;
-                loaded = ReadBlock(block);
-                break;
-            }
-            default:
-                loaded = false;
-                break;
             }
         }
     }

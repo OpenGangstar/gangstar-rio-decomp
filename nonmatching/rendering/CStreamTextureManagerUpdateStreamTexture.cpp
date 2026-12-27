@@ -4,6 +4,8 @@
 // The explicit instances matter: without them the inliner works earlier and the cold blocks have another order.
 // 1,456 bytes, retail 1,452. Tried: constructor forms with and without isNullPointer(), all sets of the two explicit
 // instances, "if" for the switch, other search loops, the four tests in the function itself, and other loop exits.
+// Round 9: read again, no new form. The slots of the material action, the "tlas" text and the mutex address are also
+// exchanged on the stack.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

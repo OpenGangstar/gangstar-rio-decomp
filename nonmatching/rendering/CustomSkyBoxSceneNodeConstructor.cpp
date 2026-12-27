@@ -18,7 +18,7 @@
 // (13 + 13 + 18) both have 44, and the pointer has the lower number. Retail needs 43 or less for the first group. The
 // blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
 // place: with less than 22% for g_drawSkyBoxTexture (29% here) its part falls to 2.
-// The reversed cmp at +0x1854 is in the push_back of the star loop; its cause was not examined.
+// The reversed cmp at +0x1854 is in the push_back of the star loop; see round 9 below.
 // The calls of the two in retail: C1 expands three calls of vector<unsigned int>::size(), one of _M_insert_()
 // (operator new and _Rb_tree_insert_and_rebalance() are called in C1 only), and it joins the
 // calls of _M_insert_(0, ...) that C2 keeps apart. C2 has nothing expanded that C1 calls.
@@ -39,6 +39,13 @@
 // Tried for the rest: 28 forms of the vertex and height loops, eight forms of the guard's destructor, nine other guards,
 // and the other functions of the class added one at a time. Also 14 more forms of the guard (integer or bool member,
 // reset, own unmap function, references) and 13 of the cloud loop and of the declarations after it.
+// Round 9 (ten forms): the 29% of g_drawSkyBoxTexture is GCC's call heuristic alone (-fdump-tree-profile_estimate).
+// A goto adds nothing in C++, and a helper with an early return is too large for the budget and stays a call. The guard's
+// 78% is the pointer heuristic (85%) with the early return of the destructor (39%); with 70% (data = 0 after unmap(), or
+// SVertexStream::unmap() marked used) the pointer's group falls to 43, but the inlining order changes and no limit gives
+// both sizes. cityNode has 70% (pointer 85%, call 29%); 79% or more would also put the strings first.
+// The reversed cmp is not decided by the source text: it is a tie that GCC breaks by SSA version. A null test moved into
+// a used SVertexStream::unmap(data) turns it round in C2 and turns another one round in C1 (+0x16f0).
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

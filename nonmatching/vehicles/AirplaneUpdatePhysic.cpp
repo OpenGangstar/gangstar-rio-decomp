@@ -1,30 +1,26 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2080
-// NONMATCHING: 8,464 bytes, retail has 8,472; the first difference is at 0x600. State by section:
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
+// NONMATCHING: 8,468 bytes, retail has 8,472; the first difference is at 0x600. State by section:
 // - 0x0000-0x05ff exact (wheel offsets, driver test, side forces, drift, attitude, speed ratio).
-// - 0x0600-0x09a7 same shape: s19 and s20 are exchanged (drag.y and the water height).
-// - 0x09a8-0x0bbb same shape: the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering
-//   angle) are in the other order.
+// - 0x0600-0x0bbb same shape, other registers: s19 and s20 are exchanged (drag.y and the water height), and
+//   the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering angle) are in the other order.
 // - 0x0bbc-0x0c60 same shape: s14 and s15 are exchanged between the two limits of the wheel speed.
 // - 0x0c61-0x0feb exact.
 // - 0x0fec same shape: the last wheel loop compares its counter with the wheel count the other way round.
 // - 0x0ff4-0x167f exact.
-// - 0x1680-0x1ddb different: two blocks stand elsewhere, the drag at 0x1680 (earlier here) and the stop at 0x1c0c (later
-//   here); the scaled input at 0x1a88 is in place. GCC orders the blocks by estimated frequency: retail's order agrees
-//   with 225 for the drag, which is 324 here and 225, but behind its equals, with a plain test; and with a value between
-//   62 and 113 for the stop, which is 62 here and 131 with a plain test. s19 and s20 are also exchanged.
-// - 0x1ddc-0x2117 partly different. The wall path has retail's order. Only the test of the vehicle type
-//   (0x1ff8) stands out of line in retail and in line here, which is the missing instruction (a branch).
-//   Retail's order needs a frequency of 56 to 80 for that test and more than 90 for the wall path at 0x1ca4;
-//   here they are 56 and 97, and GCC prefers the block with the lower one.
-// equals() moves these estimates, because GCC still compares its two values when it makes them. 88 combinations of it
-// for the drag, the fall and the stop were tried; two of them give 8,472 bytes, but with three blocks out of place.
-// Tried without effect on what is left: 24 forms of the wall condition (named flags, helpers, a switch,
-// a second test of the pointer), the open path as a branch, separate locals for the factors of drag, push,
-// steering angle and wheel speed, explicit instances of 15 inline functions, and large-unit-insns from
-// 2060 to 2230.
+// - 0x1680-0x2117 different: the cold blocks stand in another order, and the test of the vehicle type (0x1ff8)
+//   stands out of line in retail and in line here. That test is the missing instruction, a branch.
 //
-// The inlining limits reproduce the partial expansion of the b2Body setters, of normalize and of
-// operator-; without them every call is expanded.
+// The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
+// retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
+// here too. With them the tests of the drag and of the stop are plain conditions; an earlier draft needed
+// a comparison helper in both to get the frequencies that they have in retail.
+//
+// What the compiler decides about the vehicle type: GCC orders cold blocks by estimated frequency. The test has 56
+// here and is laid out behind its predecessor. An inline helper that returns "unknown_4f4 && vehicleType == 286"
+// through two returns moves it out of line as in retail, but then also moves the wall path. Tried: 13 forms of
+// that helper, 8 forms of the flag for open ground, and the wall path as an else branch. The limit of
+// six attempts for this section is used up.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -88,7 +84,9 @@ template glitch::core::vector3d<float> &glitch::core::vector3d<float>::operator/
 // The first entry of the ground belongs to the body, the others to the wheels.
 static inline PhysicInfo &getMaterial(PhysicAttributes *attributes, int index) { return attributes->ground[index]; }
 
-template <class T> inline bool equals(const T &left, const T &right) { return left == right; }
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator+(const glitch::core::vector3d<float> &) const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator/(float) const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator*(float) const;
 
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
@@ -197,7 +195,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const float rollForce = rollRatio * g_planeZRollForce;
 
     b2Vec2 drag(0.0f, 0.0f);
-    if (!equals(static_cast<bool>(unknown_54e), false) && speed > 0.5f) {
+    if (unknown_54e && speed > 0.5f) {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
@@ -325,7 +323,7 @@ void Airplane::UpdatePhysic(float elapsed)
         const b2Vec2 current = body->GetLinearVelocity();
         body->SetLinearVelocity(linearFactor * current);
         body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
-        if (equals(b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f, true)) {
+        if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
             Stop();
             unknown_0fc = 0;
         }

@@ -562,6 +562,9 @@ template<> void vector<GameString>::push_back(const GameString &value);
 // Not matching: same size (772 bytes); 16 words differ. The loop compares "cmp r5, r9; beq" where retail has
 // "cmp r9, r5; bls", min() compares r4 with r7 in the other order, the capacity test is swapped too, and the
 // spill slots sp+8 and sp+12 are exchanged. Six forms tried.
+// Cause: the inliner takes _M_dispose() at the early returns first, then the one at the final release, then
+// _M_insert_aux(). Retail needs _M_insert_aux() before the final release and the limit right after it. No limit gives
+// that order here: the estimated growth of _M_insert_aux() is too large.
 // With early inlining and large-unit-insns=350 the string comparisons are exact, but the insertion into the vector
 // gets other registers (776 bytes). Keeping _M_insert_aux() for the late inliner repairs that and loses the rest.
 // With LightZoneInfoLibrary.h, early inlining and __attribute__((used)) on push_back() and _M_insert_aux(), everything

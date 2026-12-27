@@ -12,6 +12,9 @@
 // other, an axis function, a vector constructor from a pointer, set(), named vectors in both orders, and getParent().
 // Tried before: all orders of the four parts in makeInverse(), normalize(), the length and the product, swapped factors,
 // named parts, by-value and in-place products, and 20 other forms of the quaternion functions.
+// Round 9, two searches (88 forms): six forms of normalize(), two of makeInverse(), two of the product, five of the last
+// statements and four of the arguments of rotationFromTo(), with operator[] by reference and by value. None is closer:
+// by value 12 words differ, and the forms of normalize() and makeInverse() give the same code.
 // Camera::LookAt::getPosition needs the quaternion functions of the engine, so it has its own file. Partial layouts;
 // most member names are inferred from their use.
 

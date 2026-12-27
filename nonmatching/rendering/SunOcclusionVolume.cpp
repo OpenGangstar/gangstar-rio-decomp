@@ -87,10 +87,12 @@ static inline float lerp(float from, float to, float t)
     return from + t * (to - from);
 }
 
-// 800 bytes against 792: the instructions agree up to the last interpolation, where this build
-// keeps the near value and the result in different registers and copies one to the other. Tried:
-// one or several result variables, compound assignments, early returns, ten forms of lerp() and 30
-// optimization flags.
+// NONMATCHING: 800 bytes, retail 792. The instructions agree up to the last interpolation of the two modes. There GCC
+// expands the difference into the register of the result, so the near value needs a register of its own and a copy at
+// the end; retail keeps both in s22. With the four values of the fast mode read before its interpolations the size is
+// 792 and the copy is gone, but retail interpolates each pair at once (37 words differ). Tried: named, nested, changed
+// and constant values, one or several results, early returns, twelve forms of lerp(), an inline function for the plane
+// and one for the last step, and single optimization flags.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

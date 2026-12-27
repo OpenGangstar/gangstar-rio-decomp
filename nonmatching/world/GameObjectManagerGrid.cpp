@@ -1,10 +1,12 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-copyrename
-// initGrid has the right size, but 7 of 153 words differ from +0x6c: retail uses mla for the new end
-// of the columns, loads the first cell of the empty column into two registers at +0xd4 and has the
-// other operand order in two compares of the second loop. An inline function for the columns gives
-// the stack order of retail for the two empty values.
-// Also tried: iterators, other loop counters, explicit empty values, wrappers around each part, pairs of
-// optimization flags and limits on the size of functions.
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
+// NONMATCHING: initGrid has the right size, but 2 of 153 words differ: the two compares of "first != last" in the
+// loop that destroys the surplus cells of a column (+0x1b0 and +0x1d8) have their operands swapped. GCC orders the
+// operands of a compare by the numbers of their SSA names. Here the end of the column is number 38, given when size()
+// reads it, and the new end is 47 (dump uncprop); in retail the end must have the higher number.
+// The loop over pointers (GAME_POINTER_DESTROY_LOOP) gives the mla at +0x6c. The inline function for the columns
+// gives the stack order of retail for the two empty values. Tried: wrappers around each part and around both, types
+// of the counts and of the loop counter, explicit empty values, forms of resize, erase and the destroying loop in
+// the container header, and single optimization flags.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_POINTER_DESTROY_LOOP

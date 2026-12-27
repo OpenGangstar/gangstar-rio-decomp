@@ -11,6 +11,7 @@
 // must have the higher number, so the copy of the offset was expanded after operator<. That did not follow from: explicit
 // or used copy constructors of vector3d, one outside the class, -O2, a constructor of PossibleSpawn outside the class,
 // implicit copies of vector3d, a plain struct, three floats or an array for the offset (the last four change the size).
+// "used" copies or explicit instances of 15 small functions, alone and together, do not change the four words either.
 // SpawnZone::Spawn for a whole zone: finds the points where an object may appear, and tries them in the order of their
 // height. Partial layouts; members without a retail accessor have inferred names.
 #include <stddef.h>

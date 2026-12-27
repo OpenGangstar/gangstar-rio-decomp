@@ -67,6 +67,10 @@ static ThreadPointer s_reloadThread;
 // Nested ifs with the texture first gave the order of the branches, and the thread kept in a variable the shared call of
 // start(). Tried for the rest: about 100 forms of append(), its tests and its helpers, the string class as in
 // libstdc++, and -fno-early-inlining, which puts this test in its place but moves the test after it.
+// Closest lead: with the length check of append() in a function of its own (_M_check_length() in libstdc++) that is marked
+// "used", GCC expands it late, and the test at 0x1a8 stands in retail's place; then only the two ways of the branch at
+// 0xc4 are exchanged. isDisjunct() with "if (...) return true; return false;" corrects that branch, but moves its cold
+// block to the end. The header keeps the old form until both fit. All attempts for this function are used up.
 bool CStreamTexture::loadHighResMipmaps(bool)
 {
     if (materials.size() == 0)

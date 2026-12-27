@@ -523,6 +523,9 @@ private:
 
 // Differs from retail: 10 of 140 words, first at +0x30. The temporaries of the second swap assignment and of reset()
 // have exchanged stack slots, and the comparison of the index with the count has exchanged operands.
+// Round 9 (two searches, 66 forms): retail's slots from the top are reset(), first assignment, second assignment, copy;
+// here they are second, first, reset(), copy. An explicit instance of std::swap gives reset(), copy, first, second.
+// Written out instead of std::swap the body grows by 4 bytes, so retail does call std::swap.
 // Tried: every pair of delayed inline functions, other spellings of the loop, of swap, reset and the assignment.
 void MenuMgr::RemoveUnusedTexture()
 {

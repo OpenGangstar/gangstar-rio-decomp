@@ -1,17 +1,17 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=860
-// LightZoneInfo::operator= does not match: 2,652 of 2,452 bytes; TimedValues::operator= has 932 of 872 bytes here.
-// Sections of LightZoneInfo::operator= in retail, with the instructions that are the same, that have the same shape
-// with other registers or offsets, and that are different:
-//   +0x0000..+0x0190  same shape, other registers (29, 58, 13)
-//   +0x0190..+0x0320  same shape, other registers (60, 29, 11)
-//   +0x0320..+0x04b0  same shape, other registers (85, 15, 0)
-//   +0x04b0..+0x0640  different (35, 20, 45)
-//   +0x0640..+0x07d0  same shape, other registers (29, 52, 19)
-//   +0x07d0..+0x0960  same shape, other registers (36, 51, 13)
-//   +0x0960..+0x0994  same shape, other registers (5, 5, 3)
-// Retail calls _M_grab() and _M_dispose() in the loop that copies the names and expands them elsewhere. Tried: the
-// library of TimedValues.h (2,684 bytes), inlining limits from 300 to 1500 with and without early inlining, and
-// __attribute__((used)) on pairs of the string and vector functions.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=872
+// LightZoneInfo::operator= does not match: 2,484 of 2,452 bytes; TimedValues::operator= is matched in TimedValues.h.
+// The calls agree in number: _M_grab() and _M_dispose() are called once each and expanded at the other places.
+// Sections of retail:
+//   +0x0000..+0x0060  different: the assignment of the name. Here its two calls stay calls; retail expands them.
+//   +0x0060..+0x0560  same instructions, other registers; one comparison has its operands swapped (+0x01c0).
+//   +0x0560..+0x05c0  different: the loop that assigns the names when the vector grows within its capacity.
+//                     Retail keeps the two calls here, this file expands them.
+//   +0x05c0..+0x0994  same instructions, other registers, apart from the cold blocks of these two places.
+// The inliner takes the calls by frequency. GCC estimates 0.783 for the name and 1.684 for that loop, so the name
+// loses. Retail needs an estimate below 0.783 for the loop. __builtin_expect on the test of the size makes the branch
+// cold: the calls stay, but the blocks move to the end of the function.
+// __attribute__((used)) on _M_grab() and _M_dispose() stands for their copies in other files of retail. The inlining
+// limits are fitted; every value from 872 to 936 gives the same code.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 
@@ -85,7 +85,7 @@ template<class C, class Traits, class Allocator> class basic_string {
 
         C *_M_refdata() throw() { return reinterpret_cast<C *>(this + 1); }
         bool _M_is_leaked() const { return this->_M_refcount < 0; }
-        C *_M_grab(const Allocator &first, const Allocator &)
+        __attribute__((used)) C *_M_grab(const Allocator &first, const Allocator &)
 #ifdef LIGHT_ZONE_CALLS_GRAB
         ;
 #else
@@ -100,7 +100,7 @@ template<class C, class Traits, class Allocator> class basic_string {
                 atomicAdd(&this->_M_refcount, 1);
             return _M_refdata();
         }
-        void _M_dispose(const Allocator &allocator)
+        __attribute__((used)) void _M_dispose(const Allocator &allocator)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
                 if (exchangeAndAdd(&this->_M_refcount, -1) <= 0)
@@ -391,22 +391,23 @@ private:
     }
 };
 
+// The sizes are written out: calls of size() and capacity() stay calls at this inlining limit.
 template<class T, class Allocator>
 vector<T, Allocator> &vector<T, Allocator>::operator=(const vector &other)
 {
     if (&other != this) {
-        const size_t length = other.size();
-        if (length > capacity()) {
+        const size_t length = size_t(other._M_impl._M_finish - other._M_impl._M_start);
+        if (length > size_t(this->_M_impl._M_end_of_storage - this->_M_impl._M_start)) {
             T *storage = _M_allocate_and_copy(length, other.begin(), other.end());
             std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
             this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
             this->_M_impl._M_start = storage;
             this->_M_impl._M_end_of_storage = this->_M_impl._M_start + length;
-        } else if (size() >= length) {
+        } else if (size_t(this->_M_impl._M_finish - this->_M_impl._M_start) >= length) {
             std::_Destroy(std::copy(other.begin(), other.end(), begin()), end(), this->_M_get_Tp_allocator());
         } else {
-            std::copy(other._M_impl._M_start, other._M_impl._M_start + size(), this->_M_impl._M_start);
-            std::__uninitialized_copy_a(other._M_impl._M_start + size(), other._M_impl._M_finish, this->_M_impl._M_finish,
+            std::copy(other._M_impl._M_start, other._M_impl._M_start + size_t(this->_M_impl._M_finish - this->_M_impl._M_start), this->_M_impl._M_start);
+            std::__uninitialized_copy_a(other._M_impl._M_start + size_t(this->_M_impl._M_finish - this->_M_impl._M_start), other._M_impl._M_finish, this->_M_impl._M_finish,
                                         this->_M_get_Tp_allocator());
         }
         this->_M_impl._M_finish = this->_M_impl._M_start + length;
@@ -565,10 +566,7 @@ private:
 
 #endif
 
-// Not matching: 2,652 bytes instead of 2,452. Written as a memberwise copy. The number and place of the calls that
-// stay out of line (basic_string::_M_grab and _M_dispose once each, TimedValues' copy constructor once) depend on
-// the inliner's limit for the original file. Tried: limits from 300 to 1300, with and without early inlining,
-// with and without vector<GameString>::push_back() in the file.
+// Not matching, see the top of the file. Written as a memberwise copy.
 LightZoneInfo &LightZoneInfo::operator=(const LightZoneInfo &other)
 {
     unknown_00 = other.unknown_00;

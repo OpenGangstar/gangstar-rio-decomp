@@ -4,6 +4,10 @@
 // CustomShop::LoadStock at 0x630b60: 2028 bytes, retail 2008. Retail calls size() four times
 // for the third list only, and does not keep the addresses of the first and third stock in
 // stack slots. Tried: a helper per list, plain loops, the vector of CustomItemConstructor.cpp.
+// Here GCC leaves size() as four calls too, but in the growth of the torso list (stock.unknown_30), retail in
+// that of the legs list (stock.unknown_1c). No unit or function limit moves the calls to the legs list; from
+// large-unit-insns=560 upwards the code no longer changes. Ten forms of the loops, the comparison and
+// push_back did not move them either.
 #include <stddef.h>
 
 extern "C" {

@@ -4,8 +4,22 @@
 // opaque and blended shader techniques, and then sets their alpha.
 //
 // Does not match yet: 2812 bytes, retail 2820; first difference at +0x54. Every block has the same instructions, but
-// the turret pointer is in r6 here and in r5 in retail, which moves it to r7 around the two material loops (two more
-// instructions). In the cold blocks the failed assertion for the renderer in the first loop comes two blocks later here.
+// the turret pointer is in r6 here and in r5 in retail, which moves it to r7 around the first two material loops (here
+// only around the second, two instructions less). In the cold blocks the failed assertion for the renderer in the first loop comes two blocks later here.
+//
+// Sections in retail:
+//   +0x000 to +0x074  names of the techniques, scene nodes of the vehicle and the turret
+//   +0x074 to +0x178  loop over the materials that sets the technique
+//   +0x178 to +0x38c  body, interior and turret material
+//   +0x38c to +0x4b8  alpha of the materials of the vehicle
+//   +0x4b8 to +0x5e0  alpha of the materials of the turret
+//   +0x5e0 to +0x9f4  cold blocks, then the literals
+// The eight missing bytes are "mov r7, r5" at +0x080 and "mov r5, r7" at +0x17c, around the first loop. The register
+// allocator splits the turret pointer there in retail, because r5 holds the material inside the loop. Here the pointer
+// gets r6, which the first loop leaves free, so only the pair around the second loop (+0x3a0 and +0x4b4) appears.
+// One attempt in round 9 (30 variants that compile):
+// order and form of the two scene node variables, a second pointer for the last loop, tests and counters. All of them
+// give 2812 bytes.
 
 #define VEHICLE_EXPANDS_MATERIAL_RELEASE
 #define VEHICLE_FORWARDS_TO_RENDERER

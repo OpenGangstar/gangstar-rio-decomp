@@ -1,5 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: onKeyboardInput, 3780 of 3776 bytes. In retail the released keys 10, 12 and 33 test "helicopter: turn 0; else airplane: pitch 0", and the pressed key 39 has its own copy of the pitch and turn stores. The remaining differences are in the pressed branches of the keys 10, 13, 37 and 39. The order of the cases below gives the retail registers.
+// NONMATCHING: onKeyboardInput, 3776 of 3776 bytes, 12 of 944 words differ. The only difference is the order of two
+// blocks at +0xd5c: retail places the pressed branch of key 38 before that of key 13, here key 13 comes first. GCC
+// orders these blocks by frequency; the store of turn that the keys 12 and 13 share has 94 here and must have at most
+// 88, the frequency of the branch of key 38.
+// With key 13 before key 12 the two blocks are in the order of retail, but then key 13 shares the stores of key 37
+// (3768 bytes). More than 10,000 orders of the cases and 25 forms of key 13 did not give both at once.
+// The nested tests of helicopter in the keys 12 and 33 and the two tests at the release of key 10 give the branch
+// probabilities of retail.
 // Class views are partial; the key numbers and several field names are uncertain.
 namespace glf {
 struct CoreEvent {
@@ -383,6 +390,52 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
             break;
         }
         break;
+    case 33:
+        if (!Player::s_player->hasState(Player::STATE_IN_VEHICLE) || Player::s_player->controlLock)
+            return;
+        if (event.type == glf::KeyboardEvent::Pressed) {
+            if (bike || car || boat) {
+                if (!Application::GetInstance()->getPowerAConnected())
+                    return;
+                vehicle->throttle = -1.0f;
+                CHudManager::getInstance()->blink_XPERIA(2);
+            }
+            else if (helicopter || airplane) {
+                if (helicopter)
+                    vehicle->turn = -1.0f;
+                else
+                    vehicle->pitch = -1.0f;
+            }
+        } else {
+            if (bike || car || boat) {
+                vehicle->throttle = 0.0f;
+                CHudManager::getInstance()->blink_XPERIA(2);
+            }
+            else if (helicopter || airplane) {
+                if (helicopter)
+                    vehicle->turn = 0.0f;
+                else
+                    vehicle->pitch = 0.0f;
+            }
+        }
+        break;
+    case 10:
+        if (event.type == glf::KeyboardEvent::Pressed) {
+            if (!helicopter && !airplane) {
+                vehicle->pitch = 0.0f;
+                vehicle->turn = -1.0f;
+            } else if (helicopter) {
+                vehicle->turn = -1.0f;
+            } else {
+                vehicle->pitch = -1.0f;
+            }
+        } else {
+            if (!helicopter && airplane)
+                vehicle->pitch = 0.0f;
+            if (helicopter || !airplane)
+                vehicle->turn = 0.0f;
+        }
+        break;
     case 39:
         if (race_isInRaceMission && StoryManager::getInstance()->getRace()
             && StoryManager::getInstance()->getRace()->getState() != Race::STATE_RUNNING)
@@ -459,35 +512,6 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
             }
         }
         break;
-    case 33:
-        if (!Player::s_player->hasState(Player::STATE_IN_VEHICLE) || Player::s_player->controlLock)
-            return;
-        if (event.type == glf::KeyboardEvent::Pressed) {
-            if (bike || car || boat) {
-                if (!Application::GetInstance()->getPowerAConnected())
-                    return;
-                vehicle->throttle = -1.0f;
-                CHudManager::getInstance()->blink_XPERIA(2);
-            }
-            else if (helicopter) {
-                vehicle->turn = -1.0f;
-            }
-            else if (airplane) {
-                vehicle->pitch = -1.0f;
-            }
-        } else {
-            if (bike || car || boat) {
-                vehicle->throttle = 0.0f;
-                CHudManager::getInstance()->blink_XPERIA(2);
-            }
-            else if (helicopter) {
-                vehicle->turn = 0.0f;
-            }
-            else if (airplane) {
-                vehicle->pitch = 0.0f;
-            }
-        }
-        break;
     case 32:
         if (race_isInRaceMission && StoryManager::getInstance()->getRace()
             && StoryManager::getInstance()->getRace()->getState() != Race::STATE_RUNNING)
@@ -517,23 +541,6 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         vehicle->setVisibleFlag(vehicle->getMesh()->isVisible());
         Player::s_player->getNode()->setVisible(true);
         break;
-    case 13:
-        if (event.type == glf::KeyboardEvent::Pressed) {
-            if (helicopter) {
-                vehicle->turn = 1.0f;
-            } else {
-                vehicle->pitch = 0.0f;
-                vehicle->turn = 1.0f;
-            }
-        } else {
-            if (helicopter) {
-                vehicle->turn = 0.0f;
-            }
-            else {
-                vehicle->turn = 0.0f;
-            }
-        }
-        break;
     case 12:
         if (event.type == glf::KeyboardEvent::Pressed) {
             if (bike || car || boat) {
@@ -555,11 +562,11 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
                 vehicle->throttle = 0.0f;
                 CHudManager::getInstance()->blink_XPERIA(2);
             }
-            else if (helicopter) {
-                vehicle->turn = 0.0f;
-            }
-            else if (airplane) {
-                vehicle->pitch = 0.0f;
+            else if (helicopter || airplane) {
+                if (helicopter)
+                    vehicle->turn = 0.0f;
+                else
+                    vehicle->pitch = 0.0f;
             }
         }
         break;
@@ -567,34 +574,29 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         Player::s_player->steering += 0.1f;
         Player::s_player->steering = clamp(Player::s_player->steering, -1.0f, 1.0f);
         break;
+    case 13:
+        if (event.type == glf::KeyboardEvent::Pressed) {
+            if (helicopter) {
+                vehicle->turn = 1.0f;
+            } else {
+                vehicle->pitch = 0.0f;
+                vehicle->turn = 1.0f;
+            }
+        } else {
+            if (helicopter) {
+                vehicle->turn = 0.0f;
+            }
+            else {
+                vehicle->turn = 0.0f;
+            }
+        }
+        break;
     case 58:
         Player::s_player->steering -= 0.1f;
         Player::s_player->steering = clamp(Player::s_player->steering, -1.0f, 1.0f);
         break;
     case 61:
         Player::s_player->steering = 0.0f;
-        break;
-    case 10:
-        if (event.type == glf::KeyboardEvent::Pressed) {
-            if (helicopter) {
-                vehicle->turn = -1.0f;
-            } else if (airplane) {
-                vehicle->pitch = -1.0f;
-            } else {
-                vehicle->turn = -1.0f;
-                vehicle->pitch = 0.0f;
-            }
-        } else {
-            if (helicopter) {
-                vehicle->turn = 0.0f;
-            }
-            else if (airplane) {
-                vehicle->pitch = 0.0f;
-            }
-            else {
-                vehicle->turn = 0.0f;
-            }
-        }
         break;
     case 5:
         backWeight += 0.05f;

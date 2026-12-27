@@ -641,6 +641,7 @@ inline float clamp(float value, float low, float high)
 namespace video {
 class SColor {
 public:
+    SColor() {}
     SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
         : r(red), g(green), b(blue), a(alpha) {}
 

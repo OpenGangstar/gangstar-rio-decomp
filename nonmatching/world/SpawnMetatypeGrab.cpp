@@ -6,6 +6,9 @@
 // [sp, #8] and compares the counter as "cmp r8, r1; bge" where GCC gives "cmp ip, r8; ble"; the
 // registers and spill slots follow from that. "noinline" stands for the other callers of
 // _M_set_node and operator+= in the retail unit.
+// Tried without a gain: the count as conditional, max or test, declared after the counter; back()
+// through rbegin, end or a pointer; "used" on each helper of the deque; and each scalar pass switched
+// off in turn (-fno-tree-copyrename with end() gives 860 bytes, but 184 words differ).
 //
 // SpawnMetatype::Grab, apart from the other spawn code because it expands the resize of the
 // library's deque in line. The deque follows libstdc++ 4.4.3. The names of the members are

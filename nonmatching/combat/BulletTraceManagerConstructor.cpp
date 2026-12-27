@@ -3,6 +3,21 @@
 // has two impact nodes for each trace and draws a trace with a fixed colour.
 // Round 7: in one file with the other members of the class and -fno-toplevel-reorder, C2 gives the retail bytes and
 // C1 differs in 8 of 690 words. No file was found that gives both.
+// Round 8, two attempts: -fdump-rtl-gcse1 shows the cause. GCSE numbers its expressions by hash bucket. The hash of
+// a string address adds the number of its PIC label and a hash of the string's .LCn name, and the bucket of
+// "./sfx_muzzle_flash_large.bdae" decides whether its register, and so its stack slot, comes first or last. C2 needs that bucket
+// above 75 (of 169), C1 below 36 (of 173). With only these constructors that means 88 to 94 more PIC labels before them in the
+// source order of -fno-toplevel-reorder. Tried: the RandomEncountersTweaks constructor before them with that flag (buckets
+// 13 and 162), and after all members of the class without it (60 and 138). The source itself is complete.
+// Round 9, two attempts with real functions of the same unit in this file; the bucket of "./sfx_muzzle_flash_large.bdae"
+// must be above 75 of 169 in C2 and below 36 of 173 in C1. As long as no other string comes first, that is so when C1 starts
+// at PIC label 107 to 141 and C2 at 104 to 194 (here: 31 and 62).
+// 1. The other members of the class with ConsumableItem and PlayerCustoms, which follow it in retail: C2 starts at 76 and C1
+//    at 107. C1 then gives the retail bytes, C2 differs in 6 words, and render() and onAnimate() do not match with this header.
+// 2. The members that match in one file (without those two), RandomEncountersTweaks, ConsumableItem and PlayerCustoms, in all
+//    combinations: C1 matches in five of them, C2 in none. GCC emits C2 first as soon as PlayerCustoms is there, and
+//    the strings of RandomEncountersTweaks move the range of C2 to 131 to 221, which excludes that of C1 in that order.
+// The other functions before 0x483d60 belong to Script and RandomEncounterManager.
 extern "C" {
 float sqrtf(float value);
 long lrand48();

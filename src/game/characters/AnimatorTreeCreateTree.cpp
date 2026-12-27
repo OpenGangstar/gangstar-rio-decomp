@@ -1,15 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=790
-// Unfinished: 2808 bytes as in retail, but 167 of 702 words differ. The two parameters are fitted. Sections by offset:
-//   +0x000..+0x4a0 exact, apart from the stack slots of the temporary pointers (retail orders them from the innermost
-//                  node outwards)
-//   +0x4a0..+0x4f8 different: the second setWeight() of the track blender is called; retail expands it
-//   +0x4f8..+0x6f0 exact, apart from the stack slots
-//   +0x6f0..+0x718 different: the second setWeight() of the root is expanded; retail calls it
-//   +0x718..+0xaf8 exact
-// The one open question is why retail's inliner takes the root's calls of setWeight() last.
-//
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=812
 // AnimatorTree::createTree builds the whole tree of animator nodes; GCC expands the constructors of the upper nodes
 // here. The node classes are shared with AnimatorTreeNodeBlenderConstructor.cpp.
+//
+// The two parameters set where GCC stops to expand small functions, which depends on the size of retail's whole file:
+// it expands four of the six setWeight() calls here. All six have the same priority, so the order in which they wait
+// decides, and the call in setBlenderWeight() is needed for retail's order. The split of the constructor of
+// AnimatorTreeNodeBlender into two helpers, whose names are inferred, gives the stack slots of the temporary pointers.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 namespace glitch {
@@ -296,6 +292,10 @@ public:
     void createAnimator(glitch::scene::ISceneNode *node)
     {
         animator = new ("../../sources/Game\\Gangstar\\/AnimatorTree.h", 166, 1) CustomSceneNodeAnimatorBlender();
+        connect(node);
+    }
+    void connect(glitch::scene::ISceneNode *node)
+    {
         animator->addAnimator(first.getPointer());
         animator->addAnimator(second.getPointer());
         animator->compile();
@@ -356,10 +356,17 @@ class AnimatorTree {
 public:
     virtual ~AnimatorTree();
     void createTree(glitch::scene::ISceneNode *node, SceneAnimationSet *set);
+    CustomSceneNodeAnimatorBlender *getBlender(int index) const;
+    void setBlenderWeight(int blender, int index, float weight);
 
 private:
     RootNode *root;
 };
+
+void AnimatorTree::setBlenderWeight(int blender, int index, float weight)
+{
+    getBlender(blender)->setWeight(index, weight);
+}
 
 void AnimatorTree::createTree(glitch::scene::ISceneNode *node, SceneAnimationSet *set)
 {

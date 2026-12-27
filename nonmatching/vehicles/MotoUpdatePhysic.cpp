@@ -4,6 +4,8 @@
 // blocks that the compiler moves out of line stand in another order. That order follows the estimated block
 // frequencies: retail needs 0.43 to 0.47 of the entry frequency for the player's smoke code, this source gives 0.42.
 // Other forms of the driver test, of the grip, of the drift timer and of the smoke conditions: no change or worse.
+// An inline member that returns whether the player drives, with or without early returns and with or without
+// __attribute__((used)), moves more blocks (at least 282 instructions out of order against 98 here).
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function:
 //   +0x0000..+0x0190  same shape, other registers

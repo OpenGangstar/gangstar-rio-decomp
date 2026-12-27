@@ -312,11 +312,6 @@ void AnimatorTree::setAnimatorScale(int animator, float scale)
     getAnimator(animator)->getTimelineCtrl()->setScale(scale);
 }
 
-void AnimatorTree::setBlenderWeight(int blender, int index, float weight)
-{
-    getBlender(blender)->getWeights().changeWeight(index, weight);
-}
-
 int AnimatorTree::getAnimatorClipLength(int animator)
 {
     return static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getClipLength());

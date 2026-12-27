@@ -3,6 +3,12 @@
 // Vehicle::_updateNPCEngine has the retail size (1,576 bytes), 91 of 394 words differ. Volume and pitch are in
 // s19 and s18, retail has them in s18 and s19. The blocks that reset the fade time are conditional
 // instructions here and branches in retail.
+// Round 9, by dump: the third if-conversion pass converts them here because they hold at most five instructions. In
+// retail that pass left them alone, as it did in Vehicle::_processAccel; retail also has a second copy of the comparison
+// of the blend with 1.0 at the end of the block for a vehicle without driver, which only a real branch allows.
+// Retail also keeps the fade time in r7 in both branches, where 2000 joins behind the store. One attempt in round 9 (32
+// variants): a local for the fade time gives 1,584 bytes, getDriver() in the test of the driver 1,568, and another
+// order of the three assignments in the reset block changes nothing.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

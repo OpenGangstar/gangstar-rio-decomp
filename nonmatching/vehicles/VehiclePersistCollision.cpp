@@ -5,6 +5,10 @@
 // finds that the test is always false there, because the pointers can only both be set by the other vehicle, and the
 // second value range pass removes it. A named bool, a bool set in each branch, & in place of && and swapped operands
 // give the same 740 bytes; a helper with reference parameters gives 724.
+// Round 9, two searches (60 and 16 variants), which uses up the limit of six attempts: conditional expressions for the
+// first pair (748 bytes), separate tests (732 to 744), reference helpers and a helper for "both set", expanded early or
+// late (732 to 740), a small struct that holds the pair (740 to 752). All of them still lose the test. In retail the two
+// pointers must come from merges that the compiler could not relate to each other.
 //
 // Vehicle::persistCollision keeps track of a vehicle that rolls over another one.
 

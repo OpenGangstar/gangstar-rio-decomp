@@ -1,5 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param large-unit-insns=0 --param inline-unit-growth=3
-// iff size 
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float fabsf(float);
 
@@ -69,7 +68,8 @@ class basic_string {
     struct _Rep {
         static __SIZE_TYPE__ _S_empty_rep_storage[];
 
-        void _M_dispose(const Alloc &)
+        // "used" delays the expansion, so that the cold release of a script name stays a call as in retail.
+        __attribute__((used)) void _M_dispose(const Alloc &)
         {
             if (__builtin_expect(this != reinterpret_cast<_Rep *>(&_S_empty_rep_storage), false)) {
                 if (exchangeAndAdd(&references, -1) <= 0)
@@ -258,7 +258,7 @@ public:
     int getMapIcon() const;
     bool hasSceneNode() const { return scene_node != 0; }
     bool isVehicle() const { return info->is_vehicle; }
-    bool isShownOnMap() const { return flags & 0x20; }
+    bool isShownOnMap() const { if (flags & 0x20) return true; return false; }
 
 private:
     // Partial layout; the meaning of the byte is inferred from cleanCarForMapTracking.
@@ -637,6 +637,18 @@ private:
     enum { COMMAND_STORY_WAIT_CHECKPOINT = 207, COMMAND_END = 261 }; // The second name is inferred.
 
     typedef std::list<TrackedObject, GameAllocator<TrackedObject> > TrackedObjectList;
+    // An inferred helper: the search has to be expanded early for the block frequencies of the caller.
+    bool isTracked(LevelObject *object)
+    {
+        TrackedObjectList::iterator tracked = tracked_objects.begin();
+        for (;;) {
+            if (tracked == tracked_objects.end())
+                return false;
+            if (object == tracked->object)
+                return true;
+            ++tracked;
+        }
+    }
 
     bool _isOnBorder(glitch::core::vector2d<int> position) const;
 
@@ -659,25 +671,15 @@ private:
 #define MINI_MAP_FILE \
     "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/HUD/Elements/MiniMap.cpp"
 
-// 764 bytes in both, 14 of 191 words differ: four spill slots are rotated and the length of the name is in r1 where
-// retail has it in r0. The rotation has a known cause: GCC orders the slots by use frequency, and the address of the
-// allocator for the released name (sp + 60) ties here with three others at 52. Retail must have counted less than that,
-// so the block behind "object == findObject(...)" was predicted a little less likely.
-// Without the test of name.size() the length does move to r0, but the two SetAnim blocks then change places.
-// Tried: 45 forms of the search and the comparison, 40 of the command loop, 44 of the string's find and the inlining
-// limits, 24 of the animation choice, 36 of the tests around the loop.
+// Adds an object to the map unless it is there already. The icon of a mission starts with the script that waits for
+// a checkpoint at the object; story missions have an "S" in the name of their script.
 void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
 {
     if (object->getMapIcon() == NO_ICON)
         return;
-    for (TrackedObjectList::iterator tracked = tracked_objects.begin(); tracked != tracked_objects.end(); ++tracked) {
-        if (object == tracked->object)
-            return;
-    }
-    switch (object->isShownOnMap()) {
-    case false:
-        break;
-    default:
+    if (isTracked(object))
+        return;
+    if (object->isShownOnMap()) {
         AnimObject *icon = new (MINI_MAP_FILE, 128, 1) AnimObject();
         icon->setSprite(sprite);
         if (object->getMapIcon() != MISSION_ICON) {
@@ -710,6 +712,7 @@ void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
                              || command->getType() == COMMAND_END);
                 }
             }
+            // A hint in place of "if (!found) return;": it only turns the branch at the end of the search round.
             switch (found) {
             case false:
                 return;

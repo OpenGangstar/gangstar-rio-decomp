@@ -1,20 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// Does not match yet: 572 of 572 bytes, 7 of 143 words without relocations differ, first at +0x20. Two stack slots are
-// swapped: retail keeps the offset of the stack guard at sp+16 and the address of the empty string at sp+20.
-// The string helpers assignText, _M_replace_safe and _M_mutate are marked as used because GCC must expand them only
-// after it has estimated the branch probabilities, as it does for the library's own functions.
-//
-// The slots follow the reference frequency of the two values (-fdump-rtl-ira): 270 for the guard, 273 for the empty
-// string. 94 of the 273 come from the comparison in _M_dispose, whose block has frequency 942; retail's must be below
-// 910. A check of the length and get_allocator() change nothing, and _S_create marked as used stays a call.
-// clear() in place of the empty text gives 552 bytes.
-// Round 9, by dump. The guard has three uses in the entry and exit blocks (3 * 90). The empty string has two there and
-// one in _M_dispose, 0.1035 times the frequency of the loop. That factor is the chance of _M_replace_safe (0.207, the
-// call and early return predictions of assignText) times one half, the chance that _M_mutate makes a new text.
-// The half would be 0.29 if _S_create were still a call when GCC estimates the probabilities, but GCC expands it before.
-// A second caller of _S_create (_M_clone) and the four helpers defined outside the class, as in the library, with
-// every choice of "used" (15 variants) do not change that. Six attempts; the limit is reached.
+// The string helpers are marked as used because GCC must expand them only after it has estimated the branch
+// probabilities, as it does for the library's own functions. replace() and the assignment of a text are instantiated
+// because they call the helpers with other arguments: without them GCC specialises the helpers for the empty text
+// (-fdump-ipa-cp), and _S_create stays a call.
+// assignText tests for the case in place first. The library's text has the two cases the other way round, which GCC
+// takes for an early return; that lowers the frequency of the reallocation and exchanges two registers.
 //
 // LightsManager::serialize writes every light zone as a line of text.
 
@@ -76,7 +67,7 @@ public:
         }
         T *data() { return reinterpret_cast<T *>(this + 1); }
         bool _M_is_shared() const { return referenceCount > 0; }
-        static _Rep *_S_create(unsigned int capacity, unsigned int oldCapacity)
+        __attribute__((used)) static _Rep *_S_create(unsigned int capacity, unsigned int oldCapacity)
         {
             if (capacity > 0x3ffffffcu)
                 __throw_length_error("basic_string::_S_create");
@@ -109,7 +100,6 @@ public:
     basic_string &operator=(const basic_string &other) { return assign(other); }
     basic_string &operator=(const T *text) { return assignText(text, __builtin_strlen(text)); }
     basic_string &assign(const basic_string &other);
-    
 
     static void _M_copy(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memcpy(d, s, n); }
     static void _M_move(T *d, const T *s, unsigned int n) { if (n == 1) *d = *s; else __builtin_memmove(d, s, n); }
@@ -139,17 +129,22 @@ public:
         return *this;
     }
     bool _M_disjunct(const T *s) const { return s < data() || data() + this->size() < s; }
+    basic_string &replace(unsigned int position, unsigned int n1, const T *s, unsigned int n2)
+    {
+        return _M_replace_safe(position, n1, s, n2);
+    }
     __attribute__((used)) basic_string &assignText(const T *s, unsigned int n)
     {
-        if (_M_disjunct(s) || rep()->_M_is_shared())
-            return _M_replace_safe(0, this->size(), s, n);
-        const unsigned int position = s - pointer;
-        if (position >= n)
-            __builtin_memcpy(pointer, s, n);
-        else if (position)
-            _M_move(pointer, s, n);
-        rep()->_M_set_length_and_sharable(n);
-        return *this;
+        if (!_M_disjunct(s) && !rep()->_M_is_shared()) {
+            const unsigned int position = s - pointer;
+            if (position >= n)
+                __builtin_memcpy(pointer, s, n);
+            else if (position)
+                _M_move(pointer, s, n);
+            rep()->_M_set_length_and_sharable(n);
+            return *this;
+        }
+        return _M_replace_safe(0, this->size(), s, n);
     }
     const T *data() const { return pointer; }
     const T *c_str() const { return pointer; }
@@ -252,6 +247,11 @@ public:
     bool empty() const { return this->first == this->last; }
     T &operator[](unsigned int index) { return this->first[index]; }
 };
+}
+
+namespace std {
+template basic_string<char, char_traits<char>, GameAllocator<char> > &basic_string<char, char_traits<char>, GameAllocator<char> >::replace(unsigned int, unsigned int, const char *, unsigned int);
+template basic_string<char, char_traits<char>, GameAllocator<char> > &basic_string<char, char_traits<char>, GameAllocator<char> >::operator=(const char *);
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;

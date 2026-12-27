@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3332 of 3336 bytes. All calculations, calls and constants agree.
+// NOT MATCHING ProcessBeginContact: 3328 of 3336 bytes. All calculations, calls and constants agree.
+// The table is from round 8, before the two named conditions that round 9 added.
 // Sections, with the instructions that agree when registers and stack offsets are ignored:
 //   +0x000 objects of both fixtures, rotor test    19 of  25  different: loads scheduled in another order
 //   +0x064 collisionWithVehicle                    35 of  38  same shape, other registers
@@ -27,6 +28,13 @@
 // -fno-early-inlining, which moves the calls of WakeUp and of the suspended sound out of line but breaks other sections.
 // Round 8, one search of 30 forms: the sensor and the collisionWithVehicle sections as two branches of one test in both
 // orders, the second object set by an if, and five places for the test of the contact information. None had retail's size.
+// Round 9, five searches (172 forms) of named conditions. The numbers are differing instructions, with registers counted.
+// - One joined condition for the first setCollisionParams, kept as "isHit", lowers them from 822 to 449.
+// - "isObstacle" for the test of the sensor section lowers them to 412, but the size falls from 3332 to 3328. Kept here.
+// - One vehicle flag for the sensor, collisionWithVehicle and setCollisionParams sections gives retail's size of 3336,
+//   but 727 instructions differ.
+// - A named test for two humans gives the closest order of the blocks (339 against 479 here when registers are ignored),
+//   but 657 instructions differ. Names for the cover, segment and driver tests changed nothing.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 
@@ -203,7 +211,8 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
     }
 
     if (fixture->IsSensor() && object && object->isVehicle()) {
-        if (other->IsSensor() || !otherObject || !(otherObject->isVehicle() || otherObject->isHuman()))
+        const bool isObstacle = !other->IsSensor() && otherObject && (otherObject->isVehicle() || otherObject->isHuman());
+        if (!isObstacle)
             return true;
         Vehicle *vehicle = static_cast<Vehicle *>(object);
         ++vehicle->sensorContacts;
@@ -243,29 +252,30 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    if (object && object->isVehicle() && !other->IsSensor()) {
-        if (!otherObject || otherObject->type->type != KIND_PROJECTILE) {
-            Vector3 axis(normal.x, normal.y, 0.0f);
-            b2Vec2 impact = b2Dot(normal, velocity) * normal;
-            static_cast<Vehicle *>(object)->setCollisionParams(
-                Vector3(impact.x, impact.y, 0.0f), axis, otherObject ? otherObject->type->type : -1,
-                (otherObject && otherObject->isVehicle()) ? static_cast<Vehicle *>(otherObject) : 0);
-            if (otherObject && otherObject->isVehicle()) {
-                if (!fixture->IsSensor()) {
-                    b2Vec2 opposite = -normal;
-                    b2Vec2 otherImpact = b2Dot(normal, velocity) * opposite;
-                    static_cast<Vehicle *>(otherObject)->setCollisionParams(
-                        Vector3(otherImpact.x, otherImpact.y, 0.0f), Vector3(opposite.x, opposite.y, 0.0f),
-                        object->type->type,
-                        object->isVehicle() ? static_cast<Vehicle *>(object) : 0);
-                }
-                return true;
+    const bool isHit = object && object->isVehicle() && !other->IsSensor()
+        && (!otherObject || otherObject->type->type != KIND_PROJECTILE);
+    if (isHit) {
+        Vector3 axis(normal.x, normal.y, 0.0f);
+        b2Vec2 impact = b2Dot(normal, velocity) * normal;
+        static_cast<Vehicle *>(object)->setCollisionParams(
+            Vector3(impact.x, impact.y, 0.0f), axis, otherObject ? otherObject->type->type : -1,
+            (otherObject && otherObject->isVehicle()) ? static_cast<Vehicle *>(otherObject) : 0);
+        if (otherObject && otherObject->isVehicle()) {
+            if (!fixture->IsSensor()) {
+                b2Vec2 opposite = -normal;
+                b2Vec2 otherImpact = b2Dot(normal, velocity) * opposite;
+                static_cast<Vehicle *>(otherObject)->setCollisionParams(
+                    Vector3(otherImpact.x, otherImpact.y, 0.0f), Vector3(opposite.x, opposite.y, 0.0f),
+                    object->type->type,
+                    object->isVehicle() ? static_cast<Vehicle *>(object) : 0);
             }
+            return true;
         }
     }
 
-    if (object && object->isHuman() && otherObject && otherObject->isHuman()
-        && (!object->is<Player>() || !otherObject->is<Player>())) {
+    const bool areHumans = object && object->isHuman() && otherObject && otherObject->isHuman()
+        && (!object->is<Player>() || !otherObject->is<Player>());
+    if (areHumans) {
         Character *character = static_cast<Character *>(object);
         Character *otherCharacter = static_cast<Character *>(otherObject);
         if (character->isCurrentPlayer()) {

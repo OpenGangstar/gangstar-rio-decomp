@@ -1,10 +1,38 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::SetUv is 1,808 bytes, retail 1,776. The instructions agree up to the block order: retail keeps the
-// lrand48 block and the release of the mapped buffer after the loop, and masks the index with and #255
-// where this source gives uxtb.
+// Does not match yet: 1,808 bytes, retail 1,776. Only the order of the blocks differs in substance, together with an
+// index masked with "and #255" in retail and with uxtb here. Six attempts made, so the limit is reached.
+//
+// Two facts were wrong before and are right now: the mesh is released by a call of
+// glitch::intrusive_ptr_release(const IReferenceCounted *), and commitMapped is at +0x1c in the virtual table.
+//
+// From the block frequencies: retail places out of line, in this order, the release of the mapped buffer, the last
+// unmap of each buffer, the call of lrand48 and the calls of commitMapped. The compiler sorts by falling frequency, and
+// keeps the release in line as long as its probability is above one third. A release that is expanded directly from
+// a function with an early return, and an unmap with if and else, give 182 for the release and 170 for the unmap, which
+// is the order in retail; the block of lrand48 has 261, because a call is predicted at 29%. It would have to be below
+// the unmap. Helpers for the index give 351, pointer tests expanded early leave it at 261. Masks written as & 0xff on
+// int or unsigned int all become uxtb. releaseObject is an inferred helper.
 
+#define VEHICLE_CALLS_NODE_RELEASE
 #include "../../src/game/vehicles/Vehicle.h"
+
+namespace glitch {
+__attribute__((used)) inline void releaseObject(const IReferenceCounted *object)
+{
+    if (object->release()) {
+        object->onRelease();
+        delete object;
+    }
+}
+
+namespace scene {
+inline void intrusive_ptr_release(const ISceneNode *node)
+{
+    releaseObject(node);
+}
+}
+}
 
 extern "C" long lrand48();
 
@@ -18,7 +46,6 @@ public:
     virtual void slot_0c();
     virtual void slot_10();
     virtual void slot_14();
-    virtual void slot_18();
     virtual void commitMapped();  // name from the sibling projects
 
     void *map(E_BUFFER_MAP_ACCESS access, unsigned int offset = 0, unsigned int size = 0xffffffff);
@@ -92,6 +119,10 @@ public:
     unsigned char unknown_0d[7];
 };
 
+inline void intrusive_ptr_release(const IBuffer *object)
+{
+    releaseObject(object);
+}
 void intrusive_ptr_add_ref(const CVertexStreams *streams);
 void intrusive_ptr_release(const CVertexStreams *streams);
 }
@@ -102,7 +133,11 @@ public:
     boost::intrusive_ptr<video::CVertexStreams> streams;
 };
 
-void intrusive_ptr_release(const IMesh *mesh);
+
+inline void intrusive_ptr_release(const IMeshBuffer *object)
+{
+    releaseObject(object);
+}
 
 class IMesh : public IReferenceCounted {
 public:

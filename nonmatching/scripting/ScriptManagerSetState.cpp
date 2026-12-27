@@ -17,6 +17,8 @@ class App { public: static App *GetInstance(); InputManager *GetInputMgr(); bool
 // tests isXperia() before the one that shows text 12927.
 // Tried: both orders of each of the three conditions, an else-if chain, switch with an empty case, a common call with
 // the text number chosen first, nested outer conditions, other limits of the inliner.
+// Cause: GCC orders these blocks by estimated frequency, 38 for the isXperia() test and 53 for text 12927; retail needs the
+// opposite. Also tried: helpers for the flag, for isXperia() and for the whole tutorial, and about 65 single flags.
 void ScriptManager::setState(State newState)
 {
     if (state == newState)

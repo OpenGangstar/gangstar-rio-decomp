@@ -101,6 +101,9 @@ inline void resetItems(Item::ItemList &items)
 
 // StoryManager::gameReset at 0x460f40: only the register allocation differs. Retail keeps
 // chapter on the stack and the address of the MenuMgr destructor in sl; GCC does the opposite.
+// The allocator dump (-fdump-rtl-ira) gives chapter a spill cost of 1280 (priority 67) and the two offsets that
+// only the construction of the MenuMgr uses 660 each (priorities 41 and 47), so GCC spills the offsets. Five
+// other forms of the first loop and of the call before it give the same code.
 // Starts a new game.
 void StoryManager::gameReset(bool keepProgress, int chapter)
 {

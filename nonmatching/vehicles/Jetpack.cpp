@@ -29,6 +29,7 @@ static inline bool isZero(float value)
 // comparison of "it"; the list is then empty, and "volume" gets a new, high number.
 // With ++volume in the loop header both comparisons are right, but volume then stays a pointer instead of an ivopts
 // name, and the loads of the two begin() values at +0x1a0 change places.
+// "used" copies of the inline functions, 20 forms of this loop and 17 changes elsewhere leave the word as it is.
 // Tried as well: other forms of hasDriver(), the two state tests nested or with flags in locals, setTargetVolume()
 // written out, references to the emitter, while loops, declaration orders.
 void Jetpack::UpdateSoundsAndParticles(float)

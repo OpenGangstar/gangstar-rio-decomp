@@ -3,9 +3,8 @@
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
 // inferred. The two inlining limits stand for the size of the original source file.
 //
-// Unfinished: 865 of 867 instructions, first difference at +0x60. The code before the "End" loop, the loop and the
+// Unfinished: 865 of 867 instructions, first difference at +0x70 (the register of a global offset). The code before the "End" loop, the loop and the
 // code after it have the retail instructions, except for
-// - the operand order of "i != count" and of "capacity > oldCapacity" in the expanded _S_create;
 // - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
 // - the cold block of number.append, which retail places after the cold blocks of the loop: GCC estimates that
 //   block at 450 of 1421 here and retail needs less than a fifth.
@@ -16,6 +15,18 @@
 // Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
 // of newArray, of the clamp and of the append call; five forms of the clamp with two orders of the comparison; the
 // limit, the length and the early return of append(position, count).
+// Round 9: the size. Retail has one more instruction in the clamp of the capacity in the loop (+0x3a4: movcc and movcs
+// into a third register, here one movcs), two more in the cold block of number.append, which it enters with one jump
+// instead of repeating the test, and 4 bytes of padding. Tried: explicit instances or "used" for the vector and
+// quaternion helpers, newArray, clear() and the constructors, three spellings of "i != count", and each of the four
+// that change the budget with 12 limits from 1265 to 1500. All other spellings leave these places as they are.
+// Round 10: an unsigned index in newArray gives retail's "cmp count, i": with a signed index the induction variable pass
+// replaces the test and writes the index first. The block of number.append: GCC gives it 450 of 1421 (half of the 900
+// that pass the early return, because "limit > 2" has no estimate), so the block layout places it in round 2, before the
+// cold blocks of the loop. Retail places it in round 3, which needs less than 284. The registers of the clamp and the
+// two exchanged stack slots follow from the same frequencies. Tried: "used" on 14 string members ("_M_copy" makes the
+// rest closer, but 3,528 bytes), extern template for the class and for the append members (2,576 to 3,676 bytes), and
+// a switch or a helper for the early return as a diagnosis (they raise the frequency instead).
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -615,10 +626,10 @@ private:
 
 // The game's helper for arrays of objects, inline in retail; its name is inferred.
 template <class T>
-inline T *newArray(int count, const char *file, int line, int category)
+inline T *newArray(unsigned int count, const char *file, int line, int category)
 {
     T *items = static_cast<T *>(CustomAlloc(count * sizeof(T), file, line, category));
-    for (int i = 0; i != count; ++i)
+    for (unsigned int i = 0; i != count; ++i)
         new (&items[i]) T;
     return items;
 }

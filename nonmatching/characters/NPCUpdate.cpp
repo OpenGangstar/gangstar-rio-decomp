@@ -11,6 +11,12 @@
 // Tried for Update: 24 forms of clamp() and 7 of its use, 4 of the cover test, 5 of the end of the fade.
 // Tried for setTransparent: 12 forms of the helper, 5 of the loop body, unsigned and shared index, sets of explicit
 // instances of the pointer members, the plain release of the material, wider technique types, -fno-early-inlining.
+// Cause in Update: the order of the blocks. In retail the block after the five-part condition, with the clamp, has at least
+// 5% of the frequency of the entry; here it has 13 of 1268. Also tried: 16 nestings of the condition, helpers for the
+// condition, the fade and the end of the fade, each with one and with two callers, and 32 forms of the end.
+// Cause in setTransparent: GCC merges the loads of the material pointer into one value, which then gets its register before
+// the index. With -fno-tree-copyrename the registers agree with retail, but the size is 1668 of 1672, because the clamp
+// is shorter; eight forms of the clamp do not change that. The flag is not used here.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);

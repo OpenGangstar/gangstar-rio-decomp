@@ -11,6 +11,8 @@
 // Retail searches with the loop pointer itself; GCC keeps the start of the vector in a second register
 // (movle/moveq after each trip count). Tried: both inlining settings, O2, the search as in
 // SpawnZoneRemove.cpp, signed and unsigned indices, early continue, a switch.
+// Also a contains() helper, the level by value and "used" on both helpers, with and without
+// -fno-early-inlining and -fno-tree-copy-prop: 2236 to 2320 bytes, none closer.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 

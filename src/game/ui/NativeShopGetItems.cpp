@@ -10,7 +10,8 @@ template <class Char> struct char_traits;
 // The parts of the copy-on-write string that are used here.
 template <class Char, class Traits, class Allocator> class basic_string {
 public:
-    basic_string(const Char *text, const Allocator &allocator = Allocator())
+    // "used" delays the expansion until after branch prediction, which keeps the clearing of a null text out of the test.
+    __attribute__((used)) basic_string(const Char *text, const Allocator &allocator = Allocator())
         // The hint is the one of libstdc++'s string helpers; it keeps the strlen block out of line.
         : data(_S_construct(text, __builtin_expect(text != 0, 0) ? text + strlen(text) : text - 1, allocator))
     {
@@ -115,28 +116,26 @@ class StoreItem;
 
 class InGameAppStore {
 public:
-    static glwt::ObjectArrayRef<iap::StoreItem *> GetAllItems();
+    glwt::ObjectArrayRef<iap::StoreItem *> GetAllItems();
+
+    int unknown_00[3];
+    int state;
 };
 
 namespace glot {
 class TrackingManager {
 public:
     static TrackingManager *GetInstance();
-    void trackEvent(int event, int value); // Unnamed in retail.
 };
 } // namespace glot
-
-struct CashStore {
-    int unknown_00[3];
-    int state;
-};
+void TrackEvent(glot::TrackingManager *manager, int event, int value); // Name inferred, at 0x5b4dbc.
 
 class Application {
 public:
     static Application *s_application;
 
     unsigned char unknown_00[97020];
-    CashStore *cashStore;
+    InGameAppStore *appStore;
 };
 
 class Player {
@@ -177,15 +176,14 @@ void SetPromotion(gameswf::ASObject *object);
 
 extern int InitIAP;
 
-// Not matching: 5 of 160 words. Retail clears the text pointer once in the shared block of both null paths, this source
-// clears it conditionally before the branch, and one load uses another register.
+// Fills the lists of the cash shop, or shows why the store cannot be reached.
 void NativeShopGetItems(const gameswf::FunctionCall &call)
 {
     const GameString category(call.arg(0).isString() ? call.arg(0).toCStr() : 0);
     gameswf::ASArray *const items = reinterpret_cast<gameswf::ASArray *>(call.arg(1).toObject());
     gameswf::ASObject *const promotion = call.arg(2).toObject();
-    glot::TrackingManager::GetInstance()->trackEvent(9159, Player::s_player->level + 1);
-    const CashStore *const store = Application::s_application->cashStore;
+    TrackEvent(glot::TrackingManager::GetInstance(), 9159, Player::s_player->level + 1);
+    InGameAppStore *const store = Application::s_application->appStore;
     const int state = store->state;
     if (state == -2)
         InAppShopDisplayedMessage(4427);
@@ -197,7 +195,7 @@ void NativeShopGetItems(const gameswf::FunctionCall &call)
         else if (glf::AndroidGetWifiState() == 0)
             InAppShopDisplayedMessage(4427);
     } else {
-        FillIAPArray(items, InGameAppStore::GetAllItems(), category);
+        FillIAPArray(items, store->GetAllItems(), category);
         SetPromotion(promotion);
     }
     if (MenuMgr::getInstance()->isOpenedForCheat)

@@ -59,6 +59,8 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Tried: switch in both orders, continue, nested conditions, a local script or script list, other places for the
 // context, chained assignments of the fades, a getter for the script or the context, -O2,
 // an unsigned index, a named player or state, a while loop, and 40 single compiler flags.
+// Cause: the register allocator takes the more frequent value first, the context (10000) before the offset (9250); retail
+// has them the other way round. 64 more forms of the index, the context and the conditions do not change it.
 void ScriptManager::rewindToCineStart()
 {
     s_fadeTime = NO_FADE;
@@ -83,6 +85,7 @@ void ScriptManager::rewindToCineStart()
 // the readers, -O2 and single passes switched off.
 // Also tried: a bool result, an early return for a missing file, four forms of the assignment to scripts[type],
 // swap loops that count down, and explicit instances of FromLittleEndian() and readValue().
+// About 65 single compiler flags do not give the retail size.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);

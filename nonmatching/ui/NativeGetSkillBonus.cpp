@@ -5,6 +5,10 @@
 // Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
 // eleven forms of the loop and of push_back(), and eighteen optimisation switches. With the string id and the value in
 // variables the size is 1368, but more instructions differ.
+// Round 9: six forms (names through the skill, names before bonuses, a while loop, the text as a temporary and as a
+// named string, the vector ends exchanged). Four change nothing (91 instructions differ); the two that read the names
+// through the skill are worse (134). Retail keeps the address of the names in r11 and the skill in r6; here that
+// address is spilled to the stack and the skill is in r9.
 // The flags without early inlining and the two limits reproduce which string functions retail calls and which it
 // expands.
 // Partial layouts; members without a name in the binary are named after their use.

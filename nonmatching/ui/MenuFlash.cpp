@@ -267,6 +267,10 @@ private:
 // Reason: the first scheduler takes the store first because the value of the name dies there. Retail's order needs a
 // use of the name after the store, or one more instruction before the call of Unload. Tried: 11 forms of the body with
 // four sets of flags, and the function at three places in MenuFlash.cpp.
+// Read from -fdump-rtl-sched1: the call of Unload is issued together with the third parameter copy, so the store and
+// "r0 = this" become ready in the same cycle and the store wins by its place in the source. With a fourth instruction
+// before the call, "r0 = this" goes out in the cycle of the call, one cycle before the store may, which gives exactly
+// retail's order. That fourth instruction is probably the "r0 = this" of Unload, which cse1 deletes here.
 bool MenuFlash::Load(const char *name_, const char *file)
 {
     Unload();

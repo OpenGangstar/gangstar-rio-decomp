@@ -5,7 +5,12 @@
 //
 // Difference: 2 of 785 words (first at +0x338), the operand order of two additions: the X part of
 // the velocity on a slope and the X part at the north and south edges of the world. GCC orders the
-// operands by the age of its temporaries, which it reuses, so distant code decides them.
+// operands by the number of their SSA names, the smaller first. Early scalar replacement (the esra
+// dump) takes the names of the velocity copies from the list of released names, in the order of the
+// blocks. Here the X part gets a small number on the slope (22) and a large one at the edge (487);
+// retail needs the opposite, a number above 419 on the slope and below 202 at the edge.
+// Attempts in round 8, none with a new match: "used" on velocityOf, SetLinearVelocity, opposite and
+// operator+; the push as a Vector3 in either block and in both; the push as a b2Vec2 in either and both.
 // Sections: walking with the ground exact, slope 1 word, edges 1 word, height and fall exact,
 // transformation exact.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE

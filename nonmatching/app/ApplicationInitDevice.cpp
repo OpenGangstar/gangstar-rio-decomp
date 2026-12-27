@@ -20,6 +20,15 @@
 //   file, and its code differs from the library's at 0xc6ec74, which also breaks the three functions that match now.
 //   Without the instance the retail choice was not found. That grouping comes from random searches of about 900
 //   variants, far past the limit of attempts, so it is no evidence for the original contents of the file.
+//   Round 8, two attempts, both with that grouping, "extern template" for the string and the functions in the order of
+//   their retail addresses; the other functions of the file match in both.
+//   (1) The string members in the library's words (_M_rep through _M_data, __exchange_and_add_dispatch), limit 5630: 5460
+//   bytes, 26 words differ from +0xe90. Of the 11 string destructors GCC expands numbers 2, 3 and 4, retail 3, 4 and 6.
+//   (2) With UnRegisterForUpdate, UnRegisterForDrawingInScene, RegisterForIrrlichtEvents and UnRegisterForIrrlichtEvents
+//   added, limit 5710: 5464 bytes, numbers 10, 1 and 2.
+//   So the choice follows from the number of entries in the inliner's queue, where equal calls are tied, and not from
+//   the form of the calls. The limit for a group can be calculated from "N insns turned to M insns" and the "net change"
+//   lines of -fdump-ipa-inline-details.
 // Sections, in the order of the code:
 //   device, folders, colour matrix ........... exact
 //   driver options, screen size, files ....... exact

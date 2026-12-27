@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Round 8, one attempt: the external atomicSubtract and a release function for ISceneNode that converts once, as in the
+// matched files of the unit, give the same 368 bytes (retail 388). Retail tests the node again after the release of its
+// temporary reference, so the compiler did not know there that both tests are of the same value.
 //
 // setDefaultMaterialTechnique does not match: 368 bytes, retail 388. Retail tests the node
 // again after its temporary reference is released, and orders the release blocks differently.

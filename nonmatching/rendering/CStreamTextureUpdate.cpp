@@ -126,6 +126,10 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // new capacity as in libstdc++, a local end in the list's destroyNodes(), and the signed index of the last loop.
 // Tried for the comparisons: 48 random combinations of ten forms of the list and five of the vector, and nine forms of
 // this function. An extra test for an empty list in clear() corrects the one at 0x2c0 only.
+// Why: GCC puts the SSA name with the lower number first. The scalar replacement (esra) gives "node" the number 26, which
+// the test of the last loop freed just before, and "unused.finish" gets 1 from that loop's counter; the loop pass then
+// renames "node" to 260. In retail both must be high first, and the renamed "node" low. Helpers around each part of the
+// function, "used" copies of the small functions and other forms of the last loop leave these numbers as they are.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

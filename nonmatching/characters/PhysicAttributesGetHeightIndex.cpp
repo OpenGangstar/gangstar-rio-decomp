@@ -26,7 +26,11 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
     return sum / 3.0f;
 }
 
-// Not matching: retail keeps `index` in sl and `crossing` in fp, this swaps them; 12 of 349 words.
+// NONMATCHING: retail keeps `index` in sl and `crossing` in fp, this swaps them; 12 of 349 words. The allocator serves
+// them by the sum of their block frequencies: here crossing 2403, this 2387, index 2307; retail needs index, this,
+// crossing. A plain `if` for the outside test gives that order, but moves the test of `exact` out of line (1400 bytes);
+// a helper with returns gives index, crossing, this. Attempts: 6 (forms of the outside test, of the message test and of
+// the return order, 70 variants in all).
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

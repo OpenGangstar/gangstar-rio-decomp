@@ -492,6 +492,9 @@ private:
 // "first" a recycled, lower version than "last". Retail had it the other way round. Also tried: 24 combinations of the
 // triangle helper and point forms, 32 of accessors (a getLast() accessor turns the second comparison instead) and
 // seven -fno-tree flags.
+// Read from the tree dumps: jump threading in dom1 makes the merged "first" of the last test, with a number from the
+// list of released names, after "last" was numbered in ch. Tried in round 11 (attempts 7 to 9): "used" and explicit
+// instances of 13 helpers, nine forms of the vector part, ten forms of the loops with the test inside the body.
 // Asks the traffic network for the way from the player to a position. The ends that lie in the area of their own
 // triangle are left out. "unknown" is a flag of the path search.
 void GPS::_retrievePath(const Vector3 &position, PointList &path, bool unknown)

@@ -19,7 +19,18 @@
 // to read the fixtures and three ways to leave (best: the same instructions as retail in the choice, but 1980 to 2008
 // bytes); 36 forms with four declarations of the pointers, three groupings of the vehicle test and three of the counter's
 // test (best: this file's 211 words). When registers and stack offsets are ignored, 40 instructions differ.
+// Round 9, six searches (142 forms). Best lead: the whole climbing code as an inline void function that takes the two
+// objects by value and exchanges them in place, with an early return when no pair is found. It gives retail's 340 byte
+// frame, the character in sl and the vehicle in r7 (29 instructions of another shape against 40 here), but 1996 bytes, and
+// it places the vector temporaries in reverse, which says that retail has the climbing code in PersistContact itself.
+// Written there with goto or a flag, the frame is 332 bytes again. The 8 bytes are a slot for the 64-bit flags of the first
+// object. Retail also keeps two values of infoA->object, one that joins the failures of the choice and of the vehicle test
+// (sl) and one for the counter (r3). No form gives both.
+// A counter with isPlayer() or getPlayer() that is not expanded early, to lower the estimate of infoA, does not replace the
+// hint.
 // Retail's frame has 8 bytes more below the first spill slot; which value they were reserved for is not known.
+// A seventh search (60 forms) named the tests of the player, of both objects and of the pair: no form was closer than 211
+// differing words at retail's size.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

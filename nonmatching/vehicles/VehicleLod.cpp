@@ -1,10 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: onSetLod has the retail size, 160 of 169
-// instructions equal (retail has the block that lowers the level behind the one that tests for levels 2 and 3), getLodNodes 1488 against 1460 (release
-// blocks moved). A switch in place of the if/else chain adds a jump table.
-// A switch that only lowers the level, nested tests (692 bytes) and one local node for levels 2 and 3 (668 bytes)
-// leave the block in place.
+// Neither function matches yet.
+//
+// onSetLod: 676 bytes as in retail, 29 of 169 words differ. Only one block is misplaced: retail has the block that lowers
+// the level behind the one that tests for levels 2 and 3. The block order pass (-fdump-rtl-bbro) starts traces only
+// from blocks with at least 5 percent of the entry frequency, 20.2 of 404 here. The misplaced block has 23, so it is
+// placed one round too early; in retail it must have been at most 20.
+// Four attempts: a switch adds a jump table, nested tests (692 bytes), one local node for levels 2 and 3 (668 bytes),
+// and in round 9 five forms of the early return with five forms of lowering the level (29 words or 688 bytes).
+//
+// getLodNodes: 1480 against 1460 bytes. The code up to the loop agrees, registers included, except for the place of
+// the release blocks. Retail keeps the release after each call behind the loop in line, and here all are out of line.
+// The pass keeps such a block in line if the edge around it has at least half of the entry frequency (152 of 303).
+// That edge has 0.61 * 231 = 141 here. 231 is a stale number from before the null test of the pointer conversion was
+// removed; with the true 272 it would be 166. So retail removed that test earlier behind the loop than in front of it.
+// Four attempts, two in round 9: the loop written out with memset (this form) or with a clearing loop (1464 bytes), and
+// eight forms of an inline helper for the window nodes (1480 bytes, the same code).
 //
 // The nodes of a vehicle for each level of detail.
 
@@ -13,27 +24,20 @@
 extern "C" void *memset(void *memory, int value, unsigned int size);
 ISceneNode *GetLodSceneNode(boost::intrusive_ptr<ISceneNode> root, const char *name, int index);
 
-// Inferred: the frequencies of the blocks in retail show that the compiler learned the count late, as
-// for the parameter of an inline function. Retail has no symbol for it.
-static inline void getWindowNodes(const boost::intrusive_ptr<ISceneNode> &root, const char *name, ISceneNode **nodes, int limit)
-{
-    memset(nodes, 0, limit * sizeof(ISceneNode *));
-    nodes[0] = GetLodSceneNode(root, name, -1);
-    int count = 1;
-    for (int i = 0; i < limit; ++i) {
-        ISceneNode *const node = GetLodSceneNode(root, name, i);
-        if (node)
-            nodes[count++] = node;
-    }
-}
-
 void Vehicle::getLodNodes()
 {
     for (int i = 0; i < LOD_NODE_COUNT; ++i)
         lodNodes[i] = 0;
     lodNodes[LOD_BODY] = GetLodSceneNode(sceneNode, "car_body", -1);
     lodNodes[LOD_INTERIOR] = GetLodSceneNode(sceneNode, "interior", -1);
-    getWindowNodes(sceneNode, "windows", &lodNodes[LOD_WINDOWS], WINDOW_NODE_COUNT);
+    memset(&lodNodes[LOD_WINDOWS], 0, WINDOW_NODE_COUNT * sizeof(ISceneNode *));
+    lodNodes[LOD_WINDOWS] = GetLodSceneNode(sceneNode, "windows", -1);
+    int count = 1;
+    for (int i = 0; i < WINDOW_NODE_COUNT; ++i) {
+        ISceneNode *const node = GetLodSceneNode(sceneNode, "windows", i);
+        if (node)
+            lodNodes[LOD_WINDOWS + count++] = node;
+    }
     lodNodes[LOD_WINDOWS_1] = GetLodSceneNode(sceneNode, "windows_lod", 1);
     lodNodes[LOD_BODY_2] = GetLodSceneNode(sceneNode, "car_body_lod", 2);
     lodNodes[LOD_BODY_3] = GetLodSceneNode(sceneNode, "car_body_lod", 3);

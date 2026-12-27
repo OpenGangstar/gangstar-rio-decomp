@@ -83,28 +83,28 @@ static bool sAvoidWalls = true;
 static const float PHYSICS_SCALE = 100.0f;
 static const float GROUND_DISTANCE = 50.0f;
 
-// Same size as retail (4036 bytes). After alignment three differences remain:
-// - the test of inTransition before startPositionTransition: retail branches away with bne and
-//   keeps the compare of the progress in a far block, this build compares in line (beq);
-// - the order of the first stores into callback.corners before QueryAABB;
-// - the branch displacements and literal offsets that follow from the first one.
-// Calling isFinished() instead of comparing the progress in the first condition gives the bne of
-// retail, but then the lookAt transition block or the getHeight block moves out of place.
-// The order of the corner stores and an inline setter for them change nothing else.
+// NONMATCHING: same size as retail (4036 bytes). Remaining causes:
+// - "if (unknown_37)" at the end: its body stands in line here. It is the last statement, so GCC applies the
+//   early-return heuristic (39%) to it; in retail the body is a far block, as with the 29% of the call heuristic.
+//   The branches to it and the literal offsets make most of the small differences.
+// - the block of the second getHeight() call: nested tests make sections +0x1f4 and +0xfa0 exact, but the
+//   function is then 4 bytes longer.
+// - the order of the first stores into callback.corners before QueryAABB: retail mixes the two values that it
+//   loads from the stack for corners[3] with the stores of the two registers, this build stores the registers first.
 //
-// Also tried: seven forms of Min and six of Max, the comparisons nested the other way round, and 24
-// orders of the corner stores; named bool values for the tests of inTransition, isFinished() in each of them,
-// and three forms of the height test.
+// Also tried: seven forms of Min and six of Max, the comparisons nested the other way round, 24 orders of the
+// corner stores and an inline setter, 48 combinations of the two transition tests and the height test, six forms of
+// the unknown_37 block, and explicit instances of the vector members with early inlining on.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
-//   +0x0 to +0x1f4: different
-//   +0x1f4 to +0x3e8: exact
+//   +0x0 to +0x1f4: exact
+//   +0x1f4 to +0x3e8: different
 //   +0x3e8 to +0x5dc: different
 //   +0x5dc to +0x7d0: exact
 //   +0x7d0 to +0x9c4: exact
 //   +0x9c4 to +0xbb8: different
 //   +0xbb8 to +0xdac: exact
-//   +0xdac to +0xfa0: different
+//   +0xdac to +0xfa0: exact
 //   +0xfa0 to +0xfc4: exact
 void CameraManager::update(float elapsed)
 {
@@ -205,15 +205,14 @@ void CameraManager::update(float elapsed)
                     position = hit - vector3df(0.0f, 0.0f, GROUND_DISTANCE);
             }
         }
-        if (inTransition && !(positionTransition.progress >= 1.0f)) {
+        if (inTransition && !positionTransition.isFinished()) {
         } else {
             if (Player::s_player->unknown_524 != 1.0f || Player::s_player->unknown_528 != 1.0f)
                 startPositionTransition(position, 0.1f);
             else
                 startPositionTransition(position, 0.0f);
         }
-        if (inTransition && !lookAtTransition.isFinished()) {
-        } else
+        if (canStart(lookAtTransition))
             startLookAtTransition(currentCamera->getLookAt(), 0.1f);
         if (unknown_00) {
             positionTransition.begin(sceneCamera->getPosition(), position);

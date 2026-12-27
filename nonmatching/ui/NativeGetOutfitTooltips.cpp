@@ -3,6 +3,9 @@
 // loop variable, which equals the end of the list there, where this version keeps the end in another register. One
 // push_back() with a growth limit of 5% gives the retail stack slots. Tried for the rest: pointer, iterator and index
 // loops, both operand orders, the destructor of the library vector with its base class, and its explicit instantiation.
+// Cause: after the loop GCC knows that line equals the end, and it replaces line by the end; retail does the opposite.
+// About 100 forms of the loop, the iterator and the destructor do not change that. With -fno-move-loop-invariants the size
+// is equal and 21 of 288 words differ (first at +0x378), so the flag is not used here.
 extern "C" {
 unsigned int strlen(const char *text);
 int sprintf(char *buffer, const char *format, ...);

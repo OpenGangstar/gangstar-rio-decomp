@@ -1048,7 +1048,7 @@ public:
 
 class PhysicAttributes {
 public:
-    void GetRandomDestination(unsigned short unknown, TriangleUID &destination);
+    static Vector3 GetRandomDestination(unsigned short unknown, TriangleUID &destination);
     static Vector3 GetRandomDestination(unsigned short unknown, TriangleUID &destination, const Vector3 &position, float unknown2,
         float unknown3, bool unknown4);
     void Init(const Vector3 &position, float height);

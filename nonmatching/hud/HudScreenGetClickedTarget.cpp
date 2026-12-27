@@ -14,6 +14,7 @@
 // intersectsWithLine_impl_1d is a retail function (0x40e28c). Alone, this body differs from it in the final comparison.
 // Tried: the three axes written out, a loop over the axes, nine bodies of the helper, nine ways to build the enlarged
 // box, five ways to copy the first box, fourteen forms of the limits, and 13 flags (none reaches 3,472).
+// Nearest in size: -fno-early-inlining -fno-gcse with 3,476 bytes, but fewer instructions agree.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 

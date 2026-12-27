@@ -7,6 +7,8 @@
 // WantedLevelManager::expandedInstance in PlayerTypes.h only 7 words differ: the address of the context's
 // node is computed in r1 instead of r3, so that the calls of operator= use r1 directly. A reference to the
 // node before the test leaves 5 words, with the address made before the test instead of after it.
+// The address (r3 in retail) is one pseudo whose only later uses are the sums passed in r1 and r0, so
+// IRA prefers r1 for it. Ten forms of the access and 20 switched-off passes leave the same 7 words.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

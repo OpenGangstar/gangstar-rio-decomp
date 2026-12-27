@@ -1,17 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NOT MATCHING GSInGameMenu::UpdateMap: same size, 16 of 156 words differ: the block that calls _zoomMap and the
-// registers of the address of xpe_vecTouch and of its GOT offset (retail r3 and r2, here r2 and r3).
-// What GCC decided (-fdump-rtl-bbro-blocks, -fdump-rtl-ira-details, -fdump-tree-profile-details-blocks):
-// - Block order: here the test "size() == 2" stays in one trace with the code after it, because that edge has a
-//   frequency of 178, above the limit of 155 (5% of the entry). The _zoomMap block then waits for the last round, where
-//   it comes after the two blocks that are more frequent. In retail the trace must end at the test, which puts _zoomMap
-//   first. The edge must thus fall below 5%: less weight on the part after the early return, on mapActive or on both
-//   size tests.
-// - Registers: the offset is used in the block of translate(), the address in the test of Y. The more frequent one gets
-//   r3. In retail the test of Y must thus be more frequent than translate(), so X != 0 is predicted as unlikely.
-//   Both differences point to the same prediction: that of the test of xpe_vecTouch.
-// Tried in addition to about 100 earlier forms: each hint alone, switches for one or both size tests, empty() first,
-// size() < 2, an inline helper for the touches (also one expanded late), -fno-early-inlining, and four operators.
+// GSInGameMenu::UpdateMap, kept apart from the other files of the class since its draft; joining them was not tried.
+// "moved" is a named value: GCC then expects a delta of zero, which sets the order of the blocks and the registers.
 // Adapted from gangstar-mv-decomp src/game/ui/GSInGameMenu.cpp.
 
 extern "C" {
@@ -687,7 +676,8 @@ void GSInGameMenu::UpdateMap()
     float scaleX = 0.0f;
     float scaleY = 0.0f;
     Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-    if (xpe_vecTouch != vector2di(0, 0)) {
+    const bool moved = xpe_vecTouch.X != 0 || xpe_vecTouch.Y != 0;
+    if (moved) {
         mapMoved = true;
         translate(xpe_vecTouch);
         xpe_vecTouch.X = 0;
@@ -710,11 +700,8 @@ void GSInGameMenu::UpdateMap()
                 saveTouch(points);
             else if (points.size() == 1)
                 _scrollMap(points);
-            else
-                switch (points.size()) {
-                case 2:
-                    _zoomMap(points);
-                }
+            else if (points.size() == 2)
+                _zoomMap(points);
         }
         if (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f) {
             _scrollMap(points);
