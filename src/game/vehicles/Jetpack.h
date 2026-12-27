@@ -75,7 +75,6 @@ public:
 
 class ISceneNodeAnimator : public IReferenceCounted {
 public:
-    virtual void unknownSlot08();
     virtual void unknownSlot0c();
     virtual void unknownSlot10();
     virtual void unknownSlot14();
@@ -104,6 +103,14 @@ public:
 extern int gFireJetpackBoostPoolId;
 extern int gFireJetpackIdlePoolId;
 extern int gFireJetpackSmokePoolId;
+// The model of the light and two values for the light's record; the names are inferred.
+struct EngineLight {
+    const char *file;
+    int unknown_04;
+    int unknown_08;
+    int unknown_0c;
+};
+extern EngineLight gJetpackEngineLightBdae;
 extern float g_jetpackBoostDamage;
 extern float g_jetpackBoostRange;
 extern float g_jetpackBoostAngle;

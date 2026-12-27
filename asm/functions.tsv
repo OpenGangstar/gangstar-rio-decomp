@@ -29,7 +29,15 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 32057	AndroidOS_GetSDFolder	0x3776a4	4	arm	app/003776a4_AndroidOS_GetSDFolder_995557fa032a.s	app			Android platform glue
 12099	AndroidOS_GetSaveFolder	0x3776a8	4	arm	app/003776a8_AndroidOS_GetSaveFolder_2481b89984d2.s	app			Android platform glue
 14632	AndroidOS_GetUserAgent	0x3776ac	4	arm	app/003776ac_AndroidOS_GetUserAgent_4eca5dc11778.s	app			Android platform glue
+35382	_ZN9AndroidOS4InitEv	0x3776b0	948	arm	app/003776b0__ZN9AndroidOS4InitEv_dcbe13d24d02.s	app			symbol scope:AndroidOS
+14067	_ZN9AndroidOS11GetSDFolderEv	0x377a64	304	arm	app/00377a64__ZN9AndroidOS11GetSDFolderEv_0eb8f5a50a64.s	app			symbol scope:AndroidOS
+23014	_ZN9AndroidOS13GetSaveFolderEv	0x377b94	208	arm	app/00377b94__ZN9AndroidOS13GetSaveFolderEv_0e1d88292b9a.s	app			symbol scope:AndroidOS
+34013	_ZN9AndroidOS12GetUserAgentEv	0x377c64	76	arm	app/00377c64__ZN9AndroidOS12GetUserAgentEv_79e8311ead85.s	app			symbol scope:AndroidOS
+18323	_ZN9AndroidOS12charToStringEPKc	0x377cb0	32	arm	app/00377cb0__ZN9AndroidOS12charToStringEPKc_fdde6b75df4b.s	app			symbol scope:AndroidOS
+17497	_ZN9AndroidOS12replaceCharsEPccc	0x377cd0	40	arm	app/00377cd0__ZN9AndroidOS12replaceCharsEPccc_5d0143315c33.s	app			symbol scope:AndroidOS
 22654	JNU_ThrowByName	0x37b5f4	80	arm	app/0037b5f4_JNU_ThrowByName_45aaa2a09ad7.s	app			Android platform glue
+24812	uI64ToChar	0x37b644	228	arm	app/0037b644_uI64ToChar_f1f7367ceda2.s	app			symbol scope:uI64ToChar
+15432	charToUI64	0x37b728	172	arm	app/0037b728_charToUI64_14030aaf7598.s	app			symbol scope:charToUI64
 21584	DataSharing_setSharedValue	0x37f51c	4	arm	persistence/0037f51c_DataSharing_setSharedValue_529504f26309.s	persistence			C interface of the DataSharing class
 10994	DataSharing_getSharedValue	0x37f520	20	arm	persistence/0037f520_DataSharing_getSharedValue_c3b0090ecef3.s	persistence			C interface of the DataSharing class
 29079	DataSharing_deleteSharedValue	0x37f534	4	arm	persistence/0037f534_DataSharing_deleteSharedValue_e62b0ab084b2.s	persistence			C interface of the DataSharing class
@@ -128,6 +136,8 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 31126	_ZN21CHijackWithFadeFactoyD1Ev	0x38aac4	52	arm	rendering/0038aac4__ZN21CHijackWithFadeFactoyD1Ev_814d4a393501.s	rendering			symbol scope:CHijackWithFadeFactoy
 256	_ZN11CHudManager11getInstanceEv	0x38aaf8	136	arm	hud/0038aaf8__ZN11CHudManager11getInstanceEv_85aff154e363.s	hud		CHudManager.cpp	symbol scope:CHudManager; source candidate from embedded path
 13111	_ZN11Application7getTimeEv	0x38ab80	56	arm	app/0038ab80__ZN11Application7getTimeEv_ffb706175e19.s	app		Application.cpp	symbol scope:Application; source candidate from embedded path
+8985	_Z18registerAllocationPvjPKci	0x38bd30	4	arm	core/0038bd30__Z18registerAllocationPvjPKci_0761cdf52bf7.s	core			symbol scope:registerAllocation
+27888	_Z20unregisterAllocationPv	0x38bd34	4	arm	core/0038bd34__Z20unregisterAllocationPv_fb69e59cc9be.s	core			symbol scope:unregisterAllocation
 9656	_ZN13MemBlockScopeC2EPKcjPc	0x38bd38	224	arm	core/0038bd38__ZN13MemBlockScopeC2EPKcjPc_355375eb67af.s	core			symbol scope:MemBlockScope
 18829	_ZN13MemBlockScopeC1EPKcjPc	0x38be18	224	arm	core/0038be18__ZN13MemBlockScopeC1EPKcjPc_692756f66359.s	core			symbol scope:MemBlockScope
 3209	_ZN13MemBlockScopeC2EPKcR16MemoryMappedFile	0x38bef8	224	arm	core/0038bef8__ZN13MemBlockScopeC2EPKcR16MemoryMappedFile_d9c5c705d1be.s	core			symbol scope:MemBlockScope
@@ -163,6 +173,15 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 22560	_Z8GlfAllocjN3glf7MemHintE	0x38c628	4	arm	core/0038c628__Z8GlfAllocjN3glf7MemHintE_f1e08c711fc8.s	core			symbol scope:GlfAlloc
 2746	_Z8GlfAllocj	0x38c62c	24	arm	core/0038c62c__Z8GlfAllocj_8f256d713c85.s	core			symbol scope:GlfAlloc
 34218	_Z7GlfFreePv	0x38c644	8	arm	core/0038c644__Z7GlfFreePv_7ed22a53f745.s	core			symbol scope:GlfFree
+8595	_ZnwjiiPKci	0x38c64c	4	arm	core/0038c64c__ZnwjiiPKci_63480631916f.s	core			replaced global allocation operator, next to the game's allocator
+2398	_ZnajiiPKci	0x38c650	4	arm	core/0038c650__ZnajiiPKci_777a70fa39de.s	core			replaced global allocation operator, next to the game's allocator
+36150	_ZdlPviiPKci	0x38c654	4	arm	core/0038c654__ZdlPviiPKci_527c8d318d80.s	core			replaced global allocation operator, next to the game's allocator
+30740	_ZdaPviiPKci	0x38c658	4	arm	core/0038c658__ZdaPviiPKci_45a9b79f14c8.s	core			replaced global allocation operator, next to the game's allocator
+23011	_Znwj	0x38c65c	4	arm	core/0038c65c__Znwj_93a0482a600d.s	core			replaced global allocation operator, next to the game's allocator
+6962	_Znaj	0x38c660	4	arm	core/0038c660__Znaj_30ad0a42e07b.s	core			replaced global allocation operator, next to the game's allocator
+11249	_ZdlPv	0x38c664	8	arm	core/0038c664__ZdlPv_36b7cfa5fb7e.s	core			replaced global allocation operator, next to the game's allocator
+6902	_ZdaPv	0x38c66c	8	arm	core/0038c66c__ZdaPv_0910638a8b37.s	core			replaced global allocation operator, next to the game's allocator
+30836	_Z6AssertPKciS0_z	0x38c674	16	arm	core/0038c674__Z6AssertPKciS0_z_80ce21510d50.s	core			symbol scope:Assert
 36129	_ZN16MemoryMappedFileC2Ev	0x38c684	28	arm	persistence/0038c684__ZN16MemoryMappedFileC2Ev_f4f0a40d87dd.s	persistence			symbol scope:MemoryMappedFile
 29658	_ZN16MemoryMappedFileC1Ev	0x38c6a0	28	arm	persistence/0038c6a0__ZN16MemoryMappedFileC1Ev_e99a3facc7ab.s	persistence			symbol scope:MemoryMappedFile
 11366	_ZN16MemoryMappedFileD2Ev	0x38c6bc	36	arm	persistence/0038c6bc__ZN16MemoryMappedFileD2Ev_d25940b01b7e.s	persistence			symbol scope:MemoryMappedFile
@@ -212,6 +231,9 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 10009	_ZN10ScopedCStrC1EPKc	0x38f08c	56	arm	core/0038f08c__ZN10ScopedCStrC1EPKc_6f91305172bf.s	core			symbol scope:ScopedCStr
 23831	_ZN10ScopedCStrD2Ev	0x38f0c4	40	arm	core/0038f0c4__ZN10ScopedCStrD2Ev_b63228dd2687.s	core			symbol scope:ScopedCStr
 31070	_ZN10ScopedCStrD1Ev	0x38f0ec	40	arm	core/0038f0ec__ZN10ScopedCStrD1Ev_13e3f63f7fde.s	core			symbol scope:ScopedCStr
+24863	_Z3md5SbIcSt11char_traitsIcE13GameAllocatorIcEE	0x38f114	48	arm	core/0038f114__Z3md5SbIcSt11char_traitsIcE13GameAllocatorIcEE_0662bff99b39.s	core			symbol scope:md5
+26990	_Z17getMacAddressListRSt6vectorISt4pairISsSsESaIS1_EE	0x38f144	412	arm	app/0038f144__Z17getMacAddressListRSt6vectorISt4pairISsSsESaIS1_EE_f6eeee281643.s	app			symbol scope:getMacAddressList
+36128	_Z19getDeviceIdentifierv	0x38f2e0	44	arm	app/0038f2e0__Z19getDeviceIdentifierv_56022d218850.s	app			symbol scope:getDeviceIdentifier
 20685	_ZN12StreamReader10readStringEP11IStreamBasePcy	0x38f30c	180	arm	persistence/0038f30c__ZN12StreamReader10readStringEP11IStreamBasePcy_9434cbd37ea7.s	persistence			symbol scope:StreamReader
 15992	_ZN12StreamReader11writeStringEP11IStreamBasePKcy	0x38f3c0	96	arm	persistence/0038f3c0__ZN12StreamReader11writeStringEP11IStreamBasePKcy_04d9d0433438.s	persistence			symbol scope:StreamReader
 15603	_ZN12StreamReader12readStringExEP11IStreamBasePcy	0x38f420	60	arm	persistence/0038f420__ZN12StreamReader12readStringExEP11IStreamBasePcy_d359244a3619.s	persistence			symbol scope:StreamReader
@@ -309,14 +331,24 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 32104	_ZN20CCustomLowResFactoryD0Ev	0x390fec	60	arm	rendering/00390fec__ZN20CCustomLowResFactoryD0Ev_e8ffacbb6e00.s	rendering			symbol scope:CCustomLowResFactory
 28075	_ZN20CCustomLowResFactory21getVertexBufferConfigERKN6glitch7collada16CColladaDatabaseEPNS1_9SGeometryE	0x391028	24	arm	rendering/00391028__ZN20CCustomLowResFactory21getVertexBufferConfigERKN6glitch7collada16C_a04650a6347d.s	rendering			symbol scope:CCustomLowResFactory
 4712	_ZN20CCustomLowResFactory20getIndexBufferConfigERKN6glitch7collada16CColladaDatabaseEPNS1_9SGeometryE	0x391040	24	arm	rendering/00391040__ZN20CCustomLowResFactory20getIndexBufferConfigERKN6glitch7collada16CC_3ff69bc505a0.s	rendering			symbol scope:CCustomLowResFactory
+14660	_Z14ConstructScenePKcbPN6glitch7collada15CColladaFactoryE	0x391180	360	arm	rendering/00391180__Z14ConstructScenePKcbPN6glitch7collada15CColladaFactoryE_b5f2ff99048b.s	rendering			symbol scope:ConstructScene
+15282	_Z14ConstructScenePKcPN6glitch7collada15CColladaFactoryE	0x3912e8	28	arm	rendering/003912e8__Z14ConstructScenePKcPN6glitch7collada15CColladaFactoryE_92600e3d7d8e.s	rendering			symbol scope:ConstructScene
+9096	_Z13ConstructNodePKcS0_PN6glitch7collada15CColladaFactoryE	0x391304	296	arm	rendering/00391304__Z13ConstructNodePKcS0_PN6glitch7collada15CColladaFactoryE_f2511aa455c6.s	rendering			symbol scope:ConstructNode
 32469	_ZN10TimedScopeC2EPKcb	0x39142c	52	arm	core/0039142c__ZN10TimedScopeC2EPKcb_629a47a66f8f.s	core			symbol scope:TimedScope
 12553	_ZN10TimedScopeC1EPKcb	0x391460	52	arm	core/00391460__ZN10TimedScopeC1EPKcb_58013015867a.s	core			symbol scope:TimedScope
 1921	_ZN10TimedScopeD2Ev	0x391494	68	arm	core/00391494__ZN10TimedScopeD2Ev_4bc31c49674e.s	core			symbol scope:TimedScope
 13250	_ZN10TimedScopeD1Ev	0x3914d8	68	arm	core/003914d8__ZN10TimedScopeD1Ev_0be8ff8cda2d.s	core			symbol scope:TimedScope
 4877	_ZNK10TimedScope7getTimeEv	0x39151c	44	arm	core/0039151c__ZNK10TimedScope7getTimeEv_fd120a5c249e.s	core			symbol scope:TimedScope
+30875	_Z10isInGLLivev	0x391548	8	arm	app/00391548__Z10isInGLLivev_59dee34a2963.s	app			symbol scope:isInGLLive
 21414	_Z13setisinGLLivev	0x391550	4	arm	app/00391550__Z13setisinGLLivev_a097c762b881.s	app			symbol scope:setisinGLLive
+24956	_Z13isInIGPExternv	0x391554	8	arm	app/00391554__Z13isInIGPExternv_82cacf7da39a.s	app			symbol scope:isInIGPExtern
+8283	_Z8paintIGPv	0x39155c	8	arm	app/0039155c__Z8paintIGPv_7db06503e817.s	app			symbol scope:paintIGP
+22463	_Z10releaseIGPv	0x391564	8	arm	app/00391564__Z10releaseIGPv_b554acb7e7e4.s	app			symbol scope:releaseIGP
+29008	_Z17SendAppleUserInfov	0x39156c	4	arm	app/0039156c__Z17SendAppleUserInfov_d38269e9c0e4.s	app			symbol scope:SendAppleUserInfo
 36108	_Z13showStatusBarb	0x391570	4	arm	app/00391570__Z13showStatusBarb_98483e46bc35.s	app			symbol scope:showStatusBar
 23353	_Z20setPromptOrientationb	0x391574	4	arm	app/00391574__Z20setPromptOrientationb_597127cb2bfe.s	app			symbol scope:setPromptOrientation
+9615	_Z11SendInfoIGPb	0x391578	4	arm	app/00391578__Z11SendInfoIGPb_13dae67a2592.s	app			symbol scope:SendInfoIGP
+19675	_Z14UseVoxProfilerv	0x39157c	44	arm	app/0039157c__Z14UseVoxProfilerv_7bf045914a58.s	app			symbol scope:UseVoxProfiler
 14907	_Z9GetDevicev	0x3915a8	32	arm	app/003915a8__Z9GetDevicev_b316d380a100.s	app			symbol scope:GetDevice
 12998	_Z14GetVideoDriverv	0x3915c8	16	arm	rendering/003915c8__Z14GetVideoDriverv_9d465f65eb81.s	rendering			symbol scope:GetVideoDriver
 7847	_Z17GetTextureManagerv	0x3915d8	16	arm	rendering/003915d8__Z17GetTextureManagerv_af3cc5c09fc9.s	rendering			symbol scope:GetTextureManager
@@ -414,6 +446,9 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 15975	_ZN11SpawnDebugsC1EPN6glitch7IDeviceE	0x3a13d8	5268	arm	world/003a13d8__ZN11SpawnDebugsC1EPN6glitch7IDeviceE_1dfe72085271.s	world			symbol scope:SpawnDebugs
 12747	_ZN11SpawnDebugs17activateSpawnTypeEi	0x3a286c	312	arm	world/003a286c__ZN11SpawnDebugs17activateSpawnTypeEi_398f745229ff.s	world			symbol scope:SpawnDebugs
 19525	_ZN11SpawnDebugs10onSetValueERKSs	0x3a29a4	1492	arm	world/003a29a4__ZN11SpawnDebugs10onSetValueERKSs_8016ba45de3f.s	world			symbol scope:SpawnDebugs
+22314	_ZN13Update2Debugs6CreateEPN6glitch7IDeviceE	0x3a2f78	56	arm	core/003a2f78__ZN13Update2Debugs6CreateEPN6glitch7IDeviceE_3e8abf22110f.s	core			symbol scope:Update2Debugs
+18450	_ZN13Update2DebugsC1EPN6glitch7IDeviceE	0x3a2fb0	1304	arm	core/003a2fb0__ZN13Update2DebugsC1EPN6glitch7IDeviceE_d70fb7c38d14.s	core			symbol scope:Update2Debugs
+26533	_ZN13Update2Debugs10onSetValueERKSs	0x3a34c8	352	arm	core/003a34c8__ZN13Update2Debugs10onSetValueERKSs_0f3e7e68401d.s	core			symbol scope:Update2Debugs
 17642	_ZN9Cinematic6CreateEPN6glitch7IDeviceE	0x3a3628	488	arm	scripting/003a3628__ZN9Cinematic6CreateEPN6glitch7IDeviceE_9c360e366fcd.s	scripting			symbol scope:Cinematic
 22393	_ZN9Cinematic10onSetValueERKSs	0x3a3810	148	arm	scripting/003a3810__ZN9Cinematic10onSetValueERKSs_eb2bbfd70f59.s	scripting			symbol scope:Cinematic
 1495	_ZN11OptimTweaks6CreateEPN6glitch7IDeviceE	0x3a38a4	56	arm	core/003a38a4__ZN11OptimTweaks6CreateEPN6glitch7IDeviceE_4f0e55468137.s	core			symbol scope:OptimTweaks
@@ -464,11 +499,15 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25932	_ZN7DayTime3GetEv	0x3a676c	136	arm	world/003a676c__ZN7DayTime3GetEv_45db2076b58e.s	world		DayTime.cpp	symbol scope:DayTime; source candidate from embedded path
 17458	_ZN22RandomEncounterManager11getInstanceEv	0x3a67f4	136	arm	missions/003a67f4__ZN22RandomEncounterManager11getInstanceEv_5efd65a41606.s	missions		RandomEncounterManager.cpp	symbol scope:RandomEncounterManager; source candidate from embedded path
 13311	_ZN7Structs11PerfProfile4ReadER10DataStream	0x3a687c	2600	arm	core/003a687c__ZN7Structs11PerfProfile4ReadER10DataStream_da68e5edbbee.s	core			symbol scope:Structs
+12901	_Z18multMatrixOriginalRKN6glitch4core8CMatrix4IfEES4_RS2_	0x3a72a4	844	arm	core/003a72a4__Z18multMatrixOriginalRKN6glitch4core8CMatrix4IfEES4_RS2__eb510b4fe8c0.s	core			symbol scope:multMatrixOriginal
+33509	_Z17multMatrixNoIndexRKN6glitch4core8CMatrix4IfEES4_RS2_	0x3a75f0	560	arm	core/003a75f0__Z17multMatrixNoIndexRKN6glitch4core8CMatrix4IfEES4_RS2__9de08b72d618.s	core			symbol scope:multMatrixNoIndex
+19895	_Z23multMatrixNoIndexScopedRKN6glitch4core8CMatrix4IfEES4_RS2_	0x3a7820	468	arm	core/003a7820__Z23multMatrixNoIndexScopedRKN6glitch4core8CMatrix4IfEES4_RS2__0624772d61a1.s	core			symbol scope:multMatrixNoIndexScoped
 33486	_Z9IsAndroidv	0x3a79f4	52	arm	app/003a79f4__Z9IsAndroidv_74d2473f1146.s	app			symbol scope:IsAndroid
 5640	_Z5IsIosv	0x3a7a28	52	arm	app/003a7a28__Z5IsIosv_a0a23a81256b.s	app			symbol scope:IsIos
 36411	_Z22UpdateFarPlaneDistancev	0x3a7a5c	560	arm	rendering/003a7a5c__Z22UpdateFarPlaneDistancev_b3dc0ebe96d4.s	rendering			symbol scope:UpdateFarPlaneDistance
 9245	_Z24GetHiResFarPlaneDistancev	0x3a7c8c	20	arm	rendering/003a7c8c__Z24GetHiResFarPlaneDistancev_51684e316775.s	rendering			symbol scope:GetHiResFarPlaneDistance
 14043	_Z25GetLowResFarPlaneDistancev	0x3a7ca0	20	arm	rendering/003a7ca0__Z25GetLowResFarPlaneDistancev_cff8e6e22132.s	rendering			symbol scope:GetLowResFarPlaneDistance
+13360	_Z22GetZBufferOffsetFactorv	0x3a7cb4	20	arm	rendering/003a7cb4__Z22GetZBufferOffsetFactorv_348f3bf548e8.s	rendering			symbol scope:GetZBufferOffsetFactor
 10896	_ZN9GS3DStuffC2Ev	0x3a7cc8	92	arm	rendering/003a7cc8__ZN9GS3DStuffC2Ev_a43faac628e0.s	rendering		GS3DStuff.cpp	symbol scope:GS3DStuff; source candidate from embedded path
 13358	_ZN9GS3DStuffC1Ev	0x3a7d24	92	arm	rendering/003a7d24__ZN9GS3DStuffC1Ev_da1781c39a42.s	rendering		GS3DStuff.cpp	symbol scope:GS3DStuff; source candidate from embedded path
 31605	_ZN9GS3DStuffD2Ev	0x3a7d80	96	arm	rendering/003a7d80__ZN9GS3DStuffD2Ev_b8ad03fef8ac.s	rendering		GS3DStuff.cpp	symbol scope:GS3DStuff; source candidate from embedded path
@@ -543,6 +582,13 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 20692	_ZN9PerfTweak6CreateEPN6glitch7IDeviceE	0x3b4114	712	arm	app/003b4114__ZN9PerfTweak6CreateEPN6glitch7IDeviceE_4daed1b18bac.s	app			symbol scope:PerfTweak
 33107	_ZN9PerfTweak14registerValuesEv	0x3b43dc	2124	arm	app/003b43dc__ZN9PerfTweak14registerValuesEv_0f77fa7031c1.s	app			symbol scope:PerfTweak
 13859	_ZN9PerfTweak10onSetValueERKSs	0x3b4c28	656	arm	app/003b4c28__ZN9PerfTweak10onSetValueERKSs_4505a78e28e8.s	app			symbol scope:PerfTweak
+7531	_Z13has_GPU_NamesRN7Structs11PerfProfileE	0x3b4eb8	40	arm	app/003b4eb8__Z13has_GPU_NamesRN7Structs11PerfProfileE_1ad86eebccd4.s	app			symbol scope:has_GPU_Names
+25916	_Z16has_Memory_RangeRN7Structs11PerfProfileE	0x3b4ee0	32	arm	app/003b4ee0__Z16has_Memory_RangeRN7Structs11PerfProfileE_680b2a6ddbf3.s	app			symbol scope:has_Memory_Range
+10433	_Z21has_ScreenWidth_RangeRN7Structs11PerfProfileE	0x3b4f00	32	arm	app/003b4f00__Z21has_ScreenWidth_RangeRN7Structs11PerfProfileE_496f98aab852.s	app			symbol scope:has_ScreenWidth_Range
+8495	_Z22has_ScreenHeight_RangeRN7Structs11PerfProfileE	0x3b4f20	32	arm	app/003b4f20__Z22has_ScreenHeight_RangeRN7Structs11PerfProfileE_3def3ec7054b.s	app			symbol scope:has_ScreenHeight_Range
+11965	_Z15has_Model_NamesRN7Structs11PerfProfileE	0x3b4f40	40	arm	app/003b4f40__Z15has_Model_NamesRN7Structs11PerfProfileE_b6d87493964a.s	app			symbol scope:has_Model_Names
+25531	_Z7isExistRSbIcSt11char_traitsIcE13GameAllocatorIcEERSt6vectorIS3_S1_IS3_EE	0x3b4f68	116	arm	app/003b4f68__Z7isExistRSbIcSt11char_traitsIcE13GameAllocatorIcEERSt6vectorIS3_S1_I_23d07711e09e.s	app			symbol scope:isExist
+7557	_Z9isInRangeiRSt6vectorIi13GameAllocatorIiEE	0x3b4fdc	100	arm	app/003b4fdc__Z9isInRangeiRSt6vectorIi13GameAllocatorIiEE_650cdf4a18d0.s	app			symbol scope:isInRange
 6436	_Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc	0x3b5040	336	arm	app/003b5040__Z20detectSpecialDevicesSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc_c86d1e498dda.s	app			symbol scope:detectSpecialDevices
 1659	_Z29chooseProfileForSpecialDeviceRSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x3b5190	172	arm	app/003b5190__Z29chooseProfileForSpecialDeviceRSbIcSt11char_traitsIcE13GameAllocato_650742d17722.s	app			symbol scope:chooseProfileForSpecialDevice
 26757	_Z30customProfileForSpecialDevicesv	0x3b523c	64	arm	app/003b523c__Z30customProfileForSpecialDevicesv_0ef3cae86ec7.s	app			symbol scope:customProfileForSpecialDevices
@@ -607,7 +653,39 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25568	_ZN15GSCarRentalMenu13askForClosingEv	0x3ba808	60	arm	ui/003ba808__ZN15GSCarRentalMenu13askForClosingEv_61708ce2cfb5.s	ui			symbol scope:GSCarRentalMenu
 13078	_ZNK14GSCashShopMenu7GetRttiEv	0x3ba844	16	arm	ui/003ba844__ZNK14GSCashShopMenu7GetRttiEv_b89c375daa0f.s	ui			symbol scope:GSCashShopMenu
 26297	_ZNK14GSFailSkipMenu7GetRttiEv	0x3ba854	16	arm	ui/003ba854__ZNK14GSFailSkipMenu7GetRttiEv_f7ef7bbe1334.s	ui			symbol scope:GSFailSkipMenu
+3329	_Z12buyMercenaryb	0x3ba864	176	arm	meta/003ba864__Z12buyMercenaryb_58dfe0aab010.s	meta			symbol scope:buyMercenary
+25739	_Z8buyMoneyb	0x3ba914	32	arm	meta/003ba914__Z8buyMoneyb_ea08fccb29fa.s	meta			symbol scope:buyMoney
+33127	_Z15buySkillsPointsb	0x3ba934	28	arm	meta/003ba934__Z15buySkillsPointsb_018510c2ced5.s	meta			symbol scope:buySkillsPoints
+25907	_Z9buyLeveUpb	0x3ba950	52	arm	meta/003ba950__Z9buyLeveUpb_a514c58d3c30.s	meta			symbol scope:buyLeveUp
+33667	_Z16buyUnlockWeaponsb	0x3ba984	68	arm	meta/003ba984__Z16buyUnlockWeaponsb_8539bd5311fe.s	meta			symbol scope:buyUnlockWeapons
+32580	_Z15buyUnlockClothsb	0x3ba9c8	32	arm	meta/003ba9c8__Z15buyUnlockClothsb_798bc8bed5e0.s	meta			symbol scope:buyUnlockCloths
+6323	_Z7godModeb	0x3ba9e8	24	arm	meta/003ba9e8__Z7godModeb_1b70ae326008.s	meta			symbol scope:godMode
+27560	_Z12infiniteAmmob	0x3baa00	44	arm	meta/003baa00__Z12infiniteAmmob_a554e2590d66.s	meta			symbol scope:infiniteAmmo
+22730	_Z13InfiniteMoneyb	0x3baa2c	24	arm	meta/003baa2c__Z13InfiniteMoneyb_24b66e20a0f4.s	meta			symbol scope:InfiniteMoney
+2881	_Z11showHideFPSb	0x3baa44	20	arm	meta/003baa44__Z11showHideFPSb_93c813e2d4c4.s	meta			symbol scope:showHideFPS
+31282	_Z11reviewPopupb	0x3baa58	28	arm	meta/003baa58__Z11reviewPopupb_7ad25b5e8b84.s	meta			symbol scope:reviewPopup
+26527	_Z14playerPositionb	0x3baa74	124	arm	meta/003baa74__Z14playerPositionb_c43f94cf89e9.s	meta			symbol scope:playerPosition
+19196	_Z21increaseCaracterSpeedb	0x3baaf0	68	arm	meta/003baaf0__Z21increaseCaracterSpeedb_647cc5d0b250.s	meta			symbol scope:increaseCaracterSpeed
+34017	_Z21decreaseCaracterSpeedb	0x3bab34	60	arm	meta/003bab34__Z21decreaseCaracterSpeedb_8a5192149e53.s	meta			symbol scope:decreaseCaracterSpeed
+29026	_Z19increaseWantedLevelb	0x3bab70	120	arm	meta/003bab70__Z19increaseWantedLevelb_517f3c2f10ee.s	meta			symbol scope:increaseWantedLevel
+6809	_Z19decreaseWantedLevelb	0x3babe8	108	arm	meta/003babe8__Z19decreaseWantedLevelb_f73fe29dab61.s	meta			symbol scope:decreaseWantedLevel
+9423	_Z10allWeaponsb	0x3bac54	108	arm	meta/003bac54__Z10allWeaponsb_8174361be616.s	meta			symbol scope:allWeapons
+12186	_Z9allClothsb	0x3bacc0	52	arm	meta/003bacc0__Z9allClothsb_7ff232235dd6.s	meta			symbol scope:allCloths
+9409	_Z8fullLifeb	0x3bacf4	52	arm	meta/003bacf4__Z8fullLifeb_6cf220e8e7c7.s	meta			symbol scope:fullLife
+14497	_Z8giveCashb	0x3bad28	28	arm	meta/003bad28__Z8giveCashb_7a2ac1e0ad91.s	meta			symbol scope:giveCash
+19446	_Z14nextCheckpointb	0x3bad44	424	arm	meta/003bad44__Z14nextCheckpointb_4fc1259bf807.s	meta			symbol scope:nextCheckpoint
+1998	_Z24saveStateAfterItemBoughtv	0x3baeec	52	arm	meta/003baeec__Z24saveStateAfterItemBoughtv_74e0be6ed3f4.s	meta			symbol scope:saveStateAfterItemBought
+35512	_Z10smallMoneyb	0x3baf20	40	arm	meta/003baf20__Z10smallMoneyb_fc19b2b228ee.s	meta			symbol scope:smallMoney
+26258	_Z11mediumMoneyb	0x3baf48	40	arm	meta/003baf48__Z11mediumMoneyb_175af5fb9578.s	meta			symbol scope:mediumMoney
+34481	_Z8bigMoneyb	0x3baf70	44	arm	meta/003baf70__Z8bigMoneyb_332f838c52c0.s	meta			symbol scope:bigMoney
+30112	_Z8oneLevelb	0x3baf9c	36	arm	meta/003baf9c__Z8oneLevelb_787e335b752c.s	meta			symbol scope:oneLevel
+35851	_Z8twoLevelb	0x3bafc0	36	arm	meta/003bafc0__Z8twoLevelb_6e361f8e3e98.s	meta			symbol scope:twoLevel
+18856	_Z10ThreeLevelb	0x3bafe4	36	arm	meta/003bafe4__Z10ThreeLevelb_8ec5900ae7fc.s	meta			symbol scope:ThreeLevel
 12357	_Z17DeletePreferencesb	0x3bb008	148	arm	persistence/003bb008__Z17DeletePreferencesb_bb48fdc1808c.s	persistence			symbol scope:DeletePreferences
+19904	_Z10SpawnABoatb	0x3bb09c	32	arm	meta/003bb09c__Z10SpawnABoatb_81540797a1e1.s	meta			symbol scope:SpawnABoat
+28536	_Z10SpawnATankb	0x3bb0bc	32	arm	meta/003bb0bc__Z10SpawnATankb_50f1aa93cc51.s	meta			symbol scope:SpawnATank
+21665	_Z14genCrashReportb	0x3bb0dc	12	arm	app/003bb0dc__Z14genCrashReportb_8301dc22991e.s	app			symbol scope:genCrashReport
+12398	_ZNK13DevPayToCheat4isOnEv	0x3bb0e8	184	arm	meta/003bb0e8__ZNK13DevPayToCheat4isOnEv_b04de9116676.s	meta			symbol scope:DevPayToCheat
 13448	_ZN14GSCashShopMenuC2Ev	0x3bb1a0	7156	arm	ui/003bb1a0__ZN14GSCashShopMenuC2Ev_52b82931ec06.s	ui			symbol scope:GSCashShopMenu
 9975	_ZN14GSCashShopMenuC1Ev	0x3bcd94	7156	arm	ui/003bcd94__ZN14GSCashShopMenuC1Ev_ad95fdb56ef2.s	ui			symbol scope:GSCashShopMenu
 6213	_ZN14GSCashShopMenuD2Ev	0x3be988	96	arm	ui/003be988__ZN14GSCashShopMenuD2Ev_99d18d1d3210.s	ui			symbol scope:GSCashShopMenu
@@ -950,6 +1028,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 16568	_ZN13MeshCollisionC1EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE	0x3cef80	32	arm	world/003cef80__ZN13MeshCollisionC1EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE_3ae3b0bf8ed7.s	world			symbol scope:MeshCollision
 28825	_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE	0x3cefa0	1684	arm	world/003cefa0__ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE_0ab194bd7911.s	world			symbol scope:MeshCollision
 3970	_ZNK13MeshCollision14checkCollisionERKN6glitch4core10triangle3dIfEERKNS1_6line3dIfEE	0x3cf634	460	arm	world/003cf634__ZNK13MeshCollision14checkCollisionERKN6glitch4core10triangle3dIfEERKN_44076939035e.s	world			symbol scope:MeshCollision
+8940	_Z11DestroyBodyP7b2WorldRP6b2Bodyb	0x3cf800	80	arm	world/003cf800__Z11DestroyBodyP7b2WorldRP6b2Bodyb_f21a3e360118.s	world			symbol scope:DestroyBody
 6890	_Z18SetupDestructiblesv	0x3cf850	120	arm	world/003cf850__Z18SetupDestructiblesv_d6285616e212.s	world			symbol scope:SetupDestructibles
 7061	_Z19AcquireDestructiblev	0x3cf8c8	104	arm	world/003cf8c8__Z19AcquireDestructiblev_482641887cbd.s	world			symbol scope:AcquireDestructible
 2542	_Z19ReleaseDestructibleP16DestructibleInfo	0x3cf930	168	arm	world/003cf930__Z19ReleaseDestructibleP16DestructibleInfo_ee6bd39e22d8.s	world			symbol scope:ReleaseDestructible
@@ -971,6 +1050,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 16175	_ZN16DestructibleInfo15RestoreGeometryEv	0x3d0e90	1420	arm	world/003d0e90__ZN16DestructibleInfo15RestoreGeometryEv_10d910d2585d.s	world			symbol scope:DestructibleInfo
 31197	_ZN16DestructibleInfo3HitEv	0x3d141c	672	arm	world/003d141c__ZN16DestructibleInfo3HitEv_e5058d7e54d1.s	world			symbol scope:DestructibleInfo
 28013	_ZN16DestructibleInfo6updateEj	0x3d16bc	1848	arm	world/003d16bc__ZN16DestructibleInfo6updateEj_f2fcb36f4c61.s	world			symbol scope:DestructibleInfo
+9782	_Z18GetInfoFromFixturePK9b2FixtureRP13Box2DUserInfoRP11LevelObject	0x3d1df4	28	arm	world/003d1df4__Z18GetInfoFromFixturePK9b2FixtureRP13Box2DUserInfoRP11LevelObject_243cbc3155b0.s	world			symbol scope:GetInfoFromFixture
 25861	_ZN15ContactListener19ProcessBeginContactEP9b2FixtureS1_R6b2Vec2S3_S3_	0x3d1e10	3336	arm	world/003d1e10__ZN15ContactListener19ProcessBeginContactEP9b2FixtureS1_R6b2Vec2S3_S3__f509e836f43d.s	world			symbol scope:ContactListener
 19964	_ZN15ContactListener12BeginContactEP9b2Contact	0x3d2b18	296	arm	world/003d2b18__ZN15ContactListener12BeginContactEP9b2Contact_814c1155e2d1.s	world			symbol scope:ContactListener
 3374	_ZN15ContactListener25checkForClimbingAndHurdleEP9b2ContactR6b2Vec2P9b2FixtureP13Box2DUserInfoS7_P11LevelObjectS9_	0x3d2c40	4044	arm	world/003d2c40__ZN15ContactListener25checkForClimbingAndHurdleEP9b2ContactR6b2Vec2P9b_a9e74b9e71ab.s	world			symbol scope:ContactListener
@@ -1046,6 +1126,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 33128	_ZN16PhysicAttributes19IntersectRayCappingERKN6glitch4core8vector3dIfEES5_P14b2PolygonShapeP13Box2DUserInfoPfPS3_SB_	0x3e2770	8	arm	characters/003e2770__ZN16PhysicAttributes19IntersectRayCappingERKN6glitch4core8vector3dIfE_b542c54f1436.s	characters		PhysicAttributes.cpp	symbol scope:PhysicAttributes; source candidate from embedded path
 25006	_ZN16PhysicAttributes5CleanEv	0x3e2778	4	arm	characters/003e2778__ZN16PhysicAttributes5CleanEv_8abfc5a2a6c7.s	characters		PhysicAttributes.cpp	symbol scope:PhysicAttributes; source candidate from embedded path
 29886	_Z18GetRotationFromTri11TriangleUID	0x3e2780	1028	arm	world/003e2780__Z18GetRotationFromTri11TriangleUID_86228481c481.s	world			symbol scope:GetRotationFromTri
+21517	_Z6GetPos11TriangleUIDRN6glitch4core8vector3dIfEES4_S4_	0x3e2b88	332	arm	world/003e2b88__Z6GetPos11TriangleUIDRN6glitch4core8vector3dIfEES4_S4__4acc9a680b1f.s	world			symbol scope:GetPos
 5628	_ZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE	0x3e2cd4	2128	arm	characters/003e2cd4__ZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIf_443aa3033fca.s	characters		PhysicAttributes.cpp	symbol scope:PhysicAttributes; source candidate from embedded path
 12686	_ZN13CollisionMeshC2Ev	0x3e3524	84	arm	world/003e3524__ZN13CollisionMeshC2Ev_44e82787b664.s	world			symbol scope:CollisionMesh
 26161	_ZN13CollisionMeshC1Ev	0x3e3578	84	arm	world/003e3578__ZN13CollisionMeshC1Ev_b5e2c5410e6e.s	world			symbol scope:CollisionMesh
@@ -1167,6 +1248,10 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 10553	_ZN9WorldPart15buildCollisionsERSt5queueIP11SSegmentExtSt5dequeIS2_SaIS2_EEEb	0x3ecea8	180	arm	world/003ecea8__ZN9WorldPart15buildCollisionsERSt5queueIP11SSegmentExtSt5dequeIS2_SaI_730673dc3559.s	world			symbol scope:WorldPart
 17538	_ZN9WorldPart6RemoveEv	0x3ecf5c	2432	arm	world/003ecf5c__ZN9WorldPart6RemoveEv_2f88ab9d8edd.s	world			symbol scope:WorldPart
 8813	_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff	0x3ed8dc	1636	arm	world/003ed8dc__ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff_14278ce060ab.s	world			symbol scope:WorldPart
+3147	_Z23getCurrentStreamingAlgov	0x3edf40	48	arm	world/003edf40__Z23getCurrentStreamingAlgov_1984f649e4dd.s	world			symbol scope:getCurrentStreamingAlgo
+5176	_Z26getCurrentLodStreamingAlgov	0x3edf70	28	arm	world/003edf70__Z26getCurrentLodStreamingAlgov_e54d8494f932.s	world			symbol scope:getCurrentLodStreamingAlgo
+30819	_Z32getCurrentStreamedBatchSceneNodev	0x3edf8c	28	arm	world/003edf8c__Z32getCurrentStreamedBatchSceneNodev_5bb3c1ed914d.s	world			symbol scope:getCurrentStreamedBatchSceneNode
+21634	_Z27getCurrentStreamedBatchMeshv	0x3edfa8	28	arm	world/003edfa8__Z27getCurrentStreamedBatchMeshv_e1a8462cf1f5.s	world			symbol scope:getCurrentStreamedBatchMesh
 14628	_ZN5WorldC2Ev	0x3edfc4	132	arm	world/003edfc4__ZN5WorldC2Ev_069c90157109.s	world		World.cpp	symbol scope:World; source candidate from embedded path
 21312	_ZN5WorldC1Ev	0x3ee048	132	arm	world/003ee048__ZN5WorldC1Ev_4a53a6468834.s	world		World.cpp	symbol scope:World; source candidate from embedded path
 33811	_ZN5WorldD2Ev	0x3ee0cc	132	arm	world/003ee0cc__ZN5WorldD2Ev_2a9216f2808e.s	world		World.cpp	symbol scope:World; source candidate from embedded path
@@ -1242,9 +1327,11 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25564	_ZN12StateMachine9getStateTI12GSInGameMenuEEPT_v	0x3f5ff0	136	arm	ai/003f5ff0__ZN12StateMachine9getStateTI12GSInGameMenuEEPT_v_bdf5516572bc.s	ai			symbol scope:StateMachine
 11576	_ZN12StateMachine9getStateTI14GSCashShopMenuEEPT_v	0x3f7010	136	arm	ai/003f7010__ZN12StateMachine9getStateTI14GSCashShopMenuEEPT_v_6390a4ad13cf.s	ai			symbol scope:StateMachine
 8028	_ZN12ILevelObject2isI6PlayerEEbv	0x3f7a08	108	arm	world/003f7a08__ZN12ILevelObject2isI6PlayerEEbv_1e5f395a2d41.s	world			symbol scope:ILevelObject
+22947	_Z11find_minmaxIfEvT_S0_S0_RS0_S1_	0x3f7db0	100	arm	core/003f7db0__Z11find_minmaxIfEvT_S0_S0_RS0_S1__b0c427da2bf1.s	core			symbol scope:find_minmax
 32641	_ZN10CustomItemC1ERKS_	0x406a08	276	arm	meta/00406a08__ZN10CustomItemC1ERKS__19ceb027331f.s	meta			symbol scope:CustomItem
 6162	_ZN7Structs8LocationC1ERKS0_	0x409e28	124	arm	core/00409e28__ZN7Structs8LocationC1ERKS0__ad3cd8940ae7.s	core			symbol scope:Structs
 30872	_ZN10PhysicMeshaSERKS_	0x411bc8	1140	arm	world/00411bc8__ZN10PhysicMeshaSERKS__a250856a7014.s	world			symbol scope:PhysicMesh
+17176	_ZN12IntersectionaSERKS_	0x41203c	292	arm	world/0041203c__ZN12IntersectionaSERKS__3c01d93f262a.s	world			symbol scope:Intersection
 10462	_ZN12MaterialMeshaSERKS_	0x412160	1044	arm	rendering/00412160__ZN12MaterialMeshaSERKS__bc2021d32f7a.s	rendering			symbol scope:MaterialMesh
 25977	_ZN7Structs12SpecialLevelD1Ev	0x413358	152	arm	core/00413358__ZN7Structs12SpecialLevelD1Ev_11ff4915f932.s	core			symbol scope:Structs
 32013	_ZN9PhysicMgrD1Ev	0x413448	300	arm	world/00413448__ZN9PhysicMgrD1Ev_4d4f50beeeb9.s	world			symbol scope:PhysicMgr
@@ -1268,6 +1355,8 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 7946	_ZN11OptimTweaksD0Ev	0x413b48	60	arm	core/00413b48__ZN11OptimTweaksD0Ev_5319bcb1dd31.s	core			symbol scope:OptimTweaks
 17945	_ZN9CinematicD1Ev	0x413b84	52	arm	scripting/00413b84__ZN9CinematicD1Ev_dac797f2c676.s	scripting			symbol scope:Cinematic
 24356	_ZN9CinematicD0Ev	0x413bb8	60	arm	scripting/00413bb8__ZN9CinematicD0Ev_1f3de343309d.s	scripting			symbol scope:Cinematic
+21140	_ZN13Update2DebugsD1Ev	0x413bf4	52	arm	core/00413bf4__ZN13Update2DebugsD1Ev_1aae23e7a76e.s	core			symbol scope:Update2Debugs
+14120	_ZN13Update2DebugsD0Ev	0x413c28	60	arm	core/00413c28__ZN13Update2DebugsD0Ev_69135c025084.s	core			symbol scope:Update2Debugs
 35332	_ZN11SpawnDebugsD1Ev	0x413c64	52	arm	world/00413c64__ZN11SpawnDebugsD1Ev_70e19fd163cf.s	world			symbol scope:SpawnDebugs
 967	_ZN11SpawnDebugsD0Ev	0x413c98	60	arm	world/00413c98__ZN11SpawnDebugsD0Ev_2e6c8dfd5d32.s	world			symbol scope:SpawnDebugs
 5484	_ZN12GlobalTweaksD1Ev	0x413cd4	248	arm	core/00413cd4__ZN12GlobalTweaksD1Ev_cbb22c29515e.s	core			symbol scope:GlobalTweaks
@@ -2492,6 +2581,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25101	_ZN10CheckpointD0Ev	0x4573a4	68	arm	missions/004573a4__ZN10CheckpointD0Ev_e151505836d9.s	missions			symbol scope:Checkpoint
 17726	_ZNK10Checkpoint6isDeadEv	0x4573e8	8	arm	missions/004573e8__ZNK10Checkpoint6isDeadEv_c1461d07ebb8.s	missions			symbol scope:Checkpoint
 28307	_ZN4Race6encodeEv	0x4573f0	116	arm	meta/004573f0__ZN4Race6encodeEv_681d53a95062.s	meta			symbol scope:Race
+766	_Z17InitEncryptionKeyv	0x457464	100	arm	persistence/00457464__Z17InitEncryptionKeyv_6daf7a121c73.s	persistence			symbol scope:InitEncryptionKey
 17763	_ZN8SaveGameC2Ev	0x4574c8	56	arm	persistence/004574c8__ZN8SaveGameC2Ev_995c66ee585e.s	persistence			symbol scope:SaveGame
 28800	_ZN8SaveGameC1Ev	0x457500	56	arm	persistence/00457500__ZN8SaveGameC1Ev_028fae973ccc.s	persistence			symbol scope:SaveGame
 10456	_ZN8SaveGameD2Ev	0x457538	52	arm	persistence/00457538__ZN8SaveGameD2Ev_98e010609279.s	persistence			symbol scope:SaveGame
@@ -2555,6 +2645,8 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 27309	_ZN8SaveGame13CheckDeviceIdESbIcSt11char_traitsIcE13GameAllocatorIcEE	0x45cdbc	128	arm	persistence/0045cdbc__ZN8SaveGame13CheckDeviceIdESbIcSt11char_traitsIcE13GameAllocatorIcEE_865939e079e9.s	persistence			symbol scope:SaveGame
 23941	_ZN8SaveGame22DoDeviceIdVerificationEv	0x45ce3c	124	arm	persistence/0045ce3c__ZN8SaveGame22DoDeviceIdVerificationEv_21d900a37d8f.s	persistence			symbol scope:SaveGame
 12289	_ZN8SaveGame11GetDeviceIdERN11Persistence11BlockStringE	0x45ceb8	624	arm	persistence/0045ceb8__ZN8SaveGame11GetDeviceIdERN11Persistence11BlockStringE_3fc7b6278ddb.s	persistence			symbol scope:SaveGame
+33047	_Z36translateWeaponTypeFromGoldToUpdate1i	0x45d128	36	arm	meta/0045d128__Z36translateWeaponTypeFromGoldToUpdate1i_ba74f28c7bea.s	meta			symbol scope:translateWeaponTypeFromGoldToUpdate1
+22104	_Z29GetTimeSince1970InMillisecondv	0x45d14c	12	arm	core/0045d14c__Z29GetTimeSince1970InMillisecondv_41cb756626f1.s	core			symbol scope:GetTimeSince1970InMillisecond
 4579	_ZN8TrackingC2Ev	0x45d158	52	arm	persistence/0045d158__ZN8TrackingC2Ev_7e49bb42db3d.s	persistence			symbol scope:Tracking
 8113	_ZN8TrackingC1Ev	0x45d18c	52	arm	persistence/0045d18c__ZN8TrackingC1Ev_19042da79b85.s	persistence			symbol scope:Tracking
 28492	_ZN8TrackingD2Ev	0x45d1c0	52	arm	persistence/0045d1c0__ZN8TrackingD2Ev_95e8fa203528.s	persistence			symbol scope:Tracking
@@ -2789,6 +2881,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 19064	_ZN19CustomTexturePolicyD0Ev	0x46812c	28	arm	rendering/0046812c__ZN19CustomTexturePolicyD0Ev_7b5d952c4dd7.s	rendering			symbol scope:CustomTexturePolicy
 2645	_ZN27CustomTexturePolicySelectorD1Ev	0x468148	76	arm	rendering/00468148__ZN27CustomTexturePolicySelectorD1Ev_1d53ccbf6368.s	rendering			symbol scope:CustomTexturePolicySelector
 19640	_ZN27CustomTexturePolicySelectorD0Ev	0x468194	84	arm	rendering/00468194__ZN27CustomTexturePolicySelectorD0Ev_b7e4e3b6cd96.s	rendering			symbol scope:CustomTexturePolicySelector
+29689	_ZN12correspondToclEP14CStreamTexture	0x4681e8	364	arm	rendering/004681e8__ZN12correspondToclEP14CStreamTexture_152bd8316969.s	rendering			symbol scope:correspondTo
 25833	_ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_6SImageE	0x468354	600	arm	rendering/00468354__ZN17CCustomResFactory11createImageERKN6glitch7collada16CColladaDataba_315b952546b1.s	rendering			symbol scope:CCustomResFactory
 22235	_ZN19CustomTexturePolicyC2EPN6glitch5video25CTextureMemoryPoolManagerE	0x4685ac	52	arm	rendering/004685ac__ZN19CustomTexturePolicyC2EPN6glitch5video25CTextureMemoryPoolManagerE_6a5fb005490b.s	rendering			symbol scope:CustomTexturePolicy
 943	_ZN19CustomTexturePolicyC1EPN6glitch5video25CTextureMemoryPoolManagerE	0x4685e0	52	arm	rendering/004685e0__ZN19CustomTexturePolicyC1EPN6glitch5video25CTextureMemoryPoolManagerE_266cf999c3c4.s	rendering			symbol scope:CustomTexturePolicy
@@ -2866,6 +2959,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 21034	_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKcb	0x46e1fc	1296	arm	rendering/0046e1fc__Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBox_b576193cbca8.s	rendering			symbol scope:SunMoonBillboardSetup
 16786	_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE	0x46e70c	1112	arm	rendering/0046e70c__Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5vid_8274518eb744.s	rendering			symbol scope:createVertexStreams
 13183	_ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv	0x46eb64	1152	arm	rendering/0046eb64__ZN21CustomSkyBoxSceneNode20UpdateSkyboxLightingEv_1af2edb3ba27.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
+2727	_Z9cloudCompPN6glitch7collada14CMeshSceneNodeES2_	0x46efe4	128	arm	rendering/0046efe4__Z9cloudCompPN6glitch7collada14CMeshSceneNodeES2__c10557300b32.s	rendering			symbol scope:cloudComp
 22766	_ZN21CustomSkyBoxSceneNodeC2EPKci	0x46f064	6860	arm	rendering/0046f064__ZN21CustomSkyBoxSceneNodeC2EPKci_63bf9b037903.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
 15382	_ZN21CustomSkyBoxSceneNodeC1EPKci	0x470b30	6976	arm	rendering/00470b30__ZN21CustomSkyBoxSceneNodeC1EPKci_f02144971cdd.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
 19685	_ZN21CustomSkyBoxSceneNodeD2Ev	0x472670	700	arm	rendering/00472670__ZN21CustomSkyBoxSceneNodeD2Ev_02de3917dc70.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
@@ -2884,6 +2978,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 611	_ZN21CustomSkyBoxSceneNode11setSunColorEN6glitch5video6SColorE	0x47450c	4	arm	rendering/0047450c__ZN21CustomSkyBoxSceneNode11setSunColorEN6glitch5video6SColorE_d76d5350d89c.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
 29533	_ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff	0x474510	1140	arm	rendering/00474510__ZN21CustomSkyBoxSceneNode11setSkyColorER12SkyBoxColorsffff_d4c96720b564.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
 32809	_ZN21CustomSkyBoxSceneNode10updateAnimEx	0x474984	332	arm	rendering/00474984__ZN21CustomSkyBoxSceneNode10updateAnimEx_f773757b1862.s	rendering		CustomSkyBoxSceneNode.cpp	symbol scope:CustomSkyBoxSceneNode; source candidate from embedded path
+1304	_Z30updateWaitingToBeBoundTexturesv	0x474ad0	1824	arm	rendering/00474ad0__Z30updateWaitingToBeBoundTexturesv_8563e80bfb97.s	rendering			symbol scope:updateWaitingToBeBoundTextures
 23161	_Z12CheckTexVramPN6glitch5video8ITextureE	0x4754b8	148	arm	rendering/004754b8__Z12CheckTexVramPN6glitch5video8ITextureE_dd1ffc2b29ac.s	rendering			symbol scope:CheckTexVram
 21305	_Z9CheckVramb	0x47554c	2368	arm	rendering/0047554c__Z9CheckVramb_d366a2847ca7.s	rendering			symbol scope:CheckVram
 3035	_ZN14CStreamTextureC2EPKN5boost13intrusive_ptrIN6glitch7collada8CResFileEEERKSbIcSt11char_traitsIcENS2_4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEEPKNS1_INS2_2io9IReadFileEEE23CompressedTextureFormatPNS2_5video15CTextureManagerEPNS3_6SImageEPKcb	0x475e8c	1924	arm	rendering/00475e8c__ZN14CStreamTextureC2EPKN5boost13intrusive_ptrIN6glitch7collada8CResFi_4020a5604947.s	rendering		CStreamTexture.cpp	symbol scope:CStreamTexture; source candidate from embedded path
@@ -3297,6 +3392,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 17183	_ZN4Item7animateEbb	0x48c014	428	arm	meta/0048c014__ZN4Item7animateEbb_6900f910d910.s	meta			symbol scope:Item
 19695	_ZNK4Item5getIdEv	0x48c1c0	8	arm	meta/0048c1c0__ZNK4Item5getIdEv_54cba5bc4e31.s	meta			symbol scope:Item
 18783	_ZN4Item10removeGlowEv	0x48c1c8	172	arm	meta/0048c1c8__ZN4Item10removeGlowEv_6497c42c6b90.s	meta			symbol scope:Item
+35503	_Z12setTechniqueISt6vectorIN6glitch5scene13CSceneManager17SDefaultNodeEntryENS1_4core10SAllocatorIS4_LNS1_6memory13E_MEMORY_HINTE0EEEEEvRT_h	0x490174	236	arm	rendering/00490174__Z12setTechniqueISt6vectorIN6glitch5scene13CSceneManager17SDefaultNode_f5bb47f110ba.s	rendering			symbol scope:setTechnique
 28743	_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_	0x490260	276	arm	rendering/00490260__Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrI_b66e8b2e12b2.s	rendering			symbol scope:setParamIfPresent
 11815	_ZN22RandomEncountersTweaksD1Ev	0x490f84	196	arm	missions/00490f84__ZN22RandomEncountersTweaksD1Ev_4c3da5b2cba5.s	missions			symbol scope:RandomEncountersTweaks
 3098	_ZN22RandomEncountersTweaksD0Ev	0x491048	28	arm	missions/00491048__ZN22RandomEncountersTweaksD0Ev_77ce3bc0d24e.s	missions			symbol scope:RandomEncountersTweaks
@@ -3374,6 +3470,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25898	_ZN5Skill19SpecificPostUpgradeEv	0x4a3cd4	4	arm	characters/004a3cd4__ZN5Skill19SpecificPostUpgradeEv_8d23fa2fb1ce.s	characters			symbol scope:Skill
 15066	_ZN5Skill21SpecificPostDowngradeEv	0x4a3cd8	4	arm	characters/004a3cd8__ZN5Skill21SpecificPostDowngradeEv_45183343fb69.s	characters			symbol scope:Skill
 31739	_ZN5SkillC2ERKS_	0x4a3cdc	444	arm	characters/004a3cdc__ZN5SkillC2ERKS__92ac9a0f6705.s	characters			symbol scope:Skill
+12238	_ZN7isSkillclEP5Skill	0x4a3e98	224	arm	characters/004a3e98__ZN7isSkillclEP5Skill_d36acf5ad38b.s	characters			symbol scope:isSkill
 19160	_ZNK10GameObject7GetRttiEv	0x4a3f78	16	arm	world/004a3f78__ZNK10GameObject7GetRttiEv_65a517123846.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 19714	_ZN10GameObjectD1Ev	0x4a3f88	72	arm	world/004a3f88__ZN10GameObjectD1Ev_8a3014cf8fca.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 6311	_ZN10GameObjectD0Ev	0x4a3fd0	80	arm	world/004a3fd0__ZN10GameObjectD0Ev_ee4040496756.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
@@ -3507,6 +3604,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 22502	_ZN3NPC13dropSceneNodeEv	0x4a7330	168	arm	ai/004a7330__ZN3NPC13dropSceneNodeEv_4da292aa7c18.s	ai			symbol scope:NPC
 15811	_Z19NpcUnsetupSceneNodeiPN6glitch5scene10ISceneNodeEiPPv	0x4a73d8	180	arm	characters/004a73d8__Z19NpcUnsetupSceneNodeiPN6glitch5scene10ISceneNodeEiPPv_4919a2252846.s	characters			symbol scope:NpcUnsetupSceneNode
 11470	_ZN3NPC14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv	0x4a748c	348	arm	ai/004a748c__ZN3NPC14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv_576265720d9d.s	ai			symbol scope:NPC
+31954	_ZN4Data12AnimationSetaSERKS0_	0x4a75e8	1892	arm	characters/004a75e8__ZN4Data12AnimationSetaSERKS0__a6888568b35f.s	characters			record read by the animation manager:Data::AnimationSet
 994	_ZN3NPC4LoadERKN7Structs3NPCEPN6glitch7collada15CColladaFactoryE	0x4a7d4c	712	arm	ai/004a7d4c__ZN3NPC4LoadERKN7Structs3NPCEPN6glitch7collada15CColladaFactoryE_007e37ceb9d5.s	ai			symbol scope:NPC
 1611	_ZN3NPC6WarmUpEv	0x4a8014	68	arm	ai/004a8014__ZN3NPC6WarmUpEv_b82d514991eb.s	ai			symbol scope:NPC
 12802	_ZN3NPC4initEv	0x4a8058	228	arm	ai/004a8058__ZN3NPC4initEv_0e44de963c32.s	ai			symbol scope:NPC
@@ -3820,6 +3918,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 6963	_ZN10WeaponItem7UnequipEP6Player	0x4bb944	44	arm	meta/004bb944__ZN10WeaponItem7UnequipEP6Player_d5e302262861.s	meta			symbol scope:WeaponItem
 15033	_ZN10WeaponItem8ThrowOutEP6Player	0x4bb970	96	arm	meta/004bb970__ZN10WeaponItem8ThrowOutEP6Player_e503efa9dcbd.s	meta			symbol scope:WeaponItem
 25985	_ZN10WeaponItem3BuyEP6Playerb	0x4bb9d0	16	arm	meta/004bb9d0__ZN10WeaponItem3BuyEP6Playerb_68ae97b9bb18.s	meta			symbol scope:WeaponItem
+309	_Z28getShopModelOffsetForUpdate3i	0x4bb9e0	248	arm	meta/004bb9e0__Z28getShopModelOffsetForUpdate3i_2df450ea9348.s	meta			symbol scope:getShopModelOffsetForUpdate3
 8168	_ZNK4Boat7GetRttiEv	0x4bbad8	16	arm	vehicles/004bbad8__ZNK4Boat7GetRttiEv_7b9f32f2168d.s	vehicles		Boat.cpp	symbol scope:Boat; source candidate from embedded path
 6134	_ZN4BoatD1Ev	0x4bbae8	72	arm	vehicles/004bbae8__ZN4BoatD1Ev_46be5c8cd7ae.s	vehicles		Boat.cpp	symbol scope:Boat; source candidate from embedded path
 8891	_ZN4BoatD0Ev	0x4bbb30	80	arm	vehicles/004bbb30__ZN4BoatD0Ev_5f8b00c68cd6.s	vehicles		Boat.cpp	symbol scope:Boat; source candidate from embedded path
@@ -3915,10 +4014,14 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 8282	_ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE	0x4c2bbc	300	arm	world/004c2bbc__ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE_d27143ea3f00.s	world			symbol scope:SpawnZone
 25492	_ZN9SpawnZone8PostLoadEv	0x4c2ce8	1056	arm	world/004c2ce8__ZN9SpawnZone8PostLoadEv_9911a32b7855.s	world			symbol scope:SpawnZone
 12120	_Z21IsPointInsideTriangleRKN6glitch4core8vector3dIfEES4_S4_S4_	0x4c3108	240	arm	world/004c3108__Z21IsPointInsideTriangleRKN6glitch4core8vector3dIfEES4_S4_S4__c903f27fd26d.s	world			symbol scope:IsPointInsideTriangle
+26969	_Z26GetRandomPosInsideTriangleRKN6glitch4core8vector3dIfEES4_S4_	0x4c31f8	176	arm	world/004c31f8__Z26GetRandomPosInsideTriangleRKN6glitch4core8vector3dIfEES4_S4__a8caa4d81276.s	world			symbol scope:GetRandomPosInsideTriangle
+22040	_Z26GetRandomPosInsideTriangleRK11TriangleUID	0x4c32a8	412	arm	world/004c32a8__Z26GetRandomPosInsideTriangleRK11TriangleUID_9931f8d86ad1.s	world			symbol scope:GetRandomPosInsideTriangle
 21311	_Z9IntersectRKN6glitch4core8vector3dIfEEfRKNS0_8aabbox3dIfEE	0x4c3444	164	arm	world/004c3444__Z9IntersectRKN6glitch4core8vector3dIfEEfRKNS0_8aabbox3dIfEE_7c237713236f.s	world			symbol scope:Intersect
 13940	_ZNK9SpawnZone9IsVisibleEv	0x4c34e8	160	arm	world/004c34e8__ZNK9SpawnZone9IsVisibleEv_3d53cf10aa5a.s	world			symbol scope:SpawnZone
 31899	_ZNK9SpawnZone14IsPointVisibleERKN6glitch4core8vector3dIfEE	0x4c3588	316	arm	world/004c3588__ZNK9SpawnZone14IsPointVisibleERKN6glitch4core8vector3dIfEE_15f371a2b2c1.s	world			symbol scope:SpawnZone
 24712	_ZN9SpawnZone14IsPointVisibleEiRKN6glitch4core8vector3dIfEE	0x4c36c4	312	arm	world/004c36c4__ZN9SpawnZone14IsPointVisibleEiRKN6glitch4core8vector3dIfEE_05f854b8a061.s	world			symbol scope:SpawnZone
+744	_Z7GetAreaRKN6glitch4core8vector3dIfEES4_S4_	0x4c37fc	116	arm	world/004c37fc__Z7GetAreaRKN6glitch4core8vector3dIfEES4_S4__670454391aa4.s	world			symbol scope:GetArea
+14729	_Z11AreaFromTriR11TriangleUID	0x4c3870	404	arm	world/004c3870__Z11AreaFromTriR11TriangleUID_0e3c53204df3.s	world			symbol scope:AreaFromTri
 32004	_ZN9SpawnZone19UpdateVisiblePointsEv	0x4c3a04	1412	arm	world/004c3a04__ZN9SpawnZone19UpdateVisiblePointsEv_0fb63c60d97e.s	world			symbol scope:SpawnZone
 25466	_ZNK9SpawnZone8canSpawnERK14SpawnPointInfoRKN6glitch4core8vector3dIfEEii	0x4c3f88	1200	arm	world/004c3f88__ZNK9SpawnZone8canSpawnERK14SpawnPointInfoRKN6glitch4core8vector3dIfEE_f1cf4876be20.s	world			symbol scope:SpawnZone
 16246	_ZNK9SpawnZone8GetFrontERK14SpawnPointInfo	0x4c4438	60	arm	world/004c4438__ZNK9SpawnZone8GetFrontERK14SpawnPointInfo_254e6517efcb.s	world			symbol scope:SpawnZone
@@ -4313,6 +4416,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 3398	_ZN10GameObjectC1Eb	0x4f6720	136	arm	world/004f6720__ZN10GameObjectC1Eb_b917e75e5a91.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 27894	_ZN10GameObject7ReleaseEv	0x4f67a8	108	arm	world/004f67a8__ZN10GameObject7ReleaseEv_a09be2772376.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 21049	_ZN10GameObject6UpdateEi	0x4f6814	332	arm	world/004f6814__ZN10GameObject6UpdateEi_6dec700bf45f.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
+72	_Z7getMeshPN6glitch5scene10ISceneNodeE	0x4f6960	172	arm	rendering/004f6960__Z7getMeshPN6glitch5scene10ISceneNodeE_906c70af6c29.s	rendering			symbol scope:getMesh
 13361	_ZN10GameObject11getSkinMeshEv	0x4f6a0c	8	arm	world/004f6a0c__ZN10GameObject11getSkinMeshEv_a113deefb3c6.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 28084	_ZN10GameObject14getBoundingBoxEv	0x4f6a14	84	arm	world/004f6a14__ZN10GameObject14getBoundingBoxEv_908662eb1441.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
 26242	_ZN10GameObject4LoadERKN7Structs10GameObjectEPN6glitch7collada15CColladaFactoryE	0x4f6a68	352	arm	world/004f6a68__ZN10GameObject4LoadERKN7Structs10GameObjectEPN6glitch7collada15CColla_36a5ba23fdc7.s	world		GameObject.cpp	symbol scope:GameObject; source candidate from embedded path
@@ -4742,9 +4846,16 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 19874	_ZN11LightValuesC1Ev	0x50d4c8	88	arm	rendering/0050d4c8__ZN11LightValuesC1Ev_80b839874416.s	rendering			symbol scope:LightValues
 3536	_ZN11LightValues9serializeER10DataStream	0x50d520	172	arm	rendering/0050d520__ZN11LightValues9serializeER10DataStream_61278aa218e8.s	rendering			symbol scope:LightValues
 35123	_ZN11LightValues11deserializeER10DataStreami	0x50d5cc	196	arm	rendering/0050d5cc__ZN11LightValues11deserializeER10DataStreami_cae680c6c858.s	rendering			symbol scope:LightValues
+32094	_ZN11TimedValuesC2Ev	0x50d690	268	arm	rendering/0050d690__ZN11TimedValuesC2Ev_8e97096e4c0f.s	rendering			symbol scope:TimedValues
+36184	_ZN11TimedValuesC1Ev	0x50d79c	268	arm	rendering/0050d79c__ZN11TimedValuesC1Ev_9e9472bcfecd.s	rendering			symbol scope:TimedValues
+20021	_ZN11TimedValues10copyParamsERS_	0x50d8a8	320	arm	rendering/0050d8a8__ZN11TimedValues10copyParamsERS__6b5125a9038e.s	rendering			symbol scope:TimedValues
+1697	_ZN11TimedValues9serializeER10DataStreamSt6vectorISbIcSt11char_traitsIcE13GameAllocatorIcEESaIS7_EE	0x50d9e8	716	arm	rendering/0050d9e8__ZN11TimedValues9serializeER10DataStreamSt6vectorISbIcSt11char_traitsI_f6ce45f5e148.s	rendering			symbol scope:TimedValues
+36413	_ZN11TimedValues11deserializeER10DataStreami	0x50dcb4	628	arm	rendering/0050dcb4__ZN11TimedValues11deserializeER10DataStreami_cc2c7898205b.s	rendering			symbol scope:TimedValues
+3845	_ZN11TimedValuesltERKS_	0x50df28	24	arm	rendering/0050df28__ZN11TimedValuesltERKS__7442042fceca.s	rendering			symbol scope:TimedValues
 34072	_ZN13LightZoneInfoC2Ev	0x50df40	68	arm	rendering/0050df40__ZN13LightZoneInfoC2Ev_0f219a2fe1ca.s	rendering			symbol scope:LightZoneInfo
 17418	_ZN13LightZoneInfoC1Ev	0x50df84	68	arm	rendering/0050df84__ZN13LightZoneInfoC1Ev_58516a0c6b52.s	rendering			symbol scope:LightZoneInfo
 11844	_ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x50dfc8	1768	arm	rendering/0050dfc8__ZN13LightZoneInfo9serializeERSbIcSt11char_traitsIcE13GameAllocatorIcE_2568c017b7b6.s	rendering			symbol scope:LightZoneInfo
+29704	_ZN11TimedValuesC1ERKS_	0x50e6b0	528	arm	rendering/0050e6b0__ZN11TimedValuesC1ERKS__551c31747a69.s	rendering			symbol scope:TimedValues
 30377	_ZN13LightZoneInfo11deserializeESbIcSt11char_traitsIcE13GameAllocatorIcEE	0x50e8c0	800	arm	rendering/0050e8c0__ZN13LightZoneInfo11deserializeESbIcSt11char_traitsIcE13GameAllocatorI_9e5e2b55892f.s	rendering			symbol scope:LightZoneInfo
 1783	_ZN13LightZoneInfo8addLightESs	0x50ebe0	772	arm	rendering/0050ebe0__ZN13LightZoneInfo8addLightESs_2a6c8e8051cc.s	rendering			symbol scope:LightZoneInfo
 31423	_ZN13LightZoneInfo11renameLightEiSs	0x50eee4	336	arm	rendering/0050eee4__ZN13LightZoneInfo11renameLightEiSs_3bee6ec1c5c6.s	rendering			symbol scope:LightZoneInfo
@@ -4812,6 +4923,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 12930	_ZN23AnimatorTreeNodeBlenderI28AnimatorTreeNodeTrackBlenderIS_I19AnimatorTreeNodeSetS1_ES_IS2_S1_EE24AnimatorTreeNodeSnapShotE7compileEv	0x5148e4	8	arm	characters/005148e4__ZN23AnimatorTreeNodeBlenderI28AnimatorTreeNodeTrackBlenderIS_I19Anima_0edb88f71419.s	characters			symbol scope:AnimatorTreeNodeBlender
 25038	_ZN7Structs7VehicleD2Ev	0x5148ec	212	arm	core/005148ec__ZN7Structs7VehicleD2Ev_fc32b744ac17.s	core			symbol scope:Structs
 34114	_ZN14AnimatableTypeIN6glitch4core8vector3dIfEEE6updateEf	0x514f0c	416	arm	characters/00514f0c__ZN14AnimatableTypeIN6glitch4core8vector3dIfEEE6updateEf_84317ca72ca3.s	characters			symbol scope:AnimatableType
+8724	_ZN11TimedValuesaSERKS_	0x515460	872	arm	rendering/00515460__ZN11TimedValuesaSERKS__aaf1a93f0b9d.s	rendering			symbol scope:TimedValues
 8918	_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED1Ev	0x516f30	76	arm	characters/00516f30__ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED1Ev_aa25be8c7ad5.s	characters			symbol scope:TypedAnimatorTreeNode
 3998	_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED0Ev	0x516f7c	84	arm	characters/00516f7c__ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED0Ev_cf2f6e9f575d.s	characters			symbol scope:TypedAnimatorTreeNode
 16272	_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EED1Ev	0x516fd0	264	arm	characters/00516fd0__ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19Animator_5ff72b651de4.s	characters			symbol scope:AnimatorTreeNodeTrackBlender
@@ -4965,12 +5077,19 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 6271	_ZN12DebugProfile15onKeyboardInputERKN3glf13KeyboardEventE	0x5295d4	4	arm	core/005295d4__ZN12DebugProfile15onKeyboardInputERKN3glf13KeyboardEventE_79f09ab71b0c.s	core			symbol scope:DebugProfile
 33768	_ZN12DebugProfile4drawEPN6glitch5video12IVideoDriverE	0x5295d8	4	arm	core/005295d8__ZN12DebugProfile4drawEPN6glitch5video12IVideoDriverE_9d1b5b3513b9.s	core			symbol scope:DebugProfile
 24208	_ZN12DebugProfile6draw2DEPN6glitch5video12IVideoDriverE	0x5295dc	4	arm	core/005295dc__ZN12DebugProfile6draw2DEPN6glitch5video12IVideoDriverE_3b18116fede4.s	core			symbol scope:DebugProfile
+17317	_Z7stristrPKcS0_	0x5295e0	180	arm	core/005295e0__Z7stristrPKcS0__1c93ffc3b999.s	core			symbol scope:stristr
+24036	_Z11isBillboardPKc	0x529694	68	arm	rendering/00529694__Z11isBillboardPKc_8ec081d3c447.s	rendering			symbol scope:isBillboard
+10496	_Z14FindNodeByNamePN6glitch5scene10ISceneNodeEPKc	0x5296d8	112	arm	rendering/005296d8__Z14FindNodeByNamePN6glitch5scene10ISceneNodeEPKc_21d8f48c417f.s	rendering			symbol scope:FindNodeByName
+18759	_Z13GetParentNodePN6glitch5scene10ISceneNodeEPKc	0x529748	124	arm	rendering/00529748__Z13GetParentNodePN6glitch5scene10ISceneNodeEPKc_d1e41ff80390.s	rendering			symbol scope:GetParentNode
 28810	_ZN16CollisionBodyDefC2Ev	0x5297c4	108	arm	world/005297c4__ZN16CollisionBodyDefC2Ev_8046a6d6d501.s	world			symbol scope:CollisionBodyDef
 12539	_ZN16CollisionBodyDefC1Ev	0x529830	108	arm	world/00529830__ZN16CollisionBodyDefC1Ev_047ad9cad6bb.s	world			symbol scope:CollisionBodyDef
 7719	_ZN16CollisionBodyDefD2Ev	0x52989c	188	arm	world/0052989c__ZN16CollisionBodyDefD2Ev_fd177f5168a2.s	world			symbol scope:CollisionBodyDef
 15940	_ZN16CollisionBodyDefD1Ev	0x529958	188	arm	world/00529958__ZN16CollisionBodyDefD1Ev_5fa86222ac25.s	world			symbol scope:CollisionBodyDef
 35828	_ZN29SCustomSegmentCompileCallbackC2EPN6glitch5scene13CSceneManagerE	0x529a14	100	arm	rendering/00529a14__ZN29SCustomSegmentCompileCallbackC2EPN6glitch5scene13CSceneManagerE_7ac1977c215d.s	rendering			symbol scope:SCustomSegmentCompileCallback
 30386	_ZN29SCustomSegmentCompileCallbackC1EPN6glitch5scene13CSceneManagerE	0x529a78	100	arm	rendering/00529a78__ZN29SCustomSegmentCompileCallbackC1EPN6glitch5scene13CSceneManagerE_6bac96bac912.s	rendering			symbol scope:SCustomSegmentCompileCallback
+34434	_Z4HideRKN6glitch5scene12SCompileInfoE	0x529adc	16	arm	rendering/00529adc__Z4HideRKN6glitch5scene12SCompileInfoE_99003e4a9e0f.s	rendering			symbol scope:Hide
+592	_Z4ShowRKN6glitch5scene12SCompileInfoE	0x529aec	16	arm	rendering/00529aec__Z4ShowRKN6glitch5scene12SCompileInfoE_11132d68d76a.s	rendering			symbol scope:Show
+24260	_Z15GetCollWallNamePN6glitch5scene10ISceneNodeE	0x529afc	280	arm	world/00529afc__Z15GetCollWallNamePN6glitch5scene10ISceneNodeE_38977bfc1df3.s	world			symbol scope:GetCollWallName
 27846	_ZN13BatchUserDataC1Ev	0x529c14	96	arm	rendering/00529c14__ZN13BatchUserDataC1Ev_bf18470f8996.s	rendering			symbol scope:BatchUserData
 27702	_ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCompileInfoEPNS1_10ISceneNodeER11SSegmentExtS8_i	0x529c74	1192	arm	rendering/00529c74__ZN29SCustomSegmentCompileCallback11ProcessNodeERKN6glitch5scene12SCom_c988eee99e7a.s	rendering			symbol scope:SCustomSegmentCompileCallback
 9917	_ZThn4_N29SCustomSegmentCompileCallbackclERKN6glitch5scene12SCompileInfoEjjPvS5_PNS0_7collada17CLODMeshSceneNodeE	0x52a11c	8	arm	rendering/0052a11c__ZThn4_N29SCustomSegmentCompileCallbackclERKN6glitch5scene12SCompileIn_6edf71a98f04.s	rendering			symbol scope:SCustomSegmentCompileCallback
@@ -5080,6 +5199,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 15867	_ZN13GyroscopeBase8drawGyroEv	0x52ec8c	4	arm	input/0052ec8c__ZN13GyroscopeBase8drawGyroEv_fd8b4dd911a0.s	input			symbol scope:GyroscopeBase
 10310	_ZN16GyroscopeBaseGlfC2ERN3glf12InputManagerE	0x52ec90	68	arm	input/0052ec90__ZN16GyroscopeBaseGlfC2ERN3glf12InputManagerE_21b418421b93.s	input			symbol scope:GyroscopeBaseGlf
 9778	_ZN16GyroscopeBaseGlfC1ERN3glf12InputManagerE	0x52ecd4	68	arm	input/0052ecd4__ZN16GyroscopeBaseGlfC1ERN3glf12InputManagerE_39efbbaa1e87.s	input			symbol scope:GyroscopeBaseGlf
+19530	_Z14printGyroValuePf	0x52ed18	4	arm	input/0052ed18__Z14printGyroValuePf_7ebf7b8cd711.s	input			symbol scope:printGyroValue
 3519	_ZN16GyroscopeBaseGlf6updateEd	0x52ed1c	4	arm	input/0052ed1c__ZN16GyroscopeBaseGlf6updateEd_cc758dcd6e6b.s	input			symbol scope:GyroscopeBaseGlf
 35391	_ZN14FileSystemBaseC2Ev	0x52ed20	52	arm	persistence/0052ed20__ZN14FileSystemBaseC2Ev_f2f1bf966246.s	persistence		FileSystemBase.cpp	symbol scope:FileSystemBase; source candidate from embedded path
 27797	_ZN14FileSystemBaseC1Ev	0x52ed54	52	arm	persistence/0052ed54__ZN14FileSystemBaseC1Ev_01ad1be11b48.s	persistence		FileSystemBase.cpp	symbol scope:FileSystemBase; source candidate from embedded path
@@ -5141,7 +5261,11 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 26275	_ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE	0x531878	1392	arm	input/00531878__ZN15TouchScreenBase7OnEventERKN3glf9CoreEventE_ee6cfb3ee12d.s	input			symbol scope:TouchScreenBase
 29345	_ZN14TouchScreenGlfC2Ev	0x531de8	76	arm	input/00531de8__ZN14TouchScreenGlfC2Ev_fdc1bfd4b2fc.s	input			symbol scope:TouchScreenGlf
 31321	_ZN14TouchScreenGlfC1Ev	0x531e34	76	arm	input/00531e34__ZN14TouchScreenGlfC1Ev_3dfe15b4e0fe.s	input			symbol scope:TouchScreenGlf
+21060	_Z13GetMacAddressPh	0x531e80	8	arm	app/00531e80__Z13GetMacAddressPh_e97d429d7636.s	app			symbol scope:GetMacAddress
+34558	_Z17PrepareCryptTablev	0x531e88	484	arm	core/00531e88__Z17PrepareCryptTablev_1a49b7d8bf8a.s	core			symbol scope:PrepareCryptTable
 24934	_Z4HashPKvii	0x53206c	120	arm	core/0053206c__Z4HashPKvii_01a95a5968ca.s	core			symbol scope:Hash
+36077	_Z7EncryptPciiPh	0x5320e4	300	arm	core/005320e4__Z7EncryptPciiPh_a68006c9b156.s	core			symbol scope:Encrypt
+23424	_Z7DecryptPciiPh	0x532210	288	arm	core/00532210__Z7DecryptPciiPh_19124593ae5b.s	core			symbol scope:Decrypt
 30049	_ZN12BufferStream13ReserveBufferEi	0x532330	128	arm	persistence/00532330__ZN12BufferStream13ReserveBufferEi_78258cf738c9.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
 17527	_ZN12BufferStreamC2Ev	0x5323b0	80	arm	persistence/005323b0__ZN12BufferStreamC2Ev_867680a750f6.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
 19456	_ZN12BufferStreamC1Ev	0x532400	80	arm	persistence/00532400__ZN12BufferStreamC1Ev_15bee05a31b3.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
@@ -5162,7 +5286,82 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 19318	_ZNK12BufferStream6GetPtrEv	0x532964	16	arm	persistence/00532964__ZNK12BufferStream6GetPtrEv_bcdebc6a8318.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
 12462	_ZN12BufferStream8GetBytesEi	0x532974	48	arm	persistence/00532974__ZN12BufferStream8GetBytesEi_10b25943b898.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
 8126	_ZN12BufferStream5WriteER6Streami	0x5329a4	112	arm	persistence/005329a4__ZN12BufferStream5WriteER6Streami_3216237008fd.s	persistence		BufferStream.cpp	symbol scope:BufferStream; source candidate from embedded path
+12774	_ZN11CByteStreamC2Ei	0x532a14	92	arm	persistence/00532a14__ZN11CByteStreamC2Ei_561bb6f771f6.s	persistence			symbol scope:CByteStream
+28486	_ZN11CByteStreamC1Ei	0x532a70	92	arm	persistence/00532a70__ZN11CByteStreamC1Ei_66ea0c4d62af.s	persistence			symbol scope:CByteStream
+12974	_ZN11CByteStreamC2EPKvjb	0x532acc	92	arm	persistence/00532acc__ZN11CByteStreamC2EPKvjb_3465d2578e6a.s	persistence			symbol scope:CByteStream
+31486	_ZN11CByteStreamC1EPKvjb	0x532b28	92	arm	persistence/00532b28__ZN11CByteStreamC1EPKvjb_ac2685517c25.s	persistence			symbol scope:CByteStream
+24037	_ZN11CByteStreamD2Ev	0x532b84	260	arm	persistence/00532b84__ZN11CByteStreamD2Ev_4a695e37c77a.s	persistence			symbol scope:CByteStream
+11922	_ZN11CByteStreamD1Ev	0x532c88	260	arm	persistence/00532c88__ZN11CByteStreamD1Ev_3ea93edadc90.s	persistence			symbol scope:CByteStream
+18410	_ZN11CByteStream8AllocateEi	0x532d8c	56	arm	persistence/00532d8c__ZN11CByteStream8AllocateEi_09917fd48e74.s	persistence			symbol scope:CByteStream
+12090	_ZN11CByteStream13AssureAddSizeEi	0x532dc4	104	arm	persistence/00532dc4__ZN11CByteStream13AssureAddSizeEi_84ec2bb1a5ae.s	persistence			symbol scope:CByteStream
+9048	_ZN11CByteStream10AddPading8Ev	0x532e2c	88	arm	persistence/00532e2c__ZN11CByteStream10AddPading8Ev_b4756c530c40.s	persistence			symbol scope:CByteStream
+19805	_ZN11CByteStream9WriteBoolEb	0x532e84	64	arm	persistence/00532e84__ZN11CByteStream9WriteBoolEb_54bb23c5f42b.s	persistence			symbol scope:CByteStream
+15422	_ZN11CByteStream8ReadBoolERb	0x532ec4	36	arm	persistence/00532ec4__ZN11CByteStream8ReadBoolERb_a35dac086e5d.s	persistence			symbol scope:CByteStream
+642	_ZN11CByteStream5WriteEb	0x532ee8	64	arm	persistence/00532ee8__ZN11CByteStream5WriteEb_e928fa819b6e.s	persistence			symbol scope:CByteStream
+12877	_ZN11CByteStream4ReadERb	0x532f28	36	arm	persistence/00532f28__ZN11CByteStream4ReadERb_91fd2ce91ed3.s	persistence			symbol scope:CByteStream
+17596	_ZN11CByteStream9WriteCharEc	0x532f4c	64	arm	persistence/00532f4c__ZN11CByteStream9WriteCharEc_5460cc1924e6.s	persistence			symbol scope:CByteStream
+34195	_ZN11CByteStream8ReadCharEv	0x532f8c	28	arm	persistence/00532f8c__ZN11CByteStream8ReadCharEv_588aa486445c.s	persistence			symbol scope:CByteStream
+5138	_ZN11CByteStream5WriteEc	0x532fa8	64	arm	persistence/00532fa8__ZN11CByteStream5WriteEc_af043b7213ca.s	persistence			symbol scope:CByteStream
+35577	_ZN11CByteStream4ReadERc	0x532fe8	28	arm	persistence/00532fe8__ZN11CByteStream4ReadERc_124f31807f27.s	persistence			symbol scope:CByteStream
+23960	_ZN11CByteStream9WriteByteEh	0x533004	64	arm	persistence/00533004__ZN11CByteStream9WriteByteEh_933414f6d90b.s	persistence			symbol scope:CByteStream
+6833	_ZN11CByteStream8ReadByteEv	0x533044	28	arm	persistence/00533044__ZN11CByteStream8ReadByteEv_068355328ff3.s	persistence			symbol scope:CByteStream
+28080	_ZN11CByteStream5WriteEh	0x533060	64	arm	persistence/00533060__ZN11CByteStream5WriteEh_77919861be8b.s	persistence			symbol scope:CByteStream
+22015	_ZN11CByteStream4ReadERh	0x5330a0	28	arm	persistence/005330a0__ZN11CByteStream4ReadERh_5eda87571cbf.s	persistence			symbol scope:CByteStream
+22238	_ZN11CByteStream10WriteShortEs	0x5330bc	80	arm	persistence/005330bc__ZN11CByteStream10WriteShortEs_e7f1581e135b.s	persistence			symbol scope:CByteStream
+1449	_ZN11CByteStream9ReadShortEv	0x53310c	44	arm	persistence/0053310c__ZN11CByteStream9ReadShortEv_7d6750f69c9a.s	persistence			symbol scope:CByteStream
+4932	_ZN11CByteStream5WriteEs	0x533138	80	arm	persistence/00533138__ZN11CByteStream5WriteEs_9209b85a8fa5.s	persistence			symbol scope:CByteStream
+34181	_ZN11CByteStream4ReadERs	0x533188	68	arm	persistence/00533188__ZN11CByteStream4ReadERs_d91147fb9c15.s	persistence			symbol scope:CByteStream
+9508	_ZN11CByteStream5WriteEt	0x5331cc	80	arm	persistence/005331cc__ZN11CByteStream5WriteEt_efb5893be094.s	persistence			symbol scope:CByteStream
+2326	_ZN11CByteStream4ReadERt	0x53321c	68	arm	persistence/0053321c__ZN11CByteStream4ReadERt_b1fd2ed9bc44.s	persistence			symbol scope:CByteStream
+13867	_ZN11CByteStream8WriteIntEi	0x533260	112	arm	persistence/00533260__ZN11CByteStream8WriteIntEi_7122e469e068.s	persistence			symbol scope:CByteStream
+34119	_ZN11CByteStream7ReadIntEv	0x5332d0	84	arm	persistence/005332d0__ZN11CByteStream7ReadIntEv_191cfe07e252.s	persistence			symbol scope:CByteStream
+32527	_ZN11CByteStream5WriteEi	0x533324	112	arm	persistence/00533324__ZN11CByteStream5WriteEi_7930e820d943.s	persistence			symbol scope:CByteStream
+7462	_ZN11CByteStream4ReadERi	0x533394	124	arm	persistence/00533394__ZN11CByteStream4ReadERi_9b548be5d924.s	persistence			symbol scope:CByteStream
+785	_ZN11CByteStream5WriteEj	0x533410	112	arm	persistence/00533410__ZN11CByteStream5WriteEj_64bda70a37b3.s	persistence			symbol scope:CByteStream
+12072	_ZN11CByteStream4ReadERj	0x533480	124	arm	persistence/00533480__ZN11CByteStream4ReadERj_9cb46b10d827.s	persistence			symbol scope:CByteStream
+25785	_ZN11CByteStream10WriteFloatEf	0x5334fc	112	arm	persistence/005334fc__ZN11CByteStream10WriteFloatEf_494c59ed6b51.s	persistence			symbol scope:CByteStream
+3439	_ZN11CByteStream9ReadFloatEv	0x53356c	112	arm	persistence/0053356c__ZN11CByteStream9ReadFloatEv_1f1f19793630.s	persistence			symbol scope:CByteStream
+18964	_ZN11CByteStream5WriteEf	0x5335dc	112	arm	persistence/005335dc__ZN11CByteStream5WriteEf_853321773af0.s	persistence			symbol scope:CByteStream
+31081	_ZN11CByteStream4ReadERf	0x53364c	124	arm	persistence/0053364c__ZN11CByteStream4ReadERf_d9c2ed86e3c8.s	persistence			symbol scope:CByteStream
+11278	_ZN11CByteStream11WriteStringERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE	0x5336c8	160	arm	persistence/005336c8__ZN11CByteStream11WriteStringERKSbIcSt11char_traitsIcEN6glitch4core10S_ed17da66bd25.s	persistence			symbol scope:CByteStream
+12396	_ZN11CByteStream10ReadStringERSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533768	384	arm	persistence/00533768__ZN11CByteStream10ReadStringERSbIcSt11char_traitsIcEN6glitch4core10SAl_887b706a06ba.s	persistence			symbol scope:CByteStream
+23115	_ZN11CByteStream11WriteStringERKSbIwSt11char_traitsIwEN6glitch4core10SAllocatorIwLNS2_6memory13E_MEMORY_HINTE0EEEE	0x5338e8	124	arm	persistence/005338e8__ZN11CByteStream11WriteStringERKSbIwSt11char_traitsIwEN6glitch4core10S_ab355f9b620f.s	persistence			symbol scope:CByteStream
+21797	_ZN11CByteStream10ReadStringERSbIwSt11char_traitsIwEN6glitch4core10SAllocatorIwLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533964	240	arm	persistence/00533964__ZN11CByteStream10ReadStringERSbIwSt11char_traitsIwEN6glitch4core10SAl_66d12643671c.s	persistence			symbol scope:CByteStream
+22507	_ZN11CByteStream10ReadStringEv	0x533a54	112	arm	persistence/00533a54__ZN11CByteStream10ReadStringEv_b0158025880d.s	persistence			symbol scope:CByteStream
+10134	_ZN11CByteStream12WriteStringCERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533ac4	108	arm	persistence/00533ac4__ZN11CByteStream12WriteStringCERKSbIcSt11char_traitsIcEN6glitch4core10_9b03f1c9d5a9.s	persistence			symbol scope:CByteStream
+33064	_ZN11CByteStream11ReadStringCERSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533b30	468	arm	persistence/00533b30__ZN11CByteStream11ReadStringCERSbIcSt11char_traitsIcEN6glitch4core10SA_d4a33f0427e2.s	persistence			symbol scope:CByteStream
+4586	_ZN11CByteStream12WriteStringWERKSbIwSt11char_traitsIwEN6glitch4core10SAllocatorIwLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533d04	112	arm	persistence/00533d04__ZN11CByteStream12WriteStringWERKSbIwSt11char_traitsIwEN6glitch4core10_db94910a3ea9.s	persistence			symbol scope:CByteStream
+19315	_ZN11CByteStream11ReadStringWERSbIwSt11char_traitsIwEN6glitch4core10SAllocatorIwLNS2_6memory13E_MEMORY_HINTE0EEEE	0x533d74	468	arm	persistence/00533d74__ZN11CByteStream11ReadStringWERSbIwSt11char_traitsIwEN6glitch4core10SA_dbf0764445d4.s	persistence			symbol scope:CByteStream
+6789	_ZN11CByteStream5WriteERKN6glitch4core8vector3dIfEE	0x533f48	48	arm	persistence/00533f48__ZN11CByteStream5WriteERKN6glitch4core8vector3dIfEE_9f6b6949bbb7.s	persistence			symbol scope:CByteStream
+14567	_ZN11CByteStream4ReadERN6glitch4core8vector3dIfEE	0x533f78	48	arm	persistence/00533f78__ZN11CByteStream4ReadERN6glitch4core8vector3dIfEE_123bc2aaee60.s	persistence			symbol scope:CByteStream
+11643	_ZN11CByteStream5WriteERKN6glitch4core8vector2dIfEE	0x533fa8	36	arm	persistence/00533fa8__ZN11CByteStream5WriteERKN6glitch4core8vector2dIfEE_9956485435e5.s	persistence			symbol scope:CByteStream
+22679	_ZN11CByteStream4ReadERN6glitch4core8vector2dIfEE	0x533fcc	36	arm	persistence/00533fcc__ZN11CByteStream4ReadERN6glitch4core8vector2dIfEE_878abb72e1cf.s	persistence			symbol scope:CByteStream
+34518	_ZN11CByteStream5WriteERKN6glitch4core8vector4dIfEE	0x533ff0	60	arm	persistence/00533ff0__ZN11CByteStream5WriteERKN6glitch4core8vector4dIfEE_41bf343161a2.s	persistence			symbol scope:CByteStream
+16994	_ZN11CByteStream4ReadERN6glitch4core8vector4dIfEE	0x53402c	60	arm	persistence/0053402c__ZN11CByteStream4ReadERN6glitch4core8vector4dIfEE_eba0ccfff2fe.s	persistence			symbol scope:CByteStream
+29940	_ZN11CByteStream14ReadBlockStartEv	0x534068	28	arm	persistence/00534068__ZN11CByteStream14ReadBlockStartEv_c447d797ec16.s	persistence			symbol scope:CByteStream
+5268	_ZN11CByteStream12ReadBlockEndEv	0x534084	24	arm	persistence/00534084__ZN11CByteStream12ReadBlockEndEv_e0f6c004cbf3.s	persistence			symbol scope:CByteStream
+34974	_ZN11CByteStream9SkipBlockEv	0x53409c	36	arm	persistence/0053409c__ZN11CByteStream9SkipBlockEv_a4ba70d5f9ae.s	persistence			symbol scope:CByteStream
+4185	_ZN11CByteStream15WriteBlockStartEv	0x5340c0	36	arm	persistence/005340c0__ZN11CByteStream15WriteBlockStartEv_6ec908211c8e.s	persistence			symbol scope:CByteStream
+19715	_ZN11CByteStream13WriteBlockEndEv	0x5340e4	68	arm	persistence/005340e4__ZN11CByteStream13WriteBlockEndEv_562b4498fc8f.s	persistence			symbol scope:CByteStream
+4266	_ZN11CByteStream17ReadBlockStartIntEv	0x534128	28	arm	persistence/00534128__ZN11CByteStream17ReadBlockStartIntEv_fb532a8db36a.s	persistence			symbol scope:CByteStream
+19385	_ZN11CByteStream15ReadBlockEndIntEv	0x534144	24	arm	persistence/00534144__ZN11CByteStream15ReadBlockEndIntEv_ad6f92e1bcf9.s	persistence			symbol scope:CByteStream
+8317	_ZN11CByteStream12SkipBlockIntEv	0x53415c	36	arm	persistence/0053415c__ZN11CByteStream12SkipBlockIntEv_4bae736d2337.s	persistence			symbol scope:CByteStream
+2283	_ZN11CByteStream18WriteBlockStartIntEv	0x534180	36	arm	persistence/00534180__ZN11CByteStream18WriteBlockStartIntEv_bb83b51ecb30.s	persistence			symbol scope:CByteStream
+26708	_ZN11CByteStream16WriteBlockEndIntEv	0x5341a4	64	arm	persistence/005341a4__ZN11CByteStream16WriteBlockEndIntEv_fd4879e6b653.s	persistence			symbol scope:CByteStream
+8851	_ZN11CByteStream9WriteDataEPKvi	0x5341e4	84	arm	persistence/005341e4__ZN11CByteStream9WriteDataEPKvi_5583ca8c6a09.s	persistence			symbol scope:CByteStream
+23747	_ZN11CByteStream8ReadDataEPvi	0x534238	48	arm	persistence/00534238__ZN11CByteStream8ReadDataEPvi_7889f32d54f0.s	persistence			symbol scope:CByteStream
+2309	_ZN11CByteStream8ReadDataEi	0x534268	28	arm	persistence/00534268__ZN11CByteStream8ReadDataEi_e5c9a450268b.s	persistence			symbol scope:CByteStream
 10042	_Z10ComputeCRCPhi	0x534284	80	arm	core/00534284__Z10ComputeCRCPhi_407c5f03fe66.s	core			symbol scope:ComputeCRC
+4195	_ZN11CByteStream10BeginWriteEb	0x5342d4	68	arm	persistence/005342d4__ZN11CByteStream10BeginWriteEb_1b715b717149.s	persistence			symbol scope:CByteStream
+32681	_ZN11CByteStream8EndWriteEv	0x534318	400	arm	persistence/00534318__ZN11CByteStream8EndWriteEv_830677f1ea73.s	persistence			symbol scope:CByteStream
+30630	_ZN11CByteStream13GetDictionaryERSt6vectorISbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS3_6memory13E_MEMORY_HINTE0EEEESaIS9_EERS0_ISbIwS1_IwENS5_IwLS7_0EEEESaISF_EERb	0x5344a8	984	arm	persistence/005344a8__ZN11CByteStream13GetDictionaryERSt6vectorISbIcSt11char_traitsIcEN6gli_9585bfea00b0.s	persistence			symbol scope:CByteStream
+4488	_ZN11CByteStream13SetDictionaryERSt6vectorISbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS3_6memory13E_MEMORY_HINTE0EEEESaIS9_EERS0_ISbIwS1_IwENS5_IwLS7_0EEEESaISF_EEb	0x534880	956	arm	persistence/00534880__ZN11CByteStream13SetDictionaryERSt6vectorISbIcSt11char_traitsIcEN6gli_6df663e8ab5b.s	persistence			symbol scope:CByteStream
+32722	_ZN11CByteStream9BeginReadEv	0x534c3c	496	arm	persistence/00534c3c__ZN11CByteStream9BeginReadEv_4f4b9c41167c.s	persistence			symbol scope:CByteStream
+27300	_ZN11CByteStream7EndReadEv	0x534e2c	228	arm	persistence/00534e2c__ZN11CByteStream7EndReadEv_d8dc5d98866d.s	persistence			symbol scope:CByteStream
+15557	_ZN11CByteStream10SetStringCERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE	0x534f10	208	arm	persistence/00534f10__ZN11CByteStream10SetStringCERKSbIcSt11char_traitsIcEN6glitch4core10SA_a497c2332b2d.s	persistence			symbol scope:CByteStream
+16697	_ZN11CByteStream10GetStringCEi	0x534fe0	176	arm	persistence/00534fe0__ZN11CByteStream10GetStringCEi_5ba1dc8e7906.s	persistence			symbol scope:CByteStream
+1327	_ZN11CByteStream10SetStringWERKSbIwSt11char_traitsIwEN6glitch4core10SAllocatorIwLNS2_6memory13E_MEMORY_HINTE0EEEE	0x535090	204	arm	persistence/00535090__ZN11CByteStream10SetStringWERKSbIwSt11char_traitsIwEN6glitch4core10SA_1837a21230d4.s	persistence			symbol scope:CByteStream
+8018	_ZN11CByteStream10GetStringWEi	0x53515c	176	arm	persistence/0053515c__ZN11CByteStream10GetStringWEi_268e800302e9.s	persistence			symbol scope:CByteStream
 23350	_ZN10DataStreamC2ER6StreamNS_6endianE	0x53520c	96	arm	persistence/0053520c__ZN10DataStreamC2ER6StreamNS_6endianE_4943815d8cdb.s	persistence			symbol scope:DataStream
 34347	_ZN10DataStreamC1ER6StreamNS_6endianE	0x53526c	96	arm	persistence/0053526c__ZN10DataStreamC1ER6StreamNS_6endianE_51c88853a63b.s	persistence			symbol scope:DataStream
 31052	_ZN10DataStream4ReadEPvi	0x5352cc	28	arm	persistence/005352cc__ZN10DataStream4ReadEPvi_99dab64d0117.s	persistence			symbol scope:DataStream
@@ -5232,6 +5431,14 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 18258	_ZN6Stream5WriteEc	0x5363f8	44	arm	persistence/005363f8__ZN6Stream5WriteEc_dfdf2fe361a2.s	persistence			symbol scope:Stream
 14199	_ZN6Stream5WriteERS_i	0x536424	172	arm	persistence/00536424__ZN6Stream5WriteERS_i_cba7101af552.s	persistence			symbol scope:Stream
 11501	_ZN6Stream4PeekEPvi	0x5364d0	92	arm	persistence/005364d0__ZN6Stream4PeekEPvi_c8975cc84061.s	persistence			symbol scope:Stream
+7815	_ZN18CSUpdateParametersC2Ev	0x53652c	36	arm	rendering/0053652c__ZN18CSUpdateParametersC2Ev_b85ec1724743.s	rendering			symbol scope:CSUpdateParameters
+32701	_ZN18CSUpdateParametersC1Ev	0x536550	36	arm	rendering/00536550__ZN18CSUpdateParametersC1Ev_7ec2ec2e64ec.s	rendering			symbol scope:CSUpdateParameters
+22385	_ZN18CSUpdateParametersD2Ev	0x536574	4	arm	rendering/00536574__ZN18CSUpdateParametersD2Ev_3a1dd137361a.s	rendering			symbol scope:CSUpdateParameters
+28820	_ZN18CSUpdateParametersD1Ev	0x536578	4	arm	rendering/00536578__ZN18CSUpdateParametersD1Ev_d48612c6c26b.s	rendering			symbol scope:CSUpdateParameters
+8487	_ZN16CSInitParametersC2Eii	0x53657c	652	arm	rendering/0053657c__ZN16CSInitParametersC2Eii_52107a28cddb.s	rendering			symbol scope:CSInitParameters
+32296	_ZN16CSInitParametersC1Eii	0x536808	652	arm	rendering/00536808__ZN16CSInitParametersC1Eii_e985376fed90.s	rendering			symbol scope:CSInitParameters
+20564	_ZN16CSInitParametersD2Ev	0x536a94	200	arm	rendering/00536a94__ZN16CSInitParametersD2Ev_2d0e0db62a4b.s	rendering			symbol scope:CSInitParameters
+21031	_ZN16CSInitParametersD1Ev	0x536b5c	200	arm	rendering/00536b5c__ZN16CSInitParametersD1Ev_1f597fa266a3.s	rendering			symbol scope:CSInitParameters
 31677	_ZN18TurboSoundSettingsC2Ei	0x536c24	260	arm	audio/00536c24__ZN18TurboSoundSettingsC2Ei_657f879c8c10.s	audio			symbol scope:TurboSoundSettings
 14455	_ZN18TurboSoundSettingsC1Ei	0x536d28	260	arm	audio/00536d28__ZN18TurboSoundSettingsC1Ei_75a96b413b50.s	audio			symbol scope:TurboSoundSettings
 36266	_ZN18TurboSoundSettingsD2Ev	0x536e2c	104	arm	audio/00536e2c__ZN18TurboSoundSettingsD2Ev_05bcacc159fd.s	audio			symbol scope:TurboSoundSettings
@@ -5389,6 +5596,12 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25613	_ZN12SoundManager9iPodPauseEv	0x543a10	64	arm	audio/00543a10__ZN12SoundManager9iPodPauseEv_5e783a38ebe9.s	audio		SoundManager.cpp	symbol scope:SoundManager; source candidate from embedded path
 24970	_ZN12SoundManager8iPodPlayEv	0x543a50	44	arm	audio/00543a50__ZN12SoundManager8iPodPlayEv_8ccf941cf47a.s	audio		SoundManager.cpp	symbol scope:SoundManager; source candidate from embedded path
 33971	_ZN12SoundManager23signalBackFromInterruptEv	0x543a7c	44	arm	audio/00543a7c__ZN12SoundManager23signalBackFromInterruptEv_0a6067fc3565.s	audio		SoundManager.cpp	symbol scope:SoundManager; source candidate from embedded path
+23997	_Z21GenerateVersionNumberPc	0x543aa8	56	arm	app/00543aa8__Z21GenerateVersionNumberPc_3a0d3b3016d6.s	app			symbol scope:GenerateVersionNumber
+10784	_Z29dismissInAppPurchaseAlertViewv	0x543ae0	116	arm	meta/00543ae0__Z29dismissInAppPurchaseAlertViewv_3ac963fd9fab.s	meta			symbol scope:dismissInAppPurchaseAlertView
+18528	_Z27showTransactionResultDialogPKc	0x543b54	272	arm	meta/00543b54__Z27showTransactionResultDialogPKc_f277802f92b8.s	meta			symbol scope:showTransactionResultDialog
+28631	_Z22showTransactionSuccessb	0x543c64	128	arm	meta/00543c64__Z22showTransactionSuccessb_94960cecfff6.s	meta			symbol scope:showTransactionSuccess
+17222	_Z26showInAppPurchaseAlertViewb	0x543ce4	252	arm	meta/00543ce4__Z26showInAppPurchaseAlertViewb_c09312c559bd.s	meta			symbol scope:showInAppPurchaseAlertView
+25964	_ZNK15ItemsComparator7CompareERKPN3iap9StoreItemES4_	0x543de0	152	arm	meta/00543de0__ZNK15ItemsComparator7CompareERKPN3iap9StoreItemES4__268af7279342.s	meta			symbol scope:ItemsComparator
 12339	_ZN14InGameAppStoreC2Ev	0x543e78	96	arm	meta/00543e78__ZN14InGameAppStoreC2Ev_959c981939d5.s	meta			symbol scope:InGameAppStore
 14347	_ZN14InGameAppStoreC1Ev	0x543ed8	96	arm	meta/00543ed8__ZN14InGameAppStoreC1Ev_307d49333065.s	meta			symbol scope:InGameAppStore
 32576	_ZN14InGameAppStoreD2Ev	0x543f38	100	arm	meta/00543f38__ZN14InGameAppStoreD2Ev_752b4732e603.s	meta			symbol scope:InGameAppStore
@@ -5425,6 +5638,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 22227	_Z23AndroidGetGLiveUsernamev	0x54728c	196	arm	app/0054728c__Z23AndroidGetGLiveUsernamev_809c2d2f4cc4.s	app			symbol scope:AndroidGetGLiveUsername
 32655	_Z27AndroidGetGLiveUserpasswordv	0x547350	196	arm	app/00547350__Z27AndroidGetGLiveUserpasswordv_88f26d4196d2.s	app			symbol scope:AndroidGetGLiveUserpassword
 2405	_Z9CloseGamev	0x547414	196	arm	app/00547414__Z9CloseGamev_ee5de3b2e069.s	app			symbol scope:CloseGame
+13643	_Z13setDisableKeyv	0x5474d8	264	arm	app/005474d8__Z13setDisableKeyv_a0967c0fd7a0.s	app			symbol scope:setDisableKey
 3354	_Z21SetAndroidOrientationb	0x5475e0	196	arm	app/005475e0__Z21SetAndroidOrientationb_d63b9b03bd2c.s	app			symbol scope:SetAndroidOrientation
 27987	_Z29isAndroidOrientationAvailablev	0x5476a4	196	arm	app/005476a4__Z29isAndroidOrientationAvailablev_73aedcd36d59.s	app			symbol scope:isAndroidOrientationAvailable
 22894	_Z22isAndroidFirstLaunchedv	0x547768	196	arm	app/00547768__Z22isAndroidFirstLaunchedv_a18c5ec0cfb2.s	app			symbol scope:isAndroidFirstLaunched
@@ -5458,6 +5672,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 20257	_ZN13BatchUserDataD0Ev	0x54e380	28	arm	rendering/0054e380__ZN13BatchUserDataD0Ev_bf6df9b86c10.s	rendering			symbol scope:BatchUserData
 2472	_ZN4Data4Prop8finalizeEv	0x54f15c	4	arm	world/0054f15c__ZN4Data4Prop8finalizeEv_326f2fca7c68.s	world			reviewed record responsibility:Data::Prop
 837	_ZN4Data4Prop4readEP11IStreamBase	0x54f160	724	arm	world/0054f160__ZN4Data4Prop4readEP11IStreamBase_6be83044fc96.s	world			reviewed record responsibility:Data::Prop
+3078	_Z30RecursivelyCopyTransformationsPN6glitch5scene10ISceneNodeES2_S2_S2_b	0x54f434	460	arm	world/0054f434__Z30RecursivelyCopyTransformationsPN6glitch5scene10ISceneNodeES2_S2_S2_05d8599fe9d8.s	world			symbol scope:RecursivelyCopyTransformations
 33634	_ZN4PropC2ERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKcS9_	0x54f600	216	arm	world/0054f600__ZN4PropC2ERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKcS9_0222e333e89a.s	world			symbol scope:Prop
 7789	_ZN4PropC1ERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKcS9_	0x54f6d8	216	arm	world/0054f6d8__ZN4PropC1ERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKcS9_4946600731ca.s	world			symbol scope:Prop
 32229	_ZN13ScriptManagerC2Ev	0x54f7b0	6704	arm	scripting/0054f7b0__ZN13ScriptManagerC2Ev_24da4198fa83.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
@@ -5467,6 +5682,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 19920	_ZN13ScriptManagerD0Ev	0x553068	28	arm	scripting/00553068__ZN13ScriptManagerD0Ev_d51ff63c13f1.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 36120	_ZN13ScriptManager17haveToSkipVarWaitEb	0x553084	8	arm	scripting/00553084__ZN13ScriptManager17haveToSkipVarWaitEb_1fe35be5dab0.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 7291	_ZN13ScriptManager17haveToSkipVarWaitEv	0x55308c	8	arm	scripting/0055308c__ZN13ScriptManager17haveToSkipVarWaitEv_b1f1538dafff.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
+21033	_ZN15CineMeshMappingC1ERKS_	0x553094	116	arm	scripting/00553094__ZN15CineMeshMappingC1ERKS__8e5020e629a2.s	scripting			symbol scope:CineMeshMapping
 14967	_ZN13ScriptManager18cleanCinematicNodeEv	0x553108	956	arm	scripting/00553108__ZN13ScriptManager18cleanCinematicNodeEv_cd485feaa3b1.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 19037	_ZN13ScriptManager7onEventEPK6IEventPK12EventManager	0x5534c4	80	arm	scripting/005534c4__ZN13ScriptManager7onEventEPK6IEventPK12EventManager_66e0a01dc55e.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 21270	_ZN13ScriptManager22registerCommandCreatorEiPFP14IScriptCommandP6ScriptE	0x553514	44	arm	scripting/00553514__ZN13ScriptManager22registerCommandCreatorEiPFP14IScriptCommandP6Scrip_c3d5995af763.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
@@ -5559,6 +5775,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 15163	_ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject	0x5595c8	176	arm	scripting/005595c8__ZN13ScriptManager27hideLevelObjectForCinematicEP11LevelObject_a9d657d1902a.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 7438	_Z11FindBipNodePN6glitch5scene10ISceneNodeE	0x559678	108	arm	characters/00559678__Z11FindBipNodePN6glitch5scene10ISceneNodeE_7cab9921d457.s	characters			symbol scope:FindBipNode
 26052	_ZN13ScriptManager18dressMainCharacterEPKcS1_	0x5596e4	276	arm	scripting/005596e4__ZN13ScriptManager18dressMainCharacterEPKcS1__c2dd9f1116c5.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
+33356	_Z11FindMarkersPN6glitch5scene10ISceneNodeES2_RSt6vectorI15CineMeshMapping13GameAllocatorIS4_EE	0x5597f8	1216	arm	scripting/005597f8__Z11FindMarkersPN6glitch5scene10ISceneNodeES2_RSt6vectorI15CineMeshMap_dc26ba1c2a2c.s	scripting			symbol scope:FindMarkers
 34382	_ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x559cb8	4128	arm	scripting/00559cb8__ZN13ScriptManager13playCinematicEPKcS1_RKSbIcSt11char_traitsIcE13Game_cd5f07a91e3b.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 28257	_ZN13ScriptManager22delayedUpdateCinematicEv	0x55acd8	292	arm	scripting/0055acd8__ZN13ScriptManager22delayedUpdateCinematicEv_668af2188576.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 34619	_ZN13ScriptManager15updateCinematicEv	0x55adfc	532	arm	scripting/0055adfc__ZN13ScriptManager15updateCinematicEv_54ca00d832a5.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
@@ -5576,6 +5793,12 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 34869	_ZNK13ScriptManager8isFadingEv	0x55b268	28	arm	scripting/0055b268__ZNK13ScriptManager8isFadingEv_8c47117d77fd.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 29695	_ZN13ScriptManager12updateFadingEi	0x55b284	252	arm	scripting/0055b284__ZN13ScriptManager12updateFadingEi_031e65717e93.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
 26225	_ZN13ScriptManager17printScriptsStateEN6Script6eStateEib	0x55b380	4	arm	scripting/0055b380__ZN13ScriptManager17printScriptsStateEN6Script6eStateEib_6dcfa223be79.s	scripting		ScriptManager.cpp	symbol scope:ScriptManager; source candidate from embedded path
+34372	_Z14GetCurrentDateRl	0x55bb08	24	arm	core/0055bb08__Z14GetCurrentDateRl_1f7db2cb4890.s	core			symbol scope:GetCurrentDate
+31407	_Z8SendPOSTPcS_	0x55bb20	4	arm	core/0055bb20__Z8SendPOSTPcS__c1cae9f9c010.s	core			symbol scope:SendPOST
+20107	_Z5mstomd	0x55bc10	64	arm	core/0055bc10__Z5mstomd_f7ae6fdd91bd.s	core			symbol scope:mstom
+29529	_Z5mstomj	0x55bc50	40	arm	core/0055bc50__Z5mstomj_7447b9ae3424.s	core			symbol scope:mstom
+18387	_Z5mstosj	0x55bc78	40	arm	core/0055bc78__Z5mstosj_20aec8c7e575.s	core			symbol scope:mstos
+9064	_Z5mstosd	0x55bca0	64	arm	core/0055bca0__Z5mstosd_cd21f5e4e7db.s	core			symbol scope:mstos
 14581	_ZN11TrackingLog11GetInstanceEv	0x55bce0	84	arm	persistence/0055bce0__ZN11TrackingLog11GetInstanceEv_107206bb6e30.s	persistence		TrackingLog.cpp	symbol scope:TrackingLog; source candidate from embedded path
 33887	_ZN11TrackingLogC2Ev	0x55bd34	168	arm	persistence/0055bd34__ZN11TrackingLogC2Ev_564620524e72.s	persistence		TrackingLog.cpp	symbol scope:TrackingLog; source candidate from embedded path
 25945	_ZN11TrackingLogC1Ev	0x55bddc	168	arm	persistence/0055bddc__ZN11TrackingLogC1Ev_a22c4c9c0b85.s	persistence		TrackingLog.cpp	symbol scope:TrackingLog; source candidate from embedded path
@@ -5625,14 +5848,18 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 34219	_ZN12AllInOneInfoD0Ev	0x560954	28	arm	world/00560954__ZN12AllInOneInfoD0Ev_e4f2d074c419.s	world			symbol scope:AllInOneInfo
 11804	_ZN12AllInOneInfo4grabEv	0x560970	4	arm	world/00560970__ZN12AllInOneInfo4grabEv_d9f97ea79282.s	world			symbol scope:AllInOneInfo
 25031	_ZN12AllInOneInfo4dropEv	0x560974	4	arm	world/00560974__ZN12AllInOneInfo4dropEv_6a3f92c52984.s	world			symbol scope:AllInOneInfo
+24168	_Z7GetMeshPN6glitch5scene10ISceneNodeE	0x560978	192	arm	rendering/00560978__Z7GetMeshPN6glitch5scene10ISceneNodeE_ba506b51ec51.s	rendering			symbol scope:GetMesh
 32627	_ZN12AllInOneInfo9ConstructER18AllInOneDefinition	0x560a38	4108	arm	world/00560a38__ZN12AllInOneInfo9ConstructER18AllInOneDefinition_7b2ee6f753e4.s	world			symbol scope:AllInOneInfo
 12586	_Z15DeinitAllInOnesv	0x561a44	64	arm	world/00561a44__Z15DeinitAllInOnesv_7cb7abc66308.s	world			symbol scope:DeinitAllInOnes
 16067	_ZN18AllInOneDefinition4InitEv	0x561a84	2716	arm	world/00561a84__ZN18AllInOneDefinition4InitEv_72590d4ab953.s	world			symbol scope:AllInOneDefinition
 27284	_ZN18AllInOneDefinition6DeinitEv	0x562520	176	arm	world/00562520__ZN18AllInOneDefinition6DeinitEv_4b74bbe76be7.s	world			symbol scope:AllInOneDefinition
 645	_Z13InitAllInOnesv	0x5625d0	140	arm	world/005625d0__Z13InitAllInOnesv_06bdfbbf021d.s	world			symbol scope:InitAllInOnes
+12490	_Z10grabAnyOneb	0x56265c	320	arm	world/0056265c__Z10grabAnyOneb_12a595373ddd.s	world			symbol scope:grabAnyOne
+31774	_Z10grabAnyOnev	0x56279c	172	arm	world/0056279c__Z10grabAnyOnev_f8f10a7eedcd.s	world			symbol scope:grabAnyOne
 20721	_Z12grabAllInOnePKc	0x562848	24	arm	world/00562848__Z12grabAllInOnePKc_1d1865cdc8af.s	world			symbol scope:grabAllInOne
 26526	_Z12grabAllInOnePKcbb	0x562860	2444	arm	world/00562860__Z12grabAllInOnePKcbb_beeb3e64ec64.s	world			symbol scope:grabAllInOne
 35766	_Z12grabAllInOnePKcb	0x5631ec	24	arm	world/005631ec__Z12grabAllInOnePKcb_143e0936082c.s	world			symbol scope:grabAllInOne
+31465	_Z13trimAllInOnesv	0x563204	576	arm	world/00563204__Z13trimAllInOnesv_976581b66212.s	world			symbol scope:trimAllInOnes
 767	_Z12dropAllInOneRKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE	0x563444	508	arm	world/00563444__Z12dropAllInOneRKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEE_95bf0d2c50e9.s	world			symbol scope:dropAllInOne
 12359	_Z18GetModularSkinMeshPN6glitch5scene10ISceneNodeE	0x563640	324	arm	characters/00563640__Z18GetModularSkinMeshPN6glitch5scene10ISceneNodeE_440914fee8db.s	characters			symbol scope:GetModularSkinMesh
 7366	_ZN9Character18GetModularSkinMeshEv	0x563784	8	arm	characters/00563784__ZN9Character18GetModularSkinMeshEv_9dd373332a33.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
@@ -5794,6 +6021,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 28414	_ZN9Character8applyAimEv	0x577d20	456	arm	characters/00577d20__ZN9Character8applyAimEv_67a19993bf27.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
 977	_ZN9Character9updateAimEv	0x577ee8	476	arm	characters/00577ee8__ZN9Character9updateAimEv_a48a6b76e3b3.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
 21227	_ZN9Character3aimEff	0x5780c4	612	arm	characters/005780c4__ZN9Character3aimEff_f55cff26fa65.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
+25386	_Z6smoothRfff	0x578328	96	arm	characters/00578328__Z6smoothRfff_46e521525c8b.s	characters			symbol scope:smooth
 32053	_ZN9Character4leanEff	0x578388	564	arm	characters/00578388__ZN9Character4leanEff_8ff13e9e10db.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
 27754	_ZN9Character11jetpackLeanEfff	0x5785bc	1132	arm	characters/005785bc__ZN9Character11jetpackLeanEfff_b1f19119c917.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
 8029	_ZN9Character18attachWeaponToHandEPN6glitch5scene10ISceneNodeES3_	0x578a28	384	arm	characters/00578a28__ZN9Character18attachWeaponToHandEPN6glitch5scene10ISceneNodeES3__f1b00f31abc3.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
@@ -5991,8 +6219,15 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 24717	_ZN9Character9setHealthEi	0x593fe8	20	arm	characters/00593fe8__ZN9Character9setHealthEi_0ec37e86d5b4.s	characters		Character.cpp	symbol scope:Character; source candidate from embedded path
 29642	_ZN12CharacterTabD1Ev	0x595fdc	312	arm	ui/00595fdc__ZN12CharacterTabD1Ev_eb1f89a77463.s	ui			symbol scope:CharacterTab
 4333	_ZN12CharacterTabD0Ev	0x596114	28	arm	ui/00596114__ZN12CharacterTabD0Ev_5d7838c9c0c9.s	ui			symbol scope:CharacterTab
+35117	_Z12GetShopStatev	0x5991f4	140	arm	ui/005991f4__Z12GetShopStatev_f9120a857166.s	ui			symbol scope:GetShopState
 12114	_Z10EraseArrayPN7gameswf7ASArrayE	0x599280	96	arm	core/00599280__Z10EraseArrayPN7gameswf7ASArrayE_35299b499f8f.s	core			symbol scope:EraseArray
+4406	_Z24NormalizeDiscountPercentd	0x5992e0	64	arm	ui/005992e0__Z24NormalizeDiscountPercentd_0c743013e97a.s	ui			symbol scope:NormalizeDiscountPercent
+18471	_Z8GetTitlePN3iap9StoreItemE	0x599320	148	arm	ui/00599320__Z8GetTitlePN3iap9StoreItemE_893fb7edefe0.s	ui			symbol scope:GetTitle
+34388	_Z15GetMinPriceItemN4glwt14ObjectArrayRefIPN3iap9StoreItemEEERKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x5993b4	852	arm	ui/005993b4__Z15GetMinPriceItemN4glwt14ObjectArrayRefIPN3iap9StoreItemEEERKSbIcSt1_eff0dbe8c960.s	ui			symbol scope:GetMinPriceItem
+13426	_Z17CalcPriceDiscountddidd	0x599708	144	arm	ui/00599708__Z17CalcPriceDiscountddidd_87d568ece459.s	ui			symbol scope:CalcPriceDiscount
 1923	_Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6_	0x599798	732	arm	core/00599798__Z10ReplaceAllRSbIcSt11char_traitsIcE13GameAllocatorIcEERKS3_S6__6c6deb221ebd.s	core			symbol scope:ReplaceAll
+29314	_Z12FormatAmountRKSbIcSt11char_traitsIcE13GameAllocatorIcEEiib	0x599a74	480	arm	ui/00599a74__Z12FormatAmountRKSbIcSt11char_traitsIcE13GameAllocatorIcEEiib_8b59b6b1b752.s	ui			symbol scope:FormatAmount
+23274	_Z12FillIAPArrayPN7gameswf7ASArrayEN4glwt14ObjectArrayRefIPN3iap9StoreItemEEERKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x599c58	7864	arm	ui/00599c58__Z12FillIAPArrayPN7gameswf7ASArrayEN4glwt14ObjectArrayRefIPN3iap9Store_1283591246c0.s	ui			symbol scope:FillIAPArray
 686	_Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP10CustomItem13GameAllocatorIS4_EE	0x59bb10	3812	arm	core/0059bb10__Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP10CustomItem13GameAllocato_a15b377654d8.s	core			symbol scope:FillArray
 34080	_Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP13CarRentalItem13GameAllocatorIS4_EE	0x59c9f4	3120	arm	core/0059c9f4__Z9FillArrayPN7gameswf7ASArrayERKSt6vectorIP13CarRentalItem13GameAlloc_4c957889e3f5.s	core			symbol scope:FillArray
 3822	_Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocatorIS4_EE	0x59d624	3096	arm	core/0059d624__Z9FillArrayPN7gameswf7ASArrayERSt6vectorIP10WeaponItem13GameAllocator_62f7bc7241b3.s	core			symbol scope:FillArray
@@ -6052,6 +6287,8 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 34172	_Z21NativeGetCustomBackupRKN7gameswf12FunctionCallE	0x5a2c3c	28	arm	ui/005a2c3c__Z21NativeGetCustomBackupRKN7gameswf12FunctionCallE_6c6b335285ef.s	ui			free function taking gameswf::FunctionCall
 32115	_Z19NativeSkipCinematicRKN7gameswf12FunctionCallE	0x5a2c58	136	arm	ui/005a2c58__Z19NativeSkipCinematicRKN7gameswf12FunctionCallE_2899f3659666.s	ui			free function taking gameswf::FunctionCall
 30990	_Z27NativeShopShouldBeRefreshedRKN7gameswf12FunctionCallE	0x5a2ce0	116	arm	ui/005a2ce0__Z27NativeShopShouldBeRefreshedRKN7gameswf12FunctionCallE_24479056296b.s	ui			free function taking gameswf::FunctionCall
+246	_Z24GetSecondsFromTimeStringRKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x5a2d54	356	arm	ui/005a2d54__Z24GetSecondsFromTimeStringRKSbIcSt11char_traitsIcE13GameAllocatorIcE_21875e5beb2f.s	ui			symbol scope:GetSecondsFromTimeString
+13945	_Z12SetPromotionPN7gameswf8ASObjectE	0x5a2eb8	1988	arm	ui/005a2eb8__Z12SetPromotionPN7gameswf8ASObjectE_19de94c6fc31.s	ui			symbol scope:SetPromotion
 2434	_Z18NativeShopGetItemsRKN7gameswf12FunctionCallE	0x5a3680	640	arm	ui/005a3680__Z18NativeShopGetItemsRKN7gameswf12FunctionCallE_f2dc91f62b4f.s	ui			free function taking gameswf::FunctionCall
 34390	_Z14NativeBuyCheatRKN7gameswf12FunctionCallE	0x5a3900	120	arm	ui/005a3900__Z14NativeBuyCheatRKN7gameswf12FunctionCallE_68a943054f84.s	ui			free function taking gameswf::FunctionCall
 10177	_Z25NativeCheatForDevGetItemsRKN7gameswf12FunctionCallE	0x5a3978	1272	arm	ui/005a3978__Z25NativeCheatForDevGetItemsRKN7gameswf12FunctionCallE_6374afa5043e.s	ui			free function taking gameswf::FunctionCall
@@ -6078,6 +6315,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 14743	_Z18NativeAbortMissionRKN7gameswf12FunctionCallE	0x5a6e44	376	arm	ui/005a6e44__Z18NativeAbortMissionRKN7gameswf12FunctionCallE_1c95fa4d18f7.s	ui			free function taking gameswf::FunctionCall
 29181	_Z17NativeSkipMissionRKN7gameswf12FunctionCallE	0x5a6fbc	428	arm	ui/005a6fbc__Z17NativeSkipMissionRKN7gameswf12FunctionCallE_55d231f20540.s	ui			free function taking gameswf::FunctionCall
 4786	_Z20NativeGetMissionSkipRKN7gameswf12FunctionCallE	0x5a7168	104	arm	ui/005a7168__Z20NativeGetMissionSkipRKN7gameswf12FunctionCallE_179691549739.s	ui			free function taking gameswf::FunctionCall
+23277	_Z15GetTrackingDataN8MapIcons4EnumE	0x5a71d0	2740	arm	ui/005a71d0__Z15GetTrackingDataN8MapIcons4EnumE_b775f55bed82.s	ui			symbol scope:GetTrackingData
 5578	_Z20NativeGetMapHotSpotsRKN7gameswf12FunctionCallE	0x5a7c84	3108	arm	ui/005a7c84__Z20NativeGetMapHotSpotsRKN7gameswf12FunctionCallE_8ca157a80fef.s	ui			free function taking gameswf::FunctionCall
 1587	_Z23NativeGetOutfitTooltipsRKN7gameswf12FunctionCallE	0x5a88a8	1152	arm	ui/005a88a8__Z23NativeGetOutfitTooltipsRKN7gameswf12FunctionCallE_1505b051fd74.s	ui			free function taking gameswf::FunctionCall
 11384	_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE	0x5a8d28	7368	arm	ui/005a8d28__Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE_6d4b7f982815.s	ui			free function taking gameswf::FunctionCall
@@ -6089,6 +6327,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 19371	_Z21NativeClosingTutorialRKN7gameswf12FunctionCallE	0x5aae48	56	arm	ui/005aae48__Z21NativeClosingTutorialRKN7gameswf12FunctionCallE_31148451d151.s	ui			free function taking gameswf::FunctionCall
 28831	_Z18NativeOptionSelectRKN7gameswf12FunctionCallE	0x5aae80	56	arm	ui/005aae80__Z18NativeOptionSelectRKN7gameswf12FunctionCallE_bd63fa6032ae.s	ui			free function taking gameswf::FunctionCall
 1846	_Z21NativeOpenShopFromIGMRKN7gameswf12FunctionCallE	0x5aaeb8	556	arm	ui/005aaeb8__Z21NativeOpenShopFromIGMRKN7gameswf12FunctionCallE_18c780020186.s	ui			free function taking gameswf::FunctionCall
+5241	_Z23NativeSwitchShopFromIGMi	0x5ab0e4	32	arm	ui/005ab0e4__Z23NativeSwitchShopFromIGMi_7e9a2a83bf9c.s	ui			symbol scope:NativeSwitchShopFromIGM
 28603	_Z23NativeSwitchShopFromIGMRKN7gameswf12FunctionCallE	0x5ab104	48	arm	ui/005ab104__Z23NativeSwitchShopFromIGMRKN7gameswf12FunctionCallE_d66c8078df30.s	ui			free function taking gameswf::FunctionCall
 17128	_Z23NativeShopFromIGMToOpenRKN7gameswf12FunctionCallE	0x5ab134	136	arm	ui/005ab134__Z23NativeShopFromIGMToOpenRKN7gameswf12FunctionCallE_843661149e9a.s	ui			free function taking gameswf::FunctionCall
 35834	_Z24NativeReleaseRespectShopRKN7gameswf12FunctionCallE	0x5ab1bc	100	arm	ui/005ab1bc__Z24NativeReleaseRespectShopRKN7gameswf12FunctionCallE_4b3297f370f1.s	ui			free function taking gameswf::FunctionCall
@@ -6137,6 +6376,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 10400	_Z20NativeSetCalibrationRKN7gameswf12FunctionCallE	0x5b0058	120	arm	ui/005b0058__Z20NativeSetCalibrationRKN7gameswf12FunctionCallE_b0fc3f66a3f0.s	ui			free function taking gameswf::FunctionCall
 35822	_Z27NativeGetCurrentCalibrationRKN7gameswf12FunctionCallE	0x5b00d0	272	arm	ui/005b00d0__Z27NativeGetCurrentCalibrationRKN7gameswf12FunctionCallE_d1d5f995d1a4.s	ui			free function taking gameswf::FunctionCall
 22351	_Z28NativeGetPreviousCalibrationRKN7gameswf12FunctionCallE	0x5b01e0	176	arm	ui/005b01e0__Z28NativeGetPreviousCalibrationRKN7gameswf12FunctionCallE_5acf37540622.s	ui			free function taking gameswf::FunctionCall
+20728	_Z10SetNotNullRP9MenuFlashS0_	0x5b0290	12	arm	ui/005b0290__Z10SetNotNullRP9MenuFlashS0__5bbed59885ab.s	ui			symbol scope:SetNotNull
 15075	_Z23NativeBuyMoneyWithMoneyRKN7gameswf12FunctionCallE	0x5b029c	492	arm	ui/005b029c__Z23NativeBuyMoneyWithMoneyRKN7gameswf12FunctionCallE_b072bb6461bf.s	ui			free function taking gameswf::FunctionCall
 29394	_Z19NativeShowCheatShopRKN7gameswf12FunctionCallE	0x5b0488	84	arm	ui/005b0488__Z19NativeShowCheatShopRKN7gameswf12FunctionCallE_289e52c8afd7.s	ui			free function taking gameswf::FunctionCall
 12512	_Z19NativeGetCheatSpawnRKN7gameswf12FunctionCallE	0x5b04dc	596	arm	ui/005b04dc__Z19NativeGetCheatSpawnRKN7gameswf12FunctionCallE_01c10b606820.s	ui			free function taking gameswf::FunctionCall
@@ -6178,6 +6418,8 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 28319	_Z20NativeShowSkipButtonRKN7gameswf12FunctionCallE	0x5b194c	76	arm	ui/005b194c__Z20NativeShowSkipButtonRKN7gameswf12FunctionCallE_e04de50c4a6e.s	ui			free function taking gameswf::FunctionCall
 4130	_Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE	0x5b1998	3676	arm	ui/005b1998__Z23NativeHighlightShopItemRKN7gameswf12FunctionCallE_4fbaba51de22.s	ui			free function taking gameswf::FunctionCall
 4624	_Z25NativeOpenCustomerSupportRKN7gameswf12FunctionCallE	0x5b27f4	80	arm	ui/005b27f4__Z25NativeOpenCustomerSupportRKN7gameswf12FunctionCallE_dbab41f1f130.s	ui			free function taking gameswf::FunctionCall
+14113	_Z25InAppShopDisplayedMessagei	0x5b2844	264	arm	ui/005b2844__Z25InAppShopDisplayedMessagei_0bf65b2b544e.s	ui			symbol scope:InAppShopDisplayedMessage
+4644	_Z15RegisterNativesv	0x5b294c	56	arm	app/005b294c__Z15RegisterNativesv_ede6b3a127fd.s	app			symbol scope:RegisterNatives
 33698	_Z8ToStringIiESbIcSt11char_traitsIcE13GameAllocatorIcEERKT_	0x5b2984	132	arm	core/005b2984__Z8ToStringIiESbIcSt11char_traitsIcE13GameAllocatorIcEERKT__e55c6c9e0a91.s	core			symbol scope:ToString
 5932	_Z8ToStringIdESbIcSt11char_traitsIcE13GameAllocatorIcEERKT_	0x5b2a54	132	arm	core/005b2a54__Z8ToStringIdESbIcSt11char_traitsIcE13GameAllocatorIcEERKT__74462f99cca9.s	core			symbol scope:ToString
 33713	_ZN12StateMachine9getStateTI16GSWeaponShopMenuEEPT_v	0x5b2d40	136	arm	ai/005b2d40__ZN12StateMachine9getStateTI16GSWeaponShopMenuEEPT_v_f8086f8a95eb.s	ai			symbol scope:StateMachine
@@ -6216,6 +6458,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 26970	_ZN9MenuFlashD0Ev	0x5b9754	28	arm	ui/005b9754__ZN9MenuFlashD0Ev_95fe14e2cdc3.s	ui			symbol scope:MenuFlash
 25699	_ZN9MenuFlash4LoadEPKcS1_	0x5b9770	56	arm	ui/005b9770__ZN9MenuFlash4LoadEPKcS1__4124a289d54e.s	ui			symbol scope:MenuFlash
 34312	_ZN9MenuFlash6UnloadEv	0x5b97a8	20	arm	ui/005b97a8__ZN9MenuFlash6UnloadEv_929d3410b798.s	ui			symbol scope:MenuFlash
+2224	_Z23NativeFlushTextCallbackRN7gameswf11RenderStateEPv	0x5b97bc	8	arm	ui/005b97bc__Z23NativeFlushTextCallbackRN7gameswf11RenderStateEPv_8eed340dcc1e.s	ui			symbol scope:NativeFlushTextCallback
 31195	_ZN9MenuFlash25RegisterFlushTextCallbackEv	0x5b97c4	372	arm	ui/005b97c4__ZN9MenuFlash25RegisterFlushTextCallbackEv_78b80872414b.s	ui			symbol scope:MenuFlash
 18559	_ZN9MenuFlash10startSoundERKN7gameswf7FlashFX10SoundEventE	0x5b9938	440	arm	ui/005b9938__ZN9MenuFlash10startSoundERKN7gameswf7FlashFX10SoundEventE_4c92715470d4.s	ui			symbol scope:MenuFlash
 4394	_ZN9MenuFlash9stopSoundERKN7gameswf7FlashFX10SoundEventE	0x5b9af0	132	arm	ui/005b9af0__ZN9MenuFlash9stopSoundERKN7gameswf7FlashFX10SoundEventE_5d96e453a30b.s	ui			symbol scope:MenuFlash
@@ -6247,6 +6490,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 27938	_ZN7MenuMgr6UnloadEv	0x5ba924	76	arm	ui/005ba924__ZN7MenuMgr6UnloadEv_5ae1ac9af41d.s	ui			symbol scope:MenuMgr
 17344	_ZN7MenuMgr19RemoveUnusedTextureEv	0x5ba970	560	arm	ui/005ba970__ZN7MenuMgr19RemoveUnusedTextureEv_67841464db01.s	ui			symbol scope:MenuMgr
 25919	_ZN7MenuMgr13preloadGlyphsEb	0x5baba0	336	arm	ui/005baba0__ZN7MenuMgr13preloadGlyphsEb_8c646598e3e8.s	ui			symbol scope:MenuMgr
+742	_ZN7isFlashclEP9MenuFlash	0x5bacf0	76	arm	ui/005bacf0__ZN7isFlashclEP9MenuFlash_784799926470.s	ui			symbol scope:isFlash
 19387	_ZN7MenuMgr8GetFlashEPKc	0x5bad3c	580	arm	ui/005bad3c__ZN7MenuMgr8GetFlashEPKc_c911c93173d7.s	ui			symbol scope:MenuMgr
 19322	_ZN7MenuMgr6UpdateEi	0x5baf80	2000	arm	ui/005baf80__ZN7MenuMgr6UpdateEi_4c89e5fcbff7.s	ui			symbol scope:MenuMgr
 20891	_ZN7MenuMgr6RenderEv	0x5bb750	300	arm	ui/005bb750__ZN7MenuMgr6RenderEv_063f14ecf098.s	ui			symbol scope:MenuMgr
@@ -6415,6 +6659,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 25123	_ZN7MenuMgr13EnterShopMenuEb	0x5c5964	44	arm	ui/005c5964__ZN7MenuMgr13EnterShopMenuEb_2dc593fc0eb7.s	ui			symbol scope:MenuMgr
 34530	_ZN7MenuMgr13GetShopsFlashEv	0x5c5990	44	arm	ui/005c5990__ZN7MenuMgr13GetShopsFlashEv_c8dacf03e612.s	ui			symbol scope:MenuMgr
 7478	_ZN7MenuMgr14LoadShopsFlashEv	0x5c59bc	160	arm	ui/005c59bc__ZN7MenuMgr14LoadShopsFlashEv_18533433b561.s	ui			symbol scope:MenuMgr
+22494	_Z16RegisterVariableIiEvPN6glitch8debugger10CTweakableEPKcRT_S5_	0x5c5a5c	872	arm	core/005c5a5c__Z16RegisterVariableIiEvPN6glitch8debugger10CTweakableEPKcRT_S5__db7301b07107.s	core			symbol scope:RegisterVariable
 1578	_ZN12StateMachine7isStateI16GSWeaponShopMenuEEbv	0x5c5dd8	136	arm	ai/005c5dd8__ZN12StateMachine7isStateI16GSWeaponShopMenuEEbv_d75bfc93681d.s	ai			symbol scope:StateMachine
 29023	_ZN12StateMachine7isStateI15GSCarRentalMenuEEbv	0x5c5e60	136	arm	ai/005c5e60__ZN12StateMachine7isStateI15GSCarRentalMenuEEbv_242dd71a70e9.s	ai			symbol scope:StateMachine
 7521	_ZN12StateMachine7isStateI17GSRespectShopMenuEEbv	0x5c5ee8	136	arm	ai/005c5ee8__ZN12StateMachine7isStateI17GSRespectShopMenuEEbv_d04633e04836.s	ai			symbol scope:StateMachine
@@ -6619,6 +6864,10 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 6691	_ZN4CellC1ERKS_	0x5dfa4c	152	arm	world/005dfa4c__ZN4CellC1ERKS__335617c64928.s	world			symbol scope:Cell
 20995	_ZN7Structs7LodDescaSERKS0_	0x5e215c	588	arm	core/005e215c__ZN7Structs7LodDescaSERKS0__4f0ba40b7443.s	core			symbol scope:Structs
 15162	_ZN4CellaSERKS_	0x5e23a8	332	arm	world/005e23a8__ZN4CellaSERKS__adf78a037cef.s	world			symbol scope:Cell
+20945	_ZN4Data19AnimationDescriptor8finalizeEv	0x5e2fbc	4	arm	characters/005e2fbc__ZN4Data19AnimationDescriptor8finalizeEv_41cacb8de5ee.s	characters			record read by the animation manager:Data::AnimationDescriptor
+36322	_ZN4Data19AnimationDescriptor4readEP11IStreamBase	0x5e2fc0	592	arm	characters/005e2fc0__ZN4Data19AnimationDescriptor4readEP11IStreamBase_9dc2ce9288d9.s	characters			record read by the animation manager:Data::AnimationDescriptor
+20047	_ZN4Data12AnimationSet8finalizeEv	0x5e3210	4	arm	characters/005e3210__ZN4Data12AnimationSet8finalizeEv_2d522b79ba97.s	characters			record read by the animation manager:Data::AnimationSet
+14835	_ZN4Data12AnimationSet4readEP11IStreamBase	0x5e3214	9824	arm	characters/005e3214__ZN4Data12AnimationSet4readEP11IStreamBase_129438f4f6f0.s	characters			record read by the animation manager:Data::AnimationSet
 17343	_ZN16AnimationManager14deleteInstanceEv	0x5e5874	56	arm	characters/005e5874__ZN16AnimationManager14deleteInstanceEv_b372a84bf47c.s	characters			symbol scope:AnimationManager
 16266	_ZN16AnimationManagerC2Ev	0x5e58ac	12	arm	characters/005e58ac__ZN16AnimationManagerC2Ev_49d8f3b0be52.s	characters			symbol scope:AnimationManager
 22923	_ZN16AnimationManagerC1Ev	0x5e58b8	12	arm	characters/005e58b8__ZN16AnimationManagerC1Ev_203b0a507d66.s	characters			symbol scope:AnimationManager
@@ -6640,6 +6889,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 12589	_ZN16AnimationManager16isSynchronizableEi	0x5e5e4c	12	arm	characters/005e5e4c__ZN16AnimationManager16isSynchronizableEi_53c021c43f92.s	characters			symbol scope:AnimationManager
 18793	_ZN16AnimationManager14loadAnimationsEPKc	0x5e5e58	868	arm	characters/005e5e58__ZN16AnimationManager14loadAnimationsEPKc_c48022a8089f.s	characters			symbol scope:AnimationManager
 13666	_ZN16AnimationManager22getAnimationDescriptorEi	0x5e61bc	32	arm	characters/005e61bc__ZN16AnimationManager22getAnimationDescriptorEi_56cb6a46ad9a.s	characters			symbol scope:AnimationManager
+736	_ZN4Data12AnimationSetC1ERKS0_	0x5e61dc	1924	arm	characters/005e61dc__ZN4Data12AnimationSetC1ERKS0__fe0f8d9b83af.s	characters			record read by the animation manager:Data::AnimationSet
 31579	_ZN16AnimationManager17loadAnimationSetsEPKc	0x5e6960	1212	arm	characters/005e6960__ZN16AnimationManager17loadAnimationSetsEPKc_75855fafb259.s	characters			symbol scope:AnimationManager
 27129	_ZNK16AnimationManager15getAnimationSetEi	0x5e6e1c	28	arm	characters/005e6e1c__ZNK16AnimationManager15getAnimationSetEi_7879a7869e4f.s	characters			symbol scope:AnimationManager
 28977	_ZNK16AnimationManager12getAnimationEii	0x5e6e38	28	arm	characters/005e6e38__ZNK16AnimationManager12getAnimationEii_a419c69c6fc4.s	characters			symbol scope:AnimationManager
@@ -9255,6 +9505,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 26434	_ZN7Vehicle11getFireNodeEb	0x61cb50	320	arm	vehicles/0061cb50__ZN7Vehicle11getFireNodeEb_7eb1ae40ab88.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 31499	_ZN7Vehicle20getCrushedDebrisNodeEb	0x61cc90	368	arm	vehicles/0061cc90__ZN7Vehicle20getCrushedDebrisNodeEb_58ba07c46037.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 8149	_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv	0x61ce00	2400	arm	vehicles/0061ce00__ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv_44773d42ea28.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
+23068	_Z15GetLodSceneNodeN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKci	0x61d760	556	arm	rendering/0061d760__Z15GetLodSceneNodeN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEE_c6b06d54c4ed.s	rendering			symbol scope:GetLodSceneNode
 31815	_ZN7Vehicle4LoadERKN7Structs7VehicleE	0x61d990	3968	arm	vehicles/0061d990__ZN7Vehicle4LoadERKN7Structs7VehicleE_d4f17bd45bb2.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 6967	_ZN7Vehicle16initEngineSoundsEv	0x61e910	1100	arm	vehicles/0061e910__ZN7Vehicle16initEngineSoundsEv_07ee8f8584d0.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 7567	_ZN7Vehicle13cleanupSoundsEv	0x61ed5c	220	arm	vehicles/0061ed5c__ZN7Vehicle13cleanupSoundsEv_4f2b0b923149.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
@@ -9280,6 +9531,7 @@ symbol_index	name	value	size	isa	path	area	component	source_file	attribution_evi
 7297	_ZN7Vehicle26notifyOccupantsOfHijackingEP9Character	0x6200e4	132	arm	vehicles/006200e4__ZN7Vehicle26notifyOccupantsOfHijackingEP9Character_89ba29f08c5d.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 5273	_ZN7Vehicle11stopDrivingEv	0x620168	352	arm	vehicles/00620168__ZN7Vehicle11stopDrivingEv_46ad035b981c.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 29236	_ZN7Vehicle18_adjustEnginePitchEj	0x6202c8	476	arm	vehicles/006202c8__ZN7Vehicle18_adjustEnginePitchEj_2b11fb848de7.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
+19066	_Z17npcEngineCallbackRN3vox13EmitterHandleEPvNS_18EmitterExternStateE	0x6204a8	72	arm	audio/006204a8__Z17npcEngineCallbackRN3vox13EmitterHandleEPvNS_18EmitterExternStateE_b10c775e8db9.s	audio			symbol scope:npcEngineCallback
 24150	_ZNK7Vehicle21canPlayNPCEngineSoundEv	0x6204f0	76	arm	vehicles/006204f0__ZNK7Vehicle21canPlayNPCEngineSoundEv_f0935d8597f8.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 360	_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi	0x620540	1576	arm	vehicles/00620540__ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi_8ecf78257149.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path
 701	_ZN7Vehicle10accelerateEf	0x620b68	144	arm	vehicles/00620b68__ZN7Vehicle10accelerateEf_df84cb4eb4bd.s	vehicles		Vehicle.cpp	symbol scope:Vehicle; source candidate from embedded path

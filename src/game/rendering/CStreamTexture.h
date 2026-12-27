@@ -273,7 +273,11 @@ public:
             Node *node = static_cast<Node *>(extra.node);
             node->unhook();
             if (node->data.material.px)
+#ifdef LIST_RELEASE_IN_LINE // retail expands this call in CStreamTexture::updateMaterials
+                releaseMaterial(node->data.material.px);
+#else
                 intrusive_ptr_release(node->data.material.px);
+#endif
             ::operator delete(node);
         }
     }

@@ -710,12 +710,12 @@
       "code_bytes": 744
     },
     "app": {
-      "functions": 281,
-      "code_bytes": 104772
+      "functions": 310,
+      "code_bytes": 108108
     },
     "audio": {
-      "functions": 178,
-      "code_bytes": 50000
+      "functions": 179,
+      "code_bytes": 50072
     },
     "boost": {
       "functions": 234,
@@ -726,8 +726,8 @@
       "code_bytes": 90032
     },
     "characters": {
-      "functions": 851,
-      "code_bytes": 279912
+      "functions": 859,
+      "code_bytes": 294472
     },
     "combat": {
       "functions": 229,
@@ -738,8 +738,8 @@
       "code_bytes": 25240
     },
     "core": {
-      "functions": 352,
-      "code_bytes": 107984
+      "functions": 385,
+      "code_bytes": 114264
     },
     "freetype": {
       "functions": 201,
@@ -750,8 +750,8 @@
       "code_bytes": 850616
     },
     "glf": {
-      "functions": 631,
-      "code_bytes": 95864
+      "functions": 632,
+      "code_bytes": 95984
     },
     "glitch": {
       "functions": 9241,
@@ -778,12 +778,12 @@
       "code_bytes": 76460
     },
     "input": {
-      "functions": 282,
-      "code_bytes": 36364
+      "functions": 283,
+      "code_bytes": 36368
     },
     "installer": {
-      "functions": 11,
-      "code_bytes": 3976
+      "functions": 16,
+      "code_bytes": 6012
     },
     "jsoncpp": {
       "functions": 201,
@@ -806,8 +806,8 @@
       "code_bytes": 432992
     },
     "meta": {
-      "functions": 335,
-      "code_bytes": 57204
+      "functions": 373,
+      "code_bytes": 60612
     },
     "missions": {
       "functions": 352,
@@ -822,48 +822,44 @@
       "code_bytes": 927068
     },
     "persistence": {
-      "functions": 490,
-      "code_bytes": 86104
+      "functions": 566,
+      "code_bytes": 96356
     },
     "rendering": {
-      "functions": 527,
-      "code_bytes": 223800
+      "functions": 559,
+      "code_bytes": 233720
     },
     "scripting": {
-      "functions": 2646,
-      "code_bytes": 241212
+      "functions": 2648,
+      "code_bytes": 242544
     },
     "slimxml": {
       "functions": 46,
       "code_bytes": 10192
     },
     "stb-vorbis": {
-      "functions": 33,
-      "code_bytes": 9420
+      "functions": 34,
+      "code_bytes": 9428
     },
     "tinyxml": {
       "functions": 204,
       "code_bytes": 28384
     },
     "ui": {
-      "functions": 738,
-      "code_bytes": 252280
-    },
-    "unassigned": {
-      "functions": 264,
-      "code_bytes": 70464
+      "functions": 753,
+      "code_bytes": 267448
     },
     "vehicles": {
       "functions": 680,
       "code_bytes": 275244
     },
     "vox": {
-      "functions": 1194,
-      "code_bytes": 211904
+      "functions": 1199,
+      "code_bytes": 212092
     },
     "world": {
-      "functions": 870,
-      "code_bytes": 303604
+      "functions": 887,
+      "code_bytes": 307384
     },
     "zlib": {
       "functions": 2,
@@ -872,11 +868,11 @@
   },
   "mixed_alias_groups": 0,
   "game_scope": {
-    "total_code": 2303808,
-    "total_data": 69728,
-    "total_functions": 9520,
-    "excluded_function_extents": 21660,
-    "excluded_data_extents": 2516,
+    "total_code": 2371920,
+    "total_data": 69784,
+    "total_functions": 9772,
+    "excluded_function_extents": 21408,
+    "excluded_data_extents": 2514,
     "unattributed_stored_data_bytes": 1444931,
     "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"
   },

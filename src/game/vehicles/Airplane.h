@@ -172,23 +172,45 @@ extern "C" float sinf(float value);
 extern "C" float cosf(float value);
 extern "C" double atan2(double y, double x);
 extern "C" double acos(double value);
+extern "C" float acosf(float value);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 namespace glitch {
-class IReferenceCounted {
+class IReferenceCountedBase {
 public:
-    virtual ~IReferenceCounted();
+    void grab() const { __sync_add_and_fetch(&referenceCount, 1); }
+    int release() const { return __sync_sub_and_fetch(&referenceCount, 1); } // the name is inferred
 
 private:
     mutable int referenceCount;
 };
+class IReferenceCounted : public IReferenceCountedBase {
+public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
 
+    void drop() const
+    {
+        if (release() == 0) {
+            const_cast<IReferenceCounted *>(this)->onDelete();
+            delete this;
+        }
+    }
+};
+
+inline void intrusive_ptr_add_ref(const IReferenceCountedBase *object) { object->grab(); }
 void intrusive_ptr_release(const IReferenceCounted *object);
 }
 
 namespace boost {
 template <class T> class intrusive_ptr {
 public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(T *pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
     ~intrusive_ptr()
     {
         if (px)
@@ -291,7 +313,15 @@ template <class T> struct vector3d {
     }
     T getLength() const { return sqrtf(X * X + Y * Y + Z * Z); }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+#ifdef VECTOR_DISTANCE_OUT_OF_LINE
     T getDistanceFrom(const vector3d &other) const { return (*this - other).getLength(); }
+#else
+    T getDistanceFrom(const vector3d &other) const
+    {
+        const vector3d difference(X - other.X, Y - other.Y, Z - other.Z);
+        return sqrtf(difference.X * difference.X + difference.Y * difference.Y + difference.Z * difference.Z);
+    }
+#endif
     vector3d &invert()
     {
         X = -X;
@@ -305,6 +335,11 @@ template <class T> struct vector3d {
     T Y;
     T Z;
 };
+
+#ifdef VECTOR_DIVISION_OUT_OF_LINE // retail calls these functions in Airplane::stepPhysic
+template <> vector3d<float> &vector3d<float>::operator/=(float divisor);
+template <> float vector3d<float>::getLength() const;
+#endif
 
 #ifdef VECTOR_DISTANCE_OUT_OF_LINE // retail calls these functions in Jetpack::stepPhysic and expands them elsewhere
 template <> vector3d<float> vector3d<float>::operator-(const vector3d<float> &other) const;
@@ -333,7 +368,7 @@ struct quaternion {
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
-    void set(float x, float y, float z);
+    quaternion &set(float x, float y, float z);
     quaternion(const vector3d<float> &angles) { set(angles.X, angles.Y, angles.Z); }
     quaternion &fromAngleAxis(float angle, const vector3d<float> &axis);
     quaternion &set(float x, float y, float z, float w)
@@ -404,8 +439,33 @@ struct AnimatorList {
 
     const boost::intrusive_ptr<ISceneNodeAnimator> &front() const { return first->data; }
 
+    class const_iterator {
+    public:
+        const_iterator(const Node *node) : node(node) {}
+        const boost::intrusive_ptr<ISceneNodeAnimator> &operator*() const { return node->data; }
+        bool operator!=(const const_iterator &other) const { return node != other.node; }
+
+    private:
+        const Node *node;
+    };
+
+    const_iterator begin() const { return const_iterator(first); }
+    const_iterator end() const { return const_iterator(reinterpret_cast<const Node *>(this)); }
+
     Node *first;
     Node *last;
+};
+
+class ISceneNode;
+
+// An intrusive_ptr<ISceneNode> whose functions retail expands where a node gets a child.
+class ChildReference {
+public:
+    inline ChildReference(ISceneNode *node);
+    inline ~ChildReference();
+
+private:
+    ISceneNode *px;
 };
 
 class ISceneNode : public virtual IReferenceCounted {
@@ -441,7 +501,7 @@ public:
     virtual void unknownSlot64();
     virtual void unknownSlot68();
     virtual void unknownSlot6c();
-    virtual void unknownSlot70();
+    virtual void addChild(const ChildReference &child);
     virtual void unknownSlot74();
     virtual void unknownSlot78();
     virtual void unknownSlot7c();
@@ -477,6 +537,18 @@ public:
     virtual void unknownSlotf4();
     virtual boost::intrusive_ptr<IMesh> getMesh();
 };
+
+inline ChildReference::ChildReference(ISceneNode *node) : px(node)
+{
+    if (px)
+        intrusive_ptr_add_ref(px);
+}
+
+inline ChildReference::~ChildReference()
+{
+    if (px)
+        static_cast<const IReferenceCounted *>(px)->drop();
+}
 }
 }
 
@@ -591,11 +663,19 @@ private:
     void *userData;
 };
 
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+}
+
 class SceneNodeManager {
 public:
     static SceneNodeManager *getInstance();
     void manage(int pool, LevelObject *object, int unknown);
     bool drop(int pool, glitch::scene::ISceneNode *node);
+    glitch::scene::ISceneNode *grab(int pool, LevelObject *object, int unknown, void ***parts, bool unknown2);
+    int findOrCreatePool(const char *file, int count, glitch::collada::CColladaFactory *factory);
 };
 
 namespace Structs {
@@ -1047,6 +1127,7 @@ class PhysicAttributes {
 public:
     PhysicAttributes(int count, b2Body *body, bool unknown);
     void SetIsOnGround(int index, bool onGround);
+    float GetWaterHeight(const vector3df &position);
 
     static b2World *s_world;
 
@@ -1128,7 +1209,12 @@ public:
         LightNodeInfo();
         void SetVisible(bool visible);
         void SetScene(glitch::scene::ISceneNode *scene);
-        unsigned char unknown_00[48];
+        int pool; // the name is inferred
+        unsigned char unknown_04[4];
+        int unknown_08;
+        unsigned char unknown_0c[8];
+        int unknown_14;
+        unsigned char unknown_18[24];
     };
 
     virtual const Rtti *GetRtti() const;
@@ -1310,7 +1396,8 @@ public:
     int driveState;
     unsigned char unknown_2c8[8];
     float yawDegrees; // the name is inferred
-    unsigned char unknown_2d4[8];
+    float pitchAngle; // the name is inferred
+    float rollAngle;  // the name is inferred
     int wheelCount;
     VehicleWheel *wheels;
     unsigned char unknown_2e4[12];
@@ -1334,7 +1421,9 @@ public:
     int soundType; // the name is inferred
     unsigned char unknown_4ec[8];
     bool unknown_4f4;
-    unsigned char unknown_4f5[27];
+    unsigned char unknown_4f5[23];
+    bool unknown_50c;
+    unsigned char unknown_50d[3];
     float unknown_510;
     unsigned char unknown_514[4];
     unsigned int soundFlags;

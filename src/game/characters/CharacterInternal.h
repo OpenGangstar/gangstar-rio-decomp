@@ -660,6 +660,8 @@ namespace GS3DStuff {
 void drawShape(b2Fixture *fixture, glitch::video::SColor color);
 void drawCircle(const Vector3 &center, float radius, unsigned int segments, const glitch::video::SColor &color);
 void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
+void drawAABB(const struct b2AABB &area, glitch::video::SColor color);
+void drawPoint(Vector3 point, float height, float size, glitch::video::SColor color);
 }
 
 inline b2Vec2 makeVec2(float x, float y)
@@ -763,12 +765,28 @@ struct b2AABB {
 };
 
 enum EAABBQueryType {
-    QUERY_AREA_DAMAGE = 1 // Name inferred.
+    QUERY_AREA_DAMAGE = 1,
+    QUERY_COVER = 3 // Names inferred.
 };
 
 class b2QueryCallback {
 public:
     virtual bool ReportFixture(b2Fixture *fixture) = 0;
+};
+
+// Only the members that Character reads.
+class b2PolygonShape : public b2Shape {
+public:
+    virtual void *Clone(void *allocator) const;
+    virtual int GetType() const; // Uncertain name.
+    virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const;
+    virtual bool RayCast(b2RayCastOutput *output, const b2RayCastInput &input, const b2Transform &transform) const;
+
+    b2Vec2 centroid;
+    b2Vec2 vertices[8];
+    float zMax; // Name inferred.
+    unsigned char unknown_58[28];
+    int vertexCount;
 };
 
 class AABBQueryCallback : public b2QueryCallback {
@@ -785,7 +803,12 @@ public:
     int unknown_1c;
     float angle;
     Vector3 direction;
-    unsigned char unknown_30[104];
+    b2Fixture *coverFixture;
+    b2Segment coverSegment; // Runs from the source to the edge of the cover.
+    Vector3 coverPoint; // Uncertain name.
+    b2Vec2 coverNormal;
+    int coverEdge; // Names inferred.
+    unsigned char unknown_5c[60];
 };
 
 // Twice the signed area between a point and an edge, in the ground plane.

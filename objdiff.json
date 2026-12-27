@@ -354,6 +354,11 @@
       "base_path": "build/android-arm/resolved/app-PerfTweak.o"
     },
     {
+      "name": "app-PerfTweakCreate",
+      "target_path": "build/android-arm/target/app-PerfTweakCreate.o",
+      "base_path": "build/android-arm/resolved/app-PerfTweakCreate.o"
+    },
+    {
       "name": "app-RetrieveDeviceInfo",
       "target_path": "build/android-arm/target/app-RetrieveDeviceInfo.o",
       "base_path": "build/android-arm/resolved/app-RetrieveDeviceInfo.o"
@@ -529,9 +534,24 @@
       "base_path": "build/android-arm/resolved/characters-CharacterAnimator.o"
     },
     {
+      "name": "characters-CharacterAttachWeapon",
+      "target_path": "build/android-arm/target/characters-CharacterAttachWeapon.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterAttachWeapon.o"
+    },
+    {
       "name": "characters-CharacterBindAnimation",
       "target_path": "build/android-arm/target/characters-CharacterBindAnimation.o",
       "base_path": "build/android-arm/resolved/characters-CharacterBindAnimation.o"
+    },
+    {
+      "name": "characters-CharacterCollision",
+      "target_path": "build/android-arm/target/characters-CharacterCollision.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterCollision.o"
+    },
+    {
+      "name": "characters-CharacterCrash",
+      "target_path": "build/android-arm/target/characters-CharacterCrash.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterCrash.o"
     },
     {
       "name": "characters-CharacterDebug",
@@ -632,6 +652,11 @@
       "name": "characters-NPCDisable",
       "target_path": "build/android-arm/target/characters-NPCDisable.o",
       "base_path": "build/android-arm/resolved/characters-NPCDisable.o"
+    },
+    {
+      "name": "characters-NPCInit",
+      "target_path": "build/android-arm/target/characters-NPCInit.o",
+      "base_path": "build/android-arm/resolved/characters-NPCInit.o"
     },
     {
       "name": "characters-NPCTargetable",
@@ -864,6 +889,11 @@
       "base_path": "build/android-arm/resolved/combat-WeaponNewAndLoad.o"
     },
     {
+      "name": "combat-WeaponShoot",
+      "target_path": "build/android-arm/target/combat-WeaponShoot.o",
+      "base_path": "build/android-arm/resolved/combat-WeaponShoot.o"
+    },
+    {
       "name": "combat-WeaponShootDirection",
       "target_path": "build/android-arm/target/combat-WeaponShootDirection.o",
       "base_path": "build/android-arm/resolved/combat-WeaponShootDirection.o"
@@ -897,6 +927,11 @@
       "name": "core-CameraManager",
       "target_path": "build/android-arm/target/core-CameraManager.o",
       "base_path": "build/android-arm/resolved/core-CameraManager.o"
+    },
+    {
+      "name": "core-CameraManagerDebug",
+      "target_path": "build/android-arm/target/core-CameraManagerDebug.o",
+      "base_path": "build/android-arm/resolved/core-CameraManagerDebug.o"
     },
     {
       "name": "core-CinematicCamera",
@@ -2064,6 +2099,11 @@
       "base_path": "build/android-arm/resolved/persistence-Persistence.o"
     },
     {
+      "name": "persistence-PersistenceBlockStringRead",
+      "target_path": "build/android-arm/target/persistence-PersistenceBlockStringRead.o",
+      "base_path": "build/android-arm/resolved/persistence-PersistenceBlockStringRead.o"
+    },
+    {
       "name": "persistence-Preferences",
       "target_path": "build/android-arm/target/persistence-Preferences.o",
       "base_path": "build/android-arm/resolved/persistence-Preferences.o"
@@ -2162,6 +2202,11 @@
       "name": "persistence-TrackingLogEntry",
       "target_path": "build/android-arm/target/persistence-TrackingLogEntry.o",
       "base_path": "build/android-arm/resolved/persistence-TrackingLogEntry.o"
+    },
+    {
+      "name": "persistence-TrackingLogLoadLog",
+      "target_path": "build/android-arm/target/persistence-TrackingLogLoadLog.o",
+      "base_path": "build/android-arm/resolved/persistence-TrackingLogLoadLog.o"
     },
     {
       "name": "persistence-WriteFileStream",
@@ -2309,6 +2354,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerAddStreamed.o"
     },
     {
+      "name": "rendering-CStreamTextureManagerCleanUp",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureManagerCleanUp.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerCleanUp.o"
+    },
+    {
       "name": "rendering-CStreamTextureManagerClearAll",
       "target_path": "build/android-arm/target/rendering-CStreamTextureManagerClearAll.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerClearAll.o"
@@ -2317,6 +2367,11 @@
       "name": "rendering-CStreamTextureManagerDestructor",
       "target_path": "build/android-arm/target/rendering-CStreamTextureManagerDestructor.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerDestructor.o"
+    },
+    {
+      "name": "rendering-CStreamTextureManagerLightmap",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureManagerLightmap.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerLightmap.o"
     },
     {
       "name": "rendering-CubeMapTweaks",
@@ -2472,6 +2527,11 @@
       "name": "rendering-GS3DStuffInteractions",
       "target_path": "build/android-arm/target/rendering-GS3DStuffInteractions.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffInteractions.o"
+    },
+    {
+      "name": "rendering-GS3DStuffMaterialRenderer",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffMaterialRenderer.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffMaterialRenderer.o"
     },
     {
       "name": "rendering-GS3DStuffMaterials",
@@ -2967,6 +3027,11 @@
       "name": "ui-InGameMenuLayoutCamera",
       "target_path": "build/android-arm/target/ui-InGameMenuLayoutCamera.o",
       "base_path": "build/android-arm/resolved/ui-InGameMenuLayoutCamera.o"
+    },
+    {
+      "name": "ui-InGameMenuLayoutConfirmScreen",
+      "target_path": "build/android-arm/target/ui-InGameMenuLayoutConfirmScreen.o",
+      "base_path": "build/android-arm/resolved/ui-InGameMenuLayoutConfirmScreen.o"
     },
     {
       "name": "ui-InGameMenuLayoutConstructor",
@@ -4064,6 +4129,11 @@
       "base_path": "build/android-arm/resolved/vehicles-JetpackLean.o"
     },
     {
+      "name": "vehicles-JetpackSceneNode",
+      "target_path": "build/android-arm/target/vehicles-JetpackSceneNode.o",
+      "base_path": "build/android-arm/resolved/vehicles-JetpackSceneNode.o"
+    },
+    {
       "name": "vehicles-JetpackStep",
       "target_path": "build/android-arm/target/vehicles-JetpackStep.o",
       "base_path": "build/android-arm/resolved/vehicles-JetpackStep.o"
@@ -4647,6 +4717,11 @@
       "name": "world-Parrot",
       "target_path": "build/android-arm/target/world-Parrot.o",
       "base_path": "build/android-arm/resolved/world-Parrot.o"
+    },
+    {
+      "name": "world-ParrotLoad",
+      "target_path": "build/android-arm/target/world-ParrotLoad.o",
+      "base_path": "build/android-arm/resolved/world-ParrotLoad.o"
     },
     {
       "name": "world-ParseSceneNodeList",

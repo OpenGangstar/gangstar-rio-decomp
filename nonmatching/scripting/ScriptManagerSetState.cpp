@@ -15,6 +15,8 @@ class App { public: static App *GetInstance(); InputManager *GetInputMgr(); bool
 
 // Not matching: 18 of 278 words differ, only in the order of the blocks. Retail places the block that
 // tests isXperia() before the one that shows text 12927.
+// Tried: both orders of each of the three conditions, an else-if chain, switch with an empty case, a common call with
+// the text number chosen first, nested outer conditions, other limits of the inliner.
 void ScriptManager::setState(State newState)
 {
     if (state == newState)

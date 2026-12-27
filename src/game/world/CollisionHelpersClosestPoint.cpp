@@ -47,26 +47,27 @@ vector3df getClosestPoint(const line3df &line, const vector3df &point);
 // so the comparisons flip when the length is not positive.
 vector3df CollisionHelpers::getClosestPoint(const line3df &line, const vector3df &point)
 {
-    // The two hints reproduce the order of the blocks in retail.
-    if (__builtin_expect(line.start == line.end, 1))
-        return line.start;
-    const vector3df offset = point - line.start;
-    const vector3df direction = line.end - line.start;
-    const float length_squared = direction.dotProduct(direction);
-    const float projection = offset.dotProduct(direction);
-    if (__builtin_expect(length_squared > 0.0f, 0)) {
-        if (projection < 0.0f)
-            return line.start;
-        if (length_squared < projection)
-            return line.end;
-    } else {
-        if (projection > 0.0f)
-            return line.start;
-        if (length_squared > projection)
-            return line.end;
+    if (!(line.start == line.end)) {
+        const vector3df offset = point - line.start;
+        const vector3df direction = line.end - line.start;
+        const float length_squared = direction.dotProduct(direction);
+        const float projection = offset.dotProduct(direction);
+        // The hint puts the branch for a positive length last, as in retail.
+        if (__builtin_expect(length_squared > 0.0f, 0)) {
+            if (projection < 0.0f)
+                return line.start;
+            if (length_squared < projection)
+                return line.end;
+        } else {
+            if (projection > 0.0f)
+                return line.start;
+            if (length_squared > projection)
+                return line.end;
+        }
+        const float ratio = projection / length_squared;
+        vector3df closest;
+        closest = line.start + direction * ratio;
+        return closest;
     }
-    const float ratio = projection / length_squared;
-    vector3df closest;
-    closest = line.start + direction * ratio;
-    return closest;
+    return line.start;
 }

@@ -1142,27 +1142,6 @@ void Character::animationPlayerAdd(int animation)
     }
 }
 
-// Difference: size 368, retail 384.
-void Character::attachWeaponToHand(glitch::scene::ISceneNode *hand, glitch::scene::ISceneNode *weapon)
-{
-    if (!hand)
-        return;
-    hand->removeAll();
-    if (!weapon)
-        return;
-    const glitch::core::CMatrix4<float> transformation(weapon->getRelativeTransformation());
-    const glitch::core::CMatrix4<float> identity(glitch::core::CMatrix4<float>::EM4CONST_IDENTITY);
-    weapon->setRelativeTransformation(identity);
-    if (weapon->parent) {
-        hand->addChild(weapon->parent);
-        weapon->parent->setVisible(true);
-    } else {
-        hand->addChild(weapon);
-        weapon->setVisible(true);
-    }
-    hand->setVisible(true);
-}
-
 // Difference: size 316, retail 320.
 // With -fno-early-inlining: 27 of 80 words differ, first at +0x4c.
 void Character::updateSubAnimation()
@@ -2463,4 +2442,153 @@ if ((candidate->getDriver() || (candidate->taggedBy && GameObjectManager::isCop(
     const_cast<Character *>(this)->TestRay(start, difference(end, start), false, false, false, true, 0, 0, &fixture, 0);
         if (fixture && fixture->body->cover->object == closest) return closest;
         return 0;
+}
+
+// Difference: 34 of 376 words, all block order. Retail puts the block of the first
+// direction test after the damage of a slow hit on an ordinary character, and the
+// block of a missing driver before the second half of the ejected state test; both
+// pairs are exchanged here. Tried: every split of the first conditions, nested
+// tests, both orders of each damage and driver test, and both orders of the tail.
+class AchievementManager {
+public:
+    static AchievementManager *getInstance()
+    {
+        static AchievementManager s_achievementManager;
+        return &s_achievementManager;
+    }
+    void recordRanOverPed();
+};
+
+void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
+{
+    if (!unknown_775 || hasState(STATE_EJECTED) || collidingVehicle || unknown_88c || hasState(STATE_ENTERING_VEHICLE)
+        || hasState(STATE_EXITING_VEHICLE) || unknown_778)
+        return;
+    if (!(other->getSpeed() > 18.0f))
+        return;
+    const float speed = velocity.getLength() / 1000.0f * 3600.0f;
+    if (speed > 18.0f) {
+        int damage = 0;
+        bool hard = false;
+        if (speed < 50.0f) {
+            if (isPlayer())
+                damage = (int)(getMaxHealth() / 3.0f * 0.29999998f);
+            else
+                damage = (int)(getMaxHealth() * 0.29999998f);
+            hard = false;
+        } else if (speed >= 50.0f) {
+            if (isPlayer())
+                damage = (int)(getMaxHealth() / 3.0f);
+            else
+                damage = (int)(float)getMaxHealth();
+            hard = true;
+        }
+        if (!isInDeepWater()) {
+            int start = 31;
+            int down = 33;
+            int fly = 32;
+            float best = 0.0f;
+            float alignment = GetFront().dotProduct(-velocity);
+            if (alignment > best) {
+                start = hard ? 25 : 26;
+                down = hard ? 29 : 30;
+                fly = hard ? 27 : 28;
+                unknown_890 = hard ? 4 : 3;
+                best = alignment;
+            }
+            alignment = GetRight().dotProduct(-velocity);
+            if (best < alignment) {
+                start = 34;
+                down = 36;
+                fly = 35;
+                unknown_890 = hard ? 8 : 7;
+                best = alignment;
+            }
+            alignment = GetFront().dotProduct(velocity);
+            if (best < alignment) {
+                start = 31;
+                down = 33;
+                fly = 32;
+                unknown_890 = hard ? 2 : 1;
+                best = alignment;
+            }
+            alignment = GetRight().dotProduct(velocity);
+            if (best < alignment) {
+                start = 37;
+                down = 39;
+                fly = 38;
+                unknown_890 = hard ? 6 : 5;
+            }
+            setAction(70, start);
+            setAction(65, down);
+            setAction(67, fly);
+            pendingAnimation.clip.speed = hard ? 1.5f : 1.0f;
+            fallDown();
+            aimingTimer = 0;
+            unknown_6ea = false;
+        }
+        collidingVehicle = other;
+        if (other->getDriver()) {
+            if (GameObjectManager::sGom.groups[other->metatype].kind == 5 || other->metatype == 5)
+                ((Character *)other->getDriver())->shout(8);
+            else
+                ((Character *)other->getDriver())->shout(7);
+        }
+        applyDamage(damage, 10, other->getDriver(), -1);
+        if (!isCurrentPlayer()) {
+            stopShooting();
+            if (health <= 0 && other->doorCount > 0 && other->doors[0].user == Player::s_player)
+                AchievementManager::getInstance()->recordRanOverPed();
+        } else {
+            if (!isInDeepWater())
+                Player::s_player->stopShooting();
+        }
+        playSFX(19);
+    }
+}
+
+// Difference with --param large-unit-insns=0 --param inline-unit-growth=5: 157 of
+// 284 words, from two causes. Retail places the two rarely run normalise blocks
+// before the old calculation, here they follow it; and the inlined product of the
+// rotation and the direction loads Z, X, Y in retail, Z, Y, X here. Tried: both
+// orders of the branches, separate inline functions, a switch, other normalise
+// helpers, a branch hint, a cross product helper and -fno-early-inlining.
+extern bool g_oldCalculateRotation;
+
+// Name inferred.
+inline Vector3 offsetFrom(const Vector3 &position, const Vector3 &origin)
+{
+    Vector3 result(position);
+    result.X -= origin.X;
+    result.Y -= origin.Y;
+    result.Z -= origin.Z;
+    return result;
+}
+
+glitch::core::quaternion Character::calculateRotation(float angle, float)
+{
+    if (g_oldCalculateRotation) {
+        Vector3 direction = offsetFrom(GetPosition(), CameraManager::getInstance()->getPosition());
+        direction = direction.normalize();
+        Vector3 side = Vector3(0.0f, 0.0f, 1.0f).crossProduct(direction);
+        side.normalize();
+        const Vector3 front = glitch::core::ZRotation(-angle) * GetFront();
+        float turn = (rotatesClockwise ? -1.0f : 1.0f) * side.dotProduct(front);
+        if (isLockedToTarget())
+            turn = glitch::core::clamp(turn, -0.1f, 0.1f);
+        return sceneNode->getRotation() * glitch::core::ZRotation(turn);
+    } else {
+        const Vector3 forward(0.0f, -1.0f, 0.0f);
+        Vector3 direction = GetPosition() - CameraManager::getInstance()->getPosition();
+        direction.Z = 0.0f;
+        normalizeVector(direction);
+        if (!rotatesClockwise)
+            angle += 3.14159265f;
+        const glitch::core::ZRotation turn(angle);
+        const Vector3 heading = turn * direction;
+        glitch::core::quaternion rotation;
+        rotation.rotationFromTo(forward, heading);
+        rotation.normalize();
+        return rotation;
+    }
 }

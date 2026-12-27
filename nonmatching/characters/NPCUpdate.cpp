@@ -1,27 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// Functions of NPC that fade the materials of its model. The remaining differences are
-// mostly in the order of the blocks. Update has 1312 of 1316 bytes: retail keeps the test of hasGun in line and moves the lower bound of
-// the clamp out of line. setTransparent has 1668 of 1672 bytes: retail moves the lower bound of the clamp out of line,
-// puts the technique change of the transparent loop before the material release of the other loop, and swaps r4 and r5.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Functions of NPC that fade the materials of its model. The remaining differences are in the order of the blocks.
+// Update has 1312 of 1316 bytes: retail moves the lower bound of the clamp out of line and orders the cold blocks of
+// the cover test and of the end of the fade differently. setTransparent has the size of retail, but it swaps r4 and r5
+// (the index and the material) and places the technique change of the transparent loop before the material release.
+// Tried: ten forms of the clamp, with and without __builtin_expect, other forms of the loops and of the cover test,
+// the plain release of the material, explicit instantiation of the pointer operators, -fno-early-inlining.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);
 
 namespace glitch {
-namespace video {
-
-// The name is kept behind a header of four bytes.
-class NamedMaterial : public CMaterial {
-public:
-    const char *getName() const { return name ? name + 4 : 0; }
-
-private:
-    unsigned char unknown_09[19];
-    const char *name;
-};
-
-}
-
 namespace collada {
 
 struct CResFile : public IReferenceCounted {
@@ -43,7 +31,7 @@ public:
     int getMaterialTotal() const { return file->resource->library->materialCount; }
 
 private:
-    unsigned char unknown_n[0x124 - 0xfc];
+    unsigned char unknown_n[0x124 - 0x100];
     boost::intrusive_ptr<CResFile> file;
 };
 
@@ -174,7 +162,7 @@ void NPC::Update(int elapsed)
         }
     }
     if (!isDead()) {
-        if (canTakeCover()) {
+        if (unknown_8f8 && unknown_6b0 && hasGun() && (isActor() || unknown_6de)) {
             if (!unknown_554)
                 pollForCover();
         } else {
@@ -212,7 +200,7 @@ void NPC::setTransparent(bool transparent, float level)
         if (root) {
             for (int i = 0; i < root->getMaterialTotal(); ++i) {
                 glitch::video::MaterialPointer material = root->getMaterial(i);
-                if (material.get() && strcmp(static_cast<glitch::video::NamedMaterial *>(material.get())->getName(), "shadow") != 0) {
+                if (material.get() && strcmp(material.get()->getName(), "shadow") != 0) {
                     const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
                     if (alpha != 0xffff)
                         material->setParameter(alpha, 0, 1.0f);
@@ -232,7 +220,7 @@ void NPC::setTransparent(bool transparent, float level)
         glitch::collada::CRootSceneNode *root = static_cast<glitch::collada::CRootSceneNode *>(sceneNode.get());
         for (int i = 0; i < root->getMaterialTotal(); ++i) {
             glitch::video::MaterialPointer material = root->getMaterial(i);
-            if (material.get() && strcmp(static_cast<glitch::video::NamedMaterial *>(material.get())->getName(), "shadow") != 0) {
+            if (material.get() && strcmp(material.get()->getName(), "shadow") != 0) {
                 const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
                 if (alpha != 0xffff)
                     material->setParameter(alpha, 0, level);

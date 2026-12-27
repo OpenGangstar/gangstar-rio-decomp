@@ -3,6 +3,8 @@
 // inlines two of the six _M_insert_ calls of the hinted insertion, and calls string::compare in
 // one. This source calls the same functions except for one more inlined _M_insert_. The other
 // differences are the register order of the lower_bound loop and the stack order of the strings.
+// Explicit instances of push_back, ~vector or vector::size with large-unit-insns 780 to 900 give
+// retail's exact call counts, but a worse block order.
 // Reads the position and scale corrections that a wide screen needs. The library classes follow
 // the headers of GCC 4.4.3; only the members that this file uses are declared.
 #define GAME_VECTOR_GROWTH

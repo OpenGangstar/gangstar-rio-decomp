@@ -65,7 +65,7 @@ Character::Character(bool unknown)
     , blastZVelocity(0.0f)
     , unknown_6cc(true)
     , unknown_6d0(2)
-    , unknown_6d4(0)
+    , crashTime(0)
     , drivingManeuver(CHASE_NONE)
     , isShutDown(false)
     , unknown_6dd(false)
@@ -253,7 +253,7 @@ Character::Character(bool unknown)
     unknown_554 = false;
     coverCameraState = 4;
     coverMovingLeft = false;
-    unknown_560 = -1;
+    coverEdge = -1;
     unknown_559 = false;
     coverFixture = 0;
     owner = this;

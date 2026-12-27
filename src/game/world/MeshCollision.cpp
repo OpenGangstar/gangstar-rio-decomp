@@ -37,6 +37,25 @@ public:
     bool checkCollision(const glitch::core::triangle3d<float> &triangle, const glitch::core::line3d<float> &line) const;
 
 private:
+    // The name is uncertain. Tells whether a triangle lies outside the cached bounds of the ray. The hint gives the last
+    // test of the lower Z bound its retail place.
+    bool isOutside(const glitch::core::triangle3d<float> &triangle) const
+    {
+        if (lower_x > triangle.a.X && lower_x > triangle.b.X && lower_x > triangle.c.X)
+            return true;
+        if (upper_x < triangle.a.X && upper_x < triangle.b.X && upper_x < triangle.c.X)
+            return true;
+        if (lower_y > triangle.a.Y && lower_y > triangle.b.Y && lower_y > triangle.c.Y)
+            return true;
+        if (upper_y < triangle.a.Y && upper_y < triangle.b.Y && upper_y < triangle.c.Y)
+            return true;
+        if (lower_z > triangle.a.Z && __builtin_expect(lower_z > triangle.b.Z, 0) && lower_z > triangle.c.Z)
+            return true;
+        if (upper_z < triangle.a.Z && upper_z < triangle.b.Z && upper_z < triangle.c.Z)
+            return true;
+        return false;
+    }
+
     const glitch::scene::ISceneNode *node;
     const glitch::scene::IMesh *mesh;
     // isRayCollideMesh caches the bounds, squared length and direction of the ray.
@@ -51,24 +70,12 @@ MeshCollision::MeshCollision(const glitch::scene::IMesh *mesh_, const glitch::sc
 }
 
 // Rejects a triangle outside the cached bounds of the ray, then requires the hit point to lie within
-// the length of the ray of both end points. The hints give the cold blocks their retail order.
+// the length of the ray of both end points.
 bool MeshCollision::checkCollision(const glitch::core::triangle3d<float> &triangle,
                                    const glitch::core::line3d<float> &line) const
 {
-    if (lower_x > triangle.a.X && lower_x > triangle.b.X && __builtin_expect(lower_x > triangle.c.X, 1))
+    if (isOutside(triangle))
         return false;
-    if (upper_x < triangle.a.X && upper_x < triangle.b.X && upper_x < triangle.c.X)
-        return false;
-    if (lower_y > triangle.a.Y && lower_y > triangle.b.Y && lower_y > triangle.c.Y)
-        return false;
-    if (upper_y < triangle.a.Y && upper_y < triangle.b.Y && upper_y < triangle.c.Y)
-        return false;
-    if (lower_z > triangle.a.Z && __builtin_expect(lower_z > triangle.b.Z, 0)
-        && __builtin_expect(lower_z > triangle.c.Z, 1))
-        return false;
-    if (upper_z < triangle.a.Z && upper_z < triangle.b.Z && upper_z < triangle.c.Z)
-        return false;
-
     glitch::core::vector3d<float> intersection;
     bool result = false;
     if (triangle.getIntersectionWithLine(line.start, ray_direction, intersection)) {

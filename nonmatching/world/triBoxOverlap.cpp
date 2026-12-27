@@ -2,6 +2,8 @@
 // Triangle/box overlap test of the Akenine-Moller algorithm.
 // 6 of 302 words differ, first at +0x30c: in the AXISTEST_Y1 test and the last AXISTEST_Z12 test retail stores the
 // two conditional results of min and max in another order.
+// Tried: nine forms of the choice between min and max for either test, six orders of the declarations, -O1, -O2,
+// -ffast-math and single passes switched off.
 
 namespace glitch {
 

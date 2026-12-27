@@ -207,7 +207,124 @@ private:
 }
 
 
-#include "../../src/game/input/TouchScreenBase.h"
+// Copy of the declarations in TouchScreenBase.h with the two changes named below.
+namespace glf {
+
+template <typename T>
+struct Point {
+    Point() {}
+    Point(T x, T y) : x(x), y(y) {}
+
+    T x;
+    T y;
+};
+
+struct CoreEvent;
+
+}
+
+namespace glitch {
+namespace core {
+
+template <typename T>
+struct vector2d {
+    vector2d(T x, T y) : X(x), Y(y) {}
+    bool operator<=(const vector2d<T> &other) const { return X <= other.X && Y <= other.Y; }
+    bool operator>=(const vector2d<T> &other) const { return X >= other.X && Y >= other.Y; }
+
+    T X;
+    T Y;
+};
+
+template <typename T>
+class rect {
+public:
+    bool isPointInside(const vector2d<T> &point) const
+    {
+        return UpperLeftCorner <= point && LowerRightCorner >= point;
+    }
+
+    vector2d<T> UpperLeftCorner;
+    vector2d<T> LowerRightCorner;
+};
+
+}
+}
+
+class IUpdatable {
+public:
+    virtual ~IUpdatable() {}
+    virtual void update(double elapsed) = 0;
+};
+
+// Collects the touches of the screen, and of the touch pads of the Xperia Play.
+class TouchScreenBase : public IUpdatable {
+public:
+    // Names inferred from the use of the pads.
+    enum TouchType { TOUCH_SCREEN, TOUCH_RIGHT_PAD, TOUCH_LEFT_PAD };
+
+    TouchScreenBase();
+    virtual ~TouchScreenBase();
+    virtual void update(double time);
+    virtual bool canUpdate() const;
+    virtual float getLeftBound() const = 0;
+    virtual float getRightBound() const = 0;
+    virtual float getTopBound() const = 0;
+    virtual float getBottomBound() const = 0;
+    virtual void touchBegan(const glf::Point<short> &point, long id, int type);
+    virtual void touchMoved(const glf::Point<short> &point, long id, int type);
+    virtual void touchEnded(const glf::Point<short> &point, long id, int type);
+    virtual void touchCancelled(const glf::Point<short> &point, long id, int type);
+    virtual bool isRegionPressed(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInitiatedInRegion(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInRegion(const glitch::core::rect<float> &region) const;
+    virtual glf::Point<short> *getTouchPoint(long id);
+    virtual int getTouchType(long id);
+    virtual glf::Point<short> *getFirstTouchPoint(long id);
+    virtual int getNumPoints(long id) const;
+    virtual glf::Point<short> getTouchDisplacement(long id) const;
+    virtual int getSwipeDirection(long id) const;
+
+    void OnEvent(const glf::CoreEvent &event);
+    void clear();
+    void clearTouchPoint(long id);
+    void enable();
+    void disable();
+    bool isEnabled() const;
+    unsigned int getTouchIDList(long *ids, unsigned int capacity) const;
+
+    static TouchScreenBase *s_touchScreenBase;
+
+protected:
+    long getID(long externalId);
+
+private:
+    enum { TOUCH_COUNT = 8 };
+
+    struct TouchPoint {
+        TouchPoint() : hasPoints(false), active(false) {}
+
+        glf::Point<short> first;
+        glf::Point<short> current;
+        glf::Point<short> updated; // The current point at the last update.
+        glf::Point<short> displacement; // Movement between the last two updates.
+        glf::Point<short> previous;
+        double lastTouchTime;
+        bool hasPoints;
+        int numPoints;
+        int swipeDirection;
+        bool active;
+        long externalId;
+        int type;
+    };
+
+    void _trace(const char *message) const;
+
+    TouchPoint points[TOUCH_COUNT];
+    double currentTime;
+    bool enabled;
+    int slotCount;
+};
 
 namespace glf {
 
@@ -242,10 +359,10 @@ struct MyTp {
 };
 
 // NONMATCHING: 1392 bytes as in retail; 6 of 348 words differ, first at +0x24: the type of the event is in r7 and the y
-// coordinate in sl, retail has them the other way round. This needs three things that this file cannot have yet:
-// - TouchScreenBase.h has to declare void OnEvent(const glf::CoreEvent &event).
-// - glf::Point must not have its own copy constructor (one matching function of TouchScreenBase.cpp needs it).
-// - -fno-tree-copy-prop, else the nine comparisons of the loop index have exchanged operands (24 words differ).
+// coordinate in sl, retail has them the other way round. Differences from TouchScreenBase.cpp:
+// - TouchScreenBase declares OnEvent here.
+// - glf::Point has no copy constructor of its own here; one matching function of TouchScreenBase.cpp needs it.
+// - Without -fno-tree-copy-prop the nine comparisons of the loop index have exchanged operands (24 words differ).
 // The unused 16 byte copy at the end of the loop is the default argument of vector::resize.
 // Tried: 24 orders of the members, 12 constructors, local copies of each member, ten loop forms.
 void TouchScreenBase::OnEvent(const glf::CoreEvent &event)

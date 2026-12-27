@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Car::stepPhysic, apart from Car.cpp because it uses the complete vehicle layout that the Moto
-// sources declare. Adapted from src/game/vehicles/MotoStepPhysic.cpp and from
+// Car::stepPhysic, apart from Car.cpp because it uses the complete vehicle layout.
+// Adapted from src/game/vehicles/MotoStepPhysic.cpp and from
 // gangstar-mv-decomp, src/game/vehicles/Car.cpp.
-#include "Moto.h"
+#include "CarPhysics.h"
 
 extern "C" int abs(int value);
 
@@ -21,16 +21,6 @@ template <class T> inline vector3d<T> &vector3d<T>::normalize()
 }
 }
 }
-
-class Car : public Vehicle {
-public:
-    void stepPhysic();
-
-private:
-    unsigned char unknown_81c[20];
-    float timeStep;  // name inferred from the lean computation
-    float riderLean; // name inferred
-};
 
 // Places the scene node after a physics step: the position follows the body and the mean wheel
 // height, the rotation follows the slope through the four wheels.

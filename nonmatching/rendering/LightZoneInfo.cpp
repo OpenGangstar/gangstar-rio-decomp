@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=60
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
 extern "C" int memcmp(const void *first, const void *second, unsigned int size);
 
@@ -240,21 +240,3 @@ private:
     std::vector<GameString> lightNames;
     std::vector<TimedValues> times;
 };
-
-// Not matching: same size; 3 of 84 words differ: the stack places of three empty allocator objects.
-void LightZoneInfo::renameLight(int index, std::string name)
-{
-    GameString newName(name.c_str());
-    if (newName.empty()) {
-        glf::Console::Println("Light Name is empty, make sure to press \"enter\" on the name field before pressing the "
-                              "rename button\n");
-        return;
-    }
-    for (int i = 0; static_cast<unsigned int>(i) < lightNames.size(); ++i) {
-        if (lightNames[i] == newName) {
-            glf::Console::Println("Light Name is a duplicate, Light not renamed!\n");
-            return;
-        }
-    }
-    lightNames[index] = newName;
-}

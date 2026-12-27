@@ -19,7 +19,7 @@ public:
     T &operator[](size_t index) { return first[index]; }
     void push_back(const T &value)
     {
-        if (last != limit) {
+        if (limit != last) {
             ::new (static_cast<void *>(last)) T(value);
             ++last;
         } else {
@@ -37,8 +37,10 @@ private:
     size_t grownSize() const
     {
         const size_t largest = size_t(-1) / sizeof(T);
-        const size_t length = size() + (size() < 1 ? 1 : size());
-        return length < size() || length > largest ? largest : length;
+        const size_t length = size() != 0 ? 2 * size() : 1;
+        if (length < size())
+            return largest;
+        return length < largest ? length : largest;
     }
     void grow(const T &value)
     {
@@ -71,8 +73,9 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
     return false;
 }
 
-// NONMATCHING: 948 bytes, retail 1020: registers, and retail places the call of setParameter() behind the
-// loop. This function has to stay in the file of update(): with two callers GCC inlines List::remove() late,
+// NONMATCHING: 1,012 bytes, retail has 1,020: registers, and retail places the call of setParameter() and the
+// growth of the vector behind the loop. That size needs LIST_RELEASE_IN_LINE before the include, which makes
+// update() longer than retail. This function has to stay in the file of update(): with two callers GCC inlines List::remove() late,
 // and that keeps the pointer to the value in a register, as in retail.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
@@ -82,8 +85,14 @@ void CStreamTexture::updateMaterials(TexturePointer &texture)
     CStreamTextureManager *manager = CStreamTextureManager::Get();
     while (slot != materials.end()) {
         SlotIterator current = slot;
-        if (updateSlot(manager, *slot, texture))
+        switch (manager->HasMaterialReference(slot->material.get())) {
+        case false:
+            break;
+        default:
+            slot->material->setParameter(slot->parameter, 0, texture);
             current = materials.end();
+            break;
+        }
         ++slot;
         if (current != materials.end())
             unused.push_back(current);

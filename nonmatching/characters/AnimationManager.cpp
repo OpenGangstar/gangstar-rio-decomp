@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing
-// NOT MATCHING AnimationManager::getCombatAnimList: 8 of 61 words differ from +0x1c: retail places the early return before the primary-set block.
+// NOT MATCHING AnimationManager::getCombatAnimList: 6 of 61 words differ; r6 and r7 (this and the
+// animation set) are swapped. The switch with one case gives retail's block order.
 // Adapted from gangstar-mv-decomp src/game/characters/AnimationManager.cpp.
 void *CustomAlloc(unsigned int size, const char *file, int line, int flags);
 
@@ -266,8 +267,10 @@ private:
 void AnimationManager::getCombatAnimList(Character &character, const Weapon &weapon) const
 {
     Data::AnimationSet &target = character.animationSet;
-    if (character.unknown_8d0 == 6)
+    switch (character.unknown_8d0) {
+    case 6:
         return;
+    }
     if (character.unknown_554) {
         switchAnimations(character, target, s_animationSet[weapon.unknown_78]);
         return;

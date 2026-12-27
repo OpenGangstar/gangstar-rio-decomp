@@ -72,7 +72,7 @@ void Character::init()
     unknown_559 = false;
     unknown_557 = true;
     coverCameraState = 4;
-    unknown_560 = -1;
+    coverEdge = -1;
     unknown_564 = 0.0f;
     coverFixture = 0;
     unknown_5b0 = false;

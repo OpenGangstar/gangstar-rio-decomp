@@ -623,7 +623,7 @@ void Character::takeCover(bool enter)
         coverFixture->body->cover->user = this;
         unknown_557 = true;
         unknown_555 = true;
-        unknown_560 = -1;
+        coverEdge = -1;
     }
     reloadingTimer2 = currentTime();
     aimingTimer = 0;

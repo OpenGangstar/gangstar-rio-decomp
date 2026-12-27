@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished. _init is 4 bytes short: the order in which the tuning values are set is not known, and the block after the
-// switch is placed behind the last case instead of the first (nonmatching/core/FollowCamera.cpp has the same difference).
+// Unfinished. _init is 4 bytes short: up to the test of state 0x40000000 it agrees with retail. There retail continues
+// with the case BEHIND and this version with the case RIGHT, which moves the other cases
+// (nonmatching/core/FollowCamera.cpp has a similar difference).
 // update is 40 bytes too long: retail expands the clamping of the boost time at another place and shares stack slots of
 // vectors that this source keeps apart.
 //
@@ -594,6 +595,14 @@ static inline float clampValue(float value, float low, float high)
     return value;
 }
 
+// Inferred helper: its early return gives the branch estimates of retail.
+static inline bool isPlayableCharacter(const Character *object)
+{
+    if (!object)
+        return false;
+    return object->isPlayable();
+}
+
 void JetpackingCamera::_init(LevelObject *object, eCamDirection side)
 {
     Camera::init(object, 0);
@@ -607,13 +616,13 @@ void JetpackingCamera::_init(LevelObject *object, eCamDirection side)
     g_lookAtDepth = 0.0f;
     g_minCameraAngle = -20.0f;
     g_maxCameraAngle = 65.0f;
-    g_fullBoostOffset = 80.0f;
-    g_lookAtDownOffset = 75.0f;
     g_lookAtHorizontalOffset = 15.0f;
-    g_cameraDistance_backup = 450.0f;
+    g_fullBoostOffset = 80.0f;
     g_cameraDistance = 450.0f;
     g_cameraElevation = 70.0f;
     g_lookAtUpOffset = 25.0f;
+    g_lookAtDownOffset = 75.0f;
+    g_cameraDistance_backup = 450.0f;
     glitch::core::CMatrix4<float> transformation;
     transformation[13] = -g_lookAtDepth;
     transformation[14] = g_lookAtHeight;
@@ -629,8 +638,8 @@ void JetpackingCamera::_init(LevelObject *object, eCamDirection side)
     lookAtZ = getLookAt().Z;
 
     Vector3 direction;
-    if (target && target->isPlayable() && target->animator.isCurrentMainAnimation(181)) {
-        if (target && target->isPlayable() && target->hasState(0x40000000))
+    if (isPlayableCharacter(target) && target->animator.isCurrentMainAnimation(181)) {
+        if (isPlayableCharacter(target) && target->hasState(0x40000000))
             side = BEHIND;
         else
             side = RIGHT;

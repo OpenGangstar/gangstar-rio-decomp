@@ -3,7 +3,7 @@
 ## Goal
 
 Decompile Gangstar Rio completely: every classified game function rebuilt from
-C++ and byte-matched, 9,520 of 9,520 functions and 2,303,808 of 2,303,808 code
+C++ and byte-matched, 9,772 of 9,772 functions and 2,371,920 of 2,371,920 code
 bytes, as reported by `python -m tools build`. The goal is not met before that.
 
 One coordinator manages sixteen workers, `w01` to `w16`, until the goal is met.

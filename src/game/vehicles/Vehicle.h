@@ -21,6 +21,7 @@
 //   VEHICLE_EXPANDS_POINTER_DESTROY always expands ~intrusive_ptr, so that only the releases inside
 //                                compete for the inlining limit
 //   VEHICLE_USES_SOUND_VECTORS   declares std::vector members that would change the limits of Vehicle.cpp
+//   VEHICLE_TESTS_POINTERS       the conversion of intrusive_ptr to bool
 //   VEHICLE_CALLS_ROTATION       vector3d<float>::rotateXYBy
 //   VEHICLE_INLINES_TEXTURE_COPY makes the copy constructor of intrusive_ptr<ITexture> inline
 //   VEHICLE_INLINES_MATERIAL_RELEASE makes ~intrusive_ptr<CMaterial> inline
@@ -165,6 +166,11 @@ public:
         other.px = previous;
     }
     T *get() const { return px; }
+#ifdef VEHICLE_TESTS_POINTERS
+    typedef T *intrusive_ptr::*unspecified_bool;
+    operator unspecified_bool() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
+#endif
     T *operator->() const
     {
         px != 0 ? (void)0

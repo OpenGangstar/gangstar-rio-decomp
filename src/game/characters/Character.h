@@ -930,7 +930,8 @@ public:
     int type; // Zero for a static body.
     unsigned char unknown_04[8];
     b2Transform transform;
-    unsigned char unknown_24[16];
+    float z; // Name inferred.
+    unsigned char unknown_28[12];
     b2Vec2 localCenter;
     unsigned char unknown_3c[20];
     float angle;
@@ -1412,6 +1413,7 @@ public:
 
     void accelerate(float amount);
     void brake(float amount);
+    void reverse(float amount);
     LevelObject *getDoorUser(int door) const;
     bool isDoorUsable(const Character *user, int door) const;
     void grabDoor(Character *user, int door);
@@ -1568,7 +1570,9 @@ public:
     Character *taggedBy;
     unsigned char unknown_4e8[48];
     int driveFlags;
-    unsigned char unknown_51c[84];
+    unsigned char unknown_51c[24];
+    Vector3 travelDirection; // Uncertain name.
+    unsigned char unknown_540[48];
     int carName;
     unsigned char unknown_574[604];
     int doorCount;
@@ -2077,14 +2081,14 @@ public:
     bool unknown_559;
     unsigned char unknown_55a[2];
     int coverCameraState;
-    int unknown_560;
+    int coverEdge; // Name inferred.
     float unknown_564;
     Vector3 coverDestination;
     Vector3 coverNormal;
     Vector3 unknown_580;
     Vector3 unknown_58c;
     Vector3 unknown_598;
-    unsigned char unknown_5a4[8];
+    b2Vec2 coverEnd; // Name inferred.
     b2Fixture *coverFixture;
     bool unknown_5b0;
     unsigned char unknown_5b1[3];
@@ -2169,7 +2173,7 @@ public:
     bool unknown_6cc;
     unsigned char unknown_6cd[3];
     int unknown_6d0;
-    int unknown_6d4;
+    unsigned int crashTime; // Name inferred.
     eChaseDrivingAction drivingManeuver;
     bool isShutDown;
     bool unknown_6dd;

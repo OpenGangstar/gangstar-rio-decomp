@@ -665,13 +665,6 @@ extern float g_mass;
 
 class Car : public Vehicle {
 public:
-    // The mass of the player's car can be tuned.
-    float GetMass() const
-    {
-        if (g_overrideCarSpecs && getDriver() && getDriver()->isCurrentPlayer())
-            return g_mass;
-        return mass;
-    }
     void step();
     void stepPhysic();
 

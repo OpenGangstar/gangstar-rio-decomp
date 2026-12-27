@@ -61,6 +61,15 @@ class AttributionTests(unittest.TestCase):
                          "_ZN4Data12ActorSetPathC1Ev", "_ZN4Data9TrainPathC1Ev"])
         self.assertEqual([r.area for r in result], ["ui", "scripting", "world"])
 
+    def test_game_helpers_are_separate_from_library_helpers(self):
+        result = labels(["_ZN11CByteStream8ReadBoolERb", "_ZnwjiiPKci", "_ZdlPv", "uI64ToChar",
+                         "_ZN4Data12AnimationSetaSERKS0_", "updatePrefs", "_Z24NVThreadGetCurrentJNIEnvv",
+                         "_Z5fgetcPN3vox21StreamCursorInterfaceE", "_Z26get_stb_vorbis_struct_sizev"])
+        self.assertEqual([(r.area, r.component) for r in result],
+                         [("persistence", ""), ("core", ""), ("core", ""), ("app", ""), ("characters", ""),
+                          ("libraries", "installer"), ("libraries", "glf"), ("libraries", "vox"),
+                          ("libraries", "stb-vorbis")])
+
     def test_unrecognised_scope_stays_unassigned(self):
         self.assertEqual(labels(["_ZN12NoSuchEntity3FooEv"])[0].area, "unassigned")
 

@@ -81,9 +81,11 @@ public:
         Z -= other.Z;
         return *this;
     }
-    vector3d<T> operator+(const vector3d<T> &other) const { return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z); }
-    vector3d<T> operator-(const vector3d<T> &other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
-    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+    vector3d<T> &operator+=(const vector3d<T> &other) { X += other.X; Y += other.Y; Z += other.Z; return *this; }
+    vector3d<T> operator+(const vector3d<T> &other) const { vector3d<T> result(*this); result += other; return result; }
+    vector3d<T> operator-(const vector3d<T> &other) const { vector3d<T> result(*this); result -= other; return result; }
+    vector3d<T> &operator*=(T scale) { X *= scale; Y *= scale; Z *= scale; return *this; }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(*this) *= scale; }
     vector3d<T> &normalize();
     void rotateXYBy(double degrees, const vector3d<T> &center);
 
@@ -93,7 +95,19 @@ public:
 };
 
 typedef vector3d<float> vector3df;
-class quaternion;
+
+class quaternion {
+public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion &fromAngleAxis(float angle, const vector3d<float> &axis);
+    vector3d<float> operator*(const vector3d<float> &vector) const;
+
+    float X;
+    float Y;
+    float Z;
+    float W;
+};
+
 template <typename T>
 class CMatrix4;
 template <typename T>
@@ -280,9 +294,16 @@ public:
 typedef glitch::core::vector3df vector3df;
 
 struct ObjectInfo {
+    enum {
+        FLAG_CHARACTER = 2 // Name inferred.
+    };
+
     unsigned char unknown_00[16];
     int type;
+    unsigned long long flags;
 };
+
+class b2Fixture;
 
 class LevelObject {
 public:
@@ -314,6 +335,11 @@ public:
     virtual void unknown_slot_64();
     virtual void unknown_slot_68();
     virtual vector3df GetPosition() const;
+
+    // Names of the parameters are inferred.
+    bool TestRay(const vector3df &start, const vector3df &direction, bool unknown_1, bool unknown_2, bool unknown_3,
+                 bool unknown_4, vector3df *hitPosition, vector3df *hitNormal, b2Fixture **fixture, int *material);
+    bool isCharacter() const { return (info->flags & ObjectInfo::FLAG_CHARACTER) != 0; }
 
     unsigned char unknown_04[72];
     ObjectInfo *info;
@@ -351,6 +377,10 @@ public:
 class Player : public LevelObject {
 public:
     static Player *s_player;
+
+    unsigned char unknown_6c[1316 - 108];
+    float unknown_524; // Meaning unknown.
+    float unknown_528; // Meaning unknown.
 };
 
 class HudScreen {
@@ -381,12 +411,15 @@ public:
     };
 
     bool hasState(unsigned long long state) const { return (stateFlags & state) == state; }
+    bool hasUnknownState() const { return (stateFlags & 1) != 0; }
     bool isInAVehicle() const { return vehicle && hasState(STATE_IN_VEHICLE); }
 
     unsigned char unknown_6c[2180 - 108];
     LevelObject *vehicle;
     unsigned char unknown_888[48];
     unsigned long long stateFlags;
+    unsigned char unknown_8c0[2484 - 2240];
+    bool unknown_9b4; // Meaning unknown.
 };
 
 class Camera {
@@ -422,6 +455,7 @@ public:
     void setPosition(const vector3df &value);
     void setLookAt(const vector3df &value);
     static void clean();
+    float getHeight(vector3df point) const;
 
     LevelObject *target;
     vector3df position;
@@ -545,6 +579,18 @@ public:
         interpolate = true;
     }
 
+    bool isFinished() const { return progress >= 1.0f; }
+
+    void begin(T from, T to)
+    {
+        start = from;
+        current = from;
+        progress = 0.0f;
+        interpolationMode = 1;
+        interpolate = true;
+        end = to;
+    }
+
     T start;
     T end;
     T current;
@@ -583,6 +629,9 @@ public:
     void enterMode(int newMode, LevelObject *target, float transition, int flags);
     void goBehind(LevelObject *object);
     void goToSide(bool left);
+    bool canStart(const AnimatableType<vector3df> &transition) const { return !inTransition || transition.isFinished(); }
+    bool isFollowMode() const { return mode == 7 || (unsigned int)mode <= 2; }
+    void update(float elapsed);
     void startPositionTransition(vector3df target, float duration);
     void startLookAtTransition(vector3df target, float duration);
     void updateFreeLook(int milliseconds);

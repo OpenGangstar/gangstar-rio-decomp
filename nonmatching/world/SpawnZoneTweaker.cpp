@@ -1,6 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// The SpawnZoneTweaker constructors are 832 bytes here and 872 in retail.
+// The SpawnZoneTweaker constructors are 884 bytes here and 872 in retail. The instructions agree up to
+// the search of the variable: retail keeps the header of the range name in r4 after the loop, this
+// version reloads it from the stack, which also exchanges two registers of the second comparison.
 
 typedef unsigned int size_t;
 
