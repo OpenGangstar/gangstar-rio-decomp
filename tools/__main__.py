@@ -1,0 +1,117 @@
+
+"""Configure, build, inspect, and report on the Android target."""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from zipfile import BadZipFile
+
+from .build import asm_symbol, assemble_reference, link_object, prepare_targets, retail_records, tool, verify
+from .bytematch import export
+from .analyze import audit
+from .workflow import publish_catalogues, progress
+from .catalogue import inventory, split_sections
+from .elf import ElfError
+from .disasm import DEFAULT_OUTPUT, generate
+from .project import (
+    BASE, BUILD, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
+)
+
+EVIDENCE = ROOT / "config/android-arm-evidence.json"
+
+
+def disassemble(elf, name, value):
+    symbol = select(elf, name, value, kind="code")
+    data = symbol_bytes(elf, symbol)
+    # Materialize only the selected, hash-verified ELF, including for APK input.
+    BUILD.mkdir(parents=True, exist_ok=True)
+    original = BUILD / BASE.name
+    original.write_bytes(elf.data)
+    tool("objdump", "-d", f"--start-address={address(symbol)}",
+         f"--stop-address={address(symbol) + len(data)}", original)
+
+
+def fallback(elf, name, value):
+    symbol = select(elf, name, value, kind="code")
+    assert_relocation_free(elf, symbol)
+    out = BUILD / "fallback" / f"{address(symbol):08x}"
+    out.mkdir(parents=True, exist_ok=True)
+    assembly = out / "function.s"
+    assembly.write_text(asm_symbol(elf, symbol), encoding="ascii")
+    obj = out / "function.o"
+    assemble_reference(assembly, obj, "-march=armv7-a")
+    section = elf.sections[symbol.st_shndx].name
+    linked = link_object(obj, out / "function.elf", {f"{section}.{name}": address(symbol)})
+    copy = select(linked, name, symbol.st_value, kind="code")
+    if symbol_bytes(elf, symbol) != symbol_bytes(linked, copy):
+        raise ValueError("linked fallback bytes differ")
+    print(f"Assembly fallback at {out} (no decompilation credit)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baselib", type=Path, default=BASE, help="supported .so or APK")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for command in ("configure", "build", "record", "ci", "analyze", "catalogue"):
+        commands.add_parser(command)
+    for command in ("disasm", "fallback"):
+        sub = commands.add_parser(command)
+        sub.add_argument("symbol")
+        sub.add_argument("--address", type=lambda value: int(value, 0),
+                         help="retail symbol value, including the Thumb bit")
+    listings = commands.add_parser("disasm-all", help="write annotated per-function listings")
+    listings.add_argument("--include-vendored", action="store_true",
+                          help="also emit library and unresolved analysis listings")
+    listings.add_argument("--asm-root", type=Path, default=DEFAULT_OUTPUT)
+    listings.add_argument("--limit", type=int, default=0, help="maximum listings; zero means all")
+    progress_parser = commands.add_parser("progress", help="update or check catalogued game progress")
+    progress_parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.command == "progress":
+            progress(args.check)
+            return 0
+        if args.command in ("build", "record", "ci"):
+            for filename in ("report.json", "progress.json"):
+                (BUILD / filename).unlink(missing_ok=True)
+        if args.command == "ci":
+            evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+            verify(evidence["symbols"])
+            export(evidence["inventory"], evidence["symbols"])
+            return 0
+        elf = load_retail(args.baselib)
+        if args.command == "catalogue":
+            publish_catalogues(elf)
+        elif args.command == "analyze":
+            output = BUILD / "analysis.json"
+            write_json(output, audit(elf))
+            print(f"Structural audit written to {output}")
+        elif args.command == "disasm-all":
+            generate(elf, args.asm_root, args.limit, args.include_vendored)
+        elif args.command == "disasm":
+            disassemble(elf, args.symbol, args.address)
+        elif args.command == "fallback":
+            fallback(elf, args.symbol, args.address)
+        else:
+            summary = inventory(elf, BUILD / "catalogue")
+            split_sections(elf, BUILD / "sections")
+            records = retail_records(elf)
+            prepare_targets(elf)
+            if args.command != "configure":
+                evidence = {"inventory": summary, "symbols": records}
+                if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
+                    raise ValueError("retail evidence differs; review with the record command")
+                verify(records)
+                if args.command == "record":
+                    write_json(EVIDENCE, evidence)
+                export(summary, records)
+    except (BadZipFile, ElfError, OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

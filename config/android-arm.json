@@ -1,0 +1,10 @@
+{
+  "retail_sha256": "7ae2565ba667d79c638559cea45b3017c296a4c4f0c40041bdc3c1ce73c6a048",
+  "stored_data_sections": [
+    ".rodata",
+    ".init_array",
+    ".data.rel.ro",
+    ".data"
+  ],
+  "units": {}
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/v3.8.1/config.schema.json",
+  "build_base": false,
+  "build_target": false,
+  "units": []
+}

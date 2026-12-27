@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    name: Tooling and repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test tooling and check tracked files
+        run: |
+          python -m unittest discover -s tests -v
+          python -m tools.check_repository
+      - name: Check generated game progress
+        run: python -m tools progress --check
+
+  # No verification unit is configured yet, so this job needs no compiler.
+  # Install the pinned GCC 4.4.3 toolchain here when the first unit is added.
+  report:
+    name: Progress report
+    needs: tooling
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify configured units and write the report
+        run: python -m tools ci
+      - name: Validate the ByteMatch report with objdiff
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/encounter/objdiff/releases/download/v3.8.1/objdiff-cli-linux-x86_64 \
+            -o "$RUNNER_TEMP/objdiff-cli"
+          echo "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f  $RUNNER_TEMP/objdiff-cli" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/objdiff-cli"
+          "$RUNNER_TEMP/objdiff-cli" report changes \
+            build/android-arm/report.json build/android-arm/report.json \
+            -o "$RUNNER_TEMP/bytematch-report-validation.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-arm_report
+          path: build/android-arm/report.json
+          if-no-files-found: error

@@ -1,0 +1,143 @@
+"""Generate local section, symbol and source-path inventories."""
+
+import csv
+from collections import Counter, defaultdict
+
+from .attribution import attribute_symbols, rodata_paths, source_name
+from .project import CONFIG, address, relocations, symbol_table, write_json
+
+
+def write_tsv(path, columns, rows):
+    with path.open("w", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+        writer.writerow(columns)
+        writer.writerows(rows)
+
+
+def union_size(spans):
+    end = 0
+    total = 0
+    for start, stop in sorted(spans):
+        total += max(0, stop - max(start, end))
+        end = max(end, stop)
+    return total
+
+
+def game_inventory(elf, attribution):
+    groups = defaultdict(list)
+    for index, symbol in enumerate(symbol_table(elf)):
+        if not (symbol.is_func or symbol.is_object) or not symbol.st_size:
+            continue
+        if not 0 < symbol.st_shndx < len(elf.sections):
+            continue
+        section = elf.sections[symbol.st_shndx]
+        kind = "code" if symbol.is_func else "data"
+        if kind == "code" and not section.is_exec:
+            continue
+        if kind == "data" and section.name not in CONFIG["stored_data_sections"]:
+            continue
+        start = address(symbol)
+        if not section.sh_addr <= start < start + symbol.st_size <= section.sh_addr + section.sh_size:
+            raise ValueError(f"{symbol.name}: extent outside section")
+        groups[(kind, symbol.st_shndx, start, symbol.st_size)].append(attribution[index])
+    spans = {"code": [], "data": []}
+    game_functions = 0
+    all_data = []
+    excluded = Counter()
+    for (kind, section, start, size), labels in groups.items():
+        if kind == "data":
+            all_data.append((start, start + size))
+        if all(label.area not in ("libraries", "unassigned") for label in labels):
+            spans[kind].append((start, start + size))
+            game_functions += kind == "code"
+        else:
+            excluded[kind] += 1
+    return {
+        "total_code": union_size(spans["code"]),
+        "total_data": union_size(spans["data"]),
+        "total_functions": game_functions,
+        "excluded_function_extents": excluded["code"],
+        "excluded_data_extents": excluded["data"],
+        "unattributed_stored_data_bytes": (
+            sum(elf.section(name).sh_size for name in CONFIG["stored_data_sections"])
+            - union_size(all_data)
+        ),
+        "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded",
+    }
+
+
+def inventory(elf, out):
+    out.mkdir(parents=True, exist_ok=True)
+    table = symbol_table(elf)
+    attribution = attribute_symbols(elf)
+    files = [(hex(location), source_name(path), path) for location, path in rodata_paths(elf)]
+    symbols = []
+    functions = defaultdict(list)
+    for index, symbol in enumerate(table):
+        section = elf.sections[symbol.st_shndx] if 0 < symbol.st_shndx < len(elf.sections) else None
+        if section is None:
+            continue
+        start = address(symbol)
+        isa = ("thumb" if symbol.is_thumb else "arm") if symbol.is_func else ""
+        in_bounds = section.sh_addr <= start and start + symbol.st_size <= section.sh_addr + section.sh_size
+        if symbol.is_func and symbol.st_size and section.is_exec and in_bounds:
+            extent = (start, symbol.st_size, isa, section.index)
+            functions[extent].append(index)
+        assigned = attribution.get(index)
+        symbols.append((index, symbol.name, section.name, hex(symbol.st_value), symbol.st_size,
+                        symbol.st_type, symbol.st_bind, isa,
+                        assigned.area if assigned else "",
+                        assigned.component if assigned else "",
+                        assigned.source_file if assigned else "",
+                        assigned.evidence if assigned else ""))
+    write_tsv(out / "files.tsv", ("address", "name", "path"), files)
+    write_tsv(out / "symbols.tsv", ("index", "name", "section", "value", "size", "type",
+                                    "binding", "isa", "area", "component",
+                                    "source_file", "attribution_evidence"), symbols)
+    function_rows = []
+    for (start, size, isa, section_index), members in sorted(functions.items()):
+        labels = {attribution[index].area for index in members}
+        components = {attribution[index].component for index in members}
+        area = next(iter(labels)) if len(labels) == 1 else "unassigned"
+        component = next(iter(components)) if len(components) == 1 else ""
+        function_rows.append((hex(start), size, isa, section_index,
+                              ",".join(str(index) for index in members),
+                              area, component))
+    write_tsv(out / "functions.tsv", ("address", "size", "isa", "section_index",
+                                     "symbol_indices", "area", "component"), function_rows)
+    write_tsv(out / "relocations.tsv",
+              ("section", "location", "arm_type", "symbol_table", "symbol_index",
+               "explicit_addend"),
+              ((r.section, hex(r.location), r.type_id, r.symbol_table, r.symbol_index, r.addend)
+               for r in relocations(elf)))
+    sections = [{"name": s.name, "address": hex(s.sh_addr), "offset": hex(s.sh_offset),
+                 "size": s.sh_size, "file_backed": not s.is_nobits}
+                for s in elf.sections if s.is_alloc]
+    data = {name: elf.section(name).sh_size for name in CONFIG["stored_data_sections"]}
+    comments = elf.section(".comment")
+    blob = elf.data[comments.sh_offset:comments.sh_offset + comments.sh_size]
+    compilers = Counter(part.decode("ascii", "replace") for part in blob.split(b"\0") if part)
+    summary = {
+        "game": game_inventory(elf, attribution),
+        "compiler_comments": dict(sorted(compilers.items())),
+        "needed_libraries": elf.needed_libraries(),
+        "symbol_entries": len(table),
+        "embedded_source_paths": len(files),
+        "function_extents": dict(sorted(Counter(isa for _, _, isa, _ in functions).items())),
+        "total_code": elf.section(".text").sh_size,
+        "total_data": sum(data.values()),
+        "stored_data": data,
+        "sections": sections,
+    }
+    write_json(out / "inventory.json", summary)
+    return summary
+
+
+def split_sections(elf, out):
+    out.mkdir(parents=True, exist_ok=True)
+    for section in elf.sections:
+        if section.is_alloc and not section.is_nobits and section.sh_size:
+            start = section.sh_offset
+            (out / f"{section.index:02d}{section.name}.bin").write_bytes(
+                elf.data[start:start + section.sh_size]
+            )

@@ -1,0 +1,18 @@
+/* _ZN13ScriptCommandIN4Data10CineFadeInEE8readDataEP11IStreamBase
+ * ScriptCommand<Data::CineFadeIn>::readData(IStreamBase*)
+ * Annotated retail objdump listing for analysis.
+ * Symbol index: 8606
+ * Address: 0x006173d4  Size: 0x8
+ * Instruction mode: ARM
+ * Gameplay area: scripting
+ * Component: unassigned
+ * Attribution evidence: symbol scope:ScriptCommand
+ * Source file candidate: unassigned
+ * Section: .text
+ * Alias symbol indices: 8606
+ * Status: analysis listing
+ */
+
+006173d4 <_ZN13ScriptCommandIN4Data10CineFadeInEE8readDataEP11IStreamBase>:
+  6173d4:	e2800008 	add	r0, r0, #8	; 0x8
+  6173d8:	eaff6cb1 	b	5f26a4 <_ZN4Data10CineFadeIn4readEP11IStreamBase>

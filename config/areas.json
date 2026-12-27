@@ -1,0 +1,1848 @@
+{
+  "reference": "OpenGangstar/gangstar-mv-decomp@1694fc2f (rules present in this library), extended for Rio",
+  "areas": {
+    "ai": [
+      "AIController",
+      "Behavior",
+      "BehaviorManager",
+      "BehaviorState",
+      "DP_Bike",
+      "DP_Default",
+      "DP_Driving",
+      "DP_Jetpacking",
+      "DP_Melee",
+      "DP_Targeting",
+      "NPC",
+      "NPCRoundRobinManager",
+      "Predicate",
+      "RoundRobinTweaks",
+      "StateBase",
+      "StateMachine"
+    ],
+    "app": [
+      "Android",
+      "AndroidGetDeviceFW",
+      "AndroidGetDeviceModel",
+      "AndroidGetGLiveUsername",
+      "AndroidGetGLiveUserpassword",
+      "AndroidGetLocaleCountry",
+      "AndroidGetPhoneManufacturer",
+      "AndroidIsPowerAConnected",
+      "AndroidReleaseThreadEnv",
+      "Application",
+      "ChoosePerfProfile",
+      "CloseGame",
+      "Devices_Detect",
+      "GSBlockingReviewPopup",
+      "GSDisclaimer",
+      "GSFailure",
+      "GSGameloftLogo",
+      "GSMain",
+      "GSMinisave",
+      "GSMoviePlayer",
+      "GSSpaceCheckAtStartup",
+      "GSTestSwf",
+      "GetDevice",
+      "GetDeviceUDID",
+      "GetPreferredLanguages",
+      "ISleepable",
+      "IUpdatable",
+      "IsAndroid",
+      "IsIos",
+      "LoadPerfProfiles",
+      "LoadRescaleForIPhone5Data",
+      "MediaPlayerAndroid",
+      "NewApp",
+      "PerfTweak",
+      "RescaleForIPhone5",
+      "RetrieveDeviceInfo",
+      "SetAndroidOrientation",
+      "androidGetVersion",
+      "chooseProfileForSpecialDevice",
+      "customProfileForSpecialDevices",
+      "detectSpecialDevices",
+      "isAndroidFirstLaunched",
+      "isAndroidOrientationAvailable",
+      "setAndroidAutoOrentationOff",
+      "setAndroidAutoOrentationOn",
+      "setPromptOrientation",
+      "setisinGLLive",
+      "showStatusBar"
+    ],
+    "audio": [
+      "AdpcmDecoder",
+      "AdpcmState",
+      "CarSounds",
+      "CharacterSFXManager",
+      "PlayPolicy_Loop",
+      "PlayPolicy_Onetime",
+      "Radio",
+      "RadioStationController",
+      "SoundManager",
+      "TurboSoundSettings",
+      "soundEndCallback"
+    ],
+    "characters": [
+      "AnimObject",
+      "AnimatableType",
+      "AnimationManager",
+      "AnimatorTree",
+      "AnimatorTreeNode",
+      "AnimatorTreeNodeBlender",
+      "AnimatorTreeNodeSet",
+      "AnimatorTreeNodeSnapShot",
+      "AnimatorTreeNodeTrackBlender",
+      "Character",
+      "CharacterAnimator",
+      "DrivingSkill",
+      "FindBipNode",
+      "GetModularSkinMesh",
+      "HealthSkill",
+      "MoveBip01Position",
+      "NpcUnsetupSceneNode",
+      "PhysicAttributes",
+      "Player",
+      "PlayerCustoms",
+      "RenderObject",
+      "SceneAnimationSet",
+      "ShootingSkill",
+      "Skill",
+      "Skills",
+      "StrengthSkill",
+      "Transformation",
+      "TurnCharacterIntoZombie",
+      "TypedAnimatorTreeNode"
+    ],
+    "combat": [
+      "AutoLockSegment",
+      "BulletAnimCallback",
+      "BulletTraceManager",
+      "Explosion",
+      "ExplosionAnimCallback",
+      "Projectile",
+      "Weapon",
+      "WeaponAnimCallback",
+      "WeaponFlameAnimCallback",
+      "WeaponInfos",
+      "WeaponManager"
+    ],
+    "core": [
+      "AddTweaker",
+      "Camera",
+      "CameraDebugs",
+      "CameraManager",
+      "CinematicCamera",
+      "ComputeCRC",
+      "CreateTweakers",
+      "CustomAlloc",
+      "CustomFree",
+      "CustomRealloc",
+      "DebugCamera",
+      "DebugConsole",
+      "DebugDisplayLeaks",
+      "DebugProfile",
+      "DeleteTweakers",
+      "Endian",
+      "EraseArray",
+      "FPSCamera",
+      "FSelect",
+      "FillArray",
+      "FlyingCamera",
+      "FollowCamera",
+      "FromHexa",
+      "GetMemMgr",
+      "GetMemStat",
+      "GetSystemAllocatedMemory",
+      "GetTimeDT",
+      "GetTokens",
+      "GlfAlloc",
+      "GlfFree",
+      "GlitchAlloc",
+      "GlitchFree",
+      "GlitchRealloc",
+      "GlobalTweaks",
+      "Hash",
+      "InitMemory",
+      "JetpackingCamera",
+      "Lock",
+      "MemBlockScope",
+      "MemMgr",
+      "MyGlitchAlloc",
+      "MyMath",
+      "MyProfilerScope",
+      "Node",
+      "OptimTweaks",
+      "Pool",
+      "PrintMemStats",
+      "ReplaceAll",
+      "ReplaceChar",
+      "SafeDeleteArray",
+      "SceneCamera",
+      "ScopedCStr",
+      "StrToLower",
+      "Structs",
+      "SwfAlloc",
+      "SwfFree",
+      "TimedScope",
+      "ToString",
+      "UpdateMemValues",
+      "VehicleCamera",
+      "VoxAlloc",
+      "VoxFree",
+      "_GetTime",
+      "find_range",
+      "removeAccent",
+      "strRev",
+      "strchrs"
+    ],
+    "hud": [
+      "AbsorbtionBar",
+      "ArmorBar",
+      "CCameraHud",
+      "CDrivingHud",
+      "CFlyingHud",
+      "CHudManager",
+      "CJetpackingHud",
+      "CSniperHud",
+      "CWalkingHud",
+      "CarBar",
+      "ConsumableSelector",
+      "DrawGPSCallback",
+      "GPS",
+      "GPSManager",
+      "Gauge",
+      "HUDDebugs",
+      "HealthBar",
+      "HitWarning",
+      "HudElement",
+      "HudScreen",
+      "IHud",
+      "Map",
+      "MiniMap",
+      "SlideSelector",
+      "SprintButton",
+      "SpyGauge",
+      "TargetMarker",
+      "ThrowBar",
+      "WantedMeter",
+      "WeaponSelector",
+      "displayNumberWithHUDSprite"
+    ],
+    "input": [
+      "AccelerometerBase",
+      "AccelerometerGlf",
+      "AnalogStick",
+      "CControlManager",
+      "DrivingControlHandler",
+      "EvAcceleration",
+      "EvKeyboard",
+      "EvLeftRightStickMove",
+      "EvLeftRightStickReleased",
+      "EvMouseButton",
+      "EvMouseWheel",
+      "EvStickMove",
+      "EvStickReleased",
+      "EvUpDownStickMove",
+      "EvUpDownStickReleased",
+      "EvVirtualButton",
+      "EvWheelReleased",
+      "EvWheelTurn",
+      "FlyingControlHandler",
+      "GyroscopeBase",
+      "GyroscopeBaseGlf",
+      "IControlHandler",
+      "JetpackControlHandler",
+      "OnFootControlHandler",
+      "SniperControlHandler",
+      "TouchScreenBase",
+      "TouchScreenGlf",
+      "activateAccelerometer",
+      "isActionKeyCode",
+      "onKeyDown_POWER_A",
+      "onKeyUp_POWER_A",
+      "transfer_POWER_A_toGLF"
+    ],
+    "meta": [
+      "AchievementManager",
+      "BloodlustConsumable",
+      "CarRentalItem",
+      "ConsumableItem",
+      "CustomItem",
+      "DefenseConsumable",
+      "FactionsManager",
+      "InGameAppStore",
+      "Item",
+      "MedkitConsumable",
+      "Race",
+      "ShopItem",
+      "ShopItemManager",
+      "ShopManager",
+      "VoodooScrollConsumable",
+      "WeaponItem",
+      "uploadTrophy"
+    ],
+    "missions": [
+      "AmbulanceSideMission",
+      "Checkpoint",
+      "DeliverySideMission",
+      "IMissionCondition",
+      "IterationConditionName",
+      "Mission",
+      "MissionConditionBeQuick",
+      "MissionConditionDriveWell",
+      "MissionConditionPhotographQuickly",
+      "MissionConditionProtectCar",
+      "MissionConditionProtectNPC",
+      "MissionConditionSetUsUpTheBomb",
+      "MissionConditionSneakFrom",
+      "MissionConditionStayBetween",
+      "MissionConditionStayWithin",
+      "RandomEncounterManager",
+      "RandomEncounterMarker",
+      "RandomEncountersTweaks",
+      "SideMission",
+      "SideMissionManager",
+      "StoryManager",
+      "TaxiSideMission",
+      "WantedLevelManager"
+    ],
+    "persistence": [
+      "AddZipFileArchives",
+      "BufferStream",
+      "CCustomPakReader",
+      "DataSharing",
+      "DataStream",
+      "DeletePreferences",
+      "FileManager",
+      "FileStream",
+      "FileSystemBase",
+      "FileSystemGlf",
+      "GameDataFilesMgr",
+      "IFileStream",
+      "IFileStreamGlf",
+      "IStreamBase",
+      "MemoryMappedFile",
+      "MemoryMappedFileRead",
+      "MyIoStream",
+      "Persistence",
+      "Preferences",
+      "ReadBufferStream",
+      "ReadFileStream",
+      "ResStream",
+      "SaveGame",
+      "Stream",
+      "StreamReader",
+      "StringManager",
+      "Tracking",
+      "TrackingLog",
+      "TrackingLogEntry",
+      "WriteFileStream",
+      "closeWrapper",
+      "crcReflect",
+      "getAndroidObbFileName",
+      "getAndroidObbPatchFileName",
+      "openWrapper",
+      "readWrapper",
+      "seekWrapper",
+      "tellWrapper"
+    ],
+    "rendering": [
+      "ASprite",
+      "ASpriteData",
+      "BatchUserData",
+      "CCustomCuller",
+      "CCustomFileSystem",
+      "CCustomIrrFactor",
+      "CCustomLowResFactory",
+      "CCustomResFactory",
+      "CCustomSceneManager",
+      "CGameBillboardFactory",
+      "CGameFactory",
+      "CHijackWithFadeFactoy",
+      "CLightFactory",
+      "CLightFactoryVBO",
+      "CLowResCitySceneManager",
+      "CStreamTexture",
+      "CStreamTextureManager",
+      "CheckTexVram",
+      "CheckVram",
+      "ClearMapTexMat",
+      "ComputeFadeParameters",
+      "CubeMapTweaks",
+      "CubeMapValues",
+      "CustomBillboardSceneNode",
+      "CustomSceneNodeAnimatorBlender",
+      "CustomSceneNodeAnimatorSet",
+      "CustomSceneNodeAnimatorTrackBlender",
+      "CustomSkyBoxSceneNode",
+      "CustomTexturePolicy",
+      "CustomTexturePolicySelector",
+      "ExtraDataHandlingPolicy",
+      "ExtraDataHandlingThing",
+      "GS3DStuff",
+      "GetFactoryFromName",
+      "GetHiResFarPlaneDistance",
+      "GetLowResFarPlane",
+      "GetLowResFarPlaneDistance",
+      "GetRendererName",
+      "GetTextureManager",
+      "GetVideoDriver",
+      "GroupExtraDataHandlingPolicy",
+      "IDrawable",
+      "IsNeonVisible",
+      "LightValues",
+      "LightZoneInfo",
+      "LightsManager",
+      "LodExtraDataHandlingPolicy",
+      "MaterialMesh",
+      "MyBillboard",
+      "OnBatchEventCallback",
+      "OverrideVertexColor",
+      "PVRTCDecompress",
+      "PostEffects",
+      "PreloadTextures",
+      "SCustomSegmentCompileCallback",
+      "SkyBoxColors",
+      "SpecValues",
+      "SunMoonBillboardSetup",
+      "SunMoonSetup",
+      "SunOcclusionManager",
+      "SunOcclusionVolume",
+      "UpdateFarPlaneDistance",
+      "WaterTweaks",
+      "createVertexStreams",
+      "getFrameModuleRect",
+      "lerpColor",
+      "makeMaterialSolid",
+      "onDropAnimationFinished",
+      "particlesFXCallback",
+      "particlesFXCallbackSpecial",
+      "setParamIfPresent",
+      "util_number_is_power_2"
+    ],
+    "scripting": [
+      "Cinematic",
+      "EventManager",
+      "IEvent",
+      "IEventReceiver",
+      "IScriptCommand",
+      "Script",
+      "ScriptCommand",
+      "ScriptCommands",
+      "ScriptManager",
+      "ScriptTweaks"
+    ],
+    "ui": [
+      "AnimatedButton",
+      "Background",
+      "CarRentalShop",
+      "CarRentalShopLayout",
+      "Cash",
+      "CashShopLayout",
+      "CharacterTab",
+      "CinematicLayout",
+      "CommonShop",
+      "CustomShop",
+      "CustomShopLayout",
+      "DeathScreenLayout",
+      "DrawCopyPlayer",
+      "DrawCopyPlayerWeaponShop",
+      "DrawPlayer",
+      "GSBlockingTutorial",
+      "GSBustedMenu",
+      "GSCarRentalMenu",
+      "GSCashShopMenu",
+      "GSCustomShopMenu",
+      "GSFailSkipMenu",
+      "GSInGameMenu",
+      "GSMainMenu",
+      "GSMissionIntro",
+      "GSRespectShopMenu",
+      "GSSideMissionMenu",
+      "GSWeaponShopMenu",
+      "InGameMenuLayout",
+      "InGameTextLayout",
+      "MainMenuLayout",
+      "MenuFlash",
+      "MenuMgr",
+      "MenuTweak",
+      "MissionIntroLayout",
+      "MyHostInterface",
+      "RespectShopLayout",
+      "Shop",
+      "SlideControl",
+      "SpecialFlashLayout",
+      "SwipeButton",
+      "ToggleButton",
+      "UnderlayLayout",
+      "VehicleTab",
+      "VirtualButton",
+      "WeaponShop",
+      "WeaponShopLayout",
+      "chapterIntroEndCallback"
+    ],
+    "vehicles": [
+      "Airplane",
+      "Boat",
+      "CCarMorphingMesh",
+      "Car",
+      "CargoCar",
+      "EngineCar",
+      "ExplosiveCar",
+      "Helicopter",
+      "Jetpack",
+      "Moto",
+      "PassengerCar",
+      "TrainCar",
+      "TrainManager",
+      "Vehicle",
+      "VehicleExplosionAnimCallback",
+      "Wheel",
+      "checkVehicleForQuickFix"
+    ],
+    "world": [
+      "AABBQueryCallback",
+      "AcquireDestructible",
+      "AllInOneDefinition",
+      "AllInOneInfo",
+      "Cell",
+      "CollisionBodyDef",
+      "CollisionHelpers",
+      "CollisionMesh",
+      "ContactFilter",
+      "ContactListener",
+      "CoverObject",
+      "DayTime",
+      "DeinitAllInOnes",
+      "DelayedSpawnTask",
+      "DestructibleInfo",
+      "DestructionListener",
+      "EnvZone",
+      "EnvZoneMgr",
+      "EnvZoneTweak",
+      "GameObject",
+      "GameObjectList",
+      "GameObjectManager",
+      "GasTank",
+      "GetRotationFromTri",
+      "GhettoBlaster",
+      "ILevelObject",
+      "InitAllInOnes",
+      "Interaction",
+      "Intersect",
+      "IsPointInsideTriangle",
+      "Jesus",
+      "JumpParentMarker",
+      "LevelObject",
+      "LevelObjectUnsetupSceneNode",
+      "MeshCollision",
+      "MetatypeInfo",
+      "ParentMarker",
+      "Parrot",
+      "ParseSceneNodeList",
+      "Path",
+      "PhysicInfo",
+      "PhysicMesh",
+      "PhysicMgr",
+      "PhysicTweaks",
+      "Prop",
+      "RayCastCallback",
+      "ReleaseDestructible",
+      "SSegmentExt",
+      "SceneNodeManager",
+      "SegmentHandle",
+      "SetupDestructibles",
+      "SpawnDebugs",
+      "SpawnMetatype",
+      "SpawnMgr",
+      "SpawnPoint",
+      "SpawnPointInfo",
+      "SpawnZone",
+      "SpawnZoneTweaker",
+      "Teleport",
+      "TombDoor",
+      "Trail",
+      "TrailMgr",
+      "TriangleUID",
+      "UpdateDestructibles",
+      "VendingMachine",
+      "World",
+      "WorldDescriptor",
+      "WorldPart",
+      "WorldTweak",
+      "closeDoorCallback",
+      "dropAllInOne",
+      "grabAllInOne",
+      "intersectRayTriangle",
+      "openDoorCallback",
+      "planeBoxOverlap",
+      "triBoxOverlap"
+    ]
+  },
+  "library_scopes": {
+    "ABundle": "in-app-purchase",
+    "GlwtAlloc": "glwebtools",
+    "GlwtFree": "glwebtools",
+    "GlwtRealloc": "glwebtools",
+    "InAppBilling": "in-app-purchase",
+    "Json": "jsoncpp",
+    "MyUrlConnectionObserver": "in-app-purchase",
+    "_JNIEnv": "android-ndk",
+    "__cxxabiv1": "libstdc++",
+    "__gnu_cxx": "libstdc++",
+    "boost": "boost",
+    "dct_iv_slow": "stb-vorbis",
+    "gameswf": "gameswf",
+    "glf": "glf",
+    "glitch": "glitch",
+    "glot": "glot",
+    "glwt": "glwebtools",
+    "huff_init_lut": "musepack",
+    "iap": "in-app-purchase",
+    "inverse_mdct_slow": "stb-vorbis",
+    "jzero_far": "libjpeg",
+    "point_compare": "stb-vorbis",
+    "slim": "slimxml",
+    "std": "libstdc++",
+    "vox": "vox"
+  },
+  "library_prefixes": {
+    "png_": "libpng",
+    "jpeg_": "libjpeg",
+    "FT_": "freetype",
+    "__aeabi_": "compiler-runtime",
+    "__gnu_": "compiler-runtime",
+    "b2": "box2d",
+    "af_": "freetype",
+    "ps_hints_": "freetype",
+    "streaminfo_": "musepack",
+    "VoxFree_": "vox",
+    "VoxAlloc_": "vox",
+    "irr_": "glitch",
+    "glitch_": "glitch",
+    "TiXml": "tinyxml",
+    "stb_vorbis": "stb-vorbis",
+    "__gl_": "glu-tessellator",
+    "glu": "glu-tessellator",
+    "mpc_": "musepack",
+    "Box2DExtern": "box2d",
+    "VoxExtern": "vox",
+    "VoxSet": "vox",
+    "InAppBilling_": "in-app-purchase",
+    "ABundle_": "in-app-purchase",
+    "IAB_": "in-app-purchase",
+    "Curl_": "libcurl",
+    "curl_": "libcurl",
+    "curlx_": "libcurl"
+  },
+  "symbol_patterns": [
+    {
+      "pattern": "^Java_com_gameloft_android_ANMP_GloftG4HM_iab_",
+      "area": "libraries",
+      "evidence": "JNI entry point of the billing package",
+      "component": "in-app-purchase",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^Java_com_gameloft_android_ANMP_GloftG4HM_installer_",
+      "area": "libraries",
+      "evidence": "JNI entry point of the installer package",
+      "component": "installer",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^Java_com_gameloft_android_ANMP_GloftG4HM_DataSharing_",
+      "area": "persistence",
+      "evidence": "JNI entry point of the DataSharing class",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^Java_com_gameloft_android_ANMP_GloftG4HM_GL2JNILib_",
+      "area": "app",
+      "evidence": "JNI entry point of the game library class",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^JNI_OnLoad$|^JNU_|^AndroidOS_",
+      "area": "app",
+      "evidence": "Android platform glue",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^DataSharing_",
+      "area": "persistence",
+      "evidence": "C interface of the DataSharing class",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^_Z\\d+\\w+?RKN7gameswf12FunctionCallE$",
+      "area": "ui",
+      "evidence": "free function taking gameswf::FunctionCall",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^_Z(?:n|d)[wal].*N6glitch6memory",
+      "area": "libraries",
+      "evidence": "allocation operator with a glitch memory hint",
+      "component": "glitch",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^_Z(?:n|d)[wal].*N7gameswf7MemHint",
+      "area": "libraries",
+      "evidence": "allocation operator with a gameswf memory hint",
+      "component": "gameswf",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^_Z(?:ls|rs)\\w+R\\d+(?:Write|Read)Stream",
+      "area": "persistence",
+      "evidence": "typed WriteStream or ReadStream operator",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^_Zpl.*11TiXmlString",
+      "area": "libraries",
+      "evidence": "TiXmlString operator",
+      "component": "tinyxml",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?:___?Unwind|_Unwind|_call_via_|_interwork_|__gcc|__aeabi|__gnu)",
+      "area": "libraries",
+      "evidence": "compiler support API",
+      "component": "compiler-runtime",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^__cxa_|^__gxx_",
+      "area": "libraries",
+      "evidence": "C++ ABI support API",
+      "component": "libstdc++",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^__(?!gl)[a-z0-9_]+$|^restore_core_regs$",
+      "area": "libraries",
+      "evidence": "compiler support routine",
+      "component": "compiler-runtime",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?!_Z)(?:jpeg|jinit|jcopy|jdiv|jround|jzero)_",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "libjpeg",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?!_Z)(?:png|pnglib)_",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "libpng",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?!_Z)(?:adler32|crc32$|crc32_|compress|uncompress|deflate|inflate|zlib|zError|get_crc_table|gz|_tr_|zcalloc|zcfree)",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "zlib",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^crc32mpc$|^huff_",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "musepack",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?!_Z)(?:_?(?:ft|FT|FTC|ftc|TT|tt|af|ps|psh|t1|cff|sfnt|autofit|winfnt|pcf|bdf|pfr|cid|t42)_|.*_(?:driver|module|renderer)_class$)",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "freetype",
+      "target": "symbol"
+    },
+    {
+      "pattern": "^(?!_Z)(?:private_|do_|_shadow_|get_rfc|i2|a2|s2|v2|c2|b2i_|d2i_|o2i_|n_ssl|int_|custom_ext|tree_|X509|X9_62|x509|EVP|evp|SSL|ssl|TLS|tls|DTLS|dtls|ASN1|asn1|BN_|bn_|ENGINE|engine|PEM|pem|OCSP|BIO|bio|EC|ec|CMS|cms|CRYPTO|PKCS|ERR_|err_|RSA|rsa|UI_|DES_|des_|OBJ|CONF|_CONF|DSO|DSA|dsa|DH|dh|SRP|srp|AES|aes|vpaes|bsaes|RAND|rand_|Camellia|sk_|NCONF|GENERAL|BUF_|HMAC|CMAC|SHA\\d|sha\\d|SHA_|RC\\d|MD\\d|md\\d|MDC2|SEED|BF_|CAST|idea_|COMP_|OPENSSL|OpenSSL|NETSCAPE|TXT_|WHIRL|whirlpool|RIPEMD|ripemd|lh_|SXNET|SMIME|pqueue|pitem|policy|level_|POLICY|PROXY|FIPS|fips|OTHERNAME|DIST_POINT|CRL_DIST|ISSUING|USERNOTICE|NOTICEREF|PKEY|AUTHORITY|ACCESS_DESC|NAME_CONSTR|BASIC_CONS|EDIPARTY|DIRECTORYSTRING|DISPLAYTEXT|EXTENDED|CERTIFICATEPOL|PBE|PBKDF2|UTF8_|SSLeay|ssleay|_ossl|check_defer|name_cmp|hex_to|string_to|fcrypt|_des_|KRB5|ZLONG|LONG_|CBIGNUM|BIGNUM|_openssl)",
+      "area": "libraries",
+      "evidence": "named C API family",
+      "component": "openssl",
+      "target": "symbol"
+    }
+  ],
+  "data_types": {
+    "ActorActivateScriptedBehaviorScript": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorAimTarget": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorAllowCatchup": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorApproachIntersection": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorArrestTarget": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorAttack": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorBumpManeuver": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCanCombatMove": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCanFight": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCanGetOut": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCanUseCoversInCombat": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCanUseVehiclesInCombat": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCombat": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCopStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCorrectCrash": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorCutoffManeuver": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDie": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDown": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDrive": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDriveBad": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDriveRecklessly": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDriveTo": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorDriveWell": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorEquipMeleeWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorEquipWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorExitClimb": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorFaceTarget": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorFlee": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorFollow": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorFollowPath": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorFollowTarget": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorGetIn": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorGetInCover": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorGetOut": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorGuard": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorInteractWithVehicle": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorLeaveCover": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorLowerWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMeleeAttack": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMeleeHit": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMeleeKick": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMeleeReset": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMove": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorMoveCovered": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorOvertakeManeuver": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorPitManeuver": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorRaiseWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorRelinquishToken": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorReload": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorReloadWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorRequestToken": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorRun": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorRunTo": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSail": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSearchForWanted": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetAnim": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetAnim2": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetBusted": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetDetectionRadius": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetFaction": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetGuard": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetHijackable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetInTurret": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetMinimumRange": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetMood": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetMoveAnimation": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetPath": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetPathDestination": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetScriptedBehavior": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetThrowable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSetWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorShoot": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorShutdown": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSneakFrom": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSpyTarget": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStartClimb": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStartDriving": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStartHurdle": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStayWithin": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorSteerTowardDeepWater": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStopDriving": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStopForObject": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStopShooting": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorStunned": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorTakeCover": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorTurnToward": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorUnequipWeapon": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorUpdateHurdle": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWaitAndSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWaitCurrentAnimAndSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWaitGetIn": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWaitGetOut": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWaitStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWalk": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ActorWalkTo": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "Behavior": {
+      "area": "ai",
+      "evidence": "reviewed record responsibility"
+    },
+    "BehaviorChild": {
+      "area": "ai",
+      "evidence": "reviewed record responsibility"
+    },
+    "BehaviorDebug": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "BehaviorMonitorAnimationForExit": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "BehaviorUpdateTriggers": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "Ber": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CamDefault": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CamSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CamToggleSniperScope": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineEnd": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineExplosion": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineFadeIn": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineFadeOut": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CinePlay": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineStart": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "CineStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ControlsSetLock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "Dialog": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "FactionStatus": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "GameSave": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "GhettoBlasterLockTune": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "GhettoBlasterUnlockTune": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "HudHighlight": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "IBehavior": {
+      "area": "ai",
+      "evidence": "reviewed record responsibility"
+    },
+    "IngameTextSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "IngameTextSetVar": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ItemPlace": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ItemRemoveAll": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionChapterEndAchievement": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionObjective": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionReward": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionStart": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "MissionStoreID": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectAlias": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectApplyDamage": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectAssign": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectCatchUp": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectDisable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectDisableCollisions": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectEnable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectEnableCollisions": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectFindClosestByName": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectFindClosestCheckpoint": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectFindRandom": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectGiveHealth": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectHighlight": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectMoveTo": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectPlayParticleFX": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectPlayProjectileExplosionSound": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectPlaySFX": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectPlaySFXWithWeaponCondition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectPlayVFX": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectRelease": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectReleaseWhenDead": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectRemoveAlias": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetBehavior": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetImmobilized": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetIndestructible": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetInteraction": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetNearestWaterEdgeDestination": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetPath": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetProperty": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetRandomDestination": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetTargetable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSetVisible": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectSpawnFromList": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectToEscape": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectToProtect": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ObjectUse": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerBuy": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerEquip": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerGiveCash": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerLock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerRecordFakePosition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerRestorePosition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerSetInInputs": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerSetLevel": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerSetName": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerSetUnlimitedAmmo": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerStorePosition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerSwitch": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerUnbuy": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerUnequip": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerUnlock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PlayerWaitForTargetInSniperSight": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "Prop": {
+      "area": "world",
+      "evidence": "reviewed record responsibility"
+    },
+    "PropAttach": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PropShoot": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PropStopShoot": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "PropThrow": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "RaceAddRival": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "RaceStart": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "RaceWaitEnded": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "RandomEncounter": {
+      "area": "missions",
+      "evidence": "reviewed record responsibility"
+    },
+    "ScriptAssign": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptCommandPure": {
+      "area": "scripting",
+      "evidence": "reviewed record responsibility"
+    },
+    "ScriptLock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptPlay": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptPlayRandom": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptRewindStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptUnlock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "ScriptUnlockIfVar": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryDropWanted": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryEnableWantedForActors": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryFail": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryLockWantedLevel": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryRaiseWanted": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryRemAllFail": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StorySetWanted": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StorySetWantedLevelRange": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryTimer": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWait": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitBeaten": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitCheckpoint": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitCheckpointVehicle": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitCondition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitDetected": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitEscape": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitKilled": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitLevel": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitObjectRelease": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitPhoto": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitScript": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitStolen": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "StoryWaitWantedLevel": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemActivateHud": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemActivateSpawn": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemActivateStreaming": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemCloseMenu": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemCloseShop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemDebug": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemOpenMenu": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemOpenShop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemPlayMusic": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemPlaySfx": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemPreventSpawnInFrontOfVehicle": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemPushMenu": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemRandom": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemRepeatRandom": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemSetLightZone": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemSkipCurrentMission": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemSpawnEnable": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemStopMusic": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemStopSfx": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemSwitchLocation": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "SystemWaitForStreaming": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TimeSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TimeSleep": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TimeStop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TimeWait": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TrainDisableAll": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TrainEnableAll": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TrainPath": {
+      "area": "world",
+      "evidence": "reviewed record responsibility"
+    },
+    "TrainSetPosition": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TrainSetSpeed": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TutorialHide": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TutorialPop": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "TutorialShow": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VarInc": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VarSet": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VarWait": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleBounce": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleChasePlayer": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleDestroy": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleEnableRadio": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleLockDoors": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleSetLock": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleSetSpeed": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "VehicleUnlockDoors": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    },
+    "WaitForPlayerLanding": {
+      "area": "scripting",
+      "evidence": "ScriptCommand template argument"
+    }
+  }
+}

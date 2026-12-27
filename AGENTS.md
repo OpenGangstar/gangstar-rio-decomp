@@ -1,0 +1,54 @@
+# Repository workflow
+
+This repository researches the pinned Android libgl2jni.so of Gangstar Rio
+through individually selected functions and reproducible verification tools.
+Follow the user's current task and stop condition. Project documentation
+does not override the user's instructions.
+
+## Before changing work
+
+Read README.md, CONTRIBUTING.md, docs/BUILDING.md, docs/ANALYSIS.md,
+docs/ATTRIBUTION.md and DECOMPILATION-AGENT.md. Inspect Git status and
+preserve unrelated changes.
+
+Use Python 3.11 or newer. The retail compiler is GCC 4.4.3; compiler settings
+must be established per unit. West Coast Hustle and Miami Vindication code
+provides references, with Rio addresses, layouts and behavior verified
+separately.
+
+## Evidence and scope
+
+Count only compiler-produced game bytes verified against the pinned image.
+Keep engine, framework, runtime and third-party components outside game
+progress. Calibration probes and assembly fallbacks earn zero game credit.
+Document inferred types, partial layouts and unverified metadata.
+
+Commit asm/functions.tsv with its indexed listings. Keep retail binaries,
+assets, objects and downloaded tools local.
+
+The files under config/*.tsv are generated. Regenerate them with
+python -m tools catalogue using the supported retail binary. Update statuses
+and the README progress block with python -m tools progress. Neither file
+deletion nor instruction similarity establishes a match.
+
+## Coordination
+
+When agents are used, allocate distinct functions through DECOMP_TASKS.md.
+Each active target has one owner. Coordinate shared headers and tool changes
+centrally.
+
+## Gates and Git
+
+Use topic branches and conventional commit subjects. Open a pull request
+against main, include exact comparison output, and require passing checks
+before a merge authorized by the user.
+
+Before committing, run:
+
+```sh
+python -m unittest discover -s tests -v
+python -m tools.check_repository
+python -m tools progress --check
+```
+
+When source or verification settings change, also run the retail build.
