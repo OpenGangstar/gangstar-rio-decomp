@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
-// Not matching: @SIZE@ against 7716, with the same stack frame. The calls and tests agree with retail.
+// Not matching: 7720 bytes against 7716, with the same stack frame. The calls and tests agree with retail.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two

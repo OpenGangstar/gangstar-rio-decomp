@@ -1,8 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished. _init is 4 bytes short: up to the test of state 0x40000000 it agrees with retail. There retail continues
-// with the case BEHIND and this version with the case RIGHT, which moves the other cases.
-// update is 40 bytes too long: retail expands the clamping of the boost time at another place and shares stack slots of
-// vectors that this source keeps apart.
+// Superseded: both functions match in src/game/core/JetpackingCameraInit.cpp and JetpackingCameraUpdate.cpp.
 //
 // The camera behind a player with a jetpack. It repeats most of FollowCamera.
 //
@@ -99,7 +96,8 @@ public:
     }
     T getLength() const;
     vector3d &normalize();
-    void rotateXYBy(double degrees, const vector3d &center);
+    // The name does not show the return type; retail schedules the call as one that returns a value.
+    vector3d &rotateXYBy(double degrees, const vector3d &center);
     void rotateYZBy(double degrees, const vector3d &center);
 
     T X, Y, Z;
@@ -434,7 +432,7 @@ public:
 
     float getRelativeUpVelocity() const;
 
-    unsigned char unknown_28[2152];
+    unsigned char unknown_54[2108];
     float angle; // Radians.
 };
 
@@ -579,6 +577,12 @@ static inline Vector3 add(const Vector3 &left, const Vector3 &right)
     return result;
 }
 
+static inline Vector3 flattened(Vector3 direction)
+{
+    direction.Z = 0.0f;
+    return direction.normalize();
+}
+
 static inline float horizontalDistance()
 {
     return static_cast<float>(sqrt(static_cast<double>(g_cameraDistance) * g_cameraDistance
@@ -699,14 +703,12 @@ void JetpackingCamera::update(float elapsed)
         const float up = jetpack->getRelativeUpVelocity();
         float lookAtOffset;
         if (up > 0.0f)
-            lookAtOffset = static_cast<float>((3.0 * pow(up, 2.0) - 2.0 * pow(up, 3.0)) * g_lookAtUpOffset);
+            lookAtOffset = static_cast<float>((-2.0 * pow(up, 3.0) + 3.0 * pow(up, 2.0)) * g_lookAtUpOffset);
         else
             lookAtOffset = static_cast<float>((2.0 * pow(-up, 3.0) - 3.0 * pow(-up, 2.0)) * g_lookAtDownOffset);
         const float speed = jetpack->getSpeed() / jetpack->getMaxSpeed();
         const float horizontalOffset = speed * g_lookAtHorizontalOffset;
-        Vector3 toCamera = subtract(getPosition(), getLookAt());
-        toCamera.Z = 0.0f;
-        const Vector3 back = toCamera.normalize();
+        const Vector3 back = flattened(subtract(getPosition(), getLookAt()));
         Vector3 front = jetpack->GetFront();
         if (front.Z < 0.0f) {
             front.X = -front.X;
@@ -721,13 +723,13 @@ void JetpackingCamera::update(float elapsed)
                 if (boostTime > 1000.0f)
                     boostTime = 1000;
             }
-        } else if (!(facing > 0.7f && speed >= 0.6f)) {
+        } else if (facing <= 0.7f || speed < 0.6f) {
             boostTime = static_cast<int>(boostTime + elapsed * -1000.0f);
             if (boostTime < 0)
                 boostTime = 0;
         }
         g_cameraDistance += boostTime / 1000.0f * g_fullBoostOffset;
-        const Vector3 view = subtract(getPosition(), getLookAt()).normalize();
+        const Vector3 &view = subtract(getPosition(), getLookAt()).normalize();
         const Vector3 vertical(0.0f, 0.0f, 1.0f);
         const float shift = (1.0f - (view.X * vertical.X + view.Y * vertical.Y + view.Z * vertical.Z)) * horizontalOffset;
         const float angle = jetpack->angle;
@@ -771,10 +773,11 @@ void JetpackingCamera::update(float elapsed)
         if (*getPhysicAttr()->unknown_94 == -1)
             _init(target, BEHIND);
         Vector3 direction;
+        const Vector3 center = getLookAt();
         if (target->isPlayable() && target->locked && target->lockTarget) {
-            direction = getLookAt() - target->lockTarget->GetPosition();
+            direction = center - target->lockTarget->GetPosition();
         } else {
-            direction = getPosition() - getLookAt();
+            direction = getPosition() - center;
         }
         direction.Z = 0.0f;
         direction.normalize();

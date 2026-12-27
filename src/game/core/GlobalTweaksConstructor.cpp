@@ -1,11 +1,12 @@
-// FLAGS: -O2 -fno-early-inlining -fno-tree-pre -fno-strict-aliasing -fsigned-char
+// FLAGS: -O2 -fno-early-inlining -fno-strict-aliasing -fsigned-char
 //
 // The constructor of GlobalTweaks. It is kept apart from GlobalTweaks.cpp because it needs the
-// string streams and creates the FactionsManager in line.
+// string streams and creates the FactionsManager in line. With -O3 GCC unrolls the loop over the
+// factions, which retail does not. -fno-early-inlining is fitted: only the matching bytes support
+// it, and without it three temporaries of the colour mapping change places on the stack.
 //
-// 0x3a013c: 3776 bytes, retail 3768. Retail reads the address of g_LightMapFactor before the
-// call of RegisterVariableName, GCC after it, and other registers follow from that. The flags are
-// part of the search: with plain -O3 GCC unrolls the loop, which retail does not.
+// A mapping keeps the address of its variable as an integer. The conversion before the call of
+// RegisterVariableName makes GCC read the address there, as retail does.
 typedef unsigned int size_t;
 
 extern "C" {
@@ -79,6 +80,7 @@ public:
 protected:
     unsigned char unknown_00[20];
     int state;
+    unsigned char unknown_18[112];
 };
 
 inline ios_base::iostate operator|(ios_base::iostate left, ios_base::iostate right)
@@ -116,19 +118,22 @@ private:
     int unknown_00[10];
 };
 
+class istream : virtual public ios {
+    int count; // characters read by the last unformatted input
+};
+
+class iostream : public istream, public ostream {
+};
+
 // Offsets follow the retail call sites; the stream has no names in retail.
-class stringstream {
+class stringstream : public iostream {
 public:
     stringstream();
     ~stringstream();
-    ostream &output() { return *reinterpret_cast<ostream *>(output_stream); }
     string str() const { return buffer.str(); }
 
 private:
-    int unknown_00[2];
-    int output_stream[1];
     stringbuf buffer;
-    unsigned char unknown_34[136];
 };
 
 }
@@ -166,10 +171,10 @@ public:
     struct Mapping {
         enum Type { COLOR = 9 }; // name inferred
 
-        Mapping(glitch::video::SColorf *value) : type(COLOR), value(value) {}
+        Mapping(unsigned long value) : type(COLOR), value(value) {}
 
         Type type;
-        void *value;
+        unsigned long value; // the address of the variable
         std::string range; // both names inferred
         std::string unit;
     };
@@ -192,8 +197,9 @@ protected:
 
     void registerColor(const char *name, glitch::video::SColorf &value) // name inferred
     {
+        const unsigned long address = reinterpret_cast<unsigned long>(&value);
         RegisterVariableName(name);
-        mappings[name] = Mapping(&value);
+        mappings[name] = Mapping(address);
     }
     void popGroup() { currentGroup = currentGroup->parent; } // name inferred
 
@@ -367,8 +373,8 @@ GlobalTweaks::GlobalTweaks(glitch::IDevice *device) : CTweakable(device), factio
         std::stringstream rangeA;
         std::stringstream rangeB;
         for (int i = 0; i < FACTION_COUNT; ++i) {
-            rangeA.output() << i << "=" << FactionsManager::getInstance()->getFactionName(i) << ";";
-            rangeB.output() << i << "=" << FactionsManager::getInstance()->getFactionName(i) << ";";
+            rangeA << i << "=" << FactionsManager::getInstance()->getFactionName(i) << ";";
+            rangeB << i << "=" << FactionsManager::getInstance()->getFactionName(i) << ";";
         }
         registerVariable("Faction A", factionA);
         setRangeDesc("Faction A", rangeA.str().c_str(), "");

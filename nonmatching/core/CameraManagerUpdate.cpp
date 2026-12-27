@@ -91,6 +91,19 @@ static const float GROUND_DISTANCE = 50.0f;
 // retail, but then the lookAt transition block or the getHeight block moves out of place. Taking the
 // arguments of Min by value fixes the operand order of the innermost Min and Max and reverses the
 // outer ones. The order of the corner stores and an inline setter for them change nothing else.
+//
+// Also tried: seven forms of Min and six of Max, the comparisons nested the other way round, and 24
+// orders of the corner stores.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
+// where literal words count as different:
+//   +0x0 to +0x1f4: different
+//   +0x1f4 to +0x3e8: exact
+//   +0x3e8 to +0x5dc: different
+//   +0x5dc to +0x7d0: exact
+//   +0x7d0 to +0xbb8: different
+//   +0xbb8 to +0xdac: exact
+//   +0xdac to +0xfa0: different
+//   +0xfa0 to +0xfc4: exact
 void CameraManager::update(float elapsed)
 {
     if (gDisableCameraUpdate)

@@ -7,7 +7,8 @@
 // cold there. Here that path has an estimated frequency of 18 of 10000 and the growth itself 35; without the parameter
 // GCC takes a block for cold below 10, so retail had the first below 10 and the second not.
 // Tried without a better result: other forms of allocate, insertGrown, _M_check_len and findFileName, a flat _M_insert_aux, the
-// vector of src/game/core/LibraryContainers.h, explicit instances of each helper, and -O2.
+// vector of src/game/core/LibraryContainers.h, explicit instances of each helper, -O2, and
+// comparisons through references for the length, the allocation and the free place.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

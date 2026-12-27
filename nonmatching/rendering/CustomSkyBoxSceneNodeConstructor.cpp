@@ -12,8 +12,12 @@
 //                                                                  sp+48, and one cmp has its operands reversed
 //   map lookup and insertion, copying the heights                  exact
 //   assertion blocks at the end                                    exact
-// GCC sorts the spill slots by the summed frequencies of their users, and both groups have the sum 44 here. One
-// frequency must be slightly different in retail.
+// What GCC decided (-fdump-rtl-ira-details): it sorts the spill slots by the summed frequencies of their users and then by
+// register number. The group of the stream pointer (41, plus 3 for one string of the cloud loop) and that of the strings
+// (13 + 13 + 18) both have 44, and the pointer has the lower number. Retail needs 43 or less for the first group. The
+// blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
+// place: with less than 22% for g_drawSkyBoxTexture (29% here) its part falls to 2.
+// The reversed cmp at +0x1854 comes from the SSA numbers in the push_back of the star loop.
 // Sections of C1: everything has retail's instructions and registers, except
 //   map lookup                      retail merges two calls of _M_insert_(0, ...) that stay separate here
 //   assertion blocks at the end     other order; their frequencies are nearly equal
@@ -29,7 +33,8 @@
 // - vector2d<float> copies its elements through an array.
 // - The cloud loop has push_back in both branches; every form with one push_back exchanges r8 and sl.
 // Tried for the rest: 28 forms of the vertex and height loops, eight forms of the guard's destructor, nine other guards,
-// and the other functions of the class added one at a time.
+// and the other functions of the class added one at a time. Also 14 more forms of the guard (integer or bool member,
+// reset, own unmap function, references) and 13 of the cloud loop and of the declarations after it.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

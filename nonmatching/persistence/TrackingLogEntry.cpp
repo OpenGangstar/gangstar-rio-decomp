@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished: setStringParam has 568 bytes against 576 in retail; retail keeps a second copy of the pointer to the string
-// header in another register, otherwise the code agrees. load has 2160 bytes against 2040; with out-of-line copies of
-// _M_clone and _M_dispose instead of _M_replace_safe it has 1996, and the difference is which calls of _M_copy are
-// inlined. The other functions match in src/game/persistence/TrackingLogEntry.cpp.
+// Unfinished: setStringParam has 568 bytes against 576 in retail. The two missing instructions are copies: retail keeps
+// the pointer to the string header in two registers from the length check to _M_set_length_and_sharable. The rest of the
+// code agrees. load has 1976 bytes against 2040; the same copies are missing there at seven places, and retail expands
+// _M_copy once more. The attribute "used" stands for the library's own copies of the string functions.
+// The other functions match in src/game/persistence/TrackingLogEntry.cpp.
 //
 // One statistic of the tracking log: an event number, up to seven numbers and a text. The event names come from debug().
 // Members named unknown have no known meaning.
@@ -167,7 +168,7 @@ private:
             return _M_refdata();
         }
 
-        static _Rep *_S_create(size_type capacity, size_type oldCapacity, const Allocator &)
+        __attribute__((used)) static _Rep *_S_create(size_type capacity, size_type oldCapacity, const Allocator &)
         {
             if (capacity > _S_max_size)
                 throwLengthError("basic_string::_S_create");
@@ -190,8 +191,8 @@ private:
             return rep;
         }
 
-        C *_M_clone(const Allocator &allocator, size_type extra = 0);
-        void _M_dispose(const Allocator &);
+        __attribute__((used)) C *_M_clone(const Allocator &allocator, size_type extra = 0);
+        __attribute__((used)) void _M_dispose(const Allocator &);
         void _M_destroy(const Allocator &) { CustomFree(this, 0); }
     };
 
@@ -203,7 +204,7 @@ private:
     }
     bool _M_disjunct(const C *text) const { return text < pointer || pointer + size() < text; }
 
-    static void _M_copy(C *target, const C *source, size_type count)
+    __attribute__((used)) static void _M_copy(C *target, const C *source, size_type count)
     {
         if (count == 1)
             Traits::assign(*target, *source);
@@ -239,7 +240,7 @@ private:
         _M_rep()->_M_set_leaked();
     }
 
-    basic_string &_M_replace_safe(size_type position, size_type removed, const C *text, size_type added)
+    __attribute__((used)) basic_string &_M_replace_safe(size_type position, size_type removed, const C *text, size_type added)
     {
         _M_mutate(position, removed, added);
         if (added)
@@ -290,8 +291,6 @@ inline void basic_string<C, Traits, Allocator>::_Rep::_M_dispose(const Allocator
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
-template void GameString::_M_copy(char *, const char *, unsigned int);
-template GameString &GameString::_M_replace_safe(unsigned int, unsigned int, const char *, unsigned int);
 
 class FileStream {
 public:

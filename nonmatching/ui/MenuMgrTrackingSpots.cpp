@@ -1,6 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// AssociateTrackingSpotAndScript: 796 bytes, retail 784. The calls and the logic agree. Retail tests the end of the
-// spot list in one place more, and keeps the spot and the results in other registers and stack slots.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// AssociateTrackingSpotAndScript: 784 bytes as in retail. All blocks agree; the block that takes the next spot stands
+// after the call for a null text (retail has it before both error calls), and r8 and sl are exchanged for the constant
+// 261 and the object that was found. Proved: list iterators, the comparison of allocators in _S_construct, the copy
+// function for one character, and the object in a variable of its own.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -25,6 +27,12 @@ public:
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
+
+template <class T>
+inline bool operator==(const GameAllocator<T> &, const GameAllocator<T> &)
+{
+    return true;
+}
 
 namespace __gnu_cxx {
 
@@ -120,7 +128,7 @@ template <class C, class Traits, class Allocator> class basic_string {
 
 public:
     basic_string(const C *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + strlen(text) : text - 1, allocator))
+        : data(_S_construct(text, text + (text ? __builtin_strlen(text) : size_t(-1)), allocator))
     {
     }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
@@ -130,18 +138,24 @@ public:
 private:
     _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
 
+    static void copy(C *to, const C *from, size_t count)
+    {
+        if (count == 1) {
+            *to = *from;
+            return;
+        }
+        memcpy(to, from, count);
+    }
+
     static C *_S_construct(const C *first, const C *last, const Allocator &allocator)
     {
-        if (first == last)
+        if (first == last && allocator == Allocator())
             return _Rep::_S_empty_rep().characters();
         if (__builtin_expect(first == 0 && first != last, 0))
             throwLengthError("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, 0, allocator);
-        if (length == 1)
-            *rep->characters() = *first;
-        else
-            memcpy(rep->characters(), first, length);
+        copy(rep->characters(), first, length);
         rep->setLength(length);
         return rep->characters();
     }
@@ -274,8 +288,26 @@ struct TrackingSpotNode : ListNodeBase {
     TrackingSpot spot;
 };
 
+template <class T>
+struct ListIterator {
+    explicit ListIterator(ListNodeBase *node) : node(node) {}
+    T &operator*() const { return static_cast<TrackingSpotNode *>(node)->spot; }
+    T *operator->() const { return &static_cast<TrackingSpotNode *>(node)->spot; }
+    ListIterator &operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator==(const ListIterator &other) const { return node == other.node; }
+    bool operator!=(const ListIterator &other) const { return node != other.node; }
+
+    ListNodeBase *node;
+};
+
 class MenuMgr {
 public:
+    ListIterator<TrackingSpot> begin() { return ListIterator<TrackingSpot>(trackingSpots.next); }
+    ListIterator<TrackingSpot> end() { return ListIterator<TrackingSpot>(&trackingSpots); }
     bool AssociateTrackingSpotAndScript();
 
 private:
@@ -290,9 +322,10 @@ bool MenuMgr::AssociateTrackingSpotAndScript()
     ScriptList scripts;
     bool changed = false;
     manager->getAvailableMissionScripts(scripts, false);
-    for (ListNodeBase *node = trackingSpots.next; node != &trackingSpots; node = node->next) {
-        TrackingSpot &spot = static_cast<TrackingSpotNode *>(node)->spot;
-        if (spot.type == SPOT_MISSION || spot.type == SPOT_SIDE_MISSION || spot.type == SPOT_SECONDARY_MISSION) {
+    for (ListIterator<TrackingSpot> spot = begin(); spot != end(); ++spot) {
+        if (spot->type != SPOT_MISSION && spot->type != SPOT_SIDE_MISSION && spot->type != SPOT_SECONDARY_MISSION)
+            continue;
+        {
             for (ScriptList::iterator script = scripts.begin(); script != scripts.end(); ++script) {
                 int index = 0;
                 ScriptCommand *command;
@@ -300,16 +333,17 @@ bool MenuMgr::AssociateTrackingSpotAndScript()
                     command = (*script)->peekCommand(index++);
                     if (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT) {
                         const char *name = static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName();
-                        if (ScriptManager::findObject(name) == spot.object) {
-                            spot.script = *script;
+                        LevelObject *const object = ScriptManager::findObject(name);
+                        if (object == spot->object) {
+                            spot->script = *script;
                             const MissionInfo *mission =
                                 StoryManager::getInstance()->missions->mission((*script)->getMissionID());
                             if (mission->category == 0)
-                                spot.type = SPOT_MISSION;
+                                spot->type = SPOT_MISSION;
                             if (mission->category == 1)
-                                spot.type = SPOT_SIDE_MISSION;
+                                spot->type = SPOT_SIDE_MISSION;
                             if (mission->category == 2)
-                                spot.type = SPOT_SECONDARY_MISSION;
+                                spot->type = SPOT_SECONDARY_MISSION;
                             changed = true;
                         }
                     }

@@ -14,8 +14,9 @@
 // Same calls, but different code:
 //   _retrievePath    1,184 against 1,156: retail reuses the end pointer of the first copy loop of _M_insert_aux()
 //   _createGeometry  9,820 against 9,944: another push_back() of the left turn is the one that stays a call
-//   _attachToPath    same size: retail moves the constant 1.0 out of the loop, and erase() is not moved out of line
-//   _updatePath      9 of 125 words: the squares of the X and Y distances are added in the opposite order
+//   _attachToPath    12 of 382 words: in insert() the scratch registers of the two element counts are r0, r1, ip in
+//                    retail and r1, r0 here. Tried: 50 forms of the count, the comparison, distance() and the layers.
+// _updatePath() matches in src/game/hud/GPSUpdatePath.cpp with another form of operator!=.
 // The constructor, the destructor and clean() match in their own files (atomic helpers, -fno-early-inlining).
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
@@ -1517,12 +1518,12 @@ void GPS::_attachToPath(const Vector3 &position)
         _computeNewPath(destination);
         return;
     }
-    Vector3 target = path[0];
     const int count = path.size();
+    Vector3 target = path[0];
     float best = 3.40282347e+38f;
     float travelled = 0.0f;
     int index = -1;
-    for (int i = 0; i < int(path.size() - 1); ++i) {
+    for (int i = 0; i < count - 1; ++i) {
         const glitch::core::line3d<float> segment(path[i], path[i + 1]);
         Vector3 point;
         point = segment.getClosestPoint(position);

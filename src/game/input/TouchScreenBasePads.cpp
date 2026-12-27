@@ -1,8 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-#include "../../src/game/input/TouchScreenBase.h"
+#include "TouchScreenBase.h"
 
-// Not matching: about 31 of 308 words differ. Retail keeps the slot pointer in fp and the guard
-// offset in r9, and stores the limited slot count once instead of twice.
+// The two touch pads of the Xperia Play arrive with their own type. The right one drives the menu, the walking stick
+// and the vehicles; the left one turns the camera. Both functions test the type of each pad again inside the first
+// condition: with a plain else, the blocks come out in another order.
+
 void TouchScreenBase::touchBegan(const glf::Point<short> &point, long id, int type)
 {
     _trace("Finger pression detected");
@@ -39,18 +41,18 @@ void TouchScreenBase::touchBegan(const glf::Point<short> &point, long id, int ty
                 }
                 glf::Console::Println("HUYHUY:TouchScreenBase::touchBegan->TOUCHPAD_XPERIA_L->getVehicle()=true %d", m_KeyboardTurnXpe);
             }
-        } else {
-i_firstPoint_X = point.x;
-i_firstPoint_Y = point.y;
-xpe_firstTouch = TouchVector(i_firstPoint_X, i_firstPoint_Y);
+        } else if (type == TOUCH_LEFT_PAD) {
+            i_firstPoint_X = point.x;
+            i_firstPoint_Y = point.y;
+            xpe_firstTouch.x = i_firstPoint_X;
+            xpe_firstTouch.y = i_firstPoint_Y;
         }
         return;
     }
 
     if (slotCount < id) {
-        slotCount = id + 1;
-        if (slotCount > TOUCH_COUNT - 1)
-            slotCount = TOUCH_COUNT - 1;
+        const int count = id + 1;
+        slotCount = count >= TOUCH_COUNT ? TOUCH_COUNT - 1 : count;
     }
     TouchPoint &slot = points[id];
     if (!slot.active) {
@@ -67,8 +69,6 @@ xpe_firstTouch = TouchVector(i_firstPoint_X, i_firstPoint_Y);
     slot.lastTouchTime = currentTime;
 }
 
-// Not matching: 2200 bytes, retail 2228. Retail multiplies the sign by the radius at run time in the
-// horizontal case, and writes the two touch vectors with one stm each.
 void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int type)
 {
     _trace("Finger movement detected");
@@ -105,14 +105,12 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 // The pad acts as the walking stick.
                 float radius = 101.0f;
                 leftTouchId = id;
-                int dx = point.x - 180;
                 int dy = point.y - 180;
-                const bool right = dx > 0;
-                const bool up = dy > 0;
+                int dx = point.x - 180;
                 if (dy == 0 && dx != 0) {
                     const int length = dx < 0 ? -dx : dx;
                     if (length > radius) {
-                        const float sign = right ? 1.0f : -1.0f;
+                        const float sign = dx > 0 ? 1.0f : -1.0f;
                         m_intensity = 1.0f;
                         dx = static_cast<int>(sign * radius);
                     } else {
@@ -124,7 +122,7 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 } else if (dx == 0 && dy != 0) {
                     const int length = dy < 0 ? -dy : dy;
                     if (length > radius) {
-                        const float sign = up ? 1.0f : -1.0f;
+                        const float sign = dy > 0 ? 1.0f : -1.0f;
                         m_intensity = 1.0f;
                         dy = static_cast<int>(sign * radius);
                     } else {
@@ -136,14 +134,15 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 } else {
                     const float offsetX = dx;
                     const float offsetY = dy;
+                    // Two statements, y first; retail squares in this order.
                     double squares = static_cast<double>(offsetY) * offsetY;
                     squares += static_cast<double>(offsetX) * offsetX;
                     const float length = sqrt(squares);
                     if (length > radius) {
                         const float scale = radius / length;
                         m_intensity = 1.0f;
-                        dx = static_cast<int>(offsetX * scale);
                         dy = static_cast<int>(offsetY * scale);
+                        dx = static_cast<int>(offsetX * scale);
                     } else {
                         m_intensity = length / radius;
                     }
@@ -151,8 +150,7 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 }
                 EventManager::getInstance()->raise(EvStickMove(m_angle, m_intensity));
             }
-        } else {
-            // The pad turns the camera.
+        } else if (type == TOUCH_LEFT_PAD) {
             if (!Application::GetInstance()->getPowerAConnected()) {
                 const float x = point.x - i_firstPoint_X;
                 const float y = point.y - i_firstPoint_Y;
@@ -168,6 +166,11 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 CameraManager::getInstance()->camera->rotate(turnX, turnY);
                 i_firstPoint_X = point.x;
                 i_firstPoint_Y = point.y;
+                xpe_vecTouch = TouchVector((xpe_firstTouch.x - point.x) * 4, (xpe_firstTouch.y - point.y) * 4);
+                const int touchX = point.x;
+                const int touchY = point.y;
+                xpe_firstTouch.x = touchX;
+                xpe_firstTouch.y = touchY;
             } else {
                 const float x = point.x;
                 const float y = point.y;
@@ -175,11 +178,12 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
                 i_firstPoint_Y = 0;
                 CHudManager::getInstance()->unknown_bc->unknown_6a = true;
                 CameraManager::getInstance()->camera->rotate(static_cast<int>(x * 20.0f), static_cast<int>(y * 20.0f));
+                xpe_vecTouch = TouchVector((xpe_firstTouch.x - point.x) * 4, (xpe_firstTouch.y - point.y) * 4);
+                const int touchX = point.x;
+                const int touchY = point.y;
+                xpe_firstTouch.x = touchX;
+                xpe_firstTouch.y = touchY;
             }
-            xpe_vecTouch.x = (xpe_firstTouch.x - point.x) * 4;
-            xpe_vecTouch.y = (xpe_firstTouch.y - point.y) * 4;
-            xpe_firstTouch.x = point.x;
-            xpe_firstTouch.y = point.y;
         }
         return;
     }
@@ -193,41 +197,10 @@ void TouchScreenBase::touchMoved(const glf::Point<short> &point, long id, int ty
     ++slot.numPoints;
     const int dx = slot.first.x - slot.current.x;
     const int dy = slot.first.y - slot.current.y;
-    if (dx * dx + dy * dy >= 144 && slot.swipeDirection == 0)
-        slot.swipeDirection = slot.first.x < slot.current.x ? 2 : 1;
-}
-
-// Not matching: 95 of 426 words differ. In the block of an active touch, retail stores the updated
-// point before it computes the displacement.
-void TouchScreenBase::update(double time)
-{
-    currentTime = time;
-    if (XPERIAisSTU && Player::s_player) {
-        if (Player::s_player->getVehicle()) {
-            if (m_AccelerationTurnXpe != 0)
-                Player::s_player->getVehicle()->turn = m_AccelerationTurnXpe * 0.5f;
-            if (m_AccelerationLeanXpe != 0)
-                Player::s_player->getVehicle()->lean = m_AccelerationLeanXpe * 0.5f;
-            if (m_KeyboardTurnXpe != 0)
-                Player::s_player->getVehicle()->keyboardTurn = m_KeyboardTurnXpe;
-        }
-    }
-
-    for (int i = 0; i < TOUCH_COUNT; ++i) {
-        TouchPoint &slot = points[i];
-        if (!slot.hasPoints && slot.lastTouchTime + 0.5 < currentTime) {
-            if (slot.active) {
-                slot.active = false;
-                slot.externalId = -1;
-                if (slotCount == i)
-                    slotCount = i - 1;
-            }
-        } else if (slot.active) {
-            const glf::Point<short> last(slot.updated);
-            slot.updated = slot.current;
-            slotCount = i + 1;
-            slot.displacement.x = slot.current.x - last.x;
-            slot.displacement.y = slot.current.y - last.y;
-        }
+    if (dx * dx + dy * dy >= 144 && slot.swipeDirection == 0) {
+        if (slot.first.x < slot.current.x)
+            slot.swipeDirection = 2;
+        else
+            slot.swipeDirection = 1;
     }
 }

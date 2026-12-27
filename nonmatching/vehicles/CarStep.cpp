@@ -1,9 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 3,840 bytes like retail. The differences are:
-// - retail places the read of the tuned mass at the end of the function, here it is in line; a branch
-//   hint on isCurrentPlayer() gives nearly retail's order, but puts that block after the assertions;
-// - retail tests passengerCount again when no lean is needed, here GCC skips that known test;
-// - one sum of the second body axis (up vector times suspension) has its loads in another order.
+// NONMATCHING: 3,840 bytes like retail, 102 words differ. Sections: 0x000-0x57 exact, 0x058-0x61f exact
+// except branch offsets, 0x620-0x634 another load order, 0x638-0xd3f exact except one register at 0xccc,
+// 0xd40-0xeff the same blocks in another order. The differences are:
+// - the read of the tuned mass stands before the seven assertions in retail, after them here. Without the
+//   branch hint it is in line. "switch (isCurrentPlayer()) { case true: ... }" puts it where retail
+//   has it, but compares with one and converts the own mass twice;
+// - the second sum of the side vector loads y, z, x of the up vector in retail, z, y, x here.
 // Car::step, apart from Car.cpp because it uses the complete vehicle layout. Adapted from
 // src/game/vehicles/Moto.cpp and from gangstar-mv-decomp, src/game/vehicles/Car.cpp.
 #include "../../src/game/vehicles/CarPhysics.h"
@@ -16,10 +18,10 @@ void Car::step()
         return;
     const unsigned int ownMass = this->mass;
     float mass;
-    if (!(g_overrideCarSpecs && getDriver() && getDriver()->isCurrentPlayer()))
+    if (!(g_overrideCarSpecs && getDriver() && __builtin_expect(getDriver()->isCurrentPlayer(), 0)))
         mass = ownMass;
     else
-        mass = g_mass; // the mass of the player's car can be tuned
+        mass = g_mass;
     if (!shouldOverrideCharacterTurn() && !shouldOverrideCharacterLean()) {
         Character *driver = getDriver();
         if (driver && driver->unknown_884 && driver->hasState(0x100) && !driver->unknown_9c0)

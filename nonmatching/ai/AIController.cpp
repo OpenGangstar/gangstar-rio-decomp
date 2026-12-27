@@ -72,9 +72,10 @@ private:
     Decision* subStacks;            // +0x184, set to primary
 };
 
-// NONMATCHING: 1048 bytes, retail 1076; 27 lines differ. Retail counts the canExit() loop with the number of entries, not
-// with the index, and copies the first pass of the resolveChild(owner, 1) loop in front of it. Forms with the count and
-// with a copied first pass were tried; each of them adds a register to the function.
+// NONMATCHING: 1040 bytes, retail 1076; 39 lines differ. Retail copies the first pass of the resolveChild(owner, 1) loop
+// in front of it (nine instructions), and keeps the count of the canExit() loop and the level in one register. An empty
+// inline constructor behind that loop, as in Miami Vindication, or a do loop with the test of the child brings one of
+// the two, but not both. Miami's own source gives 1068 bytes here with 48 lines different.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.
@@ -92,13 +93,16 @@ void AIController::update(int)
             if (next == root) {
                 subStacks[subStackIndex] = stacks[subStackIndex];
                 const Behavior* last = 0;
-                int top = subStacks[subStackIndex].count - 1;
-                for (; top >= 0; --top) {
+                unsigned int top = subStacks[subStackIndex].count;
+                while (static_cast<int>(top) > 0) {
+                    --top;
                     last = subStacks[subStackIndex].states[top].behavior;
-                    if (!last->canExit(owner))
+                    if (!last->canExit(owner)) {
+                        ++top;
                         break;
+                    }
                 }
-                level = top + 1;
+                level = top;
                 if (level != 0) {
                     child = last->resolveChild(owner, 0);
                     next = child ? child->behavior : 0;
@@ -136,8 +140,9 @@ void AIController::update(int)
                 --level;
                 if (level <= 0)
                     break;
-                if (child)
-                    break;
+                if (!child)
+                    continue;
+                break;
             }
         }
         next = child ? child->behavior : 0;

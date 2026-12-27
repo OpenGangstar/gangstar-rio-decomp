@@ -1,10 +1,17 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NOT MATCHING GSInGameMenu::UpdateMap: 16 of 156 words differ, a block and two registers are placed differently.
-// NOT MATCHING GSInGameMenu::saveTouch: 3 of 52 words differ; retail keeps the center's x as an int until the store.
-// Tried for UpdateMap: four forms of the test of the touch count and of xpe_vecTouch.
-// Tried for saveTouch: 30 forms of the center (constructors, setters, named and referenced coordinates). Direct stores give
-// the shift that retail has for x, but then y gets it too.
-// The __builtin_expect only shows the block order of retail; its cause is unknown.
+// NOT MATCHING GSInGameMenu::UpdateMap: same size, 16 of 156 words differ: the block that calls _zoomMap and the
+// registers of the address of xpe_vecTouch and of its GOT offset (retail r3 and r2, here r2 and r3).
+// What GCC decided (-fdump-rtl-bbro-blocks, -fdump-rtl-ira-details, -fdump-tree-profile-details-blocks):
+// - Block order: here the test "size() == 2" stays in one trace with the code after it, because that edge has a
+//   frequency of 178, above the limit of 155 (5% of the entry). The _zoomMap block then waits for the last round, where
+//   it comes after the two blocks that are more frequent. In retail the trace must end at the test, which puts _zoomMap
+//   first. The edge must thus fall below 5%: less weight on the part after the early return, on mapActive or on both
+//   size tests.
+// - Registers: the offset is used in the block of translate(), the address in the test of Y. The more frequent one gets
+//   r3. In retail the test of Y must thus be more frequent than translate(), so X != 0 is predicted as unlikely.
+//   Both differences point to the same prediction: that of the test of xpe_vecTouch.
+// Tried in addition to about 100 earlier forms: each hint alone, switches for one or both size tests, empty() first,
+// size() < 2, an inline helper for the touches (also one expanded late), -fno-early-inlining, and four operators.
 // Adapted from gangstar-mv-decomp src/game/ui/GSInGameMenu.cpp.
 
 extern "C" {
@@ -685,50 +692,34 @@ void GSInGameMenu::UpdateMap()
         translate(xpe_vecTouch);
         xpe_vecTouch.X = 0;
         xpe_vecTouch.Y = 0;
-        return;
-    }
-    TouchScreenBase *screen = TouchScreenBase::s_touchScreenBase;
-    std::list<Touch *, GameAllocator<Touch *> > activeTouches = screen->getTouches();
-    PointList points;
-    if (activeTouches.empty()) {
-        unknown_58 = vector2di(0, 0);
     } else {
-        for (std::list<Touch *, GameAllocator<Touch *> >::const_iterator it = activeTouches.begin();
-             it != activeTouches.end(); ++it) {
-            screen->slot_44(*it);
-            points.push_back(screen->getPosition(*it));
+        TouchScreenBase *screen = TouchScreenBase::s_touchScreenBase;
+        std::list<Touch *, GameAllocator<Touch *> > activeTouches = screen->getTouches();
+        PointList points;
+        if (activeTouches.empty()) {
+            unknown_58 = vector2di(0, 0);
+        } else {
+            for (std::list<Touch *, GameAllocator<Touch *> >::const_iterator it = activeTouches.begin();
+                 it != activeTouches.end(); ++it) {
+                screen->slot_44(*it);
+                points.push_back(screen->getPosition(*it));
+            }
+        }
+        if (mapActive) {
+            if (saveNextTouch)
+                saveTouch(points);
+            else if (points.size() == 1)
+                _scrollMap(points);
+            else
+                switch (points.size()) {
+                case 2:
+                    _zoomMap(points);
+                }
+        }
+        if (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f) {
+            _scrollMap(points);
+            glf::App::GetInstance()->stickX = 0.0f;
+            glf::App::GetInstance()->stickY = 0.0f;
         }
     }
-    if (mapActive) {
-        if (saveNextTouch)
-            saveTouch(points);
-        else if (points.size() == 1)
-            _scrollMap(points);
-        else
-            switch (points.size()) {
-            case 2:
-                _zoomMap(points);
-            }
-    }
-    if (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f) {
-        _scrollMap(points);
-        glf::App::GetInstance()->stickX = 0.0f;
-        glf::App::GetInstance()->stickY = 0.0f;
-    }
-}
-
-void GSInGameMenu::saveTouch(const PointList &points)
-{
-    int index = 0;
-    for (PointList::const_iterator it = points.begin(); it != points.end(); ++it) {
-        const glf::Point<short> point = **it;
-        touches[index++] = point;
-    }
-    if (__builtin_expect(points.size() == 2, 0)) {
-        float height = static_cast<float>(touches[1].y - touches[0].y);
-        float width = static_cast<float>(touches[1].x - touches[0].x);
-        touchCenter = glf::Point<short>((touches[0].x + touches[1].x) / 2, (touches[0].y + touches[1].y) / 2);
-        touchDistance = static_cast<int>(width * width + height * height);
-    }
-    saveNextTouch = false;
 }

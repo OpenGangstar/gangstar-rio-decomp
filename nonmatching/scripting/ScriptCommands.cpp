@@ -6,7 +6,9 @@
 
 namespace ScriptCommands {
 
-// Differs: compiles to 1480 bytes, retail has 1460.
+// Differs: compiles to 1480 bytes, retail has 1460. Retail tests the two kinds before disable() one after the other,
+// as two nested if statements do; one condition with && becomes a range test here. Retail also keeps the level on the
+// stack and tests "reached" and "enter" separately before the tracking spot. No form tried gave the retail size.
 bool UpdateCheckpoint(Checkpoint *checkpoint, bool enter, int level, bool tracked)
 {
     if (Player::s_player->hasState(0x80000000ULL) || Player::s_player->hasState(0x100000000ULL)

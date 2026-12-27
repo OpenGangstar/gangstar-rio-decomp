@@ -110,6 +110,36 @@ public:
         Z = other.Z;
         return *this;
     }
+#ifdef RETAIL_VECTOR_OPERATORS
+    // The sum, difference and scaling follow the separate copies in retail
+    // (0x3f4798, 0x3f4870 and 0x3f483c). Retail expands them in some places only.
+    vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator+(const vector3d<T> &other) const
+    {
+        vector3d<T> result(*this);
+        result += other;
+        return result;
+    }
+    vector3d<T> operator-(const vector3d<T> &other) const
+    {
+        vector3d<T> result(*this);
+        result -= other;
+        return result;
+    }
+    vector3d<T> operator*(T scale) const
+    {
+        vector3d<T> result(*this);
+        result *= scale;
+        return result;
+    }
+    vector3d<T> &operator-=(const vector3d<T> &other)
+    {
+        X -= other.X;
+        Y -= other.Y;
+        Z -= other.Z;
+        return *this;
+    }
+#else
     vector3d<T> operator-() const;
 #ifdef VECTOR_SUM_OUT_OF_LINE
     vector3d<T> operator+(const vector3d<T> &other) const;
@@ -125,6 +155,7 @@ public:
     vector3d<T> operator*(T scale) const;
 #else
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+#endif
 #endif
     vector3d<T> &operator*=(T scale)
     {
@@ -174,8 +205,26 @@ public:
         Z += other.Z;
         return *this;
     }
+#ifdef RETAIL_VECTOR_OPERATORS
+    vector3d<T> &normalize()
+    {
+        T length = X * X + Y * Y + Z * Z;
+        if (length == 0.0f)
+            return *this;
+        length = 1.0f / __builtin_sqrtf(length);
+        X *= length;
+        Y *= length;
+        Z *= length;
+        return *this;
+    }
+    T getDistanceFromSQ(const vector3d<T> &other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
+#else
     vector3d<T> &normalize();
     T getDistanceFromSQ(const vector3d<T> &other) const;
+#endif
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     bool operator==(const vector3d<T> &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
 
@@ -214,7 +263,17 @@ public:
         Z = sine * axis.Z;
         W = cosf(half);
     }
-#ifdef VECTOR_SUM_OUT_OF_LINE
+#ifdef RETAIL_VECTOR_OPERATORS
+    vector3d<float> operator*(const vector3d<float> &vector) const
+    {
+        const vector3d<float> axis(X, Y, Z);
+        vector3d<float> uv = axis.crossProduct(vector);
+        vector3d<float> uuv = axis.crossProduct(uv);
+        uv *= 2.0f * W;
+        uuv *= 2.0f;
+        return vector + uv + uuv;
+    }
+#elif defined(VECTOR_SUM_OUT_OF_LINE)
     vector3d<float> operator*(const vector3d<float> &vector) const;
 #else
     vector3d<float> operator*(const vector3d<float> &vector) const

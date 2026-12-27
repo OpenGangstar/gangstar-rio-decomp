@@ -58,10 +58,10 @@ public:
     virtual void slot_084();
     virtual void slot_088();
     virtual void slot_08c();
-    virtual int getMaterialCount() const;
+    virtual unsigned int getMaterialCount() const;
 };
 
-static inline int getMaterialCount(const ISceneNode *node)
+static inline unsigned int getMaterialCount(const ISceneNode *node)
 {
     return reinterpret_cast<const MaterialNode *>(node)->getMaterialCount();
 }
@@ -93,12 +93,12 @@ static inline void assignMaterial(boost::intrusive_ptr<glitch::video::CMaterial>
     boost::intrusive_ptr<glitch::video::CMaterial>(source).swap(material);
 }
 
-// Not matching: 57 of 496 words. Two things remain. Retail places the block that lets a damaged boat smoke before the
-// one that stops the fire sound, and the comparison at the end of the material loop has its operands exchanged. Tried:
-// eleven forms of the two conditions, helpers for the sound, other loop counters, -fno-early-inlining.
+// Not matching: size equal, 4 of 496 words differ. The two failed-assertion blocks of the stopEffect calls (smoke
+// node and fire node) stand in the opposite order in retail, which changes the four branches to and from them.
 // The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with the fire and smoke
 // effects and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects and the
-// sound stop. Below 30% health the hull material switches once to the damaged texture.
+// sound stop. Retail tests the ratio again for the second part. Below 30% health the hull
+// material switches once to the damaged texture.
 void Boat::_handleDestruction(int elapsed)
 {
     if (effectsParent && isDead()) {
@@ -115,7 +115,7 @@ void Boat::_handleDestruction(int elapsed)
             if (this == Lock::getInstance()->target)
                 Lock::getInstance()->setTarget(0, true);
             if (!isActor()) {
-                const int count = getMaterialCount(unknown_0dc);
+                const int count = static_cast<int>(getMaterialCount(unknown_0dc));
                 for (int i = 0; i < count; ++i) {
                     boost::intrusive_ptr<glitch::video::CMaterial> material = unknown_0dc->getMaterial(i);
                     if (material.get()) {
@@ -137,10 +137,12 @@ void Boat::_handleDestruction(int elapsed)
         startEffect(getSmokeNode(false));
     } else if (effectsParent) {
         const float ratio = static_cast<float>(health) / static_cast<float>(maxHealth);
-        if (ratio < 0.3 && ratio > 0.0f) {
+        const bool damaged = ratio < 0.3 && ratio > 0.0f;
+        if (damaged) {
             getSmokeNode(true)->setVisible(true);
             startEffect(getSmokeNode(false));
-        } else {
+        }
+        if (!(ratio < 0.3 && ratio > 0.0f)) {
             stopEffect(getSmokeNode(true));
             stopEffect(getFireNode(true));
             if (skidPlaying) {

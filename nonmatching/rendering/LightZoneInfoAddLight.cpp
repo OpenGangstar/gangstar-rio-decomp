@@ -564,6 +564,9 @@ template<> void vector<GameString>::push_back(const GameString &value);
 // spill slots sp+8 and sp+12 are exchanged. Six forms tried.
 // With early inlining and large-unit-insns=350 the string comparisons are exact, but the insertion into the vector
 // gets other registers (776 bytes). Keeping _M_insert_aux() for the late inliner repairs that and loses the rest.
+// With LightZoneInfoLibrary.h, early inlining and __attribute__((used)) on push_back() and _M_insert_aux(), everything
+// matches except that retail calls _M_dispose() at the last release of newName (780 bytes). Retail expanded
+// _M_insert_aux() late although its budget no longer allowed _M_dispose(); no combination of limits gives both.
 void LightZoneInfo::addLight(std::string name)
 {
     GameString newName(name.c_str());

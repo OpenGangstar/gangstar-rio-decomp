@@ -1023,3 +1023,32 @@ void Car::spinWheels(float time)
         wheels[1].node->setRotation(spin);
     }
 }
+
+// Moves the physics body to the car and takes the wheel offsets from the wheel nodes.
+void Car::ResetBodyPosition()
+{
+    if (!isEnabled())
+        return;
+    vector3df rotation;
+    GetRotation().toEulerDegree(rotation);
+    body->SetTransformZ(GetPosition().Z / 100.0f, &sceneNode->getAbsoluteTransformation().getUp().X);
+    body->SetTransform(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f), rotation.Z * 0.017453292f);
+    resetPreviousPos();
+    VehicleWheel *const wheel = wheels;
+    if (wheel[0].node) {
+        VehicleWheel &frontLeft = wheel[0];
+        VehicleWheel &frontRight = wheel[1];
+        VehicleWheel &rearLeft = wheel[2];
+        VehicleWheel &rearRight = wheel[3];
+        const vector3df &front = frontLeft.node->getPosition();
+        frontLeft.offset = front;
+        frontLeft.offset.Z = 0.0f;
+        frontRight.offset = vector3df(-frontLeft.offset.X, frontLeft.offset.Y, 0.0f);
+        const vector3df &rear = wheels[2].node->getPosition();
+        rearLeft.offset = rear;
+        rearLeft.offset.Z = 0.0f;
+        rearRight.offset = vector3df(-rearLeft.offset.X, rearLeft.offset.Y, 0.0f);
+        bodyOffset = (frontLeft.offset + frontRight.offset + rearLeft.offset + rearRight.offset) * 0.25f;
+    }
+    resetDistance = 1000.0f;
+}

@@ -1,5 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=795
-// Unfinished: 2808 bytes as in retail, but 228 of 702 words differ. GCC expands other node constructors than retail does.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=790
+// Unfinished: 2808 bytes as in retail, but 167 of 702 words differ. The two parameters are fitted. Sections by offset:
+//   +0x000..+0x4a0 exact, apart from the stack slots of the temporary pointers (retail orders them from the innermost
+//                  node outwards)
+//   +0x4a0..+0x4f8 different: the second setWeight() of the track blender is called; retail expands it
+//   +0x4f8..+0x6f0 exact, apart from the stack slots
+//   +0x6f0..+0x718 different: the second setWeight() of the root is expanded; retail calls it
+//   +0x718..+0xaf8 exact
+// The one open question is why retail's inliner takes the root's calls of setWeight() last.
 //
 // AnimatorTree::createTree builds the whole tree of animator nodes; GCC expands the constructors of the upper nodes
 // here. The node classes are shared with AnimatorTreeNodeBlenderConstructor.cpp.
@@ -49,6 +56,22 @@ public:
     {
         if (px)
             intrusive_ptr_release(px);
+    }
+    template <typename U>
+    intrusive_ptr(const intrusive_ptr<U> &other) : px(other.get())
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    // Unlike operator=, this reaches the counter without intrusive_ptr_add_ref().
+    void reset(T *pointer)
+    {
+        if (pointer)
+            pointer->grab();
+        T *previous = px;
+        px = pointer;
+        if (previous)
+            intrusive_ptr_release(previous);
     }
     intrusive_ptr &operator=(T *pointer)
     {
@@ -249,6 +272,7 @@ class TypedAnimatorTreeNode : public AnimatorTreeNode {
 public:
     virtual ~TypedAnimatorTreeNode() {}
     virtual T *getAnimator() { return animator.get(); }
+    T *getPointer() { return animator.get(); }
     virtual void compile() {}
 
 protected:
@@ -267,9 +291,13 @@ public:
     AnimatorTreeNodeBlender(glitch::scene::ISceneNode *node, SceneAnimationSet *set, int depth)
         : first(node, set, depth + 1), second(node, set, depth + 1)
     {
+        createAnimator(node);
+    }
+    void createAnimator(glitch::scene::ISceneNode *node)
+    {
         animator = new ("../../sources/Game\\Gangstar\\/AnimatorTree.h", 166, 1) CustomSceneNodeAnimatorBlender();
-        animator->addAnimator(first.getAnimator());
-        animator->addAnimator(second.getAnimator());
+        animator->addAnimator(first.getPointer());
+        animator->addAnimator(second.getPointer());
         animator->compile();
         animator->setWeight(0, 0.5f);
         animator->setWeight(1, 0.5f);
@@ -294,10 +322,10 @@ public:
     AnimatorTreeNodeTrackBlender(glitch::scene::ISceneNode *node, SceneAnimationSet *set, int depth)
         : first(node, set, depth + 1), second(node, set, depth + 1)
     {
-        animator =
-            new ("../../sources/Game\\Gangstar\\/AnimatorTree.h", 79, 1) CustomSceneNodeAnimatorTrackBlender();
-        animator->addAnimator(second.getAnimator());
-        animator->addAnimator(first.getAnimator());
+        animator.reset(
+            new ("../../sources/Game\\Gangstar\\/AnimatorTree.h", 79, 1) CustomSceneNodeAnimatorTrackBlender());
+        animator->addAnimator(second.getPointer());
+        animator->addAnimator(first.getPointer());
         animator->compile();
         animator->setWeight(0, 0.5f);
         animator->setWeight(1, 0.5f);
@@ -316,6 +344,7 @@ public:
     {
         animator = set->createSceneNodeAnimatorSnapShot();
     }
+    const boost::intrusive_ptr<glitch::collada::CSceneNodeAnimatorSnapShot> &getPointer() const { return animator; }
     virtual ~AnimatorTreeNodeSnapShot();
 };
 

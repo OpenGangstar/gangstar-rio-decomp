@@ -1,8 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
 //
-// 0x4bff44: 2352 bytes, retail 2308. The calls, the conditions and the order of the blocks equal retail.
-// Retail keeps the iterator that std::find returns apart from its loop pointer and computes the
-// address of each metatype from the index; GCC merges the first and strength-reduces the second.
+// 0x4bff44: 2304 bytes, retail 2308; about 450 of 577 instructions have retail's shape. Sections:
+//   004bff44 clear and GetVisibleSpawnZones: same shape, other registers and order
+//   004bff94 notifyInRange loop:             same shape, other registers
+//   004c00d8 notifyOutOfRange loop:          different, retail saves no copy of the vector start
+//   004c0250 vector assignment:              exact but for registers
+//   004c02dc wanted level instance:          exact
+//   004c0308 Grab loop:                      different, retail keeps the call in line
+//   004c0554 Drop loop:                      different, same reason
+// Retail searches with the loop pointer itself; GCC keeps the start of the vector in a second register
+// (movle/moveq after each trip count). Tried: both inlining settings, O2, the search as in
+// SpawnZoneRemove.cpp, signed and unsigned indices, early continue, a switch.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 
@@ -34,6 +42,15 @@ public:
     void Drop();
 };
 
+// Whether the metatype appears at a wanted level.
+static inline bool hasLevel(int metatype, const int &level)
+{
+    std::vector<Metatype::Enum, GameAllocator<Metatype::Enum> > &levels = const_cast<MetatypeInfo &>(GameObjectManager::sGom.getMetatype(metatype)).variants;
+    if (levels.end() != std::find(levels.begin(), levels.end(), level))
+        return true;
+    return false;
+}
+
 void SpawnMgr::UpdateSpawnZones(int)
 {
     if (visibleZones.size())
@@ -55,11 +72,11 @@ void SpawnMgr::UpdateSpawnZones(int)
 
     const int level = WantedLevelManager::getInstance()->getLevel();
     if (wantedLevel != level) {
-        for (size_t i = 0; i < GameObjectManager::sGom.getMetatypeCount(); ++i)
-            if (GameObjectManager::sGom.hasLevel(i, level))
+        for (int i = 0; i < static_cast<size_t>(GameObjectManager::sGom.getMetatypeCount()); ++i)
+            if (hasLevel(i, level))
                 reinterpret_cast<SpawnMetatype *>(&spawns[i])->Grab(0);
-        for (size_t i = 0; i < GameObjectManager::sGom.getMetatypeCount(); ++i)
-            if (GameObjectManager::sGom.hasLevel(i, wantedLevel))
+        for (int i = 0; i < static_cast<size_t>(GameObjectManager::sGom.getMetatypeCount()); ++i)
+            if (hasLevel(i, wantedLevel))
                 reinterpret_cast<SpawnMetatype *>(&spawns[i])->Drop();
         wantedLevel = level;
     }

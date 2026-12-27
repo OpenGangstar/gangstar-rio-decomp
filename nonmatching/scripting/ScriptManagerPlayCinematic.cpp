@@ -1,13 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=24
 // Start of a cinematic.
-// Not matching: 4124 bytes against 4128, with the same calls and the same stack frame. What is left:
-// - the string search for ".bdae" holds size and data in the opposite registers and closes its loop with an
-//   extra branch, which also moves the spills around the DayTime guard and two stack slots;
-// - the cold blocks (the message for a missing file, the marker without a scene, the assertions) have another order.
-// The two inlining limits and the explicit destructors leave the same releases as calls as in retail.
-// Tried: 22 forms of the search (also with eq() and compare() helpers and with a signed result; an early continue
-// gives the registers of retail but 4144 bytes), 24 sets of explicit instances of the library members, other forms of the list loop, of the null tests of the scene and the database,
-// and goto, break and else instead of the early return.
+// Not matching: 4124 bytes against 4128, with the same calls and the same stack frame.
+// Sections (retail address: state):
+//   559cb8-559e2c  reset, sound name, hidden objects    order exact, two registers and one slot exchanged
+//   559e2c-559e4c, 55a6ec-55a738  search for ".bdae"    size and data exchanged; retail jumps to the end of the
+//                                                       search when memcmp gives 0, this draft closes the loop
+//   559e50-559f30  database, scene, list of the lights  exact
+//   559f34-559fec  DayTime guard in the light loop      other registers and spills, one move missing
+//   55a030-55a45c  markers, dummy node, mesh loop       order exact, one register and two slots exchanged
+//   55a464-55a6e8  script, animator, camera, end        exact
+//   55a73c-55acd4  cold blocks                          exact apart from registers
+// The first difference of registers comes from the search, and the guard and the slots follow from it.
+// The two inlining limits and the explicit instances leave the same releases as calls as in retail. The
+// instances of _M_grab() and operator= put the cold blocks in the order of retail.
+// Tried: 80 forms of find() (comparison, loop and early continue, with and without char_traits members; those with
+// the members invert the memcmp jump as in retail but move the loop), 12 forms of the call, 45 sets of explicit
+// instances with the limit from 18 to 42, other forms of the list loop, of the null tests of the scene and the
+// database, and goto, break and else instead of the early return.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #include "../../src/game/scripting/ScriptManager.h"
 
@@ -103,6 +112,10 @@ glitch::video::IVideoDriver *GetVideoDriver();
 Device *GetDevice();
 void FindMarkers(glitch::scene::ISceneNode *node, glitch::scene::ISceneNode *root,
                  std::vector<CineMeshMapping, GameAllocator<CineMeshMapping> > &meshes);
+
+// The unit has these string members out of line as well; that gives the order of the cold blocks.
+template char *std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::_Rep::_M_grab(const GameAllocator<char> &);
+template std::basic_string<char, std::char_traits<char>, GameAllocator<char> > &std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::operator=(const std::basic_string<char, std::char_traits<char>, GameAllocator<char> > &);
 
 void ScriptManager::playCinematic(const char *filename, const char *objectName, const GameString &sound)
 {

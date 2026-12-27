@@ -3,6 +3,17 @@
 // calls in StoryManager.cpp.
 #include "../../src/game/missions/StoryManager.h"
 
+namespace std {
+// The library destroys the elements in a loop, which stays empty for pointers. The names GCC frees
+// with it decide the operand order of the comparison in LockAllSafeHouses.
+template <>
+inline void vector<LevelObject *, GameAllocator<LevelObject *> >::destroy(LevelObject **item, LevelObject **end)
+{
+    for (; item != end; ++item)
+        ;
+}
+}
+
 inline CHudManager *CHudManager::getInstance()
 {
     static CHudManager s_hudManager;
@@ -15,8 +26,9 @@ inline MenuMgr *MenuMgr::getInstance()
     return &mgr;
 }
 
-// StoryManager::LockAllSafeHouses at 0x463de4: 7 of 127 words differ. Retail compares
-// (house, end), GCC (end, house), and the registers r8 and sl are exchanged.
+// StoryManager::LockAllSafeHouses at 0x463de4: 5 of 127 words differ, the first at +0x38. Retail keeps
+// the offset of the CHudManager guard in r8 and that of the CHudManager in sl, GCC the opposite. About
+// 30 forms of the loop, the list of tracking spots and the singletons did not change it.
 void StoryManager::LockAllSafeHouses() const
 {
     ObjectList houses;

@@ -1,12 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Functions of NPC that fade the materials of its model. The remaining differences are in the order of the blocks.
-// Update has 1312 of 1316 bytes: retail moves the lower bound of the clamp out of line and orders the cold blocks of
-// the cover test and of the end of the fade differently. setTransparent has the size of retail and 87 of 418 words
-// differ: it swaps r4 and r5 (the index and the material) and places the technique change of the transparent loop
-// before the call of removeFromRootSceneNode() instead of after it.
-// Tried: ten forms of the clamp, with and without __builtin_expect, other forms of the loops and of the cover test,
-// the plain release of the material, explicit instantiation of the pointer operators, clamp(), early continue in every
-// combination of the conditions, wider technique and parameter types, -fno-early-inlining.
+// Functions of NPC that fade the materials of its model.
+// Update has 1312 of 1316 bytes. Sections (retail address: state):
+//   4a81cc-4a83d8, 4a83e0-4a8604  tests, states, sound, loop over the materials  exact
+//   4a83dc, 4a85f4-4a8604         clamp of the level     retail moves the lower bound out of line, this draft the upper one
+//   4a8608-4a8694                 failed assertions      exact
+//   4a85bc-4a85d8, 4a8698-4a86ec  cold ends of the fade and of the cover test    exact blocks in another order
+// setTransparent has the size of retail; all 65 blocks are exact except that r4 and r5 (the index and the material)
+// are exchanged. Three of the failed assertions stand in another order: retail has the two of the change of the
+// technique in the transparent loop first.
+// Tried for Update: 24 forms of clamp() and 7 of its use, 4 of the cover test, 5 of the end of the fade.
+// Tried for setTransparent: 12 forms of the helper, 5 of the loop body, unsigned and shared index, sets of explicit
+// instances of the pointer members, the plain release of the material, wider technique types, -fno-early-inlining.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);
@@ -106,6 +110,17 @@ struct FixtureView {
     bool isSensor;
 };
 
+// Selects the blended technique unless the material has it already; name inferred. The attribute stands for other
+// callers in the unit: it delays the inlining, which gives the early return the frequency of retail.
+static __attribute__((used)) inline void setTransparentTechnique(glitch::video::MaterialPointer &material, bool isSet)
+{
+    if (isSet)
+        return;
+    const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
+    if (technique != 0xff)
+        material->technique = technique;
+}
+
 class NPC : public Character {
 public:
     virtual ~NPC();
@@ -185,11 +200,11 @@ void NPC::Update(int elapsed)
             setTransparent(false, 1.0f);
         } else {
             unknown_6e4 -= elapsed;
-            if (unknown_6e4 > 0) {
-                setTransparent(true, unknown_6e4 / -1000.0f + 1.0f);
-            } else {
+            if (unknown_6e4 <= 0) {
                 unknown_6e8 = false;
                 setTransparent(false, 1.0f);
+            } else {
+                setTransparent(true, unknown_6e4 / -1000.0f + 1.0f);
             }
         }
     }
@@ -222,15 +237,11 @@ void NPC::setTransparent(bool transparent, float level)
         glitch::collada::CRootSceneNode *root = static_cast<glitch::collada::CRootSceneNode *>(sceneNode.get());
         for (int i = 0; i < root->getMaterialTotal(); ++i) {
             glitch::video::MaterialPointer material = root->getMaterial(i);
-            if (!material.get() || strcmp(material->getName(), "shadow") == 0)
-                continue;
-            const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
-            if (alpha != 0xffff)
-                material->setParameter(alpha, 0, level);
-            if (!unknown_6e9) {
-                const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
-                if (technique != 0xff)
-                    material->technique = technique;
+            if (material.get() && strcmp(material->getName(), "shadow") != 0) {
+                const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
+                if (alpha != 0xffff)
+                    material->setParameter(alpha, 0, level);
+                setTransparentTechnique(material, unknown_6e9);
             }
         }
         unknown_6e9 = true;

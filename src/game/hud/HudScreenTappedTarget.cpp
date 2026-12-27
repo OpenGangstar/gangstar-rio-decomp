@@ -1,9 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#include "../../src/game/hud/HudScreen.h"
+#include "HudScreen.h"
 
-// Not matching: 612 bytes, retail 600. Retail has no sign check in front of the unused square root,
-// so its result was still used when GCC removed dead library calls. With -fno-tree-builtin-call-dce the size is equal
-// and only the position of the square root block differs (24 of 150 words), but no other function supports that flag.
+// Retail has both members out of line too, for the other classes of its unit. The instance of normalize() delays its
+// expansion until after the pass that guards dead library calls, so the unused square root stays as in retail. The
+// instance of the destructor decides the order of the cold blocks.
+template glitch::core::vector3d<float> &glitch::core::vector3d<float>::normalize();
+template boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::~intrusive_ptr();
+
 // Returns the object under the point, characters first.
 LevelObject *HudScreen::tappedTarget(glf::Point<short> &point, const glitch::core::vector3d<float> &) const
 {
@@ -12,7 +15,8 @@ LevelObject *HudScreen::tappedTarget(glf::Point<short> &point, const glitch::cor
         Application::GetInstance()->device->sceneManager->collisionManager;
     const glitch::core::line3d<float> ray =
         manager->getRayFromScreenCoordinates(cursor, CameraManager::getInstance()->getCamera());
-    glitch::core::vector3d<float> direction = ray.end - ray.start;
+    const glitch::core::vector3d<float> end = ray.end;
+    glitch::core::vector3d<float> direction = end - ray.start;
     direction.normalize();
     if (gDebugScreenTargeting) {
         boxes.clear();

@@ -259,6 +259,7 @@ public:
     static Boat *NewAndLoad(const Structs::Boat &data, bool unknown);
     void initDynamicHeight();
     void _updateWaterSound();
+    bool isDrivenByPlayer() const;
     void placeWheels();
 
     static const glf::Rtti sRtti;

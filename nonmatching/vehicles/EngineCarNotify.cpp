@@ -1,8 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NONMATCHING: EngineCar::notifyDespawned: 424 bytes, retail 416. The only difference is at +0x14c: GCC copies the
-// compare with the end of the vector and its branch behind the block that returns the fourth element; retail jumps to
-// the first copy. Searching for a TrainCar * in a local variable gives 416 bytes, but then the operands of the 13
-// compares with the elements are swapped. The chain of else ifs is needed: with || GCC joins the type tests in pairs.
+// NONMATCHING: EngineCar::notifyDespawned: 416 bytes, 11 of 104 words differ, first at +0x74. The operands of eleven
+// of the compares with the elements are swapped (cmp r4, r1 for cmp r1, r4); all else is exact. The operand order does
+// not follow the source: writing the compare as value == *first changes nothing. Passing the parameter itself to find
+// gives the right operands, but 424 bytes, because GCC then copies the compare with the end of the vector behind the
+// block that returns the fourth element. A local TrainCar * gives 13 different words. Also tried: helpers for the
+// erasure and for the type test, a copy of the value in find, other emptiness tests, and find with early inlining.
+// The chain of else ifs is needed: with || GCC joins the type tests in pairs.
 #include "../../src/game/vehicles/EngineCar.h"
 
 namespace std {
@@ -70,7 +73,8 @@ void EngineCar::notifyDespawned(LevelObject *object)
         else if (type == 77)
             isCar = true;
         if (isCar) {
-            TrainCarList::iterator car = std::find(cars.begin(), cars.end(), object);
+            GameObject *wanted = static_cast<GameObject *>(object);
+            TrainCarList::iterator car = std::find(cars.begin(), cars.end(), wanted);
             if (car != cars.end())
                 cars.erase(car);
         }

@@ -696,7 +696,8 @@ public:
     static SoundManager *s_soundManager;
     static int s_soundsPlaying;
     static const char *s_maskNames[];
-    static RadioStationController::PlayFrequencies s_playFreqs;
+    // In .rodata, so its loads do not depend on the stores to the members.
+    static const RadioStationController::PlayFrequencies s_playFreqs;
     static int m_timer;
     static bool m_backFromInterrupt;
     static int m_iPodPlayerState;
@@ -736,6 +737,31 @@ private:
     bool hasVfxOptionVolume;
     bool hasMusicOptionVolume;
 };
+
+SoundManager::SoundManager(vox::VoxEngine &engine)
+    : sounds(0), currentStation(0), flags(0), unknown_c8(0.0f), engine(&engine), playlist(PLAYLIST_NONE),
+      frequencyCount(s_playFreqs.songs + s_playFreqs.jingles + s_playFreqs.ads), frequenciesRemaining(frequencyCount),
+      frequencies(new (SOURCE_FILE, 300, 2) int[frequencyCount]), unknown_e0(false), soundCount(0), unknown_e8(-1),
+      radioStations("./RadioStation.gmap", "./RadioAds.array"), unknown_13c(false), isUpdating(false),
+      sfxOptionVolume(1.0f), vfxOptionVolume(1.0f), musicOptionVolume(1.0f), hasSfxOptionVolume(false),
+      hasVfxOptionVolume(false), hasMusicOptionVolume(false)
+{
+    m_timer = 0;
+    m_backFromInterrupt = false;
+    const char *archive = "sounds.pak";
+    vox::FileSystemInterface *fileSystem = vox::FileSystemInterface::GetInstance();
+    bool exists = glf::fs::DoesFileExist(archive);
+    glf::Console::Println("sound pack existance %d %d", gPhonePerf->usesSoundPack, exists);
+    if (gPhonePerf->usesSoundPack && glf::fs::DoesFileExist(archive) && gUseZip) {
+        bool isSet = fileSystem->setArchive(archive, true, true, true);
+        glf::Console::Println("setarchive %d", isSet);
+    } else {
+        fileSystem->setFolder("./_packRes/");
+    }
+    initVehicleSoundPacks();
+    _resetFrequencies();
+    unknown_e8 = 0;
+}
 
 SoundManager::~SoundManager()
 {

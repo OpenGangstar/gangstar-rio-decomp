@@ -141,7 +141,8 @@ public:
                 atomicAdd(&this->_M_refcount, 1);
             return _M_refdata();
         }
-        void _M_dispose(const Allocator &allocator)
+        // used: as in retail, GCC expands it only after branch prediction.
+        __attribute__((used)) void _M_dispose(const Allocator &allocator)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
                 if (exchangeAndAdd(&this->_M_refcount, -1) <= 0)
@@ -370,10 +371,23 @@ template<class T> inline T *copy_backward(T *first, T *last, T *result)
 
 template<class T> inline void _Destroy(T *object) { object->~T(); }
 
-template<class Iterator, class Allocator> inline void _Destroy(Iterator first, Iterator last, Allocator &)
+template<bool> struct _Destroy_aux {
+    template<class Iterator> static void __destroy(Iterator first, Iterator last)
+    {
+        for (; first != last; ++first)
+            std::_Destroy(&*first);
+    }
+};
+template<> struct _Destroy_aux<true> {
+    template<class Iterator> static void __destroy(Iterator, Iterator) {}
+};
+template<class Iterator> inline void _Destroy(Iterator first, Iterator last)
 {
-    for (; first != last; ++first)
-        std::_Destroy(&*first);
+    std::_Destroy_aux<__has_trivial_destructor(__typeof__(*first))>::__destroy(first, last);
+}
+template<class Iterator, class T> inline void _Destroy(Iterator first, Iterator last, allocator<T> &)
+{
+    _Destroy(first, last);
 }
 
 template<class Iterator> struct iterator_value;
@@ -472,7 +486,14 @@ public:
             insert(end(), count - size(), value);
     }
 #endif
-    void insert(iterator position, size_t count, const T &value) { _M_fill_insert(position, count, value); }
+    void insert(iterator position, size_t count, const T &value)
+#ifdef LIGHT_ZONE_CALLS_INSERT
+        ;
+#else
+    {
+        _M_fill_insert(position, count, value);
+    }
+#endif
 
 private:
     void _M_fill_insert(iterator position, size_t count, const T &value);

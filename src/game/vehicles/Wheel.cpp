@@ -185,7 +185,7 @@ public:
     virtual void v12();
     virtual int getTouchInRect(const HudTouchRegion* rect);
     virtual void v14();
-    virtual TouchInfo* getPreviousTouch();
+    virtual TouchInfo* getPreviousTouch(long id);
     virtual void v16();
     virtual TouchInfo* getTouch(long id);
 };
@@ -338,6 +338,42 @@ void Wheel::processTouchRelease()
         m_touchId = 0;
         m_alpha = 255;
     }
+}
+
+void Wheel::processTouch(long id)
+{
+    if (m_flags & 1)
+    {
+        TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
+        TouchInfo* previous = touchScreen->getPreviousTouch(id);
+        if (!previous)
+        {
+            glf::Console::Println("Wheel::processTouch: received invalid touchID: %i\n", id);
+            return;
+        }
+        TouchInfo* current = touchScreen->getTouch(id);
+        if (!current)
+            return;
+        int delta = previous->x - current->x;
+        if (delta == 0)
+            return;
+        if (delta > 0)
+        {
+            m_direction = true;
+        }
+        else
+        {
+            m_direction = false;
+            delta = -delta;
+        }
+        float amount = (float)delta / (float)m_range;
+        m_amount = amount * MenuMgr::getInstance()->m_steeringSensitivity;
+        if (m_amount > 1.0f)
+            m_amount = 1.0f;
+        EventManager::getInstance()->raise(EvWheelTurn(m_direction, m_amount));
+    }
+    if (isVisible() && !isLocked())
+        m_flags |= 2;
 }
 
 void Wheel::setHand(bool) {}

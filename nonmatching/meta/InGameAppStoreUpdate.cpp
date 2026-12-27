@@ -10,6 +10,14 @@
 // The rest is the order of the blocks at the end and the numbers of the spill slots.
 // Tried: the order of the cases (48 orders), loop forms, 23 sets of flags, and local variables in
 // place of repeated expressions (200 combinations).
+//
+// Also tried: 30 forms of the item loop with operator[], and explicit and extern instances of the map
+// and queue members.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
+// where literal words count as different:
+//   +0x0 to +0xbb8: different
+//   +0xbb8 to +0xdac: exact
+//   +0xdac to +0x191c: different
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);

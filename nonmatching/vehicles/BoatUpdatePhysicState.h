@@ -379,7 +379,7 @@ struct b2Vec2 {
         x += v.x;
         y += v.y;
     }
-    void operator*=(float a)
+    void operator*=(const float &a)
     {
         x *= a;
         y *= a;
@@ -389,7 +389,12 @@ struct b2Vec2 {
     float y;
 };
 
-inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
+inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b)
+{
+    b2Vec2 result;
+    result.Set(a.x + b.x, a.y + b.y);
+    return result;
+}
 inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
 inline b2Vec2 operator*(float s, const b2Vec2 &a) { return b2Vec2(s * a.x, s * a.y); }
 inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b) { return a.x * b.x + a.y * b.y; }

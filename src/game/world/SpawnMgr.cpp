@@ -196,3 +196,33 @@ void SpawnMgr::DbgDrawCircles()
                               *reinterpret_cast<const glitch::video::SColor *>(info->constants));
     }
 }
+
+inline float squared(const Vector3 &vector)
+{
+    return vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
+}
+
+LevelObject *SpawnMgr::GetClosestSpawnPoint(const Vector3 &position, int type, int variant)
+{
+    const unsigned int count = points.size();
+    if (!count)
+        return 0;
+    LevelObject *closest = 0;
+    Vector3 best;
+    for (unsigned int i = 0; i < count; ++i) {
+        if (points[i]->spawnType == type && (variant == -1 || points[i]->unknown_8c == variant)) {
+            const Vector3 place = points[i]->GetPosition();
+            Vector3 offset;
+            offset.X = place.X - position.X;
+            offset.Y = place.Y - position.Y;
+            offset.Z = place.Z - position.Z;
+            if (!closest || squared(best) > squared(offset)) {
+                closest = points[i];
+                best.X = offset.X;
+                best.Y = offset.Y;
+                best.Z = offset.Z;
+            }
+        }
+    }
+    return closest;
+}

@@ -1,8 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING Script::setUpCheats: 4 of 321 words differ: the stack slots of the address of "driving" and of the
-// address of the last temporary string are exchanged. The explicit copy of the string constructor keeps GCC from expanding
-// it early, as in retail. spendRest and changeLevel are inferred helpers: they give retail's order of comparisons. Tried
-// without effect: other copies of the string functions, the test for an equal allocator, a helper for one skill.
+// The explicit copy of the string constructor keeps GCC from expanding it early, as in retail. changeLevel is
+// an inferred helper: it gives retail's order of comparisons.
 // Script::setUpCheats needs the string constructor of the library, so it has its own file. Partial layouts; most member
 // names are inferred from their use.
 #include <stddef.h>
@@ -114,7 +112,7 @@ public:
     }
     static T *construct(const T *first, const T *last, const Allocator &allocator)
     {
-        if (first == last)
+        if (first == last && allocator == Allocator())
             return _Rep::empty().text();
         if (__builtin_expect(!first, false))
             __throw_logic_error("basic_string::_S_construct NULL not valid");
@@ -143,7 +141,7 @@ class Skills {
 public:
     void ResetSkills();
     void LevelUp();
-    int GetAvailableSkillPoints();
+    unsigned short GetAvailableSkillPoints();
     void UpgradeSkill(const GameString &name);
 };
 
@@ -202,12 +200,6 @@ public:
     IScriptCommand **commands;
 };
 
-static inline void spendRest()
-{
-    for (int i = 0; i < Player::s_player->skills.GetAvailableSkillPoints(); ++i)
-        Player::s_player->skills.UpgradeSkill("health");
-}
-
 static inline void changeLevel(int minimumLevel)
 {
     for (int level = 0; level < Player::s_player->level; ++level) {
@@ -236,15 +228,14 @@ void Script::setUpCheats()
     }
 
     const int points = Player::s_player->skills.GetAvailableSkillPoints();
-    for (int i = 0; points != 0; ++i) {
+    for (int i = 0; i < points; ++i) {
         Player::s_player->skills.UpgradeSkill("health");
         Player::s_player->skills.UpgradeSkill("strength");
         Player::s_player->skills.UpgradeSkill("driving");
         Player::s_player->skills.UpgradeSkill("shooting");
-        if (i + 1 >= points)
-            break;
     }
-    spendRest();
+    for (int i = 0; i < Player::s_player->skills.GetAvailableSkillPoints(); ++i)
+        Player::s_player->skills.UpgradeSkill("health");
     Player::s_player->setNameStrID(Player::s_player->level >= 0 ? 0x3004 : 0x3003);
 }
 

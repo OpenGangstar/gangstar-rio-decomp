@@ -32,6 +32,7 @@ public:
         ++current;
         return *this;
     }
+    __normal_iterator operator++(int) { return __normal_iterator(current++); }
 
 private:
     Pointer current;
@@ -893,10 +894,15 @@ public:
     void setPitch(vox::EmitterHandle &handle, float pitch);
     void setSourcePos(vox::EmitterHandle &handle, const vector3df &position);
     static bool isSuspended();
+    // The switch reproduces the block order of retail: an "if" moves the call of Play to the end of the function.
     void playEmitterAt(vox::EmitterHandle handle, const vector3df &position) // the name is inferred
     {
-        if (isSuspended())
+        switch (isSuspended()) {
+        case false:
+            break;
+        default:
             return;
+        }
         unknown_13c = true;
         vox::VoxEngine::GetVoxEngine().Play(handle, false, 0.0f);
         setSourcePos(handle, position);
@@ -1480,6 +1486,7 @@ public:
     bool shouldLeaveWheelTrail() const;
     void _adjustEnginePitch(unsigned int gear);
     Character *getDriver() const { return driverCount > 0 ? drivers[0] : 0; } // the name is inferred
+    bool hasDriver() const { return driverCount > 0 && drivers[0]; } // the name is inferred
     bool isDrivenByPlayer() const; // the name is inferred
     bool isDrivenBy(const Character *character) const { return character == getDriver(); }
     LevelObject *object() { return reinterpret_cast<LevelObject *>(this); }

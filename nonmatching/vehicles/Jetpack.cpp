@@ -21,13 +21,16 @@ static inline bool isZero(float value)
     return value + 0.000001f >= 0.0f && value - 0.000001f <= 0.0f;
 }
 
-// 1332 bytes, retail 1344. Retail places the block for no boost further away and compares the volume iterators in
-// another operand order.
+// 1344 bytes as retail; two words differ, at +0x1b0 and +0x1d8: the operands of the two comparisons in the loop that sets
+// the volumes. Retail has cmp r7, r3 and cmp r3, r6, here they are swapped. With ++volume in the loop header the
+// first one is right, but then the loop before it and the order of the two begin() loads differ.
+// Tried: 32 combinations of increments and declaration order, a shared iterator, references to the elements, swapped
+// operands in the source, explicit instances of the operators, -O2, clean() in the same file.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();
     const vector3df position = GetPosition();
-    if (getDriver() && !unknown_4f4 && !unknown_56d && unknown_5dc > 0) {
+    if (hasDriver() && !unknown_4f4 && !unknown_56d && unknown_5dc > 0) {
         if (boostAmount == 0.0f)
             setTargetVolume(1, (moveStrength * 0.7f + 0.3f) * g_jetpackFireVolumeIdle);
         if (!unknown_8e4 && boostAmount > 0.0f) {
@@ -36,7 +39,7 @@ void Jetpack::UpdateSoundsAndParticles(float)
             setTargetVolume(1, g_jetpackFireVolumeBoost1);
             sounds->setInteractiveMusicState(emitters[0], "ride");
             if (sounds->isSoundPlaying(emitters[3]))
-                sounds->stop(emitters[3], 0.05f);
+                sounds->stop(emitters[3], 0.1f);
             setBoostAnim(true);
             unknown_8e4 = true;
         } else if (unknown_8e4 && boostAmount == 0.0f) {
@@ -57,7 +60,7 @@ void Jetpack::UpdateSoundsAndParticles(float)
             unknown_8e5 = false;
         }
     }
-    if (getDriver() && unknown_793 && unknown_5dc > 0) {
+    if (hasDriver() && unknown_793 && unknown_5dc > 0) {
         if (!unknown_870) {
             emitter = sounds->playAt("car_failing", position, 1, 1, 0.2f);
             unknown_870 = sounds->isSoundPlaying(emitter);
@@ -70,18 +73,19 @@ void Jetpack::UpdateSoundsAndParticles(float)
         unknown_870 = false;
         if (static_cast<float>(unknown_5dc) <= 0.0f) {
             _cleanupSounds(false);
-            if (getDriver())
+            if (hasDriver())
                 getDriver()->stateFlags &= ~0x800000ULL;
         }
     }
-    for (std::vector<vox::EmitterHandle>::iterator it = emitters.begin(); emitters.end() != it; ++it)
+    for (std::vector<vox::EmitterHandle>::iterator it = emitters.begin(); it != emitters.end(); ++it)
         sounds->setSourcePos(*it, position);
     if (volumesChanged) {
+        std::vector<vox::EmitterHandle>::iterator it = emitters.begin();
         std::vector<float>::iterator volume = volumes.begin();
-        for (std::vector<vox::EmitterHandle>::iterator it = emitters.begin(); it != emitters.end(); ++it, ++volume) {
+        for (; it != emitters.end(); ++it) {
             if (volume == volumes.end())
                 break;
-            sounds->setVolume(*it, *volume * masterVolume);
+            sounds->setVolume(*it, *volume++ * masterVolume);
         }
         volumesChanged = false;
     }

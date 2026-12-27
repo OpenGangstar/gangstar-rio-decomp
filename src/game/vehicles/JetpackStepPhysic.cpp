@@ -1,12 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 2,224 bytes like retail, 51 words differ. The instructions agree except for the place of the block
-// that calls LevelObject::GetFront(): retail puts it after the block that chooses the forward mode, here it comes
-// before. GCC orders these blocks by estimated frequency. The call block gets 1,130 (29% of its parent, from the
-// prediction that calls are rare); retail's order needs a value between 526 and 650, or 500 and more for the forward
-// block, which gets 244. Tried without effect: named conditions, goto, do/while (0), inline helpers with early
-// returns, other forms and orders of the flight mode tests, and the inverted test of exploded.
+// Jetpack::stepPhysic. The front vector of a flat model is taken from the base class. Retail's block order shows that GCC
+// took this for the unlikely case, as it does when it still compares two values through references while it estimates the
+// branches, so the test of the length goes through equals(). The helper itself is inferred.
 #define VECTOR_DISTANCE_OUT_OF_LINE
-#include "../../src/game/vehicles/Jetpack.h"
+#include "Jetpack.h"
+
+template <class T> inline bool equals(const T &left, const T &right)
+{
+    return left == right;
+}
 
 // The jetpack turns towards the stick and tilts forward or backward. Without input it returns to an upright position.
 void Jetpack::stepPhysic()
@@ -27,10 +29,10 @@ void Jetpack::stepPhysic()
     }
     newFront.Z = 0.0f;
     newFront.normalize();
-    if (sqrtf(newFront.getLengthSQ()) != 0.0f)
-        front = newFront;
-    else
+    if (equals(sqrtf(newFront.getLengthSQ()) == 0.0f, true))
         front = object()->LevelObject::GetFront();
+    else
+        front = newFront;
 
     glitch::core::quaternion target;
     vector3df direction(0.0f, 0.0f, 0.0f);

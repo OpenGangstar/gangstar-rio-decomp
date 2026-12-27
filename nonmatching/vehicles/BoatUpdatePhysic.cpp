@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1830 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 45 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
+// Not matching: 7,440 bytes like retail, 26 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
 // Sections (offset in the function):
@@ -7,7 +7,7 @@
 //   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
 //   0x0520 drag                           same shape, operands of two multiplications swapped (0x5cc)
 //   0x05d8 contact normal                 exact
-//   0x06f0 kept engine                    same shape, load order of driveForce.x and driveForce.y at 0x7f8 and 0x824
+//   0x06f0 kept engine                    exact
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
 //   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged
@@ -15,12 +15,14 @@
 //   0x0e60 wheel contacts                 same shape, registers of rise and the new height exchanged
 //   0x1120 jump, trail, lights            exact
 //   0x1240 border push                    exact
-//   0x13d0 steering                       exact
-//   0x1654 drive, force and catch-up      same shape, operands of two multiplications swapped (0x1814)
-//   0x19b0 wall                           stack slots of two temporaries exchanged, one block made conditional (0x1b30)
-//   0x1b80 cold blocks                    same shape, operand order at 0x1cc0
-// Tried without effect: scale taken as a local before the drag, member-wise drag, stop branch written first (gives the
-// retail stack slots but moves the branch), an inline helper for the wall force, reference and value forms of the loops.
+//   0x13d0 steering                       same shape, operands of one addition swapped (0x15e0)
+//   0x1654 drive, force and catch-up      exact
+//   0x19b0 wall                           same shape, operands of one addition swapped (0x1a5c)
+//   0x1b80 cold blocks                    exact
+// The swapped operands follow the SSA name numbers of GCC: the lower number comes first. In retail the drag has a lower
+// number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
+// helpers for it (in one, setLength, the order is right until the jump threading pass renames the drag), the drag scaled
+// inside the engine test (moves the block), 50 combinations of equal forms of the vector operators.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -107,6 +109,7 @@ void Boat::UpdatePhysic(float dt)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.2f * mass * 0.15f;
     }
 
+    b2Vec2 slide;
     b2Vec2 drag;
     if (engineOn && speed > 0.5f) {
         drag = body->GetLinearVelocityFromWorldPoint(
@@ -156,8 +159,9 @@ void Boat::UpdatePhysic(float dt)
                 if (!physics->ground->IsCurrentMaterialID(6) && !inWater && !unknown_83c) {
                     // Aground: a weaker rudder, a strong drag and no engine force.
                     turnIntensity *= 0.75f;
-                    drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
-                    const float length = drag.Length();
+                    slide = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                    drag = slide;
+                    const float length = slide.Length();
                     if (length > 0.0f)
                         drag *= dragFactor * 5.0f / length * 0.75f;
                     maximum = 0.0f;
@@ -178,7 +182,7 @@ void Boat::UpdatePhysic(float dt)
                             if (speed < maximum)
                                 force = driveForce;
                             else
-                                force = b2Vec2(0.0f, 0.0f);
+                                force.Set(0.0f, 0.0f);
                             body->ApplyForce(force - drag, rearPoint);
                         }
                         body->ApplyLinearImpulse(rearImpulse, rearPoint);
@@ -192,15 +196,17 @@ void Boat::UpdatePhysic(float dt)
                         const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                         wall.Z = 0.0f;
                         wall.normalize();
-                        if (force.dotProduct(wall) >= 0.0f && motion.dotProduct(wall) >= 0.0f) {
-                            body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
-                        } else {
+                        const float push = force.dotProduct(wall);
+                        const float drift = motion.dotProduct(wall);
+                        if (push < 0.0f || drift < 0.0f) {
                             body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
                             body->SetAngularVelocity(0.0f);
                             for (int i = 0; i < wheelCount; ++i)
                                 wheels[i].spin = 0.0f;
                             velocity.set(0.0f, 0.0f, 0.0f);
                             previousVelocity.set(0.0f, 0.0f, 0.0f);
+                        } else {
+                            body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
                         }
                         physics->blocked = false;
                     }

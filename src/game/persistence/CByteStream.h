@@ -125,11 +125,9 @@ class basic_string {
         C *_M_grab(const Allocator &first, const Allocator &second);
         void _M_dispose(const Allocator &allocator);
 #else
-        C *_M_grab(const Allocator &first, const Allocator &second)
+        __attribute__((used)) C *_M_grab(const Allocator &first, const Allocator &second)
         {
-            if (!_M_is_leaked() && first == second)
-                return _M_refcopy();
-            return _M_clone(first);
+            return (!_M_is_leaked() && first == second) ? _M_refcopy() : _M_clone(first);
         }
 
         void _M_dispose(const Allocator &allocator)
@@ -161,7 +159,8 @@ public:
 
     basic_string &operator=(const basic_string &other) { return this->assign(other); }
 
-    basic_string &assign(const basic_string &other)
+    // used: as in retail, GCC expands assign and _M_grab only after branch prediction.
+    __attribute__((used)) basic_string &assign(const basic_string &other)
     {
         if (_M_rep() != other._M_rep()) {
             const Allocator allocator = this->get_allocator();

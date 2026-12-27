@@ -1,5 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: Mission::update: 1900 of 1896 bytes; the instructions agree, the block layout after the state switch differs
+//   Retail runs from STATE_ENDED straight into the message test at the end, so GCC gave that test less than
+//   a fifth of the frequency of the entry. Ours has 6,567 of 7,135. Closest so far: the cases in the order
+//   of their numbers and the test in a member with separate returns (266 of 452 lines have the same shape).
+//   Tried: both case orders, a shared helper for the waves (it is called instead of inlined), an early return.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

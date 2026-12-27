@@ -1,12 +1,20 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 2736 bytes against 2740, with the same helper calls and mostly the same stack slots. What is left:
-// - retail keeps the icon and the address of the list on the stack from the start (first difference at +0xc);
-// - it releases the name in two copies, one for each result of the search for "Exit". A named string gives the two
-//   copies, but then GCC moves the search out of line;
-// - it loads *script again for peekCommand() and does not copy the comparison after std::find into each exit.
+// Does not match yet: 2724 bytes against 2740, with the same helper calls and mostly the same stack slots.
+// Sections (retail address: state):
+//   5a71d0-5a72ac  list of the places, setup      retail keeps the icon and the address of the list on the stack from
+//                                                 the start (first difference at +0xc)
+//   5a72b0-5a7320  tests of the icon              order exact, other registers
+//   5a7328-5a7434, 5a74cc-5a74f4  "Exit" test     order exact with the two copies of the release, other registers
+//   5a7438-5a74c8  release of the lists           other order
+//   5a74f8-5a765c  entry for the menu             exact except four registers
+//   5a7660-5a76a4  badge                          other registers
+//   5a76a8-5a7878  search in the shown scripts    retail does not copy the comparison after std::find into the exits
+//   5a787c-5a7ae8  checkpoint and variable tests  order exact, other registers
 // Tried: do, while and for loops over the commands, nested tests instead of continue, seven forms of the "Exit" test
-// with a helper, a flag or a temporary string, a reference to the list, -O2, -fno-tree-pre and -fno-early-inlining.
+// with a helper, a flag or a temporary string, plain pointers as iterators, four forms of the test of std::find,
+// six forms of the setup of the list, a reference to the list, -O2, -fno-tree-pre, -fno-early-inlining and four
+// growth limits.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 
@@ -167,6 +175,29 @@ size_t basic_string<T, Traits, Allocator>::find(const T *text, size_t position, 
     return NPOS;
 }
 
+template <class T>
+class __normal_iterator {
+public:
+    __normal_iterator() : current(0) {}
+    explicit __normal_iterator(T *const &pointer) : current(pointer) {}
+    T &operator*() const { return *current; }
+    T *operator->() const { return current; }
+    __normal_iterator &operator++()
+    {
+        ++current;
+        return *this;
+    }
+    T *const &base() const { return current; }
+
+    T *current;
+};
+template <class T>
+inline bool operator==(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() == b.base(); }
+template <class T>
+inline bool operator!=(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() != b.base(); }
+template <class T>
+inline int operator-(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() - b.base(); }
+
 template <class T, class Allocator>
 class vector {
 public:
@@ -176,8 +207,9 @@ public:
         if (start)
             CustomFree(start, 0);
     }
-    T *begin() { return start; }
-    T *end() { return finish; }
+    typedef __normal_iterator<T> iterator;
+    iterator begin() { return iterator(start); }
+    iterator end() { return iterator(finish); }
     void push_back(const T &value);
 
 private:
@@ -187,8 +219,8 @@ private:
 };
 
 // The library compares four elements in each step.
-template <class T>
-T *find(T *first, T *last, const T &value)
+template <class I, class T>
+inline I __find(I first, I last, const T &value, int)
 {
     for (int count = (last - first) >> 2; count > 0; --count) {
         if (*first == value)
@@ -221,6 +253,12 @@ T *find(T *first, T *last, const T &value)
     default:
         return last;
     }
+}
+
+template <class I, class T>
+inline I find(I first, I last, const T &value)
+{
+    return std::__find(first, last, value, 0);
 }
 
 // Follows libstdc++, whose link function is unnamed in retail.
@@ -588,7 +626,7 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
                 continue;
         } else if (icon == MapIcons::REPEAT_MISSION) {
             bool found = false;
-            for (Script **script = available.begin(); script != available.end(); ++script) {
+            for (ScriptList::iterator script = available.begin(); script != available.end(); ++script) {
                 if (std::find(shown.begin(), shown.end(), *script) != shown.end())
                     continue;
                 int offset = 0;
@@ -625,7 +663,8 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
                 continue;
         }
         if ((*spot)->object->flags & LevelObject::MISSION_AREA) {
-            if (GameString((*spot)->object->name).find("Exit") != GameString::NPOS)
+            const GameString name((*spot)->object->name);
+            if (name.find("Exit") != GameString::NPOS)
                 continue;
         }
         gameswf::ASArray *const entry = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);

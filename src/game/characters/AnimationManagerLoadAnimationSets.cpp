@@ -1,10 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-inline-small-functions
-// NOT MATCHING AnimationManager::loadAnimationSets: same size, 2 of 303 words differ, first at +0x34c. In the loop that
-// destroys the old elements after a reallocation, retail compares (first, last) and this code compares (last, first).
-// Tried without effect: other forms of _Destroy, of the copying helpers and of _M_fill_insert, other forms of the loop
-// and of the read, and other inlining flags.
+// AnimationManager::loadAnimationSets: reads all animation sets from a file.
+// The count is unsigned, as resize() takes it: with a signed count GCC converts it first, which renumbers its
+// temporaries and swaps the comparison of the loop that destroys the old elements.
 #define GAME_VECTOR_FILL
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 class IStreamBase {
 public:
@@ -63,16 +62,15 @@ extern std::vector<Data::AnimationDescriptor> s_animationDescriptor;
 class AnimationManager {
 public:
     void loadAnimationSets(const char *file);
-    void loadAnimations(const char *file);
 };
 
 void AnimationManager::loadAnimationSets(const char *file)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(file);
-    int count = 0;
+    unsigned int count = 0;
     stream->read(reinterpret_cast<unsigned char *>(&count), sizeof(count));
     s_animationSet.resize(count);
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < static_cast<int>(count); ++i)
         s_animationSet[i].read(stream);
     FileSystemBase::s_fileSystemBase->close(&stream);
 }

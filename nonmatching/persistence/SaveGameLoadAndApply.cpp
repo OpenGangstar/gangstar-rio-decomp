@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 8,304 of 8,292 bytes. The blocks of the switch cases have the same instructions as retail, but
-// their order differs from the 13th case on (retail TIME, CACO, WEPN; here CACO, TIME, CASH), the first
-// difference is the zero for the encrypted and corrupted flags before the read loop, and PEGO has one
-// extra load.
+// Not matching: 8,288 of 8,292 bytes. Every switch case has the instructions of retail; the order of some
+// case blocks and the registers that hold reloaded spill slots differ. Both depend on the order of the
+// cases in the source, which is not known: the order here is the best of about 240 that were compiled.
+// Retail reloads BCOL, CCOL, CACO, PCOL from ip, lr, r1, r2 and PEGO from r3. Each reload takes the next
+// free register, so these cases stand in that order in the source, with other reloads in between.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.
@@ -1132,24 +1133,6 @@ int SaveGame::LoadAndApply(const char *name)
         loaded = true;
         while (!finished && loaded && PeekBlock(next)) {
             switch (next.id) {
-            case -1: { // the file version
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    version = block.value;
-                    glf::Console::Println("version %d.%d.%d.%d ", static_cast<unsigned int>(version) >> 24, (version >> 16) & 0xff, (version >> 8) & 0xff, version & 0xff);
-                }
-                break;
-            }
-            case -2: {
-                BlockHeader block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    encrypted = true;
-                    Decrypt(buffer.getData() + buffer.getPosition(), buffer.getSize() - buffer.getPosition(), block.unknown_10, 0);
-                }
-                break;
-            }
             case -3: {
                 BlockHeader3 block;
                 loaded = ReadBlock(block);
@@ -1160,6 +1143,57 @@ int SaveGame::LoadAndApply(const char *name)
                     encrypted = true;
                     Decrypt(buffer.getData() + buffer.getPosition(), size, block.unknown_10, block.key);
                     memcpy(&gEncryptionKey, block.key, sizeof(gEncryptionKey));
+                }
+                break;
+            }
+            case 0x42434f4c: { // BCOL
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    s_ballCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 0x4341434f: { // CACO
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    s_cashCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 0x50434f4c: { // PCOL
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    s_parrotCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 0x5045474f: { // PEGO
+                BlockString block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    const char *const name = block.value.data();
+                    bool found = false;
+                    for (GameObject *it = GameObjectManager::sGom.GetFirst(0); !found && it; it = it->next) {
+                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
+                            it->setOwned(true);
+                            found = true;
+                        }
+                    }
+                    for (GameObject *it = GameObjectManager::sGom.GetFirst(1); !found && it; it = it->next) {
+                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
+                            it->setOwned(true);
+                            found = true;
+                        }
+                    }
+                    for (GameObject *it = GameObjectManager::sGom.GetFirst(2); !found && it; it = it->next) {
+                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
+                            it->setOwned(true);
+                            found = true;
+                        }
+                    }
                 }
                 break;
             }
@@ -1195,6 +1229,16 @@ int SaveGame::LoadAndApply(const char *name)
                 if (loaded && Application::isGameLoaded()) {
                     weaponVersion = block.value;
                 }
+                break;
+            }
+            case EndTag: {
+                BlockInt block;
+                if (encrypted) {
+                    PeekBlock(block);
+                    corrupted = Hash(buffer.getData(), buffer.getPosition(), 0) != static_cast<unsigned int>(block.value);
+                }
+                ReadBlock(block);
+                finished = true;
                 break;
             }
             case 0x5745504e: { // WEPN
@@ -1260,33 +1304,6 @@ int SaveGame::LoadAndApply(const char *name)
                 loaded = ReadBlock(block);
                 break;
             }
-            case 0x5045474f: { // PEGO
-                BlockString block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    const char *const name = block.value.data();
-                    bool found = false;
-                    for (GameObject *it = GameObjectManager::sGom.GetFirst(0); !found && it; it = it->next) {
-                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
-                            it->setOwned(true);
-                            found = true;
-                        }
-                    }
-                    for (GameObject *it = GameObjectManager::sGom.GetFirst(1); !found && it; it = it->next) {
-                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
-                            it->setOwned(true);
-                            found = true;
-                        }
-                    }
-                    for (GameObject *it = GameObjectManager::sGom.GetFirst(2); !found && it; it = it->next) {
-                        if ((it->attributes->flags & 8) && !strcmp(it->name, name)) {
-                            it->setOwned(true);
-                            found = true;
-                        }
-                    }
-                }
-                break;
-            }
             case 0x54434f4e: { // TCON
                 BlockInt block;
                 loaded = ReadBlock(block);
@@ -1311,6 +1328,15 @@ int SaveGame::LoadAndApply(const char *name)
                         AchievementManager::s_stats[block.first].setValue(block.second);
                         AchievementManager::getInstance()->updateStat(block.first);
                     }
+                }
+                break;
+            }
+            case -2: {
+                BlockHeader block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    encrypted = true;
+                    Decrypt(buffer.getData() + buffer.getPosition(), buffer.getSize() - buffer.getPosition(), block.unknown_10, 0);
                 }
                 break;
             }
@@ -1370,38 +1396,6 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case 0x43434f4c: { // CCOL
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    s_carCollectibleSwitch.push_back(block.value & 1);
-                }
-                break;
-            }
-            case 0x42434f4c: { // BCOL
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    s_ballCollectibleSwitch.push_back(block.value & 1);
-                }
-                break;
-            }
-            case 0x4341434f: { // CACO
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    s_cashCollectibleSwitch.push_back(block.value & 1);
-                }
-                break;
-            }
-            case 0x50434f4c: { // PCOL
-                BlockInt block;
-                loaded = ReadBlock(block);
-                if (loaded) {
-                    s_parrotCollectibleSwitch.push_back(block.value & 1);
-                }
-                break;
-            }
             case 0x41524d52: { // ARMR
                 BlockIntPair block;
                 loaded = ReadBlock(block);
@@ -1415,6 +1409,17 @@ int SaveGame::LoadAndApply(const char *name)
                 loaded = ReadBlock(block);
                 if (loaded && Application::isGameLoaded()) {
                     CControlManager::s_cameraTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 0x50435553: { // PCUS
+                BlockCustoms block;
+                loaded = ReadBlock(block);
+                if (loaded && Application::isGameLoaded()) {
+                    StringManager *const strings = Application::s_application->stringManager;
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_0c));
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_10));
+                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_14));
                 }
                 break;
             }
@@ -1450,17 +1455,21 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
+            case -1: { // the file version
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    version = block.value;
+                    glf::Console::Println("version %d.%d.%d.%d ", static_cast<unsigned int>(version) >> 24, (version >> 16) & 0xff, (version >> 8) & 0xff, version & 0xff);
+                }
+                break;
+            }
             case 0x52455645: { // REVE
                 BlockBool block;
                 loaded = ReadBlock(block);
                 if (loaded) {
                     StoryManager::s_reviewPopup = block.value;
                 }
-                break;
-            }
-            case 0x54494d45: { // TIME
-                BlockInt block;
-                loaded = ReadBlock(block);
                 break;
             }
             case 0x4d444f4e: { // MDON
@@ -1495,6 +1504,14 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
+            case 0x43434f4c: { // CCOL
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    s_carCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
             case 0x4c564c20: { // LVL 
                 BlockInt block;
                 loaded = ReadBlock(block);
@@ -1510,17 +1527,6 @@ int SaveGame::LoadAndApply(const char *name)
                     } else {
                         StoryManager::getInstance()->UnlockSpecialLevelFeatures();
                     }
-                }
-                break;
-            }
-            case 0x50435553: { // PCUS
-                BlockCustoms block;
-                loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    StringManager *const strings = Application::s_application->stringManager;
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_0c));
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_10));
-                    Player::s_player->getCustoms()->Equip(strings->getString(block.unknown_14));
                 }
                 break;
             }
@@ -1628,14 +1634,9 @@ int SaveGame::LoadAndApply(const char *name)
                 }
                 break;
             }
-            case EndTag: {
+            case 0x54494d45: { // TIME
                 BlockInt block;
-                if (encrypted) {
-                    PeekBlock(block);
-                    corrupted = Hash(buffer.getData(), buffer.getPosition(), 0) != static_cast<unsigned int>(block.value);
-                }
-                ReadBlock(block);
-                finished = true;
+                loaded = ReadBlock(block);
                 break;
             }
             default:

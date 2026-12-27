@@ -3,7 +3,8 @@
 //
 // The outline follows gangstar-mv-decomp src/game/combat/Weapon.cpp; the declarations are those of Weapon.cpp of this
 // project. Members named unknown have no known meaning, other names of members are inferred from their use.
-// toEulerDegree follows nonmatching/world/CoverObjectLoad.cpp.
+// toEulerDegree follows nonmatching/world/CoverObjectLoad.cpp. The attribute "used" keeps separate copies of small
+// functions; the compiler then expands them later, which gives retail's order of the seldom executed blocks.
 //
 // Irrlicht 1.4.2: altered excerpts of the vector3d and quaternion code.
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
@@ -329,6 +330,13 @@ public:
         }
         return *this;
     }
+    vector3d& set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+        return *this;
+    }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
     vector3d operator+(const vector3d& other) const
     {
@@ -340,11 +348,7 @@ public:
     }
     vector3d operator*(T scale) const
     {
-        vector3d result(*this);
-        result.X *= scale;
-        result.Y *= scale;
-        result.Z *= scale;
-        return result;
+vector3d result; result.X = X * scale; result.Y = Y * scale; result.Z = Z * scale; return result;
     }
 
     T X, Y, Z;
@@ -395,6 +399,15 @@ public:
         const float sine = sinf(half);
         return set(sine * axis.X, sine * axis.Y, sine * axis.Z, cosf(half));
     }
+    quaternion& operator*=(const quaternion& other)
+    {
+        const quaternion old(*this);
+        W = other.W * old.W - other.X * old.X - other.Y * old.Y - other.Z * old.Z;
+        X = other.W * old.X + other.X * old.W + other.Y * old.Z - other.Z * old.Y;
+        Y = other.W * old.Y + other.Y * old.W + other.Z * old.X - other.X * old.Z;
+        Z = other.W * old.Z + other.Z * old.W + other.X * old.Y - other.Y * old.X;
+        return *this;
+    }
     quaternion operator*(const quaternion& other) const
     {
         return quaternion(other.W * X + other.X * W + other.Y * Z - other.Z * Y,
@@ -421,27 +434,31 @@ public:
 struct RotationMatrix {
     RotationMatrix(const quaternion& rotation)
     {
-        const float y2 = rotation.Y + rotation.Y;
-        const float x2 = rotation.X + rotation.X;
-        const float z2 = rotation.Z + rotation.Z;
-        const float xx = rotation.X * x2;
-        const float yy = rotation.Y * y2;
-        const float zz = rotation.Z * z2;
-        const float xy = x2 * rotation.Y;
-        const float xz = x2 * rotation.Z;
-        const float yz = y2 * rotation.Z;
-        const float yw = y2 * rotation.W;
-        const float zw = z2 * rotation.W;
+        const float x1 = rotation.X;
+        const float x2 = x1 + x1;
+        const float y1 = rotation.Y;
+        const float y2 = y1 + y1;
+        const float z1 = rotation.Z;
+        const float z2 = z1 + z1;
+        const float w1 = rotation.W;
+        const float xx = x1 * x2;
+        const float yy = y1 * y2;
+        const float zz = z1 * z2;
+        const float xy = x2 * y1;
+        const float xz = x2 * z1;
+        const float yz = y2 * z1;
+        const float yw = y2 * w1;
+        const float zw = z2 * w1;
         M[0] = 1.0f - yy - zz;
         M[1] = xy + zw;
         M[2] = xz - yw;
         M[3] = 0.0f;
         M[4] = xy - zw;
         M[5] = 1.0f - xx - zz;
-        M[6] = x2 * rotation.W + y2 * rotation.Z;
+        M[6] = x2 * w1 + y2 * z1;
         M[7] = 0.0f;
         M[8] = xz + yw;
-        M[9] = yz - x2 * rotation.W;
+        M[9] = yz - x2 * w1;
         M[10] = 1.0f - yy - xx;
         M[11] = 0.0f;
         M[12] = 0.0f;
@@ -1402,6 +1419,7 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                 }
                 aim -= position;
                 const float cosine = aim.dotProduct(direction) / (aim.getLength() * direction.getLength());
+                // Retail computes this angle and does not use it.
                 acos(glitch::core::clamp(cosine, -1.0f, 1.0f));
                 direction -= position;
                 direction.expandedNormalize();
@@ -1422,9 +1440,7 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                             difference += 6.2831855f;
                         if (abs(static_cast<int>(difference)) > 0.1f) {
                             const float height = direction.Z;
-                            const double sine = sin(angle);
-                            const double cosine = cos(angle);
-                            direction = Vector3(sine * (1.0f - height), -cosine * (1.0f - height), height);
+                            direction.set(sin(angle) * (1.0f - height), -cos(angle) * (1.0f - height), height);
                             direction.normalize();
                         }
                     }
@@ -1502,7 +1518,7 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                             animation = getWeaponDeathAnimation(true);
                         } else {
                             animation = getWeaponDeathAnimation(false);
-                            rotation = rotation * glitch::core::quaternion(0.0f, 0.0f, 3.1415927f);
+                            rotation *= glitch::core::quaternion(0.0f, 0.0f, 3.1415927f);
                         }
                         character->SetRotation(rotation);
                     } else {
@@ -1518,17 +1534,18 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                         SoundManager::expandedInstance()->play("env_npc_impact_bullet_body", character->GetPosition());
                 } else if (object->isVehicle() && impactSize == BulletTraceManager::ImpactLarge) {
                     Vehicle* const vehicle = static_cast<Vehicle*>(object);
-const Vector3 path = (shot - position).expandedNormalize();
+                    const Vector3 path = (shot - position).expandedNormalize();
                     const float mass = fixture->GetBody()->GetMass();
                     if (mass > 0.0f) {
-                        vehicle->setCollisionParams(path * (getWeaponType() == 19 || getWeaponType() == 20 ? 0.5f : 1.0f) * 50000.0f
-                                               / mass,
-                                           path, -2, 0);
+                        vehicle->setCollisionParams(
+                            path * (getWeaponType() == 19 || getWeaponType() == 20 ? 0.5f : 1.0f) * 50000.0f / mass,
+                            path, -2, 0);
                         vehicle->collision(0.0f);
                     }
                     b2Vec2 push(path.X, path.Y);
                     push.Normalize();
-                    fixture->GetBody()->ApplyForce(50000.0f * push, b2Vec2(hitPosition.X / 100.0f, hitPosition.Y / 100.0f));
+                    fixture->GetBody()->ApplyForce(50000.0f * push,
+                                                   b2Vec2(hitPosition.X / 100.0f, hitPosition.Y / 100.0f));
                 }
             }
         }

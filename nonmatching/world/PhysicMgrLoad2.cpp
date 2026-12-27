@@ -5,6 +5,10 @@
 // the operand order of some unsigned loop comparisons.
 // GCC inlines vector::_M_check_len() for the triangle list and calls it for the other two vectors only when the
 // file also holds another user of it, hence the explicit instantiations.
+// Sections: 0x0000 to 0x0d2b exact; 0x0d2c to 0x109b (triangle lists) different, 8 bytes short; 0x109c to 0x144b
+// same shape, moved blocks; 0x144c to 0x1a1b (nodes) same shape, other registers; the rest (cold blocks) same
+// blocks in another order. Unsigned indexes in any one of the 15 loops, and leaving out the library's destroy
+// loop for any set of the element types, are all further from retail.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -93,9 +97,6 @@ class TriangleUID;
 struct KDTreeNode;
 struct Neighbor;
 struct PackedPosition;
-namespace std {
-// These types need no destruction. Retail has no trace of the loop in the block frequencies.
-}
 
 class TriangleUID {
 public:

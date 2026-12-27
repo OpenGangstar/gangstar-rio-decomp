@@ -1,16 +1,19 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=100 --param inline-unit-growth=142
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=100 --param inline-unit-growth=144
 // Text of the shop's progress page: missions, races, achievements and the player's statistics.
-// Not matching: 7368 bytes, as in retail, with the same calls and the same helpers inlined. What is left:
-// - the stack frame is 844 bytes against 820 (values and spill slots move with it);
-// - about a third of the instructions use other registers, or build the ASValue numbers in another order;
-// - some cold blocks of the string growth code have another order.
+// Not matching: 7368 bytes, as in retail, with the same stack frame; 6 of 1842 words differ.
+// Sections (retail address: state):
+//   5a8d28-5a8f04  statistics, first stream            exact
+//   5a8f08-5a9210  three loops that join the words     exact
+//   5a9214-5a9728  members of the result               exact
+//   5a9730-5aa488  growth of the text and operator>>   exact
+//   5aa490-5aa558  growth when " " is outside the text  the size is in r3 instead of r2 at 5aa4c4, 5aa508 and 5aa54c
+//                                                      (a load and an addition each)
+//   5aa55c-5aa9f0  other cold blocks                   exact
 // The two inlining limits were fitted to the helper calls that retail keeps; they are not known build flags.
-// Retail passes one allocator object to _M_clone and _M_dispose in reserve(). With that form the frame is 820 bytes as
-// in retail, but the code is 7384 bytes because GCC keeps other values in registers.
-// Tried: several forms of the string release and of the allocator, five forms of the ASValue constructor
-// and stream tests, erase() instead of clear(), and other growth limits. With the shared allocator also: other
-// definitions of the allocator and of get_allocator(), nine more forms of the ASValue constructor, each explicit
-// instance of the string left out, and growth limits from 120 to 168.
+// The explicit instance of operator+=(const char *) and setNumber() decide which copies of the string code are
+// expanded, and so the registers of the whole function.
+// Tried for the last six words: 15 forms of append(), 10 of reserve() and of the members of _Rep, 13 more explicit
+// instances, each explicit instance left out, and six optimization flags.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);
@@ -125,11 +128,9 @@ public:
             if (size < this->size())
                 size = this->size();
             Char *copy;
-            {
-                const Alloc allocator = get_allocator();
-                copy = _M_rep()->_M_clone(allocator, size - this->size());
-            }
-            _M_rep()->_M_dispose(get_allocator());
+            const Alloc allocator = get_allocator();
+            copy = _M_rep()->_M_clone(allocator, size - this->size());
+            _M_rep()->_M_dispose(allocator);
             _M_data(copy);
         }
     }
@@ -404,6 +405,7 @@ extern template std::istream &std::operator>>(std::istream &, GameString &);
 template GameString &GameString::append(const GameString &);
 template GameString &GameString::append(const char *, __SIZE_TYPE__);
 template void GameString::reserve(__SIZE_TYPE__);
+template GameString &GameString::operator+=(const char *);
 template char *GameString::_Rep::_M_clone(const GameAllocator<char> &, __SIZE_TYPE__);
 template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);
 template void GameString::_M_copy(char *, const char *, __SIZE_TYPE__);
@@ -457,10 +459,11 @@ public:
 // Partial layout of a 12-byte script value.
 class ASValue {
 public:
-    ASValue(double number) : type(NUMBER), flags(0) { __builtin_memcpy(value.number, &number, sizeof(number)); }
+    ASValue(double number) : type(NUMBER), flags(0) { setNumber(number); }
     ASValue(const char *text) : type(UNDEFINED), flags(0) { setString(text); }
     ~ASValue() { dropRefs(); }
     void setString(const char *text);
+    void setNumber(double number) { __builtin_memcpy(value.number, &number, sizeof(number)); } // Name inferred.
     void dropRefs();
     ASObject *toObject() const { return type == OBJECT ? value.object : 0; }
 
@@ -641,10 +644,10 @@ void NativeGetProgressInfo(const gameswf::FunctionCall &call)
     result->setMember("racesProgress", gameswf::ASValue(text.c_str()));
 
     result->setMember("new_respectLevel", gameswf::ASValue(static_cast<double>(Player::s_player->level + 1)));
-    if (Player::s_player->level != -1)
-        result->setMember("fakeLevel", gameswf::ASValue(-1.0));
-    else
+    if (Player::s_player->level == -1)
         result->setMember("fakeLevel", gameswf::ASValue(static_cast<double>(Player::s_player->fakeLevel + 1)));
+    else
+        result->setMember("fakeLevel", gameswf::ASValue(-1.0));
     result->setMember("old_respectLevel", gameswf::ASValue(static_cast<double>(Player::s_player->previousLevel + 1)));
     const int newProgress = Player::s_player->getNewLevelProgress();
     result->setMember("new_respectLevelPercent", gameswf::ASValue(static_cast<double>(newProgress)));

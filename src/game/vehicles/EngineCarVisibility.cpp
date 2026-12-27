@@ -1,6 +1,19 @@
 // FLAGS: -O3 -fstrict-aliasing -fsigned-char
 #include "EngineCar.h"
 
+// The names of the two helpers are inferred.
+static inline void showObject(GameObject *object)
+{
+    if (object)
+        object->show();
+}
+
+static inline void hideObject(GameObject *object)
+{
+    if (object)
+        object->hide();
+}
+
 // Shows or hides the engine and its cars by their distance from the camera.
 void EngineCar::updateVisibility()
 {
@@ -28,24 +41,19 @@ void EngineCar::updateVisibility()
     }
     if (isVisible) {
         fromCamera = (GetPosition() - camera).getLengthSQ();
-        // The null tests, here and for the cars, are always true. The compiler removes them, but they
-        // decide where it places the calls.
         if (flags & FLAG_VISIBLE) {
             if (fromCamera > HIDE_DISTANCE)
                 hide();
         } else if (fromCamera < SHOW_DISTANCE) {
-            if (this)
-                show();
+            showObject(this);
         }
         for (TrainCarList::iterator i = cars.begin(); i != cars.end(); ++i) {
             TrainCar *car = *i;
             fromCamera = (car->GetPosition() - camera).getLengthSQ();
             if (!(car->flags & FLAG_VISIBLE) && fromCamera < SHOW_DISTANCE) {
-                if (car)
-                    car->show();
+                showObject(car);
             } else if ((car->flags & FLAG_VISIBLE) && fromCamera > HIDE_DISTANCE) {
-                if (car)
-                    car->hide();
+                hideObject(car);
             }
         }
     }

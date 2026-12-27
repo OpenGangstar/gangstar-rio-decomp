@@ -32,6 +32,37 @@ void SpawnPoint::Release()
     LevelObject::Release();
 }
 
+static inline const SpawnInfo *spawnInfoOf(int type)
+{
+    switch (type) {
+    case 0:
+        // Indexing with type instead of 0 merges this case with the default
+        // case only after branch probabilities are set, as in retail: the
+        // default code then comes first.
+        return &gSpawnInfos[type];
+    case 1:
+        return &gSpawnInfos[1];
+    case 2:
+        return &gSpawnInfos[2];
+    case 3:
+        return &gSpawnInfos[3];
+    case 4:
+        return &gSpawnInfos[4];
+    case 5:
+        return &gSpawnInfos[5];
+    default:
+        return &gSpawnInfos[0];
+    }
+}
+
+void SpawnPoint::setSpawnType(int type, int unknown)
+{
+    unknown_8c = unknown;
+    spawnType = type;
+    info = spawnInfoOf(type);
+    constants = info->constants;
+}
+
 const SpawnConstants *SpawnPoint::getCst() const
 {
     return constants;

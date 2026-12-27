@@ -130,7 +130,9 @@ read-only: never write there.
   and say in a comment that the hint only reproduces retail's block order.
   Never let an automated search insert hints, and never use more than one in a
   function: several hints in one condition are a sign of wrong source, so park
-  such a candidate in `nonmatching/`.
+  such a candidate in `nonmatching/`. The same limit holds for its disguises:
+  an inline `equals(condition, true)`, `switch (condition) { case false: }`, and
+  a null test of `this` or of a pointer that cannot be null.
 - Write `!(a <= b)` instead of `a > b` when retail has the unordered float branch.
 - Pass flags to `trial` with an equals sign: `--flags="-O3 -fno-early-inlining"`.
 - When vector or string code has the right words but swapped `cmp` operands or a

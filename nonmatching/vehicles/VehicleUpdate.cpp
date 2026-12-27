@@ -6,6 +6,10 @@
 // comes before the test of the driver target here and after it in retail. In the part that drives the vehicle retail
 // repeats the test of unknown_08c and the turn call after accelerate; this version joins them behind both branches.
 
+// All instructions but these two places are the same. Both hang on ties in the block order: the clearing block and the
+// test of soundMode have frequency 714, the drive blocks 522. With one clearing block behind a flag (finished) the size
+// is 5888 and the accelerate part is retail's, but the SSA names then swap a comparison at +0x144 (see trial).
+
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

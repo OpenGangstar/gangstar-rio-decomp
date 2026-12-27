@@ -87,8 +87,7 @@ public:
     vector3df GetMovingCarPos(const SpawnPointInfo &info, int lane);
 };
 
-// NONMATCHING: 880 bytes, the right size; 12 words differ. Before the second call of the first branch retail already
-// starts the division for the third corner; GCC does so after the call here.
+// Places a car on its lane of a road triangle, at a random distance along the edge.
 vector3df SpawnZone::GetMovingCarPos(const SpawnPointInfo &info, int lane)
 {
     vector3df position = info.position;
@@ -101,8 +100,8 @@ vector3df SpawnZone::GetMovingCarPos(const SpawnPointInfo &info, int lane)
         const int laneEdge = data.laneEdge;
         const int borderEdge = data.borderEdge;
         if (laneEdge != 0) {
-            vector3df a, b, c;
             const int corner = laneEdge - 1;
+            vector3df a, b, c;
             a = triangle.getHeightmapPosition((corner + 1) % 3);
             b = triangle.getHeightmapPosition((corner + 2) % 3);
             c = triangle.getHeightmapPosition(corner % 3);

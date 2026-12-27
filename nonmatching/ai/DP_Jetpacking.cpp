@@ -4,6 +4,12 @@
 // the copies, but the summed frequencies then place the blocks of 26, 12 and 33 as in retail. The
 // remaining blocks have equal frequencies and their order follows from the order of the switch
 // edges. Up to five more empty cases were simulated and none gives the order of retail.
+//
+// A random search over the order of the case groups in the source did not help either.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
+// where literal words count as different:
+//   +0x0 to +0x1f4: exact
+//   +0x1f4 to +0x978: different
 
 namespace glf {
 // Partial layout; the names are inferred.

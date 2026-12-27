@@ -5,6 +5,10 @@
 // The string helpers assignText, _M_replace_safe and _M_mutate are marked as used because GCC must expand them only
 // after it has estimated the branch probabilities, as it does for the library's own functions.
 //
+// The slots follow the reference frequency of the two values (-fdump-rtl-ira): 270 for the guard, 273 for the empty
+// string. 94 of the 273 come from the comparison in _M_dispose, whose block has frequency 942; retail's must be below
+// 910. A check of the length and get_allocator() change nothing, and _S_create marked as used stays a call.
+//
 // LightsManager::serialize writes every light zone as a line of text.
 
 extern "C" int memcmp(const void *left, const void *right, unsigned int size);

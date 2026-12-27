@@ -29,7 +29,9 @@ public:
             __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
         return px;
     }
-    operator bool() const { return px != 0; }
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    T *get() const { return px; }
 
 private:
     T *px;
@@ -404,6 +406,10 @@ public:
     static b2World *s_world;
 };
 
+// Not matching: four instructions in another order at +0x268. Retail stores the y values of the four corners before it
+// computes the length and stores the width. The place and the order of these statements, the form of the corners and
+// of the heights, and eight flags were tried; the scheduler's choice does not depend on them. The pointer class
+// needs a member pointer as its boolean conversion: with operator bool the assertion blocks come out in another order.
 // NONMATCHING: 1632 bytes as in retail, 19 of 408 words differ.
 // - The four blocks that report an empty sceneNode stand in the reverse order. Retail has updateAbsolutePosition,
 //   setRotation, getAbsoluteTransformation, getBoundingBox.

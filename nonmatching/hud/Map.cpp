@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=7
 // Unfinished. The other functions of the class match in src/game/hud/Map.cpp, MapDraw.cpp and
 // MapWorldPoint.cpp.
-// loadMap: 1252 bytes, retail 1244. The code agrees up to vector::_M_fill_insert, in which the products of the
-// inlined library functions compare their operands in the other order and the first loop is rotated differently.
+// loadMap: 1256 bytes, retail 1244. The code agrees up to vector::_M_fill_insert. There retail moves the pointer at the
+// end of the first loop instead of jumping into it, and computes the size in bytes before it tests the length for zero.
+// The literal 0x3fffffff in _M_check_len makes GCC take a minimum, as in retail; max_size() does not.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {
@@ -91,9 +92,10 @@ private:
     {
         if (max_size() - size() < count)
             __throw_length_error(message);
-        const unsigned int current = size();
-        const unsigned int length = current + (count >= current ? count : current);
-        return length < size() || length > max_size() ? max_size() : length;
+        const unsigned int length = size() + std::max(size(), count);
+        if (length < size())
+            return max_size();
+        return length < 0x3fffffffu ? length : 0x3fffffffu;
     }
 
     T *_M_allocate(unsigned int count) { return count != 0 ? this->allocate(count) : 0; }

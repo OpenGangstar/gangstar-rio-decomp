@@ -9,6 +9,12 @@
 // out of line (cmp r6, #1; beq), this source moves memcpy there. That exchanges r5 and r6 with r7 in the
 // whole function. Tried: four forms of _M_copy, __builtin_memcpy, a separate _S_copy_chars, limits of
 // the inliner from 560 to 880, and _M_mutate shared or split.
+//
+// Writing _M_copy as "if (count == 1) assign else copy" leaves fewer different instructions, but adds
+// 4 bytes. Explicit and extern instances of the string and vector members did not help.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
+// where literal words count as different:
+//   +0x0 to +0x908: different
 
 typedef __SIZE_TYPE__ size_t;
 

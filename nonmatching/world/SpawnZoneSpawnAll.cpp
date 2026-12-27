@@ -5,7 +5,7 @@
 // read over the end of the loop (1880 bytes). Retail reads both again, because the way out of the loop counts as cold
 // there. Its estimated frequency is 39 of 10000 here and would have to be below 10.
 // Tried for the comparison: ten forms of operator<, a copy constructor, forms of the insertion loop, explicit instances of
-// the sort helpers, -fno-early-inlining. __builtin_expect on the limit instead of the parameter leaves 33 words.
+// the sort helpers, -fno-early-inlining, comparisons through a helper with references, named heights in both orders. __builtin_expect on the limit instead of the parameter leaves 33 words.
 // SpawnZone::Spawn for a whole zone: finds the points where an object may appear, and tries them in the order of their
 // height. Partial layouts; members without a retail accessor have inferred names.
 #include <stddef.h>

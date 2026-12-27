@@ -1,9 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: Remove: 704 of 712 bytes. The instructions agree; retail repeats the test and the
-// return after "found by the last comparison of the loop" of the second search, where GCC jumps.
-// That copy depends on the estimated frequency of the second search: this source gives it 15%,
-// retail needs between 15% and 22% (a helper that returns a pointer gives 22%, an int 37%).
-//
 // SpawnMgr::Remove, apart from SpawnMgr.cpp because erase must move the elements through
 // std::copy with iterators, as libstdc++ does: calling memmove on plain pointers changes the
 // registers of both searches.
@@ -142,14 +137,21 @@ public:
     std::vector<SpawnPoint *> points;
 };
 
+// Kept with "used": retail weighs the removal as a function of its own, which makes GCC repeat the
+// test of the result for the second list.
+template <class T>
+static inline __attribute__((used)) bool removeFrom(std::vector<T *> &objects, LevelObject *const &object)
+{
+    typename std::vector<T *>::iterator found = std::find(objects.begin(), objects.end(), object);
+    const bool isFound = found != objects.end();
+    if (isFound)
+        objects.erase(found);
+    return isFound;
+}
+
 void SpawnMgr::Remove(LevelObject *object)
 {
-    std::vector<SpawnZone *>::iterator zone = std::find(zones.begin(), zones.end(), object);
-    if (zone != zones.end()) {
-        zones.erase(zone);
+    if (removeFrom(zones, object))
         return;
-    }
-    std::vector<SpawnPoint *>::iterator point = std::find(points.begin(), points.end(), object);
-    if (point != points.end())
-        points.erase(point);
+    removeFrom(points, object);
 }

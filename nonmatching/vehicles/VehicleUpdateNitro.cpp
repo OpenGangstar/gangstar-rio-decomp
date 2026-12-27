@@ -1,6 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Does not match yet: 648 bytes against 652, retail moves the block that starts the sound behind the function.
+// Block order follows the branch estimate of that block: 39 % here (call 29 % combined with early return 61 %), while
+// retail needs less than a third, so the block that sets the position may not lead straight to the return. The first
+// comparison with the player also has its operands swapped.
 //
 // Vehicle::updateNitro drives the speed limit, the field of view and the sound of the player's nitro.
 
@@ -42,7 +45,7 @@ void Vehicle::updateNitro(int elapsed)
             } else {
                 resetMaxSpeeds();
             }
-            if (CameraManager::getInstance()->getFOV() > 50.0f && Player::isInstance(getDriver()))
+            if (CameraManager::getInstance()->getFOV() > 50.0f && isPlayerDriving())
                 CameraManager::getInstance()->subFov(elapsed, 50, 1.0f);
         }
     }

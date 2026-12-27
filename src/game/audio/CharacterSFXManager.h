@@ -389,7 +389,9 @@ private:
     unsigned long long value;
 };
 
-struct SceneNodeState {
+struct ObjectType {
+    enum { FLAG_CHARACTER = 2 };
+
     int unknown_00[6];
     unsigned long long flags;
 };
@@ -477,14 +479,18 @@ public:
     virtual void unknown_v138();
     virtual void unknown_v13c();
     virtual Vehicle *getVehicle();
+    static const unsigned long long STATE_IN_VEHICLE = 0x100;
+
     bool isCurrentPlayer() const;
+    bool isCharacter() const { return objectType()->flags & ObjectType::FLAG_CHARACTER; }
+    bool isInAVehicle() const { return vehicle && unknown_8b8.has(STATE_IN_VEHICLE); }
 
     unsigned char unknown_04[1854];
     bool unknown_742;
     unsigned char unknown_743[249];
     Vehicle *stolenVehicle; // 0x83c
     unsigned char unknown_840[68];
-    int unknown_884;
+    Vehicle *vehicle; // 0x884
     unsigned char unknown_888[48];
     Flags unknown_8b8;
     unsigned char unknown_8c0[60];
@@ -492,7 +498,7 @@ public:
     unsigned char unknown_900[96];
     Character *speaker; // 0x960
 
-    SceneNodeState *sceneNodeState() const { return *reinterpret_cast<SceneNodeState *const *>(&unknown_04[72]); }
+    ObjectType *objectType() const { return *reinterpret_cast<ObjectType *const *>(&unknown_04[72]); }
 };
 
 class Player {

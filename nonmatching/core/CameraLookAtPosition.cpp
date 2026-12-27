@@ -1,6 +1,17 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NOT MATCHING Camera::LookAt::getPosition: 4 of 254 words differ; four multiplications by the Y part of the rotation
 // have their operands swapped. The pointer result of slot_140 and the const attribute give retail's block order.
+// What GCC decided: it orders the operands of a product by the SSA numbers of both. After normalize() each part of the
+// rotation is the result of a PHI that the scalar replacement (-fdump-tree-esra) creates. Its number comes from the list
+// of free numbers, the last freed first: two each for W, Z, Y and X, so the second, fourth, sixth and eighth. Here they
+// are 260, 34, 174 and 257, and the values of "level" have the numbers 176 to 187. Retail needs W, Y and X above them
+// and Z below. The list holds the temporaries of the transform[i] calls (three for each) that forwprop removed.
+// So the accesses to the matrix differ in retail. If operator[] returned a value, the list would fit once two more
+// numbers were freed after it.
+// Tried for the accesses: operator[], operator()(row, column), pointer(), by value and by reference, one through the
+// other, an axis function, a vector constructor from a pointer, set(), named vectors in both orders, and getParent().
+// Tried before: all orders of the four parts in makeInverse(), normalize(), the length and the product, swapped factors,
+// named parts, by-value and in-place products, and 20 other forms of the quaternion functions.
 // Camera::LookAt::getPosition needs the quaternion functions of the engine, so it has its own file. Partial layouts;
 // most member names are inferred from their use.
 

@@ -1,10 +1,44 @@
-// FLAGS: -O2 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 
 
-#define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
+
+namespace std {
+
+// As in the library, but the end of the old elements has a name: retail goes on with it after the first copy loop.
+template <class T, class Alloc>
+void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
+{
+    if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+        this->_M_impl.construct(this->_M_impl._M_finish, *(this->_M_impl._M_finish - 1));
+        ++this->_M_impl._M_finish;
+        T copy = value;
+        std::copy_backward(position.base(), this->_M_impl._M_finish - 2, this->_M_impl._M_finish - 1);
+        *position = copy;
+    } else {
+        T *const oldFinish = this->_M_impl._M_finish;
+        const size_t length = _M_check_len(size_t(1), "vector::_M_insert_aux");
+        const size_t before = position - begin();
+        T *newStart(this->_M_allocate(length));
+        T *newFinish(newStart);
+        this->_M_impl.construct(newStart + before, value);
+        newFinish = 0;
+        newFinish = std::__uninitialized_copy_a(this->_M_impl._M_start, position.base(), newStart,
+                                                this->_M_get_Tp_allocator());
+        ++newFinish;
+        newFinish = std::__uninitialized_copy_a(oldFinish, this->_M_impl._M_finish, newFinish,
+                                                this->_M_get_Tp_allocator());
+        std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+        this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+        this->_M_impl._M_start = newStart;
+        this->_M_impl._M_finish = newFinish;
+        this->_M_impl._M_end_of_storage = newStart + length;
+    }
+}
+
+}
 
 namespace glitch {
 
@@ -451,10 +485,9 @@ private:
     float arrival_distance_squared;
 };
 
-// Unfinished: 1164 bytes against 1156. Only the inlined growth of the vector and one comparison differ. After the
-// first copy loop retail goes on with the old end of the vector, and this source computes it again from the loop
-// counter; the comparison of "first" with "last" has its operands swapped. Both follow from the order in which GCC
-// numbers its temporaries.
+// Unfinished: equal size, 2 of 289 words differ. The test in front of the last loop compares "last" with "first" in
+// retail (cmp r5, r6; blt) and the other way round here. Tried: other declarations of the two variables, six forms of the
+// last loop, five of each search loop and -O2.
 // Asks the traffic network for the way from the player to a position. The ends that lie in the area of their own
 // triangle are left out. "unknown" is a flag of the path search.
 void GPS::_retrievePath(const Vector3 &position, PointList &path, bool unknown)

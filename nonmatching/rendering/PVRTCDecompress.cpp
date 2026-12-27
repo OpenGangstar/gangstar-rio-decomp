@@ -6,6 +6,12 @@
 // its estimated block frequencies differ. Tried: operand types, parameter order, assertion macro
 // forms, loop forms, a separate decoder function and the inlining flags.
 //
+// -fno-move-loop-invariants gives 7,744 bytes, still with other blocks; -fno-gcse and a cold
+// assertion function make the code longer.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
+// where literal words count as different:
+//   +0x0 to +0x1edc: different
+//
 // Decoder for PowerVR textures with 2 or 4 bits per pixel. Every block of 8 bytes stores two
 // low-precision colours and the modulation bits of its pixels. A pixel blends the colours of the
 // four nearest blocks. The retail assertion texts name TwiddleUV, InterpolateColours, their

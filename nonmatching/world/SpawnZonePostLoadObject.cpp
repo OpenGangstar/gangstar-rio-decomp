@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NONMATCHING: 0x4c5c40, 972 bytes, retail 952; the order of the blocks agrees. Retail keeps the start of the copied
 // metatypes in one register; this version also spills a second copy of it, which adds five instructions and 8 bytes of stack.
+// The second copy comes from the end of random_shuffle: GCC replaces the end of the list by the running position, which is
+// equal there. Tried: 18 forms of the copy, 6 of random_shuffle, 7 of the size and 18 of the search loop.
 // SpawnZone::PostLoad for one new object: gives it its place, its physics and, in a car, a driver. Partial layouts;
 // members without a retail accessor have inferred names.
 #include "../../src/game/world/LevelObject.h"

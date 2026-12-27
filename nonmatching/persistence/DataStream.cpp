@@ -1,6 +1,7 @@
 // FLAGS: -fno-strict-aliasing -fsigned-char
 // Not matching: 92 bytes in both, 12 of 23 words differ, first at +0x18. Retail loads the word
 // into r2 or ip and keeps the result in ip; this source loads r1 or r2 and keeps it in r2.
+// Tried: 16 forms (union, references, helpers on int and float, assignment inside the call) with -O2, -O3 and strict aliasing.
 class Stream {
 public:
     Stream();

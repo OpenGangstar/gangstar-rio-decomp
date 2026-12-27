@@ -1,9 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NONMATCHING: updateHUD: about 60 bytes short of 3,076. The instructions of the blocks agree; retail keeps
-// two more copies of the tests for a shop and an item near by, joins the paths of toggleCarButton
-// at the other copy, and swaps two stores of flags on the stack. -fno-tree-ter gives the same.
-// Tried: the order of the assignments, separate calls and helpers for toggleCarButton, a flag for
-// the shop, and helpers for the distances.
+// NONMATCHING: updateHUD: 3,036 of 3,076 bytes. Sections, by offset in retail:
+//   0x000 tutorials, sprint, near car            exact
+//   0x1bc near shop, weapon, item, interaction   exact
+//   0x23c cover, vehicle state, occupants        exact (0x3a4, the car button, included)
+//   0x3a8 vehicle and health bars                same instructions, r2 and r3 exchanged
+//   0x3dc second halves of the tests above       exact
+//   0x644 attack and grenade buttons             exact but for two reloads that use r3 for r2
+//   0x770 weapon hidden, no cover                exact
+//   0x7e4 bars of an armed vehicle, car button   same instructions, other block order
+//   0x88c weapon tutorials                       different: retail repeats getWeapon()->getWeaponType()
+//   0x9a8 nitro, late tests, getup tutorials     same instructions, other block order
+// What is left follows from the order in which GCC connects blocks of equal frequency: the repeated
+// test appears and disappears with unrelated changes elsewhere in the function.
+// Tried: 8 forms of the car button, 5 of the bars, 5 of the driver flags, 3 of the nitro test, and
+// both directions of the tests for sprint, cover, getup, attack, vehicle and sniping.
 //
 // Player::updateHUD, apart from the rest of the class because it needs the game objects and shops.
 
@@ -50,6 +60,13 @@ static inline bool isBike(int metatype)
 static inline bool hasStateFlags(unsigned long long state, unsigned long long flags)
 {
     return (state & flags) == flags;
+}
+
+static inline bool showsCarButton(bool isDriver, bool hasDriver, bool isDrivenByActor)
+{
+    if (!isDriver && hasDriver && isDrivenByActor && gDisableCarButtonWhenPassenger)
+        return false;
+    return true;
 }
 
 void Player::updateHUD()
@@ -118,10 +135,14 @@ void Player::updateHUD()
     } else {
         hud->notNearCar();
     }
-    if (isFree && closestShop
-        && closestShop->radius * closestShop->radius > distanceBetween(closestShop->GetPosition(), GetPosition())) {
-        hud->nearShop();
-        isFree = false;
+    if (isFree && closestShop) {
+        if (closestShop->radius * closestShop->radius > distanceBetween(closestShop->GetPosition(), GetPosition())) {
+            hud->nearShop();
+            isFree = false;
+        } else if (hud->isNearShop()) {
+            hud->notNearShop();
+            closestShop = 0;
+        }
     } else if (hud->isNearShop()) {
         hud->notNearShop();
         closestShop = 0;
@@ -132,10 +153,14 @@ void Player::updateHUD()
     } else if (hud->isNearSwappableWeapon()) {
         hud->notNearSwappableWeapon();
     }
-    if (isFree && closestGameObject && closestGameObject->isDestroyed() == 0.0f
-        && distanceBetween(closestGameObject->GetPosition(), GetPosition()) < 90000.0f) {
-        hud->nearItem();
-        isFree = false;
+    if (isFree && closestGameObject && closestGameObject->isDestroyed() == 0.0f) {
+        if (distanceBetween(closestGameObject->GetPosition(), GetPosition()) < 90000.0f) {
+            hud->nearItem();
+            isFree = false;
+        } else if (hud->isNearItem()) {
+            hud->notNearItem();
+            closestGameObject = 0;
+        }
     } else if (hud->isNearItem()) {
         hud->notNearItem();
         closestGameObject = 0;
@@ -165,9 +190,12 @@ void Player::updateHUD()
         bool hasDriver = false;
         Character *driver = current->getOccupant(0);
         if (driver) {
-            hasDriver = true;
-            if (driver->isActor())
+            if (driver->isActor()) {
+                hasDriver = true;
                 isDrivenByActor = true;
+            } else {
+                hasDriver = true;
+            }
         }
         const bool isTank = current->unknown_4f4;
         const bool isArmed = current->unknown_70c;
@@ -178,7 +206,7 @@ void Player::updateHUD()
             CHudManager::getInstance()->toggleNitroButton(getNitros() > 0);
             CHudManager::getInstance()->toggleNitroIndicatorButton(getNitros() > 0);
         }
-        CHudManager::getInstance()->toggleCarButton(isDriver || !hasDriver || !isDrivenByActor || !gDisableCarButtonWhenPassenger);
+        CHudManager::getInstance()->toggleCarButton(showsCarButton(isDriver, hasDriver, isDrivenByActor));
         CHudManager::getInstance()->toggleVehicleBar(!isTank && !isArmed);
         CHudManager::getInstance()->toggleHealthBar(isTank || isArmed);
         CHudManager::getInstance()->toggleConsumableSelector(isArmed);

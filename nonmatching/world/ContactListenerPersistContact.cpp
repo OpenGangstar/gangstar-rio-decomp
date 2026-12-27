@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PersistContact: 2016 of 2016 bytes, 347 of 504 words differ, first at +0xc. All calculations and calls agree.
+// NOT MATCHING PersistContact: 2012 of 2016 bytes. All calculations and calls agree.
 // Sections:
 //   rotor tests, checkForClimbingAndHurdle        exact, except for the frame size (332 bytes here, 340 in retail)
 //   choice of the character and the vehicle       different registers: retail keeps the first object and the character in one
@@ -10,7 +10,8 @@
 // value below 68%, which moves the block. __builtin_expect(infoA != 0, 0) gives retail's block order and leaves 263 words, so
 // the real test must be written in another form. It is not used here because it does not give a match.
 // Tried: the climbing code as an inline function, early returns, 18 forms of the counter test, inline functions for it, with
-// and without -fno-early-inlining, 60 forms of the choice of the character and the vehicle, and nested conditions.
+// and without -fno-early-inlining, named bool results, exchanging the two objects instead of assigning them (used here,
+// because it brings more registers in line with retail), 60 forms of the choice of the character and the vehicle, and nested conditions.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
@@ -49,23 +50,22 @@ void ContactListener::PersistContact(b2Contact *contact)
 
     if (!ScriptManager::getInstance()->isInCinematic()) {
         if (infoA && infoA->object && infoB && infoB->object) {
-            LevelObject *first = infoA->object;
             LevelObject *second = infoB->object;
+            LevelObject *first = infoA->object;
             b2Fixture *firstFixture = contact->GetFixtureA();
             b2Fixture *secondFixture = contact->GetFixtureB();
-            Character *character = 0;
-            Vehicle *vehicle = 0;
             b2Fixture *vehicleFixture = 0;
             if (first->isHuman() && second->isVehicle()) {
                 worldManifold.normal = -worldManifold.normal;
-                character = static_cast<Character *>(first);
-                vehicle = static_cast<Vehicle *>(second);
                 vehicleFixture = secondFixture;
             } else if (second->isHuman() && first->isVehicle()) {
-                character = static_cast<Character *>(second);
-                vehicle = static_cast<Vehicle *>(first);
+                LevelObject *swap = first;
+                first = second;
+                second = swap;
                 vehicleFixture = firstFixture;
             }
+            Character *character = static_cast<Character *>(first);
+            Vehicle *vehicle = static_cast<Vehicle *>(second);
             if (vehicleFixture && vehicleFixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collision
                 && !vehicle->getDriver() && !vehicle->isInWater()) if (!character->isHurdling && !character->isClimbing
                 && !character->isCovered() && !character->unknown_66a && character->climbState == 0

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/characters/PhysicAttributes.h"
 
 namespace glf {
@@ -44,9 +44,10 @@ static inline bool isInside(const vector3df &p, const vector3df &a, const vector
     return true;
 }
 
-// Not matching: 1,316 bytes, retail 1,288. The tests and the arithmetic are retail's. Open points: retail sets the loop
+// Not matching: 1,296 bytes, retail 1,288. The tests and the arithmetic are retail's. Open points: retail sets the loop
 // index with a separate instruction instead of reusing the leaf bit, exchanges the operands of the outer minimum and
-// maximum comparisons, reads position.Z earlier and puts the block without a floor after the loop.
+// maximum comparisons, reads position.Z earlier and puts the loop step and the return after the
+// tests of the three edges, before the height calculation.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
@@ -86,12 +87,8 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
             found = leafTriangle;
         }
     }
-    switch (found.getValue()) {
-    case -1:
-        break;
-    default:
+    if (found.isValid())
         return found;
-    }
     if (gPhysicWarnings)
         glf::Console::Println("WARNING: NO FLOOR DETECTED FOR POSITION: %f %f %f\n", position.X, position.Y, position.Z);
     height = 999999.0f;

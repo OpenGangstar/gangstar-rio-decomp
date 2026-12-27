@@ -76,31 +76,13 @@ void ScriptManager::rewindToCineStart()
     }
 }
 
-// Not matching: 33 of 377 words differ. Three spill slots are permuted (+28, +32, +36) and the cold blocks
-// of the string assignments have another order: retail puts the reference to the attachment string last.
-// Tried: an explicit operator= for Prop, a named or referenced element, other forms of the string assignment, -O2.
-void ScriptManager::loadProps()
-{
-    GetVideoDriver();
-    Data::Prop data;
-    IStreamBase *stream = FileSystemBase::s_fileSystemBase->open("./Props.pyarray");
-    int count;
-    readValue(stream, count);
-    props = new (SCRIPT_MANAGER_FILE, 943, 2) Prop[count];
-    for (int i = 0; i < count; ++i) {
-        data.read(stream);
-        boost::intrusive_ptr<glitch::scene::ISceneNode> node =
-            ConstructScene(data.file.c_str(), CLightFactory::getInstance());
-        props[i] = Prop(node, data.name.c_str(), data.attachment.c_str());
-    }
-    FileSystemBase::s_fileSystemBase->close(stream);
-}
-
 // Not matching: 948 bytes against 944. Retail exchanges the operands of the comparison in the second and third
 // byte-swapping loop, holds this in r7 instead of r8, and adds the script type to this before the offset of scripts.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.
+// Also tried: a bool result, an early return for a missing file, four forms of the assignment to scripts[type],
+// swap loops that count down, and explicit instances of FromLittleEndian() and readValue().
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);

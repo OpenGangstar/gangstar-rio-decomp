@@ -4,6 +4,8 @@
 // by the axis and the vertex by the rotation, this file the other way round), the float registers
 // that follow from it, and the position of the "px != 0" report of the mesh (retail +0x540, here
 // after the square root). The normalisation needs its early return to get this close.
+// Changes to the axis, the rotation, the cross product and the mover do not change the operand order, and neither does
+// the removal of the two last flags, which are fitted: without them GCC threads the second null test of the mesh.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

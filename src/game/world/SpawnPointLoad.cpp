@@ -1,8 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: SpawnPoint::Load: 1492 bytes, retail 1472: retail places the search for
-// "Parked" before the rest and keeps the scaled metatype in r7 and r8 throughout.
+// SpawnPoint::Load, apart from the rest of the class because it needs the level record.
 
-#include "../../src/game/world/SpawnMgr.h"
+#include "SpawnMgr.h"
 
 extern "C" int memcmp(const void *left, const void *right, size_t size);
 
@@ -22,16 +21,27 @@ struct SpawnPoint {
 }
 
 // basic_string::find of libstdc++, which LevelObject.h leaves out.
+inline int compare(const char *left, const char *right, size_t length)
+{
+    return memcmp(left, right, length);
+}
+
 inline size_t findText(const GameString &string, const char *text, size_t position, size_t length)
 {
     const size_t size = string.size();
     const char *const data = string.c_str();
     if (length <= size) {
         for (; position <= size - length; ++position)
-            if (data[position] == text[0] && memcmp(data + position + 1, text + 1, length - 1) == 0)
+            if (data[position] == text[0] && compare(data + position + 1, text + 1, length - 1) == 0)
                 return position;
     }
     return static_cast<size_t>(-1);
+}
+
+// Kept with "used": retail weighs the search as a function of its own, which puts the loop in line.
+static inline __attribute__((used)) bool contains(const GameString &string, const char *text)
+{
+    return findText(string, text, 0, __builtin_strlen(text)) != static_cast<size_t>(-1);
 }
 
 void SpawnPoint::Load(const Structs::SpawnPoint &data)
@@ -40,10 +50,12 @@ void SpawnPoint::Load(const Structs::SpawnPoint &data)
     SetRotation(glitch::core::quaternion(data.rotation[1] / 2147483647.0, data.rotation[2] / 2147483647.0,
                                          data.rotation[3] / 2147483647.0, data.rotation[0] / 2147483647.0));
     setSpawnType(data.spawnType, data.unknown_74);
-    setMetatype(manager->GetMetatypeFromName(data.metatypeName.c_str()));
-    const int index = metatype;
+    // One variable holds the requested and then the accepted metatype; two exchange r7, r8 and r9.
+    int index = manager->GetMetatypeFromName(data.metatypeName.c_str());
+    setMetatype(index);
+    index = metatype;
     if (!gSpawnMgr.spawns[index].constants) {
-        gSpawnMgr.spawns[index].isParked = findText(data.metatypeName, "Parked", 0, 6) != static_cast<size_t>(-1);
+        gSpawnMgr.spawns[index].isParked = contains(data.metatypeName, "Parked");
         gSpawnMgr.spawns[index].constants = info->constants;
         gSpawnMgr.spawns[index].metatypes.resize(data.metatypes.size());
         for (size_t i = 0; i < gSpawnMgr.spawns[index].metatypes.size(); ++i)

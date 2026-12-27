@@ -2,6 +2,9 @@
 //
 // Does not match yet: 1596 of 1596 bytes, 1 of 399 words differs, at +0x274: retail compares the header of the empty
 // string with the header being released (cmp r8, r9), this file the other way round (cmp r9, r8).
+// The operands follow the numbers of the SSA names: retail's partial redundancy elimination still had a free name with
+// a low number for the address of the empty string. Splitting _M_clone into the library's own helpers, as below, frees
+// one name more; one is still missing. Extra helper layers in copy, _Destroy, _M_dispose and the traits do not help.
 // The string helpers are marked as used because GCC must expand them only after it has estimated the branch
 // probabilities, as it does for the library's own functions; that moves the cloning of a string behind the loops.
 //
@@ -40,40 +43,49 @@ inline Char *copyReference(Header *header, const Header *empty)
     return header->_M_refdata();
 }
 
-// _S_create and _M_clone of the library string.
-template <class Char, class Traits, class Alloc>
-__attribute__((used)) Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
+// _S_create, _M_set_length_and_sharable and _M_clone of the library string.
+template <class Char, class Header, class Alloc>
+__attribute__((used)) inline Header *createHeader(size_t capacity, size_t oldCapacity, const Alloc &allocator)
 {
-    const size_t requested = this->_M_length + extra;
-    const size_t oldCapacity = this->_M_capacity;
-    size_t capacity = requested;
-    const size_t maximum = ((size_t(-1) - sizeof(_Rep_base)) / sizeof(Char) - 1) / 4;
+    const size_t maximum = ((size_t(-1) - 3 * sizeof(size_t)) / sizeof(Char) - 1) / 4;
     if (capacity > maximum)
         __throw_length_error("basic_string::_S_create");
     const size_t pageSize = 4096;
     const size_t mallocHeaderSize = 4 * sizeof(void *);
     if (capacity > oldCapacity && capacity < 2 * oldCapacity)
         capacity = 2 * oldCapacity;
-    size_t size = (capacity + 1) * sizeof(Char) + sizeof(_Rep);
+    size_t size = (capacity + 1) * sizeof(Char) + sizeof(Header);
     const size_t adjusted = size + mallocHeaderSize;
     if (adjusted > pageSize && capacity > oldCapacity) {
         const size_t room = pageSize - adjusted % pageSize;
         capacity += room / sizeof(Char);
         if (capacity > maximum)
             capacity = maximum;
-        size = (capacity + 1) * sizeof(Char) + sizeof(_Rep);
+        size = (capacity + 1) * sizeof(Char) + sizeof(Header);
     }
     void *place = Alloc(allocator).allocate(size);
-    _Rep *copy = reinterpret_cast<_Rep *>(place);
-    copy->_M_capacity = capacity;
-    copy->_M_refcount = 0;
-    if (this->_M_length) {
+    Header *header = new (place) Header;
+    header->_M_capacity = capacity;
+    header->_M_refcount = 0;
+    return header;
+}
+
+template <class Char, class Header>
+inline void setLengthAndSharable(Header *header, size_t length)
+{
+    header->_M_refcount = 0;
+    header->_M_length = length;
+    header->_M_refdata()[length] = Char();
+}
+
+template <class Char, class Traits, class Alloc>
+__attribute__((used)) Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
+{
+    const size_t requested = this->_M_length + extra;
+    _Rep *copy = createHeader<Char, _Rep>(requested, this->_M_capacity, allocator);
+    if (this->_M_length)
         copyCharacters(copy->_M_refdata(), _M_refdata(), this->_M_length);
-    }
-    const size_t length = this->_M_length;
-    copy->_M_refcount = 0;
-    copy->_M_length = length;
-    copy->_M_refdata()[length] = Char();
+    setLengthAndSharable<Char>(copy, this->_M_length);
     return copy->_M_refdata();
 }
 

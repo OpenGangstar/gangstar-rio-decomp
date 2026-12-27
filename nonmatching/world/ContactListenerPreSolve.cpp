@@ -1,10 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PreSolve: 1076 of 1080 bytes. All calculations and calls agree; what differs is the order of the blocks and
-// the place where "crushing != 0" is computed: retail keeps it as 1 or 0 in r1 from the test of the first vehicle on, GCC
-// computes it here after the test of the second one.
-// Tried: 5 forms of the vehicle tests, && and || against & and |, 12 forms of getCrushPair and of its use, and forms of
-// angleBetween. Proved on the way: retail tests both vehicles with & and |, passes (front, velocity) and (offset, front)
-// to angleBetween, and compares the angles in an inline function that gets the limit as a parameter.
+// NOT MATCHING PreSolve: 1076 of 1080 bytes. All calculations and calls agree, and so do the blocks except for the
+// second of these places:
+//   vehicle tests, choice of the pair             same shape; the two parts of the velocity have exchanged registers
+//   angle calculations                            retail lays the first call of sqrtf out of line, and the first cosine
+//                                                 before the test against the far limit
+//   one vehicle against the ground                one register for the other object; the last test is inverted
+// Proved: the state of the crushed vehicle is a pointer (its test decides which block follows), the first vehicle's
+// "crushes" is a named bool, retail tests both vehicles with & and |, passes (front, velocity) and (offset, front) to
+// angleBetween, and compares the angles in an inline function that gets the limit as a parameter.
+// Tried: 9 forms of getCrushPair, 5 forms of the enabling and disabling, 7 forms of the choice of the other object, 8
+// forms of the last condition, 5 forms of angleBetween, and the angle calculations as a separate inline function.
 // Without always_inline GCC calls angleBetween, which retail expands twice.
 
 // PreSolve of ContactListener, which needs the vehicle layouts instead of the Box2D vector types that
@@ -29,6 +34,7 @@ struct b2Vec2 {
     b2Vec2(float x, float y) : x(x), y(y) {}
     float Length() const { return sqrtf(x * x + y * y); }
 
+    void operator+=(const b2Vec2 &v) { x += v.x; y += v.y; }
     float x, y;
 };
 
@@ -195,7 +201,7 @@ public:
     bool isCrushing;
     bool isCrushable;
     unsigned char unknown_36a[10];
-    int crushState;
+    void *crushState;
     unsigned char unknown_378[416];
     unsigned int flags;
     unsigned char unknown_51c[460];
@@ -270,7 +276,9 @@ public:
     const b2Vec2 &GetPosition() const { return transform.position; }
     b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &point) const
     {
-        return linearVelocity + b2Cross(angularVelocity, point - center);
+        b2Vec2 result = linearVelocity;
+        result += b2Cross(angularVelocity, point - center);
+        return result;
     }
 
 private:
@@ -365,7 +373,8 @@ inline bool areAnglesNearAxis(float first, float second, float limit)
 inline bool getCrushPair(Vehicle *vehicleA, Vehicle *vehicleB, const b2Body *bodyA, const b2Body *bodyB,
                          Vehicle *&crushing, Vehicle *&crushed, b2Vec2 &position, b2Vec2 &velocity)
 {
-    if (vehicleA->isCrushing && vehicleA->getDriver()) {
+    const bool crushes = vehicleA->isCrushing && vehicleA->getDriver();
+    if (crushes) {
         crushing = vehicleA;
         position = bodyA->GetPosition();
         velocity = bodyA->GetLinearVelocityFromWorldPoint(position);
@@ -381,7 +390,7 @@ inline bool getCrushPair(Vehicle *vehicleA, Vehicle *vehicleB, const b2Body *bod
     if (!vehicleB->isCrushable)
         return false;
     crushed = vehicleB;
-    return crushing != 0;
+    return crushes;
 }
 
 void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
@@ -409,9 +418,7 @@ void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
         b2Vec2 position;
         b2Vec2 velocity;
         if (getCrushPair(vehicleA, vehicleB, bodyA, bodyB, crushing, crushed, position, velocity) && crushed->isCrushable) {
-            if (crushed->crushState || (crushed->flags & VEHICLE_BEING_CRUSHED)) {
-                contact->flags &= ~CONTACT_DISABLED;
-            } else {
+            if (!crushed->crushState && (crushed->flags & VEHICLE_BEING_CRUSHED) == 0) {
                 b2WorldManifold manifold;
                 manifold.Initialize(contact->GetManifold(), bodyA->GetTransform(), fixtureA->GetShape()->radius,
                                     bodyB->GetTransform(), fixtureB->GetShape()->radius);
@@ -419,25 +426,22 @@ void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
                 const b2Vec2 front(crushing->getFront().X, crushing->getFront().Y);
                 const float movementAngle = angleBetween(front, velocity);
                 const float contactAngle = angleBetween(offset, front);
-                if (areAnglesNearAxis(movementAngle, contactAngle, crushing->getCrushAngle())) {
-                    crushed->flags |= VEHICLE_BEING_CRUSHED;
-                    contact->flags &= ~CONTACT_DISABLED;
-                } else {
+                if (!areAnglesNearAxis(movementAngle, contactAngle, crushing->getCrushAngle())) {
                     contact->flags |= CONTACT_DISABLED;
+                    return;
                 }
+                crushed->flags |= VEHICLE_BEING_CRUSHED;
             }
+            contact->flags &= ~CONTACT_DISABLED;
         }
     } else if (isVehicleA | isVehicleB) {
-        const Vehicle *vehicle = vehicleA;
-        const Box2DUserInfo *otherInfo = infoB;
-        const LevelObject *other = objectB;
-        if (!vehicle) {
-            vehicle = vehicleB;
-            otherInfo = infoA;
-            other = objectA;
-        }
+        const LevelObject *other = vehicleA ? objectB : objectA;
+        const Vehicle *vehicle = vehicleA ? vehicleA : vehicleB;
+        const Box2DUserInfo *otherInfo = vehicleA ? infoB : infoA;
         if (!other && otherInfo->surface && *otherInfo->surface == 2 && vehicle->getDriver()
-            && vehicle->getDriver()->isCurrentPlayer() && vehicle->getSpeed() > vehicle->crushSpeed)
-            contact->flags &= ~CONTACT_DISABLED;
+            && vehicle->getDriver()->isCurrentPlayer()) {
+            if (vehicle->getSpeed() > vehicle->crushSpeed)
+                contact->flags &= ~CONTACT_DISABLED;
+        }
     }
 }

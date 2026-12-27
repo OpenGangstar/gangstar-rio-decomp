@@ -1,9 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: SpawnCop: 2 instructions: retail keeps the new length of the list in r0 and
-// copies only a zero to r3; here all of it is copied.
-// Tried without effect: 12 forms of allocate and insertGrown, append and push_back, 23 flags.
+// SpawnPoint::SpawnCop, apart from SpawnPoint.cpp because it expands the growth of a list in line.
 
-#include "../../src/game/world/SpawnMgr.h"
+#include "SpawnMgr.h"
 
 namespace __gnu_cxx {
 template <typename Iterator, typename Container>
@@ -13,6 +11,11 @@ inline typename __normal_iterator<Iterator, Container>::difference_type operator
     return left.base() - right.base();
 }
 }
+
+// Other functions of the retail unit grow such lists too. With a copy of its own for insertGrown GCC
+// allocates the registers of SpawnCop as in retail.
+template void std::_Vector_base<Metatype::Enum, GameAllocator<Metatype::Enum> >::insertGrown(
+    Metatype::Enum *const &position, const Metatype::Enum &value, size_t length, size_t before);
 
 extern "C" long lrand48();
 

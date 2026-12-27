@@ -1,14 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O2 -fno-strict-aliasing -fsigned-char
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: 1656 bytes, retail has 1664. The control flow and all calls agree; retail places the final distance test
-// after the epilogue, puts the vehicle branch behind the part that all objects share, and reads the flags of the
-// driver once more. Tried: flag sweeps (-fno-tree-dce gives 1652), -fno-early-inlining, the driver flag tests as
-// one accessor, both forms of the centre selection, the vehicle condition as a constant, inverted or marked as rare,
-// other loop forms, one or several return statements, a helper that returns whether the object is still needed, and a
-// common exit label. The accessors of the rented vehicles and of the move target give the operand order of retail in
-// their comparisons, and the signed loop index gives the code of the loop.
+// NONMATCHING: 1656 bytes, retail has 1664. With -O2 the blocks are much closer to retail than with -O3. Retail still
+// moves the call of isActor for the object and the flag test of the driver out of line, and has one epilogue less.
+// Tried: searches over the forms of the first test, the centre and limit selection, the final test, the loop over
+// s_loH and the driver tests, with both levels of optimisation.
 namespace glitch {
 namespace core {
 template <class T>
@@ -170,7 +167,7 @@ public:
     LevelObject *disable(LevelObject *object, bool unknown);
     static bool isAirplane(int metatype);
     static bool isCar(int metatype) { return sGom.types[metatype].category == 4; }
-    static bool isBike(int metatype) { return sGom.types[metatype].category == 5 || metatype == 5; }
+    static bool isBike(int metatype) { return metatype == 5 || sGom.types[metatype].category == 5; }
     static bool isBoat(int metatype) { return sGom.types[metatype].category == 6; }
     static bool isHelicopter(int metatype) { return sGom.types[metatype].category == 7; }
     // Whether objects of this metatype share the police force's knowledge.
@@ -260,8 +257,10 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
                     return object;
             }
             if (vehicle->getDriver()) {
-                if (vehicle->getDriver()->isActor() && !(vehicle->getDriver()->objectFlags & 0x800))
-                    return object;
+                if (vehicle->getDriver()->isActor()) {
+                    if (!(vehicle->getDriver()->objectFlags & 0x800))
+                        return object;
+                }
                 if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
                     return object;
             }
@@ -282,17 +281,19 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
         }
 
         const vector3df &center =
-            object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCar() : gSpawnMgr.GetOuterSpawnCenterCiv();
+            !object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCiv() : gSpawnMgr.GetOuterSpawnCenterCar();
         const float limit = object->type->isVehicle ? 36000000.0f : 9000000.0f;
         bool unlisted = true;
         for (int i = 0; i < s_loH.size(); ++i) {
             if (object == s_loH[i])
                 unlisted = false;
         }
-        if ((object->objectFlags & 0x1000)
-            || (object->getPosition().getDistanceFromSQ(center) >= limit && unlisted)
-            || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED)
-            object = gom->disable(object, false);
+        bool disables = (object->objectFlags & 0x1000) != 0;
+        if (!disables)
+            disables = (object->getPosition().getDistanceFromSQ(center) >= limit && unlisted)
+                || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
+        if (disables)
+            return gom->disable(object, false);
     }
     return object;
 }

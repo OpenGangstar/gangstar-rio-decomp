@@ -406,7 +406,8 @@ template bool WantedLevelManager::canEscape<int>() const;
 
 // NONMATCHING: 572 bytes as in retail; 3 instructions are elsewhere. The second test of `escaping` stands in front of the
 // decay timer; retail has it in front of the escape. canStart() with the last two conditions moves it to the right place,
-// but then the decay timer comes first.
+// but then the decay timer comes first. Also tried: 17 forms of the start condition, both orders of every branch, and
+// comparisons through references, which gave the block order of incrementMayhemPoints().
 void WantedLevelManager::update(double elapsed)
 {
     if (!levelChanged) {
@@ -448,56 +449,4 @@ void WantedLevelManager::update(double elapsed)
         wantedTime += timerModifier * elapsed;
     else
         wantedTime = 0;
-}
-
-template <class T> inline T clamp(const T &value, const T &low, const T &high)
-{
-    return value > high ? high : value < low ? low : value;
-}
-
-// NONMATCHING: 700 bytes as in retail. The block that shows the tutorial for a connected power supply stands in front of
-// the test for an Xperia device; retail has it behind the Xperia text. Nothing else differs.
-void WantedLevelManager::incrementMayhemPoints(int action)
-{
-    if (wantedLevel < 5 && !locked && getEffectiveWantedLevel() < highestLevel) {
-
-        float factor = 1.0f;
-        if (EnvZoneMgr::Get()->currentZone)
-            factor = EnvZoneMgr::Get()->currentZone->mayhemFactor;
-        int points;
-        if (wantedLevel == 0 && isSpottedWhileCommitingCrime(action)) {
-            points = actions[action]->points[5];
-        } else {
-            points = actions[action]->points[wantedLevel];
-            points -= points * pointsBonus / 100;
-        }
-        wantedPoints = wantedPoints + factor * points;
-
-        wantedPoints = clamp(wantedPoints, 0, 500);
-        const int oldLevel = wantedLevel;
-        if (wantedPoints >= 100)
-            wantedLevel = wantedPoints / 100;
-        if (wantedLevel != oldLevel) {
-            if (!s_bTutoWantedLevel && (StoryManager::getInstance()->flags & 1)) {
-                if (MenuMgr::getInstance()->textLayout) {
-                    if (Application::s_application->getPowerAConnected()) {
-                        MenuMgr::getInstance()->textLayout->showTutorial(12578, 12928, 1);
-                    } else if (!isFlagPowerAOnWantedLevel) {
-                        if (glf::App::GetInstance()->isXperia())
-                            MenuMgr::getInstance()->textLayout->showTutorial(12578, 12900, 1);
-                        else
-                            MenuMgr::getInstance()->textLayout->showTutorial(12578, 12579, 1);
-                    }
-                    isFlagPowerAOnWantedLevel = false;
-                }
-                s_bTutoWantedLevel = true;
-            }
-            if (oldLevel == 0 && wantedLevel > 0)
-                playInterfaceSound(SoundManager::getInstance(), "sfx_wanted");
-            levelChanged = true;
-            escaping = false;
-            wantedPoints = wantedLevel * 100;
-        }
-        decayTimer = 0.0;
-    }
 }

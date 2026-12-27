@@ -53,6 +53,7 @@ struct SEffectTechnique {
 
 struct SEffect {
     int getParameterCount() const { return parameterCount; }
+    const SEffectParameter &getParameter(int i) const { return parameters[i]; }
 
     int unknown_00;
     const char *name;
@@ -82,3 +83,53 @@ public:
 };
 
 extern bool g_isLoadingBatch;
+
+static inline bool usesName(const glitch::collada::SEffect *effect, const char *technique, const char *name)
+{
+    return strstr(effect->name, name) || strstr(technique, name);
+}
+
+// `used` keeps this helper out of early inlining, so that GCC predicts its
+// early return; retail's block order needs that estimate.
+static inline __attribute__((used)) bool needsAlphaTest(const glitch::collada::SEffect *effect, bool transparent)
+{
+    if (strstr(effect->name, "skybox"))
+        return true;
+    if (!transparent)
+        return true;
+    return false;
+}
+
+static inline bool bindsSampler(const glitch::collada::SEffect *effect)
+{
+    for (int i = 0; i < effect->getParameterCount(); ++i) {
+        if (effect->getParameter(i).type == 2)
+            return true;
+    }
+    return false;
+}
+
+// Reports the effect and looks at its name, blending and samplers. The result
+// of the inspection is not used: the base factory always builds the effect.
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> CGameFactory::createMaterialRenderer(
+    const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+    glitch::collada::SEffect *effect, const char *technique, const char *profile,
+    glitch::collada::CRootSceneNode *root)
+{
+    const char *names[] = {"alphablend", "ocean", "water", "gloweffects"};
+    bool transparent = false;
+    const glitch::collada::SEffectState *state = effect->technique->state;
+    glf::Console::Println("Effect Name: %s\n", effect->name);
+    if (g_isLoadingBatch)
+        transparent = state->isBlended();
+    for (int i = 0; i < 4; ++i) {
+        if (usesName(effect, technique, names[i])) {
+            transparent = true;
+            break;
+        }
+    }
+    const bool replace = needsAlphaTest(effect, transparent);
+    if (replace)
+        bindsSampler(effect);
+    return glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, effect, technique, profile, root);
+}

@@ -486,11 +486,69 @@ public:
     virtual void ClearPreview(Player *player);
 
 private:
+    // Retail expands every call; without the attribute this file stays below the size where GCC does so.
+    __attribute__((always_inline)) void park(Player *player, SpawnPoint *spawnPoint, bool isRental)
+    {
+        Vehicle *vehicle = player->parkRentedVehicle(spawnPoint, metatype, category);
+        player->setLastUsedVehicle(vehicle);
+        if (isRental)
+            vehicle->rent(true);
+        vehicle->Stop();
+    }
+
     GameString category;
 };
 
 CarRentalItem::CarRentalItem(Structs::ShopItem *data, int index) : ShopItem(data, index), category(data->category)
 {
+}
+
+// Replaces the rented vehicle of the same category. Returns whether the item is new.
+bool CarRentalItem::Buy(Player *player, bool isRental)
+{
+    enum { METATYPE_SPAWNED_ON_ROAD = 285 };
+
+    ShopItemManager *items = Application::s_application->shopItemManager;
+    const bool isFirst = GSCarRentalMenu::s_firstBuy;
+    const bool isParked = player->rentedVehicle && player->rentedVehicle->metatype == metatype && !isFirst;
+    if (!isParked) {
+        if (player->rentedVehicle)
+            GameObjectManager::sGom.despawn(player->rentedVehicle);
+
+        CarRentalItem *previous = 0;
+        if (category == items->carCategory) {
+            previous = items->GetRentedCar();
+            if (!SaveGame::s_isLoadingSaveGame)
+                park(player, player->initClosestRentCarSpawnPoint(), isRental);
+            player->rentedCar = metatype;
+            player->unknownData_cfc = 0;
+        } else if (category == items->boatCategory) {
+            previous = items->GetRentedBoat();
+            if (!SaveGame::s_isLoadingSaveGame)
+                park(player, player->initClosestRentBoatSpawnPoint(), isRental);
+            player->rentedBoat = metatype;
+            player->unknownData_d00 = 0;
+        } else if (category == items->airCategory) {
+            previous = items->GetRentedAir();
+            if (!SaveGame::s_isLoadingSaveGame) {
+                if (metatype == METATYPE_SPAWNED_ON_ROAD)
+                    park(player, player->initClosestRentCarSpawnPoint(), isRental);
+                else
+                    park(player, player->initClosestRentAirSpawnPoint(), isRental);
+            }
+            player->rentedAircraft = metatype;
+            player->unknownData_d04 = 0;
+        }
+        GSCarRentalMenu::s_firstBuy = false;
+        if (previous)
+            previous->Unequip(player);
+    }
+    equipped = true;
+    if (!isBought(player)) {
+        bought = true;
+        return true;
+    }
+    return false;
 }
 
 void CarRentalItem::ThrowOut(Player *player)

@@ -658,6 +658,7 @@ template <class T> inline void SafeDeleteArray(T *&pointer)
 
 // NONMATCHING: 780 bytes, retail 748, with these flags. Retail keeps the end of the list in one register while it
 // grows the second vector; this version mixes it with the end of the storage, which has the same value there.
+// Tried: both orders of that comparison, three forms of the growth, and the growth by reference as in CCustomPakReader.
 void AchievementManager::init()
 {
     for (int i = 0; i < s_ruleCount; ++i) {

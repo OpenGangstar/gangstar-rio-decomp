@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Vehicle::_handleDestruction differs in 11 of 396 words. Retail compares the height with the water level
-// with fcmps and this source with fcmpes (+0x248). The two last cold blocks (the arguments of
+// with fcmps and this source with fcmpes (+0x248): the combine pass picks fcmps when it moves the result of the call
+// into a comparison whose jump already skips the body, so retail had no block between the two there. The two last cold blocks (the arguments of
 // setLastUsedVehicle and of Lock::setTarget) are in the other order.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
@@ -11,11 +12,10 @@ void Vehicle::_handleDestruction(int elapsed)
 {
     bool inWater = false;
     for (int i = 0; i <= wheelCount; ++i) {
-        if (physics && physics->info[i].IsCurrentMaterialID(6)
-            && __builtin_isless(GetPosition().Z, physics->GetWaterHeight(GetPosition()))) {
-            inWater = true;
+        inWater = physics && physics->info[i].IsCurrentMaterialID(6)
+                  && GetPosition().Z < physics->GetWaterHeight(GetPosition());
+        if (inWater)
             break;
-        }
     }
 
     if (!inWater || GameObjectManager::isAirplane(metaType)) {

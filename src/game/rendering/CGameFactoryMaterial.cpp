@@ -1,9 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x46c0c8: 1336 bytes, retail 1332. The calls and conditions equal retail. Retail sets isTransparent in a block
-// at the end of the function that all three name tests share, and uses other registers and stack slots in the
-// first loop.
-//
 // CGameFactory::createMaterial, apart from CGameFactory.cpp because it needs the containers below. The names of
 // the members are inferred; the containers follow the layout of the GNU library.
 
@@ -68,7 +64,8 @@ public:
     ~basic_string() { rep()->_M_dispose(this->get_allocator()); }
     basic_string &operator=(const basic_string &other) { return assign(other); }
     basic_string &operator=(const Char *text) { return assign(text, __builtin_strlen(text)); }
-    basic_string &assign(const basic_string &other)
+    // `used` delays the expansion, which gives retail's order of the stack temporaries.
+    __attribute__((used)) basic_string &assign(const basic_string &other)
     {
         if (rep() != other.rep()) {
             const Alloc allocator = this->get_allocator();
@@ -176,9 +173,20 @@ enum E_SHADER_PARAMETER_TYPE {
 };
 
 struct SColor {
-    explicit SColor(unsigned int value) : color(value) {}
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
 
-    unsigned int color;
+    union {
+        struct {
+            unsigned char r, g, b, a;
+        };
+        unsigned int value;
+    };
 };
 
 class ITexture : public IReferenceCounted {
@@ -203,8 +211,7 @@ void intrusive_ptr_release(const CMaterial *object);
 }
 
 namespace boost {
-template <bool Condition, class T> struct enable_if;
-template <class T> struct enable_if<true, T> {
+template <class Condition, class T> struct enable_if {
     typedef T type;
 };
 
@@ -244,14 +251,13 @@ template <class T> class ISharedMemoryBlockHeader;
 namespace video {
 namespace detail {
 template <class T> struct SIsValidSetMaterialParamaterOverload {
-    enum type { value = 1 };
-    operator bool() const;
+    static const bool value = true;
 };
 
 template <class Material, class Header> class IMaterialParameters {
 public:
     template <class T>
-    typename boost::enable_if<bool(SIsValidSetMaterialParamaterOverload<T>::value), bool>::type
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
     setParameterCvt(unsigned short id, unsigned int index, const T &value);
 };
 }
@@ -355,14 +361,16 @@ MaterialPointer CGameFactory::createMaterial(const glitch::collada::CColladaData
                                              glitch::collada::SMaterial *source, glitch::collada::CRootSceneNode *root)
 {
     GlitchString name("*NOTEX*");
+    const char *transparentNames[] = {"alphablend", "gloweffects", "water"};
     for (int i = 0; i < source->parameterCount; ++i) {
         const glitch::collada::SMaterialParameter &parameter = source->parameters[i];
-        if (parameter.isSampler()) {
+        if (parameter.type == 13 && *parameter.value) {
             TexturePointer texture((*parameter.value)->image->texture);
             if (texture) {
                 name = texture.get()->getName();
-                if (name.empty())
-                    name = "*NOTEX*";
+                if (!name.empty())
+                    continue;
+                name = "*NOTEX*";
             }
         }
     }
@@ -373,19 +381,21 @@ MaterialPointer CGameFactory::createMaterial(const glitch::collada::CColladaData
     bool isTransparent = false;
     for (int i = 0; i < source->parameterCount; ++i) {
         const glitch::collada::SMaterialParameter &parameter = source->parameters[i];
-        if (parameter.isSampler()) {
+        if (parameter.type == 13 && *parameter.value) {
             const TexturePointer texture = makeTexturePointer((*parameter.value)->image->texture);
             if (texture) {
                 const GlitchString &textureName = texture.get()->getName();
-                if (textureName.find("alphablend") != GlitchString::npos
-                    || textureName.find("gloweffects") != GlitchString::npos
-                    || textureName.find("water") != GlitchString::npos)
-                    isTransparent = true;
+                for (int j = 0; j < 3; ++j) {
+                    if (textureName.find(transparentNames[j]) != GlitchString::npos) {
+                        isTransparent = true;
+                        break;
+                    }
+                }
             }
             if (!isTransparent) {
                 setParamIfPresent(material, glitch::video::ESPT_TEXTURE, texture);
-                setParamIfPresent(material, glitch::video::ESPT_COLOR_6, glitch::video::SColor(0xffffffff));
-                setParamIfPresent(material, glitch::video::ESPT_COLOR_5, glitch::video::SColor(0xffffffff));
+                setParamIfPresent(material, glitch::video::ESPT_COLOR_6, glitch::video::SColor(255, 255, 255, 255));
+                setParamIfPresent(material, glitch::video::ESPT_COLOR_5, glitch::video::SColor(255, 255, 255, 255));
                 setParamIfPresent(material, glitch::video::ESPT_FLOAT_12, 0.5f);
             }
         }
