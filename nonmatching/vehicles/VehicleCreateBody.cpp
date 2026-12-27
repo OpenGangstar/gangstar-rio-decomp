@@ -1,0 +1,251 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Does not match yet: 2316 bytes, retail 2312. Three differences remain: the pointer to the bounding box is copied to r3, three stack slots are rotated, and the block with the second Box2DUserInfo comes before the failed assertions instead of behind the first three.
+//
+// Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
+// is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.
+// Adapted from the Miami Vindication reconstruction; Rio uses Box2D 2.1 with heights added by the game.
+//
+// Box2D 2.1: b2BodyDef, b2Shape, b2PolygonShape, b2CircleShape and b2FixtureDef are altered partial
+// declarations. Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
+
+#include "../../src/game/vehicles/Vehicle.h"
+
+extern "C" double asin(double);
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        userData = 0;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        angle = 0.0f;
+        linearVelocity.x = 0.0f;
+        linearVelocity.y = 0.0f;
+        angularVelocity = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        awake = true;
+        fixedRotation = false;
+        bullet = false;
+        type = b2_staticBody;
+        active = true;
+        inertiaScale = 1.0f;
+        height.x = 0.0f;
+        height.y = 0.0f;
+    }
+
+    b2BodyType type;
+    b2Vec2 position;
+    float angle;
+    b2Vec2 linearVelocity;
+    float angularVelocity;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool awake;
+    bool fixedRotation;
+    bool bullet;
+    bool active;
+    void *userData;
+    float inertiaScale;
+    b2Vec2 height;  // Lowest and highest point, added by the game; the name is inferred.
+};
+
+class b2CircleShape : public b2Shape {
+public:
+    b2CircleShape()
+    {
+        type = 0;
+        radius = 0.0f;
+        center.x = 0.0f;
+        center.y = 0.0f;
+    }
+    virtual b2Shape *Clone(void *allocator) const;
+    virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const;
+
+    b2Vec2 center;
+    b2Vec2 height;  // Lowest and highest point, added by the game; the name is inferred.
+};
+
+struct b2Filter {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+struct b2FixtureDef {
+    b2FixtureDef()
+    {
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 1;
+        filter.maskBits = 0xffff;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2FixtureDef() {}
+
+    const b2Shape *shape;
+    void *userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2Filter filter;
+};
+
+// What a body refers to; the second and third member limit its height.
+class Box2DUserInfo {
+public:
+    explicit Box2DUserInfo(LevelObject *object) : object(object), minimumHeight(0.0f), maximumHeight(0.0f), unknown_0c(0), unknown_10(0)
+    {
+    }
+
+    LevelObject *object;
+    float minimumHeight;
+    float maximumHeight;
+    int unknown_0c;
+    int unknown_10;
+};
+
+void Vehicle::CreateBody()
+{
+    b2World *const world = PhysicAttributes::s_world;
+    if (sceneNode.get()) {
+        sceneNode.get()->setPosition(vector3df(0.0f, 0.0f, 0.0f));
+        sceneNode->setScale(vector3df(1.0f, 1.0f, 1.0f));
+        sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+        sceneNode->updateAbsolutePosition(true);
+    }
+    ISceneNode *node = collisionNode;
+    if (!node)
+        node = unknown_0dc;
+    const glitch::core::aabbox3d<float> box = node->getLocalBoundingBox();
+
+    const float bottom = box.MinEdge.Z / 100.0f;
+    const float top = box.MaxEdge.Z / 100.0f;
+    b2BodyDef definition;
+    definition.type = b2_dynamicBody;
+    definition.bullet = true;
+    definition.height.x = bottom;
+    definition.height.y = top;
+    body = world->CreateBody(&definition);
+    body->SetUserData(0);
+    physics = VEHICLE_NEW(2280) PhysicAttributes(wheelCount + 1, body, true);
+    for (int i = 0; i < wheelCount; ++i)
+        physics->SetIsOnGround(i + 1, true);
+
+    const float halfWidth = box.MaxEdge.X / 100.0f;
+    const float length = box.MaxEdge.Y - box.MinEdge.Y;
+    bodyLength = length;
+    bodyWidth = box.MaxEdge.X - box.MinEdge.X;
+    const float back = box.MinEdge.Y / 100.0f;
+    float front = halfWidth + back;
+    float rear = box.MaxEdge.Y / 100.0f - halfWidth;
+    if (front > rear) {
+        const float previous = front;
+        front = rear;
+        rear = previous;
+    }
+
+    b2FixtureDef hull;
+    b2PolygonShape hullShape;
+    b2Vec2 corners[4];
+    corners[0].x = -halfWidth;
+    corners[0].y = front;
+    corners[1].x = halfWidth;
+    corners[1].y = front;
+    corners[2].x = halfWidth;
+    corners[2].y = rear;
+    corners[3].x = -halfWidth;
+    corners[3].y = rear;
+    float heights[8] = { top, top, top, top,
+                         bottom, bottom, bottom, bottom };
+    hullShape.Set(corners, 4, heights);
+    hull.density = 1.0f;
+    hull.restitution = 0.0f;
+    hull.filter.categoryBits = 8;
+    hull.filter.maskBits = 0xffff;
+    hull.filter.groupIndex = physics->identifier + 1;
+    hull.shape = &hullShape;
+    const float span = rear - front;
+    capAngle = asin(clamp(halfWidth / span * 0.5f, -1.0f, 1.0f));
+
+    b2FixtureDef rearCap;
+    b2CircleShape rearShape;
+    rearCap.density = hull.density;
+    rearCap.restitution = hull.restitution;
+    rearCap.filter = hull.filter;
+    rearShape.radius = halfWidth;
+    rearShape.center.x = 0.0f;
+    rearShape.center.y = rear;
+    rearShape.height.x = bottom;
+    rearShape.height.y = top;
+    rearCap.shape = &rearShape;
+
+    b2FixtureDef frontCap;
+    b2CircleShape frontShape;
+    frontCap.density = hull.density;
+    frontCap.restitution = hull.restitution;
+    frontCap.filter = hull.filter;
+    frontShape.radius = halfWidth;
+    frontShape.center.x = 0.0f;
+    frontShape.center.y = front;
+    frontShape.height.x = bottom;
+    frontShape.height.y = top;
+    frontCap.shape = &frontShape;
+
+    b2FixtureDef sensor;
+    b2PolygonShape sensorShape;
+    const b2Vec2 center(0.0f, (length + 200.0f) * -0.5f / 100.0f);
+    corners[0].x = center.x - halfWidth;
+    corners[0].y = center.y - 2.0f;
+    corners[1].x = halfWidth + center.x;
+    corners[1].y = center.y - 2.0f;
+    corners[2].x = halfWidth + center.x;
+    corners[2].y = center.y + 2.0f;
+    corners[3].x = center.x - halfWidth;
+    corners[3].y = center.y + 2.0f;
+    heights[0] = top;
+    heights[1] = top;
+    heights[2] = top;
+    heights[3] = top;
+    heights[4] = bottom;
+    heights[5] = bottom;
+    heights[6] = bottom;
+    heights[7] = bottom;
+    sensorShape.Set(corners, 4, heights);
+    sensor.isSensor = true;
+    sensor.shape = &sensorShape;
+    sensor.density = 0.0f;
+
+    body->CreateFixture(&rearCap);
+    body->CreateFixture(&frontCap);
+    body->CreateFixture(&sensor);
+
+    body->SetTransformZ(GetPosition().Z / 100.0f, &sceneNode->getAbsoluteTransformation().getRow(2).X);
+    body->SetTransform(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f), rotationZ * 0.0174532924f);
+    body->CreateFixture(&hull);
+    body->ResetMassData();
+
+    const float diameter = 2.0f * halfWidth;
+    massData.center.x = 0.0f;
+    massData.center.y = 0.0f;
+    massData.mass = mass;
+    massData.I = massData.mass * (2.0f * (diameter * halfWidth) + (span + diameter) * (span + diameter)) / 12.0f;
+    body->SetMassData(&massData);
+    if (skinMesh)
+        body->SetUserData(VEHICLE_NEW(2395) Box2DUserInfo(this));
+    else
+        body->SetUserData(VEHICLE_NEW(2397) Box2DUserInfo(this));
+    CreateWheels(body->userData);
+    for (int i = 0; i < wheelCount; ++i) {
+        wheels[i].load.x = mass * 0.25f;
+        wheels[i].load.y = 0.0f;
+    }
+}

@@ -143,6 +143,10 @@ class Target:
 
 def target_of(compiled, symbols, site):
     symbol = symbols[site.symbol_index]
+    if symbol.name.startswith(".LTHUNK"):
+        # GCC names a thunk's target by a local alias of the real function.
+        symbol = next((s for s in symbols if s.is_func and s.st_bind
+                       and (s.st_shndx, s.st_value) == (symbol.st_shndx, symbol.st_value)), symbol)
     section = compiled.sections[symbol.st_shndx] if 0 < symbol.st_shndx < len(compiled.sections) else None
     if section is None:
         if not symbol.is_undefined:

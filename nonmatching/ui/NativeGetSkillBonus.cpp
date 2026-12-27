@@ -1,0 +1,338 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=480
+// NativeGetSkillBonus: 1356 bytes, retail 1368. The same calls and stack layout. Retail keeps the global offset
+// table in r9 (r11 here), sets the zero of each new string anew and compares the vector ends once more after an
+// empty text; this source shares one zero register and joins that branch.
+// The flags without early inlining and the two limits reproduce which string functions retail calls and which it
+// expands.
+// Partial layouts; members without a name in the binary are named after their use.
+#include <stddef.h>
+
+extern "C" {
+size_t strlen(const char *text);
+void *memcpy(void *destination, const void *source, size_t size);
+int sprintf(char *text, const char *format, ...);
+}
+
+void *CustomAlloc(size_t size);
+void CustomFree(void *memory, int hint);
+inline void *operator new(size_t, void *place) throw() { return place; }
+
+// Unnamed in the retail symbol table: atomic operations of the C++ library. The
+// first returns the old value.
+int exchangeAndAdd(volatile int *value, int amount);
+void atomicAdd(volatile int *value, int amount);
+// Also unnamed: reports a string that would be too long.
+void throwLengthError(const char *message) __attribute__((noreturn));
+
+template <class T> class GameAllocator {
+public:
+    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+};
+
+namespace __gnu_cxx {
+
+template <class Iterator, class Container> class __normal_iterator {
+public:
+    explicit __normal_iterator(const Iterator &pointer) : current(pointer) {}
+    __typeof__(**(Iterator *)0) &operator*() const { return *current; }
+    __normal_iterator &operator++()
+    {
+        ++current;
+        return *this;
+    }
+    __normal_iterator operator++(int) { return __normal_iterator(current++); }
+    const Iterator &base() const { return current; }
+
+private:
+    Iterator current;
+};
+
+template <class Iterator, class Container>
+inline bool operator!=(const __normal_iterator<Iterator, Container> &left,
+                       const __normal_iterator<Iterator, Container> &right)
+{
+    return left.base() != right.base();
+}
+
+}
+
+// The parts of the libstdc++ string and vector that are used here.
+namespace std {
+
+template <class C> struct char_traits;
+
+template <class C, class Traits, class Allocator> class basic_string {
+    struct _Rep {
+        size_t length;
+        size_t capacity;
+        int references;
+
+        static size_t _S_empty_rep_storage[];
+        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+
+        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator)
+        {
+            const size_t maximum = 0x3ffffffc;
+            if (capacity > maximum)
+                throwLengthError("basic_string::_S_create");
+            const size_t pageSize = 4096;
+            const size_t mallocHeader = 4 * sizeof(void *);
+            if (capacity > oldCapacity && capacity < 2 * oldCapacity)
+                capacity = 2 * oldCapacity;
+            size_t size = capacity + 1 + sizeof(_Rep);
+            const size_t adjusted = size + mallocHeader;
+            if (adjusted > pageSize && capacity > oldCapacity) {
+                capacity += pageSize - adjusted % pageSize;
+                if (capacity > maximum)
+                    capacity = maximum;
+                size = capacity + 1 + sizeof(_Rep);
+            }
+            _Rep *rep = new (GameAllocator<char>(allocator).allocate(size)) _Rep;
+            rep->capacity = capacity;
+            rep->setSharable();
+            return rep;
+        }
+
+        C *characters() { return reinterpret_cast<C *>(this + 1); }
+        void setSharable() { references = 0; }
+        void setLength(size_t count)
+        {
+            setSharable();
+            length = count;
+            characters()[count] = C();
+        }
+        C *share()
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                atomicAdd(&references, 1);
+            return characters();
+        }
+        C *_M_clone(const Allocator &allocator, size_t extra);
+        C *_M_grab(const Allocator &allocator, const Allocator &)
+        {
+            return references >= 0 ? share() : _M_clone(allocator, 0);
+        }
+        void _M_dispose(const Allocator &allocator)
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false)) {
+                if (exchangeAndAdd(&references, -1) <= 0)
+                    Allocator(allocator).deallocate(reinterpret_cast<C *>(this), 0);
+            }
+        }
+    };
+
+public:
+    basic_string(const C *text, const Allocator &allocator = Allocator())
+        : data(_S_construct(text, text ? text + strlen(text) : text - 1, allocator))
+    {
+    }
+    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
+    ~basic_string() { rep()->_M_dispose(Allocator()); }
+    const C *c_str() const { return data; }
+
+private:
+    _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
+
+    static C *_S_construct(const C *first, const C *last, const Allocator &allocator)
+    {
+        if (first == last)
+            return _Rep::_S_empty_rep().characters();
+        if (__builtin_expect(first == 0 && first != last, 0))
+            throwLengthError("basic_string::_S_construct NULL not valid");
+        const size_t length = last - first;
+        _Rep *rep = _Rep::_S_create(length, 0, allocator);
+        if (length == 1)
+            *rep->characters() = *first;
+        else
+            memcpy(rep->characters(), first, length);
+        rep->setLength(length);
+        return rep->characters();
+    }
+
+    C *data;
+};
+
+template <class T, class Allocator> struct _Vector_base {
+    _Vector_base() : start(0), finish(0), end_of_storage(0) {}
+    ~_Vector_base()
+    {
+        if (start)
+            Allocator().deallocate(start, 0);
+    }
+
+    T *start;
+    T *finish;
+    T *end_of_storage;
+};
+
+template <class T, class Allocator> class vector : private _Vector_base<T, Allocator> {
+    typedef _Vector_base<T, Allocator> Base;
+    using Base::start;
+    using Base::finish;
+    using Base::end_of_storage;
+
+public:
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
+
+    ~vector() { destroy(start, finish); }
+    iterator begin() { return iterator(start); }
+    iterator end() { return iterator(finish); }
+    void push_back(const T &value)
+    {
+        if (finish != end_of_storage) {
+            ::new (static_cast<void *>(finish)) T(value);
+            ++finish;
+        } else {
+            _M_insert_aux(end(), value);
+        }
+    }
+
+private:
+    static void destroy(T *item, T *last)
+    {
+        for (; item != last; ++item)
+            item->~T();
+    }
+    void _M_insert_aux(iterator position, const T &value);
+};
+
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+
+namespace gameswf {
+
+class ASArray;
+
+class ASValue {
+public:
+    ASValue(const char *text) : type(0), flags(0) { setString(text); }
+    ~ASValue() { dropRefs(); }
+    void setString(const char *text);
+    void dropRefs();
+    double toNumber() const;
+    ASArray *toArray() const { return type == 5 ? array : 0; }
+
+private:
+    signed char type;
+    unsigned char flags;
+    ASArray *array;
+    unsigned char unknown_08[4];
+};
+
+class ASArray {
+public:
+    void push(const ASValue &value);
+};
+
+struct Environment {
+    ASValue *values;
+};
+
+struct FunctionCall {
+    const ASValue &arg(int index) const { return environment->values[firstArgument - index]; }
+
+    ASValue *result;
+    unsigned char unknown_04[8];
+    Environment *environment;
+    int argumentCount;
+    int firstArgument;
+};
+
+}
+
+void EraseArray(gameswf::ASArray *array);
+
+class Skill {
+public:
+    int unknown_00;
+    int level;
+    std::vector<int, GameAllocator<int> > bonuses; // The bonus of one level, in percent.
+    std::vector<int, GameAllocator<int> > names;   // String ids, one for each bonus.
+};
+
+class Skills {
+public:
+    Skill *GetSkill(const GameString &name) const;
+
+private:
+    int unknown_00; // The full size is unknown.
+};
+
+class PlayerBase {
+public:
+    unsigned char unknown_000[1660];
+    int level; // Uncertain; tracking events report it plus one.
+    unsigned char unknown_680[1168];
+};
+
+class Player : public PlayerBase, public Skills {
+public:
+    static Player *s_player;
+};
+
+class StringManager {
+public:
+    const char *getString(int id) const;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00000[0x17ae8];
+    StringManager *strings;
+};
+
+namespace glot {
+class TrackingManager {
+public:
+    static TrackingManager *GetInstance();
+};
+}
+
+// File-local in retail.
+void TrackEvent(glot::TrackingManager *manager, int event, int level);
+
+typedef std::vector<GameString, GameAllocator<GameString> > StringList;
+typedef std::vector<int, GameAllocator<int> > NumberList;
+
+// Fills an array of the menu with one line of text for each bonus of a skill.
+void NativeGetSkillBonus(const gameswf::FunctionCall &call)
+{
+    const int index = static_cast<int>(call.arg(0).toNumber());
+    gameswf::ASArray *result = call.arg(1).toArray();
+    TrackEvent(glot::TrackingManager::GetInstance(), 9162, Player::s_player->level + 1);
+    Skill *skill;
+    switch (index) {
+    case 0:
+        skill = static_cast<const Skills *>(Player::s_player)->GetSkill("health");
+        break;
+    case 1:
+        skill = static_cast<const Skills *>(Player::s_player)->GetSkill("strength");
+        break;
+    case 2:
+        skill = static_cast<const Skills *>(Player::s_player)->GetSkill("driving");
+        break;
+    case 3:
+        skill = static_cast<const Skills *>(Player::s_player)->GetSkill("shooting");
+        break;
+    default:
+        return;
+    }
+    if (skill) {
+        StringList lines;
+        StringManager *strings = Application::s_application->strings;
+        NumberList::iterator bonus = skill->bonuses.begin();
+        NumberList &names = skill->names;
+        for (NumberList::iterator name = names.begin(); name != names.end();) {
+            char text[128];
+            sprintf(text, "%s: %i%%", strings->getString(*name++), skill->level * *bonus++);
+            lines.push_back(text);
+        }
+        EraseArray(result);
+        for (StringList::iterator line = lines.begin(); line != lines.end(); ++line)
+            result->push((*line).c_str());
+    }
+}

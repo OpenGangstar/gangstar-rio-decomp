@@ -33,7 +33,8 @@ deletion nor instruction similarity establishes a match.
 
 ## Coordination
 
-When agents are used, allocate distinct functions through DECOMP_TASKS.md.
+When agents are used, allocate distinct functions through config/leases.tsv; see
+DECOMP_TASKS.md and docs/WORKERS.md.
 Each active target has one owner. Coordinate shared headers and tool changes
 centrally.
 

@@ -1,0 +1,57 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Does not match yet: 740 bytes, retail 760: retail places the test after crushed = other out of line and expands the test for the fall-through path.
+//
+// Vehicle::persistCollision keeps track of a vehicle that rolls over another one.
+
+#include "../../src/game/vehicles/Vehicle.h"
+
+void Vehicle::persistCollision(int flags, Vehicle *other)
+{
+    Vehicle *crusher = 0;
+    Vehicle *crushed = 0;
+    if (unknown_368)
+        crusher = this;
+    else if (unknown_369)
+        crushed = this;
+    if (other) {
+        if (other->unknown_368)
+            crusher = other;
+        else if (other->unknown_369)
+            crushed = other;
+        if (crushed && crusher && crushed->unknown_369) {
+            const vector3df position = crushed->GetPosition();
+            const b2Vec2 point(position.X / 100.0f, position.Y / 100.0f);
+            bool touching = false;
+            for (b2Fixture *fixture = crusher->getBody()->fixtures; fixture; fixture = fixture->next) {
+                if (!fixture->sensor && fixture->shape->TestPoint(fixture->body->GetTransform(), point)) {
+                    if (!crushed->unknown_1f0)
+                        touching = true;
+                }
+            }
+            const b2Transform transform = crushed->getBody()->GetTransform();
+            const b2Shape *const shape = crushed->getBody()->fixtures->shape;
+            bool wheelTouching = false;
+            for (int i = 0; i < crusher->getWheelCount(); ++i) {
+                Wheel *const wheel = crusher->getWheel(i);
+                const b2Vec2 wheelPosition(wheel->position.X * 0.01f, wheel->position.Y * 0.01f);
+                if (shape->TestPoint(transform, wheelPosition)) {
+                    wheelTouching = true;
+                    if (!wheel->crushed)
+                        touching = true;
+                    wheel->crushed = true;
+                    wheel->crushOffset = crushed->getCrushOffset();
+                } else {
+                    wheel->crushed = false;
+                }
+            }
+            if (touching && !crushed->unknown_1f0)
+                crushed->crush(this);
+            crushed->unknown_1f0 = touching;
+            if (!wheelTouching && crushed->unknown_374)
+                crushed->vehicleFlags &= ~0x40000000;
+        }
+    }
+    collisionFlags |= flags;
+    collisionTime = Application::s_application->device->timer->getTime();
+}

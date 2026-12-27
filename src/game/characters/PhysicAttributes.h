@@ -1,0 +1,715 @@
+#ifndef GANGSTAR_RIO_CHARACTERS_PHYSICATTRIBUTES_H
+#define GANGSTAR_RIO_CHARACTERS_PHYSICATTRIBUTES_H
+
+#include <stddef.h>
+
+// Partial layouts. Names without a retail symbol follow the Miami Vindication reconstruction or their use.
+
+void *CustomAlloc(unsigned int size, const char *file, int line, int category);
+void CustomFree(void *memory, int category);
+extern "C" float fmodf(float value, float divisor);
+extern "C" float sinf(float value);
+extern "C" long lrand48();
+
+inline void *operator new(size_t size, const char *file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+inline void *operator new[](size_t size, const char *file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+inline void *operator new(size_t, void *memory) throw() { return memory; }
+
+template <class T> class GameAllocator {};
+
+template <class T> inline void deleteArray(T *&array)
+{
+    delete[] array;
+    array = 0;
+}
+
+namespace __gnu_cxx {
+template <class Iterator, class Container> class __normal_iterator {
+public:
+    explicit __normal_iterator(const Iterator &iterator) : current(iterator) {}
+    const Iterator &base() const { return current; }
+
+private:
+    Iterator current;
+};
+template <class Iterator, class Container>
+inline bool operator!=(const __normal_iterator<Iterator, Container> &a, const __normal_iterator<Iterator, Container> &b)
+{
+    return a.base() != b.base();
+}
+} // namespace __gnu_cxx
+
+namespace std {
+// The parts of the library containers that this class uses.
+template <class T, class Allocator> class vector {
+public:
+    vector() : start(0), finish(0), limit(0) {}
+    ~vector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+    T &operator[](unsigned int index) { return start[index]; }
+    const T &operator[](unsigned int index) const { return start[index]; }
+    __gnu_cxx::__normal_iterator<T *, vector> begin() { return __gnu_cxx::__normal_iterator<T *, vector>(start); }
+    __gnu_cxx::__normal_iterator<T *, vector> end() { return __gnu_cxx::__normal_iterator<T *, vector>(finish); }
+    void clear() { finish = start; }
+    void swap(vector &other)
+    {
+        swapPointer(start, other.start);
+        swapPointer(finish, other.finish);
+        swapPointer(limit, other.limit);
+    }
+    void push_back(const T &value)
+    {
+        if (__builtin_expect(finish != limit, 1)) {
+            new (static_cast<void *>(finish)) T(value);
+            ++finish;
+        } else {
+            _M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector>(finish), value);
+        }
+    }
+
+private:
+    static void swapPointer(T *&a, T *&b)
+    {
+        T *const value = a;
+        a = b;
+        b = value;
+    }
+    void _M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value);
+
+    T *start;
+    T *finish;
+    T *limit;
+};
+
+template <class T> struct _List_node {
+    _List_node *next;
+    _List_node *previous;
+    T value;
+};
+template <class T> struct _List_iterator {
+    explicit _List_iterator(_List_node<T> *node) : node(node) {}
+    T &operator*() const { return node->value; }
+    T *operator->() const { return &node->value; }
+    _List_iterator &operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator!=(const _List_iterator &other) const { return node != other.node; }
+
+    _List_node<T> *node;
+};
+template <class T, class Allocator> class list {
+public:
+    typedef _List_iterator<T> iterator;
+
+    iterator begin() { return iterator(next); }
+    iterator end() { return iterator(reinterpret_cast<_List_node<T> *>(this)); }
+
+    _List_node<T> *next;
+    _List_node<T> *previous;
+};
+} // namespace std
+
+namespace glitch {
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d &operator=(const vector3d &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d &operator+=(const vector3d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        Z += other.Z;
+        return *this;
+    }
+    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d crossProduct(const vector3d &other) const
+    {
+        return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
+    }
+    vector3d &normalize();
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+
+    T X, Y, Z;
+};
+
+template <class T> class aabbox3d {
+public:
+    aabbox3d() {}
+    aabbox3d(const aabbox3d &other) : MinEdge(other.MinEdge), MaxEdge(other.MaxEdge) {}
+    aabbox3d &operator=(const aabbox3d &other)
+    {
+        MinEdge = other.MinEdge;
+        MaxEdge = other.MaxEdge;
+        return *this;
+    }
+
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+
+template <class T> class line3d {
+public:
+    line3d(T xa, T ya, T za, T xb, T yb, T zb) : start(xa, ya, za), end(xb, yb, zb) {}
+
+    vector3d<T> start;
+    vector3d<T> end;
+};
+} // namespace core
+
+namespace scene {
+class ISceneNode;
+
+// Circular intrusive list; each node links through the member behind its vtable pointer.
+struct ChildLink {
+    ChildLink *next;
+    ChildLink *previous;
+};
+
+class ISceneNode {
+public:
+    class ChildIterator {
+    public:
+        explicit ChildIterator(ChildLink *link) : link(link) {}
+        ISceneNode *operator*() const
+        {
+            return link ? reinterpret_cast<ISceneNode *>(reinterpret_cast<char *>(link) - offsetof(ISceneNodeView, link)) : 0;
+        }
+        ChildIterator &operator++()
+        {
+            link = link->next;
+            return *this;
+        }
+        bool operator!=(const ChildIterator &other) const { return link != other.link; }
+
+    private:
+        struct ISceneNodeView {
+            void *vtable;
+            ChildLink link;
+        };
+        ChildLink *link;
+    };
+
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unknown_1c();
+    virtual void unknown_20();
+    virtual void unknown_24();
+    virtual void unknown_28();
+    virtual void unknown_2c();
+    virtual void unknown_30();
+    virtual void unknown_34();
+    virtual void unknown_38();
+    virtual void unknown_3c();
+    virtual void unknown_40();
+    virtual void unknown_44();
+    virtual void unknown_48();
+    virtual void unknown_4c();
+    virtual void unknown_50();
+    virtual void unknown_54();
+    virtual void unknown_58();
+    virtual void unknown_5c();
+    virtual int getID() const;
+
+    ChildIterator childrenBegin() { return ChildIterator(children.next); }
+    ChildIterator childrenEnd() { return ChildIterator(&children); }
+
+private:
+    ChildLink link;
+    unsigned char unknown_member_0c[208];
+    ChildLink children; // 0xdc
+};
+} // namespace scene
+} // namespace glitch
+
+typedef glitch::core::vector3d<float> vector3df;
+typedef glitch::core::aabbox3d<float> aabbox3df;
+
+struct HeightmapVertex {
+    short x;
+    short y;
+    short z;
+};
+
+// Travel directions of a road triangle. The names of the four values are not known.
+struct WrongWay {
+    unsigned char unknown_0 : 2;
+    unsigned char firstLaneCount : 2;
+    unsigned char direction : 2;
+    unsigned char secondLaneCount : 2;
+    unsigned char unknown_1;
+};
+
+struct NeighborsFlag {
+    unsigned short unknown_0 : 1;
+    unsigned short unknown_1 : 1;
+    unsigned short unknown_2 : 1;
+    unsigned short unknown_3 : 2;
+    unsigned short hasCollision : 1;
+    unsigned short lastUsed : 10;
+};
+
+struct HeightmapTriangle;
+struct HeightmapLayer;
+struct HeightmapSegment;
+
+// Names one triangle of the height map. All bits set means no triangle.
+class TriangleUID {
+public:
+    TriangleUID() : m_value(-1) {}
+    TriangleUID(const TriangleUID &other) : m_value(other.m_value) {}
+    TriangleUID(int segment, int layer, int triangle)
+    {
+        m_unknown_00 = 1;
+        m_layer = layer;
+        m_segment = segment;
+        m_triangle = triangle;
+    }
+    TriangleUID &operator=(const TriangleUID &other)
+    {
+        m_value = other.m_value;
+        return *this;
+    }
+
+    bool isIntersection() const;
+    const WrongWay &getWrongWay() const;
+    void getHeightmapPositions(vector3df &a, vector3df &b, vector3df &c) const;
+
+    int getValue() const { return m_value; }
+    bool isValid() const { return m_value != -1; }
+    int getLayerIndex() const { return m_layer; }
+    const HeightmapSegment &getSegment() const;
+    const HeightmapLayer &getLayer() const;
+    const HeightmapTriangle &getTriangle() const;
+    NeighborsFlag *getFlags() const;
+
+private:
+    union {
+        int m_value;
+        struct {
+            unsigned short m_unknown_00 : 1;
+            unsigned short m_triangle : 15;
+            unsigned short m_layer : 3;
+            unsigned short m_segment : 13;
+        };
+    };
+};
+
+struct HeightmapTriangle {
+    TriangleUID neighbors[3];
+    unsigned short vertices[3];
+    WrongWay wrongWay;
+    int neighborsFlag;
+    unsigned char unknown_18[8];
+
+    int getNeighborLayer(int index) const { return neighbors[index].getLayerIndex(); }
+};
+
+struct HeightmapLayer {
+    std::vector<HeightmapTriangle, GameAllocator<HeightmapTriangle> > triangles;
+    unsigned char unknown_0c[12];
+    bool hasIntersections;
+};
+
+struct HeightmapSegment {
+    unsigned char materials[8]; // the first one belongs to the main layer, the second one to crossings
+    std::vector<HeightmapLayer, GameAllocator<HeightmapLayer> > layers;
+    HeightmapVertex *vertices;
+    int unknown_18[3];
+};
+
+struct PhysicMgr {
+    unsigned char unknown_00[12];
+    std::vector<HeightmapSegment, GameAllocator<HeightmapSegment> > segments;
+    unsigned char unknown_18[20];
+    NeighborsFlag *neighborsFlags;
+};
+
+extern PhysicMgr gPhysicMgr;
+
+inline const HeightmapSegment &TriangleUID::getSegment() const { return gPhysicMgr.segments[m_segment]; }
+inline const HeightmapLayer &TriangleUID::getLayer() const { return getSegment().layers[m_layer]; }
+inline const HeightmapTriangle &TriangleUID::getTriangle() const { return getLayer().triangles[m_triangle]; }
+inline NeighborsFlag *TriangleUID::getFlags() const { return &gPhysicMgr.neighborsFlags[getTriangle().neighborsFlag]; }
+
+struct AStarNode {
+    TriangleUID triangle;
+    TriangleUID parent;
+    float cost;
+    float unknown_0c;
+    unsigned short unknown_10;
+    unsigned short unknown_12;
+    unsigned short unknown_14;
+
+    AStarNode(const AStarNode &other)
+        : triangle(other.triangle), parent(other.parent), cost(other.cost), unknown_0c(other.unknown_0c),
+          unknown_10(other.unknown_10), unknown_12(other.unknown_12), unknown_14(other.unknown_14)
+    {
+    }
+};
+
+struct KDTreeNode {
+    unsigned char isInner : 1;
+    unsigned char axis : 7;
+    float split;
+    union {
+        KDTreeNode *left;
+        unsigned int firstTriangle;
+    };
+    union {
+        KDTreeNode *right;
+        unsigned short triangleCount;
+    };
+};
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    void Set(float newX, float newY)
+    {
+        x = newX;
+        y = newY;
+    }
+
+    float x, y;
+};
+
+class Character;
+
+struct Box2DUserInfo {
+    Box2DUserInfo() : object(0), minimumHeight(0.0f), maximumHeight(0.0f), unknown_0c(0), unknown_10(0) {}
+
+    Character *object;
+    float minimumHeight;
+    float maximumHeight;
+    int unknown_0c;
+    int unknown_10;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearVelocity.Set(0.0f, 0.0f);
+        angularVelocity = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        awake = true;
+        fixedRotation = false;
+        bullet = false;
+        type = 0;
+        active = true;
+        inertiaScale = 1.0f;
+        unknown_34.Set(0.0f, 0.0f);
+    }
+
+    int type;
+    b2Vec2 position;
+    float angle;
+    b2Vec2 linearVelocity;
+    float angularVelocity;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool awake;
+    bool fixedRotation;
+    bool bullet;
+    bool active;
+    void *userData;
+    float inertiaScale;
+    b2Vec2 unknown_34; // not part of the public Box2D release
+};
+
+class b2Shape {
+public:
+    b2Shape() { m_type = -1; }
+    virtual ~b2Shape() {}
+
+    int m_type;
+    float m_radius;
+};
+
+class b2PolygonShape : public b2Shape {
+public:
+    enum { MAXIMUM_VERTICES = 6 };
+
+    b2PolygonShape()
+    {
+        m_type = 1;
+        m_radius = 0.01f;
+        m_vertexCount = 0;
+        m_centroid.Set(0.0f, 0.0f);
+    }
+    virtual ~b2PolygonShape() {}
+    virtual b2Shape *Clone() const;
+    void Set(const b2Vec2 *vertices, int count, const float *heights);
+
+    b2Vec2 m_centroid;
+    b2Vec2 m_vertices[MAXIMUM_VERTICES];
+    b2Vec2 m_normals[MAXIMUM_VERTICES];
+    int m_vertexCount;
+};
+
+struct b2FixtureDef {
+    b2FixtureDef()
+    {
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        categoryBits = 1;
+        maskBits = 0xffff;
+        groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2FixtureDef() {}
+
+    const b2Shape *shape;
+    void *userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+class b2Fixture;
+class b2ContactListener;
+class b2ContactFilter;
+class b2DestructionListener;
+
+class b2Body {
+public:
+    b2Fixture *CreateFixture(const b2FixtureDef *definition);
+    b2Body *GetNext() { return m_next; }
+    Box2DUserInfo *GetUserData() { return m_userData; }
+
+    unsigned char unknown_00[116];
+    b2Body *m_next;
+    unsigned char unknown_78[44];
+    Box2DUserInfo *m_userData;
+};
+
+class b2World {
+public:
+    b2World(const b2Vec2 &gravity, bool allowSleep);
+    ~b2World();
+    void SetContactListener(b2ContactListener *listener);
+    void SetContactFilter(b2ContactFilter *filter);
+    void SetDestructionListener(b2DestructionListener *listener);
+    void SetNonStaticBodyStart(b2Body *body);
+    b2Body *CreateBody(const b2BodyDef *definition);
+    void DestroyBody(b2Body *body);
+
+    void SetWarmStarting(bool value) { m_warmStarting = value; }
+    void SetContinuousPhysics(bool value) { m_continuousPhysics = value; }
+    b2Body *GetBodyList() { return m_bodyList; }
+    int GetBodyCount() const { return m_bodyCount; }
+
+private:
+    unsigned char unknown_00[0x19228];
+    b2Body *m_bodyList;
+    unsigned char unknown_1922c[4];
+    int m_bodyCount;
+    unsigned char unknown_19234[32];
+    bool m_warmStarting; // 0x19254
+    bool m_continuousPhysics;
+    unsigned char unknown_19256[10];
+};
+
+void DestroyBody(b2World *world, b2Body *&body, bool deleteUserData);
+
+class CollisionMesh {
+public:
+    const aabbox3df &getAABB() const;
+    bool intersectLine(const glitch::core::line3d<float> &line, float &distance, vector3df &point,
+                       vector3df *normal) const;
+};
+
+class Vehicle {
+public:
+    unsigned char unknown_00[156];
+    void *collision;
+    CollisionMesh collisionMesh; // 0xa0
+};
+
+class DestructibleInfo {
+public:
+    void Init();
+    void Deinit();
+
+    unsigned char unknown_00[364];
+};
+
+extern DestructibleInfo gDestructibles[10];
+extern bool s_PoolID[100];
+extern aabbox3df s_aabb;
+extern float gCollisionInstancingRadius;
+extern unsigned short s_currentUsed;
+
+typedef std::vector<TriangleUID, GameAllocator<TriangleUID> > TriangleList;
+extern TriangleList s_newTriangles;
+extern TriangleList s_oldTriangles;
+
+class PhysicInfo {
+public:
+    enum { BODY_COUNT = 120 };
+
+    PhysicInfo();
+    ~PhysicInfo();
+    void Reset(b2World *world);
+    void FindHeightWithCar(Character *character);
+
+    TriangleUID triangle;
+    vector3df vertex0;
+    vector3df vertex1;
+    vector3df vertex2;
+    vector3df normal;
+    bool active; // 0x34
+    vector3df position;
+    vector3df lastPosition;
+    unsigned short pathEdge; // 0x50
+    TriangleUID pathTriangle;
+    unsigned short lane; // 0x58
+    unsigned short laneCount;
+    bool enteringIntersection;
+    vector3df unknown_60;
+    TriangleUID unknown_6c;
+    b2Body *bodies[BODY_COUNT]; // 0x70
+    bool onGround;              // 0x250
+    bool wasOnGround;
+    float maxHeight;
+    vector3df planeNormal;
+    float unknown_264;
+};
+
+class TriangleBodyMap;
+
+class PhysicAttributes {
+public:
+    enum { POOL_SIZE = 100 };
+
+    PhysicAttributes(int count, b2Body *body, bool pooled);
+    ~PhysicAttributes();
+
+    void Init(const vector3df &position, float height);
+    float GetHeight(const vector3df &position, float height, int index, float margin);
+    float SetHeightAttributes(const vector3df &position, PhysicInfo &info, float height, int &material);
+    float GetHeightFrom(int source, float height, const vector3df &position, int index);
+    float GetWaterHeight(const vector3df &position);
+    void ResetPhysicInfo();
+    void ResetPlaneGrounds();
+    glitch::scene::ISceneNode *GetSceneNodeFromID(glitch::scene::ISceneNode *node, int id);
+    AStarNode FindLowerCostNode(std::list<AStarNode, GameAllocator<AStarNode> > &nodes,
+                                std::_List_iterator<AStarNode> *lowest);
+    float AStarHeuristic(vector3df from, vector3df to);
+    bool GetPathPosTriangle(int index, TriangleUID &triangle);
+    bool UpdateCurrentLane();
+    void Update(int elapsed, aabbox3df box);
+    void SetPhysicInfo(const PhysicAttributes &other, int source, int target);
+    void SetIsOnGround(int index, bool value);
+    int GetPhysicInfoCount();
+
+    static int FindMaterialID(TriangleUID triangle);
+    static vector3df GetTriCenter(TriangleUID triangle);
+    static vector3df GetRandomDestination(unsigned short lane, TriangleUID &triangle);
+    static bool SegmentsIntersect(const vector3df &a, const vector3df &b, const vector3df &c, const vector3df &d);
+    static NeighborsFlag *GetNeighborsFlag(int segment, int layer, int triangle);
+    static b2Body *CreateFixtureForTri(vector3df &a, vector3df &b, vector3df &c, vector3df &d);
+    static bool CreateCollisionForTri(TriangleUID triangle);
+    static void DeleteCollisionForTri(TriangleUID triangle);
+    static void CreateStaticCollisions();
+    static void UpdateStaticCollisions();
+    static void StartIntersectionTimer();
+    static void InitWorld();
+    static void CleanWorld();
+    static float getCarHeight(const vector3df &position, float height, Vehicle *vehicle, float maxHeight);
+    bool TraverseKDTree(KDTreeNode *node, float from, float to);
+    bool IntersectSegmentWithHeightMap(const vector3df &start, const vector3df &direction, vector3df *point,
+                                       vector3df *normal, bool testHeightmap);
+    static void QueryAABBKdTree(KDTreeNode *node);
+    static bool IntersectRayCapping(const vector3df &origin, const vector3df &direction, b2PolygonShape *shape,
+                                    Box2DUserInfo *info, float *distance, vector3df *point, vector3df *normal);
+    static bool IntersectRayTriangle(const vector3df &origin, const vector3df &direction, const vector3df &v0,
+                                     const vector3df &v1, const vector3df &v2, float *distance, vector3df *point);
+    static void Clean();
+
+    static b2World *s_world;
+    static TriangleBodyMap s_triCollisionMap; // The bodies of every solid triangle.
+    static b2Body *s_groundBody;
+    static b2ContactListener s_contactListener;
+    static b2ContactFilter s_contactFilter;
+    static b2DestructionListener s_destructionListener;
+    static float s_waterDt;
+    static KDTreeNode *s_KDTree;
+    static TriangleUID *s_kdTreeTriangles;
+
+    int m_poolId;
+    b2Body *m_body;
+    float m_waterLevel; // 0x08
+    float m_minHeight;
+    float m_maxHeight;
+    vector3df m_up; // 0x14
+    std::vector<unsigned char, GameAllocator<unsigned char> > unknown_20;
+    bool unknown_2c;
+    TriangleList m_path;                                                 // 0x30
+    std::vector<unsigned char, GameAllocator<unsigned char> > m_pathDirections; // 0x3c
+    vector3df m_pathTarget;                                              // 0x48
+    TriangleUID m_pathTargetTriangle;
+    int m_pathLength; // 0x58
+    int m_pathIndex;
+    float unknown_60;
+    bool unknown_64;
+    bool unknown_65;
+    bool unknown_66;
+    float unknown_68;
+    float unknown_6c;
+    float unknown_70;
+    float unknown_74;
+    vector3df unknown_78;
+    bool unknown_84;
+    bool unknown_85;
+    int unknown_88;
+    int unknown_8c;
+    bool unknown_90;
+    bool unknown_91;
+    PhysicInfo *m_infos; // 0x94
+    int m_infoCount;
+    int m_timer; // 0x9c
+};
+
+#endif

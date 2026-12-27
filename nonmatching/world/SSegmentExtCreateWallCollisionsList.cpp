@@ -1,0 +1,808 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1530
+// Not matched: every call, string and branch of retail is there, but the registers and the block order differ.
+// - Retail keeps this, node and mesh in registers up to the loop over the triangles and only then stores them on the
+//   stack; here they are on the stack from the start. GCC allocates by the guessed block frequencies.
+// - The two push_back calls follow the first FindWallOrder here. Retail puts them after the loop.
+// Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
+// buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
+// early return or an else branch for the warning; the comparison of vectors through operator!=; a class or a function
+// that loads a triangle. Searched over limits from 1000 to 1600.
+// What is known: only a loop over the mesh buffers gives retail's calls of __aeabi_uidiv, and the limits give
+// the calls of unmap and intrusive_ptr_release that retail does not expand. always_inline stands in for a limit
+// that expands getCorner but not unmap.
+// The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
+// Rio builds the collision walls here and has another layout.
+//
+// Irrlicht 1.4.2: altered excerpts of the vector3d and scene node interfaces.
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// Box2D 2.1: b2Vec2, b2BodyDef, b2Shape, b2PolygonShape and b2FixtureDef are altered partial declarations.
+// Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
+// This software is provided 'as-is', without any express or implied
+// warranty. In no event will the authors be held liable for any damages
+// arising from the use of this software.
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+// 1. The origin of this software must not be misrepresented; you must not
+// claim that you wrote the original software. If you use this software
+// in a product, an acknowledgment in the product documentation would be
+// appreciated but is not required.
+// 2. Altered source versions must be plainly marked as such, and must not be
+// misrepresented as being the original software.
+// 3. This notice may not be removed or altered from any source distribution.
+extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
+extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
+extern "C" float sqrtf(float value);
+
+void *CustomAlloc(unsigned int size, const char *file, int line, int type);
+void CustomFree(void *memory, int type);
+
+inline void *operator new(unsigned int size, const char *file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+template <class T> class GameAllocator {
+public:
+    ~GameAllocator() {}
+};
+
+namespace std {
+template <class T> struct char_traits;
+template <class T, class Traits, class Allocator> class basic_string;
+
+// The parts of the library's vector that this file uses.
+template <class T, class Allocator> struct _Vector_base {
+    struct _Vector_impl : public Allocator {
+        _Vector_impl() : start(0), finish(0), endOfStorage(0) {}
+
+        T *start;
+        T *finish;
+        T *endOfStorage;
+    };
+
+    ~_Vector_base() { deallocate(impl.start, impl.endOfStorage - impl.start); }
+    void deallocate(T *pointer, unsigned int)
+    {
+        if (pointer)
+            CustomFree(pointer, 0);
+    }
+
+    _Vector_impl impl;
+};
+
+template <class T> inline void destroyRange(T *, T *)
+{
+}
+
+template <class T, class Allocator> class vector : public _Vector_base<T, Allocator> {
+public:
+    ~vector() { destroyRange(this->impl.start, this->impl.finish); }
+
+    unsigned int size() const { return this->impl.finish - this->impl.start; }
+    T &operator[](unsigned int index) { return *(this->impl.start + index); }
+    void push_back(const T &value);
+    void swap(vector &other)
+    {
+        exchange(this->impl.start, other.impl.start);
+        exchange(this->impl.finish, other.impl.finish);
+        exchange(this->impl.endOfStorage, other.impl.endOfStorage);
+    }
+
+private:
+    static void exchange(T *&first, T *&second)
+    {
+        T *value = first;
+        first = second;
+        second = value;
+    }
+};
+}
+
+namespace boost {
+template <class T> class intrusive_ptr {
+public:
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    T *get() const { return px; }
+    T *operator->() const
+    {
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__,
+                      "px != 0");
+        return px;
+    }
+
+private:
+    T *px;
+};
+}
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class CMatrix4;
+template <class T> class aabbox3d;
+class quaternion;
+
+template <class T> class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+    bool operator==(const vector3d &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+
+    T X, Y, Z;
+};
+
+template <class T> class CMatrix4 {
+public:
+    CMatrix4(const CMatrix4 &other) : definitelyIdentityMatrix(false)
+    {
+        memcpy(this, &other, sizeof(elements) + sizeof(definitelyIdentityMatrix));
+        definitelyIdentityMatrix = false;
+    }
+    const T &operator[](unsigned int index) const { return elements[index]; }
+    T &operator[](unsigned int index)
+    {
+        definitelyIdentityMatrix = false;
+        return elements[index];
+    }
+    void transformVect(vector3d<T> &out, const vector3d<T> &in) const
+    {
+        out.X = in.X * elements[0] + in.Y * elements[4] + in.Z * elements[8] + elements[12];
+        out.Y = in.X * elements[1] + in.Y * elements[5] + in.Z * elements[9] + elements[13];
+        out.Z = in.X * elements[2] + in.Y * elements[6] + in.Z * elements[10] + elements[14];
+    }
+
+private:
+    T elements[16];
+    bool definitelyIdentityMatrix;
+};
+
+typedef vector3d<float> SceneVector;
+typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > SceneName;
+}
+
+// The counter in atomic form. The name is inferred; the function has internal linkage in retail.
+int atomicSubtract(int *value, int amount);
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted() {}
+    virtual void onDelete();
+
+    mutable int referenceCount;
+};
+
+inline void intrusive_ptr_release(const IReferenceCounted *object)
+{
+    if (__sync_sub_and_fetch(&object->referenceCount, 1) == 0) {
+        const_cast<IReferenceCounted *>(object)->onDelete();
+        delete object;
+    }
+}
+
+namespace video {
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void slot_0c();
+    virtual void slot_10();
+    virtual void slot_14();
+    virtual void slot_18();
+    virtual void unmapImpl();
+
+    const void *map(E_BUFFER_READ_MAP_ACCESS access) const;
+    // Ends one of up to 31 nested mappings; the last one marks the data as changed.
+    void unmap() const
+    {
+        if (static_cast<unsigned int>(mapState & 31) <= 1) {
+            if (flags & 64) {
+                const_cast<IBuffer *>(this)->unmapImpl();
+            } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
+                unsigned int changed = flags & 16 ? 0 : 4;
+                unsigned int state = data ? flags | 2 : flags;
+                flags = changed | state;
+            }
+            mapState = 0;
+        } else {
+            mapState = ((mapState & 31) - 1) | (mapState & ~31);
+        }
+    }
+
+private:
+    void *data;
+    unsigned char unknown_0c[13];
+    unsigned char usage;
+    mutable unsigned char flags;
+    mutable unsigned char mapState; // Count in bits 0-4, access in bits 5-7.
+};
+
+struct SVertexStream {
+    boost::intrusive_ptr<IBuffer> buffer;
+    unsigned int offset;
+    unsigned short attribute;
+    unsigned short valueType;
+    unsigned short componentCount;
+    unsigned short stride;
+};
+
+class CVertexStreams {
+public:
+    const SVertexStream &getPositionStream() const { return *reinterpret_cast<const SVertexStream *>(this + 1); }
+
+private:
+    int references;
+    unsigned int unknown_04;
+    unsigned int vertexCount;
+    unsigned int unknown_0c;
+    SVertexStream *streamsEnd;
+};
+
+void intrusive_ptr_release(const CVertexStreams *streams);
+
+struct SIndexStream {
+    unsigned int getCount() const { return count; }
+
+    boost::intrusive_ptr<IBuffer> buffer;
+    unsigned int offset;
+    unsigned int count;
+};
+
+// Keeps the data of a vertex or index stream mapped for reading while it is in scope.
+template <class Stream, class Element> class ScopedStreamMap {
+public:
+    explicit ScopedStreamMap(const Stream &source)
+        : stream(source), data(static_cast<const char *>(source.buffer->map(EBRMA_READ)) + source.offset)
+    {
+    }
+    ~ScopedStreamMap()
+    {
+        if (data)
+            stream.buffer->unmap();
+    }
+    const Element *get() const { return reinterpret_cast<const Element *>(data); }
+
+private:
+    const Stream &stream;
+    const char *data;
+};
+}
+
+namespace io {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+
+class IAttributeExchangingObject : public virtual IReferenceCounted {
+public:
+    virtual void serializeAttributes(IAttributes *out, SAttributeReadWriteOptions *options) const;
+    virtual void deserializeAttributes(IAttributes *in, SAttributeReadWriteOptions *options);
+    virtual ~IAttributeExchangingObject() {}
+};
+}
+
+namespace scene {
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class ICullingDataConsumer;
+class SRenderTree;
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+
+class CSceneManager;
+
+class ISceneNode : public virtual io::IAttributeExchangingObject {
+public:
+    virtual void serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const;
+    virtual void deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options);
+    virtual ~ISceneNode();
+    virtual bool onRegisterSceneNode(const void *data);
+    virtual void onRegisterSceneNodeCompile(const void *data);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int time);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int time);
+    virtual void render(void *data) = 0;
+    virtual void renderCompile(void *data);
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *data) const;
+    virtual const char *getName() const;
+    virtual void setName(const char *name);
+    virtual void setName(const core::SceneName &name);
+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *data, core::aabbox3d<float>& box) const;
+    virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
+    virtual void setVisible(bool visible);
+    virtual bool isVisible(const void *data) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
+    virtual const char *getUID() const;
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<ISceneNode>& child);
+    virtual bool removeChild(const boost::intrusive_ptr<ISceneNode>& child);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(const boost::intrusive_ptr<ISceneNodeAnimator>& animator);
+    virtual void removeAnimator(const boost::intrusive_ptr<ISceneNodeAnimator>& animator);
+    virtual void removeAnimators();
+    virtual void *getMaterial(unsigned int index) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual const core::SceneVector &getScale() const;
+    virtual void setScale(const core::SceneVector &scale);
+    virtual const core::quaternion &getRotation() const;
+    virtual void setRotation(const core::quaternion &rotation);
+    virtual const core::SceneVector &getPosition() const;
+    virtual void setPosition(const core::SceneVector &position);
+    virtual void setAutomaticCulling(const void *data, E_CULLING_TYPE type);
+    virtual E_CULLING_TYPE getAutomaticCulling(const void *data) const;
+    virtual void *getUserProperty() const;
+    virtual const char *getUserPropertyStr() const;
+    virtual void setTriangleSelector(const boost::intrusive_ptr<ITriangleSelector>& selector);
+    virtual void updateAbsolutePositionInternal();
+    virtual int getType() const;
+    virtual ISceneNode *clone() const;
+    virtual void setCameraOffset(float offset);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int layer);
+    virtual int getRenderingLayer() const;
+    virtual void resetTransform(bool recursive);
+    virtual void setAsShadowCaster(bool caster);
+    virtual void onDelete();
+    virtual void setSceneManager(CSceneManager *manager);
+    virtual void onVisibilityChange(bool visible);
+    virtual void onChangedSceneManager();
+
+    void updateAbsolutePosition(bool recursive);
+    core::SceneVector getAbsolutePosition() const;
+
+    unsigned char unknown_004[236];
+    CSceneManager *sceneManager;
+    unsigned char unknown_0f4[44];
+};
+
+class CMeshBuffer : public IReferenceCounted {
+public:
+    const boost::intrusive_ptr<video::CVertexStreams> &getVertexStreams() const { return vertexStreams; }
+    const video::SIndexStream &getIndexStream() const { return indexStream; }
+
+private:
+    boost::intrusive_ptr<video::CVertexStreams> vertexStreams;
+    video::SIndexStream indexStream;
+};
+
+class IMesh : public IReferenceCounted {
+public:
+    virtual void slot_0c();
+    virtual int getMeshBufferCount() const;
+    virtual boost::intrusive_ptr<CMeshBuffer> getMeshBuffer(unsigned int index) const;
+};
+
+class CMeshSceneNode : public ISceneNode {
+public:
+    virtual void unknown_f4();
+    virtual boost::intrusive_ptr<IMesh> getMesh();
+};
+}
+}
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    void Set(float newX, float newY) { x = newX; y = newY; }
+
+    float LengthSquared() const { return x * x + y * y; }
+
+    float x;
+    float y;
+};
+
+inline b2Vec2 operator-(const b2Vec2 &left, const b2Vec2 &right)
+{
+    return b2Vec2(left.x - right.x, left.y - right.y);
+}
+
+enum b2BodyType { b2_staticBody, b2_kinematicBody, b2_dynamicBody };
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearVelocity.Set(0.0f, 0.0f);
+        angularVelocity = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        awake = true;
+        fixedRotation = false;
+        bullet = false;
+        type = b2_staticBody;
+        active = true;
+        inertiaScale = 1.0f;
+    }
+
+    b2BodyType type;
+    b2Vec2 position;
+    float angle;
+    b2Vec2 linearVelocity;
+    float angularVelocity;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool awake;
+    bool fixedRotation;
+    bool bullet;
+    bool active;
+    void *userData;
+    float inertiaScale;
+};
+
+#define b2_epsilon __FLT_EPSILON__
+
+class b2Shape {
+public:
+    enum Type { e_circle = 0, e_polygon = 1 };
+
+    virtual ~b2Shape();
+
+protected:
+    Type type;
+    float radius;
+};
+
+// The engine adds a range of heights to the shapes.
+class b2CircleShape : public b2Shape {
+public:
+    b2CircleShape()
+    {
+        type = e_circle;
+        radius = 0.0f;
+        center.Set(0.0f, 0.0f);
+    }
+    virtual ~b2CircleShape();
+    void setRadius(float value) { radius = value; }
+
+    b2Vec2 center;
+    float lowest;
+    float highest;
+};
+
+class b2PolygonShape : public b2Shape {
+public:
+    b2PolygonShape()
+    {
+        type = e_polygon;
+        radius = 0.01f;
+        vertexCount = 0;
+        centroid.Set(0.0f, 0.0f);
+    }
+    virtual ~b2PolygonShape();
+    void Set(const b2Vec2 *vertices, int count, const float *heights);
+
+private:
+    b2Vec2 centroid;
+    unsigned char unknown_14[96];
+    int vertexCount;
+};
+
+struct b2Filter {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+struct b2FixtureDef {
+    b2FixtureDef()
+    {
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xffff;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2FixtureDef();
+
+    const b2Shape *shape;
+    void *userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2Filter filter;
+};
+
+class b2Body {
+public:
+    void *CreateFixture(const b2FixtureDef *definition);
+};
+
+class b2World {
+public:
+    b2Body *CreateBody(const b2BodyDef *definition);
+};
+
+void DestroyBody(b2World *world, b2Body *&body, bool unknown);
+
+struct CollisionBodyDef {
+    CollisionBodyDef();
+    ~CollisionBodyDef();
+
+    b2BodyDef body;
+    b2Vec2 unknown_34;
+    std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> > fixtures;
+};
+
+// Other files instantiate this vector as well. The compiler has to know, because it expands functions
+// with few callers early.
+extern template void std::vector<int, GameAllocator<int> >::push_back(const int &);
+extern template class std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> >;
+
+class PhysicAttributes {
+public:
+    static b2World *s_world;
+};
+
+class DayTime {
+public:
+    static DayTime &Get()
+    {
+        static DayTime s_dayTime;
+        return s_dayTime;
+    }
+
+private:
+    DayTime();
+    ~DayTime();
+
+    unsigned char unknown_000[424];
+};
+
+struct DestructibleInfo;
+
+void ReleaseDestructible(DestructibleInfo *info);
+
+namespace glf {
+class Console {
+public:
+    static void Println(const char *format, ...);
+};
+}
+
+class SegmentHandle {
+public:
+    SegmentHandle();
+
+private:
+    void *mesh;
+    unsigned int segment;
+};
+
+typedef glitch::core::vector3d<float> Vector3;
+
+// What the physics engine hands back for a segment. The names of the members are unknown.
+struct SegmentUserData {
+    SegmentUserData() : unknown_00(0), position(0.0f, 0.0f), unknown_0c(0), unknown_10(0) {}
+
+    int unknown_00;
+    b2Vec2 position;
+    int unknown_0c;
+    int unknown_10;
+};
+
+struct SSegmentExt {
+    enum E_SEGMENT_TYPE { SEGMENT_NONE = -1, SEGMENT_DAY_TIME = 5 };
+
+    SSegmentExt();
+    SSegmentExt(E_SEGMENT_TYPE segmentType);
+    ~SSegmentExt();
+
+    void setCollisions(glitch::scene::ISceneNode *node, bool circle);
+    void CreateWallCollisionsList(glitch::scene::ISceneNode *node, glitch::scene::IMesh *mesh, bool circle);
+    void CreateWallCollisionsList(glitch::scene::ISceneNode *node, bool circle);
+    void MakeWallCollision(Vector3 &first, Vector3 &second, Vector3 &third, Vector3 &fourth,
+                           glitch::scene::ISceneNode *node);
+    bool FindWallOrder(Vector3 &first, Vector3 &second, Vector3 &third, Vector3 &fourth, Vector3 &fifth,
+                       Vector3 &sixth, glitch::scene::ISceneNode *node);
+    void Unload();
+    void LoadBody();
+    void Hit();
+    void Restore();
+    bool hasFlag(int flag) const { return (flags & flag) != 0; }
+
+    enum { HIT = 0x10, BODY_LOADED = 0x80 };
+
+    short type;
+    short flags;
+    std::vector<int, GameAllocator<int> > unknown_04;
+    SegmentHandle handle;
+    b2Body *body;
+    CollisionBodyDef *definition;
+    DestructibleInfo *destructible;
+    int unknown_24;
+    unsigned int magic;
+};
+
+#define SEGMENT_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources/Batching/SegmentExt.cpp"
+
+namespace {
+
+// Finds the position of a vertex in world space.
+__attribute__((always_inline)) inline void getCorner(Vector3 &corner, const char *vertices, const glitch::video::SVertexStream &stream,
+                      unsigned int index, const glitch::core::CMatrix4<float> &transformation)
+{
+    transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(vertices + stream.stride * index));
+}
+
+inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
+{
+    for (unsigned int i = 0; i < values.size(); ++i) {
+        if (value == values[i])
+            return true;
+    }
+    return false;
+}
+
+template <class T> inline T smaller(T first, T second)
+{
+    return second < first ? second : first;
+}
+
+template <class T> inline T larger(T first, T second)
+{
+    return first < second ? second : first;
+}
+
+}
+
+// Adds the walls of a mesh to the body: either one circle around two triangles, or one wall for each pair of
+// triangles that share an edge. The coordinates are in centimetres.
+void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glitch::scene::IMesh *mesh, bool circle)
+{
+    using namespace glitch;
+    typedef video::ScopedStreamMap<video::SIndexStream, unsigned short> IndexMap;
+    typedef video::ScopedStreamMap<video::SVertexStream, char> VertexMap;
+
+    const int bufferCount = mesh->getMeshBufferCount();
+    core::CMatrix4<float> transformation = node->getAbsoluteTransformation();
+    definition->body.position.Set(transformation[12] / 100.0f, transformation[13] / 100.0f);
+    definition->body.angle = 0.0f;
+    definition->body.userData = new (SEGMENT_FILE, 82, 1) SegmentUserData;
+
+    if (bufferCount > 1) {
+        glf::Console::Println("{push:red}WARNING: more than one meshBuffer for node: %s{pop}", node->getUID());
+        return;
+    }
+    if (!circle) {
+        std::vector<int, GameAllocator<int> > combined;
+        for (int index = 0; index < bufferCount; ++index) {
+            const int indexCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
+            const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(index);
+            const IndexMap indices(buffer->getIndexStream());
+            const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
+            const VertexMap vertices(stream);
+            for (int i = 0; i < indexCount; i += 3) {
+                if (contains(combined, i))
+                    continue;
+                const unsigned int indexA = indices.get()[i];
+                const unsigned int indexB = indices.get()[i + 1];
+                const unsigned int indexC = indices.get()[i + 2];
+                Vector3 a, b, c;
+                getCorner(a, vertices.get(), stream, indexA, transformation);
+                getCorner(b, vertices.get(), stream, indexB, transformation);
+                getCorner(c, vertices.get(), stream, indexC, transformation);
+                const int otherCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
+                const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(index);
+                const IndexMap otherIndices(otherBuffer->getIndexStream());
+                const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
+                const VertexMap otherVertices(otherStream);
+                for (int j = i; j < otherCount; j += 3) {
+                    if (contains(combined, j))
+                        continue;
+                    const unsigned int indexD = otherIndices.get()[j];
+                    const unsigned int indexE = otherIndices.get()[j + 1];
+                    const unsigned int indexF = otherIndices.get()[j + 2];
+                    Vector3 d, e, f;
+                    getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
+                    getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
+                    getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
+                    if ((a == e && b == d && FindWallOrder(d, e, f, a, b, c, node)) ||
+                        (b == e && c == d && FindWallOrder(d, e, f, b, c, a, node)) ||
+                        (c == e && a == d && FindWallOrder(d, e, f, c, a, b, node)) ||
+                        (a == f && b == e && FindWallOrder(e, f, d, a, b, c, node)) ||
+                        (b == f && c == e && FindWallOrder(e, f, d, b, c, a, node)) ||
+                        (c == f && a == e && FindWallOrder(e, f, d, c, a, b, node)) ||
+                        (a == d && b == f && FindWallOrder(f, d, e, a, b, c, node)) ||
+                        (b == d && c == f && FindWallOrder(f, d, e, b, c, a, node)) ||
+                        (c == d && a == f && FindWallOrder(f, d, e, c, a, b, node))) {
+                        combined.push_back(j);
+                        combined.push_back(i);
+                        break;
+                    }
+                }
+            }
+        }
+        const int count = mesh->getMeshBuffer(0)->getIndexStream().getCount() / 3;
+        if (combined.size() != count) {
+            glf::Console::Println(
+                "{push:red}WARNING: triCombined.size() != count (%d != %d) for mesh %s{pop}", combined.size(), count,
+                node->getUID());
+        }
+    } else {
+        const int count = mesh->getMeshBuffer(0)->getIndexStream().getCount() / 3;
+        if (count != 2) {
+            glf::Console::Println(
+                "{push:red}WARNING: a coll_wall_circle has more than 2 triangles (%d) for mesh %s{pop}", count,
+                node->getUID());
+        } else {
+            const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(0);
+            const IndexMap indices(buffer->getIndexStream());
+            const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
+            const VertexMap vertices(stream);
+            const unsigned int indexA = indices.get()[0];
+            const unsigned int indexB = indices.get()[1];
+            const unsigned int indexC = indices.get()[2];
+            Vector3 a, b, c;
+            getCorner(a, vertices.get(), stream, indexA, transformation);
+            getCorner(b, vertices.get(), stream, indexB, transformation);
+            getCorner(c, vertices.get(), stream, indexC, transformation);
+            const float lowest = smaller(smaller(a.Z, b.Z), c.Z);
+            const float highest = larger(larger(a.Z, b.Z), c.Z);
+            a.Z = b.Z = c.Z = 0.0f;
+
+            // The longest edge of the triangle is a diameter of the circle.
+            const Vector3 ab = a - b;
+            const Vector3 bc = b - c;
+            const Vector3 ca = c - a;
+            Vector3 center;
+            float radius;
+            if (ab.getLengthSQ() > bc.getLengthSQ()) {
+                if (ab.getLengthSQ() > ca.getLengthSQ()) {
+                    center = b + ab * 0.5f;
+                    radius = sqrtf(ab.getLengthSQ()) * 0.5f;
+                } else {
+                    center = a + ca * 0.5f;
+                    radius = sqrtf(ca.getLengthSQ()) * 0.5f;
+                }
+            } else if (bc.getLengthSQ() > ca.getLengthSQ()) {
+                center = c + bc * 0.5f;
+                radius = sqrtf(bc.getLengthSQ()) * 0.5f;
+            } else {
+                center = a + ca * 0.5f;
+                radius = sqrtf(ca.getLengthSQ()) * 0.5f;
+            }
+            center = center * 0.01f;
+
+            b2FixtureDef *fixture = new (SEGMENT_FILE, 319, 1) b2FixtureDef;
+            b2CircleShape *shape = new (SEGMENT_FILE, 320, 1) b2CircleShape;
+            shape->setRadius(radius / 100.0f);
+            shape->lowest = lowest / 100.0f;
+            shape->highest = highest / 100.0f;
+            shape->center = b2Vec2(center.X, center.Y) - definition->body.position;
+            fixture->density = 1.0f;
+            fixture->restitution = 0.0f;
+            fixture->filter.categoryBits = 0x0001;
+            fixture->filter.maskBits = 0xffff;
+            fixture->shape = shape;
+            definition->fixtures.push_back(fixture);
+        }
+    }
+}

@@ -1,0 +1,269 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// GS3DStuff::drawShape, after gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. In Rio the shapes of the physics
+// world have heights, so this version outlines volumes. The class views are partial; member names follow Box2D where
+// it has the member and are inferred elsewhere.
+// NONMATCHING: the size is right (1896 bytes) and 4 of 474 words differ, at +0x74c to +0x75c. For the end point of the
+// last line, retail subtracts in place (fsubs s21, s21, s14 and fsubs s19, s19, s15), this version writes the result to
+// s14 and s15, as if the side were still needed later in retail. Subtracting from both vertices and comparing with count - 1
+// made -fno-tree-ccp unnecessary. Tried for the last four words: subtraction with b2Vec2 operators, in place, through
+// named end points or a negated side; other constructions of the side and the centres; accessors for the shape,
+// the body and the count; sweeps of all optimisation and register allocation flags.
+namespace glitch {
+namespace core {
+template <class T>
+class vector3d {
+public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    void set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+
+    T X, Y, Z;
+};
+}
+
+namespace video {
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
+
+    union {
+        struct {
+            unsigned char r, g, b, a;
+        };
+        unsigned int value;
+    };
+};
+
+class IVideoDriver;
+}
+}
+
+typedef glitch::core::vector3d<float> vector3df;
+using glitch::video::SColor;
+
+glitch::video::IVideoDriver *GetVideoDriver();
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    float Normalize();
+    void operator-=(const b2Vec2 &v)
+    {
+        x -= v.x;
+        y -= v.y;
+    }
+    void operator*=(float factor)
+    {
+        x *= factor;
+        y *= factor;
+    }
+
+    float x, y;
+};
+
+inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
+inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
+
+struct b2Mat22 {
+    b2Vec2 col1, col2;
+};
+
+struct b2Transform {
+    b2Vec2 position;
+    b2Mat22 R;
+    float height;
+};
+
+inline b2Vec2 b2Mul(const b2Transform &T, const b2Vec2 &v)
+{
+    float x = T.position.x + T.R.col1.x * v.x + T.R.col2.x * v.y;
+    float y = T.position.y + T.R.col1.y * v.x + T.R.col2.y * v.y;
+    return b2Vec2(x, y);
+}
+
+struct b2AABB {
+    b2Vec2 lowerBound, upperBound;
+};
+
+struct b2Body {
+    const b2Transform &GetTransform() const { return transform; }
+
+    unsigned char unknown_00[12];
+    b2Transform transform;
+};
+
+enum b2ShapeType { e_circleShape = 0, e_polygonShape = 1, e_capsuleShape = 2 };
+
+class b2Shape {
+public:
+    virtual ~b2Shape();
+
+    b2ShapeType type;
+    float radius;
+};
+
+class b2CircleShape : public b2Shape {
+public:
+    b2Vec2 position;
+    float top;
+    float bottom;
+};
+
+class b2PolygonShape : public b2Shape {
+public:
+    b2Vec2 centroid;
+    b2Vec2 vertices[4];
+    b2Vec2 normals[4];
+    float heights[8]; // First those of one end of all edges, then those of the other end.
+    int vertexCount;
+};
+
+class b2CapsuleShape : public b2Shape {
+public:
+    b2Vec2 positions[2];
+    float bottom1, bottom2;
+    float top1, top2;
+};
+
+class b2BroadPhase {
+};
+
+class b2Fixture {
+public:
+    const b2AABB &GetFatAABB(b2BroadPhase *broadPhase);
+
+    b2AABB box;
+    unsigned char unknown_10[16];
+    b2Body *body;
+    b2Shape *shape;
+};
+
+struct b2World {
+    unsigned char unknown_00[102872];
+    b2BroadPhase broadPhase;
+};
+
+class PhysicAttributes {
+public:
+    static b2World *s_world;
+};
+
+extern bool gDebugCollisionShape;
+extern bool gDebugCollisionAABB;
+extern bool gDebugCollisionFatAABB;
+
+class GS3DStuff {
+public:
+    static void drawShape(b2Fixture *fixture, SColor color);
+    static void drawCircle(const vector3df &center, float radius, unsigned int segments, const SColor &color);
+    static void drawAABB(const b2AABB &box, SColor color);
+    static void draw3DLineBuffered(const vector3df &start, const vector3df &end, SColor color);
+    static void draw3DLineBuffered(const vector3df &start, const vector3df &end, SColor startColor, SColor endColor);
+};
+
+// Queues the outlines that the debug switches ask for: the volume of one collision shape, its box, and the larger box
+// that the broad phase uses.
+void GS3DStuff::drawShape(b2Fixture *fixture, SColor color)
+{
+    GetVideoDriver();
+    const b2Body *body = fixture->body;
+    if (gDebugCollisionShape) {
+        b2Vec2 vertices[4];
+        switch (fixture->shape->type) {
+        case e_polygonShape: {
+            const b2PolygonShape *polygon = static_cast<const b2PolygonShape *>(fixture->shape);
+            const int count = polygon->vertexCount;
+            for (int i = 0; i < count; ++i) {
+                vertices[i] = b2Mul(body->transform, polygon->vertices[i]);
+                vertices[i] *= 100.0f;
+            }
+            for (int i = 0; i < count - 1; ++i) {
+                draw3DLineBuffered(
+                    vector3df(vertices[i].x, vertices[i].y, (body->transform.height + polygon->heights[i]) * 100.0f),
+                    vector3df(vertices[i + 1].x, vertices[i + 1].y, (body->transform.height + polygon->heights[i + 1]) * 100.0f),
+                    color, SColor(255, 255, 255, 0));
+                draw3DLineBuffered(
+                    vector3df(vertices[i].x, vertices[i].y, (body->transform.height + polygon->heights[count + i]) * 100.0f),
+                    vector3df(vertices[i + 1].x, vertices[i + 1].y, (body->transform.height + polygon->heights[count + i + 1]) * 100.0f),
+                    color, SColor(255, 255, 255, 0));
+            }
+            if (count > 2) {
+                draw3DLineBuffered(
+                    vector3df(vertices[count - 1].x, vertices[count - 1].y, (body->transform.height + polygon->heights[count - 1]) * 100.0f),
+                    vector3df(vertices[0].x, vertices[0].y, (body->transform.height + polygon->heights[0]) * 100.0f),
+                    color, SColor(255, 255, 255, 0));
+                draw3DLineBuffered(
+                    vector3df(vertices[count - 1].x, vertices[count - 1].y, (body->transform.height + polygon->heights[2 * count - 1]) * 100.0f),
+                    vector3df(vertices[0].x, vertices[0].y, (body->transform.height + polygon->heights[count]) * 100.0f),
+                    color, SColor(255, 255, 255, 0));
+            }
+            break;
+        }
+        case e_circleShape: {
+            const b2CircleShape *circle = static_cast<const b2CircleShape *>(fixture->shape);
+            const float radius = circle->radius * 100.0f;
+            const b2Vec2 position = b2Mul(body->transform, circle->position);
+            vector3df center(position.x * 100.0f, position.y * 100.0f, (body->transform.height + circle->bottom) * 100.0f);
+            drawCircle(center, radius, 36, color);
+            center.Z = (body->transform.height + circle->top) * 100.0f;
+            drawCircle(center, radius, 36, color);
+            break;
+        }
+        case e_capsuleShape: {
+            const b2CapsuleShape *capsule = static_cast<const b2CapsuleShape *>(fixture->shape);
+            for (int i = 0; i < 2; ++i) {
+                vertices[i] = b2Mul(body->transform, capsule->positions[i]);
+                vertices[i] *= 100.0f;
+            }
+            const float radius = capsule->radius * 100.0f;
+            vector3df center1(vertices[0].x, vertices[0].y, (body->transform.height + capsule->bottom1) * 100.0f);
+            drawCircle(center1, radius, 36, color);
+            vector3df center2(vertices[1].x, vertices[1].y, (body->transform.height + capsule->bottom2) * 100.0f);
+            drawCircle(center2, radius, 36, color);
+            const b2Vec2 along = vertices[0] - vertices[1];
+            b2Vec2 side(-along.y, along.x);
+            side.Normalize();
+            side *= radius;
+            draw3DLineBuffered(
+                vector3df(vertices[0].x + side.x, vertices[0].y + side.y, (body->transform.height + capsule->bottom1) * 100.0f),
+                vector3df(vertices[1].x + side.x, vertices[1].y + side.y, (body->transform.height + capsule->bottom2) * 100.0f),
+                color);
+            draw3DLineBuffered(
+                vector3df(vertices[0].x - side.x, vertices[0].y - side.y, (body->transform.height + capsule->bottom1) * 100.0f),
+                vector3df(vertices[1].x - side.x, vertices[1].y - side.y, (body->transform.height + capsule->bottom2) * 100.0f),
+                color);
+            center1.set(vertices[0].x, vertices[0].y, (body->transform.height + capsule->top1) * 100.0f);
+            drawCircle(center1, radius, 36, color);
+            center2.set(vertices[1].x, vertices[1].y, (body->transform.height + capsule->top2) * 100.0f);
+            drawCircle(center2, radius, 36, color);
+            draw3DLineBuffered(
+                vector3df(vertices[0].x + side.x, vertices[0].y + side.y, (body->transform.height + capsule->top1) * 100.0f),
+                vector3df(vertices[1].x + side.x, vertices[1].y + side.y, (body->transform.height + capsule->top2) * 100.0f),
+                color);
+            vertices[0] -= side;
+            vertices[1] -= side;
+            draw3DLineBuffered(
+                vector3df(vertices[0].x, vertices[0].y, (body->transform.height + capsule->top1) * 100.0f),
+                vector3df(vertices[1].x, vertices[1].y, (body->transform.height + capsule->top2) * 100.0f),
+                color);
+            break;
+        }
+        }
+    }
+    if (gDebugCollisionAABB)
+        drawAABB(fixture->box, SColor(255, 0, 0, 255));
+    if (gDebugCollisionFatAABB)
+        drawAABB(fixture->GetFatAABB(&PhysicAttributes::s_world->broadPhase), SColor(255, 0, 255, 0));
+}

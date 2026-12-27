@@ -1,10 +1,14 @@
 """Read, identify, and extract the supported Android retail ELF."""
 
+import errno
 import hashlib
 import json
+import os
 import struct
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import wraps
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -14,6 +18,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "baselib/libgl2jni.so"
 BUILD = ROOT / "build/android-arm"
 CONFIG = json.loads((ROOT / "config/android-arm.json").read_text(encoding="utf-8"))
+
+
+def run_piped(main):
+    """Run a listing command, and stop quietly when its reader, such as head, closes the pipe."""
+    try:
+        code = main()
+        sys.stdout.flush()
+    except OSError as error:
+        if not isinstance(error, BrokenPipeError) and (error.errno != errno.EINVAL or error.filename):
+            raise
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 0
+    sys.exit(code)
 
 
 def digest(data):
@@ -57,15 +74,37 @@ def table_name(elf):
     return ".symtab" if any(s.table == ".symtab" for s in elf.symbols) else ".dynsym"
 
 
+def cached(function):
+    """Reuse a result for an object whose owner gave it a "cache" dict and never changes it."""
+    @wraps(function)
+    def wrapper(elf):
+        cache = getattr(elf, "cache", None)
+        if cache is None:
+            return function(elf)
+        if function.__name__ not in cache:
+            cache[function.__name__] = function(elf)
+        return cache[function.__name__]
+    return wrapper
+
+
+@cached
 def symbol_table(elf):
     name = table_name(elf)
     return [symbol for symbol in elf.symbols if symbol.table == name]
 
 
+@cached
+def symbols_by_name(elf):
+    names = defaultdict(list)
+    for symbol in elf.defined_symbols(table_name(elf)):
+        names[symbol.name].append(symbol)
+    return names
+
+
 def select(elf, name, value=None, *, kind=None):
     matches = {}
-    for symbol in elf.defined_symbols(table_name(elf)):
-        if symbol.name != name or not 0 < symbol.st_shndx < len(elf.sections):
+    for symbol in symbols_by_name(elf).get(name, ()):
+        if not 0 < symbol.st_shndx < len(elf.sections):
             continue
         if value is not None and value != symbol.st_value:
             continue
@@ -132,6 +171,7 @@ def relocations(elf):
                              location, info & 255, info >> 8, addend)
 
 
+@cached
 def relocation_sites(elf):
     sites = defaultdict(list)
     for entry in relocations(elf):

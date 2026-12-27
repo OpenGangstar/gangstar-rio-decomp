@@ -1,0 +1,78 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+#include "../../src/game/characters/PhysicAttributes.h"
+
+extern vector3df s_start;
+extern vector3df s_dir;
+extern vector3df s_intersection;
+extern vector3df s_currentA;
+extern vector3df s_currentB;
+extern vector3df s_currentC;
+extern float s_currentT;
+extern bool s_doHeightmapCollisionTest;
+
+// Retail calls TriangleUID::getNeighborsFlag() const, which PhysicAttributes.h does not declare yet.
+NeighborsFlag &getNeighborsFlag(const TriangleUID &triangle);
+bool intersectRayTriangle(const vector3df &origin, const vector3df &direction, vector3df *triangle, float &distance,
+                          vector3df &intersection);
+
+static inline bool isSolid(const NeighborsFlag &flags) { return flags.unknown_1 && !flags.unknown_2; }
+
+static inline const TriangleUID &getItem(const TriangleUID *list, const unsigned int &index) { return list[index]; }
+
+// NONMATCHING: 1104 bytes, retail 1100. The instructions and blocks agree, the registers of the loop do not: retail keeps
+// the previous use counter in r6 and the address of the triangle on the stack, here it is the reverse and the count has an
+// extra copy. Tried: ten forms of the two tests, 36 loop and counter types, 15 forms of the result, eight flags.
+// Finds the nearest triangle that the current ray meets between the two distances.
+bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
+{
+    if (node->isInner) {
+        const float origin = (&s_start.X)[node->axis];
+        const float slope = (&s_dir.X)[node->axis];
+        if (origin + slope * from > node->split) {
+            if (node->split < origin + slope * to)
+                return TraverseKDTree(node->right, from, to);
+            const float crossing = (node->split - origin) / slope;
+            if (TraverseKDTree(node->right, from, crossing))
+                return true;
+            return TraverseKDTree(node->left, crossing, to);
+        } else {
+            if (node->split >= origin + slope * to)
+                return TraverseKDTree(node->left, from, to);
+            const float crossing = (node->split - origin) / slope;
+            if (TraverseKDTree(node->left, from, crossing))
+                return true;
+            return TraverseKDTree(node->right, crossing, to);
+        }
+    }
+    const unsigned int count = node->triangleCount;
+    const TriangleUID *const triangles = &s_kdTreeTriangles[node->firstTriangle];
+    bool found = false;
+    for (unsigned int i = 0; i < count; ++i) {
+        const TriangleUID triangle = getItem(triangles, i);
+        if (s_doHeightmapCollisionTest || isSolid(*triangle.getFlags())) {
+        NeighborsFlag *flags = triangle.getFlags();
+        const unsigned short previous = flags->lastUsed;
+        if (previous != s_currentUsed) {
+            flags->lastUsed = s_currentUsed;
+            vector3df points[3];
+            triangle.getHeightmapPositions(points[0], points[1], points[2]);
+            float distance = 1.0f;
+            vector3df intersection;
+            if (intersectRayTriangle(s_start, s_dir, points, distance, intersection) && distance > 0.0f
+                && distance < s_currentT) {
+                if (distance > from && distance < to) {
+                    s_currentT = distance;
+                    s_currentA = points[0];
+                    s_currentB = points[1];
+                    s_currentC = points[2];
+                    s_intersection = intersection;
+                    found = true;
+                } else {
+                    getNeighborsFlag(triangle).lastUsed = previous;
+                }
+            }
+        }
+        }
+    }
+    return found;
+}

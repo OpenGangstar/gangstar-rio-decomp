@@ -2,7 +2,10 @@
 
 import os
 import re
+import struct
 import subprocess
+from bisect import bisect_left
+from concurrent.futures import ThreadPoolExecutor
 
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, ElfFile
@@ -33,6 +36,7 @@ def check_compiler():
 
 def checked_elf(path, file_type):
     elf = ElfFile.load(str(path))
+    elf.cache = {}
     if elf.e_machine != EM_ARM or elf.e_type != file_type:
         raise ValueError(f"{path}: unexpected ELF machine or type")
     return elf
@@ -80,11 +84,21 @@ def assemble_reference(asm, output, architecture):
     raw = output.with_suffix(".raw.o")
     tool("as", architecture, "-o", raw, asm)
     tool("objcopy", "--strip-symbol=$a", "--strip-symbol=$t", "--strip-symbol=$d", raw, output)
-    elf = checked_elf(output, ET_REL)
-    for symbol in elf.defined_symbols(".symtab"):
-        if (0 < symbol.st_shndx < len(elf.sections) and elf.sections[symbol.st_shndx].is_exec
-                and (match := MAPPING_NAME.fullmatch(symbol.name))):
-            tool("objcopy", "--redefine-sym", f"{symbol.name}=${match[1]}", output)
+    output.write_bytes(shorten_mapping_names(checked_elf(output, ET_REL)))
+
+
+def shorten_mapping_names(elf):
+    """Rename "$a.name.0" to "$a" by ending its string early; objcopy can rename only one per run."""
+    data = bytearray(elf.data)
+    table = elf.section(".symtab")
+    strings = elf.sections[table.sh_link].sh_offset
+    for entry in range(table.sh_offset, table.sh_offset + table.sh_size, 16):
+        name = strings + struct.unpack_from("<I", data, entry)[0]
+        index = struct.unpack_from("<H", data, entry + 14)[0]
+        text = bytes(elf.data[name:elf.data.index(0, name)]).decode("ascii")
+        if 0 < index < len(elf.sections) and elf.sections[index].is_exec and MAPPING_NAME.fullmatch(text):
+            data[name + 2] = 0
+    return bytes(data)
 
 
 def link_object(obj, output, placements):
@@ -101,17 +115,21 @@ def link_object(obj, output, placements):
 
 
 def retail_records(elf):
+    elf.cache = {}
     records = {}
     attribution = attribute_symbols(elf)
     indices = {id(symbol): index for index, symbol in enumerate(symbol_table(elf))}
-    sites = relocation_sites(elf)
+    sites = sorted(relocation_sites(elf)[None], key=lambda site: site.location)
+    locations = [site.location for site in sites]
     retail = Retail(elf)
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
         for name, entry in spec["symbols"].items():
             symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
             if entry["kind"] == "code":
-                assert_relocation_free(elf, symbol, sites)
+                start = address(symbol)
+                near = sites[bisect_left(locations, start - 3):bisect_left(locations, start + symbol.st_size)]
+                assert_relocation_free(elf, symbol, {None: near})
             data = symbol_bytes(elf, symbol)
             section_name = elf.sections[symbol.st_shndx].name
             allowed = [".text"] if entry["kind"] == "code" else CONFIG["stored_data_sections"]
@@ -129,23 +147,28 @@ def retail_records(elf):
 
 
 def prepare_targets(elf, out=BUILD):
-    for unit, spec in CONFIG["units"].items():
-        target = out / "target" / f"{unit}.o"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        asm = target.with_suffix(".s")
-        asm.write_text(
-            "".join(asm_symbol(elf, select(elf, name, int(entry["address"], 0), kind=entry["kind"]))
-                    for name, entry in spec["symbols"].items()),
-            encoding="ascii",
-        )
-        architecture, = (flag for flag in spec["flags"] if flag.startswith("-march="))
-        assemble_reference(asm, target, architecture)
-        reference = checked_elf(target, ET_REL)
-        for name, entry in spec["symbols"].items():
-            original = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
-            copied = select(reference, name, kind=entry["kind"])
-            if original.is_thumb != copied.is_thumb or symbol_bytes(elf, original) != symbol_bytes(reference, copied):
-                raise ValueError(f"{name}: generated reference object differs")
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(lambda unit: prepare_target(elf, unit, out), CONFIG["units"]))
+
+
+def prepare_target(elf, unit, out):
+    spec = CONFIG["units"][unit]
+    target = out / "target" / f"{unit}.o"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    asm = target.with_suffix(".s")
+    asm.write_text(
+        "".join(asm_symbol(elf, select(elf, name, int(entry["address"], 0), kind=entry["kind"]))
+                for name, entry in spec["symbols"].items()),
+        encoding="ascii",
+    )
+    architecture, = (flag for flag in spec["flags"] if flag.startswith("-march="))
+    assemble_reference(asm, target, architecture)
+    reference = checked_elf(target, ET_REL)
+    for name, entry in spec["symbols"].items():
+        original = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
+        copied = select(reference, name, kind=entry["kind"])
+        if original.is_thumb != copied.is_thumb or symbol_bytes(elf, original) != symbol_bytes(reference, copied):
+            raise ValueError(f"{name}: generated reference object differs")
 
 
 def compile_unit(unit, out=BUILD):
@@ -162,11 +185,14 @@ def compile_unit(unit, out=BUILD):
         if symbol.is_func and bool(value & 1) != symbol.is_thumb:
             raise ValueError(f"{name}: compiled instruction mode differs from retail")
         section = compiled.sections[symbol.st_shndx].name
-        if (not SYMBOL_NAME.fullmatch(section) or address(symbol) != 0
-                or symbol.st_shndx in {extent.section for extent in extents}):
-            raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
+        start = address(symbol)
+        # A thunk shares its function's section; link_script() requires one retail base for both.
+        if not SYMBOL_NAME.fullmatch(section) or any(
+                e.section == symbol.st_shndx and start < e.offset + e.size and e.offset < start + symbol.st_size
+                for e in extents):
+            raise ValueError(f"{name}: expected a named input section with no overlapping symbol")
         symbol_bytes(compiled, symbol)
-        extents.append(Extent(name, symbol.st_shndx, 0, symbol.st_size,
+        extents.append(Extent(name, symbol.st_shndx, start, symbol.st_size,
                               value & ~1 if symbol.is_func else value))
     return obj, compiled, extents
 
@@ -184,45 +210,57 @@ def link_relocated(obj, compiled, extents, bindings, got):
     return checked_elf(output, ET_EXEC)
 
 
+def verify_unit(unit, records, out, index, got, recorded):
+    """Compare one unit with retail; return its bindings and report lines."""
+    spec = CONFIG["units"][unit]
+    obj, compiled, extents = compile_unit(unit, out)
+    for extent in extents:
+        if extent.size != records[unit][extent.label]["size"]:
+            raise ValueError(f"{extent.label}: compiled size {extent.size} differs from retail size "
+                             f"{records[unit][extent.label]['size']}")
+    if index:
+        bindings, _ = resolve(index, compiled, extents, spec.get("locals", {}))
+    else:
+        bindings = recorded[unit]
+    check_locals(compiled, extents, bindings, got)
+    symbols, sites = symbol_table(compiled), relocation_sites(compiled)
+    results = {extent.label: relocated(compiled, symbols, sites, extent, bindings, got)
+               for extent in extents}
+    contents = {name: data for name, (data, _) in results.items()}
+    view = out / "resolved" / f"{unit}.o"
+    view.parent.mkdir(parents=True, exist_ok=True)
+    view.write_bytes(resolved_view(compiled, extents, contents))
+    for name, (data, dynamic) in results.items():
+        record = records[unit][name]
+        if digest(data) != record["sha256"] or dynamic != record.get("relocations", {}):
+            raise ValueError(f"{name}: compiled bytes differ from retail")
+
+    linked = link_relocated(obj, compiled, extents, bindings, got)
+    check_linked(linked, compiled, extents, contents, bindings, got)
+    lines = []
+    for name, entry in spec["symbols"].items():
+        symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
+        if symbol.st_size != records[unit][name]["size"]:
+            raise ValueError(f"{name}: linked size differs from retail")
+        lines.append(f"OK {name}: {symbol.st_size} bytes at {entry['address']} (compiled and linked)")
+    return bindings, lines
+
+
 def verify(records, out=BUILD, *, retail=None, recorded=None):
     """Compare every unit with retail; resolve bindings live or use the recorded ones."""
-    bindings = {}
     if not CONFIG["units"]:
         print("No verification units configured")
-        return bindings
+        return {}
     check_compiler()
     index = Retail(retail) if retail else None
     got = int(CONFIG["got_origin"], 0)
     if index and index.got != got:
         raise ValueError("configured got_origin differs from the retail .got address")
-    for unit, spec in CONFIG["units"].items():
-        obj, compiled, extents = compile_unit(unit, out)
-        for extent in extents:
-            if extent.size != records[unit][extent.label]["size"]:
-                raise ValueError(f"{extent.label}: compiled size {extent.size} differs from retail size "
-                                 f"{records[unit][extent.label]['size']}")
-        if index:
-            bindings[unit], _ = resolve(index, compiled, extents, spec.get("locals", {}))
-        else:
-            bindings[unit] = recorded[unit]
-        check_locals(compiled, extents, bindings[unit], got)
-        symbols, sites = symbol_table(compiled), relocation_sites(compiled)
-        results = {extent.label: relocated(compiled, symbols, sites, extent, bindings[unit], got)
-                   for extent in extents}
-        contents = {name: data for name, (data, _) in results.items()}
-        view = out / "resolved" / f"{unit}.o"
-        view.parent.mkdir(parents=True, exist_ok=True)
-        view.write_bytes(resolved_view(compiled, extents, contents))
-        for name, (data, dynamic) in results.items():
-            record = records[unit][name]
-            if digest(data) != record["sha256"] or dynamic != record.get("relocations", {}):
-                raise ValueError(f"{name}: compiled bytes differ from retail")
-
-        linked = link_relocated(obj, compiled, extents, bindings[unit], got)
-        check_linked(linked, compiled, extents, contents, bindings[unit], got)
-        for name, entry in spec["symbols"].items():
-            symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
-            if symbol.st_size != records[unit][name]["size"]:
-                raise ValueError(f"{name}: linked size differs from retail")
-            print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} (compiled and linked)")
+    bindings = {}
+    with ThreadPoolExecutor(min(12, (os.cpu_count() or 2) + 2)) as pool:
+        jobs = {unit: pool.submit(verify_unit, unit, records, out, index, got, recorded)
+                for unit in CONFIG["units"]}
+        for unit, job in jobs.items():
+            bindings[unit], lines = job.result()
+            print("\n".join(lines))
     return bindings

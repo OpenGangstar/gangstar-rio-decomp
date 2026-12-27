@@ -1,0 +1,147 @@
+"""Rebuild the game units in config/android-arm.json from the matches in src/game.
+
+Usage: python -m tools.integrate [--check]
+
+Only the coordinator runs this. Each source file is one unit. A function is
+credited to the source leased to its owner (config/leases.tsv); copies that other
+sources emit from inline code are ignored.
+"""
+
+import csv
+import json
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+from . import build
+from .project import BUILD, ROOT, address, load_retail, relocation_sites, symbol_bytes, symbol_table, write_json
+from .relocate import Extent, Retail, relocated, resolve
+from .build import checked_elf
+from .elf import ET_REL
+from .trial import source_flags, trial
+
+LEASES = ROOT / "config/leases.tsv"
+
+
+def leases():
+    with LEASES.open(encoding="utf-8", newline="") as stream:
+        return {row["symbol"]: row for row in csv.DictReader(stream, delimiter="\t")}
+
+
+def unit_name(source):
+    return source.relative_to(ROOT / "src/game").with_suffix("").as_posix().replace("/", "-")
+
+
+def build_unit(source, retail):
+    out = BUILD / "integrate" / f"{unit_name(source)}.o"
+    try:
+        return source, trial(source, retail, source_flags(source), out), None
+    except Exception as error:  # A worker's broken file must not stop the others.
+        return source, {}, error
+
+
+def together(retail, compiled, extents):
+    """Keep the functions that match with one shared set of bindings; return the others by name."""
+    split = []
+    while True:
+        bindings, used = resolve(retail, compiled, extents, {}, suggest=True)
+        symbols, sites = symbol_table(compiled), relocation_sites(compiled)
+        wrong = {e.label for e in extents
+                 if relocated(compiled, symbols, sites, e, bindings, retail.got)[0]
+                 != symbol_bytes(retail.elf, retail.defined[e.label])}
+        if not wrong:
+            return extents, used, split
+        split += sorted(wrong)
+        extents = [e for e in extents if e.label not in wrong]
+
+
+def link_check(units, retail):
+    """Return the units that fail the complete check, including the GNU ld link."""
+    build.CONFIG["units"] = units
+    records = build.retail_records(retail.elf)
+
+    def check(unit):
+        try:
+            build.verify_unit(unit, records, BUILD / "integrate/linked", retail, retail.got, None)
+        except (ValueError, subprocess.CalledProcessError) as error:
+            return unit, error
+        return unit, None
+
+    with ThreadPoolExecutor(12) as pool:
+        return {unit: error for unit, error in pool.map(check, units) if error}
+
+
+def main():
+    config_path, objdiff_path = ROOT / "config/android-arm.json", ROOT / "objdiff.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    retail, owners = Retail(load_retail()), leases()
+    sources = sorted((ROOT / "src/game").rglob("*.cpp"))
+    with ThreadPoolExecutor(12) as pool:
+        built = list(pool.map(lambda source: build_unit(source, retail), sources))
+    credited, problems, units = {}, [], {}
+    for source, results, error in built:
+        relative = source.relative_to(ROOT).as_posix()
+        if error:
+            problems.append(f"{relative}: does not build: {error}")
+            continue
+        chosen = {}
+        for name, (matched, detail, symbol) in sorted(results.items()):
+            weak = symbol.st_bind == 2
+            if not matched:
+                if not weak:
+                    problems.append(f"{relative}: {name}: {detail}")
+                continue
+            if name in credited:
+                if not weak:
+                    problems.append(f"{relative}: {name}: already matched in {credited[name]}")
+                continue
+            if name in owners and weak and owners[name]["group"] != source.stem:
+                # Leave inline copies to the source of their own class when it exists.
+                if any(other.stem == owners[name]["group"] and name in rows and rows[name][0]
+                       for other, rows, _ in built):
+                    continue
+            chosen[name] = (retail.defined[name], symbol)
+            credited[name] = relative
+        # Aliases share one retail extent; keep the first name.
+        extents, seen = [], set()
+        for name, (named, symbol) in sorted(chosen.items()):
+            key = (named.st_value, named.st_size)
+            if key in seen:
+                continue
+            seen.add(key)
+            extents.append(Extent(name, symbol.st_shndx, address(symbol), symbol.st_size, address(named)))
+        if not extents:
+            continue
+        compiled = checked_elf(BUILD / "integrate" / f"{unit_name(source)}.o", ET_REL)
+        try:
+            extents, used, split = together(retail, compiled, extents)
+        except ValueError as error:
+            problems.append(f"{relative}: functions match alone but not together: {error}")
+            continue
+        problems += [f"{relative}: {name}: matches alone, but retail compiled it in another source file"
+                     for name in split]
+        unit = {"source": relative, "flags": source_flags(source),
+                "symbols": {e.label: {"address": hex(retail.defined[e.label].st_value), "kind": "code"}
+                            for e in extents}}
+        if used:
+            unit["locals"] = used
+        units[unit_name(source)] = unit
+    probes = {name: spec for name, spec in config["units"].items() if spec["source"].startswith("tests/")}
+    for name, error in link_check(units, retail).items():
+        problems.append(f"{units[name]['source']}: {len(units[name]['symbols'])} functions fail the link check: {error}")
+        del units[name]
+    config["units"] = {**probes, **units}
+    count = sum(len(unit["symbols"]) for unit in units.values())
+    print("\n".join(problems))
+    print(f"{count} game functions in {len(units)} units, {len(problems)} problems")
+    if "--check" not in sys.argv:
+        write_json(config_path, config)
+        objdiff = json.loads(objdiff_path.read_text(encoding="utf-8"))
+        objdiff["units"] = [{"name": name, "target_path": f"build/android-arm/target/{name}.o",
+                             "base_path": f"build/android-arm/resolved/{name}.o"} for name in config["units"]]
+        write_json(objdiff_path, objdiff)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

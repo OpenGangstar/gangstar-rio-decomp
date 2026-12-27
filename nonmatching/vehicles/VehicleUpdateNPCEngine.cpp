@@ -1,0 +1,100 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Vehicle::_updateNPCEngine has the retail size (1,576 bytes), 91 of 394 words differ. Volume and pitch are in
+// s19 and s18, retail has them in s18 and s19. The blocks that reset the fade time are conditional
+// instructions here and branches in retail.
+
+#include "../../src/game/vehicles/Vehicle.h"
+
+static inline int clip(int v, int l, int h) { return v > h ? h : v < l ? l : v; }
+extern "C" float sinf(float);
+
+template <class T> static inline const T &smaller(const T &a, const T &b) { return b < a ? b : a; }
+
+
+static inline int most(int a, int b) { return a > b ? a : b; }
+void Vehicle::_updateNPCEngine(const vector3df &position, int elapsed)
+{
+    SoundManager *sound = SoundManager::getInstance();
+    if (!npcEngineSound.empty() && !npcSecondEngineSound.empty()
+        && (!Player::s_player->getVehicle() || Player::s_player->getVehicle()->unknown_1aa)
+        && (getDriver() || unknown_7e0)) {
+        float volume = sound->getSfxVolume();
+        unknown_45c -= elapsed;
+        if (unknown_45c <= 0)
+            unknown_45c = 8000;
+        const float cycle = unknown_45c;
+        const bool settling = cycle / 8000.0f > 0.2;
+        const float blend = speed * 0.3f;
+        const bool moving = blend > 0.0f;
+
+        float amount = 0.0f;
+        float pitch = 1.0f;
+        if (moving) {
+            const float range = maxSpeed * 0.35f;
+            const float current = speed > range ? range : speed;
+            pitch = current * 1.2f / range + 0.5f;
+            amount = current * 0.5f / range;
+        }
+
+        // About sin(1600 / 3500 * PI / 2): the two halves of the cycle meet at this value.
+        const float turn = 0.65793872f;
+        float swing;
+        if (settling) {
+            const float progress = (cycle - 1600.0f) / 6400.0f;
+            swing = (1.0f - progress) * (1.0f - turn) + turn;
+        } else
+            swing = sinf((1600.0f - cycle) / 3500.0f * 1.5707963705062866f);
+        if (gearProfiles[gearProfile].gearCount <= 1)
+            swing = 1.0f;
+        pitch += amount * swing;
+
+        if (sound->isSoundPlaying(npcEngineHandle) || sound->isSoundPlaying(npcSecondEngineHandle))
+            unknown_458 = clip(unknown_458 - elapsed, 0, 2000);
+        else
+            unknown_458 = 2000;
+        const float fade = unknown_458 / 2000.0f;
+        float gain = 1.0f - fade;
+        if ((seatCount <= 0 || !seats[0].occupant) && unknown_7e0) {
+            unknown_458 = 0;
+            volume *= 5.0f;
+            gain = 1.0f;
+        }
+        if (blend >= 1.0f) {
+            sound->stop(npcEngineHandle, 0.0f);
+            if (sound->isSoundPlaying(npcSecondEngineHandle) || sound->IsSoundPaused(npcSecondEngineHandle))
+                sound->setSourcePos(npcSecondEngineHandle, position);
+            else if (canPlayNPCEngineSound())
+                sound->playEmitter(npcSecondEngineHandle, position);
+            sound->setPitch(npcSecondEngineHandle, pitch);
+            sound->setVolume(npcSecondEngineHandle, gain * volume);
+            sound->setVelocity(npcSecondEngineHandle, velocity);
+        } else if (moving) {
+            if (sound->isSoundPlaying(npcSecondEngineHandle) || sound->IsSoundPaused(npcSecondEngineHandle))
+                sound->setSourcePos(npcSecondEngineHandle, position);
+            else if (canPlayNPCEngineSound())
+                sound->playEmitter(npcSecondEngineHandle, position);
+            if (sound->isSoundPlaying(npcEngineHandle) || sound->IsSoundPaused(npcEngineHandle))
+                sound->setSourcePos(npcEngineHandle, position);
+            else if (canPlayNPCEngineSound())
+                sound->playEmitter(npcEngineHandle, position);
+            sound->setVolume(npcSecondEngineHandle, blend * gain * volume);
+            sound->setVelocity(npcSecondEngineHandle, velocity);
+            sound->setPitch(npcSecondEngineHandle, pitch);
+        } else {
+            sound->stop(npcSecondEngineHandle, 0.0f);
+            if (sound->isSoundPlaying(npcEngineHandle) || sound->IsSoundPaused(npcEngineHandle))
+                sound->setSourcePos(npcEngineHandle, position);
+            else if (canPlayNPCEngineSound())
+                sound->playEmitter(npcEngineHandle, position);
+            sound->setVolume(npcEngineHandle, gain * volume);
+            sound->setVelocity(npcEngineHandle, velocity);
+        }
+    } else {
+        unknown_45c = 0;
+        sound->stop(npcEngineHandle, 0.5f);
+        sound->stop(npcSecondEngineHandle, 0.5f);
+        sound->resetEmitterHandle(npcEngineHandle);
+        sound->resetEmitterHandle(npcSecondEngineHandle);
+    }
+}

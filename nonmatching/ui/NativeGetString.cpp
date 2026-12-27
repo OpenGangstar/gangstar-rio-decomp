@@ -1,0 +1,92 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Text of a menu movie by pack name and string name.
+// Not matching: 908 bytes, retail 972. Retail keeps a second copy of the string header address for the
+// comparison with the shared empty string (mov r1, r3 at +0x108 and mov r1, r2 at +0x214), so it tests
+// an empty string again in the second begin(); here GCC skips those tests (+0x378 to +0x3bc).
+
+#define GAME_LIBRARY_CONTAINERS
+#define GAME_INLINE_STRING_EDITING
+#include "../../src/game/core/LibraryContainers.h"
+
+extern "C" int tolower(int character);
+
+namespace std {
+
+template <class InputIterator, class OutputIterator, class Function>
+inline OutputIterator transform(InputIterator first, InputIterator last, OutputIterator result, Function function)
+{
+    for (; first != last; ++first, ++result)
+        *result = function(*first);
+    return result;
+}
+
+}
+
+namespace gameswf {
+
+class ASValue {
+public:
+    enum { STRING = 3, STRING_OBJECT = 4 }; // Names inferred.
+
+    ASValue() : m_type(0), m_flags(0) {}
+    ASValue(bool value) : m_type(1), m_flags(0) { m_bool = value; }
+    ASValue(const char *value) : m_type(0), m_flags(0) { setString(value); }
+    ~ASValue() { dropRefs(); }
+
+    ASValue &operator=(const ASValue &other);
+    void setString(const char *value);
+    void dropRefs();
+    double toNumber() const;
+    const char *toCStr() const;
+    bool isString() const { return m_type == STRING || m_type == STRING_OBJECT; }
+    const char *toString() const { return isString() ? toCStr() : 0; } // Name inferred.
+
+private:
+    unsigned char m_type;
+    unsigned char m_flags;
+    union {
+        bool m_bool;
+        double *unknown_04;
+    };
+    int unknown_08;
+};
+
+struct ASEnvironment {
+    ASValue *m_stack;
+};
+
+struct FunctionCall {
+    ASValue *result;
+    int unknown_04;
+    int unknown_08;
+    ASEnvironment *env;
+    int argumentCount;
+    int firstArgument;
+
+    ASValue &arg(int index) const { return env->m_stack[firstArgument - index]; }
+};
+
+}
+
+class StringManager {
+public:
+    const char *getString(const char *pack, const char *name) const;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00000[97000];
+    StringManager *m_stringManager;
+};
+
+void NativeGetString(const gameswf::FunctionCall &call)
+{
+    const StringManager *strings = Application::s_application->m_stringManager;
+    String pack(call.arg(0).toString());
+    String name(call.arg(1).toString());
+    std::transform(pack.begin(), pack.end(), pack.begin(), tolower);
+    std::transform(name.begin(), name.end(), name.begin(), tolower);
+    *call.result = strings->getString(pack.c_str(), name.c_str());
+}

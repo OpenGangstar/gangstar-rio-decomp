@@ -1,0 +1,423 @@
+#ifndef GANGSTAR_RIO_CCUSTOMFILESYSTEM_H
+#define GANGSTAR_RIO_CCUSTOMFILESYSTEM_H
+
+typedef __SIZE_TYPE__ size_t;
+
+extern "C" {
+char *strcpy(char *destination, const char *source);
+char *strstr(const char *text, const char *pattern);
+char *strrchr(const char *text, int character);
+size_t strlen(const char *text);
+}
+
+void *CustomAlloc(size_t size, const char *file, int line, int hint);
+void GlitchFree(void *memory);
+
+inline void *operator new(size_t, void *place) throw() { return place; }
+inline void *operator new(size_t size, const char *file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
+void *operator new(size_t size, int hint, int unknown, const char *file, int line);
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+}
+
+void *GlitchAlloc(size_t size, glitch::memory::E_MEMORY_HINT hint);
+
+namespace glitch {
+class IReferenceCountedBase;
+class IReferenceCounted;
+void intrusive_ptr_add_ref(const IReferenceCountedBase *object);
+void intrusive_ptr_release(const IReferenceCounted *object);
+
+class IReferenceCountedBase {
+public:
+    mutable int references;
+};
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
+
+    IReferenceCountedBase counter;
+};
+
+inline void addReference(const IReferenceCounted *object)
+{
+    __sync_add_and_fetch(&object->counter.references, 1);
+}
+
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint>
+class SAllocator {
+public:
+    SAllocator() {}
+    SAllocator(const SAllocator &) {}
+    ~SAllocator() {}
+
+    size_t max_size() const { return size_t(-1) / sizeof(T); }
+    T *allocate(size_t count) { return static_cast<T *>(GlitchAlloc(count * sizeof(T), Hint)); }
+    void deallocate(T *memory, size_t)
+    {
+        if (memory)
+            GlitchFree(memory);
+    }
+    void construct(T *place, const T &value) { ::new (place) T(value); }
+};
+}
+}
+
+namespace boost {
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr() : object(0) {}
+    intrusive_ptr(T *pointer) : object(pointer)
+    {
+        if (object)
+            glitch::intrusive_ptr_add_ref(&object->counter);
+    }
+    intrusive_ptr(const intrusive_ptr &other) : object(other.object)
+    {
+        if (object)
+            glitch::addReference(object);
+    }
+    ~intrusive_ptr()
+    {
+        if (object)
+            intrusive_ptr_release(object);
+    }
+    intrusive_ptr &operator=(const intrusive_ptr &other)
+    {
+        intrusive_ptr(other.object).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr &other)
+    {
+        T *const pointer = object;
+        object = other.object;
+        other.object = pointer;
+    }
+    T *get() const { return object; }
+    bool operator!() const { return object == 0; }
+    operator bool() const { return object != 0; }
+
+private:
+    T *object;
+};
+}
+
+namespace __gnu_cxx {
+int __exchange_and_add(volatile int *counter, int amount);
+
+template <class Pointer, class Container>
+class __normal_iterator {
+public:
+    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
+
+private:
+    Pointer current;
+};
+}
+
+namespace std {
+void __throw_out_of_range(const char *message) __attribute__((noreturn));
+
+template <class T>
+class allocator {
+public:
+    allocator() {}
+    allocator(const allocator &) {}
+    ~allocator() {}
+    void deallocate(T *memory, size_t)
+    {
+        if (memory)
+            ::operator delete(memory);
+    }
+    void construct(T *place, const T &value) { ::new (place) T(value); }
+};
+
+template <class Char>
+struct char_traits {
+    static bool eq(const Char &a, const Char &b) { return a == b; }
+};
+
+template <class Char, class Traits, class Alloc>
+class basic_string {
+    struct _Rep {
+        size_t length;
+        size_t capacity;
+        int references;
+
+        static size_t _S_empty_rep_storage[];
+        static _Rep &empty() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+
+        void _M_dispose(const Alloc &allocator);
+        // The body of _M_dispose for the one loop where retail expands it.
+        void expandedDispose(const Alloc &allocator)
+        {
+            if (__builtin_expect(&empty() != this, false)) {
+                if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
+                    _M_destroy(allocator);
+            }
+        }
+        void _M_destroy(const Alloc &) { GlitchFree(this); }
+        Char *_M_grab(const Alloc &first, const Alloc &second);
+    };
+
+public:
+    static const size_t npos = size_t(-1);
+
+    basic_string(const basic_string &other)
+        : data(other.rep()->_M_grab(Alloc(other.get_allocator()), other.get_allocator())) {}
+    basic_string(const Char *text, const Alloc &allocator = Alloc());
+    basic_string(const basic_string &other, size_t position, size_t count)
+        : data(_S_construct(other.data + other.check(position, "basic_string::basic_string"),
+                            other.data + other.limit(position, count) + position, Alloc())) {}
+    ~basic_string() { rep()->_M_dispose(this->get_allocator()); }
+
+    void destroy() { rep()->expandedDispose(this->get_allocator()); }
+
+    size_t find(const Char *text) const;
+    const Char *c_str() const { return data; }
+    size_t size() const { return rep()->length; }
+    const Char &operator[](size_t index) const { return data[index]; }
+    basic_string substr(size_t position, size_t count = npos) const
+    {
+        return basic_string(*this, position, count);
+    }
+    Alloc get_allocator() const { return Alloc(); }
+
+private:
+    template <class Iterator>
+    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator);
+
+    size_t check(size_t position, const char *message) const
+    {
+        if (size() < position)
+            __throw_out_of_range(message);
+        return position;
+    }
+    size_t limit(size_t position, size_t count) const
+    {
+        const bool inside = count < size() - position;
+        return inside ? count : size() - position;
+    }
+    _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
+
+    Char *data;
+};
+
+template <class T>
+inline void _Destroy(T *first, T *last)
+{
+    for (; first != last; ++first)
+        first->destroy();
+}
+
+template <class T>
+inline void _Destroy(T **, T **)
+{
+}
+
+template <class T, class Alloc>
+struct _Vector_base {
+    _Vector_base() : first(0), last(0), limit(0) {}
+    ~_Vector_base() { Alloc().deallocate(first, limit - first); }
+
+    T *first;
+    T *last;
+    T *limit;
+};
+
+template <class T, class Alloc = allocator<T> >
+class vector : private _Vector_base<T, Alloc> {
+    using _Vector_base<T, Alloc>::first;
+    using _Vector_base<T, Alloc>::last;
+    using _Vector_base<T, Alloc>::limit;
+
+public:
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
+
+    vector() {}
+    ~vector() { _Destroy(first, last); }
+
+    size_t size() const { return last - first; }
+    void push_back_expanded(const T &value)
+    {
+        if (last != limit) {
+            Alloc().construct(last, value);
+            ++last;
+        } else {
+            insertAtEnd(last, value);
+        }
+    }
+    T &operator[](size_t index) { return first[index]; }
+    void push_back(const T &value)
+    {
+        if (last != limit) {
+            Alloc().construct(last, value);
+            ++last;
+        } else {
+            _M_insert_aux(iterator(last), value);
+        }
+    }
+
+private:
+    size_t grownCount() const
+    {
+        const size_t count = size();
+        size_t grown = count != 0 ? 2 * count : 1;
+        if (grown < count || grown > Alloc().max_size())
+            grown = Alloc().max_size();
+        return grown;
+    }
+    static T *copy(T *from, T *end, T *to)
+    {
+        for (; from != end; ++from, ++to)
+            Alloc().construct(to, *from);
+        return to;
+    }
+    // The part of _M_insert_aux that runs when the storage is full.
+    void insertAtEnd(T *position, const T &value)
+    {
+        const size_t count = grownCount();
+        const size_t before = position - first;
+        T *const storage = count ? Alloc().allocate(count) : 0;
+        T *end = storage;
+        Alloc().construct(storage + before, value);
+        end = copy(first, position, storage);
+        ++end;
+        end = copy(position, last, end);
+        Alloc().deallocate(first, limit - first);
+        first = storage;
+        last = end;
+        limit = storage + count;
+    }
+
+    void _M_insert_aux(iterator position, const T &value);
+};
+}
+
+typedef std::basic_string<char, std::char_traits<char>,
+                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > GlitchString;
+
+namespace glf {
+class Fs;
+
+namespace ios {
+enum openflag {
+    READ = 1,
+    WRITE = 2,
+    APPEND = 4,
+    BINARY = 2048
+};
+inline openflag operator|(openflag a, openflag b) { return openflag(int(a) | int(b)); }
+}
+
+class Stream {
+public:
+    virtual ~Stream();
+    bool IsOpened() const;
+};
+
+class FileStream : public Stream {
+public:
+    FileStream(const char *name, ios::openflag flags);
+
+private:
+    unsigned char unknown_04[1392 - 4];
+};
+
+class ReadWriteMutexLock {
+public:
+    // Retail schedules the calls of writeLock and NormalizePath as for functions with a result;
+    // the type of the result is inferred.
+    int writeLock(unsigned int unknown);
+    void writeUnlock();
+};
+
+int Stricmp(const char *left, const char *right);
+int NormalizePath(char *destination, unsigned int size, const char *path);
+}
+
+namespace glitch {
+namespace io {
+class IReadFile : public IReferenceCounted {
+};
+class IWriteFile;
+
+class CGlfFileSystem : public IReferenceCounted {
+public:
+    CGlfFileSystem(glf::Fs &fs);
+    virtual ~CGlfFileSystem();
+    virtual boost::intrusive_ptr<IReadFile> createAndOpenFile(const char *name);
+    virtual void createMemoryReadFile(void *memory, int size, const char *name, bool deleteMemory);
+    virtual void createAndWriteFile(const char *name, bool append, bool unknown);
+    virtual void createAndWriteTempFile();
+    virtual int addZipFileArchive(const char *name, bool ignoreCase, bool ignorePaths, unsigned int unknown);
+    virtual int addFolderFileArchive(const char *name, bool ignoreCase, bool ignorePaths);
+    virtual int addPakFileArchive(const char *name, bool ignoreCase, bool ignorePaths);
+    virtual int addObfuscationFileMap(const char *name, unsigned char key, const GlitchString &path);
+    virtual bool removeFileArchive(const char *name);
+    virtual const char *getWorkingDirectory() const;
+    virtual bool changeWorkingDirectoryTo(const char *name);
+    virtual GlitchString getAbsolutePath(const GlitchString &name) const;
+    virtual GlitchString getFileDir(const GlitchString &name) const;
+    virtual GlitchString getFileBasename(const GlitchString &name, bool keepExtension) const;
+    virtual void createFileList() const;
+    virtual bool existFile(const char *name) const;
+    virtual bool existFile(const GlitchString &name) const;
+    virtual void createXMLReader(const char *name);
+    virtual void createXMLReader(const boost::intrusive_ptr<IReadFile> &file);
+    virtual void createXMLReaderUTF8(const char *name);
+    virtual void createXMLReaderUTF8(const boost::intrusive_ptr<IReadFile> &file);
+    virtual void createXMLWriter(const char *name);
+    virtual void createXMLWriter(const boost::intrusive_ptr<IWriteFile> &file);
+    virtual void createEmptyAttributes(void *driver);
+    virtual void clear();
+    virtual void releaseUnusedPoolHandles();
+    virtual void releaseUnusedPoolHandles(const char *name);
+
+    static glf::ReadWriteMutexLock RWLock;
+
+private:
+    unsigned char unknown_08[48 - 8];
+};
+}
+}
+
+class CCustomPakReader : public glitch::IReferenceCounted {
+public:
+    CCustomPakReader(boost::intrusive_ptr<glitch::io::IReadFile> file, bool ignoreCase, bool ignorePaths);
+
+private:
+    unsigned char unknown_08[48 - 8];
+};
+
+class CCustomFileSystem : public glitch::io::CGlfFileSystem {
+public:
+    CCustomFileSystem(glf::Fs &fs);
+    virtual ~CCustomFileSystem();
+    virtual boost::intrusive_ptr<glitch::io::IReadFile> createAndOpenFile(const char *name);
+    virtual int addFolderFileArchive(const char *name, bool ignoreCase, bool ignorePaths);
+    virtual GlitchString getAbsolutePath(const GlitchString &name) const;
+    virtual boost::intrusive_ptr<glitch::io::IReadFile> CreateAndOpenFile(const char *name);
+    virtual int addCustomPakArchive(const char *name, bool ignoreCase, bool ignorePaths);
+
+    static glf::Stream *openFile(const char *name, const char *mode);
+
+private:
+    std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *, glitch::memory::EMH_DEFAULT> >
+        archives;                       // 0x30
+    std::vector<GlitchString> folders;  // 0x3c
+};
+
+extern const char *gPackFilenames[];
+
+#endif

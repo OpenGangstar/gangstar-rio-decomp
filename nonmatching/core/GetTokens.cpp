@@ -1,0 +1,251 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=435
+// Not matched: same size as retail (1,076 bytes), 172 words differ; the instructions are the same but for two things.
+// - Block placement: retail puts "if (length != 0)" at the end inline and moves the block that takes the smaller of the
+//   new length and max_size() behind the growth code. Here it is the other way round.
+// - Retail keeps skipEmpty in fp and the address of token on the stack; here it is the reverse.
+// Both follow from the block frequencies GCC guesses: retail behaves as if the guess "a block with a call is unlikely"
+// did not apply to the two token blocks. An extra "if (length == 0) return tokens;" before the last if fixes only the
+// inline placement. Tried: forms of the skipEmpty test, a shared helper for the two blocks, int and unsigned counters,
+// an explicit allocator, __builtin_expect, and, on an earlier draft, -O2 and every -fno- flag of -O3.
+// The limits keep the last push_back and the last string release out of line, as in retail.
+typedef unsigned int size_t;
+
+extern "C" void *memcpy(void *destination, const void *source, size_t size);
+
+void operator delete(void *memory);
+void operator delete[](void *memory);
+inline void *operator new(size_t, void *place) throw() { return place; }
+
+namespace __gnu_cxx {
+int __exchange_and_add(volatile int *value, int amount);
+
+template <class Pointer, class Container> class __normal_iterator {
+public:
+    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
+    const Pointer &base() const { return current; }
+    __typeof__(*Pointer()) &operator*() const { return *current; }
+
+private:
+    Pointer current;
+};
+
+template <class Pointer, class Container>
+inline int operator-(const __normal_iterator<Pointer, Container> &left, const __normal_iterator<Pointer, Container> &right)
+{
+    return left.base() - right.base();
+}
+
+template <class T> class new_allocator {
+public:
+    size_t max_size() const { return size_t(-1) / sizeof(T); }
+    void construct(T *place, const T &value) { ::new (static_cast<void *>(place)) T(value); }
+    void deallocate(T *memory, size_t) { ::operator delete(memory); }
+};
+}
+
+namespace std {
+void __throw_length_error(const char *message) __attribute__((noreturn));
+
+template <class T> struct char_traits;
+
+template <class T> class allocator : public __gnu_cxx::new_allocator<T> {
+public:
+    allocator() throw() {}
+    ~allocator() throw() {}
+};
+
+template <class T> inline const T &max(const T &left, const T &right)
+{
+    if (left < right)
+        return right;
+    return left;
+}
+
+// The reference-counted string of libstdc++, reduced to what this file needs.
+template <class T, class Traits, class Allocator> class basic_string {
+    struct _Rep {
+        size_t length;
+        size_t capacity;
+        int referenceCount;
+
+        static size_t _S_empty_rep_storage[];
+        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+
+        bool _M_is_leaked() const { return referenceCount < 0; }
+        void _M_destroy(const Allocator &) throw();
+        void _M_dispose(const Allocator &allocator)
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                if (__gnu_cxx::__exchange_and_add(&referenceCount, -1) <= 0)
+                    _M_destroy(allocator);
+        }
+    };
+
+public:
+    basic_string(const basic_string &other);
+    basic_string(const T *text, const Allocator &allocator = Allocator());
+    basic_string &operator=(const basic_string &other) { return this->assign(other); }
+    basic_string &assign(const basic_string &other);
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    size_t size() const { return _M_rep()->length; }
+    T &operator[](size_t position)
+    {
+        _M_leak();
+        return _M_p[position];
+    }
+    Allocator get_allocator() const { return Allocator(); }
+
+private:
+    _Rep *_M_rep() const { return &(reinterpret_cast<_Rep *>(_M_p))[-1]; }
+    void _M_leak()
+    {
+        if (!_M_rep()->_M_is_leaked())
+            _M_leak_hard();
+    }
+    void _M_leak_hard();
+
+    T *_M_p;
+};
+
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+extern template class basic_string<char, char_traits<char>, allocator<char> >;
+
+template <class T> inline void _Destroy(T *object) { object->~T(); }
+template <class T> inline void _Destroy(T *first, T *last)
+{
+    for (; first != last; ++first)
+        std::_Destroy(first);
+}
+
+template <class T> inline T *__uninitialized_copy(T *first, T *last, T *result)
+{
+    for (; first != last; ++first, ++result)
+        ::new (static_cast<void *>(result)) T(*first);
+    return result;
+}
+
+template <class T> inline T *copy_backward(T *first, T *last, T *result)
+{
+    for (int count = last - first; count > 0; --count)
+        *--result = *--last;
+    return result;
+}
+
+template <class T, class Alloc> struct _Vector_base {
+    struct _Vector_impl : public Alloc {
+        T *_M_start;
+        T *_M_finish;
+        T *_M_end_of_storage;
+        _Vector_impl() : Alloc(), _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    };
+
+    _Vector_base() : _M_impl() {}
+    ~_Vector_base();
+    T *_M_allocate(size_t count);
+    void _M_deallocate(T *memory, size_t count)
+    {
+        if (memory)
+            _M_impl.deallocate(memory, count);
+    }
+
+    _Vector_impl _M_impl;
+};
+
+template <class T, class Alloc = allocator<T> > class vector : protected _Vector_base<T, Alloc> {
+public:
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
+
+    vector() {}
+    iterator begin() { return iterator(this->_M_impl._M_start); }
+    iterator end() { return iterator(this->_M_impl._M_finish); }
+    vector(const vector &other);
+    ~vector();
+    size_t size() const; // called, not inlined, in retail
+    size_t max_size() const { return this->_M_impl.max_size(); }
+    void push_back(const T &value)
+    {
+        if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+            this->_M_impl.construct(this->_M_impl._M_finish, value);
+            ++this->_M_impl._M_finish;
+        } else {
+            _M_insert_aux(end(), value);
+        }
+    }
+
+private:
+    size_t _M_check_len(size_t count, const char *message) const
+    {
+        if (max_size() - size() < count)
+            __throw_length_error(message);
+        const size_t length = size() + std::max(size(), count);
+        return (length < size() || length > max_size()) ? max_size() : length;
+    }
+    void _M_insert_aux(iterator position, const T &value)
+    {
+        if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+            this->_M_impl.construct(this->_M_impl._M_finish, *(this->_M_impl._M_finish - 1));
+            ++this->_M_impl._M_finish;
+            T copy = value;
+            std::copy_backward(position.base(), this->_M_impl._M_finish - 2, this->_M_impl._M_finish - 1);
+            *position = copy;
+        } else {
+            const size_t length = _M_check_len(size_t(1), "vector::_M_insert_aux");
+            const size_t before = position - begin();
+            T *newStart(this->_M_allocate(length));
+            T *newFinish(newStart);
+            this->_M_impl.construct(newStart + before, value);
+            newFinish = std::__uninitialized_copy(this->_M_impl._M_start, position.base(), newStart);
+            ++newFinish;
+            newFinish = std::__uninitialized_copy(position.base(), this->_M_impl._M_finish, newFinish);
+            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish);
+            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+            this->_M_impl._M_start = newStart;
+            this->_M_impl._M_finish = newFinish;
+            this->_M_impl._M_end_of_storage = newStart + length;
+        }
+    }
+};
+}
+
+// Retail holds this copy, which the last call of push_back in GetTokens uses.
+template void std::vector<std::string>::push_back(const std::string &);
+
+// Splits text at every character that separators holds. skipEmpty drops the tokens without characters.
+std::vector<std::string> GetTokens(const char *text, std::string separators, bool skipEmpty)
+{
+    std::vector<std::string> tokens;
+    const char *current = text;
+    size_t length = 0;
+    while (*current) {
+        bool found = false;
+        for (int i = 0; i < separators.size(); ++i) {
+            if (*current == separators[i]) {
+                if (!skipEmpty || length != 0) {
+                    char *copy = new char[length + 1];
+                    memcpy(copy, text, length);
+                    copy[length] = '\0';
+                    std::string token(copy);
+                    delete[] copy;
+                    tokens.push_back(token);
+                }
+                found = true;
+                ++current;
+                text = current;
+                length = 0;
+            }
+        }
+        if (!found) {
+            ++current;
+            ++length;
+        }
+    }
+    if (length != 0) {
+        char *copy = new char[length + 1];
+        memcpy(copy, text, length);
+        copy[length] = '\0';
+        std::string token(copy);
+        delete[] copy;
+        tokens.push_back(token);
+    }
+    return tokens;
+}

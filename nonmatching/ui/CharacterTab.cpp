@@ -1,0 +1,594 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+//
+// CharacterTab::CharacterTab(Character *, const char *, const char *), 18304 bytes (C1) and 18264 bytes (C2).
+// Not matching: C1 has 18292 bytes and C2 has 18308. Two zero stores of the initial values come later than in
+// retail. The other differences seen start in the five loops that list the animations.
+//
+// There GCC inlines other calls to basic_string::reserve than retail does. Both constructors reach the limit of
+// --param large-function-growth, and 16 of the 40 calls are inlined, as in retail. The calls appear to have equal
+// priority, so the order of GCC's heap would decide which ones are chosen; it changes when other functions are
+// added to the file, and retail compiled the class together with Character.cpp. C1 and C2 also differ from each other.
+// Retail in address order (R = call, C = inlined, | = next list; the last group is out-of-line blocks):
+//   C1 RRRC|CRRR|CRCR|RRRR|RRRR|RCRRCRCRCCRCRRCCCCCC
+//   C2 RRRC|CRRC|RRCC|RCCR|RRCC|CCRRRCCRCRCRRRRRRCRR
+// Tried: limits from 80 to 1000, and onSetValue before or after the constructor in the same file.
+#include "../../src/game/ui/CharacterTab.h"
+
+// The string streams have no names in retail; their offsets follow the call sites.
+namespace std {
+
+class ios_base {
+public:
+    enum iostate { badbit = 1 };
+
+protected:
+    unsigned char unknown_00[20];
+    int state;
+};
+
+inline ios_base::iostate operator|(ios_base::iostate left, ios_base::iostate right)
+{
+    return ios_base::iostate(int(left) | int(right));
+}
+
+class ios : public ios_base {
+public:
+    void clear(iostate newState);
+    void setstate(iostate newState) { clear(iostate(state | newState)); }
+};
+
+class ostream : virtual public ios {
+public:
+    ostream &operator<<(int value);
+    ostream &operator<<(unsigned int value);
+};
+
+ostream &__ostream_insert(ostream &stream, const char *text, int size);
+
+inline ostream &operator<<(ostream &stream, const char *text)
+{
+    if (!text)
+        stream.setstate(ios_base::badbit);
+    else
+        __ostream_insert(stream, text, char_traits<char>::length(text));
+    return stream;
+}
+
+class stringbuf {
+public:
+    string str() const;
+
+private:
+    int unknown_00[10];
+};
+
+// Offsets follow the retail call sites; the stream has no names in retail.
+class stringstream {
+public:
+    stringstream();
+    ~stringstream();
+    ostream &output() { return *reinterpret_cast<ostream *>(output_stream); }
+    string str() const { return buffer.str(); }
+
+private:
+    int unknown_00[2];
+    int output_stream[1];
+    stringbuf buffer;
+    int unknown_34[34];
+};
+
+}
+
+
+extern bool gDebugAnimationTree;
+extern bool gDebugScreenTargeting;
+extern bool gDebugAim;
+extern bool gDisableCarButtonWhenPassenger;
+extern bool g_grenadesInSelector;
+extern bool g_oldCalculateRotation;
+extern int g_minCone;
+extern int g_maxCone;
+extern const char *animationSetNames[235];
+
+CharacterTab::CharacterTab(Character *character, const char *prefix, const char *suffix)
+    : CTweakable(Application::s_application->device), character(character)
+{
+    char title[64];
+    if (character->isCurrentPlayer())
+        sprintf(title, "%sPlayer%s", prefix, suffix);
+    else
+        sprintf(title, "%s%s%s", prefix, this->character->getIdString().c_str(), suffix);
+    instanceName = title;
+
+    for (int i = 0; i < 168; ++i)
+        properties[i] = false;
+    unknown_110 = false;
+    unknown_111 = false;
+    unknown_112 = false;
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    action = 0;
+    nextAction = 0;
+    animationScale = 1.0f;
+    movementScale = 1.0f;
+    moveInCover = 1.0f;
+    weapon = 0;
+    armorPercent = 0;
+    wantedLevel = 0;
+    healthLevel = 0;
+    ai = 2;
+    animationTransition = 125;
+    healthPercent = 100;
+    weaponAccuracy = 1;
+    strengthLevel = 0;
+    drivingLevel = 0;
+    shootingLevel = 0;
+    sprintDuration = 0;
+    healthCapacity = 0;
+    strikingDamage = 0;
+    damageAbsorption = 0;
+    firingDamage = 0;
+    vehicleAcceleration = 0;
+    button = "{button}";
+
+    PushGroup("General");
+    registerVariable("Print", button);
+    RegisterVariable("Health percent", healthPercent);
+    setRangeDesc("Health percent", "[0,100]", "");
+    if (this->character->isCurrentPlayer()) {
+        RegisterVariable("Armor percent", armorPercent);
+        setRangeDesc("Armor percent", "[0,100]", "");
+        RegisterVariable("Armor absorb", this->character->armorAbsorption);
+        setRangeDesc("Armor absorb", "[0,100]", "");
+        char range[16];
+        sprintf(range, "[0,%d]", 5);
+        RegisterVariable("Wanted level", wantedLevel);
+        setRangeDesc("Wanted level", range, "");
+    }
+    registerVariable("Movement scale", movementScale);
+    setRangeDesc("Movement scale", "[1,50]", "");
+    PushGroup("Gravity");
+    verticalGravity = 0.0f;
+    registerVariable("Vertical", verticalGravity);
+    setRangeDesc("Vertical", "[-1,1]", "Amplified by movement scale. Wiggle it!");
+    registerVariable("Reset", button);
+    popGroup();
+    registerVariable("Invulnerable", character->invulnerable);
+    registerVariable("Poll for cover", character->pollForCover);
+    registerVariable("Debug", character->debug);
+    registerVariable("Debug AI", character->debugAI);
+    registerVariable("Debug animation", character->debugAnimation);
+    registerVariable("gDebugAnimationTree", gDebugAnimationTree);
+    registerVariable("Debug sound", character->debugSound);
+    registerVariable("Debug cover", character->debugCover);
+    registerVariable("Debug damage", character->debugDamage);
+    registerVariable("Debug path finding", character->debugPathFinding);
+    if (this->character->isCurrentPlayer()) {
+        registerVariable("On screen target debug", gDebugScreenTargeting);
+    } else {
+        registerVariable("Target player", button);
+        registerVariable("Target player target", button);
+        registerVariable("Destination player", button);
+    }
+    registerVariable("Debug camera", button);
+    if (!this->character->isCurrentPlayer()) {
+        registerVariable("Make actor", button);
+        registerVariable("Release", button);
+    }
+    canDespawn = this->character->canDespawn();
+    registerVariable("Can despawn", canDespawn);
+    if (this->character->isCurrentPlayer())
+        registerVariable("Respawn", button);
+    else if (this->character->isActor())
+        registerVariable("Disable", button);
+    else
+        registerVariable("Despawn", button);
+    popGroup();
+
+    PushGroup("Misc");
+    if (this->character->isCurrentPlayer()) {
+        teleporter = -1;
+        RegisterVariable("Teleporters", teleporter);
+        std::stringstream range;
+        for (int i = 0; i < Teleport::s_teleports.size(); ++i) {
+            range.output() << i << "=" << Teleport::s_teleports[i]->getName() << ";";
+            if (teleporter == -1)
+                teleporter = i;
+        }
+        setRangeDesc("Teleporters", range.str().c_str(), "");
+        registerVariable("To teleporter", button);
+    }
+    PushGroup("Unstuck");
+    registerVariable("Teleport to road", button);
+    registerVariable("Teleport to sidewalk", button);
+    registerVariable("Teleport to park", button);
+    registerVariable("Teleport to building", button);
+    registerVariable("Teleport to intersection", button);
+    registerVariable("Teleport to intersection center", button);
+    registerVariable("Teleport to water", button);
+    registerVariable("Teleport to death water", button);
+    popGroup();
+    registerVariable("X", x);
+    registerVariable("Y", y);
+    registerVariable("Z", z);
+    registerVariable("Set position", button);
+    registerVariable("Get position", button);
+    registerVariable("Marker", marker);
+    registerVariable("Go to marker", button);
+    registerVariable("Add Marker_test_00", button);
+    registerVariable("Add Marker_test_01", button);
+    registerVariable("Sandbox", button);
+    registerVariable("Swap seat", button);
+    registerVariable("Set on fire", button);
+    registerVariable("Move to Player targeted vehicle", button);
+    registerVariable("Move player out of vehicle", button);
+    registerVariable("Toggle collisions", toggleCollisions);
+    registerVariable("debug under vehicle", this->character->debugUnderVehicle);
+    registerVariable("stealthed", this->character->stealthed);
+    registerVariable("Rotate", button);
+    registerVariable("g_oldCalculateRotation", g_oldCalculateRotation);
+    mass = this->character->getBody()->mass;
+    registerVariable("Mass", mass);
+    setRangeDesc("Mass", "[0,2]", "");
+    if (this->character->isCurrentPlayer()) {
+        registerVariable("gDebugAim", gDebugAim);
+        registerVariable("Disable Car Button when passenger", gDisableCarButtonWhenPassenger);
+        registerVariable("Grenades In Selector", g_grenadesInSelector);
+        reputationLevel = StoryManager::getInstance()->getLevel(Player::s_player->getReputation());
+        RegisterVariable("Rep level", reputationLevel);
+        setRangeDesc("Rep level", "[0,19]", "");
+        registerVariable("Followers", button);
+        registerVariable("Add medkit", button);
+        registerVariable("Sub medkit", button);
+        PushGroup("Cash");
+        cash = 15;
+        RegisterVariable("Cash", cash);
+        registerVariable("Add cash", button);
+        registerVariable("Sub cash", button);
+        popGroup();
+    }
+    PushGroup("Scale");
+    registerVariable("Inflate", button);
+    registerVariable("Deflate", button);
+    registerVariable("Reflate", button);
+    popGroup();
+    popGroup();
+    PushGroup("Weapons");
+    registerVariable("Debug weapon", character->debugWeapon);
+    if (!this->character->isCurrentPlayer())
+        registerVariable("Debug sweet spot", character->debugSweetSpot);
+    if (this->character->weapons)
+        unlimitedAmmo = WeaponManager::getInstance()->areAmmoUnlimited(*this->character->weapons);
+    registerVariable("Unlimited ammo", unlimitedAmmo);
+    RegisterVariable("Weapon accuracy", weaponAccuracy);
+    setRangeDesc("Weapon accuracy", "[0,100]", "");
+    registerVariable("Firing rate", this->character->firingRate);
+    setRangeDesc("Firing rate", "[0,1]", "");
+    if (!this->character->isCurrentPlayer()) {
+        registerVariable("Min sweet spot", this->character->minSweetSpot);
+        setRangeDesc("Min sweet spot", "[0,1]", "");
+        registerVariable("Max sweet spot", this->character->maxSweetSpot);
+        setRangeDesc("Max sweet spot", "[0,1]", "");
+    }
+    if (this->character->isCurrentPlayer()) {
+        registerVariable("Unlock All Weapons", button);
+        registerVariable("Lock All Weapons", button);
+        RegisterVariable("min cone", g_minCone);
+        setRangeDesc("min cone", "[0,180]", "");
+        RegisterVariable("max cone", g_maxCone);
+        setRangeDesc("max cone", "[0,180]", "");
+    }
+    PushGroup("Burst");
+    registerVariable("Debug burst", character->debugBurst);
+    RegisterVariable("Min burst length", this->character->minBurstLength);
+    setRangeDesc("Min burst length", "[0,5000]", "");
+    RegisterVariable("Max burst length", this->character->maxBurstLength);
+    setRangeDesc("Max burst length", "[0,5000]", "");
+    RegisterVariable("Min burst wait", this->character->minBurstWait);
+    setRangeDesc("Min burst wait", "[0,5000]", "");
+    RegisterVariable("Max burst wait", this->character->maxBurstWait);
+    setRangeDesc("Max burst wait", "[0,5000]", "");
+    popGroup();
+    PushGroup("Weapon");
+    weapon = -1;
+    RegisterVariable("Weapons", weapon);
+    {
+        std::stringstream range;
+        for (int i = 0; i < 44; ++i) {
+            const Weapon *const object = WeaponManager::getInstance()->getWeaponInList(i, *Player::s_player->weapons);
+            if (object) {
+                range.output() << object->getWeaponType() << "="
+                               << GameObjectManager::sGom.definitions[object->id].name << ";";
+                if (weapon == -1)
+                    weapon = i;
+            }
+        }
+        setRangeDesc("Weapons", range.str().c_str(), "");
+        if (this->character->isCurrentPlayer())
+            registerVariable("Unlock Weapon", button);
+        if (this->character->isCurrentPlayer())
+            registerVariable("Lock Weapon", button);
+        else
+            registerVariable("Set Weapon", button);
+        if (this->character->isCurrentPlayer())
+            registerVariable("Add Ammo", button);
+        damage = 0;
+        RegisterVariable("Set Dammage", damage);
+        setRangeDesc("Set Dammage", "[0,500]", "");
+    }
+    popGroup();
+    popGroup();
+
+    PushGroup("Targeting");
+    registerVariable("Debug target", character->debugTarget);
+    registerVariable("Debug notify attacked", character->debugNotifyAttacked);
+    registerVariable("Range factor", character->rangeFactor);
+    setRangeDesc("Range factor", "[0,10]", "");
+    registerVariable("Camera factor", character->cameraFactor);
+    setRangeDesc("Camera factor", "[0,10]", "");
+    registerVariable("Angle factor", character->angleFactor);
+    setRangeDesc("Angle factor", "[0,10]", "");
+    registerVariable("Threat factor", character->threatFactor);
+    setRangeDesc("Threat factor", "[0,10]", "");
+    registerVariable("Targets", button);
+    popGroup();
+    PushGroup("Guard");
+    registerVariable("Debug guard", this->character->debugGuard);
+    registerVariable("Stay within zone", this->character->stayWithinZone);
+    guardZoneRadius = this->character->guardZoneRadius;
+    registerVariable("Guard zone radius", guardZoneRadius);
+    setRangeDesc("Guard zone radius", "[0,5000]", "");
+    guardDetectionRadius = this->character->guardDetectionRadius;
+    registerVariable("Guard detection radius", guardDetectionRadius);
+    setRangeDesc("Guard detection radius", "[0,5000]", "");
+    guardProximityRadius = this->character->guardProximityRadius;
+    registerVariable("Guard proximity radius", guardProximityRadius);
+    setRangeDesc("Guard proximity radius", "[0,5000]", "");
+    guardDetectionAngle = this->character->guardDetectionAngle;
+    registerVariable("Guard detection angle", guardDetectionAngle);
+    setRangeDesc("Guard detection angle", "[0,180]", "");
+    registerVariable("Go back to post", button);
+    popGroup();
+    PushGroup("Path");
+    registerVariable("Debug path", this->character->debugPath);
+    loopPath = false;
+    registerVariable("Loop path", loopPath);
+    reversePath = false;
+    registerVariable("Reverse path", reversePath);
+    combatPath = false;
+    registerVariable("Combat path", combatPath);
+    waitTimer = 0;
+    RegisterVariable("Wait timer", waitTimer);
+    setRangeDesc("Wait timer", "[0,5000]", "in ms");
+    if (this->character->isCurrentPlayer()) {
+        registerVariable("Add waypoint", button);
+        registerVariable("Delete path", button);
+    }
+    registerVariable("Set player path", button);
+    registerVariable("Remove path", button);
+    registerVariable("Print path", button);
+    PushGroup("Path finding");
+    registerVariable("Triangles", this->character->debugTriangles);
+    popGroup();
+    popGroup();
+    PushGroup("Animation");
+    registerVariable("Print animators", button);
+    registerVariable("Animation scale", animationScale);
+    setRangeDesc("Animation scale", "[0.0f,10.0f]", "");
+    registerVariable("Reset animation scale", button);
+    RegisterVariable("Animation transition", animationTransition);
+    setRangeDesc("Animation transition", "[0,1000]", "Some actions (like moving) will reset this value.");
+    registerVariable("Reset animation transition", button);
+    registerVariable("Use Animation Motion", this->character->animator.usesAnimationMotion);
+    RegisterVariable("Action", action);
+    {
+        GameString range("");
+        for (int i = 1; i < 235; ++i) {
+            char number[16];
+            sprintf(number, "%d", i);
+            range += number;
+            range += "=";
+            range += animationSetNames[i];
+            range += ";";
+        }
+        setRangeDesc("Action", range.c_str(), "");
+    }
+    RegisterVariable("Next action", nextAction);
+    {
+        GameString range("0=None;");
+        for (int i = 1; i < 235; ++i) {
+            char number[16];
+            sprintf(number, "%d", i);
+            range += number;
+            range += "=";
+            range += animationSetNames[i];
+            range += ";";
+        }
+        setRangeDesc("Next action", range.c_str(), "");
+    }
+    PushGroup("AnimPlayer");
+    animation = -1;
+    RegisterVariable("Animation", animation);
+    {
+        GameString range("");
+        for (int i = 1; i < 235; ++i) {
+            if (animation == -1)
+                animation = i;
+            char number[16];
+            sprintf(number, "%d", i);
+            range += number;
+            range += "=";
+            range += animationSetNames[i];
+            range += ";";
+        }
+        setRangeDesc("Animation", range.c_str(), "");
+    }
+    registerVariable("Add animation", button);
+    registerVariable("Clear animations", button);
+    registerVariable("Play animations", button);
+    popGroup();
+
+    PushGroup("Blender");
+    animation1 = -1;
+    RegisterVariable("Animation1", animation1);
+    {
+        GameString range("");
+        for (int i = 1; i < 235; ++i) {
+            if (animation1 == -1)
+                animation1 = i;
+            char number[16];
+            sprintf(number, "%d", i);
+            range += number;
+            range += "=";
+            range += animationSetNames[i];
+            range += ";";
+        }
+        setRangeDesc("Animation1", range.c_str(), "");
+    }
+    animation2 = -1;
+    RegisterVariable("Animation2", animation2);
+    {
+        GameString range("");
+        char number[16];
+        sprintf(number, "%d", -1);
+        range += number;
+        range += "=";
+        range += "NONE";
+        range += ";";
+        for (int i = 1; i < 235; ++i) {
+            sprintf(number, "%d", i);
+            range += number;
+            range += "=";
+            range += animationSetNames[i];
+            range += ";";
+        }
+        setRangeDesc("Animation2", range.c_str(), "");
+    }
+    registerVariable("Set animation", button);
+    lean1 = 0.0f;
+    registerVariable("Lean1", lean1);
+    setRangeDesc("Lean1", "[-1.0f,1.0f]", "");
+    lean2 = 0.0f;
+    registerVariable("Lean2", lean2);
+    setRangeDesc("Lean2", "[-1.0f,1.0f]", "");
+    frame1 = 0.0f;
+    registerVariable("Frame1", frame1);
+    setRangeDesc("Frame1", "[0.0f,1.0f]", "");
+    frame2 = 0.0f;
+    registerVariable("Frame2", frame2);
+    setRangeDesc("Frame2", "[0.0f,1.0f]", "");
+    balance = 0.0f;
+    registerVariable("Balance", balance);
+    setRangeDesc("Balance", "[0.0f,1.0f]", "");
+    popGroup();
+    popGroup();
+    PushGroup("Behavior");
+    if (this->character->getAIController()->getBehavior() == BehaviorManager::PLAYER)
+        ai = 0;
+    else if (this->character->getAIController()->getBehavior() == BehaviorManager::DIE)
+        ai = 1;
+    else if (this->character->getAIController()->getBehavior() == BehaviorManager::SHUTDOWN)
+        ai = 2;
+    else if (this->character->getAIController()->getBehavior() == BehaviorManager::CHARACTER)
+        ai = 3;
+    RegisterVariable("AI", ai);
+    setRangeDesc("AI", "0=PLAYER;1=DIE;2=SHUTDOWN;3=CHARACTER;", "");
+    registerVariable("Current behavior state", button);
+    registerVariable("Debug properties", this->character->debugProperties);
+    PushGroup("Properties");
+    registerVariable("WantToRun", properties[WANT_TO_RUN]);
+    registerVariable("WantToFollowTarget", properties[WANT_TO_FOLLOW_TARGET]);
+    registerVariable("CanFight", character->canFight);
+    registerVariable("CanFightPlayer", character->canFightPlayer);
+    registerVariable("CanCombatMove", character->canCombatMove);
+    registerVariable("CanUseVehiclesInCombat", character->canUseVehiclesInCombat);
+    registerVariable("CanUseCoversInCombat", character->canUseCoversInCombat);
+    registerVariable("CanGetOutOfVehicle", character->canGetOutOfVehicle);
+    registerVariable("CanBeArrested", character->canBeArrested);
+    registerVariable("WantToAttack", properties[WANT_TO_ATTACK]);
+    registerVariable("WantToUseDeadlyForce", properties[WANT_TO_USE_DEADLY_FORCE]);
+    registerVariable("IsScared", character->isScared);
+    registerVariable("WantToFlee", properties[WANT_TO_FLEE]);
+    registerVariable("WantToEnterVehicle", properties[WANT_TO_ENTER_VEHICLE]);
+    registerVariable("WantToHijackVehicle", properties[WANT_TO_HIJACK_VEHICLE]);
+    registerVariable("CannotLoseTarget", character->cannotLoseTarget);
+    AddColumn();
+    registerVariable("WantToExitVehicle", properties[WANT_TO_EXIT_VEHICLE]);
+    registerVariable("WantToEjectFromVehicle", properties[WANT_TO_EJECT_FROM_VEHICLE]);
+    registerVariable("WantToDrive", properties[WANT_TO_DRIVE]);
+    registerVariable("WantToCloseVehicleDoor", properties[WANT_TO_CLOSE_VEHICLE_DOOR]);
+    registerVariable("DriveReckless", properties[DRIVE_RECKLESS]);
+    registerVariable("PerformingOvertakeManeuver", properties[PERFORMING_OVERTAKE_MANEUVER]);
+    registerVariable("PerformingBumpManeuver", properties[PERFORMING_BUMP_MANEUVER]);
+    registerVariable("PerformingPitManeuver", properties[PERFORMING_PIT_MANEUVER]);
+    registerVariable("PerformingCutoffManeuver", properties[PERFORMING_CUTOFF_MANEUVER]);
+    registerVariable("PerformingLayBackManeuver", properties[PERFORMING_LAY_BACK_MANEUVER]);
+    registerVariable("PerformingCopStop", properties[PERFORMING_COP_STOP]);
+    AddColumn();
+    registerVariable("WantToTakeCover", properties[WANT_TO_TAKE_COVER]);
+    registerVariable("WantToCover", properties[WANT_TO_COVER]);
+    registerVariable("IsScripted", properties[IS_SCRIPTED]);
+    registerVariable("ForceScripted", character->forceScripted);
+    registerVariable("DesignatedDriver", character->designatedDriver);
+    registerVariable("IsHijackable", character->isHijackable);
+    registerVariable("IsThrowableOutOfVehicle", character->isThrowableOutOfVehicle);
+    registerVariable("CanFlinch", character->canFlinch);
+    registerVariable("IsKnockOut", character->isKnockOut);
+    registerVariable("IsFallingDown", character->isFallingDown);
+    registerVariable("IsFallingDown", character->isFallingDown2);
+    registerVariable("IsGettingUp", character->isGettingUp);
+    registerVariable("IsBusted", character->isBusted);
+    registerVariable("AttackPlayerOnSight", character->attackPlayerOnSight);
+    registerVariable("IsWaitinForABeatin", character->isWaitingForABeating);
+    registerVariable("WantToMoveInCover", moveInCover);
+    setRangeDesc("WantToMoveInCover", "[0,2]", "0 left; 2 right; else stop");
+    popGroup();
+    registerVariable("Flee", button);
+    popGroup();
+    PushGroup("Skills");
+    RegisterVariable("Health Level", healthLevel);
+    setRangeDesc("Health Level", "[0,10]", "");
+    RegisterVariable("Strength Level", strengthLevel);
+    setRangeDesc("Strength Level", "[0,10]", "");
+    RegisterVariable("Driving Level", drivingLevel);
+    setRangeDesc("Driving Level", "[0,10]", "");
+    RegisterVariable("Shooting Level", shootingLevel);
+    setRangeDesc("Shooting Level", "[0,10]", "");
+    RegisterVariable("Improve sprint duration", sprintDuration);
+    setRangeDesc("Improve sprint duration", "[0,100]", "");
+    RegisterVariable("Improve HP capacity", healthCapacity);
+    setRangeDesc("Improve HP capacity", "[0,100]", "");
+    RegisterVariable("Improve striking damage", strikingDamage);
+    setRangeDesc("Improve striking damage", "[0,100]", "");
+    RegisterVariable("Improve damage absorption", damageAbsorption);
+    setRangeDesc("Improve damage absorption", "[0,100]", "");
+    RegisterVariable("Improve vehicule acceleration", vehicleAcceleration);
+    setRangeDesc("Improve vehicule acceleration", "[0,100]", "");
+    RegisterVariable("Improve firing weapons accuracy and damage", firingDamage);
+    setRangeDesc("Improve firing weapons accuracy and damage", "[0,100]", "");
+    popGroup();
+
+    if (this->character->isCurrentPlayer()) {
+        PushGroup("Custom");
+        const glitch::collada::CModularSkinnedMeshSceneNode *const mesh = this->character->GetModularSkinMesh();
+        skinModules.resize(mesh->getCategoryCount(), ModuleInfo());
+        for (unsigned int i = 0; i < mesh->getCategoryCount(); ++i) {
+            const char *const name = mesh->getCategoryName(i);
+            skinModules[i].category = name;
+            skinModules[i].module = mesh->getCurrentModuleId(i);
+            RegisterVariable(name, skinModules[i].module);
+            std::stringstream range;
+            for (unsigned int j = 0; j < mesh->getCategoryModuleCount(i); ++j)
+                range.output() << j << "=" << mesh->getModuleName(i, j) << ";";
+            setRangeDesc(name, range.str().c_str(), "");
+        }
+        popGroup();
+    }
+    if (this->character->isCurrentPlayer()) {
+        PushGroup("Shaders");
+        registerVariable("Lambert power", Character::s_lambertPower);
+        setRangeDesc("Lambert power", "[-32,32]", "");
+        popGroup();
+    }
+}

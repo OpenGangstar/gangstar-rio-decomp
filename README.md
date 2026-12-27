@@ -14,28 +14,28 @@ code contributes to game progress.
 ## Progress
 
 Counts and subsystem labels come from the pinned retail library and the
-repository's attribution rules. No function has been matched yet.
+repository's attribution rules.
 
 <!-- progress:start -->
 | Area | Functions | Code bytes | Matched bytes |
 | --- | ---: | ---: | ---: |
-| ai | 177 | 49,672 | 0 |
-| app | 281 | 104,772 | 0 |
-| audio | 178 | 50,000 | 0 |
-| characters | 851 | 279,912 | 0 |
-| combat | 229 | 58,316 | 0 |
-| core | 352 | 107,984 | 0 |
-| hud | 532 | 117,968 | 0 |
-| input | 282 | 36,364 | 0 |
-| meta | 335 | 57,204 | 0 |
-| missions | 352 | 59,372 | 0 |
-| persistence | 490 | 86,104 | 0 |
-| rendering | 527 | 223,800 | 0 |
-| scripting | 2,646 | 241,212 | 0 |
-| ui | 738 | 252,280 | 0 |
-| vehicles | 680 | 275,244 | 0 |
-| world | 870 | 303,604 | 0 |
-| **total** | **9,520** | **2,303,808** | **0** |
+| ai | 177 | 49,672 | 20,108 |
+| app | 281 | 104,772 | 63,588 |
+| audio | 178 | 50,000 | 34,660 |
+| characters | 851 | 279,912 | 136,020 |
+| combat | 229 | 58,316 | 36,192 |
+| core | 352 | 107,984 | 60,316 |
+| hud | 532 | 117,968 | 74,512 |
+| input | 282 | 36,364 | 27,404 |
+| meta | 335 | 57,204 | 40,536 |
+| missions | 352 | 59,372 | 52,976 |
+| persistence | 490 | 86,104 | 46,868 |
+| rendering | 527 | 223,800 | 87,128 |
+| scripting | 2,646 | 241,212 | 218,404 |
+| ui | 738 | 252,280 | 154,096 |
+| vehicles | 680 | 275,244 | 135,708 |
+| world | 870 | 303,604 | 142,100 |
+| **total** | **9,520** | **2,303,808** | **1,330,616** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,728 bytes, with none matched.

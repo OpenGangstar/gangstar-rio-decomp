@@ -1,0 +1,757 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=800
+//
+// World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
+// Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
+typedef __SIZE_TYPE__ size_t;
+
+extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
+void CustomFree(void *memory, int hint);
+
+template<class T> class GameAllocator {
+public:
+    void deallocate(T *pointer, size_t) { CustomFree(pointer, 0); }
+};
+
+namespace std {
+
+template<class T> class allocator {
+};
+
+size_t __deque_buf_size(size_t size);
+
+template<class T, class Reference, class Pointer> struct _Deque_iterator {
+    static size_t _S_buffer_size() { return __deque_buf_size(sizeof(T)); }
+
+    void _M_set_node(T **node)
+    {
+        _M_node = node;
+        _M_first = *node;
+        _M_last = _M_first + int(_S_buffer_size());
+    }
+
+    T *_M_cur;
+    T *_M_first;
+    T *_M_last;
+    T **_M_node;
+};
+
+inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
+
+template<class T, class Allocator = allocator<T> > class deque {
+public:
+    bool empty() const { return _M_impl._M_finish._M_cur == _M_impl._M_start._M_cur; }
+    T &front() { return *_M_impl._M_start._M_cur; }
+    void push_back(const T &value);
+    void pop_front()
+    {
+        if (_M_impl._M_start._M_cur != _M_impl._M_start._M_last - 1)
+            ++_M_impl._M_start._M_cur;
+        else
+            _M_pop_front_aux();
+    }
+
+private:
+    struct _Deque_impl : public Allocator {
+        T **_M_map;
+        size_t _M_map_size;
+        _Deque_iterator<T, T &, T *> _M_start;
+        _Deque_iterator<T, T &, T *> _M_finish;
+    };
+
+    void _M_deallocate_node(T *node) { _M_impl.Allocator::deallocate(node, __deque_buf_size(sizeof(T))); }
+    void _M_pop_front_aux()
+    {
+        _M_deallocate_node(_M_impl._M_start._M_first);
+        _M_impl._M_start._M_set_node(_M_impl._M_start._M_node + 1);
+        _M_impl._M_start._M_cur = _M_impl._M_start._M_first;
+    }
+
+    _Deque_impl _M_impl;
+};
+
+}
+
+namespace glf {
+
+class Mutex {
+public:
+    void Lock();
+    void Unlock();
+
+private:
+    unsigned char unknown_00[48];
+};
+
+class Thread {
+public:
+    static void Sleep(unsigned int milliseconds);
+};
+
+}
+
+namespace glitch {
+
+class IReferenceCountedBase {
+public:
+    void grab() const { __sync_add_and_fetch(&references, 1); }
+
+    mutable int references;
+};
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+
+    mutable IReferenceCountedBase base;
+};
+
+void intrusive_ptr_add_ref(const IReferenceCountedBase *object);
+__attribute__((always_inline)) inline void intrusive_ptr_add_ref(const IReferenceCounted *object) { intrusive_ptr_add_ref(&object->base); }
+void intrusive_ptr_release(const IReferenceCounted *object);
+
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+
+}
+
+void *GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
+
+namespace boost {
+
+template<class T> class intrusive_ptr {
+public:
+    intrusive_ptr(T *pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template<class U> intrusive_ptr(const intrusive_ptr<U> &other) : px(other.get())
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+
+    T *operator->() const
+    {
+        if (!(px != 0))
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__,
+                      "px != 0");
+        return px;
+    }
+    T *get() const { return px; }
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+
+private:
+    T *px;
+};
+
+}
+
+namespace glitch {
+
+namespace core {
+
+template<class T> class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d operator*(T factor) const;
+    vector3d &operator+=(const vector3d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        Z += other.Z;
+        return *this;
+    }
+    vector3d &normalize();
+    T getLength() const;
+    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+
+    T X;
+    T Y;
+    T Z;
+};
+
+}
+
+namespace video {
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void slot_08();
+    virtual void reset(unsigned int size, void *data, bool ownsData);
+    virtual void update(int unknown, int unknown2);
+
+    // Creates the buffer in the driver; name inferred.
+    void bind()
+    {
+        if ((!(flags & 0x10) || (flags & 6)) && state != 4)
+            update(6, 0);
+    }
+
+    unsigned int size;
+    unsigned char unknown_0c[13];
+    unsigned char state;
+    unsigned char flags;
+};
+
+}
+
+namespace scene {
+
+class SceneNodeBase {
+public:
+    virtual void slot_000();
+};
+
+class ISceneNode : public SceneNodeBase, public virtual IReferenceCounted {
+public:
+    virtual void slot_004();
+    virtual void slot_008();
+    virtual void slot_00c();
+    virtual void slot_010();
+    virtual void slot_014();
+    virtual void slot_018();
+    virtual void slot_01c();
+    virtual void slot_020();
+    virtual void slot_024();
+    virtual void slot_028();
+    virtual void slot_02c();
+    virtual void slot_030();
+    virtual void slot_034();
+    virtual void slot_038();
+    virtual void slot_03c();
+    virtual void slot_040();
+    virtual void slot_044();
+    virtual void slot_048();
+    virtual void slot_04c();
+    virtual void slot_050();
+    virtual void slot_054();
+    virtual void slot_058();
+    virtual void slot_05c();
+    virtual void slot_060();
+    virtual void slot_064();
+    virtual void slot_068();
+    virtual void slot_06c();
+    virtual void addChild(boost::intrusive_ptr<ISceneNode> child);
+    virtual void slot_074();
+    virtual void slot_078();
+    virtual void remove();
+    virtual void slot_080();
+    core::vector3d<float> getAbsolutePosition() const;
+
+    unsigned char unknown_04[212];
+    ISceneNode *parent;
+};
+
+class ICameraSceneNode : public ISceneNode {
+public:
+    virtual void slot_08c();
+    virtual void slot_090();
+    virtual void slot_094();
+    virtual void slot_098();
+    virtual void slot_09c();
+    virtual void slot_0a0();
+    virtual void slot_0a4();
+    virtual void slot_0a8();
+    virtual void slot_0ac();
+    virtual void slot_0b0();
+    virtual void slot_0b4();
+    virtual void slot_0b8();
+    virtual void slot_0bc();
+    virtual void slot_0c0();
+    virtual void slot_0c4();
+    virtual void slot_0c8();
+    virtual void slot_0cc();
+    virtual void slot_0d0();
+    virtual void slot_0d4();
+    virtual void slot_0d8();
+    virtual void slot_0dc();
+    virtual void slot_0e0();
+    virtual void slot_0e4();
+    virtual void slot_0e8();
+    virtual void slot_0ec();
+    virtual void slot_0f0();
+    virtual void slot_0f4();
+    virtual void slot_0f8();
+    virtual void slot_0fc();
+    virtual void slot_100();
+    virtual const core::vector3d<float> &getTarget() const;
+};
+
+inline void intrusive_ptr_add_ref(const ICameraSceneNode *camera)
+{
+    camera->base.grab();
+}
+
+class CSceneManager {
+public:
+    boost::intrusive_ptr<ICameraSceneNode> getActiveCamera() const { return activeCamera; }
+
+    void *unknown_00;
+    boost::intrusive_ptr<ISceneNode> root;
+    unsigned char unknown_08[208];
+    boost::intrusive_ptr<ICameraSceneNode> activeCamera;
+};
+
+class SProactiveMemoryAllocator;
+
+template<class Segment, class Policy, class Allocator> class CStreamedBatchMesh : public IReferenceCounted {
+public:
+    virtual void slot_008();
+    virtual void slot_00c();
+    virtual void slot_010();
+    virtual void slot_014();
+    virtual void slot_018();
+    virtual void slot_01c();
+    virtual void slot_020();
+    virtual void slot_024();
+    virtual void slot_028();
+    virtual void slot_02c();
+    virtual void slot_030();
+    virtual void slot_034();
+    virtual void slot_038();
+    virtual void slot_03c();
+    virtual void slot_040();
+    virtual void slot_044();
+    virtual void slot_048();
+    virtual void slot_04c();
+    virtual void slot_050();
+    virtual void slot_054();
+    virtual void slot_058();
+    virtual void slot_05c();
+    virtual void slot_060();
+    virtual void slot_064();
+    virtual void slot_068();
+    virtual void slot_06c();
+    virtual void slot_070();
+    virtual void slot_074();
+    virtual void slot_078();
+    virtual void slot_07c();
+    virtual void slot_080();
+    virtual void slot_084();
+    virtual void slot_088();
+    virtual void slot_08c();
+    virtual void slot_090();
+    virtual void slot_094();
+    virtual void clear(bool unknown);
+
+    void reinitVertexBuffer(const boost::intrusive_ptr<video::IBuffer> &buffer);
+    void reinitVertexBuffer();
+
+    unsigned char unknown_08[597];
+    bool geometryLoaded;
+};
+
+template<class Mesh> class CStreamedBatchSceneNode : public ISceneNode {
+};
+
+}
+
+}
+
+using glitch::core::vector3d;
+
+void yieldToLoader(); // unnamed in retail; purpose inferred
+
+class SSegmentExtPtr;
+class ExtraDataHandlingPolicy;
+class SSegmentExt;
+
+typedef glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy,
+                                          glitch::scene::SProactiveMemoryAllocator>
+    StreamedMesh;
+
+class WorldPart {
+public:
+    void Remove();
+    void UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe, float distance);
+
+    void add(SSegmentExt *segment) { unknown_c4.push_back(segment); }    // both names inferred
+    void remove(SSegmentExt *segment) { unknown_ec.push_back(segment); }
+    bool isLoaded() const
+    {
+        const bool loaded = mesh->geometryLoaded;
+        yieldToLoader();
+        return loaded;
+    }
+
+    unsigned char unknown_00[32];
+    boost::intrusive_ptr<StreamedMesh> mesh;
+    boost::intrusive_ptr<glitch::scene::CStreamedBatchSceneNode<StreamedMesh> > node;
+    unsigned char unknown_28[156];
+    std::deque<SSegmentExt *> unknown_c4;
+    std::deque<SSegmentExt *> unknown_ec;
+    unsigned char unknown_114[36];
+    bool unknown_138;
+};
+
+class BatchSegment {
+public:
+    unsigned char unknown_00[12];
+    WorldPart *part;
+};
+
+class SSegmentExt {
+public:
+    unsigned char unknown_00[16];
+    BatchSegment *batch;
+};
+
+struct PhonePerf {
+    unsigned char unknown_00[88];
+    unsigned int vertexBufferKilobytes;
+    unsigned char unknown_5c[112];
+    int cameraLead;
+    float velocityLead;
+    int unknown_d4;
+    float minimumRadiusScale;
+    int minimumSpeed;
+    int maximumSpeed;
+};
+
+class ITimer {
+public:
+    virtual void slot_000();
+    virtual void slot_004();
+    virtual void slot_008();
+    virtual void update(bool unknown);
+};
+
+class Device {
+public:
+    virtual void slot_000();
+    virtual void slot_004();
+    virtual void slot_008();
+    virtual void slot_00c();
+    virtual void slot_010();
+    virtual void slot_014();
+    virtual void slot_018();
+    virtual void slot_01c();
+    virtual void slot_020();
+    virtual void slot_024();
+    virtual void slot_028();
+    virtual void slot_02c();
+    virtual void slot_030();
+    virtual void slot_034();
+    virtual ITimer *getTimer();
+
+    unsigned char unknown_04[20];
+    glitch::scene::CSceneManager *sceneManager;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00000[0x17abc];
+    Device *device;
+};
+
+class Player {
+public:
+    virtual void slot_000();
+    virtual void slot_004();
+    virtual void slot_008();
+    virtual void slot_00c();
+    virtual void slot_010();
+    virtual void slot_014();
+    virtual void slot_018();
+    virtual void slot_01c();
+    virtual void slot_020();
+    virtual void slot_024();
+    virtual void slot_028();
+    virtual void slot_02c();
+    virtual void slot_030();
+    virtual void slot_034();
+    virtual void slot_038();
+    virtual void slot_03c();
+    virtual void slot_040();
+    virtual void slot_044();
+    virtual void slot_048();
+    virtual void slot_04c();
+    virtual void slot_050();
+    virtual void slot_054();
+    virtual void slot_058();
+    virtual void slot_05c();
+    virtual void slot_060();
+    virtual void slot_064();
+    virtual void slot_068();
+    virtual void slot_06c();
+    virtual void slot_070();
+    virtual void slot_074();
+    virtual void slot_078();
+    virtual void slot_07c();
+    virtual void slot_080();
+    virtual void slot_084();
+    virtual void slot_088();
+    virtual void slot_08c();
+    virtual void slot_090();
+    virtual void slot_094();
+    virtual void slot_098();
+    virtual void slot_09c();
+    virtual void slot_0a0();
+    virtual vector3d<float> getLinearVelocity() const;
+    virtual void slot_0a8();
+    virtual void slot_0ac();
+    virtual void slot_0b0();
+    virtual void slot_0b4();
+    virtual void slot_0b8();
+    virtual void slot_0bc();
+    virtual void slot_0c0();
+    virtual void slot_0c4();
+    virtual void slot_0c8();
+    virtual void slot_0cc();
+    virtual void slot_0d0();
+    virtual void slot_0d4();
+    virtual void slot_0d8();
+    virtual void slot_0dc();
+    virtual void slot_0e0();
+    virtual void slot_0e4();
+    virtual void slot_0e8();
+    virtual void slot_0ec();
+    virtual void slot_0f0();
+    virtual void slot_0f4();
+    virtual void slot_0f8();
+    virtual void slot_0fc();
+    virtual void slot_100();
+    virtual void slot_104();
+    virtual void slot_108();
+    virtual void slot_10c();
+    virtual void slot_110();
+    virtual void slot_114();
+    virtual void slot_118();
+    virtual void slot_11c();
+    virtual void slot_120();
+    virtual void slot_124();
+    virtual void slot_128();
+    virtual void slot_12c();
+    virtual void slot_130();
+    virtual void slot_134();
+    virtual void slot_138();
+    virtual void slot_13c();
+    virtual void slot_140();
+    virtual void slot_144();
+    virtual void slot_148();
+    virtual void slot_14c();
+    virtual void slot_150();
+    virtual void slot_154();
+    virtual void slot_158();
+    virtual void slot_15c();
+    virtual void slot_160();
+    virtual void slot_164();
+    virtual void slot_168();
+    virtual void slot_16c();
+    virtual void slot_170();
+    virtual void slot_174();
+    virtual void slot_178();
+    virtual void slot_17c();
+    virtual void slot_180();
+    virtual bool slot_184() const;
+
+    static const unsigned long long STATE_IN_VEHICLE = 0x100ULL;
+
+    bool hasState(unsigned long long bits) const { return (state & bits) == bits; }
+    bool isInVehicle() const { return vehicle && hasState(STATE_IN_VEHICLE); }
+
+    static Player *s_player;
+
+    unsigned char unknown_004[2176];
+    void *vehicle;
+    unsigned char unknown_888[48];
+    unsigned long long state;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager *getInstance();
+    void WaitForStreaming(bool wait);
+};
+
+class CStreamTextureManager {
+public:
+    static CStreamTextureManager *Get();
+    void Update();
+};
+
+// Other functions of the original file use these as well.
+template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
+template class std::deque<void *, GameAllocator<void *> >;
+template class boost::intrusive_ptr<glitch::video::IBuffer>;
+template class boost::intrusive_ptr<glitch::scene::ISceneNode>;
+template vector3d<float> vector3d<float>::operator-(const vector3d<float> &) const;
+
+extern PhonePerf *gPhonePerf;
+extern boost::intrusive_ptr<glitch::video::IBuffer> gVertexBuffer;
+extern bool gReprocess;
+extern float gLowestLODRangeFactor;
+
+Device *GetDevice();
+
+class World {
+public:
+    virtual ~World();
+    void UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe);
+
+private:
+    unsigned char unknown_04[20];
+    unsigned int partCount;
+    WorldPart *parts;
+    WorldPart *currentPart;
+    unsigned char unknown_24[12];
+    glf::Mutex mutex;
+    std::deque<SSegmentExt *, GameAllocator<SSegmentExt *> > pending;
+    std::deque<SSegmentExt *, GameAllocator<SSegmentExt *> > processing;
+    void *unknown_b0[3];
+    void *objectRoot;
+    bool inFirstPart;
+    bool vertexBufferLost;
+};
+
+inline bool isInFirstPart(const vector3d<float> &position) // name inferred
+{
+    return position.X >= -100206.078125f && position.X <= 100206.078125f && position.Y >= -106975.71875f
+        && position.Y <= 100963.078125f && position.Z >= -100000.0f && position.Z <= 100000.0f;
+}
+
+inline bool isOutside(const vector3d<float> &position) // name inferred
+{
+    return !(position.X >= -100206.078125f) || !(position.X <= 100206.078125f) || !(position.Y >= -106975.71875f)
+        || !(position.Y <= 100963.078125f) || !(position.Z >= -100000.0f) || !(position.Z <= 100000.0f);
+}
+
+// Not matching: 2,720 bytes instead of 2,756. The calls and their order agree except that retail calls
+// std::__deque_buf_size(4) in the second pop_front(). Other differences: retail keeps radiusAdd on the stack where
+// the compiler uses s19; retail stores the result of the position test in a register and tests it again, where the
+// compiler threads the jumps; retail keeps the two stores to the local array of parts.
+// Tried: six forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
+// explicit instantiations, four forms of the queue loops.
+void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe)
+{
+    if (vertexBufferLost) {
+        ScriptManager::getInstance()->WaitForStreaming(true);
+        if (gVertexBuffer->size == 0) {
+            const unsigned int size = gPhonePerf->vertexBufferKilobytes * 1024;
+            void *data = GlitchAlloc(size, glitch::memory::EMH_DEFAULT);
+            gVertexBuffer->reset(size, data, true);
+            gVertexBuffer->bind();
+        }
+        WorldPart *both[2] = { &parts[0], &parts[1] };
+        for (WorldPart **part = both; part != both + 2; ++part)
+            (*part)->mesh->reinitVertexBuffer(gVertexBuffer);
+        vertexBufferLost = false;
+        gReprocess = true;
+    }
+
+    vector3d<float> center = position;
+    if (Player::s_player->slot_184()) {
+        const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> camera =
+            Application::s_application->device->sceneManager->getActiveCamera();
+        vector3d<float> direction = camera->getTarget() - position;
+        direction.normalize();
+        const float lead = gPhonePerf->cameraLead;
+        center.X += lead * direction.X;
+        center.Y += lead * direction.Y;
+        center.Z += lead * direction.Z;
+    }
+
+    mutex.Lock();
+    while (!pending.empty()) {
+        SSegmentExt *segment = pending.front();
+        pending.pop_front();
+        segment->batch->part->add(segment);
+    }
+    while (!processing.empty()) {
+        SSegmentExt *segment = processing.front();
+        processing.pop_front();
+        segment->batch->part->remove(segment);
+    }
+    mutex.Unlock();
+
+    WorldPart *first = &parts[0];
+    WorldPart *second = &parts[1];
+    WorldPart *active;
+    WorldPart *inactive;
+    const bool outside = isOutside(center);
+    WorldPart *const previous = currentPart;
+    if (outside) {
+        active = second;
+        inactive = first;
+        currentPart = active;
+        inFirstPart = false;
+    } else {
+        active = first;
+        inactive = second;
+        currentPart = active;
+        inFirstPart = true;
+    }
+    const bool changed = active != previous;
+    inactive->Remove();
+    if (inactive->node && changed) {
+        while (!inactive->isLoaded()) {
+            Application::s_application->device->getTimer()->update(false);
+            glf::Thread::Sleep(0);
+        }
+        inactive->node->remove();
+        inactive->mesh->clear(false);
+    }
+
+    if (active->node) {
+        const vector3d<float> velocity = Player::s_player->getLinearVelocity();
+        vector3d<float> direction(velocity);
+        direction.normalize();
+        vector3d<float> streamed(center);
+        float radius = radiusAdd;
+        if (Player::s_player->isInVehicle()) {
+            if (gPhonePerf->velocityLead > 0.0f)
+                streamed += velocity * gPhonePerf->velocityLead;
+            const int minimumSpeed = gPhonePerf->minimumSpeed;
+            const float minimumScale = gPhonePerf->minimumRadiusScale;
+            const int maximumSpeed = gPhonePerf->maximumSpeed;
+            const float speed = velocity.getLength();
+            float scale = 1.0f;
+            if (minimumSpeed < speed) {
+                glitch::scene::CSceneManager *sceneManager = Application::s_application->device->sceneManager;
+                if (sceneManager->activeCamera) {
+                    const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
+                    const vector3d<float> target = sceneManager->activeCamera->getTarget();
+                    vector3d<float> view = target - eye;
+                    view.normalize();
+                    if (direction.dotProduct(view) > -0.75f) {
+                        if (maximumSpeed < speed)
+                            scale = minimumScale;
+                        else
+                            scale = 1.0f
+                                - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
+                    }
+                }
+            }
+            radius = scale * radiusAdd;
+            streamed += direction * (1.0f - scale) * radiusAdd;
+        }
+        if (!active->node->parent)
+            GetDevice()->sceneManager->root->addChild(active->node);
+        if (changed) {
+            active->unknown_138 = true;
+            active->mesh->reinitVertexBuffer();
+        }
+        active->UpdateStreaming(streamed, radius, radiusSafe,
+                                (gLowestLODRangeFactor < 1.0f ? gLowestLODRangeFactor : 1.0f) * radius);
+    }
+    gReprocess = false;
+    CStreamTextureManager::Get()->Update();
+}

@@ -1,0 +1,1070 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
+// Rio adds the encoded completion counters, the streaming wait before the final save,
+// the extra missions and the tracking events. Types are partial views of this unit's use;
+// names without a retail symbol are inferred, and unknown_NN members are named by offset.
+
+#define MISSION_SOURCE "../../project_vs2008/../sources_spec/Game/Scripts/Mission.cpp"
+
+extern "C" void *memset(void *destination, int value, __SIZE_TYPE__ size);
+extern "C" long lrand48();
+
+void *CustomAlloc(unsigned int size, const char *file, int line, int hint);
+void CustomFree(void *memory, int hint);
+
+inline void *operator new(__SIZE_TYPE__ size, const char *file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
+
+inline void *operator new[](__SIZE_TYPE__ size, const char *file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
+
+namespace __gnu_cxx {
+int __exchange_and_add(volatile int *value, int amount);
+}
+
+template <class T> class GameAllocator {};
+
+namespace std {
+template <class T> struct char_traits;
+template <class T, class Traits, class Allocator> class basic_string {
+public:
+    basic_string() : data(_Rep::_S_empty_rep()._M_refdata()) {}
+    ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(); }
+
+private:
+    struct _Rep {
+        static unsigned int _S_empty_rep_storage[];
+        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(_S_empty_rep_storage); }
+
+        T *_M_refdata() { return reinterpret_cast<T *>(this + 1); }
+        void _M_dispose()
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false)) {
+                if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
+                    CustomFree(this, 0);
+            }
+        }
+
+        unsigned int length;
+        unsigned int capacity;
+        int references;
+    };
+
+    T *data;
+};
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+
+namespace glitch {
+namespace core {
+template <typename T> class vector3d;
+
+template <typename T> class rect {
+public:
+    rect(T x, T y, T x2, T y2) : left(x), top(y), right(x2), bottom(y2) {}
+
+    T left;
+    T top;
+    T right;
+    T bottom;
+};
+}
+
+namespace video {
+class SColor {
+public:
+    SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+        : R(r), G(g), B(b), A(a)
+    {
+    }
+
+    unsigned char R, G, B, A;
+} __attribute__((aligned(4)));
+
+class C2DDriver {
+public:
+    void draw2DRectangle(SColor color, const core::rect<int> &position, const core::rect<int> *clip);
+};
+}
+}
+
+namespace vox {
+enum EmitterExternState {};
+
+class VoxEngine {
+public:
+    static VoxEngine &GetVoxEngine();
+};
+
+// Name inferred; retail's code for an empty EmitterHandle requires a polymorphic base.
+class HandleBase {
+public:
+    HandleBase() : unknown_08(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
+    virtual ~HandleBase() {}
+
+private:
+    long long unknown_08;
+    int unknown_10;
+    int unknown_14;
+    int unknown_18;
+    int unknown_1c;
+    int unknown_20;
+};
+
+class EmitterHandle : public HandleBase {
+public:
+    EmitterHandle() {}
+    virtual ~EmitterHandle();
+};
+}
+
+class ITimer {
+public:
+    virtual ~ITimer();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual unsigned int getTime() const;
+};
+
+struct Device {
+    unsigned char unknown_00[12];
+    glitch::video::C2DDriver *driver;
+    unsigned char unknown_10[12];
+    ITimer *timer;
+};
+
+class Application {
+public:
+    static Application *GetInstance() { return s_application; }
+    void GetScreenDimensions(int &width, int &height) const;
+    unsigned int getTime() const { return device->timer->getTime(); }
+
+    static Application *s_application;
+
+    unsigned char unknown_00000[0x17abc];
+    Device *device;
+};
+
+class SoundManager {
+public:
+    SoundManager(vox::VoxEngine &engine);
+    static SoundManager *getInstance();
+    // Body of getInstance, which the retail build expanded in some callers only.
+    static SoundManager *expandedInstance()
+    {
+        if (!s_soundManager) {
+            vox::VoxEngine &engine = vox::VoxEngine::GetVoxEngine();
+            s_soundManager = new ("../../sources_spec/IO/Audio/SoundManager.h", 479, 1) SoundManager(engine);
+        }
+        return s_soundManager;
+    }
+    static bool isSuspended();
+    vox::EmitterHandle playEx(const char *name, const glitch::core::vector3d<float> *position, bool unknown1,
+                              float unknown2, float unknown3, bool unknown4, float unknown5,
+                              void (*callback)(vox::EmitterHandle &, void *, vox::EmitterExternState));
+    void stop(const char *name, float fade);
+    void playPriorityAudio(const char *name, bool loop);
+    void setSfxVolume(float volume);
+    void resetVolumeSlidersToOptionDefault();
+
+    static SoundManager *s_soundManager;
+
+    unsigned char unknown_000[316];
+    bool unknown_13c;
+    unsigned char unknown_13d[27];
+};
+
+class CHudManager {
+public:
+    CHudManager();
+    ~CHudManager();
+    static CHudManager *getInstance()
+    {
+        static CHudManager s_hudManager;
+        return &s_hudManager;
+    }
+
+    void hideMinisave();
+    void activateScreen();
+    void deactivateScreen();
+    void lock();
+    void unlock();
+    void show();
+    void hide();
+    bool isVisible() const;
+    void setMissionObjective(int text, int duration);
+    void setMessage(int text, int duration);
+};
+
+namespace Structs {
+struct Mission;
+}
+
+class InGameTextLayout {
+public:
+    void setMissionComplete(int text, int duration);
+    void setXtraMissionComplete(int title, int text, int duration);
+    void showXtraMissionComplete(bool succeeded, const Structs::Mission *mission);
+};
+
+class MenuMgr {
+public:
+    MenuMgr();
+    ~MenuMgr();
+    // Mission::update, still unmatched, also calls this; a single caller would change the inlining in end.
+    static __attribute__((used)) MenuMgr *getInstance()
+    {
+        static MenuMgr mgr;
+        return &mgr;
+    }
+
+    int unknown_00;
+    InGameTextLayout *textLayout;
+    unsigned char unknown_08[104];
+    bool unknown_70;
+    unsigned char unknown_71[109];
+    bool showReviewPopup; // name inferred
+};
+
+class ResStream;
+
+class Stream {
+public:
+    virtual void unknown_00();
+    virtual ~Stream() {}
+};
+
+class ResStream : public Stream {
+public:
+    ResStream(const char *file, int mode);
+    virtual ~ResStream();
+
+private:
+    unsigned char unknown_04[1052];
+};
+
+class DataStream : public Stream {
+public:
+    enum endian {
+        ENDIAN_0
+    };
+
+    DataStream(Stream &stream, endian order);
+    virtual ~DataStream() {}
+    int ReadInt();
+    void ReadString(GameString &text);
+
+private:
+    Stream *stream;
+    int unknown_08;
+    int unknown_0c;
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+    static const char *GetDefaultFilename();
+    static const char *GetDefaultScriptsFilename();
+    void SampleAndSave(const char *filename);
+    void SampleAndSaveScripts(const char *filename);
+
+private:
+    int unknown_00;
+    int unknown_04;
+};
+
+class Player {
+public:
+    void addCash(int amount, int duration);
+    int getCash();
+    int getReputation();
+    void setReputation(int reputation);
+    void clearPhotoTargets();
+
+    static Player *s_player;
+
+    unsigned char unknown_000[1660];
+    int level; // name inferred
+};
+
+class AchievementManager {
+public:
+    static AchievementManager *getInstance()
+    {
+        static AchievementManager s_achievementManager;
+        return &s_achievementManager;
+    }
+    void recordMissionCash(int cash);
+    void recordMissionEnded();
+
+private:
+    int unknown_00;
+};
+
+class WantedLevelManager {
+public:
+    WantedLevelManager();
+    static WantedLevelManager *getInstance()
+    {
+        if (!sWlm)
+            sWlm = new ("../../sources/Game/AI/WantedLevelManager.h", 133, 1) WantedLevelManager();
+        return sWlm;
+    }
+    void resetWantedLevel();
+
+    static WantedLevelManager *sWlm;
+
+private:
+    unsigned char unknown_00[128];
+};
+
+class Script;
+
+class ScriptManager {
+public:
+    ScriptManager();
+    ~ScriptManager();
+    static ScriptManager *getInstance()
+    {
+        static ScriptManager s_scriptManager;
+        return &s_scriptManager;
+    }
+    bool isChapterStartup(const Script *script) const;
+    bool areBlockingCommandsSkipped() const;
+    bool isInCinematic() const;
+    bool checkScreenPress();
+
+    unsigned char unknown_00[20];
+    Script *currentScript;
+    unsigned char unknown_18[1776];
+    int wave; // name inferred
+};
+
+class SideMissionManager {
+public:
+    static void stop(bool success);
+};
+
+class GSFailSkipMenu {
+public:
+    static void resetMissionFailedCount(bool unknown);
+    static void addMissionFailedCount();
+    static void update();
+};
+
+class GS3DStuff {
+public:
+    static bool IsAllStreamingDone();
+};
+
+class StateBase {
+public:
+    virtual ~StateBase();
+};
+
+class GSMissionIntro : public StateBase {
+public:
+    GSMissionIntro();
+    void setTitle(int title);
+
+private:
+    int unknown_04;
+    int unknown_08;
+};
+
+class StateMachine {
+public:
+    static StateMachine *getInstance();
+    template <class State> State *pushState()
+    {
+        State *state = new ("../../sources_spec/StateMachine/StateMachine.h", 95, 1) State();
+        _pushState(state);
+        return state;
+    }
+    void _pushState(StateBase *state);
+    void popState();
+
+    static bool s_isInInGameMenu;
+    static bool s_isMissionIntro;
+};
+
+namespace glot {
+class TrackingManager {
+public:
+    static TrackingManager *GetInstance();
+    // Both functions are unnamed in retail; the names are inferred.
+    void trackMission(int type, int mission, int event, unsigned int seconds, int level, int cash, int reputation,
+                      int totalCash);
+    void trackMissionDriving(int type, int mission, int event, unsigned int seconds, int level, float unknown6,
+                             float unknown7, int totalCash);
+};
+}
+
+class IMissionCondition {
+public:
+    virtual ~IMissionCondition();
+    virtual bool evaluate(int elapsed) = 0;
+    virtual void draw() = 0;
+    virtual int failureCause() = 0;
+};
+
+class AnimObject {
+public:
+    AnimObject();
+    ~AnimObject();
+
+private:
+    int unknown_00[11];
+};
+
+namespace Structs {
+struct Mission {
+    void Read(DataStream &stream)
+    {
+        cash = stream.ReadInt();
+        chapter = stream.ReadInt();
+        text = stream.ReadInt();
+        stream.ReadString(unknown_0c);
+        unknown_10 = stream.ReadInt();
+        unknown_14 = stream.ReadInt();
+        step = stream.ReadInt();
+        type = stream.ReadInt();
+        stream.ReadString(unknown_20);
+        number = stream.ReadInt();
+        unknown_28 = stream.ReadInt();
+        reputation = stream.ReadInt();
+        title = stream.ReadInt();
+        trackingId = stream.ReadInt();
+        unknown_38 = stream.ReadInt();
+    }
+
+    int cash;
+    int chapter;
+    int text;
+    GameString unknown_0c;
+    int unknown_10;
+    int unknown_14;
+    int step;
+    int type;
+    GameString unknown_20;
+    int number;
+    int unknown_28;
+    int reputation;
+    int title;
+    int trackingId;
+    int unknown_38;
+};
+}
+
+extern bool race_isInRaceMission;
+extern unsigned int g_mission_start_time;
+
+class Race {
+public:
+    void decode()
+    {
+        int value = encodedCompleted / key;
+        if (completed != value)
+            completed = value;
+    }
+    void encode()
+    {
+        int keys[] = {13, 17, 19, 29, 31, 57, 97};
+        key = keys[lrand48() % 7];
+        encodedCompleted = completed * key;
+    }
+    void addCompleted()
+    {
+        decode();
+        ++completed;
+        encode();
+    }
+
+    unsigned char unknown_00[36];
+    int total;
+
+private:
+    int completed;
+    int key;
+    int encodedCompleted;
+};
+
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+    void setFailurable(bool failurable);
+    void setFailureStringID(int text);
+    void setMaxWavesSucceeded(int waves);
+    int getBestWavesSurvived() const;
+    void setBestWavesSurvived(int waves);
+
+    static bool s_reviewPopup;
+
+    int unknown_00;
+    class Mission *mission;
+    Race *race;
+};
+
+class Mission {
+public:
+    enum eState {
+        STATE_IDLE = 0,
+        STATE_FADE = 1,
+        STATE_INTRO = 2,
+        STATE_FADE_IN = 3,
+        STATE_START = 4,
+        STATE_RUNNING = 5,
+        STATE_ENDED = 6,
+        STATE_FAILED = 7
+    };
+
+    Mission();
+    virtual ~Mission();
+    int setTextToPrint(int text);
+    void load(const char *file);
+    Structs::Mission *mission(int index) const;
+    bool start(int index, int duration, bool resume);
+    void restartLastFailedMission();
+    int getMissionMask(int chapter, int mission) const;
+    void setMissionInMissionMask(int chapter, int mission, int step);
+    bool startSilent(int index);
+    int getLastObjectiveText() const;
+    int getCurrentMessage() const;
+    bool objective(int text, bool silent);
+    void message(int text);
+    bool end(bool save);
+    void fail();
+    void idle();
+    void resume(int index);
+    void registerCondition(IMissionCondition *condition);
+    void removeCondition(IMissionCondition *condition);
+    void clearConditions();
+    void update(int elapsed);
+    void draw();
+    void setState(eState newState);
+    void setFailureCause(int newCause);
+    int getState() const;
+    int failureCause() const;
+    int failureCount() const;
+    void skipFadeOut();
+    void resumeFadeOut();
+    void setFailureCount(int count);
+    int *getMissionMasks();
+    void SendTrackingInfoOfSkippedMission();
+    int getCurrentTrackMissionType() const;
+    bool isCurrentExtraMission() const;
+    int getMissionChapter(int index) const;
+
+    void decode()
+    {
+        int story = encodedStoryCompleted / key;
+        int side = encodedSideCompleted / key;
+        int other = encodedOtherCompleted / key;
+        if (storyCompleted != story)
+            storyCompleted = story;
+        if (sideCompleted != side)
+            sideCompleted = side;
+        if (otherCompleted != other)
+            otherCompleted = other;
+    }
+    void encode()
+    {
+        int keys[] = {13, 17, 19, 29, 31, 57, 97};
+        key = keys[lrand48() % 7];
+        encodedStoryCompleted = storyCompleted * key;
+        encodedSideCompleted = sideCompleted * key;
+        encodedOtherCompleted = otherCompleted * key;
+    }
+
+private:
+    static int s_lastFailedMissionIndex;
+    static Script *s_lastFailedMissionScript;
+    static int s_lastSkippedMission;
+
+    int key;
+    int encodedStoryCompleted;
+    int encodedSideCompleted;
+    int encodedOtherCompleted;
+    int currentMissionId;
+    int textTimer;
+    int textDuration;
+    int unknown_20;
+    int currentMessage;
+    int lastObjectiveText;
+    int storyCompleted;
+    int unknown_30;
+    int sideCompleted;
+    int otherCompleted;
+    int state;
+    bool chapterStartup;
+    AnimObject intro;
+    Structs::Mission **missions;
+    int chapterCount;
+    int missionCount;
+    int storyCount;
+    int sideCount;
+    IMissionCondition *conditions[8];
+    int conditionCount;
+    int cause;
+    int failures;
+    bool hudWasVisible;
+    bool fadeOutSkipped;
+    float savedSfxVolume;
+    int unknown_b8;
+    float unknown_bc;
+    float unknown_c0;
+    bool unknown_c4;
+    bool savePending;
+    bool streamingRequested;
+    int missionMask[8];
+};
+
+Mission::Mission()
+    : currentMissionId(-1), textTimer(-1), textDuration(0), unknown_20(1), currentMessage(-1), lastObjectiveText(-1),
+      storyCompleted(0), unknown_30(0), sideCompleted(0), otherCompleted(0), state(0), chapterStartup(false),
+      missions(0), chapterCount(0), missionCount(0), storyCount(0), sideCount(0), conditionCount(0), cause(-1),
+      failures(0), hudWasVisible(false), fadeOutSkipped(false), unknown_b8(0), unknown_bc(0.0f), unknown_c0(0.0f),
+      savePending(false), streamingRequested(false)
+{
+    encode();
+    memset(conditions, 0, sizeof(conditions));
+    memset(missionMask, 0, sizeof(missionMask));
+}
+
+Mission::~Mission()
+{
+    clearConditions();
+    if (missions) {
+        for (int i = 0; i < missionCount; ++i)
+            delete missions[i];
+        delete[] missions;
+        missions = 0;
+    }
+}
+
+int Mission::setTextToPrint(int text)
+{
+    return currentMessage = text;
+}
+
+void Mission::load(const char *file)
+{
+    ResStream stream(file, 1);
+    DataStream data(stream, DataStream::ENDIAN_0);
+    missionCount = data.ReadInt();
+    if (missionCount > 0) {
+        missions = new (MISSION_SOURCE, 151, 2) Structs::Mission *[missionCount];
+        memset(missions, 0, missionCount * sizeof(Structs::Mission *));
+        for (int i = 0; i < missionCount; ++i) {
+            Structs::Mission *mission = new (MISSION_SOURCE, 155, 1) Structs::Mission();
+            mission->Read(data);
+            missions[i] = mission;
+            if (mission->type == 0) {
+                ++storyCount;
+                if (mission->chapter > chapterCount)
+                    ++chapterCount;
+            }
+            if (mission->type == 1) {
+                ++sideCount;
+                if (mission->chapter > chapterCount)
+                    ++chapterCount;
+            }
+            if (mission->type == 2) {
+                ++StoryManager::getInstance()->race->total;
+                if (mission->chapter > chapterCount)
+                    ++chapterCount;
+            }
+            if (mission->type == 4) {
+                if (mission->chapter > chapterCount)
+                    ++chapterCount;
+            }
+        }
+    }
+}
+
+Structs::Mission *Mission::mission(int index) const
+{
+    if (index < 0 || index >= missionCount)
+        return 0;
+    return missions[index];
+}
+
+bool Mission::start(int index, int duration, bool resume)
+{
+    unknown_bc = 0.0f;
+    unknown_c0 = 0.0f;
+    unknown_b8 = 0;
+    if (index < 0 || index >= missionCount)
+        return false;
+    SaveGame save;
+    save.SampleAndSave(SaveGame::GetDefaultFilename());
+    save.SampleAndSaveScripts(SaveGame::GetDefaultScriptsFilename());
+    currentMissionId = index;
+    cause = -1;
+    lastObjectiveText = -1;
+    CHudManager::getInstance()->hideMinisave();
+    if (!resume) {
+        state = STATE_FADE;
+        CHudManager::getInstance()->deactivateScreen();
+        textTimer = duration;
+        textDuration = duration;
+        if (duration == -1) {
+            if (!fadeOutSkipped) {
+                textTimer = 100;
+                textDuration = 100;
+                unknown_20 = 1;
+            } else {
+                fadeOutSkipped = false;
+                textTimer = 100;
+                textDuration = 100;
+                state = STATE_INTRO;
+            }
+        }
+        Structs::Mission *data = missions[currentMissionId];
+        getMissionMask(data->chapter, data->number);
+        StateMachine::getInstance()->pushState<GSMissionIntro>()->setTitle(data->title);
+        CHudManager::getInstance()->lock();
+        hudWasVisible = CHudManager::getInstance()->isVisible();
+        if (hudWasVisible)
+            CHudManager::getInstance()->hide();
+        if (data->type == 2)
+            race_isInRaceMission = true;
+    } else {
+        textTimer = 100;
+        textDuration = 100;
+        fadeOutSkipped = false;
+        state = STATE_INTRO;
+    }
+    SideMissionManager::stop(false);
+    WantedLevelManager::getInstance()->resetWantedLevel();
+    int type = getCurrentTrackMissionType();
+    if (type != 0) {
+        g_mission_start_time = Application::GetInstance()->getTime();
+        glot::TrackingManager::GetInstance()->trackMission(type, missions[currentMissionId]->trackingId, 9005, 0,
+                                                           Player::s_player->level + 1, 0, 0,
+                                                           Player::s_player->getCash());
+    }
+    return true;
+}
+
+void Mission::restartLastFailedMission()
+{
+    currentMissionId = s_lastFailedMissionIndex;
+    fadeOutSkipped = false;
+    textTimer = 100;
+    textDuration = 100;
+    state = STATE_INTRO;
+}
+
+int Mission::getMissionMask(int chapter, int mission) const
+{
+    return (missionMask[chapter - 1] >> ((mission - 1) * 5)) & 31;
+}
+
+void Mission::setMissionInMissionMask(int chapter, int mission, int step)
+{
+    missionMask[chapter - 1] |= 1 << ((mission - 1) * 5 + (step - 1));
+}
+
+bool Mission::startSilent(int index)
+{
+    if (index < 0 || index >= missionCount)
+        return false;
+    state = STATE_START;
+    chapterStartup = ScriptManager::getInstance()->isChapterStartup(ScriptManager::getInstance()->currentScript);
+    CHudManager::getInstance()->hideMinisave();
+    return true;
+}
+
+int Mission::getLastObjectiveText() const
+{
+    if (state == STATE_RUNNING)
+        return lastObjectiveText;
+    return -1;
+}
+
+int Mission::getCurrentMessage() const
+{
+    return currentMessage;
+}
+
+bool Mission::objective(int text, bool silent)
+{
+    lastObjectiveText = text;
+    if (!silent)
+        message(text);
+    return true;
+}
+
+// Marks the listener object while its sound starts. Name and purpose inferred.
+class SoundScope {
+public:
+    explicit SoundScope(SoundManager *manager) : manager(manager) { manager->unknown_13c = true; }
+    ~SoundScope() { manager->unknown_13c = false; }
+
+private:
+    SoundManager *manager;
+};
+
+static inline vox::EmitterHandle playInterfaceSound(SoundManager *manager, const char *name)
+{
+    if (SoundManager::isSuspended())
+        return vox::EmitterHandle();
+    SoundScope scope(manager);
+    return manager->playEx(name, 0, false, 1.0f, 0.0f, true, 1.0f, 0);
+}
+
+void Mission::message(int text)
+{
+    if (currentMessage != text) {
+        setTextToPrint(text);
+        if (text != -1)
+            playInterfaceSound(SoundManager::expandedInstance(), "mission_task_appear");
+    }
+    int duration = text != -1 ? 4000 : 0;
+    textTimer = duration;
+    textDuration = duration;
+    CHudManager::getInstance()->setMissionObjective(currentMessage, textDuration);
+}
+
+bool Mission::end(bool save)
+{
+    if (currentMissionId < 0)
+        return false;
+    GSFailSkipMenu::resetMissionFailedCount(true);
+    clearConditions();
+    textTimer = 3000;
+    textDuration = 3000;
+    if (save)
+        savePending = true;
+    Player::s_player->addCash(missions[currentMissionId]->cash, textDuration);
+    AchievementManager::getInstance()->recordMissionCash(missions[currentMissionId]->cash);
+    Player *player = Player::s_player;
+    player->setReputation(player->getReputation() + missions[currentMissionId]->reputation);
+    Player::s_player->clearPhotoTargets();
+    state = STATE_ENDED;
+    chapterStartup = false;
+    if (missions[currentMissionId]->type == 0) {
+        decode();
+        ++storyCompleted;
+        encode();
+    }
+    if (missions[currentMissionId]->type == 1) {
+        decode();
+        ++sideCompleted;
+        encode();
+    }
+    if (missions[currentMissionId]->type == 2)
+        StoryManager::getInstance()->race->addCompleted();
+    if (s_lastSkippedMission != currentMissionId)
+        ++unknown_30;
+    bool review = unknown_30 > 0 && unknown_30 % 7 == 0 && !StoryManager::s_reviewPopup;
+    MenuMgr::getInstance()->showReviewPopup = review;
+    AchievementManager::getInstance()->recordMissionEnded();
+    WantedLevelManager::getInstance()->resetWantedLevel();
+    failures = 0;
+    Structs::Mission *data = missions[currentMissionId];
+    setMissionInMissionMask(data->chapter, data->number, data->step);
+    int type = getCurrentTrackMissionType();
+    if (type != 0) {
+        unsigned int seconds = (Application::GetInstance()->getTime() - g_mission_start_time) / 1000;
+        glot::TrackingManager::GetInstance()->trackMission(
+            type, missions[currentMissionId]->trackingId, 9007, seconds, Player::s_player->level + 1,
+            missions[currentMissionId]->cash, missions[currentMissionId]->reputation, Player::s_player->getCash());
+        glot::TrackingManager::GetInstance()->trackMissionDriving(
+            type, missions[currentMissionId]->trackingId, 9007, seconds, Player::s_player->level + 1, unknown_bc,
+            unknown_c0, Player::s_player->getCash());
+    }
+    return true;
+}
+
+void Mission::fail()
+{
+    if (currentMissionId >= 0 && state == STATE_RUNNING) {
+        if (missions[currentMissionId]->type != 4)
+            GSFailSkipMenu::addMissionFailedCount();
+        s_lastFailedMissionIndex = currentMissionId;
+        s_lastFailedMissionScript = ScriptManager::getInstance()->currentScript;
+        ++failures;
+        state = STATE_FAILED;
+        textTimer = 0;
+        textDuration = 0;
+        setTextToPrint(-1);
+        clearConditions();
+        Player::s_player->clearPhotoTargets();
+    }
+}
+
+void Mission::idle()
+{
+    currentMissionId = -1;
+    textTimer = 0;
+    textDuration = 0;
+    setTextToPrint(-1);
+    clearConditions();
+    CHudManager::getInstance();
+    CHudManager::getInstance();
+    state = STATE_IDLE;
+}
+
+void Mission::resume(int index)
+{
+    if (state == STATE_IDLE)
+        currentMissionId = index;
+}
+
+void Mission::registerCondition(IMissionCondition *condition)
+{
+    if (conditionCount < 8)
+        conditions[conditionCount++] = condition;
+}
+
+void Mission::removeCondition(IMissionCondition *condition)
+{
+    if (conditionCount <= 0)
+        return;
+
+    bool found = false;
+    for (int i = 0; i < conditionCount; ++i) {
+        if (conditions[i] == condition) {
+            delete condition;
+            conditions[i] = 0;
+            found = true;
+        } else if (found) {
+            conditions[i - 1] = conditions[i];
+        }
+    }
+    conditions[--conditionCount] = 0;
+}
+
+void Mission::clearConditions()
+{
+    for (int i = 0; i < conditionCount; ++i) {
+        delete conditions[i];
+        conditions[i] = 0;
+    }
+    conditionCount = 0;
+}
+
+void Mission::draw()
+{
+    Application *application = Application::GetInstance();
+    int width, height;
+    application->GetScreenDimensions(width, height);
+    glitch::video::C2DDriver *driver = application->device->driver;
+
+    switch (state) {
+    case STATE_FADE: {
+        int alpha = textDuration > 0 ? textTimer * 255 / textDuration : 255;
+        if (unknown_20 == 1)
+            alpha = 255 - alpha;
+        driver->draw2DRectangle(glitch::video::SColor(alpha, 0, 0, 0), glitch::core::rect<int>(0, 0, width, height), 0);
+        break;
+    }
+    case STATE_FADE_IN: {
+        int alpha = textDuration > 0 ? textTimer * 255 / textDuration : 0;
+        if (unknown_20 == 1)
+            alpha = 255 - alpha;
+        driver->draw2DRectangle(glitch::video::SColor(alpha, 0, 0, 0), glitch::core::rect<int>(0, 0, width, height), 0);
+        break;
+    }
+    case STATE_INTRO:
+    case STATE_ENDED:
+        break;
+    default:
+        for (int i = 0; i < conditionCount; ++i)
+            conditions[i]->draw();
+        break;
+    }
+}
+
+void Mission::setState(eState newState)
+{
+    state = newState;
+}
+
+void Mission::setFailureCause(int newCause)
+{
+    cause = newCause;
+}
+
+int Mission::getState() const
+{
+    return state;
+}
+
+int Mission::failureCause() const
+{
+    return cause;
+}
+
+int Mission::failureCount() const
+{
+    return failures;
+}
+
+void Mission::skipFadeOut()
+{
+    fadeOutSkipped = true;
+}
+
+void Mission::resumeFadeOut()
+{
+    fadeOutSkipped = false;
+}
+
+void Mission::setFailureCount(int count)
+{
+    failures = count;
+}
+
+int *Mission::getMissionMasks()
+{
+    return missionMask;
+}
+
+void Mission::SendTrackingInfoOfSkippedMission()
+{
+    int type = getCurrentTrackMissionType();
+    if (type != 0) {
+        unsigned int seconds = (Application::GetInstance()->getTime() - g_mission_start_time) / 1000;
+        glot::TrackingManager::GetInstance()->trackMissionDriving(
+            type, missions[currentMissionId]->trackingId, 9006, seconds, Player::s_player->level + 1, unknown_bc,
+            unknown_c0, Player::s_player->getCash());
+    }
+}
+
+int Mission::getCurrentTrackMissionType() const
+{
+    switch (missions[currentMissionId]->type) {
+    case 0:
+        return 8941;
+    case 1:
+        return 8942;
+    case 2:
+        return 8943;
+    case 4:
+        return 20847;
+    }
+    return 0;
+}
+
+bool Mission::isCurrentExtraMission() const
+{
+    if (currentMissionId < 0)
+        return false;
+    return missions[currentMissionId]->type == 4;
+}
+
+int Mission::getMissionChapter(int index) const
+{
+    if (index < 0 || index >= missionCount)
+        return -1;
+    return missions[index]->chapter;
+}

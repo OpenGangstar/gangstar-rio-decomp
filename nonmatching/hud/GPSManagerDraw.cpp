@@ -1,0 +1,457 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// GPSManager::drawGPS alone, because its material views differ from those of GPSManager.cpp.
+extern "C" float cosf(float x);
+extern "C" float sinf(float x);
+extern "C" void __assert2(const char *file, int line, const char *function, const char *condition);
+
+
+namespace glitch {
+
+namespace core {
+
+template<class T> class vector2d {
+public:
+    vector2d() : X(0), Y(0) {}
+    vector2d &operator=(const vector2d &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+
+    T X;
+    T Y;
+};
+
+template<class T> class dimension2d {
+public:
+    T Width;
+    T Height;
+};
+
+template<class T> class vector3d;
+
+template<class T> class rect {
+public:
+    vector2d<T> UpperLeftCorner;
+    vector2d<T> LowerRightCorner;
+};
+
+template<class T> class CMatrix4 {
+public:
+    CMatrix4() : definitelyIdentityMatrix(false) {}
+
+    T &operator[](unsigned int index)
+    {
+        definitelyIdentityMatrix = false;
+        return M[index];
+    }
+
+private:
+    T M[16];
+    bool definitelyIdentityMatrix;
+};
+
+extern const CMatrix4<float> IdentityMatrix;
+
+}
+
+namespace video {
+
+class CMaterial;
+class CVertexAttributeMap;
+
+int raiseReferences(const CMaterial *material, int amount); // unnamed in retail; name inferred
+inline void intrusive_ptr_add_ref(const CMaterial *material) { raiseReferences(material, 1); }
+void intrusive_ptr_release(const CMaterial *material);
+
+}
+
+}
+
+namespace boost {
+
+template<class T> class intrusive_ptr {
+public:
+    intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template<class U> intrusive_ptr(const intrusive_ptr<U> &other) : px(other.get())
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+
+    T *get() const { return px; }
+    T *operator->() const
+    {
+        if (!(px != 0))
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__,
+                      "px != 0");
+        return px;
+    }
+
+private:
+    T *px;
+};
+
+// Called out of line in this file.
+template <> const glitch::video::CMaterial *intrusive_ptr<const glitch::video::CMaterial>::operator->() const;
+
+}
+
+namespace glitch {
+
+namespace video {
+
+class IVideoDriver {
+public:
+    void setMaterial(const boost::intrusive_ptr<CMaterial> &material, unsigned char technique,
+                     const boost::intrusive_ptr<CVertexAttributeMap> *attributes);
+
+    virtual void slot_00();
+    virtual void slot_04();
+    virtual void slot_08();
+    virtual void slot_0c();
+    virtual void slot_10();
+    virtual void slot_14();
+    virtual void slot_18();
+    virtual void slot_1c();
+    virtual void slot_20();
+    virtual void slot_24();
+    virtual void slot_28();
+    virtual void slot_2c();
+    virtual void slot_30();
+    virtual void slot_34();
+    virtual void slot_38();
+    virtual void slot_3c();
+    virtual void slot_40();
+    virtual void slot_44();
+    virtual void slot_48();
+    virtual void setTransform(int state, const core::CMatrix4<float> &matrix);
+    virtual void slot_50();
+    virtual void slot_54();
+    virtual void slot_58();
+    virtual void slot_5c();
+    virtual void slot_60();
+    virtual void slot_64();
+    virtual void slot_68();
+    virtual void slot_6c();
+    virtual void slot_70();
+    virtual void slot_74();
+    virtual void slot_78();
+    virtual void slot_7c();
+    virtual void slot_80();
+    virtual void slot_84();
+    virtual void slot_88();
+    virtual void slot_8c();
+    virtual void slot_90();
+    virtual void slot_94();
+    virtual void slot_98();
+    virtual void slot_9c();
+    virtual void slot_a0();
+    virtual void slot_a4();
+    virtual void slot_a8();
+    virtual void slot_ac();
+    virtual void slot_b0();
+    virtual void slot_b4();
+    virtual void slot_b8();
+    virtual void slot_bc();
+    virtual void slot_c0();
+    virtual void slot_c4();
+    virtual void slot_c8();
+    virtual void slot_cc();
+    virtual void slot_d0();
+    virtual void slot_d4();
+    virtual void slot_d8();
+    virtual void slot_dc();
+    virtual void slot_e0();
+    virtual void slot_e4();
+    virtual void slot_e8();
+    virtual void slot_ec();
+    virtual void slot_f0();
+    virtual void slot_f4();
+    virtual void slot_f8();
+    virtual void slot_fc();
+    virtual void slot_100();
+    virtual void slot_104();
+    virtual void slot_108();
+    virtual void slot_10c();
+    virtual void slot_110();
+    virtual void slot_114();
+    virtual void slot_118();
+    virtual void slot_11c();
+    virtual void slot_120();
+    virtual void slot_124();
+    virtual void slot_128();
+    virtual void slot_12c();
+    virtual void slot_130();
+    virtual void slot_134();
+    virtual void slot_138();
+    virtual void slot_13c();
+    virtual void slot_140();
+    virtual void slot_144();
+    virtual void slot_148();
+    virtual void slot_14c();
+    virtual void slot_150();
+    virtual void slot_154();
+    virtual void slot_158();
+    virtual void slot_15c();
+    virtual void slot_160();
+    virtual void slot_164();
+    virtual void slot_168();
+    virtual bool getScissorEnable() const;
+    virtual void slot_170();
+    virtual const core::rect<int> &getScissor() const;
+};
+
+class CMaterialRenderer {
+public:
+    IVideoDriver *getDriver() const { return driver; }
+
+private:
+    int references;
+    IVideoDriver *driver;
+};
+
+class CMaterial {
+public:
+    unsigned char getTechnique() const;
+    const boost::intrusive_ptr<CMaterialRenderer> &getMaterialRenderer() const { return renderer; }
+
+private:
+    int references;
+    boost::intrusive_ptr<CMaterialRenderer> renderer;
+};
+
+void setScissor(const boost::intrusive_ptr<CMaterial> &material, const core::rect<int> &area);
+void setScissorEnable(const boost::intrusive_ptr<CMaterial> &material, bool enable);
+
+// The two getters and their unused getTechnique() call are inferred from GPSManager::drawGPS.
+inline const core::rect<int> &getScissor(const boost::intrusive_ptr<const CMaterial> &material)
+{
+    material->getTechnique();
+    return material->getMaterialRenderer()->getDriver()->getScissor();
+}
+
+inline bool getScissorEnable(const boost::intrusive_ptr<const CMaterial> &material)
+{
+    material->getTechnique();
+    return material->getMaterialRenderer()->getDriver()->getScissorEnable();
+}
+
+}
+
+}
+
+template<class T> class GameAllocator;
+
+namespace std {
+
+template<class T, class Allocator> class vector {
+    T *first;
+    T *last;
+    T *limit;
+};
+
+}
+
+typedef glitch::core::vector3d<float> Vector3;
+
+glitch::video::IVideoDriver *GetVideoDriver();
+
+class Map;
+
+class GPS {
+public:
+    bool isGPSEnabled() const;
+    void drawGPS();
+};
+
+class LevelObject {
+public:
+    unsigned char unknown_00[80];
+    int metatype;
+};
+
+struct MetatypeInfo {
+    unsigned char unknown_00[16];
+    int type;
+    unsigned char unknown_14[36];
+};
+
+class GameObjectManager {
+public:
+    // Both names are inferred from the tests in GPSManager::update.
+    bool isCar(int metatype) const { return metatypes[metatype].type == 4; }
+    bool isMotorcycle(int metatype) const { return metatypes[metatype].type == 5; }
+
+    static GameObjectManager sGom;
+
+private:
+    unsigned char unknown_00[16];
+    MetatypeInfo *metatypes;
+};
+
+class Player {
+public:
+    virtual void slot_00();
+    virtual void slot_04();
+    virtual void slot_08();
+    virtual void slot_0c();
+    virtual void slot_10();
+    virtual void slot_14();
+    virtual void slot_18();
+    virtual void slot_1c();
+    virtual void slot_20();
+    virtual void slot_24();
+    virtual void slot_28();
+    virtual void slot_2c();
+    virtual void slot_30();
+    virtual void slot_34();
+    virtual void slot_38();
+    virtual void slot_3c();
+    virtual void slot_40();
+    virtual void slot_44();
+    virtual void slot_48();
+    virtual void slot_4c();
+    virtual void slot_50();
+    virtual void slot_54();
+    virtual void slot_58();
+    virtual void slot_5c();
+    virtual void slot_60();
+    virtual void slot_64();
+    virtual void slot_68();
+    virtual void slot_6c();
+    virtual void slot_70();
+    virtual void slot_74();
+    virtual void slot_78();
+    virtual void slot_7c();
+    virtual void slot_80();
+    virtual void slot_84();
+    virtual void slot_88();
+    virtual void slot_8c();
+    virtual void slot_90();
+    virtual void slot_94();
+    virtual void slot_98();
+    virtual void slot_9c();
+    virtual void slot_a0();
+    virtual void slot_a4();
+    virtual void slot_a8();
+    virtual void slot_ac();
+    virtual void slot_b0();
+    virtual void slot_b4();
+    virtual void slot_b8();
+    virtual void slot_bc();
+    virtual void slot_c0();
+    virtual void slot_c4();
+    virtual void slot_c8();
+    virtual void slot_cc();
+    virtual void slot_d0();
+    virtual void slot_d4();
+    virtual void slot_d8();
+    virtual void slot_dc();
+    virtual void slot_e0();
+    virtual void slot_e4();
+    virtual void slot_e8();
+    virtual void slot_ec();
+    virtual void slot_f0();
+    virtual void slot_f4();
+    virtual void slot_f8();
+    virtual void slot_fc();
+    virtual void slot_100();
+    virtual void slot_104();
+    virtual void slot_108();
+    virtual void slot_10c();
+    virtual void slot_110();
+    virtual void slot_114();
+    virtual void slot_118();
+    virtual void slot_11c();
+    virtual void slot_120();
+    virtual void slot_124();
+    virtual void slot_128();
+    virtual void slot_12c();
+    virtual void slot_130();
+    virtual void slot_134();
+    virtual void slot_138();
+    virtual void slot_13c();
+    virtual LevelObject *getVehicle();
+
+    static Player *s_player;
+};
+
+class GPSManager {
+public:
+    void drawGPS();
+
+private:
+    GPS *missionGPS;
+    GPS *manualGPS;
+    Map *map;
+    int unknown_0c;
+    glitch::core::vector2d<float> center; // The names of these members are inferred from drawGPS.
+    glitch::core::vector2d<float> position;
+    glitch::core::vector2d<float> scale;
+    float angle;
+    bool useScissor;
+    glitch::core::rect<int> scissor;
+    boost::intrusive_ptr<glitch::video::CMaterial> material;
+    std::vector<Vector3, GameAllocator<Vector3> > missionDestinations;
+};
+
+// Not matching: right size, but the registers r6 and r7 are swapped between the address of the matrix and the
+// address of the material (16 words). Retail keeps the matrix in r6 and the material in r7.
+// Tried: helper functions for the matrix and the material, other matrix statement orders, other scissor forms.
+void GPSManager::drawGPS()
+{
+    LevelObject *vehicle = Player::s_player->getVehicle();
+    if (!vehicle)
+        return;
+    const int metatype = vehicle->metatype;
+    if (!(GameObjectManager::sGom.isCar(metatype) || GameObjectManager::sGom.isMotorcycle(metatype)
+          || metatype == 5))
+        return;
+    if (missionGPS->isGPSEnabled() || manualGPS->isGPSEnabled()) {
+
+    glitch::core::CMatrix4<float> matrix;
+    matrix = glitch::core::IdentityMatrix;
+    const float c = cosf(angle);
+    const float s = sinf(angle);
+    const float x = center.X;
+    const float y = center.Y;
+    matrix[0] = scale.X * c;
+    matrix[1] = scale.Y * s;
+    matrix[4] = -s * scale.X;
+    matrix[5] = scale.Y * c;
+    matrix[12] = position.X + (x - x * c + s * y) * scale.X;
+    matrix[13] = position.Y + (y - s * x - y * c) * scale.Y;
+
+    glitch::video::IVideoDriver *driver = GetVideoDriver();
+    driver->setMaterial(material, material.get() ? material.get()->getTechnique() : 0xff, 0);
+    driver->setTransform(0, matrix);
+
+    glitch::core::rect<int> oldScissor;
+    bool oldScissorEnable;
+    if (useScissor) {
+        oldScissor = glitch::video::getScissor(material);
+        glitch::video::setScissor(material, scissor);
+        oldScissorEnable = glitch::video::getScissorEnable(material);
+        glitch::video::setScissorEnable(material, true);
+    }
+    if (manualGPS->isGPSEnabled())
+        manualGPS->drawGPS();
+    if (missionGPS->isGPSEnabled())
+        missionGPS->drawGPS();
+    if (useScissor) {
+        glitch::video::setScissorEnable(material, oldScissorEnable);
+        glitch::video::setScissor(material, oldScissor);
+    }
+}}

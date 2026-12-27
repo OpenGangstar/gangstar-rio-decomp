@@ -6,7 +6,7 @@ from tools.elf import ET_REL, SHT_REL, Section, Symbol
 from tools.project import digest, relocation_sites
 from tools.relocate import (
     ABS32, BASE_PREL, GOT_BREL, GOT_PREL, GOT_SYMBOL, REL32, RELATIVE, Extent, Retail, apply,
-    branch, check_locals, relocated, resolve, resolved_view,
+    branch, check_locals, link_script, relocated, resolve, resolved_view,
 )
 
 GOT = 0x9000
@@ -127,6 +127,17 @@ class ResolveTests(unittest.TestCase):
             check_locals(compiled, EXTENTS, {}, GOT)
         with self.assertRaisesRegex(ValueError, "not used: other"):
             check_locals(compiled, EXTENTS, {**binding, "other": binding["callee"]}, GOT)
+
+    def test_functions_sharing_a_section_need_one_retail_base(self):
+        # GCC puts an inline virtual function 8 bytes after its thunk.
+        compiled = compiled_object(kind=27, code=struct.pack("<III", 0xE2400008, 0xEAFFFFFF, 0xE12FFF1E))
+        compiled.data = compiled.data[:-8] + bytes(8)
+        compiled.sections[3] = compiled.sections[4]
+        thunk, function = Extent("thunk", 1, 0, 8, 0x1000), Extent("function", 1, 8, 4, 0x1008)
+        self.assertIn(".text.caller 0x1000", link_script(compiled, [thunk, function], {}, GOT))
+        moved = Extent("function", 1, 8, 4, 0x1010)
+        with self.assertRaisesRegex(ValueError, "two retail addresses"):
+            link_script(compiled, [thunk, moved], {}, GOT)
 
     def test_unsupported_relocations_fail(self):
         with self.assertRaisesRegex(ValueError, "type 10 is unsupported"):
