@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-fre
+// Differs from retail: the size agrees and 39 words differ, first at +0x80, where the fields of the texture description
+// are stored in another order; a few blocks that report a null pointer are placed differently. -fno-tree-fre is fitted.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -485,8 +487,6 @@ private:
     EffectParamBloom *effects[1]; // Real length unknown.
 };
 
-// Differs from retail: 2904 bytes instead of 2916. The main path agrees except for the time at which the description is
-// filled in and the registers of the "Horizontal" statement; the assertion blocks at the end have another order.
 void PostEffects::EffectParamBloomHD::Init(boost::intrusive_ptr<CMaterial> value)
 {
     EffectParam::Init(value);

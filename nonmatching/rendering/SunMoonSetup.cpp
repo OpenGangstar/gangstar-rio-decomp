@@ -1,25 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// SunMoonSetup has the right size and differs in 12 of 469 words: retail deletes the material inline and the renderer
-// out of line, GCC does the opposite here. "delete material" fixes the material, but then the renderer block stays
-// inline (1872 bytes). A hint on the renderer moves its block too far down. -fno-early-inlining is needed: it repeats
-// the next pointer test after a failed assertion.
-// The class views follow src/game/rendering/MyBillboard.cpp.
-//
-// Irrlicht 1.4.2: altered excerpts of the vector3d and scene node interfaces.
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This software is provided 'as-is', without any express or implied
-// warranty. In no event will the authors be held liable for any damages
-// arising from the use of this software.
-// Permission is granted to anyone to use this software for any purpose,
-// including commercial applications, and to alter it and redistribute it
-// freely, subject to the following restrictions:
-// 1. The origin of this software must not be misrepresented; you must not
-// claim that you wrote the original software. If you use this software
-// in a product, an acknowledgement in the product documentation would be
-// appreciated but is not required.
-// 2. Altered source versions must be clearly marked as such, and must not be
-// misrepresented as being the original software.
-// 3. This notice may not be removed or altered from any source distribution.
+// SunMoonSetup has the right size and the block layout of retail, except for two null assertions: the one of
+// "material" and the one of its renderer have changed places (48 of 469 words, first difference at +0xd0). GCC
+// gives all these blocks the same estimated frequency, so their order depends on ties in its block scheduler.
+// The switch in the release of the renderer keeps that release out of line, as in retail. -fno-early-inlining is
+// needed: it repeats the next pointer test after a failed assertion.
 extern "C" {
 void __assert2(const char *file, int line, const char *function, const char *expression);
 float sqrtf(float value);
@@ -247,8 +231,13 @@ public:
 
 inline void intrusive_ptr_release(CMaterialRenderer *renderer)
 {
-    if (__sync_sub_and_fetch(&renderer->references, 1) == 0)
-        delete renderer;
+    switch (__sync_sub_and_fetch(&renderer->references, 1) == 0) {
+    case false:
+        break;
+    default:
+        renderer->~CMaterialRenderer();
+        operator delete(renderer);
+    }
 }
 
 class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
@@ -271,10 +260,8 @@ inline void intrusive_ptr_release(CMaterial *material)
 {
     if (material->references == 2)
         material->removeFromRootSceneNode();
-    if (__sync_sub_and_fetch(&material->references, 1) == 0) {
-        material->~CMaterial();
-        operator delete(material);
-    }
+    if (__sync_sub_and_fetch(&material->references, 1) == 0)
+        delete material;
 }
 }
 

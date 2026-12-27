@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fsigned-char -fno-strict-aliasing
+// FLAGS: -O3 -fsigned-char -fno-strict-aliasing -fno-early-inlining
 // Reused from gangstar-mv-decomp (src/game/world/MeshCollision.cpp) and adapted to Rio.
 // Partial views; only the members used here are named.
 
@@ -39,9 +39,8 @@ public:
     vector3d<T>& normalize()
     {
         T length = X * X + Y * Y + Z * Z;
-        if (length == 0)
-            return *this;
-        return *this *= reciprocal_squareroot(length);
+        if (length != 0)
+            *this *= reciprocal_squareroot(length);
         return *this;
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
@@ -227,7 +226,9 @@ static inline const glitch::core::vector3d<float>& vertexAt(
     return *reinterpret_cast<const glitch::core::vector3d<float>*>(vertices + stream->Stride * index);
 }
 
-// 1676 bytes against 1684: retail keeps the normalisation inline and orders the cold assertion blocks differently.
+// Right size, 84 words differ, first at +0x2b4. Only the order of the assertion blocks behind the function
+// differs, and with it the reload registers. Retail places the null assertion of "buffer" fifth and this
+// source places it first, because GCC estimates that a null buffer is more frequent than the other assertions.
 // Moves the ray into mesh space, caches its bounds, direction and squared length, then tests every
 // vertex triple of each mesh buffer's position stream.
 bool MeshCollision::isRayCollideMesh(const glitch::core::line3d<float>& input) const

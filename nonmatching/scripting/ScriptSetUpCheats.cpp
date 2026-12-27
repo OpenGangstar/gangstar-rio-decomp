@@ -1,6 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NOT MATCHING Script::setUpCheats: 80 of 321 words differ. Only registers and the order of two hoisted constants differ;
-// all other instructions agree. spendRest and changeLevel are inferred helpers: they give retail's order of comparisons.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// NOT MATCHING Script::setUpCheats: 4 of 321 words differ: the stack slots of the address of "driving" and of the
+// address of the last temporary string are exchanged. The explicit copy of the string constructor keeps GCC from expanding
+// it early, as in retail. spendRest and changeLevel are inferred helpers: they give retail's order of comparisons. Tried
+// without effect: other copies of the string functions, the test for an equal allocator, a helper for one skill.
 // Script::setUpCheats needs the string constructor of the library, so it has its own file. Partial layouts; most member
 // names are inferred from their use.
 #include <stddef.h>
@@ -11,6 +13,7 @@ void *memcpy(void *destination, const void *source, size_t size);
 }
 
 void *CustomAlloc(size_t size);
+inline void *operator new(size_t, void *place) throw() { return place; }
 void CustomFree(void *memory, int type);
 
 namespace __gnu_cxx {
@@ -18,7 +21,15 @@ int __exchange_and_add(volatile int *value, int amount);
 }
 
 template <class T> class GameAllocator {
+public:
+    GameAllocator() {}
+    GameAllocator(const GameAllocator &) {}
 };
+
+template <class T> inline bool operator==(const GameAllocator<T> &, const GameAllocator<T> &)
+{
+    return true;
+}
 
 namespace std {
 
@@ -31,6 +42,7 @@ template <class T> struct char_traits {
 
 // The parts of the reference-counted libstdc++ string that this file uses.
 template <class T, class Traits, class Allocator> class basic_string {
+public:
     struct _Rep {
         size_t length;
         size_t capacity;
@@ -91,7 +103,7 @@ public:
     }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
 
-private:
+public:
     _Rep *rep() const { return reinterpret_cast<_Rep *>(start.data) - 1; }
     static void copy(T *destination, const T *source, size_t length)
     {
@@ -179,7 +191,7 @@ public:
     void setUpCheats();
     int getMinimumLevel() const;
 
-private:
+public:
     enum { COMMAND_VAR_WAIT = 0x105 };
 
     int capacity;
@@ -224,14 +236,16 @@ void Script::setUpCheats()
     }
 
     const int points = Player::s_player->skills.GetAvailableSkillPoints();
-    for (int i = 0; points != 0; ) {
+    for (int i = 0; points != 0; ++i) {
         Player::s_player->skills.UpgradeSkill("health");
         Player::s_player->skills.UpgradeSkill("strength");
         Player::s_player->skills.UpgradeSkill("driving");
         Player::s_player->skills.UpgradeSkill("shooting");
-        if (++i >= points)
+        if (i + 1 >= points)
             break;
     }
     spendRest();
     Player::s_player->setNameStrID(Player::s_player->level >= 0 ? 0x3004 : 0x3003);
 }
+
+template GameString::basic_string(const char *, const GameAllocator<char> &);

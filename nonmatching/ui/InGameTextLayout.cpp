@@ -456,7 +456,9 @@ InGameTextLayout::InGameTextLayout()
 }
 
 static unsigned int getNow() { return Application::s_application->device->timer->getTime(); }
-// 91 of 238 words differ, with the right size: retail lays out the survival and review-popup blocks later.
+// Right size, first difference at +0xa4. Two differences remain: retail places the block that shows the survival
+// text near the end, before the "slideChange" block, and it stores the flags of the "updateIngame" argument
+// before the type. The words in between differ only because the first block has moved.
 void InGameTextLayout::Update(int elapsed)
 {
     if (MenuMgr::getInstance()->unknown_b6 || paused)
@@ -483,11 +485,13 @@ void InGameTextLayout::Update(int elapsed)
             || (Player::s_player != NULL && Player::s_player->unknown_67c == 0
                 && MenuMgr::getInstance()->review_popup_pending)))
         review_popup_time = getNow();
-    if (review_popup_time != 0 && getNow() >= review_popup_time + 500) {
-        MenuMgr::getInstance()->review_popup_requested = false;
-        MenuMgr::getInstance()->review_popup_pending = false;
-        StateMachine::getInstance()->pushState<GSBlockingReviewPopup>();
-        review_popup_time = 0;
+    if (review_popup_time != 0) {
+        if (getNow() >= review_popup_time + 500) {
+            MenuMgr::getInstance()->review_popup_requested = false;
+            MenuMgr::getInstance()->review_popup_pending = false;
+            StateMachine::getInstance()->pushState<GSBlockingReviewPopup>();
+            review_popup_time = 0;
+        }
     }
 
     if (!showXtraMissionComplete()) {

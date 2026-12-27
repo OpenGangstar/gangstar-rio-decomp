@@ -1,14 +1,24 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// initGrid has the right size, but 32 of 153 words differ from +0x28: retail puts the empty column
-// at sp+8 and the empty cell at sp+20 (reversed here), uses mla at +0x70 and swaps three compares.
+// initGrid has the right size, but 20 of 153 words differ from +0x6c: retail uses mla for the new end
+// of the columns, loads the first cell of the empty column into two registers at +0xd4 and has the
+// other operand order in two compares of the second loop. An inline function for the columns gives
+// the stack order of retail for the two empty values. -fno-tree-copyrename brings it to 7 words.
+// Also tried: iterators, other loop counters, explicit empty values, wrappers around each part and 30
+// other optimization flags.
 
 #define GAME_LIBRARY_CONTAINERS
 #include "../../src/game/world/GameObjectManager.h"
 
+static inline void setColumnCount(std::vector<std::vector<Cell> > &grid, int count) // Name inferred.
+{
+    grid.resize(count);
+}
+
 void GameObjectManager::initGrid(const glitch::core::rect<float> &area, int rowCount, int columnCount)
 {
+    const size_t rows = rowCount;
     gridArea = area;
-    grid.resize(columnCount);
+    setColumnCount(grid, columnCount);
     for (int i = 0; i < grid.size(); ++i)
-        grid[i].resize(rowCount);
+        grid[i].resize(rows);
 }

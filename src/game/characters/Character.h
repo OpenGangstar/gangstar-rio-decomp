@@ -435,6 +435,13 @@ namespace core {
 template <typename T, memory::E_MEMORY_HINT Hint>
 class SAllocator {
 public:
+#ifdef LIBRARY_CONTAINERS
+    template <typename U>
+    struct rebind {
+        typedef SAllocator<U, Hint> other;
+    };
+
+#endif
     void deallocate(T *memory, size_t) { GlitchFree(memory); }
 };
 }
@@ -913,6 +920,7 @@ public:
     void SetMassData(const b2MassData *data);
     void SetTransform(const b2Vec2 &position, float angle);
     void SetTransformZ(float z, const float *axis);
+    void SetLinearVelocity(const b2Vec2 &velocity);
     b2Vec2 getWorldPoint(const b2Vec2 &point) const
     {
         b2Vec2 result;
@@ -928,7 +936,8 @@ public:
     }
 
     int type; // Zero for a static body.
-    unsigned char unknown_04[8];
+    unsigned short flags;
+    unsigned char unknown_06[6];
     b2Transform transform;
     float z; // Name inferred.
     unsigned char unknown_28[12];
@@ -944,7 +953,8 @@ public:
     float mass;
     float invMass;
     float I;
-    unsigned char unknown_94[16];
+    unsigned char unknown_94[12];
+    float sleepTime;
     CoverInfo *cover;
     unsigned char unknown_a8[4];
     float height; // Uncertain name.
@@ -987,6 +997,9 @@ public:
         bool unknown_5c;
         Vector3 unknown_60;
         TriangleUID unknown_6c;
+        unsigned char unknown_70[484];
+        float ceiling; // Name inferred.
+        Vector3 push; // Name inferred.
     };
 
     PhysicAttributes(int unknown, b2Body *body, bool unknown2);
@@ -997,6 +1010,8 @@ public:
     int ComputeShortestPath(int unknown1, int unknown2, const Vector3 *start, LevelObject *object, TriangleUID *startTriangle,
         const Vector3 *end, LevelObject *target, TriangleUID *endTriangle, bool unknown3, bool unknown4, int unknown5);
     float GetHeight(const Vector3 &position, float height, int unknown, float unknown2);
+    void Update(int elapsed, BoundingBox box);
+    Vector3 GetPathPos(int index, Vector3 position, bool unknown);
 
     // Uncertain name.
     void clearSlope()
@@ -1012,7 +1027,9 @@ public:
     int collisionGroup; // Name inferred.
     b2Body *body;
     float groundHeight; // Uncertain name.
-    unsigned char unknown_0c[36];
+    unsigned char unknown_0c[32];
+    bool isPushed; // Name inferred.
+    unsigned char unknown_2d[3];
     std::vector<int, GameAllocator<int> > unknown_30;
     std::vector<int, GameAllocator<int> > unknown_3c;
     Vector3 pathDestination; // Name inferred.
@@ -1128,6 +1145,7 @@ public:
     bool isCurrentAnimation(int animation, bool main) const;
     bool isCurrentSubAnimation(int animation) const;
     bool isAnimationEnded(bool main) const;
+    void updateAnimation(int elapsed);
     bool setAnimationClip(const AnimationManager::Clip &clip, int transition);
     void setMainAnimationClips(int first, int second);
     void setMainAnimationScale(float first, float second);
@@ -1217,6 +1235,7 @@ public:
     AIController(LevelObject *owner);
     ~AIController();
     void setBehavior(const Behavior *behavior);
+    void update(int elapsed);
     void reset();
 
 private:
@@ -1444,6 +1463,8 @@ public:
 
         unsigned char unknown_00[12];
         Vector3 position;
+        unsigned char unknown_18[12];
+        float height; // Name inferred.
     };
 
     Wheel *getWheel(int wheel);

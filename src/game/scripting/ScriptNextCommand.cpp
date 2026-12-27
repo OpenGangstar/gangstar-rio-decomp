@@ -1,7 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fno-tree-copy-prop
+// FLAGS: -O3 -fno-strict-aliasing
 
-// Script::nextCommand needs -fno-tree-copy-prop, unlike the rest of the class, so it has its own file. Without that
-// option GCC swaps the operands of one comparison. Partial layouts; most member names are inferred from their use.
+// Script::nextCommand. Partial layouts; most member names are inferred from their use.
 // Adapted from gangstar-mv-decomp src/game/scripting/Script.cpp.
 
 extern bool gDebugAllScripts;
@@ -52,19 +51,21 @@ private:
 // Moves to the next command that exists and sets it up. Returns false when the script has ended.
 bool Script::nextCommand()
 {
-    if (current < count - 1) {
-        ++current;
-        while (current < count && !commands[current])
-            ++current;
-        if (current < count) {
-            commands[current]->setup();
-            if (gDebugAllScripts)
-                commands[current]->printDebug(true, true);
-            else if (gDebugOnScreen && MenuMgr::getInstance()->textLayout)
-                MenuMgr::getInstance()->textLayout->setRacePosition(commands[current]->getDebugText());
-            return true;
-        }
+    if (current >= count - 1) {
+        current = count;
+        return false;
     }
-    current = count;
-    return false;
+    ++current;
+    while (current < count && !commands[current])
+        ++current;
+    if (current >= count) {
+        current = count;
+        return false;
+    }
+    commands[current]->setup();
+    if (gDebugAllScripts)
+        commands[current]->printDebug(true, true);
+    else if (gDebugOnScreen && MenuMgr::getInstance()->textLayout)
+        MenuMgr::getInstance()->textLayout->setRacePosition(commands[current]->getDebugText());
+    return true;
 }

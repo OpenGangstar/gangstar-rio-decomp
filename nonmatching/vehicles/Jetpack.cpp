@@ -139,10 +139,10 @@ void Jetpack::CreateBody()
     fixture.shape = &shape;
     const vector3df up(0.0f, 0.0f, 1.0f);
     body->SetTransformZ(GetPosition().Z / 100.0f, &up.X);
-    const float bodyLength = high - low;
     body->SetTransform(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f), yawDegrees * 0.017453292f);
     body->CreateFixture(&fixture);
     body->ResetMassData();
+    const float bodyLength = high - low;
     massData.mass = mass;
     massData.center.Set(0.0f, 0.0f);
     massData.I = massData.mass * (2.0f * (2.0f * radius * radius) + (2.0f * radius + bodyLength) * (2.0f * radius + bodyLength)) / 12.0f;

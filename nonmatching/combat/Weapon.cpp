@@ -1,8 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=14
-// Unfinished functions of Weapon. The other functions are in src/game/combat/Weapon.cpp.
-// playDrySound: the block for a suspended sound manager comes earlier than in retail.
-// reloadProjectile: 672 bytes, retail 680. Retail orders the blocks of the weapon types differently and
-// expands one pointer release inline.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Unfinished function of Weapon; the others are in src/game/combat.
+// reloadProjectile: 680 bytes as in retail, but 131 of 170 words differ, mostly because of the block order. Retail
+// places the block for types 40 to 42, 33 and 34 directly after the first test, and the block for types 28 to 30
+// after the last one. It also calls the destructor of the two pointers from getSceneNodeFromUID, and expands the one
+// of the argument of addChild. -fno-guess-branch-probability gives that block order, but 704 bytes.
 //
 // Adapted from gangstar-mv-decomp src/game/combat/Weapon.cpp (the class outline, the accessors and
 // the shape of most functions). Rio keeps one projectile pointer, names its sounds by text and
@@ -530,11 +531,7 @@ class WeaponManager {
 public:
     WeaponManager();
     ~WeaponManager();
-    static WeaponManager* getInstance()
-    {
-        static WeaponManager s_weaponManager;
-        return &s_weaponManager;
-    }
+    static WeaponManager* getInstance();
     bool areAmmoUnlimited(WeaponInfos& infos) const;
     int getAmmo(int ammoType, WeaponInfos& infos);
 };
@@ -943,23 +940,12 @@ private:
     int unknown396[5];
 };
 
-Weapon::Weapon(bool unknown)
-    : LevelObject(unknown), bonusMaxAmmo(0), coneFactor(0.0f), shotRegistered(false), bonusDamage(0),
-      unknown232(0), meleeSnapDistance(-1), lastShotTime(0), unknown248(0), unknown252(0), projectile(0),
-      shootSoundStopped(true), vxnPlaying(false), soundChecked(false)
-{
-}
-
-// Casts a ray from the camera along the view direction over the range of the weapon.
-
 bool Weapon::reloadProjectile(WeaponInfos* infos)
 {
     if (projectile)
         return false;
-    if (!isGrenade() && clip <= 0) {
-        if (infos && !WeaponManager::getInstance()->areAmmoUnlimited(*infos))
-            return false;
-    }
+    if (!isGrenade() && clip <= 0 && infos && !WeaponManager::getInstance()->areAmmoUnlimited(*infos))
+        return false;
     objectFlags |= FLAG_VISIBLE;
     show();
     projectile = static_cast<Projectile*>(
@@ -984,18 +970,3 @@ bool Weapon::reloadProjectile(WeaponInfos* infos)
     }
     return true;
 }
-
-void Weapon::playDrySound(Character* owner)
-{
-    if (getWeaponType() == 18)
-        return;
-    Vector3 position(0.0f, 0.0f, 0.0f);
-    if (owner && owner->isInAVehicle())
-        position = owner->getVehicle()->GetPosition();
-    else
-        position = GetPosition();
-    if (loopsSound && SoundManager::getInstance()->isSoundPlaying(owner->getShootEmitter()))
-        stopShootSound(position, owner);
-    SoundManager::expandedInstance()->play("weapon_dry", position);
-}
-

@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Unfinished. _init is 4 bytes short: up to the test of state 0x40000000 it agrees with retail. There retail continues
-// with the case BEHIND and this version with the case RIGHT, which moves the other cases
-// (nonmatching/core/FollowCamera.cpp has a similar difference).
+// with the case BEHIND and this version with the case RIGHT, which moves the other cases.
 // update is 40 bytes too long: retail expands the clamping of the boost time at another place and shares stack slots of
 // vectors that this source keeps apart.
 //

@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: tearDown: 2 of 182 words differ, both "cmp r3,r7" for the retail "cmp r7,r3". report: 576 bytes, retail 556. reclaimGarbage: 1096 bytes, retail 952; with --param large-unit-insns=815 --param inline-unit-growth=0 it is 1000 bytes; retail calls more of the inline functions. crc, drop and getPoolID(const char *) now match in src/game/world; the last one is in SceneNodeManagerPath.cpp.
+// NONMATCHING: reclaimGarbage: 988 bytes, retail 952. Retail calls intrusive_ptr_release(const IReferenceCounted *), and intrusive_ptr<ISceneNode>::operator-> for remove() in the destructor of Node only; GCC inlines that operator here. Tried: explicit instantiations of operator->, vector::size and the destructor in all combinations, and limits for the growth of the unit. tearDown and report now match in src/game/world/SceneNodeManager.cpp.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp and gangstar-wch-decomp,
 // src/game/world/SceneNodeManager.cpp.

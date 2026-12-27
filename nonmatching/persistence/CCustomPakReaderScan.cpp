@@ -2,6 +2,8 @@
 // CCustomPakReader::scanLocalHeader, apart from CCustomPakReader.cpp because it needs a whole vector type.
 // 1260 bytes at 0x468af0, retail 1256. GCC computes the byte size of the new storage before the test for an empty
 // allocation; retail computes it only when it allocates. The other differences are registers that follow from this.
+// Tried without effect: other forms of allocate, insertGrown and _M_check_len, a flat _M_insert_aux, and explicit
+// instances of each helper.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

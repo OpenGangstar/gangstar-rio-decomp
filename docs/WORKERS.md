@@ -183,6 +183,13 @@ For a function over about 2,000 bytes, work section by section from the top, and
 apply the six-attempt limit to each section. Never pad a file with dummy code or
 dummy strings to shift registers or stack slots; only real functions count.
 
+A `switch` on a condition with `case false:` and a redundant `!this` test only
+steer the branch estimate, so they count as hints: natural source first, at most
+one hint of any kind per function, with a comment that names it as one.
+
+Before creating a file under `src/game/`, check that the name is free. Never
+overwrite a file that holds matching functions; choose another name.
+
 If inlining depends on another caller, the file may show the body of that caller
 as `extern inline __attribute__((gnu_inline, used))`, which emits no code. The
 caller must be a named retail function whose source already matches elsewhere,

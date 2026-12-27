@@ -2,6 +2,10 @@
 
 // 580 bytes, retail 560: retail places the height clamp inline and evaluates the
 // 5000 comparison after merging the paths; the blend arithmetic already agrees.
+// In retail the paths without a player and above 20000 keep a known result of that comparison, but GCC threads only
+// the second one. Tried without success: the clamp as min by value and by reference, as conditional expression and
+// after the merge; a flag for the comparison; the targets and the blend computed first; the height and the vehicle
+// test as inline functions.
 
 extern "C" float sqrtf(float value);
 

@@ -449,6 +449,13 @@ private:
     void _updatePath(const Vector3 &position, bool &changed);
     Vector3 _getMapCoordinates(const Vector3 &position);
     void _getClosestPointFrom(const Vector3 &position, const PointList &path, Vector3 &closest, unsigned int &index);
+    // The name is inferred. The two returns keep the arrival block of update in line.
+    bool hasArrived(const Vector3 &position) const
+    {
+        if (position.getDistanceFromSQ(destination) < arrival_distance_squared)
+            return true;
+        return false;
+    }
     void _updatePhysicAttributes();
 
     PhysicAttributes *physics;
@@ -597,8 +604,7 @@ void GPS::update(bool forced)
     unsigned int now;
     if (!forced) {
         now = Application::s_application->device->timer->getTime();
-        // Without the hint the compiler moves the arrival block to the end of the function.
-        if (__builtin_expect(position.getDistanceFromSQ(destination) < arrival_distance_squared, 1)) {
+        if (hasArrived(position)) {
             clean();
             return;
         }

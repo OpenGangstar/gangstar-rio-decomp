@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
 // Separate from LevelObjectSceneNode.cpp because only this function needs the timeline, menu and
 // list declarations. Partial layouts; members named unknown_ and most other names are inferred.
 #include "../../src/game/world/LevelObject.h"
@@ -130,9 +130,10 @@ private:
 };
 
 // Places a coloured column on the object; -1 removes it.
-// Not matching: 772 bytes, retail 768. The compiler forwards the branch for type == -1 past the test of the sign
-// (+0x34 and +0xf4); retail returns to that test. All other instructions agree. Turning off both -ftree-vrp and
-// -ftree-dominator-opts restores the branch, but exchanges r5 and r6.
+// Not matching: the size agrees and 6 of 192 words differ, first at +0x1f0. The two assertion blocks for the animator and
+// its timeline controller are in the opposite order at the end of the function; every other instruction agrees.
+// The parameter in the flags is fitted: without it the compiler forwards the branch for type == -1 past the test of the
+// sign (772 bytes). Tried: branch order, early returns, helper functions, named references and optimisation switches.
 void LevelObject::showHighlight(int type)
 {
     if (unknown_3b == type)

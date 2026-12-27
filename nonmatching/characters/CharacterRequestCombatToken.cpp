@@ -1,0 +1,110 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=6
+//
+// Retail reached the unit growth limit here: it expands vector::size() and the string destructor
+// in the loops only. The limit reproduces that.
+#define GAME_VECTOR_GROWTH
+#define GAME_INLINE_STRING_RELEASE
+#define LIBRARY_CONTAINERS
+#include "../../src/game/characters/CharacterInternal.h"
+
+extern bool gDebugNPCToken;
+
+// Difference: size equal, only block order. Retail puts the test of vehicleFlags of the holder
+// after the block that chooses a new holder, and the comparison of the two distances after the
+// test of the number of holders. Tried: nested and chained forms, helpers for each condition, a
+// switch, and -fno-early-inlining.
+//
+// The target hands its token to one of the characters that want to attack it. combatTokenId is the
+// time until which the holder keeps the token.
+void Character::requestCombatToken()
+{
+    if (!target || !target->isHuman())
+        return;
+    if ((vehicleFlags & 0x40) && !isStopped())
+        return;
+    if (!unknown_6de)
+        return;
+
+    Character *opponent = static_cast<Character *>(target);
+    const unsigned int now = currentTime();
+    bool release = false;
+    bool prolong = false;
+    if (opponent->combatToken) {
+        if (opponent->combatToken->isDead() || opponent->combatToken->knockedOut || opponent->combatToken->isFallenDown
+            || opponent->combatToken->unknown_77d || opponent->combatToken->unknown_77e) {
+            release = true;
+        } else if (!opponent->combatToken->unknown_6de) {
+            release = true;
+        } else if (!opponent->combatToken->unknown_554 || (opponent->combatToken->vehicleFlags & 0x40)) {
+            // Released when out of range, if this character is closer relative to the range of its weapon.
+            const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
+            const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
+                * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
+            if (range > 0.0f && distance > range) {
+                const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
+                if (distance / range > ownDistance / ownRange)
+                    release = true;
+            }
+        }
+        if (!release && this == opponent->combatToken && (isMeleeing || (unknown_554 && !isCovered())))
+            prolong = true;
+        if (!release && !prolong && now >= opponent->combatTokenId
+            && (opponent->tokenHolders.size() > 1
+                || (!opponent->tokenHolders.empty() && opponent->tokenHolders[0] != opponent->combatToken)))
+            release = true;
+    }
+
+    bool add = false;
+    if (this != opponent->combatToken) {
+        add = true;
+        for (int i = 0; i < opponent->tokenHolders.size(); ++i) {
+            if (this == opponent->tokenHolders[i]) {
+                add = false;
+                break;
+            }
+        }
+    }
+
+    if (release) {
+        for (int i = 0; i < opponent->tokenHolders.size(); ++i) {
+            if (opponent->tokenHolders[i] == opponent->combatToken) {
+                if (i != opponent->tokenHolders.size() - 1)
+                    opponent->tokenHolders[i] = opponent->tokenHolders[opponent->tokenHolders.size() - 1];
+                opponent->tokenHolders._M_erase_at_end(&opponent->tokenHolders.back()); // pop_back()
+                opponent->combatToken = 0;
+            }
+        }
+    }
+
+    bool choose = false;
+    bool start = false;
+    if (!opponent->combatToken) {
+        choose = true;
+        if (opponent->combatTokenId == 0)
+            start = true;
+    }
+    if (gDebugNPCToken && (start || add || choose)) {
+        // The arguments of a debug message that retail compiled out.
+        EngineString name = opponent->getIdString();
+        EngineString own = getIdString();
+    }
+    if (start)
+        opponent->combatTokenId = now;
+    if (prolong)
+        opponent->combatTokenId = now + 3000;
+    if (add)
+        opponent->tokenHolders.push_back(this);
+    if (choose) {
+        if (opponent->tokenHolders.empty())
+            choose = false;
+        else
+            opponent->setCombatToken(opponent->tokenHolders[lrand48() % opponent->tokenHolders.size()], now + 3000);
+    }
+    if (gDebugNPCToken && (start || add || choose)) {
+        if (choose)
+            opponent->combatToken->getIdString();
+        for (int i = 0; i < opponent->tokenHolders.size(); ++i)
+            opponent->tokenHolders[i]->getIdString();
+    }
+}

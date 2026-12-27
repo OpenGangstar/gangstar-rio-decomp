@@ -340,6 +340,7 @@ public:
 class WeaponManager {
 public:
     static WeaponManager *getInstance();
+    bool hasGrenade(Character *owner);
     WeaponInfos *grabWeaponInfos();
     void initCarryingList(WeaponInfos &infos);
     void unlimitedAmmo(WeaponInfos &infos, bool enabled);
@@ -426,6 +427,8 @@ struct HudOwnerWidget {
     LevelObject *owner;
 };
 
+class Item;
+
 class CHudManager {
 public:
     static CHudManager *getInstance();
@@ -449,6 +452,35 @@ public:
     void setHUDConsumable(ConsumableType::Enum type);
 
     void notNearInteraction();
+    void showGetup();
+    void hideGetup();
+    void showSprint();
+    void nearCar();
+    void notNearCar();
+    void nearShop();
+    void notNearShop();
+    bool isNearShop() const;
+    void nearSwappableWeapon(Item *item);
+    void notNearSwappableWeapon();
+    bool isNearSwappableWeapon() const;
+    void nearItem();
+    void notNearItem();
+    bool isNearItem() const;
+    void nearInteraction();
+    bool isNearInteraction() const;
+    void setInteractionIcon(int icon);
+    void nearCover(bool inCover);
+    void notNearCover();
+    void toggleDrivingButtons(bool enabled);
+    void toggleCarButton(bool enabled);
+    void toggleVehicleBar(bool enabled);
+    void toggleHealthBar(bool enabled);
+    void toggleConsumableSelector(bool enabled);
+    void toggleNitroButton(bool enabled);
+    void toggleNitroIndicatorButton(bool enabled);
+    void toggleGrenadeButton(bool enabled);
+    void toggleThrowBar(bool enabled);
+    void toggleWeaponSelector(bool enabled);
 
     unsigned char unknown_00[164];
     Radio *radio;
@@ -515,6 +547,9 @@ public:
     ObjectListHead *getObjectList(int type);
     LevelObject *GetGameObjectByName(const char *name, bool unknown) const;
     static bool isAirplane(int metatype);
+    // The two kinds of vehicles that can carry nitros; names inferred.
+    bool isCar(int metatype) const { return infos[metatype].type == 4; }
+    bool isMotorcycle(int metatype) const { return infos[metatype].type == 5 || metatype == 5; }
 
     static GameObjectManager sGom;
 
@@ -636,9 +671,12 @@ public:
     bool unknown_e1;
 };
 
-class Shop {
+class Shop : public LevelObject {
 public:
     void trigger(bool enabled);
+
+    unsigned char unknown_06c[28];
+    int radius; // 0x88, name inferred
 };
 
 class SpawnPoint : public LevelObject {

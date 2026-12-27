@@ -1,6 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Differs from retail in 14 of 500 words, first at +0x94: the stack slots of the two temporary handles in each
-// isCashVisible() are exchanged, and the first zone's left edge and two addresses are loaded in another order.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining
+// Differs from retail in 10 of 500 words, first at +0x638: retail loads the left edge of the first zone after the other
+// three edges, and two addresses in another order. -fno-early-inlining is fitted: without it the stack slots of the two
+// temporary handles in each isCashVisible() are exchanged.
+// Tried: order of the products, copies of the zones, plain arrays, a loop, and optimisation switches.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 typedef __SIZE_TYPE__ size_t;
 

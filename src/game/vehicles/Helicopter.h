@@ -596,19 +596,25 @@ struct Helicopter : Vehicle {
 }
 
 namespace vox {
-class EmitterHandle {
+class Handle {
 public:
-    EmitterHandle() : unknown_08(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
-    virtual ~EmitterHandle();
-    EmitterHandle &operator=(const EmitterHandle &other);
+    explicit Handle(long long id) : id(id), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
+    virtual ~Handle();
 
 private:
-    long long unknown_08;
+    long long id;
     int unknown_10;
     int unknown_14;
     int unknown_18;
     int unknown_1c;
     int unknown_20;
+};
+
+class EmitterHandle : public Handle {
+public:
+    EmitterHandle() : Handle(-1) {}
+    virtual ~EmitterHandle();
+    EmitterHandle &operator=(const EmitterHandle &other);
 };
 
 class VoxEngine {

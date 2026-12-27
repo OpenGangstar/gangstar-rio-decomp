@@ -754,11 +754,14 @@ public:
     Character *taggedBy;
     unsigned char unknown_4e8[8];
     int radioStation;           // 0x4f0
-    unsigned char unknown_4f4[8];
+    bool unknown_4f4;
+    unsigned char unknown_4f5[7];
     bool isUsingNitros;         // 0x4fc
     unsigned char unknown_4fd[27];
     int driveFlags;             // 0x518
-    unsigned char unknown_51c[0x7d0 - 0x51c];
+    unsigned char unknown_51c[0x70c - 0x51c];
+    bool unknown_70c;
+    unsigned char unknown_70d[0x7d0 - 0x70d];
     int seatCount;              // 0x7d0
     unsigned char unknown_7d4[5];
     bool unknown_7d9;
@@ -1311,7 +1314,8 @@ public:
     unsigned char unknown_76a[2];
     LevelObject *unknown_76c;
     Vehicle *vehicleToEnter;
-    unsigned char unknown_774[8];
+    unsigned char unknown_774[4];
+    int unknown_778;
     bool isFallenDown;
     bool unknown_77d;
     bool unknown_77e;
@@ -1455,11 +1459,13 @@ public:
 class GameObject;
 class SpawnPoint;
 class Shop;
+class Item;
 class Script;
 
 struct Interaction {
     LevelObject *object;
     int script;
+    int icon; // name inferred
 };
 
 struct PlayerCustoms;
@@ -1594,6 +1600,11 @@ public:
     int getReputation();
     void encode();
     void decode();
+    int getNitros() // name inferred
+    {
+        decode();
+        return nitros;
+    }
     void setAbsorbtion(int amount);
     void setArmor(int amount);
     void addPhotoTarget(LevelObject *object);
@@ -1730,7 +1741,7 @@ public:
     float unknown_b88;
     Vehicle *lastUsedVehicle;                 // 0xb8c
     Shop *closestShop;                        // 0xb90
-    int unknown_b94;
+    Item *swappableWeapon;                    // 0xb94, name inferred
     GameObject *closestGameObject;            // 0xb98
     bool unknown_b9c;
     bool unknown_b9d;

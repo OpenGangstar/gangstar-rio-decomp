@@ -1,62 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/vehicles/EngineCar.h"
 
-namespace std {
-// std::find as the library unrolls it.
-template <typename Iterator, typename T>
-inline Iterator find(Iterator first, Iterator last, const T &value)
-{
-    for (int trips = (last - first) >> 2; trips > 0; --trips) {
-        if (*first == value)
-            return first;
-        ++first;
-        if (*first == value)
-            return first;
-        ++first;
-        if (*first == value)
-            return first;
-        ++first;
-        if (*first == value)
-            return first;
-        ++first;
-    }
-    switch (last - first) {
-    case 3:
-        if (*first == value)
-            return first;
-        ++first;
-    case 2:
-        if (*first == value)
-            return first;
-        ++first;
-    case 1:
-        if (*first == value)
-            return first;
-        ++first;
-    default:
-        return last;
-    }
-}
-
-}
-
-// 400 of 416 bytes: retail loads the first element pointer before the last one, branches for each
-// type and moves the search out of line; here the block follows the tests. With -fno-early-inlining,
-// iterators instead of base() and __find taking the iterator category by value, the size is 416 and
-// the compiler only merges some of the type tests into cmpne; no other function here wants that flag.
-void EngineCar::notifyDespawned(LevelObject *object)
-{
-    if (!cars.empty()) {
-        int type = object->metatype;
-        if (type == 505 || type == 214 || type == 344 || type == 236 || type == 77) {
-            TrainCar **car = std::find(cars.begin().base(), cars.end().base(), static_cast<TrainCar *>(object));
-            if (cars.end().base() != car)
-                cars.erase(TrainCarList::iterator(car));
-        }
-    }
-    GameObject::notifyDespawned(object);
-}
-
 // 1144 of 1100 bytes: retail keeps the current index and the waypoint address in registers and the
 // point on the stack; here it is the other way round.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)

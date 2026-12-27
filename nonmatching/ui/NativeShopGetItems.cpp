@@ -11,7 +11,8 @@ template <class Char> struct char_traits;
 template <class Char, class Traits, class Allocator> class basic_string {
 public:
     basic_string(const Char *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + strlen(text) : text - 1, allocator))
+        // The hint is the one of libstdc++'s string helpers; it keeps the strlen block out of line.
+        : data(_S_construct(text, __builtin_expect(text != 0, 0) ? text + strlen(text) : text - 1, allocator))
     {
     }
     ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(Allocator()); }
@@ -105,9 +106,6 @@ template <class T> class ObjectArrayRef : public Referencable {
 public:
     ObjectArrayRef(const ObjectArrayRef &other);
     virtual ~ObjectArrayRef() {}
-
-private:
-    int unknown_0c[3];
 };
 } // namespace glwt
 
@@ -179,8 +177,8 @@ void SetPromotion(gameswf::ASObject *object);
 
 extern int InitIAP;
 
-// Not matching: order of the message blocks and of the stack slots, and retail tests the two offline states
-// separately; 624 bytes, retail 640.
+// Not matching: 5 of 160 words. Retail clears the text pointer once in the shared block of both null paths, this source
+// clears it conditionally before the branch, and one load uses another register.
 void NativeShopGetItems(const gameswf::FunctionCall &call)
 {
     const GameString category(call.arg(0).isString() ? call.arg(0).toCStr() : 0);
@@ -188,9 +186,12 @@ void NativeShopGetItems(const gameswf::FunctionCall &call)
     gameswf::ASObject *const promotion = call.arg(2).toObject();
     glot::TrackingManager::GetInstance()->trackEvent(9159, Player::s_player->level + 1);
     const CashStore *const store = Application::s_application->cashStore;
-    if (store->state == -2 || store->state == -3) {
+    const int state = store->state;
+    if (state == -2)
         InAppShopDisplayedMessage(4427);
-    } else if (store->state <= 2) {
+    else if (state == -3)
+        InAppShopDisplayedMessage(4427);
+    else if (state <= 2) {
         if (InitIAP == 0)
             InAppShopDisplayedMessage(4426);
         else if (glf::AndroidGetWifiState() == 0)

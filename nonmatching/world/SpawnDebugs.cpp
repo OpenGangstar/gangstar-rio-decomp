@@ -15,7 +15,8 @@ private:
 };
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
 
-inline bool operator==(const string &left, const char *right)
+template <class T, class Traits, class Allocator>
+inline bool operator==(const basic_string<T, Traits, Allocator> &left, const T *right)
 {
     return left.compare(right) == 0;
 }
@@ -78,9 +79,13 @@ typedef glitch::core::vector3d<float> vector3df;
 
 struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
-    bool operator==(const TriangleUID &other) const
+    template <class Id> bool isSame(const Id &other) const
     {
-        return room == other.room && mesh == other.mesh && triangle == other.triangle;
+        if (room != other.room)
+            return false;
+        if (mesh != other.mesh)
+            return false;
+        return triangle == other.triangle;
     }
 
     union {
@@ -134,7 +139,7 @@ public:
 #undef SLOT
 
     // The name is inferred.
-    void setDespawnable(bool enabled)
+    template <class Flag> void setDespawnable(Flag enabled)
     {
         if (enabled)
             flags |= 0x80;
@@ -207,7 +212,7 @@ public:
     virtual void onSetValue(const std::string &name);
 
 private:
-    static void spawnCarAhead();
+    template <class Point> static void spawnCarAhead();
 
     glitch::IDevice *device;
     int other;
@@ -237,7 +242,7 @@ private:
 };
 
 // Spawns a car on the spawn point 5 m ahead of the player. The name is inferred.
-inline void SpawnDebugs::spawnCarAhead()
+template <class Point> inline void SpawnDebugs::spawnCarAhead()
 {
     float height = 0.0f;
     const vector3df position = Player::s_player->GetPosition();
@@ -253,7 +258,7 @@ inline void SpawnDebugs::spawnCarAhead()
             const size_t pointCount = zone->points.size();
             for (size_t j = 0; j < pointCount; ++j) {
                 const SpawnPointInfo &info = zone->points[j];
-                if (triangle == info.triangle) {
+                if (triangle.isSame(info.triangle)) {
                     const int laneCount = zone->ComputeLaneCount(info.triangle);
                     const int lane = glitch::os::Randomizer::rand() % laneCount + 1;
                     zone->Spawn(info, zone->GetMovingCarPos(info, lane), lane, laneCount, false);
@@ -265,8 +270,16 @@ inline void SpawnDebugs::spawnCarAhead()
 done:;
 }
 
-// NONMATCHING: 1,492 bytes, the right size; 278 words differ. Retail puts the block that spawns the driver on the straight
-// path and the shutdown check behind it, and gives canDespawn r7 and addTab r8.
+// The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
+template <class Flag> inline bool isTrue(Flag value)
+{
+    return value;
+}
+template bool isTrue<bool>(bool);
+template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
+
+// NONMATCHING: 1,492 bytes, the right size and block order; 24 instructions differ, all of them registers and stack slots
+// in the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills the start of the zone list.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;
@@ -298,10 +311,10 @@ void SpawnDebugs::onSetValue(const std::string &name)
         addTab = addVehicle;
         canDespawn = canDespawnVehicle;
     } else if (name == "Spawn Car") {
-        if (activeSpawn)
-            spawnCarAhead();
-        else
+        if (!isTrue(activeSpawn))
             object = SpawnPoint::spawn(car);
+        else
+            spawnCarAhead<SpawnPointInfo>();
         addTab = addVehicle;
         canDespawn = canDespawnVehicle;
     } else if (name == "Spawn Item") {
@@ -321,17 +334,17 @@ void SpawnDebugs::onSetValue(const std::string &name)
     }
     if (object) {
         object->setDespawnable(canDespawn);
-        if (object->metatype->needsDriver && spawnNpcInVehicle) {
+        if (isTrue(object->metatype->needsDriver) && isTrue(spawnNpcInVehicle)) {
             Character *driver
                 = GameObjectManager::sGom.spawnNPCInVehicle(reinterpret_cast<Vehicle *>(object), -1, 0);
             driver->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
             driver->setDespawnable(canDespawn);
-            if (addTab)
+            if (isTrue(addTab))
                 driver->unknownSlot0fc();
         }
-        if (addTab)
+        if (isTrue(addTab))
             object->unknownSlot0fc();
-        if (shutdown && object->metatype->flags & 2)
+        if (isTrue(shutdown) && object->metatype->flags & 2)
             object->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
     }
 }

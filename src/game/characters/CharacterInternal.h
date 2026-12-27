@@ -61,6 +61,7 @@ public:
 class CControlManager {
 public:
     bool isLocked() const;
+    void enterSniping(bool transition);
     void exitSniping(bool transition, bool unknown);
 };
 
@@ -199,6 +200,9 @@ public:
     bool isProjectile() const;
     bool isReady(float unknown);
     void startGrenadeTimer();
+    void update(int elapsed);
+    void show();
+    void hide();
     bool shoot(Character *owner);
     int getRange() const;
     int getMeleeSnapDistance() const;
@@ -344,6 +348,7 @@ public:
     virtual void unknown_208();
     virtual void unknown_20c(); // Uncertain purpose; called while covered.
     void grenadeAbort();
+    void meleeZoom();
     void resetMeleeZoom();
     void onHijacking(Character *victim);
     void setLastUsedVehicle(Vehicle *vehicle);
@@ -389,7 +394,18 @@ public:
 extern SpawnMgr gSpawnMgr;
 
 struct HeightmapTriangle {
-    unsigned char unknown_00[32];
+    unsigned char unknown_00[12];
+    unsigned short vertices[3]; // Name inferred.
+    unsigned char unknown_12[14];
+};
+
+// Position within the height map; X and Y are stored in units of four. Name inferred.
+struct HeightmapVertex {
+    Vector3 getPosition() const { return Vector3(x << 2, y << 2, z); }
+
+    short x;
+    short y;
+    short z;
 };
 
 struct HeightmapLayer {
@@ -404,7 +420,9 @@ struct HeightmapLayer {
 struct HeightmapSegment {
     unsigned char materials[8]; // the first one belongs to the main layer, the second one to crossings
     HeightmapLayer *layers;
-    unsigned char unknown_0c[24];
+    unsigned char unknown_0c[8];
+    HeightmapVertex *vertices; // Name inferred.
+    unsigned char unknown_18[12];
 };
 
 struct PhysicMgr {
@@ -415,6 +433,7 @@ struct PhysicMgr {
 extern PhysicMgr gPhysicMgr;
 
 namespace BehaviorManager {
+extern const Behavior *DIE;
 extern const Behavior *SHUTDOWN;
 }
 

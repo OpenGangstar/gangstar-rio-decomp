@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-tree-vrp
 // NOT MATCHING Script::update: 388 instead of 404 bytes. The instructions are the same, but retail places the first
-// nextCommand call before the loop and repeats the final end test three times.
+// nextCommand call before the rest of the loop and repeats the final end test three times. Tried: while and for loops, the
+// first call in a helper with or without the message, the state test in a helper, with and without -fno-tree-vrp.
 // Adapted from gangstar-mv-decomp src/game/scripting/Script.cpp.
 
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -311,25 +312,23 @@ void Script::update(int elapsed)
     EventManager *eventManager = EventManager::getInstance();
     ScriptManager *manager = ScriptManager::getInstance();
     if (state == STATE_RUNNING) {
-        if (!ended() && current == -1) {
-            if (!nextCommand())
-                glf::Console::Println("It's required to have something log here. So I'm happy to announce that my little girl Candy would be deliverd soon today Jan 2nd, 2013. :x");
-        }
-        for (;;) {
-            if (ended()
-                || !(state == STATE_RUNNING
-                     || (state == STATE_BLOCKED && ScriptManager::getInstance()->areBlockingCommandsSkipped())))
-                break;
-            if (manager->areBlockingCommandsSkipped()) {
-                if (!skippable && !ScriptManager::getInstance()->isInBdaeCinematic())
+        if (ended() || current != -1 || nextCommand()) {
+            while (!ended()
+                   && (state == STATE_RUNNING
+                       || (state == STATE_BLOCKED && ScriptManager::getInstance()->areBlockingCommandsSkipped()))) {
+                if (manager->areBlockingCommandsSkipped()) {
+                    if (!skippable && !ScriptManager::getInstance()->isInBdaeCinematic())
+                        break;
+                    commands[current]->skip();
+                } else if (!commands[current]->update(elapsed)) {
                     break;
-                commands[current]->skip();
-            } else if (!commands[current]->update(elapsed)) {
-                break;
+                }
+                commands[current]->end();
+                nextCommand();
+                eventManager->refresh();
             }
-            commands[current]->end();
-            nextCommand();
-            eventManager->refresh();
+        } else {
+            glf::Console::Println("It's required to have something log here. So I'm happy to announce that my little girl Candy would be deliverd soon today Jan 2nd, 2013. :x");
         }
     }
     if (ended())

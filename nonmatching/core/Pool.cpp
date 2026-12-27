@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Pool::extend: 1028 bytes, the right size; 98 of 257 words differ, first at +0xd4. Most differ only in registers.
 // Adapted from gangstar-mv-decomp, src/game/world/SceneNodeManager.cpp. In Rio
 // a mutex guards the pool and the nodes hold counted references.
 typedef unsigned int size_t;
@@ -101,13 +102,20 @@ public:
     T &operator[](size_t index) { return first[index]; }
     void resize(size_t count, T value = T())
     {
-        if (count < size())
-            last = first + count;
-        else
+        if (count > size())
             _M_fill_insert(last, count - size(), value);
+        else if (count < size())
+            eraseAtEnd(first + count);
     }
 
-private:
+public:
+    void insert(T *position, size_t count, const T &value) { _M_fill_insert(position, count, value); }
+    void eraseAtEnd(T *position)
+    {
+        destroy(position, last);
+        last = position;
+    }
+    static void destroy(T *, T *) {}
     size_t _M_check_len(size_t count, const char *message) const;
     static T *uninitializedCopy(T *from, T *to, T *result, Allocator &allocator)
     {
@@ -177,6 +185,7 @@ private:
 };
 }
 
+namespace std { template <class T> inline void swap(T &a, T &b) { T c = a; a = b; b = c; } }
 typedef boost::intrusive_ptr<glitch::scene::ISceneNode> SceneNodePtr;
 
 struct Device {
@@ -238,6 +247,7 @@ private:
     glf::Mutex mutex;
 };
 
+template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 // NONMATCHING: 1032 bytes, retail 1028. The registers of the loop agree. Retail enters the loop at its first statement and
 // keeps the release of the scene node in line; here GCC rotates the loop to the allocation of the node.
 void Pool::extend(int newSize)

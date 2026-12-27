@@ -7,6 +7,8 @@
 // Tried: forms and orders of the skipEmpty test and of the separator comparison, a shared helper for the two blocks,
 // int and unsigned counters, both forms of the loop's end, an explicit allocator, __builtin_expect, and, on an earlier
 // draft, -O2 and every -fno- flag of -O3.
+// Also tried: explicit instances of the vector and string helpers, which make GCC inline them late, with limits of 435
+// to 560. None came closer.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

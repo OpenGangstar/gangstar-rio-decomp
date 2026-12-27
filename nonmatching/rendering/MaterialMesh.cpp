@@ -1,9 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining -fno-tree-ccp
 // MaterialMesh::operator=, apart from the copy constructor in src/game/rendering/MaterialMesh.cpp.
-// Differs from retail: 1040 bytes instead of 1044. Retail compares size() with the length of the other vector in
-// the opposite order (first at +0x190) and places the copy into the used part of the index vector before the
-// blocks that allocate. Every other instruction agrees.
-// Tried: comparison forms, empty _Destroy overloads, attributes of size(), inlining limits, -fno-early-inlining.
+// Differs from retail: the size agrees and 38 of 261 words differ, first at +0x234. Retail places the copy of a vector
+// that fits into the used part of the index vector before the copy that grows it; every other block agrees.
+// The two last flags are fitted: with the plain flags the function is 1040 bytes, and GCC exchanges the operands of
+// the comparison of size() and moves the blocks that allocate.
+// Tried: comparison forms, empty _Destroy overloads, attributes of size(), inlining limits, a separate operator= for the
+// index vector, and single and paired optimisation switches.
 // Partial layouts; member names are inferred.
 #define GAME_VECTOR_COPY
 #include "../../src/game/core/LibraryContainers.h"

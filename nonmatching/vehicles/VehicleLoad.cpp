@@ -1,4 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1160
+//
+// Not matching yet: 3,924 bytes against 3,920, 940 of 966 instructions equal, all 65 calls in order.
+// First difference at +0xc0c, in the growth of unknown_284: after the copy of the elements before the insertion
+// point the compiler reuses the end of that loop as the insertion point, and retail uses the position itself.
+// The other differences are the order of two cold blocks: retail puts the sqrtf call of normalize before the release
+// of the animator, and the release of the old mediumImpactSound before that of npcEngineSound.
+// Tried for the growth loop: swapped comparisons, iterators or pointers in both copies, four forms of the index
+// before the position, explicit instances of push_back, _M_insert_aux and the copy, and all inlining limits.
 //
 // Vehicle::Load, apart from Vehicle.cpp because it uses the library containers and the vehicle record.
 // The Miami Vindication version was the starting point.
@@ -61,7 +69,7 @@ struct Vehicle : GameObjectBasic {
     String unknown_d4;
     bool unknown_d8;
     int unknown_dc;
-    float unknown_e0;
+    int unknown_e0;
     bool unknown_e4;
     bool unknown_e5;
     int unknown_e8;
@@ -111,6 +119,8 @@ struct NPCVehicleSoundPack {
 namespace std {
 template <> size_t vector<int, GameAllocator<int> >::_M_check_len(size_t count, const char *message) const;
 }
+
+template class boost::intrusive_ptr<glitch::scene::ISceneNode>;
 
 // The mesh whose morphing weights show the damage of the body.
 class VehicleRootNode : public glitch::collada::CSceneNode {
@@ -203,9 +213,10 @@ void Vehicle::Load(const Structs::Vehicle &data)
     unknown_6a0 = data.unknown_a8;
     unknown_6a4 = data.unknown_ec;
     unknown_6a8 = data.unknown_e8;
-    const float radius = unknown_69c;
     const float height = unknown_6a0;
-    vector3df direction(0.0f, sqrt(static_cast<double>(radius) * radius - static_cast<double>(height) * height), height);
+    const float radius = unknown_69c;
+    const float distance = sqrt(static_cast<double>(radius) * radius - static_cast<double>(height) * height);
+    vector3df direction(0.0f, distance, height);
     direction.normalize();
     unknown_548 = 0;
     unknown_6ac = acos(clamp(direction.dotProduct(vector3df(0.0f, 1.0f, 0.0f)), -1.0f, 1.0f));
@@ -262,7 +273,7 @@ void Vehicle::Load(const Structs::Vehicle &data)
     }
     npcMaxSpeed = data.unknown_100;
     baseNpcMaxSpeed = data.unknown_100;
-    for (unsigned int i = 0; i < data.unknown_9c.size(); ++i)
+    for (int i = 0; static_cast<unsigned int>(i) < data.unknown_9c.size(); ++i)
         unknown_284.push_back(data.unknown_9c[i]);
     const_cast<Structs::Vehicle &>(data).unknown_9c.clear();
     setAttacked(false);

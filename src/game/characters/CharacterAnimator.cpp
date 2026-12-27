@@ -76,7 +76,7 @@ public:
     virtual void unknown_2c();
     virtual float getStart() const;
     virtual float getEnd() const;
-    virtual int getLength() const;
+    virtual float getLength() const;
     virtual float unknown_3c() const;
 
     float time;
@@ -263,6 +263,7 @@ struct b2Vec2 {
 class b2Body {
 public:
     void SetLinearVelocity(const b2Vec2 &velocity);
+    void setVelocity(float x, float y) { SetLinearVelocity(b2Vec2(x, y)); }
     void WakeUp(); // not named in retail
 };
 
@@ -275,13 +276,13 @@ public:
     {
         from = 0.0f;
         to = target;
-        position = 0.0f;
-        forward = true;
         value = 0.0f;
+        position = 0.0f;
         mode = MODE_CLAMP;
+        forward = true;
         duration = length;
     }
-    float update(float elapsed)
+    void update(float elapsed)
     {
         switch (mode) {
         case MODE_CLAMP:
@@ -289,35 +290,34 @@ public:
                 position += elapsed / duration;
             if (position > 1.0f || duration <= 0.0f)
                 position = 1.0f;
-            value = from + (to - from) * position;
             break;
         case MODE_LOOP:
             if (duration > 0.0f)
                 position += elapsed / duration;
             if (position > 1.0f || duration <= 0.0f)
                 position = 0.0f;
-            value = from + (to - from) * position;
             break;
         case MODE_PING_PONG:
             if (forward) {
                 if (duration > 0.0f)
                     position += elapsed / duration;
                 if (position > 1.0f || duration <= 0.0f) {
-                    forward = false;
                     position = 1.0f;
+                    forward = false;
                 }
             } else {
                 if (duration > 0.0f)
                     position -= elapsed / duration;
                 if (position < 0.0f || duration <= 0.0f) {
-                    forward = true;
                     position = 0.0f;
+                    forward = true;
                 }
             }
-            value = from + (to - from) * position;
             break;
+        default:
+            return;
         }
-        return value;
+        value = from + (to - from) * position;
     }
 
     float from;
@@ -419,7 +419,7 @@ public:
     bool isInVehicle() const { return vehicle && hasFlags(FLAG_IN_VEHICLE); }
     int getAnimationDataBaseID();
     void updateSubAnimation();
-    void onAnimationTransitionEnd(CharacterAnimator *animator);
+    static void onAnimationTransitionEnd(Character *character);
     bool hasFlags(unsigned long long mask) const { return (flags & mask) == mask; }
 
     unsigned char unknownData_04[32];
@@ -680,6 +680,245 @@ void CharacterAnimator::resetMotion(glitch::scene::ISceneNode *node, int lockedA
 {
     animate(node, 0.0f);
     updateMotion(false, true, lockedAxes);
+}
+
+// Takes the motion since the stored position from the motion node, stores its
+// position, then zeroes the locked axes of the node.
+// Instantiated here so that GCC does not inline the operators early.
+template class glitch::core::vector3d<float>;
+
+void CharacterAnimator::updateMotion(bool extract, bool store, int lockedAxes)
+{
+    extract = usesMotion ? extract : false;
+    glitch::core::vector3d<float> newPosition = info.motionNode->getPosition();
+    glitch::core::vector3d<float> position = newPosition;
+    if (extract)
+        motion = position - lastPosition;
+    switch (lockedAxes) {
+    case 0:
+        motion.X = 0.0f;
+        motion.Y = 0.0f;
+        motion.Z = 0.0f;
+        break;
+    case 1:
+        newPosition.X = 0.0f;
+        motion.Y = 0.0f;
+        motion.Z = 0.0f;
+        break;
+    case 2:
+        newPosition.Y = 0.0f;
+        motion.X = 0.0f;
+        motion.Z = 0.0f;
+        break;
+    case 3:
+        newPosition.Z = 0.0f;
+        motion.X = 0.0f;
+        motion.Y = 0.0f;
+        break;
+    case 4:
+        newPosition.X = 0.0f;
+        newPosition.Y = 0.0f;
+        motion.Z = 0.0f;
+        break;
+    case 5:
+        newPosition.X = 0.0f;
+        newPosition.Z = 0.0f;
+        motion.Y = 0.0f;
+        break;
+    case 6:
+        newPosition.Y = 0.0f;
+        newPosition.Z = 0.0f;
+        motion.X = 0.0f;
+        break;
+    case 7:
+        newPosition.X = 0.0f;
+        newPosition.Y = 0.0f;
+        newPosition.Z = 0.0f;
+        break;
+    }
+    if (character->hasHeightCurve) {
+        if (character->heightCurve.position == 0.0f)
+            character->heightCurve.start(character->heightCurve.to, tree->getAnimator(0)->getTimeline().get()->getLength());
+        float elapsed = timeScale * (unsigned int)GS3DStuff::s_dt;
+        float oldValue = character->heightCurve.value;
+        character->heightCurve.update(elapsed);
+        const float change = character->heightCurve.value - oldValue;
+        character->height = character->height + motion.Z + change;
+        info.motionNode->setPosition(
+            glitch::core::vector3d<float>(position.X, position.Y, character->unknown_660 + character->height));
+    } else {
+        info.motionNode->setPosition(newPosition);
+    }
+    if (store)
+        lastPosition = position;
+}
+
+// The null check folds away, but it is still a branch when GCC predicts the
+// caller, which keeps the block with the call inline.
+template <class T> struct Handle {
+    explicit Handle(T *object) : object(object) {}
+    T *operator->() const { return object ? object : 0; }
+    T *object;
+};
+
+// Advances the animators, moves the character by the extracted motion and
+// reports the clips that ended. Returns true once a main clip that does not
+// loop has ended.
+bool CharacterAnimator::updateAnimation(int elapsed)
+{
+    if (!character->isAnimated) {
+        skippedTime += elapsed * timeScale;
+        skippedElapsed += elapsed;
+        return false;
+    }
+    if (!animations)
+        return true;
+    changed = tree->updateAnimators(elapsed);
+    if (changed) {
+        if (!inTransition)
+            inTransition = true;
+        needsMotionReset = true;
+    } else if (inTransition) {
+        inTransition = false;
+        Character::onAnimationTransitionEnd(character);
+    }
+    if (info.motionNode && needsMotionReset) {
+        int lockedAxes;
+        if (Handle<Character>(character)->unknown_144())
+            lockedAxes = 4;
+        else if (mainClip.mode == 8)
+            lockedAxes = 4;
+        else if (mainClip.mode == 9)
+            lockedAxes = 4;
+        else
+            lockedAxes = 2;
+        if (character->sceneNode) {
+            resetMotion(character->sceneNode, lockedAxes);
+            needsMotionReset = false;
+        }
+    }
+    motionTime = (int)(skippedTime + elapsed * timeScale);
+    if (!tree->getAnimator(0))
+        return false;
+
+    glitch::scene::ITimelineController *timelines[ANIMATOR_COUNT];
+    int previous[ANIMATOR_COUNT];
+    int start[ANIMATOR_COUNT];
+    int end[ANIMATOR_COUNT];
+    int current[ANIMATOR_COUNT];
+    bool looped[ANIMATOR_COUNT];
+    bool ended[ANIMATOR_COUNT];
+    for (int i = 0; i < ANIMATOR_COUNT; ++i) {
+        timelines[i] = tree->getAnimator(i)->getTimeline().get();
+        previous[i] = (int)timelines[i]->time;
+        timelines[i]->unknown_3c();
+        start[i] = (int)timelines[i]->getStart();
+        end[i] = (int)timelines[i]->getEnd();
+        timelines[i]->getLength();
+    }
+    if (character->sceneNode)
+        animate(character->sceneNode, motionTime);
+
+    int active = 0;
+    if (AnimationManager::isSynchronizable(mainClip.descriptor)) {
+        if (tree->getAnimatorClipWeight(0) > 0.0f) {
+            active = 0;
+            tree->synchronizeAnimators(0, 4);
+        } else {
+            active = 4;
+        }
+    }
+    if (AnimationManager::isSynchronizable(mainClip.descriptor, subClip.descriptor))
+        tree->synchronizeAnimators(active, 1);
+    for (int i = 0; i < ANIMATOR_COUNT; ++i) {
+        current[i] = (int)timelines[i]->time;
+        looped[i] = current[i] < previous[i];
+        ended[i] = current[i] >= end[i] - 1;
+    }
+    mainClip.finished = !changed && (looped[active] || ended[active]);
+    bool mainLooped = looped[active];
+    if (subClip.started)
+        subClip.finished = changed ? false : looped[1] || ended[1];
+
+    if (!ScriptManager::getInstance()->isInCinematic()) {
+        AnimationManager::Descriptor *descriptor =
+            AnimationManager::getInstance()->getAnimationDescriptor(mainClip.animationId);
+        if (descriptor->soundMap != -1) {
+            const int from = previous[active] - start[active];
+            const int to = current[active] - start[active];
+            CharacterSFXManager::getInstance()->triggerAnimationMapScript(character, descriptor->soundMap, from, to,
+                                                                          mainLooped);
+        }
+        if (subClip.animationId >= 0) {
+            descriptor = AnimationManager::getInstance()->getAnimationDescriptor(subClip.animationId);
+            if (descriptor->soundMap != -1) {
+                const int from = previous[1] - start[1];
+                const int to = current[1] - start[1];
+                CharacterSFXManager::getInstance()->triggerAnimationMapScript(character, descriptor->soundMap, from, to,
+                                                                              looped[1]);
+            }
+        }
+    }
+
+    bool vertical = mainClip.mode == 9;
+    if ((mainClip.mode == 9 || mainClip.mode == 7) && info.motionNode) {
+        if (vertical)
+            updateMotion(!mainLooped, true, 4);
+        else
+            updateMotion(!mainLooped, true, character->unknown_144() ? 4 : 2);
+    }
+    if (character->hasHeightCurve) {
+        bool extract = mainClip.mode == 6;
+        if ((mainClip.mode == 6 || mainClip.mode == 8) && info.motionNode)
+            updateMotion(extract, extract, 7);
+    }
+    if (!mainLooped && mainClip.mode != 8)
+        updateCharacterPosition(skippedElapsed + elapsed);
+    skippedTime = 0.0f;
+    skippedElapsed = 0;
+
+    if (subClip.started && subClip.finished && subClip.onEnd)
+        subClip.started = subClip.onEnd(character, subClip);
+    if (mainClip.finished) {
+        if (mainClip.mode == 8) {
+            updateCharacterPosition(elapsed);
+            updateMotion(false, false, 4);
+        }
+        if (mainClip.onEnd)
+            mainClip.finished = !mainClip.onEnd(character, mainClip);
+    }
+    return !mainClip.loop && mainClip.finished;
+}
+
+void CharacterAnimator::updateCharacterPosition(int elapsed)
+{
+    if (mainClip.mode == 8) {
+        const glitch::core::vector3d<float> &position = character->rootNode->getAbsolutePosition();
+        character->setPosition(position);
+    } else if (mainClip.mode != 6) {
+        const glitch::core::vector3d<float> &direction = character->getRotation() * motion;
+        motion.X = motionScale * direction.X;
+        motion.Y = motionScale * direction.Y;
+        motion.Z = motionScale * direction.Z;
+        if (!character->isInVehicle())
+            character->sceneNode->updateAbsolutePosition(false);
+        if (character->getBody()) {
+            if (!character->isPushed || character->push.getLengthSquared() != 0.0f) {
+                if (character->unknownData_2c) {
+                    if (!keepsVelocity) {
+                        float seconds = elapsed / 1000.0f;
+                        float x = motion.X / seconds / 100.0f + character->push.x;
+                        float y = motion.Y / seconds / 100.0f + character->push.y;
+                        character->getBody()->setVelocity(x, y);
+                    }
+                    keepsVelocity = false;
+                }
+                character->getBody()->WakeUp();
+            }
+        }
+    } else {
+        character->getBody()->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
+    }
 }
 
 int CharacterAnimator::getDescriptorID(int animation) const

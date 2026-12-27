@@ -1,7 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Every case of onKeyboardInput() is present, but the order of the switch blocks differs from
-// retail from +0x3c on, and the function has 2420 bytes against 2424. The order of the cases in
-// the source does not change the result.
+// Every case of onKeyboardInput() is present and the size agrees (2424 bytes), but the order of the
+// switch blocks differs from retail. The keys 36 and 86 need their own copy of the call: GCC merges
+// the copies, but the summed frequencies then place the blocks of 26, 12 and 33 as in retail. The
+// remaining blocks have equal frequencies and their order follows from the order of the switch
+// edges. Up to five more empty cases were simulated and none gives the order of retail.
 
 namespace glf {
 // Partial layout; the names are inferred.
@@ -301,11 +303,15 @@ public:
             else
                 jetpack->unknown_8c = 0.0f;
         case 12:
+            steer(event.type == glf::KeyboardEvent::KEY_DOWN, 0, m_forward, m_left, m_right);
+            break;
         case 36:
             steer(event.type == glf::KeyboardEvent::KEY_DOWN, 0, m_forward, m_left, m_right);
             break;
         case 33:
         case 38:
+            steer(event.type == glf::KeyboardEvent::KEY_DOWN, 3.1415927f, m_backward, m_right, m_left);
+            break;
         case 86:
             steer(event.type == glf::KeyboardEvent::KEY_DOWN, 3.1415927f, m_backward, m_right, m_left);
             break;

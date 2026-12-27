@@ -1,8 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NONMATCHING after six attempts: 0x4c5c40, 952 bytes like retail, 65 words differ, first at +0x268. Only the order of
-// the blocks in the copy of the metatypes differs: retail puts the call of CustomAlloc at the end of the function and
-// the loop of random_shuffle in line. The registers r7 and r8 are exchanged as a result. Without -fno-early-inlining the
-// loop is in line, but the exit paths are duplicated (960 bytes).
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// NONMATCHING: 0x4c5c40, 972 bytes, retail 952; the order of the blocks agrees. Retail keeps the start of the copied
+// metatypes in one register; this version also spills a second copy of it, which adds five instructions and 8 bytes of stack.
 // SpawnZone::PostLoad for one new object: gives it its place, its physics and, in a car, a driver. Partial layouts;
 // members without a retail accessor have inferred names.
 #include "../../src/game/world/LevelObject.h"
@@ -76,11 +74,12 @@ inline void random_shuffle(Iterator first, Iterator last)
 }
 
 // The parts of a vector of metatypes that are used here.
-class MetatypeList {
+template <typename T>
+class CopiedVector {
 public:
-    typedef __gnu_cxx::__normal_iterator<Metatype::Enum *, MetatypeList> iterator;
+    typedef __gnu_cxx::__normal_iterator<T *, std::vector<T, GameAllocator<T> > > iterator;
 
-    MetatypeList(const MetatypeList &other) : start(0), finish(0), endOfStorage(0)
+    CopiedVector(const CopiedVector &other) : start(0), finish(0), endOfStorage(0)
     {
         const size_t count = other.size();
         start = allocate(count);
@@ -88,7 +87,7 @@ public:
         endOfStorage = start + count;
         finish = copy(other.start, other.finish, start);
     }
-    ~MetatypeList()
+    ~CopiedVector()
     {
         if (start)
             CustomFree(start, 0);
@@ -96,24 +95,26 @@ public:
     size_t size() const { return finish - start; }
     iterator begin() { return iterator(start); }
     iterator end() { return iterator(finish); }
-    Metatype::Enum &operator[](size_t index) { return start[index]; }
+    T &operator[](size_t index) { return start[index]; }
 
 private:
-    static Metatype::Enum *allocate(size_t count)
+    static T *allocate(size_t count)
     {
-        return count != 0 ? static_cast<Metatype::Enum *>(CustomAlloc(count * sizeof(Metatype::Enum))) : 0;
+        return count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
     }
-    static Metatype::Enum *copy(const Metatype::Enum *first, const Metatype::Enum *last, Metatype::Enum *result)
+    static T *copy(const T *first, const T *last, T *result)
     {
         for (; first != last; ++first, ++result)
-            new (static_cast<void *>(result)) Metatype::Enum(*first);
+            new (static_cast<void *>(result)) T(*first);
         return result;
     }
 
-    Metatype::Enum *start;
-    Metatype::Enum *finish;
-    Metatype::Enum *endOfStorage;
+    T *start;
+    T *finish;
+    T *endOfStorage;
 };
+
+typedef CopiedVector<int> MetatypeList;
 
 typedef glitch::core::vector3d<float> Vector3;
 
@@ -199,7 +200,8 @@ struct StringRep {
 };
 
 // Exchanges the name with an empty string and releases the old text.
-inline void clearName(GameString &name)
+template <typename Name>
+inline void clearName(Name &name)
 {
     char *&text = reinterpret_cast<char *&>(name);
     char *other = StringRep::empty().text();
@@ -220,6 +222,20 @@ inline bool isKindOf(const glf::Rtti *type, const glf::Rtti &wanted)
     return false;
 }
 
+template <typename Zone>
+inline NPC *findDriver(Vehicle *vehicle)
+{
+    MetatypeList metatypes(vehicle->driverMetatypes);
+    std::random_shuffle(metatypes.begin(), metatypes.end());
+    NPC *driver = 0;
+    for (int i = 0; i < metatypes.size(); ++i) {
+        driver = Zone::getSpawnObject(static_cast<Metatype::Enum>(metatypes[i]));
+        if (driver)
+            break;
+    }
+    return driver;
+}
+template void clearName<GameString>(GameString &);
 void SpawnZone::PostLoad(LevelObject *object, const SpawnPointInfo &info, const Vector3 &position, int lane,
                          int laneCount, NPC *driver)
 {
@@ -251,13 +267,7 @@ void SpawnZone::PostLoad(LevelObject *object, const SpawnPointInfo &info, const 
             vehicle->setSpeed();
             view(object)->sceneNode.get()->updateAbsolutePosition(true);
             if (!driver) {
-                MetatypeList metatypes(vehicle->driverMetatypes);
-                std::random_shuffle(metatypes.begin(), metatypes.end());
-                for (int i = 0; i < metatypes.size(); ++i) {
-                    driver = getSpawnObject(metatypes[i]);
-                    if (driver)
-                        break;
-                }
+                driver = findDriver<SpawnPoint>(vehicle);
             }
             GameObjectManager::sGom.spawnNPCInVehicle(vehicle, -1, driver);
         }

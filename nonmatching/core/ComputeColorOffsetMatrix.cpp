@@ -9,6 +9,7 @@
 // different spills follow from that.
 // Tried: Transpose by value and by reference, a product with the transposed matrix, copies of x and y as
 // locals, the forms and orders of all loops, and the products as one expression or as separate statements.
+// Named transposed matrices (with Transpose by value) give a frame of 1204 bytes; retail has 1272, this source 1128.
 
 namespace MyMath {
 

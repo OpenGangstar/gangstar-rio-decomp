@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 3,228 bytes, retail has 3,224. The structure, the stack slots and the calls agree. Retail divides the
+// NONMATCHING: 3,224 bytes, the right size. The structure, the stack slots and the calls agree. Retail divides the
 // sum of the wheel speeds before it tests unknown_960; here the compiler moves the division into the branch that uses
-// it, and the floating-point registers around it follow from that.
+// it, and the floating-point registers around it follow from that. First difference at +0x224. -fno-tree-sink keeps the
+// division in its place but also moves 1 - stall, so it is not the flag that retail used.
 #define VECTOR_DIVISION_OUT_OF_LINE
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -14,6 +15,12 @@ extern float g_planeMinStallInfluence;
 extern float g_planeUserInputPitchModScaler;
 extern float g_planeXYPitchModScaler;
 extern float g_planeZPitchModScaler;
+
+// Changes a tuning value in percent to a factor.
+static inline float percent(float value)
+{
+    return value * 0.01f;
+}
 
 // In the air the airplane pitches and rolls with the input. On the ground or in water it follows its wheels.
 void Airplane::stepPhysic()
@@ -52,7 +59,7 @@ void Airplane::stepPhysic()
             const float direction = unknown_094 > 0.0f ? 1.0f : -1.0f;
             pitch = pitchAngle + pitchRate * unknown_094 * g_planeUserInputPitchModScaler * 0.01f
                 + direction * fabsf(unknown_094) * forwardRatio * pitchRate * g_planeXYPitchModScaler * 0.01f;
-            pitch -= direction * fabsf(unknown_094) * climbRatio * pitchRate * g_planeZPitchModScaler * 0.01f;
+            pitch -= percent(direction * fabsf(unknown_094) * climbRatio * pitchRate * g_planeZPitchModScaler);
         }
         if (pitch > maximumPitch)
             pitch = maximumPitch;

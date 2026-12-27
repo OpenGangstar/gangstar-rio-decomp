@@ -367,6 +367,14 @@ public:
     void resetWantedLevelRange();
     float getEffectiveWantedLevel() const;
 
+    bool hasMinimum() const { return minimumLevel != 0; }
+    template <class Info> bool canEscape() const 
+    {
+        if (wantedLevel > 0 && !escaping && !hasMinimum())
+            return true;
+        return false;
+    }
+
     static bool s_bTutoWantedLevel;
     static WantedLevelManager *sWlm;
 
@@ -393,22 +401,19 @@ private:
     int highestLevel;
 };
 
-// NONMATCHING: 580 bytes, retail 572. The code of every block agrees; retail places the start of an escape and the
-// "level changed" block before the escape timer, and the block that lowers the level after it.
+// The offline copy that this instance keeps makes GCC expand the call late, which gives the block order of retail.
+template bool WantedLevelManager::canEscape<int>() const;
+
+// NONMATCHING: 572 bytes as in retail; 3 instructions are elsewhere. The second test of `escaping` stands in front of the
+// decay timer; retail has it in front of the escape. canStart() with the last two conditions moves it to the right place,
+// but then the decay timer comes first.
 void WantedLevelManager::update(double elapsed)
 {
-    if (levelChanged) {
-        CHudManager::getInstance()->wantedMeter->intensity = 1.0f;
-        escaping = false;
-        levelChanged = false;
-        decayTimer = 0.0;
-        glitch::core::vector3d<float> position = Player::s_player->GetPosition();
-        Character::s_hasCopsTargetLastKnowPosition = true;
-        Character::s_copsTargetLastKnowPosition = position;
-    } else if (wantedLevel > 0 && !escaping && minimumLevel == 0) {
+    if (!levelChanged) {
+        if (canEscape<int>()) {
         escaping = true;
         escapeTimer = 0.0;
-    } else if (escaping) {
+        } else if (escaping) {
         if (getEffectiveWantedLevel() > lowestLevel) {
             if (escapeTimer >= levelDurations[wantedLevel]) {
                 wantedPoints = 0;
@@ -422,7 +427,7 @@ void WantedLevelManager::update(double elapsed)
                 escapeTimer += timerModifier * elapsed;
             }
         }
-    } else if (decayTimer >= levelDurations[0]) {
+        } else if (decayTimer >= levelDurations[0]) {
         wantedLevel = 0;
         wantedPoints = 0;
         Character::s_hasCopsTargetLastKnowPosition = false;
@@ -430,60 +435,69 @@ void WantedLevelManager::update(double elapsed)
     } else {
         decayTimer += timerModifier * elapsed;
     }
+    } else {
+        CHudManager::getInstance()->wantedMeter->intensity = 1.0f;
+        escaping = false;
+        levelChanged = false;
+        decayTimer = 0.0;
+        glitch::core::vector3d<float> position = Player::s_player->GetPosition();
+        Character::s_hasCopsTargetLastKnowPosition = true;
+        Character::s_copsTargetLastKnowPosition = position;
+    }
     if (wantedLevel > 0)
         wantedTime += timerModifier * elapsed;
     else
         wantedTime = 0;
 }
 
-// NONMATCHING: 700 bytes as in retail. Retail tests for negative points before the block that stores 500, and
-// swaps the registers of this and the global offset table.
+template <class T> inline T clamp(const T &value, const T &low, const T &high)
+{
+    return value > high ? high : value < low ? low : value;
+}
+
+// NONMATCHING: 700 bytes as in retail. The block that shows the tutorial for a connected power supply stands in front of
+// the test for an Xperia device; retail has it behind the Xperia text. Nothing else differs.
 void WantedLevelManager::incrementMayhemPoints(int action)
 {
-    if (wantedLevel > 4 || locked)
-        return;
-    if (!(getEffectiveWantedLevel() < highestLevel))
-        return;
+    if (wantedLevel < 5 && !locked && getEffectiveWantedLevel() < highestLevel) {
 
-    float factor = 1.0f;
-    if (EnvZoneMgr::Get()->currentZone)
-        factor = EnvZoneMgr::Get()->currentZone->mayhemFactor;
-    int points;
-    if (wantedLevel == 0 && isSpottedWhileCommitingCrime(action)) {
-        points = actions[action]->points[5];
-    } else {
-        points = actions[action]->points[wantedLevel];
-        points -= points * pointsBonus / 100;
-    }
-    wantedPoints = wantedPoints + factor * points;
-
-    if (wantedPoints > 500)
-        wantedPoints = 500;
-    else if (wantedPoints < 0)
-        wantedPoints = 0;
-    const int oldLevel = wantedLevel;
-    if (wantedPoints >= 100)
-        wantedLevel = wantedPoints / 100;
-    if (wantedLevel != oldLevel) {
-        if (!s_bTutoWantedLevel && (StoryManager::getInstance()->flags & 1)) {
-            if (MenuMgr::getInstance()->textLayout) {
-                if (Application::s_application->getPowerAConnected()) {
-                    MenuMgr::getInstance()->textLayout->showTutorial(12578, 12928, 1);
-                } else if (!isFlagPowerAOnWantedLevel) {
-                    if (glf::App::GetInstance()->isXperia())
-                        MenuMgr::getInstance()->textLayout->showTutorial(12578, 12900, 1);
-                    else
-                        MenuMgr::getInstance()->textLayout->showTutorial(12578, 12579, 1);
-                }
-                isFlagPowerAOnWantedLevel = false;
-            }
-            s_bTutoWantedLevel = true;
+        float factor = 1.0f;
+        if (EnvZoneMgr::Get()->currentZone)
+            factor = EnvZoneMgr::Get()->currentZone->mayhemFactor;
+        int points;
+        if (wantedLevel == 0 && isSpottedWhileCommitingCrime(action)) {
+            points = actions[action]->points[5];
+        } else {
+            points = actions[action]->points[wantedLevel];
+            points -= points * pointsBonus / 100;
         }
-        if (oldLevel == 0 && wantedLevel > 0)
-            playInterfaceSound(SoundManager::getInstance(), "sfx_wanted");
-        levelChanged = true;
-        escaping = false;
-        wantedPoints = wantedLevel * 100;
+        wantedPoints = wantedPoints + factor * points;
+
+        wantedPoints = clamp(wantedPoints, 0, 500);
+        const int oldLevel = wantedLevel;
+        if (wantedPoints >= 100)
+            wantedLevel = wantedPoints / 100;
+        if (wantedLevel != oldLevel) {
+            if (!s_bTutoWantedLevel && (StoryManager::getInstance()->flags & 1)) {
+                if (MenuMgr::getInstance()->textLayout) {
+                    if (Application::s_application->getPowerAConnected()) {
+                        MenuMgr::getInstance()->textLayout->showTutorial(12578, 12928, 1);
+                    } else if (!isFlagPowerAOnWantedLevel) {
+                        if (glf::App::GetInstance()->isXperia())
+                            MenuMgr::getInstance()->textLayout->showTutorial(12578, 12900, 1);
+                        else
+                            MenuMgr::getInstance()->textLayout->showTutorial(12578, 12579, 1);
+                    }
+                    isFlagPowerAOnWantedLevel = false;
+                }
+                s_bTutoWantedLevel = true;
+            }
+            if (oldLevel == 0 && wantedLevel > 0)
+                playInterfaceSound(SoundManager::getInstance(), "sfx_wanted");
+            levelChanged = true;
+            escaping = false;
+            wantedPoints = wantedLevel * 100;
+        }
+        decayTimer = 0.0;
     }
-    decayTimer = 0.0;
 }

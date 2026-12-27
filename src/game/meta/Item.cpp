@@ -114,8 +114,13 @@ float reciprocal_squareroot(float value);
 inline void normalize(vector3d<float> &vector)
 {
     const float length = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
-    if (length != 0.0f)
+    // The switch keeps GCC from estimating how often the vector is not null.
+    switch (length != 0.0f) {
+    case false:
+        break;
+    default:
         vector *= reciprocal_squareroot(length);
+    }
 }
 
 template <typename T>
@@ -1044,6 +1049,131 @@ private:
 };
 
 #define GAME_OBJECT_MANAGER_FILE "../../sources/Game/World/GameObjectManager.h"
+
+// Creates the variant of an item that lies in the world, next to the position when it is scattered.
+Item *Item::drop(int metatype, glitch::core::vector3d<float> position, int amount, bool scatter)
+{
+    switch (metatype) {
+    case 1:
+        metatype = 4;
+        break;
+    case 2:
+        metatype = 3;
+        break;
+    case 8:
+        metatype = 9;
+        break;
+    case 15:
+        metatype = 16;
+        break;
+    case 51:
+        metatype = 52;
+        break;
+    case CASH:
+        if (amount)
+            metatype = DROPPED_CASH;
+        break;
+    case 79:
+        metatype = 78;
+        break;
+    case 80:
+        metatype = 81;
+        break;
+    case 176:
+        metatype = 179;
+        break;
+    case 177:
+        metatype = 178;
+        break;
+    case 194:
+        metatype = 195;
+        break;
+    case 196:
+        metatype = 199;
+        break;
+    case 197:
+        metatype = 198;
+        break;
+    case 200:
+        metatype = 201;
+        break;
+    case 202:
+        metatype = 205;
+        break;
+    case 203:
+        metatype = 204;
+        break;
+    case 245:
+        metatype = 246;
+        break;
+    case 248:
+        metatype = 249;
+        break;
+    case 268:
+        metatype = 269;
+        break;
+    case 294:
+        metatype = 295;
+        break;
+    case 301:
+        metatype = 302;
+        break;
+    case 309:
+        metatype = 310;
+        break;
+    case 321:
+        metatype = 322;
+        break;
+    case 326:
+        metatype = 327;
+        break;
+    case 333:
+        metatype = 334;
+        break;
+    case 379:
+        metatype = 382;
+        break;
+    case 380:
+        metatype = 381;
+        break;
+    case 401:
+        metatype = 402;
+        break;
+    case 410:
+        metatype = 411;
+        break;
+    case 416:
+        metatype = 418;
+        break;
+    case 506:
+        metatype = 509;
+        break;
+    case 507:
+        metatype = 508;
+        break;
+    }
+
+    Item *item = static_cast<Item *>(GameObjectManager::sGom.CreateGameObjectFromMetatype(metatype));
+    if (scatter) {
+        glitch::core::vector3d<float> offset(0.0f, 0.0f, 0.0f);
+        offset.X = (lrand48() % 201 - 100) * 0.01f;
+        offset.Y = (lrand48() % 201 - 100) * 0.01f;
+        normalize(offset);
+        offset *= 30.0f;
+        offset += position;
+        offset.Z += 75.0f;
+        item->SetPosition(offset);
+    } else {
+        item->SetPosition(position);
+    }
+    if (amount != NO_AMOUNT)
+        item->amount = amount;
+    item->flags |= DROPPED | ENABLED;
+    GameObjectManager::sGom.Add(item, 1);
+    item->unlock();
+    item->OnSpawn();
+    return item;
+}
 
 const glf::Rtti *Item::GetRtti() const
 {

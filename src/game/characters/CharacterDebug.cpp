@@ -256,3 +256,82 @@ void Character::debug()
     if (unknown_740)
         debugPathFinding();
 }
+
+// Name inferred.
+static inline Vector3 interpolated(const Vector3 &start, const Vector3 &end, float amount)
+{
+    Vector3 delta(end);
+    delta.X -= start.X;
+    delta.Y -= start.Y;
+    delta.Z -= start.Z;
+    delta *= amount;
+    return translated(start, delta);
+}
+
+// Name inferred. Retail compares the index first, which this getter reproduces.
+static inline int getPathLength(const PhysicAttributes *attributes)
+{
+    return attributes->unknown_58;
+}
+
+// Draws the found path: optionally the triangles that it crosses, its segments, both destinations
+// and the current position on it.
+void Character::debugPathFinding()
+{
+    if (!physicAttributes)
+        return;
+    if (physicAttributes->unknown_30.expandedSize()) {
+        int i = physicAttributes->unknown_5c;
+        Vector3 last = GetPosition();
+        for (; i < getPathLength(physicAttributes); ++i) {
+            if (unknown_73e) {
+                Vector3 first;
+                Vector3 second;
+                Vector3 third;
+                const TriangleUID &uid = reinterpret_cast<TriangleUID &>(physicAttributes->unknown_30[i]);
+                const HeightmapSegment &segment = gPhysicMgr.segments[uid.segment];
+                const unsigned short *vertices = segment.layers[uid.layer].triangles[uid.triangle].vertices;
+                first = segment.vertices[vertices[0]].getPosition();
+                second = segment.vertices[vertices[1]].getPosition();
+                third = segment.vertices[vertices[2]].getPosition();
+                first += Vector3(0.0f, 0.0f, 50.0f);
+                second += Vector3(0.0f, 0.0f, 50.0f);
+                third += Vector3(0.0f, 0.0f, 50.0f);
+                GS3DStuff::draw3DLineBuffered(first, second, glitch::video::SColor(0, 0, 255, 255));
+                GS3DStuff::draw3DLineBuffered(second, third, glitch::video::SColor(0, 0, 255, 255));
+                GS3DStuff::draw3DLineBuffered(third, first, glitch::video::SColor(0, 0, 255, 255));
+            }
+            Vector3 point;
+            point = physicAttributes->GetPathPos(i, GetPosition(), true);
+            GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)), translated(point, Vector3(0.0f, 0.0f, 50.0f)),
+                glitch::video::SColor(255, 255, 0, 255));
+            last = point;
+        }
+        GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)),
+            translated(physicAttributes->pathDestination, Vector3(0.0f, 0.0f, 50.0f)), glitch::video::SColor(255, 255, 0, 255));
+    }
+    GS3DStuff::draw3DLineBuffered(translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+        translated(destination, Vector3(0.0f, 0.0f, 50.0f)), glitch::video::SColor(0, 0, 255, 255));
+    GS3DStuff::draw3DLineBuffered(translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+        translated(driveDestination, Vector3(0.0f, 0.0f, 50.0f)), glitch::video::SColor(128, 0, 128, 255));
+    GS3DStuff::drawPoint(driveDestination, 0.0f, 10.0f, glitch::video::SColor(0, 0, 255, 255));
+
+    Vector3 start;
+    Vector3 end;
+    if (physicAttributes->unknown_58 > 0) {
+        if (physicAttributes->unknown_5c == 0)
+            start = translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
+        else
+            start = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c - 1, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
+        end = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
+    } else if (path && path->getWaypointCount() > 0) {
+        if (physicAttributes->unknown_5c == 0)
+            start = GetPosition() + Vector3(0.0f, 0.0f, 50.0f);
+        else
+            path->getWaypoint(physicAttributes->unknown_5c - 1, start);
+        path->getWaypoint(physicAttributes->unknown_5c, end);
+        start += Vector3(0.0f, 0.0f, 50.0f);
+        end += Vector3(0.0f, 0.0f, 50.0f);
+    }
+    GS3DStuff::drawPoint(interpolated(start, end, physicAttributes->unknown_60), 0.0f, 10.0f, glitch::video::SColor(255, 255, 0, 255));
+}

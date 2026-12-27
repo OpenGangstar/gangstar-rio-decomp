@@ -1,17 +1,41 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-tree-ch
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 
-// GSInGameMenu::dtor needs -fno-tree-ch, unlike the rest of the class, so it has its own file: retail tests the skill
-// loop only at its end. Partial layouts; most member names are inferred from their use.
+// GSInGameMenu::dtor, which leaves the menu. Partial layouts; most member names are inferred from their use.
 // Adapted from gangstar-mv-decomp src/game/ui/GSInGameMenu.cpp.
 
 void CustomFree(void *pointer, int unknown_1);
 
 template <class T> class GameAllocator;
 
+namespace __gnu_cxx {
+// The library's iterator class. Its temporary for end() in a loop condition keeps GCC from copying the loop header.
+template <class Pointer, class Container> class __normal_iterator {
+public:
+    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
+    const Pointer &base() const { return current; }
+    int &operator*() const { return *current; }
+    __normal_iterator &operator++()
+    {
+        ++current;
+        return *this;
+    }
+
+private:
+    Pointer current;
+};
+
+template <class Pointer, class Container>
+inline bool operator!=(const __normal_iterator<Pointer, Container> &left,
+                       const __normal_iterator<Pointer, Container> &right)
+{
+    return left.base() != right.base();
+}
+}
+
 namespace std {
 template <class T, class Allocator> class vector {
 public:
-    typedef T *iterator;
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
 
     vector() : start(0), finish(0), endOfStorage(0) {}
     ~vector()
@@ -19,8 +43,8 @@ public:
         if (start)
             CustomFree(start, 0);
     }
-    iterator begin() { return start; }
-    iterator end() { return finish; }
+    iterator begin() { return iterator(start); }
+    iterator end() { return iterator(finish); }
 
 private:
     T *start;

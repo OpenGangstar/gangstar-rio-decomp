@@ -1,0 +1,165 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Character::updatePhysic: moves a character with the ground, along slopes and
+// through a fall, and keeps it inside the world.
+//
+// Difference: 10 of 785 words. Four are the operand order of two additions and
+// a product in the slope and world-edge code, two are the address of a literal,
+// and the rest is the order in which the last block computes the two parts of
+// its velocity (first difference at +0x17c).
+#define VECTOR_DIFFERENCE_OUT_OF_LINE
+#include "../../src/game/characters/CharacterInternal.h"
+
+// The unary minus of the vector class. Retail expands it at one edge of the world
+// and calls it at the other.
+static inline Vector3 opposite(const Vector3 &vector)
+{
+    return Vector3(-vector.X, -vector.Y, -vector.Z);
+}
+
+// Box2D's own function; retail expands it in some places only.
+inline void b2Body::SetLinearVelocity(const b2Vec2 &velocity)
+{
+    if (type == 0)
+        return;
+    if (velocity.x * velocity.x + velocity.y * velocity.y > 0.0f) {
+        if (!(flags & 0x400)) {
+            flags |= 0x400;
+            sleepTime = 0.0f;
+        }
+    }
+    linearVelocity = velocity;
+}
+
+void Character::updatePhysic(int elapsed)
+{
+    const bool isChangingVehicle = hasState(STATE_ENTERING_VEHICLE) || hasState(STATE_EXITING_VEHICLE);
+    if (!isChangingVehicle && !enterVehicleInstantly && !isInAVehicle()) {
+        unknown_87c = physicAttributes->GetHeight(GetPosition(), boxHeight(getBoundingBox()), 0, 0.0f);
+        if (physicAttributes->isPushed) {
+            Vector3 direction = physicAttributes->ground->push;
+            const float pushX = direction.X;
+            const float pushY = direction.Y;
+            if (-direction.Z > physicAttributes->ground->normal.Z)
+                direction = physicAttributes->ground->normal;
+            const Vector3 velocity(getBody()->linearVelocity.x, getBody()->linearVelocity.y, 0.0f);
+            direction.Z = 0.0f;
+            direction.normalize();
+            const float speed = velocity.dotProduct(direction);
+            if (speed < 0.0f) {
+                direction *= speed;
+                const float x = velocity.X - direction.X;
+                const float y = velocity.Y - direction.Y;
+                getBody()->SetLinearVelocity(makeVec2(x, y));
+            }
+            b2Body *body = getBody();
+            const b2Vec2 current = getBody()->linearVelocity;
+            body->SetLinearVelocity(current + makeVec2(pushX, pushY));
+            physicAttributes->isPushed = false;
+        }
+        const bool isSliding = unknown_6cc && physicAttributes->ground->normal.Z < 0.5f && !unknown_66a;
+        if (isSliding) {
+            Vector3 direction = physicAttributes->ground->normal;
+            const float pushX = direction.X;
+            const float pushY = direction.Y;
+            const Vector3 velocity(getBody()->linearVelocity.x, getBody()->linearVelocity.y, 0.0f);
+            direction.Z = 0.0f;
+            direction.normalize();
+            const float speed = velocity.dotProduct(direction);
+            if (speed < 0.0f) {
+                direction *= speed;
+                const float x = velocity.X - direction.X;
+                const float y = velocity.Y - direction.Y;
+                getBody()->SetLinearVelocity(makeVec2(x, y));
+            }
+            b2Body *body = getBody();
+            const b2Vec2 current = getBody()->linearVelocity;
+            body->SetLinearVelocity(current + makeVec2(pushX, pushY));
+        }
+
+        // Turn back at the edges of the world.
+        const float outsideX = __builtin_fabsf(GetPosition().X) - 94000.0f;
+        const float outsideY = __builtin_fabsf(GetPosition().Y) - 94000.0f;
+        if (outsideX > 0.0f && __builtin_fabsf(GetPosition().X) - 98000.0 < 0.0) {
+            Vector3 direction = opposite(GetPosition());
+            direction.normalize();
+            b2Body *body = getBody();
+            const b2Vec2 current = getBody()->linearVelocity;
+            body->SetLinearVelocity(current + makeVec2(direction.X * outsideX / 1000.0f, direction.Y * outsideX / 1000.0f));
+        } else if (outsideY > 0.0f && __builtin_fabsf(GetPosition().Y) - 98000.0 < 0.0) {
+            Vector3 direction = -GetPosition();
+            direction.normalize();
+            b2Body *body = getBody();
+            const b2Vec2 current = getBody()->linearVelocity;
+            body->SetLinearVelocity(current + makeVec2(direction.X * outsideY / 1000.0f, direction.Y * outsideY / 1000.0f));
+        }
+
+        glitch::core::CMatrix4<float> transformation(sceneNode->getAbsoluteTransformation());
+        if (unknown_6cc && !isHurdling && !isClimbing && !positionChanged) {
+            const float seconds = elapsed / 1000.0f;
+            if (unknown_778 != 1 && unknown_778 != 3 && unknown_778 != 4 && unknown_778 != 5)
+                blastZVelocity += seconds * -1961.33f * animationPlayerSpeed;
+            float rise = seconds * blastZVelocity;
+            const float ground = isInWater() ? physicAttributes->groundHeight - 140.0f : unknown_87c;
+            float top = transformation[14];
+            const BoundingBox &box = getBoundingBox();
+            top += (box.max - box.min).Z;
+            top += rise;
+            const float ceiling = physicAttributes->ground->ceiling;
+            if (top > ceiling && blastZVelocity > 0.0f) {
+                rise = 0.0f;
+                blastZVelocity = 0.0f;
+            }
+            const float height = transformation[14] + rise;
+            if (ground < height - 50.0f || (ground < height && (unknown_778 == 6 || unknown_778 == 1 || unknown_778 == 8))) {
+                if (unknown_778 == 0 || unknown_778 == 8) {
+                    if (isCurrentMainAnimation(105) || isCurrentMainAnimation(100) || isCurrentMainAnimation(146)
+                        || isCurrentMainAnimation(212) || isCurrentMainAnimation(159)) {
+                        unknown_778 = 1;
+                    } else {
+                        if (isFallenDown || unknown_77d || unknown_77e) {
+                            isFallenDown = false;
+                            unknown_77d = false;
+                            unknown_77e = false;
+                            resetAnimationToMonitor();
+                        }
+                        unknown_778 = 6;
+                        unknown_66a = true;
+                    }
+                }
+                if (isCurrentMainAnimation(7) || isCurrentMainAnimation(9))
+                    unknown_778 = 6;
+                if (unknown_778 == 6 || unknown_778 == 8) {
+                    transformation[14] += rise;
+                    unknown_6bc -= rise;
+                }
+            } else {
+                if (unknown_87c < -140.0f) {
+                    if (unknown_6bc > 0.0f || unknown_778 == 6 || unknown_778 == 1)
+                        unknown_778 = 8;
+                    transformation[14] = physicAttributes->groundHeight - 140.0f;
+                } else {
+                    transformation[14] = unknown_87c;
+                    if (unknown_6bc > 0.0f || unknown_778 == 6 || unknown_778 == 1) {
+                        unknown_778 = unknown_6bc >= 3000.0f ? 9 : unknown_6bc >= 400.0f ? 8 : 2;
+                        if (unknown_778 == 8 && unknown_87c > physicAttributes->groundHeight - 140.0f)
+                            applyDamage((int)((unknown_6bc - 400.0f) * 300.0f / 2600.0f), 4, 0, -1);
+                    }
+                }
+                blastZVelocity = 0.0f;
+                unknown_6bc = 0.0f;
+                unknown_ab0[0] = false;
+                unknown_66a = false;
+            }
+        }
+        if (positionChanged)
+            positionChanged = false;
+        sceneNode->setAbsoluteTransformation(transformation);
+        sceneNode->updateAbsolutePosition(false);
+        b2Body *body = getBody();
+        const float elevation = transformation[14] / 100.0f;
+        const glitch::core::CMatrix4<float> &absolute = sceneNode->getAbsoluteTransformation();
+        const Vector3 axis(absolute.M[8], absolute.M[9], absolute.M[10]);
+        body->SetTransformZ(elevation, &axis.X);
+    }
+}

@@ -660,27 +660,31 @@ inline void intrusive_ptr_release(const ITexture *texture) { texture->drop(); }
 // that is needed here.
 class SpriteTransform {
 public:
-    SpriteTransform() { setZero(); }
+    SpriteTransform()
+    {
+        definitelyIdentity = false;
+        __builtin_memset(M, 0, sizeof(M));
+        M[0] = M[5] = M[10] = M[15] = 1.0f;
+    }
     SpriteTransform &operator=(const SpriteTransform &other)
     {
         __builtin_memcpy(this, &other, 65); // The 16 elements and the flag.
         return *this;
     }
 
-    void setZero()
+    void makeIdentity()
     {
         __builtin_memset(M, 0, sizeof(M));
-        definitelyIdentity = false;
+        M[0] = M[5] = M[10] = M[15] = 1.0f;
+        definitelyIdentity = true;
     }
 
-    // Makes a pure scale.
     void setScale(const Vector3 &scale)
     {
-        setZero();
         M[0] = scale.X;
         M[5] = scale.Y;
         M[10] = scale.Z;
-        M[15] = 1.0f;
+        definitelyIdentity = false;
     }
 
     float M[16];

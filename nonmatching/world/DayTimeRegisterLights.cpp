@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// 112 of 448 words: in the second copy loop retail tests and advances the end pointer in one register.
+// 22 of 448 words differ, first at +0x248. In the copies made for the two zone loops retail compares the start with
+// the old end and keeps advancing the start; GCC swaps the operands here and advances the end. The loop over
+// "cine_lights" also needs an unsigned "<", but that changes the registers of the whole function.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 
@@ -430,8 +432,11 @@ void DayTime::RegisterLights(glitch::scene::CSceneManager *manager)
         active.push_back(lights[1].get());
     for (unsigned int i = 0; i < zone_lights.size(); ++i)
         active.push_back(*(zone_lights.begin() + i));
-    for (int i = 0; (unsigned)i < cine_lights.size(); ++i)
-        active.push_back(*(cine_lights.begin() + i));
-    for (unsigned int i = 0; i < active.size(); ++i)
-        manager->render_list->registerNode(active[i], 0, boost::intrusive_ptr<glitch::video::CMaterial>(), 0, 1, 0, 0);
+    for (int i = 0; i != (int)cine_lights.size(); ++i)
+        active.push_back(cine_lights[i]);
+    for (unsigned int i = 0; i < active.size(); ++i) {
+        glitch::scene::CLightSceneNode *light = active[i];
+        boost::intrusive_ptr<glitch::video::CMaterial> material;
+        manager->render_list->registerNode(light, 0, material, 0, 1, 0, 0);
+    }
 }

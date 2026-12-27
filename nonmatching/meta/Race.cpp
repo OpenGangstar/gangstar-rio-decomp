@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 1704 bytes, retail 1712. Retail keeps the address of a temporary vector in r6
-// during the opponent loop and saves r6 (the offset of __stack_chk_guard) on the stack instead,
-// and it places the block for a race without opponents before the one for a finished race.
+// Not matching: 1704 bytes, retail 1712. Only the last loop differs: retail keeps the address of the position temporary
+// of the second branch in r6 and saves r6 (the offset of __stack_chk_guard) on the stack instead; here that address is
+// on the stack too. A lower probability of the first branch gives retail's registers but moves that block to the end.
 #include "../../src/game/meta/Race.h"
 
 static inline float distanceSQ(const Vector3 &a, const Vector3 &b)
@@ -29,10 +29,8 @@ bool Race::evaluate()
     if (MenuMgr::getInstance()->inGameText)
         MenuMgr::getInstance()->inGameText->setRacePosition(text);
 
-    // Inferred: a redundant null test, removed by GCC after it has estimated the branches.
-    if (!this)
-        return false;
-    if (Player::s_player->path && currentCheckpoint) {
+    const bool isRacing = Player::s_player->path && currentCheckpoint;
+    if (isRacing) {
         if (Player::s_player->currentWaypoint == Player::s_player->path->countWaypoints()) {
             ++playerRank;
             state = STATE_OVER;

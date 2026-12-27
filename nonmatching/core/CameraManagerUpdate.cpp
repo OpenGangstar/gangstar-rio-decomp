@@ -87,6 +87,10 @@ static const float GROUND_DISTANCE = 50.0f;
 //   corner3 (fcmpes operand order and the condition that follows);
 // - the order of the first stores into callback.corners before QueryAABB;
 // - the branch displacements and literal offsets that follow from the first one.
+// Calling isFinished() instead of comparing the progress in the first condition gives the bne of
+// retail, but then the lookAt transition block or the getHeight block moves out of place. Taking the
+// arguments of Min by value fixes the operand order of the innermost Min and Max and reverses the
+// outer ones. The order of the corner stores and an inline setter for them change nothing else.
 void CameraManager::update(float elapsed)
 {
     if (gDisableCameraUpdate)

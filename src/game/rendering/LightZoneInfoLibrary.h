@@ -19,6 +19,7 @@ void atomicAdd(int *value, int change);
 namespace std {
 
 void __throw_bad_alloc() __attribute__((noreturn));
+void __throw_length_error(const char *message) __attribute__((noreturn));
 
 template<class T> class allocator {
 public:
@@ -60,6 +61,7 @@ template<class T> struct char_traits {
 };
 
 template<class C, class Traits, class Allocator> class basic_string {
+public:
     struct _Rep_base {
         size_t _M_length;
         size_t _M_capacity;
@@ -67,6 +69,7 @@ template<class C, class Traits, class Allocator> class basic_string {
     };
 
     struct _Rep : _Rep_base {
+        static const size_t _S_max_size = ((size_t(-1) - sizeof(_Rep_base)) / sizeof(C) - 1) / 4;
         static size_t _S_empty_rep_storage[];
         static _Rep &_S_empty_rep()
         {
@@ -84,7 +87,19 @@ template<class C, class Traits, class Allocator> class basic_string {
             return !_M_is_leaked() ? _M_refcopy() : _M_clone(first);
         }
 #endif
-        C *_M_clone(const Allocator &allocator, size_t extra = 0);
+        C *_M_clone(const Allocator &allocator, size_t extra = 0)
+#ifdef LIGHT_ZONE_STRING_BODIES
+        {
+            const size_t requested = this->_M_length + extra;
+            _Rep *copy = _Rep::_S_create(requested, this->_M_capacity, allocator);
+            if (this->_M_length)
+                _M_copy(copy->_M_refdata(), _M_refdata(), this->_M_length);
+            copy->_M_set_length_and_sharable(this->_M_length);
+            return copy->_M_refdata();
+        }
+#else
+        ;
+#endif
         bool _M_is_shared() const { return this->_M_refcount > 0; }
         void _M_set_sharable() { this->_M_refcount = 0; }
         void _M_set_length_and_sharable(size_t length)
@@ -93,7 +108,33 @@ template<class C, class Traits, class Allocator> class basic_string {
             this->_M_length = length;
             this->_M_refdata()[length] = C();
         }
-        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator);
+        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator)
+#ifdef LIGHT_ZONE_STRING_BODIES
+        {
+            if (capacity > _S_max_size)
+                __throw_length_error("basic_string::_S_create");
+            const size_t pageSize = 4096;
+            const size_t mallocHeader = 4 * sizeof(void *);
+            if (capacity > oldCapacity && capacity < 2 * oldCapacity)
+                capacity = 2 * oldCapacity;
+            size_t size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
+            const size_t adjusted = size + mallocHeader;
+            if (adjusted > pageSize && capacity > oldCapacity) {
+                const size_t extra = pageSize - adjusted % pageSize;
+                capacity += extra / sizeof(C);
+                if (capacity > _S_max_size)
+                    capacity = _S_max_size;
+                size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
+            }
+            void *place = typename Allocator::template rebind<char>::other(allocator).allocate(size);
+            _Rep *result = ::new (place) _Rep;
+            result->_M_capacity = capacity;
+            result->_M_set_sharable();
+            return result;
+        }
+#else
+        ;
+#endif
         C *_M_refcopy() throw()
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
@@ -130,7 +171,45 @@ public:
     basic_string &assign(const C *text);
     basic_string &assign(const basic_string &other);
 
-    basic_string &append(const basic_string &other);
+    basic_string &operator+=(const basic_string &other) { return this->append(other); }
+    basic_string &operator+=(const C *text) { return this->append(text); }
+    basic_string &append(const basic_string &other)
+#ifdef LIGHT_ZONE_STRING_BODIES
+    {
+        const size_t size = other.size();
+        if (size) {
+            const size_t length = size + this->size();
+            if (length > this->capacity() || _M_rep()->_M_is_shared())
+                this->reserve(length);
+            _M_copy(_M_data() + this->size(), other._M_data(), size);
+            _M_rep()->_M_set_length_and_sharable(length);
+        }
+        return *this;
+    }
+#else
+    ;
+#endif
+    basic_string &append(const C *text) { return this->append(text, Traits::length(text)); }
+    basic_string &append(const C *text, size_t count)
+    {
+        if (count) {
+            _M_check_length(size_t(0), count, "basic_string::append");
+            const size_t length = count + this->size();
+            if (length > this->capacity() || _M_rep()->_M_is_shared()) {
+                if (_M_disjunct(text)) {
+                    this->reserve(length);
+                } else {
+                    const size_t offset = text - _M_data();
+                    this->reserve(length);
+                    text = _M_data() + offset;
+                }
+            }
+            _M_copy(_M_data() + this->size(), text, count);
+            _M_rep()->_M_set_length_and_sharable(length);
+        }
+        return *this;
+    }
+    size_t max_size() const { return _Rep::_S_max_size; }
     void reserve(size_t capacity);
 
     size_t size() const { return _M_rep()->_M_length; }
@@ -151,7 +230,24 @@ public:
         return result;
     }
 
-private:
+    int compare(const C *text) const
+    {
+        const size_t size = this->size();
+        const size_t otherSize = Traits::length(text);
+        const size_t length = std::min(size, otherSize);
+        int result = Traits::compare(_M_data(), text, length);
+        if (!result)
+            result = _S_compare(size, otherSize);
+        return result;
+    }
+
+public:
+    void _M_check_length(size_t removed, size_t added, const char *message) const
+    {
+        if (this->max_size() - (this->size() - removed) < added)
+            __throw_length_error(message);
+    }
+    bool _M_disjunct(const C *text) const { return text < _M_data() || _M_data() + this->size() < text; }
     static C *_S_construct(const C *first, const C *last, const Allocator &allocator);
     static void _M_copy(C *destination, const C *source, size_t count)
     {
@@ -187,6 +283,18 @@ inline basic_string<C, Traits, Allocator> &basic_string<C, Traits, Allocator>::a
 template<class C, class Traits, class Allocator>
 inline bool operator==(const basic_string<C, Traits, Allocator> &first,
                        const basic_string<C, Traits, Allocator> &second)
+{
+    return first.compare(second) == 0;
+}
+
+template<class C, class Traits, class Allocator>
+inline bool operator!=(const basic_string<C, Traits, Allocator> &first, const C *second)
+{
+    return first.compare(second) != 0;
+}
+
+template<class C, class Traits, class Allocator>
+inline bool operator==(const basic_string<C, Traits, Allocator> &first, const C *second)
 {
     return first.compare(second) == 0;
 }
@@ -438,6 +546,7 @@ public:
     GameAllocator(const GameAllocator &) throw() {}
     ~GameAllocator() throw() {}
 
+    T *allocate(size_t count, const void * = 0) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
 
@@ -521,7 +630,7 @@ struct ZoneEffects {
 // Settings of the zone for one time of the day.
 struct TimedValues {
     TimedValues();
-    void serialize(DataStream &stream, const std::vector<GameString> &names);
+    void serialize(DataStream &stream, std::vector<GameString> names);
     void deserialize(DataStream &stream, int version);
     void copyParams(const TimedValues &other);
 #ifdef LIGHT_ZONE_TIMED_VALUES_COPY

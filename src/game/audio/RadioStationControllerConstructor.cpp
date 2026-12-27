@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// FLAGS: --param large-unit-insns=0 --param inline-unit-growth=88
+// FLAGS: --param large-unit-insns=0 --param inline-unit-growth=89
 //
 // The constructor of RadioStationController; it needs the library containers in full, while
 // RadioStationController.cpp declares only the parts it uses. unknown_ members are named

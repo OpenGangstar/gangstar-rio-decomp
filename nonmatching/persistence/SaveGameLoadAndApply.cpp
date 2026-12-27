@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // Not matching: 8,304 of 8,292 bytes. The blocks of the switch cases have the same instructions as retail, but
 // their order differs from the 13th case on (retail TIME, CACO, WEPN; here CACO, TIME, CASH), the first
-// difference is the zero for the encrypted and corrupted flags before the read loop, and TWEP, TSAV and REVE
-// load the address of their flag conditionally here and always in retail.
+// difference is the zero for the encrypted and corrupted flags before the read loop, and PEGO has one
+// extra load.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.

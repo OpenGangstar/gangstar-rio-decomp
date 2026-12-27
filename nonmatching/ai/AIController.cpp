@@ -72,7 +72,9 @@ private:
     Decision* subStacks;            // +0x184, set to primary
 };
 
-// NONMATCHING: 1068 bytes, retail 1076. Retail reuses the counter register in the canExit() loop, adds one back after a failed test, and copies the first pass of the resolveChild(owner, 1) loop.
+// NONMATCHING: 1048 bytes, retail 1076; 27 lines differ. Retail counts the canExit() loop with the number of entries, not
+// with the index, and copies the first pass of the resolveChild(owner, 1) loop in front of it. Forms with the count and
+// with a copied first pass were tried; each of them adds a register to the function.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.
@@ -90,15 +92,13 @@ void AIController::update(int)
             if (next == root) {
                 subStacks[subStackIndex] = stacks[subStackIndex];
                 const Behavior* last = 0;
-                level = subStacks[subStackIndex].count;
-                while (level > 0) {
-                    --level;
-                    last = subStacks[subStackIndex].states[level].behavior;
-                    if (!last->canExit(owner)) {
-                        ++level;
+                int top = subStacks[subStackIndex].count - 1;
+                for (; top >= 0; --top) {
+                    last = subStacks[subStackIndex].states[top].behavior;
+                    if (!last->canExit(owner))
                         break;
-                    }
                 }
+                level = top + 1;
                 if (level != 0) {
                     child = last->resolveChild(owner, 0);
                     next = child ? child->behavior : 0;

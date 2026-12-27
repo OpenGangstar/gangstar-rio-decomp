@@ -214,3 +214,47 @@ void NPCRoundRobinManager::UpdateProperties()
     gNumberOfNPCPerFrame = gPhonePerf->numberOfNPCPerFrame;
     gAnimationSkippingFarDistance = gPhonePerf->animationSkippingFarDistance;
 }
+
+// GCC drops the test for a null object, but it makes the code after it colder. That keeps one copy of
+// the code that sets the flag of near and of unskippable characters, as in retail.
+void NPCRoundRobinManager::Update()
+{
+    CharacterList::iterator current = m_current;
+    if (!gRoundRobinManagerActivated) {
+        for (ListNodeBase *node = m_characters.begin().node; node != m_characters.end().node; node = node->next)
+            (*CharacterList::iterator(node))->m_isAnimationUpdated = true;
+        return;
+    }
+    if (m_characters.empty() || !this)
+        return;
+    m_characters.size();
+    if (current == m_characters.end())
+        m_current = current = m_characters.begin();
+    CharacterList::iterator first = current;
+    CharacterList::iterator last = m_characters.end();
+    int count = 0;
+    const float farDistance = gAnimationSkippingFarDistance * gAnimationSkippingFarDistance * 100.0f * 100.0f;
+    do {
+        Character *character = *m_current;
+        const float distance = character->getPosition().getDistanceFromSQ(CameraManager::getInstance()->getPosition());
+        if (distance >= farDistance) {
+            if (count < gNumberOfNPCPerFrame) {
+                character->m_isAnimationUpdated = true;
+                ++count;
+                last = m_current;
+            } else if (gTestSkippableAnimation && !character->isCurrentMainAnimationSkippable()) {
+                goto update;
+            } else {
+                character->m_isAnimationUpdated = false;
+            }
+        } else {
+        update:
+            character->m_isAnimationUpdated = true;
+        }
+        advance();
+    } while (m_current != first);
+    if (last != m_characters.end()) {
+        ++last;
+        m_current = last == m_characters.end() ? m_characters.begin() : last;
+    }
+}

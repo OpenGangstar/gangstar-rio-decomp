@@ -82,19 +82,6 @@ private:
     int directions;
 };
 
-// 156 bytes against 164: retail also stores X and Y of box.MinEdge in the result before it adds
-// the offsets; this build drops those two stores.
-vector3df SunOcclusionVolume::GetPointPosition(int x, int y, int z) const
-{
-    if (cellSize == 0)
-        return box.getCenter();
-    vector3df position = box.MinEdge;
-    position.X += cellSize * x;
-    position.Y += cellSize * y;
-    position.Z += cellSize * z;
-    return position;
-}
-
 static inline float lerp(float from, float to, float t)
 {
     return from + t * (to - from);
@@ -102,7 +89,8 @@ static inline float lerp(float from, float to, float t)
 
 // 800 bytes against 792: the instructions agree up to the last interpolation, where this build
 // keeps the near value and the result in different registers and copies one to the other. Tried:
-// one or several result variables, compound assignments, inline helpers and -fno-tree-ter.
+// one or several result variables, compound assignments, early returns, ten forms of lerp() and 30
+// optimization flags.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

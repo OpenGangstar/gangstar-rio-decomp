@@ -60,7 +60,7 @@ struct SColor {
     unsigned char g;
     unsigned char b;
     unsigned char a;
-};
+} __attribute__((aligned(4)));
 }
 
 namespace scene {

@@ -680,6 +680,7 @@ public:
     void SetIsOnGround(int index, bool value);
     int GetPhysicInfoCount();
 
+    static TriangleUID GetTriangleFromPos(const vector3df &position, float &height);
     static int FindMaterialID(TriangleUID triangle);
     static vector3df GetTriCenter(TriangleUID triangle);
     static vector3df GetRandomDestination(unsigned short lane, TriangleUID &triangle);

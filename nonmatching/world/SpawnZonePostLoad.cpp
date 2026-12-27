@@ -179,7 +179,7 @@ void SpawnZone::PostLoad()
             if (point->metatype != 437 && subkind == point->subkind) {
                 const vector3df position = point->GetPosition();
                 // Expected inside: this gives the registers of retail for the iterator and the point.
-                if (__builtin_expect(box.isPointInside(position), 1)) {
+                if (box.isPointInside(position)) {
                     float height = -999999.0f;
                     TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(position, height);
                     SpawnPointInfo info = {0, position};
