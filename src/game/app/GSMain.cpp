@@ -399,6 +399,12 @@ extern unsigned int gLoadStateTimes[];
 extern unsigned int gStartLoadTime;
 extern char g_versionLastPlayed[];
 
+// One entry of the version alert file.
+struct VersionAlert {
+    int id;
+    GameString version;
+};
+
 class GSMain : public StateBase {
 public:
     class IntraState {
@@ -553,6 +559,53 @@ void GSMain::LoadingMenu::update(GSMain *state)
         StateMachine::s_isInSplashScreen = true;
         setDisableKey();
     }
+}
+
+GSMain::MainMenu::MainMenu() : unknown_04(0), unknown_08(0), unknown_0c(0)
+{
+    SoundManager::getInstance()->resumeLowFpsMusic();
+    TouchScreenBase::s_touchScreenBase->clear();
+    Application::s_application->SetDrawAll(false);
+    Application::s_application->SetDrawAll(true);
+    ScriptManager::getInstance()->freezeRunningScripts(0, Player::ContextNone, -1);
+    Script *const script = ScriptManager::getInstance()->getScriptFromName("MainMenuLooping0_Script", Script::TYPE_0);
+    if (script) {
+        script->run();
+        script->update(0);
+    }
+    ScriptManager::s_isInMenu = true;
+    CHudManager::getInstance()->hide();
+    CHudManager::getInstance()->lock();
+    StateMachine::s_isInMainMenu = true;
+    CameraManager::getInstance()->touchScreenInputs = false;
+    const glitch::core::vector3d<float> position(-1000000.0f, 1000000.0f, 0.0f);
+    const glitch::core::vector3d<float> up(0.0f, 1.0f, 0.0f);
+    const glitch::core::vector3d<float> forward(0.0f, 0.0f, 1.0f);
+    SoundManager::getInstance()->setListenerPos(position, up, forward);
+
+    // After an update, collect the alerts that are newer than the last version played.
+    char version[16];
+    GenerateVersionNumber(version);
+    if (g_versionLastPlayed[0] && strcmp(g_versionLastPlayed, version) < 0
+        && !glf::Singleton<GameDataFilesMgr>::GetInstance()->unknown_14
+        && !Application::s_application->unknown_17b20) {
+        ResStream file("./VersionAlert.gmap", 1);
+        DataStream stream(file, DataStream::ENDIAN_0);
+        const int count = stream.ReadInt();
+        if (count > 0) {
+            for (int i = 0; i < count; ++i) {
+                VersionAlert alert;
+                stream.Skip(4);
+                alert.id = stream.ReadInt();
+                stream.ReadString(alert.version);
+                if (strcmp(g_versionLastPlayed, alert.version.c_str()) < 0)
+                    alerts.push_back(alert.id);
+            }
+        }
+        strcpy(g_versionLastPlayed, version);
+    }
+    Preferences preferences;
+    preferences.SampleAndSave(Preferences::GetDefaultFilename());
 }
 
 GSMain::MainMenu::~MainMenu()

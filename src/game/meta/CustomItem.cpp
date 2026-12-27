@@ -313,6 +313,22 @@ void CustomItem::EquipSkinModule(Player *player)
     updateEnvironment(player);
 }
 
+// The last two lines are the text of updateEnvironment: with a call of it, GCC orders the blocks in another way.
+void CustomItem::UnEquipSkinModule(Player *player)
+{
+    const ShopItemManager *const names = Application::s_application->shopItemManager;
+    char name[64] = {0};
+    if (module == names->head)
+        sprintf(name, "#%s_%s-mesh-skin", names->head.c_str(), "shaved");
+    if (module == names->torso)
+        sprintf(name, "#%s_%s-mesh-skin", names->torso.c_str(), "whitewifebeater");
+    if (module == names->legs)
+        sprintf(name, "#%s_%s-mesh-skin", names->legs.c_str(), "blacktrackpants");
+    player->setSkinModule(module.c_str(), name);
+    if (EnvZoneMgr::Get()->state && EnvZoneMgr::Get()->state->zone)
+        player->updateShaderTechnique(EnvZoneMgr::Get()->state->zone->unknown_08);
+}
+
 void CustomItem::Equip(Player *player)
 {
     if (!StateMachine::s_isInShopMenu) {

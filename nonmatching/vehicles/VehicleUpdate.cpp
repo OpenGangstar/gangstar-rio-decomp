@@ -1,6 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Vehicle::Update follows its gangstar-mv-decomp version; the parts that only Rio has are new.
+//
+// Does not match yet: 5864 bytes, retail 5888. The block that clears unknown_6c1 and calls setTransparent(false, 1.0f)
+// comes before the test of the driver target here and after it in retail. In the part that drives the vehicle retail
+// joins the turn calls behind the accelerate and brake branches; this version repeats the call after accelerate.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

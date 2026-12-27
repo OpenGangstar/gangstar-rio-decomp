@@ -2,7 +2,10 @@
 // Unfinished: 12 of 59 words differ. Only the order of the two cold blocks at the end differs:
 // retail has the "px != 0" assertion before the call of removeFromRootSceneNode, GCC after it.
 // Tried: assertion and release written as if, switch and helper; an explicit instance of
-// operator->; index, pointer and class iterators; -O2 and the inlining limits.
+// operator->; index, pointer and class iterators; -O2 and the inlining limits; the release through drop() or an external
+// atomic function; the assertion as a conditional expression; a named pointer to the material.
+// GCC places cold blocks by falling frequency. It counts 644 for the assertion and 683 for the call; retail must have had the
+// opposite order, so one of the tests of px had another probability there.
 void operator delete(void *memory) throw();
 extern "C" void __assert2(const char *file, int line, const char *function, const char *condition);
 

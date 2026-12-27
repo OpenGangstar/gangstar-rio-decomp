@@ -357,6 +357,21 @@ private:
     mutable _Alloc_hider _M_dataplus;
 };
 
+#ifdef GAME_STRING_COMPARE_BODY
+// Not inline, so that GCC inlines only the calls in loops.
+template <class Char, class Traits, class Alloc>
+int basic_string<Char, Traits, Alloc>::compare(const Char *text) const
+{
+    const size_t size = this->size();
+    const size_t otherSize = Traits::length(text);
+    const size_t length = std::min(size, otherSize);
+    int result = Traits::compare(_M_data(), text, length);
+    if (!result)
+        result = _S_compare(size, otherSize);
+    return result;
+}
+#endif
+
 template <class Char, class Traits, class Alloc>
 inline bool operator==(const basic_string<Char, Traits, Alloc> &left, const basic_string<Char, Traits, Alloc> &right)
 {
@@ -565,6 +580,10 @@ void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
 
 #ifdef GAME_VECTOR_FILL
 template <class T, class Alloc>
+#ifdef GAME_VECTOR_FILL_INLINE
+// For a file that declares the instance extern: GCC can then inline it without emitting a copy.
+inline
+#endif
 void vector<T, Alloc>::_M_fill_insert(iterator position, size_t count, const T &value)
 {
     if (count != 0) {

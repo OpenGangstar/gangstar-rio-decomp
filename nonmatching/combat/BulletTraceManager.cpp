@@ -5,6 +5,9 @@
 // BulletTraceManager::onAnimate at 0x485ff8: equal instructions, but retail keeps the
 // message text of the animator assertion on the stack and loads that of the node in
 // place, GCC the reverse.
+// GCC moves the first constants in dominator order out of the loop until no register is left: here the block of the node's
+// assertion comes first, in retail that of the animator. Tried: four forms of the copy of the pointer, and all functions
+// of the original file together.
 // Advances every trace. A trace that has reached its target shows its impact
 // and is replaced by the last active trace.
 void BulletTraceManager::onAnimate(float)

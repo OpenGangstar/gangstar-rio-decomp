@@ -26,7 +26,14 @@ struct ATexInfo {
 };
 
 struct PerfProfile {
+#ifdef GAME_PERF_PROFILE_COPY_CALLED
+    // Retail calls the shared copies.
+    PerfProfile() {}
+    PerfProfile(const PerfProfile &other);
+    PerfProfile &operator=(const PerfProfile &other);
+#elif !defined(GAME_PERF_PROFILE_IMPLICIT)
     ~PerfProfile();
+#endif
     void Read(DataStream &stream);
 
     std::vector<String> unknown_00;

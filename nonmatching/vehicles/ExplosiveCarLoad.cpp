@@ -1,9 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 6 of 764 words differ, first at +0x6a8.
+// ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 2 of 764 words differ, first at +0x6a8.
 // The second push_back loop compares the size with the index in retail (cmp r3, r6; bls) and the index with the
-// size here (cmp r6, r3; bcs). Before each of the last two loops retail copies the zero index before it takes the
-// address of the stack slot for addChild (mov r6, r5; add sl, sp, #76), and this version does it after that.
+// size here (cmp r6, r3; bcs). The order follows the SSA numbers of the two values in the second dominator pass:
+// an int index cast to unsigned gives retail's order in the first loop only, where retail does not have it.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);
@@ -255,6 +255,23 @@ private:
 }
 
 namespace scene {
+class ISceneNode;
+
+// The result of a search. It has the layout of boost::intrusive_ptr<ISceneNode>; the compiler expanded the release
+// for the arguments of addChild and calls intrusive_ptr_release for these results.
+class FoundNode {
+public:
+    ~FoundNode();
+    ISceneNode *get() const { return node; }
+    operator const boost::intrusive_ptr<ISceneNode> &() const
+    {
+        return *reinterpret_cast<const boost::intrusive_ptr<ISceneNode> *>(this);
+    }
+
+private:
+    ISceneNode *node;
+};
+
 struct AnimatorList;
 class ISceneNode : virtual public IReferenceCounted {
 public:
@@ -289,12 +306,18 @@ public:
     virtual void addChild(const boost::intrusive_ptr<ISceneNode> &child);
     virtual void removeChild(const boost::intrusive_ptr<ISceneNode> &child);
     AnimatorList &getAnimators() const;
-    boost::intrusive_ptr<ISceneNode> getSceneNodeFromUID(const char *name);
+    FoundNode getSceneNodeFromUID(const char *name);
     void setRelativeTransformation(const core::CMatrix4<float> &transformation);
 
     unsigned char unknown_field_004[328];
     NodeList<CCarMorphingMesh *> morphingMeshes;  // name inferred
 };
+
+inline FoundNode::~FoundNode()
+{
+    if (node)
+        intrusive_ptr_release(node);
+}
 }
 }
 
@@ -310,7 +333,7 @@ public:
     ~intrusive_ptr()
     {
         if (px)
-            intrusive_ptr_release(px);
+            px->drop();
     }
     intrusive_ptr &operator=(const intrusive_ptr &other);
     T *get() const { return px; }
@@ -520,29 +543,6 @@ public:
 };
 }
 
-
-// A counted reference for one argument. The retail code expands the release for these arguments and calls
-// intrusive_ptr_release for the results of getSceneNodeFromUID.
-class NodeArgument {
-public:
-    NodeArgument(glitch::scene::ISceneNode *node) : node(node)
-    {
-        if (node)
-            node->grab();
-    }
-    ~NodeArgument()
-    {
-        if (node)
-            node->drop();
-    }
-    operator const boost::intrusive_ptr<glitch::scene::ISceneNode> &() const
-    {
-        return *reinterpret_cast<const boost::intrusive_ptr<glitch::scene::ISceneNode> *>(this);
-    }
-
-private:
-    glitch::scene::ISceneNode *node;
-};
 
 typedef std::vector<glitch::scene::ISceneNode *, GameAllocator<glitch::scene::ISceneNode *> > NodeVector;
 
@@ -769,17 +769,17 @@ void ExplosiveCar::Load(const Structs::ExplosiveCar &data)
 
         for (int i = 0; static_cast<unsigned int>(i) < burningParents.size(); ++i) {
             burningNodes[i]->setVisible(false);
-            ObjectAnimator *timeline = burningNodes[i]->getAnimators().front()->getTimeline();
+            ObjectAnimator *timeline = burningNodes[i]->getAnimators().first->value->getTimeline();
             if (timeline)
                 timeline->setLoop(false);
-            burningParents[i]->addChild(NodeArgument(burningNodes[i]));
+            burningParents[i]->addChild(burningNodes[i]);
         }
         for (int i = 0; static_cast<unsigned int>(i) < destroyedParents.size(); ++i) {
             destroyedNodes[i]->setVisible(false);
-            ObjectAnimator *timeline = destroyedNodes[i]->getAnimators().front()->getTimeline();
+            ObjectAnimator *timeline = destroyedNodes[i]->getAnimators().first->value->getTimeline();
             if (timeline)
                 timeline->setLoop(false);
-            destroyedParents[i]->addChild(NodeArgument(destroyedNodes[i]));
+            destroyedParents[i]->addChild(destroyedNodes[i]);
         }
 
         animator = 0;

@@ -1,15 +1,23 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2900
-// The two parameters are fitted: retail inlines 13 of the 22 calls of the point list's push_back(), this limit gives
-// the same number. With the plain flags GCC inlines 15 and the function has 10,992 bytes.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// GPS::_createGeometry does not match yet: 10,172 bytes, retail 9,944. 1,857 of the 2,486 instructions agree when
-// registers are ignored, and the code is exact only up to 0xc. Known differences:
-// - one of the inlined push_back() calls is not the same: retail calls it for the point on the inner side of the miter
-//   when the path turns left, ours inlines that one
-// - retail counts the vertices of the row in the loop from 0, ours keeps the number of the next row and subtracts 6
-// - retail tests the end of the loop that fills the normals at its top
-// Tried: the corner cases in the other order, copies of the normals, direct indexing (all worse), i != last (the same),
-// an int for the first vertex (worse).
+// GPS::_createGeometry does not match yet: 10,080 bytes, retail 9,944. 2,016 of the 2,486 instructions agree when
+// registers are ignored, 1,254 agree exactly. No fitted parameter is needed: with the plain flags GCC inlines 13 of the
+// 22 calls of the point list's push_back(), as many as retail.
+// Sections by retail offset, as exact / other registers, offsets or targets / different:
+//   0x0000 points on the map       82 /  94 /  16    0x1240 right turn, indices    146 / 105 /  29
+//   0x0300 first row, positions    81 /  10 /   6    0x16a0 slow paths, points      90 /  48 /  46
+//   0x0484 corner, left turn      165 /  35 /   1    0x1980 slow paths, points      25 /  48 / 151
+//   0x07a8 left turn, indices     111 /  62 /  19    0x1d00 slow paths, points      92 / 116 /  48
+//   0x0aa8 last row               178 /  39 /   0    0x2100 slow paths, points     118 /  47 /  91
+//   0x0e0c normals                 58 /  86 /  28    0x2500 slow paths, checks      39 /  49 /  30
+//   0x10bc right turn, points      69 /  23 /   5
+// Main cause of the differences from 0x07a8 on: the calls in the corner have equal priority for the inliner. Retail
+// leaves the call for "point + miter * inner" of the left turn, ours the third one of the right turn. The choice
+// depends on the other push_back() calls of the translation unit: in an experiment, eight or nine more calls in a
+// function before this one gave retail's choice, and no other count up to 16 that was tried did. So this function
+// probably needs the other GPS functions in the same file.
+// Tried and worse: the corner cases in the other order, a variable for the first vertex of a row, corner loops from 0,
+// indexing in place of the references point, before and after, a "continue" at the end of the normals loop.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -332,18 +340,21 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
         return;
 
     const glitch::core::rect<float> bounds = map->bounds;
+    const float map_width = bounds.getWidth();
+    const float map_height = bounds.getHeight();
     const glitch::core::dimension2d<int> size = map->texture->size;
     PointList points;
     const int count = path.size();
     for (int i = 0; i < count; ++i)
-        points.push_back(Vector3((path[i].X - bounds.left) / bounds.getWidth() * size.Width,
-                                 (1.0f - (path[i].Y - bounds.top) / bounds.getHeight()) * size.Height, 0.0f));
+        points.push_back(Vector3((path[i].X - bounds.left) / map_width * size.Width,
+                                 (1.0f - (path[i].Y - bounds.top) / map_height) * size.Height, 0.0f));
 
     const glitch::video::SColor edge(0, 0, 0, 0);
     const int last = count - 1;
     PointList normals;
-    for (int i = 0; i < last; ++i) {
-        Vector3 direction = points[i + 1] - points[i];
+    int i = 0;
+    while (i++ < last) {
+        Vector3 direction = points[i] - points[i - 1];
         direction.normalize();
         normals.push_back(Vector3(-direction.Y, direction.X, 0.0f));
     }
@@ -359,8 +370,7 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
     colors.push_back(color);
     colors.push_back(edge);
 
-    unsigned short base = 0;
-    for (int i = 1; i < last; ++i) {
+    for (int i = 1; i != last; ++i) {
         const Vector3 &point = points[i];
         const Vector3 &before = normals[i - 1];
         const Vector3 &after = normals[i];
@@ -387,33 +397,33 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
             colors.push_back(color);
             colors.push_back(color);
             colors.push_back(edge);
-            indices.push_back(base + 4);
-            indices.push_back(static_cast<unsigned short>(base));
-            indices.push_back(base + 5);
-            indices.push_back(base + 5);
-            indices.push_back(static_cast<unsigned short>(base));
-            indices.push_back(base + 1);
-            indices.push_back(base + 5);
-            indices.push_back(base + 1);
-            indices.push_back(base + 8);
-            indices.push_back(base + 8);
-            indices.push_back(base + 1);
-            indices.push_back(base + 2);
-            indices.push_back(base + 8);
-            indices.push_back(base + 2);
-            indices.push_back(base + 9);
-            indices.push_back(base + 9);
-            indices.push_back(base + 2);
-            indices.push_back(base + 3);
-            indices.push_back(base + 6);
-            indices.push_back(base + 4);
-            indices.push_back(base + 7);
-            indices.push_back(base + 7);
-            indices.push_back(base + 4);
-            indices.push_back(base + 5);
-            indices.push_back(base + 7);
-            indices.push_back(base + 5);
-            indices.push_back(base + 8);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 8);
+            indices.push_back((i - 1) * 6 + 8);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 8);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 9);
+            indices.push_back((i - 1) * 6 + 9);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 3);
+            indices.push_back((i - 1) * 6 + 6);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 8);
         } else {
             positions.push_back(point + before * inner);
             positions.push_back(point + before * outer);
@@ -427,35 +437,34 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
             colors.push_back(color);
             colors.push_back(color);
             colors.push_back(edge);
-            indices.push_back(base + 6);
-            indices.push_back(static_cast<unsigned short>(base));
-            indices.push_back(base + 7);
-            indices.push_back(base + 7);
-            indices.push_back(static_cast<unsigned short>(base));
-            indices.push_back(base + 1);
-            indices.push_back(base + 7);
-            indices.push_back(base + 1);
-            indices.push_back(base + 4);
-            indices.push_back(base + 4);
-            indices.push_back(base + 1);
-            indices.push_back(base + 2);
-            indices.push_back(base + 4);
-            indices.push_back(base + 2);
-            indices.push_back(base + 5);
-            indices.push_back(base + 5);
-            indices.push_back(base + 2);
-            indices.push_back(base + 3);
-            indices.push_back(base + 7);
-            indices.push_back(base + 4);
-            indices.push_back(base + 8);
-            indices.push_back(base + 8);
-            indices.push_back(base + 4);
-            indices.push_back(base + 9);
-            indices.push_back(base + 9);
-            indices.push_back(base + 4);
-            indices.push_back(base + 5);
+            indices.push_back((i - 1) * 6 + 6);
+            indices.push_back((i - 1) * 6);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 1);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 5);
+            indices.push_back((i - 1) * 6 + 2);
+            indices.push_back((i - 1) * 6 + 3);
+            indices.push_back((i - 1) * 6 + 7);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 8);
+            indices.push_back((i - 1) * 6 + 8);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 9);
+            indices.push_back((i - 1) * 6 + 9);
+            indices.push_back((i - 1) * 6 + 4);
+            indices.push_back((i - 1) * 6 + 5);
         }
-        base += 6;
     }
 
     positions.push_back(points[last] - normals[last - 1] * outer);
@@ -466,23 +475,22 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
     colors.push_back(color);
     colors.push_back(color);
     colors.push_back(edge);
-    base = (last - 1) * 6;
-    indices.push_back(base + 4);
-    indices.push_back(static_cast<unsigned short>(base));
-    indices.push_back(base + 5);
-    indices.push_back(base + 5);
-    indices.push_back(static_cast<unsigned short>(base));
-    indices.push_back(base + 1);
-    indices.push_back(base + 5);
-    indices.push_back(base + 1);
+    indices.push_back((last - 1) * 6 + 4);
+    indices.push_back((last - 1) * 6);
+    indices.push_back((last - 1) * 6 + 5);
+    indices.push_back((last - 1) * 6 + 5);
+    indices.push_back((last - 1) * 6);
+    indices.push_back((last - 1) * 6 + 1);
+    indices.push_back((last - 1) * 6 + 5);
+    indices.push_back((last - 1) * 6 + 1);
     indices.push_back(last * 6);
     indices.push_back(last * 6);
-    indices.push_back(base + 1);
+    indices.push_back((last - 1) * 6 + 1);
     indices.push_back((last - 1) * 6 + 2);
     indices.push_back(last * 6);
     indices.push_back((last - 1) * 6 + 2);
-    indices.push_back(base + 7);
-    indices.push_back(base + 7);
+    indices.push_back((last - 1) * 6 + 7);
+    indices.push_back((last - 1) * 6 + 7);
     indices.push_back((last - 1) * 6 + 2);
-    indices.push_back(base + 3);
+    indices.push_back((last - 1) * 6 + 3);
 }

@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/vehicles/EngineCar.h"
 
-// 1144 of 1100 bytes: retail keeps the current index and the waypoint address in registers and the
-// point on the stack; here it is the other way round.
+// Size differs from the 1100 bytes of retail. The remaining differences are the place where the loop
+// advances "current" and "next", and a frame that is 8 bytes larger here.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
 {
     const Path *track = path;
@@ -31,10 +31,7 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
     closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
     from = point;
     while (closest == to) {
-        if (next == static_cast<int>(track->waypoints.size()) - 1 || next == 0) {
-            atEnd = true;
-            break;
-        }
+        if (!(next == static_cast<int>(track->waypoints.size()) - 1 || next == 0)) {
         remaining -= (to - from).getLength();
         from = to;
         current += step;
@@ -44,8 +41,14 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
         direction.normalizeInline();
         target = closest + direction * remaining;
         closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
+        } else {
+            atEnd = true;
+            break;
+        }
     }
-    pointSegment = step == 1 ? current : next;
+    if (step != 1)
+        current = next;
+    pointSegment = current;
     point = closest;
 }
 

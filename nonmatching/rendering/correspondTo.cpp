@@ -2,6 +2,9 @@
 // Not matching: 356 bytes, retail 364. Retail does not simplify the comparison of the end with itself when std::find
 // finds nothing, but here GCC returns false directly in that case. The unrolled loop agrees. Tried: pointers and a
 // class as iterator, eight forms of the return, a named end and result, and turning off single optimization passes.
+// Round 6: the pass that simplifies it is -ftree-pre, which moves the comparison into the predecessors of the result.
+// Without that pass the count of the loop is not shared either, and retail shares it. Intrusive pointers as elements
+// give 348 bytes.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

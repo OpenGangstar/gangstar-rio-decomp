@@ -3,7 +3,10 @@
 // NOT MATCHING FlyingCamera::init: 16 of 167 words differ; r5 and r6 (the vehicle and the GOT base) are swapped.
 // Tried for init: the order of the assignments to the globals and flags, other tests of the target, and other forms of
 // the distance and offset expressions.
-// Tried for goToSide: other forms of operator*, and the scaling as separate statements.
+// GCC gives the first register to the pointer with more uses, here the vehicle; in retail it was the GOT base.
+// Also tried for init: the test and the loads through target, another type for the vehicle, a chained assignment.
+// Tried for goToSide: other forms of operator*, and the scaling as separate statements, operator*=, a named vector and all
+// ordinary flags.
 // Adapted from gangstar-mv-decomp src/game/camera/FlyingCamera.cpp.
 
 extern "C" double sqrt(double value);

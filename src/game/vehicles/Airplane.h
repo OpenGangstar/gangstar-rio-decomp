@@ -231,6 +231,10 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    // The boolean conversion of Boost: a pointer to the member, or a null member pointer.
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
     T *get() const { return px; }
     T *operator->() const
     {
@@ -494,8 +498,14 @@ public:
     ISceneNode *get() const { return px; }
     ISceneNode *operator->() const
     {
-        return reinterpret_cast<const boost::intrusive_ptr<ISceneNode> &>(*this).operator->();
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+                      "T* boost::intrusive_ptr<T>::operator->() const [with T = glitch::scene::ISceneNode]", "px != 0");
+        return px;
     }
+    typedef ISceneNode *ChildReference::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &ChildReference::px; }
+    bool operator!() const { return px == 0; }
     inline ChildReference(ISceneNode *node);
     inline ~ChildReference();
 
@@ -644,7 +654,7 @@ class b2Fixture;
 
 class b2Shape {
 public:
-    b2Shape() : type(0), radius(0.0f) {}
+    b2Shape() { type = -1; } // unknown shape
     virtual ~b2Shape() {}
 
     int type;
@@ -653,7 +663,12 @@ public:
 
 class b2CircleShape : public b2Shape {
 public:
-    b2CircleShape() : position(0.0f, 0.0f) {}
+    b2CircleShape()
+    {
+        type = 0;
+        radius = 0.0f;
+        position.Set(0.0f, 0.0f);
+    }
     virtual b2Shape *Clone(void *allocator) const;
 
     b2Vec2 position;

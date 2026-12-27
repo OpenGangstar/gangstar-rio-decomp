@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=60
 // Releases the scene of a cinematic.
-// Not matching: the size is right (956 bytes) and 23 of 239 words differ:
+// Not matching: the size is right (956 bytes) and 27 of 239 words differ:
 // - retail tests unknown_10 with "subs r1, r3, #0" (a copy that nothing reads) instead of "cmp r3, #0";
 // - the cold block that destroys the temporary element of resize() lies before the DayTime guard, not after it.
 // The frame, the surviving iterator store and all releases agree since _M_fill_insert is complete, operator- of the

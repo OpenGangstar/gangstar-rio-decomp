@@ -732,6 +732,9 @@ class Weapon;
 class WeaponInfos;
 
 struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+
     float x;
     float y;
 };

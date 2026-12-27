@@ -165,6 +165,8 @@ extern "C" float sinf(float value);
 extern "C" float cosf(float value);
 extern "C" float acosf(float value);
 extern "C" double acos(double value);
+extern "C" double cos(double value);
+extern "C" double sin(double value);
 extern "C" double atan2(double y, double x);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -173,6 +175,7 @@ namespace glitch {
 class ReferenceCounter {
 public:
     void grab() const { __sync_add_and_fetch(&referenceCount, 1); }
+    int release() const { return __sync_sub_and_fetch(&referenceCount, 1); } // the name is inferred
 
 private:
     mutable int referenceCount;
@@ -181,6 +184,15 @@ private:
 class IReferenceCounted : public ReferenceCounter {
 public:
     virtual ~IReferenceCounted();
+    virtual void onDelete();
+
+    void drop() const
+    {
+        if (release() == 0) {
+            const_cast<IReferenceCounted *>(this)->onDelete();
+            delete this;
+        }
+    }
 };
 
 inline void intrusive_ptr_add_ref(const ReferenceCounter *object) { object->grab(); }
@@ -272,8 +284,24 @@ template <class T> struct vector3d {
         Z -= other.Z;
         return *this;
     }
+    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+#ifdef VECTOR_COPIES_LEFT_OPERAND // the form that Helicopter::UpdatePhysic needs
+    vector3d operator-(const vector3d &other) const
+    {
+        vector3d result(*this);
+        result -= other;
+        return result;
+    }
+    vector3d operator+(const vector3d &other) const
+    {
+        vector3d result(*this);
+        result += other;
+        return result;
+    }
+#else
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+#endif
     vector3d &operator+=(const vector3d &other)
     {
         X += other.X;
@@ -281,7 +309,12 @@ template <class T> struct vector3d {
         Z += other.Z;
         return *this;
     }
-    vector3d operator*(T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
+    vector3d operator*(T factor) const
+    {
+        vector3d result(*this);
+        result *= factor;
+        return result;
+    }
     vector3d crossProduct(const vector3d &other) const
     {
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
@@ -290,6 +323,37 @@ template <class T> struct vector3d {
     {
         const vector3d difference(X - other.X, Y - other.Y, Z - other.Z);
         return sqrtf(difference.X * difference.X + difference.Y * difference.Y + difference.Z * difference.Z);
+    }
+    T getLength() const { return sqrtf(X * X + Y * Y + Z * Z); }
+    vector3d &set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+        return *this;
+    }
+    // Rotates around a centre in the plane that the name gives.
+    void rotateYZBy(double degrees, const vector3d &center)
+    {
+        degrees *= 3.1415926535897932384626433832795 / 180.0;
+        const T cosine = cos(degrees);
+        const T sine = sin(degrees);
+        Z -= center.Z;
+        Y -= center.Y;
+        set(X, Y * cosine - Z * sine, Y * sine + Z * cosine);
+        Z += center.Z;
+        Y += center.Y;
+    }
+    void rotateXYBy(double degrees, const vector3d &center)
+    {
+        degrees *= 3.1415926535897932384626433832795 / 180.0;
+        const T cosine = cos(degrees);
+        const T sine = sin(degrees);
+        X -= center.X;
+        Y -= center.Y;
+        set(X * cosine - Y * sine, X * sine + Y * cosine, Z);
+        X += center.X;
+        Y += center.Y;
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
@@ -305,6 +369,12 @@ template <class T> struct CMatrix4 {
         out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8];
         out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
         out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+    }
+    void transformVect(vector3d<T> &out, const vector3d<T> &in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
     }
     vector3d<T> getUp() const { return vector3d<T>(M[8], M[9], M[10]); } // the name is inferred
 
@@ -398,6 +468,7 @@ struct AnimatorList {
 class ISceneNode : public virtual IReferenceCounted {
 public:
     boost::intrusive_ptr<ISceneNode> getSceneNodeFromUID(const char *name);
+    core::vector3d<float> getAbsolutePosition() const;
     const AnimatorList &getAnimators() const;
     void updateAbsolutePosition(bool recursive);
 
@@ -438,7 +509,7 @@ public:
     virtual void unknownSlot8c();
     virtual void unknownSlot90();
     virtual void unknownSlot94();
-    virtual void unknownSlot98();
+    virtual void setScale(const core::vector3d<float> &scale);
     virtual const core::quaternion &getRotation() const;
     virtual void setRotation(const core::quaternion &rotation);
     virtual const core::vector3d<float> &getPosition() const;
@@ -472,10 +543,42 @@ typedef glitch::core::vector3d<float> vector3df;
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
+    void Set(float newX, float newY)
+    {
+        x = newX;
+        y = newY;
+    }
+    float Length() const { return sqrtf(x * x + y * y); }
+    float Normalize()
+    {
+        const float length = Length();
+        if (length < 1.1920929e-07f)
+            return 0.0f;
+        const float inverse = 1.0f / length;
+        x *= inverse;
+        y *= inverse;
+        return length;
+    }
+    void operator*=(float factor)
+    {
+        x *= factor;
+        y *= factor;
+    }
+    void operator+=(const b2Vec2 &other)
+    {
+        x += other.x;
+        y += other.y;
+    }
 
     float x;
     float y;
 };
+
+inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
+inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
+inline b2Vec2 operator*(float s, const b2Vec2 &a) { return b2Vec2(s * a.x, s * a.y); }
+inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b) { return a.x * b.x + a.y * b.y; }
+inline float b2Cross(const b2Vec2 &a, const b2Vec2 &b) { return a.x * b.y - a.y * b.x; }
 
 class b2Fixture;
 
@@ -494,8 +597,7 @@ public:
     virtual b2Shape *Clone(void *allocator) const;
 
     b2Vec2 position;
-    float unknown_14;
-    float unknown_18;
+    b2Vec2 height; // not part of the public Box2D release; the name is inferred
 };
 
 struct b2FilterData {
@@ -506,11 +608,17 @@ struct b2FilterData {
 
 class b2FixtureDef {
 public:
-    b2FixtureDef() : shape(0), userData(0), friction(0.2f), restitution(0.0f), density(0.0f), isSensor(false)
+    b2FixtureDef()
     {
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
         filter.categoryBits = 1;
         filter.maskBits = 0xffff;
         filter.groupIndex = 0;
+        isSensor = false;
     }
     virtual ~b2FixtureDef() {}
 
@@ -523,14 +631,44 @@ public:
     b2FilterData filter;
 };
 
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
 class b2Body {
 public:
+#ifdef BODY_VELOCITY_OUT_OF_LINE // retail calls this function in Helicopter::UpdatePhysic
+    void SetLinearVelocity(const b2Vec2 &velocity);
+#else
     void SetLinearVelocity(const b2Vec2 &velocity)
     {
         if (type == 0)
             return;
         linearVelocity = velocity;
     }
+#endif
+    void SetAngularVelocity(float velocity)
+    {
+        if (type == 0)
+            return;
+        if (velocity * velocity > 0.0f)
+            WakeUp();
+        angularVelocity = velocity;
+    }
+    float GetAngularVelocity() const { return angularVelocity; }
+    void ApplyForce(const b2Vec2 &amount, const b2Vec2 &point)
+    {
+        switch (type) {
+        case 2:
+            if (!(flags & AWAKE))
+                WakeUp();
+            force += amount;
+            torque += b2Cross(point - center, amount);
+        }
+    }
+    void WakeUp(); // unnamed in retail, the name comes from Box2D
     void SetActive(bool active);
     void SetTransformZ(float z, const float *axis);
     void SetTransform(const b2Vec2 &position, float angle);
@@ -539,14 +677,28 @@ public:
     const b2Vec2 &GetPosition() const { return position; }
     float GetAngle() const { return angle; }
     b2Fixture *CreateFixture(const b2FixtureDef *definition);
+    void ResetMassData();
+    void SetMassData(const b2MassData *data);
+    void SetUserData(void *data) { userData = data; }
+    void *GetUserData() const { return userData; }
 
 private:
-    int type; // 0 is a static body
-    unsigned char unknown_04[8];
+    enum { AWAKE = 0x400 };
+
+    int type; // 0 is a static body, 2 a moving one
+    unsigned short flags;
+    unsigned char unknown_06[6];
     b2Vec2 position;
-    unsigned char unknown_14[60];
+    unsigned char unknown_14[48];
+    b2Vec2 center;
+    unsigned char unknown_4c[4];
     float angle;
     b2Vec2 linearVelocity;
+    float angularVelocity;
+    b2Vec2 force;
+    float torque;
+    unsigned char unknown_6c[56];
+    void *userData;
 };
 
 class SceneNodeManager {
@@ -870,19 +1022,36 @@ public:
 
 class b2World;
 
-struct GroundInfo { // the name is inferred
-    unsigned char unknown_00[40];
+class PhysicInfo {
+public:
+    bool IsCurrentMaterialID(int material);
+
+    int triangle; // the name is inferred, -1 when there is none
+    unsigned char unknown_04[36];
     vector3df normal;
+    unsigned char unknown_34[544];
+    float ceiling; // the name is inferred
+    unsigned char unknown_258[16];
 };
 
 class PhysicAttributes {
 public:
+    PhysicAttributes(int count, b2Body *body, bool unknown);
+    void SetIsOnGround(int index, bool onGround);
+
     static b2World *s_world;
 
-    unsigned char unknown_000[148];
-    GroundInfo *ground;
+    int id; // the name is inferred
+    unsigned char unknown_004[144];
+    PhysicInfo *ground; // the object and then each wheel
+    PhysicInfo &getGround(int index) const { return ground[index]; } // the name is inferred
 
     float GetHeight(const vector3df &position, float size, int unknown, float limit);
+    float GetHeightFrom(int unknown, float size, const vector3df &position, int index);
+    float GetWaterHeight(const vector3df &position);
+
+private:
+    unsigned char unknown_098[8];
 };
 
 struct BoundingBox {
@@ -1069,6 +1238,8 @@ public:
 
     void loadExplosion(const char *file);
     bool isAirborne() const;
+    float _accelerateVelocity(float velocity, float target, float acceleration, float elapsed) const;
+    void HandleLights(float elapsed);
     bool isInWater() const;
     void accelerate(float amount);
     void resetPreviousPos();
@@ -1093,7 +1264,9 @@ public:
     boost::intrusive_ptr<glitch::scene::ISceneNode> sceneNode;
     unsigned char unknown_028[4];
     PhysicAttributes *physicAttributes;
-    unsigned char unknown_030[96];
+    unsigned char unknown_030[32];
+    int vehicleType; // the name is inferred
+    unsigned char unknown_054[60];
     float unknown_090;
     float unknown_094;
     float speed;
@@ -1116,7 +1289,8 @@ public:
     unsigned char unknown_158[32];
     vector3df wheelCenter;
     b2Body *body;
-    unsigned char unknown_188[20];
+    b2MassData massData;
+    unsigned char unknown_198[4];
     float groundHeight; // the name is inferred
     unsigned char unknown_1a0[12];
     float distanceSQ;
@@ -1127,19 +1301,32 @@ public:
     float rotationY;
     int wheelCount;
     VehicleWheel *wheels;
-    unsigned char unknown_2e4[64];
+    unsigned char unknown_2e4[12];
+    unsigned int mass;
+    unsigned char unknown_2f4[32];
+    float dragFactor;
+    unsigned char unknown_318[8];
+    float waterOffset; // the name is inferred
     bool unknown_324;
-    unsigned char unknown_325[79];
+    unsigned char unknown_325[3];
+    float length;
+    float width;
+    unsigned char unknown_330[68];
     int unknown_374;
     unsigned char unknown_378[236];
     const char *softImpactSound;
     const char *mediumImpactSound;
     const char *hardImpactSound;
-    unsigned char unknown_470[24];
+    unsigned char unknown_470[8];
+    float suspensionUp; // the names are inferred
+    float suspensionDown;
+    unsigned char unknown_480[8];
     unsigned int unknown_488;
     unsigned char unknown_48c[104];
     bool unknown_4f4;
-    unsigned char unknown_4f5[27];
+    unsigned char unknown_4f5[23];
+    bool unknown_50c;
+    unsigned char unknown_50d[3];
     float unknown_510;
     unsigned char unknown_514[4];
     unsigned int soundFlags;
@@ -1160,7 +1347,9 @@ public:
     bool rotorSoundDisabled; // the name is inferred
     unsigned char unknown_6d1[3];
     float unknown_6d4;
-    unsigned char unknown_6d8[185];
+    unsigned char unknown_6d8[36];
+    float capAngle; // the name is inferred
+    unsigned char unknown_700[145];
     bool unknown_791;
     unsigned char unknown_792[62];
     int driverCount;
@@ -1260,7 +1449,7 @@ private:
     float rotorRadius;
     String impactSound;
     String waterImpactSound;
-    unsigned char unknown_8c8[4];
+    float unknown_8c8;
     float unknown_8cc;
 };
 

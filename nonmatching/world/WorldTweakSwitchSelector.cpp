@@ -1,8 +1,19 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// WorldTweak::SwitchSelector, 0x3f0214: 2596 bytes, retail 2608. The calls and constants equal retail. Retail
-// copies the address of the empty string into another register before the compare, compares its operands in
-// the other order, and uses other registers and stack slots.
+// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 28 of 652 words differ.
+//
+// Sections (offset, state):
+//   0x000-0x258  entry, map lookup, farPlane, first sprintf            exact
+//   0x258-0x450  RegisterVariableName 1, Mapping, sprintf of the range same shape, two lengths swap registers
+//   0x450-0x668  SetRangeDesc 1                                        same shape, two compares take reversed operands
+//   0x668-0x8c0  RegisterVariableName 2, Mapping                       same shape, two lengths swap registers
+//   0x8c0-0xa30  SetRangeDesc 2, UpdateSelectors, release              same shape, two lengths swap registers
+//
+// What brought it from 2596 bytes: early inlining stays enabled; World's instance is an object, not a pointer;
+// min() has the two returns of the library; and _Rb_tree has the library's separate _S_value and _S_key for links
+// and for base pointers, which settles all stack slots.
+// Without effect on the rest: the order of both end() compares, the two-return form of min in other places,
+// _S_first with a typedef, a base class for _Rep, an early return in SetRangeDesc, a named Group or Mapping.
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
@@ -16,6 +27,8 @@ int sprintf(char *buffer, const char *format, ...);
 
 namespace __gnu_cxx {
 int __exchange_and_add(volatile int *value, int amount);
+
+inline int __exchange_and_add_dispatch(int *value, int amount) { return __exchange_and_add(value, amount); }
 }
 
 namespace std {
@@ -32,7 +45,12 @@ public:
     ~allocator() throw() {}
 };
 
-template <class T> inline const T &min(const T &left, const T &right) { return right < left ? right : left; }
+template <class T> inline const T &min(const T &left, const T &right)
+{
+    if (right < left)
+        return right;
+    return left;
+}
 
 template <class T> struct char_traits {
     static size_t length(const T *text) { return strlen(text); }
@@ -45,10 +63,14 @@ template <class Char, class Traits, class Alloc> class basic_string {
         void _M_dispose(const Alloc &allocator)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
-                if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
+                if (__gnu_cxx::__exchange_and_add_dispatch(&references, -1) <= 0)
                     _M_destroy(allocator);
         }
-        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+        static _Rep &_S_empty_rep()
+        {
+            void *const storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
         Char *_M_refdata() { return reinterpret_cast<Char *>(this + 1); }
 
         size_t length;
@@ -66,29 +88,41 @@ public:
     basic_string() : _M_dataplus(_Rep::_S_empty_rep()._M_refdata(), Alloc()) {}
     basic_string(const Char *text, const Alloc &allocator = Alloc());
     basic_string(const basic_string &other);
-    ~basic_string() { _M_rep()->_M_dispose(get_allocator()); }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
     basic_string &operator=(const Char *text) { return assign(text); }
     basic_string &operator=(const basic_string &other) { return assign(other); }
     basic_string &assign(const basic_string &other);
     basic_string &assign(const Char *text) { return assign(text, Traits::length(text)); }
     basic_string &assign(const Char *text, size_t count);
     size_t size() const { return _M_rep()->length; }
+    const Char *data() const { return _M_data(); }
     // Compares the common part first, then the lengths.
     int compare(const basic_string &other) const
     {
         const size_t ownSize = size();
         const size_t otherSize = other.size();
         const size_t length = min(ownSize, otherSize);
-        int result = Traits::compare(_M_dataplus._M_p, other._M_dataplus._M_p, length);
+        int result = Traits::compare(_M_data(), other.data(), length);
         if (!result)
-            result = ownSize - otherSize;
+            result = _S_compare(ownSize, otherSize);
         return result;
+    }
+    static int _S_compare(size_t left, size_t right)
+    {
+        const ptrdiff_t difference = ptrdiff_t(left - right);
+        if (difference > 0x7fffffff)
+            return 0x7fffffff;
+        else if (difference < -0x7fffffff - 1)
+            return -0x7fffffff - 1;
+        else
+            return int(difference);
     }
     const Char *c_str() const { return _M_dataplus._M_p; }
     Alloc get_allocator() const { return _M_dataplus; }
 
 private:
-    _Rep *_M_rep() const { return reinterpret_cast<_Rep *>(_M_dataplus._M_p) - 1; }
+    Char *_M_data() const { return _M_dataplus._M_p; }
+    _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
 
     _Alloc_hider _M_dataplus;
 };
@@ -166,10 +200,12 @@ public:
     }
 
 private:
-    static const Key &_S_key(const _Rb_tree_node_base *node)
-    {
-        return KeyOfValue()(static_cast<const _Rb_tree_node<Value> *>(node)->value);
-    }
+    typedef const _Rb_tree_node<Value> *_Const_Link_type;
+    typedef const _Rb_tree_node_base *_Const_Base_ptr;
+    static const Value &_S_value(_Const_Link_type node) { return node->value; }
+    static const Key &_S_key(_Const_Link_type node) { return KeyOfValue()(_S_value(node)); }
+    static const Value &_S_value(_Const_Base_ptr node) { return static_cast<_Const_Link_type>(node)->value; }
+    static const Key &_S_key(_Const_Base_ptr node) { return KeyOfValue()(_S_value(node)); }
     static _Link_type _S_left(_Rb_tree_node_base *node) { return static_cast<_Link_type>(node->left); }
     static _Link_type _S_right(_Rb_tree_node_base *node) { return static_cast<_Link_type>(node->right); }
     _Link_type _M_begin() { return static_cast<_Link_type>(_M_impl._M_header.parent); }
@@ -248,13 +284,9 @@ protected:
         void add(const char *name) { names.push_back(name); }
     };
 
-    bool isRegistered(const std::string &name) { return variables.find(name) != variables.end(); }
-    bool isRegistered2(const char *name) { return variables.end() != variables.find(name); }
-    void addName(const char *name) { currentGroup->names.push_back(name); }
-    void addName2(const std::string &name) { currentGroup->names.push_back(name); }
     __attribute__((used)) void RegisterVariableName(const char *name)
     {
-        if (variables.end() == variables.find(name))
+        if (variables.find(name) == variables.end())
             currentGroup->names.push_back(name);
     }
     void registerInline(const char *name, Type type, void *variable)
@@ -318,7 +350,7 @@ public:
 
 class World {
 public:
-    static World *s_instance;
+    static World sWorld;
 
     void UpdateSelectors(const std::string &selector);
 };
@@ -359,6 +391,6 @@ void WorldTweak::SwitchSelector(unsigned int selector)
             registerInline(variable, TYPE_FLOAT, &ranges->drivingDistances[i]);
             SetRangeDesc(variable, range, "");
         }
-        World::s_instance->UpdateSelectors(name);
+        World::sWorld.UpdateSelectors(name);
     }
 }

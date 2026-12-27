@@ -2,7 +2,7 @@
 // Boat::stepPhysic, apart from BoatStep.cpp because quaternion::fromAngleAxis is expanded here.
 // Adapted from src/game/vehicles/CarStepPhysic.cpp and from gangstar-mv-decomp, src/game/vehicles/Boat.cpp.
 #define QUATERNION_FROM_ANGLE_INLINE
-#include "../../src/game/vehicles/BoatPhysics.h"
+#include "BoatPhysics.h"
 
 using glitch::core::clamp;
 using glitch::core::quaternion;
@@ -26,6 +26,15 @@ template <class T> inline vector3d<T> &vector3d<T>::normalize()
 }
 }
 
+// quaternion::fromAngleAxis with the cosine taken first, which retail does for the two tilt angles.
+static inline quaternion &setFromTilt(quaternion &rotation, float angle, const vector3df &axis)
+{
+    const float half = 0.5f * angle;
+    const float cosine = cosf(half);
+    const float sine = sinf(half);
+    return rotation.set(sine * axis.X, sine * axis.Y, sine * axis.Z, cosine);
+}
+
 // The third row of the matrix.
 static inline vector3df getUpVector(const glitch::core::matrix4 &matrix)
 {
@@ -39,9 +48,6 @@ static inline const float *getComponents(const vector3df &vector)
 
 static const float MAX_TILT = 0.785398163397f; // 45 degrees
 
-// Not matching: 17 of 671 words, first at +0x290. Retail takes cosf before sinf of the two limited tilt angles
-// (the calls that GCC moves up into the clamp), here sinf comes first; the order of one multiplication operand
-// pair differs too.
 // Places the scene node after a physics step, as Car::stepPhysic does. The hull also leans against its
 // sideways motion, and both tilt angles are limited to 45 degrees.
 void Boat::stepPhysic()
@@ -55,9 +61,9 @@ void Boat::stepPhysic()
         body->GetPosition().x * 100.0f, body->GetPosition().y * 100.0f,
         (wheel0.wheelPosition.Z + wheel1.wheelPosition.Z + wheel2.wheelPosition.Z + wheel3.wheelPosition.Z)
                 / static_cast<float>(wheelCount) - transformedCentre.Z);
-    vector3df forward = (wheel1.wheelPosition + wheel0.wheelPosition) * 0.5f
-        - (wheel3.wheelPosition + wheel2.wheelPosition) * 0.5f;
-    vector3df right = (wheel1.wheelPosition + wheel3.wheelPosition) * 0.5f
+    vector3df forward = (wheel1.wheelPosition + wheel0.wheelPosition) / 2.0f
+        - (wheel3.wheelPosition + wheel2.wheelPosition) / 2.0f;
+    vector3df right = (wheel1.wheelPosition + wheel3.wheelPosition) / 2.0f
         - (wheel0.wheelPosition + wheel2.wheelPosition) * 0.5f;
     forward.normalize();
     right.normalize();
@@ -104,8 +110,8 @@ void Boat::stepPhysic()
     quaternion pitch;
     quaternion roll;
     yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, vector3df(0.0f, 0.0f, 1.0f));
-    pitch.fromAngleAxis(limitedForward, vector3df(1.0f, 0.0f, 0.0f));
-    roll.fromAngleAxis(limitedRight, vector3df(0.0f, 1.0f, 0.0f));
+    setFromTilt(pitch, limitedForward, vector3df(1.0f, 0.0f, 0.0f));
+    setFromTilt(roll, limitedRight, vector3df(0.0f, 1.0f, 0.0f));
     sceneNode->setRotation(yaw * pitch * roll);
     sceneNode->setPosition(position);
     sceneNode->updateAbsolutePosition(false);

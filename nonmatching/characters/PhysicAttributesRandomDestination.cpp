@@ -66,6 +66,14 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
+// NONMATCHING: 2204 bytes, retail 2180. The block and register layout differ. Sections:
+//   set-up of the band and the thorough search: same shape, other registers; retail puts the block that keeps the closest
+//     triangle before the head of the inner loop and spills the layer count multiplier instead of building it again
+//   growth of the list: same shape, other registers
+//   shuffle and first return: exact shape, but retail places it before the quick form
+//   quick form, choice of the segment: retail calls vector<Neighbor>::size() here and keeps it inline elsewhere
+//   quick form, walk of the triangles: same shape; retail copies the best values in every round
+// Tried: int and unsigned counters, both orders of the two forms, helpers for the range test, -fno-early-inlining.
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle, const vector3df &origin,

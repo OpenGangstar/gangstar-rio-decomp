@@ -1,14 +1,14 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=64
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Vehicle::setTransparent switches the materials of the vehicle, its interior and its turret between
 // opaque and blended shader techniques, and then sets their alpha.
 //
-// Does not match yet: 2812 bytes, retail 2820. Retail moves the turret pointer to another register
-// around the two material loops (two instructions), numbers the spill slots differently and places
-// the failed assertion for the renderer in the first loop two blocks earlier. The other
-// instructions are equal. The limits are fitted: one ~intrusive_ptr<CMaterial> stays a call.
+// Does not match yet: 2812 bytes, retail 2820; first difference at +0x54. Every block has the same instructions, but
+// the turret pointer is in r6 here and in r5 in retail, which moves it to r7 around the two material loops (two more
+// instructions). In the cold blocks the failed assertion for the renderer in the first loop comes two blocks later here.
 
-#define VEHICLE_INLINES_MATERIAL_RELEASE
+#define VEHICLE_EXPANDS_MATERIAL_RELEASE
+#define VEHICLE_FORWARDS_TO_RENDERER
 #define VEHICLE_TESTS_POINTERS
 #include "../../src/game/vehicles/Vehicle.h"
 
@@ -18,28 +18,30 @@ namespace glitch {
 template <class T> class ISharedMemoryBlockHeader;
 }
 
-namespace boost {
-template <> intrusive_ptr<glitch::video::CMaterial> &intrusive_ptr<glitch::video::CMaterial>::operator=(const intrusive_ptr &other);
-}
-
 typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CMaterial, glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > MaterialParameters;
 
+// GCC expands these three later than the inline members around them, which decides the order of the blocks and
+// keeps the calls in the branch that looks for the second material name.
+template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFile>::operator->() const;
+
+template boost::intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+template boost::intrusive_ptr<glitch::video::CMaterial> &boost::intrusive_ptr<glitch::video::CMaterial>::operator=(const intrusive_ptr &other);
 void Vehicle::setTransparent(bool transparent, float alpha)
 {
     const char *technique;
-    const char *interiorTechnique;
     const char *bodyTechnique;
+    const char *interiorTechnique;
     if (transparent) {
         alpha = clamp(alpha, 0.0f, 1.0f);
         technique = "L1_----_Al_----_----_----_Dm";
-        interiorTechnique = "InteriorFade";
         bodyTechnique = "BodyFade";
+        interiorTechnique = "InteriorFade";
     } else {
         alpha = 1.0f;
         technique = "L1_----_----_----_----_----_----";
-        interiorTechnique = "Interior";
         bodyTechnique = "Body";
+        interiorTechnique = "Interior";
     }
     glitch::collada::CSceneNode *const node = static_cast<glitch::collada::CSceneNode *>(sceneNode.get());
     glitch::collada::CSceneNode *const turret =
@@ -50,7 +52,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
             boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
             if (material && strcmp(material->getName(), "shadows") != 0
                 && strcmp(material->getName(), "shadows_alpha") != 0) {
-                const unsigned char id = material->renderer->getTechniqueID(technique);
+                const unsigned char id = material->getTechniqueID(technique);
                 if (id != 255)
                     material->technique = id;
             }
@@ -58,7 +60,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
         if (unknown_568) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = unknown_568->getMaterial(0);
             if (material) {
-                unsigned char id = material->renderer->getTechniqueID(bodyTechnique);
+                unsigned char id = material->getTechniqueID(bodyTechnique);
                 if (id != 255) {
                     if (!gPhonePerf->unknown_109)
                         id += 6;
@@ -69,7 +71,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
         if (interior) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = interior->getParent()->getMaterial(0);
             if (material) {
-                unsigned char id = material->renderer->getTechniqueID(interiorTechnique);
+                unsigned char id = material->getTechniqueID(interiorTechnique);
                 if (id != 255) {
                     if (!gPhonePerf->unknown_109)
                         id += 6;
@@ -83,11 +85,11 @@ void Vehicle::setTransparent(bool transparent, float alpha)
             if (!material)
                 material = root->getMaterial("guns", 0);
             if (material) {
-                unsigned char id = material->renderer->getTechniqueID(bodyTechnique);
+                unsigned char id = material->getTechniqueID(bodyTechnique);
                 if (id != 255) {
                     material->technique = id;
                 } else {
-                    id = material->renderer->getTechniqueID(technique);
+                    id = material->getTechniqueID(technique);
                     if (id != 255)
                         material->technique = id;
                 }
@@ -99,7 +101,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
         for (int i = 0; i < node->getMaterialCount(); ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
             if (material) {
-                const unsigned short id = material->renderer->getParameterID("Object_Alpha", 0);
+                const unsigned short id = material->getParameterID("Object_Alpha", 0);
                 if (id != 0xffff)
                     reinterpret_cast<MaterialParameters *>(material.operator->())->setParameter<float>(id, 0, alpha);
             }
@@ -109,7 +111,7 @@ void Vehicle::setTransparent(bool transparent, float alpha)
         for (int i = 0; i < turret->getMaterialCount(); ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = turret->getMaterial(i);
             if (material) {
-                const unsigned short id = material->renderer->getParameterID("Object_Alpha", 0);
+                const unsigned short id = material->getParameterID("Object_Alpha", 0);
                 if (id != 0xffff)
                     reinterpret_cast<MaterialParameters *>(material.operator->())->setParameter<float>(id, 0, alpha);
             }

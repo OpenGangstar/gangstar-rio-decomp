@@ -75,6 +75,7 @@ public:
 template <class T>
 class vector2d {
 public:
+    vector2d(T x, T y) : X(x), Y(y) {}
     vector2d(const vector2d &other) : X(other.X), Y(other.Y) {}
 
     T X;
@@ -309,8 +310,7 @@ public:
     }
     SColor toSColor() const
     {
-        return SColor((unsigned int)(a * 255.0f), (unsigned int)(r * 255.0f), (unsigned int)(g * 255.0f),
-                      (unsigned int)(b * 255.0f));
+return SColor((unsigned char)(unsigned int)(a * 255.0f), (unsigned char)(unsigned int)(r * 255.0f), (unsigned char)(unsigned int)(g * 255.0f), (unsigned char)(unsigned int)(b * 255.0f));
     }
 
     float r;
@@ -398,18 +398,40 @@ inline void intrusive_ptr_release(const ITexture *texture) { texture->drop(); }
 enum E_LIGHT_TYPE { ELT_POINT, ELT_SPOT, ELT_DIRECTIONAL, ELT_AMBIENT }; // Uncertain names.
 
 // Partial layout.
-class CLight {
-public:
-    ~CLight()
+// A free matrix of the pool, linked through its first word.
+struct PoolNode {
+    explicit PoolNode(void *memory) : link(static_cast<void **>(memory)) {}
+    void push(void *&head) const
     {
-        if (!external_transform) {
+        *link = head;
+        head = link;
+    }
+
+    void **link;
+};
+inline PoolNode asNode(void *memory) { return PoolNode(memory); }
+
+// The matrix of a light, from the pool unless the light only refers to it. The name is inferred.
+class LightTransform {
+public:
+    ~LightTransform()
+    {
+        if (!external) {
+            const PoolNode node = asNode(matrix);
             core::Matrix4PoolLock.Lock();
-            *static_cast<void **>(transform) = memory::Matrix4Pool;
-            memory::Matrix4Pool = transform;
+            node.push(memory::Matrix4Pool);
             core::Matrix4PoolLock.Unlock();
         }
-        transform = 0;
+        matrix = 0;
     }
+
+private:
+    void *matrix;
+    bool external;
+};
+
+class CLight {
+public:
     void grab() const { __sync_add_and_fetch(&references, 1); }
     void drop() const
     {
@@ -426,8 +448,7 @@ public:
     unsigned char unknown_24[4];
     SColorf specular; // +0x28
     unsigned char unknown_38[0x1c];
-    void *transform;  // +0x54
-    bool external_transform;
+    LightTransform transform; // +0x54
     boost::intrusive_ptr<ITexture> unknown_5c;
     boost::intrusive_ptr<ITexture> unknown_60;
     unsigned short type;
@@ -965,7 +986,10 @@ namespace {
 
 inline void setScaledParameter(const char *name, const vector3df &value, const float &scale)
 {
-    SET_GLOBAL_PARAMETER(name, value * scale);
+    glitch::video::CGlobalMaterialParameterManager *parameters = GetVideoDriver()->getGlobalMaterialParameterManager();
+    const unsigned short id = GetVideoDriver()->getGlobalMaterialParameterManager()->getId(name);
+    const vector3df scaled = value * scale;
+    parameters->setParameter(id, 0, scaled);
 }
 
 inline bool isInRange(long long time, int start, int duration)
@@ -976,14 +1000,26 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: 13,224 bytes, retail 13,324, with the same calls as retail apart from the number of failed
-// pointer checks. 2,568 of the 3,331 instructions agree when registers are ignored. Known differences:
-// - retail keeps &sky in a saved register from the start, so the code is exact only up to 0x20
-// - retail places the release of the light's matrix, and the loop that sets the scale back to 1, inside the hot path
-// - retail compares the hour with each limit, ours compares the limit with the hour
-// Tried without effect: a scoped lock around the matrix pool, an inverted test before it, separate or non-const
-// variables for the hour, nested tests for the night. A helper for the light copy at dawn and at night is worse than
-// the repeated code: only the repeated code gives the calls that retail has at night.
+// Does not match yet: 13,268 bytes, retail 13,324. 2,686 of the 3,331 instructions agree when registers are ignored,
+// 1,630 agree exactly. Sections by retail offset, as exact / other registers, offsets or targets / different:
+//   0x0000 start, dawn test            53 /  38 /  10   0x1844 car rental and water light    0 /   0 / 112
+//   0x0194 light animation             83 /  28 /   4   0x1a04 colours of light 1          103 /  28 /   3
+//   0x0360 ambient and direct nodes   118 /  92 /  14   0x1c1c light values of the zone    115 /  50 /  29
+//   0x06e0 sky entities, camera       192 /  86 /  19   0x1f24 direction of the light       71 /  39 /  10
+//   0x0b84 sun glow and lens flare     74 /  37 /   2   0x2104 light copy at dawn          145 /  75 /  19
+//   0x0d48 debug camera, moon glow     37 /  21 /  44   0x24c0 light map set, sun factor    96 /  65 /  35
+//   0x0ee0 night                       47 /  46 /  19   0x27d0 day start, light matrix      45 /  58 /  37
+//   0x10a0 light map percentages       98 /  69 /  17   0x2a00 failed pointer checks        85 /  97 /  10
+//   0x1380 sky colours                 63 /  32 /   1   0x2d00 light copy at night, checks 109 / 122 / 220
+//   0x1500 day and dusk                96 /  73 /  40
+// Known differences:
+// - The blocks at 0x1844 are a placement difference: ours has the same code after the block of 0x1a04. The cause
+//   is not proved; the order of blocks with equal estimated frequency depends on the rest of the function.
+// - Retail has the loop that sets the scale back to 1 (0x0d48) inside the hot path.
+// - Retail gives "lmpercentage0" and "lmpercentage1" one stack slot, and ours puts it in another place.
+// Tried without effect: a scoped lock around the matrix pool, other forms of the test for the two menus, other
+// orders of the sum for the end of the night. Nested tests of unknown_040, a loop over the two light map percentages
+// with a conditional name, the product in the call of the light map helper, and a helper for the light copy are worse.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.
@@ -1022,7 +1058,7 @@ void DayTime::UpdateInfo()
     } else {
         long long end;
         if (now < NightStart)
-            end = now + NightDuration + OneDay;
+            end = now + NightDuration, end += OneDay;
         else
             end = now + NightDuration;
         const float ratio = float((end - NightStart) % NightDuration) / float(NightDuration);
@@ -1058,14 +1094,15 @@ void DayTime::UpdateInfo()
     sky_node->setNightState(state == STATE_NIGHT);
     GetHiResFarPlaneDistance();
     GetLowResFarPlane();
-    glitch::core::vector2d<float> fog_range(sky.fog_range);
+    glitch::core::vector2d<float> fog_range(sky.fog_range.X, sky.fog_range.Y);
     driver->getGlobalMaterialParameterManager()->setParameter(driver->getFogParameterID(), 0, sky.fog);
     driver->getGlobalMaterialParameterManager()->setParameter(driver->getFogParameterID() + 2, 0, fog_range);
     glitch::scene::CSceneManager *manager = Application::GetInstance()->getDevice()->getSceneManager();
 
     bool sun_visible = false;
-    if (light_node) {
-        glitch::scene::ISceneNodeAnimator *animator = light_node->getAnimators().first->animator;
+    glitch::scene::ISceneNode *node = light_node;
+    if (node) {
+        glitch::scene::ISceneNodeAnimator *animator = node->getAnimators().first->animator;
         glitch::scene::ITimelineController *timeline = animator->getTimelineController().get();
         animator->setCurrentAnimation(gDayStateInfos[state].name);
         const int start = int(timeline->getStart());
@@ -1086,17 +1123,19 @@ void DayTime::UpdateInfo()
                     float(now - *gDayStateInfos[0].start) / (*gDayStateInfos[0].duration / 1.5f), 0.0f, 1.0f);
             ratio = float(now - *gDayStateInfos[state].start) / *gDayStateInfos[state].duration;
         }
+        float offset = length;
+        offset *= ratio;
         timeline->setSpeed(0.0f);
-        timeline->setTime(float(int(length * ratio) + start));
+        timeline->setTime(float(int(offset) + start));
         sky_node->updateAnim(now);
 
         glitch::scene::ISceneNode *ambient = ambient_node;
         if (!ambient)
-            ambient = light_node->getSceneNodeFromUID(gDefaultAmbientLightName).get();
+            ambient = node->getSceneNodeFromUID(gDefaultAmbientLightName).get();
         glitch::scene::ISceneNode *direct =
-            light_node->getSceneNodeFromUID(state == STATE_NIGHT ? "moon-light" : "sun-light").get();
+            node->getSceneNodeFromUID(state == STATE_NIGHT ? "moon-light" : "sun-light").get();
         if (!direct)
-            direct = light_node->getSceneNodeFromUID("sun-light").get();
+            direct = node->getSceneNodeFromUID("sun-light").get();
 
         boost::intrusive_ptr<glitch::video::CLight> light = lights[0]->getLight();
         if (direct)
@@ -1155,12 +1194,12 @@ void DayTime::UpdateInfo()
         if (!zone->isInterior()) {
             brightness = 1.0f - brightness;
             light->diffuse = sun_diffuse * brightness;
-            light->ambient = glitch::video::SColorf(0.0f, 0.0f, 0.0f, 0.0f);
             light->specular = sun_specular * brightness;
+            light->ambient = glitch::video::SColorf(0.0f, 0.0f, 0.0f, 0.0f);
         }
         if (gPhonePerf->unknown_10a) {
             const glitch::video::SColorf &ambient_light = lights[0]->getLight()->ambient;
-            const float average = (ambient_light.r + ambient_light.g + ambient_light.b) * 0.3333;
+            const float average = (ambient_light.g + ambient_light.r + ambient_light.b) * 0.3333;
             const vector3df water_ambient(average, average, average);
             SET_GLOBAL_PARAMETER("WaterAverageAmbient", water_ambient);
             const glitch::video::SColorf &specular = lights[0]->getLight()->specular;
@@ -1264,16 +1303,14 @@ void DayTime::UpdateInfo()
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
                 for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    const vector3df scale(0.5f, 0.5f, 0.5f);
-                    nodes[i].get()->setScale(scale);
+                    nodes[i].get()->setScale(vector3df(0.5f, 0.5f, 0.5f));
                 }
             } else if (unknown_040 && !CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
                 unknown_040 = false;
                 glitch::scene::NodeList nodes;
                 manager->getSceneNodesFromType(glitch::scene::ESNT_COLLADA_MESH, nodes, lens_flare);
                 for (unsigned int i = 0; i < nodes.size(); ++i) {
-                    const vector3df scale(1.0f, 1.0f, 1.0f);
-                    nodes[i].get()->setScale(scale);
+                    nodes[i].get()->setScale(vector3df(1.0f, 1.0f, 1.0f));
                 }
             }
         } else {
@@ -1289,12 +1326,15 @@ void DayTime::UpdateInfo()
             moon_glow->setVisible(false);
         }
         if (sun_glow && sun_glow->isTrulyVisible()) {
-            float factor = 0.0f;
-            if (angle <= unknown_0c8)
+            float factor;
+            if (angle > unknown_0c8)
+                factor = 0.0f;
+            else
                 factor = angle > unknown_0c4 ? 1.0f - (angle - unknown_0c4) / (unknown_0c8 - unknown_0c4) : 1.0f;
-            SET_GLOBAL_PARAMETER("sunFactor", glitch::core::vector4d<float>((unknown_0cc.r - unknown_0dc.r) * factor,
-                                                                          (unknown_0cc.g - unknown_0dc.g) * factor,
-                                                                          (unknown_0cc.b - unknown_0dc.b) * factor, 1.0f));
+            const glitch::core::vector4d<float> color((unknown_0cc.r - unknown_0dc.r) * factor,
+                                                      (unknown_0cc.g - unknown_0dc.g) * factor,
+                                                      (unknown_0cc.b - unknown_0dc.b) * factor, 1.0f);
+            SET_GLOBAL_PARAMETER("sunFactor", color);
         } else {
             SET_GLOBAL_PARAMETER("sunFactor", glitch::core::vector4d<float>());
         }
@@ -1303,12 +1343,13 @@ void DayTime::UpdateInfo()
     }
 
     if (gUseLightMapTransitions && zone) {
+        const long long current = time;
         int light_map_set = 0;
         if (zone->isInterior()) {
             GS3DStuff::s_LightMapPercentage[0] = 1.0f;
             light_map_set = state == STATE_NIGHT;
         } else {
-            const float hour = int(time % OneDay);
+            const int hour = int(current % OneDay);
             const bool night = hour > unknown_054 * OneHour && hour < unknown_060 * OneHour;
             if (night_environment != night) {
                 night_environment = night;

@@ -2,6 +2,10 @@
 // NOT MATCHING GSInGameMenu::translate: one compare has swapped operands at +0x7c.
 // NOT MATCHING GSInGameMenu::UpdateMap: 16 of 156 words differ, a block and two registers are placed differently.
 // NOT MATCHING GSInGameMenu::saveTouch: 3 of 52 words differ; retail keeps the center's x as an int until the store.
+// Tried for translate: 30 forms of the two limits (conditional expressions, if statements, six clamp functions, a named half)
+// and the order of the additions. Tried for UpdateMap: four forms of the test of the touch count and of xpe_vecTouch.
+// Tried for saveTouch: 30 forms of the center (constructors, setters, named and referenced coordinates). Direct stores give
+// the shift that retail has for x, but then y gets it too.
 // The __builtin_expect only shows the block order of retail; its cause is unknown.
 // Adapted from gangstar-mv-decomp src/game/ui/GSInGameMenu.cpp.
 

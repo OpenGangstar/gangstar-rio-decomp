@@ -697,8 +697,7 @@ void drawPoint(Vector3 point, float height, float size, glitch::video::SColor co
 
 inline b2Vec2 makeVec2(float x, float y)
 {
-    b2Vec2 vector = { x, y };
-    return vector;
+    return b2Vec2(x, y);
 }
 
 inline b2Vec2 operator+(const b2Vec2 &left, const b2Vec2 &right)

@@ -1,20 +1,34 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=3040 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=3060 --param inline-unit-growth=0
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// Not matching: C1 has 6960 of 6976 bytes, C2 6828 of 6860. The calls of C2 agree one for one with retail, and those of
-// C1 do except that retail merges two calls of _Rb_tree::_M_insert_ that stay separate here. The inline limits in FLAGS
-// were found by scanning large-unit-insns with inline-unit-growth=0; only 3040 to 3049 give these calls.
-// What differs:
-// - In the two loops that fill cityVertexHeights and unknown_13c, retail keeps the insert position in fp and the offset of
-//   the string "T* boost::intrusive_ptr<T>::operator->() const [with T = const ...CVertexStreams]" in r9. GCC spills both
-//   here and gives the registers to the byte count and the element offset. The stack slots move by eight bytes with it.
-// - The order of the assertion blocks at the end of the function, whose frequencies are equal.
-// Tried: 14 forms of the cloud loop (the present one is the best), the order of the stores around box.reset, both forms of
-// the assertion, forms of the vertex, map and vector loops, forms of _M_insert_aux and its helpers, and 25 sets of flags.
-// Proved on the way: vector2d<float> copies its elements through an array. With members X and Y GCC picks other induction
-// variables for the copy loops.
+// Not matching: C2 has retail's 6860 bytes and 18 of its 1715 words differ. C1 has 6960 of 6976 bytes.
+// Sections of C2:
+//   prologue, base classes, members                                exact
+//   scene, far city nodes                                          exact
+//   loop over the cloud nodes                                      same shape: r8 and sl are exchanged
+//   sorting, animator, sky node, sun and moon                      exact
+//   star and city vertex loops with push_back                      exact
+//   map lookup and insertion (_M_insert_unique_)                   same shape: two result temporaries exchange their slots
+//   copying the heights                                            exact
+//   assertion blocks at the end                                    exact
+// Sections of C1: the same two differences, and
+//   map lookup                      different: retail merges two calls of _M_insert_(0, ...) that stay separate here
+//   assertion blocks at the end     different order; their frequencies are equal
+//   copying the heights             different: one vector<unsigned int>::size() is a call here and inline in retail
+//   everything else                 exact, apart from moved branch targets
+// The value of large-unit-insns sets which library calls are inlined. With 3070 only one call of C1 differs (the unmerged
+// _M_insert_), but its size is 6992 and the order of its assertion blocks is worse.
+// Proved on the way:
+// - The vertex buffers are unmapped by a guard at the end of the scope, not by an explicit statement. That sets the
+//   frequencies of the assertion blocks and therefore their order.
+// - The loops read the vertex count through a constant member of the mesh buffer.
+// - The reference count is initialised in a base class without virtual functions, before the vtable pointer is stored.
+// - map::operator[] inserts through map::insert, and vector<unsigned int>::size() is out of line in retail.
+// - vector2d<float> copies its elements through an array.
+// Tried for the cloud loop: 30 forms of the loop, the casts, the declarations and the vector reference.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
+// The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F
 // Declarations shared by the source files of CustomSkyBoxSceneNode that were split by function.
 // Adapted from gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp. Only consumed members are declared;
@@ -933,11 +947,13 @@ public:
     iterator end() { return tree.end(); }
     iterator find(const Key& key) { return tree.find(key); }
     size_t erase(const Key& key) { return tree.erase(key); }
+    iterator insert(iterator position, const value_type& value) { return tree._M_insert_unique_(position, value); }
+    iterator lower_bound(const Key& key) { return tree.lower_bound(key); }
     T& operator[](const Key& key)
     {
-        iterator position = tree.lower_bound(key);
+        iterator position = lower_bound(key);
         if (position == end() || Compare()(key, (*position).first))
-            position = tree._M_insert_unique_(position, value_type(key, T()));
+            position = insert(position, value_type(key, T()));
         return (*position).second;
     }
 
@@ -950,25 +966,23 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 
 namespace glitch {
 
-class IReferenceCounted {
+class ReferenceCounter {
 public:
-    IReferenceCounted() : references(0) {}
-    virtual ~IReferenceCounted() {}
-    virtual void onDelete();
+    ReferenceCounter() : references(0) {}
     void grab() const { __sync_add_and_fetch(&references, 1); }
-    void drop() const
-    {
-        if (__sync_sub_and_fetch(&references, 1) == 0) {
-            const_cast<IReferenceCounted *>(this)->onDelete();
-            delete this;
-        }
-    }
 
-private:
+protected:
     mutable int references;
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
+class IReferenceCounted : public ReferenceCounter {
+public:
+    IReferenceCounted() : ReferenceCounter() {}
+    virtual ~IReferenceCounted() {}
+    virtual void onDelete();
+};
+
+inline void intrusive_ptr_add_ref(const ReferenceCounter *object)
 {
     object->grab();
 }
@@ -1589,6 +1603,7 @@ public:
     void setFlag(bool f) { flag = f; }
     const boost::intrusive_ptr<video::CVertexStreams> &getVertexStreams() { return vertexStreams; }
     boost::intrusive_ptr<const video::CVertexStreams> getVertexStreams() const { return vertexStreams; }
+    unsigned int getVertexCount() const { return getVertexStreams()->getVertexCount(); }
 
 private:
     boost::intrusive_ptr<video::CVertexStreams> vertexStreams;
@@ -1786,6 +1801,18 @@ template <>
 intrusive_ptr<glitch::scene::ISceneNode> &intrusive_ptr<glitch::scene::ISceneNode>::operator=(const intrusive_ptr<glitch::scene::ISceneNode> &);
 }
 
+struct StreamUnmapper {
+    StreamUnmapper(glitch::video::SVertexStream *stream, unsigned char *data) : stream(stream), data(data) {}
+    ~StreamUnmapper()
+    {
+        if (data)
+            stream->buffer->unmap();
+    }
+
+    glitch::video::SVertexStream *stream;
+    unsigned char *data;
+};
+
 CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
     : glitch::scene::ISceneNode(id, glitch::core::vector3d<float>(0, 0, 0), glitch::core::quaternion(0, 0, 0, 1),
                                 glitch::core::vector3d<float>(1, 1, 1)),
@@ -1848,6 +1875,7 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
     video::SVertexStream *positions = streams->getStream(video::EVA_POSITION);
     unsigned char *positionData =
         static_cast<unsigned char *>(positions->buffer->map(video::EBMA_UNKNOWN_5)) + positions->offset;
+    StreamUnmapper positionUnmapper(positions, positionData);
     for (unsigned int i = 0; i < streams->getVertexCount(); ++i) {
         const core::vector3d<float> *position =
             reinterpret_cast<core::vector3d<float> *>(positionData + i * positions->stride);
@@ -1867,10 +1895,9 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
         video::SVertexStream *stream = streams->getStream(video::EVA_UNKNOWN_1);
         unsigned char *data =
             static_cast<unsigned char *>(stream->buffer->map(video::EBMA_UNKNOWN_5)) + stream->offset;
-        for (unsigned int i = 0; i < boost::intrusive_ptr<const video::CVertexStreams>(buffer->getVertexStreams())->getVertexCount(); ++i)
+        StreamUnmapper unmapper(stream, data);
+        for (unsigned int i = 0; i < buffer->getVertexCount(); ++i)
             cityVertexHeights.push_back(*reinterpret_cast<core::vector2d<float> *>(data + i * stream->stride));
-        if (data)
-            stream->buffer->unmap();
     }
     if (unknown_170) {
         mesh = unknown_170->getMesh();
@@ -1879,12 +1906,12 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
         video::SVertexStream *stream = streams->getStream(video::EVA_UNKNOWN_1);
         unsigned char *data =
             static_cast<unsigned char *>(stream->buffer->map(video::EBMA_UNKNOWN_5)) + stream->offset;
-        for (unsigned int i = 0; i < boost::intrusive_ptr<const video::CVertexStreams>(buffer->getVertexStreams())->getVertexCount(); ++i)
+        StreamUnmapper unmapper(stream, data);
+        for (unsigned int i = 0; i < buffer->getVertexCount(); ++i)
             unknown_13c.push_back(*reinterpret_cast<core::vector2d<float> *>(data + i * stream->stride));
-        if (data)
-            stream->buffer->unmap();
     }
     UpdateSkyboxLighting();
-    if (positionData)
-        positions->buffer->unmap();
 }
+
+// Retail has a copy of this member outside the constructors.
+template size_t std::vector<unsigned int, GameAllocator<unsigned int> >::size() const;

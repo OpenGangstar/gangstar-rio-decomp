@@ -1,11 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-copyrename
 // Unfinished ASprite functions. Matching ones are in src/game/rendering/ASprite.cpp.
 //   PaintModule: 1420 bytes, retail 1424. Retail keeps the texture pointer of the renderer in r0
 //     before the reference is added, and swaps multiplication operands in three matrix cells.
 //   Renderer::AppendQuad: 2 of 230 words differ. IBuffer::unmap leaves the new flags in r2, retail in r3.
-//   Renderer::Renderer (both variants): 2188 bytes, retail 2212. Retail keeps the address of each
-//     vertex stream in r5; here GCC folds it into the member offsets.
+//   Renderer::Renderer (both variants): 2212 bytes as in retail; 19 words differ, all because of the order of the
+//     blocks at the end. Retail places the assertion of the image pointer in setTexture first, then the two calls of
+//     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
+//     not in a member array: only then does GCC keep the address of each stream in a register. The helper setTexture
+//     is inferred. -fno-tree-copyrename is for this function only; without it 70 words differ.
 //   GetPixelInfoInFrame: 532 bytes, retail 560. Register allocation and loop shape differ.
+// The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows
 // gangstar-wch-decomp. The record tables are Miami's. Rio moves members, counts
@@ -62,7 +66,7 @@ public:
 };
 
 inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { atomicIncrement(&object->ReferenceCounter); }
-inline void intrusive_ptr_release(const IReferenceCounted* object)
+__attribute__((used)) inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
     if (atomicDecrement(&object->ReferenceCounter) == 0) {
         const_cast<IReferenceCounted*>(object)->onRelease();
@@ -340,11 +344,6 @@ inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<T>& b)
 
 } // namespace boost
 
-// Out of line here: retail calls this destructor for short-lived texture pointers.
-namespace boost {
-template<> intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
-}
-
 namespace glitch {
 namespace video {
 
@@ -358,52 +357,6 @@ inline void intrusive_ptr_release(const ITexture* texture)
         texture->removeFromTextureManager();
     }
 }
-
-// Uncertain: retail expands the release of a stored texture pointer in place, but calls the
-// destructor of the pointer inside that release. This class stands for the expanded form.
-class TextureHandle {
-public:
-    TextureHandle() : px(0) {}
-    TextureHandle(ITexture* texture) : px(texture)
-    {
-        if (px)
-            intrusive_ptr_add_ref(px);
-    }
-    TextureHandle(const boost::intrusive_ptr<ITexture>& other) : px(other.get())
-    {
-        if (px)
-            intrusive_ptr_add_ref(px);
-    }
-    TextureHandle(const TextureHandle& other) : px(other.px)
-    {
-        if (px)
-            intrusive_ptr_add_ref(px);
-    }
-    ~TextureHandle()
-    {
-        if (px)
-            intrusive_ptr_release(px);
-    }
-    TextureHandle& operator=(ITexture* rhs)
-    {
-        ITexture* old = px;
-        px = rhs;
-        if (old)
-            intrusive_ptr_release(old);
-        return *this;
-    }
-    operator bool() const { return px != 0; }
-    ITexture* get() const { return px; }
-    ITexture* operator->() const { return pointer().operator->(); }
-    boost::intrusive_ptr<ITexture>& pointer() { return reinterpret_cast<boost::intrusive_ptr<ITexture>&>(*this); }
-    const boost::intrusive_ptr<ITexture>& pointer() const
-    {
-        return reinterpret_cast<const boost::intrusive_ptr<ITexture>&>(*this);
-    }
-
-private:
-    ITexture* px;
-};
 
 namespace detail {
 template<class AccessType, AccessType Access>
@@ -521,13 +474,10 @@ class CVertexStreams {
 public:
     ~CVertexStreams();
     void updateHomogeneityInternal(bool force);
+    SVertexStream* getStreams() { return reinterpret_cast<SVertexStream*>(this + 1); }
     void setStream(unsigned int index, const SVertexStreamData& data)
     {
-        attachStream(streams + index, data);
-    }
-    void attachStream(SVertexStream* target, const SVertexStreamData& data)
-    {
-        SVertexStream& stream = *target;
+        SVertexStream& stream = getStreams()[index];
         stream.buffer = data.buffer;
         stream.offset = data.offset;
         stream.valueType = data.valueType;
@@ -543,7 +493,6 @@ public:
     unsigned int vertexCount;               // +8
     unsigned int unknown12;
     unsigned int unknown16;
-    SVertexStream streams[3];               // +20
 };
 
 inline void intrusive_ptr_add_ref(const CVertexStreams* streams)
@@ -783,13 +732,14 @@ public:
         void Begin();
         void Clear();
         void End();
-        boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture.pointer(); }
+        boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
+        void setTexture(unsigned short id, const boost::intrusive_ptr<glitch::video::ITexture>& texture);
         void AppendQuad(const glitch::core::rect<int>& destination,
                         const glitch::core::rect<int>& source,
                         const glitch::video::SColor& color);
 
     private:
-        glitch::video::TextureHandle m_texture;        // +4
+        boost::intrusive_ptr<glitch::video::ITexture> m_texture;        // +4
         boost::intrusive_ptr<glitch::video::CMaterial> m_material;      // +8
         float m_inverseWidth;                                                 // +12
         float m_inverseHeight;                                                 // +16
@@ -855,7 +805,7 @@ private:
     ASpriteData* data;                                          // +4
     int unknown8;
     bool ownsData;                                              // +12
-    glitch::video::TextureHandle texture;      // +16
+    boost::intrusive_ptr<glitch::video::ITexture> texture;      // +16
     mutable SpriteBounds bounds;                                // +20
     bool measuring;                                             // +36: only extends the bounds
     bool hasMargin;                                             // +37
@@ -920,7 +870,7 @@ void ASprite::Renderer::AppendQuad(const glitch::core::rect<int>& destination,
     const float u1 = source.LowerRightCorner.X * m_inverseWidth;
     const float v1 = source.LowerRightCorner.Y * m_inverseHeight;
 
-    boost::intrusive_ptr<glitch::video::IBuffer> buffer(m_streams->streams[0].buffer);
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(m_streams->getStreams()[0].buffer);
     glitch::video::SMapBuffer<glitch::video::E_BUFFER_MAP_ACCESS,
                               glitch::video::EBMA_WRITE> map(buffer);
     QuadVertex* vertices = static_cast<QuadVertex*>(map.get()) + m_vertexCount;
@@ -1028,7 +978,7 @@ void ASprite::PaintModule(int module, int x, int y, int flags) const
                 source.LowerRightCorner.Y = static_cast<int>(source.LowerRightCorner.Y / gIPad3Scale);
             }
             glitch::video::C2DDriver* driver2d = application->device->driver2d;
-            const boost::intrusive_ptr<glitch::video::ITexture>& image = texture.pointer();
+            const boost::intrusive_ptr<glitch::video::ITexture>& image = texture;
             driver2d->draw2DImage(image, destination, source, &clip, s_global_color, false);
         }
     }
@@ -1046,6 +996,14 @@ struct __attribute__((packed)) SpriteAnimation {
 // Registers the instance as s_renderer, binds the texture to a new sprite material and creates
 // one vertex stream set for 1024 vertices of 24 bytes: position, texture coordinates and color.
 // Driver option 1 is cleared while the texture handle is copied.
+inline void ASprite::Renderer::setTexture(unsigned short id, const boost::intrusive_ptr<glitch::video::ITexture>& texture)
+{
+    m_material->setParameter(id, 0, texture);
+    const glitch::video::ITexture* image = texture.operator->();
+    m_inverseWidth = 1.0f / image->getWidth();
+    m_inverseHeight = 1.0f / image->getHeight();
+}
+
 ASprite::Renderer::Renderer(boost::intrusive_ptr<glitch::video::ITexture> texture)
     : m_texture(texture), m_vertexCount(0)
 {
@@ -1056,16 +1014,12 @@ ASprite::Renderer::Renderer(boost::intrusive_ptr<glitch::video::ITexture> textur
 
     const bool option = driver->getOption(1);
     driver->setOption(1, false);
-    TextureHandle spriteTexture = m_texture;
+    boost::intrusive_ptr<ITexture> spriteTexture = m_texture;
     driver->setOption(1, option);
 
     const unsigned short id = m_material->getMaterialRenderer()->getParameterID(ESPT_TEXTURE, 0);
-    if (spriteTexture) {
-        m_material->setParameter(id, 0, spriteTexture.pointer());
-        const ITexture* image = spriteTexture.operator->();
-        m_inverseWidth = 1.0f / image->getWidth();
-        m_inverseHeight = 1.0f / image->getHeight();
-    }
+    if (spriteTexture)
+        setTexture(id, spriteTexture);
 
     m_streams = CVertexStreams::allocate(1, 0x40000);
     boost::intrusive_ptr<IBuffer> buffer = driver->createBuffer(0, 1, 0, 0, true);

@@ -1,16 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// PhysicMgr::~PhysicMgr at 0x413448: 10 of 75 words differ, all by the registers r8 and sl,
-// which hold the object and the end of the meshes the other way round.
+// The destructor of PhysicMgr. Retail has it only as an inline function that one object uses.
+#include "../core/LibraryContainers.h"
+
 void operator delete(void *) throw();
-void CustomFree(void *memory, int pool);
-
-template <class T> class GameAllocator {
-public:
-    void deallocate(T *memory, unsigned int) { CustomFree(memory, 0); }
-};
-
-// The parts of the C++ library that are used here. Names of types are fixed by
-// retail symbols.
 namespace std {
 template <class T> class allocator;
 
@@ -35,37 +27,6 @@ private:
     Node head;
 };
 
-// The storage of a vector, released after the elements are destroyed.
-template <class T, class Allocator>
-struct _Vector_base {
-    ~_Vector_base()
-    {
-        if (first)
-            Allocator().deallocate(first, 0);
-    }
-
-    T *first;
-    T *last;
-    T *capacityEnd;
-};
-
-template <class T, class Allocator>
-class vector : private _Vector_base<T, Allocator> {
-    using _Vector_base<T, Allocator>::first;
-    using _Vector_base<T, Allocator>::last;
-
-public:
-    ~vector() { destroy(first, last); }
-
-private:
-    static void destroy(T *item, T *end)
-    {
-        if (!__has_trivial_destructor(T)) {
-            for (; item != end; ++item)
-                item->~T();
-        }
-    }
-};
 }
 
 // Partial views. The fields follow their use in the retail loader.
@@ -111,7 +72,6 @@ struct PhysicZone {
 class PhysicMgr {
 public:
     __attribute__((used)) ~PhysicMgr() {}
-    void load();
 
 private:
     std::vector<PhysicZone, GameAllocator<PhysicZone> > zones;
@@ -120,7 +80,3 @@ private:
     std::vector<TriangleUID, GameAllocator<TriangleUID> > triangles;
     std::vector<int, GameAllocator<int> > unknown_2c;
 };
-
-void PhysicMgr::load()
-{
-}

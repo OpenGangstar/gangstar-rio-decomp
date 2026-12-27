@@ -1,6 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NOT MATCHING: 736 instead of 732 bytes. The instructions agree up to the first test; GCC places the early return and the
-// second half of _M_disjunct elsewhere. Without -fno-early-inlining the size is 712.
+// NOT MATCHING: 736 instead of 732 bytes. Sections:
+//   first tests, find()                        same shape; the early return stands before the search, in retail behind it
+//   checks of replace()                        exact
+//   _M_disjunct, _M_is_shared                  different place: retail continues with the second test, GCC here with the call
+//   the three ways to replace                  same instructions in another block order
+// Without -fno-early-inlining the size is 720, and find() is laid out differently.
+// Tried: five forms of the loop and of the early return, less as a function and as a functor, and all parts of the string
+// written out like libstdc++ (base of _Rep, _M_destroy, get_allocator), each with and without -fno-early-inlining.
 
 #include <stddef.h>
 
@@ -23,6 +29,11 @@ struct char_traits {
     static int compare(const Char *left, const Char *right, size_t length) { return memcmp(left, right, length); }
     static void assign(Char &left, const Char &right) { left = right; }
     static void copy(Char *left, const Char *right, size_t length) { memcpy(left, right, length); }
+};
+
+template <typename T>
+struct less {
+    bool operator()(const T &left, const T &right) const { return left < right; }
 };
 
 // Partial copy-on-write string of the GNU library: only the parts that ReplaceAll needs.
@@ -95,7 +106,7 @@ private:
         const bool inside = offset < size() - position;
         return inside ? offset : size() - position;
     }
-    bool _M_disjunct(const Char *text) const { return text < _M_data() || _M_data() + size() < text; }
+    bool _M_disjunct(const Char *text) const { return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + size(), text); }
     static void _M_copy(Char *destination, const Char *source, size_type length)
     {
         if (length == 1)
@@ -173,12 +184,14 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 // Replaces every occurrence of a text in the string and returns the string.
 GameString &ReplaceAll(GameString &text, const GameString &from, const GameString &to)
 {
-    if (text.empty() || from.empty())
-        return text;
     size_t position = 0;
-    while ((position = text.find(from, position)) != GameString::npos) {
-        text.replace(position, from.size(), to);
-        position += to.size();
-    }
+    if (!text.empty() && !from.empty())
+        while (true) {
+            position = text.find(from, position);
+            if (position == GameString::npos)
+                break;
+            text.replace(position, from.size(), to);
+            position += to.size();
+        }
     return text;
 }

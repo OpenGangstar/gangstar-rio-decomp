@@ -24,6 +24,11 @@
       "base_path": "build/android-arm/resolved/ai-Behavior.o"
     },
     {
+      "name": "ai-BehaviorConstructor",
+      "target_path": "build/android-arm/target/ai-BehaviorConstructor.o",
+      "base_path": "build/android-arm/resolved/ai-BehaviorConstructor.o"
+    },
+    {
       "name": "ai-BehaviorManager",
       "target_path": "build/android-arm/target/ai-BehaviorManager.o",
       "base_path": "build/android-arm/resolved/ai-BehaviorManager.o"
@@ -829,6 +834,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterScene.o"
     },
     {
+      "name": "characters-CharacterSetProperty",
+      "target_path": "build/android-arm/target/characters-CharacterSetProperty.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSetProperty.o"
+    },
+    {
       "name": "characters-CharacterShading",
       "target_path": "build/android-arm/target/characters-CharacterShading.o",
       "base_path": "build/android-arm/resolved/characters-CharacterShading.o"
@@ -974,9 +984,19 @@
       "base_path": "build/android-arm/resolved/characters-PlayerRelease.o"
     },
     {
+      "name": "characters-PlayerRespawn",
+      "target_path": "build/android-arm/target/characters-PlayerRespawn.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerRespawn.o"
+    },
+    {
       "name": "characters-PlayerThreatFactor",
       "target_path": "build/android-arm/target/characters-PlayerThreatFactor.o",
       "base_path": "build/android-arm/resolved/characters-PlayerThreatFactor.o"
+    },
+    {
+      "name": "characters-PlayerUpdate",
+      "target_path": "build/android-arm/target/characters-PlayerUpdate.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerUpdate.o"
     },
     {
       "name": "characters-RenderObject",
@@ -3299,6 +3319,11 @@
       "base_path": "build/android-arm/resolved/rendering-GetHiResFarPlaneDistance.o"
     },
     {
+      "name": "rendering-GetLodSceneNode",
+      "target_path": "build/android-arm/target/rendering-GetLodSceneNode.o",
+      "base_path": "build/android-arm/resolved/rendering-GetLodSceneNode.o"
+    },
+    {
       "name": "rendering-GetLowResFarPlane",
       "target_path": "build/android-arm/target/rendering-GetLowResFarPlane.o",
       "base_path": "build/android-arm/resolved/rendering-GetLowResFarPlane.o"
@@ -3427,6 +3452,11 @@
       "name": "rendering-LightsManagerCreateZone",
       "target_path": "build/android-arm/target/rendering-LightsManagerCreateZone.o",
       "base_path": "build/android-arm/resolved/rendering-LightsManagerCreateZone.o"
+    },
+    {
+      "name": "rendering-LightsManagerRenameZone",
+      "target_path": "build/android-arm/target/rendering-LightsManagerRenameZone.o",
+      "base_path": "build/android-arm/resolved/rendering-LightsManagerRenameZone.o"
     },
     {
       "name": "rendering-LightsManagerValidIds",
@@ -5074,6 +5104,11 @@
       "base_path": "build/android-arm/resolved/vehicles-AirplaneCarSounds.o"
     },
     {
+      "name": "vehicles-AirplaneCreateBody",
+      "target_path": "build/android-arm/target/vehicles-AirplaneCreateBody.o",
+      "base_path": "build/android-arm/resolved/vehicles-AirplaneCreateBody.o"
+    },
+    {
       "name": "vehicles-AirplaneStepPhysic",
       "target_path": "build/android-arm/target/vehicles-AirplaneStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-AirplaneStepPhysic.o"
@@ -5094,6 +5129,11 @@
       "base_path": "build/android-arm/resolved/vehicles-BoatConstructor.o"
     },
     {
+      "name": "vehicles-BoatLoadExtraNodeElements",
+      "target_path": "build/android-arm/target/vehicles-BoatLoadExtraNodeElements.o",
+      "base_path": "build/android-arm/resolved/vehicles-BoatLoadExtraNodeElements.o"
+    },
+    {
       "name": "vehicles-BoatNodes",
       "target_path": "build/android-arm/target/vehicles-BoatNodes.o",
       "base_path": "build/android-arm/resolved/vehicles-BoatNodes.o"
@@ -5107,6 +5147,16 @@
       "name": "vehicles-BoatPropeller",
       "target_path": "build/android-arm/target/vehicles-BoatPropeller.o",
       "base_path": "build/android-arm/resolved/vehicles-BoatPropeller.o"
+    },
+    {
+      "name": "vehicles-BoatStep",
+      "target_path": "build/android-arm/target/vehicles-BoatStep.o",
+      "base_path": "build/android-arm/resolved/vehicles-BoatStep.o"
+    },
+    {
+      "name": "vehicles-BoatStepPhysic",
+      "target_path": "build/android-arm/target/vehicles-BoatStepPhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-BoatStepPhysic.o"
     },
     {
       "name": "vehicles-Car",
@@ -5164,9 +5214,19 @@
       "base_path": "build/android-arm/resolved/vehicles-EngineCarMoveTrain.o"
     },
     {
+      "name": "vehicles-EngineCarVisibility",
+      "target_path": "build/android-arm/target/vehicles-EngineCarVisibility.o",
+      "base_path": "build/android-arm/resolved/vehicles-EngineCarVisibility.o"
+    },
+    {
       "name": "vehicles-ExplosiveCar",
       "target_path": "build/android-arm/target/vehicles-ExplosiveCar.o",
       "base_path": "build/android-arm/resolved/vehicles-ExplosiveCar.o"
+    },
+    {
+      "name": "vehicles-ExplosiveCarHandleDestruction",
+      "target_path": "build/android-arm/target/vehicles-ExplosiveCarHandleDestruction.o",
+      "base_path": "build/android-arm/resolved/vehicles-ExplosiveCarHandleDestruction.o"
     },
     {
       "name": "vehicles-ExplosiveCarOnEvent",
@@ -5522,6 +5582,11 @@
       "name": "world-CollisionMesh",
       "target_path": "build/android-arm/target/world-CollisionMesh.o",
       "base_path": "build/android-arm/resolved/world-CollisionMesh.o"
+    },
+    {
+      "name": "world-CollisionMeshIntersectLine",
+      "target_path": "build/android-arm/target/world-CollisionMeshIntersectLine.o",
+      "base_path": "build/android-arm/resolved/world-CollisionMeshIntersectLine.o"
     },
     {
       "name": "world-CollisionMeshRay",
@@ -6014,9 +6079,19 @@
       "base_path": "build/android-arm/resolved/world-PhysicMesh.o"
     },
     {
+      "name": "world-PhysicMeshAssign",
+      "target_path": "build/android-arm/target/world-PhysicMeshAssign.o",
+      "base_path": "build/android-arm/resolved/world-PhysicMeshAssign.o"
+    },
+    {
       "name": "world-PhysicMgr",
       "target_path": "build/android-arm/target/world-PhysicMgr.o",
       "base_path": "build/android-arm/resolved/world-PhysicMgr.o"
+    },
+    {
+      "name": "world-PhysicMgrDestructor",
+      "target_path": "build/android-arm/target/world-PhysicMgrDestructor.o",
+      "base_path": "build/android-arm/resolved/world-PhysicMgrDestructor.o"
     },
     {
       "name": "world-PhysicTweaks",
@@ -6102,6 +6177,11 @@
       "name": "world-SpawnMgrAllZones",
       "target_path": "build/android-arm/target/world-SpawnMgrAllZones.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrAllZones.o"
+    },
+    {
+      "name": "world-SpawnMgrCount",
+      "target_path": "build/android-arm/target/world-SpawnMgrCount.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrCount.o"
     },
     {
       "name": "world-SpawnMgrPostLoad",

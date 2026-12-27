@@ -3,6 +3,9 @@
 #define VEHICLE_CALLS_SOUND_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"
 
+// Retail has these copies out of line, which decides the order of the assertion blocks.
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 // A member of SoundManager that is unnamed in retail and that Vehicle.h does not declare.
 vox::EmitterHandle startSound(SoundManager *sounds, const char *name, const vector3df &position, bool loop, bool unknown,
                               float fadeTime);
@@ -90,8 +93,9 @@ static inline void assignMaterial(boost::intrusive_ptr<glitch::video::CMaterial>
     boost::intrusive_ptr<glitch::video::CMaterial>(source).swap(material);
 }
 
-// Not matching: the size and every block agree, but the cold blocks with the pointer assertions are in another
-// order, so 79 of 496 words differ.
+// Not matching: 57 of 496 words. Two things remain. Retail places the block that lets a damaged boat smoke before the
+// one that stops the fire sound, and the comparison at the end of the material loop has its operands exchanged. Tried:
+// eleven forms of the two conditions, helpers for the sound, other loop counters, -fno-early-inlining.
 // The burning-boat effects: a destroyed boat burns for six seconds before it explodes, with the fire and smoke
 // effects and the looping fire sound; a damaged boat below 30% health smokes; otherwise the effects and the
 // sound stop. Below 30% health the hull material switches once to the damaged texture.
@@ -133,8 +137,7 @@ void Boat::_handleDestruction(int elapsed)
         startEffect(getSmokeNode(false));
     } else if (effectsParent) {
         const float ratio = static_cast<float>(health) / static_cast<float>(maxHealth);
-        const bool smoking = ratio < 0.3 && ratio > 0.0f;
-        if (smoking) {
+        if (ratio < 0.3 && ratio > 0.0f) {
             getSmokeNode(true)->setVisible(true);
             startEffect(getSmokeNode(false));
         } else {

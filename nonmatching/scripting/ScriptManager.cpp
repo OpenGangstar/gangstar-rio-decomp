@@ -2,11 +2,6 @@
 // The open functions of ScriptManager. The comment above each function gives the difference from retail.
 #include "../../src/game/scripting/ScriptManager.h"
 
-class StreamReader {
-public:
-    static bool readStringEx(IStreamBase *stream, char *text, unsigned long long length);
-};
-
 namespace Data {
 
 class Record { // name inferred
@@ -81,14 +76,6 @@ void ScriptManager::rewindToCineStart()
     }
 }
 
-// Matches here, but only in one unit with loadProps, because the destructor of Prop then has two callers.
-// It can move to src once loadProps matches.
-void ScriptManager::clearProps()
-{
-    delete[] props;
-    props = 0;
-}
-
 // Not matching: 33 of 377 words differ. Three spill slots are permuted (+28, +32, +36) and the cold blocks
 // of the string assignments have another order: retail puts the reference to the attachment string last.
 // Tried: an explicit operator= for Prop, a named or referenced element, other forms of the string assignment, -O2.
@@ -112,7 +99,8 @@ void ScriptManager::loadProps()
 // Not matching: 948 bytes against 944. Retail exchanges the operands of the comparison in the second and third
 // byte-swapping loop, holds this in r7 instead of r8, and adds the script type to this before the offset of scripts.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
-// function of its own, -O2 and single passes switched off.
+// function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
+// the readers, -O2 and single passes switched off.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);
@@ -151,22 +139,4 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
     loaded = scriptCapacities[type] == scriptCounts[type];
     }
     return loaded;
-}
-
-// Not matching: the size agrees, but 173 of 255 words differ from +0x18 on, mainly in the registers.
-void ScriptManager::loadScriptNames()
-{
-    if (scriptNames.size() != 0)
-        return;
-    IStreamBase *stream = FileSystemBase::s_fileSystemBase->open("./ScriptNames.pyarray");
-    unsigned int count;
-    readValue(stream, count);
-    scriptNames.resize(count);
-    for (int i = 0; i < (int)count; ++i) {
-        int length;
-        readValue(stream, length);
-        scriptNames[i].resize(length);
-        StreamReader::readStringEx(stream, scriptNames[i].begin(), length);
-    }
-    FileSystemBase::s_fileSystemBase->close(stream);
 }

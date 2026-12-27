@@ -1,25 +1,25 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts -fno-tree-vrp
-// The last two flags are fitted: they keep the second test of passengerCount after the lean, which GCC skips
-// without them. The wake conditions are computed as bools because that gives retail's block order.
+// The last two flags are fitted, and only the matching bytes support them: they keep the second test of
+// passengerCount after the lean, which GCC skips without them. The wake conditions are computed as bools because that gives retail's block order.
 // Adapted from the Miami Vindication reconstruction of the same function.
-#include "../../src/game/vehicles/BoatPhysics.h"
+#include "BoatPhysics.h"
 
 using glitch::core::quaternion;
 using glitch::core::vector3df;
 
 enum { MATERIAL_WATER = 6 };
 
-// Not matching: when there is no driver in the lean block, retail jumps past the second test of passengerCount
-// (+0x5bc, ble +0x68), this jumps to it; 1 of 507 words.
 // Moves the parts of the boat for one simulation step: the wake follows the speed, the hull leans in curves.
 void Boat::step()
 {
     if (!isEnabled())
         return;
     if (!shouldOverrideCharacterTurn() && !shouldOverrideCharacterLean()) {
-        Character *driver = getDriver();
-        if (driver && driver->unknown_884 && driver->hasState(0x100) && !driver->unknown_9c0)
-            driver->lean(turnRight ? turnIntensity : -turnIntensity, driver->leanSpeed);
+        if (hasDriver()) {
+            Character *driver = passengers[0];
+            if (driver && driver->unknown_884 && driver->hasState(0x100) && !driver->unknown_9c0)
+                driver->lean(turnRight ? turnIntensity : -turnIntensity, driver->leanSpeed);
+        }
     }
     if (getDriver() && getDriver()->isCurrentPlayer())
         UpdateCarTireTrails(1, 192);

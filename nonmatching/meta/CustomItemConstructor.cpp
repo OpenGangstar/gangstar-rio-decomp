@@ -1,8 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=430
 // The constructor of CustomItem, which copies a list with vector::push_back.
-// CustomItem::CustomItem(ShopItem *, int): C1 at 0x4ba9ec gives the retail bytes with this
-// text, but C2 at 0x4ba6d8 does not (796 bytes, retail 788). Retail calls std::copy_backward
-// in C2 and has it in line in C1, and compares the iterators of push_back the other way round.
+// CustomItem::CustomItem(ShopItem *, int): C1 at 0x4ba9ec gives the retail bytes, C2 at 0x4ba6d8 has 792 bytes,
+// retail 788. The explicit instances are named weak functions of retail. They let GCC decide about std::copy_backward
+// last, and the fitted unit limit stops it after C1, so that C2 calls the function as in retail. What is left in C2 is
+// the order of the operands in the test for free space, "cmp r1, r3" for "cmp r3, r1", with the registers that follow
+// from it. The same functions in one file with the other members of the class give the same order.
 extern "C" void *memmove(void *destination, const void *source, unsigned int size);
 
 void *CustomAlloc(unsigned int size);
@@ -81,6 +83,8 @@ template <class From, class To> inline To copy_backward(From first, From last, T
     memmove(result - count, first, sizeof(*first) * count);
     return result - count;
 }
+
+template int *copy_backward(int *first, int *last, int *result);
 
 template <class T, class Allocator>
 inline T *__uninitialized_move_a(T *first, T *last, T *result, Allocator &allocator)
@@ -167,6 +171,9 @@ private:
     }
 };
 }
+
+template void std::vector<int, GameAllocator<int> >::push_back(const int &value);
+template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::basic_string(const basic_string &other);
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 

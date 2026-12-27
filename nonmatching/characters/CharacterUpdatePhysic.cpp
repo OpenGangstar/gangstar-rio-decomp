@@ -3,10 +3,11 @@
 // Character::updatePhysic: moves a character with the ground, along slopes and
 // through a fall, and keeps it inside the world.
 //
-// Difference: 11 of 785 words. Some are the operand order of two additions and
-// a product in the slope and world-edge code,
-// and the rest is the order in which the last block computes the two parts of
-// its velocity (first difference at +0x17c).
+// Difference: 2 of 785 words (first at +0x338), the operand order of two additions: the X part of
+// the velocity on a slope and the X part at the north and south edges of the world. GCC orders the
+// operands by the age of its temporaries, which it reuses, so distant code decides them.
+// Sections: walking with the ground exact, slope 1 word, edges 1 word, height and fall exact,
+// transformation exact.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 
@@ -31,6 +32,12 @@ inline void b2Body::SetLinearVelocity(const b2Vec2 &velocity)
     linearVelocity = velocity;
 }
 
+// Box2D's GetLinearVelocity, which returns a copy here.
+static inline b2Vec2 velocityOf(const b2Body *body)
+{
+    return body->linearVelocity;
+}
+
 void Character::updatePhysic(int elapsed)
 {
     const bool isChangingVehicle = hasState(STATE_ENTERING_VEHICLE) || hasState(STATE_EXITING_VEHICLE);
@@ -42,7 +49,7 @@ void Character::updatePhysic(int elapsed)
             const float pushY = direction.Y;
             if (-direction.Z > physicAttributes->ground->normal.Z)
                 direction = physicAttributes->ground->normal;
-            const Vector3 velocity(getBody()->linearVelocity.x, getBody()->linearVelocity.y, 0.0f);
+            const Vector3 velocity(velocityOf(getBody()).x, velocityOf(getBody()).y, 0.0f);
             direction.Z = 0.0f;
             direction.normalize();
             const float speed = velocity.dotProduct(direction);
@@ -53,8 +60,7 @@ void Character::updatePhysic(int elapsed)
                 getBody()->SetLinearVelocity(makeVec2(x, y));
             }
             b2Body *body = getBody();
-            const b2Vec2 current = getBody()->linearVelocity;
-            body->SetLinearVelocity(current + makeVec2(pushX, pushY));
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(pushX, pushY));
             physicAttributes->isPushed = false;
         }
         const bool isSliding = unknown_6cc && physicAttributes->ground->normal.Z < 0.5f && !unknown_66a;
@@ -62,7 +68,7 @@ void Character::updatePhysic(int elapsed)
             Vector3 direction = physicAttributes->ground->normal;
             const float pushX = direction.X;
             const float pushY = direction.Y;
-            const Vector3 velocity(getBody()->linearVelocity.x, getBody()->linearVelocity.y, 0.0f);
+            const Vector3 velocity(velocityOf(getBody()).x, velocityOf(getBody()).y, 0.0f);
             direction.Z = 0.0f;
             direction.normalize();
             const float speed = velocity.dotProduct(direction);
@@ -73,8 +79,7 @@ void Character::updatePhysic(int elapsed)
                 getBody()->SetLinearVelocity(makeVec2(x, y));
             }
             b2Body *body = getBody();
-            const b2Vec2 current = getBody()->linearVelocity;
-            body->SetLinearVelocity(current + makeVec2(pushX, pushY));
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(pushX, pushY));
         }
 
         // Turn back at the edges of the world.
@@ -84,14 +89,12 @@ void Character::updatePhysic(int elapsed)
             Vector3 direction = opposite(GetPosition());
             direction.normalize();
             b2Body *body = getBody();
-            const b2Vec2 current = getBody()->linearVelocity;
-            body->SetLinearVelocity(current + makeVec2(direction.X * outsideX / 1000.0f, direction.Y * outsideX / 1000.0f));
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(direction.X * outsideX / 1000.0f, direction.Y * outsideX / 1000.0f));
         } else if (outsideY > 0.0f && __builtin_fabsf(GetPosition().Y) - 98000.0 < 0.0) {
             Vector3 direction = -GetPosition();
             direction.normalize();
             b2Body *body = getBody();
-            const b2Vec2 current = getBody()->linearVelocity;
-            body->SetLinearVelocity(current + makeVec2(direction.X * outsideY / 1000.0f, direction.Y * outsideY / 1000.0f));
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(direction.X * outsideY / 1000.0f, direction.Y * outsideY / 1000.0f));
         }
 
         glitch::core::CMatrix4<float> transformation(sceneNode->getAbsoluteTransformation());

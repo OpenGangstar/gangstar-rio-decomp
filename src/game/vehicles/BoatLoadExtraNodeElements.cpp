@@ -1,48 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#include "../../src/game/vehicles/Boat.h"
-
-namespace glf {
-class Thread {
-public:
-    static bool sIsMain();
-};
-}
+#include "Boat.h"
 
 class SceneNodeManager {
 public:
     static SceneNodeManager *getInstance();
     int findOrCreatePool(const char *name, int count, glitch::collada::CColladaFactory *factory);
     glitch::scene::ISceneNode *grab(int pool, LevelObject *object, int unknown, void ***cache, bool unknown2);
-};
-
-// The same record as MetatypeInfo, with the list that tells the police apart.
-struct CopMetatype {
-    unsigned char unknown_00[0x24];
-    int *firstCop; // Name inferred.
-    int *lastCop;
-    unsigned char unknown_2c[12];
-};
-
-// Whether objects of this metatype belong to the police.
-static inline bool isCop(int metatype)
-{
-    const CopMetatype &type = reinterpret_cast<const CopMetatype &>(GameObjectManager::sGom.getMetatype(metatype));
-    return type.firstCop != type.lastCop && *type.firstCop >= 0;
-}
-
-// Nodes that setupSceneNode finds once for every pooled model.
-struct BoatNodeCache {
-    int unknown_00[17];
-    glitch::scene::ISceneNode *skinMesh; // 0x44
-    int unknown_48[6];
-    glitch::scene::ISceneNode *frontWheel; // 0x60
-    glitch::scene::ISceneNode *backWheel;
-    glitch::scene::ISceneNode *hull;
-    glitch::scene::ISceneNode *water;
-    glitch::scene::ISceneNode *propeller;
-    glitch::scene::ISceneNode *wakeParents[2];
-    int wakePool;
-    int beaconPool;
 };
 
 namespace glitch {
@@ -55,7 +18,9 @@ public:
 inline void intrusive_ptr_release(const CMaterialVertexAttributeMap *map)
 {
     if (__sync_sub_and_fetch(&map->references, 1) == 0) {
-        map->~CMaterialVertexAttributeMap(); ::operator delete((void *)map); }
+        map->~CMaterialVertexAttributeMap();
+        ::operator delete((void *)map);
+    }
 }
 }
 
@@ -80,6 +45,9 @@ static inline void setMeshMaterial(glitch::scene::ISceneNode *node, const boost:
     static_cast<glitch::scene::IMaterialMesh *>(mesh.operator->())->setMaterial(0, material, boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
 }
 
+// Retail has its copy out of line, which decides the order of the assertion blocks.
+template glitch::scene::IMesh *boost::intrusive_ptr<glitch::scene::IMesh>::operator->() const;
+
 struct AnimatorEntry {
     AnimatorEntry *next;
     AnimatorEntry *previous;
@@ -97,10 +65,7 @@ struct PhonePerf {
     int unknown_98;
 };
 extern PhonePerf *gPhonePerf;
-static inline const int &std_min(const int &a, const int &b) { return b < a ? b : a; }
-static inline int smaller(int a, int b) { return a < b ? a : b; }
-// Not matching: 1876 = 1876 bytes; retail puts the out-of-line assertion block for the water node's mesh before those
-// for the two wake nodes, so 8 of 469 words differ.
+// Finds the nodes of the model by name and gives the boat its two wakes.
 void Boat::loadExtraNodeElements()
 {
     wheels[0].node = sceneNode->getSceneNodeFromUID("wheel_front-node").get();
@@ -113,23 +78,28 @@ void Boat::loadExtraNodeElements()
     wakeParents[1] = sceneNode->getSceneNodeFromUID("dummy_p_water_boat_01-node").get();
     SceneNodeManager *const manager = SceneNodeManager::getInstance();
     if (wakeParents[0] || wakeParents[1]) {
-        int count = gPhonePerf->unknown_98 + gPhonePerf->unknown_94; if (count >= gPhonePerf->maximumWakeCount) count = gPhonePerf->maximumWakeCount;
+        int count = gPhonePerf->unknown_98 + gPhonePerf->unknown_94;
+        if (count >= gPhonePerf->maximumWakeCount)
+            count = gPhonePerf->maximumWakeCount;
         wakePool = SceneNodeManager::getInstance()->findOrCreatePool("./p_water_boat_00.bdae", count, 0);
         if (wakeParents[0]) {
             wakeNodes[0] = manager->grab(wakePool, 0, 0, 0, true);
             wakeNodes[0]->setVisible(false);
             glitch::scene::ITimelineController *const timeline = firstAnimator(wakeNodes[0])->getTimelineController();
-            if (timeline) timeline->setLoop(false);
+            if (timeline)
+                timeline->setLoop(false);
             wakeParents[0]->addChild(wakeNodes[0]);
         }
         if (wakeParents[1]) {
             wakeNodes[1] = manager->grab(wakePool, 0, 0, 0, true);
             wakeNodes[1]->setVisible(false);
             glitch::scene::ITimelineController *const timeline = firstAnimator(wakeNodes[1])->getTimelineController();
-            if (timeline) timeline->setLoop(false);
+            if (timeline)
+                timeline->setLoop(false);
             wakeParents[1]->addChild(wakeNodes[1]);
         }
     }
-    setMeshMaterial(waterNode, m_waterClippingMat);    waterNode->setRenderingLayer(145);
+    setMeshMaterial(waterNode, m_waterClippingMat);
+    waterNode->setRenderingLayer(145);
     skinMesh->setRenderingLayer(200);
 }

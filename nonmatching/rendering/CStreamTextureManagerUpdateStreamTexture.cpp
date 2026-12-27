@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 1516 bytes, retail 1452. The instructions agree up to the search for "atlas". From there retail keeps the
-// inlined search in line and puts the other three searches at the end of the function; here "night" comes first. Retail
-// also adds 1 to the parameter before the null assertion of the renderer, so that call is not duplicated.
+// Not matching: the instructions agree up to the order of the first stores. Retail keeps the address of the GOT in r1
+// and stores it later, and it puts the block of ACTION_UNLOAD before the three searches after "atlas".
+// The explicit instances matter: without them the inliner works earlier and the cold blocks have another order.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -109,6 +109,8 @@ public:
                     return position;
         return npos;
     }
+
+    size_t find(const T *text, size_t position = 0) const { return find(text, position, __builtin_strlen(text)); }
 
     static const size_t npos = static_cast<size_t>(-1);
 
@@ -245,6 +247,8 @@ void intrusive_ptr_release(const CMaterial *material);
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
+template size_t std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::find(const char *, size_t) const;
+template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::basic_string(const char *, const GameAllocator<char> &);
 
 // std::string::find() for a complete text and position 0. Unnamed in retail (0x4a1844); the name is inferred.
 size_t findText(const String &string, const char *text);
@@ -363,6 +367,11 @@ public:
     ~CMaterial();
     void removeFromRootSceneNode() const;
 
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short start, bool unknown) const
+    {
+        return renderer->getParameterID(type, start, unknown);
+    }
+
     boost::intrusive_ptr<CMaterialRenderer> renderer;
 };
 
@@ -393,6 +402,7 @@ inline void intrusive_ptr_release(const CMaterial *material)
 }
 
 typedef boost::intrusive_ptr<glitch::video::CMaterial> MaterialPointer;
+template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 typedef boost::intrusive_ptr<glitch::video::ITexture> TexturePointer;
 
 glitch::video::IVideoDriver *GetVideoDriver();
@@ -437,7 +447,7 @@ private:
 // Only these kinds of textures are streamed. Name inferred.
 inline bool isStreamed(const String &name)
 {
-    return name.find("atlas", 0, 5) != String::npos || findText(name, "night") != String::npos
+    return name.find("atlas") != String::npos || findText(name, "night") != String::npos
             || findText(name, "lightmap") != String::npos || findText(name, "reflection") != String::npos;
 }
 
@@ -445,7 +455,7 @@ inline bool isStreamed(const String &name)
 void CStreamTextureManager::UpdateStreamTexture(const MaterialPointer &material, int action)
 {
     TexturePointer texture;
-    unsigned char parameter = material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0, true);
+    unsigned char parameter = material->getParameterID(glitch::video::ESPT_TEXTURE, 0, true);
     material->getParameter(parameter, 0, texture);
     while (texture.get()) {
         const unsigned short id = texture->id;
@@ -467,13 +477,12 @@ void CStreamTextureManager::UpdateStreamTexture(const MaterialPointer &material,
             texturesMutex.Unlock();
         }
         texture.reset();
-        if (parameter != 255) while (!texture.get()) {
-            parameter = material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, parameter + 1, true);
-            if (parameter == 255) {
+        if (parameter != 255) while (parameter != 255 && !texture.get()) {
+            parameter = material->getParameterID(glitch::video::ESPT_TEXTURE, parameter + 1, true);
+            if (parameter == 255)
                 texture.reset();
-                break;
-            }
-            material->getParameter(parameter, 0, texture);
+            else
+                material->getParameter(parameter, 0, texture);
         }
     }
 }

@@ -2,13 +2,19 @@
 // WorldPart::Remove. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use.
 //
-// Not matching: 2376 bytes, retail has 2432. The order of the steps and all calls agree, except that retail calls
-// _Deque_iterator::_M_set_node three times out of line in the last part of std::find (the cases 3, 2 and 1), while
-// this source expands it there. Retail therefore loads the members of the deque again before the erasure, and has two
-// more iterators in memory. The expansion is sensitive to the copies that the unit holds: with an explicit
-// instantiation of _Deque_iterator the size is 2376 bytes, without it 2084; with -fno-early-inlining and an
-// instantiation of _M_set_node alone it is 2412. Tried: 11 instantiations alone, in pairs and most in threes, limits for
-// the growth of the unit, function and stack frame, and the fraction for hot blocks.
+// Not matching: the size is exact (2432 bytes) and 601 of 608 words agree. Only two adjacent cold blocks at the end of the
+// function are exchanged: "the root of the set is null" (retail first) and "found in case 3 of std::find" (retail
+// second), with the seven branches that lead to them.
+//
+// What fixed the rest:
+// - _M_deallocate_node calls __deque_buf_size as the library does. That second caller keeps GCC from expanding
+//   __deque_buf_size early, so _M_set_node stays a call in the three unlikely cases of std::find.
+// - "segment = 0" after the delete. Without it the null test of delete gives the loop two latches, GCC sees two nested
+//   loops and estimates twice the frequency.
+// - The explicit instances below, as other functions of the original file use the same members.
+// The order of the two blocks depends on frequencies: GCC gives the null root 12 and needs 19 (a fifth of the entry) to
+// place it one round earlier. A 50 percent state test overshoots. Tried without effect: forms of the loop, of the state
+// test and of the comparison with end(), and instances of the members of set, deque and queue.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -17,6 +23,8 @@ void operator delete(void *memory);
 namespace std {
 template <typename T>
 class allocator {
+public:
+    void deallocate(T *memory, size_t) { ::operator delete(memory); }
 };
 
 template <typename T>
@@ -368,7 +376,7 @@ inline Output copy_backward(Input first, Input last, Output result)
 }
 
 template <typename T>
-class deque {
+class deque : private allocator<T> {
 public:
     typedef _Deque_iterator<T, T &, T *> iterator;
 
@@ -409,15 +417,16 @@ public:
     }
 
 private:
+    void _M_deallocate_node(T *node) { this->deallocate(node, __deque_buf_size(sizeof(T))); }
     void _M_pop_front_aux()
     {
-        ::operator delete(start._M_first);
+        _M_deallocate_node(start._M_first);
         start._M_set_node(start._M_node + 1);
         start._M_cur = start._M_first;
     }
     void _M_pop_back_aux()
     {
-        ::operator delete(finish._M_first);
+        _M_deallocate_node(finish._M_first);
         finish._M_set_node(finish._M_node - 1);
         finish._M_cur = finish._M_last - 1;
     }
@@ -432,6 +441,7 @@ template <typename T, typename Sequence = deque<T> >
 class queue {
 public:
     bool empty() const { return c.empty(); }
+    size_t size() const { return c.size(); }
     T &front() { return c.front(); }
     void pop() { c.pop_front(); }
 
@@ -462,6 +472,9 @@ private:
 };
 
 template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::__copy_move_a2(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::__copy_move_backward_a2(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
 // Deletes the segments that wait for their removal, and takes them out of the other lists.
 void WorldPart::Remove()
 {
@@ -475,5 +488,6 @@ void WorldPart::Remove()
         if (segment->state == SSegmentExt::STATE_LOADED)
             loadedSegments.erase(segment);
         delete segment;
+        segment = 0;
     }
 }

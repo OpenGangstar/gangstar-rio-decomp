@@ -1,11 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 6,884 bytes, as retail; the first difference is at 0x698. The stack frame and the calls agree.
-// - 0x698 to 0x7d8: register choice around hasWings (retail r1, here r2) and the scheduling that follows from it.
-// - 0xaa0 and 0xcbc: for the last wing point retail stores y before x, here x comes first as for the other points.
-// - 0x163c to 0x1a28: another order of the failed assertions.
-// Tried this round: 10 forms of hasWings, 7 of the wing corners, the last wing point on its own, 4 of the swap of
-// front and rear, and explicit instances of intrusive_ptr.
-//
 // The body of an airplane is a capsule like that of Vehicle::CreateBody: a hull between two circles, and a sensor
 // behind it. Models with wing points get two more shapes for the wings. The common part follows our reconstruction
 // of Car::CreateBody and Vehicle::CreateBody.
@@ -14,7 +7,7 @@
 // Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
 
 #define COPY_COUNTS_REFERENCES
-#include "../../src/game/vehicles/Airplane.h"
+#include "Airplane.h"
 
 #define AIRPLANE_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/Vehicle/Airplane.cpp"
 
@@ -41,7 +34,7 @@ public:
 void Airplane::CreateBody()
 {
     b2World *const world = PhysicAttributes::s_world;
-    if (sceneNode.get()) {
+    if (sceneNode) {
         sceneNode->setPosition(vector3df(0.0f, 0.0f, 0.0f));
         sceneNode->setScale(vector3df(1.0f, 1.0f, 1.0f));
         sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
@@ -89,7 +82,7 @@ void Airplane::CreateBody()
     b2PolygonShape rightShape;
     bool hasWings = true;
     for (int i = 0; i < 4; ++i)
-        hasWings = leftWing[i].get() ? hasWings & (rightWing[i].get() != 0) : false;
+        hasWings &= leftWing[i] && rightWing[i];
     float halfWidth = 1.2f;
     if (hasWings) {
         const vector3df left = leftWing[0]->getPosition();
@@ -130,8 +123,7 @@ void Airplane::CreateBody()
         for (int i = 0; i < 4; ++i) {
             vector3df position;
             position = leftWing[i]->getAbsolutePosition();
-            wingCorners[i].x = position.X * 0.01f;
-            wingCorners[i].y = position.Y * 0.01f;
+            wingCorners[i] = 0.01f * b2Vec2(position.X, position.Y);
             wingHeights[i] = position.Z * 0.01f;
             wingHeights[i + 4] = wingHeights[i] - 0.15f;
         }
@@ -145,8 +137,7 @@ void Airplane::CreateBody()
         for (int i = 0; i < 4; ++i) {
             vector3df position;
             position = rightWing[i]->getAbsolutePosition();
-            wingCorners[i].x = position.X * 0.01f;
-            wingCorners[i].y = position.Y * 0.01f;
+            wingCorners[i] = 0.01f * b2Vec2(position.X, position.Y);
             wingHeights[i] = position.Z * 0.01f;
             wingHeights[i + 4] = wingHeights[i] - 0.15f;
         }

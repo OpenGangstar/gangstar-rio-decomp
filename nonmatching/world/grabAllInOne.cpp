@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 2428 of 2444 bytes. Retail calls the destructor of the null scene node after a failed
-// attempt instead of removing it, which also keeps the address of that node in a stack slot; the rest is equal.
+// Does not match yet: the size (2444 bytes) and all instructions agree, but 150 words name other registers, first at
+// +0xc. Retail keeps the address of the global offset table, the mutex and the loop index in r5, r6 and r7; here they
+// are in r7, r5 and r6.
 //
 // grabAllInOne takes an unused scene that holds the character mesh `name`, or creates one. It is adapted
 // from gangstar-mv-decomp src/game/characters/Character.cpp; the classes follow AllInOneInfo.cpp.
@@ -15,10 +16,10 @@ const char *stristr(const char *text, const char *part);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 namespace glf {
+enum MutexType { NORMAL, RECURSIVE };  // names inferred
+
 class Mutex {
 public:
-    enum MutexType { NORMAL, RECURSIVE };  // names inferred
-
     explicit Mutex(MutexType type);
     ~Mutex();
     void Lock();
@@ -298,6 +299,9 @@ private:
     glf::Mutex &mutex;
 };
 
+// Other users in the retail file keep the body of the destructor, so the cold path calls it.
+template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
+
 SceneNodePointer grabAllInOne(const char *name, bool create, bool)
 {
     if (!strstr(name, "char_"))
@@ -315,7 +319,7 @@ SceneNodePointer grabAllInOne(const char *name, bool create, bool)
                 continue;
             {
                 // The first attempt frees unused scene nodes and starts again.
-                static glf::Mutex s_mutex(glf::Mutex::RECURSIVE);
+                static glf::Mutex s_mutex(glf::RECURSIVE);
                 static bool s_reclaiming;
                 MutexLock reclaimLock(s_mutex);
                 if (!s_reclaiming) {

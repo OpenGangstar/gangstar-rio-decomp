@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 348 bytes, retail 352. Every operation agrees. Retail puts the call of addToDebugger for the driver
-// at the end of the function, as a path that is not expected, but here GCC keeps it in line; the registers of this
-// and the object are exchanged as a result. Tried: the work in an inline or static function, with and without a
-// result, helpers for the flag, for the debugger and for the driver, early returns, and no early inlining.
+// Not matching: 352 bytes as in retail, and every instruction agrees except for the registers of this and the
+// object: retail has r6 and r5, but here they are r5 and r6 (19 words, with the pair that takes the free register).
+// The named result of the driver test gives the block order of retail. Tried for the registers: the work in an inline
+// member with a result, a named result of the last test, an early return, and no early inlining.
 #include <stddef.h>
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int category);
@@ -269,7 +269,8 @@ void Update2Debugs::onSetValue(const std::string &name)
         const bool keep = canDespawnJetpack;
         if (object) {
             object->setKeep(keep);
-            if (object->metatype->hasDriver && spawnDriver) {
+            const bool withDriver = object->metatype->hasDriver && spawnDriver;
+            if (withDriver) {
                 Character *driver = GameObjectManager::sGom.spawnNPCInVehicle(static_cast<Vehicle *>(object), -1, 0);
                 driver->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
                 driver->setKeep(keep);

@@ -12,7 +12,8 @@ extern bool gDebugNPCToken;
 // Difference: size equal, only block order. Retail puts the test of vehicleFlags of the holder
 // after the block that chooses a new holder, and the comparison of the two distances after the
 // test of the number of holders. Tried: nested and chained forms, helpers for each condition, a
-// switch, and -fno-early-inlining.
+// switch, -fno-early-inlining, one helper for the whole decision to release, and separate
+// conditions for the number of holders.
 //
 // The target hands its token to one of the characters that want to attack it. combatTokenId is the
 // time until which the holder keeps the token.
@@ -40,11 +41,13 @@ void Character::requestCombatToken()
             const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
             const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
                 * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
-            if (range > 0.0f && distance > range) {
-                const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
-                const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
-                if (distance / range > ownDistance / ownRange)
-                    release = true;
+            if (range > 0.0f) {
+                if (distance > range) {
+                    const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                    const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
+                    if (distance / range > ownDistance / ownRange)
+                        release = true;
+                }
             }
         }
         if (!release && this == opponent->combatToken && (isMeleeing || (unknown_554 && !isCovered())))

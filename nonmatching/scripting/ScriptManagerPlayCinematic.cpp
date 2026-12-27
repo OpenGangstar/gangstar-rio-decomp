@@ -5,7 +5,8 @@
 //   extra branch, which also moves the spills around the DayTime guard and two stack slots;
 // - the cold blocks (the message for a missing file, the marker without a scene, the assertions) have another order.
 // The two inlining limits and the explicit destructors leave the same releases as calls as in retail.
-// Tried: five forms of the search, other forms of the list loop, of the null tests of the scene and the database,
+// Tried: 22 forms of the search (also with eq() and compare() helpers and with a signed result; an early continue
+// gives the registers of retail but 4144 bytes), 24 sets of explicit instances of the library members, other forms of the list loop, of the null tests of the scene and the database,
 // and goto, break and else instead of the early return.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #include "../../src/game/scripting/ScriptManager.h"

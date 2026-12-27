@@ -2,7 +2,8 @@
 // 20 of 883 words: retail swaps two registers in the third "selected" assignment, and the stack slots of the
 // result array and of the "Ammo" text.
 // Tried: growth limits from 30 to 150, one combined test for "selected", other orders of the locals, a double for the
-// ammunition, toArray(), and other forms of assign().
+// ammunition, toArray(), other forms of assign(), explicit instances of nine string members, and other forms of the
+// category flags, of the "selected" test, of the loop and of the last push.
 extern "C" {
 unsigned int strlen(const char *text);
 void *memcpy(void *destination, const void *source, unsigned int size);

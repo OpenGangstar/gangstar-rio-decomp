@@ -5,9 +5,12 @@
 // - about a third of the instructions use other registers, or build the ASValue numbers in another order;
 // - some cold blocks of the string growth code have another order.
 // The two inlining limits were fitted to the helper calls that retail keeps; they are not known build flags.
-// With one shared allocator object in reserve() the frame is 820 bytes, but the code is 7384 bytes.
+// Retail passes one allocator object to _M_clone and _M_dispose in reserve(). With that form the frame is 820 bytes as
+// in retail, but the code is 7384 bytes because GCC keeps other values in registers.
 // Tried: several forms of the string release and of the allocator, five forms of the ASValue constructor
-// and stream tests, erase() instead of clear(), and other growth limits.
+// and stream tests, erase() instead of clear(), and other growth limits. With the shared allocator also: other
+// definitions of the allocator and of get_allocator(), nine more forms of the ASValue constructor, each explicit
+// instance of the string left out, and growth limits from 120 to 168.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

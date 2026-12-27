@@ -658,6 +658,9 @@ private:
 // constants that the compiler spills are in other stack slots. The slots depend only on the
 // numbers of the compiler's string labels: with 46 to 55 other string literals earlier in the
 // file, both match. Which literals retail's file had is not known, so none are invented here.
+// GCC's -fgcse numbers the registers of the constants that it shares in the order of a hash table, and the hash of a
+// string address adds the number of its position label. All functions of the original file together (they match in one
+// file, and GCC then compiles C2 before C1) still need 46 to 52 more labels before the constructors.
 BulletTraceManager::BulletTraceManager()
     : ISceneNode(-1, vector3df(0.0f, 0.0f, 0.0f), glitch::core::quaternion(), vector3df(1.0f, 1.0f, 1.0f)), traceCount(0)
 {

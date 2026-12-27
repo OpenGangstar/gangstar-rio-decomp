@@ -14,8 +14,14 @@
 // (int position gives the operand order of the loop test).
 // With pointers instead of begin() and end() as arguments of _M_allocate_and_copy in vector::operator=, the size is
 // 2848 bytes as in retail and the registers of the copy loop agree. Then only the path "length > size()" is placed too
-// early and two stack slots are exchanged. GCC gives that path 29 percent of the paths without a new array, and
-// retail needs about 14 to 22 percent. TimedValues::operator= has the same difference in its frequencies.
+// early and two stack slots are exchanged.
+// Round 6: the same path of TimedValues::operator= matches now. There GCC had to estimate the test of self assignment at
+// 70 percent instead of 78. Here GCC folds that test before it estimates branches; with 70 percent for it the path
+// would get frequency 53 (not 76), below the 58 of the assertion block of seek(), as in retail. What keeps the
+// test alive in retail until after the estimate is not known. An explicit instance of vector::operator= does not work:
+// the unit limits are used up before GCC expands it.
+// Sections: strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
+// and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING

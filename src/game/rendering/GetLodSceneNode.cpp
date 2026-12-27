@@ -1,9 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 536 bytes, retail 556. Only the release of the three temporary pointers differs. Retail expands the
-// first release completely, calls intrusive_ptr_release for the second and ~intrusive_ptr for the third, so GCC
-// reached an inlining limit here. Tried: scans of large-unit-insns and large-function-insns with and without early
-// inlining, an extern template declaration and an explicit instance of the destructor, and a release function that
-// is not inline. Each gives either an expanded release or a call of the destructor for the second pointer.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=170
+//
+// Many functions of the original source file use the release function and the destructor of the pointer, so GCC keeps a
+// copy of both: hence the attribute on the first and the explicit instance of the second. Then GCC expands the
+// calls by frequency, and the fitted unit limit stops it after the first release, as in retail.
 
 extern "C" {
 int sprintf(char *text, const char *format, ...);
@@ -32,7 +31,7 @@ public:
     }
 };
 
-inline void intrusive_ptr_release(const IReferenceCounted *object) { object->drop(); }
+__attribute__((used)) inline void intrusive_ptr_release(const IReferenceCounted *object) { object->drop(); }
 
 }
 
@@ -72,6 +71,8 @@ public:
 }
 
 using glitch::scene::ISceneNode;
+
+template boost::intrusive_ptr<ISceneNode>::~intrusive_ptr();
 
 // Finds the node of a level of detail below a node, or the node without a level when it is negative.
 ISceneNode *GetLodSceneNode(boost::intrusive_ptr<ISceneNode> node, const char *name, int level)

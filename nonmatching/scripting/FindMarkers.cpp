@@ -6,7 +6,9 @@
 // The inlining limits only select which of the releases are expanded. Tried: every combination of explicit instances
 // of the destructor, copy constructor and assignment, five forms of the assignment, a separate drop(), and growth
 // limits from 0 to 60, with and without early inlining. With early inlining all six releases are expanded as in
-// retail, but the block that deletes the replaced scene is then in line.
+// retail, but the block that deletes the replaced scene is then in line. Also tried: five forms of the child loop, a
+// constructor for CineMeshMapping, intrusive_ptr_release out of line, and explicit instances of swap(), get(), the
+// pointer constructor and intrusive_ptr_add_ref in 11 combinations.
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" {

@@ -1,9 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NONMATCHING: intersectLine: 3 of 241 words: retail loads two coordinates of the start under
-// the condition that ends the bounds test, and here they are loaded after the branch.
+// -fno-early-inlining is a fitted flag: without it the function is 8 bytes longer than retail.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp; offsets and logic follow Rio.
 
-#include "../../src/game/world/CollisionMesh.h"
+#include "CollisionMesh.h"
+
+// Whether the end of the segment lies in the box. The __builtin_expect is a hint: it gives the last
+// comparison the branch probability that makes GCC load the start before the branch, as retail does.
+static inline bool isEndInside(const glitch::core::aabbox3d<float> &box, const Vector3 &end)
+{
+    return end.X >= box.MinEdge.X && end.X <= box.MaxEdge.X && end.Y >= box.MinEdge.Y && end.Y <= box.MaxEdge.Y
+        && end.Z >= box.MinEdge.Z && __builtin_expect(end.Z <= box.MaxEdge.Z, false);
+}
 
 // The bounds test, with the two ends tested apart: aabbox3d::intersectsWithSegment
 // joins them, which changes the order of the blocks.
@@ -11,7 +18,7 @@ static inline bool mayCross(const glitch::core::aabbox3d<float> &box, const glit
 {
     if (box.isPointInside(line.start))
         return true;
-    if (box.isPointInside(line.end))
+    if (isEndInside(box, line.end))
         return true;
     float first = 0;
     float last = 1;

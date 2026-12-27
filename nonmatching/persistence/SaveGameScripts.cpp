@@ -183,7 +183,7 @@ public:
     bool LoadAndApplyScripts(const char *name);
 };
 
-// SaveGame::LoadAndApplyScripts at 0x45c010: 956 bytes like retail, but GCC places three blocks
+// SaveGame::LoadAndApplyScripts at 0x45c010: 1,072 bytes, retail 956. GCC places three blocks
 // elsewhere. Retail has the header case and the normal end of the loop behind the function's
 // end, GCC has them before the last message. Tried: other loop forms, order of the cases, goto.
 bool SaveGame::LoadAndApplyScripts(const char *name)
@@ -215,8 +215,9 @@ bool SaveGame::LoadAndApplyScripts(const char *name)
         case BLOCK_MISSION_MASK: {
             BlockIntPair mask;
             succeeded = ReadBlock(mask);
-            if (!StoryManager::getInstance()->mission)
-                StoryManager::getInstance()->setup();
+            StoryManager *const story = StoryManager::getInstance();
+            if (!story->mission)
+                story->setup();
             int *const masks = StoryManager::getInstance()->mission->getMissionMasks();
             if (mask.first < 8)
                 masks[mask.first] = mask.second;

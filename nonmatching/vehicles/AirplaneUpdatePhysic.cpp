@@ -1,16 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2080
-// NONMATCHING: 8,456 bytes, retail has 8,472; the first difference is at 0x584. The stack frame, the
-// calls and the first 1,412 bytes are the same. What differs is mostly block placement:
-// - 0x584 and 0x1630: register choice for the zero stores and the scaled inputs.
-// - 0x690: retail puts the block for "not diving" after the end of the function (0x146c), here it
-//   follows its test.
-// - 0xbbc: s14 and s15 are swapped in the vertical speed loop.
-// - 0xfec: the wheel loop compares its counter with the wheel count in the other order.
-// - 0x18b4: the original falls through to the path without a wall; here the path along the wall comes
-//   first. The drag block (0x1680) moves with it.
-// Tried: 28 forms of the height limit and water test, both orders of the wall branches, separate locals
-// for the velocities, all orders of the zero stores, six forms of the direction, explicit instances of 17
-// inline functions, and large-unit-insns from 1500 to 2800.
+// NONMATCHING: 8,468 bytes, retail has 8,472; the first difference is at 0x600. State by section:
+// - 0x0000-0x05ff exact (wheel offsets, driver test, side forces, drift, attitude, speed ratio).
+// - 0x0600-0x09a7 same shape: s19 and s20 are exchanged (drag.y and the water height).
+// - 0x09a8-0x0bbb same shape: the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering
+//   angle) are in the other order.
+// - 0x0bbc-0x0c60 same shape: s14 and s15 are exchanged between the two limits of the wheel speed.
+// - 0x0c61-0x0feb exact.
+// - 0x0fec same shape: the last wheel loop compares its counter with the wheel count the other way round.
+// - 0x0ff4-0x167f exact.
+// - 0x1680-0x1ddb different: the same blocks in another order (drag, scaled input, stop, wall). They
+//   have equal estimated frequencies, so their order depends on the number of blocks elsewhere.
+// - 0x1ddc-0x2117 partly different: the end of the wall path, the depth in water, the fatal landings.
+// Tried without effect on what is left: 30 forms of the wall condition, the open path as a branch or as
+// two separate tests, separate locals for the factors of drag, push, steering angle and wheel speed,
+// explicit instances of 15 inline functions, and large-unit-insns from 2060 to 2230.
 //
 // The inlining limits reproduce the partial expansion of the b2Body setters, of normalize and of
 // operator-; without them every call is expanded.
@@ -73,6 +76,12 @@ static inline float steeringCurve(float amount)
 
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
 template glitch::core::vector3d<float> &glitch::core::vector3d<float>::operator/=(float);
+
+// The first entry of the ground belongs to the body, the others to the wheels.
+static inline PhysicInfo &getMaterial(PhysicAttributes *attributes, int index) { return attributes->ground[index]; }
+
+static inline bool isType(const Airplane *airplane, int type) { return airplane->vehicleType == type; }
+
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
 {
@@ -90,7 +99,13 @@ void Airplane::UpdatePhysic(float elapsed)
             sceneNode->getAbsoluteTransformation().transformVect(wheels[i].position, wheels[i].offset);
     }
 
-    if (getDriver() && unknown_5dc > 0) {
+    if (!getDriver() || unknown_5dc <= 0) {
+        unknown_54e = true;
+        unknown_524 = 0.0f;
+        unknown_510 = 0.0f;
+        unknown_52c = 0.0f;
+        unknown_094 = 0.0f;
+    } else {
         if (engineState == 1 || engineState == 3) {
             float scale;
             if (engineState != 1)
@@ -98,15 +113,9 @@ void Airplane::UpdatePhysic(float elapsed)
             else
                 scale = propellerSpeed / 0.03f;
             unknown_094 *= scale;
-            unknown_524 *= scale;
             unknown_510 *= scale;
+            unknown_524 *= scale;
         }
-    } else {
-        unknown_094 = 0.0f;
-        unknown_524 = 0.0f;
-        unknown_54e = true;
-        unknown_510 = 0.0f;
-        unknown_52c = 0.0f;
     }
 
     // The wheels resist sideways movement.
@@ -127,32 +136,35 @@ void Airplane::UpdatePhysic(float elapsed)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     }
 
-    if (getDriver() && !isAirborne() && getDriver()->isCurrentPlayer()) {
-        // The airplane drifts when the side force of the rear axle exceeds the threshold.
-        const float weight = mass;
-        const float rearGrip = driftRearGrip;
-        const float threshold = skidThreshold;
-        const float inverse = 1000.0f / weight;
-        const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
-        const float measure = inverse * energy;
-        if (driftAmount > 0.0f) {
-            driftAmount += elapsed;
-            if (driftAmount > 1.0f)
-                driftAmount = 1.0f;
-            const float friction = weight * 0.3f / 1000.0f;
-            frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
-            rearImpulse *= 1.0f - driftAmount + rearGrip * friction * driftAmount;
-            const float stopLimit = threshold * 15000.0f;
-            if (measure < stopLimit) {
-                driftAmount = 0.0f;
-                if (getDriver() == Player::s_player)
-                    Player::s_player->driftFinished();
+    if (getDriver() && !isAirborne()) {
+        if (getDriver()->isCurrentPlayer()) {
+            // The airplane drifts when the side force of the rear axle exceeds the threshold.
+            const float weight = mass;
+            const float rearGrip = driftRearGrip;
+            const float threshold = skidThreshold;
+            const float inverse = 1000.0f / weight;
+            const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+            const float measure = inverse * energy;
+            if (driftAmount > 0.0f) {
+                driftAmount += elapsed;
+                if (driftAmount > 1.0f)
+                    driftAmount = 1.0f;
+                const float friction = weight * 0.3f / 1000.0f;
+                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                const float rearFriction = rearGrip * friction;
+                rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
+                const float stopLimit = threshold * 15000.0f;
+                if (measure < stopLimit) {
+                    driftAmount = 0.0f;
+                    if (getDriver() == Player::s_player)
+                        Player::s_player->driftFinished();
+                }
+            } else {
+                const float skidLimit = threshold * 20000.0f;
+                const float slideLimit = threshold * 5000.0f;
+                if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
+                    driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
             }
-        } else {
-            const float skidLimit = threshold * 20000.0f;
-            const float slideLimit = threshold * 5000.0f;
-            if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
-                driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
         }
     }
 
@@ -176,10 +188,8 @@ void Airplane::UpdatePhysic(float elapsed)
     const float rollRatio = fabsf(roll) / (0.5f * PI);
     const float rollForce = rollRatio * g_planeZRollForce;
 
-    b2Vec2 drag;
-    if (!unknown_54e || !(speed > 0.5f)) {
-        drag = b2Vec2(0.0f, 0.0f);
-    } else {
+    b2Vec2 drag(0.0f, 0.0f);
+    if (unknown_54e && speed > 0.5f) {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
@@ -199,18 +209,15 @@ void Airplane::UpdatePhysic(float elapsed)
     float verticalFall = 0.0f;
     if (diving && isAirborne() && !inWater) {
         forwardFall = pitchRatio * g_planeXYFallForce;
-        verticalFall = -(g_planeZFallForce * pitchRatio);
+        verticalFall = pitchRatio * -g_planeZFallForce;
     }
     driveForce = -body->GetRotation().col2;
     driveForce *= forwardFall + (1.0f - pitchRatio) * thrust;
     float direction = 0.0f;
-    if (diving) {
-        if (thrust > 0.0f)
-            direction = -1.0f;
-    } else {
-        if (thrust > 0.0f)
-            direction = 1.0f;
-    }
+    if (diving && thrust > 0.0f)
+        direction = -1.0f;
+    else if (thrust > 0.0f)
+        direction = 1.0f;
     const float climb = direction * thrust * pitchRatio / g_planeThrottleZForceScaler;
 
     vector3df normal = (physicAttributes->ground[1].normal + physicAttributes->ground[2].normal
@@ -230,7 +237,7 @@ void Airplane::UpdatePhysic(float elapsed)
             if ((soundFlags & 0x10000000) && Player::s_player->getVehicle()) {
                 maximum = static_cast<float>(static_cast<double>(maximum) * (static_cast<double>(unknown_510) * -0.7 + 1.0));
                 const vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+                maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
             }
             const b2Vec2 rearPoint((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);
@@ -273,7 +280,8 @@ void Airplane::UpdatePhysic(float elapsed)
                 }
                 body->ApplyLinearImpulse(rearImpulse, rearPoint);
                 body->ApplyLinearImpulse(frontImpulse, frontPoint);
-            } else if (!unknown_4f4 || vehicleType != 286) {
+            }
+            if (!open && (!unknown_4f4 || !isType(this, 286))) {
                 // Against a wall: only a force that leads away from it is applied.
                 vector3df wall = physicAttributes->ground->ceilingNormal;
                 if (-wall.Z > physicAttributes->ground->normal.Z)
@@ -282,15 +290,15 @@ void Airplane::UpdatePhysic(float elapsed)
                 const vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                 wall.Z = 0.0f;
                 wall.normalize();
-                if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
-                    body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
-                } else {
+                if (force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f) {
                     body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
                     body->SetAngularVelocity(0.0f);
                     for (int i = 0; i < wheelCount; ++i)
                         wheels[i].speed = 0.0f;
                     linearVelocity = vector3df(0.0f, 0.0f, 0.0f);
                     previousVelocity = vector3df(0.0f, 0.0f, 0.0f);
+                } else {
+                    body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
                 }
                 physicAttributes->blocked = false;
             }
@@ -325,7 +333,7 @@ void Airplane::UpdatePhysic(float elapsed)
         if (slope < 0.766f && wheels[i - 1].onGround && !physicAttributes->ground[i].IsCurrentMaterialID(7)
             && !physicAttributes->ground[i].IsCurrentMaterialID(0)) {
             const vector3df &surface = physicAttributes->ground[i].normal;
-            push += (0.766f - slope) / 0.424f * b2Vec2(surface.X, surface.Y);
+            push += (0.766f - slope) / (0.766f - 0.342f) * b2Vec2(surface.X, surface.Y);
             ++steepWheels;
         }
     }
@@ -340,13 +348,13 @@ void Airplane::UpdatePhysic(float elapsed)
     if (overX > 0.0f && fabsf(GetPosition().X) - 98000.0 < 0.0) {
         vector3df inward = -GetPosition();
         inward.normalize();
-        body->SetLinearVelocity(b2Vec2(overX * inward.X / 1000.0f + body->GetLinearVelocity().x,
-                                       overX * inward.Y / 1000.0f + body->GetLinearVelocity().y));
+        const b2Vec2 push(overX * inward.X / 1000.0f, overX * inward.Y / 1000.0f);
+        body->SetLinearVelocity(push + body->GetLinearVelocity());
     } else if (overY > 0.0f && fabsf(GetPosition().Y) - 98000.0 < 0.0) {
         vector3df inward = -GetPosition();
         inward.normalize();
-        body->SetLinearVelocity(b2Vec2(overY * inward.X / 1000.0f + body->GetLinearVelocity().x,
-                                       overY * inward.Y / 1000.0f + body->GetLinearVelocity().y));
+        const b2Vec2 push(overY * inward.X / 1000.0f, overY * inward.Y / 1000.0f);
+        body->SetLinearVelocity(push + body->GetLinearVelocity());
     }
 
     if (!(unknown_0fc & 1)) {
@@ -393,10 +401,10 @@ void Airplane::UpdatePhysic(float elapsed)
     float fall = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         VehicleWheel &wheel = wheels[i];
-        wheel.unknown_24.X = wheel.onGround && physicAttributes->ground[i + 1].triangle != -1
+        wheel.unknown_24.X = wheel.onGround && getMaterial(physicAttributes, i + 1).triangle != -1
             ? physicAttributes->GetHeight(wheel.position, getBoundingBox().getExtent().Z, i + 1, 0.0f)
             : physicAttributes->GetHeightFrom(0, getBoundingBox().getExtent().Z, wheel.position, i + 1);
-        wheel.unknown_24.Y = (wheel.unknown_24.X - wheel.position.Z) * physicAttributes->ground[i + 1].normal.Z;
+        wheel.unknown_24.Y = (wheel.unknown_24.X - wheel.position.Z) * getMaterial(physicAttributes, i + 1).normal.Z;
         wheel.unknown_24.Y = glitch::core::clamp(wheel.unknown_24.Y, -suspensionDown, suspensionUp);
         const bool moving = wheel.position.Z < 20000.0f || wheel.speed < 0.0f;
         if (moving) {
@@ -437,8 +445,8 @@ void Airplane::UpdatePhysic(float elapsed)
                 }
             }
         } else {
-            if (wheel.position.Z + getBoundingBox().getExtent().Z > physicAttributes->ground[i + 1].ceiling) {
-                wheel.position.Z = physicAttributes->ground[i + 1].ceiling - getBoundingBox().getExtent().Z;
+            if (wheel.position.Z + getBoundingBox().getExtent().Z > getMaterial(physicAttributes, i + 1).ceiling) {
+                wheel.position.Z = getMaterial(physicAttributes, i + 1).ceiling - getBoundingBox().getExtent().Z;
                 const float safe = g_planeSafeGroundLanding * KMH * 100.0f;
                 const float fatal = g_planeFatalGroundLanding * KMH * 100.0f;
                 applyDamage(glitch::core::clamp(static_cast<int>((-fabs(wheel.speed) - safe) / (fatal - safe) * 100.0), 0, 100), 13, 0, -1);

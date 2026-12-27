@@ -190,6 +190,12 @@ one hint of any kind per function, with a comment that names it as one.
 Before creating a file under `src/game/`, check that the name is free. Never
 overwrite a file that holds matching functions; choose another name.
 
+GCC decides which calls it expands for a whole source file, so a function that
+expands other calls than retail may only miss its neighbours. Before fitting
+`--param` values, build it in a scratch file together with the matching functions
+of its class, in retail address order. Retail kept the functions of one source
+file next to each other, so nearby addresses show which functions belong to it.
+
 If inlining depends on another caller, the file may show the body of that caller
 as `extern inline __attribute__((gnu_inline, used))`, which emits no code. The
 caller must be a named retail function whose source already matches elsewhere,

@@ -4,7 +4,8 @@
 // because GCC places the blocks that free, throw and release in another order (first branch to one at +0x84).
 // The inlining limit only selects that the first two StringI constructors stay calls, as in retail.
 // Tried: forms of the promotion test and of the loop, explicit instances of the string helpers in 45 combinations,
-// growth limits from 10 to 130 with and without early inlining, and more callers of the constructor.
+// growth limits from 10 to 130 with and without early inlining, more callers of the constructor, named strings for the
+// times, and other forms of the null test in the string constructor.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 

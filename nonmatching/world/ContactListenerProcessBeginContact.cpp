@@ -4,6 +4,8 @@
 // opposite. Retail also lays the second setCollisionParams call, the rotor call and the cover test out of line.
 // Tried: joined and nested conditions for each section, both orders of the sensor sections, inline type tests, early
 // returns at the segment test, and a named flag for the contact information.
+// With -fno-early-inlining (3348 bytes) the calls of WakeUp and the suspended sound move out of line like in retail, so
+// retail's inline functions were too large for early inlining there.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 

@@ -1,10 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Functions of NPC that fade the materials of its model. The remaining differences are in the order of the blocks.
 // Update has 1312 of 1316 bytes: retail moves the lower bound of the clamp out of line and orders the cold blocks of
-// the cover test and of the end of the fade differently. setTransparent has the size of retail, but it swaps r4 and r5
-// (the index and the material) and places the technique change of the transparent loop before the material release.
+// the cover test and of the end of the fade differently. setTransparent has the size of retail and 87 of 418 words
+// differ: it swaps r4 and r5 (the index and the material) and places the technique change of the transparent loop
+// before the call of removeFromRootSceneNode() instead of after it.
 // Tried: ten forms of the clamp, with and without __builtin_expect, other forms of the loops and of the cover test,
-// the plain release of the material, explicit instantiation of the pointer operators, -fno-early-inlining.
+// the plain release of the material, explicit instantiation of the pointer operators, clamp(), early continue in every
+// combination of the conditions, wider technique and parameter types, -fno-early-inlining.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);
@@ -200,7 +202,7 @@ void NPC::setTransparent(bool transparent, float level)
         if (root) {
             for (int i = 0; i < root->getMaterialTotal(); ++i) {
                 glitch::video::MaterialPointer material = root->getMaterial(i);
-                if (material.get() && strcmp(material.get()->getName(), "shadow") != 0) {
+                if (material.get() && strcmp(material->getName(), "shadow") != 0) {
                     const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
                     if (alpha != 0xffff)
                         material->setParameter(alpha, 0, 1.0f);
@@ -220,15 +222,15 @@ void NPC::setTransparent(bool transparent, float level)
         glitch::collada::CRootSceneNode *root = static_cast<glitch::collada::CRootSceneNode *>(sceneNode.get());
         for (int i = 0; i < root->getMaterialTotal(); ++i) {
             glitch::video::MaterialPointer material = root->getMaterial(i);
-            if (material.get() && strcmp(material.get()->getName(), "shadow") != 0) {
-                const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
-                if (alpha != 0xffff)
-                    material->setParameter(alpha, 0, level);
-                if (!unknown_6e9) {
-                    const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
-                    if (technique != 0xff)
-                        material->technique = technique;
-                }
+            if (!material.get() || strcmp(material->getName(), "shadow") == 0)
+                continue;
+            const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
+            if (alpha != 0xffff)
+                material->setParameter(alpha, 0, level);
+            if (!unknown_6e9) {
+                const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
+                if (technique != 0xff)
+                    material->technique = technique;
             }
         }
         unknown_6e9 = true;

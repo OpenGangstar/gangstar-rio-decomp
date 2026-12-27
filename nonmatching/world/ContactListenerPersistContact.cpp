@@ -1,8 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PersistContact: 2016 of 2016 bytes, 52 instructions out of place. All calculations and calls agree. Retail
-// lays the test of the contact counter out of line behind the climbing code, GCC here puts it before the persistCollision
-// calls; the registers of the two objects and 8 bytes of stack follow from that.
-// Tried: the climbing code as an inline function, early returns, five forms of the counter test, and nested conditions.
+// NOT MATCHING PersistContact: 2016 of 2016 bytes, 347 of 504 words differ, first at +0xc. All calculations and calls agree.
+// Sections:
+//   rotor tests, checkForClimbingAndHurdle        exact, except for the frame size (332 bytes here, 340 in retail)
+//   choice of the character and the vehicle       different registers: retail keeps the first object and the character in one
+//   climbing onto the vehicle                     same shape; the stack slots move by 8 bytes
+//   counter of the player's contacts              different place: retail has it behind the climbing code
+//   persistCollision calls                        same shape
+// The place of the counter depends on the probability of its test of infoA. GCC expects a valid pointer (85%); retail has a
+// value below 68%, which moves the block. __builtin_expect(infoA != 0, 0) gives retail's block order and leaves 263 words, so
+// the real test must be written in another form. It is not used here because it does not give a match.
+// Tried: the climbing code as an inline function, early returns, 18 forms of the counter test, inline functions for it, with
+// and without -fno-early-inlining, 60 forms of the choice of the character and the vehicle, and nested conditions.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

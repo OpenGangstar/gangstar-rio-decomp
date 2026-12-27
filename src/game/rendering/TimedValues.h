@@ -372,10 +372,24 @@ template<class T> inline T *copy_backward(T *first, T *last, T *result)
 
 template<class T> inline void _Destroy(T *object) { object->~T(); }
 
-template<class Iterator, class Allocator> inline void _Destroy(Iterator first, Iterator last, Allocator &)
+// As in the library, a type without a destructor needs no loop.
+template<bool> struct _Destroy_aux {
+    template<class Iterator> static void __destroy(Iterator first, Iterator last)
+    {
+        for (; first != last; ++first)
+            std::_Destroy(&*first);
+    }
+};
+template<> struct _Destroy_aux<true> {
+    template<class Iterator> static void __destroy(Iterator, Iterator) {}
+};
+template<class Iterator> inline void _Destroy(Iterator first, Iterator last)
 {
-    for (; first != last; ++first)
-        std::_Destroy(&*first);
+    std::_Destroy_aux<__has_trivial_destructor(__typeof__(*first))>::__destroy(first, last);
+}
+template<class Iterator, class T> inline void _Destroy(Iterator first, Iterator last, allocator<T> &)
+{
+    std::_Destroy(first, last);
 }
 
 template<class Iterator> struct iterator_value;
@@ -601,6 +615,7 @@ namespace video {
 class SColor {
 public:
     SColor() {}
+    explicit SColor(unsigned int value) : color(value) {}
     void set(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
     {
         a = alpha;
@@ -689,6 +704,7 @@ public:
     TimedValues();
 #ifdef TIMED_VALUES_COPY
     TimedValues(const TimedValues &other);
+    TimedValues &operator=(const TimedValues &other);
 #endif
     void copyParams(TimedValues &other);
     void serialize(DataStream &stream, std::vector<GameString> names);

@@ -26,6 +26,9 @@
 //   VEHICLE_CALLS_ROTATION       vector3d<float>::rotateXYBy
 //   VEHICLE_INLINES_TEXTURE_COPY makes the copy constructor of intrusive_ptr<ITexture> inline
 //   VEHICLE_INLINES_MATERIAL_RELEASE makes ~intrusive_ptr<CMaterial> inline
+//   VEHICLE_EXPANDS_MATERIAL_RELEASE the same as an overload of intrusive_ptr_release, so that the file can
+//                                hold an explicit instance of the destructor
+//   VEHICLE_FORWARDS_TO_RENDERER CMaterial members that pass a name on to the renderer
 //   VEHICLE_INLINES_ANIMATOR_RELEASE keeps intrusive_ptr_release inline for animators
 
 // Vehicle.cpp defines this with __attribute__((used)) to emit the accessors.
@@ -380,6 +383,14 @@ public:
 
     const char *getName() const { return name ? name + 4 : 0; }
 
+#ifdef VEHICLE_FORWARDS_TO_RENDERER
+    unsigned char getTechniqueID(const char *technique) const { return renderer->getTechniqueID(technique); }
+    unsigned short getParameterID(const char *parameter, unsigned short unknown) const
+    {
+        return renderer->getParameterID(parameter, unknown);
+    }
+#endif
+
     boost::intrusive_ptr<CMaterialRenderer> renderer;
     unsigned char technique;
     unsigned char unknown_09[19];
@@ -643,6 +654,16 @@ template <> inline intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr()
             material->~CMaterial();
             operator delete(material);
         }
+    }
+}
+#elif defined(VEHICLE_EXPANDS_MATERIAL_RELEASE)
+__attribute__((always_inline)) inline void intrusive_ptr_release(const glitch::video::CMaterial *material)
+{
+    if (material->references == 2)
+        material->removeFromRootSceneNode();
+    if (material->release()) {
+        material->~CMaterial();
+        operator delete(const_cast<glitch::video::CMaterial *>(material));
     }
 }
 #else

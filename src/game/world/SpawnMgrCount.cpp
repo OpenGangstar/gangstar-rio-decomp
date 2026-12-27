@@ -1,12 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-//
-// 0x4be1ac: 1456 bytes, retail 1464. The calls and conditions equal retail. Retail moves the test for a
-// vehicle to the end of the function and tests the queue size with its operands exchanged.
+// -fno-early-inlining is a fitted flag: without it the function is larger than retail.
 //
 // SpawnMgr::Count, apart from SpawnMgr.cpp because it needs the queue of delayed spawns. The names
 // of the members are inferred.
 
-#include "../../src/game/world/SpawnMgr.h"
+#include "SpawnMgr.h"
 
 namespace std {
 
@@ -144,19 +142,29 @@ class Vehicle : public LevelObject {
 public:
     static const glf::Rtti sRtti;
 
-    LevelObject *getDriver() const { return reinterpret_cast<const VehicleSeats *>(this)->getDriver(); }
+    LevelObject *getDriver() const { return seatCount > 0 ? *seats : 0; }
+
+private:
+    // Partial layout. Names are inferred; the first seat is the driver's.
+    unsigned char unknown_members[2000 - sizeof(LevelObject)];
+    int seatCount;
+    unsigned char unknown_7d4[8];
+    LevelObject **seats;
 };
 
-template <class T> inline bool isKindOf(const LevelObject *object)
+// The object as a T, or null when its run-time type is not derived from T.
+template <class T> inline T *castTo(LevelObject *object)
 {
-    const glf::Rtti *type = object->GetRtti();
-    while (type && type != &T::sRtti)
-        type = type->parent;
-    return type != 0;
+    T *const result = static_cast<T *>(object);
+    bool isKind = false;
+    for (const glf::Rtti *type = object->GetRtti(); type; type = type->parent) {
+        if (type == &T::sRtti) {
+            isKind = true;
+            break;
+        }
+    }
+    return isKind ? result : 0;
 }
-
-
-template <class T> inline T *castTo(LevelObject *object) { T *result = static_cast<T *>(object); return isKindOf<T>(object) ? result : 0; }
 
 inline bool hasVariant(const MetatypeInfo &info)
 {
@@ -176,7 +184,7 @@ void SpawnMgr::Count(SpawnStats &stats)
             const bool isPreloaded = hasVariant(GameObjectManager::sGom.getMetatype(SpawnPoint::view(object)->metatype));
             Vector3 position = object->GetPosition();
             Vector3 playerPosition = Player::s_player->GetPosition();
-            if (isKindOf<Character>(object)) {
+            if (castTo<Character>(object)) {
                 Character *character = castTo<Character>(object);
                 const LevelObject *const vehicle = character->getVehicle();
                 if (!vehicle || (character->getPhysicFlags() & 0x18) != 0x18) {
@@ -186,7 +194,7 @@ void SpawnMgr::Count(SpawnStats &stats)
                 }
                 continue;
             }
-            if (isKindOf<Vehicle>(object)) {
+            if (castTo<Vehicle>(object)) {
                 Vehicle *vehicle = castTo<Vehicle>(object);
                 if (vehicle->getDriver()) {
                     ++stats.cars;

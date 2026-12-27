@@ -2,6 +2,7 @@
 // NOT MATCHING Script::update: 388 instead of 404 bytes. The instructions are the same, but retail places the first
 // nextCommand call before the rest of the loop and repeats the final end test three times. Tried: while and for loops, the
 // first call in a helper with or without the message, the state test in a helper, with and without -fno-tree-vrp.
+// Also tried: six forms of the entry of the loop (a flag, a goto, the message first), each with four sets of flags.
 // Adapted from gangstar-mv-decomp src/game/scripting/Script.cpp.
 
 extern "C" void *memset(void *destination, int value, unsigned int size);

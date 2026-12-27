@@ -2,6 +2,11 @@
 // NONMATCHING: dtor: 9 of 981 words. Retail and this build exchange two spill slots (sp+28 and
 // sp+32): the slot of the reported level gets the frequency 231 here and the address of s_player 239.
 // A higher predicted frequency of the loop or of the changed weapon would give the order of retail.
+// Every section is exact apart from those two slots. The slot of the level is shared with a temporary
+// of the log block in AddEvent, so its frequency is changed + 53 + 4 * log. Retail needs a log block
+// with 33 to 43 percent of the frequency of its predecessor; the switch in AddEvent gives 29, and
+// a signed comparison (const int level = logLevel; level > 0) gives 52, which orders these two slots
+// but moves the one at sp+16. Tried without effect: continue, while, do, a bool, bounds-checked getters.
 // GSWeaponShopMenu::dtor, apart from GSWeaponShopMenu.cpp because the event tracker needs the
 // strings of the standard library. The class views are partial.
 

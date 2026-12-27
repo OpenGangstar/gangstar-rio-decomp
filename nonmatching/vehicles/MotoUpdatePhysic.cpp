@@ -1,0 +1,532 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2210 --param inline-unit-growth=0
+#include "MotoUpdatePhysicState.h"
+
+class JumpParentMarker {
+public:
+    static bool s_isInSlowMotion;
+};
+
+class StringManager {
+public:
+    const char *getString(int id) const;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00000[97000];
+    StringManager *stringManager;
+};
+
+class InGameTextLayout {
+public:
+    void setReputationGainTextLong(const char *text);
+};
+
+class MenuMgr {
+public:
+    static MenuMgr *getInstance();
+
+    int unknown_00;
+    InGameTextLayout *textLayout;
+};
+
+class AchievementManager {
+public:
+    static AchievementManager *getInstance()
+    {
+        static AchievementManager s_achievementManager;
+        return &s_achievementManager;
+    }
+    void recordWheelie(int distance);
+    void recordStoppie(int distance);
+
+private:
+    unsigned char unknown_00[64];
+};
+
+// The original file calls this operator elsewhere. The instance puts its assertion out of line, as in retail.
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
+
+static float s_frontRearRatioTimer;
+static float s_driftFinishedTimer;
+
+template<class T> static inline T max_(const T &a, const T &b) { return a < b ? b : a; }
+
+static inline float degToRad(float degrees) { return degrees * glitch::core::DEGTORAD; }
+
+static inline float interpolate(float from, float to, float ratio) // the name is inferred
+{
+    return from * (1.0f - ratio) + to * ratio;
+}
+
+// Clamps to the range of the springs. The name is inferred.
+static inline float clampSpring(float value, float low, float high)
+{
+    return glitch::core::clamp(value, low, high);
+}
+
+// Response curve of the player's steering input.
+static inline float steeringCurve(float amount)
+{
+    if (amount == 0.0f)
+        return 0.0f;
+    if (amount == 1.0f)
+        return 1.0f;
+    return pow(amount, 1.618034f);
+}
+
+
+// Moves the bike for one physics step, as Car::UpdatePhysic does for four wheels.
+void Moto::UpdatePhysic(float dt)
+{
+    timeStep = dt;
+    if (getDriver() && getDriver()->isCurrentPlayer()) {
+        if ((flags & 2) && turnIntensity > 0.25f) {
+            brakingTime = 0.5f;
+        } else {
+            brakingTime -= dt;
+            if (brakingTime < 0.0f)
+                brakingTime = 0.0f;
+        }
+    }
+    const unsigned int ownMass = this->mass;
+    float turning = this->turning;
+    float mass;
+    if (!UseTweakerOverrides()) {
+        mass = ownMass;
+    } else {
+        mass = g_massMoto;
+        turning = g_turningMoto;
+    }
+    resetDistance += dt * -1000.0f;
+    if (resetDistance < 0.0f)
+        resetDistance = 0.0f;
+    for (int i = 0; i < wheelCount; ++i)
+        sceneNode->getRelativeTransformation().transformVect(wheels[i].wheelPosition, wheels[i].position);
+    if (!getDriver()) {
+        accelerationAmount = 0.0f;
+        turnIntensity = 0.0f;
+        brakeScale = 0.0f;
+        unknown_514 = 0.0f;
+    } else {
+        _handleDriverLean();
+    }
+    _handleBurnoutTrigger(wheels[1].skidding,
+        b2Vec2(wheels[0].node->getAbsolutePosition().X / 100.0f, wheels[0].node->getAbsolutePosition().Y / 100.0f));
+
+    b2Vec2 drag;
+    const b2Vec2 heading(cosf(steeringAngle), sinf(steeringAngle));
+    b2Vec2 frontImpulse = b2Mul(body->R, heading);
+    b2Vec2 rearImpulse = body->R.col1;
+    const b2Vec2 frontVelocity = body->GetLinearVelocityFromWorldPoint(
+        b2Vec2(wheels[0].wheelPosition.X / 100.0f, wheels[0].wheelPosition.Y / 100.0f));
+    const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
+        b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+    if (getDriver() && !getDriver()->isCurrentPlayer()) {
+        frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 0.1f * this->mass;
+        rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 0.15f * this->mass;
+    } else {
+        frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 0.1f * mass;
+        rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 0.1f * mass * 7.0f;
+    }
+
+    if (getDriver()) if (getDriver()->isCurrentPlayer()) {
+        // The rear wheel loses grip while the player brakes and gets it back over the return time.
+        const float returnTime = frontRearRatioReturnTime;
+        if ((flags & 2) && getVelDirec() != 3)
+            s_frontRearRatioTimer = returnTime;
+        float breaking = 0.0f;
+        if (s_frontRearRatioTimer > 0.0f) {
+            breaking = s_frontRearRatioTimer / returnTime;
+            s_frontRearRatioTimer -= dt;
+            if (s_frontRearRatioTimer < 0.0f)
+                s_frontRearRatioTimer = 0.0f;
+        }
+        const float ratio = frontRearRatio;
+        const float ratioBreaking = frontRearRatioBreaking;
+        const float grip = 1.0f - breaking;
+        const float rearGrip = g_overrideMotoSpecs
+            ? breaking * g_frontRearRatioBreakingMoto + grip * g_frontRearRatioMoto
+            : ratioBreaking * breaking + ratio * grip;
+
+        // The bike drifts when the side force of the rear wheel exceeds the threshold.
+        const float skidLimit = GetTireGrip() * 20000.0f;
+        const float slideLimit = GetTireGrip() * 5000.0f;
+        const float stopLimit = GetTireGrip() * 20000.0f;
+        const float inverse = 250.0f / mass;
+        const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+        const float measure = inverse * energy;
+        const float previousDrift = driftAmount;
+        if (driftAmount > 0.0f) {
+            driftAmount += dt * 0.5f;
+            if (driftAmount > 1.0f)
+                driftAmount = 1.0f;
+            const float friction = mass * 0.24 / 250.0;
+            frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+            rearImpulse *= rearGrip * friction * driftAmount + (1.0f - driftAmount);
+            if (measure < stopLimit)
+                driftAmount = 0.0f;
+        } else if (measure > skidLimit || (measure > slideLimit && (flags & 2))) {
+            driftAmount = flags & 2 ? 1.0f : 0.5f;
+        }
+        if (speed < minDriftSpeed)
+            driftAmount = 0.0f;
+        if (isAirborne())
+            driftAmount = 0.0f;
+        if (driftAmount <= 0.6f) {
+            if (previousDrift > 0.6f) {
+                s_driftFinishedTimer = 0.5f;
+            } else if (s_driftFinishedTimer > 0.0f) {
+                s_driftFinishedTimer -= dt;
+                if (s_driftFinishedTimer < 0.0f)
+                    Player::s_player->driftFinished();
+            }
+        }
+        // Each smoke node plays its animation while its wheel skids on the ground.
+        glitch::scene::ITimelineController *front = wheels[0].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
+        if (front && !burningOut) {
+            if (!wheels[0].touching && wheels[0].skidding && speed >= skidSpeed
+                && ((driftAmount != 0.0f && previousDrift == 0.0f) || ((flags & 2) && controlMode == 1))) {
+                wheels[0].smokeNode->setVisible(true);
+                front->setCurrentTime((front->startTime + front->endTime) * 0.5f);
+                front->setSpeed(1.0f);
+                wheels[0].touching = true;
+            } else if ((driftAmount == 0.0f && !((flags & 2) && controlMode == 1)) || speed < skidSpeed) {
+                front->setCurrentTime(front->startTime);
+                front->setSpeed(0.0f);
+                wheels[0].touching = false;
+            }
+        }
+        glitch::scene::ITimelineController *rear = wheels[1].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
+        if (rear) {
+            if (!wheels[1].touching && wheels[1].skidding
+                && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || ((flags & 2) && controlMode == 1)
+                    || speed >= skidSpeed)) {
+                wheels[1].smokeNode->setVisible(true);
+                rear->setCurrentTime((rear->startTime + rear->endTime) * 0.5f);
+                rear->setSpeed(1.0f);
+                wheels[1].touching = true;
+            } else if ((driftAmount == 0.0f && !burningOut && !((flags & 2) && controlMode == 1))
+                || (speed < skidSpeed && !burningOut)) {
+                rear->setCurrentTime(rear->startTime);
+                rear->setSpeed(0.0f);
+                wheels[1].touching = false;
+            }
+        }
+    }
+
+    if (engineOn && speed > 0.5f) {
+        drag = body->GetLinearVelocityFromWorldPoint(
+            b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+        const float length = drag.Length();
+        if (length != 0.0f)
+            drag *= dragFactor / length;
+    } else {
+        drag = b2Vec2(0.0f, 0.0f);
+    }
+    b2Vec2 driveForce = -body->R.col2;
+    driveForce *= 2.0f * brakeForce;
+
+    glitch::core::vector3df normal = (physics->getMaterial(1).normal + physics->getMaterial(2).normal) / 2.0f;
+    normal.normalize();
+    normal *= normal.dotProduct(glitch::core::vector3df(0.0f, 0.0f, mass * 9.8f));
+
+    if (!isEngineKept()) {
+        if (!(flags & 0x20)) {
+            if (hasAWheelDown()) {
+                const float healthRatio = (float)health / (float)maximumHealth;
+                float maximum;
+                if (velocity.dotProduct(GetFront()) < 0.0f && !riderAccelerating) {
+                    maximum = reverseSpeed;
+                } else {
+                    if (healthRatio > 0.3f)
+                        maximum = maxSpeed;
+                    else if (healthRatio < 0.15f)
+                        maximum = maxSpeed * 0.15f * 2.0f;
+                    else
+                        maximum = healthRatio * maxSpeed * 2.0f;
+                    if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
+                        maximum = (float)((double)maximum * ((double)turnIntensity * -0.7 + 1.0));
+                        const glitch::core::vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                        maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 4500.0f, -1.0f, 1.0f) * 0.67f;
+                    }
+                }
+                b2Vec2 slowing;
+                const b2Vec2 rearPoint(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
+                const b2Vec2 frontPoint(wheels[0].wheelPosition.X / 100.0f, wheels[0].wheelPosition.Y / 100.0f);
+                floating = false;
+                if (physics->ground->IsCurrentMaterialID(6)) {
+                    const float depth = GetPosition().Z;
+                    if (depth < 0.0f) {
+                        // The deeper the bike sinks, the stronger the drag and the weaker the engine.
+                        float ratio;
+                        if (depth < -150.0f) {
+                            floating = true;
+                            ratio = 1.0f;
+                        } else {
+                            ratio = depth / -150.0f;
+                        }
+                        slowing = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                        const float length = slowing.Length();
+                        if (length > 0.0f)
+                            slowing *= ratio * dragFactor * 5.0f / length;
+                        drag = slowing;
+                        maximum *= 1.0f - ratio;
+                    }
+                }
+                if (burningOut) {
+                    // The burnout pushes the rear wheel sideways around the pinned front wheel.
+                    glitch::core::vector2df direction(body->R.col2.x, body->R.col2.y);
+                    direction.rotateBy((turnRight ? -90.0f : 90.0f) * turnIntensity, glitch::core::vector2df(0.0f, 0.0f));
+                    const b2Vec2 side(direction.X, direction.Y);
+                    if (engineOn && speed > 0.5f) {
+                        slowing = body->GetLinearVelocityFromWorldPoint(
+                            b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+                        const float length = slowing.Length();
+                        if (length != 0.0f)
+                            slowing *= 1000.0f / length;
+                    } else {
+                        slowing = b2Vec2(0.0f, 0.0f);
+                    }
+                    body->ApplyForce(dt * 5000.0f * side - slowing, rearPoint);
+                    driftAmount = 1.0f;
+                } else if (physics && !physics->isBlocked()) {
+                    if (getDriver() && getDriver()->catchUpTarget) {
+                        const float target = getDriver()->updateCatchUp(catchUpSpeed);
+                        if (target >= 0.0f)
+                            setTargetSpeed(target, true);
+                    }
+                    const float speedSQ = b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity());
+                    const float limitSQ = getTargetSpeed() * getTargetSpeed();
+                    if (speedSQ > limitSQ)
+                        body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
+                    else if (speedSQ != limitSQ) {
+                        b2Vec2 force;
+                        if (speed < maximum)
+                            force = driveForce;
+                        else
+                            force = b2Vec2(0.0f, 0.0f);
+                        body->ApplyForce(force - drag, rearPoint);
+                    }
+                    body->ApplyLinearImpulse(rearImpulse, rearPoint);
+                    body->ApplyLinearImpulse(frontImpulse, frontPoint);
+                } else {
+                    // Against a wall: only a force that leads away from it is applied.
+                    glitch::core::vector3df wall = physics->ground->wallNormal;
+                    if (-wall.Z > physics->ground->normal.Z)
+                        wall = physics->ground->normal;
+                    const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
+                    const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                    wall.Z = 0.0f;
+                    wall.normalize();
+                    if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
+                        body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
+                    } else {
+                        body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
+                        body->SetAngularVelocity(0.0f);
+                        for (int i = 0; i < wheelCount; ++i)
+                            wheels[i].spin = 0.0f;
+                        velocity.set(0.0f, 0.0f, 0.0f);
+                        previousVelocity.set(0.0f, 0.0f, 0.0f);
+                    }
+                    physics->blocked = false;
+                }
+            }
+        }
+    }
+
+    if (isEngineKept()) {
+        int contacts = 0;
+        for (int i = 0; i < wheelCount; ++i) {
+            if (wheels[i].skidding || wheels[i].groundHeight < 0.0f)
+                ++contacts;
+        }
+        const float grip = contacts * 0.25f;
+        const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
+        const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
+        const b2Vec2 current = body->GetLinearVelocity();
+        body->SetLinearVelocity(linearFactor * current);
+        body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
+        if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
+            Stop();
+            unknown_fc = 0;
+        }
+    }
+
+    // A steep slope pushes the bike away.
+    b2Vec2 push(0.0f, 0.0f);
+    int steepWheels = 0;
+    for (int i = 0; i < wheelCount; ++i) {
+        const float slope = physics->getMaterial(i + 1).normal.Z;
+        if (slope < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
+            && !physics->getMaterial(i + 1).IsCurrentMaterialID(0)) {
+            const float amount = (0.766f - slope) / 0.424f;
+            push.x += amount * physics->getMaterial(i + 1).normal.X;
+            push.y += amount * physics->getMaterial(i + 1).normal.Y;
+            ++steepWheels;
+        }
+    }
+    switch (steepWheels) {
+    case 0:
+        break;
+    default:
+        body->SetLinearVelocity(body->GetLinearVelocity() + 1.0f / steepWheels * push);
+    }
+
+    // The border of the world pushes the bike back.
+    const float overX = fabsf(GetPosition().X) - 94000.0f;
+    const float y = GetPosition().Y;
+    if (overX > 0.0f && fabsf(GetPosition().X) - 98000.0 < 0.0) {
+        glitch::core::vector3df direction = -GetPosition();
+        direction.normalize();
+        body->SetLinearVelocity(b2Vec2(overX * direction.X / 1000.0f, overX * direction.Y / 1000.0f) + body->GetLinearVelocity());
+    } else {
+        const float overY = fabsf(y) - 94000.0f;
+        if (overY > 0.0f && fabsf(GetPosition().Y) - 98000.0 < 0.0) {
+            glitch::core::vector3df direction = -GetPosition();
+            direction.normalize();
+            body->SetLinearVelocity(b2Vec2(overY * direction.X / 1000.0f, overY * direction.Y / 1000.0f) + body->GetLinearVelocity());
+        }
+    }
+
+    if (!isEngineKept()) {
+        // A wheelie weakens the steering.
+        if (getDriver() && wheelieAmount > 0.0f)
+            turnIntensity *= glitch::core::clamp(wheelieSteering + 1.0f - wheelieAmount, 0.0f, 1.0f);
+        turnAmount = turnIntensity;
+        float angle = degToRad(turning) * turnAmount * (turnRight ? 1.0f : -1.0f);
+        if (getDriver()) {
+            if (getDriver()->isCurrentPlayer() || getDriver()->driveMode != 2) {
+                turnAmount = steeringCurve(turnIntensity);
+                angle *= (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
+            } else {
+                // The driver steers towards the destination.
+                    angle = 0.0f;
+                    Character *driver = getDriver();
+                    if (driver) {
+                        glitch::core::vector3df target = driver->destination - GetPosition();
+                        target.Z = 0.0f;
+                        target.normalize();
+                        glitch::core::vector3df heading = GetFront();
+                        heading.Z = 0.0f;
+                        heading.normalize();
+                        const float turn = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
+                        angle = glitch::core::clamp(turn, -(turning * glitch::core::DEGTORAD), turning * glitch::core::DEGTORAD);
+                        angle = (turnRight ? 1.0f : -1.0f) * angle;
+                    }
+            }
+        } else {
+            angle = 0.0f;
+        }
+        steeringAngle = -angle;
+    }
+
+    groundHeight = physics->GetHeight(GetPosition(), getBoundingBox().getExtent().Z, 0, 0.0f);
+    _handleWheelie(glitch::core::vector2df(wheels[0].wheelPosition.X - wheels[1].wheelPosition.X,
+                       wheels[0].wheelPosition.Y - wheels[1].wheelPosition.Y),
+        wheels[0].wheelPosition - wheels[1].wheelPosition);
+    for (int i = 0; i < wheelCount; ++i) {
+        WheelInfo &wheel = wheels[i];
+        wheel.spin += dt * -1961.33f + 0.0f;
+        if (i == 1)
+            wheel.spin -= dt * wheelieForce * wheelieRearRatio;
+        else
+            wheel.spin += dt * wheelieForce;
+        wheel.groundHeight = physics->GetHeight(wheel.wheelPosition, getBoundingBox().getExtent().Z, i + 1, 0.0f);
+        wheel.height = (wheel.groundHeight - wheel.wheelPosition.Z) * physics->getMaterial(i + 1).normal.Z;
+        wheel.height = clampSpring(wheel.height, -GetSpringLengthUnderWheel(), GetSpringLengthOverWheel());
+        wheel.wheelPosition.Z += dt * wheel.spin;
+        if (wheel.skidding && wheel.spin < 0.0f)
+            wheel.spin = (-physics->getMaterial(i + 1).normal).dotProduct(velocity) * 100.0f;
+        float offset = 0.0f;
+        if (unknown_368 && wheel.unknown_48)
+            offset = wheel.unknown_4c;
+        if (wheel.wheelPosition.Z <= wheel.groundHeight + 1.0f + offset) {
+            wheel.wheelPosition.Z = wheel.groundHeight + offset;
+            wheel.skidding = true;
+        } else {
+            const float top = wheel.wheelPosition.Z + getBoundingBox().getExtent().Z;
+            const float ceiling = physics->getMaterial(i + 1).ceiling;
+            if (top > ceiling) {
+                wheel.wheelPosition.Z = ceiling - getBoundingBox().getExtent().Z;
+                wheel.spin = 0.0f;
+                wheel.skidding = false;
+            } else {
+                wheel.skidding = false;
+            }
+        }
+        float stiffness;
+        float damping;
+        if (g_overrideMotoSpecs) {
+            stiffness = g_springStiffness * 1000.0f;
+            damping = g_springDamping;
+        } else {
+            stiffness = springStiffness * 1000.0f;
+            damping = springDamping;
+        }
+        const float acceleration = -stiffness * wheel.suspension / wheel.load - wheel.springVelocity * damping - 9.8f;
+        wheel.springVelocity += dt * acceleration;
+        wheel.suspension += dt * wheel.springVelocity;
+        wheel.suspension -= wheel.height - wheel.previousHeight;
+        wheel.suspension = clampSpring(wheel.suspension, -GetSpringLengthUnderWheel(), GetSpringLengthOverWheel());
+        wheel.previousHeight = wheel.height;
+    }
+
+    if (isAirborne()) {
+        jumping = true;
+    } else if (jumping) {
+        jumping = false;
+        if (hasDriver() && passengers[0] == Player::s_player && !JumpParentMarker::s_isInSlowMotion)
+            Player::s_player->jumpFinished();
+    }
+    HandleLights(dt);
+    if (!shouldLeaveWheelTrail()) {
+        for (int i = 0; i < wheelCount; ++i) {
+            if (wheels[i].trail)
+                wheels[i].trail->restart = true;
+        }
+    }
+
+    // Wheelies and stoppies of the player give reputation.
+    if (hasDriver() && passengers[0] == Player::s_player) {
+        if (wheels[1].skidding && !wheels[0].skidding) {
+            wheelieDistance += getVelocity().getLength() * dt;
+        } else if (wheels[0].skidding) {
+            if (wheelieDistance > 10.0f) {
+                const int distance = static_cast<int>(wheelieDistance);
+                const int gain = static_cast<int>(distance * 3 / 10.0f);
+                Player *player = Player::s_player;
+                player->setReputation(player->getReputation() + gain);
+                char text[256];
+                sprintf(text, Application::s_application->stringManager->getString(12825), distance, gain);
+                if (MenuMgr::getInstance()->textLayout)
+                    MenuMgr::getInstance()->textLayout->setReputationGainTextLong(text);
+                AchievementManager::getInstance()->recordWheelie(static_cast<int>(wheelieDistance));
+            }
+            wheelieDistance = 0.0f;
+        }
+        if (!wheels[1].skidding && wheels[0].skidding) {
+            stoppieDistance += getVelocity().getLength() * dt;
+        } else if (wheels[1].skidding) {
+            if (stoppieDistance > 10.0f) {
+                const int distance = static_cast<int>(stoppieDistance);
+                const int gain = static_cast<int>(distance * 6 / 10.0f);
+                Player *player = Player::s_player;
+                player->setReputation(player->getReputation() + gain);
+                char text[256];
+                sprintf(text, Application::s_application->stringManager->getString(12826), distance, gain);
+                if (MenuMgr::getInstance()->textLayout)
+                    MenuMgr::getInstance()->textLayout->setReputationGainTextLong(text);
+                AchievementManager::getInstance()->recordStoppie(static_cast<int>(stoppieDistance));
+            }
+            stoppieDistance = 0.0f;
+        }
+    }
+    if (accelerationAmount == 0.0f && brakeScale == 0.0f && turnIntensity == 0.0f)
+        body->SetAngularVelocity(_accelerateVelocity(body->GetAngularVelocity(), 0.0f, 0.2f, dt));
+    noLandingSound = false;
+}

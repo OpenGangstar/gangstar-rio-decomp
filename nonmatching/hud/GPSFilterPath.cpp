@@ -1,17 +1,27 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=970
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1140
 // The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set. With the
-// plain flags GCC inlines every call and the function has 4,136 bytes.
+// plain flags GCC inlines every call and the function is about 500 bytes too long.
 //
-// GPS::_filterPath does not match yet: 3,520 bytes, retail 3,604. 555 of the 901 instructions agree when registers are
-// ignored, and the code is exact only up to 0x8. Known differences:
-// - retail divides the byte size of the path by 12 and compares the count with 1, GCC folds this to a comparison of the
-//   byte size with 23 here. Taking the count from the path for the copy too (no second size()) removes the fold, but
-//   then GCC keeps the test for an empty allocation that retail does not have
-// - retail calls erase() in the loop that merges points and inlines it in the two tests before the loop, ours does the
-//   opposite
-// Tried: explicit instances of size(), erase(), the copy constructor and getDistanceFromSQ() (only the last one helps),
-// limits from 850 to 1,100, and loops with and without the final "continue", which moves the loop bodies out of line
-// as in retail.
+// GPS::_filterPath does not match yet: 3,640 bytes, retail 3,604. 797 of the 901 instructions agree when registers are
+// ignored, 616 are exact. Sections by retail offset:
+//   0x000-0x114 copy of the path                        exact
+//   0x114-0x2d4 merge points, both ends                 exact except the order of two blocks at 0x118 and 0x14c
+//   0x2d4-0x36c release of the copy, merge loop         same code, retail has the release first
+//   0x36c-0x5cc sharp turns, detour at the start        exact except registers r7-r10 and s19 at the top
+//   0x5cc-0x7b8 detour at the end                       exact except branch targets
+//   0x7b8-0x84c end of the detour                       different: getDistanceFromSQ() is a call in retail
+//   0x84c-0x988 equal neighbours, closest point         exact
+//   0x988-0xb3c loops (cuts)                            same shape, other registers
+//   0xb3c-0xc7c sharp turn, body                        same shape, other registers
+//   0xc7c-0xd24 crossing test                           same shape, 0xf0 bytes later
+//   0xd24-0xe14 cold parts                              same shape, other registers
+//
+// The block order in the first loop depends on branch probabilities. GCC rotates the outer loop as in retail only if
+// "count > 2" is more frequent than the body of the merge loop. Here the probabilities are 29% for both; retail needs
+// about 34-47% for "count > 2", or less than 22% for the body. With points.front() in the first test it is 50%, and
+// GCC does not rotate. The erase() priorities point the same way.
+// Tried for this: while and do-while loops, "continue" at the end, a second condition in the merge loop, inverted
+// tests and jumps over the first block.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 
@@ -20,8 +30,20 @@ void CustomFree(void *pointer, int hint);
 
 inline void *operator new(__SIZE_TYPE__, void *place) throw() { return place; }
 
-template <typename T>
+typedef __SIZE_TYPE__ size_t;
+
+template <class T>
 class GameAllocator {
+public:
+    GameAllocator() throw() {}
+    GameAllocator(const GameAllocator &) throw() {}
+    ~GameAllocator() throw() {}
+
+    size_t max_size() const throw() { return size_t(-1) / sizeof(T); }
+    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+    void construct(T *place, const T &value) { ::new (place) T(value); }
+    void destroy(T *object) { object->~T(); }
 };
 
 // The parts of the libstdc++ vector that this file uses.
@@ -88,49 +110,87 @@ inline __gnu_cxx::__normal_iterator<Pointer, Container> copy(__gnu_cxx::__normal
     return __gnu_cxx::__normal_iterator<Pointer, Container>(std::__copy_m(first.base(), last.base(), result.base()));
 }
 
-template <typename InputIterator, typename T>
-inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result)
+template <class InputIterator, class T, class Alloc>
+inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
 {
     T *current = result;
     for (; first != last; ++first, ++current)
-        ::new (static_cast<void *>(&*current)) T(*first);
+        allocator.construct(&*current, *first);
     return current;
 }
 
-template <typename T, typename Alloc>
-class vector {
+template <class Iterator, class Alloc>
+inline void _Destroy(Iterator first, Iterator last, Alloc &allocator)
+{
+    for (; first != last; ++first)
+        allocator.destroy(&*first);
+}
+
+template <class T, class Alloc>
+struct _Vector_base {
+    struct _Vector_impl : Alloc {
+        T *_M_start;
+        T *_M_finish;
+        T *_M_end_of_storage;
+
+        _Vector_impl(const Alloc &allocator) : Alloc(allocator), _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    };
+
+    Alloc &_M_get_Tp_allocator() { return *static_cast<Alloc *>(&this->_M_impl); }
+    const Alloc &_M_get_Tp_allocator() const { return *static_cast<const Alloc *>(&this->_M_impl); }
+
+    _Vector_base(size_t count, const Alloc &allocator) : _M_impl(allocator)
+    {
+        this->_M_impl._M_start = this->_M_allocate(count);
+        this->_M_impl._M_finish = this->_M_impl._M_start;
+        this->_M_impl._M_end_of_storage = this->_M_impl._M_start + count;
+    }
+    ~_Vector_base()
+    {
+        _M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+    }
+
+    T *_M_allocate(size_t count) { return count != 0 ? _M_impl.allocate(count) : 0; }
+    void _M_deallocate(T *memory, size_t count)
+    {
+        if (memory)
+            _M_impl.deallocate(memory, count);
+    }
+
+    _Vector_impl _M_impl;
+};
+
+template <class T, class Alloc>
+class vector : protected _Vector_base<T, Alloc> {
+    typedef _Vector_base<T, Alloc> _Base;
+
 public:
     typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
     typedef __gnu_cxx::__normal_iterator<const T *, vector> const_iterator;
 
-    vector(const vector &other) : first(0), last(0), storage_end(0)
+    vector(const vector &other) : _Base(other.size(), other._M_get_Tp_allocator())
     {
-        const unsigned int count = other.size();
-        first = _M_allocate(count);
-        last = first;
-        storage_end = first + count;
-        last = std::__uninitialized_copy_a(other.begin(), other.end(), first);
+        this->_M_impl._M_finish = std::__uninitialized_copy_a(other.begin(), other.end(), this->_M_impl._M_start,
+                                                              this->_M_get_Tp_allocator());
     }
-    ~vector()
-    {
-        if (first != 0)
-            CustomFree(first, 0);
-    }
+    ~vector() { std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator()); }
 
-    iterator begin() { return iterator(first); }
-    iterator end() { return iterator(last); }
-    const_iterator begin() const { return const_iterator(first); }
-    const_iterator end() const { return const_iterator(last); }
-    unsigned int size() const { return last - first; }
-    bool empty() const { return first == last; }
-    T &operator[](unsigned int index) { return first[index]; }
-    const T &operator[](unsigned int index) const { return first[index]; }
+    iterator begin() { return iterator(this->_M_impl._M_start); }
+    iterator end() { return iterator(this->_M_impl._M_finish); }
+    const_iterator begin() const { return const_iterator(this->_M_impl._M_start); }
+    const_iterator end() const { return const_iterator(this->_M_impl._M_finish); }
+    size_t size() const { return size_t(this->_M_impl._M_finish - this->_M_impl._M_start); }
+    T &front() { return *begin(); }
+    T &back() { return *(end() - 1); }
+    T &operator[](size_t index) { return *(this->_M_impl._M_start + index); }
+    const T &operator[](size_t index) const { return *(this->_M_impl._M_start + index); }
     void push_back(const T &value);
     iterator erase(iterator position)
     {
         if (position + 1 != end())
             std::copy(position + 1, end(), position);
-        --last;
+        --this->_M_impl._M_finish;
+        this->_M_impl.destroy(this->_M_impl._M_finish);
         return position;
     }
     iterator erase(iterator from, iterator to)
@@ -140,20 +200,17 @@ public:
         _M_erase_at_end(from.base() + (end() - to));
         return from;
     }
+    void _M_erase_at_end(T *position)
+    {
+        std::_Destroy(position, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+        this->_M_impl._M_finish = position;
+    }
     void swap(vector &other)
     {
-        std::swap(first, other.first);
-        std::swap(last, other.last);
-        std::swap(storage_end, other.storage_end);
+        std::swap(this->_M_impl._M_start, other._M_impl._M_start);
+        std::swap(this->_M_impl._M_finish, other._M_impl._M_finish);
+        std::swap(this->_M_impl._M_end_of_storage, other._M_impl._M_end_of_storage);
     }
-
-private:
-    T *_M_allocate(unsigned int count) { return count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0; }
-    void _M_erase_at_end(T *position) { last = position; }
-
-    T *first;
-    T *last;
-    T *storage_end;
 };
 
 }
@@ -208,6 +265,14 @@ public:
         Z *= factor;
         return *this;
     }
+    vector3d &operator/=(T divisor)
+    {
+        const T factor = 1 / divisor;
+        X *= factor;
+        Y *= factor;
+        Z *= factor;
+        return *this;
+    }
     T dot(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getLength() const { return sqrtf(getLengthSQ()); }
@@ -234,16 +299,18 @@ public:
     T getLength() const { return start.getDistanceFrom(end); }
     vector3d<T> getClosestPoint(vector3d<T> point) const
     {
-        vector3d<T> direction = end - start;
+        const vector3d<T> offset = point - start;
+        vector3d<T> direction(end.X - start.X, end.Y - start.Y, end.Z - start.Z);
         const T length = direction.getLength();
-        if (length != 0) {
-            direction *= 1 / length;
-            const T distance = (point - start).dot(direction);
-            if (distance < 0)
-                return start;
-            if (distance <= length)
-                return start + direction * distance;
-        }
+        if (length == 0)
+            return end;
+        direction = direction * (1 / length);
+        const T distance = offset.dot(direction);
+        if (distance < 0)
+            return start;
+        if (!(distance > length))
+            return vector3d<T>(start.X + direction.X * distance, start.Y + direction.Y * distance,
+                               start.Z + direction.Z * distance);
         return end;
     }
 
@@ -437,21 +504,39 @@ private:
 };
 
 template float Vector3::getDistanceFromSQ(const Vector3 &) const;
+template float Vector3::getLength() const;
+template Vector3 Vector3::operator+(const Vector3 &) const;
+template Vector3 Vector3::operator-(const Vector3 &) const;
+template Vector3 Vector3::operator*(float) const;
 
-namespace {
+namespace lines {
 
-// The name is inferred. Parallel lines count as crossing.
-inline bool segmentsCross(const Vector3 &a, const Vector3 &b, const Vector3 &c, const Vector3 &d)
-{
-    const float denominator = (d.Y - c.Y) * (b.X - a.X) - (d.X - c.X) * (b.Y - a.Y);
-    if (denominator == 0)
+// The names are inferred. Parallel lines count as crossing. The explicit instance keeps GCC from inlining crosses()
+// before it predicts the branches: the call then makes the test in front of it unlikely to reach it, as in retail.
+template <typename T>
+struct Line2 {
+    Line2(const Vector3 &a, const Vector3 &b) : startX(a.X), startY(a.Y), endX(b.X), endY(b.Y) {}
+    bool crosses(const Line2 &o) const
+    {
+        const T denominator = (o.endY - o.startY) * (endX - startX) - (o.endX - o.startX) * (endY - startY);
+        if (denominator == 0)
+            return true;
+        const T a = ((o.endX - o.startX) * (startY - o.startY) - (o.endY - o.startY) * (startX - o.startX)) / denominator;
+        if (!(a <= 1) || a < 0)
+            return false;
+        const T b = ((endX - startX) * (startY - o.startY) - (endY - startY) * (startX - o.startX)) / denominator;
+        if (!(b <= 1) || b < 0)
+            return false;
         return true;
-    const float along_first = ((d.X - c.X) * (a.Y - c.Y) - (d.Y - c.Y) * (a.X - c.X)) / denominator;
-    const float along_second = ((b.X - a.X) * (a.Y - c.Y) - (b.Y - a.Y) * (a.X - c.X)) / denominator;
-    return along_first <= 1 && along_first >= 0 && along_second <= 1 && along_second >= 0;
-}
+    }
+
+    T startX, startY, endX, endY;
+};
+template bool Line2<float>::crosses(const Line2<float> &) const;
 
 }
+
+typedef lines::Line2<float> Line;
 
 // Simplifies a path: merges points that are close together, removes sharp turns, cuts the detours at both ends and
 // the loops, and starts the path at the point closest to the position.
@@ -471,19 +556,19 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                     changed = true;
                 }
                 if (points[count - 1].getDistanceFromSQ(points[count - 2]) < 300.0f * 300.0f) {
-                    points.erase(points.begin() + (count - 2));
+                    points.erase(points.begin() + count - 2);
                     --count;
                     changed = true;
                 }
             }
             for (int i = 0; i < count - 1; ++i) {
-                if (!(points[i].getDistanceFromSQ(points[i + 1]) < 300.0f * 300.0f))
-                    continue;
-                const Vector3 middle = (points[i] + points[i + 1]) * 0.5f;
-                points.erase(points.begin() + i);
-                points[i] = middle;
-                --count;
-                changed = true;
+                if (points[i].getDistanceFromSQ(points[i + 1]) < 300.0f * 300.0f) {
+                    const Vector3 middle = (points[i] + points[i + 1]) * 0.5f;
+                    points.erase(points.begin() + i);
+                    points[i] = middle;
+                    --count;
+                    changed = true;
+                }
                 continue;
             }
         } while (changed);
@@ -505,14 +590,15 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             }
         }
 
-        Vector3 closest;
         float best = points[0].getDistanceFromSQ(points[count - 1]);
+        Vector3 closest;
         if (count > 2) {
             int index = -1;
             bool passed = false;
             float previous = 0;
             for (int i = 0; i < count - 1; ++i) {
-                const Vector3 point = glitch::core::line3d<float>(points[i], points[i + 1]).getClosestPoint(points[0]);
+                const glitch::core::line3d<float> line(points[i], points[i + 1]);
+                const Vector3 point = line.getClosestPoint(points[0]);
                 const float distance = point.getDistanceFromSQ(points[0]);
                 if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
                     passed = true;
@@ -538,8 +624,8 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             bool passed = false;
             float previous = 0;
             for (int i = count - 2; i >= 0; --i) {
-                const Vector3 point
-                    = glitch::core::line3d<float>(points[i], points[i + 1]).getClosestPoint(points[count - 1]);
+                const glitch::core::line3d<float> line(points[i], points[i + 1]);
+                const Vector3 point = line.getClosestPoint(points[count - 1]);
                 const float distance = point.getDistanceFromSQ(points[count - 1]);
                 if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
                     passed = true;
@@ -571,17 +657,20 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
         _getClosestPointFrom(position, points, start, start_index);
         if (start_index != 0)
             points.erase(points.begin(), points.begin() + start_index - 1);
-        points[0] = start;
-
         count = points.size();
+        points[0] = start;
         bool cut = false;
         for (int i = 0; i < count - 1 && !cut; ++i) {
+            const Vector3 &p = points[i];
+            const Vector3 &q = points[i + 1];
             for (int j = count - 2; j > 0 && j > i + 1 && !cut; --j) {
-                if ((points[i].getDistanceFromSQ(points[j]) < 1500.0f * 1500.0f
-                     || segmentsCross(points[i], points[i + 1], points[j], points[j + 1]))
-                    && i < j) {
-                    points.erase(points.begin() + i + 1, points.begin() + j);
-                    cut = true;
+                const Line a(p, q);
+                const Line b(points[j], points[j + 1]);
+                if (p.getDistanceFromSQ(points[j]) < 1500.0f * 1500.0f || a.crosses(b)) {
+                    if (i < j) {
+                        points.erase(points.begin() + i + 1, points.begin() + j);
+                        cut = true;
+                    }
                 }
             }
         }
