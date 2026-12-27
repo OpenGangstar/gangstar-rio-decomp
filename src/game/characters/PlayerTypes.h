@@ -93,9 +93,116 @@ public:
 };
 }
 
-class b2CircleShape {
+struct b2Transform;
+struct b2RayCastInput;
+struct b2RayCastOutput;
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        userData = 0;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        angle = 0.0f;
+        linearVelocity.x = 0.0f;
+        linearVelocity.y = 0.0f;
+        angularVelocity = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        awake = true;
+        fixedRotation = false;
+        bullet = false;
+        type = 0;
+        active = true;
+        inertiaScale = 1.0f;
+        zMin = 0.0f;
+        zMax = 0.0f;
+    }
+
+    int type;
+    b2Vec2 position;
+    float angle;
+    b2Vec2 linearVelocity;
+    float angularVelocity;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool awake;
+    bool fixedRotation;
+    bool bullet;
+    bool active;
+    void *userData;
+    float inertiaScale;
+    float zMin; // Names inferred.
+    float zMax;
+};
+
+class b2Shape {
 public:
+    enum Type {
+        CIRCLE = 0,
+        POLYGON = 1
+    };
+
+    virtual ~b2Shape() {}
+    virtual void *Clone(void *allocator) const = 0;
+    virtual int GetType() const = 0; // Uncertain name.
+    virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const = 0;
+    virtual bool RayCast(b2RayCastOutput *output, const b2RayCastInput &input, const b2Transform &transform) const = 0;
+
+    int type;
+    float radius;
+};
+
+class b2CircleShape : public b2Shape {
+public:
+    b2CircleShape()
+    {
+        type = CIRCLE;
+        radius = 0.0f;
+        center.x = 0.0f;
+        center.y = 0.0f;
+    }
+    virtual void *Clone(void *allocator) const;
+    virtual int GetType() const; // Uncertain name.
+    virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const;
+    virtual bool RayCast(b2RayCastOutput *output, const b2RayCastInput &input, const b2Transform &transform) const;
     void SetZMax(float height);
+
+    b2Vec2 center;
+    float zMin; // Names inferred.
+    float zMax;
+};
+
+struct b2FixtureDef {
+    b2FixtureDef()
+    {
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 1;
+        filter.maskBits = 0xffff;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2FixtureDef() {}
+
+    const b2Shape *shape;
+    void *userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2Filter filter;
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
 };
 
 class FactionsManager {
@@ -233,6 +340,7 @@ public:
 class WeaponManager {
 public:
     static WeaponManager *getInstance();
+    WeaponInfos *grabWeaponInfos();
     void initCarryingList(WeaponInfos &infos);
     void unlimitedAmmo(WeaponInfos &infos, bool enabled);
     int nextWeaponIndex(Character &owner, WeaponInfos &infos, int direction, int from);

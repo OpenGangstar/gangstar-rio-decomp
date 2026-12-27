@@ -144,16 +144,41 @@ public:
         Z += other.Z;
         return *this;
     }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+#ifdef PHYSIC_VECTOR_OPERATORS_CALLED // Retail calls the shared copies in some functions.
+    vector3d operator+(const vector3d &other) const;
+    vector3d operator-(const vector3d &other) const;
+    vector3d operator*(T scale) const;
+#else
+    vector3d operator+(const vector3d &other) const 
+    {
+        vector3d result(*this);
+        result += other;
+        return result;
+    }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+#endif
+    vector3d operator/(T scale) const;
+#ifdef PHYSIC_CROSS_PRODUCT_CALLED
+    vector3d crossProduct(const vector3d &other) const;
+#else
     vector3d crossProduct(const vector3d &other) const
     {
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
     }
+#endif
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getDistanceFromSQ(const vector3d &other) const;
     vector3d &normalize();
-    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
 
     T X, Y, Z;
+};
+
+template <class T> class plane3d {
+public:
+    vector3d<T> Normal;
+    T D;
 };
 
 template <class T> class aabbox3d {
@@ -252,6 +277,7 @@ private:
 
 typedef glitch::core::vector3d<float> vector3df;
 typedef glitch::core::aabbox3d<float> aabbox3df;
+typedef glitch::core::plane3d<float> plane3df;
 
 struct HeightmapVertex {
     short x;
@@ -301,11 +327,14 @@ public:
 
     bool isIntersection() const;
     const WrongWay &getWrongWay() const;
+    vector3df getHeightmapPosition(int corner) const;
     void getHeightmapPositions(vector3df &a, vector3df &b, vector3df &c) const;
 
     int getValue() const { return m_value; }
     bool isValid() const { return m_value != -1; }
     int getLayerIndex() const { return m_layer; }
+    int getSegmentIndex() const { return m_segment; }
+    int getTriangleIndex() const { return m_triangle; }
     const HeightmapSegment &getSegment() const;
     const HeightmapLayer &getLayer() const;
     const HeightmapTriangle &getTriangle() const;
@@ -328,7 +357,8 @@ struct HeightmapTriangle {
     unsigned short vertices[3];
     WrongWay wrongWay;
     int neighborsFlag;
-    unsigned char unknown_18[8];
+    int firstCornerNeighbor; // names inferred: the triangles that share a corner with this one
+    unsigned short cornerNeighborCount;
 
     int getNeighborLayer(int index) const { return neighbors[index].getLayerIndex(); }
 };
@@ -349,7 +379,9 @@ struct HeightmapSegment {
 struct PhysicMgr {
     unsigned char unknown_00[12];
     std::vector<HeightmapSegment, GameAllocator<HeightmapSegment> > segments;
-    unsigned char unknown_18[20];
+    unsigned char unknown_18[8];
+    TriangleUID *cornerNeighbors; // 0x20
+    unsigned char unknown_24[8];
     NeighborsFlag *neighborsFlags;
 };
 
@@ -628,6 +660,9 @@ public:
 
     void Init(const vector3df &position, float height);
     float GetHeight(const vector3df &position, float height, int index, float margin);
+    float GetHeight(int index, const vector3df &position, bool crossing, bool exact);
+    float GetHeightForTriangleUID(int index, TriangleUID triangle, PhysicInfo *info, const vector3df &position,
+                                  bool crossing);
     float SetHeightAttributes(const vector3df &position, PhysicInfo &info, float height, int &material);
     float GetHeightFrom(int source, float height, const vector3df &position, int index);
     float GetWaterHeight(const vector3df &position);
@@ -637,6 +672,7 @@ public:
     AStarNode FindLowerCostNode(std::list<AStarNode, GameAllocator<AStarNode> > &nodes,
                                 std::_List_iterator<AStarNode> *lowest);
     float AStarHeuristic(vector3df from, vector3df to);
+    vector3df GetPathPos(int index, vector3df position, bool useLane);
     bool GetPathPosTriangle(int index, TriangleUID &triangle);
     bool UpdateCurrentLane();
     void Update(int elapsed, aabbox3df box);
@@ -661,6 +697,11 @@ public:
     bool TraverseKDTree(KDTreeNode *node, float from, float to);
     bool IntersectSegmentWithHeightMap(const vector3df &start, const vector3df &direction, vector3df *point,
                                        vector3df *normal, bool testHeightmap);
+    // The edge version returns 0 without a hit and 1 with one, and 2 when no triangle follows.
+    bool IntersectSegmentWithHeightMap(PhysicInfo &info, const plane3df &plane, const vector3df &start,
+                                       const vector3df &end, vector3df *point, vector3df *normal);
+    int IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,
+                                    const vector3df &start, const vector3df &end, vector3df *point, vector3df *normal);
     static void QueryAABBKdTree(KDTreeNode *node);
     static bool IntersectRayCapping(const vector3df &origin, const vector3df &direction, b2PolygonShape *shape,
                                     Box2DUserInfo *info, float *distance, vector3df *point, vector3df *normal);

@@ -2,10 +2,8 @@
 //
 // Vehicle functions that do not match yet; the matching ones are in src/game/vehicles.
 // Differences of this file (words that differ, or size and retail size in bytes):
-//   LightNodeInfo::Enable 1 word (stack slot of a temporary), _adjustTraction 3 (multiply operand order),
-//   isDoorClear 9, isSeatAccessible 21 (block order), playTurret 44, playSiren 61, setSpeed 70,
-//   grabDoor 180/184, getSeatedDummy 188/196, getProperty 424/440, crush 524/528, getCrushedDebrisNode 332/368,
-//   triggerHeavyHitParticles 340/244, clearWithNitro 360/284, onCameraEnter 596/440.
+//   LightNodeInfo::Enable 1 word (stack slot of a temporary), isDoorClear 9 (order of three subtractions),
+//   isSeatAccessible 21 (block order), setSpeed 70. The other open functions have files of their own.
 //
 // Vehicle, the shared base of cars, motorbikes, boats and helicopters.
 // Function bodies that also exist in Miami Vindication and West Coast Hustle
@@ -2105,106 +2103,6 @@ bool Vehicle::isDoorClear(int door, const Character *character, b2Fixture **fixt
     return hit ? clear : false;
 }
 
-void Vehicle::triggerHeavyHitParticles()
-{
-    if (heavyHitParticles.node)
-        return;
-    heavyHitParticles.grab(m_heavyHitParticlePoolId);
-    sceneNode->addChild(heavyHitParticles.node);
-    heavyHitParticles.node->setPosition(vector3df(0.0f, 0.0f, 0.0f));
-    heavyHitActive = true;
-    startParticlesFX(heavyHitParticles, false, false);
-}
-
-void Vehicle::crush(Vehicle *attacker)
-{
-    unknown_370 = 0;
-    unknown_374 = 2;
-    setLod(0);
-    crushedNode = getCrushedDebrisNode(true);
-    if (crushedNode) {
-        sceneNode->addChild(crushedNode);
-        crushedNode->setVisible(true);
-        crushedTimeline->setClip("crush");
-    }
-    const int previousHealth = health;
-    applyDamage(maxHealth, 9, attacker, -1);
-    if (attacker && health <= 0 && previousHealth > 0 && attacker->isPlayerDriving()) {
-        Player::s_player->onObjectKilled(this, 0);
-        if (attacker->metaType == 491 || attacker->metaType == 492)
-            AchievementManager::getInstance()->recordCrushedVehicle(*this);
-    }
-}
-
-ISceneNode *Vehicle::getCrushedDebrisNode(bool create)
-{
-    if (create && !crushedNode && unknown_369 && GameObjectManager::sGom.metaTypes[metaType].type == 4) {
-        crushedNode = SceneNodeManager::getInstance()->grab(gCrushedPoolId, 0, 0, 0, true);
-        if (crushedNode) {
-            sceneNode.get()->addChild(crushedNode);
-            crushedTimeline = crushedNode->getAnimators().front()->getTimelineController();
-            crushedTimeline->setLoop(false);
-        }
-    }
-    return crushedNode;
-}
-
-void Vehicle::onCameraEnter()
-{
-    if (!s_radioOn)
-        return;
-    if (vehicleFlags & 0x1000000) {
-        SoundManager::getInstance()->playRadio(radioStation);
-    } else {
-        SoundManager::getInstance()->playRadio(defaultRadioStation);
-        vehicleFlags |= 0x1000000;
-    }
-    CHudManager::getInstance().hide();
-    if (!ScriptManager::getInstance()->isInCinematic())
-        CHudManager::getInstance().show();
-}
-
-int Vehicle::getProperty(int property) const
-{
-    switch (property) {
-    case 5:
-        return attacked;
-    case 6:
-        return targetingCharacter != 0;
-    case 63:
-        return (vehicleFlags >> 27) & 1;
-    case 121:
-        return isDead();
-    case 162:
-        return hasDoors;
-    case 163:
-        return unknown_7d9;
-    case 165:
-        return getDriver() != 0;
-    case 166:
-        getSpeed();
-        return static_cast<int>(getSpeed());
-    case 167:
-        if (!fireNode)
-            return 0;
-        isDead();
-        if (!fireNode)
-            return 0;
-        return isDead();
-    case 168:
-        return 0;
-    case 169:
-        isOnWater();
-        return isOnWater();
-    case 170:
-        if (collisionFlags & 1)
-            getSpeed();
-        return !immobilized && (collisionFlags & 1) && getSpeed() > 0.0f;
-    default:
-        return LevelObject::getProperty(property);
-    }
-}
-
 bool Vehicle::isSeatAccessible(int seat) const
 {
     if (seat < 0 || seat >= seatCount)
@@ -2216,56 +2114,6 @@ bool Vehicle::isSeatAccessible(int seat) const
     Character *occupant = seats[seat].occupant;
     Character *doorOccupant = seats[doorSeat].occupant;
     return !occupant && !doorOccupant;
-}
-
-void Vehicle::_adjustTraction(b2Body *body, float amount)
-{
-    b2Vec2 velocity = body->GetLinearVelocity();
-    const b2Vec2 axis = body->axisX;
-    const float speed = velocity.x * axis.x + velocity.y * axis.y;
-    const b2Vec2 slide(amount * speed * axis.x, amount * speed * axis.y);
-    velocity.x -= slide.x;
-    velocity.y -= slide.y;
-    body->SetLinearVelocity(velocity);
-}
-
-ISceneNode *Vehicle::getSeatedDummy(int seat)
-{
-    int type = GameObjectManager::sGom.metaTypes[metaType].type;
-    if (type == 5 || metaType == 5 || type == 6)
-        return getDummyOfSeat(0);
-    switch (seat) {
-    case 0:
-        return getDummyOfSeat(0);
-    case 1:
-        return getDummyOfSeat(1);
-    case 2:
-        return getDummyOfSeat(2);
-    case 3:
-        return getDummyOfSeat(3);
-    default:
-        return 0;
-    }
-}
-
-void Vehicle::grabDoor(Character *character, int door)
-{
-    int chosen = door;
-    bool usable = chosen != -2 && isDoorUsable(character, chosen);
-    if (!usable) {
-        chosen = getNearestDoor(character);
-        usable = isDoorUsable(character, chosen);
-        for (int i = 0; !usable && i < getDoorCount(); ++i) {
-            if (i != chosen && isDoorUsable(character, i)) {
-                chosen = i;
-                usable = true;
-            }
-        }
-    }
-    if (usable) {
-        setDoorUser(character, chosen);
-        character->setAssignedVehicleDoor(chosen, 0);
-    }
 }
 
 void Vehicle::LightNodeInfo::Enable(bool enabled)
@@ -2295,34 +2143,6 @@ void Vehicle::LightNodeInfo::Enable(bool enabled)
                 secondDummy->addChild(secondNode);
             }
         }
-    }
-}
-
-void Vehicle::playSiren()
-{
-    const char *const sounds[4] = { "sfx_cop_siren_1", "sfx_cop_siren_2", "sfx_cop_siren_3", "sfx_cop_siren_4" };
-    const char *sound = sounds[lrand48() % 4];
-    sirenHandle = SoundManager::getInstance()->play(sound, GetPosition(), true, 1.0f, 1.0f);
-    sirenPlaying = true;
-}
-
-void Vehicle::playTurret()
-{
-    turretHandle = SoundManager::getInstance()->play("tank_turret_move", GetPosition(), true, 1.0f, 0.25f);
-}
-
-void Vehicle::clearWithNitro()
-{
-    if (usingNitro) {
-        accelerationForce /= 1.4f;
-        usingNitro = false;
-        stopNitroParticles();
-    }
-    if (nitroSoundPlaying) {
-        SoundManager *manager = SoundManager::getInstance();
-        manager->stop(nitroHandle, 0.0f);
-        nitroSoundPlaying = false;
-        manager->play("sfx_nitro_end", false, 1.0f, 0.0f);
     }
 }
 

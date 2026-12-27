@@ -1,8 +1,8 @@
-// FLAGS: -O2 -fstack-protector -fno-strict-aliasing -fsigned-char
+// FLAGS: -O2 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-ter -fno-tree-reassoc
 // Creation of a pedestrian of a random kind.
-// Not matching: 4 of 327 words. Retail loads the end of the metatypes before their start, at +0x74
-// and +0x228; this source loads the start first. -fno-tree-ter gives the retail order, but then swaps
-// the operands of the cmp at +0x288 and of the add at +0x458.
+// Not matching: 1 of 327 words. The cmp at +0x288, the end test of the shuffle loop, has its operands
+// swapped. Without the two -fno flags that cmp is right, but the start of the metatypes is loaded
+// before their end at +0x74 and +0x228 (4 words).
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH

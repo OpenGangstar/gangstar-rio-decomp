@@ -507,39 +507,9 @@ private:
     int encodedAmmunition[WeaponInfos::AMMO_COUNT];
 };
 
-// Differs from retail: the returned type shares one register with the carried type in retail; 368 of 380 bytes here.
-// Returns the weapon type that the player gets: a pair replaces its single weapon
-// once the shop offers it.
-int WeaponManager::unlockWeapon(int type, WeaponInfos &infos)
-{
-    int result;
-    Weapon *weapon = getWeaponInList(type, infos);
-    Weapon *carried = infos.carried[weapon->getWeaponClass()];
-    if (weapon->isDouble()) {
-        Weapon *single = getWeaponInList(weapon->doubleType, infos);
-        result = single->getWeaponType();
-        if (single->isLocked())
-            single->unlock();
-        if (!Application::s_application->shopItemManager->IsLockedByName(getStringIdFromMetatype(weapon->metatype), 0)) {
-            weapon->unlock();
-            return weapon->getWeaponType();
-        }
-    } else if (carried && (result = carried->getWeaponType()) == type && weapon->isDoubleBase()) {
-        ShopItemManager *shop = Application::s_application->shopItemManager;
-        weapon = getWeaponInList(weapon->getDouble(), infos);
-        if (!shop->IsLockedByName(getStringIdFromMetatype(weapon->metatype), 0)) {
-            weapon->unlock();
-            return weapon->getWeaponType();
-        }
-    } else {
-        if (weapon->isLocked())
-            weapon->unlock();
-        result = type;
-    }
-    return result;
-}
-
-// Differs from retail: block layout: retail keeps the usable-weapon exit inside the loop; 764 bytes against 756.
+// Differs from retail: 768 bytes against 756. Only the block that tests the weapon of the full list after the loop
+// is placed differently: retail has it at the end of the function. Tried: break, goto and a flag in the loop, both
+// orders of the final branches, and other forms of the first index.
 // Steps through the full list or the carried classes to the next usable weapon.
 // Returns its type, or -1. A negative start means the current weapon.
 int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int step, int start)
@@ -565,7 +535,6 @@ int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int
                 i = WeaponInfos::WEAPON_COUNT - 1;
             if (!getWeaponInList(i, infos)->isLocked() && isWeaponUsable(character, getWeaponInList(i, infos))) {
                 index = i;
-                break;
             }
         } else {
             if (i > WeaponInfos::CLASS_COUNT - 1)
@@ -577,9 +546,7 @@ int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int
                 if (isWeaponUsable(character, infos.carried[i])) {
                     infos.altVehicleWeapon = 0;
                     index = i;
-                    break;
-                }
-                if (infos.carried[i]->isDouble()) {
+                } else if (infos.carried[i]->isDouble()) {
                     int single = infos.carried[i]->doubleType;
                     if (isWeaponUsable(character, getWeaponInList(single, infos)))
                         infos.altVehicleWeapon = getWeaponInList(single, infos);

@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// SetInteraction has 780 bytes against 796: retail keeps copies of the storage pointers in r1 and of
-// the insert position in r7, this build loads or computes them again. First difference at +0x4c.
+// SetInteraction has 792 bytes against 796. The code agrees up to +0x20c, where retail keeps the insert
+// position for the second copy loop and this build computes it again from the end of the first loop.
+// addListener had the same difference and matches with -fno-tree-copy-prop, but that flag changes the
+// first loop here. -fno-tree-vrp gives the retail size with 7 different words.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH
@@ -19,8 +21,9 @@ void vector<Interaction>::resize(size_t count, Interaction value);
 void GameObjectManager::SetInteraction(LevelObject *object, int a, int b, int c, int d, float value)
 {
     for (int i = 0; i < interactions.size(); ++i) {
-        if (interactions[i].object == object) {
-            interactions[i] = interactions[interactions.size() - 1];
+        Interaction &interaction = interactions[i];
+        if (interaction.object == object) {
+            interaction = interactions[interactions.size() - 1];
             interactions.resize(interactions.size() - 1);
             --i;
         }

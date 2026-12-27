@@ -696,6 +696,15 @@ void ActorSetAnim::setup()
 IMPLEMENT_COMMAND(ActorSetAnim2, 1392)
 IMPLEMENT_CONSTRUCTOR(ActorSetAnim2)
 
+void ActorSetAnim2::setup()
+{
+    Character *actor = script->findCharacter(actorName);
+    if (!actor->isDead()) {
+        actor->setAnimation(firstAnimation, 1.0f, 125, Character::onAnimationEnd, false);
+        actor->setNextAnimation(animation, 1.0f, 125, Character::onAnimationEnd);
+    }
+}
+
 void ActorSetAnim2::skip()
 {
     Character *actor = script->findCharacter(actorName);
@@ -2743,6 +2752,18 @@ void ObjectMoveTo::setup()
         Player *player = static_cast<Player *>(object);
         if (player->isCurrentPlayer() && player->unknown_b8c)
             player->parkVehicle(destination->GetPosition(), false);
+    }
+}
+
+void ObjectMoveTo::skip()
+{
+    LevelObject *object = script->findObject(objectName);
+    if (object && object->isCharacter()) {
+        static_cast<Character *>(object)->resetAnimationToMonitor();
+        if (static_cast<Character *>(object)->unknown_97c) {
+            static_cast<Character *>(object)->setAnimation(79, 1.0f, 125, Character::onAnimationEnd, false);
+            static_cast<Character *>(object)->resetTurning(true);
+        }
     }
 }
 

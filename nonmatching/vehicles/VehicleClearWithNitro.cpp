@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
 //
-// Does not match yet: 17 words differ: only the registers r4 to r7 are rotated.
+// Does not match yet: 10 words differ: only the registers r5 and r6 are exchanged.
 #define VEHICLE_CALLS_SOUND_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"
 

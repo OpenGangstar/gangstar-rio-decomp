@@ -211,6 +211,20 @@ public:
         if (px)
             intrusive_ptr_add_ref(px);
     }
+// Only Airplane::CreateBody copies pointers by reference count here. The material class has no declared base yet.
+#ifdef COPY_COUNTS_REFERENCES
+    intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+#endif
+    void swap(T *&other)
+    {
+        T *const previous = px;
+        px = other;
+        other = previous;
+    }
     ~intrusive_ptr()
     {
         if (px)
@@ -235,6 +249,8 @@ template <class T> inline const T clamp(const T &value, const T &low, const T &h
 {
     return value > high ? high : (value < low ? low : value);
 }
+
+template <class T> inline const T &max_(const T &a, const T &b) { return a < b ? b : a; }
 
 template <class T> struct vector3d {
     vector3d() {}
@@ -353,6 +369,12 @@ template <class T> struct CMatrix4 {
         out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
         out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
     }
+    void transformVect(vector3d<T> &out, const vector3d<T> &in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
+    }
     vector3d<T> getUp() const { return vector3d<T>(M[8], M[9], M[10]); } // the name is inferred
 
     T M[16];
@@ -458,9 +480,21 @@ struct AnimatorList {
 
 class ISceneNode;
 
-// An intrusive_ptr<ISceneNode> whose functions retail expands where a node gets a child.
+// An intrusive_ptr<ISceneNode> whose functions retail expands where a node gets a child, and whose destructor it
+// expands for the wing points of an airplane.
 class ChildReference {
 public:
+    ChildReference() : px(0) {}
+    ChildReference &operator=(const boost::intrusive_ptr<ISceneNode> &other)
+    {
+        boost::intrusive_ptr<ISceneNode>(other).swap(px);
+        return *this;
+    }
+    ISceneNode *get() const { return px; }
+    ISceneNode *operator->() const
+    {
+        return reinterpret_cast<const boost::intrusive_ptr<ISceneNode> &>(*this).operator->();
+    }
     inline ChildReference(ISceneNode *node);
     inline ~ChildReference();
 
@@ -473,6 +507,7 @@ public:
     void updateAbsolutePosition(bool recursive);
     boost::intrusive_ptr<ISceneNode> getSceneNodeFromUID(const char *name);
     const AnimatorList &getAnimators() const;
+    core::vector3d<float> getAbsolutePosition() const;
 
     virtual ~ISceneNode();
     virtual void unknownSlot08();
@@ -564,6 +599,18 @@ struct b2Vec2 {
     }
 
     float Length() const { return sqrtf(x * x + y * y); }
+    float LengthSquared() const { return x * x + y * y; }
+    float Normalize();
+    void operator*=(float factor)
+    {
+        x *= factor;
+        y *= factor;
+    }
+    void operator+=(const b2Vec2 &other)
+    {
+        x += other.x;
+        y += other.y;
+    }
 
     float x;
     float y;
@@ -571,6 +618,7 @@ struct b2Vec2 {
 
 inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
 inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
+inline b2Vec2 operator*(float s, const b2Vec2 &a) { return b2Vec2(s * a.x, s * a.y); }
 inline b2Vec2 b2Cross(float s, const b2Vec2 &a) { return b2Vec2(-s * a.y, s * a.x); }
 
 class b2Fixture;
@@ -626,15 +674,21 @@ struct b2MassData {
 
 class b2Body {
 public:
+#ifdef BODY_VELOCITY_OUT_OF_LINE // retail calls this function in Jetpack::UpdatePhysic
+    void SetLinearVelocity(const b2Vec2 &velocity);
+#else
     void SetLinearVelocity(const b2Vec2 &velocity)
     {
         if (type == 0)
             return;
         linearVelocity = velocity;
     }
+#endif
     void SetActive(bool active);
     void SetTransformZ(float z, const float *axis);
     void SetTransform(const b2Vec2 &position, float angle);
+    void ApplyForce(const b2Vec2 &force, const b2Vec2 &point);
+    float GetMass() const { return mass; }
 
     const b2Vec2 &GetLinearVelocity() const { return linearVelocity; }
     const b2Vec2 &GetPosition() const { return position; }
@@ -659,7 +713,9 @@ private:
     float angle;
     b2Vec2 linearVelocity;
     float angularVelocity;
-    unsigned char unknown_60[68];
+    unsigned char unknown_60[40];
+    float mass;
+    unsigned char unknown_8c[24];
     void *userData;
 };
 
@@ -1095,6 +1151,8 @@ public:
 
     unsigned char unknown_00[40];
     vector3df normal;
+    unsigned char unknown_34[544];
+    float ceiling; // the name is inferred
 };
 
 struct CSUpdateParameters {
@@ -1334,6 +1392,7 @@ public:
     virtual void removeGlow();
 
     void loadExplosion(const char *file);
+    float _accelerateVelocity(float velocity, float target, float acceleration, float elapsed) const;
     bool isAirborne() const;
     bool isInWater() const;
     void accelerate(float amount);
@@ -1454,7 +1513,8 @@ public:
     int loadCountdown;
     float gearFloat;
     vector3df previousPosition; // the name is inferred
-    unsigned char unknown_5c8[20];
+    unsigned char unknown_5c8[16];
+    int maximumHealth; // the name is inferred
     int unknown_5dc;
     unsigned char unknown_5e0[226];
     bool isTransparent;
@@ -1464,7 +1524,11 @@ public:
     bool unknown_6d0;
     unsigned char unknown_6d1[3];
     float unknown_6d4;
-    unsigned char unknown_6d8[185];
+    unsigned char unknown_6d8[36];
+    float capAngle; // the name is inferred
+    unsigned char unknown_700[4];
+    float heightOffset; // the name is inferred
+    unsigned char unknown_708[137];
     bool unknown_791;
     unsigned char unknown_792[1];
     bool unknown_793;

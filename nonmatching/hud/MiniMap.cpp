@@ -657,8 +657,8 @@ private:
 #define MINI_MAP_FILE \
     "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/HUD/Elements/MiniMap.cpp"
 
-// 52 of 191 words differ: the search for the letter S keeps its index one lower than in retail, and two
-// registers and two stack slots are swapped with it.
+// 14 of 191 words differ: four spill slots are rotated (retail gives the allocator of the released name the last
+// one, the candidate the first), and the length of the name is in r1 where retail has it in r0.
 void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
 {
     if (object->getMapIcon() == NO_ICON)
@@ -671,37 +671,48 @@ void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
     case false:
         break;
     default:
-
-    AnimObject *icon; icon = new (MINI_MAP_FILE, 128, 1) AnimObject();
-    icon->setSprite(sprite);
-if (object->getMapIcon() != MISSION_ICON) { icon->SetAnim(object->getMapIcon()); } else {
-        bool found = false;
-        { ScriptManager *manager = ScriptManager::getInstance(); ScriptVector scripts; manager->getAvailableMissionScripts(scripts, false);
-        for (ScriptVector::iterator script = scripts.begin(); scripts.end() != script; ++script) {
-            int index = 0;
-            IScriptCommand *command;
-            do {
-                command = (*script)->peekCommand(index);
-                ++index;
-                if (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT) {
-                    LevelObject *checkpoint = ScriptManager::findObject(
-                        static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName());
-                    if (object == checkpoint) {
-                        GameString name(ScriptManager::getInstance()->getScriptName(*script));
-                        const int at = name.find('S'); if (at < 0)
-                            icon->SetAnim(MISSION_ICON);
-                        else
-                            icon->SetAnim(STORY_MISSION_ICON);
-                        found = true;
-                    }
+        AnimObject *icon = new (MINI_MAP_FILE, 128, 1) AnimObject();
+        icon->setSprite(sprite);
+        if (object->getMapIcon() != MISSION_ICON) {
+            icon->SetAnim(object->getMapIcon());
+        } else {
+            bool found = false;
+            {
+                ScriptManager *manager = ScriptManager::getInstance();
+                ScriptVector scripts;
+                manager->getAvailableMissionScripts(scripts, false);
+                for (ScriptVector::iterator script = scripts.begin(); script != scripts.end(); ++script) {
+                    int index = 0;
+                    IScriptCommand *command;
+                    do {
+                        command = (*script)->peekCommand(index++);
+                        if (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT) {
+                            if (object
+                                == ScriptManager::findObject(
+                                    static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)
+                                        ->getCheckpointName())) {
+                                GameString name(ScriptManager::getInstance()->getScriptName(*script));
+                                switch (name.size() != 0 && name.find("S", 0, 1) != GameString::npos) {
+                                case false:
+                                    icon->SetAnim(MISSION_ICON);
+                                    break;
+                                default:
+                                    icon->SetAnim(STORY_MISSION_ICON);
+                                }
+                                found = true;
+                            }
+                        }
+                    } while (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT
+                             || command->getType() == COMMAND_END);
                 }
-            } while (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT || command->getType() == COMMAND_END);
+            }
+            switch (found) {
+            case false:
+                return;
+            default:
+                break;
+            }
         }
-        }
-        if (!found)
-            return;
-    }
-    add: tracked_objects.push_back(TrackedObject(object, icon, animated));
+        tracked_objects.push_back(TrackedObject(object, icon, animated));
     }
 }
-

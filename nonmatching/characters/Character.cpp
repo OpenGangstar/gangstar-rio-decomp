@@ -78,39 +78,6 @@ void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
  }
 }
 
-// Difference: size 460, retail 464.
-void Character::meleeAttack()
-{
-    if (kickState == 2)
-        return;
-    if (isCovered() || (isCurrentPlayer() && Application::s_application->controls->isLocked())) {
-        meleeReset();
-        return;
-    }
-    const unsigned int now = currentTime();
-    const int elapsed = now - attackTimer;
-    if (!isCurrentPlayer()) {
-        const int roll = lrand48() % 100;
-        int chance;
-        if (GameObjectManager::isCop(metatype))
-            chance = kickState > 0 ? 16 : 4;
-        else
-            chance = kickState > 0 ? 8 : 2;
-        if (!(roll < chance && elapsed <= 300) && elapsed < 1000)
-            return;
-    }
-    if (kickState == 0 || kickState == 1) {
-        if (target && !target->isHuman())
-            isMeleeing = false;
-        else
-            isMeleeing = elapsed <= 300;
-    }
-    attackTimer = now;
-    if (kicksLeft <= 0)
-        ++kicksLeft;
-    onCombat();
-}
-
 // Difference: 22 of 119 words differ, first at +0xc4.
 void Character::meleeFlinch(Character *source)
 {
@@ -480,66 +447,6 @@ void Character::finalizeDeath()
     }
 }
 
-// Difference: 16 of 77 words differ, first at +0x2c.
-void Character::freeParticles()
-{
-    SceneNodeManager *manager = SceneNodeManager::getInstance();
-    manager->drop(s_bloodSplashParticlePoolId, 0);
-    manager->drop(s_bloodPuddleParticlePoolId, 0);
-    manager->drop(s_fireParticlePoolId, 0);
-    manager->drop(s_bigWaterSplashParticlePoolId, 0);
-    manager->drop(s_smallWaterSplashParticlePoolId, 0);
-    manager->drop(s_bloodExplosionParticlePoolId, 0);
-    manager->drop(s_miniBloodExplosionParticlePoolId, 0);
-    manager->drop(s_voodooParticlePoolId, 0);
-    manager->drop(-1, 0);
-    manager->drop(s_shieldParticlePoolId, 0);
-    manager->drop(s_secondShieldParticlePoolId, 0);
-}
-
-// Difference: 5 of 107 words differ, first at +0xc8.
-int Character::getCoverPoint(b2Fixture *fixture, float &fraction, b2Vec2 &normal, b2Segment &segment, bool hasEnd, bool extend)
-{
-    int result = -1;
-    if (fixture) {
-        switch (fixture->shape->type) {
-        case b2CircleShape::CIRCLE: {
-            if (!hasEnd)
-                segment.p2 = fixture->body->getWorldPoint(fixture->shape->center);
-            if (extend) {
-                b2Vec2 direction = segment.p2 - segment.p1;
-                direction.x *= 2.0f;
-                direction.y *= 2.0f;
-                segment.p1 = direction + segment.p1;
-            }
-            b2RayCastInput input;
-            input.p1 = segment.p1;
-            input.p2 = segment.p2;
-            input.maxFraction = 1.0f;
-            b2RayCastOutput output;
-            if (fixture->shape->RayCast(&output, input, fixture->body->transform)) {
-                fraction = output.fraction;
-                normal = output.normal;
-                result = -2;
-            }
-            break;
-        }
-        case b2CircleShape::POLYGON:
-            if (!hasEnd)
-                segment.p2 = fixture->body->transform.position;
-            if (extend) {
-                b2Vec2 direction = segment.p2 - segment.p1;
-                direction.x *= 2.0f;
-                direction.y *= 2.0f;
-                segment.p1 = direction + segment.p1;
-            }
-            result = GS3DStuff::TestSegment(*reinterpret_cast<const b2PolygonShape *>(fixture->shape), fixture->body->transform, &fraction, &normal, segment, 1.0f);
-            break;
-        }
-    }
-    return result;
-}
-
 // Difference: size 1256, retail 1284.
 void Character::loadParticles()
 {
@@ -634,29 +541,6 @@ float Character::updateCatchUp(float amount)
     const float distance = (position - point).dotProduct(direction) / float(unknown_6a0);
     const float factor = -glitch::core::clamp(distance, -1.0f, 1.0f);
     return amount + factor * catchUpFactor * amount;
-}
-
-// Difference: size 588, retail 580.
-void Character::cutoffManeuver()
-{
-    if (target->isHuman() || target->isVehicle()) {
-        LevelObject *car = target->isHuman() ? static_cast<Character *>(target)->getVehicle() : target;
-        if (car && unknown_76c == car) {
-            setDrivingManeuver(CHASE_7);
-            return;
-        }
-    }
-    Vector3 position;
-    if ((GetPosition() - target->GetPosition()).getLengthSQ() > 4000000.0f)
-        setDestination(position = target->GetPosition(), 100, true, false, false);
-    else {
-    position = target->GetPosition() + target->GetFront() * 600.0f;
-    if ((GetPosition() - position).getLengthSQ() <= 250000.0f) {
-        clearDrivingManeuver();
-        return;
-    }
-    setDestination(position, 100, true, false, false);
-    }
 }
 
 // Difference: size 576, retail 584.
@@ -772,27 +656,6 @@ void Character::setDestination(const Vector3 &position, int radius, bool findPat
     }
     destinationRadius = radius;
     hasDestination(true);
-}
-
-// Difference: size 400, retail 404.
-bool Character::canDetectTarget(Character *other)
-{
-    const float distance = (other->GetPosition() - GetPosition()).getLengthSQ();
-    if (!(guard.nearDetectionRadius * guard.nearDetectionRadius >= distance)) {
-        if (!(guard.currentRadius * guard.currentRadius >= distance))
-            return false;
-        if (!unknown_6de) {
-    const Vector3 target = other->GetPosition();
-    const Vector3 position = GetPosition();
-    Vector3 offset;
-    offset.X = target.X - position.X;
-    offset.Y = target.Y - position.Y;
-    offset.Z = target.Z - position.Z;
-    const Vector3 direction = offset.normalize();
-            return direction.dotProduct(GetFront()) >= cosf(guard.viewAngle * 0.0174532924f);
-        }
-    }
-    return true;
 }
 
 // Difference: size 632, retail 624.
@@ -933,35 +796,6 @@ void Character::notifyDespawned(LevelObject *object)
     }
 }
 
-// Difference: 2 of 220 words differ, first at +0x320.
-void Character::updateSceneNode()
-{
-    if ((vehicle && hasState(STATE_IN_VEHICLE)) || enterVehicleInstantly || !body) { } else {  LevelObject::SetPosition(Vector3(body->transform.position.x * 100.0f, body->transform.position.y * 100.0f, GetPosition().Z));
-     }
-    sceneNode->setRotation(GetRotation());
-    Vector3 position;
-    if (mainAnimation.clip.priority == 8) position = attachNode->getAbsolutePosition();
-    else position = sceneNode->getAbsolutePosition();
-    position.Z = unknown_87c + 6.0f;
-    if (shadowNode) {
-        shadowNode->setPosition(position);
-        glitch::core::quaternion rotation;
-        Vector3 euler;
-        GetRotation().toEuler(euler);
-        const float angle = euler.Z;
-        rotation.rotationFromTo(Vector3(0.0f, 0.0f, 1.0f), physicAttributes->ground->normal);
-        const glitch::core::quaternion turn(angle, Vector3(0.0f, 0.0f, 1.0f));
-    shadowNode->setRotation(rotation * turn);
-    }
-    PhysicAttributes::Ground *ground = physicAttributes->ground;
-    if (ground->unknown_34) {
-        glitch::core::quaternion rotation;
-        rotation.rotationFromTo(Vector3(0.0f, 0.0f, 1.0f), ground->normal);
-        if (shadowNode)
-            shadowNode->setRotation(rotation);
-    }
-}
-
 // Difference: 82 of 98 words differ, first at +0x20.
 void Character::SprintManagement::Update(bool &sprinting, Character *owner)
 {
@@ -1050,29 +884,6 @@ void Character::moveOutOfVehicle()
     aiSetVehicle(0);
     restoreWeapon();
     finalizeExitVehicle(true);
-}
-
-// Difference: size 480, retail 484.
-void Character::updateVisibility()
-{
-    if (!hasState(STATE_HIDDEN)) {
-        glitch::scene::ISceneNode *node = sceneNode.operator->();
-        if (!node->isTrulyVisible())
-            node->setVisible(true);
-        if (shadowNode) {
-            if (!isInWater() && !isInAVehicle() && !isDead()) {
-                if (!shadowNode->isTrulyVisible())
-                    shadowNode->setVisible(true);
-            } else {
-                shadowNode->setVisible(false);
-            }
-        }
-    } else {
-        if (sceneNode->isTrulyVisible())
-            sceneNode->setVisible(false);
-        if (shadowNode && shadowNode->isTrulyVisible())
-            shadowNode->setVisible(false);
-    }
 }
 
 // Difference: size 1200, retail 1220.
@@ -1204,20 +1015,6 @@ void Character::setRandomDestination()
         return;
     }
     physicAttributes->GetRandomDestination(hasState(STATE_IN_VEHICLE) ? !hasState(STATE_DRIVING) : 1, destinationTriangle);
-}
-
-// Difference: 4 of 82 words differ, first at +0x64.
-void Character::steerTowardDeepWater()
-{
-    Vehicle *boat = vehicle;
-    PhysicAttributes *attributes;
-    if (getDrivingManeuver() != CHASE_7)
-        boat->accelerate(hasState(STATE_BOATING) ? 1.0f : 0.5f);
-    attributes = physicAttributes;
-    const float left = attributes->GetHeight(boat->getWheel(0)->getPosition(), boxHeight(getBoundingBox()), 0, 0.0f);
-    attributes = physicAttributes;
-    const float right = attributes->GetHeight(boat->getWheel(1)->getPosition(), boxHeight(getBoundingBox()), 0, 0.0f);
-    boat->turn(!(left < right), right / 250.0f + 1.0f);
 }
 
 // Difference: size 976, retail 980.
@@ -1499,45 +1296,6 @@ void Character::lean(float turn, float pitch)
     if (first == -1 || second == -1 || third == -1 || fourth == -1 || fifth == -1)
         return;
     animatorTree->setBlend2Weights(first, second, third, fourth, fifth, turn, pitch);
-}
-
-// Difference: size 580, retail 600.
-void Character::shoot(Weapon *weapon)
-{
-    bool mounted = false;
-    if (isInAVehicle()) {
-        Weapon *turret = vehicle->turretWeapon;
-        if (turret) {
-            weapon = turret;
-            mounted = true;
-        }
-    }
-    if (!weapon)
-        return;
-    if (weapon->getWeaponType() == 1)
-        return;
-    if (!isCurrentPlayer() && target)
-        targetDistance = (GetPosition() - target->GetPosition()).getLength();
-    bool fired;
-    if (isCurrentPlayer()) {
-        fired = weapon->shoot(this);
-    } else {
-        weapon->startGrenadeTimer();
-        fired = weapon->shoot(this);
-    }
-    if (fired && !weapon->isGrenade() && !mounted) {
-        const int shot = getShootAnimation();
-        if (shot >= 0 && AnimationManager::getInstance()->getAnimation(animations, shot) > 0)
-            setAnimationSet(150, shot, 1.0f, 0.0f);
-        const int aim = getAimAnimation();
-        if (aim >= 0 && AnimationManager::getInstance()->getAnimation(animations, aim) > 0)
-            setNextAnimation(aim, 1.0f, 0, onAnimationEnd);
-    }
-    attackTimer = currentTime();
-    if (!getProperty(13))
-        lastShotTime = attackTimer;
-    onCombat();
-    unknown_a07 = false;
 }
 
 // Difference: 146 of 200 words differ, first at +0x20.
@@ -2456,7 +2214,12 @@ public:
         static AchievementManager s_achievementManager;
         return &s_achievementManager;
     }
+    void recordDeath(Character &character);
+    void recordNumPplBurntStat();
     void recordRanOverPed();
+
+private:
+    unsigned char unknown_00[4]; // Uncertain size.
 };
 
 void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
@@ -2591,4 +2354,772 @@ glitch::core::quaternion Character::calculateRotation(float angle, float)
         rotation.normalize();
         return rotation;
     }
+}
+
+// Difference: 2 of 344 words. Retail forms the address of the cover segment one
+// instruction before the colour for drawSegment; here they are exchanged. Tried:
+// named and shared colours, a copy of the segment, inline helpers and references.
+// The vertices are read through a cast, because naming the member gives another
+// address form.
+// Name inferred.
+inline Vector3 offsetPoint(const Vector3 &point, const Vector3 &offset)
+{
+    Vector3 result(point);
+    result.X += offset.X;
+    result.Y += offset.Y;
+    result.Z += offset.Z;
+    return result;
+}
+
+void Character::pollForCover()
+{
+    if (!body)
+        return;
+    const b2Vec2 position = body->transform.position;
+    isCovered();
+    b2AABB area;
+    area.lowerBound.x = position.x - 3.5f;
+    area.lowerBound.y = position.y - 3.5f;
+    area.upperBound.x = position.x + 3.5f;
+    area.upperBound.y = position.y + 3.5f;
+    area.lowerZ = GetPosition().Z / 100.0f - 3.5f;
+    area.upperZ = GetPosition().Z / 100.0f + 3.5f;
+    if (debugCover)
+        GS3DStuff::drawAABB(area, glitch::video::SColor(255, 20, 147, 255));
+    AABBQueryCallback callback(QUERY_COVER);
+    callback.source = this;
+    PhysicAttributes::s_world->QueryAABB(&callback, area);
+    if (callback.coverFixture) {
+        coverEnd = callback.coverSegment.p2;
+        const Vector3 normal(callback.coverNormal.x, callback.coverNormal.y, 0.0f);
+        coverNormal = normal;
+        coverDestination = offsetPoint(callback.coverPoint, normal * 30.0f);
+        switch (callback.coverFixture->shape->type) {
+ case b2Shape::CIRCLE: {
+            if (unknown_554) {
+                if (coverEdge != -2) {
+                    coverMovingLeft = true;
+                    unknown_559 = false;
+                    unknown_564 = 0.7f;
+                    unknown_58c.X = normal.X;
+                    unknown_58c.Y = normal.Y;
+                }
+                if (coverCameraState > 1 && unknown_58c.dotProduct(normal) <= unknown_564) {
+                    coverCameraState = 0;
+                    unknown_58c.X = normal.X;
+                    unknown_58c.Y = normal.Y;
+                    unknown_564 = 0.0f;
+                    unknown_559 = !unknown_559;
+                }
+            }
+        break; }
+ case b2Shape::POLYGON: {
+            if (callback.coverFixture != coverFixture || callback.coverEdge != coverEdge || unknown_5b0) {
+                const b2PolygonShape *shape = reinterpret_cast<const b2PolygonShape *>(callback.coverFixture->shape);
+const b2Vec2 *vertices = reinterpret_cast<const b2Vec2 *>(reinterpret_cast<const char *>(shape) + 20);
+                const b2Vec2 start = vertices[callback.coverEdge];
+ b2Vec2 half = vertices[(callback.coverEdge + 1) % shape->vertexCount] - start;
+                half.x *= 0.5f;
+                half.y *= 0.5f;
+                coverEnd.x = half.x + start.x - half.y;
+                coverEnd.y = half.x + (half.y + start.y);
+                coverEnd = callback.coverFixture->body->getWorldPoint(coverEnd);
+                if (unknown_554 && (coverEdge != -2 || unknown_559) && callback.coverFixture->body == coverFixture->body) {
+                    coverMovingLeft = false;
+                    unknown_559 = false;
+                    coverCameraState = 0;
+                }
+            }
+        }
+}
+        coverFixture = callback.coverFixture;
+        coverEdge = callback.coverEdge;
+        unknown_555 = true;
+        if (debugCover) {
+            float height = 0.0f;
+            switch (callback.coverFixture->shape->type) {
+ case b2Shape::CIRCLE:
+                height = (callback.coverFixture->body->z + callback.coverFixture->shape->zMax) * 100.0f;
+            break;
+ case b2Shape::POLYGON:
+                height = (callback.coverFixture->body->z + reinterpret_cast<const b2PolygonShape *>(callback.coverFixture->shape)->zMax) * 100.0f;
+break;
+}
+            height += 1.0f;
+            GS3DStuff::drawShape(callback.coverFixture, glitch::video::SColor(255, 0, 0, 255));
+            GS3DStuff::drawSegment(callback.coverSegment, height, glitch::video::SColor(255, 0, 0, 255));
+            GS3DStuff::drawPoint(Vector3(callback.coverPoint.X, callback.coverPoint.Y, 0.0f), height, 5.0f, glitch::video::SColor(255, 0, 0, 255));
+            GS3DStuff::drawLine(Vector3(callback.coverPoint.X, callback.coverPoint.Y, 0.0f),
+                offsetPoint(Vector3(callback.coverPoint.X, callback.coverPoint.Y, 0.0f), coverNormal * 100.0f), height, glitch::video::SColor(255, 0, 0, 255));
+        }
+        if (unknown_5b0)
+            unknown_5b0 = false;
+    } else {
+        if (unknown_554 && coverFixture && !coverFixture->isSensor)
+            coverFixture->body->cover->user = 0;
+        unknown_554 = false;
+        unknown_557 = true;
+        coverCameraState = 4;
+        coverMovingLeft = false;
+        coverEdge = -1;
+        unknown_559 = false;
+        unknown_564 = 0.0f;
+        coverFixture = 0;
+        unknown_5b0 = false;
+    }
+}
+
+// Difference (getAttackableTarget): 2352 bytes against 2332. Only the block that
+// scales the vector towards each object differs: here it is copied after the call
+// of sqrtf, retail jumps back into it. A few register pairs also differ. Using
+// "attackable = false" instead of "continue" for the objects of flag 8 gives the
+// retail size and that block, but moves the update of the smallest distance out of
+// place. Tried: orders and forms of all conditions, both loops, the minimum
+// updates, the vector normalisation, and the compiler options for block order.
+// Only the slots that are used here are known.
+class GameObject : public LevelObject {
+public:
+    virtual void unknown_104();
+    virtual void unknown_108();
+    virtual void unknown_10c();
+    virtual void unknown_110();
+    virtual void unknown_114();
+    virtual float isDestroyed() const;
+    virtual void unknown_11c();
+    virtual void unknown_120();
+    virtual void unknown_124();
+    virtual void unknown_128();
+    virtual void unknown_12c();
+    virtual void unknown_130();
+    virtual void unknown_134();
+    virtual void unknown_138();
+    virtual void unknown_13c();
+    virtual void unknown_140();
+    virtual void unknown_144();
+    virtual void unknown_148();
+    virtual bool isTargetable();
+};
+
+// Member names inferred.
+struct MyTarget {
+    MyTarget(LevelObject *object, float distance, float cameraDistance, float angle)
+        : object(object), distance(distance), cameraDistance(cameraDistance), angle(angle) {}
+
+    LevelObject *object;
+    float distance;
+    float cameraDistance;
+    float angle;
+};
+
+LevelObject *Character::getAttackableTarget()
+{
+    Vector3 direction;
+    Vector3 origin;
+    if (isCurrentPlayer()) {
+        direction = CameraManager::getInstance()->getCamera()->getTarget()
+            - CameraManager::getInstance()->getCamera()->getPosition();
+        normalizeVector(direction);
+        origin = CameraManager::getInstance()->getCamera()->getPosition();
+    } else {
+        direction = GetFront();
+        origin = GetPosition();
+    }
+    Vector3 position;
+    position = GetPosition();
+
+    std::vector<MyTarget, GameAllocator<MyTarget> > targets;
+    float distance = 0.0f;
+    float cameraDistance = 0.0f;
+    float angle = 0.0f;
+    LevelObject *object = manager->GetFirst(0);
+    LevelObject *current = target;
+    if (current && (current->isHuman() || (current->info->flags & 8) || current->isVehicle())) {
+        cameraDistance = (origin - current->GetPosition()).getLengthSQ();
+        distance = (position - current->GetPosition()).getLengthSQ();
+        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(current->GetPosition(), origin).normalize()), -1.0f, 1.0f);
+        targets.push_back(MyTarget(current, distance, cameraDistance, angle));
+    }
+    if (!isPlayer() && Player::s_player != current && canDetect(Player::s_player)) {
+        distance = (origin - Player::s_player->GetPosition()).getLengthSQ();
+        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(Player::s_player->GetPosition(), origin).normalize()), -1.0f, 1.0f);
+        targets.push_back(MyTarget(Player::s_player, distance, cameraDistance, angle));
+    }
+    for (; object; object = object->next) {
+        if (object == current || this == static_cast<Character *>(object))
+            continue;
+        bool attackable = true;
+        if (object->isHuman()) {
+            attackable = static_cast<Character *>(object)->isTargetable();
+        } else if (isCurrentPlayer() && (object->info->flags & 8)) {
+            GameObject *gameObject = static_cast<GameObject *>(object);
+            if (!gameObject->isTargetable() || gameObject->isDestroyed() != 0.0f)
+                continue;
+        } else {
+            if (!isCurrentPlayer() || !object->isVehicle())
+                continue;
+            if (isCurrentPlayer() && unknown_554 && coverFixture && coverFixture->body->cover->object == object)
+                continue;
+            if (!(object->objectFlags & 4) || object->isDead())
+                continue;
+        }
+        if (attackable && canDetect(object)) {
+            const float objectDistance = (position - object->GetPosition()).getLengthSQ();
+            if (distance == 0.0f || objectDistance < distance)
+                distance = objectDistance;
+            const float objectCameraDistance = (origin - object->GetPosition()).getLengthSQ();
+            if (cameraDistance == 0.0f || objectCameraDistance < cameraDistance)
+                cameraDistance = objectCameraDistance;
+            Vector3 toObject;
+            toObject = object->GetPosition() - origin;
+            normalizeVector(toObject);
+            const float objectAngle = 1.0f - glitch::core::clamp(direction.dotProduct(toObject), -1.0f, 1.0f);
+            if (angle == 0.0f || objectAngle < angle)
+                angle = objectAngle;
+            targets.push_back(MyTarget(object, objectDistance, objectCameraDistance, objectAngle));
+        }
+    }
+
+    float bestScore = 0.0f;
+    LevelObject *best = 0;
+    for (int i = 0; i < targets.expandedSize(); ++i) {
+        const float distanceFactor = targets[i].distance > 0.0f ? distance / targets[i].distance : 0.0f;
+        const float cameraFactor = targets[i].cameraDistance > 0.0f ? cameraDistance / targets[i].cameraDistance : 0.0f;
+        const float angleFactor = targets[i].angle != 0.0f ? angle / targets[i].angle : 0.0f;
+        const float threat = getThreatFactor(targets[i].object);
+        float score = distanceFactor * unknown_744 + cameraFactor * unknown_748 + angleFactor * unknown_74c
+            + threat * unknown_750;
+        if (isCurrentPlayer() && targets[i].object->isHuman() && !isInAVehicle() && getWeapon()->isMelee()
+            && canMelee(targets[i].object))
+            score += score;
+        if (!best || score > bestScore) {
+            bestScore = score;
+            best = targets[i].object;
+        }
+    }
+    return best;
+}
+
+// Difference (canSeeTarget): block order. Compiled with -fno-early-inlining, which
+// puts the vehicle tests out of line as in retail; testing the arguments with one
+// condition around the whole body then places the first "return false" correctly.
+// Open: the order of the blocks for the target's position, the white and red
+// colours of the line (retail builds them in two separate blocks), and
+// getInstance(), which retail calls once and expands once. Tried: nested, negated
+// and helper forms of the vehicle test, five forms of the visibility test, twelve
+// forms of the line colour, five of the circle position.
+bool Character::canSeeTarget(LevelObject *object)
+{
+    bool visible = false;
+    if (!object || (object->isHuman() && static_cast<Character *>(object)->unknown_6df))
+        return visible;
+
+    if (!isCurrentPlayer() && FactionsManager::getInstance()->isActive(faction)) {
+        for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
+            if (other == this || !other->isHuman())
+                continue;
+            Character *character = static_cast<Character *>(other);
+            if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
+                continue;
+            LevelObject *seen = character->target;
+            if (object != seen || !character->unknown_6de)
+                continue;
+            const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
+            if (distance <= (isInAVehicle() ? 4000000.0f : isInAVehicle() ? 2000000.0f : 1000000.0f)) {
+                setTargetLastKnowPosition(seen->GetPosition());
+                break;
+            }
+        }
+    }
+
+    Vector3 eye;
+    if (!isCurrentPlayer() && isInAVehicle())
+        eye = getVehicle()->GetPosition();
+    else
+        eye = headNode->getAbsolutePosition();
+    if (unknown_554)
+        eye.Z += 50.0f;
+
+    Vector3 position;
+    if (object->isHuman()) {
+        Character *character = static_cast<Character *>(object);
+        if (character->getVehicle()) {
+            object = character->getVehicle();
+            position = object->GetPosition();
+            position.Z += 50.0f;
+        } else {
+            position = character->headNode->getAbsolutePosition();
+            position.Z += 50.0f;
+        }
+    } else {
+        position = object->GetPosition();
+        position.Z += 50.0f;
+    }
+
+    b2Fixture *hit = 0;
+    if (!isCurrentPlayer() && isInAVehicle())
+        getVehicle()->TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+    else
+        TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+
+    if (hit && hit->body->cover && hit->body->cover->object != object)
+        visible = false;
+    else {
+        visible = true;
+        if (Player::s_player == object && static_cast<Player *>(object)->unknown_b6e)
+            static_cast<Player *>(object)->unknown_b6f = true;
+    }
+
+    if (unknown_734) {
+        using glitch::video::SColor;
+        GS3DStuff::drawLine(eye, position, 0.0f, visible ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+        GS3DStuff::drawCircle(getTargetLastKnowPosition() + Vector3(0.0f, 0.0f, 50.0f), 50.0f, 360,
+            hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+    }
+    return visible;
+}
+
+// Difference (slowToStop): with VECTOR_SUM_OUT_OF_LINE defined and
+// -fno-tree-dominator-opts the size and all but 8
+// instructions agree once registers are ignored; without it GCC threads the test
+// "found == end" out of the search loop (1968 bytes against 1976). Retail keeps
+// the search result in r3, here it takes r6 and shifts the other registers.
+// Tried: the search written in the function, as a helper on links and on an
+// iterator class, the order of the three comparisons, and eight option sets.
+extern bool gDebugIntersectionQueue;
+
+namespace GS3DStuff {
+extern float s_dt;
+void drawBox(Vector3 center, const glitch::video::SColor &color);
+}
+
+inline void *operator new(size_t, void *memory) throw() { return memory; }
+
+namespace std {
+// Linked list of the retail GCC C++ library; only the members used here.
+struct _List_node_base {
+    void hook(_List_node_base *position);
+    void unhook();
+
+    _List_node_base *next;
+    _List_node_base *previous;
+};
+}
+
+// Names inferred: the drivers that wait at one intersection.
+struct IntersectionQueue : public std::_List_node_base {
+    struct Node : public std::_List_node_base {
+        Character *driver;
+    };
+
+    void push_back(Character *driver)
+    {
+        Node *node = static_cast<Node *>(operator new(sizeof(Node)));
+        new (&node->driver) Character *(driver);
+        node->hook(this);
+    }
+
+    void erase(std::_List_node_base *node)
+    {
+        node->unhook();
+        operator delete(node);
+    }
+
+    unsigned char unknown_08[16];
+};
+
+struct IntersectionLayer {
+    unsigned char unknown_00[12];
+    unsigned short *intersections;
+    unsigned short *intersectionsEnd;
+    unsigned char unknown_14[8];
+};
+
+struct IntersectionMgr {
+    size_t getQueueCount() const { return queuesEnd - queues; }
+
+    IntersectionQueue *queues;
+    IntersectionQueue *queuesEnd;
+};
+
+// Names inferred.
+struct DriverIterator {
+    explicit DriverIterator(std::_List_node_base *node) : node(node) {}
+    Character *&operator*() const { return static_cast<IntersectionQueue::Node *>(node)->driver; }
+    DriverIterator &operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator==(const DriverIterator &other) const { return node == other.node; }
+    bool operator!=(const DriverIterator &other) const { return node != other.node; }
+
+    std::_List_node_base *node;
+};
+
+inline DriverIterator findDriver(DriverIterator first, DriverIterator last, Character *const &driver)
+{
+    while (first != last && !(*first == driver))
+        ++first;
+    return first;
+}
+
+void Character::slowToStop(bool approaching)
+{
+    PhysicAttributes::Ground *ground = physicAttributes->ground;
+    const Vector3 position = vehicle->GetPosition();
+    const Vector3 front = vehicle->GetFront();
+    const float vehicleLength = getVehicle()->unknown_328;
+    const Vector3 delta = ground->unknown_60 - translated(position, scaled(scaled(front, vehicleLength), 0.5f));
+    const float distance = delta.getLength() / 100.0f;
+    const float speed = vehicle->forwardSpeed;
+
+    if (physicAttributes->unknown_91) {
+        if ((speed > 0.5f || distance > 0.5f) && delta.dotProduct(vehicle->GetFront()) > 0.0f) {
+            if (speed >= distance)
+                vehicle->brake(glitch::core::clamp((speed - distance) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
+            else
+                vehicle->accelerate(glitch::core::clamp((distance - speed) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
+        } else if (speed > 0.1f) {
+            vehicle->brake(1.0f);
+        } else {
+            physicAttributes->unknown_91 = false;
+            setProperty(76, 0);
+            hasDestination(false);
+        }
+    } else if (approaching) {
+        if (speed > 40.0f) {
+            if (distance < 250000.0f)
+                vehicle->brake(0.5f);
+            else if (distance < 2000000.0f)
+                vehicle->brake(((distance - 360000.0f) / -1640000.0f + 1.0f) * 0.5f);
+        } else {
+            setProperty(76, 0);
+        }
+    } else if ((speed > 0.5f || distance > 0.5f) && delta.dotProduct(vehicle->GetFront()) > 0.0f) {
+        if (speed >= distance)
+            vehicle->brake(glitch::core::clamp((speed - distance) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
+        else
+            vehicle->accelerate(glitch::core::clamp((distance - speed) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
+        if (gDebugIntersectionQueue)
+            glf::Console::Println("%s speed: %f length: %f\n", getIdString().c_str(), speed, distance);
+    } else if (ground->unknown_6c.value != -1) {
+        const TriangleUID &triangle = ground->unknown_6c;
+        IntersectionMgr &manager = reinterpret_cast<IntersectionMgr &>(gPhysicMgr);
+        IntersectionLayer &layer = reinterpret_cast<IntersectionLayer *>(gPhysicMgr.segments[triangle.segment].layers)[triangle.layer];
+        const int edge = triangle.triangle;
+        if (layer.intersections == layer.intersectionsEnd)
+            return;
+        const unsigned int index = layer.intersections[edge];
+        if (index >= manager.getQueueCount())
+            return;
+        IntersectionQueue &queue = manager.queues[index];
+        DriverIterator found = findDriver(DriverIterator(queue.next), DriverIterator(&queue), this);
+        if (queue.next != &queue && DriverIterator(queue.next) == found) {
+            if (gDebugIntersectionQueue) {
+                glf::Console::Println("%s can pass intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
+                GS3DStuff::drawBox(vehicle->GetPosition() + Vector3(0.0f, 0.0f, 300.0f), glitch::video::SColor(0, 255, 0, 255));
+            }
+            setProperty(76, 0);
+            return;
+        }
+        if (found == DriverIterator(&queue)) {
+            if (gDebugIntersectionQueue)
+                glf::Console::Println("%s is added in wait queue for intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
+            queue.push_back(this);
+            physicAttributes->intersectionQueue = &queue;
+            physicAttributes->intersection = layer.intersections[triangle.triangle];
+            physicAttributes->isQueued = true;
+            vehicle->brake(1.0f);
+            return;
+        }
+        if (gDebugIntersectionQueue) {
+            glf::Console::Println("%s is waiting at intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
+            GS3DStuff::drawBox(vehicle->GetPosition() + Vector3(0.0f, 0.0f, 300.0f), glitch::video::SColor(255, 0, 0, 255));
+        }
+        vehicle->brake(1.0f);
+    }
+}
+
+// Difference (clean): needs -fno-early-inlining; then 2208 bytes against 2212 and
+// the stores, calls and constants agree. Retail keeps the removal from the
+// intersection queue in line, moves the deletion of the material out of line, and
+// orders the out-of-line blocks differently. Tried: the queue search in seven
+// forms, the material loop with nested and early exits, option sets for inlining
+// and jump threading.
+// Names inferred.
+struct EnvZone {
+    struct Lighting {
+        unsigned char unknown_00[8];
+        bool unknown_08;
+    };
+
+    unsigned char unknown_00[228];
+    const Lighting *lighting;
+};
+
+class EnvZoneMgr {
+public:
+    static EnvZoneMgr *Get();
+
+    int unknown_00;
+    const EnvZone *zone;
+};
+
+inline WeaponManager *WeaponManager::getInstance()
+{
+    static WeaponManager s_weaponManager;
+    return &s_weaponManager;
+}
+
+namespace glitch {
+namespace collada {
+
+// Names of the members inferred.
+class CResFile : public IReferenceCounted {
+public:
+    struct Library {
+        unsigned char unknown_00[100];
+        int materialCount;
+    };
+
+    struct Document {
+        unsigned char unknown_00[32];
+        Library *library;
+    };
+
+    unsigned char unknown_08[8];
+    Document *document;
+};
+
+// The collada root node; its name is uncertain.
+class CRootSceneNode : public scene::ISceneNode {
+public:
+    int getLibraryMaterialCount() const { return resource->document->library->materialCount; }
+
+    unsigned char unknown_100[36];
+    boost::intrusive_ptr<CResFile> resource;
+};
+
+}
+}
+
+void Character::clean()
+{
+    if (getWeapon() && !GameObjectManager::sGom.unknown_f0)
+        getWeapon()->cleanShootSound();
+    SoundManager::getInstance()->stop(emitter, 0.0f);
+    if (vehicle) {
+        vehicle->removeOccupant(this);
+        stateFlags &= ~STATE_IN_VEHICLE;
+    }
+    getAIController()->reset();
+    setAnimation(79, 1.0f, 125, 0, true);
+    resetMass();
+    unknown_77d = false;
+    isFallenDown = false;
+    unknown_77e = false;
+    resetAnimationToMonitor();
+    stopAllParticles(true);
+
+    const bool keep4 = (objectFlags & 4) != 0;
+    const bool keep256 = (objectFlags & 0x100) != 0;
+    objectFlags = 0;
+    if (keep4)
+        objectFlags |= 4;
+    else
+        objectFlags &= ~4u;
+    if (keep256)
+        objectFlags |= 0x100;
+    else
+        objectFlags &= ~0x100u;
+
+    turnDirection = Vector3(0.0f, 0.0f, 0.0f);
+    isTurning = false;
+    if (physicAttributes && physicAttributes->intersectionQueue) {
+        IntersectionQueue &queue = *static_cast<IntersectionQueue *>(physicAttributes->intersectionQueue);
+        DriverIterator found = findDriver(DriverIterator(queue.next), DriverIterator(&queue), this);
+        if (found != DriverIterator(&queue)) {
+            if (gDebugIntersectionQueue)
+                glf::Console::Println("%s is cleared (despawned) of the wait queue for intersection %i\n", (*found)->getIdString().c_str(), physicAttributes->intersection);
+            queue.erase(found.node);
+        }
+    }
+    cleanPhysic();
+    setVehicle(0);
+    target = 0;
+    vehiclePitch = 0.0f;
+    aiSetDestination(0);
+    target = 0;
+    clearFollowPath();
+    if (taggedVehicle) {
+        taggedVehicle->taggedBy = 0;
+        taggedVehicle = 0;
+    }
+    if (prop)
+        detachProp();
+    lastVehicle = 0;
+    unknown_6ea = false;
+    unknown_6eb = false;
+    vehicleFlags = 0;
+    mainAnimation.reset();
+    subAnimation.reset();
+    if (!GameObjectManager::isCritter(this))
+        AnimationManager::getInstance()->resetCombatAnimList(*this);
+    setAnimation(79, 1.0f, 125, onAnimationEnd, false);
+    setAnimation(89, 1.0f, 125, onAnimationEnd, false);
+    unknown_6b0 = false;
+    assignedVehicleDoor = -1;
+    meleeRange = 0;
+    enterVehicleInstantly = false;
+    setAttacked(0, false);
+    if (unknown_554 && coverFixture && !coverFixture->isSensor)
+        coverFixture->body->cover->user = 0;
+    unknown_554 = false;
+    unknown_557 = true;
+    coverMovingLeft = false;
+    unknown_559 = false;
+    coverCameraState = 4;
+    coverEdge = -1;
+    unknown_564 = 0.0f;
+    coverFixture = 0;
+    unknown_5b0 = false;
+    setCoverState(false);
+    unknown_600 = -1;
+    unknown_621 = true;
+    unknown_622 = true;
+    setPreviousWeapon(-1);
+    unknown_a07 = false;
+    unknown_a08 = false;
+    stateFlags = 0;
+    if (weaponInfos)
+        WeaponManager::getInstance()->releaseWeaponInfos(weaponInfos);
+    weaponInfos = 0;
+    collidingVehicle = 0;
+    unknown_88c = 0;
+    removeFromDebugger();
+
+    glitch::collada::CRootSceneNode *node = static_cast<glitch::collada::CRootSceneNode *>(sceneNode.get());
+    if (!node)
+        return;
+    for (int i = 0; i < node->getLibraryMaterialCount(); ++i) {
+        glitch::video::MaterialPointer material = node->getMaterial(i);
+        if (material.get()) {
+            const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
+            if (alpha != 0xffff)
+                material->setParameter(alpha, 0, 1.0f);
+            const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
+            if (technique != 0xff && material->technique == technique) {
+                material->technique = material->renderer->getTechniqueID("L1_----_----_----_----_----_----");
+                updateShaderTechnique(EnvZoneMgr::Get()->zone->lighting->unknown_08);
+            }
+        }
+    }
+}
+
+// Difference (die): size and every instruction agree, but the block that creates
+// the SoundManager (13 words) comes before the out-of-line playSFX(25) call in
+// retail and after the setAnimation(62) block here. GCC orders these blocks by
+// frequency: it estimates 672 for the creation and 973 for playSFX(25), so retail
+// must have estimated the creation as likelier. Tried: six forms of getInstance(),
+// the forms of the conditions around it, inlining options. __builtin_expect was
+// not tried.
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+    void recordKill();
+};
+
+// The character behind an attack: a character itself or the owner of a
+// projectile. Name inferred.
+inline Character *killerBehind(LevelObject *object)
+{
+    if (object->isHuman())
+        return static_cast<Character *>(object);
+    if (object->info->flags & 8) {
+        LevelObject *owner = static_cast<Character *>(object)->getAttacker();
+        if (owner && owner->isHuman())
+            return static_cast<Character *>(owner);
+    }
+    return 0;
+}
+
+void Character::die(bool animated, bool)
+{
+    if (getWeapon())
+        getWeapon()->stopShootSound(GetPosition(), this);
+    SoundManager::getInstance()->stop(emitter, 0.0f);
+    resetAnimationToMonitor();
+    if (unknown_554)
+        leaveCover(true);
+    unknown_6b0 = false;
+    if (!unknown_908)
+        removeSubAnimation(0);
+
+    if (isCurrentMainAnimation(109)) {
+        stateFlags |= STATE_DEAD;
+    } else if (mainAnimation.clip.action == 70 || mainAnimation.clip.action == 65 || mainAnimation.clip.action == 67) {
+        setAnimation(65, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DYING;
+    } else if (animated && !isCurrentMainAnimation(66) && !isCurrentMainAnimation(65) && !isCurrentMainAnimation(62)
+        && !isCurrentMainAnimation(63) && !isCurrentMainAnimation(67) && !isCurrentMainAnimation(25)
+        && !isCurrentMainAnimation(26) && !isCurrentMainAnimation(31) && !isCurrentMainAnimation(34)
+        && !isCurrentMainAnimation(37) && !isInAVehicle() && sceneNode.get()->isTrulyVisible() && !unknown_908
+        && !hasState(STATE_HIDDEN)) {
+        if (isInDeepWater())
+            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
+        else
+            setAnimation(64, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DYING;
+    } else {
+        removeCollisions(false);
+        if (isInDeepWater())
+            setAnimation(63, 1.0f, 125, onAnimationEnd, false);
+        else
+            setAnimation(62, 1.0f, 125, onAnimationEnd, false);
+        stateFlags |= STATE_DEAD;
+    }
+
+    if (isInAVehicle() && getVehicle()->unknown_4f4) {
+        playSFX(53);
+    } else {
+        if (unknown_778 == 8)
+            playSFX(25);
+        if (unknown_778 != 9)
+            playSFX(22);
+    }
+
+    if (!isPlayer() && attacker) {
+        LevelObject *source = attacker;
+        Character *killer = 0;
+        if (source->isHuman()) {
+            killer = static_cast<Character *>(source);
+        } else if (source->info->flags & 8) {
+            LevelObject *owner = static_cast<Character *>(source)->getAttacker();
+            if (owner && owner->isHuman())
+                killer = static_cast<Character *>(owner);
+        }
+        Player *player = Player::s_player;
+        if (killer == player) {
+            if (isOnFire)
+                AchievementManager::getInstance()->recordNumPplBurntStat();
+            AchievementManager::getInstance()->recordDeath(*this);
+            StoryManager::getInstance()->recordKill();
+            player->setLastKillTime();
+            if (killer->getWeapon()->getWeaponType() == 7 && player->getTotalTimedKillStreak(true) > 2)
+                player->resetBloodlustTimer();
+        }
+    } else if (isPlayer()) {
+        AchievementManager::getInstance()->recordDeath(*this);
+    }
+
+    if (vehicle && vehicle->getDriver() == this)
+        vehicle->clearDriver();
+    setAttacked(0, false);
+    unknown_97d = false;
+    stateFlags &= ~STATE_IDLE;
+    stopShooting();
+    GameObjectManager::sGom.SetInteraction(this, -1, -1, -1, -1, -1.0f);
+    aiSetVehicle(0);
+    if (objectFlags & 0x80000)
+        objectFlags |= 0x800;
 }

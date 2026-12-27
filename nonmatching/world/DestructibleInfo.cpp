@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::Hit: 25 of 168 words differ. Retail keeps this in r5 and the byte offset of the
-// inner loop in r6; here the two registers are swapped.
+// DestructibleInfo::Hit: 8 of 168 words differ, first at +0x80. Only stack slots differ: retail keeps the address
+// of the lock at sp+0x1c and the three texts of the failed check at sp+0x10 to 0x18; here the lock comes first.
+// The slots follow the estimated block frequencies. Without the extra test of the count, the slots are right but
+// r5 and r6 are swapped (25 words). Do-while loops, continue statements and other forms of the search: no match.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -476,7 +478,7 @@ bool DestructibleInfo::Hit()
             streamedMesh = segment->mesh;
             AutoLockSegment lock(streamedMesh);
             SegmentLODStreaming::SGroup *group = streaming->findGroup(segment->state);
-            if (group) {
+            if (group && group->levels.count != 0) {
                 for (unsigned int level = 0; level < group->levels.count; ++level) {
                     SegmentLODStreaming::SLevel &segments = group->levels[level];
                     for (unsigned int i = 0; i < segments.size(); ++i) {

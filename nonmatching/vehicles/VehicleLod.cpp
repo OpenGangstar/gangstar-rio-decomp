@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: onSetLod 29 words (one block moved), getLodNodes 1476 bytes against 1460 (five release blocks moved).
+// Does not match yet: onSetLod 680 bytes against 676 (one block moved), getLodNodes 1488 against 1460 (release
+// blocks moved). An if/else form of onSetLod had the retail size with 29 different words.
 //
 // The nodes of a vehicle for each level of detail.
 

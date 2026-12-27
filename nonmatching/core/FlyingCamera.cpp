@@ -1,6 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing
 // NOT MATCHING FlyingCamera::goToSide: one fmuls has its operands swapped.
-// NOT MATCHING FlyingCamera::init: registers r5 and r6 swapped, and the last subtraction is scheduled differently.
+// NOT MATCHING FlyingCamera::init: 16 of 167 words differ; r5 and r6 (the vehicle and the GOT base) are swapped.
+// Tried for init: the order of the assignments to the globals and flags, other tests of the target, and other forms of
+// the distance and offset expressions.
+// Tried for goToSide: other forms of operator*, and the scaling as separate statements.
 // Adapted from gangstar-mv-decomp src/game/camera/FlyingCamera.cpp.
 
 extern "C" double sqrt(double value);
@@ -231,6 +234,16 @@ private:
     int unknown_70;
 };
 
+// The same as operator-, which retail schedules differently in init().
+static inline vector3df subtract(const vector3df &left, const vector3df &right)
+{
+    vector3df result(left);
+    result.X -= right.X;
+    result.Y -= right.Y;
+    result.Z -= right.Z;
+    return result;
+}
+
 void FlyingCamera::goToSide(bool side)
 {
     if (!target)
@@ -267,7 +280,7 @@ void FlyingCamera::init(LevelObject *object, int)
         front.normalize();
         positionOffset = vector3df(0.0f, 0.0f, elevation) + front * distance;
         setPosition(lookAtNode->getPosition() + positionOffset);
-        direction = getPosition() - lookAtNode->getPosition();
+        direction = subtract(getPosition(), lookAtNode->getPosition());
         direction.normalize();
     }
     elapsedTime = 0.0f;

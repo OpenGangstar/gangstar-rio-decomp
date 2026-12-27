@@ -1,8 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Twenty forms of the clamp and both orders of the cosine test were tried. All pairs of twenty optimisation flags were tried without a match.
-// GetRotationFromTri: 1020 bytes, retail 1028. Everything up to the call of rotationFromTo matches in shape.
-// Retail lays out the path without clamping of the sine first and the clamped path out of line; this source
-// has them the other way around. Retail then also repeats the test of the second angle in the clamped path.
+// GetRotationFromTri: 996 bytes, retail 1028. The block order is retail's since clamp is an explicit instance:
+// GCC then inlines it after predicting its branches. Two differences are left. Retail loads the factor 57.29578
+// into r6 and r7 on the path with both atan2 calls, while this source keeps it in a floating-point register, and
+// retail computes the triangle index a second time for the second reading of the directions.
+// Tried: twelve forms of the clamp, the order of the matrix terms, the form of the cosine test, of the angle
+// conversion and of the direction lookup, and all pairs of twenty optimisation flags.
 extern "C" {
 double atan2(double y, double x);
 double cos(double angle);
@@ -34,6 +36,12 @@ public:
     T Z;
 };
 
+template <class T> inline const T &min_(const T &a, const T &b) { return a < b ? a : b; }
+template <class T> inline const T &max_(const T &a, const T &b) { return a < b ? b : a; }
+template <class T> inline T clamp(T value, T low, T high)
+{
+return value > high ? high : value < low ? low : value;
+}
 class quaternion {
 public:
     quaternion() : X(0), Y(0), Z(0), W(1) {}
@@ -91,16 +99,12 @@ public:
     float Z;
     float W;
 
-private:
-    static float clamp(float value, float low, float high)
-    {
-        return value > high ? high : value < low ? low : value;
-    }
 };
 
 }
 }
 
+template float glitch::core::clamp<float>(float, float, float);
 typedef glitch::core::vector3d<float> vector3df;
 
 // Travel directions of a road triangle, as in src/game/characters/PhysicAttributes.h.

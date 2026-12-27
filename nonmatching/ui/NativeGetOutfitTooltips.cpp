@@ -1,6 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// 1156 bytes against 1152: two allocator temporaries use other stack slots, and retail keeps the end of the
-// line list in the register of the loop variable while it destroys the list.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=100 --param inline-unit-growth=5
+// Not matching: 1156 bytes against 1152. Only the release of the line list at the end differs: retail compares with the
+// loop variable, which equals the end of the list there, where this version keeps the end in another register. One
+// push_back() with a growth limit of 5% gives the retail stack slots. Tried for the rest: pointer, iterator and index
+// loops, both operand orders, the destructor of the library vector with its base class, and its explicit instantiation.
 extern "C" {
 unsigned int strlen(const char *text);
 int sprintf(char *buffer, const char *format, ...);
@@ -104,8 +106,7 @@ public:
             CustomFree(first, 0);
     }
 
-    void push_back(const T &value);
-    void append(const T &value)
+    void push_back(const T &value)
     {
         if (last != storage_end) {
             ::new (static_cast<void *>(last)) T(value);
@@ -279,7 +280,7 @@ void NativeGetOutfitTooltips(const gameswf::FunctionCall &call)
         break;
     }
     }
-    lines.append(GameString(title, title + strlen(title)));
+    lines.push_back(GameString(title, title + strlen(title)));
 
     EraseArray(result);
     for (std::vector<GameString, GameAllocator<GameString> >::iterator line = lines.begin(); line != lines.end(); ++line)

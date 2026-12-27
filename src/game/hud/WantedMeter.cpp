@@ -175,3 +175,39 @@ WantedMeter::WantedMeter(ASprite *sprite, int emptyFrame, int fullFrame)
 WantedMeter::~WantedMeter() {}
 
 void WantedMeter::update(double) {}
+
+// Moves a sprite position to the second screen: the safe area offset, plus the growth of the position by the scale.
+// The name is inferred. draw2d uses it for y only; the operand order of the retail code shows the same formula inline for x.
+inline int place(int offset, float scale, int position)
+{
+    return static_cast<int>(offset * scale + position * (scale - 1.0f));
+}
+
+void WantedMeter::draw2d() const
+{
+    // Compared as a signed number: GCC then expects the element to be shown, and shares one epilogue as retail does.
+    if (static_cast<int>(flags & 1) > 0) {
+        int offsetX = 0;
+        int offsetY = 0;
+        float scaleY = 1.0f;
+        float scaleX = 1.0f;
+        if (Application::s_application->IsSecondScreenOn()) {
+            const CHudManager *hud = CHudManager::getInstance();
+            scaleX = hud->scaleX;
+            scaleY = hud->scaleY;
+            if (Application::s_application->IsRenderingOnSecondScreen())
+                Application::s_application->GetSecondScreenSafeArea(offsetX, offsetY);
+        }
+        int level = WantedLevelManager::getInstance()->getWantedLevel();
+        const SpriteFrame *frameData = sprite->GetFrame(fullFrame);
+        const SpriteFModule *first = sprite->GetFModule(frameData->firstFModule);
+        float width = level * starWidth;
+        sprite->setClip(0, 0, static_cast<int>(width), -1);
+        sprite->PaintFrame(frame, static_cast<int>(offsetX * scaleX + first->x * (scaleX - 1.0f)),
+                           place(offsetY, scaleY, first->y), 0);
+        sprite->setClip(0, 0, static_cast<int>(width * clipScale), -1);
+        sprite->PaintFrame(fullFrame, static_cast<int>(offsetX * scaleX + first->x * (scaleX - 1.0f)),
+                           place(offsetY, scaleY, first->y), 0);
+        sprite->setClip(0, 0, -1, -1);
+    }
+}

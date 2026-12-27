@@ -28,7 +28,21 @@ struct FunctionCall {
 
 }
 
-void NativeSwitchShopFromIGM(int shop);
+// Partial layout. The names of the two members are uncertain.
+class MenuMgr {
+public:
+    static MenuMgr *getInstance();
+
+    unsigned char unknown_00[0xe4];
+    int requested_shop;     // +0xe4
+    bool is_shop_requested; // +0xe8
+};
+
+void NativeSwitchShopFromIGM(int shop)
+{
+    MenuMgr::getInstance()->requested_shop = shop;
+    MenuMgr::getInstance()->is_shop_requested = true;
+}
 
 void NativeSwitchShopFromIGM(const gameswf::FunctionCall &call)
 {

@@ -756,7 +756,7 @@ struct b2RayCastInput {
 struct b2RayCastOutput {
     b2Vec2 normal;
     float fraction;
-    float unknown_0c[2];
+    float unknown_0c;
 };
 
 class b2Shape {
@@ -986,6 +986,7 @@ public:
         unsigned char unknown_44[24];
         bool unknown_5c;
         Vector3 unknown_60;
+        TriangleUID unknown_6c;
     };
 
     PhysicAttributes(int unknown, b2Body *body, bool unknown2);
@@ -1027,7 +1028,12 @@ public:
     unsigned char unknown_78[12];
     bool unknown_84;
     bool unknown_85;
-    unsigned char unknown_86[14];
+    unsigned char unknown_86[2];
+    void *intersectionQueue; // Names inferred.
+    int intersection;
+    bool isQueued;
+    bool unknown_91;
+    unsigned char unknown_92[2];
     Ground *ground;
     unsigned char unknown_98[8];
 };
@@ -1339,6 +1345,7 @@ public:
     static void startParticlesFX(AttachedParticleSystem &system, bool unknown1, bool unknown2);
     static void stopParticlesFX(AttachedParticleSystem &system);
     void updateParticles();
+    void updateShaderTechnique(bool unknown);
 
     unsigned int objectFlags;
     class GameObjectManager *manager;
@@ -1447,6 +1454,7 @@ public:
         driveFlags |= 0x1000;
     }
     void clearChase();
+    void removeOccupant(Character *character);
     void closeDoor(int door);
     void immobilize();
     int getExitAnimation(int door) const;
@@ -1551,7 +1559,9 @@ public:
         return doors[door].node;
     }
 
-    unsigned char unknown_06c[128];
+    unsigned char unknown_06c[44];
+    float forwardSpeed; // Name inferred.
+    unsigned char unknown_09c[80];
     float enterAnimationSpeed;
     unsigned char unknown_0f0[4];
     float maxTargetSpeed;
@@ -1568,7 +1578,9 @@ public:
     Weapon *turretWeapon;
     unsigned char unknown_368[380];
     Character *taggedBy;
-    unsigned char unknown_4e8[48];
+    unsigned char unknown_4e8[12];
+    bool unknown_4f4;
+    unsigned char unknown_4f5[35];
     int driveFlags;
     unsigned char unknown_51c[24];
     Vector3 travelDirection; // Uncertain name.

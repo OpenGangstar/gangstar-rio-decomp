@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=5
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
 // Adapted from gangstar-mv-decomp src/game/core/FPSCamera.cpp. Rio adds inertia, recoil,
 // a wobble and stick input to the camera.
 
@@ -54,7 +54,9 @@ public:
         return *this;
     }
     vector3d operator*(T scalar) const { return vector3d(*this) *= scalar; }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator+(const vector3d &other) const { vector3d result(*this);
+        result += other;
+        return result; }
     vector3d operator-(const vector3d &other) const 
     {
         vector3d result(*this);
@@ -518,8 +520,10 @@ extern float g_recoilReturnRatioY;
 
 bool AndroidIsPowerAConnected();
 
-// Not matching: size matches, 103 of 260 words differ from +0x28: registers of the xpe_vecTouch test, order of cold blocks and
-// order of the component additions.
+// Not matching: 8 of 260 words differ from +0x28. Only the registers of the xpe_vecTouch test differ: retail holds the
+// offset, the address and the value in r1, r2 and r0, this version in r2, r0 and r1. The two nested tests of the stick,
+// operator+ through operator+= and -fno-early-inlining gave the retail block order. Tried for the registers: an array,
+// a reference, a copy, setters, isZero(), other orders and nested tests.
 void FPSCamera::update(float)
 {
     if (XPERIAisSTU && (xpe_vecTouch.x != 0 || xpe_vecTouch.y != 0)) {
@@ -528,8 +532,9 @@ void FPSCamera::update(float)
         xpe_vecTouch.x = 0;
         xpe_vecTouch.y = 0;
     }
-    if (Player::s_player && Player::s_player->isAiming() && AndroidIsPowerAConnected()
-        && (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f)) {
+    if (Player::s_player && Player::s_player->isAiming())
+        if (AndroidIsPowerAConnected()
+            && (glf::App::GetInstance()->stickX != 0.0f || glf::App::GetInstance()->stickY != 0.0f)) {
         if (glf::App::GetInstance()->stickX > 0.1)
             velocityX = -20.0f;
         else if (glf::App::GetInstance()->stickX < -0.1)
@@ -559,56 +564,8 @@ void FPSCamera::update(float)
     }
 }
 
-// Not matching: 708 bytes against 780: retail places the reset block between the two reset tests.
-void FPSCamera::updateTouchInputs()
-{
-    TouchScreenBase *touch = TouchScreenBase::s_touchScreenBase;
-    const TouchIDList ids = touch->getTouchIDList();
-    PointList points;
-    for (TouchIDList::const_iterator i = ids.begin(); i != ids.end(); ++i) {
-        touch->getFirstTouchPoint(*i);
-        points.push_back(touch->getTouchPoint(*i));
-    }
-    if (!g_sniperAttackButtonPressed && recoilX * recoilX + recoilY * recoilY <= 0.1) {
-        if (static_cast<int>(points.size()) != pointCount) {
-            pointCount = points.size();
-            if (pointCount == 1) {
-                const glf::Point<short> *point = points.front();
-                previousX = point->x;
-                previousY = point->y;
-                scrollX = point->x;
-                scrollY = point->y;
-                velocityX = 0.0f;
-                velocityY = 0.0f;
-                recoilX = 0.0f;
-                recoilY = 0.0f;
-            } else if (pointCount == 2) {
-                const glf::Point<short> *first = points.front();
-                const glf::Point<short> *last = points.back();
-                const double y = first->y - last->y;
-                const double x = first->x - last->x;
-                pointDistance = static_cast<int>(sqrt(pow(x, 2.0) + pow(y, 2.0)));
-                velocityX = 0.0f;
-                velocityY = 0.0f;
-            } else {
-                previousX = previousY = 0;
-            }
-        } else {
-            if (pointCount == 1)
-                scroll(points);
-            else if (pointCount == 2)
-                zoom(points);
-        }
-    } else {
-        pointCount = -1;
-        previousX = 0;
-        previousY = 0;
-        scrollX = 0;
-        scrollY = 0;
-    }
-}
-
-// Not matching: 636 bytes against 632: scheduling and register choice in the inertia branch differ.
+// Not matching: 31 of 158 words differ from +0x8c, all in the choice of floating-point registers (height and width are
+// swapped between s16 and s17). Tried: all orders of the two results and of the stores, named speeds and ratios, int sizes.
 void FPSCamera::updateScroll()
 {
     if (scrollX * scrollX + scrollY * scrollY <= 0.0f && velocityX * velocityX + velocityY * velocityY <= 0.01f
@@ -625,18 +582,20 @@ void FPSCamera::updateScroll()
     if (velocityY < g_recoilReturnCutoff && recoilX * recoilX + recoilY * recoilY > 0.1f) {
         velocityX = 0.0f;
         velocityY = 0.0f;
-        recoilY *= g_recoilReturnInertiaFactor;
-        recoilX *= g_recoilReturnInertiaFactor;
-        horizontal = degrees / width * g_swipeSpeed * recoilX;
+        const float factor = g_recoilReturnInertiaFactor;
+        recoilY *= factor;
+        recoilX *= factor;
         vertical = degrees / height * g_swipeSpeed * recoilY;
+        horizontal = degrees / width * g_swipeSpeed * recoilX;
     } else {
         velocityX = (previousX - scrollX) * (1.0f - g_inertiaFactor) + velocityX * g_inertiaFactor;
         velocityY = (previousY - scrollY) * (1.0f - g_inertiaFactor) + velocityY * g_inertiaFactor;
+        vertical = degrees / height * g_swipeSpeed * velocityY;
+        horizontal = degrees / width * g_swipeSpeed * velocityX;
         previousX = scrollX;
         previousY = scrollY;
-        scrollX = scrollY = 0;
-        horizontal = degrees / width * g_swipeSpeed * velocityX;
-        vertical = degrees / height * g_swipeSpeed * velocityY;
+        scrollX = 0;
+        scrollY = 0;
     }
     Player *player = Player::s_player;
     player->SetRotation(player->GetRotation()

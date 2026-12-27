@@ -229,6 +229,14 @@ private:
     }
 };
 
+struct random_access_iterator_tag {};
+
+template <bool IsMove, bool IsSimple, class Category>
+struct __copy_move {
+    template <class T>
+    static T *__copy_m(const T *first, const T *last, T *result);
+};
+
 // Functions that are only declared stay out of line in retail.
 template <class T>
 class vector<T *, GameAllocator<T *> > : protected _Vector_base<T *, GameAllocator<T *> > {
@@ -242,7 +250,29 @@ public:
     typedef __gnu_cxx::__normal_iterator<T *const *, vector> const_iterator;
 
     ~vector() { destroy(impl.start, impl.finish); }
+    vector &operator=(const vector &other)
+    {
+        if (&other != this) {
+            const size_t length = other.size();
+            if (length > capacity()) {
+                T **const copied = this->allocate(length);
+                this->copy(other.impl.start, other.impl.finish, copied);
+                destroy(impl.start, impl.finish);
+                release(impl.start, impl.endOfStorage - impl.start);
+                impl.start = copied;
+                impl.endOfStorage = impl.start + length;
+            } else if (size() >= length) {
+                destroy(assign(other.impl.start, other.impl.finish, impl.start), impl.finish);
+            } else {
+                assign(other.impl.start, other.impl.start + size(), impl.start);
+                this->copy(other.impl.start + size(), other.impl.finish, impl.finish);
+            }
+            impl.finish = impl.start + length;
+        }
+        return *this;
+    }
     size_t size() const { return impl.finish - impl.start; }
+    size_t capacity() const { return impl.endOfStorage - impl.start; }
     bool empty() const { return begin() == end(); }
     const_iterator begin() const { return const_iterator(impl.start); }
     const_iterator end() const { return const_iterator(impl.finish); }
@@ -282,6 +312,10 @@ public:
     }
 
 private:
+    static T **assign(T *const *first, T *const *last, T **result)
+    {
+        return __copy_move<false, true, random_access_iterator_tag>::__copy_m(first, last, result);
+    }
     size_t _M_check_len(size_t count, const char *message) const;
     // The first branch is dead where append inlines this function, but it
     // affects how the compiler treats the rest.
@@ -301,9 +335,8 @@ private:
     }
 };
 
-// The unrolled search that libstdc++ uses for random access iterators.
 template <class Iterator, class T>
-inline Iterator find(Iterator first, Iterator last, const T &value)
+inline Iterator __find(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
 {
     for (int trips = (last.base() - first.base()) >> 2; trips > 0; --trips) {
         if (*first == value)
@@ -337,10 +370,17 @@ inline Iterator find(Iterator first, Iterator last, const T &value)
         return last;
     }
 }
+
+template <class Iterator, class T>
+inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    return __find(first, last, value, random_access_iterator_tag());
+}
+
 }
 
 namespace SpawnType {
-enum Enum { CIVILIAN = 0, CAR = 1, UNKNOWN_5 = 5 };
+enum Enum { CIVILIAN = 0, CAR = 1, UNKNOWN_2 = 2, UNKNOWN_5 = 5 };
 }
 
 typedef glitch::core::vector3d<float> Vector3;
@@ -377,6 +417,12 @@ public:
     int getMetatypeCount() const { return metatypesEnd - metatypes; }
     const MetatypeInfo &getMetatype(int metatype) const { return metatypes[metatype]; }
     int GetMetatypeFromName(const char *name);
+    // Whether the metatype belongs to a wanted level; inferred from the search in UpdateSpawnZones.
+    bool hasLevel(int metatype, const int &level)
+    {
+        std::vector<Metatype::Enum, GameAllocator<Metatype::Enum> > &levels = metatypes[metatype].variants;
+        return std::find(levels.begin(), levels.end(), level) != levels.end();
+    }
     static bool isAirplane(int metatype);
     int getType(int metatype) const { return metatypes[metatype].type; }
     bool isVehicle(Metatype::Enum metatype) const { return metatypes[metatype].isVehicle; }
@@ -428,6 +474,8 @@ struct SpawnConstants {
     int innerOffset; // Distance of the centres from the camera; names inferred.
     int unknown_10;
     int outerOffset;
+    float innerRadiusSQ; // The radii before SpawnMgr::PostLoadAll takes their roots.
+    float outerRadiusSQ;
 };
 
 // One circle around the player in which objects of one kind appear.
@@ -444,6 +492,7 @@ struct SpawnInfo {
 };
 
 extern SpawnInfo gSpawnInfos[];
+extern SpawnConstants gSpawnCst[];
 
 inline const SpawnInfo *getSpawnInfo(unsigned int type)
 {
@@ -476,6 +525,8 @@ struct MetatypeSpawns {
     bool hasVariants;
     int vehicleCount;
 };
+
+struct SpawnStats;
 
 class SpawnMgr {
 public:
@@ -514,6 +565,13 @@ public:
     void spawnAlliedZombiesFor(Character *owner);
     void spawnSingleAlliedZombieFor(Character *owner, const Vector3 &position, int unknown);
     void DbgDrawCircles();
+    bool GetValidPosition(Vector3 &position, glitch::core::quaternion &rotation, const Vector3 &center,
+                          SpawnType::Enum type, const LevelObject *object, bool unknown, bool canBeAnywhere);
+    void Count(SpawnStats &stats);
+    void PostLoadAll();
+    void UpdateSpawnZones(int elapsed);
+    void Update(int elapsed);
+    void CheckDelayed();
 
     const std::vector<Metatype::Enum, GameAllocator<Metatype::Enum> > &GetCopMetatypeArray(SpawnType::Enum type,
                                                                                             int level) const;
@@ -543,13 +601,13 @@ public:
     std::vector<SpawnZone *, GameAllocator<SpawnZone *> > zones;
     std::vector<SpawnPoint *, GameAllocator<SpawnPoint *> > points;
     std::vector<LevelObject *, GameAllocator<LevelObject *> > unknown_e0b8;
-    std::vector<LevelObject *, GameAllocator<LevelObject *> > unknown_e0c4;
-    std::vector<LevelObject *, GameAllocator<LevelObject *> > unknown_e0d0;
-    std::vector<LevelObject *, GameAllocator<LevelObject *> > safehouseCars;
-    std::vector<LevelObject *, GameAllocator<LevelObject *> > safehouseBoats;
-    std::vector<LevelObject *, GameAllocator<LevelObject *> > safehouseAircraft;
+    std::vector<SpawnZone *, GameAllocator<SpawnZone *> > zonesInRange; // As of the last update.
+    std::vector<SpawnZone *, GameAllocator<SpawnZone *> > visibleZones;
+    std::vector<SpawnPoint *, GameAllocator<SpawnPoint *> > safehouseCars;
+    std::vector<SpawnPoint *, GameAllocator<SpawnPoint *> > safehouseBoats;
+    std::vector<SpawnPoint *, GameAllocator<SpawnPoint *> > safehouseAircraft;
     bool drawsCircles;
-    int unknown_e104;
+    int wantedLevel; // The level whose metatypes are loaded.
     int unknown_e108;
     int unknown_e10c;
     int reservedCars;
@@ -588,6 +646,7 @@ public:
     static SpawnPoint *NewAndLoad(const Structs::SpawnPoint &data, bool unknown);
     static SpawnPoint *NewAndLoad(DataStream &stream, bool unknown);
     static LevelObject *spawn(int metatype);
+    static void markSpawned(LevelObject *object) { view(object)->flags |= FLAG_SPAWNED; }
     LevelObject *spawnAtPlace(int metatype);
     int GetCopMetatype(const SpawnPointInfo &info, int level);
     LevelObject *SpawnCop(const SpawnPointInfo &info, int level);
@@ -628,13 +687,30 @@ private:
 // Partial layout.
 class SpawnZone : public SpawnPoint {
 public:
-    unsigned char unknown_98[228 - 152];
+    unsigned char unknown_98[40];
+    // The vector of the points of the zone.
+    SpawnPointInfo *firstInfo;
+    SpawnPointInfo *lastInfo;
+    SpawnPointInfo *infoCapacity;
+    unsigned int dayLimit; // The zone rests while more objects than this exist; names inferred.
+    unsigned int nightLimit;
+    unsigned char unknown_d4[16];
     bool unknown_e4;
+
+    void PostLoad();
+    void UpdateVisiblePoints();
+    bool Spawn(SpawnType::Enum type, bool isCop);
+    void debug();
 };
+
+class TriangleUID;
 
 class PhysicAttributes {
 public:
     void Init(const Vector3 &position, float height);
+    static TriangleUID GetTriangleFromPos(const Vector3 &position, float &height);
+    static Vector3 GetRandomDestination(unsigned short flags, TriangleUID &triangle, const Vector3 &position,
+                                        float minimum, float maximum, bool unknown);
 };
 
 // The empty string that all strings share, under its mangled name because the

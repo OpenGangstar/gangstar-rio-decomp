@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// MakeAlias has 1224 bytes against 1024: retail calls the destructor of the alias name in the
-// vector growth and _Rep::_M_dispose for the two strings after the loop; this build inlines them.
+// FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-early-inlining --param large-unit-insns=100 --param inline-unit-growth=18
+// MakeAlias has the retail size and the retail calls, but 200 words differ from +0x8: other registers
+// and stack slots, and another block order.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_RELEASE

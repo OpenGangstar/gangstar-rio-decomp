@@ -9,8 +9,10 @@
 //   and 1032) and calls it for the others. GCC breaks the tie between equal calls by their order in its
 //   queue, and here the ones it expands are others. The two limits above are fitted to come closest.
 //   Marking other inline functions used moves the choice, but the retail one was not found.
-// - Retail copies the colour matrix through s15 alone and stores element 12 first; here the last
-//   element is loaded early and s14 is used as well.
+//   Putting copies of the AddEvent calls of suspendGame, resumeGame and OnEventDisplay in the same file
+//   changes the choice too, again without giving the retail one.
+//
+// g_ColorMatrix is volatile because only that gives the retail copy through s15 alone.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"
@@ -378,7 +380,7 @@ void androidGetVersion(char *version);
 const char *AndroidGetDeviceModel();
 glitch::video::IVideoDriver *GetVideoDriver();
 
-extern float g_ColorMatrix[16];
+extern volatile float g_ColorMatrix[16];
 extern int i_HScreen;
 extern unsigned int g_trakingRespectLevel;
 extern unsigned int timeStartGame;

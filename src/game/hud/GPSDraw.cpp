@@ -161,7 +161,6 @@ public:
             else
                 flags |= changed;
         }
-
     }
 
 private:

@@ -190,6 +190,7 @@ public:
     bool isDouble() const;
     void reload(WeaponInfos *infos);
     void cleanupWeapon();
+    void cleanShootSound();
     bool hasSpecialHUD() const;
     void reloadProjectile(WeaponInfos *infos);
     void playReloadSound(Character *owner);
@@ -330,6 +331,7 @@ public:
     Weapon *getWeaponInList(int weapon, WeaponInfos &infos);
     Weapon *getCurrentWeapon(WeaponInfos &infos);
     bool isWeaponUsable(Character &character, Weapon *weapon);
+    void releaseWeaponInfos(WeaponInfos *infos);
 
 private:
     unsigned char unknown_00[108];
@@ -348,11 +350,17 @@ public:
     void addFollower(Character *follower);
     void removeFollower(Character *follower);
 
+    void setLastKillTime();
+    int getTotalTimedKillStreak(bool keep);
+    void resetBloodlustTimer();
+
     static Player *s_player;
 
     unsigned char unknown_after_character[48];
     int unknown_b40;
-    unsigned char unknown_b44[44];
+    unsigned char unknown_b44[42];
+    bool unknown_b6e;
+    bool unknown_b6f;
     bool unknown_b70;
     unsigned char unknown_b71[27];
     Vehicle *lastUsedVehicle;
@@ -422,6 +430,7 @@ class GameObjectManager {
 public:
     static bool isCritter(LevelObject *object);
     void disable(LevelObject *object, bool unknown);
+    void SetInteraction(LevelObject *object, int script, int unknown1, int unknown2, int unknown3, float radius);
     static bool isJetpack(int metatype);
     static bool isAirplane(int metatype);
     LevelObject *GetFirst(int list) const;
@@ -439,6 +448,8 @@ public:
 
     unsigned char unknown_00[16];
     Group *groups;
+    unsigned char unknown_14[220];
+    bool unknown_f0;
 
     static GameObjectManager sGom;
 
@@ -520,7 +531,7 @@ extern "C" float cosf(float value);
 class SceneNodeManager {
 public:
     static SceneNodeManager *getInstance();
-    void drop(int pool, glitch::scene::ISceneNode *node);
+    bool drop(int pool, glitch::scene::ISceneNode *node);
     int findOrCreatePool(const char *file, int count, glitch::collada::CColladaFactory *factory);
 };
 

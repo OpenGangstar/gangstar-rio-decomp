@@ -1,0 +1,306 @@
+// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=750 -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
+//
+// Application::LoadProfile: looks up the colour correction of the device in a text file. Member names
+// are inferred from use; unknown_ members and virtual functions are named after their offset.
+//
+// Not matching: 711 words against 712. All calls, inlining decisions and temporaries' stack slots agree.
+// What is left, all of it in the inlined vector::operator= and what depends on it:
+// - Retail places the "length > size()" path after the cold assertion block of seek(), so GCC gave it a
+//   lower frequency than here (about 37 to 57 against 76, see -fdump-rtl-bbro).
+// - The two iterators of the copy loop use r8 and sl the other way round, and the new start of the vector is
+//   copied to its second register after the old storage is freed instead of before the copy loop.
+// Tried: library helper layers, explicit instantiation of each vector member, -fno-early-inlining, all
+// limits of the unit size from 400 to 1700, nested ifs, loop forms and the types of size and position
+// (int position gives the operand order of the loop test).
+
+#define GAME_INLINE_STRING_RELEASE
+#define GAME_INLINE_STRING_EDITING
+#define GAME_VECTOR_COPY
+#include "../../src/game/core/LibraryContainers.h"
+
+extern "C" {
+void __assert2(const char *file, int line, const char *function, const char *condition);
+char *strstr(const char *text, const char *part);
+char *strcpy(char *destination, const char *source);
+int sscanf(const char *text, const char *format, ...);
+int tolower(int character);
+}
+
+void operator delete(void *memory) throw();
+
+namespace std {
+
+void __throw_bad_alloc() __attribute__((noreturn));
+
+template <class T>
+class allocator {
+public:
+    template <class U>
+    struct rebind {
+        typedef allocator<U> other;
+    };
+
+    allocator() throw() {}
+    allocator(const allocator &) throw() {}
+    template <class U>
+    allocator(const allocator<U> &) throw() {}
+    ~allocator() throw() {}
+
+    size_t max_size() const throw() { return size_t(-1) / sizeof(T); }
+    T *allocate(size_t count, const void * = 0)
+    {
+        if (__builtin_expect(count > this->max_size(), false))
+            std::__throw_bad_alloc();
+        return static_cast<T *>(::operator new(count * sizeof(T)));
+    }
+    void deallocate(T *memory, size_t) { ::operator delete(memory); }
+    void construct(T *place, const T &value) { ::new (static_cast<void *>(place)) T(value); }
+    void destroy(T *object) { object->~T(); }
+};
+
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+
+// The library holds these functions.
+template <>
+string::basic_string(const string &other);
+template <>
+string::basic_string(const char *text, const allocator<char> &allocator);
+template <>
+string &string::assign(const string &other);
+template <>
+void string::_M_leak_hard();
+template <>
+void string::_Rep::_M_destroy(const allocator<char> &allocator) throw();
+
+// Delays the inlining of the destructor, so three calls of _M_dispose stay calls as in retail.
+template string::~basic_string();
+
+inline bool operator==(const string &left, const string &right)
+{
+    return left.size() == right.size() && !char_traits<char>::compare(left.data(), right.data(), left.size());
+}
+
+template <class InputIterator, class OutputIterator, class Operation>
+inline OutputIterator transform(InputIterator first, InputIterator last, OutputIterator result, Operation operation)
+{
+    for (; first != last; ++first, ++result)
+        *result = operation(*first);
+    return result;
+}
+
+}
+
+namespace glitch {
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+
+private:
+    int m_references;
+};
+
+void intrusive_ptr_release(const IReferenceCounted *object);
+
+}
+
+namespace boost {
+
+template <class T>
+class intrusive_ptr {
+public:
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    bool operator!() const { return px == 0; }
+    T *get() const { return px; }
+    T *operator->() const
+    {
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__,
+                      "px != 0");
+        return px;
+    }
+
+private:
+    T *px;
+};
+
+}
+
+namespace glitch {
+
+namespace io {
+
+class IReadFile : public IReferenceCounted {
+public:
+    virtual void unknown_v008();
+    virtual int read(void *buffer, unsigned int size);
+    virtual void unknown_v010(); virtual void unknown_v014();
+    virtual bool seek(long position, bool relative);
+    virtual void unknown_v01c();
+    virtual long getSize() const;
+};
+
+class IFileSystem : public IReferenceCounted {
+public:
+    virtual void unknown_v008();
+    virtual boost::intrusive_ptr<IReadFile> createAndOpenFile(const char *name);
+};
+
+}
+
+class IDevice {
+public:
+    io::IFileSystem *getFileSystem() const { return m_fileSystem; }
+
+private:
+    unsigned char unknown_00[44];
+    io::IFileSystem *m_fileSystem;
+};
+
+}
+
+namespace glf {
+
+class App {
+public:
+    virtual ~App();
+
+private:
+    unsigned char unknown_00004[96916];
+};
+
+class Console {
+public:
+    static void Println(const char *format, ...);
+};
+
+}
+
+namespace MyMath {
+
+struct Vect3D {
+    Vect3D() {}
+
+    union {
+        struct {
+            float x, y, z;
+        };
+        float elements[3];
+    };
+};
+
+struct Mat4D {
+    union {
+        float m[4][4];
+        float elements[16];
+    };
+};
+
+Mat4D ComputeColorOffsetMatrix(Vect3D shadows, Vect3D midtones, Vect3D highlights, Vect3D offset, float amount);
+
+}
+
+const char *AndroidGetPhoneManufacturer();
+const char *AndroidGetDeviceModel();
+const char *AndroidGetDeviceFW();
+int ReplaceChar(char *text, char from, char to);
+std::vector<std::string, std::allocator<std::string> > GetTokens(const char *text, std::string separators, bool unknown);
+
+extern float g_ColorMatrix[16];
+extern char COLOR_CORRECTION[];
+
+class Application : public glf::App {
+public:
+    int LoadProfile(const char *name);
+
+private:
+    unsigned char unknown_17a98[36];
+    glitch::IDevice *m_device;
+};
+
+int Application::LoadProfile(const char *name)
+{
+    boost::intrusive_ptr<glitch::io::IReadFile> file = m_device->getFileSystem()->createAndOpenFile(name);
+    if (!file) {
+        glf::Console::Println("Couldn't open file %s", name);
+        return 0;
+    }
+
+    std::vector<std::string, std::allocator<std::string> > tokens;
+    std::string manufacturer(AndroidGetPhoneManufacturer());
+    std::string model(AndroidGetDeviceModel());
+    std::string firmware(AndroidGetDeviceFW());
+    glf::Console::Println("Manufacturer : %s", manufacturer.c_str());
+    glf::Console::Println("Model : %s", model.c_str());
+    glf::Console::Println("Firmware : %s", firmware.c_str());
+    ReplaceChar(const_cast<char *>(manufacturer.c_str()), '_', ' ');
+    ReplaceChar(const_cast<char *>(model.c_str()), '_', ' ');
+    ReplaceChar(const_cast<char *>(firmware.c_str()), '_', ' ');
+
+    int found = 0;
+    float amount;
+    MyMath::Vect3D shadows;
+    MyMath::Vect3D midtones;
+    MyMath::Vect3D highlights;
+    MyMath::Vect3D offset;
+    char line[1024];
+    const unsigned int size = file->getSize();
+    int position = 0;
+    while (file->read(line, 128) && size > position) {
+        const char *end = strstr(line, "\r\n");
+        position += end ? end + 2 - line : 128;
+        file->seek(position, false);
+        tokens = GetTokens(line, " ", true);
+        if (tokens.size() < 3)
+            continue;
+        ReplaceChar(const_cast<char *>(tokens[0].c_str()), '_', ' ');
+        ReplaceChar(const_cast<char *>(tokens[1].c_str()), '_', ' ');
+        ReplaceChar(const_cast<char *>(tokens[2].c_str()), '_', ' ');
+        if (tokens.size() < 16)
+            continue;
+        std::transform(tokens[0].begin(), tokens[0].end(), tokens[0].begin(), tolower);
+        std::transform(tokens[1].begin(), tokens[1].end(), tokens[1].begin(), tolower);
+        if (tokens[0] == manufacturer && tokens[1] == model) {
+            sscanf(tokens[3].c_str(), "%f", &shadows.x);
+            sscanf(tokens[4].c_str(), "%f", &shadows.y);
+            sscanf(tokens[5].c_str(), "%f", &shadows.z);
+            sscanf(tokens[6].c_str(), "%f", &midtones.x);
+            sscanf(tokens[7].c_str(), "%f", &midtones.y);
+            sscanf(tokens[8].c_str(), "%f", &midtones.z);
+            sscanf(tokens[9].c_str(), "%f", &highlights.x);
+            sscanf(tokens[10].c_str(), "%f", &highlights.y);
+            sscanf(tokens[11].c_str(), "%f", &highlights.z);
+            sscanf(tokens[12].c_str(), "%f", &offset.x);
+            sscanf(tokens[13].c_str(), "%f", &offset.y);
+            sscanf(tokens[14].c_str(), "%f", &offset.z);
+            sscanf(tokens[15].c_str(), "%f", &amount);
+            glf::Console::Println("Found color correction profile!");
+            strcpy(COLOR_CORRECTION, "#define COLOR_CORRECTION\n");
+            found = 1;
+            break;
+        }
+    }
+
+    const MyMath::Mat4D matrix = MyMath::ComputeColorOffsetMatrix(shadows, midtones, highlights, offset, amount);
+    g_ColorMatrix[0] = matrix.elements[0];
+    g_ColorMatrix[1] = matrix.elements[1];
+    g_ColorMatrix[2] = matrix.elements[2];
+    g_ColorMatrix[3] = matrix.elements[3];
+    g_ColorMatrix[4] = matrix.elements[4];
+    g_ColorMatrix[5] = matrix.elements[5];
+    g_ColorMatrix[6] = matrix.elements[6];
+    g_ColorMatrix[7] = matrix.elements[7];
+    g_ColorMatrix[8] = matrix.elements[8];
+    g_ColorMatrix[9] = matrix.elements[9];
+    g_ColorMatrix[10] = matrix.elements[10];
+    g_ColorMatrix[11] = matrix.elements[11];
+    g_ColorMatrix[12] = matrix.elements[12];
+    g_ColorMatrix[13] = matrix.elements[13];
+    g_ColorMatrix[14] = matrix.elements[14];
+    g_ColorMatrix[15] = matrix.elements[15];
+    return found;
+}

@@ -99,14 +99,6 @@ void Jetpack::dropSceneNode()
     reactorLights.SetScene(0);
 }
 
-void Jetpack::clean()
-{
-    Vehicle::clean();
-    SoundManager *sounds = SoundManager::createInstance();
-    for (std::vector<vox::EmitterHandle>::iterator it = emitters.begin(); it != emitters.end(); ++it)
-        sounds->resetEmitterHandle(*it);
-}
-
 void Jetpack::Load(const Structs::Jetpack &data)
 {
     Vehicle::Load(data);

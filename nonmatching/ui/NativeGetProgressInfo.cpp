@@ -1,0 +1,657 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=100 --param inline-unit-growth=142
+// Text of the shop's progress page: missions, races, achievements and the player's statistics.
+// Not matching: 7368 bytes, as in retail, with the same calls and the same helpers inlined. What is left:
+// - the stack frame is 844 bytes against 820 (values and spill slots move with it);
+// - about a third of the instructions use other registers, or build the ASValue numbers in another order;
+// - some cold blocks of the string growth code have another order.
+// The two inlining limits were fitted to the helper calls that retail keeps; they are not known build flags.
+// With one shared allocator object in reserve() the frame is 820 bytes, but the code is 7384 bytes.
+// Tried: several forms of the string release and of the allocator, five forms of the ASValue constructor
+// and stream tests, erase() instead of clear(), and other growth limits.
+extern "C" {
+void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
+unsigned int strlen(const char *text);
+}
+
+int exchangeAndAdd(volatile int *value, int amount); // Unnamed in retail.
+void CustomFree(void *pointer, int hint);
+
+template <typename T>
+class GameAllocator {
+public:
+    GameAllocator() {}
+    GameAllocator(const GameAllocator &) {}
+    ~GameAllocator() {}
+
+    typedef unsigned int size_type;
+};
+
+// The parts of the GNU library that this file uses: the reference-counted string and the input of one word.
+namespace std {
+
+void __throw_length_error(const char *text) __attribute__((noreturn));
+
+template <typename T>
+struct char_traits {
+    static void assign(T &destination, const T &source) { destination = source; }
+    static T *copy(T *destination, const T *source, __SIZE_TYPE__ count)
+    {
+        return static_cast<T *>(__builtin_memcpy(destination, source, count));
+    }
+    static int eof() { return -1; }
+    static bool eq_int_type(const int &a, const int &b) { return a == b; }
+    static T to_char_type(const int &value) { return static_cast<T>(value); }
+    static int to_int_type(const T &value) { return static_cast<unsigned char>(value); }
+};
+
+template <typename Size>
+inline void checkLength(Size available, Size count, const char *name)
+{
+    if (available < count)
+        __throw_length_error(name);
+}
+
+template <typename Char>
+inline bool isDisjunct(const Char *other, const Char *text, __SIZE_TYPE__ size)
+{
+    return other < text || text + size < other;
+}
+
+template <typename Char, typename Traits, typename Alloc>
+class basic_string {
+    typedef __SIZE_TYPE__ size_type;
+
+    struct _Rep {
+        size_type length;
+        size_type capacity;
+        int references;
+
+        static const size_type _S_max_size = 0x3ffffffc;
+        static size_type _S_empty_rep_storage[];
+
+        static _Rep &_S_empty_rep()
+        {
+            void *storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
+        bool _M_is_shared() const { return references > 0; }
+        void _M_set_sharable() { references = 0; }
+        void _M_set_length_and_sharable(size_type count)
+        {
+            _M_set_sharable();
+            length = count;
+            _M_refdata()[count] = Char();
+        }
+        Char *_M_refdata() throw() { return reinterpret_cast<Char *>(this + 1); }
+        static _Rep *_S_create(size_type capacity, size_type old_capacity, const Alloc &allocator);
+        void _M_dispose(const Alloc &allocator)
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                if (exchangeAndAdd(&references, -1) <= 0)
+                    _M_destroy(allocator);
+        }
+        void _M_destroy(const Alloc &) throw()
+        {
+            // The shared empty string is never released.
+            if (this != &_S_empty_rep())
+                CustomFree(this, 0);
+        }
+        Char *_M_clone(const Alloc &allocator, size_type extra)
+        {
+            const size_type requested = this->length + extra;
+            _Rep *copy = _Rep::_S_create(requested, this->capacity, allocator);
+            if (this->length)
+                _M_copy(copy->_M_refdata(), _M_refdata(), this->length);
+            copy->_M_set_length_and_sharable(this->length);
+            return copy->_M_refdata();
+        }
+    };
+
+public:
+    static const size_type npos = static_cast<size_type>(-1);
+
+    basic_string() : text(_Rep::_S_empty_rep()._M_refdata()) {}
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+
+    size_type size() const { return _M_rep()->length; }
+    size_type max_size() const { return _Rep::_S_max_size; }
+    size_type capacity() const { return _M_rep()->capacity; }
+    void reserve(size_type size)
+    {
+        if (size != this->capacity() || _M_rep()->_M_is_shared()) {
+            if (size < this->size())
+                size = this->size();
+            Char *copy;
+            {
+                const Alloc allocator = get_allocator();
+                copy = _M_rep()->_M_clone(allocator, size - this->size());
+            }
+            _M_rep()->_M_dispose(get_allocator());
+            _M_data(copy);
+        }
+    }
+    basic_string &operator+=(const basic_string &other) { return this->append(other); }
+    basic_string &operator+=(const Char *other) { return this->append(other); }
+    basic_string &append(const basic_string &other)
+    {
+        const size_type count = other.size();
+        if (count) {
+            const size_type length = count + this->size();
+            if (length > this->capacity() || _M_rep()->_M_is_shared())
+                this->reserve(length);
+            _M_copy(_M_data() + this->size(), other._M_data(), count);
+            _M_rep()->_M_set_length_and_sharable(length);
+        }
+        return *this;
+    }
+    basic_string &append(const Char *other) { return this->append(other, strlen(other)); }
+    basic_string &append(const Char *other, size_type count)
+    {
+        if (count) {
+            checkLength(this->max_size() - this->size(), count, "basic_string::append");
+            const size_type length = count + this->size();
+            if (length > this->capacity() || _M_rep()->_M_is_shared()) {
+                if (isDisjunct(other, _M_data(), this->size()))
+                    this->reserve(length);
+                else {
+                    const size_type offset = other - _M_data();
+                    this->reserve(length);
+                    other = _M_data() + offset;
+                }
+            }
+            _M_copy(_M_data() + this->size(), other, count);
+            _M_rep()->_M_set_length_and_sharable(length);
+        }
+        return *this;
+    }
+    basic_string &erase(size_type position = 0, size_type count = npos)
+    {
+        _M_mutate(position, _M_limit(position, count), size_type(0));
+        return *this;
+    }
+    void clear() { _M_mutate(0, this->size(), 0); }
+    const Char *c_str() const { return _M_data(); }
+    Alloc get_allocator() const { return Alloc(); }
+
+private:
+    Char *_M_data() const { return text; }
+    Char *_M_data(Char *value) { return text = value; }
+    _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
+    size_type _M_limit(size_type position, size_type count) const
+    {
+        const bool fits = count < this->size() - position;
+        return fits ? count : this->size() - position;
+    }
+    static void _M_copy(Char *destination, const Char *source, size_type count)
+    {
+        if (count == 1)
+            Traits::assign(*destination, *source);
+        else
+            Traits::copy(destination, source, count);
+    }
+    void _M_mutate(size_type position, size_type removed, size_type added);
+
+    Char *text;
+};
+
+class locale {
+public:
+    locale(const locale &other) throw();
+    ~locale() throw();
+
+private:
+    void *implementation;
+};
+
+class ctype_base {
+public:
+    typedef char mask;
+    static const mask space = 1 << 3;
+};
+
+template <typename Char>
+class ctype : public ctype_base {
+public:
+    bool is(mask kind, Char character) const { return table[static_cast<unsigned char>(character)] & kind; }
+
+private:
+    unsigned char unknown_00[24];
+    const mask *table;
+};
+
+template <typename Facet>
+const Facet &use_facet(const locale &source);
+
+template <typename Char, typename Traits = char_traits<Char> >
+class basic_streambuf {
+public:
+    virtual ~basic_streambuf();
+    int sgetc()
+    {
+        int result;
+        if (__builtin_expect(this->current < this->last, true))
+            result = Traits::to_int_type(*this->current);
+        else
+            result = this->underflow();
+        return result;
+    }
+    int sbumpc()
+    {
+        int result;
+        if (__builtin_expect(this->current < this->last, true)) {
+            result = Traits::to_int_type(*this->current);
+            this->current += 1;
+        } else
+            result = this->uflow();
+        return result;
+    }
+    int snextc()
+    {
+        int result = Traits::eof();
+        if (__builtin_expect(!Traits::eq_int_type(this->sbumpc(), result), true))
+            result = this->sgetc();
+        return result;
+    }
+
+protected:
+    virtual void imbue(const locale &source);
+    virtual basic_streambuf *setbuf(char *buffer, int size);
+    virtual int seekoff(int offset, int direction, int mode);
+    virtual int seekpos(int position, int mode);
+    virtual int sync();
+    virtual int showmanyc();
+    virtual int xsgetn(char *buffer, int size);
+    virtual int underflow();
+    virtual int uflow();
+
+private:
+    char *first;
+    char *current;
+    char *last;
+};
+
+extern template class basic_streambuf<char>;
+typedef basic_streambuf<char> streambuf;
+
+enum _Ios_Iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
+inline _Ios_Iostate operator|(_Ios_Iostate a, _Ios_Iostate b) { return _Ios_Iostate(int(a) | int(b)); }
+inline _Ios_Iostate &operator|=(_Ios_Iostate &a, _Ios_Iostate b) { return a = a | b; }
+
+class ios {
+public:
+    virtual ~ios();
+    void clear(_Ios_Iostate state = goodbit);
+    void setstate(_Ios_Iostate state) { this->clear(this->rdstate() | state); }
+    _Ios_Iostate rdstate() const { return state; }
+    bool fail() const { return (this->rdstate() & (badbit | failbit)) != 0; }
+    operator void *() const { return this->fail() ? 0 : const_cast<ios *>(this); }
+    int width() const { return field_width; }
+    int width(int value)
+    {
+        int old = field_width;
+        field_width = value;
+        return old;
+    }
+    locale getloc() const { return location; }
+    streambuf *rdbuf() const { return buffer; }
+
+private:
+    int precision;
+    int field_width;
+    int flags;
+    int exceptions;
+    _Ios_Iostate state;
+    int unknown_18[21];
+    locale location; // +0x6c
+    void *tie;
+    char fill;
+    bool fill_set;
+    streambuf *buffer; // +0x78
+    void *facets[3];
+};
+
+template <typename Char, typename Traits = char_traits<Char> >
+class basic_istream : virtual public ios {
+public:
+    class sentry {
+    public:
+        explicit sentry(basic_istream &stream, bool no_skip = false);
+        operator bool() const { return ok; }
+
+    private:
+        bool ok;
+    };
+    virtual ~basic_istream();
+
+private:
+    int count;
+};
+
+typedef basic_istream<char> istream;
+
+class ostream : virtual public ios {
+public:
+    virtual ~ostream();
+    ostream &operator<<(int value);
+};
+
+ostream &operator<<(ostream &stream, const char *text);
+
+class iostream : public istream, public ostream {
+public:
+    virtual ~iostream();
+};
+
+class stringstream : public iostream {
+public:
+    stringstream();
+    virtual ~stringstream();
+
+private:
+    int buffer[10];
+};
+
+template <typename Char, typename Traits, typename Alloc>
+__attribute__((used)) inline basic_istream<Char, Traits> &operator>>(basic_istream<Char, Traits> &in, basic_string<Char, Traits, Alloc> &word)
+{
+    typedef __SIZE_TYPE__ size_type;
+
+    size_type extracted = 0;
+    _Ios_Iostate error = goodbit;
+    typename basic_istream<Char, Traits>::sentry ready(in, false);
+    if (ready) {
+        word.erase();
+        char buffer[128];
+        size_type length = 0;
+        const int width = in.width();
+        const size_type limit = width > 0 ? static_cast<size_type>(width) : word.max_size();
+        const ctype<char> &types = use_facet<ctype<char> >(in.getloc());
+        const int eof = Traits::eof();
+        int character = in.rdbuf()->sgetc();
+
+        while (extracted < limit && !Traits::eq_int_type(character, eof) &&
+               !types.is(ctype_base::space, Traits::to_char_type(character))) {
+            if (length == sizeof(buffer) / sizeof(char)) {
+                word.append(buffer, sizeof(buffer) / sizeof(char));
+                length = 0;
+            }
+            buffer[length++] = Traits::to_char_type(character);
+            ++extracted;
+            character = in.rdbuf()->snextc();
+        }
+        word.append(buffer, length);
+
+        if (Traits::eq_int_type(character, eof))
+            error |= eofbit;
+        in.width(0);
+    }
+    if (!extracted)
+        error |= failbit;
+    if (error)
+        in.setstate(error);
+    return in;
+}
+
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+
+extern template std::istream &std::operator>>(std::istream &, GameString &);
+
+template GameString &GameString::append(const GameString &);
+template GameString &GameString::append(const char *, __SIZE_TYPE__);
+template void GameString::reserve(__SIZE_TYPE__);
+template char *GameString::_Rep::_M_clone(const GameAllocator<char> &, __SIZE_TYPE__);
+template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);
+template void GameString::_M_copy(char *, const char *, __SIZE_TYPE__);
+
+namespace gameswf {
+
+void free_internal(void *pointer, unsigned int size);
+
+class ASValue;
+
+// Partial layout of a 20-byte string that keeps short text inline.
+class StringI {
+public:
+    StringI(const char *text);
+    ~StringI()
+    {
+        if (isOnHeap())
+            free_internal(value.heap.text, value.heap.capacity);
+    }
+
+private:
+    bool isOnHeap() const { return value.local.length == -1; }
+
+    union {
+        struct {
+            signed char length;
+            char text[15];
+        } local;
+        struct {
+            signed char length;
+            int size;
+            unsigned int capacity;
+            char *text;
+        } heap;
+    } value;
+    int hash;
+};
+
+class ASObject {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual bool setMember(const StringI &name, const ASValue &value);
+};
+
+// Partial layout of a 12-byte script value.
+class ASValue {
+public:
+    ASValue(double number) : type(NUMBER), flags(0) { __builtin_memcpy(value.number, &number, sizeof(number)); }
+    ASValue(const char *text) : type(UNDEFINED), flags(0) { setString(text); }
+    ~ASValue() { dropRefs(); }
+    void setString(const char *text);
+    void dropRefs();
+    ASObject *toObject() const { return type == OBJECT ? value.object : 0; }
+
+private:
+    enum Type { UNDEFINED = 0, NUMBER = 2, OBJECT = 5 };
+
+    signed char type;
+    unsigned char flags;
+    union {
+        ASObject *object;
+        int number[2]; // An unaligned double.
+    } value;
+};
+
+struct ArgumentStack {
+    ASValue *values;
+};
+
+struct FunctionCall {
+    const ASValue &arg(int index) const { return stack->values[first_argument - index]; }
+
+    ASValue *result;
+    void *unknown_04;
+    void *unknown_08;
+    ArgumentStack *stack;
+    int argument_count;
+    int first_argument;
+};
+
+}
+
+namespace glot {
+class TrackingManager {
+public:
+    static TrackingManager *GetInstance();
+};
+}
+
+void TrackEvent(glot::TrackingManager *manager, int event, int value); // Unnamed in retail.
+
+class Player {
+public:
+    int getNewLevelProgress();
+    int getOldLevelProgress() const;
+    void setOldLevelProgress(int progress);
+    int getReputation();
+
+    static Player *s_player;
+
+    unsigned char unknown_000[1660];
+    int level;         // +0x67c
+    int previousLevel; // +0x680
+    int fakeLevel;     // +0x684, name inferred
+};
+
+class AchievementManager {
+public:
+    class Stat {
+    public:
+        int getValue();
+    };
+
+    static AchievementManager *getInstance()
+    {
+        static AchievementManager s_achievementManager;
+        return &s_achievementManager;
+    }
+    Stat *getConstStatFromID(int id);
+
+private:
+    int unknown_00;
+};
+
+// The counters of the missions are kept encoded. The names of the members are inferred.
+class Mission {
+public:
+    void decode();
+    int getMissionsDone()
+    {
+        decode();
+        return missionsDone;
+    }
+    int getMissionCount() const { return missionCount; }
+    int getJobsDone()
+    {
+        decode();
+        return jobsDone;
+    }
+    int getJobCount() const { return jobCount; }
+
+private:
+    unsigned char unknown_00[44];
+    int missionsDone; // +0x2c
+    int unknown_30;
+    int jobsDone; // +0x34
+    unsigned char unknown_38[68];
+    int missionCount; // +0x7c
+    int jobCount;     // +0x80
+};
+
+class Race {
+public:
+    int getRacesDone()
+    {
+        decode();
+        return racesDone;
+    }
+    int getRaceCount() const { return raceCount; }
+
+private:
+    void decode()
+    {
+        const int value = encoded / key;
+        if (value != racesDone)
+            racesDone = value;
+    }
+
+    unsigned char unknown_00[36];
+    int raceCount; // +0x24
+    int racesDone; // +0x28
+    int key;
+    int encoded;
+};
+
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+    int getReputation(int level) const;
+    Mission *getMission() const { return mission; }
+    Race *getRace() const { return race; }
+
+private:
+    int flags;
+    Mission *mission;
+    Race *race;
+};
+
+// Gives the pause menu the progress of the story and of the respect level.
+void NativeGetProgressInfo(const gameswf::FunctionCall &call)
+{
+    gameswf::ASObject *result = call.arg(0).toObject();
+    Mission *mission = StoryManager::getInstance()->getMission();
+    TrackEvent(glot::TrackingManager::GetInstance(), 9160, Player::s_player->level + 1);
+
+    const int overall = AchievementManager::getInstance()->getConstStatFromID(0)->getValue();
+    result->setMember("overallProgress", gameswf::ASValue(static_cast<double>(overall)));
+
+    // Each text is taken apart into its words, which are joined again with spaces.
+    std::stringstream stream;
+    stream << mission->getMissionsDone() << "/" << mission->getMissionCount();
+    GameString text;
+    GameString word;
+    while (stream >> word) {
+        text += word;
+        text += " ";
+    }
+    result->setMember("missionProgress", gameswf::ASValue(text.c_str()));
+
+    stream.clear();
+    text.clear();
+    word.clear();
+    stream << mission->getJobsDone() << "/" << mission->getJobCount();
+    while (stream >> word) {
+        text += word;
+        text += " ";
+    }
+    result->setMember("jobsProgress", gameswf::ASValue(text.c_str()));
+
+    stream.clear();
+    text.clear();
+    word.clear();
+    stream << StoryManager::getInstance()->getRace()->getRacesDone() << "/"
+           << StoryManager::getInstance()->getRace()->getRaceCount();
+    while (stream >> word) {
+        text += word;
+        text += " ";
+    }
+    result->setMember("racesProgress", gameswf::ASValue(text.c_str()));
+
+    result->setMember("new_respectLevel", gameswf::ASValue(static_cast<double>(Player::s_player->level + 1)));
+    if (Player::s_player->level != -1)
+        result->setMember("fakeLevel", gameswf::ASValue(-1.0));
+    else
+        result->setMember("fakeLevel", gameswf::ASValue(static_cast<double>(Player::s_player->fakeLevel + 1)));
+    result->setMember("old_respectLevel", gameswf::ASValue(static_cast<double>(Player::s_player->previousLevel + 1)));
+    const int newProgress = Player::s_player->getNewLevelProgress();
+    result->setMember("new_respectLevelPercent", gameswf::ASValue(static_cast<double>(newProgress)));
+    const int oldProgress = Player::s_player->getOldLevelProgress();
+    result->setMember("old_respectLevelPercent", gameswf::ASValue(static_cast<double>(oldProgress)));
+    Player::s_player->setOldLevelProgress(newProgress);
+    Player::s_player->previousLevel = Player::s_player->level;
+    result->setMember("respectUnitTotal",
+                      gameswf::ASValue(static_cast<double>(Player::s_player->getReputation())));
+    result->setMember("respectUnitToNextLevel",
+                      gameswf::ASValue(static_cast<double>(
+                          StoryManager::getInstance()->getReputation(Player::s_player->level + 1))));
+}

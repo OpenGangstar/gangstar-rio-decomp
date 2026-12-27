@@ -18,7 +18,7 @@ static SpawnZoneTweaker *sTweaker;
 
 SpawnMgr::SpawnMgr()
     : chasedVehicle(0), forceRespawnTimer(0), isSpawning(true), isPaused(false), drawsCircles(false),
-      unknown_e104(-1), unknown_e108(0), unknown_e10c(-1), unknown_e11c(0), canSpawnRandomEncounters(false),
+      wantedLevel(-1), unknown_e108(0), unknown_e10c(-1), unknown_e11c(0), canSpawnRandomEncounters(false),
       unknown_e121(false)
 {
 }

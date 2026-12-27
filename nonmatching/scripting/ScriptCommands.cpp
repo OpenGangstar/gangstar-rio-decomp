@@ -83,7 +83,14 @@ bool UpdateCheckpoint(Checkpoint *checkpoint, bool enter, int level, bool tracke
     return reached;
 }
 
-// Differs: 1,684 bytes, retail has 1,676; multiplications by 5, 10 and 25 compile to mul where retail shifts, and the script loops are laid out differently.
+// Inferred: retail orders the comparisons with the level as after an inline getter.
+static inline int getLevel(WantedLevelManager *manager) { return manager->level; }
+
+// Differs in 2 of 419 words, first at +0x588: the loop in rewindScripts() compares the index with the count, where
+// retail compares the count with the index. With "threshold = step" before the loop that comparison is right, but
+// threshold and step exchange r0 and r3 (3 words). The guarded do-while loop is necessary: a for loop changes the
+// estimated block frequencies and with them the multiplications and the order of the blocks. Other forms of both loops,
+// types of the counters, inline getters and helper functions gave no exact result.
 bool ActorDriveBad::update(int elapsed)
 {
     if (ScriptManager::debugOn)
@@ -152,7 +159,7 @@ bool ActorDriveBad::update(int elapsed)
         } else if (unknown_30 > 0.0f) {
             unknown_30 = 0.0f;
         }
-        int level = WantedLevelManager::getInstance()->level;
+        int level = getLevel(WantedLevelManager::getInstance());
         if (level) {
             float penalty = elapsed * 10 / 1000.0f;
             if (penalty > 0.0f) {
@@ -188,34 +195,29 @@ bool ActorDriveBad::update(int elapsed)
     if (score > 1000.0f)
         score = 1000.0f;
     if (previousScore > score) {
-        int threshold = 1000 / (unknown_08 + 1);
-        int step = threshold;
-        for (unsigned int i = 0; i < unknown_08; i++) {
-            if (threshold >= score) {
-                if (threshold < previousScore) {
-                    Script *next = ScriptManager::getInstance()->getScript(unknown_0c[i], Script::TYPE_MISSION);
-                    next->run();
-                    next->update(0);
-                    return false;
+        int threshold = 0;
+        unsigned int i = 0;
+        if (unknown_08) {
+            int step = 1000 / (unknown_08 + 1);
+            do {
+                threshold += step;
+                if (threshold >= score) {
+                    if (threshold < previousScore) {
+                        Script *next = ScriptManager::getInstance()->getScript(unknown_0c[i], Script::TYPE_MISSION);
+                        next->run();
+                        next->update(0);
+                        return false;
+                    }
                 }
-            }
-            threshold += step;
+                i++;
+            } while (i < unknown_08);
         }
     }
     return false;
 }
 
-// Differs: 3 of 30 words differ, first at +0x34.
-void ActorSetAnim2::setup()
-{
-    Character *actor = script->findCharacter(actorName);
-    if (!actor->isDead()) {
-        actor->setAnimation(firstAnimation, 1.0f, 125, Character::onAnimationEnd, false);
-        actor->setNextAnimation(animation, 1.0f, 125, Character::onAnimationEnd);
-    }
-}
-
-// Differs: 9 of 104 words differ, first at +0x58.
+// Differs: 9 of 104 words differ, first at +0x58: retail holds s_fadeTime in r0, here it is in r3. Other
+// expressions, return forms and return types of the callees: no change.
 bool CineEnd::update(int elapsed)
 {
     if (ScriptManager::debugOn)
@@ -250,7 +252,8 @@ bool CineEnd::update(int elapsed)
     return true;
 }
 
-// Differs: 19 of 88 words differ, first at +0x14.
+// Differs: 19 of 88 words differ, first at +0x14. Only r4 and r5 are exchanged (the object and the base of the
+// global offset table). Return types of the callees, other control flow and flags: no change.
 void ObjectEnable::revert()
 {
     LevelObject *object = script->findObject(unknown_10);
@@ -272,36 +275,6 @@ void ObjectEnable::revert()
     GameObjectManager::sGom.disable(object, false);
     if (object->isCharacter())
         static_cast<Character *>(object)->unknown_774 = false;
-}
-
-// Differs: 2 of 37 words differ, first at +0x58.
-void ObjectMoveTo::skip()
-{
-    LevelObject *object = script->findObject(objectName);
-    if (object && object->isCharacter()) {
-        static_cast<Character *>(object)->resetAnimationToMonitor();
-        if (static_cast<Character *>(object)->unknown_97c) {
-            static_cast<Character *>(object)->setAnimation(79, 1.0f, 125, Character::onAnimationEnd, false);
-            static_cast<Character *>(object)->resetTurning(true);
-        }
-    }
-}
-
-// Differs: compiles to 644 bytes, retail has 620.
-void SystemOpenShop::setup()
-{
-    LevelObject *object = script->findObject(unknown_08);
-    const char *name = object->name.c_str();
-    if (strstr(name, "CheckpointShopClothes_"))
-        StateMachine::getInstance()->pushState<GSCustomShopMenu>()->setShop(true, object->name.c_str());
-    else if (strstr(name, "Marker_SAFEHOUSE_WARDROBE"))
-        StateMachine::getInstance()->pushState<GSCustomShopMenu>()->setShop(false, object->name.c_str());
-    else if (strstr(name, "Marker_SAFEHOUSE_GUNRACK"))
-        StateMachine::getInstance()->pushState<GSWeaponShopMenu>()->setShop(false, object->name.c_str());
-    else if (strstr(name, "CheckpointShopWeapon_"))
-        StateMachine::getInstance()->pushState<GSWeaponShopMenu>()->setShop(true, object->name.c_str());
-    else if (strstr(name, "CheckpointShopCarRental_"))
-        StateMachine::getInstance()->pushState<GSCarRentalMenu>()->setShop(true, object->name.c_str());
 }
 
 }

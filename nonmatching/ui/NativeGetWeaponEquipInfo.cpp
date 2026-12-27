@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=60
 // 20 of 883 words: retail swaps two registers in the third "selected" assignment, and the stack slots of the
 // result array and of the "Ammo" text.
+// Tried: growth limits from 30 to 150, one combined test for "selected", other orders of the locals, a double for the
+// ammunition, toArray(), and other forms of assign().
 extern "C" {
 unsigned int strlen(const char *text);
 void *memcpy(void *destination, const void *source, unsigned int size);

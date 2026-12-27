@@ -895,7 +895,7 @@ public:
     void resumeFollowPath();
     void setAction(int, int);
     void setAimingTimer();
-    void setAnimation(int, float, int, bool (*)(Character*, AnimationManager::Clip), bool);
+    bool setAnimation(int, float, int, bool (*)(Character*, AnimationManager::Clip), bool);
     void setAnimationToMonitor(int, bool);
     void setAssignedVehicleDoor(int, Vehicle*);
     void setAttacked(LevelObject*, bool);

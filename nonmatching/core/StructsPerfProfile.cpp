@@ -1,12 +1,11 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=36
 // The performance profiles of the phone models. No function matches yet:
-// - PerfProfile::PerfProfile(const PerfProfile&) has 1308 bytes against 1332. With ~PerfProfile
-//   defined in the same file it reaches 1332 bytes, and then only the stack offsets of the empty
-//   allocator temporaries differ (5 words).
-// - PerfProfile::operator= has 3536 bytes against 3412; with ~PerfProfile in the same file it has
-//   the right size but other stack offsets, one register, one compare and the cold block order.
-// - ChoosePerfProfile (2168 bytes against 2532) and LoadPerfProfiles (736 against 2508): retail
-//   inlines more of the string comparisons and of the vector growth.
+// - PerfProfile::PerfProfile(const PerfProfile&): 4 of 333 words differ from +0x138, all of them
+//   stack offsets of the empty allocator temporaries. Retail numbers them in source order; here
+//   GCC inlines the string copies of the two element loops after the others.
+// - PerfProfile::operator= has 3392 bytes against 3412.
+// - ChoosePerfProfile and LoadPerfProfiles (736 bytes against 2508) are smaller than in retail,
+//   which inlines more of the string comparisons and of the vector growth.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_GRAB
@@ -69,10 +68,6 @@ template <>
 vector<String>::vector(const vector &other);
 template <>
 vector<String> &vector<String>::operator=(const vector &other);
-template <>
-size_t vector<Structs::ALodOverride>::size() const;
-template <>
-size_t vector<Structs::ATexInfo>::size() const;
 template <>
 vector<int>::vector(const vector &other);
 template <>

@@ -3,7 +3,6 @@
 // - Constructors: 804 bytes, retail 796. Only the order of the member initializers differs. Retail stores the
 //   vtables of startEmitter and stopEmitter first and the one of loopEmitter last.
 // - startDriving: 17 of 148 words. Retail places the call with text 12917 after the one with text 12889.
-// - isStopped: 12 of 39 words. Retail places the call of isInWater before "return true".
 //
 #include "../../src/game/vehicles/Helicopter.h"
 
@@ -44,11 +43,4 @@ void Helicopter::startDriving()
         }
     }
     Vehicle::startDriving();
-}
-
-bool Helicopter::isStopped() const
-{
-    if (linearVelocity.equals(vector3df(0.0f, 0.0f, 0.0f)) && !isAirborne())
-        return true;
-    return isInWater();
 }

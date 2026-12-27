@@ -11,7 +11,9 @@
 // Retail in address order (R = call, C = inlined, | = next list; the last group is out-of-line blocks):
 //   C1 RRRC|CRRR|CRCR|RRRR|RRRR|RCRRCRCRCCRCRRCCCCCC
 //   C2 RRRC|CRRC|RRCC|RCCR|RRCC|CCRRRCCRCRCRRRRRRCRR
-// Tried: limits from 80 to 1000, and onSetValue before or after the constructor in the same file.
+// Tried: limits from 80 to 1000, onSetValue before or after the constructor in the same file, 1 to 44 further callers
+// of reserve before the constructor, and explicit instances of every combination of the string members on the way to
+// reserve. Each changes the pattern; none gives retail's (at best 12 of the 40 places differ).
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

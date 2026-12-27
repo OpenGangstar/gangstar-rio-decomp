@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Does not match yet: playSiren 25 words and playTurret 16 words differ: only registers are rotated.
+// With -fno-early-inlining and an early return for isSuspended() in SoundManager::play, 14 words of playSiren differ.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::playSiren()

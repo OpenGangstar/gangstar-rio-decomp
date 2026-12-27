@@ -1,0 +1,96 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// Does not match yet: 532 bytes, retail 568. Retail keeps the test for a count of zero in the
+// allocation, computes the position of the new entry a second time and places the blocks that copy the
+// string behind the growth of the vector. The other instructions are equal.
+//
+// Kept apart from TrackingLog.cpp because the entries need the library containers in full.
+
+#define GAME_INLINE_STRING_GRAB
+#define GAME_VECTOR_GROWTH
+#include "../../src/game/core/LibraryContainers.h"
+
+namespace std {
+template <class T> class allocator {
+public:
+    size_t max_size() const { return size_t(-1) / sizeof(T); }
+    T *allocate(size_t count) { return static_cast<T *>(operator new(count * sizeof(T))); }
+    void construct(T *place, const T &value) { ::new (place) T(value); }
+    void destroy(T *object) { object->~T(); }
+    void deallocate(T *memory, size_t) { operator delete(memory); }
+};
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+
+// One statistic: an event number and up to seven numbers and a text.
+class TrackingLogEntry {
+public:
+    TrackingLogEntry(const TrackingLogEntry &other)
+        : event(other.event), date(other.date), time(other.time), parameters(other.parameters), source(other.source),
+          unknown_2c(other.unknown_2c), text(other.text)
+    {
+    }
+
+    void debug() const;
+
+    int event;
+    long date;  // name inferred
+    unsigned int time;
+    struct Parameters {
+        int values[7];
+    } parameters;
+    int source;
+    int unknown_2c;
+    GameString text;
+};
+
+typedef std::vector<TrackingLogEntry, std::allocator<TrackingLogEntry> > EntryList;
+
+// Retail calls this copy.
+namespace std {
+template <class Input, class Output, class Alloc>
+Output __uninitialized_move_a(Input first, Input last, Output result, Alloc &allocator);
+
+template <>
+inline TrackingLogEntry *__uninitialized_copy_a(TrackingLogEntry *first, TrackingLogEntry *last,
+                                                TrackingLogEntry *result, allocator<TrackingLogEntry> &allocator)
+{
+    return std::__uninitialized_move_a(first, last, result, allocator);
+}
+
+// Retail has no test for the maximum size here.
+template <> inline size_t EntryList::_M_check_len(size_t count, const char *) const
+{
+    const size_t oldSize = inlineSize();
+    const size_t length = oldSize != 0 ? 2 * oldSize : count;
+    return (length < oldSize || length > max_size()) ? max_size() : length;
+}
+}
+
+int GetCurrentDate(long &date);
+
+extern bool g_debugTracking;
+
+class TrackingLog {
+public:
+    void AddEntry(TrackingLogEntry &entry);
+    void SaveLog();
+
+private:
+    enum { MAX_ENTRIES = 1000 };
+
+    int unknown_00;
+    EntryList entries;
+};
+
+void TrackingLog::AddEntry(TrackingLogEntry &entry)
+{
+    if (entries.size() >= MAX_ENTRIES)
+        return;
+    GetCurrentDate(entry.date);
+    entries.push_back(entry);
+    SaveLog();
+    if (g_debugTracking)
+        entry.debug();
+}

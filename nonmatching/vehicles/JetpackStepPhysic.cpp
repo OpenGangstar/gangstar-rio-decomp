@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 2,224 bytes like retail, 53 words differ. The instructions agree except for:
-// - the block that chooses the forward mode, which retail places before the call of LevelObject::GetFront();
-// - the order of two argument moves of quaternion::set() in both modes.
+// NONMATCHING after six attempts: 2,224 bytes like retail, 51 words differ. The instructions agree except for the
+// place of the block that chooses the forward mode, which retail puts before the call of LevelObject::GetFront().
 #define VECTOR_DISTANCE_OUT_OF_LINE
 #include "../../src/game/vehicles/Jetpack.h"
 

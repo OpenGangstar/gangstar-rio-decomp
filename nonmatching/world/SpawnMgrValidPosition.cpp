@@ -1,0 +1,141 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// 0x4c494c: 1304 bytes, retail 1340. The calls, the constants and the conditions equal retail.
+// Retail leaves the loop over the points by falling out of the test of the distance, with the
+// counter at the top of the loop, where GCC falls out of the counter; the order of the blocks that
+// find the kind and the registers follow from that.
+//
+// SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
+
+#include "../../src/game/world/SpawnMgr.h"
+
+// Names one triangle of the height map. All bits set means no triangle.
+class TriangleUID {
+public:
+    TriangleUID() : value(-1) {}
+    TriangleUID(const TriangleUID &other) : value(other.value) {}
+    bool isValid() const { return value != -1; }
+
+    int value;
+};
+
+// Gives access to the metatype of any object.
+class SpawnedObject : public LevelObject {
+public:
+    static int getMetatype(const LevelObject *object) { return static_cast<const SpawnedObject *>(object)->metatype; }
+};
+
+// One place where a zone can spawn an object.
+struct SpawnPointInfo {
+    bool unknown_00;
+    Vector3 position;
+    glitch::core::quaternion rotation;
+    LevelObject *object;
+    TriangleUID triangle;
+    int unknown_28;
+
+    bool isFree() const
+    {
+        return !object || (SpawnedObject::getMetatype(object) != 437 && SpawnedObject::getMetatype(object) != 423 && SpawnedObject::getMetatype(object) != 425);
+    }
+};
+
+class Character {
+public:
+    static const glf::Rtti sRtti;
+};
+
+class Vehicle {
+public:
+    static const glf::Rtti sRtti;
+};
+
+class Boat {
+public:
+    static const glf::Rtti sRtti;
+};
+
+class Airplane {
+public:
+    static const glf::Rtti sRtti;
+};
+
+class Helicopter {
+public:
+    static const glf::Rtti sRtti;
+};
+
+template <class T> inline bool isKindOf(const LevelObject *object)
+{
+    for (const glf::Rtti *type = object->GetRtti(); type; type = type->parent)
+        if (type == &T::sRtti)
+            return true;
+    return false;
+}
+
+bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rotation, const Vector3 &center,
+                                SpawnType::Enum type, const LevelObject *object, bool, bool canBeAnywhere)
+{
+    std::vector<SpawnZone *, GameAllocator<SpawnZone *> > visible;
+    GetVisibleSpawnZones(visible);
+
+    int kind = 1;
+    if (object && isKindOf<Vehicle>(object)) {
+        if (isKindOf<Boat>(object))
+            kind = 2;
+        else if (isKindOf<Airplane>(object))
+            kind = 3;
+        else if (isKindOf<Helicopter>(object))
+            kind = 4;
+    } else if (object && isKindOf<Character>(object)) {
+        kind = 0;
+    }
+
+    const float x = center.X, y = center.Y, z = center.Z;
+    position.X = x;
+    position.Y = y;
+    position.Z = z;
+    rotation.set(0.0f, 0.0f, 0.0f);
+
+    const SpawnPointInfo *best = 0;
+    float bestDistance = 40000000.0f;
+    for (size_t i = 0, count = visible.size(); i < count; ++i) {
+        SpawnZone *const zone = visible[i];
+        if (zone->spawnType != type || zone->unknown_8c != kind)
+            continue;
+        const size_t infoCount = zone->lastInfo - zone->firstInfo;
+        for (size_t j = 0; j < infoCount; ++j) {
+            const SpawnPointInfo &info = zone->firstInfo[j];
+            if (info.isFree()) {
+                const float distance = (info.position - center).getLengthSQ();
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = &info;
+                }
+                if (distance < 5.0f)
+                    goto found;
+            }
+        }
+    }
+found:
+    if (best) {
+        position = best->position;
+        rotation = best->rotation;
+        return true;
+    }
+    if (!canBeAnywhere)
+        return false;
+
+    float height;
+    const TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(center, height);
+    if (!triangle.isValid())
+        return false;
+    TriangleUID destination;
+    unsigned short flags = 1;
+    if (object && isKindOf<Boat>(object))
+        flags = 6;
+    else if (object && isKindOf<Vehicle>(object))
+        flags = 0;
+    position = PhysicAttributes::GetRandomDestination(flags, destination, center, 500.0f, 1500.0f, true);
+    return true;
+}

@@ -5,15 +5,13 @@
 //
 // -fno-tree-copy-prop is fitted: without it one word differs, the operand order of the comparison
 // with the empty string in the loop (retail "cmp r2, r4"). Only the matching bytes support it.
-// The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
-// in line. The names of the members are inferred. The containers follow the layout of the GNU library.
+//
+// The names of the members are inferred. The containers follow the layout of the GNU library.
 
 #include <stddef.h>
 
 extern "C" {
 size_t strlen(const char *text);
-int memcmp(const void *left, const void *right, size_t size);
-int sprintf(char *buffer, const char *format, ...);
 }
 
 namespace __gnu_cxx {
@@ -28,11 +26,8 @@ public:
     ~allocator() throw() {}
 };
 
-template <class T> inline const T &min(const T &left, const T &right) { return right < left ? right : left; }
-
 template <class T> struct char_traits {
     static size_t length(const T *text) { return strlen(text); }
-    static int compare(const T *left, const T *right, size_t size) { return memcmp(left, right, size); }
 };
 
 template <class Char, class Traits, class Alloc> class basic_string {
@@ -71,17 +66,6 @@ public:
     size_t size() const { return _M_rep()->length; }
     basic_string &append(const Char *text, size_t count);
     basic_string &operator+=(const Char *text) { return append(text, Traits::length(text)); }
-    // Compares the common part first, then the lengths.
-    int compare(const basic_string &other) const
-    {
-        const size_t ownSize = size();
-        const size_t otherSize = other.size();
-        const size_t length = min(ownSize, otherSize);
-        int result = Traits::compare(_M_dataplus._M_p, other._M_dataplus._M_p, length);
-        if (!result)
-            result = ownSize - otherSize;
-        return result;
-    }
     const Char *c_str() const { return _M_dataplus._M_p; }
     Alloc get_allocator() const { return _M_dataplus; }
 
@@ -91,14 +75,9 @@ private:
     _Alloc_hider _M_dataplus;
 };
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+
 // Retail calls the library's copy where it does not expand the function in line.
 extern template void basic_string<char, char_traits<char>, allocator<char> >::_Rep::_M_dispose(const allocator<char> &);
-
-template <class Char, class Traits, class Alloc>
-inline bool operator<(const basic_string<Char, Traits, Alloc> &left, const basic_string<Char, Traits, Alloc> &right)
-{
-    return left.compare(right) < 0;
-}
 
 template <class T, class Alloc = allocator<T> > class vector {
 public:
@@ -142,7 +121,7 @@ inline ostream &operator<<(ostream &stream, const string &text)
     return __ostream_insert(stream, text.c_str(), static_cast<ptrdiff_t>(text.size()));
 }
 
-// Offsets follow the retail call sites; the stream has no names in retail.
+// Only the offsets of the stream and the buffer are known from retail.
 class stringstream {
 public:
     stringstream();

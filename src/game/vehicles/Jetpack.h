@@ -124,6 +124,23 @@ extern float g_jetpackHardImpactSpeed;
 extern float g_jetpackMediumImpactSpeed;
 extern float g_jetpackMaxUpSpeed;
 extern float g_jetpackMaxDownSpeed;
+extern float g_jetpackAirborneHeight;
+extern float g_jetpackOnGroundHeight;
+extern float g_jetpackMaxTilt;
+extern float g_jetpackMinTilt;
+extern float g_jetpackGroundBoostMaxTilt;
+extern float g_jetpackGroundBoostMod;
+extern float g_jetpackUpThrustScaler;
+extern float g_jetpackMinThrust;
+extern float g_jetpackThrustScalar;
+extern float g_jetpackAirDrag;
+extern float g_jetpackGroundDrag;
+extern float g_jetpackMaxDownMod;
+extern float g_jetpackMaxUpMod;
+extern float g_jetpackMaxFullUpSpeedHeight;
+extern float g_jetpackMaxHeight;
+extern float g_jetpackMinDamageSpeed;
+extern float g_jetpackMaxDamage;
 
 // The part of the camera manager used here.
 class CameraManager {
@@ -230,6 +247,13 @@ public:
         if (volume != volumes[emitter]) {
             volumesChanged = true;
             volumes[emitter] = volume;
+        }
+    }
+    void setMasterVolume(float volume) // the name is inferred
+    {
+        if (volume != masterVolume) {
+            masterVolume = volume;
+            volumesChanged = true;
         }
     }
     glitch::core::quaternion calculateRotation(float angle, float unknown);

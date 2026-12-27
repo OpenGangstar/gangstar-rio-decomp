@@ -3,6 +3,7 @@
 // - retail falls through into waits.push_back() at +0xcf0 and shares the reload of the script count with the loop end, so
 //   it has one instruction less there;
 // - the blocks that show the three weapon tutorials lie after the one that starts the failure script, not before it.
+// Tried: an else instead of the continue, nested tests, a named test, both orders of the tests, and the tutorials negated.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

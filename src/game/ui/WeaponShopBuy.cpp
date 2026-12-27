@@ -1,219 +1,285 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-schedule-insns2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Buy(int, Player *) needs -fno-schedule-insns2: retail loads the end of the first list
-// before its beginning, and the second scheduling pass swaps the two loads. The other
-// functions of the class are in WeaponShop.cpp.
+// WeaponShop::_Buy, apart from WeaponShop.cpp because it needs the classes that a purchase changes.
+// Member names are inferred from use; unknown_ members are named after their offset.
 
-typedef unsigned int size_t;
+extern "C" long lrand48();
 
-extern "C" {
-int memcmp(const void *left, const void *right, size_t size);
-size_t strlen(const char *text);
-}
+class Player;
+class WeaponInfos;
 
-inline void *operator new(size_t, void *memory) throw() { return memory; }
-void operator delete(void *memory);
-
-void *CustomAlloc(size_t size);
-void CustomFree(void *memory, int hint);
-
-template <class T> class GameAllocator {
+class Weapon {
 public:
-    GameAllocator() {}
-    ~GameAllocator() {}
-
-    T *allocate(size_t count) { return (T *)CustomAlloc(count * sizeof(T)); }
-    void deallocate(T *elements, size_t) { CustomFree(elements, 0); }
-};
-
-namespace std {
-
-template <class T> inline const T &min(const T &left, const T &right)
-{
-    if (right < left)
-        return right;
-    return left;
-}
-
-template <class T> struct char_traits {
-    static size_t length(const T *text) { return strlen(text); }
-    static int compare(const T *left, const T *right, size_t size) { return memcmp(left, right, size); }
-};
-
-template <class T, class Traits, class Allocator> class basic_string {
-public:
-    size_t size() const { return ((const size_t *)data)[-3]; }
-    int compare(const T *text) const
-    {
-        const size_t length = size();
-        const size_t otherLength = Traits::length(text);
-        const size_t common = min(length, otherLength);
-        int result = Traits::compare(data, text, common);
-        if (!result)
-            result = length - otherLength;
-        return result;
-    }
+    bool isLocked() const;
+    int getMetatype() const { return m_metatype; }
 
 private:
-    T *data;
+    int unknown_00[20];
+    int m_metatype;
 };
 
-template <class T, class Traits, class Allocator>
-inline bool operator==(const basic_string<T, Traits, Allocator> &left, const T *right)
-{
-    return left.compare(right) == 0;
-}
-
-template <class T, class Allocator> class _Vector_base {
+class WeaponManager {
 public:
-    _Vector_base() : m_first(0), m_last(0), m_end(0) {}
-    explicit _Vector_base(size_t count) : m_first(0), m_last(0), m_end(0)
+    WeaponManager();
+    ~WeaponManager();
+    static WeaponManager *getInstance()
     {
-        m_first = _M_allocate(count);
-        m_last = m_first;
-        m_end = m_first + count;
-    }
-    ~_Vector_base() { _M_deallocate(m_first, m_end - m_first); }
-
-    T *_M_allocate(size_t count) { return count ? Allocator().allocate(count) : 0; }
-    void _M_deallocate(T *elements, size_t count)
-    {
-        if (elements)
-            Allocator().deallocate(elements, count);
+        static WeaponManager s_weaponManager;
+        return &s_weaponManager;
     }
 
-protected:
-    T *m_first;
-    T *m_last;
-    T *m_end;
-};
-
-template <class T, class Allocator> class vector : protected _Vector_base<T, Allocator> {
-public:
-    class iterator {
-    public:
-        explicit iterator(T *element) : m_element(element) {}
-
-        T &operator*() const { return *m_element; }
-        iterator &operator++() { ++m_element; return *this; }
-        bool operator!=(const iterator &other) const { return m_element != other.m_element; }
-
-    private:
-        T *m_element;
-    };
-
-    vector() {}
-    vector(const vector &other) : _Vector_base<T, Allocator>(other.size())
-    {
-        this->m_last = uninitialized_copy(other.m_first, other.m_last, this->m_first);
-    }
-    ~vector() {}
-
-    iterator begin() { return iterator(this->m_first); }
-    iterator end() { return iterator(this->m_last); }
-    size_t size() const { return this->m_last - this->m_first; }
+    int getWeaponTypeFromMetatype(int metatype);
+    int getWeaponTypeFromAmmoType(int ammoType);
+    Weapon *getWeaponInList(int type, WeaponInfos &infos);
+    bool addWeapon(WeaponInfos &infos, int type, bool unknown);
+    void addAmmo(int ammoType, int amount, WeaponInfos &infos);
 
 private:
-    static T *uninitialized_copy(const T *first, const T *last, T *target)
+    int unknown_00[27];
+};
+
+class CHudManager {
+public:
+    CHudManager();
+    ~CHudManager();
+    static CHudManager *getInstance()
     {
-        for (; first != last; ++first, ++target)
-            new (static_cast<void *>(target)) T(*first);
-        return target;
+        static CHudManager s_hudManager;
+        return &s_hudManager;
     }
+
+    void pokeHealthBar(bool unknown);
+
+private:
+    int unknown_00[64];
 };
 
-}
-
-typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
-
-class Player {
+class ConsumableItem {
 public:
-    static Player *s_player;
-};
-
-class StringManager {
-public:
-    const char *getString(int id) const;
-};
-
-class Application {
-public:
-    static Application *s_application;
-
-    unsigned char unknown_00000[97000];
-    StringManager *stringManager;
+    void addOne();
+    int getAmount();
 };
 
 class WeaponItem {
 public:
-    int getNameId() const { return m_nameId; }
-    int getId() const { return m_id; }
+    virtual bool isBought(Player *player) const;
+    virtual bool Buy(Player *player, bool unknown);
 
-private:
-    void *vtable;
-    int m_nameId;
-    int unknown_08;
-    int m_id;
+    int nameId;
+    int price;
+    int unknown_0c[3];
+    int trackingId;
+    int unknown_1c[7];
+    int ammoType;
+    int armorPercentage;
+    int amount;
+    int unknown_44;
+    int metatype;
+    int getMetatype() const { return metatype; }
 };
 
-namespace ShopItemType {
-enum Enum { TYPE_2 = 2 };
+class Player {
+public:
+    int getCash();
+    void subCash(int amount);
+    void setArmor(int armor);
+    void addWeapon(int type, bool unknown);
+    void encode();
+    void decode();
+
+    static Player *s_player;
+
+    int unknown_000[387];
+    int unknown_60c;
+    int unknown_610[27];
+    int purchaseCount; // sent to the tracking service plus one
+    int unknown_680[32];
+    WeaponInfos *weaponInfos;
+    int unknown_704[103];
+    int armor;
+    int unknown_8a4[166];
+    int unknown_b3c;
+    int unknown_b40[5];
+    ConsumableItem *healthItem;
+    ConsumableItem *unknown_b58;
+    ConsumableItem *unknown_b5c;
+    ConsumableItem *unknown_b60;
+    int unknown_b64[42];
+    bool unknown_c0c;
+};
+
+class Mission {
+public:
+    void decode()
+    {
+        int story = encodedStoryCompleted / key;
+        int side = encodedSideCompleted / key;
+        int other = encodedOtherCompleted / key;
+        if (storyCompleted != story)
+            storyCompleted = story;
+        if (sideCompleted != side)
+            sideCompleted = side;
+        if (otherCompleted != other)
+            // The type of this store differs from that of the field; with one type GCC drops a copy that
+            // retail keeps. The original spelling is unknown.
+            reinterpret_cast<unsigned int &>(otherCompleted) = other;
+    }
+    void encode()
+    {
+        int keys[] = {13, 17, 19, 29, 31, 57, 97};
+        key = keys[lrand48() % 7];
+        encodedStoryCompleted = storyCompleted * key;
+        encodedSideCompleted = sideCompleted * key;
+        encodedOtherCompleted = otherCompleted * key;
+    }
+    void addOther(int count)
+    {
+        decode();
+        const int total = count + otherCompleted;
+        otherCompleted = total;
+        if (total > 99)
+            otherCompleted = 99;
+        encode();
+    }
+
+private:
+    int unknown_00;
+    int key;
+    int encodedStoryCompleted;
+    int encodedSideCompleted;
+    int encodedOtherCompleted;
+    int unknown_14[6];
+    int storyCompleted;
+    int unknown_30;
+    int sideCompleted;
+    int otherCompleted;
+};
+
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+    Mission *getMission() const { return m_mission; }
+
+private:
+    int unknown_00;
+    Mission *m_mission;
+};
+
+enum TRACKING_SHOP_CATEGORY {
+    TRACKING_SHOP_WEAPONS = 9010,
+    TRACKING_SHOP_AMMUNITIONS = 9011,
+    TRACKING_SHOP_MISSIONS = 9012,
+    TRACKING_SHOP_CONSUMABLES = 55161
+};
+
+namespace glot {
+class TrackingManager {
+public:
+    static TrackingManager *GetInstance();
+};
 }
 
-class ShopManager {
-public:
-    enum ShopIDType { SHOP_ID_1 = 1 };
+// The three functions that report a purchase have no symbols; their names are inferred.
+void addPurchaseEvent(glot::TrackingManager *tracking, TRACKING_SHOP_CATEGORY category, int item, int count, int price, int cash); // 0x634fb8
+void addShopEvent(glot::TrackingManager *tracking, int event, TRACKING_SHOP_CATEGORY category, int item, int count, int price, int cash); // 0x635060
+void addFirstPurchaseEvent(glot::TrackingManager *tracking, int item, int count); // 0x635030
+
+class WeaponShop {
+    bool _Buy(WeaponItem *item, Player *player);
 };
 
-class CommonShop {
-public:
-    CommonShop(ShopItemType::Enum type, ShopManager::ShopIDType id);
-    virtual ~CommonShop();
-
-private:
-    int unknown_04;
-    int unknown_08;
-};
-
-typedef std::vector<WeaponItem *, GameAllocator<WeaponItem *> > WeaponStock;
-
-// Member names are inferred from their use.
-class WeaponShop : public CommonShop {
-public:
-    WeaponShop(const GameString &fileName);
-    virtual ~WeaponShop();
-
-    void Buy(int item, Player *player);
-    void Buy(const GameString &item, Player *player);
-    WeaponStock getWeaponStock();
-
-private:
-    void _Buy(WeaponItem *item, Player *player);
-    void _updateWeaponStock(Player *player);
-
-    WeaponStock m_weapons;
-    WeaponStock m_ammunitions;
-    WeaponStock m_stock;
-    bool unknown_30;
-    bool unknown_31;
-};
-
-void WeaponShop::Buy(int item, Player *player)
+// Takes the price from the player and hands out the weapon, the ammunition or the consumable.
+bool WeaponShop::_Buy(WeaponItem *item, Player *player)
 {
-    WeaponItem *weapon = 0;
-    for (WeaponStock::iterator it = m_weapons.begin(); it != m_weapons.end(); ++it) {
-        if ((*it)->getId() == item) {
-            weapon = *it;
-            break;
-        }
-    }
-    if (!weapon) {
-        for (WeaponStock::iterator it = m_ammunitions.begin(); it != m_ammunitions.end(); ++it) {
-            if ((*it)->getId() == item) {
-                weapon = *it;
-                break;
+    WeaponManager::getInstance()->getWeaponTypeFromMetatype(item->metatype);
+    bool result = false;
+    if (item && !item->isBought(player)) {
+        const int cash = player->getCash();
+        const int price = item->price;
+        const int trackingId = item->trackingId;
+        const bool canBuy = cash >= price || player->unknown_c0c;
+        if (canBuy) {
+            player->subCash(price);
+
+            WeaponManager *const manager = WeaponManager::getInstance();
+            WeaponInfos &infos = *player->weaponInfos;
+            const int metatype = item->getMetatype();
+            const int ammoType = item->ammoType;
+            const int type = manager->getWeaponTypeFromMetatype(metatype);
+            const int amount = item->amount;
+            if (type != -1) {
+                manager->addWeapon(infos, type, true);
+                result = item->Buy(player, true);
+                if (result) {
+                    const TRACKING_SHOP_CATEGORY category =
+                        item->getMetatype() == 174 || item->getMetatype() == 519 || item->getMetatype() == 398
+                        ? TRACKING_SHOP_CONSUMABLES : TRACKING_SHOP_WEAPONS;
+                    addShopEvent(glot::TrackingManager::GetInstance(), 9175, category, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                }
+            } else if (ammoType != -1) {
+                manager->addAmmo(ammoType, amount, infos);
+                const int weaponType = manager->getWeaponTypeFromAmmoType(ammoType);
+                if (weaponType != -1) {
+                    Weapon *const weapon = manager->getWeaponInList(weaponType, infos);
+                    if (weapon && !weapon->isLocked()) {
+                        if (weapon->getMetatype() == 326 || weapon->getMetatype() == 268 || weapon->getMetatype() == 248)
+                            player->addWeapon(weaponType, false);
+                        else
+                            player->addWeapon(weaponType, true);
+                    }
+                }
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_AMMUNITIONS, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                result = true;
+            } else if (metatype == 17 || metatype == 19 || metatype == 18) {
+                const int previousArmor = player->armor;
+                const int previousPercentage = player->unknown_60c;
+                player->setArmor(amount);
+                player->unknown_60c = item->armorPercentage;
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_WEAPONS, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                const bool better = previousArmor == 0 || previousPercentage < player->unknown_60c;
+                if (better)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 273) {
+                player->healthItem->addOne();
+                CHudManager::getInstance()->pokeHealthBar(false);
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_WEAPONS, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                if (player->healthItem->getAmount() == 1)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 53) {
+                player->unknown_b58->addOne();
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_CONSUMABLES, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                if (player->unknown_b58->getAmount() == 1)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 181) {
+                player->unknown_b60->addOne();
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_CONSUMABLES, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                if (player->unknown_b60->getAmount() == 1)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 522) {
+                player->unknown_b5c->addOne();
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_CONSUMABLES, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                if (player->unknown_b5c->getAmount() == 1)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 336) {
+                player->decode();
+                ++player->unknown_b3c;
+                player->encode();
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_WEAPONS, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                player->decode();
+                if (player->unknown_b3c == 1)
+                    addFirstPurchaseEvent(glot::TrackingManager::GetInstance(), trackingId, Player::s_player->purchaseCount + 1);
+                result = true;
+            } else if (metatype == 324) {
+                Mission *const mission = StoryManager::getInstance()->getMission();
+                addPurchaseEvent(glot::TrackingManager::GetInstance(), TRACKING_SHOP_MISSIONS, trackingId, Player::s_player->purchaseCount + 1, price, Player::s_player->getCash());
+                mission->addOther(amount);
             }
         }
     }
-    _Buy(weapon, player);
+    return result;
 }

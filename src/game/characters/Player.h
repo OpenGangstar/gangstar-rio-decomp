@@ -385,13 +385,23 @@ public:
         m_angularVelocity = velocity;
     }
 
+    b2Fixture *CreateFixture(const struct b2FixtureDef *definition);
+    void ResetMassData();
+    void SetMassData(const struct b2MassData *data);
+
     int m_type; // 0 is a static body
-    unsigned char unknown_04[80];
+    unsigned char unknown_04[48];
+    b2Vec2 localCenter;
+    unsigned char unknown_3c[24];
     b2Vec2 m_linearVelocity;
     float m_angularVelocity;
     unsigned char unknown_60[24];
     b2Fixture *fixtures;
-    unsigned char unknown_7c[40];
+    unsigned char unknown_7c[12];
+    float mass;
+    float invMass;
+    float I;
+    unsigned char unknown_94[16];
     struct Box2DUserInfo *userInfo;
     unsigned char unknown_a8[4];
     float height; // name inferred
@@ -399,14 +409,17 @@ public:
 
 class PhysicAttributes {
 public:
+    PhysicAttributes(int count, b2Body *body, bool unknown);
     ~PhysicAttributes();
     void Init(const Vector3 &position, float height);
     void ResetPlaneGrounds();
 
     static class b2World *s_world;
 
-    unsigned char unknown_00[8];
+    int collisionGroup; // Name inferred.
+    b2Body *body;
     float groundHeight; // Uncertain name.
+    unsigned char unknown_0c[148];
 };
 
 // Allocator with an explicit source location, as the retail build used it.

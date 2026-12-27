@@ -1,12 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=435
-// Not matched: same size as retail (1,076 bytes), 172 words differ; the instructions are the same but for two things.
-// - Block placement: retail puts "if (length != 0)" at the end inline and moves the block that takes the smaller of the
-//   new length and max_size() behind the growth code. Here it is the other way round.
+// Not matched: 1,072 bytes, retail 1,076. The token length has to be an int and the last test "length > 0": GCC then
+// expects that block to run and places it as retail does. Two differences are left, both in the loop's token block:
 // - Retail keeps skipEmpty in fp and the address of token on the stack; here it is the reverse.
-// Both follow from the block frequencies GCC guesses: retail behaves as if the guess "a block with a call is unlikely"
-// did not apply to the two token blocks. An extra "if (length == 0) return tokens;" before the last if fixes only the
-// inline placement. Tried: forms of the skipEmpty test, a shared helper for the two blocks, int and unsigned counters,
-// an explicit allocator, __builtin_expect, and, on an earlier draft, -O2 and every -fno- flag of -O3.
+// - In the growth of the vector, retail moves the block that takes the smaller of the new length and max_size() behind
+//   the function. Both fit a lower estimated frequency of that block than this source gives.
+// Tried: forms and orders of the skipEmpty test and of the separator comparison, a shared helper for the two blocks,
+// int and unsigned counters, both forms of the loop's end, an explicit allocator, __builtin_expect, and, on an earlier
+// draft, -O2 and every -fno- flag of -O3.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 
@@ -215,7 +215,7 @@ std::vector<std::string> GetTokens(const char *text, std::string separators, boo
 {
     std::vector<std::string> tokens;
     const char *current = text;
-    size_t length = 0;
+    int length = 0;
     while (*current) {
         bool found = false;
         for (int i = 0; i < separators.size(); ++i) {
@@ -239,7 +239,7 @@ std::vector<std::string> GetTokens(const char *text, std::string separators, boo
             ++length;
         }
     }
-    if (length != 0) {
+    if (length > 0) {
         char *copy = new char[length + 1];
         memcpy(copy, text, length);
         copy[length] = '\0';

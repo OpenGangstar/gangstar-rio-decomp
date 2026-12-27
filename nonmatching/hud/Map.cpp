@@ -1,10 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=60
-// Unfinished. The other functions of the class match in src/game/hud/Map.cpp.
-// - _positionMapOnPoint: 716 bytes, retail 660. Retail converts the texture size to floating point later.
-// - draw: 712 bytes instead of 736; the products of the matrix are ordered differently
-// - getWorldPointInMapCoords and getWorldPointInWorldCoords: retail reads the size of the exterior map after its world
-//   rectangle and we read it before.
-// - loadMap: 1212 bytes, retail 1244. The loops that fill the vector of maps differ.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=7
+// Unfinished. The other functions of the class match in src/game/hud/Map.cpp, MapDraw.cpp and
+// MapWorldPoint.cpp.
+// loadMap: 1252 bytes, retail 1244. The code agrees up to vector::_M_fill_insert, in which the products of the
+// inlined library functions compare their operands in the other order and the first loop is rotated differently.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {
@@ -93,7 +91,8 @@ private:
     {
         if (max_size() - size() < count)
             __throw_length_error(message);
-        const unsigned int length = size() + max(size(), count);
+        const unsigned int current = size();
+        const unsigned int length = current + (count >= current ? count : current);
         return length < size() || length > max_size() ? max_size() : length;
     }
 
@@ -337,6 +336,15 @@ template <bool Condition, class T = void> struct enable_if_c {
 };
 template <class T> struct enable_if_c<false, T> {};
 template <class Condition, class T = void> struct enable_if : enable_if_c<Condition::value, T> {};
+}
+
+namespace glitch {
+namespace video {
+class ITexture;
+}
+}
+namespace boost {
+template <> intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
 }
 
 namespace glitch {
@@ -659,129 +667,6 @@ private:
 
 extern std::vector<Map *, GameAllocator<Map *> > s_maps;
 
-namespace boost {
-template intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
-}
-
-// Centres the visible part of the current map on a point of the world, within margins around the texture.
-void Map::_positionMapOnPoint(glitch::core::vector2df &point)
-{
-    float scaleX = 0.0f;
-    float scaleY = 0.0f;
-    Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-    const float relativeX = (point.X - s_map->worldCoords.UpperLeftCorner.X) / s_map->worldCoords.getWidth();
-    const float relativeY = 1.0f - (point.Y - s_map->worldCoords.UpperLeftCorner.Y) / s_map->worldCoords.getHeight();
-    const float width = s_map->texture->getSize().Width;
-    const float height = s_map->texture->getSize().Height;
-    int x = static_cast<int>(relativeX * width);
-    int y = static_cast<int>(relativeY * height);
-    x = static_cast<int>(x - m_mapDisplayArea.Width * 0.5f);
-    y = static_cast<int>(y - m_mapDisplayArea.Height * 0.5f);
-    const int marginX = m_mapDisplayArea.Width / 3;
-    const int marginY = m_mapDisplayArea.Height / 8;
-    int right;
-    int bottom;
-    if (x < -marginX) {
-        x = -marginX;
-        right = x + m_mapDisplayArea.Width;
-    } else {
-        right = x + m_mapDisplayArea.Width;
-        const float limit = width + (scaleX - 1.0f) * 480.0f;
-        if (right > marginX / 3 + limit) {
-            x = static_cast<int>(limit - m_mapDisplayArea.Width + marginX / 3);
-            right = x + m_mapDisplayArea.Width;
-        }
-    }
-    if (y < -marginY) {
-        y = -marginY;
-        bottom = y + m_mapDisplayArea.Height;
-    } else {
-        bottom = y + m_mapDisplayArea.Height;
-        const float limit = height + (scaleY - 1.0f) * 320.0f;
-        if (bottom > marginY + limit) {
-            y = static_cast<int>(limit - m_mapDisplayArea.Height + marginY);
-            bottom = y + m_mapDisplayArea.Height;
-        }
-    }
-    m_visiblePix = glitch::core::rect<int>(x, y, right, bottom);
-    m_zoom = s_map->zoom = 1.0f;
-    s_map->center = glitch::core::vector2df(0.0f, 0.0f);
-    s_map->source = m_visiblePix;
-}
-
-// The texture matrix rotates and zooms the map around its centre. A map at the top of the screen records its
-// horizontal scaling offset.
-void Map::draw()
-{
-    float scaleX = 0.0f;
-    float scaleY = 0.0f;
-    Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-    const glitch::core::CMatrix4<float> matrix =
-        glitch::core::buildTextureTransform(rotation, center, glitch::core::vector2df(zoom, zoom));
-    material->setParameter(matrixParameter, 0, matrix);
-    material->setParameter(textureParameter, 0, texture);
-    GetVideoDriver()->setMaterial(material, material.get() ? material.get()->getTechnique() : 255, 0);
-
-    const int width = abs(source.getWidth());
-    const int height = abs(source.getHeight());
-    glitch::video::SColor colors[4] = {
-        glitch::video::SColor(255, 255, 255, 255), glitch::video::SColor(255, 255, 255, 255),
-        glitch::video::SColor(255, 255, 255, 255), glitch::video::SColor(255, 255, 255, 255)};
-    glitch::core::rect<int> destination(position.X * static_cast<int>(scaleX), position.Y * static_cast<int>(scaleY),
-                                        (width + position.X) * static_cast<int>(scaleX),
-                                        (height + position.Y) * static_cast<int>(scaleY));
-    if (position.Y == 0) {
-        s_iPadOffSet = destination.UpperLeftCorner.X - position.X;
-        destination.LowerRightCorner.X -= s_iPadOffSet;
-        destination.UpperLeftCorner.X = position.X + 6;
-    }
-    GetVideoDriver()->draw2DImage(destination, source, colors, false);
-}
-
-glitch::core::vector2d<int> Map::getWorldPointInMapCoords(const glitch::core::vector2d<int> &point)
-{
-    float left;
-    float top;
-    float width;
-    float height;
-    glitch::core::dimension2d<int> size;
-    if (isInterior) {
-        left = m_exteriorWorldCoords.UpperLeftCorner.X;
-        top = m_exteriorWorldCoords.UpperLeftCorner.Y;
-        width = m_exteriorWorldCoords.getWidth();
-        height = m_exteriorWorldCoords.getHeight();
-        size = m_exteriorMapSize;
-    } else {
-        left = worldCoords.UpperLeftCorner.X;
-        top = worldCoords.UpperLeftCorner.Y;
-        width = worldCoords.getWidth();
-        height = worldCoords.getHeight();
-        size = texture->getSize();
-    }
-    const float pointX = point.X;
-    const float pointY = point.Y;
-    return glitch::core::vector2d<int>(static_cast<int>((pointX - left) * size.Width / width),
-                                       -static_cast<int>((top + pointY) * size.Height / height));
-}
-
-glitch::core::vector2d<int> Map::getWorldPointInWorldCoords(const glitch::core::vector2d<int> &point)
-{
-    float width;
-    float height;
-    glitch::core::dimension2d<int> size;
-    if (isInterior) {
-        width = m_exteriorWorldCoords.getWidth();
-        height = m_exteriorWorldCoords.getHeight();
-        size = m_exteriorMapSize;
-    } else {
-        width = worldCoords.getWidth();
-        height = worldCoords.getHeight();
-        size = texture->getSize();
-    }
-    return glitch::core::vector2d<int>(static_cast<int>((point.X - 512) * width / size.Width),
-                                       -static_cast<int>(height * (point.Y - 512) / size.Height));
-}
-
 void Map::loadMap(const Structs::Location &location, int index)
 {
     if (index < s_maps.size() && s_maps[index])
@@ -795,7 +680,9 @@ void Map::loadMap(const Structs::Location &location, int index)
     texture->setWrap(glitch::video::ETC_U, glitch::video::ETCL_UNKNOWN_2);
     texture->setWrap(glitch::video::ETC_V, glitch::video::ETCL_UNKNOWN_2);
     texture->setWrap(glitch::video::ETC_W, glitch::video::ETCL_UNKNOWN_2);
-    map->origin = glitch::core::vector2df(location.left, location.top);
+    const float top = location.top;
+    const float left = location.left;
+    map->origin = glitch::core::vector2df(left, top);
     map->worldCoords = glitch::core::rect<float>(location.left, location.top, location.right, location.bottom);
     const float width = map->texture->getSize().Width;
     map->pixelsPerUnit = width / map->worldCoords.getWidth();

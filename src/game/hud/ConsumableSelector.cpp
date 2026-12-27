@@ -364,3 +364,22 @@ void ConsumableSelector::notify(eEventType type, eEventAction action)
         break;
     }
 }
+
+// Paints up to five digits from right to left; x moves to the left edge.
+void ConsumableSelector::drawNumber(int number, int& x, int y, int spacing) const
+{
+    if (number < -9999 || number > 99999)
+        return;
+    // The size of the array sets the number of rounds that GCC expects of the loops, and with it their layout. Only 5
+    // gives the retail code, although "-9999" and "99999" need 6 bytes.
+    char text[5];
+    sprintf(text, "%i", number);
+    int length = 0;
+    while (text[length] && length < 5)
+        ++length;
+    for (int i = length - 1; i >= 0; --i) {
+        int digit = text[i] + 4;
+        x -= sprite->GetFrameWidth(digit) + spacing;
+        sprite->PaintFrame(digit, x, y, 0);
+    }
+}
