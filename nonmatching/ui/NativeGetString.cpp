@@ -3,6 +3,10 @@
 // Not matching: 908 bytes, retail 972. Retail keeps a second copy of the string header address for the
 // comparison with the shared empty string (mov r1, r3 at +0x108 and mov r1, r2 at +0x214), so it tests
 // an empty string again in the second begin(); here GCC skips those tests (+0x378 to +0x3bc).
+// With __builtin_expect(_M_rep() == &_S_empty_rep(), false) in _M_leak_hard() of LibraryContainers.h the size is
+// 948 bytes and the tests are there, but the second copy of the address is not. The shared header is unchanged.
+// Tried with it: named pointers in _M_leak() and _M_leak_hard(), other forms of the comparison and of end(), allocators
+// without declared constructors, and single optimization flags.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING

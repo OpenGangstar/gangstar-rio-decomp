@@ -1,8 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: reclaimGarbage: 988 bytes, retail 952. Retail calls intrusive_ptr_release(const IReferenceCounted *), and intrusive_ptr<ISceneNode>::operator-> for remove() in the destructor of Node only; GCC inlines that operator here. Tried: explicit instantiations of operator->, vector::size and the destructor in all combinations, and limits for the growth of the unit. tearDown and report now match in src/game/world/SceneNodeManager.cpp.
-// The other functions here also exist in src/game and match.
-// Adapted from gangstar-mv-decomp and gangstar-wch-decomp,
-// src/game/world/SceneNodeManager.cpp.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=514
+// SceneNodeManager::reclaimGarbage. It is apart from SceneNodeManager.cpp because GCC inlined up to the growth
+// limit of the unit here. The two parameters are fitted: they set the limit at the same call (512 to 516 match).
 // Library templates are declared with the parts used here; the glitch and
 // LevelObject views are partial, with unknown slots after the retail vtables.
 extern "C" unsigned int strlen(const char *text);
@@ -445,6 +443,9 @@ public:
     glitch::collada::CColladaFactory *factory;
     int unknown_08;
     unsigned int releaseTime;
+    // The distance of the last free node from the end of the vector.
+    int endOffset() const { return usedCount + 1; }
+
     int usedCount; // these nodes are at the end of the vector
     int minimum;
     NodeList nodes;
@@ -452,8 +453,10 @@ public:
 };
 
 typedef std::vector<Pool *, GameAllocator<Pool *> > PoolList;
-// Retail keeps this copy for the callers that do not inline it. Its presence also changes the code of drop.
+// Retail exports both of these; with the instances GCC calls operator-> for remove() in the destructor of
+// Node and inlines it elsewhere, as in retail.
 template unsigned int std::vector<Pool *, GameAllocator<Pool *> >::size() const;
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 class MutexLock {
 public:
@@ -494,61 +497,11 @@ private:
 
 unsigned int crcReflect(unsigned int value, char bits);
 
-SceneNodeManager::SceneNodeManager()
-{
-    updateInterval = 1000;
-    updateTimeRemaining = 1000;
-    for (unsigned int index = 0; index < 256; ++index) {
-        crcTable[index] = crcReflect(index, 8) << 24;
-        for (int bit = 0; bit < 8; ++bit)
-            crcTable[index] = (crcTable[index] << 1) ^ ((crcTable[index] & 0x80000000u) ? 0x04c11db7u : 0);
-        crcTable[index] = crcReflect(crcTable[index], 32);
-    }
-}
-
-SceneNodeManager::~SceneNodeManager()
-{
-    tearDown();
-}
-
-SceneNodeManager *SceneNodeManager::getInstance()
-{
-    static SceneNodeManager sceneNodeManager;
-    return &sceneNodeManager;
-}
-
-// The CRC-32 of a name, or 0 for an empty one.
-// CRC-32 with the table built by the constructor; 0 for an empty name.
-unsigned int SceneNodeManager::crc(const char *name) const
-{
-    const int length = strlen(name);
-    const unsigned char *text = reinterpret_cast<const unsigned char *>(name);
-    if (length <= 0)
-        return 0;
-    unsigned int value = 0xffffffff;
-    for (int i = 0; i < length; ++i)
-        value = (value >> 8) ^ crcTable[(value & 0xff) ^ *text++];
-    value = ~value;
-    return value;
-}
-
-void SceneNodeManager::setup()
-{
-}
-
-void SceneNodeManager::update(int elapsed)
-{
-    if (updateInterval > 0) {
-        updateTimeRemaining -= elapsed;
-        if (updateTimeRemaining < 0) {
-            updateTimeRemaining = updateInterval;
-            reclaimGarbage(false);
-        }
-    }
-}
+// tearDown(), manage() and drop() are defined in SceneNodeManager.cpp. Their bodies are repeated here, without
+// emitting code, because the number of uses of the inlined helpers in the file decides which calls stay calls.
 
 // Deletes every pool and forgets the pool ids.
-void SceneNodeManager::tearDown()
+extern inline __attribute__((gnu_inline, used)) void SceneNodeManager::tearDown()
 {
     MutexLock lock(sceneNodeManagerMutex);
     for (PoolList::iterator pool = pools.begin(); pool != pools.end();)
@@ -557,20 +510,7 @@ void SceneNodeManager::tearDown()
     poolIndex.clear();
 }
 
-int SceneNodeManager::getPoolID(const char *path) const
-{
-    boost::intrusive_ptr<glitch::io::IFileSystem> fileSystem = Application::GetInstance()->device->fileSystem;
-    int key = crc(fileSystem->getAbsolutePath(path).c_str());
-    return getPoolID(key);
-}
-
-int SceneNodeManager::getPoolID(int key) const
-{
-    PoolIndex::const_iterator result = poolIndex.find(key);
-    return result == poolIndex.end() ? -1 : result->second;
-}
-
-bool SceneNodeManager::manage(int poolID, LevelObject *owner, int count)
+extern inline __attribute__((gnu_inline, used)) bool SceneNodeManager::manage(int poolID, LevelObject *owner, int count)
 {
     MutexLock lock(sceneNodeManagerMutex);
     if (poolID < 0 || static_cast<unsigned int>(poolID) >= pools.size() || !owner)
@@ -592,7 +532,7 @@ bool SceneNodeManager::manage(int poolID, LevelObject *owner, int count)
 
 // Returns a scene node to its pool. The nodes in use are at the end of the
 // vector.
-bool SceneNodeManager::drop(int poolID, glitch::scene::ISceneNode *sceneNode)
+extern inline __attribute__((gnu_inline, used)) bool SceneNodeManager::drop(int poolID, glitch::scene::ISceneNode *sceneNode)
 {
     MutexLock lock(sceneNodeManagerMutex);
     if (!sceneNode || poolID < 0 || static_cast<unsigned int>(poolID) >= pools.size())
@@ -626,7 +566,7 @@ void SceneNodeManager::reclaimGarbage(bool force)
 {
     MutexLock lock(sceneNodeManagerMutex);
     const unsigned int now = Application::GetInstance()->device->timer->getRealTime();
-    for (unsigned int index = 0; index < pools.size(); ++index) {
+    for (int index = 0; static_cast<unsigned int>(index) < pools.size(); ++index) {
         Pool *pool = pools[index];
         if (!pool->mutex.TryLock())
             continue;
@@ -644,10 +584,10 @@ void SceneNodeManager::reclaimGarbage(bool force)
                 Node *node = pool->nodes[i];
                 if (!node->active || size <= pool->minimum)
                     break;
-                if (now - node->releaseTime > 1000) {
+                if (node && now - node->releaseTime > 1000) {
                     delete node;
-                    pool->nodes[i] = pool->nodes[size - (pool->usedCount + 1)];
-                    pool->nodes[size - (pool->usedCount + 1)] = pool->nodes[size - 1];
+                    pool->nodes[i] = pool->nodes[size - pool->endOffset()];
+                    pool->nodes[size - pool->endOffset()] = pool->nodes[size - 1];
                     --size;
                     pool->nodes.pop_back();
                     --i;
@@ -658,50 +598,3 @@ void SceneNodeManager::reclaimGarbage(bool force)
     }
 }
 
-void SceneNodeManager::report() const
-{
-    MutexLock lock(sceneNodeManagerMutex);
-    int poolCount = 0;
-    int nodeTotal = 0;
-    int idle = 0;
-    int usage = 0;
-    int minimumTotal = 0;
-    glf::Console::Println("+-- SceneNodeManager Report - BEGIN --------------------------------------------\n");
-    glf::Console::Println("| Pool    Nodes   Minimum Usage   Idle    Mesh\n");
-    PoolList::const_iterator it = pools.begin();
-    const unsigned int now = Application::GetInstance()->device->timer->getRealTime();
-    while (it != pools.end()) {
-        const Pool *pool = *it++;
-        int used = 0;
-        for (NodeList::const_iterator node = pool->nodes.begin(); node != pool->nodes.end();) {
-            if (!(*node++)->active)
-                ++used;
-        }
-        const int nodes = pool->nodes.size();
-        nodeTotal += nodes;
-        minimumTotal += pool->minimum;
-        int poolUsage = 0;
-        if (nodes) {
-            usage += used;
-            poolUsage = used * 100 / pool->nodes.size();
-        }
-        int poolIdle = 0;
-        if (pool->usedCount < nodes) {
-            poolIdle = (now - pool->releaseTime) / 1000;
-            idle += poolIdle;
-        }
-        glf::Console::Println("| %04d    %04d    %04d    %3d%%    %3ds    %s\n", poolCount, nodes, pool->minimum,
-                              poolUsage, poolIdle, pool->fileName.c_str());
-        ++poolCount;
-    }
-    if (nodeTotal > 0) {
-        usage = usage * 100 / nodeTotal;
-        idle /= nodeTotal;
-    } else {
-        usage = 0;
-    }
-    glf::Console::Println("+---- TOTALS -------------------------------------------------------------------\n");
-    glf::Console::Println("| Pools   Nodes   Minimum Usage   IdleAVG\n");
-    glf::Console::Println("| %04d    %04d    %04d    %3d%%    %3ds\n", poolCount, nodeTotal, minimumTotal, usage, idle);
-    glf::Console::Println("+-- SceneNodeManager Report - END ----------------------------------------------\n\n");
-}

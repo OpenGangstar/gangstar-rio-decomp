@@ -1,11 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::update: the size (1848 bytes) and the block order match, 121 words differ.
+// DestructibleInfo::update: the size (1848 bytes) matches, 118 words differ.
 // The differences are the operand order of commutative float operations (retail multiplies the sine
 // by the axis and the vertex by the rotation, this file the other way round), the float registers
 // that follow from it, and the position of the "px != 0" report of the mesh (retail +0x540, here
 // after the square root). The normalisation needs its early return to get this close.
 // Changes to the axis, the rotation, the cross product and the mover do not change the operand order, and neither does
 // the removal of the two last flags, which are fitted: without them GCC threads the second null test of the mesh.
+// __attribute__((used)), -fno-early-inlining and other forms of normalize() and the sums do not change it either.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -872,8 +873,7 @@ struct PointMover {
     void operator()(char *vertex)
     {
         glitch::core::vector3d<float> &point = *reinterpret_cast<glitch::core::vector3d<float> *>(vertex);
-        const glitch::core::vector3d<float> old = point;
-        const glitch::core::vector3d<float> moved = offset - center + old;
+        const glitch::core::vector3d<float> moved = offset - center + point;
         point = center + rotation * moved;
     }
 

@@ -2,6 +2,8 @@
 // NONMATCHING: SoundManager::destroyVehicleSoundPacks, 1492 bytes, retail 1496. All statements are in place. Two stack
 // slots at +0x30 and +0x48 are swapped, which moves the callee-saved registers and merges two loads at +0x2c0, and
 // retail puts the string release blocks of the second loop last. Class views are partial.
+// Tried: other forms of the outer loops and of the deletes, single optimization flags (-O2 gives 1496 bytes, but another
+// operand order in a comparison), and allocators without declared constructors or destructor.
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"
 

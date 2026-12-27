@@ -3,9 +3,10 @@
 
 #include "../../src/game/characters/PlayerTypes.h"
 
-// NONMATCHING: switchContext: 26 words differ in this file. With -fno-early-inlining and Respawn (now
-// in src/game/characters/PlayerRespawn.cpp) in the same file only 7 of 253 words differed: the address of
-// the context's node is computed in r1 instead of r3, so that the calls of operator= use r1 directly.
+// NONMATCHING: switchContext: 26 of 253 words differ. With __attribute__((used)) on
+// WantedLevelManager::expandedInstance in PlayerTypes.h only 7 words differ: the address of the context's
+// node is computed in r1 instead of r3, so that the calls of operator= use r1 directly. A reference to the
+// node before the test leaves 5 words, with the address made before the test instead of after it.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

@@ -49,16 +49,16 @@ ISceneNode *Vehicle::grabSceneNode(int type, void ***cache, bool unknown)
     unknown_6c8 = true;
     if (nodes->effectsParent)
         effectsParent = nodes->effectsParent;
-    frontLights.firstDummyName = gCarLightBdae[0].firstDummy;
-    frontLights.secondDummyName = gCarLightBdae[0].secondDummy;
+    frontLights.lights[0].dummyName = gCarLightBdae[0].firstDummy;
+    frontLights.lights[1].dummyName = gCarLightBdae[0].secondDummy;
     frontLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[0].file, 0, 0);
     frontLights.SetScene(sceneNode.get());
-    rearLights.firstDummyName = gCarLightBdae[1].firstDummy;
-    rearLights.secondDummyName = gCarLightBdae[1].secondDummy;
+    rearLights.lights[0].dummyName = gCarLightBdae[1].firstDummy;
+    rearLights.lights[1].dummyName = gCarLightBdae[1].secondDummy;
     rearLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[1].file, 0, 0);
     rearLights.SetScene(sceneNode.get());
-    sirenLights.firstDummyName = gCarLightBdae[2].firstDummy;
-    sirenLights.secondDummyName = gCarLightBdae[2].secondDummy;
+    sirenLights.lights[0].dummyName = gCarLightBdae[2].firstDummy;
+    sirenLights.lights[1].dummyName = gCarLightBdae[2].secondDummy;
     sirenLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[2].file, 0, 0);
     sirenLights.SetScene(sceneNode.get());
     return result;

@@ -6,6 +6,11 @@
 // there. Its estimated frequency is 39 of 10000 here and would have to be below 10.
 // Tried for the comparison: ten forms of operator<, a copy constructor, forms of the insertion loop, explicit instances of
 // the sort helpers, -fno-early-inlining, comparisons through a helper with references, named heights in both orders. __builtin_expect on the limit instead of the parameter leaves 33 words.
+// Why: GCC puts the SSA name with the lower number first. Here the height of "value" is the name of the load in the copy
+// T(*i) (158, found again by the redundancy pass), and that of *next comes later (166). In retail the height of the copy
+// must have the higher number, so the copy of the offset was expanded after operator<. That did not follow from: explicit
+// or used copy constructors of vector3d, one outside the class, -O2, a constructor of PossibleSpawn outside the class,
+// implicit copies of vector3d, a plain struct, three floats or an array for the offset (the last four change the size).
 // SpawnZone::Spawn for a whole zone: finds the points where an object may appear, and tries them in the order of their
 // height. Partial layouts; members without a retail accessor have inferred names.
 #include <stddef.h>

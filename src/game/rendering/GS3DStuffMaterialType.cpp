@@ -1,12 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // GS3DStuff::ChangeMaterialType, after gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views are
 // partial; unknown slots follow the retail vtables.
-// NONMATCHING: the size is right (1464 bytes) and 21 of 366 words differ. Two registers are exchanged (fp and r9, for
-// the old parameter id and the address of the database), and retail places the assertion of the renderer that is asked
-// for the texture parameter first in the last group of assertions instead of last. Tried: other assertion forms, accessors and
-// helpers for the renderer, a nested body, exchanged branches, other types of the ids, a counter base class, and
-// explicit copies of the pointer members. Those of the copy constructor and the attribute map brought the count from 48
-// to 21 words and made a __builtin_expect unnecessary.
+// The explicit instances of the copy constructor and of the pointer to the attribute map keep the calls and slots of
+// retail.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void operator delete(void *memory);
 
@@ -198,7 +194,8 @@ private:
         void *name;
     };
 
-    unsigned int size() const { return entriesEnd - entries; }
+    // used: as in retail, GCC expands it only after branch prediction.
+    __attribute__((used)) unsigned int size() const { return entriesEnd - entries; }
 
     static const T Invalid;
 

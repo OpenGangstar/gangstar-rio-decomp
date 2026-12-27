@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: grab: 1192 bytes, 11 of 298 words differ, first at +0x1f8. Only registers differ: r3 for r4 in the increment of the inlined push_back, and r0 for ip in its copy loop. The instantiation of the vector of pools and the null test before push_back give the block order of retail. Tried: other forms of the first test, wrapped or split range check, more instantiations, and the flags of GCC pass by pass.
+// NONMATCHING: grab: 1192 bytes, 11 of 298 words differ, first at +0x1f8. Only registers differ: r3 for r4 in the increment of the inlined push_back, and r0 for ip in its copy loop. The instantiation of the vector of pools and the null test before push_back give the block order of retail. Tried: other forms of the first test, wrapped or split range check, more instantiations, the flags of GCC pass by pass, and allocators without declared constructors or destructor.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/world/SceneNodeManager.h"

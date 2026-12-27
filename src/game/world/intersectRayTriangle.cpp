@@ -1,7 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NOT MATCHING: 3 of 111 words differ, first at +0x158; the operands of the multiplications of the last dot product are swapped.
-// Tried: both orders of the dot product, copies and references of its operands, other orders of the edges and the
-// declarations, and the body of CollisionMesh::intersectRayTriangle, which matches in src/game/world/CollisionMeshRay.cpp.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// The explicit instance of vector3d::operator- and "used" on cross() delay their expansion until after that of
+// dotProduct(). This numbers the SSA names of the products as in retail and so decides the order of their operands.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp.
 namespace glitch {
 namespace core {
@@ -27,9 +26,12 @@ template <class T> struct vector3d {
 }
 }
 
+namespace glitch { namespace core {
+template vector3d<float> vector3d<float>::operator-(const vector3d<float> &) const;
+} }
 typedef glitch::core::vector3d<float> vector3df;
 
-inline vector3df cross(const vector3df &a, const vector3df &b)
+__attribute__((used)) inline vector3df cross(const vector3df &a, const vector3df &b)
 {
     return vector3df(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
 }

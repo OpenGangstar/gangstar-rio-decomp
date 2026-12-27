@@ -1,30 +1,19 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1020
-// NONMATCHING: 4,352 bytes like retail, 120 of 1,088 words differ (offsets below are from the start of the function).
-//   0x000  water, engine state                     exact
-//   0x054  stick, rotor pitch and roll             exact
-//   0x16c  wheel positions                         exact
-//   0x2d4  lift axis, heading of the body          exact
-//   0x454  power, lift, ground normal              exact
-//   0x644  drag, turn by rudder                    exact
-//   0x79c  start of the wheel loop                 same shape, other registers
-//   0x808  water and speed of a wheel              same shape, other registers
-//   0x8e0  ground height and position of a wheel   same shape, other registers
-//   0xc60  turn without rudder                     exact
-//   0xd88  motion and drag                         the same two blocks in the other order
-//   0xecc  cold blocks                             exact
-// The loop differs in one point: retail loads 0 for "rise" before the product of climb and control, so "rise"
-// gets s19 and the height s17. The two blocks have the same estimated frequency (450) here; in retail the block
-// for "speed > 0.05" is ahead. Tried: 14 forms of ApplyForce, 5 forms of the speed test, all orders and places of
-// the two loop variables, 17 rewritten statements of the loop, and seven explicit instances.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1044
 //
-// The inlining limits keep the second call of b2Vec2::Normalize and expand the first, as in retail.
+// The inlining limits stand for the callers in the rest of retail's compiled file: they keep the second call of
+// b2Vec2::Normalize and expand the first, as in retail. The value is fitted (1040 to 1050 give the same bytes).
+// The explicit instance of operator-() delays
+// its expansion, which lowers the estimated frequency of the collision with the ground in the wheel loop and so
+// fixes the registers of the loop.
 #define VECTOR_COPIES_LEFT_OPERAND
 #define BODY_VELOCITY_OUT_OF_LINE
-#include "../../src/game/vehicles/Helicopter.h"
+#define HELICOPTER_KEEP_COPIES
+#include "Helicopter.h"
 
 extern "C" float fabsf(float value);
 
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
 
 // Adapted from gangstar-mv-decomp src/game/vehicles/Helicopter.cpp. One physics step: sinking in water, the lift
 // and drag of the tilted rotor, the turn rate, and the height of the four contact points.
@@ -191,8 +180,8 @@ void Helicopter::UpdatePhysic(float elapsed)
     }
 
     const vector3df delta = linearVelocity - previousVelocity;
-    float rise = 0.0f;
     float slope = 0.0f;
+    float rise = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         VehicleWheel &wheel = wheels[i];
         if (physicAttributes)

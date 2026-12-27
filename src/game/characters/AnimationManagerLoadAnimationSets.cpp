@@ -1,5 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fno-inline-small-functions
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-inline-small-functions
 // AnimationManager::loadAnimationSets: reads all animation sets from a file.
+// -fno-inline-small-functions is fitted: only the matching bytes support it. It reproduces that retail calls
+// vector<AnimationSet>::size() in the length check of resize() and expands the other helpers. Without the flag, 48
+// variants with "used" or explicit instances on size(), _M_check_len, resize, the destructor and _M_fill_insert failed.
 // The count is unsigned, as resize() takes it: with a signed count GCC converts it first, which renumbers its
 // temporaries and swaps the comparison of the loop that destroys the old elements.
 #define GAME_VECTOR_FILL

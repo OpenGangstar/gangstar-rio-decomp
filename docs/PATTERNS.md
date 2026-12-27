@@ -14,6 +14,7 @@ before relying on it: each only says what worked elsewhere.
   until after branch prediction, which fixes block order. This includes the
   out-of-class string functions of libstdc++ (`assign`, `_M_mutate`,
   `_M_replace_safe`, `_M_clone`, `_M_copy`, `_M_grab`).
+  On `_M_dispose` it moves the cold release block.
 - An explicit instance of the string constructor can replace
   `-fno-early-inlining`.
 - Explicit instances of string members (`_Rep::_M_grab`, `operator=`,
@@ -36,6 +37,9 @@ before relying on it: each only says what worked elsewhere.
 
 - `-fdump-rtl-bbro` lists blocks and frequencies. Cold blocks follow falling
   frequency; compare them with `-fdump-tree-profile-details-blocks`.
+- A trace ends when its edge falls below 5 percent of the entry frequency.
+- An inline bool function that returns `true` early changes the probability of
+  that test, for example from 50 to 39 percent.
 - A helper that is not expanded early counts as a call and makes its block cold.
   Writing its text out fixes that.
 - An explicit `operator->` instance of `intrusive_ptr` changes the probability
@@ -53,8 +57,18 @@ before relying on it: each only says what worked elsewhere.
   In `isOnHeap()` and `IsNull()` it fixes cold blocks and registers.
 - `a && b` in an inline bool member or in a named bool changes block order.
   Naming both float products of an `||` puts its block out of line.
+- Splitting `if (a || b)` into two tests fixes the registers of comparisons.
 - `const bool x = ...; if (x && ...) ... else if (!x)` replaces a hint.
 - Values reused across a cold path mean that retail's block was colder.
+- Separate `if (x != o.x) return true;` tests give another order of cold blocks
+  than one condition.
+- The size of a local array affects the rotation of a loop.
+- A virtual callee that returns `bool` instead of `void` keeps two calls from
+  being merged.
+- A pointer member instead of an `int` changes the layout of null tests.
+- The reference counter as a base class at +4: its null check raises `px != 0`
+  from 70 to 90 percent. A more specific `intrusive_ptr_add_ref` overload in the
+  same file hides such an edit.
 - `count > 0 && items[0]` threads repeated tests.
 - As a last resort, and counted as a hint: an inline
   `equals(const T &, const T &)` on a bool makes GCC guess 28 percent.
@@ -66,17 +80,34 @@ before relying on it: each only says what worked elsewhere.
 - Declare scene nodes as `intrusive_ptr`, not as raw pointers. Test one through
   `unspecified_bool_type`, clear it with `p = intrusive_ptr<T>()`.
 - Use an external `atomicAdd(&references, 1)`, not `__sync_*`.
+- `-fdump-rtl-ira` shows which registers were chosen (this GCC has no
+  `-fdump-rtl-greg`), `-fdump-rtl-sched2` the final order.
 - Copying a changed parameter into a local lowers its register priority.
 - `int i` against `size()` keeps the unreduced index; casting the index to
   unsigned flips the compare.
+- An `unsigned` counter with `<`, or a `const T &` parameter, swaps the operands
+  of a compare.
+- One local that is reused, first for an argument and then for the reloaded
+  member, rotates the registers.
+- A local copy of a member that is read again also swaps the operands of a
+  compare.
+- A static that retail holds in `.rodata` must be declared `const`; its loads then
+  move.
+- A named bool for a compound condition changes the block order.
+- For `resize()`, an unsigned count that the loop test casts to int fixes a
+  swapped compare.
 - `static_cast<int>(count)` on an unsigned count swaps the operands of the loop
   compare.
 - `int next; const unsigned int i = next++;` keeps both indices alive.
+- Accessors of records that return references keep a base and a stepped offset.
+- Consecutive local copies fix the registers of quaternion matrices.
 - Same-type locals share a stack slot only if each branch is a real block. An
   inline wrapper reverses stack temporaries. The nesting depth of members and
   helpers decides the stack slots of allocators.
 - `char` arrays inside types move stack slots under `-fstack-protector`.
+- Casting an address to an integer before a call loads it there.
 - A reference local to a member vector computes the address early.
+- 0x4a2ccc is a second stub of `lrand48`; `unnamedRand()` calls it.
 - The return type of a callee changes scheduling even if the result is unused.
 - An argument register that seems to be set for nothing can mean that an
   indirect call has one more argument.
@@ -95,12 +126,16 @@ before relying on it: each only says what worked elsewhere.
 
 - Loading y before x changes the order of multiply operands. An inline helper
   that takes a `const float &` scale fixes `fmacs` operands.
+- Triangle corners in retail go through a loop over `Vector3 *[3]`. Vector
+  helpers with a single return statement use less of the inlining budget.
+- `rect::isPointInside` on a box that is built directly from the record.
+- An explicit instance of `normalize()` keeps an unused `sqrt`.
 - For binary vector `+` and `-`, copy the left operand and then `+=` or `-=`
   each member.
 - A member `operator+=` of a vector can fix the order of a later comparison.
 - `x *= y` in place stops a division from moving past calls. Name a quotient so
   that `1 - a/b` stays `fsubs`. `/ 2.0f` and `* 0.5f` differ.
-- `!(a <= b)` instead of `a > b` gives `bhi`. For swapped `fcmpes` operands,
+- `!(a <= b)` instead of `a > b` gives `bhi`, and `!(a > b)` gives `bgt`. For swapped `fcmpes` operands,
   write the call inside the comparison.
 - Normalise a vector inside each branch, or through a by-value helper.
 - An array `float[4]` stays in memory where separate fields go to registers. A
@@ -116,6 +151,12 @@ before relying on it: each only says what worked elsewhere.
 - `b2Shape` and its derived shapes need their constructors as in Box2D.
 - `vector::empty()` as `begin() == end()` on `__normal_iterator`, with a plain
   `while`, replaces `-fno-tree-ch`. Clamp a capacity with `?:`.
+- Keep the destroy loop of the library even for pointers; it fixes `cmp`
+  operands.
+- `_Destroy_aux` as in the library fixes registers.
+- The literal `0x3fffffff` in `_M_check_len` gives retail's minimum.
+- An allocator without a declared copy constructor avoids a conditional move for
+  a null text.
 - Use real list iterators, not node pointers.
 - `string::find` with count 0 returns the position unchecked.
 - A faithful `vector` has `__normal_iterator`, `begin() + n` and real destroy
@@ -123,5 +164,13 @@ before relying on it: each only says what worked elsewhere.
 - `SColor` has 8-bit bit fields.
 - `gameswf::String` is a union with a signed char length, and its class name is
   `StringI`. `ASObject::setMember` returns `bool`.
+- `ASValue` has a payload of `char[8]` that is filled with `memcpy`; this fixes
+  its stack slots.
+- `used` on both the constructor of the sound `Handle` and on `play` fixes the
+  registers of sound calls.
+- `Point center(0, y); center.x = ...;` gives `asr` for one coordinate and `ubfx`
+  for the other.
 - `strcmp(s, "") != 0` gives `ldrb` where `*s` gives `ldrsb`.
+- Streams need the real inheritance of istream, ostream and iostream; that
+  replaced `-fno-tree-pre`.
 - `vector3df(node->getAbsolutePosition())` gives retail's copy order.

@@ -406,16 +406,9 @@ public:
     static b2World *s_world;
 };
 
-// Not matching: four instructions in another order at +0x268. Retail stores the y values of the four corners before it
-// computes the length and stores the width. The place and the order of these statements, the form of the corners and
-// of the heights, and eight flags were tried; the scheduler's choice does not depend on them. The pointer class
-// needs a member pointer as its boolean conversion: with operator bool the assertion blocks come out in another order.
-// NONMATCHING: 1632 bytes as in retail, 19 of 408 words differ.
-// - The four blocks that report an empty sceneNode stand in the reverse order. Retail has updateAbsolutePosition,
-//   setRotation, getAbsoluteTransformation, getBoundingBox.
-// - The width is stored before the y members of the vertices; retail stores it after them.
-// Tried: 24 orders of the vertices and of front and back, 60 places for the three dimensions, a vector for the extent,
-// other forms of the sceneNode test, an explicit instantiation of operator-> and ten compiler flags.
+// The radius is computed after the width: the scheduler prefers a subtraction that uses its operands for the last time,
+// so a radius before it moves the store of the width in front of the corners. The pointer class needs a member
+// pointer as its boolean conversion: with operator bool the assertion blocks come out in another order.
 // The body is a box with a half circle at each end.
 void TrainCar::createBody()
 {
@@ -428,7 +421,6 @@ void TrainCar::createBody()
     glitch::core::aabbox3d<float> box = sceneNode->getBoundingBox();
     box.MaxEdge -= GetPosition();
     box.MinEdge -= GetPosition();
-    const float radius = box.MaxEdge.X / 100.0f;
     const float bottom = box.MinEdge.Z / 100.0f;
     const float top = box.MaxEdge.Z / 100.0f;
 
@@ -443,6 +435,7 @@ void TrainCar::createBody()
 
     b2FixtureDef boxFixture;
     b2PolygonShape boxShape;
+    const float radius = box.MaxEdge.X / 100.0f;
     float back = box.MinEdge.Y / 100.0f;
     float front = box.MaxEdge.Y / 100.0f;
     back = radius + back;

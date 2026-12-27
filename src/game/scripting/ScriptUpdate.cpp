@@ -1,8 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fno-tree-vrp
-// NOT MATCHING Script::update: 388 instead of 404 bytes. The instructions are the same, but retail places the first
-// nextCommand call before the rest of the loop and repeats the final end test three times. Tried: while and for loops, the
-// first call in a helper with or without the message, the state test in a helper, with and without -fno-tree-vrp.
-// Also tried: six forms of the entry of the loop (a flag, a goto, the message first), each with four sets of flags.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Script::update: runs the commands of a script until one of them has to wait.
+// The loop tests "advanced" first, so GCC does not copy its head in front of the loop.
 // Adapted from gangstar-mv-decomp src/game/scripting/Script.cpp.
 
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -281,6 +279,7 @@ public:
     int getMissionID() const;
     int getMinimumLevel() const;
 
+    bool start();
     bool ended() const { return current == count; }
 
 private:
@@ -313,25 +312,35 @@ void Script::update(int elapsed)
     EventManager *eventManager = EventManager::getInstance();
     ScriptManager *manager = ScriptManager::getInstance();
     if (state == STATE_RUNNING) {
-        if (ended() || current != -1 || nextCommand()) {
-            while (!ended()
+        if (!ended() && current == -1) {
+            if (!nextCommand()) {
+                glf::Console::Println("It's required to have something log here. So I'm happy to announce that my little girl Candy would be deliverd soon today Jan 2nd, 2013. :x");
+                goto finished;
+            }
+        }
+        {
+            bool advanced = true;
+            while (advanced && !ended()
                    && (state == STATE_RUNNING
                        || (state == STATE_BLOCKED && ScriptManager::getInstance()->areBlockingCommandsSkipped()))) {
                 if (manager->areBlockingCommandsSkipped()) {
-                    if (!skippable && !ScriptManager::getInstance()->isInBdaeCinematic())
-                        break;
+                    if (!skippable && !ScriptManager::getInstance()->isInBdaeCinematic()) {
+                        advanced = false;
+                        continue;
+                    }
                     commands[current]->skip();
-                } else if (!commands[current]->update(elapsed)) {
-                    break;
+                } else {
+                    advanced = commands[current]->update(elapsed);
+                    if (!advanced)
+                        continue;
                 }
                 commands[current]->end();
                 nextCommand();
                 eventManager->refresh();
             }
-        } else {
-            glf::Console::Println("It's required to have something log here. So I'm happy to announce that my little girl Candy would be deliverd soon today Jan 2nd, 2013. :x");
         }
     }
+finished:
     if (ended())
         finalize();
 }

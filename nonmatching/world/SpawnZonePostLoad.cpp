@@ -169,10 +169,13 @@ private:
     bool unknown_e4;
 };
 
-// Collects the points of a zone. Retail has 1056 bytes, this version 1060: retail places the test of subkind for
-// kind 1 directly before the second loop, and this version places it before the body of the first loop.
-// Retail also has the iterator in r5 and the point in r4, exchanged here. Tried later: six forms of the choice of the
-// kind, six of isPointInside() and fifteen of the loops; an early test of kind 4 gives 1,056 bytes, but another order.
+// NONMATCHING: collects the points of a zone. 1,056 bytes as in retail and the same instructions, but the blocks stand in
+// another order: retail places the body of the first loop (get the triangle, add the point) before the test of
+// subkind for kind 1 and the second loop, this version after them. Retail also has the iterator in r5 and the point in
+// r4, exchanged here. GCC orders both by the estimated frequency, so retail must have expected the body of the first loop
+// more often. A branch hint on isPointInside() there gives the registers of retail but not the order.
+// Tried: 25 forms of the choice of the kind (the one with "kind != 1 ||" gives 1,060 bytes), six of isPointInside() and
+// 32 of the loops.
 void SpawnZone::PostLoad()
 {
     if (kind == 2 || kind == 5) {
@@ -180,7 +183,6 @@ void SpawnZone::PostLoad()
             SpawnPoint *point = *it;
             if (point->metatype != 437 && subkind == point->subkind) {
                 const vector3df position = point->GetPosition();
-                // Expected inside: this gives the registers of retail for the iterator and the point.
                 if (box.isPointInside(position)) {
                     float height = -999999.0f;
                     TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(position, height);
@@ -193,10 +195,7 @@ void SpawnZone::PostLoad()
                 }
             }
         }
-    } else if (kind != 1 || subkind != 2) {
-        if (kind != 4)
-            PhysicAttributes::FillPointsFromZone(kind, subkind, box, points);
-    } else {
+    } else if (kind == 1 && subkind == 2) {
         for (std::vector<SpawnPoint *>::iterator it = gSpawnMgr.spawnPoints.begin(); it != gSpawnMgr.spawnPoints.end(); ++it) {
             SpawnPoint *point = *it;
             if (point->subkind == 2) {
@@ -215,5 +214,7 @@ void SpawnZone::PostLoad()
                 }
             }
         }
+    } else if (kind != 4) {
+        PhysicAttributes::FillPointsFromZone(kind, subkind, box, points);
     }
 }

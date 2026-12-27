@@ -2,6 +2,8 @@
 //
 // Does not match yet, but the size and all instructions agree. Only the order of the cold blocks differs: retail puts
 // the second Box2DUserInfo and the last assertion behind the first three assertions, this version before them.
+// The order follows the block frequencies: 77 for the first three assertions here, 135 for the second Box2DUserInfo
+// and 91 for the last assertion. In retail the code after the first `if` must therefore run at a lower frequency.
 //
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.

@@ -1,10 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: CStreamTexture::CStreamTexture, 0x475e8c and 0x476610, retail 1,924 bytes; 1,920 bytes here. The first
-// difference is at +0x8. The members, the header reads, the calls and now also the order of the two branches at the end
-// agree. The switch on the flag gives that order; an if, in either form, puts the branch with low resolution textures in
-// line. Open: the registers from the start on (retail keeps the offset of the stack guard in r6, here it is spilled), and
-// the stack slots of the strings. Tried for the rest: six forms of the loop that counts the mip maps, the other order of
-// the formats, `part` outside the loop, hot-bb-frequency-fraction.
+// NONMATCHING: CStreamTexture::CStreamTexture, 0x475e8c and 0x476610, retail 1,924 bytes; 1,916 bytes here, the same
+// difference in both. Registers, block order and calls agree. Open, all in the branch without low resolution textures
+// and in the stack slots of the empty allocator objects:
+// 1. Retail computes &lowResTexture before the call of getTextureFromStream() and keeps it in r8 (one move more), and that
+//    extra instruction keeps the two stores of the last arguments apart (here one stmib). So the address is used in
+//    another block than the one it is computed in, or twice.
+// 2. Slots: retail has the allocator of that branch at sp+224 and those of _M_grab() at sp+216 and 220; here at 216, 228
+//    and 232. The variables of the copied string's constructor are laid out before those of the branch.
+// equals() is a branch hint, the only one: retail treats the branch with low resolution textures as unlikely, and neither
+// form of the plain if does. A switch on the flag in either order gives 1,920 and 1,932 bytes with other registers.
+// Tried for 1 and 2: getters for the skip value and for the texture, a named string, a named texture, a reference to the
+// member, an explicit instance or the used attribute on the copy constructor and destructor of the string, get_allocator().
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -140,7 +146,7 @@ namespace glitch {
 namespace video {
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
-    void setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
+    int setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
 
     GlitchString name;
 };
@@ -223,6 +229,8 @@ int getDdsPixelFormat(const DdsPixelFormat &format);
 
 static const int headerSizes[] = { 52, 52, 128, 128, 128 };
 
+template <class T> inline bool equals(const T &left, const T &right) { return left == right; }
+
 class MemoryMappedFileRead {
 public:
     MemoryMappedFileRead();
@@ -302,8 +310,8 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
     case FORMAT_PVR_1: {
         PvrHeader header;
         memcpy(&header, files[0].getData(), headerSizes[this->format]);
-        height = header.height;
         width = header.width;
+        height = header.height;
         const unsigned int flags = header.flags;
         pixelFormat = getPvrPixelFormat(flags);
         unknown_0c8 = flags & 512 ? 3 : 0;
@@ -327,11 +335,7 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
     while (size >>= 1)
         ++mipMapCount;
 
-    switch (hasLowResTextures) {
-    case false:
-        lowResTexture = getTextureFromStream(files[0], "( lowRes )", texturePath, gPhonePerf->lowResMipMapSkip, true);
-        break;
-    default: {
+    if (equals(hasLowResTextures, true)) {
         currentIndex = CStreamTextureManager::Get()->currentIndex;
         unknown_095 = false;
         TexturePointer texture = getTextureFromStream(files[0], "( lowRes )", texturePath,
@@ -353,7 +357,7 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
         }
         lowResTexture = lowResTextures[currentIndex];
         lowResTexture->setAlphaTexture(TexturePointer(lowResTextures[previous(currentIndex)].get()), 0);
-        break;
-    }
+    } else {
+        lowResTexture = getTextureFromStream(files[0], "( lowRes )", texturePath, gPhonePerf->lowResMipMapSkip, true);
     }
 }

@@ -219,37 +219,6 @@ void Character::endExitVehicle()
     setVehicle(0);
 }
 
-// Difference: size 1432, retail 1220.
-void Character::notifyAttacked(LevelObject *attacker)
-{
-if (!attacker) return;
-    if (!(attacker->info->flags & 2)) return;
-    if (FactionsManager::getInstance()->isFriendly(faction, static_cast<Character *>(attacker)->faction)) return;
-    if (!target) target = attacker;
-    if (unknown_736) attacker->getIdString();
-    if (GameObjectManager::isCritter(this)) return;
-    Character *other = static_cast<Character *>(manager->GetFirst(0));
-    while (other) { if (other != this && (other->info->flags & 2)) {if (unknown_736) {
- glf::Console::Println("\t[%s] [m_isAttacked: %s][isFactionActive: %s][isFriendly: %s][radius: %s {%i < %i}]",
-  other->getIdString().c_str(), other->isAttacked ? "true" : "false", FactionsManager::getInstance()->isActive(other->faction) ? "true" : "false", FactionsManager::getInstance()->isFriendly(other->faction, faction) ? "true" : "false",
-  other->GetPosition().getDistanceFromSQ(GetPosition()) <= 1000000.0f ? "true" : "false",
-  other->GetPosition().getDistanceFromSQ(GetPosition()), 1000000);
-    }
-if (!other->isAttacked && !other->isFleeing && FactionsManager::getInstance()->isActive(other->faction) && FactionsManager::getInstance()->isFriendly(other->faction, faction)) {
- float radius = 1000000.0f;
-    if (other->vehicle && other->hasState(STATE_IN_VEHICLE)) radius = 4000000.0f;
- if ((other->GetPosition() - GetPosition()).getLengthSQ() <= radius) {
-  if (unknown_736) glf::Console::Println(" >NOTIFIED<");
-  if (other->isAggressive()) { other->setAttacked(attacker, true);
-   if (static_cast<Character *>(attacker)->isTargetable() && other->canDetect(attacker)) other->target = attacker;
-  } else other->isFleeing = true;
- } }
-if (unknown_736) glf::Console::Println("\n");
-} other = static_cast<Character *>(other->next);
-    }
-
-}
-
 // Difference: size 832, retail 812.
 void Character::setDestination(const Vector3 &position, int radius, bool findPath, bool toTriangle, bool unknown)
 {
@@ -1307,52 +1276,6 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
                 Player::s_player->stopShooting();
         }
         playSFX(19);
-    }
-}
-
-// Difference with --param large-unit-insns=0 --param inline-unit-growth=5: 157 of
-// 284 words, from two causes. Retail places the two rarely run normalise blocks
-// before the old calculation, here they follow it; and the inlined product of the
-// rotation and the direction loads Z, X, Y in retail, Z, Y, X here. Tried: both
-// orders of the branches, separate inline functions, a switch, other normalise
-// helpers, a branch hint, a cross product helper and -fno-early-inlining.
-extern bool g_oldCalculateRotation;
-
-// Name inferred.
-inline Vector3 offsetFrom(const Vector3 &position, const Vector3 &origin)
-{
-    Vector3 result(position);
-    result.X -= origin.X;
-    result.Y -= origin.Y;
-    result.Z -= origin.Z;
-    return result;
-}
-
-glitch::core::quaternion Character::calculateRotation(float angle, float)
-{
-    if (g_oldCalculateRotation) {
-        Vector3 direction = offsetFrom(GetPosition(), CameraManager::getInstance()->getPosition());
-        direction = direction.normalize();
-        Vector3 side = Vector3(0.0f, 0.0f, 1.0f).crossProduct(direction);
-        side.normalize();
-        const Vector3 front = glitch::core::ZRotation(-angle) * GetFront();
-        float turn = (rotatesClockwise ? -1.0f : 1.0f) * side.dotProduct(front);
-        if (isLockedToTarget())
-            turn = glitch::core::clamp(turn, -0.1f, 0.1f);
-        return sceneNode->getRotation() * glitch::core::ZRotation(turn);
-    } else {
-        const Vector3 forward(0.0f, -1.0f, 0.0f);
-        Vector3 direction = GetPosition() - CameraManager::getInstance()->getPosition();
-        direction.Z = 0.0f;
-        normalizeVector(direction);
-        if (!rotatesClockwise)
-            angle += 3.14159265f;
-        const glitch::core::ZRotation turn(angle);
-        const Vector3 heading = turn * direction;
-        glitch::core::quaternion rotation;
-        rotation.rotationFromTo(forward, heading);
-        rotation.normalize();
-        return rotation;
     }
 }
 

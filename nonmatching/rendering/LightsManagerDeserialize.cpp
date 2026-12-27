@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1210
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1200
 //
 // Does not match yet: the size is right (2,192 bytes) and 489 of 538 instructions agree. Retail places the block that
 // checks whether the prefix copy is shared before the one that strips '\r', and the block that grows the vector before
@@ -6,6 +6,7 @@
 // Tried: both early-inlining modes, seven sets of explicit instances, inline and plain reserve().
 //
 // The inlining limits are fitted: they decide that the constructor and push_back() are expanded only inside the loop.
+// 1200 instead of 1210 since the library header keeps a copy of _M_dispose.
 
 #include "../../src/game/rendering/LightZoneInfoLibrary.h"
 

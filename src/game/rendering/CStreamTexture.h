@@ -118,7 +118,7 @@ public:
 
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
-    void setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
+    int setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
     void removeFromTextureManager() const;
 
     unsigned char unknown_08[72];

@@ -1,13 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 0x4c5c40, 972 bytes, retail 952; the order of the blocks agrees. Retail keeps the start of the copied
-// metatypes in one register; this version also spills a second copy of it, which adds five instructions and 8 bytes of stack.
-// The second copy comes from the end of random_shuffle: GCC replaces the end of the list by the running position, which is
-// equal there. Tried: 18 forms of the copy, 6 of random_shuffle, 7 of the size and 18 of the search loop.
-// SpawnZone::PostLoad for one new object: gives it its place, its physics and, in a car, a driver. Partial layouts;
-// members without a retail accessor have inferred names.
-#include "../../src/game/world/LevelObject.h"
+// FLAGS: -O3 -fno-tree-copy-prop -fno-tree-pre -fno-strict-aliasing -fsigned-char
+// SpawnZone::PostLoad at 0x4c5c40 for one new object: gives it its place, its physics and, in a car, a driver.
+// Partial layouts; members without a retail accessor have inferred names.
+// The two flags keep the end of the shuffled list and the start of the copy in one register each: with copy propagation GCC
+// takes the running position of random_shuffle for the end of the list, and with partial redundancy elimination it keeps
+// the start twice. They are a means to reproduce the bytes, not evidence of the retail command line.
+#include "LevelObject.h"
 
-extern "C" long lrand48();
+int unnamedRand(); // a second import stub of lrand48, unnamed in retail
 
 inline void *operator new(size_t, void *place) throw() { return place; }
 
@@ -71,7 +70,7 @@ inline void random_shuffle(Iterator first, Iterator last)
 {
     if (first != last)
         for (Iterator i = first + 1; i != last; ++i)
-            std::iter_swap(i, first + (lrand48() % ((i - first) + 1)));
+            std::iter_swap(i, first + (unnamedRand() % ((i - first) + 1)));
 }
 }
 
@@ -208,10 +207,12 @@ inline void clearName(Name &name)
     char *&text = reinterpret_cast<char *&>(name);
     char *other = StringRep::empty().text();
     StringRep::of(other)->unleak();
-    StringRep::of(text)->unleak();
-    char *const old = text;
+    StringRep *rep = StringRep::of(text);
+    if (rep->references < 0) {
+        rep->unleak();
+        rep = StringRep::of(text);
+    }
     text = other;
-    StringRep *const rep = StringRep::of(old);
     if (__builtin_expect(rep != &StringRep::empty(), false) && __gnu_cxx::__exchange_and_add(&rep->references, -1) <= 0)
         CustomFree(rep, 0);
 }

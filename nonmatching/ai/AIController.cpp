@@ -76,6 +76,8 @@ private:
 // in front of it (nine instructions), and keeps the count of the canExit() loop and the level in one register. An empty
 // inline constructor behind that loop, as in Miami Vindication, or a do loop with the test of the child brings one of
 // the two, but not both. Miami's own source gives 1068 bytes here with 48 lines different.
+// Also tried: eight forms of the canExit() loop (with the level itself as the counter, 1048 to 1064 bytes) combined with
+// nine of the resolveChild() loop (with the first pass written out, 1060 to 1096 bytes); none has fewer different lines.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.

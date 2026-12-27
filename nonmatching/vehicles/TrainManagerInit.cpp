@@ -4,17 +4,23 @@
 // editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
 // for the size of the original file: with them retail's choice of inlined members is reproduced.
 //
-// Not matching: 2312 bytes as in retail, with the same calls, but 316 words differ from +0x10 on. The
-// first real difference is in the constructor of "name": retail moves the copy of a single character
-// out of line (cmp r6, #1; beq), this source moves memcpy there. That exchanges r5 and r6 with r7 in the
-// whole function. Tried: four forms of _M_copy, __builtin_memcpy, a separate _S_copy_chars, limits of
-// the inliner from 560 to 880, and _M_mutate shared or split.
+// Not matching: 2316 bytes, retail 2312, with the same calls. The differences that are left:
+// - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
+//   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
+//   GCC inlined the two;
+// - in _S_create() for the copy of "name" the new capacity has a register of its own in retail (+0x3b0);
+// - in _M_check_len() for the paths retail keeps the length in one register and clamps it to max_size()
+//   out of line (+0x6ec to +0x708); here it is spilled and clamped in line. That moves the later blocks;
+// - r5, r6 and r7 are exchanged in most of the function.
 //
-// Writing _M_copy as "if (count == 1) assign else copy" leaves fewer different instructions, but adds
-// 4 bytes. Explicit and extern instances of the string and vector members did not help.
-// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
-// where literal words count as different:
-//   +0x0 to +0x908: different
+// The test "count == 1" in _M_copy is that of libstdc++ and places both copies of a single character as retail does.
+// The opposite test gives 2312 bytes, but more differences.
+// Tried: three forms of the clamp in _M_check_len and of the one in _S_create, both orders of the locals of init(), the
+// body of read() as a member, a helper, a template, outside the class and written out in init(), limits of the
+// inliner from 480 to 880, single optimization flags.
+// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
+//   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
+//   +0x7d0 to +0x908: different
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -174,10 +180,10 @@ private:
     static Char *_S_construct(const Char *first, const Char *last, const Alloc &allocator);
     static void _M_copy(Char *destination, const Char *source, size_t count)
     {
-        if (count != 1)
-            Traits::copy(destination, source, count);
-        else
+        if (count == 1)
             Traits::assign(*destination, *source);
+        else
+            Traits::copy(destination, source, count);
     }
     static void _S_copy_chars(Char *destination, const Char *first, size_t count) { _M_copy(destination, first, count); }
     static void _M_assign(Char *destination, size_t count, Char value)

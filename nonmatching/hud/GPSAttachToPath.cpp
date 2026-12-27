@@ -202,6 +202,14 @@ public:
         return *this;
     }
     T dot(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    vector3d &operator/=(T divisor)
+    {
+        const T factor = 1 / divisor;
+        X *= factor;
+        Y *= factor;
+        Z *= factor;
+        return *this;
+    }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getLength() const { return sqrtf(getLengthSQ()); }
     T getDistanceFrom(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength(); }
@@ -216,15 +224,17 @@ public:
     T getLength() const { return start.getDistanceFrom(end); }
     vector3d<T> getClosestPoint(vector3d<T> point) const
     {
+        const vector3d<T> offset = point - start;
         vector3d<T> direction = end - start;
         const T length = direction.getLength();
         if (length != 0) {
-            direction *= 1 / length;
-            const T distance = (point - start).dot(direction);
+            direction /= length;
+            const T distance = direction.dot(offset);
             if (distance < 0)
                 return start;
-            if (distance <= length)
-                return start + direction * distance;
+            if (distance > length)
+                return end;
+            return start + direction * distance;
         }
         return end;
     }
@@ -358,6 +368,9 @@ public:
     glitch::core::rect<float> bounds;
 };
 
+template float Vector3::getLength() const;
+template Vector3 &Vector3::operator/=(float);
+
 class GPS {
 public:
     ~GPS();
@@ -381,6 +394,13 @@ private:
     void _updatePath(const Vector3 &position, bool &changed);
     Vector3 _getMapCoordinates(const Vector3 &position);
     void _getClosestPointFrom(const Vector3 &position, const PointList &path, Vector3 &closest, unsigned int &index);
+    bool hasPath() const
+    {
+        if (!path.empty())
+            return true;
+        return false;
+    }
+    static int getLastIndex(int count) { return count - 1; }
     void _updatePhysicAttributes();
 
     PhysicAttributes *physics;
@@ -418,25 +438,28 @@ private:
     float arrival_distance_squared;
 };
 
-// Not matching yet: 1524 bytes, retail has 1528. The first difference is at
-// +0x54. The loop has the retail instructions, but retail places the second half
-// of it (from the projection onward) first and jumps into the middle. Retail also
-// keeps the call of erase in line and compares the distance with the length.
-//
+// Not matching yet: 1528 bytes in both, 13 of 382 words differ, all in the inlined range insert.
+// 1. +0x384: retail keeps the size of the inserted range in r0 and the free room in r1; here the two are swapped.
+// 2. +0x540: retail compares "last" with the position (cmp r1, r6), here the operands are the other way round.
+// GCC orders both by the numbers that it gives to the values, so other declarations and accessors move them.
+// Proved: hasPath() and getLastIndex() (both names inferred) and the explicit instances of getLength and /= are
+// needed for the block order and the late divisions. Tried on the insert: 29 combinations of named room, end(),
+// a finish accessor, std::distance, reference parameters and a dispatch helper.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)
 {
-    if (path.empty()) {
+    if (!hasPath()) {
         _computeNewPath(destination);
         return;
     }
-    Vector3 target = path[0];
     const int count = path.size();
+    Vector3 target = path[0];
+    const int last = getLastIndex(count);
     float best = 3.40282347e+38f;
     float travelled = 0.0f;
     int index = -1;
-    for (int i = 0; i < int(path.size()) - 1; ++i) {
+    for (int i = 0; i < last; ++i) {
         const glitch::core::line3d<float> segment(path[i], path[i + 1]);
         Vector3 point;
         point = segment.getClosestPoint(position);

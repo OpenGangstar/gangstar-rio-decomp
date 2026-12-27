@@ -1,11 +1,6 @@
-// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
-// Unfinished: 12 of 59 words differ. Only the order of the two cold blocks at the end differs:
-// retail has the "px != 0" assertion before the call of removeFromRootSceneNode, GCC after it.
-// Tried: assertion and release written as if, switch and helper; an explicit instance of
-// operator->; index, pointer and class iterators; -O2 and the inlining limits; the release through drop() or an external
-// atomic function; the assertion as a conditional expression; a named pointer to the material.
-// GCC places cold blocks by falling frequency. It counts 644 for the assertion and 683 for the call; retail must have had the
-// opposite order, so one of the tests of px had another probability there.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// "used" on intrusive_ptr_release() and on operator->() delays their expansion until after branch prediction, and so
+// gives retail's order of the two cold blocks at the end.
 void operator delete(void *memory) throw();
 extern "C" void __assert2(const char *file, int line, const char *function, const char *condition);
 
@@ -43,7 +38,7 @@ public:
 };
 
 // Two references remain when only the root scene node still shares the material.
-inline void intrusive_ptr_release(CMaterial *material)
+__attribute__((used)) inline void intrusive_ptr_release(CMaterial *material)
 {
     if (material->references == 2)
         material->removeFromRootSceneNode();
@@ -66,7 +61,7 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
-    T *operator->() const
+    __attribute__((used)) T *operator->() const
     {
         if (!px)
             __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");

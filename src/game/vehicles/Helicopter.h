@@ -542,6 +542,14 @@ public:
 
 typedef glitch::core::vector3d<float> vector3df;
 
+// Other classes of retail's compiled file call these functions too, so GCC keeps a copy and expands them only after
+// its branch prediction. HelicopterUpdatePhysic.cpp needs that for the order of its blocks.
+#ifdef HELICOPTER_KEEP_COPIES
+#define HELICOPTER_KEEP_COPY __attribute__((used))
+#else
+#define HELICOPTER_KEEP_COPY
+#endif
+
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
@@ -551,7 +559,7 @@ struct b2Vec2 {
         y = newY;
     }
     float Length() const { return sqrtf(x * x + y * y); }
-    float Normalize()
+    HELICOPTER_KEEP_COPY float Normalize()
     {
         const float length = Length();
         if (length < 1.1920929e-07f)
@@ -665,15 +673,14 @@ public:
         angularVelocity = velocity;
     }
     float GetAngularVelocity() const { return angularVelocity; }
-    void ApplyForce(const b2Vec2 &amount, const b2Vec2 &point)
+    HELICOPTER_KEEP_COPY void ApplyForce(const b2Vec2 &amount, const b2Vec2 &point)
     {
-        switch (type) {
-        case 2:
-            if (!(flags & AWAKE))
-                WakeUp();
-            force += amount;
-            torque += b2Cross(point - center, amount);
-        }
+        if (type != 2)
+            return;
+        if (!(flags & AWAKE))
+            WakeUp();
+        force += amount;
+        torque += b2Cross(point - center, amount);
     }
     void WakeUp(); // unnamed in retail, the name comes from Box2D
     void SetActive(bool active);

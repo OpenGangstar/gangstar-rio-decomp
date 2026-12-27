@@ -13,6 +13,9 @@ inline const T &Max(const T &a, const T &b)
     return a < b ? b : a;
 }
 
+// By value: with this form the innermost comparison of the corners has retail's operand order.
+inline float MinValue(float a, float b) { return b < a ? b : a; }
+
 struct b2Vec2 {
     float x;
     float y;
@@ -80,27 +83,26 @@ static bool sAvoidWalls = true;
 static const float PHYSICS_SCALE = 100.0f;
 static const float GROUND_DISTANCE = 50.0f;
 
-// Same size as retail (4036 bytes). After alignment four differences remain:
+// Same size as retail (4036 bytes). After alignment three differences remain:
 // - the test of inTransition before startPositionTransition: retail branches away with bne and
 //   keeps the compare of the progress in a far block, this build compares in line (beq);
-// - the innermost Min and Max of the corners compare corner3 with corner2, retail corner2 with
-//   corner3 (fcmpes operand order and the condition that follows);
 // - the order of the first stores into callback.corners before QueryAABB;
 // - the branch displacements and literal offsets that follow from the first one.
 // Calling isFinished() instead of comparing the progress in the first condition gives the bne of
-// retail, but then the lookAt transition block or the getHeight block moves out of place. Taking the
-// arguments of Min by value fixes the operand order of the innermost Min and Max and reverses the
-// outer ones. The order of the corner stores and an inline setter for them change nothing else.
+// retail, but then the lookAt transition block or the getHeight block moves out of place.
+// The order of the corner stores and an inline setter for them change nothing else.
 //
 // Also tried: seven forms of Min and six of Max, the comparisons nested the other way round, and 24
-// orders of the corner stores.
+// orders of the corner stores; named bool values for the tests of inTransition, isFinished() in each of them,
+// and three forms of the height test.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: different
 //   +0x1f4 to +0x3e8: exact
 //   +0x3e8 to +0x5dc: different
 //   +0x5dc to +0x7d0: exact
-//   +0x7d0 to +0xbb8: different
+//   +0x7d0 to +0x9c4: exact
+//   +0x9c4 to +0xbb8: different
 //   +0xbb8 to +0xdac: exact
 //   +0xdac to +0xfa0: different
 //   +0xfa0 to +0xfc4: exact
@@ -148,8 +150,8 @@ void CameraManager::update(float elapsed)
             const vector3df corner2 = currentCamera->getLookAt() - side + direction * 5.0f;
             const vector3df corner3 = currentCamera->getPosition() - side + direction * 5.0f;
             b2AABB bounds;
-            bounds.lowerBound.x = Min(corner0.X, Min(corner1.X, Min(corner2.X, corner3.X))) / PHYSICS_SCALE;
-            bounds.lowerBound.y = Min(corner0.Y, Min(corner1.Y, Min(corner2.Y, corner3.Y))) / PHYSICS_SCALE;
+            bounds.lowerBound.x = Min(corner0.X, Min(corner1.X, MinValue(corner2.X, corner3.X))) / PHYSICS_SCALE;
+            bounds.lowerBound.y = Min(corner0.Y, Min(corner1.Y, MinValue(corner2.Y, corner3.Y))) / PHYSICS_SCALE;
             bounds.upperBound.x = Max(corner0.X, Max(corner1.X, Max(corner2.X, corner3.X))) / PHYSICS_SCALE;
             bounds.upperBound.y = Max(corner0.Y, Max(corner1.Y, Max(corner2.Y, corner3.Y))) / PHYSICS_SCALE;
             const vector3df lowerLookAt = currentCamera->getLookAt();

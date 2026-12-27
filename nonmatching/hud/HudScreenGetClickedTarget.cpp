@@ -1,17 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,580 bytes, retail 3,472. The set of calls is the same.
+// Not matching: 3,516 bytes, retail 3,472. The set of calls is the same.
 //
-// Sections (offset in retail):
+// Sections (offset in retail), none exact:
 //   0x000 loop head, player and visibility tests   same shape, other registers
-//   0x180 bounding box, distance and its limits    different: retail limits the distance with conditional moves
+//   0x1a4 bounding box, distance and its limits    different: retail tests 300 before 1; written in that order, GCC
+//                                                  moves the block of 300 instead of making conditional moves
 //   0x240 centre, enlarged box, debug lists        same shape, other registers
 //   0x2e0 segment against the X planes             same shape, comparisons with swapped operands
 //   0x36c segment against the Y and Z planes       same shape, comparisons with swapped operands
 //   0x464 ray test and distances                   different: other order of the stores and loads
 //   0x5b8 cold halves of the plane tests           same shape, comparisons with swapped operands
-//   0x8b0 growth of the two lists                  same shape, other registers
-// Tried: a helper per axis with value and reference parameters, the three axes written out, a loop over the axes (its
-// comparisons have the retail order, but the size is 3,528 and Y and Z use pointers), five forms of the limit.
+//   0x8b0 growth of the two lists                  same shape, one more value on the stack
+// intersectsWithLine_impl_1d is a retail function (0x40e28c). Alone, this body differs from it in the final comparison.
+// Tried: the three axes written out, a loop over the axes, nine bodies of the helper, nine ways to build the enlarged
+// box, five ways to copy the first box, fourteen forms of the limits, and 13 flags (none reaches 3,472).
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -69,7 +71,7 @@ template <class T> inline const T &max_(const T &a, const T &b) { return a < b ?
 template <class T> inline const T &min_(const T &a, const T &b) { return b < a ? b : a; }
 template <class T> inline T clamp(const T &value, const T &low, const T &high)
 {
-    return max_(min_(value, high), low);
+    return value < low ? low : value > high ? high : value;
 }
 
 template <typename T>
@@ -79,83 +81,37 @@ public:
     aabbox3d(const vector3d<T> &minimum, const vector3d<T> &maximum) : MinEdge(minimum), MaxEdge(maximum) {}
     vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
 
+    static bool intersectsWithLine_impl_1d(T minimum, T maximum, T start, T end, T &outStart, T &outEnd)
+    {
+        T first;
+        T last;
+        const T length = end - start;
+        if (start < end) {
+            if (start > maximum || end < minimum)
+                return false;
+            first = start < minimum ? (minimum - start) / length : 0;
+            last = end > maximum ? (maximum - start) / length : 1;
+        } else {
+            if (end > maximum || start < minimum)
+                return false;
+            first = start > maximum ? (maximum - start) / length : 0;
+            last = end < minimum ? (minimum - start) / length : 1;
+        }
+        if (first > outStart)
+            outStart = first;
+        if (last < outEnd)
+            outEnd = last;
+        if (outStart > outEnd)
+            return false;
+        return true;
+    }
     bool intersectsWithSegment(const line3d<T> &segment) const
     {
-        T near = 0;
-        T far = 1;
-        {
-            T first;
-            T last;
-            const T start = segment.start.X;
-            const T end = segment.end.X;
-            const T length = end - start;
-            if (start < end) {
-                if (start > MaxEdge.X || end < MinEdge.X)
-                    return false;
-                first = start < MinEdge.X ? (MinEdge.X - start) / length : 0;
-                last = end > MaxEdge.X ? (MaxEdge.X - start) / length : 1;
-            } else {
-                if (end > MaxEdge.X || start < MinEdge.X)
-                    return false;
-                first = start > MaxEdge.X ? (MaxEdge.X - start) / length : 0;
-                last = end < MinEdge.X ? (MinEdge.X - start) / length : 1;
-            }
-            if (first > near)
-                near = first;
-            if (last < far)
-                far = last;
-            if (near > far)
-                return false;
-        }
-        {
-            T first;
-            T last;
-            const T start = segment.start.Y;
-            const T end = segment.end.Y;
-            const T length = end - start;
-            if (start < end) {
-                if (start > MaxEdge.Y || end < MinEdge.Y)
-                    return false;
-                first = start < MinEdge.Y ? (MinEdge.Y - start) / length : 0;
-                last = end > MaxEdge.Y ? (MaxEdge.Y - start) / length : 1;
-            } else {
-                if (end > MaxEdge.Y || start < MinEdge.Y)
-                    return false;
-                first = start > MaxEdge.Y ? (MaxEdge.Y - start) / length : 0;
-                last = end < MinEdge.Y ? (MinEdge.Y - start) / length : 1;
-            }
-            if (first > near)
-                near = first;
-            if (last < far)
-                far = last;
-            if (near > far)
-                return false;
-        }
-        {
-            T first;
-            T last;
-            const T start = segment.start.Z;
-            const T end = segment.end.Z;
-            const T length = end - start;
-            if (start < end) {
-                if (start > MaxEdge.Z || end < MinEdge.Z)
-                    return false;
-                first = start < MinEdge.Z ? (MinEdge.Z - start) / length : 0;
-                last = end > MaxEdge.Z ? (MaxEdge.Z - start) / length : 1;
-            } else {
-                if (end > MaxEdge.Z || start < MinEdge.Z)
-                    return false;
-                first = start > MaxEdge.Z ? (MaxEdge.Z - start) / length : 0;
-                last = end < MinEdge.Z ? (MinEdge.Z - start) / length : 1;
-            }
-            if (first > near)
-                near = first;
-            if (last < far)
-                far = last;
-            if (near > far)
-                return false;
-        }
-        return true;
+        T first = 0;
+        T last = 1;
+        return intersectsWithLine_impl_1d(MinEdge.X, MaxEdge.X, segment.start.X, segment.end.X, first, last)
+            && intersectsWithLine_impl_1d(MinEdge.Y, MaxEdge.Y, segment.start.Y, segment.end.Y, first, last)
+            && intersectsWithLine_impl_1d(MinEdge.Z, MaxEdge.Z, segment.start.Z, segment.end.Z, first, last);
     }
 
     vector3d<T> MinEdge;
@@ -365,7 +321,11 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             && static_cast<Character *>(object)->hasFlags(0x100))
             continue;
         glitch::scene::ISceneNode *mesh = object->getSkinMesh();
-        Box box = mesh ? mesh->getTransformedBoundingBox() : object->getBoundingBox();
+        Box box;
+        if (mesh)
+            box = mesh->getTransformedBoundingBox();
+        else
+            box = object->getBoundingBox();
         float padding = glitch::core::clamp(object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f, 1.0f, 300.0f);
         if (object->type->category == ObjectType::CATEGORY_CHARACTER && (Player::s_player->characterFlags & 1))
             padding *= 2.0f;
@@ -373,10 +333,12 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             boxes.push_back(box);
         const vector3df center = box.getCenter();
         vector3df lower = box.MinEdge - center;
-        const vector3df minimum = box.MinEdge + lower.normalize() * padding;
+        lower.normalize();
         vector3df upper = box.MaxEdge - center;
-        const vector3df maximum = upper.normalize() * padding + box.MaxEdge;
-        const Box padded(minimum, maximum);
+        upper.normalize();
+        Box padded(box);
+        padded.MinEdge = box.MinEdge + lower * padding;
+        padded.MaxEdge = box.MaxEdge + upper * padding;
         if (gDebugScreenTargeting)
             tboxes.push_back(padded);
         if (!padded.intersectsWithSegment(ray))

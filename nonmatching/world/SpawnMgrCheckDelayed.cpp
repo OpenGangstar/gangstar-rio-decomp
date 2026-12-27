@@ -3,6 +3,15 @@
 // The calls, conditions and stored values equal retail. Open: retail puts the call of PostLoad
 // behind the function, keeps gSpawnMgr in fp, and holds the position of std::find in the register
 // of the loop pointer; the copies of the deque iterators have other stack slots.
+//
+//   section                                        state
+//   lock, test for a finished task                 same shape, other registers
+//   take over of the finished object               different: retail has PostLoad and gToDelete behind the function
+//   search for a loaded metatype                   same shape, other stack slots
+//   erase and push_front                           same shape, other stack slots
+//   count of streamed types, new task              same shape, other block order
+//   removal of the other objects                   same shape, other registers
+//
 // "noinline" stands for the other callers of pop_front and reset in the retail unit.
 //
 // SpawnMgr::CheckDelayed, apart from SpawnMgr.cpp because it expands the library's deque in line.
@@ -53,7 +62,8 @@ template <class T, class Reference, class Pointer> struct _Deque_iterator {
         return result -= count;
     }
     _Deque_iterator &operator-=(difference_type count) { return *this += -count; }
-    _Deque_iterator operator+(difference_type count) const
+    // Kept with "used", for the other callers in the retail unit.
+    __attribute__((used)) _Deque_iterator operator+(difference_type count) const
     {
         _Deque_iterator result = *this;
         return result += count;

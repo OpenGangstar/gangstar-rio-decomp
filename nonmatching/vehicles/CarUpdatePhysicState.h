@@ -378,7 +378,7 @@ struct b2Vec2 {
         x += v.x;
         y += v.y;
     }
-    void operator*=(float a)
+    void operator*=(const float &a)
     {
         x *= a;
         y *= a;
@@ -388,7 +388,12 @@ struct b2Vec2 {
     float y;
 };
 
-inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x + b.x, a.y + b.y); }
+inline b2Vec2 operator+(const b2Vec2 &a, const b2Vec2 &b)
+{
+    b2Vec2 result;
+    result.Set(a.x + b.x, a.y + b.y);
+    return result;
+}
 inline b2Vec2 operator-(const b2Vec2 &a, const b2Vec2 &b) { return b2Vec2(a.x - b.x, a.y - b.y); }
 inline b2Vec2 operator*(float s, const b2Vec2 &a) { return b2Vec2(s * a.x, s * a.y); }
 inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b) { return a.x * b.x + a.y * b.y; }
@@ -413,15 +418,9 @@ public:
     void SetTransform(const b2Vec2 &position, float angle);
     void SetTransformZ(float z, const float *up);
     float GetAngle() const { return m_angle; }
-    const b2Vec2 &GetLinearVelocity() const { return m_linearVelocity; }
+    b2Vec2 GetLinearVelocity() const { return m_linearVelocity; }
     const b2Vec2 &GetPosition() const { return m_position; }
-    void WakeUp() // unnamed in retail
-    {
-        if ((m_flags & 0x400) == 0) {
-            m_flags |= 0x400;
-            m_sleepTime = 0.0f;
-        }
-    }
+    void WakeUp(); // unnamed in retail, name taken from the older game
     __attribute__((used)) b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &worldPoint) const
     {
         return m_linearVelocity + b2Cross(m_angularVelocity, worldPoint - m_center);

@@ -4,7 +4,8 @@
 // after it, and one count uses r1 where GCC uses r0. Without -fno-tree-copy-prop (fitted) the
 // increment of the outer loop moves to its end. The source pointer of the first copy is kept
 // (moveRange), which gives the retail "add r7, r2, r3". Tried for the rest: 15 forms of the
-// allocation and of the stores, 5 of the copy, 7 of the two loops.
+// allocation and of the stores, 5 of the copy, 7 of the two loops; also "used" on each inline function,
+// and the vector of SpawnMgr.h, which gives the right size but keeps the values in memory.
 // SpawnMgr::CreateAllSpawnInstances, apart from SpawnMgr.cpp because it expands the growth of
 // the library's vector in line. The class views are partial.
 #include "../../src/game/core/LibraryContainers.h"

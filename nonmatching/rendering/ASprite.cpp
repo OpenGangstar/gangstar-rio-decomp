@@ -1,14 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-copyrename
 // Unfinished ASprite functions. Matching ones are in src/game/rendering/ASprite.cpp.
-//   PaintModule: 1420 bytes, retail 1424. Retail keeps the texture pointer of the renderer in r0
-//     before the reference is added, and swaps multiplication operands in three matrix cells.
+//   PaintModule is in ASpritePaintModule.cpp, which needs other flags.
 //   Renderer::AppendQuad: 2 of 230 words differ. IBuffer::unmap leaves the new flags in r2, retail in r3.
 //   Renderer::Renderer (both variants): 2212 bytes as in retail; 19 words differ, all because of the order of the
 //     blocks at the end. Retail places the assertion of the image pointer in setTexture first, then the two calls of
 //     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
 //     not in a member array: only then does GCC keep the address of each stream in a register. The helper setTexture
 //     is inferred. -fno-tree-copyrename is for this function only; without it 70 words differ.
-//   GetPixelInfoInFrame: 532 bytes, retail 560. Register allocation and loop shape differ.
+//   GetPixelInfoInFrame: 560 bytes as in retail, 14 of 140 words differ. Only the place of the last block differs:
+//     retail returns true through the shared end of the function, this version returns false through it.
+//     isPointInside is Irrlicht's test; its order of comparisons is that of retail.
 // The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows
@@ -100,6 +101,10 @@ template<class T> struct rect {
     rect(const position2d<T>& pos, const dimension2d<T>& size)
         : UpperLeftCorner(pos.X, pos.Y), LowerRightCorner(pos.X + size.Width, pos.Y + size.Height)
     {
+    }
+    bool isPointInside(T x, T y) const
+    {
+        return UpperLeftCorner.X <= x && UpperLeftCorner.Y <= y && LowerRightCorner.X >= x && LowerRightCorner.Y >= y;
     }
     T getWidth() const { return LowerRightCorner.X - UpperLeftCorner.X; }
     T getHeight() const { return LowerRightCorner.Y - UpperLeftCorner.Y; }
@@ -683,6 +688,21 @@ public:
 
     // Record access through a table pointer. The result is a reference: GCC then keeps the
     // table base and steps a byte offset in the name lookups, as retail does.
+    const FModule& frameModule(int index) const
+    {
+        const FModule* table = reinterpret_cast<const FModule*>(reinterpret_cast<const char*>(this) + frameModules);
+        return table[index];
+    }
+    const Module& module(int index) const
+    {
+        const Module* table = reinterpret_cast<const Module*>(reinterpret_cast<const char*>(this) + modules);
+        return table[index];
+    }
+    const Image& image(int index) const
+    {
+        const Image* table = reinterpret_cast<const Image*>(reinterpret_cast<const char*>(this) + images);
+        return table[index];
+    }
     const Frame& frame(int index) const
     {
         const Frame* table = reinterpret_cast<const Frame*>(reinterpret_cast<const char*>(this) + frames);
@@ -906,83 +926,6 @@ template<class T> inline const T& larger(const T& a, const T& b) { return a < b 
 inline int magnitude(int value) { return value < 0 ? -value : value; }
 } // namespace
 
-void ASprite::PaintModule(int module, int x, int y, int flags) const
-{
-    if (hasTexture()) {
-        // Inferred: an object built here ends the block, so the call below does not lower the
-        // estimate of the test above. Retail only shows the 120.
-        const glitch::core::position2d<int> margin(120, 0);
-        Application* application = Application::s_application;
-        const ASpriteData::PackedModule* modules =
-            reinterpret_cast<const ASpriteData::PackedModule*>(
-                reinterpret_cast<const char*>(data) + data->modules);
-        const ASpriteData::PackedModule* entry = modules + module;
-        const int sourceX = entry->x;
-        const int sourceY = entry->y;
-        const int width = entry->width;
-        const int height = entry->height;
-        if (measuring) {
-            bounds.left = smaller(x, bounds.left);
-            bounds.top = smaller(y, bounds.top);
-            bounds.right = larger(x + width, bounds.right);
-            bounds.bottom = larger(y + height, bounds.bottom);
-        } else if (entry->kind != 5) {
-            if (hasMargin) {
-                x += margin.X;
-                y += margin.Y;
-            }
-            const int left = x + clipLeft;
-            const int top = y + clipTop;
-            glitch::core::rect<int> clip(left, top, left + (clipWidth < 0 ? width : clipWidth),
-                                         top + (clipHeight < 0 ? height : clipHeight));
-            glitch::core::rect<int> source(sourceX, sourceY, sourceX + width, sourceY + height);
-            if (flags & 16) {
-                const int right = source.LowerRightCorner.X;
-                source.LowerRightCorner.X = source.UpperLeftCorner.X;
-                source.UpperLeftCorner.X = right;
-            }
-            if (flags & 32) {
-                const int bottom = source.LowerRightCorner.Y;
-                source.LowerRightCorner.Y = source.UpperLeftCorner.Y;
-                source.UpperLeftCorner.Y = bottom;
-            }
-
-            if (gUseDraw2dOptim && s_renderer && s_renderer->GetTexture().get() == texture.get()) {
-                glitch::video::SColor color(255, 255, 255, 255);
-                if (GetGlobalColor())
-                    color = *GetGlobalColor();
-                s_renderer->AppendQuad(clip, source, color);
-                return;
-            }
-
-            float scaleX = 1.0f;
-            float scaleY = 1.0f;
-            glitch::core::CMatrix4<float> transform;
-            application->GetScreenScaleFactors(scaleX, scaleY);
-            Application::GetViewportWidth();
-            Application::GetViewportHeight();
-            scaleX = 1.0f;
-            scaleY = 1.0f;
-            transform[0] = scaleX;
-            transform[5] = scaleY;
-            transform[10] = 1.0f;
-            transform *= s_global_transform;
-            application->device->driver->setTransform(glitch::video::ETS_WORLD, transform);
-            const glitch::core::rect<int> destination(
-                glitch::core::position2d<int>(x, y),
-                glitch::core::dimension2d<int>(magnitude(source.getWidth()), magnitude(source.getHeight())));
-            if (gIsIPad3) {
-                source.UpperLeftCorner.X = static_cast<int>(source.UpperLeftCorner.X / gIPad3Scale);
-                source.UpperLeftCorner.Y = static_cast<int>(source.UpperLeftCorner.Y / gIPad3Scale);
-                source.LowerRightCorner.X = static_cast<int>(source.LowerRightCorner.X / gIPad3Scale);
-                source.LowerRightCorner.Y = static_cast<int>(source.LowerRightCorner.Y / gIPad3Scale);
-            }
-            glitch::video::C2DDriver* driver2d = application->device->driver2d;
-            const boost::intrusive_ptr<glitch::video::ITexture>& image = texture;
-            driver2d->draw2DImage(image, destination, source, &clip, s_global_color, false);
-        }
-    }
-}
 
 // Serialized 12-byte animation record.
 struct __attribute__((packed)) SpriteAnimation {
@@ -1034,38 +977,22 @@ glitch::core::CMatrix4<float> ASprite::s_global_transform;
 
 bool ASprite::GetPixelInfoInFrame(int frame, int x, int y, int& moduleIndex, int& color)
 {
-    const ASpriteData* blob = data;
-    const char* frames = reinterpret_cast<const char*>(blob);
-    frames += blob->frames;
-    const ASpriteData::Frame* entry = reinterpret_cast<const ASpriteData::Frame*>(frames) + frame;
-    for (int i = 0; i < entry->moduleCount; ++i) {
-        const ASpriteData* recordBlob = data;
-        const char* records = reinterpret_cast<const char*>(recordBlob);
-        records += recordBlob->frameModules;
-        const int index = entry->firstModule + i;
-        const ASpriteData::FModule* record = reinterpret_cast<const ASpriteData::FModule*>(records) + index;
-        const char* modules = reinterpret_cast<const char*>(recordBlob);
-        modules += recordBlob->modules;
-        const ASpriteData::Module* module = reinterpret_cast<const ASpriteData::Module*>(modules) + record->module;
-        if (module->kind == 0) {
-            const int left = record->x;
-            const int top = record->y;
-            const int right = left + module->width;
-            const int bottom = top + module->height;
-            if (left <= x && top <= y && x <= right && y <= bottom) {
-                const ASpriteData* imageBlob = data;
-                const char* images = reinterpret_cast<const char*>(imageBlob);
-                images += imageBlob->images;
-                const ASpriteData::Image* image = reinterpret_cast<const ASpriteData::Image*>(images) + module->image;
-                const unsigned char* line = reinterpret_cast<const unsigned char*>(imageBlob) + x
-                    + image->pixels + image->stride * (module->y - record->y + y);
-                const unsigned char pixel = line[module->x - record->x];
-                moduleIndex = index;
-                const char* bytes = reinterpret_cast<const char*>(data);
-                unsigned int paletteOffset =
-                    reinterpret_cast<const ASpriteData::Image*>(bytes + image->palette)->unknown4;
-                const char* entry = bytes + pixel * 4u;
-                color = *reinterpret_cast<const unsigned int*>(entry + paletteOffset) & 0x00ffffffu;
+    const ASpriteData* const blob = data;
+    const ASpriteData::Frame& entry = blob->frame(frame);
+    for (int i = 0; i < entry.moduleCount; ++i) {
+        const ASpriteData::FModule& record = blob->frameModule(entry.firstModule + i);
+        const ASpriteData::Module& module = blob->module(record.module);
+        if (module.kind == 0) {
+            const glitch::core::rect<int> box(record.x, record.y, record.x + module.width, record.y + module.height);
+            if (box.isPointInside(x, y)) {
+                const ASpriteData::Image& image = blob->image(module.image);
+                const unsigned char* const pixels = reinterpret_cast<const unsigned char*>(blob) + image.pixels;
+                const unsigned char pixel = pixels[image.stride * (y + module.y - box.UpperLeftCorner.Y) + (x + module.x - box.UpperLeftCorner.X)];
+                moduleIndex = entry.firstModule + i;
+                const char* const current = reinterpret_cast<const char*>(data);
+                const ASpriteData::Image* const palette = reinterpret_cast<const ASpriteData::Image*>(current + image.palette);
+                const unsigned int* const colors = reinterpret_cast<const unsigned int*>(current + palette->unknown4);
+                color = colors[pixel] & 0x00ffffffu;
                 return true;
             }
         }

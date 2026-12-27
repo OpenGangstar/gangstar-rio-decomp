@@ -40,7 +40,7 @@ def game_symbols():
 
 def listing(path, start, size, extra=()):
     """Disassemble a range to lines without addresses, for comparison only."""
-    output = tool("objdump", "-d", "-z", *extra, f"--start-address={start}", f"--stop-address={start + size}",
+    output = tool("objdump", "-d", "-r", "-z", *extra, f"--start-address={start}", f"--stop-address={start + size}",
                   path, capture_output=True, text=True).stdout
     lines = []
     for line in output.splitlines():
@@ -52,6 +52,10 @@ def listing(path, start, size, extra=()):
                 target = int(branch[2], 16) - start
                 text = f"{branch[1]} " + (f"+0x{target:x}" if 0 <= target < size else branch[3])
             lines.append(text)
+        call = re.match(r"\s*[0-9a-f]+: R_ARM_(?:CALL|JUMP24|PLT32)\s+(\S+)", line)
+        if call and lines:
+            # An object file does not hold the target of the call, so take it from the relocation.
+            lines[-1] = f"{lines[-1].split()[0]} {call[1]}"
     return lines
 
 
@@ -111,6 +115,9 @@ def main():
     out = BUILD / "trial" / source.relative_to(ROOT).with_suffix(".o")
     results = trial(source, retail, source_flags(source, args.flags), out)
     selected = {name: row for name, row in results.items() if not args.symbol or name in args.symbol}
+    missing = sorted(set(args.symbol or ()) - results.keys())
+    if missing:
+        parser.error(f"not a retail function in this file (use the full mangled name): {', '.join(missing)}")
     for name, (matched, detail, symbol) in sorted(selected.items(), key=lambda item: item[1][0]):
         print(f"{'MATCH' if matched else 'DIFF '} {name} {symbol.st_size} bytes" + ("" if matched else f": {detail}"))
         if not matched and not args.quiet:

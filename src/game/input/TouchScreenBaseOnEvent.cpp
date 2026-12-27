@@ -156,12 +156,11 @@ public:
 
     void push_back(const T &value)
     {
-        // libstdc++ tests for free room first; only this order gives retail's code in createWeaponInfoPool.
-        if (_M_impl._M_finish == _M_impl._M_end_of_storage) {
-            _M_insert_aux(end(), value);
-        } else {
+        if (_M_impl._M_finish != _M_impl._M_end_of_storage) {
             _M_impl.construct(_M_impl._M_finish, value);
             ++_M_impl._M_finish;
+        } else {
+            _M_insert_aux(end(), value);
         }
     }
 
@@ -358,13 +357,12 @@ struct MyTp {
     glf::Point<short> point;
 };
 
-// NONMATCHING: 1392 bytes as in retail; 6 of 348 words differ, first at +0x24: the type of the event is in r7 and the y
-// coordinate in sl, retail has them the other way round. Differences from TouchScreenBase.cpp:
+// Differences from TouchScreenBase.cpp:
 // - TouchScreenBase declares OnEvent here.
 // - glf::Point has no copy constructor of its own here; one matching function of TouchScreenBase.cpp needs it.
-// - Without -fno-tree-copy-prop the nine comparisons of the loop index have exchanged operands (24 words differ).
+// - The flag -fno-tree-copy-prop is fitted: only the matching bytes support it. Without it the nine comparisons of the
+//   loop index have exchanged operands and nothing else differs.
 // The unused 16 byte copy at the end of the loop is the default argument of vector::resize.
-// Tried: 24 orders of the members, 12 constructors, local copies of each member, ten loop forms.
 void TouchScreenBase::OnEvent(const glf::CoreEvent &event)
 {
     if (!enabled)

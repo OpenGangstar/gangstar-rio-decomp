@@ -17,6 +17,7 @@
 //
 // Player::updateHUD, apart from the rest of the class because it needs the game objects and shops.
 
+// -fno-early-inlining is fitted: without it updateHUD has 3,028 bytes.
 #include "../../src/game/characters/PlayerTypes.h"
 
 namespace glf {

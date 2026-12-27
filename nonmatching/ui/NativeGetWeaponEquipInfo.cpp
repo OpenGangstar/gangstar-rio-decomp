@@ -4,6 +4,15 @@
 // Tried: growth limits from 30 to 150, one combined test for "selected", other orders of the locals, a double for the
 // ammunition, toArray(), other forms of assign(), explicit instances of nine string members, and other forms of the
 // category flags, of the "selected" test, of the loop and of the last push.
+// Sections (offset: state):
+//   +000-+b70  arguments, loop over the weapons, members  same shape; only the slots sp+32 and sp+36 are exchanged
+//   +b74-+bc0  third "selected" assignment (cold)         same shape; the _Rep pointer is in ip in retail, r3 in ours
+//   +bc4-+dcc  other cold blocks and literals             exact, except for the same two slots
+// Causes: the result array and the "Ammo" text have the same spill frequency (219) in ours, so the lower register
+// number gets the higher slot; in retail the array has the lower frequency or "Ammo" the higher one. In the third
+// assignment retail allocates the _Rep pointer after the address and the count.
+// No effect either: six forms of toObject(), 18 forms of the "selected" test (nested, negated, switch, helpers), and
+// 11 forms of the category and ammunition flags.
 extern "C" {
 unsigned int strlen(const char *text);
 void *memcpy(void *destination, const void *source, unsigned int size);

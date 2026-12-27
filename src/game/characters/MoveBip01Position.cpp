@@ -1,12 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING: same size (112), 10 of 28 words differ, first at +0x28; only the VFP registers differ. Retail loads the
-// copied coordinates Z, X, Y into s15, s13, s14, this code into s15, s14, s15. Tried: operators and constructors of
-// vector3d, separate float locals, other orders of the assignments and helpers, and scheduling flags.
+// MoveBip01Position, a callback for the root bone of an animation.
+// Z is assigned a second time after the sums, as in retail: GCC drops that store, but keeps the register of Z occupied.
 
 namespace glitch {
 
 namespace core {
 struct vector3d {
+    vector3d() {}
+    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d &operator=(const vector3d &other) { X = other.X; Y = other.Y; Z = other.Z; return *this; }
     float X;
     float Y;
     float Z;
@@ -83,11 +85,9 @@ void MoveBip01Position(const glitch::collada::CAnimationTrackEx *, void *target,
     glitch::scene::ISceneNode *node = static_cast<glitch::scene::ISceneNode *>(target);
     const glitch::core::vector3d &translation = *static_cast<const glitch::core::vector3d *>(value);
     const glitch::core::vector3d &current = node->getPosition();
-    glitch::core::vector3d position;
-    position.X = translation.X;
-    position.Y = translation.Y;
+    glitch::core::vector3d position(translation);
+    position.X = translation.X + current.X;
+    position.Y = translation.Y + current.Y;
     position.Z = translation.Z;
-    position.X += current.X;
-    position.Y += current.Y;
     node->setPosition(position);
 }

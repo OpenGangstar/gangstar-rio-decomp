@@ -488,6 +488,10 @@ private:
 // Unfinished: equal size, 2 of 289 words differ. The test in front of the last loop compares "last" with "first" in
 // retail (cmp r5, r6; blt) and the other way round here. Tried: other declarations of the two variables, six forms of the
 // last loop, five of each search loop and -O2.
+// Reason: GCC puts the value with the lower SSA version first, and the pass that copies the loop test gives the merged
+// "first" a recycled, lower version than "last". Retail had it the other way round. Also tried: 24 combinations of the
+// triangle helper and point forms, 32 of accessors (a getLast() accessor turns the second comparison instead) and
+// seven -fno-tree flags.
 // Asks the traffic network for the way from the player to a position. The ends that lie in the area of their own
 // triangle are left out. "unknown" is a flag of the path search.
 void GPS::_retrievePath(const Vector3 &position, PointList &path, bool unknown)

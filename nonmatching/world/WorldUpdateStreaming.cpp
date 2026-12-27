@@ -2,6 +2,21 @@
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
+//
+// Not matching: 2,664 of 2,756 bytes. Sections of the retail function (instructions that are the same, that have the
+// same shape with other registers or offsets, and that are different):
+//   +0x0000..+0x0190  same shape, other registers (68, 23, 9)
+//   +0x0190..+0x0320  same shape, other registers (60, 31, 9)
+//   +0x0320..+0x04b0  same shape, other registers (62, 28, 10)
+//   +0x04b0..+0x0640  different (27, 22, 51)
+//   +0x0640..+0x07d0  same shape, other registers (50, 37, 13)
+//   +0x07d0..+0x0960  different (24, 18, 58)
+//   +0x0960..+0x0ac4  different (28, 16, 45)
+// Open differences: retail keeps the result of the position test in a register and tests it again, where GCC threads
+// the jump here (lower limits for the threading, volatile, switch and value forms do not stop it); retail expands the
+// first pop_front() fully, and in the second calls __deque_buf_size(), CustomFree() and _M_set_node(); it keeps the
+// two stores to the local array of both segments and the added radius on the stack; and it loads the difference to
+// the target in the order X, Z, Y.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -91,22 +106,20 @@ public:
 
 namespace glitch {
 
+void atomicAdd(int *value, int change);
 class IReferenceCountedBase {
 public:
-    void grab() const { __sync_add_and_fetch(&references, 1); }
+    void grab() const { atomicAdd(&references, 1); }
 
     mutable int references;
 };
 
-class IReferenceCounted {
+class IReferenceCounted : public IReferenceCountedBase {
 public:
     virtual ~IReferenceCounted();
-
-    mutable IReferenceCountedBase base;
 };
 
 void intrusive_ptr_add_ref(const IReferenceCountedBase *object);
-__attribute__((always_inline)) inline void intrusive_ptr_add_ref(const IReferenceCounted *object) { intrusive_ptr_add_ref(&object->base); }
 void intrusive_ptr_release(const IReferenceCounted *object);
 
 namespace memory {
@@ -196,10 +209,17 @@ public:
     virtual void reset(unsigned int size, void *data, bool ownsData);
     virtual void update(int unknown, int unknown2);
 
+    bool needsUpdate() const // name inferred
+    {
+        if (flags & 0x10)
+            return (flags & 6) != 0;
+        return true;
+    }
+
     // Creates the buffer in the driver; name inferred.
     void bind()
     {
-        if ((!(flags & 0x10) || (flags & 6)) && state != 4)
+        if (needsUpdate() && state != 4)
             update(6, 0);
     }
 
@@ -295,7 +315,7 @@ public:
 
 inline void intrusive_ptr_add_ref(const ICameraSceneNode *camera)
 {
-    camera->base.grab();
+    static_cast<const IReferenceCountedBase *>(camera)->grab();
 }
 
 class CSceneManager {
@@ -622,6 +642,17 @@ private:
     bool vertexBufferLost;
 };
 
+class aabbox3d {
+public:
+    aabbox3d(float x, float y, float z, float X, float Y, float Z) : MinEdge(x, y, z), MaxEdge(X, Y, Z) {}
+    bool isPointInside(const vector3d<float> &p) const
+    {
+        return p.X >= MinEdge.X && p.X <= MaxEdge.X && p.Y >= MinEdge.Y && p.Y <= MaxEdge.Y && p.Z >= MinEdge.Z && p.Z <= MaxEdge.Z;
+    }
+    vector3d<float> MinEdge;
+    vector3d<float> MaxEdge;
+};
+
 inline bool isInFirstPart(const vector3d<float> &position) // name inferred
 {
     return position.X >= -100206.078125f && position.X <= 100206.078125f && position.Y >= -106975.71875f
@@ -634,10 +665,7 @@ inline bool isOutside(const vector3d<float> &position) // name inferred
         || !(position.Y <= 100963.078125f) || !(position.Z >= -100000.0f) || !(position.Z <= 100000.0f);
 }
 
-// Not matching: 2,720 bytes instead of 2,756. The calls and their order agree except that retail calls
-// std::__deque_buf_size(4) in the second pop_front(). Other differences: retail keeps radiusAdd on the stack where
-// the compiler uses s19; retail stores the result of the position test in a register and tests it again, where the
-// compiler threads the jumps; retail keeps the two stores to the local array of parts.
+// The differences are listed at the top of this file.
 // Tried: six forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
 // explicit instantiations, four forms of the queue loops.
 void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe)
@@ -651,8 +679,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             gVertexBuffer->bind();
         }
         WorldPart *both[2] = { &parts[0], &parts[1] };
-        for (WorldPart **part = both; part != both + 2; ++part)
-            (*part)->mesh->reinitVertexBuffer(gVertexBuffer);
+        for (int i = 0; i < 2; ++i)
+            both[i]->mesh->reinitVertexBuffer(gVertexBuffer);
         vertexBufferLost = false;
         gReprocess = true;
     }
@@ -686,20 +714,21 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     WorldPart *second = &parts[1];
     WorldPart *active;
     WorldPart *inactive;
-    const bool outside = isOutside(center);
-    WorldPart *const previous = currentPart;
-    if (outside) {
+    bool changed;
+    aabbox3d box(-100206.078125f, -106975.71875f, -100000.0f, 100206.078125f, 100963.078125f, 100000.0f);
+    if (!box.isPointInside(center)) {
+        changed = second != currentPart;
         active = second;
         inactive = first;
         currentPart = active;
         inFirstPart = false;
     } else {
+        changed = first != currentPart;
         active = first;
         inactive = second;
         currentPart = active;
         inFirstPart = true;
     }
-    const bool changed = active != previous;
     inactive->Remove();
     if (inactive->node && changed) {
         while (!inactive->isLoaded()) {
@@ -720,25 +749,25 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             if (gPhonePerf->velocityLead > 0.0f)
                 streamed += velocity * gPhonePerf->velocityLead;
             const int minimumSpeed = gPhonePerf->minimumSpeed;
-            const float minimumScale = gPhonePerf->minimumRadiusScale;
+            float scale = gPhonePerf->minimumRadiusScale;
             const int maximumSpeed = gPhonePerf->maximumSpeed;
             const float speed = velocity.getLength();
-            float scale = 1.0f;
-            if (minimumSpeed < speed) {
-                glitch::scene::CSceneManager *sceneManager = Application::s_application->device->sceneManager;
-                if (sceneManager->activeCamera) {
-                    const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
-                    const vector3d<float> target = sceneManager->activeCamera->getTarget();
-                    vector3d<float> view = target - eye;
-                    view.normalize();
-                    if (direction.dotProduct(view) > -0.75f) {
-                        if (maximumSpeed < speed)
-                            scale = minimumScale;
-                        else
-                            scale = 1.0f
-                                - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
-                    }
+            glitch::scene::CSceneManager *sceneManager;
+            if (minimumSpeed < speed
+                && (sceneManager = Application::s_application->device->sceneManager)->activeCamera) {
+                const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
+                const vector3d<float> target = sceneManager->activeCamera->getTarget();
+                vector3d<float> view = target - eye;
+                view.normalize();
+                if (direction.dotProduct(view) > -0.75f) {
+                    if (speed <= maximumSpeed)
+                        scale = 1.0f
+                            - (speed - minimumSpeed) * ((1.0f - scale) / (float(maximumSpeed) - float(minimumSpeed)));
+                } else {
+                    scale = 1.0f;
                 }
+            } else {
+                scale = 1.0f;
             }
             radius = scale * radiusAdd;
             streamed += direction * (1.0f - scale) * radiusAdd;

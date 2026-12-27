@@ -120,7 +120,7 @@ namespace glitch {
 namespace video {
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
-    void setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
+    int setAlphaTexture(const boost::intrusive_ptr<ITexture> &texture, int unknown);
 
     GlitchString name;
 };

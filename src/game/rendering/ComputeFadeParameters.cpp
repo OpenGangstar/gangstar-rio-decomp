@@ -1,4 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+//
+// ComputeFadeParameters turns a fade range into depths after projection.
+// The start goes through a helper that takes a reference; the end is written out. That gives retail's
+// operand order of both products.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -122,23 +126,29 @@ struct FadeParameters {
     float inverseLength;
 };
 
+static inline float projectDepth(const glitch::core::CMatrix4<float> &projection, const float &depth)
+{
+    return projection[14] + projection[10] * depth;
+}
+
 FadeParameters ComputeFadeParameters(const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> &camera, float start,
                                      float end, bool fromNearPlane)
 {
+    float startDepth;
     if (fromNearPlane) {
         const float nearValue = camera->getNearValue();
         const float range = camera->getFarValue() - nearValue;
-        start = -(nearValue + start * range);
+        startDepth = -(nearValue + start * range);
         end = -(nearValue + end * range);
     } else {
         const float farValue = -camera->getFarValue();
-        start *= farValue;
-        end *= farValue;
+        startDepth = start * farValue;
+        end = end * farValue;
     }
 
     const glitch::core::CMatrix4<float> &projection = camera->getProjectionMatrix();
-    start = projection[14] + start * projection[10];
-    end = projection[14] + projection[10] * end;
+    start = projectDepth(projection, startDepth);
+    end = projection[14] + end * projection[10];
     float length = end - start;
     if (length < 0.01f)
         length = 0.01f;

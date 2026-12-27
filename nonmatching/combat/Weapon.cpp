@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-guess-branch-probability
 // Unfinished function of Weapon; the others are in src/game/combat.
-// reloadProjectile: 680 bytes as in retail, but 131 of 170 words differ, mostly because of the block order. Retail
-// places the block for types 40 to 42, 33 and 34 directly after the first test, and the block for types 28 to 30
-// after the last one. It also calls the destructor of the two pointers from getSceneNodeFromUID, and expands the one
-// of the argument of addChild. -fno-guess-branch-probability gives that block order, but 704 bytes.
+// reloadProjectile: 704 bytes, retail 680. The blocks have the order of retail. Retail calls the destructor of the two
+// pointers from getSceneNodeFromUID and expands only the one of the argument of addChild; this version expands all.
+// -fno-guess-branch-probability is fitted: without it the block for types 40 to 42, 33 and 34 moves away from its test.
+// The test of infos is a separate statement; in one condition with clip GCC merges the two tests.
 //
 // Adapted from gangstar-mv-decomp src/game/combat/Weapon.cpp (the class outline, the accessors and
 // the shape of most functions). Rio keeps one projectile pointer, names its sounds by text and
@@ -944,8 +944,10 @@ bool Weapon::reloadProjectile(WeaponInfos* infos)
 {
     if (projectile)
         return false;
-    if (!isGrenade() && clip <= 0 && infos && !WeaponManager::getInstance()->areAmmoUnlimited(*infos))
-        return false;
+    if (!isGrenade() && clip <= 0) {
+        if (infos && !WeaponManager::getInstance()->areAmmoUnlimited(*infos))
+            return false;
+    }
     objectFlags |= FLAG_VISIBLE;
     show();
     projectile = static_cast<Projectile*>(

@@ -2,6 +2,8 @@
 // NONMATCHING: 1176 bytes, retail 1132. The instructions are the same, but retail keeps node in r9 and the blocks for a
 // shared string after the epilogue; GCC spills node here. Tried: other loop forms, getChildren(), append(), the pass and
 // register-allocator flags.
+// Also tried: an early return, a sum of its own for the children, a reference to the list of children, a named literal
+// and a string made at the start. Retail spills the count only around the loops.
 // GS3DStuff::PrintNodeProperties, a debug dump of a scene graph. It has its own file because retail inlines the
 // whole string append here. The string follows libstdc++ 4.4.3; the other class views are partial.
 // The function follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp.

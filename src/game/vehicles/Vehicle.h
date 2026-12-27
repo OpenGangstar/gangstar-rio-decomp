@@ -1447,6 +1447,14 @@ public:
     Device *device;
 };
 
+// With VEHICLE_KEEPS_SOUND_HELPERS the compiler keeps a copy of these small functions and so expands them late in
+// their callers, as retail does. Same method as in combat/WeaponPlayDrySound.cpp.
+#ifdef VEHICLE_KEEPS_SOUND_HELPERS
+#define VEHICLE_SOUND_HELPER __attribute__((used))
+#else
+#define VEHICLE_SOUND_HELPER
+#endif
+
 namespace vox {
 class DataHandle {
 public:
@@ -1464,7 +1472,15 @@ enum EmitterExternState { EMITTER_STATE_UNKNOWN };
 // functions. The base class name is not known.
 class Handle {
 public:
+#ifdef VEHICLE_KEEPS_SOUND_HELPERS
+    explicit VEHICLE_SOUND_HELPER Handle(long long identifier)
+        : identifier(identifier), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0)
+    {
+    }
+    virtual ~Handle();
+#else
     Handle() : identifier(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
+#endif
 
     long long identifier;
     int unknown_10;
@@ -1475,7 +1491,11 @@ public:
 };
 
 struct EmitterHandle : public Handle {
+#ifdef VEHICLE_KEEPS_SOUND_HELPERS
+    EmitterHandle() : Handle(-1) {}
+#else
     EmitterHandle() {}
+#endif
     EmitterHandle(const EmitterHandle &other);
     virtual ~EmitterHandle();
     EmitterHandle &operator=(const EmitterHandle &other);
@@ -1605,7 +1625,7 @@ public:
     vox::EmitterHandle playEx(const char *name, const vector3df *position, bool loop, float volume, float fadeTime,
                               bool unknown, float pitch,
                               void (*callback)(vox::EmitterHandle &, void *, vox::EmitterExternState));
-    vox::EmitterHandle play(const char *name, const vector3df &position, bool loop, float volume, float fadeTime)
+    VEHICLE_SOUND_HELPER vox::EmitterHandle play(const char *name, const vector3df &position, bool loop, float volume, float fadeTime)
     {
         if (!isSuspended()) {
             StartingSound starting(this);
@@ -1613,7 +1633,7 @@ public:
         }
         return vox::EmitterHandle();
     }
-    vox::EmitterHandle play(const char *name, bool loop, float volume, float fadeTime)
+    VEHICLE_SOUND_HELPER vox::EmitterHandle play(const char *name, bool loop, float volume, float fadeTime)
     {
         if (isSuspended())
             return vox::EmitterHandle();
@@ -2310,12 +2330,15 @@ public:
 
         int pool;
         ISceneNode *scene;
-        const char *firstDummyName;
-        ISceneNode *firstNode;
-        ISceneNode *firstDummy;
-        const char *secondDummyName;
-        ISceneNode *secondNode;
-        ISceneNode *secondDummy;
+        // One lamp of the pair, with the dummy node that carries it.
+        struct Light {
+            const char *dummyName;
+            ISceneNode *node;
+            ISceneNode *dummy;
+        };
+        enum { LIGHT_COUNT = 2 };
+
+        Light lights[LIGHT_COUNT];
         bool flickerOff;
         bool on;
         int timer;

@@ -1,17 +1,20 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PersistContact: 2012 of 2016 bytes. All calculations and calls agree.
+// NOT MATCHING PersistContact: 2016 of 2016 bytes, 211 of 504 words differ, first at +0xc. All calculations, calls and
+// blocks agree.
 // Sections:
-//   rotor tests, checkForClimbingAndHurdle        exact, except for the frame size (332 bytes here, 340 in retail)
-//   choice of the character and the vehicle       different registers: retail keeps the first object and the character in one
-//   climbing onto the vehicle                     same shape; the stack slots move by 8 bytes
-//   counter of the player's contacts              different place: retail has it behind the climbing code
-//   persistCollision calls                        same shape
-// The place of the counter depends on the probability of its test of infoA. GCC expects a valid pointer (85%); retail has a
-// value below 68%, which moves the block. __builtin_expect(infoA != 0, 0) gives retail's block order and leaves 263 words, so
-// the real test must be written in another form. It is not used here because it does not give a match.
-// Tried: the climbing code as an inline function, early returns, 18 forms of the counter test, inline functions for it, with
-// and without -fno-early-inlining, named bool results, exchanging the two objects instead of assigning them (used here,
-// because it brings more registers in line with retail), 60 forms of the choice of the character and the vehicle, and nested conditions.
+//   +0x000 rotor tests, checkForClimbingAndHurdle   exact, except for the frame size (332 bytes here, 340 in retail)
+//   +0x280 choice of the character and the vehicle  same shape, other registers: retail keeps the character in sl and the
+//                                                   vehicle in r7, and spills the type of the first object and the second
+//                                                   fixture; here the character is in r7 and the second object is spilled
+//   +0x43c climbing onto the vehicle                same shape, r7 and sl exchanged, stack slots 8 bytes lower; the dot
+//                                                   product is scheduled differently
+//   +0x34c counter of the player's contacts         same shape, r2 and r3 exchanged
+//   +0x140, +0x378 persistCollision calls           same shape
+// The block that loads the object for the counter after a cutscene is laid out late in retail. GCC expects a valid pointer
+// (85%), which puts the block inline.
+// Tried: 5 inline functions for the counter, 34 forms of the choice in place and 36 as an inline function (used here,
+// because it gives retail's size), the climbing code as an inline function with nested conditions or early returns; before
+// that 60 forms of the choice of the character and the vehicle, and with and without -fno-early-inlining.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
@@ -22,6 +25,25 @@ extern float g_collisionUpperDistance;
 extern float g_collisionFrontDistance;
 // Counts the contacts of the player; without a symbol in retail, the name is inferred.
 extern int playerContactCount __attribute__((visibility("hidden")));
+
+inline b2Fixture *getClimbPair(b2Contact *contact, b2WorldManifold &worldManifold, LevelObject *first, LevelObject *second,
+                               Character *&character, Vehicle *&vehicle)
+{
+    b2Fixture *fixtureA = contact->GetFixtureA();
+    b2Fixture *fixtureB = contact->GetFixtureB();
+    if (first->isHuman() && second->isVehicle()) {
+        character = static_cast<Character *>(first);
+        vehicle = static_cast<Vehicle *>(second);
+        worldManifold.normal = -worldManifold.normal;
+        return fixtureB;
+    }
+    if (second->isHuman() && first->isVehicle()) {
+        character = static_cast<Character *>(second);
+        vehicle = static_cast<Vehicle *>(first);
+        return fixtureA;
+    }
+    return 0;
+}
 
 void ContactListener::PersistContact(b2Contact *contact)
 {
@@ -50,22 +72,11 @@ void ContactListener::PersistContact(b2Contact *contact)
 
     if (!ScriptManager::getInstance()->isInCinematic()) {
         if (infoA && infoA->object && infoB && infoB->object) {
-            LevelObject *second = infoB->object;
             LevelObject *first = infoA->object;
-            b2Fixture *firstFixture = contact->GetFixtureA();
-            b2Fixture *secondFixture = contact->GetFixtureB();
-            b2Fixture *vehicleFixture = 0;
-            if (first->isHuman() && second->isVehicle()) {
-                worldManifold.normal = -worldManifold.normal;
-                vehicleFixture = secondFixture;
-            } else if (second->isHuman() && first->isVehicle()) {
-                LevelObject *swap = first;
-                first = second;
-                second = swap;
-                vehicleFixture = firstFixture;
-            }
-            Character *character = static_cast<Character *>(first);
-            Vehicle *vehicle = static_cast<Vehicle *>(second);
+            LevelObject *second = infoB->object;
+            Character *character = 0;
+            Vehicle *vehicle = 0;
+            b2Fixture *vehicleFixture = getClimbPair(contact, worldManifold, first, second, character, vehicle);
             if (vehicleFixture && vehicleFixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collision
                 && !vehicle->getDriver() && !vehicle->isInWater()) if (!character->isHurdling && !character->isClimbing
                 && !character->isCovered() && !character->unknown_66a && character->climbState == 0
@@ -93,7 +104,8 @@ void ContactListener::PersistContact(b2Contact *contact)
             }
         }
     }
-    if (infoA && Player::s_player == infoA->object)
+    // Hint: the only known way to get retail's block order for this test.
+    if (__builtin_expect(infoA != 0, 0) && Player::s_player == infoA->object)
         ++playerContactCount;
 
     if (!contact->GetFixtureA()->IsSensor() && objectA && objectA->isVehicle()) {

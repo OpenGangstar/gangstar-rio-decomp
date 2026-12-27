@@ -14,6 +14,11 @@
 // expanded, and so the registers of the whole function.
 // Tried for the last six words: 15 forms of append(), 10 of reserve() and of the members of _Rep, 13 more explicit
 // instances, each explicit instance left out, and six optimization flags.
+// Cause: the size that is loaded after _M_dispose() is linked by register copies only to the destination address (sl).
+// Retail's r2 needs a copy between that address and the old size, which is in r2: there the sum "text + size" of the
+// test for an outside pointer is a separate value. In ours the compiler merges it with the destination address, which
+// then conflicts with the old size. No effect: std::less, member and negated forms of that test, void pointers, a
+// named, __restrict__ or indexed destination, the allocator base of the text pointer, _Rep_base, and about 40 flags.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

@@ -1,13 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 10 words differ: only the registers r5 and r6 are exchanged.
+// Vehicle::clearWithNitro ends the nitro boost: the force, the particles and the sound.
+
 #define VEHICLE_CALLS_SOUND_MANAGER
-#include "../../src/game/vehicles/Vehicle.h"
+#define VEHICLE_KEEPS_SOUND_HELPERS
+#include "Vehicle.h"
 
 void Vehicle::clearWithNitro()
 {
     if (usingNitro) {
-        accelerationForce /= 1.4f;
+        accelerationForce /= 1.4000001f;
         usingNitro = false;
         stopNitroParticles();
     }

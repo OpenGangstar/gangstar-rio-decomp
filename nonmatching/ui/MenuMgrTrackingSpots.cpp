@@ -1,8 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// AssociateTrackingSpotAndScript: 784 bytes as in retail. All blocks agree; the block that takes the next spot stands
-// after the call for a null text (retail has it before both error calls), and r8 and sl are exchanged for the constant
-// 261 and the object that was found. Proved: list iterators, the comparison of allocators in _S_construct, the copy
-// function for one character, and the object in a variable of its own.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// AssociateTrackingSpotAndScript: 784 bytes as in retail; 13 instructions differ, all in the block before the loop.
+// Retail computes the address of the list first and the address of the temporary name last, and uses r2 for the first;
+// here the order is reversed. Everything after that block agrees. Proved: the explicit instance of the string constructor
+// (it replaces -fno-early-inlining), the null test of _S_construct in a helper of its own without a hint, and the end of
+// the text computed in each branch of the conditional. Tried without effect: other loops over the list and the scripts,
+// named temporaries, the order of the locals, -O2.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -63,6 +65,12 @@ inline bool operator!=(const __normal_iterator<Iterator, Container> &left,
 
 // The parts of the libstdc++ string and vector that are used here.
 namespace std {
+
+template <class T>
+inline bool isNullPointer(T *pointer)
+{
+    return pointer == 0;
+}
 
 template <class C> struct char_traits;
 
@@ -128,7 +136,7 @@ template <class C, class Traits, class Allocator> class basic_string {
 
 public:
     basic_string(const C *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text + (text ? __builtin_strlen(text) : size_t(-1)), allocator))
+        : data(_S_construct(text, text ? text + __builtin_strlen(text) : text + size_t(-1), allocator))
     {
     }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
@@ -140,18 +148,17 @@ private:
 
     static void copy(C *to, const C *from, size_t count)
     {
-        if (count == 1) {
+        if (count != 1)
+            memcpy(to, from, count);
+        else
             *to = *from;
-            return;
-        }
-        memcpy(to, from, count);
     }
 
     static C *_S_construct(const C *first, const C *last, const Allocator &allocator)
     {
         if (first == last && allocator == Allocator())
             return _Rep::_S_empty_rep().characters();
-        if (__builtin_expect(first == 0 && first != last, 0))
+        if (isNullPointer(first) && first != last)
             throwLengthError("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, 0, allocator);
@@ -210,6 +217,7 @@ private:
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+template GameString::basic_string(const char *, const GameAllocator<char> &);
 
 class Script;
 class LevelObject;
@@ -284,19 +292,25 @@ struct ListNodeBase {
     ListNodeBase *previous;
 };
 
-struct TrackingSpotNode : ListNodeBase {
-    TrackingSpot spot;
+// The parts of the libstdc++ list that are used here.
+template <class T> struct ListNode : ListNodeBase {
+    T value;
 };
 
-template <class T>
-struct ListIterator {
+template <class T> struct ListIterator {
     explicit ListIterator(ListNodeBase *node) : node(node) {}
-    T &operator*() const { return static_cast<TrackingSpotNode *>(node)->spot; }
-    T *operator->() const { return &static_cast<TrackingSpotNode *>(node)->spot; }
+    T &operator*() const { return static_cast<ListNode<T> *>(node)->value; }
+    T *operator->() const { return &static_cast<ListNode<T> *>(node)->value; }
     ListIterator &operator++()
     {
         node = node->next;
         return *this;
+    }
+    ListIterator operator++(int)
+    {
+        ListIterator old = *this;
+        node = node->next;
+        return old;
     }
     bool operator==(const ListIterator &other) const { return node == other.node; }
     bool operator!=(const ListIterator &other) const { return node != other.node; }
@@ -304,25 +318,34 @@ struct ListIterator {
     ListNodeBase *node;
 };
 
+template <class T> class List {
+public:
+    typedef ListIterator<T> iterator;
+
+    iterator begin() { return iterator(node.next); }
+    iterator end() { return iterator(&node); }
+
+private:
+    ListNodeBase node;
+};
+
 class MenuMgr {
 public:
-    ListIterator<TrackingSpot> begin() { return ListIterator<TrackingSpot>(trackingSpots.next); }
-    ListIterator<TrackingSpot> end() { return ListIterator<TrackingSpot>(&trackingSpots); }
     bool AssociateTrackingSpotAndScript();
 
 private:
     unsigned char unknown_00[252];
-    ListNodeBase trackingSpots;
+    List<TrackingSpot> trackingSpots;
 };
 
 // Finds the script that waits at each mission spot on the map, and sets the kind of the spot from the mission.
 bool MenuMgr::AssociateTrackingSpotAndScript()
 {
-    const ScriptManager *manager = ScriptManager::getInstance();
+    ScriptManager *manager = ScriptManager::getInstance();
     ScriptList scripts;
-    bool changed = false;
     manager->getAvailableMissionScripts(scripts, false);
-    for (ListIterator<TrackingSpot> spot = begin(); spot != end(); ++spot) {
+    bool changed = false;
+    for (List<TrackingSpot>::iterator spot = trackingSpots.begin(); spot != trackingSpots.end(); spot++) {
         if (spot->type != SPOT_MISSION && spot->type != SPOT_SIDE_MISSION && spot->type != SPOT_SECONDARY_MISSION)
             continue;
         {

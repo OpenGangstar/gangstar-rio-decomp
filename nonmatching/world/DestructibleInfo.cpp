@@ -3,6 +3,7 @@
 // of the lock at sp+0x1c and the three texts of the failed check at sp+0x10 to 0x18; here the lock comes first.
 // The slots follow the estimated block frequencies. Without the extra test of the count, the slots are right but
 // r5 and r6 are swapped (25 words). Do-while loops, continue statements and other forms of the search: no match.
+// A continue statement for an empty level gives 10 words, and __attribute__((used)) on the helpers changes nothing.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

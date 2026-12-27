@@ -69,32 +69,32 @@ const char *Vehicle::DoorsAndSeats::getCloseSoundName(int index) const
     return configurations[index]->closeSoundName.c_str();
 }
 
-bool Vehicle::LightNodeInfo::HasDummies() { return firstDummy || secondDummy; }
+bool Vehicle::LightNodeInfo::HasDummies() { return lights[0].dummy || lights[1].dummy; }
 
 void Vehicle::LightNodeInfo::SetVisible(bool visible)
 {
     Enable(visible);
-    if (secondNode)
-        secondNode->setVisible(visible);
-    if (firstNode)
-        firstNode->setVisible(visible);
+    if (lights[1].node)
+        lights[1].node->setVisible(visible);
+    if (lights[0].node)
+        lights[0].node->setVisible(visible);
 }
 
 void Vehicle::LightNodeInfo::SetVisible(bool first, bool second)
 {
     Enable(first || second);
-    if (secondNode)
-        secondNode->setVisible(first);
-    if (firstNode)
-        firstNode->setVisible(second);
+    if (lights[1].node)
+        lights[1].node->setVisible(first);
+    if (lights[0].node)
+        lights[0].node->setVisible(second);
 }
 
 bool Vehicle::LightNodeInfo::IsVisible() const
 {
-    if (secondNode)
-        return (secondNode->flags & 24) == 24;
-    if (firstNode)
-        return (firstNode->flags & 24) == 24;
+    if (lights[1].node)
+        return (lights[1].node->flags & 24) == 24;
+    if (lights[0].node)
+        return (lights[0].node->flags & 24) == 24;
     return false;
 }
 
@@ -1155,12 +1155,12 @@ void Vehicle::LightNodeInfo::SetScene(ISceneNode *newScene)
     scene = newScene;
     if (newScene) {
         {
-            boost::intrusive_ptr<ISceneNode> node = newScene->getSceneNodeFromUID(firstDummyName);
-            firstDummy = node.get();
+            boost::intrusive_ptr<ISceneNode> node = newScene->getSceneNodeFromUID(lights[0].dummyName);
+            lights[0].dummy = node.get();
         }
         {
-            boost::intrusive_ptr<ISceneNode> node = newScene->getSceneNodeFromUID(secondDummyName);
-            secondDummy = node.get();
+            boost::intrusive_ptr<ISceneNode> node = newScene->getSceneNodeFromUID(lights[1].dummyName);
+            lights[1].dummy = node.get();
         }
     } else {
         Enable(false);
@@ -1169,7 +1169,7 @@ void Vehicle::LightNodeInfo::SetScene(ISceneNode *newScene)
 
 void Vehicle::LightNodeInfo::ResetAnim()
 {
-    const ISceneNode *nodes[2] = { secondNode, firstNode };
+    const ISceneNode *nodes[2] = { lights[1].node, lights[0].node };
     for (int i = 0; i < 2; ++i) {
         const ISceneNode *node = nodes[i];
         if (node && node->getAnimators().size() > 0) {
@@ -1197,16 +1197,16 @@ void Vehicle::enableLights(bool enabled)
 {
     SceneNodeManager *manager = SceneNodeManager::getInstance();
     if (enabled) {
-        frontLights.firstDummyName = gCarLightBdae[0].firstDummy;
-        frontLights.secondDummyName = gCarLightBdae[0].secondDummy;
+        frontLights.lights[0].dummyName = gCarLightBdae[0].firstDummy;
+        frontLights.lights[1].dummyName = gCarLightBdae[0].secondDummy;
         frontLights.pool = manager->findOrCreatePool(gCarLightBdae[0].file, 0, 0);
         frontLights.SetScene(sceneNode.get());
-        rearLights.firstDummyName = gCarLightBdae[1].firstDummy;
-        rearLights.secondDummyName = gCarLightBdae[1].secondDummy;
+        rearLights.lights[0].dummyName = gCarLightBdae[1].firstDummy;
+        rearLights.lights[1].dummyName = gCarLightBdae[1].secondDummy;
         rearLights.pool = manager->findOrCreatePool(gCarLightBdae[1].file, 0, 0);
         rearLights.SetScene(sceneNode.get());
-        sirenLights.firstDummyName = gCarLightBdae[2].firstDummy;
-        sirenLights.secondDummyName = gCarLightBdae[2].secondDummy;
+        sirenLights.lights[0].dummyName = gCarLightBdae[2].firstDummy;
+        sirenLights.lights[1].dummyName = gCarLightBdae[2].secondDummy;
         sirenLights.pool = manager->findOrCreatePool(gCarLightBdae[2].file, 0, 0);
         sirenLights.SetScene(sceneNode.get());
     } else {
@@ -1381,7 +1381,7 @@ void Vehicle::pokeHudLifeBar()
 void Vehicle::LightNodeInfo::StartAnim(bool loop)
 {
     Enable(true);
-    const ISceneNode *nodes[2] = { secondNode, firstNode };
+    const ISceneNode *nodes[2] = { lights[1].node, lights[0].node };
     for (int i = 0; i < 2; ++i) {
         const ISceneNode *node = nodes[i];
         if (node && node->getAnimators().size() > 0) {

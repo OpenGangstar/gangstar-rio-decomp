@@ -1,11 +1,30 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3336 of 3336 bytes, 785 of 834 words differ, first at +0x8. All calculations, calls and
-// constants agree. Retail keeps the normal in a register and spills the vehicle flag of the first object, GCC here does the
-// opposite. Retail also lays the second setCollisionParams call, the rotor call and the cover test out of line.
-// Tried: joined and nested conditions for each section, both orders of the sensor sections, inline type tests, early
-// returns at the segment test, and a named flag for the contact information.
-// With -fno-early-inlining (3348 bytes) the calls of WakeUp and the suspended sound move out of line like in retail, so
-// retail's inline functions were too large for early inlining there.
+// NOT MATCHING ProcessBeginContact: 3332 of 3336 bytes. All calculations, calls and constants agree.
+// Sections, with the instructions that agree when registers and stack offsets are ignored:
+//   +0x000 objects of both fixtures, rotor test    19 of  25  different: loads scheduled in another order
+//   +0x064 collisionWithVehicle                    35 of  38  same shape, other registers
+//   +0x0fc rotor call                              17 of  17  same shape, other registers
+//   +0x140 sensor of a vehicle                     60 of  89  the tests of the obstacle are laid out later here
+//   +0x2a4 projectile                              50 of  55  same shape, other registers
+//   +0x380 metatypes of the train cars             18 of  19  same shape, other registers
+//   +0x3cc first setCollisionParams                41 of  43  same shape, other registers
+//   +0x478 two humans, test                        18 of  18  same shape, other registers
+//   +0x4c0 segment, destructible threshold         36 of  61  different: the cover test and the threshold change places
+//   +0x5b4 collisionWithTrainCar                   30 of  37  same shape, other place of the returns
+//   +0x648 second setCollisionParams               33 of  33  same shape, other registers
+//   +0x6cc bouncing projectile                     46 of  51  same shape, other registers
+//   +0x798 cover test of an object                  1 of  49  same instructions, laid out before the segment section
+//   +0x85c onBumped                                76 of  76  same shape, other registers
+//   +0x98c segment of a cover                      41 of  48  same shape, one branch inverted
+//   +0xa4c impact sound                            56 of  79  the call for a suspended sound is not laid out of line
+//   +0xb88 destructible                            61 of  68  same shape, other schedule
+//   +0xc98 blocks at the end                        8 of  28  different: other blocks are laid out of line
+// Retail keeps the normal in a register and spills the vehicle flag of the first object, GCC here does the opposite.
+// Retail also computes "info is valid" as a value (subs, movne) after the test of two humans, also when there is no object.
+// Tried: joined and nested conditions for each section (joined conditions for the sensor and for collisionWithVehicle
+// bring the most sections in line), both orders of the sensor sections, inline type tests, early returns at the segment
+// test, a named flag for the contact information at three places, both orders of the tests of info and object, and
+// -fno-early-inlining, which moves the calls of WakeUp and of the suspended sound out of line but breaks other sections.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 
@@ -181,38 +200,34 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    if (fixture->IsSensor()) {
-        if (object && object->isVehicle()) {
-            if (other->IsSensor() || !otherObject || !(otherObject->isVehicle() || otherObject->isHuman()))
-                return true;
-            Vehicle *vehicle = static_cast<Vehicle *>(object);
-            ++vehicle->sensorContacts;
-            if (otherObject->isVehicle()) {
-                Vehicle *otherVehicle = static_cast<Vehicle *>(otherObject);
-                if (otherVehicle->obstacle && vehicle == otherVehicle->obstacle)
+    if (fixture->IsSensor() && object && object->isVehicle()) {
+        if (other->IsSensor() || !otherObject || !(otherObject->isVehicle() || otherObject->isHuman()))
+            return true;
+        Vehicle *vehicle = static_cast<Vehicle *>(object);
+        ++vehicle->sensorContacts;
+        if (otherObject->isVehicle()) {
+            Vehicle *otherVehicle = static_cast<Vehicle *>(otherObject);
+            if (otherVehicle->obstacle && vehicle == otherVehicle->obstacle)
+                vehicle->obstacle = 0;
+            else
+                vehicle->obstacle = otherVehicle;
+            if (otherVehicle->obstacle && otherVehicle->obstacle->isVehicle()) {
+                Character *driver = static_cast<Vehicle *>(otherVehicle->obstacle)->getDriver();
+                if (driver && driver->physics->unknown_90)
                     vehicle->obstacle = 0;
-                else
-                    vehicle->obstacle = otherVehicle;
-                if (otherVehicle->obstacle && otherVehicle->obstacle->isVehicle()) {
-                    Character *driver = static_cast<Vehicle *>(otherVehicle->obstacle)->getDriver();
-                    if (driver && driver->physics->unknown_90)
-                        vehicle->obstacle = 0;
-                }
-            } else {
-                vehicle->obstacle = otherObject;
             }
-            if (!vehicle->unknown_110 && vehicle->getDriver() && !vehicle->isDead()
-                && (otherObject == Player::s_player || otherObject == Player::s_player->getVehicle()))
-                vehicle->playHorn();
-            return true;
+        } else {
+            vehicle->obstacle = otherObject;
         }
+        if (!vehicle->unknown_110 && vehicle->getDriver() && !vehicle->isDead()
+            && (otherObject == Player::s_player || otherObject == Player::s_player->getVehicle()))
+            vehicle->playHorn();
+        return true;
     }
-    if (!fixture->IsSensor() && object && object->isVehicle()) {
-        if (otherObject && otherObject->isHuman()) {
-            static_cast<Character *>(otherObject)->collisionWithVehicle(static_cast<Vehicle *>(object),
-                                                                        Vector3(velocity.x, velocity.y, 0.0f));
-            return true;
-        }
+    if (!fixture->IsSensor() && object && object->isVehicle() && otherObject && otherObject->isHuman()) {
+        static_cast<Character *>(otherObject)->collisionWithVehicle(static_cast<Vehicle *>(object),
+                                                                    Vector3(velocity.x, velocity.y, 0.0f));
+        return true;
     }
 
     if (object

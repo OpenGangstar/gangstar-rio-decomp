@@ -1,8 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2350
-// Not matching: 7,848 bytes against 7,864 in retail. All 195 calls and their targets, the frame and all stack slots
+// Not matching: 7,864 bytes and 1,910 instructions as in retail; 143 instructions differ or stand elsewhere. All 195 calls and their targets, the frame and all stack slots
 // agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
 // Open: the order of the cold blocks. Retail places the copies of one character behind the two calls of
 // GetBonusAmount and frees the names on the heap in another order; the last sections follow from that.
+// GCC gives the copies of one character a frequency of 583 (61% for a text that is not empty, 48.8% for one character);
+// in retail they stand behind blocks of 568 and before blocks of 549, so one of the two estimates differs there.
+// Without ReplaceAll as a neighbour all calls agree at large-unit-insns=2175, but the loops of find() change registers.
 // Proved: IsNull() and isOnHeap() with two returns, find() that returns the position of an empty text without a
 // check, the clamp of the capacity as a conditional expression, and the discount set to zero in an else branch.
 // Sections of 400 bytes from the start of the function:

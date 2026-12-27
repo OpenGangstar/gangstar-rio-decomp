@@ -6,6 +6,9 @@
 // block that returns the fourth element. A local TrainCar * gives 13 different words. Also tried: helpers for the
 // erasure and for the type test, a copy of the value in find, other emptiness tests, and find with early inlining.
 // The chain of else ifs is needed: with || GCC joins the type tests in pairs.
+// With the parameter itself also tried: the attribute "used" on find and __find (424 bytes, 416 without the flag but
+// with 87 different words), a helper with early returns for the types (420), size() for the emptiness test (420), both
+// together (416, 87 different words). The copied block is one compare and one branch, reached from the fourth element.
 #include "../../src/game/vehicles/EngineCar.h"
 
 namespace std {

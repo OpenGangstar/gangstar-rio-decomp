@@ -1,9 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 440 of 440 bytes. The shared `return 0` of cases 167 and 170 stands before the
-// code of case 167 instead of after it; the rest is equal. With `fireNode && isDead()` and a separate `return 0` in
-// case 170 it moves behind case 169 instead (frequency 379 against 769).
-#include "../../src/game/vehicles/Vehicle.h"
+// Vehicle::getProperty answers the queries of the mission scripts.
+// Queries that call a member do so twice, as in Miami Vindication.
+
+#include "Vehicle.h"
 
 int Vehicle::getProperty(int property) const
 {
@@ -17,7 +17,7 @@ int Vehicle::getProperty(int property) const
     case 167:
         if (fireNode)
             isDead();
-        return fireNode ? isDead() : 0;
+        return fireNode && isDead();
     case 121:
         return isDead();
     case 162:
@@ -25,7 +25,9 @@ int Vehicle::getProperty(int property) const
     case 163:
         return unknown_7d9;
     case 165:
-        return getDriver() != 0;
+        if (seatCount <= 0)
+            return 0;
+        return seats[0].occupant != 0;
     case 166:
         getSpeed();
         return static_cast<int>(getSpeed());

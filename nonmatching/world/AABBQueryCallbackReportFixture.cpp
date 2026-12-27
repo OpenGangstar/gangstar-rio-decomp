@@ -5,6 +5,8 @@
 // - retail loads the white colour anew for each debug drawing, ours keeps it in a register
 // - in the case of rays, the second height is computed before the span is loaded
 // - the block of the fire damage to a vehicle and two small ones are placed in another order
+// Tried: a bit-field for the flag, SColor as four bit-fields, other forms of getBottomOf(), getTopOf() and
+// canCoverBehind(), named end points for drawLine(), and the height before the span.
 // Four of the members are tested through getters, and the list of heights through a switch, because that brings the
 // order of the blocks closer to retail.
 //

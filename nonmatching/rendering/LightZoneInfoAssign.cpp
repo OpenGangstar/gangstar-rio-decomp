@@ -1,4 +1,17 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=860
+// LightZoneInfo::operator= does not match: 2,652 of 2,452 bytes; TimedValues::operator= has 932 of 872 bytes here.
+// Sections of LightZoneInfo::operator= in retail, with the instructions that are the same, that have the same shape
+// with other registers or offsets, and that are different:
+//   +0x0000..+0x0190  same shape, other registers (29, 58, 13)
+//   +0x0190..+0x0320  same shape, other registers (60, 29, 11)
+//   +0x0320..+0x04b0  same shape, other registers (85, 15, 0)
+//   +0x04b0..+0x0640  different (35, 20, 45)
+//   +0x0640..+0x07d0  same shape, other registers (29, 52, 19)
+//   +0x07d0..+0x0960  same shape, other registers (36, 51, 13)
+//   +0x0960..+0x0994  same shape, other registers (5, 5, 3)
+// Retail calls _M_grab() and _M_dispose() in the loop that copies the names and expands them elsewhere. Tried: the
+// library of TimedValues.h (2,684 bytes), inlining limits from 300 to 1500 with and without early inlining, and
+// __attribute__((used)) on pairs of the string and vector functions.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

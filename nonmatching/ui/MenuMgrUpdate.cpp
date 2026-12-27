@@ -2,7 +2,9 @@
 // Differs from retail in 10 of 500 words, first at +0x638: retail loads the left edge of the first zone after the other
 // three edges, and two addresses in another order. -fno-early-inlining is fitted: without it the stack slots of the two
 // temporary handles in each isCashVisible() are exchanged.
-// Tried: order of the products, copies of the zones, plain arrays, a loop, and optimisation switches.
+// Tried: order of the products, copies of the zones, plain arrays, a loop, and optimisation switches; the factors as
+// integers, in the calls or in scaled(); all 24 orders of the four edges, as values and as products; the index of the
+// touched zone in a variable. None of them moves the load.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 typedef __SIZE_TYPE__ size_t;
 

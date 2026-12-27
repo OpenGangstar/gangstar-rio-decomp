@@ -2,7 +2,7 @@
 // NONMATCHING: FindHeightWithCar only: 5 of 69 words differ, all in the order of independent moves. Retail loads r3 last
 // among the arguments of getCarHeight, and clears r3 after the store of lowSentinel. Assigning the box of the car instead
 // of constructing it gives the order of the loads. Tried: references, other forms of the overlap test, of the final
-// branch and of the arguments.
+// branch and of the arguments, and single optimization flags.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

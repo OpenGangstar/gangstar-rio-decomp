@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#include "../../src/game/rendering/CStreamTexture.h"
+#include "CStreamTexture.h"
 
-// NONMATCHING: 276 bytes, 2 of 69 words differ: order of two argument moves.
+// The unused result of setAlphaTexture() decides the order of the argument moves of its first call.
 void CStreamTexture::updateLowResTexture(int index)
 {
     if (!hasLowResTextures)

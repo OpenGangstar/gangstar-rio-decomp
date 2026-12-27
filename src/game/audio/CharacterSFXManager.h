@@ -320,17 +320,21 @@ public:
     {
         if (isSuspended())
             return vox::EmitterHandle();
-        return playMarked(label, position);
+        StartingSound starting(this);
+        return playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
     }
 
 private:
-    vox::EmitterHandle playMarked(const char *label, const Vector3 &position)
-    {
-        unknown_13c = true;
-        vox::EmitterHandle emitter = playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
-        unknown_13c = false;
-        return emitter;
-    }
+    // Sets a flag of the manager while a sound starts.
+    class StartingSound {
+    public:
+        explicit StartingSound(SoundManager *manager) : manager(manager) { manager->unknown_13c = true; }
+        ~StartingSound() { manager->unknown_13c = false; }
+
+    private:
+        SoundManager *manager;
+    };
+    friend class StartingSound;
 
     unsigned char unknown_00[316];
     bool unknown_13c;
@@ -355,6 +359,7 @@ public:
     static Application *s_application;
 
     unsigned char unknown_00[96956];
+    unsigned int getTime() const { return device->clock->getTime(); }
     Device *device;
 };
 
@@ -494,6 +499,7 @@ public:
     unsigned char unknown_888[48];
     Flags unknown_8b8;
     unsigned char unknown_8c0[60];
+    int getSoundSet() const { return soundSet; }
     int soundSet; // 0x8fc
     unsigned char unknown_900[96];
     Character *speaker; // 0x960
@@ -510,7 +516,7 @@ public:
 };
 
 extern unsigned int gLastSoundActionsIdleTime;
-extern bool g_playOnlyForPlayer; // Not named in retail.
+extern bool gDebugAllNPCsSound;
 
 class Script {
 public:

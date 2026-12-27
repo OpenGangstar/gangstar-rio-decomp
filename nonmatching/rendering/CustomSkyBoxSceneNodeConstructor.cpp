@@ -17,7 +17,7 @@
 // (13 + 13 + 18) both have 44, and the pointer has the lower number. Retail needs 43 or less for the first group. The
 // blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
 // place: with less than 22% for g_drawSkyBoxTexture (29% here) its part falls to 2.
-// The reversed cmp at +0x1854 comes from the SSA numbers in the push_back of the star loop.
+// The reversed cmp at +0x1854 is in the push_back of the star loop; its cause was not examined.
 // Sections of C1: everything has retail's instructions and registers, except
 //   map lookup                      retail merges two calls of _M_insert_(0, ...) that stay separate here
 //   assertion blocks at the end     other order; their frequencies are nearly equal

@@ -1,15 +1,45 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8748).
+// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8712).
 // Every call, constant and statement is in place. What is left:
-//  - +0x6b0, +0x808: the two operands of two loop compares are swapped.
-//  - +0x1190: the second string release block is not shared with the first one.
-//  - The far blocks from +0x121c on come in another order (block frequencies),
-//    which also moves four spill slots.
+//  - +0x178c: for the main player, retail has a copy of the test of flag 0x100000000 behind the test of the sign flag.
+//    Ours jumps back to the first test. The compiler copies a block only if the edge has a frequency of 10 or more,
+//    and here it has 7. The main path would need a frequency of about 130 instead of 89.
+//  - Some far blocks from +0x1200 on come in another order (block frequencies).
+// Solved: the attribute "used" on the release of a string delays its expansion until the branches have their
+// probabilities. The releases of the two messages of the queue loop then share one place, as in retail.
+// Tried for the tests of the vehicle, without gain: && instead of the conditional operator (8700 bytes), an if with an
+// early return (no effect), return true and return false (8680), the flag test written out (8612).
+// Sections (words of code, each against the most similar place of ours):
+//   3ab070-3ab238 flush of the caches, frame time, day time and HUD zones: same shape, other registers (114 words, 114 same shape, 112 equal)
+//   3ab238-3ab2a8 cinematic tests, scene nodes, rebalance of the physics tree: exact (28 words, 28 same shape, 28 equal)
+//   3ab2a8-3ab358 environment zone, round robin, clearing the object lists: exact (44 words, 44 same shape, 44 equal)
+//   3ab358-3ab4bc sorting of the active objects into the three lists: exact (50 words, 50 same shape, 50 equal)
+//   3ab4bc-3ab5ec purge, time accumulator and step count: same shape, other registers (76 words, 76 same shape, 74 equal)
+//   3ab5ec-3ab6a0 physics box around the camera, static collisions: exact (45 words, 45 same shape, 45 equal)
+//   3ab6a0-3ab8c0 queues of the intersections: different (136 words, 135 same shape, 133 equal)
+//   3ab8c0-3aba48 camera without physics, scene nodes of the characters: same shape, other registers (98 words, 98 same shape, 72 equal)
+//   3aba48-3abbb8 scene nodes of the players: same shape, other registers (79 words, 79 same shape, 64 equal)
+//   3abbb8-3abca0 scene node of the main player, plane grounds of the vehicles: same shape, other registers (58 words, 58 same shape, 52 equal)
+//   3abca0-3abd90 proximity checks, scripts, camera, wanted level: same shape, other registers (60 words, 60 same shape, 52 equal)
+//   3abd90-3abe90 reputation gained by an escape: same shape, other registers (64 words, 64 same shape, 55 equal)
+//   3abe90-3abfa0 trails, spawning, locks, destructibles, event receiver: same shape, other registers (68 words, 68 same shape, 67 equal)
+//   3abfa0-3ac068 scene update, end of the frame: different (50 words, 49 same shape, 47 equal)
+//   3ac068-3ac140 cold: cache flush, message and box of a crossing vehicle: exact (54 words, 54 same shape, 54 equal)
+//   3ac140-3ac304 cold: kinds of object, second message, flag reads: different (113 words, 104 same shape, 95 equal)
+//   3ac304-3ac428 cold: matrix benchmark: different (73 words, 72 same shape, 61 equal)
+//   3ac428-3ac5e4 cold: encounters, streaming, trains, side missions: different (80 words, 67 same shape, 65 equal)
+//   3ac5e4-3ac7ec cold: physics report, cash messages, busted timer: exact (130 words, 130 same shape, 130 equal)
+//   3ac7ec-3aca18 cold: physics steps, objects updated every fourth frame: different (139 words, 125 same shape, 123 equal)
+//   3aca18-3accd4 cold: updates by list, assertions, wanted level allocation: different (175 words, 152 same shape, 149 equal)
+//   3accd4-3ace28 cold: cash after death, busted menu, controls and player: different (85 words, 69 same shape, 66 equal)
+//   3ace28-3acf80 cold: growth of the vehicle list: different (86 words, 85 same shape, 85 equal)
+//   3acf80-3ad0d0 cold: cash after arrest, growth of the player list: different (84 words, 83 same shape, 83 equal)
+//   3ad0d0-3ad28c cold: growth of the character list, length errors, string release: different (111 words, 103 same shape, 103 equal)
+// 25 sections, 6 exact, 8 same shape; 2100 words, 2012 same shape, 1909 equal
 // GS3DStuff::update, which advances the 3D world by one frame: managers, objects by kind, physics in fixed steps,
 // then streaming. The outline follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
 #define GAME_VECTOR_GROWTH
-#define GAME_INLINE_STRING_RELEASE
 
 #include <stddef.h>
 template <class T> class GameAllocator;
@@ -23,6 +53,16 @@ template <class T> inline void _Destroy(T **first, T **last, GameAllocator<T *> 
 }
 }
 #include "../../src/game/core/LibraryContainers.h"
+namespace std {
+template <class Char, class Traits, class Alloc>
+// The attribute delays the expansion, see above.
+__attribute__((used)) inline void basic_string<Char, Traits, Alloc>::_Rep::_M_dispose(const Alloc &allocator)
+{
+    if (__builtin_expect(this != &_S_empty_rep(), false))
+        if (__gnu_cxx::__exchange_and_add_dispatch(&this->_M_refcount, -1) <= 0)
+            typename Alloc::template rebind<char>::other(allocator).deallocate(reinterpret_cast<char *>(this), 0);
+}
+}
 
 extern "C" {
 int sprintf(char *text, const char *format, ...);

@@ -1,19 +1,60 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
-#include "../../src/game/core/Structs.h"
+// Partial layouts; member names are inferred.
+#include <stddef.h>
 
 extern "C" size_t strlen(const char *text);
 
 namespace std {
 
-// Retail inlines the constructor from a C string here.
-template <>
-inline String::basic_string(const char *text, const GameAllocator<char> &allocator)
-    : data(_S_construct(text, text ? text + strlen(text) : text + size_t(-1), allocator))
+template <typename Char>
+struct char_traits;
+
+template <typename Char, typename Traits, typename Alloc>
+class basic_string {
+    struct _Rep {
+        size_t length;
+        size_t capacity;
+        int references;
+
+        void _M_dispose(const Alloc &allocator);
+    };
+
+public:
+    basic_string(const Char *text, const Alloc &allocator = Alloc())
+        : data(_S_construct(text, text ? text + strlen(text) : text + npos, allocator))
+    {
+    }
+    ~basic_string() { rep()->_M_dispose(Alloc()); }
+    int compare(const Char *text) const;
+
+    static const size_t npos = static_cast<size_t>(-1);
+
+private:
+    template <typename Iterator>
+    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator);
+    _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
+
+    Char *data;
+};
+
+template <typename Char, typename Traits, typename Alloc>
+inline bool operator==(const basic_string<Char, Traits, Alloc> &left, const Char *right)
 {
+    return left.compare(right) == 0;
 }
 
 }
+
+// Only the destructor is declared: with a declared copy constructor GCC turns the null text of the
+// first argument into a conditional move.
+template <typename T>
+class GameAllocator {
+public:
+    ~GameAllocator() {}
+};
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 
 namespace gameswf {
 
@@ -95,8 +136,6 @@ public:
 extern int typeBegFor;
 extern bool g_openWithIgm;
 
-// 17 of 123 words differ: retail sets the null text on the shared path at +0x30 and places the call
-// of toCStr() after the MenuMgr branch; this build uses a conditional move and places it before.
 void NativeBuyMoneyWithMoney(const gameswf::FunctionCall &call)
 {
     const String type(call.arg(0).toString());

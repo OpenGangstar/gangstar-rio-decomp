@@ -1,11 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=60
 //
-// Does not match yet: same size (1988 bytes) and the same code up to the cold blocks at the end; 49 words differ
-// because GCC places the blocks that free, throw and release in another order (first branch to one at +0x84).
+// Does not match yet: same size (1988 bytes) and the same code up to the cold blocks at the end; 20 words differ
+// because GCC places those blocks in another order (first branch to one at +0x194). Retail releases the strings of the
+// end time, the server date, "now" and the start time, and throws the length errors for end, now and start; ours
+// releases now, start, date and end and throws end, start and now.
+// The null test of the string constructor is a helper, as in libstdc++; this gives the three null errors one frequency
+// and made 29 more words equal. The remaining blocks have equal or nearly equal frequencies (2 for the length errors,
+// 4 for the releases), so the order in which the heap of the block reordering pass returns equal keys decides.
 // The inlining limit only selects that the first two StringI constructors stay calls, as in retail.
 // Tried: forms of the promotion test and of the loop, explicit instances of the string helpers in 45 combinations,
 // growth limits from 10 to 130 with and without early inlining, more callers of the constructor, named strings for the
-// times, and other forms of the null test in the string constructor.
+// times, and other forms of the null test in the string constructor; five forms of the loop, five of the promotion test
+// and three of the first return in all combinations; a construct() that dispatches on the iterator category, distance(),
+// an allocator base for the text pointer, and the string helpers marked as used, one and two at a time.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 
@@ -112,7 +119,7 @@ public:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (__builtin_expect(first == 0 && first != last, false))
+        if (__builtin_expect(isNull(first) && first != last, false))
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
@@ -120,6 +127,7 @@ public:
         rep->setLengthAndSharable(length);
         return rep->text();
     }
+    static bool isNull(const T *text) { return text == 0; }
     static void copy(T *destination, const T *source, size_t count)
     {
         if (count != 1)

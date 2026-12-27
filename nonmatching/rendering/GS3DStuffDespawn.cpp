@@ -1,11 +1,16 @@
-// FLAGS: -O2 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: 1656 bytes, retail has 1664. With -O2 the blocks are much closer to retail than with -O3. Retail still
-// moves the call of isActor for the object and the flag test of the driver out of line, and has one epilogue less.
-// Tried: searches over the forms of the first test, the centre and limit selection, the final test, the loop over
-// s_loH and the driver tests, with both levels of optimisation.
+// NONMATCHING: the size is right (1664 bytes) and so are the stack frame and the number of instructions. Every basic
+// block of retail is here, nearly all with the same instructions, but several blocks stand in another order: the calls
+// of isActor for the object, the distance to the centre and the driver's virtual test.
+// Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the first test
+// is one condition with ||; the offset of a police officer is a named local; the limit stands on the left of the
+// compare with the distance. -fno-early-inlining is fitted: with it the call of isExploded makes the vehicle's block
+// unlikely, as in retail, but the calls of getDriver and hasFlag also move blocks that retail keeps in line.
+// Tried: -O2 and -O3, the vehicle's part as a further function, the driver tests written out, nested and joined
+// conditions, and goto.
 namespace glitch {
 namespace core {
 template <class T>
@@ -155,6 +160,7 @@ public:
     unsigned char unknown_e9[1019];
     LevelObject *attached;
     unsigned char unknown_4e8[133];
+    bool isExploded() const { return exploded; }
     bool exploded;
     unsigned char unknown_56e[610];
     int passengerCount;
@@ -174,7 +180,7 @@ public:
     static bool isCop(int metatype)
     {
         const Type &type = sGom.types[metatype];
-        return !type.groups.empty() && type.groups[0] >= 0;
+        return type.groups != type.groupsEnd && *type.groups >= 0;
     }
 
     static GameObjectManager sGom;
@@ -184,7 +190,9 @@ private:
         unsigned char unknown_00[16];
         int category;
         unsigned char unknown_14[16];
-        std::vector<int> groups;
+        int *groups;
+        int *groupsEnd;
+        int *groupsLimit;
         unsigned char unknown_30[8];
     };
 
@@ -216,26 +224,23 @@ public:
     static GameObjectManager *gom;
 };
 
-// Disables an object that is too far away from the player. Returns the object that the caller has to go on from.
-LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
+// Whether an object is so far away from the player that it can go. The name is inferred.
+static inline bool isDespawnable(LevelObject *object)
 {
-    int marked = (object->objectFlags & 0x80) && !object->isActor();
-    if (!marked && (object->objectFlags & 0x810))
-        marked = 1;
-    if (marked > 0) {
+    if (((object->objectFlags & 0x80) && !object->isActor()) || (object->objectFlags & 0x810)) {
         Player *player = Player::s_player;
         const bool cop = GameObjectManager::isCop(object->metatype);
         if (object->type->kind == OBJECT_KIND_CHARACTER && !object->isDead()) {
             const Character *character = static_cast<const Character *>(object);
             if (character->vehicle && character->hasFlag(0x100))
-                return object;
+                return false;
             if (cop && WantedLevelManager::getInstance()->level > 0
                 && (character->unknown_6dd || (character->unknown_670 & 0x10))) {
-                if ((player->getPosition() - object->getPosition()).getLength() < 15000.0f)
-                    return object;
+                const vector3df offset = player->getPosition() - object->getPosition();
+                if (offset.getLength() < 15000.0f)
+                    return false;
             }
-        } else if (!object->type->isVehicle || static_cast<Vehicle *>(object)->exploded) {
-        } else {
+        } else if (object->type->isVehicle && !static_cast<Vehicle *>(object)->isExploded()) {
             const Vehicle *vehicle = static_cast<const Vehicle *>(object);
             player = Player::s_player;
             if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {
@@ -254,46 +259,48 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
                 else
                     limit = 0;
                 if (limit > distance)
-                    return object;
+                    return false;
             }
             if (vehicle->getDriver()) {
-                if (vehicle->getDriver()->isActor()) {
-                    if (!(vehicle->getDriver()->objectFlags & 0x800))
-                        return object;
-                }
+                if (vehicle->getDriver()->isActor() && !(vehicle->getDriver()->objectFlags & 0x800))
+                    return false;
                 if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
-                    return object;
+                    return false;
             }
             const vector3df playerPosition = Player::s_player->getPosition();
             const float distance = object->getPosition().getDistanceFromSQ(playerPosition);
             if (vehicle->unknown_e8 && distance > 0 && distance < 100000000.0f)
-                return object;
+                return false;
 
             const vector3df offset = player->getPosition() - object->getPosition();
             if (cop && vehicle->getDriver() && offset.getLength() < 15000.0f)
-                return object;
+                return false;
             if (object == player->getMoveTarget() || object == player->stealVehicle || object == player->lastUsedVehicle)
-                return object;
+                return false;
             if (vehicle->attached && vehicle->attached->isEnabled()) {
                 if ((vehicle->attached->getPosition() - object->getPosition()).getLength() < 15000.0f)
-                    return object;
+                    return false;
             }
         }
 
         const vector3df &center =
-            !object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCiv() : gSpawnMgr.GetOuterSpawnCenterCar();
+            object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCar() : gSpawnMgr.GetOuterSpawnCenterCiv();
         const float limit = object->type->isVehicle ? 36000000.0f : 9000000.0f;
         bool unlisted = true;
         for (int i = 0; i < s_loH.size(); ++i) {
             if (object == s_loH[i])
                 unlisted = false;
         }
-        bool disables = (object->objectFlags & 0x1000) != 0;
-        if (!disables)
-            disables = (object->getPosition().getDistanceFromSQ(center) >= limit && unlisted)
-                || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
-        if (disables)
-            return gom->disable(object, false);
+        return (object->objectFlags & 0x1000) || (limit <= object->getPosition().getDistanceFromSQ(center) && unlisted)
+            || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
     }
+    return false;
+}
+
+// Disables an object that is too far away from the player. Returns the object that the caller has to go on from.
+LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
+{
+    if (isDespawnable(object))
+        object = gom->disable(object, false);
     return object;
 }

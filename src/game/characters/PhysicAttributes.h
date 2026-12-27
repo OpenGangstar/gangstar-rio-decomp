@@ -366,6 +366,7 @@ public:
 template <class T> class line3d {
 public:
     line3d(T xa, T ya, T za, T xb, T yb, T zb) : start(xa, ya, za), end(xb, yb, zb) {}
+    line3d(const vector3d<T> &start, const vector3d<T> &end) : start(start), end(end) {}
 
     vector3d<T> start;
     vector3d<T> end;

@@ -1,9 +1,24 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=3085 --param inline-unit-growth=0
-// Not matching: 9,988 of 9,940 bytes, 1,608 differing words. All parts of the function are written. The first
-// difference is the frame size (644 against 668 bytes) and the register for the wheel index conversion at +0x90;
-// the ratio timer (+0x61c) and the cold blocks after +0xc1c are ordered differently. The inlining limits
-// are fitted to the point where the original stops expanding b2Body functions and vector normalisation.
-// Car::stepPhysic must stay in this file: with a second caller, the compiler expands intrusive_ptr::operator-> late.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2435 --param inline-unit-growth=0
+// Not matching: 9,936 of 9,940 bytes. Stack frame, set of calls and every instruction up to +0xd84 are right.
+// The missing word is a branch between two cold blocks. The inlining limits are fitted to the point where the
+// original stops expanding b2Body functions and vector normalisation.
+//
+// Sections (offsets of the original):
+//   +0x0000 mass, wheels in the air, burnout trigger              exact
+//   +0x04b8 impulses of the axles, rear grip, skid measure        exact
+//   +0x0ad0 wheel smoke, engine and brake force, material normal  exact
+//   +0x0c30 water, speed limit, driving points                    exact
+//   +0x0d84 steep wheels, border of the world                     same shape; s21 and s23 swapped
+//   +0x0e40 steering, wheel springs, height above the ground      exact
+//   +0x1400 body transform, wheel nodes, wheelie counters         exact
+//   +0x15c0 length of the drag at +0x1600                         operands of two multiplications swapped
+//   +0x18d0 cold blocks: skid limits, steering to a destination   the two blocks are in the other order
+//   +0x1b48 driving on the ground, catching up, force             exact
+//   +0x1d98 wheelie and stoppie records, health ratio             wheelie block at +0x22cc comes too early
+//   +0x2140 burnout                                               same shape; s12 to s14 rotated
+//   +0x2328 floating and wall                                     floating block has to come before the wall
+// The order of cold blocks follows their estimated frequency; the blocks that are wrong tie with their neighbours.
+// Nested ifs around isCurrentPlayer(), instead of &&, give the player's part the original's frequency.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -72,6 +87,11 @@ template <class T> inline vector3d<T> &vector3d<T>::normalize()
 }
 }
 
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
+
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
+
 static float s_frontRearRatioTimer;
 static float s_driftFinishedTimer;
 
@@ -125,7 +145,6 @@ void Car::UpdatePhysic(float dt)
         b2Vec2((wheels[0].node->getAbsolutePosition().X + wheels[1].node->getAbsolutePosition().X) * 0.5f / 100.0f,
                (wheels[0].node->getAbsolutePosition().Y + wheels[1].node->getAbsolutePosition().Y) * 0.5f / 100.0f));
 
-    b2Vec2 drag;
     const b2Vec2 heading(cosf(steeringAngle), sinf(steeringAngle));
     b2Vec2 frontImpulse = b2Mul(body->R, heading);
     b2Vec2 rearImpulse = body->R.col1;
@@ -143,93 +162,101 @@ void Car::UpdatePhysic(float dt)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     }
 
-    if (getDriver() && getDriver()->isCurrentPlayer()) {
-        // The rear axle loses grip while the player brakes and gets it back over the return time.
-        const float returnTime = g_overrideCarSpecs ? g_frontRearRatioBreakingReturnTime : frontRearRatioReturnTime;
-        if ((flags & 2) && getVelDirec() != 3)
-            s_frontRearRatioTimer = returnTime;
-        float breaking = 0.0f;
-        if (s_frontRearRatioTimer > 0.0f) {
-            breaking = s_frontRearRatioTimer / returnTime;
-            s_frontRearRatioTimer -= dt;
-            if (s_frontRearRatioTimer < 0.0f)
-                s_frontRearRatioTimer = 0.0f;
-        }
-        const float grip = 1.0f - breaking;
-        const float rearGrip = g_overrideCarSpecs
-            ? grip * g_frontRearRatio + breaking * g_frontRearRatioBreaking
-            : grip * frontRearRatio + breaking * frontRearRatioBreaking;
-
-        // The car drifts when the side force of the rear axle exceeds the threshold.
-        const float threshold = getSkidThreshold();
-        const float inverse = 1000.0f / mass;
-        const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
-        const float measure = inverse * energy;
-        const float previousDrift = driftAmount;
-        if (driftAmount > 0.0f) {
-            driftAmount += dt;
-            if (driftAmount > 1.0f)
-                driftAmount = 1.0f;
-            const float friction = mass * 0.3f / 1000.0f;
-            frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
-            rearImpulse *= rearGrip * friction * driftAmount + (1.0f - driftAmount);
-            const float stopLimit = threshold * 15000.0f;
-            if (measure < stopLimit)
-                driftAmount = 0.0f;
-        } else {
-            const float skidLimit = threshold * 20000.0f;
-            const float slideLimit = threshold * 5000.0f;
-            if (measure > skidLimit || (measure > slideLimit && (flags & 2)))
-                driftAmount = flags & 2 ? 1.0f : 0.5f;
-        }
-        if (speed < minDriftSpeed && driftAmount > 0.0f)
-            driftAmount = max_(driftAmount - dt, 0.0f);
-        if (isAirborne())
-            driftAmount = 0.0f;
-        if (driftAmount <= 0.6f) {
-            if (previousDrift > 0.6f) {
-                s_driftFinishedTimer = 0.5f;
-            } else if (s_driftFinishedTimer > 0.0f) {
-                s_driftFinishedTimer -= dt;
-                if (s_driftFinishedTimer < 0.0f)
-                    Player::s_player->driftFinished();
+    if (getDriver()) {
+        if (getDriver()->isCurrentPlayer()) {
+            // The rear axle loses grip while the player brakes and gets it back over the return time.
+            const float returnTime = g_overrideCarSpecs ? g_frontRearRatioBreakingReturnTime : frontRearRatioReturnTime;
+            if ((flags & 2) && getVelDirec() != 3)
+                s_frontRearRatioTimer = returnTime;
+            float breaking = 0.0f;
+            if (s_frontRearRatioTimer > 0.0f) {
+                breaking = s_frontRearRatioTimer / returnTime;
+                s_frontRearRatioTimer -= dt;
+                if (s_frontRearRatioTimer < 0.0f)
+                    s_frontRearRatioTimer = 0.0f;
             }
-        }
-        // Each smoke node plays its animation while its wheel skids on the ground.
-        for (int i = 0; i < wheelCount; ++i) {
-            if ((i == 0 || i == 1) && burningOut)
-                continue;
-            if (!wheels[i].smokeNode)
-                continue;
-            glitch::scene::ITimelineController *controller
-                = wheels[i].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
-            if (controller) {
-                if (!wheels[i].touching && wheels[i].skidding && (burningOut || speed >= skidSpeed)
-                    && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || ((flags & 2) && controlMode == 1))) {
-                    wheels[i].smokeNode->setVisible(true);
-                    controller->setCurrentTime((controller->startTime + controller->endTime) * 0.5f);
-                    controller->setSpeed(1.0f);
-                    wheels[i].touching = true;
-                } else if ((driftAmount == 0.0f && !((flags & 2) && controlMode == 1))
-                    || !wheels[i].skidding || (speed < skidSpeed && !burningOut)) {
-                    wheels[i].smokeNode->setVisible(false);
-                    controller->setCurrentTime(controller->startTime);
-                    controller->setSpeed(0.0f);
-                    wheels[i].touching = false;
+            const float grip = 1.0f - breaking;
+            const float ratio = frontRearRatio;
+            const float ratioBreaking = frontRearRatioBreaking;
+            const float rearGrip = g_overrideCarSpecs
+                ? breaking * g_frontRearRatioBreaking + grip * g_frontRearRatio
+                : ratioBreaking * breaking + grip * ratio;
+
+            // The car drifts when the side force of the rear axle exceeds the threshold.
+            const float threshold = getSkidThreshold();
+            const float inverse = 1000.0f / mass;
+            const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+            const float measure = inverse * energy;
+            const float previousDrift = driftAmount;
+            if (driftAmount > 0.0f) {
+                driftAmount += dt;
+                if (driftAmount > 1.0f)
+                    driftAmount = 1.0f;
+                const float friction = mass * 0.3f / 1000.0f;
+                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                rearImpulse *= rearGrip * friction * driftAmount + (1.0f - driftAmount);
+                const float stopLimit = threshold * 15000.0f;
+                if (measure < stopLimit)
+                    driftAmount = 0.0f;
+            } else {
+                const float skidLimit = threshold * 20000.0f;
+                const float slideLimit = threshold * 5000.0f;
+                if (measure > skidLimit || (measure > slideLimit && (flags & 2)))
+                    driftAmount = flags & 2 ? 1.0f : 0.5f;
+            }
+            if (speed < minDriftSpeed && driftAmount > 0.0f)
+                driftAmount = max_(driftAmount - dt, 0.0f);
+            if (isAirborne())
+                driftAmount = 0.0f;
+            if (driftAmount <= 0.6f) {
+                if (previousDrift > 0.6f) {
+                    s_driftFinishedTimer = 0.5f;
+                } else if (s_driftFinishedTimer > 0.0f) {
+                    s_driftFinishedTimer -= dt;
+                    if (s_driftFinishedTimer < 0.0f)
+                        Player::s_player->driftFinished();
+                }
+            }
+            // Each smoke node plays its animation while its wheel skids on the ground.
+            for (int i = 0; i < wheelCount; ++i) {
+                if ((i == 0 || i == 1) && burningOut)
+                    continue;
+                if (!wheels[i].smokeNode)
+                    continue;
+                glitch::scene::ITimelineController *controller
+                    = wheels[i].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
+                if (controller) {
+                    if (!wheels[i].touching && wheels[i].skidding && (burningOut || speed >= skidSpeed)
+                        && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || ((flags & 2) && controlMode == 1))) {
+                        wheels[i].smokeNode->setVisible(true);
+                        controller->setCurrentTime((controller->startTime + controller->endTime) * 0.5f);
+                        controller->setSpeed(1.0f);
+                        wheels[i].touching = true;
+                    } else if ((driftAmount == 0.0f && !((flags & 2) && controlMode == 1))
+                        || !wheels[i].skidding || (speed < skidSpeed && !burningOut)) {
+                        wheels[i].smokeNode->setVisible(false);
+                        controller->setCurrentTime(controller->startTime);
+                        controller->setSpeed(0.0f);
+                        wheels[i].touching = false;
+                    }
                 }
             }
         }
     }
 
+    b2Vec2 drag;
     if (engineOn && speed > 0.5f) {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                    (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
-        const float length = drag.Length();
-        if (length != 0.0f)
-            drag *= dragFactor / length;
     } else {
         drag = b2Vec2(0.0f, 0.0f);
+    }
+    const float length = sqrtf(drag.x * drag.x + drag.y * drag.y);
+    if (length != 0.0f) {
+        const float scale = dragFactor / length;
+        drag.x *= scale;
+        drag.y *= scale;
     }
     driveForce = -body->R.col2;
     driveForce *= 2.0f * brakeForce;
@@ -252,10 +279,12 @@ void Car::UpdatePhysic(float dt)
                     maximum = maxSpeed * 0.15f * 2.0f;
                 else
                     maximum = healthRatio * maxSpeed * 2.0f;
-                if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
-                    maximum = (float)((double)maximum * ((double)turnIntensity * -0.7 + 1.0));
-                    const glitch::core::vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                    maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+                if (flags & 0x10000000) {
+                    if (Player::s_player->getVehicle()) {
+                        maximum = (float)((double)maximum * ((double)turnIntensity * -0.7 + 1.0));
+                        const glitch::core::vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                        maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+                    }
                 }
                 const b2Vec2 rearPoint((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                     (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f);
@@ -276,13 +305,38 @@ void Car::UpdatePhysic(float dt)
                             ratio = depth / -150.0f;
                         }
                         drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
-                        const float length = drag.Length();
-                        if (length > 0.0f)
-                            drag *= ratio * dragFactor * 5.0f / length;
+                        const float length = sqrtf(drag.x * drag.x + drag.y * drag.y);
+                        if (length > 0.0f) {
+                            const float scale = ratio * dragFactor * 5.0f / length;
+                            drag.x *= scale;
+                            drag.y *= scale;
+                        }
                         maximum *= 1.0f - ratio;
                     }
                 }
-                if (!burningOut) {
+                if (burningOut) {
+                    // A burnout turns the car on the spot around its front axle.
+                    driveForce = body->R.col2;
+                    glitch::core::vector2df direction(driveForce.x, driveForce.y);
+                    direction.rotateBy((turnRight ? -90.0f : 90.0f) * turnIntensity, glitch::core::vector2df(0.0f, 0.0f));
+                    driveForce.x = direction.X;
+                    driveForce.y = direction.Y;
+                    const float rearX = (wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f;
+                    const float rearY = (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f;
+                    if (engineOn && speed > 0.5f)
+                        drag = body->GetLinearVelocityFromWorldPoint(b2Vec2(rearX, rearY));
+                    else
+                        drag = b2Vec2(0.0f, 0.0f);
+                    const float length = sqrtf(drag.x * drag.x + drag.y * drag.y);
+                    if (length != 0.0f) {
+                        const float scale = 1000.0f / length;
+                        drag.x *= scale;
+                        drag.y *= scale;
+                    }
+                    driveForce *= dt * 5000.0f;
+                    body->ApplyForce(driveForce - drag, rearPoint);
+                    driftAmount = 1.0f;
+                } else {
                     if (physics && !physics->isBlocked()) {
                         if (getDriver() && getDriver()->catchUpTarget) {
                             const float target = getDriver()->updateCatchUp(catchUpSpeed);
@@ -294,12 +348,13 @@ void Car::UpdatePhysic(float dt)
                         if (speedSQ > limitSQ)
                             body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
                         else if (speedSQ != limitSQ) {
+                            b2Body *const chassis = body;
                             b2Vec2 force;
                             if (speed < maximum || ((flags & 2) && controlMode == 1))
                                 force = driveForce;
                             else
                                 force = b2Vec2(0.0f, 0.0f);
-                            body->ApplyForce(force - drag, rearPoint);
+                            chassis->ApplyForce(force - drag, rearPoint);
                         }
                         body->ApplyLinearImpulse(rearImpulse, rearPoint);
                         body->ApplyLinearImpulse(frontImpulse, frontPoint);
@@ -312,38 +367,20 @@ void Car::UpdatePhysic(float dt)
                         const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                         wall.Z = 0.0f;
                         wall.normalize();
-                        if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
-                            body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
-                        } else {
+                        const float push = force.dotProduct(wall);
+                        const float drift = motion.dotProduct(wall);
+                        if (push < 0.0f || drift < 0.0f) {
                             body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
                             body->SetAngularVelocity(0.0f);
                             for (int i = 0; i < wheelCount; ++i)
                                 wheels[i].spin = 0.0f;
                             velocity.set(0.0f, 0.0f, 0.0f);
                             previousVelocity.set(0.0f, 0.0f, 0.0f);
+                        } else {
+                            body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
                         }
                         physics->blocked = false;
                     }
-                } else {
-                    // A burnout turns the car on the spot around its front axle.
-                    driveForce = body->R.col2;
-                    glitch::core::vector2df direction(driveForce.x, driveForce.y);
-                    direction.rotateBy((turnRight ? -90.0f : 90.0f) * turnIntensity, glitch::core::vector2df(0.0f, 0.0f));
-                    driveForce.x = direction.X;
-                    driveForce.y = direction.Y;
-                    if (engineOn && speed > 0.5f) {
-                        drag = body->GetLinearVelocityFromWorldPoint(
-                            b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
-                                   (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
-                        const float length = drag.Length();
-                        if (length != 0.0f)
-                            drag *= 1000.0f / length;
-                    } else {
-                        drag = b2Vec2(0.0f, 0.0f);
-                    }
-                    driveForce *= dt * 5000.0f;
-                    body->ApplyForce(driveForce - drag, rearPoint);
-                    driftAmount = 1.0f;
                 }
             }
         }
@@ -400,26 +437,22 @@ void Car::UpdatePhysic(float dt)
 
     if (!isEngineKept()) {
         float angle = 0.0f;
-        if (getDriver()) {
-            if (!getDriver()->isCurrentPlayer() && getDriver()->driveMode == 2) {
-                // The driver steers towards the destination.
-                Character *driver = getDriver();
-                if (driver) {
-                    glitch::core::vector3df target = driver->destination - GetPosition();
-                    target.Z = 0.0f;
-                    target.normalize();
-                    glitch::core::vector3df heading = GetFront();
-                    heading.Z = 0.0f;
-                    heading.normalize();
-                    angle = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
-                    angle = glitch::core::clamp(angle, -(turning * glitch::core::DEGTORAD), turning * glitch::core::DEGTORAD);
-                    angle = (turnRight ? 1.0f : -1.0f) * angle;
-                }
-            } else {
-                // The player's input follows a curve and loses effect with the speed.
-                angle = steeringCurve(turnIntensity) * degToRad(turning) * (turnRight ? 1.0f : -1.0f)
-                    * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
-            }
+        if (getDriver() && (getDriver()->isCurrentPlayer() || getDriver()->driveMode != 2)) {
+            // The player's input follows a curve and loses effect with the speed.
+            angle = steeringCurve(turnIntensity) * degToRad(turning) * (turnRight ? 1.0f : -1.0f)
+                * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
+        } else if (getDriver()) {
+            // The driver steers towards the destination.
+            Character *driver = getDriver();
+            glitch::core::vector3df target = driver->destination - GetPosition();
+            target.Z = 0.0f;
+            target.normalize();
+            glitch::core::vector3df heading = GetFront();
+            heading.Z = 0.0f;
+            heading.normalize();
+            angle = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
+            angle = glitch::core::clamp(angle, -(turning * glitch::core::DEGTORAD), turning * glitch::core::DEGTORAD);
+            angle = (turnRight ? 1.0f : -1.0f) * angle;
         }
         steeringAngle = -angle;
     }
@@ -481,12 +514,15 @@ void Car::UpdatePhysic(float dt)
             wheel.wheelPosition.Z = floor;
             wheel.skidding = true;
         } else {
+            const float top = wheel.wheelPosition.Z + getBoundingBox().getExtent().Z;
             const float ceiling = physics->getMaterial(i + 1).ceiling;
-            if (wheel.wheelPosition.Z + getBoundingBox().getExtent().Z > ceiling) {
+            if (top > ceiling) {
                 wheel.wheelPosition.Z = ceiling - getBoundingBox().getExtent().Z;
                 wheel.spin = 0.0f;
+                wheel.skidding = false;
+            } else {
+                wheel.skidding = false;
             }
-            wheel.skidding = false;
         }
         const float stiffness = springStiffness * 1000.0f;
         const float acceleration = -stiffness * wheel.suspension / wheel.load
@@ -516,9 +552,8 @@ void Car::UpdatePhysic(float dt)
     // Wheelies and stoppies of the player give reputation.
     if (wheelieEnabled && hasDriver() && passengers[0] == Player::s_player) {
         if (wheels[2].skidding && wheels[3].skidding && !wheels[0].skidding && !wheels[1].skidding) {
-            const glitch::core::vector3df motion = velocity;
-            wheelieDistance += motion.getLength() * dt;
-        } else {
+            wheelieDistance += glitch::core::vector3df(velocity).getLength() * dt;
+        } else if (wheels[2].skidding || wheels[3].skidding || wheels[0].skidding || wheels[1].skidding) {
             if (wheelieDistance > 10.0f) {
                 const int distance = static_cast<int>(wheelieDistance);
                 const int gain = static_cast<int>(distance * 3 / 10.0f);
@@ -533,9 +568,8 @@ void Car::UpdatePhysic(float dt)
             wheelieDistance = 0.0f;
         }
         if (!wheels[2].skidding && !wheels[3].skidding && wheels[0].skidding && wheels[1].skidding) {
-            const glitch::core::vector3df motion = velocity;
-            stoppieDistance += motion.getLength() * dt;
-        } else {
+            stoppieDistance += glitch::core::vector3df(velocity).getLength() * dt;
+        } else if (wheels[2].skidding || wheels[3].skidding || wheels[0].skidding || wheels[1].skidding) {
             if (stoppieDistance > 10.0f) {
                 const int distance = static_cast<int>(stoppieDistance);
                 const int gain = static_cast<int>(distance * 6 / 10.0f);
@@ -555,85 +589,3 @@ void Car::UpdatePhysic(float dt)
     noLandingSound = false;
 }
 
-extern "C" int abs(int value);
-
-// Places the scene node after a physics step: the position follows the body and the mean wheel
-// height, the rotation follows the slope through the four wheels.
-void Car::stepPhysic()
-{
-    const WheelInfo &wheel0 = wheels[0];
-    const WheelInfo &wheel1 = wheels[1];
-    const WheelInfo &wheel2 = wheels[2];
-    const WheelInfo &wheel3 = wheels[3];
-    sceneNode->getRelativeTransformation().rotateVect(transformedCentre, wheelCentre);
-    const glitch::core::vector3df position(
-        body->GetPosition().x * 100.0f, body->GetPosition().y * 100.0f,
-        (wheel0.wheelPosition.Z + wheel1.wheelPosition.Z + wheel2.wheelPosition.Z + wheel3.wheelPosition.Z)
-                / static_cast<float>(wheelCount) - transformedCentre.Z);
-    glitch::core::vector3df forward = (wheel1.wheelPosition + wheel0.wheelPosition) * 0.5f
-        - (wheel3.wheelPosition + wheel2.wheelPosition) * 0.5f;
-    glitch::core::vector3df right = (wheel1.wheelPosition + wheel3.wheelPosition) * 0.5f
-        - (wheel0.wheelPosition + wheel2.wheelPosition) * 0.5f;
-    forward.normalize();
-    right.normalize();
-    glitch::core::vector3df normal = right.crossProduct(forward);
-    normal.normalize();
-    body->SetTransformZ(GetPosition().Z / 100.0f, &normal.X);
-    // The integer version of abs truncates the component.
-    if (abs(forward.Z) > 0.95f) {
-        wheels[0].skidding = false;
-        wheels[1].skidding = false;
-        wheels[2].skidding = false;
-        wheels[3].skidding = false;
-        resetDistance = 1000.0f;
-    }
-    glitch::core::vector3df flatForward(forward.X, forward.Y, 0.0f);
-    glitch::core::vector3df flatRight(right.X, right.Y, 0.0f);
-    flatForward.normalize();
-    flatRight.normalize();
-    if (getDriver() && shouldOverrideCharacterTurn()) {
-        const glitch::core::vector3df motion = velocity;
-        const float speedSQ = motion.getLengthSQ();
-        if (speedSQ != 0.0f) {
-            const float sideways = motion.dotProduct(flatRight);
-            float slip = 0.0f;
-            if (speedSQ > 0.01f)
-                slip = sideways * sideways / speedSQ;
-            const float lateral = (sideways >= 0.0f ? 1.0f : -1.0f) * slip;
-            const float turn = glitch::core::clamp(
-                (turnRight ? -1.0f : 1.0f) * (1.0f - slip) * turnIntensity * (speed / maxSpeed), -1.0f, 1.0f);
-            const float previous = riderLean;
-            const float target = glitch::core::clamp(lateral * 2.0f + turn, -1.0f, 1.0f);
-            riderLean = glitch::core::clamp(previous + (target - previous) / 0.2f * timeStep, -1.0f, 1.0f);
-            if (controlMode != 3)
-                getDriver()->lean(-riderLean, getDriver()->leanSpeed);
-        }
-    }
-    float forwardAngle = glitch::core::clamp(
-        acosf(glitch::core::clamp(flatForward.dotProduct(forward), -1.0f, 1.0f)), 0.0f, 1.0471976f);
-    float rightAngle = acosf(glitch::core::clamp(flatRight.dotProduct(right), -1.0f, 1.0f));
-    if (forward.dotProduct(glitch::core::vector3df(0.0f, 0.0f, 1.0f)) > 0.0f)
-        forwardAngle = -forwardAngle;
-    if (right.dotProduct(glitch::core::vector3df(0.0f, 0.0f, 1.0f)) < 0.0f)
-        rightAngle = -rightAngle;
-    rotationZ = body->GetAngle() * glitch::core::RADTODEG;
-    _setYaw(rotationZ * glitch::core::DEGTORAD);
-    glitch::core::quaternion yaw;
-    glitch::core::quaternion pitch;
-    glitch::core::quaternion roll;
-    yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
-    pitch.fromAngleAxis(forwardAngle, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
-    roll.fromAngleAxis(rightAngle, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
-    sceneNode->setRotation(yaw * pitch * roll);
-    sceneNode->setPosition(position);
-    sceneNode->updateAbsolutePosition(false);
-    if (hasDriver() && Player::s_player == passengers[0]) {
-        const float distance = position.getDistanceFrom(previousPosition);
-        Player::s_player->addDistanceTravelled(distance, 1);
-        if (driftAmount > 0.6f)
-            Player::s_player->addCurrentDriftDistance(distance);
-        if (jumping && position.Z > physics->GetWaterHeight(position))
-            Player::s_player->addCurrentJumpDistance(distance);
-    }
-    previousPosition = position;
-}

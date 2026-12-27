@@ -9,6 +9,9 @@
 // Tried without a better result: other forms of allocate, insertGrown, _M_check_len and findFileName, a flat _M_insert_aux, the
 // vector of src/game/core/LibraryContainers.h, explicit instances of each helper, -O2, and
 // comparisons through references for the length, the allocation and the free place.
+// Also 16 forms of the copy loop, of the position and of the fields of the entry, all with the same 14 words, and
+// 26 forms of findFileName without the parameter. A loop condition of "no separator && name != path" with a second test of the
+// separator after the loop gives 1256 bytes without it, but another loop and still the early byte size.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

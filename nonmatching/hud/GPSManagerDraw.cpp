@@ -409,7 +409,7 @@ private:
 
 // Not matching: right size, but the registers r6 and r7 are swapped between the address of the matrix and the
 // address of the material (16 words). Retail keeps the matrix in r6 and the material in r7.
-// Tried: helper functions for the matrix and the material, other matrix statement orders, other scissor forms.
+// Tried: helper functions for the matrix and the material, other matrix statement orders, other scissor forms, other early returns.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

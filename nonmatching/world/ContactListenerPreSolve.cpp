@@ -1,16 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PreSolve: 1076 of 1080 bytes. All calculations and calls agree, and so do the blocks except for the
-// second of these places:
-//   vehicle tests, choice of the pair             same shape; the two parts of the velocity have exchanged registers
-//   angle calculations                            retail lays the first call of sqrtf out of line, and the first cosine
-//                                                 before the test against the far limit
-//   one vehicle against the ground                one register for the other object; the last test is inverted
-// Proved: the state of the crushed vehicle is a pointer (its test decides which block follows), the first vehicle's
-// "crushes" is a named bool, retail tests both vehicles with & and |, passes (front, velocity) and (offset, front) to
-// angleBetween, and compares the angles in an inline function that gets the limit as a parameter.
-// Tried: 9 forms of getCrushPair, 5 forms of the enabling and disabling, 7 forms of the choice of the other object, 8
-// forms of the last condition, 5 forms of angleBetween, and the angle calculations as a separate inline function.
+// NOT MATCHING PreSolve: 1080 of 1080 bytes, 8 of 270 words differ, first at +0x340. All blocks, calls, registers and stack
+// slots agree. The operands are exchanged in the two compares of the angles with the limit, and in the products of the
+// front with the movement and with the offset.
+// What GCC decided: it puts the operand with the lower SSA version first. Retail has both angles below the limit and the
+// front below the movement and the offset. mayPass is copied into PreSolve in one piece (-fdump-tree-einline2), and the
+// results of angleBetween get their versions after the load of the limit. When the calculation stands in PreSolve itself,
+// these operands are right except one, but the block of the test moves.
+// Proved: the crush state is tested as an integer (a pointer gives 15% and moves the blocks); the test and the calculation
+// are in an inline function that returns true for a vehicle that is already being crushed (this gives 39% for the test and
+// 930 for the calculation, so GCC ends a trace at the first sqrtf and lays its call out of line); the choice of the pair
+// stands in PreSolve itself; angleBetween tests for a length other than zero; the ground case assigns the first object.
 // Without always_inline GCC calls angleBetween, which retail expands twice.
+// Tried for the 8 words: exchanged arguments, limit as a value or reference, a separate function for the angles, order of
+// the offset and the front, accessors for the vehicle's members, and copy constructors of b2Vec2.
 
 // PreSolve of ContactListener, which needs the vehicle layouts instead of the Box2D vector types that
 // ContactListener.cpp declares. Partial layouts: only the members used here have names, and the names of the members of
@@ -75,6 +77,8 @@ public:
 struct VehicleSlot {
     Character *character;
 };
+
+enum { VEHICLE_BEING_CRUSHED = 0x40000000 };
 
 class Vehicle {
 public:
@@ -190,6 +194,7 @@ public:
     virtual void takeImpulse(float impulse);
 
     void setCrashed();
+    bool isBeingCrushed() const { return crushState || (flags & VEHICLE_BEING_CRUSHED); }
     void cleanupCrush();
     float getCrushAngle() const { return crushAngle; }
     bool canCrush() const { return isCrushing && getDriver(); }
@@ -201,7 +206,7 @@ public:
     bool isCrushing;
     bool isCrushable;
     unsigned char unknown_36a[10];
-    void *crushState;
+    int crushState; // Tested as an integer; may hold a pointer.
     unsigned char unknown_378[416];
     unsigned int flags;
     unsigned char unknown_51c[460];
@@ -350,19 +355,19 @@ inline bool isRotor(const b2Fixture *fixture, const LevelObject *object)
 }
 
 enum { CONTACT_DISABLED = 4 };
-enum { VEHICLE_BEING_CRUSHED = 0x40000000 };
 
 __attribute__((always_inline)) inline float angleBetween(const b2Vec2 &a, const b2Vec2 &b)
 {
     const float length = a.Length() * b.Length();
-    if (length == 0.0f)
-        return 0.0f;
-    float cosine = b2Dot(a, b) / length;
-    if (cosine > 1.0f)
-        cosine = 1.0f;
-    else if (cosine < -1.0f)
-        cosine = -1.0f;
-    return acosf(cosine);
+    if (length != 0.0f) {
+        float cosine = b2Dot(a, b) / length;
+        if (cosine > 1.0f)
+            cosine = 1.0f;
+        else if (cosine < -1.0f)
+            cosine = -1.0f;
+        return acosf(cosine);
+    }
+    return 0.0f;
 }
 
 inline bool areAnglesNearAxis(float first, float second, float limit)
@@ -370,27 +375,28 @@ inline bool areAnglesNearAxis(float first, float second, float limit)
     return (first < limit && second < limit) || (first > 3.14159265f - limit && second > 3.14159265f - limit);
 }
 
-inline bool getCrushPair(Vehicle *vehicleA, Vehicle *vehicleB, const b2Body *bodyA, const b2Body *bodyB,
-                         Vehicle *&crushing, Vehicle *&crushed, b2Vec2 &position, b2Vec2 &velocity)
+inline b2Vec2 getFrontDirection(const Vehicle *vehicle)
 {
-    const bool crushes = vehicleA->isCrushing && vehicleA->getDriver();
-    if (crushes) {
-        crushing = vehicleA;
-        position = bodyA->GetPosition();
-        velocity = bodyA->GetLinearVelocityFromWorldPoint(position);
-    } else if (vehicleA->isCrushable) {
-        crushed = vehicleA;
+    return b2Vec2(vehicle->getFront().X, vehicle->getFront().Y);
+}
+
+inline bool mayPass(b2Contact *contact, const b2Body *bodyA, const b2Body *bodyB, const b2Fixture *fixtureA,
+                    const b2Fixture *fixtureB, Vehicle *crushing, Vehicle *crushed, const b2Vec2 &position,
+                    const b2Vec2 &velocity)
+{
+    if (!crushed->isBeingCrushed()) {
+        b2WorldManifold manifold;
+        manifold.Initialize(contact->GetManifold(), bodyA->GetTransform(), fixtureA->GetShape()->radius,
+                            bodyB->GetTransform(), fixtureB->GetShape()->radius);
+        const b2Vec2 offset = manifold.points[0] - position;
+        const b2Vec2 front = getFrontDirection(crushing);
+        const float movementAngle = angleBetween(front, velocity);
+        const float contactAngle = angleBetween(offset, front);
+        if (!areAnglesNearAxis(movementAngle, contactAngle, crushing->getCrushAngle()))
+            return false;
+        crushed->flags |= VEHICLE_BEING_CRUSHED;
     }
-    if (vehicleB->isCrushing && vehicleB->getDriver()) {
-        crushing = vehicleB;
-        position = bodyB->GetPosition();
-        velocity = bodyB->GetLinearVelocityFromWorldPoint(position);
-        return crushed != 0;
-    }
-    if (!vehicleB->isCrushable)
-        return false;
-    crushed = vehicleB;
-    return crushes;
+    return true;
 }
 
 void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
@@ -417,28 +423,37 @@ void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
         Vehicle *crushed = 0;
         b2Vec2 position;
         b2Vec2 velocity;
-        if (getCrushPair(vehicleA, vehicleB, bodyA, bodyB, crushing, crushed, position, velocity) && crushed->isCrushable) {
-            if (!crushed->crushState && (crushed->flags & VEHICLE_BEING_CRUSHED) == 0) {
-                b2WorldManifold manifold;
-                manifold.Initialize(contact->GetManifold(), bodyA->GetTransform(), fixtureA->GetShape()->radius,
-                                    bodyB->GetTransform(), fixtureB->GetShape()->radius);
-                const b2Vec2 offset = manifold.points[0] - position;
-                const b2Vec2 front(crushing->getFront().X, crushing->getFront().Y);
-                const float movementAngle = angleBetween(front, velocity);
-                const float contactAngle = angleBetween(offset, front);
-                if (!areAnglesNearAxis(movementAngle, contactAngle, crushing->getCrushAngle())) {
-                    contact->flags |= CONTACT_DISABLED;
-                    return;
-                }
-                crushed->flags |= VEHICLE_BEING_CRUSHED;
-            }
-            contact->flags &= ~CONTACT_DISABLED;
+        bool found = false;
+        if (vehicleA->isCrushing && vehicleA->getDriver()) {
+            crushing = vehicleA;
+            position = bodyA->GetPosition();
+            velocity = bodyA->GetLinearVelocityFromWorldPoint(position);
+            found = true;
+        } else if (vehicleA->isCrushable) {
+            crushed = vehicleA;
         }
+        if (vehicleB->isCrushing && vehicleB->getDriver()) {
+            crushing = vehicleB;
+            position = bodyB->GetPosition();
+            velocity = bodyB->GetLinearVelocityFromWorldPoint(position);
+            found = crushed != 0;
+        } else if (vehicleB->isCrushable) {
+            crushed = vehicleB;
+        } else {
+            found = false;
+        }
+        if (!found || !crushed->isCrushable)
+            return;
+        if (mayPass(contact, bodyA, bodyB, fixtureA, fixtureB, crushing, crushed, position, velocity))
+            contact->flags &= ~CONTACT_DISABLED;
+        else
+            contact->flags |= CONTACT_DISABLED;
     } else if (isVehicleA | isVehicleB) {
-        const LevelObject *other = vehicleA ? objectB : objectA;
+        if (vehicleA)
+            objectA = objectB;
         const Vehicle *vehicle = vehicleA ? vehicleA : vehicleB;
         const Box2DUserInfo *otherInfo = vehicleA ? infoB : infoA;
-        if (!other && otherInfo->surface && *otherInfo->surface == 2 && vehicle->getDriver()
+        if (!objectA && otherInfo->surface && *otherInfo->surface == 2 && vehicle->getDriver()
             && vehicle->getDriver()->isCurrentPlayer()) {
             if (vehicle->getSpeed() > vehicle->crushSpeed)
                 contact->flags &= ~CONTACT_DISABLED;

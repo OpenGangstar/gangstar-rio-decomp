@@ -21,11 +21,16 @@ static inline bool isZero(float value)
     return value + 0.000001f >= 0.0f && value - 0.000001f <= 0.0f;
 }
 
-// 1344 bytes as retail; two words differ, at +0x1b0 and +0x1d8: the operands of the two comparisons in the loop that sets
-// the volumes. Retail has cmp r7, r3 and cmp r3, r6, here they are swapped. With ++volume in the loop header the
-// first one is right, but then the loop before it and the order of the two begin() loads differ.
-// Tried: 32 combinations of increments and declaration order, a shared iterator, references to the elements, swapped
-// operands in the source, explicit instances of the operators, -O2, clean() in the same file.
+// 1344 bytes as retail; one word differs, at +0x1b0: retail has cmp r7, r3 for "volume == volumes.end()", here the
+// operands are swapped. GCC puts the SSA name with the lower number first. The induction variable pass (ivopts) gives
+// "it" and "volume" new names just before that, and takes their numbers from the list of names that earlier passes
+// freed. Retail's number for "it" was above that of the reloaded end (656 here) and its number for "volume" below 187, so
+// its list still held one high and then one low number. The local "boost" removes one freed name and corrects the
+// comparison of "it"; the list is then empty, and "volume" gets a new, high number.
+// With ++volume in the loop header both comparisons are right, but volume then stays a pointer instead of an ivopts
+// name, and the loads of the two begin() values at +0x1a0 change places.
+// Tried as well: other forms of hasDriver(), the two state tests nested or with flags in locals, setTargetVolume()
+// written out, references to the emitter, while loops, declaration orders.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();
@@ -33,7 +38,8 @@ void Jetpack::UpdateSoundsAndParticles(float)
     if (hasDriver() && !unknown_4f4 && !unknown_56d && unknown_5dc > 0) {
         if (boostAmount == 0.0f)
             setTargetVolume(1, (moveStrength * 0.7f + 0.3f) * g_jetpackFireVolumeIdle);
-        if (!unknown_8e4 && boostAmount > 0.0f) {
+        const float boost = boostAmount;
+        if (!unknown_8e4 && boost > 0.0f) {
             unknown_874 = 150;
             unknown_878 = 800;
             setTargetVolume(1, g_jetpackFireVolumeBoost1);
@@ -42,7 +48,7 @@ void Jetpack::UpdateSoundsAndParticles(float)
                 sounds->stop(emitters[3], 0.1f);
             setBoostAnim(true);
             unknown_8e4 = true;
-        } else if (unknown_8e4 && boostAmount == 0.0f) {
+        } else if (unknown_8e4 && boost == 0.0f) {
             unknown_874 = -1;
             sounds->setInteractiveMusicState(emitters[0], "initial");
             if (sounds->isSoundPlaying(emitters[2]))

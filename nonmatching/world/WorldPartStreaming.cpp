@@ -1,12 +1,18 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=340
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=352
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1604 bytes, retail has 1636. All calls agree in number and order. Differences: retail keeps two copies
-// of the node insertion, places the step to the next deque node and the assertions of the later calls elsewhere, and
-// reverses the operands of three comparisons (-fno-tree-ccp repairs those but exchanges registers and reverses two
-// others). Tried: forms of the deque access and of the state tests, strict aliasing, limits for the expansion from
-// 200 to 420, both forms of the distance test, and other operand orders in the set.
+// NONMATCHING: 1604 bytes, retail has 1636. All calls agree in number and order. The explicit instance of queue::pop()
+// keeps GCC from expanding pop() early; both copies of the node insertion are then expanded where retail has them.
+// Differences left:
+// - Retail keeps the two copies of the node insertion apart, with the flag for the side in fp. Here the flag is on the
+//   stack, and GCC joins the ends of the copies.
+// - Retail tests the distance with the branch to the other tests out of line (__builtin_expect gives that order, but
+//   then the call of unknown_7c() moves too far back).
+// - r8 and sl are exchanged, and the operands of the pointer comparisons are reversed. -fno-tree-ccp repairs those but
+//   exchanges other registers.
+// Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
+// in the set, second callers of insert, front, empty, push, operator== and operator->, and limits from 200 to 460.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -484,6 +490,8 @@ private:
     bool unknown_138;
 };
 
+template void std::queue<SSegmentExt *>::pop();
+
 // Hands over the segments that the loader has changed, then streams the surroundings of a new position unless the
 // last one is still near enough.
 void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radiusSafe, float distance)
@@ -526,8 +534,8 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
         return;
 
     lastPosition = position;
-    if (__builtin_expect(vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength()
-            >= gMinDistanceToRestartStreaming, 1)
+    if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength()
+            >= gMinDistanceToRestartStreaming
         || streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance
         || unknown_138 || gReprocess) {
         grid->setRadiusAdd(radiusAdd);
@@ -540,7 +548,7 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
         streamedDistance = distance;
         unknown_138 = false;
         mesh->process();
-    } else {
-        mesh->unknown_7c();
+        return;
     }
+    mesh->unknown_7c();
 }
