@@ -2,8 +2,9 @@
 //
 // ExplosiveCar::_handleDestruction (0x4fe9a8, 1420 bytes): the size agrees and every block agrees, but
 // retail falls through to the setSourcePos block and places the block that starts "car_fire" after the
-// assertion calls, while this version falls through to the block that starts the sound. Forty forms of
-// the two branches gave the same order: GCC predicts the branch that goes straight to the return as unlikely.
+// assertion calls, while this version falls through to the block that starts the sound. GCC predicts the arm that goes
+// straight to the return as unlikely (39%); in retail both arms must have the same probability, or the other one.
+// The stack slots (sp+68 for the start, sp+56 for the update) show that the start comes first in the source.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);

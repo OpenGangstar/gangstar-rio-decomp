@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: CreateAllSpawnInstances: 1396 of 1384 bytes, see the function
 // NONMATCHING: GetClosestSpawnPoint: 2 of 138 words, see the function
+//   Tried without effect: five forms of the loop test, five do/while forms, 23 flags.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 
 #include "../../src/game/world/SpawnMgr.h"
@@ -147,45 +147,6 @@ LevelObject *SpawnMgr::GetClosestSafehouseSpawnAir(const Vector3 &position)
         ++i;
     } while (i != count);
     return closest;
-}
-
-// Partial layout.
-class SpawnZoneTweaker {
-public:
-    SpawnZoneTweaker(SpawnMgr *manager);
-    virtual ~SpawnZoneTweaker();
-
-private:
-    unsigned char unknown_04[92];
-};
-
-static SpawnZoneTweaker *sTweaker;
-
-// Differs from retail in size: 1396 bytes against 1384. The loop is laid out and
-// its registers are assigned differently; retail places the increment first.
-// Sorts the variants of vehicles and people by the kinds of police that use them.
-void SpawnMgr::CreateAllSpawnInstances()
-{
-    for (int i = 0; i < GameObjectManager::sGom.getMetatypeCount(); ++i) {
-        const MetatypeInfo &info = GameObjectManager::sGom.getMetatype(i);
-        spawns[i].metatype = i;
-        spawns[i].unknown_04 = info.unknown_32;
-        spawns[i].type = info.type;
-        spawns[i].hasVariants = false;
-        if (info.variants.size() == 0)
-            continue;
-        spawns[i].hasVariants = true;
-        if (GameObjectManager::sGom.isVehicle(i)) {
-            for (size_t j = 0; j < info.variants.size(); ++j)
-                copCars[info.variants[j]].push_back(static_cast<Metatype::Enum>(i));
-        } else if (GameObjectManager::sGom.getMetatype(i).typeFlags & 2) {
-            for (size_t j = 0; j < info.variants.size(); ++j)
-                cops[info.variants[j]].push_back(static_cast<Metatype::Enum>(i));
-        }
-    }
-    if (!sTweaker)
-        sTweaker = new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/SpawnPoint.cpp", 352, 1)
-            SpawnZoneTweaker(this);
 }
 
 inline float squared(const Vector3 &vector)

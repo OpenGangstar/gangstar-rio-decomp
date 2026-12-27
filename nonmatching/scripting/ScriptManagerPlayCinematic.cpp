@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=24
 // Start of a cinematic.
 // Not matching: 4124 bytes against 4128, with the same calls and the same stack frame. What is left:
-// - retail has the operands of the end comparison exchanged when it clears the hidden objects;
 // - the string search for ".bdae" holds size and data in the opposite registers and closes its loop with an
 //   extra branch, which also moves the spills around the DayTime guard and two stack slots;
 // - the cold blocks (the message for a missing file, the marker without a scene, the assertions) have another order.
@@ -35,6 +34,9 @@ private:
 
 }
 }
+
+// The unit has this member out of line as well; that gives the operand order of the comparison in clear().
+template void std::list<LevelObject *>::clear();
 
 // Retail's unit releases more than one type through intrusive_ptr_release.
 template boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::~intrusive_ptr();

@@ -247,7 +247,8 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
     float height = 0.0f;
     const vector3df position = Player::s_player->GetPosition();
     const vector3df front = Player::s_player->GetFront();
-    const vector3df target = position + front * 500.0f;
+    const vector3df offset = front * 500.0f;
+    const vector3df target = position + offset;
     const TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(target, height);
     std::vector<SpawnZone *> zones;
     gSpawnMgr.GetVisibleSpawnZones(zones);
@@ -278,8 +279,10 @@ template <class Flag> inline bool isTrue(Flag value)
 template bool isTrue<bool>(bool);
 template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 
-// NONMATCHING: 1,492 bytes, the right size and block order; 24 instructions differ, all of them registers and stack slots
-// in the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills the start of the zone list.
+// NONMATCHING: 1,492 bytes, the right size and block order; 126 words differ, the first at +0x4, all of them registers and
+// spill slots that follow from the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills
+// the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
+// a flag or a return instead of goto, a named start position.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

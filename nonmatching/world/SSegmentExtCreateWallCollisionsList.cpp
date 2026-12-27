@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1530
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1480
 // Not matched: every call, string and branch of retail is there, but the registers and the block order differ.
 // - Retail keeps this, node and mesh in registers up to the loop over the triangles and only then stores them on the
 //   stack; here they are on the stack from the start. GCC allocates by the guessed block frequencies.
@@ -6,10 +6,11 @@
 // Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
 // buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
 // early return or an else branch for the warning; the comparison of vectors through operator!=; a class or a function
-// that loads a triangle. Searched over limits from 1000 to 1600.
+// that loads a triangle; explicit instances of operator-> for each pointer type. Searched over limits from 1000 to 1900.
 // What is known: only a loop over the mesh buffers gives retail's calls of __aeabi_uidiv, and the limits give
 // the calls of unmap and intrusive_ptr_release that retail does not expand. always_inline stands in for a limit
-// that expands getCorner but not unmap.
+// that expands getCorner but not unmap. With 1480 the number and order of the calls of unmap and intrusive_ptr_release
+// are those of retail. The comparisons of the lowest and highest corner are those of retail.
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //
@@ -188,7 +189,7 @@ public:
 
 inline void intrusive_ptr_release(const IReferenceCounted *object)
 {
-    if (__sync_sub_and_fetch(&object->referenceCount, 1) == 0) {
+    if (atomicSubtract(&object->referenceCount, 1) == 0) {
         const_cast<IReferenceCounted *>(object)->onDelete();
         delete object;
     }
@@ -554,6 +555,9 @@ struct CollisionBodyDef {
 // Other files instantiate this vector as well. The compiler has to know, because it expands functions
 // with few callers early.
 extern template void std::vector<int, GameAllocator<int> >::push_back(const int &);
+// Retail has this destructor as a function. The instance makes GCC expand the destructors and call
+// intrusive_ptr_release, as retail does.
+template boost::intrusive_ptr<glitch::video::IBuffer>::~intrusive_ptr();
 extern template class std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> >;
 
 class PhysicAttributes {
@@ -661,12 +665,12 @@ inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
     return false;
 }
 
-template <class T> inline T smaller(T first, T second)
+template <class T> inline const T &smaller(const T &first, const T &second)
 {
     return second < first ? second : first;
 }
 
-template <class T> inline T larger(T first, T second)
+template <class T> inline const T &larger(const T &first, const T &second)
 {
     return first < second ? second : first;
 }
@@ -764,8 +768,10 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             getCorner(a, vertices.get(), stream, indexA, transformation);
             getCorner(b, vertices.get(), stream, indexB, transformation);
             getCorner(c, vertices.get(), stream, indexC, transformation);
-            const float lowest = smaller(smaller(a.Z, b.Z), c.Z);
-            const float highest = larger(larger(a.Z, b.Z), c.Z);
+            const float lowerZ = smaller(a.Z, b.Z);
+            const float lowest = smaller(lowerZ, c.Z);
+            const float higherZ = larger(a.Z, b.Z);
+            const float highest = larger(higherZ, c.Z);
             a.Z = b.Z = c.Z = 0.0f;
 
             // The longest edge of the triangle is a diameter of the circle.

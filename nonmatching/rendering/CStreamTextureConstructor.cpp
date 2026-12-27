@@ -1,11 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: CStreamTexture::CStreamTexture, 1,940 bytes; retail has 1,924.
-// Six attempts. Members, header reads and calls agree with retail. Open
-// differences: retail keeps the branch without low resolution textures in line
-// and moves the other branch to the end, here it is the reverse (a switch, an
-// early return and the exchanged condition do not change that); `path` shares a
-// stack slot with the header here, but has its own slot in retail; register
-// allocation follows from the block order.
+// NONMATCHING: CStreamTexture::CStreamTexture, 0x475e8c and 0x476610, retail 1,924 bytes; 1,920 bytes here. The first
+// difference is at +0x8. The members, the header reads, the calls and now also the order of the two branches at the end
+// agree. The switch on the flag gives that order; an if, in either form, puts the branch with low resolution textures in
+// line. Open: the registers from the start on (retail keeps the offset of the stack guard in r6, here it is spilled), and
+// the stack slots of the strings. Tried for the rest: six forms of the loop that counts the mip maps, the other order of
+// the formats, `part` outside the loop, hot-bb-frequency-fraction.
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -324,10 +323,15 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
     }
 
     mipMapCount = 0;
-    for (int size = width >> 1; size; size >>= 1)
+    int size = width;
+    while (size >>= 1)
         ++mipMapCount;
 
-    if (hasLowResTextures) {
+    switch (hasLowResTextures) {
+    case false:
+        lowResTexture = getTextureFromStream(files[0], "( lowRes )", texturePath, gPhonePerf->lowResMipMapSkip, true);
+        break;
+    default: {
         currentIndex = CStreamTextureManager::Get()->currentIndex;
         unknown_095 = false;
         TexturePointer texture = getTextureFromStream(files[0], "( lowRes )", texturePath,
@@ -349,7 +353,7 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
         }
         lowResTexture = lowResTextures[currentIndex];
         lowResTexture->setAlphaTexture(TexturePointer(lowResTextures[previous(currentIndex)].get()), 0);
-    } else {
-        lowResTexture = getTextureFromStream(files[0], "( lowRes )", texturePath, gPhonePerf->lowResMipMapSkip, true);
+        break;
+    }
     }
 }

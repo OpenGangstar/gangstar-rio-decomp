@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: onKeyboardInput, 3740 of 3776 bytes. The blocks up to +0xd78 match except two branch senses at +0x57c and +0x5f8 and the literal pool; after that GCC merges the pressed branches of the keys 10, 13, 37 and 39 in another way than retail. The order of the cases below gives the retail registers.
+// NONMATCHING: onKeyboardInput, 3780 of 3776 bytes. In retail the released keys 10, 12 and 33 test "helicopter: turn 0; else airplane: pitch 0", and the pressed key 39 has its own copy of the pitch and turn stores. The remaining differences are in the pressed branches of the keys 10, 13, 37 and 39. The order of the cases below gives the retail registers.
 // Class views are partial; the key numbers and several field names are uncertain.
 namespace glf {
 struct CoreEvent {
@@ -392,11 +392,10 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         if (event.type == glf::KeyboardEvent::Pressed) {
             if (helicopter || airplane) {
                 vehicle->pitch = -1.0f;
+                break;
             }
-            else {
-                vehicle->pitch = 0.0f;
-                vehicle->turn = -1.0f;
-            }
+            vehicle->pitch = 0.0f;
+            vehicle->turn = -1.0f;
         } else {
             if (helicopter || airplane) {
                 vehicle->pitch = 0.0f;
@@ -520,10 +519,12 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         break;
     case 13:
         if (event.type == glf::KeyboardEvent::Pressed) {
-            // The pitch is reset only when it is not the helicopter that turns.
-            if (!helicopter)
+            if (helicopter) {
+                vehicle->turn = 1.0f;
+            } else {
                 vehicle->pitch = 0.0f;
-            vehicle->turn = 1.0f;
+                vehicle->turn = 1.0f;
+            }
         } else {
             if (helicopter) {
                 vehicle->turn = 0.0f;
@@ -577,13 +578,11 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         if (event.type == glf::KeyboardEvent::Pressed) {
             if (helicopter) {
                 vehicle->turn = -1.0f;
-            }
-            else if (airplane) {
+            } else if (airplane) {
                 vehicle->pitch = -1.0f;
-            }
-            else {
-                vehicle->pitch = 0.0f;
+            } else {
                 vehicle->turn = -1.0f;
+                vehicle->pitch = 0.0f;
             }
         } else {
             if (helicopter) {

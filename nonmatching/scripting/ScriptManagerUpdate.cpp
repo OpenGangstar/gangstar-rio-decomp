@@ -1,9 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-inline-insns-single=24
-// Not matching: 4488 bytes against 4480. The control flow and the registers agree with retail; what is left:
-// - retail falls through into waits.push_back() at +0xcf0 and shares the reload of the script count with the loop end, so
-//   it has one instruction less there;
-// - the blocks that show the three weapon tutorials lie after the one that starts the failure script, not before it.
-// Tried: an else instead of the continue, nested tests, a named test, both orders of the tests, and the tutorials negated.
+// Not matching, but the size is right (4480 bytes) and only the order of out-of-line blocks still differs:
+//   +0x000..+0xdb4  exact (branch targets aside)
+//   +0xdb8..+0xdf8  missionStarts.push_back() lies after the waits test, not before it
+//   +0xdfc..+0xea8  exact
+//   +0xeac..+0xef8  the isXperia test must lie before the Power A tutorial; here it follows the busted block
+//   +0xefc..+0xfc4  the last tutorial (12569) and the two getState() == 5 tests follow from that
+//   +0xfc8..+0x117c exact
+// GCC orders these blocks by estimated frequency. Retail needs about 43..54 for the isXperia test and 36..53 for the Power A
+// tutorial; this source gives 15 and 31. Tried: every way to split the tutorial condition into nested ifs, helpers for it,
+// negated and merged tests of the three tutorials, a switch on the flag, and a helper or a flag for the finished missions.
+// isWait() with two returns puts waits.push_back() in line; the allDone flag gives the missions loop its shape.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 
@@ -88,6 +94,13 @@ inline bool isBusted(const Player *player)
 inline bool startsMission(int type)
 {
     return type == 207 || type == 190 || type == 212;
+}
+
+inline bool isWait(int chapter, int type)
+{
+    if (chapter <= 5 && type == 261)
+        return true;
+    return false;
 }
 
 void ScriptManager::update(int elapsed)
@@ -320,21 +333,23 @@ void ScriptManager::update(int elapsed)
         Player::s_player->showCurrentLvlupAnimation();
 
     if (StoryManager::getInstance()->isInFreeRoam() && !isInCinematic() &&
-        (mission->getState() == 0 || mission->getState() == 5) && !Player::s_weaponTutoPopped &&
-        WeaponManager::getInstance()->showWeaponSelector(*Player::s_player->weaponInfos)) {
-        if (MenuMgr::getInstance()->getInGameTextLayout()) {
-            if (Application::GetInstance()->getPowerAConnected())
-                MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12923, 0);
-            else if (!isFlagPowerAOnScriptManager) {
-                if (glf::App::GetInstance()->isXperia())
-                    MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12895, 0);
-                else
-                    MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12569, 0);
+        (mission->getState() == 0 || mission->getState() == 5)) {
+        if (!Player::s_weaponTutoPopped &&
+            WeaponManager::getInstance()->showWeaponSelector(*Player::s_player->weaponInfos)) {
+            if (MenuMgr::getInstance()->getInGameTextLayout()) {
+                if (Application::GetInstance()->getPowerAConnected())
+                    MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12923, 0);
+                else if (!isFlagPowerAOnScriptManager) {
+                    if (glf::App::GetInstance()->isXperia())
+                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12895, 0);
+                    else
+                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12569, 0);
+                }
+                isFlagPowerAOnScriptManager = false;
             }
-            isFlagPowerAOnScriptManager = false;
+            CHudManager::getInstance()->blink(6);
+            Player::s_weaponTutoPopped = true;
         }
-        CHudManager::getInstance()->blink(6);
-        Player::s_weaponTutoPopped = true;
     }
 
     if (cinematicNode) {
@@ -364,25 +379,27 @@ void ScriptManager::update(int elapsed)
                         missionStarts.push_back(scripts[Script::STORY][i]);
                         continue;
                     }
-                    if (chapter <= 5 && type == 261)
+                    if (isWait(chapter, type))
                         waits.push_back(scripts[Script::STORY][i]);
                 }
             }
         }
         ScriptList::iterator it = missionStarts.begin();
         if (getInstance()->unknown_5ac[53] == 0) {
+            bool allDone = true;
             for (; it != missionStarts.end(); ++it) {
                 const int id = (*it)->getMissionID();
-                if (!mission->mission(id) || mission->mission(id)->state <= 5)
-                    goto finished;
+                if (!mission->mission(id) || mission->mission(id)->state <= 5) {
+                    allDone = false;
+                    break;
+                }
             }
-            if (waits.begin() != waits.end()) {
+            if (allDone && waits.begin() != waits.end()) {
                 ScriptCommands::VarWait *command =
                     static_cast<ScriptCommands::VarWait *>(waits[0]->getCurrentCommand());
                 if (command)
                     command->setVariableId();
             }
         }
-    finished:;
     }
 }

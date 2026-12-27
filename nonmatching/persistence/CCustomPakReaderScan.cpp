@@ -1,9 +1,13 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=500
 // CCustomPakReader::scanLocalHeader, apart from CCustomPakReader.cpp because it needs a whole vector type.
-// 1260 bytes at 0x468af0, retail 1256. GCC computes the byte size of the new storage before the test for an empty
-// allocation; retail computes it only when it allocates. The other differences are registers that follow from this.
-// Tried without effect: other forms of allocate, insertGrown and _M_check_len, a flat _M_insert_aux, and explicit
-// instances of each helper.
+// 1256 bytes at 0x468af0, as retail; 14 words differ, the first at +0x338, all of them registers in the first loop that
+// copies the entries to the new storage (retail keeps the old start in r8, here it is in lr).
+// The parameter is a last resort: without it GCC computes the byte size of the new storage before the test for an empty
+// allocation (1260 bytes). Retail computes it only when it allocates, because the path that clamps the length counts as
+// cold there. Here that path has an estimated frequency of 18 of 10000 and the growth itself 35; without the parameter
+// GCC takes a block for cold below 10, so retail had the first below 10 and the second not.
+// Tried without a better result: other forms of allocate, insertGrown, _M_check_len and findFileName, a flat _M_insert_aux, the
+// vector of src/game/core/LibraryContainers.h, explicit instances of each helper, and -O2.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

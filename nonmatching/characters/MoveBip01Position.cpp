@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING: same size (112); the coordinates are kept in other VFP registers than in retail.
+// NOT MATCHING: same size (112), 10 of 28 words differ, first at +0x28; only the VFP registers differ. Retail loads the
+// copied coordinates Z, X, Y into s15, s13, s14, this code into s15, s14, s15. Tried: operators and constructors of
+// vector3d, separate float locals, other orders of the assignments and helpers, and scheduling flags.
 
 namespace glitch {
 
@@ -82,9 +84,9 @@ void MoveBip01Position(const glitch::collada::CAnimationTrackEx *, void *target,
     const glitch::core::vector3d &translation = *static_cast<const glitch::core::vector3d *>(value);
     const glitch::core::vector3d &current = node->getPosition();
     glitch::core::vector3d position;
-    position.Z = translation.Z;
     position.X = translation.X;
     position.Y = translation.Y;
+    position.Z = translation.Z;
     position.X += current.X;
     position.Y += current.Y;
     node->setPosition(position);

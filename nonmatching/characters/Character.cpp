@@ -409,6 +409,8 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // With -fno-tree-ter only the operand order of seven multiplications differs
 // (direction.Z must be the second factor).
 // With -fno-early-inlining: 83 of 115 words differ, first at +0x2c.
+// With -fno-tree-ter in a file of its own: 7 of 115 words differ, first at +0xfc, all in the
+// operand order of multiplications. The order in the source does not change it.
 float Character::updateCatchUp(float amount)
 {
     Vector3 next;
@@ -426,14 +428,18 @@ float Character::updateCatchUp(float amount)
     return amount + factor * catchUpFactor * amount;
 }
 
-// Difference: size 576, retail 584.
+// Difference: size 580, retail 584. Retail places the comparison with metatype 408 and the call
+// of triggerShieldParticles out of line; here they follow the call of isJetpack at +0x7c.
+// Tried: helpers with a reference, nested tests, a named flag and -fno-early-inlining.
 void Character::endExitVehicle()
 {
     if (!vehicle)
         return;
     reparentToWorld(true);
     resetCollisions();
-    if (shield > 0 && !isShieldVehicle(vehicle))
+    if (shield > 0
+        && !(GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5
+            || GameObjectManager::isJetpack(vehicle->metatype) || vehicle->metatype == 408))
         triggerShieldParticles();
     vehicleFlags &= ~4;
     vehicle->setDoorUser(vehicleDoor, 0);
@@ -573,6 +579,8 @@ void Character::debugFollowPath()
 }
 
 // Difference: size 640, retail 636.
+// In a file of its own the size is equal: 74 of 159 words differ, first at +0x4c. Retail places
+// the block of the current player out of line and loads 1.5 without a second register.
 float Character::getThreatFactor(LevelObject *object)
 {
     float factor = 1.0f;
@@ -734,7 +742,9 @@ void Character::closeVehicleDoor(Vehicle *car)
 }
 
 // Difference: 43 of 146 words differ, first at +0x3c.
-// With -fno-early-inlining: 113 of 146 words differ, first at +0x1c.
+// Two blocks out of line are exchanged: retail has the block of STATE_DRIVING first, then
+// the one that uses the door. Tried: four forms of the door, of the teleport and of the state
+// test, and about 50 flags.
 void Character::moveOutOfVehicle()
 {
     initializeExitVehicle(true);
@@ -821,19 +831,6 @@ void Character::startEjectVehicle(Vehicle *car)
     }
     vehicle->unknown_350 = false;
     setVehicle(0);
-}
-
-// Difference: size 208, retail 492.
-void Character::animationPlayerAdd(int animation)
-{
-    if (AnimationManager::getInstance()->getAnimation(animations, animation) >= 0) {
-        playerAnimations.push_back(animation);
-        glf::Console::Println("Added ");
-        glf::Console::Println("\n");
-    } else {
-        glf::Console::Println("Not added because this action has no animation: ");
-        glf::Console::Println("\n");
-    }
 }
 
 // Difference: size 316, retail 320.
@@ -1137,7 +1134,10 @@ void Character::reparentNodeAndInheritOrientation(glitch::scene::ISceneNode *par
 }
 
 // Difference: size 1132, retail 564.
-// With -DSINGLETONS_OUT_OF_LINE: size 560, retail 564.
+// With SINGLETONS_OUT_OF_LINE in a file of its own the size is equal. Retail keeps the third
+// animation on the stack across the calls; here it has a register, which moves the frame
+// (73 of 141 words, 34 with -fno-tree-copyrename). Tried: orders of the declarations, forms
+// of the tests and of the zeros, and about 60 flags.
 void Character::lean(float turn, float pitch)
 {
     if (isPlayer()) {
@@ -1156,7 +1156,7 @@ void Character::lean(float turn, float pitch)
     int third;
     int fourth;
     int fifth;
-    if (GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5 || GameObjectManager::sGom.groups[vehicle->metatype].kind == 6) {
+    if (GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5 || GameObjectManager::isBoat(vehicle->metatype)) {
         first = AnimationManager::getInstance()->getAnimationID(animations, 194);
         second = AnimationManager::getInstance()->getAnimationID(animations, 209);
         third = AnimationManager::getInstance()->getAnimationID(animations, 210);
@@ -1233,6 +1233,8 @@ unknown_520 = true;
 }
 
 // Difference: 9 of 189 words differ, first at +0x60.
+// The address of the first result and the object are set up before two stores in retail and
+// after them here. Tried: 30 forms of the counter and of the first product, about 50 flags.
 void Character::onBumped(Character *other, Vector3 direction)
 {
     if (!GS3DStuff::isInGame() || other->isCurrentMainAnimation(119) || unknown_625 || (vehicleFlags & 16))
@@ -2000,14 +2002,6 @@ int Character::getProperty(int property) const
     }
     return value;
 }
-int xcop0(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop1(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop2(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop3(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop4(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop5(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop6(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
-int xcop7(int a, Vehicle *v, Character *c) { return GameObjectManager::isCop(a); }
 
 // Difference: 30 words without relocations differ, first at +0x10; .LC0: contents differ from retail at 0xd36a20.
 int Character::getAimAnimation() const

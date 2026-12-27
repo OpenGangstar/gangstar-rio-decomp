@@ -1,12 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=629 --param inline-unit-growth=0
-// NONMATCHING: CreateAndOpenFile: 2 of 480 words: the stack slots of the allocator temporaries of
-// _M_dispose and of the second argument of _M_grab are exchanged (sp+68 and sp+60).
-// Tried: helper functions for the path, explicit instances of the string members, the order of
-// the declarations, and a wrapper around the loop. The wrapper gives the right slots, but then
-// one comparison in _S_create has its operands exchanged.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=629 --param inline-unit-growth=0 -fno-tree-copy-prop
+// CCustomFileSystem::CreateAndOpenFile, apart from the other sources of the class because it
+// expands the strings of the standard library.
 //
 // The limits stand for the size of the original file, where the inliner stopped after the
 // second _M_clone in reserve and left _M_grab, reserve and _M_dispose of the last use as calls.
+// -fno-tree-copy-prop decides the operand order of one comparison in _S_create.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -478,17 +476,15 @@ public:
     static glf::Stream *openFile(const char *name, const char *mode);
 
 private:
+    // Looks into the archives first; retail has it in line and without a name.
+    boost::intrusive_ptr<glitch::io::IReadFile> findOrOpen(const char *name);
     std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *, glitch::memory::EMH_DEFAULT> >
         archives;                       // 0x30
     std::vector<GlitchString> folders;  // 0x3c
 };
 
-extern const char *gPackFilenames[];
-
-
 template void GlitchString::_M_copy(char *, const char *, size_t);
 template void GlitchString::_Rep::_M_dispose(const glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> &);
-
 
 template size_t std::char_traits<char>::length(const char *);
 inline GlitchString pathInFolder(const GlitchString &folder, const char *name)
@@ -502,7 +498,7 @@ struct WriteLock {
     ~WriteLock() { glitch::io::CGlfFileSystem::RWLock.writeUnlock(); }
 };
 
-boost::intrusive_ptr<glitch::io::IReadFile> CCustomFileSystem::CreateAndOpenFile(const char *name)
+inline boost::intrusive_ptr<glitch::io::IReadFile> CCustomFileSystem::findOrOpen(const char *name)
 {
     WriteLock lock;
     for (unsigned int i = 0; i < archives.size(); ++i) {
@@ -517,4 +513,9 @@ boost::intrusive_ptr<glitch::io::IReadFile> CCustomFileSystem::CreateAndOpenFile
         }
     }
     return CGlfFileSystem::createAndOpenFile(name);
+}
+
+boost::intrusive_ptr<glitch::io::IReadFile> CCustomFileSystem::CreateAndOpenFile(const char *name)
+{
+    return findOrOpen(name);
 }

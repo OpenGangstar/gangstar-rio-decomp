@@ -128,7 +128,7 @@ public:
         if (count < size())
             eraseAtEnd(this->start + count);
         else
-            _M_fill_insert(iterator(this->finish), count - size(), value);
+            insert(end(), count - size(), value);
     }
     void eraseAtEnd(T *position)
     {
@@ -139,6 +139,7 @@ public:
     iterator end() { return iterator(this->finish); }
     unsigned int size() const { return this->finish - this->start; }
     T &operator[](unsigned int index) { return this->start[index]; }
+    void insert(iterator position, unsigned int count, const T &value) { _M_fill_insert(position, count, value); }
     void _M_fill_insert(iterator position, unsigned int count, const T &value);
     const T &operator[](unsigned int index) const { return this->start[index]; }
 };

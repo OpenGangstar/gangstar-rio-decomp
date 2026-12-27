@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NONMATCHING: setSpawnType: 10 of 56 words, the blocks of case 5 and the default are exchanged
+//   Tried without effect: 18 orders and forms of the switch, in line and in a helper, and 24 flags.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
 // Adapted in part from the matched Miami Vindication SpawnPoint.cpp.

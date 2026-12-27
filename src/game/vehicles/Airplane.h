@@ -668,11 +668,17 @@ struct b2FilterData {
 
 class b2FixtureDef {
 public:
-    b2FixtureDef() : shape(0), userData(0), friction(0.2f), restitution(0.0f), density(0.0f), isSensor(false)
+    b2FixtureDef()
     {
-        filter.categoryBits = 1;
+        shape = 0;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
         filter.maskBits = 0xffff;
         filter.groupIndex = 0;
+        isSensor = false;
     }
     virtual ~b2FixtureDef() {}
 

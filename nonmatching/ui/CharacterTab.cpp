@@ -1,10 +1,40 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
 // CharacterTab::CharacterTab(Character *, const char *, const char *), 18304 bytes (C1) and 18264 bytes (C2).
-// Not matching: C1 has 18292 bytes and C2 has 18308. Two zero stores of the initial values come later than in
-// retail. The other differences seen start in the five loops that list the animations.
+// Not matching: C1 has 18284 bytes and C2 has 18300.
 //
-// There GCC inlines other calls to basic_string::reserve than retail does. Both constructors reach the limit of
+// Sections, cut after each call of PushGroup. Addresses are offsets in retail; the numbers are instruction counts in
+// retail and here. Shifted branch and literal addresses are ignored. "stack" means equal apart from stack offsets (the
+// frame has 444 bytes here and 452 in retail), "registers" means equal apart from stack offsets and registers.
+//    #   C1 offset  retail/here  result       C2 offset  retail/here  result
+//    0   0x0        108/108      zero stores  0x0        108/108      zero stores
+//    1   0x1b0       48/48       stack        0x1b0       48/48       stack
+//    2   0x270      127/127      stack        0x270      127/127      stack
+//    3   0x46c       13/13       stack        0x46c       13/13       stack
+//    4   0x4a0      177/177      stack        0x4a0      177/177      stack
+//    5   0x9e4       24/24       stack        0x9e0       24/24       exact
+//    6   0xa44       69/69       stack        0xa40       69/69       stack
+//    7   0xb58       79/79       stack        0xb54       79/79       stack
+//    8   0xc94      161/161      spill order  0xc90      161/161      stack
+//    9   0xf18       83/83       stack        0xf14       83/83       stack
+//   10   0x1064      89/89       stack        0x1060      89/89       stack
+//   11   0x11c8      72/72       registers    0x11c4      72/72       stack
+//   12   0x12e8      19/19       registers    0x12e4      19/19       stack
+//   13   0x1334     516/557      lists        0x1330     533/610      lists
+//   14   0x1b44     280/324      lists        0x1b84     279/350      lists
+//   15   0x1fa4     523/669      lists        0x1fe0     604/725      lists
+//   16   0x29dc      96/96       stack        0x2b60      96/98       differs
+//   17   0x2b5c     311/311      stack        0x2ce0     311/310      differs
+//   18   0x3038     889/638      lists        0x31bc     784/524      lists
+//   19   0x3e1c     305/323      lists        0x3dfc     305/308      lists
+//   20   0x42e0      27/27       stack        0x42c0      27/27       registers
+//   21   0x434c     187/187      stack        0x432c     187/187      stack
+//
+// Zero stores: retail stores the zeros at +400 and +404 before the four fields that share the next zero; here they come
+// later. Tried: 60 orders of the assignments, 42 positions of x, y and z, 11 forms of the loops over the arrays, chained
+// assignments and an initialiser list. None gives retail's order.
+//
+// Lists: GCC inlines other calls to basic_string::reserve than retail does. Both constructors reach the limit of
 // --param large-function-growth, and 16 of the 40 calls are inlined, as in retail. The calls appear to have equal
 // priority, so the order of GCC's heap would decide which ones are chosen; it changes when other functions are
 // added to the file, and retail compiled the class together with Character.cpp. C1 and C2 also differ from each other.
@@ -581,8 +611,10 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
             skinModules[i].module = mesh->getCurrentModuleId(i);
             RegisterVariable(name, skinModules[i].module);
             std::stringstream range;
-            for (unsigned int j = 0; j < mesh->getCategoryModuleCount(i); ++j)
-                range.output() << j << "=" << mesh->getModuleName(i, j) << ";";
+            for (unsigned int j = 0; j < mesh->getCategoryModuleCount(i); ++j) {
+                const char *const module = mesh->getModuleName(i, j);
+                range.output() << j << "=" << module << ";";
+            }
             setRangeDesc(name, range.str().c_str(), "");
         }
         popGroup();

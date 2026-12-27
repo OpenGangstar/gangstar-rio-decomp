@@ -1,9 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 0x4c6298, 1880 bytes, retail 1792. The frame, the list code and the loop agree.
-// - After the loop GCC reuses the start and the end of the list that the test of the limit has read, and moves the sort
-//   behind the cold blocks. Retail reads both again in front of the sort. With -fno-tree-pre the sort agrees, but the
-//   loop loses other shared values (1764 bytes).
-// - The operands of the comparison of two heights are exchanged.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=200
+// NONMATCHING: 0x4c6298, 1792 bytes, as retail. 4 words differ, the first at +0x3b8: the operands of the two comparisons of
+// a height in the sort are exchanged ("next < value" in retail, "value > next" here).
+// The parameter is a last resort. Without it GCC keeps the start and the end of the list that the test of the limit has
+// read over the end of the loop (1880 bytes). Retail reads both again, because the way out of the loop counts as cold
+// there. Its estimated frequency is 39 of 10000 here and would have to be below 10.
+// Tried for the comparison: ten forms of operator<, a copy constructor, forms of the insertion loop, explicit instances of
+// the sort helpers, -fno-early-inlining. __builtin_expect on the limit instead of the parameter leaves 33 words.
 // SpawnZone::Spawn for a whole zone: finds the points where an object may appear, and tries them in the order of their
 // height. Partial layouts; members without a retail accessor have inferred names.
 #include <stddef.h>

@@ -86,6 +86,7 @@ private:
         a = b;
         b = value;
     }
+    size_t _M_check_len(size_t count, const char *message) const;
     void _M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value);
 
     T *start;
@@ -169,7 +170,11 @@ public:
 #endif
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+#ifdef PHYSIC_DISTANCE_INLINED
+    T getDistanceFromSQ(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ(); }
+#else
     T getDistanceFromSQ(const vector3d &other) const;
+#endif
     vector3d &normalize();
 
     T X, Y, Z;
@@ -303,7 +308,8 @@ struct NeighborsFlag {
     unsigned short lastUsed : 10;
 };
 
-struct HeightmapTriangle;
+struct Neighbor;
+typedef Neighbor HeightmapTriangle;
 struct HeightmapLayer;
 struct HeightmapSegment;
 
@@ -352,7 +358,8 @@ private:
     };
 };
 
-struct HeightmapTriangle {
+// A triangle of the height map. The name comes from the vector members of retail.
+struct Neighbor {
     TriangleUID neighbors[3];
     unsigned short vertices[3];
     WrongWay wrongWay;
@@ -650,6 +657,7 @@ public:
 };
 
 class TriangleBodyMap;
+struct SpawnPointInfo;
 
 class PhysicAttributes {
 public:
@@ -684,6 +692,8 @@ public:
     static int FindMaterialID(TriangleUID triangle);
     static vector3df GetTriCenter(TriangleUID triangle);
     static vector3df GetRandomDestination(unsigned short lane, TriangleUID &triangle);
+    static vector3df GetRandomDestination(unsigned short material, TriangleUID &triangle, const vector3df &origin,
+                                          float minimum, float maximum, bool quick);
     static bool SegmentsIntersect(const vector3df &a, const vector3df &b, const vector3df &c, const vector3df &d);
     static NeighborsFlag *GetNeighborsFlag(int segment, int layer, int triangle);
     static b2Body *CreateFixtureForTri(vector3df &a, vector3df &b, vector3df &c, vector3df &d);
@@ -703,6 +713,8 @@ public:
                                        const vector3df &end, vector3df *point, vector3df *normal);
     int IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,
                                     const vector3df &start, const vector3df &end, vector3df *point, vector3df *normal);
+    static void FillPointsFromZone(int type, int category, const aabbox3df &zone,
+                                   std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > &points);
     static void QueryAABBKdTree(KDTreeNode *node);
     static bool IntersectRayCapping(const vector3df &origin, const vector3df &direction, b2PolygonShape *shape,
                                     Box2DUserInfo *info, float *distance, vector3df *point, vector3df *normal);

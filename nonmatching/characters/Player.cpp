@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: triggerEnterVehicle: register pair allocation of the 64-bit flags differs in 11 of 74 words
+//   Tried without effect: nine ways to set the flags, in line and in helpers, and 23 flags.
 // NONMATCHING: resetBloodlustTimer: 388 of 396 bytes; retail duplicates the isSuspended test after the singleton is created
 // NONMATCHING: canDetect: 940 of 944 bytes; retail moves the test of a human followTarget to the end
 // The other functions here match and live in src/game; they are kept so the file compiles.

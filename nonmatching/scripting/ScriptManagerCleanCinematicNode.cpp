@@ -1,10 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=55
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=60
 // Releases the scene of a cinematic.
-// Not matching: 952 bytes against 956, with the same calls. What is left:
-// - retail has 40 more bytes of stack: another copy of the temporary element and an iterator, whose store survives;
-// - it compares the size with the index in the other order, and copies unknown_10 while it tests it.
-// A complete _M_fill_insert gives the order of the comparison and 24 of the 40 bytes, but moves two cold blocks.
-// Tried also: the containers of LibraryContainers.h, resize() through end(), insert() or erase(), a local actor.
+// Not matching: the size is right (956 bytes) and 23 of 239 words differ:
+// - retail tests unknown_10 with "subs r1, r3, #0" (a copy that nothing reads) instead of "cmp r3, #0";
+// - the cold block that destroys the temporary element of resize() lies before the DayTime guard, not after it.
+// The frame, the surviving iterator store and all releases agree since _M_fill_insert is complete, operator- of the
+// iterators is instantiated and cinematicNode is assigned an empty pointer.
+// Tried for the rest: accessors, locals and a second test for unknown_10; other forms of resize(), of the element
+// loop and of the destructor; explicit instances of the other vector, string and pointer members.
 #include "../../src/game/scripting/ScriptManager.h"
 
 // Retail's unit releases more than one type through intrusive_ptr_release.
@@ -30,31 +32,93 @@ intrusive_ptr<glitch::scene::ISceneNode>::operator=(glitch::scene::ISceneNode *p
 
 namespace std {
 
-// Only the shape matters here: resize(0) never inserts, so the compiler drops the whole body.
+}
+
+namespace __gnu_cxx {
+
+template<class Pointer, class Container>
+inline int operator-(const __normal_iterator<Pointer, Container> &first, const __normal_iterator<Pointer, Container> &second)
+{
+    return first.base() - second.base();
+}
+
+}
+
+namespace std {
+
+template<class T> inline const T &max(const T &first, const T &second)
+{
+    return first < second ? second : first;
+}
+template<class T> inline T *copyRange(T *first, T *last, T *destination)
+{
+    for (; first != last; ++first, ++destination)
+        ::new (static_cast<void *>(destination)) T(*first);
+    return destination;
+}
+template<class T> inline T *copyBackward(T *first, T *last, T *destination)
+{
+    while (first != last)
+        *--destination = *--last;
+    return destination;
+}
+template<class T> inline void fillRange(T *first, T *last, const T &value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+template<class T> inline void constructCopies(T *first, unsigned int count, const T &value)
+{
+    for (; count > 0; --count, ++first)
+        ::new (static_cast<void *>(first)) T(value);
+}
+
 template<class T, class Allocator>
 void vector<T, Allocator>::_M_fill_insert(iterator position, unsigned int count, const T &value)
 {
     if (count != 0) {
-        T *insertion = position.base();
-        const unsigned int length = size() + count;
-        T *storage = static_cast<T *>(Allocator::allocate(length * sizeof(T)));
-        T *last = storage;
-        for (T *element = this->start; element != insertion; ++element, ++last)
-            ::new (static_cast<void *>(last)) T(*element);
-        for (; count > 0; --count, ++last)
-            ::new (static_cast<void *>(last)) T(value);
-        for (T *element = insertion; element != this->finish; ++element, ++last)
-            ::new (static_cast<void *>(last)) T(*element);
-        destroyRange(this->start, this->finish);
-        this->deallocate(this->start);
-        this->start = storage;
-        this->finish = last;
-        this->endOfStorage = storage + length;
+        if (static_cast<unsigned int>(this->endOfStorage - this->finish) >= count) {
+            T copy = value;
+            const unsigned int after = end() - position;
+            T *oldFinish = this->finish;
+            if (after > count) {
+                copyRange(this->finish - count, this->finish, this->finish);
+                this->finish += count;
+                copyBackward(position.base(), oldFinish - count, oldFinish);
+                fillRange(position.base(), position.base() + count, copy);
+            } else {
+                constructCopies(this->finish, count - after, copy);
+                this->finish += count - after;
+                copyRange(position.base(), oldFinish, this->finish);
+                this->finish += after;
+                fillRange(position.base(), oldFinish, copy);
+            }
+        } else {
+            const unsigned int maximum = 0xffffffffu / sizeof(T);
+            if (maximum - size() < count)
+                __throw_length_error("vector::_M_fill_insert");
+            unsigned int length = size() + max(size(), count);
+            if (length < size() || length > maximum)
+                length = maximum;
+            const unsigned int before = position - begin();
+            T *newStart = static_cast<T *>(Allocator::allocate(length * sizeof(T)));
+            T *newFinish = newStart;
+            constructCopies(newStart + before, count, value);
+            newFinish = copyRange(this->start, position.base(), newStart);
+            newFinish += count;
+            newFinish = copyRange(position.base(), this->finish, newFinish);
+            destroyRange(this->start, this->finish);
+            this->deallocate(this->start);
+            this->start = newStart;
+            this->finish = newFinish;
+            this->endOfStorage = newStart + length;
+        }
     }
 }
 
 }
 
+template int __gnu_cxx::operator-(const __gnu_cxx::__normal_iterator<CineMeshMapping *, std::vector<CineMeshMapping, GameAllocator<CineMeshMapping> > > &, const __gnu_cxx::__normal_iterator<CineMeshMapping *, std::vector<CineMeshMapping, GameAllocator<CineMeshMapping> > > &);
 void ScriptManager::cleanCinematicNode()
 {
     DayTime::Get()->RemoveCineLights();
@@ -77,7 +141,7 @@ void ScriptManager::cleanCinematicNode()
         cinematicNode->remove();
         cinematicRoot = 0;
         cinematicController = 0;
-        cinematicNode.reset();
+        cinematicNode = boost::intrusive_ptr<glitch::scene::ISceneNode>();
     }
     cinematicSound = "";
 }

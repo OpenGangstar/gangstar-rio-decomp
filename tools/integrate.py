@@ -71,6 +71,12 @@ def link_check(units, retail):
         return {unit: error for unit, error in pool.map(check, units) if error}
 
 
+def fully_defined(built):
+    """Return the matching functions that a source defines outright, not only as an inline copy."""
+    return {name for _, results, _ in built
+            for name, (matched, _, symbol) in results.items() if matched and symbol.st_bind != 2}
+
+
 def main():
     config_path, objdiff_path = ROOT / "config/android-arm.json", ROOT / "objdiff.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -78,7 +84,7 @@ def main():
     sources = sorted((ROOT / "src/game").rglob("*.cpp"))
     with ThreadPoolExecutor(12) as pool:
         built = list(pool.map(lambda source: build_unit(source, retail), sources))
-    credited, problems, units = {}, [], {}
+    credited, problems, units, defined = {}, [], {}, fully_defined(built)
     for source, results, error in built:
         relative = source.relative_to(ROOT).as_posix()
         if error:
@@ -90,6 +96,8 @@ def main():
             if not matched:
                 if not weak:
                     problems.append(f"{relative}: {name}: {detail}")
+                continue
+            if weak and name in defined:
                 continue
             if name in credited:
                 if not weak:

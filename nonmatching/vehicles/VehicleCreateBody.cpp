@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 2316 bytes, retail 2312. Three differences remain: the pointer to the bounding box is copied to r3, three stack slots are rotated, and the block with the second Box2DUserInfo comes before the failed assertions instead of behind the first three.
+// Does not match yet, but the size and all instructions agree. Only the order of the cold blocks differs: retail puts
+// the second Box2DUserInfo and the last assertion behind the first three assertions, this version before them.
 //
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.
@@ -122,10 +123,11 @@ void Vehicle::CreateBody()
         sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
         sceneNode->updateAbsolutePosition(true);
     }
-    ISceneNode *node = collisionNode;
-    if (!node)
-        node = unknown_0dc;
-    const glitch::core::aabbox3d<float> box = node->getLocalBoundingBox();
+    glitch::core::aabbox3d<float> box;
+    if (collisionNode)
+        box = collisionNode->getLocalBoundingBox();
+    else
+        box = unknown_0dc->getLocalBoundingBox();
 
     const float bottom = box.MinEdge.Z / 100.0f;
     const float top = box.MaxEdge.Z / 100.0f;

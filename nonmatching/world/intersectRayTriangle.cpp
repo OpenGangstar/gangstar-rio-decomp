@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NOT MATCHING: 3 of 111 words differ; the operands of the multiplications of the last dot product are swapped.
+// NOT MATCHING: 3 of 111 words differ, first at +0x158; the operands of the multiplications of the last dot product are swapped.
+// Tried: both orders of the dot product, copies and references of its operands, other orders of the edges and the
+// declarations, and the body of CollisionMesh::intersectRayTriangle, which matches in src/game/world/CollisionMeshRay.cpp.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp.
 namespace glitch {
 namespace core {

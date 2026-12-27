@@ -1279,6 +1279,11 @@
       "base_path": "build/android-arm/resolved/core-DebugCameraInit.o"
     },
     {
+      "name": "core-DebugCameraTouch",
+      "target_path": "build/android-arm/target/core-DebugCameraTouch.o",
+      "base_path": "build/android-arm/resolved/core-DebugCameraTouch.o"
+    },
+    {
       "name": "core-DebugConsole",
       "target_path": "build/android-arm/target/core-DebugConsole.o",
       "base_path": "build/android-arm/resolved/core-DebugConsole.o"
@@ -1724,9 +1729,19 @@
       "base_path": "build/android-arm/resolved/core-VehicleCamera.o"
     },
     {
+      "name": "core-VehicleCameraInit",
+      "target_path": "build/android-arm/target/core-VehicleCameraInit.o",
+      "base_path": "build/android-arm/resolved/core-VehicleCameraInit.o"
+    },
+    {
       "name": "core-VehicleCameraLookAt",
       "target_path": "build/android-arm/target/core-VehicleCameraLookAt.o",
       "base_path": "build/android-arm/resolved/core-VehicleCameraLookAt.o"
+    },
+    {
+      "name": "core-VehicleCameraUpdate",
+      "target_path": "build/android-arm/target/core-VehicleCameraUpdate.o",
+      "base_path": "build/android-arm/resolved/core-VehicleCameraUpdate.o"
     },
     {
       "name": "core-VoxAlloc",
@@ -2142,6 +2157,11 @@
       "name": "input-TouchScreenBase",
       "target_path": "build/android-arm/target/input-TouchScreenBase.o",
       "base_path": "build/android-arm/resolved/input-TouchScreenBase.o"
+    },
+    {
+      "name": "input-TouchScreenBaseList",
+      "target_path": "build/android-arm/target/input-TouchScreenBaseList.o",
+      "base_path": "build/android-arm/resolved/input-TouchScreenBaseList.o"
     },
     {
       "name": "input-TouchScreenGlf",
@@ -2624,6 +2644,11 @@
       "base_path": "build/android-arm/resolved/missions-StoryManagerHitList.o"
     },
     {
+      "name": "missions-StoryManagerItems",
+      "target_path": "build/android-arm/target/missions-StoryManagerItems.o",
+      "base_path": "build/android-arm/resolved/missions-StoryManagerItems.o"
+    },
+    {
       "name": "missions-StoryManagerLevelStart",
       "target_path": "build/android-arm/target/missions-StoryManagerLevelStart.o",
       "base_path": "build/android-arm/resolved/missions-StoryManagerLevelStart.o"
@@ -3002,6 +3027,11 @@
       "name": "rendering-CCustomFileSystemDestructor",
       "target_path": "build/android-arm/target/rendering-CCustomFileSystemDestructor.o",
       "base_path": "build/android-arm/resolved/rendering-CCustomFileSystemDestructor.o"
+    },
+    {
+      "name": "rendering-CCustomFileSystemOpen",
+      "target_path": "build/android-arm/target/rendering-CCustomFileSystemOpen.o",
+      "base_path": "build/android-arm/resolved/rendering-CCustomFileSystemOpen.o"
     },
     {
       "name": "rendering-CCustomFileSystemPath",
@@ -3414,6 +3444,11 @@
       "base_path": "build/android-arm/resolved/rendering-LightZoneInfo.o"
     },
     {
+      "name": "rendering-LightZoneInfoAddTime",
+      "target_path": "build/android-arm/target/rendering-LightZoneInfoAddTime.o",
+      "base_path": "build/android-arm/resolved/rendering-LightZoneInfoAddTime.o"
+    },
+    {
       "name": "rendering-LightZoneInfoCopy",
       "target_path": "build/android-arm/target/rendering-LightZoneInfoCopy.o",
       "base_path": "build/android-arm/resolved/rendering-LightZoneInfoCopy.o"
@@ -3467,6 +3502,11 @@
       "name": "rendering-OnBatchEventCallback",
       "target_path": "build/android-arm/target/rendering-OnBatchEventCallback.o",
       "base_path": "build/android-arm/resolved/rendering-OnBatchEventCallback.o"
+    },
+    {
+      "name": "rendering-onDropAnimationFinished",
+      "target_path": "build/android-arm/target/rendering-onDropAnimationFinished.o",
+      "base_path": "build/android-arm/resolved/rendering-onDropAnimationFinished.o"
     },
     {
       "name": "rendering-OverrideVertexColor",
@@ -3674,6 +3714,11 @@
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerCinematic.o"
     },
     {
+      "name": "scripting-ScriptManagerClearProps",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerClearProps.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerClearProps.o"
+    },
+    {
       "name": "scripting-ScriptManagerConstruction",
       "target_path": "build/android-arm/target/scripting-ScriptManagerConstruction.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerConstruction.o"
@@ -3692,6 +3737,11 @@
       "name": "scripting-ScriptManagerMissions",
       "target_path": "build/android-arm/target/scripting-ScriptManagerMissions.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerMissions.o"
+    },
+    {
+      "name": "scripting-ScriptManagerNames",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerNames.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerNames.o"
     },
     {
       "name": "scripting-ScriptManagerReturn",
@@ -4017,6 +4067,11 @@
       "name": "ui-MenuMgrGetFlash",
       "target_path": "build/android-arm/target/ui-MenuMgrGetFlash.o",
       "base_path": "build/android-arm/resolved/ui-MenuMgrGetFlash.o"
+    },
+    {
+      "name": "ui-MenuMgrInitPostEffect",
+      "target_path": "build/android-arm/target/ui-MenuMgrInitPostEffect.o",
+      "base_path": "build/android-arm/resolved/ui-MenuMgrInitPostEffect.o"
     },
     {
       "name": "ui-MenuMgrLoadFlash",
@@ -5104,6 +5159,11 @@
       "base_path": "build/android-arm/resolved/vehicles-EngineCarMovement.o"
     },
     {
+      "name": "vehicles-EngineCarMoveTrain",
+      "target_path": "build/android-arm/target/vehicles-EngineCarMoveTrain.o",
+      "base_path": "build/android-arm/resolved/vehicles-EngineCarMoveTrain.o"
+    },
+    {
       "name": "vehicles-ExplosiveCar",
       "target_path": "build/android-arm/target/vehicles-ExplosiveCar.o",
       "base_path": "build/android-arm/resolved/vehicles-ExplosiveCar.o"
@@ -5332,6 +5392,11 @@
       "name": "vehicles-VehicleInitEngineSounds",
       "target_path": "build/android-arm/target/vehicles-VehicleInitEngineSounds.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleInitEngineSounds.o"
+    },
+    {
+      "name": "vehicles-VehicleIsDoorClear",
+      "target_path": "build/android-arm/target/vehicles-VehicleIsDoorClear.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleIsDoorClear.o"
     },
     {
       "name": "vehicles-VehiclePools",
@@ -5829,6 +5894,11 @@
       "base_path": "build/android-arm/resolved/world-LevelObjectGetUp.o"
     },
     {
+      "name": "world-LevelObjectHighlight",
+      "target_path": "build/android-arm/target/world-LevelObjectHighlight.o",
+      "base_path": "build/android-arm/resolved/world-LevelObjectHighlight.o"
+    },
+    {
       "name": "world-LevelObjectLoad",
       "target_path": "build/android-arm/target/world-LevelObjectLoad.o",
       "base_path": "build/android-arm/resolved/world-LevelObjectLoad.o"
@@ -5852,6 +5922,11 @@
       "name": "world-LevelObjectSceneNode",
       "target_path": "build/android-arm/target/world-LevelObjectSceneNode.o",
       "base_path": "build/android-arm/resolved/world-LevelObjectSceneNode.o"
+    },
+    {
+      "name": "world-LevelObjectShaderTechnique",
+      "target_path": "build/android-arm/target/world-LevelObjectShaderTechnique.o",
+      "base_path": "build/android-arm/resolved/world-LevelObjectShaderTechnique.o"
     },
     {
       "name": "world-LevelObjectUnsetupSceneNode",

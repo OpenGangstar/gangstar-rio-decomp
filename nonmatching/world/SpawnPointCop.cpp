@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NONMATCHING: SpawnCop: 2 instructions: retail keeps the new length of the list in r0 and
 // copies only a zero to r3; here all of it is copied.
+// Tried without effect: 12 forms of allocate and insertGrown, append and push_back, 23 flags.
 
 #include "../../src/game/world/SpawnMgr.h"
 

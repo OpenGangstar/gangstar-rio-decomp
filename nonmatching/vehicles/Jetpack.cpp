@@ -89,11 +89,12 @@ void Jetpack::UpdateSoundsAndParticles(float)
 
 #define JETPACK_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources/Game/Gangstar/Vehicle/Jetpack.cpp"
 
-// 1368 bytes, retail 1364. Retail computes the two ends of the body before it stores the width and keeps one
-// more value in a floating point register.
-// Two changes bring it closer (43 differing lines, then only registers): "__builtin_expect(unknown_150 != 0, 1)"
-// moves the second Box2DUserInfo behind the failed assertions as in retail, and computing bodyLength directly before
-// massData.I keeps low and high alive over the calls as in retail.
+// 1364 bytes, as retail; only six words differ, the first at +0x58. The code is the same. Only the order of the three
+// failed assertions at the end differs: retail has updateAbsolutePosition, setScale, setRotation, here setScale and
+// setRotation come before updateAbsolutePosition. All three blocks have the same estimated frequency.
+// The hint says that unknown_150 is normally set. Without it the second Box2DUserInfo comes before the assertions,
+// while retail has it after them.
+// Tried for the order: get() and operator-> for each call, explicit instances of intrusive_ptr, the condition in a local.
 // The body is a circle. Box2D works at one hundredth of the game's scale.
 void Jetpack::CreateBody()
 {
@@ -104,10 +105,11 @@ void Jetpack::CreateBody()
         sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
         sceneNode->updateAbsolutePosition(true);
     }
-    glitch::scene::ISceneNode *node = collisionNode;
-    if (!node)
-        node = bodyNode;
-    const glitch::core::aabbox3d box = node->getBoundingBox();
+    glitch::core::aabbox3d box;
+    if (collisionNode)
+        box = collisionNode->getBoundingBox();
+    else
+        box = bodyNode->getBoundingBox();
     b2BodyDef definition;
     definition.type = 2;
     definition.bullet = true;
@@ -117,16 +119,15 @@ void Jetpack::CreateBody()
     physicAttributes = new (JETPACK_FILE, 1491, 1) PhysicAttributes(wheelCount + 1, body, true);
     for (int i = 0; i < wheelCount; ++i)
         physicAttributes->SetIsOnGround(i, true);
-    const float front = box.MaxEdge.Y / 100.0f;
-    const float back = box.MinEdge.Y / 100.0f;
     width = box.MaxEdge.X - box.MinEdge.X;
     length = box.MaxEdge.Y - box.MinEdge.Y;
     const float radius = box.MaxEdge.X / 100.0f;
-    float low = back;
-    float high = front;
-    if (back > front) {
+    float low = box.MinEdge.Y / 100.0f;
+    float high = box.MaxEdge.Y / 100.0f;
+    const float front = high;
+    if (low > high) {
+        high = low;
         low = front;
-        high = back;
     }
     b2FixtureDef fixture;
     b2CircleShape shape;
@@ -142,12 +143,13 @@ void Jetpack::CreateBody()
     body->SetTransform(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f), yawDegrees * 0.017453292f);
     body->CreateFixture(&fixture);
     body->ResetMassData();
-    const float bodyLength = high - low;
     massData.mass = mass;
     massData.center.Set(0.0f, 0.0f);
-    massData.I = massData.mass * (2.0f * (2.0f * radius * radius) + (2.0f * radius + bodyLength) * (2.0f * radius + bodyLength)) / 12.0f;
+    const float diameter = 2.0f * radius;
+    const float bodyLength = high - low;
+    massData.I = massData.mass * (2.0f * (diameter * radius) + (diameter + bodyLength) * (diameter + bodyLength)) / 12.0f;
     body->SetMassData(&massData);
-    if (unknown_150)
+    if (__builtin_expect(unknown_150 != 0, 1))
         body->SetUserData(new (JETPACK_FILE, 1624, 1) Box2DUserInfo(this));
     else
         body->SetUserData(new (JETPACK_FILE, 1626, 1) Box2DUserInfo(this));

@@ -1,9 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// ExplosiveCar::Load (0x4fd558, 3056 bytes): 3072 bytes here. The code is complete and all calls agree.
-// Retail keeps the address of the copied list in fp, the constant 1 in r9 and the allocation size at
-// sp+44 in the two expanded push_back calls; this version spills the list address instead, repeats the
-// constant and copies the second half of the vector with an index instead of two pointers.
+// ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 6 of 764 words differ, first at +0x6a8.
+// The second push_back loop compares the size with the index in retail (cmp r3, r6; bls) and the index with the
+// size here (cmp r6, r3; bcs). Before each of the last two loops retail copies the zero index before it takes the
+// address of the stack slot for addChild (mov r6, r5; add sl, sp, #76), and this version does it after that.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);
@@ -170,8 +170,7 @@ public:
     NodeList(const NodeList &other)
     {
         init();
-        for (const ListNodeBase *node = other.head.next; &other.head != node; node = node->next)
-            push_back(static_cast<const Node *>(node)->value);
+        append(other.head.next, &other.head);
     }
     ~NodeList()
     {
@@ -186,6 +185,11 @@ public:
     T &front() { return static_cast<Node *>(head.next)->value; }
 
 private:
+    void append(const ListNodeBase *first, const ListNodeBase *last)
+    {
+        for (; first != last; first = first->next)
+            push_back(static_cast<const Node *>(first)->value);
+    }
     void init()
     {
         head.next = &head;
@@ -732,6 +736,10 @@ private:
     NodeVector destroyedParents;
     int unknown_1cc;
 };
+
+// The explicit instance delays the inlining of this member; GCC then expects the assertions in the loops
+// to fail more often than the loops end, which decides where it puts the loops.
+template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 
 void ExplosiveCar::Load(const Structs::ExplosiveCar &data)
 {

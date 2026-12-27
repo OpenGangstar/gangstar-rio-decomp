@@ -1,7 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 6,820 bytes, retail has 6,884. The structure, the calls and the layout of the
-// objects agree. Retail spills two more words, so its stack frame is 8 bytes larger, and the larger offsets need more
-// instructions. The registers of the offset table and of the four constant filters differ for the same reason.
+// NONMATCHING: 6,884 bytes, as retail; the first difference is at 0x698. The stack frame and the calls agree.
+// - 0x698 to 0x7d8: register choice around hasWings (retail r1, here r2) and the scheduling that follows from it.
+// - 0xaa0 and 0xcbc: for the last wing point retail stores y before x, here x comes first as for the other points.
+// - 0x163c to 0x1a28: another order of the failed assertions.
+// Tried this round: 10 forms of hasWings, 7 of the wing corners, the last wing point on its own, 4 of the swap of
+// front and rear, and explicit instances of intrusive_ptr.
 //
 // The body of an airplane is a capsule like that of Vehicle::CreateBody: a hull between two circles, and a sensor
 // behind it. Models with wing points get two more shapes for the wings. The common part follows our reconstruction
@@ -39,7 +42,7 @@ void Airplane::CreateBody()
 {
     b2World *const world = PhysicAttributes::s_world;
     if (sceneNode.get()) {
-        sceneNode.get()->setPosition(vector3df(0.0f, 0.0f, 0.0f));
+        sceneNode->setPosition(vector3df(0.0f, 0.0f, 0.0f));
         sceneNode->setScale(vector3df(1.0f, 1.0f, 1.0f));
         sceneNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
         sceneNode->updateAbsolutePosition(true);
@@ -53,8 +56,8 @@ void Airplane::CreateBody()
         box.MinEdge -= GetPosition();
     }
 
-    const float top = box.MaxEdge.Z / 100.0f;
     const float bottom = box.MinEdge.Z / 100.0f;
+    const float top = box.MaxEdge.Z / 100.0f;
     b2BodyDef definition;
     definition.type = 2;
     definition.bullet = true;
@@ -155,8 +158,7 @@ void Airplane::CreateBody()
         rightFixture.filter.groupIndex = physicAttributes->id + 1;
         rightFixture.shape = &rightShape;
     }
-    const float span = rear - front;
-    capAngle = asin(halfWidth / span * 0.5f);
+    capAngle = asin(halfWidth / (rear - front) * 0.5f);
 
     b2FixtureDef rearCap;
     b2CircleShape rearShape;
@@ -218,6 +220,7 @@ void Airplane::CreateBody()
     }
     body->ResetMassData();
 
+    const float span = rear - front;
     const float diameter = 2.0f * halfWidth;
     massData.center.x = 0.0f;
     massData.center.y = 0.0f;

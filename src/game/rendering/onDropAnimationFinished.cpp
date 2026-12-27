@@ -1,6 +1,5 @@
-// Not matching: 3 of 17 words. Rio loads item->amount (r2) before it moves 79 into r0;
-// this source moves 79 first. Started from gangstar-mv-decomp src/game/meta/Item.cpp.
-// FLAGS: -fno-strict-aliasing
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Callback of the drop animation of an item. Started from gangstar-mv-decomp src/game/meta/Item.cpp.
 
 namespace glitch {
 namespace core {
@@ -58,7 +57,7 @@ public:
 
 class Item : public ItemBase {
 public:
-    static void drop(int type, glitch::core::vector3d<float> position, int amount, bool unknown);
+    static Item *drop(int metatype, glitch::core::vector3d<float> position, int amount, bool scatter);
     void lock();
 
     unsigned char unknown_04[148];

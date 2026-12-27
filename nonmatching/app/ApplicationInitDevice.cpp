@@ -4,13 +4,23 @@
 // Application::Init for the device, apart from Application.cpp because AddEvent is expanded in it.
 // Member names are inferred from use; unknown_ members are named after their offset.
 //
-// Not matching: 1327 words against 1365. Known differences:
+// Not matching: 1334 words against 1365. Known differences:
 // - Retail expands _M_dispose for three of the temporary strings of the event (stack slots 1004, 1024
 //   and 1032) and calls it for the others. GCC breaks the tie between equal calls by their order in its
 //   queue, and here the ones it expands are others. The two limits above are fitted to come closest.
 //   Marking other inline functions used moves the choice, but the retail one was not found.
 //   Putting copies of the AddEvent calls of suspendGame, resumeGame and OnEventDisplay in the same file
 //   changes the choice too, again without giving the retail one.
+//   Round 6: with the string temporaries of PostPostInit, suspendGame and resumeGame in the same file GCC
+//   still expands neighbouring temporaries in one run, never the separate three that retail has.
+// Sections, in the order of the code:
+//   device, folders, colour matrix ........... exact
+//   driver options, screen size, files ....... exact
+//   event: temporaries, find, 20 values ...... exact
+//   event: CollectedEvent, "batchable" ....... same shape; retail keeps the GOT offset of _S_empty_rep in r9
+//   event: log values ........................ same shape, other registers and stack slots for that reason
+//   event: queue, release of temporaries ..... different: the three expanded _M_dispose
+//   save game, managers, sound, end .......... exact but for registers and the place of the constant pool
 //
 // g_ColorMatrix is volatile because only that gives the retail copy through s15 alone.
 
@@ -465,7 +475,7 @@ void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
     int width;
     int height;
     GetScreenDimensions(width, height);
-    i_HScreen = width > height ? height : width;
+    i_HScreen = height < width ? height : width;
 
     ResStream versionFile("version.txt", 1);
     DataStream versionStream(versionFile, DataStream::LITTLE);
@@ -480,14 +490,14 @@ void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
         deviceInfo.languages, g_trakingRespectLevel);
 
     SaveGame save;
-    int unknown_1016;
-    int unknown_1020;
-    save.LoadValueFromFile(SaveGame::GetDefaultFilename(), unknown_1016, unknown_1020);
+    int firstValue;
+    int secondValue;
+    save.LoadValueFromFile(SaveGame::GetDefaultFilename(), firstValue, secondValue);
     timeStartGame = m_device.get()->getTimer()->getTime();
-    if (unknown_1020 == 0)
-        unknown_1020 = 25000;
-    if (unknown_1016 == -1)
-        unknown_1016 = 0;
+    if (firstValue == 0)
+        firstValue = 25000;
+    if (secondValue == -1)
+        secondValue = 0;
 
     m_controlManager = new (APPLICATION_SOURCE, 1687) CControlManager;
     m_stateMachine = StateMachine::getInstance();

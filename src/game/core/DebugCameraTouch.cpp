@@ -100,13 +100,7 @@ public:
     const_iterator end() const { return const_iterator(&head); }
     const T &front() const { return *begin(); }
     const T &back() const { return static_cast<const Node *>(head._M_prev)->value; }
-    unsigned int size() const
-    {
-        unsigned int count = 0;
-        for (const_iterator i = begin(); i != end(); ++i)
-            ++count;
-        return count;
-    }
+    unsigned int size() const { return distance(begin(), end()); }
     void push_back(const T &value)
     {
         Node *node = static_cast<Node *>(CustomAlloc(sizeof(Node)));
@@ -115,6 +109,16 @@ public:
     }
 
 private:
+    static int distance(const_iterator first, const_iterator last)
+    {
+        int count = 0;
+        while (first != last) {
+            ++first;
+            ++count;
+        }
+        return count;
+    }
+
     _List_node_base head;
 };
 }
@@ -332,15 +336,18 @@ void DebugCamera::scroll(const PointList &points)
     const glf::Point<short> *point = points.front();
     int x = point->x;
     int y = point->y;
-    int deltaX = previousX - x;
-    int deltaY = previousY - y;
+    int oldX = previousX;
+    int oldY = previousY;
     int height = Application::GetViewportHeight();
     int width = Application::GetViewportWidth();
-    float horizontal = CameraManager::getInstance()->getFOV() / width * deltaX;
-    float vertical = CameraManager::getInstance()->getFOV() / height * deltaY;
-    float sensitivity = Player::s_player->cameraSensitivity;
-    incVerticalAngle(-(vertical * sensitivity));
-    incHorizontalAngle(horizontal * sensitivity);
-    previousY = y;
+    float horizontal = CameraManager::getInstance()->getFOV() / width * (oldX - x);
+    float vertical = CameraManager::getInstance()->getFOV() / height * (oldY - y);
+    // Scaling in place keeps GCC from moving the first division after the later calls.
+    const float sensitivity = Player::s_player->cameraSensitivity;
+    horizontal *= sensitivity;
+    vertical *= sensitivity;
+    incVerticalAngle(-vertical);
+    incHorizontalAngle(horizontal);
     previousX = x;
+    previousY = y;
 }
