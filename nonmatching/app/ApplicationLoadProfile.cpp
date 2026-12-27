@@ -20,6 +20,8 @@
 // would get frequency 53 (not 76), below the 58 of the assertion block of seek(), as in retail. What keeps the
 // test alive in retail until after the estimate is not known. An explicit instance of vector::operator= does not work:
 // the unit limits are used up before GCC expands it.
+// Round 7: the pointer arguments together with intrusive_ptr::operator-> marked used (limit 760) give 2848 bytes and the
+// right place for the assertion block. Left are the order of the cold blocks and some rotated spill slots.
 // Sections: strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 

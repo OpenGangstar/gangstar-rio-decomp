@@ -25,6 +25,8 @@
 // bring the most sections in line), both orders of the sensor sections, inline type tests, early returns at the segment
 // test, a named flag for the contact information at three places, both orders of the tests of info and object, and
 // -fno-early-inlining, which moves the calls of WakeUp and of the suspended sound out of line but breaks other sections.
+// Round 8, one search of 30 forms: the sensor and the collisionWithVehicle sections as two branches of one test in both
+// orders, the second object set by an if, and five places for the test of the contact information. None had retail's size.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 

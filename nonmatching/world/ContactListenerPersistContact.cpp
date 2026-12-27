@@ -15,6 +15,11 @@
 // Tried: 5 inline functions for the counter, 34 forms of the choice in place and 36 as an inline function (used here,
 // because it gives retail's size), the climbing code as an inline function with nested conditions or early returns; before
 // that 60 forms of the choice of the character and the vehicle, and with and without -fno-early-inlining.
+// Round 8, two searches: 48 forms of the choice in place that exchange the two objects through a temporary, with four ways
+// to read the fixtures and three ways to leave (best: the same instructions as retail in the choice, but 1980 to 2008
+// bytes); 36 forms with four declarations of the pointers, three groupings of the vehicle test and three of the counter's
+// test (best: this file's 211 words). When registers and stack offsets are ignored, 40 instructions differ.
+// Retail's frame has 8 bytes more below the first spill slot; which value they were reserved for is not known.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

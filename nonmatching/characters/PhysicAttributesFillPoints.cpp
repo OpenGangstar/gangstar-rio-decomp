@@ -41,6 +41,14 @@ struct SpawnPointInfo {
 };
 
 namespace std {
+template <class T> inline const T &min(const T &a, const T &b)
+{
+    return b < a ? b : a;
+}
+template <class T> inline const T &max(const T &a, const T &b)
+{
+    return a < b ? b : a;
+}
 template <class T>
 inline T *copyItems(T *first, T *last, T *result)
 {
@@ -62,9 +70,8 @@ inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *
     } else {
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t oldCount = size();
-        size_t count = oldCount != 0 ? 2 * oldCount : 1;
-        if (count < oldCount || count > maximum)
-            count = maximum;
+        const size_t length = oldCount + max(oldCount, size_t(1));
+        const size_t count = length < oldCount ? maximum : min(length, maximum);
         const size_t before = position.base() - start;
         T *const newStart = count ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
         new (static_cast<void *>(newStart + before)) T(value);
@@ -102,14 +109,15 @@ static inline vector3df getPosition(const HeightmapVertex &vertex)
 }
 
 // Centre of a triangle of the height map.
-static inline vector3df getCenter(TriangleUID triangle, int segmentIndex, int layerIndex, int triangleIndex)
+static inline vector3df getCenter(const TriangleUID &triangle)
 {
-    const HeightmapSegment &segment = gPhysicMgr.segments[segmentIndex];
-    const HeightmapTriangle &corners = segment.layers[layerIndex].triangles[triangleIndex];
+    const HeightmapSegment &segment = triangle.getSegment();
+    const HeightmapTriangle &corners = triangle.getTriangle();
+    const unsigned short *const indices = corners.vertices;
     const HeightmapVertex *const vertices = segment.vertices;
-    const vector3df a = getPosition(vertices[corners.vertices[0]]);
-    const vector3df b = getPosition(vertices[corners.vertices[1]]);
-    const vector3df c = getPosition(vertices[corners.vertices[2]]);
+    const vector3df a = getPosition(vertices[indices[0]]);
+    const vector3df b = getPosition(vertices[indices[1]]);
+    const vector3df c = getPosition(vertices[indices[2]]);
     vector3df unusedA, unusedB, unusedC;
     GetPos(triangle, unusedA, unusedB, unusedC); // Retail ignores the result.
     vector3df center;
@@ -119,10 +127,21 @@ static inline vector3df getCenter(TriangleUID triangle, int segmentIndex, int la
     return center;
 }
 
+// Not matching: 2,128 bytes in retail; the size here is close, no section is exact except the read of the layer. Sections:
+//   0x000 lists of materials                        same shape, other registers
+//   0x040 test of the outer loop, first segment     different: retail steps the outer index at the bottom
+//   0x0d4 layer and triangle count of a segment     exact
+//   0x130 identifier, vertices of the triangle      retail loads the segment array again after it writes the identifier
+//   0x20c sum of the corners, GetPos                same shape, other registers
+//   0x300 zone test                                 one instruction
+//   0x390 rotation, record                          same shape, other registers
+//   0x4a8 other materials, step of the triangles    same shape; retail puts the segment step at the end
+//   0x59c growth of the list                        same shape, other registers
+//   0x744 steps of the segments and the materials   different place
+// Needed: the outer index is stepped at the top and its limit converted before the loop, so that the test stays at the
+// top as in retail; the vertex indices through a pointer; min() and max() of the library for the growth.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
-// Not matching: 2104 bytes, retail 2128. Retail tests the outer loop at its top and multiplies the segment's index by 36
-// in each round; the body with the new point is the same.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
                                           std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > &points)
 {
@@ -131,7 +150,7 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
     static const int roadMaterials[] = { 0 };
     static const int waterMaterials[] = { 6 };
     const int *materials = 0;
-    unsigned int materialCount = 0;
+    int materialCount = 0;
     if (type == 0) {
         materials = walkMaterials;
         materialCount = 2;
@@ -146,9 +165,12 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
             materials = waterMaterials;
             materialCount = 1;
         }
+    } else {
+        return;
     }
-    for (int m = 0; m < materialCount; ++m) {
-        const int material = *materials++;
+    const unsigned int count = materialCount;
+    for (int m = 0; m < count;) {
+        const int material = materials[m++];
         for (unsigned int i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const int layer = gPhysicMgr.segments[i].materials[material];
             if (layer == 0xfe)
@@ -157,11 +179,13 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
             for (unsigned int t = 0; t < triangleCount; ++t) {
                 const int layerIndex = gPhysicMgr.segments[i].materials[material] & 7;
                 TriangleUID triangle(i, layerIndex, t);
-                const vector3df center = getCenter(triangle, i, layerIndex, t);
+                const vector3df center = getCenter(triangle);
                 const float height = clampToRange(center.Z, zone.MinEdge.Z, zone.MaxEdge.Z);
                 bool isInside = zone.MinEdge.X <= center.X && zone.MaxEdge.X >= center.X;
-                isInside &= zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y;
-                isInside &= zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height;
+                if (!(zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y))
+                    isInside = false;
+                if (!(zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height))
+                    isInside = false;
                 if (isInside) {
                     glitch::core::quaternion rotation(0.0f, 0.0f, 0.0f, 0.0f);
                     int surface;

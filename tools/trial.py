@@ -42,11 +42,18 @@ def listing(path, start, size, extra=()):
     """Disassemble a range to lines without addresses, for comparison only."""
     output = tool("objdump", "-d", "-r", "-z", *extra, f"--start-address={start}", f"--stop-address={start + size}",
                   path, capture_output=True, text=True).stdout
+    # Retail has no mapping symbols, so objdump decodes its literal pools as code: find them by the loads.
+    pool = set()
+    for at, load, offset in re.findall(r"^\s*([0-9a-f]+):\t[0-9a-f ]+\t(\S+).*\[pc, #(-?\d+)\]", output, re.M):
+        literal = int(at, 16) + 8 + int(offset)
+        pool.update((literal, literal + 4) if load.startswith(("fldd", "vldrd", "ldrd")) else (literal,))
     lines = []
     for line in output.splitlines():
-        match = re.match(r"\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)", line)
-        if match:
-            text = re.sub(r"\s*;.*", "", match[2]).replace("\t", " ")
+        match = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+)\t(.*)", line)
+        if match and int(match[1], 16) in pool:
+            lines.append(f".word 0x{match[2].strip()}")
+        elif match:
+            text = re.sub(r"\s*;.*", "", match[3]).replace("\t", " ")
             branch = re.match(r"(bl?[a-z]*) ([0-9a-f]+) <(.*?)(?:@plt)?>$", text)
             if branch:
                 target = int(branch[2], 16) - start

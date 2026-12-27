@@ -6,6 +6,10 @@
 //   branch hint it is in line. "switch (isCurrentPlayer()) { case true: ... }" puts it where retail
 //   has it, but compares with one and converts the own mass twice;
 // - the second sum of the side vector loads y, z, x of the up vector in retail, z, y, x here.
+//   Pairs of sums, named halves and assignment after the declaration leave this order as it is or make it worse.
+// The block that reads the tuned mass must be estimated at least as frequent as the assertions (91 of 1,000)
+// to stand before them, yet less likely than the own mass. Plain, negated, nested and helper-function forms
+// of the condition all give 50 percent, and the hint gives too little.
 // Car::step, apart from Car.cpp because it uses the complete vehicle layout. Adapted from
 // src/game/vehicles/Moto.cpp and from gangstar-mv-decomp, src/game/vehicles/Car.cpp.
 #include "../../src/game/vehicles/CarPhysics.h"

@@ -197,10 +197,13 @@ inline void _Destroy(Iterator first, Iterator last, Alloc &allocator)
 }
 
 // Pointers need no destruction. Without the empty loop GCC numbers its temporaries as in retail.
+// Some files need the loop: GCC removes it, but it counts for the estimated frequencies of the blocks.
+#ifndef GAME_POINTER_DESTROY_LOOP
 template <class T, class Alloc>
 inline void _Destroy(T **, T **, Alloc &)
 {
 }
+#endif
 
 template <class Char>
 struct char_traits;

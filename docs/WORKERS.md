@@ -177,6 +177,9 @@ new function often matches within a few attempts; an old near miss rarely does.
 
 Spend at most six materially different attempts on a function. Variants made by an
 automated search count too: one search of at most 50 variants is one attempt.
+Never exceed that by script: a search of hundreds of variants, or one that picks
+variants at random, proves nothing about the source and takes the computer from
+fifteen others. Understand the difference first, then change the source by hand.
 After the sixth, park the candidate in `nonmatching/` with its differences and what
 was tried, and move on.
 

@@ -242,7 +242,9 @@ inline const core::rect<int> &getScissor(const boost::intrusive_ptr<const CMater
     return material->getMaterialRenderer()->getDriver()->getScissor();
 }
 
-inline bool getScissorEnable(const boost::intrusive_ptr<const CMaterial> &material)
+// used: other files of retail also keep a copy, so GCC expands it only after branch prediction. This puts the two
+// failed checks at the end in the order of retail.
+__attribute__((used)) inline bool getScissorEnable(const boost::intrusive_ptr<const CMaterial> &material)
 {
     material->getTechnique();
     return material->getMaterialRenderer()->getDriver()->getScissorEnable();
@@ -408,8 +410,13 @@ private:
 };
 
 // Not matching: right size, but the registers r6 and r7 are swapped between the address of the matrix and the
-// address of the material (16 words). Retail keeps the matrix in r6 and the material in r7.
-// Tried: helper functions for the matrix and the material, other matrix statement orders, other scissor forms, other early returns.
+// address of the material (12 words). Retail keeps the matrix in r6 and the material in r7.
+// The register allocator serves the address with the higher total block frequency first. Here the material has 641 and
+// the matrix 313, because jump threading lowers the frequency of the block that sets up the matrix. When a member
+// function tests both GPS objects, the values are 839 and 709; the matrix would come first if the branch for
+// "useScissor" had the probability 0.29 of a branch that starts with a call, but GCC then does not
+// expand getScissor(), as an unlikely call. Tried: helper functions for the matrix, the material and the scissor, a guard object,
+// other matrix statement orders, other early returns.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

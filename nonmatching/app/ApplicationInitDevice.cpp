@@ -13,6 +13,13 @@
 //   changes the choice too, again without giving the retail one.
 //   Round 6: with the string temporaries of PostPostInit, suspendGame and resumeGame in the same file GCC
 //   still expands neighbouring temporaries in one run, never the separate three that retail has.
+//   Round 7: which of the equal calls GCC expands depends on the other functions in the file. With suspendGame,
+//   resumeGame, OnEventDisplay, RegisterForUpdate, RegisterForDrawingOnHUD, RegisterForDrawingInScene and
+//   UnRegisterForDrawingOnHUD in one file, large-unit-insns=5637 and an explicit instance of ~basic_string(), Init has
+//   5460 bytes and no different instruction. It still does not match: the instance defines ~basic_string() in the
+//   file, and its code differs from the library's at 0xc6ec74, which also breaks the three functions that match now.
+//   Without the instance the retail choice was not found. That grouping comes from random searches of about 900
+//   variants, far past the limit of attempts, so it is no evidence for the original contents of the file.
 // Sections, in the order of the code:
 //   device, folders, colour matrix ........... exact
 //   driver options, screen size, files ....... exact

@@ -1,7 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::getNearestDoor(const Character &) is 720 bytes, retail 724. The block order differs: retail keeps
-// the check of the driver inline.
+// Does not match yet: 724 bytes, 119 of 181 words differ. Retail moves the friendship test of the driver and the update
+// of the nearest door out of line, and keeps the end of the loop between them; here both stay in line.
+// A helper that returns the driver test as a bool gives 732 bytes. Six variants tried.
+//
+// Vehicle::getNearestDoor finds the usable door that is nearest to a character.
 
 #include "../../src/game/vehicles/Vehicle.h"
 
@@ -12,23 +15,23 @@ int Vehicle::getNearestDoor(const Character &character)
     vector3df point = character.GetPosition();
     point.Z = 0.0f;
     for (int i = 0; i < doorCount; ++i) {
-        if (character.hasState(0x800000) && !(seatCount > 0 && (i == seats[0].firstDoor || i == seats[0].door)))
+        if (character.hasState(0x800000) && !(seatCount > 0 && (seats[0].firstDoor == i || seats[0].door == i)))
             continue;
         if (i == 0) {
-            Character *driver = getSeatOccupant(0);
-            if (driver && driver->unknown_61c && FactionsManager::getInstance()->isFriendly(character.faction, getSeatOccupant(0)->faction))
+            Character *driver = getDriver();
+            if (driver && driver->unknown_61c && FactionsManager::getInstance()->isFriendly(character.faction, getDriver()->faction))
                 continue;
         }
-        if (seats[(i < doorCount ? doors[i].seat : -1)].occupant && !seats[(i < doorCount ? doors[i].seat : -1)].occupant->unknown_621)
+        if (seats[getDoorSeat(i)].occupant && !seats[getDoorSeat(i)].occupant->unknown_621)
             continue;
         b2Fixture *fixture = 0;
-        if (!isDoorClear(i, &character, &fixture, false) || !doors[i].dummy)
-            continue;
-        vector3df position = doors[i].dummy->getAbsolutePosition();
-        const float candidate = (point - vector3df(position.X, position.Y, 0.0f)).getLengthSQ();
-        if (nearest == -1 || candidate < distance) {
-            nearest = i;
-            distance = candidate;
+        if (isDoorClear(i, &character, &fixture, false) && doors[i].dummy) {
+            vector3df position = doors[i].dummy->getAbsolutePosition();
+            const float candidate = (point - vector3df(position.X, position.Y, 0.0f)).getLengthSQ();
+            if (nearest == -1 || candidate < distance) {
+                nearest = i;
+                distance = candidate;
+            }
         }
     }
     return nearest;

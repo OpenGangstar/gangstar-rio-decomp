@@ -23,6 +23,13 @@ before relying on it: each only says what worked elsewhere.
   `delete[]` of structs. Explicit instances of the copy constructor,
   `operator=` or destructor of `intrusive_ptr` choose which are expanded and
   the stack slots of equal size.
+- `used` on a trivial `size()` fixes the order of assertions and the registers;
+  on `_M_check_length`, `_M_disjunct` and the string destructor it fixes most of
+  the block order.
+- Members of the C++ library (`std::string` among them) are declared `extern
+  template` in the real headers: the body can be expanded, but the file emits no
+  copy. An explicit instance without `extern` emits a copy that differs from the
+  library's, which refers to `_S_empty_rep` directly.
 - For vector growth that is expanded in place, keep the unused first half of
   `_M_insert_aux` and use the iterator difference.
 - `extern template` together with an `inline` body expands a member late and
@@ -91,8 +98,19 @@ before relying on it: each only says what worked elsewhere.
   member, rotates the registers.
 - A local copy of a member that is read again also swaps the operands of a
   compare.
+- Vector `==` as `if (X != o.X || ...) return false; return true;` in Character.
+- Setters that return early, a default value that is assigned first, and `||`
+  split into separate returns each change the block order.
+- Reading the size of the other string first in `compare()` swaps the operands of
+  its compare.
 - A static that retail holds in `.rodata` must be declared `const`; its loads then
   move.
+- `if (n <= 0) return 0; return x != 0;` controls which paths share a `return 0`.
+- A list of one element that is tested in a loop: the estimates of that loop
+  order the cold blocks.
+- A `bool advanced` flag in a loop condition stops the copying of loop headers.
+- Exchanging the branches of an if/else can stop if-conversion and the
+  duplication of blocks.
 - A named bool for a compound condition changes the block order.
 - For `resize()`, an unsigned count that the loop test casts to int fixes a
   swapped compare.
@@ -101,12 +119,17 @@ before relying on it: each only says what worked elsewhere.
 - `int next; const unsigned int i = next++;` keeps both indices alive.
 - Accessors of records that return references keep a base and a stepped offset.
 - Consecutive local copies fix the registers of quaternion matrices.
+- Temporaries that share one stack slot can come from a small loop over a member
+  array that GCC unrolls.
+- The stack slots of retail show which locals share a scope.
 - Same-type locals share a stack slot only if each branch is a real block. An
   inline wrapper reverses stack temporaries. The nesting depth of members and
   helpers decides the stack slots of allocators.
 - `char` arrays inside types move stack slots under `-fstack-protector`.
 - Casting an address to an integer before a call loads it there.
 - A reference local to a member vector computes the address early.
+- When trial says that a callee "is inside a named retail symbol", the call is at
+  another position than in retail: fix the order of the instructions first.
 - 0x4a2ccc is a second stub of `lrand48`; `unnamedRand()` calls it.
 - The return type of a callee changes scheduling even if the result is unused.
 - An argument register that seems to be set for nothing can mean that an
@@ -129,6 +152,14 @@ before relying on it: each only says what worked elsewhere.
 - Triangle corners in retail go through a loop over `Vector3 *[3]`. Vector
   helpers with a single return statement use less of the inlining budget.
 - `rect::isPointInside` on a box that is built directly from the record.
+- A multiply before an add that is not fused: the product is computed in both
+  branches and merged late.
+- Blocks with a frequency below 10 multiply with `mul` instead of shifts.
+- GCC hoists about nine constants out of a loop, the first occurrence first.
+- `operator*` as a copy followed by `*=`, instantiated explicitly, gives retail's
+  operand order of `fmuls`.
+- The operand order of `fmacs`: a helper that takes `const float &`, and a
+  separate local for the other product.
 - An explicit instance of `normalize()` keeps an unused `sqrt`.
 - For binary vector `+` and `-`, copy the left operand and then `+=` or `-=`
   each member.

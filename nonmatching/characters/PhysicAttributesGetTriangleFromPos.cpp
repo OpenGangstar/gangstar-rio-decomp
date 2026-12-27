@@ -12,7 +12,7 @@ extern bool gPhysicWarnings;
 
 static inline const float &minimum(const float &a, const float &b)
 {
-    return b < a ? b : a;
+    return a < b ? a : b;
 }
 static inline const float &maximum(const float &a, const float &b)
 {
@@ -24,30 +24,20 @@ static inline vector3df toPosition(const HeightmapVertex &vertex)
     return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
 }
 
-static inline bool isInBounds(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
+static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
 {
-    const float minX = minimum(a.X, minimum(b.X, c.X));
-    const float minY = minimum(a.Y, minimum(b.Y, c.Y));
-    const float maxX = maximum(a.X, maximum(b.X, c.X));
-    const float maxY = maximum(a.Y, maximum(b.Y, c.Y));
-    return !(minX > p.X || maxX < p.X || minY > p.Y || maxY < p.Y);
+    return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
 }
 
-static inline bool isInside(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
-{
-    if ((p.Y - a.Y) * (b.X - a.X) - (p.X - a.X) * (b.Y - a.Y) < 0.0f)
-        return false;
-    if ((p.Y - b.Y) * (c.X - b.X) - (p.X - b.X) * (c.Y - b.Y) < 0.0f)
-        return false;
-    if ((p.Y - c.Y) * (a.X - c.X) - (p.X - c.X) * (a.Y - c.Y) < 0.0f)
-        return false;
-    return true;
-}
-
-// Not matching: 1,296 bytes, retail 1,288. The tests and the arithmetic are retail's. Open points: retail sets the loop
-// index with a separate instruction instead of reusing the leaf bit, exchanges the operands of the outer minimum and
-// maximum comparisons, reads position.Z earlier and puts the loop step and the return after the
-// tests of the three edges, before the height calculation.
+// Not matching: 1,288 bytes as in retail, but the order of the blocks differs. Sections, by retail offset:
+//   0x000 walk of the tree, set-up               different: retail sets the loop index apart from the leaf bit
+//   0x0ac corners of the triangle                same shape, other registers
+//   0x1c8 box                                    operands of the outer minimum and maximum comparisons exchanged
+//   0x31c step and return                        exact, but retail has them before the edge tests, here they are last
+//   0x374 edge tests                             load of position.Z
+//   0x3f0 height                                 same shape, other registers
+//   0x478 comparison with the best, warning      order of the blocks
+// Needed: position.Z read before the edge tests, the box test as a function that takes the position, a signed index.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
@@ -58,7 +48,7 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
     const TriangleUID *const triangles = &s_kdTreeTriangles[node->firstTriangle];
     TriangleUID found;
     vector3df a, b, c;
-    for (unsigned int i = 0; i < count; ++i) {
+    for (int i = 0; i < count; ++i) {
         const TriangleUID &leafTriangle = triangles[i];
         const HeightmapSegment &segment = leafTriangle.getSegment();
         const HeightmapTriangle &triangle = leafTriangle.getTriangle();
@@ -69,19 +59,24 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         a = toPosition(segment.vertices[vertices[0]]);
         b = toPosition(segment.vertices[vertices[1]]);
         c = toPosition(segment.vertices[vertices[2]]);
-        if (!isInBounds(position, a, b, c))
+        const float minimumX = minimum(minimum(c.X, b.X), a.X);
+        const float minimumY = minimum(minimum(c.Y, b.Y), a.Y);
+        const float maximumX = maximum(a.X, maximum(b.X, c.X));
+        const float maximumY = maximum(a.Y, maximum(b.Y, c.Y));
+        if (isOutside(position, minimumX, minimumY, maximumX, maximumY))
             continue;
-        if (!isInside(position, a, b, c))
+        const float top = position.Z;
+        if ((position.Y - a.Y) * (b.X - a.X) - (position.X - a.X) * (b.Y - a.Y) < 0.0f || (position.Y - b.Y) * (c.X - b.X) - (position.X - b.X) * (c.Y - b.Y) < 0.0f || (position.Y - c.Y) * (a.X - c.X) - (position.X - c.X) * (a.Y - c.Y) < 0.0f)
             continue;
-        const float area = (b.Y - a.Y) * (a.X - c.X) - (a.Y - c.Y) * (b.X - a.X);
+        const float area = (b.X - a.X) * -(a.Y - c.Y) + (b.Y - a.Y) * (a.X - c.X);
         if (area == 0.0f)
             continue;
         const float scale = 1.0f / area;
         const float u = ((c.Y - a.Y) * (position.X - c.X) - (c.X - a.X) * (position.Y - c.Y)) * scale;
         const float v = ((b.Y - c.Y) * (position.X - b.X) - (b.X - c.X) * (position.Y - b.Y)) * scale;
         const float ground = a.Z + u * (b.Z - a.Z) - (1.0f - u - v) * (a.Z - c.Z);
-        const float distance = position.Z + 150.0f - ground;
-        const float previous = position.Z + 150.0f - height;
+        const float distance = top + 150.0f - ground;
+        const float previous = top + 150.0f - height;
         if ((distance > 0.0f && (distance < previous || previous < 0.0f)) || height == -999999.0f) {
             height = ground;
             found = leafTriangle;

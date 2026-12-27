@@ -86,12 +86,18 @@ private:
     int unknown_d0;
 };
 
-// Differs from retail in 17 of 239 words, first at +0xc0: retail places the block that stores
-// profile 4 directly before the return and the block for profile 5 behind the one for profile 7;
-// here the two are exchanged, which also swaps the two registers of the array copies.
-// Tried: early returns, else-if chains and inverted conditions for every test, loops with index,
-// iterator, break, continue and flag, an inline search helper, explicit || lists, both array orders.
+// Whether a list has the given model.
+inline bool contains(const char *const *models, unsigned int count, const char *model)
+{
+    for (int i = 0; i < count; ++i)
+        if (!strcasecmp(model, models[i]))
+            return true;
+    return false;
+}
+
 // Chooses the graphics profile from the model of the device and the name of the renderer.
+// The lists of one model each are loops in the source: the branch estimates of GCC for a loop, not those of a single
+// test, give the order of the blocks in retail.
 CStreamTextureManager::CStreamTextureManager()
     : unknown_00(false),
       unknown_08(false),
@@ -109,42 +115,47 @@ CStreamTextureManager::CStreamTextureManager()
 
     const char *profile0Models[] = { "sgh-i997", "gt-i9210", "sc-02c", "sgh-i777", "sgh-t989" };
     const char *profile4Models[] = { "xoom", "mz617", "mz601", "mz604" };
-    for (unsigned int i = 0; i < sizeof(profile4Models) / sizeof(profile4Models[0]); ++i) {
-        if (!strcasecmp(model, profile4Models[i])) {
-            gUseAndroidProfile = 4;
+    const char *profile5Models[] = { "droid x2" };
+    const char *profile2Models[] = { "gt-p6810" };
+    if (contains(profile4Models, sizeof(profile4Models) / sizeof(profile4Models[0]), model)) {
+        gUseAndroidProfile = 4;
+        return;
+    }
+    for (int i = 0; i < int(sizeof(profile5Models) / sizeof(profile5Models[0])); ++i) {
+        if (!strcasecmp(model, profile5Models[i])) {
+            gUseAndroidProfile = 5;
             return;
         }
     }
-    if (strcasecmp(model, "droid x2")) {
-        const char *profile6Models[] = { "nexus s",  "shw-m200k", "shw-m200s", "lg-p990",  "lg-p999", "lg-su660",
-                                         "gt-i8150", "shw-m110s", "shw-m190s", "lg-ms840", "st25i" };
-        for (unsigned int i = 0; i < sizeof(profile6Models) / sizeof(profile6Models[0]); ++i) {
-            if (!strcasecmp(model, profile6Models[i])) {
-                gUseAndroidProfile = 6;
+    const char *profile6Models[] = { "nexus s",  "shw-m200k", "shw-m200s", "lg-p990",  "lg-p999", "lg-su660",
+                                     "gt-i8150", "shw-m110s", "shw-m190s", "lg-ms840", "st25i" };
+    for (int i = 0; i < int(sizeof(profile6Models) / sizeof(profile6Models[0])); ++i) {
+        if (!strcasecmp(model, profile6Models[i])) {
+            gUseAndroidProfile = 6;
+            return;
+        }
+    }
+    if (!strcasecmp(renderer, "Mali-400 MP") || !strcasecmp(renderer, "Adreno (TM) 320")) {
+        for (int i = 0; i < int(sizeof(profile2Models) / sizeof(profile2Models[0])); ++i) {
+            if (!strcasecmp(model, profile2Models[i])) {
+                gUseAndroidProfile = 2;
                 return;
             }
         }
-        if (!strcasecmp(renderer, "Mali-400 MP") || !strcasecmp(renderer, "Adreno (TM) 320")) {
-            if (strcasecmp(model, "gt-p6810"))
-                gUseAndroidProfile = 1;
-            else
-                gUseAndroidProfile = 2;
-        } else if (!strcasecmp(renderer, "NVIDIA Tegra 3")) {
-            gUseAndroidProfile = 7;
-        } else if (!strcasecmp(model, "sph-d710")) {
-            gUseAndroidProfile = 1;
-        } else {
-            for (unsigned int i = 0; i < sizeof(profile0Models) / sizeof(profile0Models[0]); ++i) {
-                if (!strcasecmp(model, profile0Models[i])) {
-                    gUseAndroidProfile = 0;
-                    return;
-                }
-            }
-            if (!strcasecmp(renderer, "Adreno 200") || !strcasecmp(renderer, "Adreno (TM) 200")
-                || !strcasecmp(renderer, "Adreno (TM) 205") || !strcasecmp(renderer, "Adreno 205"))
-                gUseAndroidProfile = 6;
-        }
+        gUseAndroidProfile = 1;
+    } else if (!strcasecmp(renderer, "NVIDIA Tegra 3")) {
+        gUseAndroidProfile = 7;
+    } else if (!strcasecmp(model, "sph-d710")) {
+        gUseAndroidProfile = 1;
     } else {
-        gUseAndroidProfile = 5;
+        for (int i = 0; i < int(sizeof(profile0Models) / sizeof(profile0Models[0])); ++i) {
+            if (!strcasecmp(model, profile0Models[i])) {
+                gUseAndroidProfile = 0;
+                return;
+            }
+        }
+        if (!strcasecmp(renderer, "Adreno 200") || !strcasecmp(renderer, "Adreno (TM) 200")
+            || !strcasecmp(renderer, "Adreno (TM) 205") || !strcasecmp(renderer, "Adreno 205"))
+            gUseAndroidProfile = 6;
     }
 }

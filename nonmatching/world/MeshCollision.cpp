@@ -18,7 +18,14 @@ private:
     mutable int ReferenceCounter;
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->grab(); }
+template<class T> inline void intrusive_ptr_add_ref(const T* object)
+{
+    const IReferenceCounted* counted = object;
+    if (object) {
+        if (counted)
+            counted->grab();
+    }
+}
 void intrusive_ptr_release(const IReferenceCounted* object);
 
 namespace core {
@@ -103,19 +110,16 @@ class intrusive_ptr {
 public:
     intrusive_ptr(T* p) : px(p)
     {
-        if (px)
-            intrusive_ptr_add_ref(px);
+        intrusive_ptr_add_ref(px);
     }
     template<class U>
     intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
     {
-        if (px)
-            intrusive_ptr_add_ref(px);
+        intrusive_ptr_add_ref(px);
     }
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
     {
-        if (px)
-            intrusive_ptr_add_ref(px);
+        intrusive_ptr_add_ref(px);
     }
     ~intrusive_ptr()
     {
@@ -219,6 +223,18 @@ private:
     mutable glitch::core::vector3d<float> rayDirection;                 // +36
 };
 
+static inline void unmapIndices(const unsigned char* indices, const boost::intrusive_ptr<const glitch::scene::IMeshBuffer>& buffer)
+{
+    if (indices)
+        buffer->IndexBuffer->unmap();
+}
+
+static inline void unmapVertices(const unsigned char* vertices, const glitch::video::SVertexStream* stream)
+{
+    if (vertices)
+        stream->Buffer->unmap();
+}
+
 // The access takes an unsigned index; the triangle loop counts with an int.
 static inline const glitch::core::vector3d<float>& vertexAt(
     const unsigned char* vertices, const glitch::video::SVertexStream* stream, unsigned int index)
@@ -226,9 +242,14 @@ static inline const glitch::core::vector3d<float>& vertexAt(
     return *reinterpret_cast<const glitch::core::vector3d<float>*>(vertices + stream->Stride * index);
 }
 
-// Right size, 84 words differ, first at +0x2b4. Only the order of the assertion blocks behind the function
-// differs, and with it the reload registers. Retail places the null assertion of "buffer" fifth and this
-// source places it first, because GCC estimates that a null buffer is more frequent than the other assertions.
+// Right size, 10 of 421 words differ, all of them stack slots: the five hoisted addresses for the assertions of
+// "meshRef" and "buffer" lie at sp + 28 to sp + 44. Retail gives the two of "buffer" the lowest slots, this source
+// the three of "meshRef". GCC orders the slots by use frequency and all five tie at 53 here, so retail must have
+// counted the null block of "buffer" slightly higher (90 to 99 instead of 89).
+// The form of intrusive_ptr_add_ref decides the place of that block: the base pointer has to be taken before the test,
+// and the converting constructor must not test it as well. The helper at the end of the loop moves the four unmap
+// assertions into retail's order. Tried on the slots: 48 forms of add_ref and the constructors, 45 of the unmap calls
+// and the return, 32 of result types and flags.
 // Moves the ray into mesh space, caches its bounds, direction and squared length, then tests every
 // vertex triple of each mesh buffer's position stream.
 bool MeshCollision::isRayCollideMesh(const glitch::core::line3d<float>& input) const
@@ -276,10 +297,8 @@ bool MeshCollision::isRayCollideMesh(const glitch::core::line3d<float>& input) c
                 return true;
             }
         }
-        if (vertices)
-            streams->getPositionStream()->Buffer->unmap();
-        if (indices)
-            buffer->IndexBuffer->unmap();
+        unmapVertices(vertices, positions);
+        unmapIndices(indices, buffer);
     }
     return false;
 }

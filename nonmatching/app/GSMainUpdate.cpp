@@ -14,6 +14,10 @@
 // value for a branch that starts with a call. The stack slots show that the branch for the push
 // notification is the first one in the source, although retail places the other one first.
 //
+// Without effect on this draft: an explicit instance of std::queue<glot::CollectedEvent *>::push, which gives
+// GSWeaponShopMenu::dtor its spill slots, the same for push_back and for the string destructor, and an implicit
+// destructor of DeviceInfo. A second user of DeviceInfo moves the size away from retail (8772 bytes).
+//
 // GSMain::update, apart from src/game/app/GSMain.cpp because the event tracker needs the strings of the
 // standard library. The class views are partial; the parameters of the events are named after
 // the values that are passed.

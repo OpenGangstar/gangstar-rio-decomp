@@ -5,6 +5,7 @@
 // last, and the fitted unit limit stops it after C1, so that C2 calls the function as in retail. What is left in C2 is
 // the order of the operands in the test for free space, "cmp r1, r3" for "cmp r3, r1", with the registers that follow
 // from it. The same functions in one file with the other members of the class give the same order.
+// Round 7: that order follows from GCC's numbers for the versions of the two values; no source form changed it.
 extern "C" void *memmove(void *destination, const void *source, unsigned int size);
 
 void *CustomAlloc(unsigned int size);

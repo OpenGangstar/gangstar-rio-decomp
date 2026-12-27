@@ -1,16 +1,17 @@
-// FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: the size is right (1664 bytes) and so are the stack frame and the number of instructions. Every basic
-// block of retail is here, nearly all with the same instructions, but several blocks stand in another order: the calls
-// of isActor for the object, the distance to the centre and the driver's virtual test.
+// NONMATCHING: 1668 bytes, retail 1664. The attribute "used" on isDespawnable delays its expansion and brings the code
+// closer to retail than -fno-early-inlining did (1664 bytes, but more lines of the comparison differed). What is left:
+// retail keeps the centre for people, the list s_loH and the call of disable in line behind the test of isVehicle, and
+// moves the part for vehicles away; here it is the other way round. Some stack slots of the positions also differ.
 // Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the first test
 // is one condition with ||; the offset of a police officer is a named local; the limit stands on the left of the
-// compare with the distance. -fno-early-inlining is fitted: with it the call of isExploded makes the vehicle's block
-// unlikely, as in retail, but the calls of getDriver and hasFlag also move blocks that retail keeps in line.
+// compare with the distance.
 // Tried: -O2 and -O3, the vehicle's part as a further function, the driver tests written out, nested and joined
-// conditions, and goto.
+// conditions, goto, "used" on every other helper, the choice of the centre inverted, and an early return at the start
+// or in checkForDespawn.
 namespace glitch {
 namespace core {
 template <class T>
@@ -225,7 +226,7 @@ public:
 };
 
 // Whether an object is so far away from the player that it can go. The name is inferred.
-static inline bool isDespawnable(LevelObject *object)
+__attribute__((used)) static inline bool isDespawnable(LevelObject *object)
 {
     if (((object->objectFlags & 0x80) && !object->isActor()) || (object->objectFlags & 0x810)) {
         Player *player = Player::s_player;

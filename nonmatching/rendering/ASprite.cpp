@@ -7,9 +7,6 @@
 //     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
 //     not in a member array: only then does GCC keep the address of each stream in a register. The helper setTexture
 //     is inferred. -fno-tree-copyrename is for this function only; without it 70 words differ.
-//   GetPixelInfoInFrame: 560 bytes as in retail, 14 of 140 words differ. Only the place of the last block differs:
-//     retail returns true through the shared end of the function, this version returns false through it.
-//     isPointInside is Irrlicht's test; its order of comparisons is that of retail.
 // The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows
@@ -975,27 +972,3 @@ ASprite::Renderer::Renderer(boost::intrusive_ptr<glitch::video::ITexture> textur
 
 glitch::core::CMatrix4<float> ASprite::s_global_transform;
 
-bool ASprite::GetPixelInfoInFrame(int frame, int x, int y, int& moduleIndex, int& color)
-{
-    const ASpriteData* const blob = data;
-    const ASpriteData::Frame& entry = blob->frame(frame);
-    for (int i = 0; i < entry.moduleCount; ++i) {
-        const ASpriteData::FModule& record = blob->frameModule(entry.firstModule + i);
-        const ASpriteData::Module& module = blob->module(record.module);
-        if (module.kind == 0) {
-            const glitch::core::rect<int> box(record.x, record.y, record.x + module.width, record.y + module.height);
-            if (box.isPointInside(x, y)) {
-                const ASpriteData::Image& image = blob->image(module.image);
-                const unsigned char* const pixels = reinterpret_cast<const unsigned char*>(blob) + image.pixels;
-                const unsigned char pixel = pixels[image.stride * (y + module.y - box.UpperLeftCorner.Y) + (x + module.x - box.UpperLeftCorner.X)];
-                moduleIndex = entry.firstModule + i;
-                const char* const current = reinterpret_cast<const char*>(data);
-                const ASpriteData::Image* const palette = reinterpret_cast<const ASpriteData::Image*>(current + image.palette);
-                const unsigned int* const colors = reinterpret_cast<const unsigned int*>(current + palette->unknown4);
-                color = colors[pixel] & 0x00ffffffu;
-                return true;
-            }
-        }
-    }
-    return false;
-}

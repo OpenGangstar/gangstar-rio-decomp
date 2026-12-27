@@ -459,6 +459,10 @@ static unsigned int getNow() { return Application::s_application->device->timer-
 // Right size, first difference at +0xa4. Two differences remain: retail places the block that shows the survival
 // text near the end, before the "slideChange" block, and it stores the flags of the "updateIngame" argument
 // before the type. The words in between differ only because the first block has moved.
+// The survival block moves when GCC predicts the objective text as visible: with __builtin_expect on isShown() it goes
+// to the end of the function, one block too far, and 40 words differ. Retail's prediction must lie in between.
+// Tried: 72 forms of helpers and tests for that block, and 12 forms of the number constructor, which all give the same
+// order of the two stores.
 void InGameTextLayout::Update(int elapsed)
 {
     if (MenuMgr::getInstance()->unknown_b6 || paused)

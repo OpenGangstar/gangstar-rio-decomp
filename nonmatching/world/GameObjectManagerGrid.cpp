@@ -7,6 +7,7 @@
 // optimization flags and limits on the size of functions.
 
 #define GAME_LIBRARY_CONTAINERS
+#define GAME_POINTER_DESTROY_LOOP
 #include "../../src/game/world/GameObjectManager.h"
 
 static inline void setColumnCount(std::vector<std::vector<Cell> > &grid, int count) // Name inferred.

@@ -1,7 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/characters/PhysicAttributes.h"
 
-// Not matching: only the VFP register numbers differ; retail holds b.X in s12 and b.Y in s14; 18 of 68 words.
+// Not matching: only the VFP register numbers differ; retail holds b.X in s12 and b.Y in s14; 18 of 68 words. The
+// allocator orders these values by block frequency. A plain `if` for the first test gives retail's registers for b, but
+// moves the block of the first return. The two nested tests give retail's block order without -fno-tree-vrp.
 bool PhysicAttributes::SegmentsIntersect(const vector3df &a, const vector3df &b, const vector3df &c,
                                          const vector3df &d)
 {

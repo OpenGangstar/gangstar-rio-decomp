@@ -5,6 +5,10 @@
 // vectors follow libstdc++ 4.4.3, because the helper calls decide GCC's inlining and numbering.
 // Adapted from core/LibraryContainers.h and rendering/LightZoneInfoLibrary.h.
 
+// GAME_SHEET_COPY gives the copies of StringManager::String the depth of inlined calls that they have in
+// retail's Sheet::operator=. GCC reverses the order of the inlined scopes at each level, and that order
+// decides the stack slots of the allocator temporaries.
+
 typedef __SIZE_TYPE__ size_t;
 
 void *CustomAlloc(size_t size);
@@ -16,6 +20,14 @@ extern "C" void *memmove(void *destination, const void *source, size_t size);
 
 inline void *operator new(size_t, void *place) throw() { return place; }
 
+#ifdef GAME_SHEET_COPY
+template <class T1, class T2>
+inline void constructAt(T1 *place, const T2 &value)
+{
+    ::new (static_cast<void *>(place)) T1(value);
+}
+
+#endif
 template <class T>
 class GameAllocator {
 public:
@@ -33,7 +45,11 @@ public:
     size_t max_size() const throw() { return size_t(-1) / sizeof(T); }
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+#ifdef GAME_SHEET_COPY
+    void construct(T *place, const T &value) { constructAt(place, value); }
+#else
     void construct(T *place, const T &value) { ::new (place) T(value); }
+#endif
     void destroy(T *object) { object->~T(); }
 };
 
@@ -259,8 +275,16 @@ public:
         {
             const size_t requested = this->_M_length + extra;
             _Rep *copy = _Rep::_S_create(requested, this->_M_capacity, allocator);
+#ifdef GAME_SHEET_COPY
+            // The test of the source keeps the copy ahead of the shorter paths, as in StringManagerSheet.cpp.
+            const _Rep *const source = this;
+            if (this->_M_length)
+                if (source)
+                    _M_copy(copy->_M_refdata(), _M_refdata(), this->_M_length);
+#else
             if (this->_M_length)
                 _M_copy(copy->_M_refdata(), _M_refdata(), this->_M_length);
+#endif
             copy->_M_set_length_and_sharable(this->_M_length);
             return copy->_M_refdata();
         }
@@ -301,8 +325,16 @@ public:
 public:
     basic_string() : _M_dataplus(_Rep::_S_empty_rep()._M_refdata(), Allocator()) {}
     basic_string(const C *text, const Allocator &allocator = Allocator());
+#ifdef GAME_SHEET_COPY
+    basic_string(const basic_string &other) : _M_dataplus(share(other), other.get_allocator()) {}
+    static C *share(const basic_string &other)
+    {
+        return other._M_rep()->_M_grab(Allocator(other.get_allocator()), other.get_allocator());
+    }
+#else
     basic_string(const basic_string &other)
         : _M_dataplus(other._M_rep()->_M_grab(Allocator(other.get_allocator()), other.get_allocator()), other.get_allocator()) {}
+#endif
     ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
 
     basic_string &operator=(const C *text) { return this->assign(text); }
@@ -732,12 +764,25 @@ typedef std::basic_string<char, ci_traits<char>, std::allocator<char> > CaseInse
 
 class StringManager {
 public:
+#ifdef GAME_SHEET_COPY
+    struct Named { // name inferred
+        GameString name;
+    };
+    struct String : Named {
+        CaseInsensitiveString text;
+    };
+#else
     struct String {
         GameString name;
         CaseInsensitiveString text;
     };
+#endif
 
     struct Sheet {
+#ifdef GAME_SHEET_COPY
+        Sheet &operator=(const Sheet &other);
+
+#endif
         bool isLoaded;
         GameString name;
         std::vector<String, GameAllocator<String> > strings;

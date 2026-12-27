@@ -1,16 +1,34 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 8,280 of 7,900 bytes (102 literal words are placed inside the function in both).
-// The statements, frame arrays and inlining agree with retail. First difference at +0x4: a frame
-// 16 bytes larger, because GCC moves four assertion strings of the first TwiddleUV call out of the
-// loops. Retail also keeps the YPos assertion block of the last three TwiddleUV calls in line, so
-// its estimated block frequencies differ. Tried: operand types, parameter order, assertion macro
-// forms, loop forms, a separate decoder function and the inlining flags.
+// Not matching yet: 7,920 of 7,900 bytes, with the same frame (1,588 bytes) and the same list of blocks.
+// The assertion on ModulationBits emits no code, because GCC proves it, but retail still holds its text
+// and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
 //
-// -fno-move-loop-invariants gives 7,744 bytes, still with other blocks; -fno-gcse and a cold
-// assertion function make the code longer.
+// Remaining differences:
+// - Retail keeps the YPos assertion block of the last three TwiddleUV calls in line. GCC does that when
+//   twice the frequency of the block reaches that of the edge around it. Here the block has 81 and the
+//   edge 197 (71 percent of 278), so retail's block after the loop of TwiddleUV must have had at most 228.
+//   Forms of the loop, the size selection, the argument types and the linkage do not change the 278.
+// - The assertion blocks at the end follow in another order, which goes with the first point.
+// - Other registers and stack slots, and the load order in the colour blends.
+// The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
-//   +0x0 to +0x1edc: different
+//   +0x0 to +0x1f4: different
+//   +0x1f4 to +0x3e8: different
+//   +0x3e8 to +0x5dc: different
+//   +0x5dc to +0x7d0: different
+//   +0x7d0 to +0x9c4: same shape, other registers
+//   +0x9c4 to +0xbb8: different
+//   +0xbb8 to +0xdac: different
+//   +0xdac to +0xfa0: different
+//   +0xfa0 to +0x1194: different
+//   +0x1194 to +0x1388: different
+//   +0x1388 to +0x157c: different
+//   +0x157c to +0x1770: same shape, other registers
+//   +0x1770 to +0x1964: different
+//   +0x1964 to +0x1b58: different
+//   +0x1b58 to +0x1d4c: different
+//   +0x1d4c to +0x1edc: different
 //
 // Decoder for PowerVR textures with 2 or 4 bits per pixel. Every block of 8 bytes stores two
 // low-precision colours and the modulation bits of its pixels. A pixel blends the colours of the
@@ -38,7 +56,7 @@ enum {
     PunchThrough = 2
 };
 
-struct Block {
+struct AMTC_BLOCK_STRUCT {
     U32 modulation;
     U32 colours; // bit 0 selects the modulation mode
 };
@@ -48,7 +66,7 @@ struct BlockColours {
 };
 
 // Reads the two colours of a block. Bit 15 marks an opaque colour.
-static void unpackColours(const Block *block, int colours[2][4])
+static void unpackColours(const AMTC_BLOCK_STRUCT *block, int colours[2][4])
 {
     U32 packed[2];
     packed[0] = block->colours & 0xfffe;
@@ -79,11 +97,11 @@ static void unpackColours(const Block *block, int colours[2][4])
 }
 
 // Expands the modulation bits of one block into its part of the 2x2 block neighbourhood.
-static void unpackModulation(const Block *block, int twoBitMode, int values[8][16], int modes[8][16],
+static void UnpackModulations(const AMTC_BLOCK_STRUCT *block, int twoBitMode, int values[8][16], int modes[8][16],
                              int startX, int startY)
 {
     int mode = block->colours & 1;
-    U32 bits = block->modulation;
+    U32 ModulationBits = block->modulation;
 
     if (twoBitMode && mode) {
         // Only every second pixel is stored; the others are interpolated later.
@@ -91,8 +109,8 @@ static void unpackModulation(const Block *block, int twoBitMode, int values[8][1
             for (int x = 0; x < BlockWidth2Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
                 if (((x ^ y) & 1) == 0) {
-                    values[y + startY][x + startX] = bits & 3;
-                    bits >>= 2;
+                    values[y + startY][x + startX] = ModulationBits & 3;
+                    ModulationBits >>= 2;
                 }
             }
         }
@@ -100,22 +118,24 @@ static void unpackModulation(const Block *block, int twoBitMode, int values[8][1
         for (int y = 0; y < BlockHeight; y++) {
             for (int x = 0; x < BlockWidth2Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
-                if (bits & 1)
+                if (ModulationBits & 1)
                     values[y + startY][x + startX] = 3;
                 else
                     values[y + startY][x + startX] = 0;
-                bits >>= 1;
+                ModulationBits >>= 1;
             }
         }
     } else {
         for (int y = 0; y < BlockHeight; y++) {
             for (int x = 0; x < BlockWidth4Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
-                values[y + startY][x + startX] = bits & 3;
-                bits >>= 2;
+                values[y + startY][x + startX] = ModulationBits & 3;
+                ModulationBits >>= 2;
             }
         }
     }
+
+    PVRT_ASSERT(300, ModulationBits==0);
 }
 
 // Position of a pixel relative to the centre of the top left block, plus half a block.
@@ -252,13 +272,13 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 // Coordinates wrap around because textures are assumed to tile; sizes are powers of two.
 #define WRAP(position, size) (tile ? (position) & ((size) - 1) : (position) < 0 ? 0 : (position) > (size) - 1 ? (size) - 1 : (position))
 
-static void decompress(const Block *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
+static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
 {
     int values[8][16];
     int modes[8][16];
     int weight, transparent;
-    const Block *current[2][2];
-    const Block *previous[2][2] = {{0, 0}, {0, 0}};
+    const AMTC_BLOCK_STRUCT *current[2][2];
+    const AMTC_BLOCK_STRUCT *previous[2][2] = {{0, 0}, {0, 0}};
     BlockColours colours[2][2];
     int colourA[4], colourB[4], result[4];
     int blockWidth;
@@ -290,7 +310,7 @@ static void decompress(const Block *blocks, int twoBitMode, int width, int heigh
                     int startX = 0;
                     for (int j = 0; j < 2; j++) {
                         unpackColours(current[i][j], colours[i][j].channels);
-                        unpackModulation(current[i][j], twoBitMode, values, modes, startX, startY);
+                        UnpackModulations(current[i][j], twoBitMode, values, modes, startX, startY);
                         startX += blockWidth;
                     }
                     startY += BlockHeight;
@@ -322,5 +342,5 @@ static void decompress(const Block *blocks, int twoBitMode, int width, int heigh
 
 void PVRTCDecompress(const void *compressed, int twoBitMode, int width, int height, unsigned char *pixels)
 {
-    decompress(static_cast<const Block *>(compressed), twoBitMode, width, height, 1, pixels);
+    decompress(static_cast<const AMTC_BLOCK_STRUCT *>(compressed), twoBitMode, width, height, 1, pixels);
 }

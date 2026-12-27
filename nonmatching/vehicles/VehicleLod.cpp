@@ -3,6 +3,8 @@
 // Does not match yet: onSetLod has the retail size, 160 of 169
 // instructions equal (retail has the block that lowers the level behind the one that tests for levels 2 and 3), getLodNodes 1488 against 1460 (release
 // blocks moved). A switch in place of the if/else chain adds a jump table.
+// A switch that only lowers the level, nested tests (692 bytes) and one local node for levels 2 and 3 (668 bytes)
+// leave the block in place.
 //
 // The nodes of a vehicle for each level of detail.
 

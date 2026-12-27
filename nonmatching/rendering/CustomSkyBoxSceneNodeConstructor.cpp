@@ -2,7 +2,8 @@
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// Not matching: C2 has retail's 6860 bytes and 14 of its 1715 words differ. C1 is 16 bytes too long.
+// C1 matches (6976 bytes). C2 has retail's 6860 bytes, and 14 of its 1715 words differ, so the file stays here: the
+// compiler makes both from one definition.
 // Sections of C2:
 //   prologue, base classes, members                                exact
 //   scene, far city nodes, cloud nodes, sorting, animator          exact
@@ -18,9 +19,12 @@
 // blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
 // place: with less than 22% for g_drawSkyBoxTexture (29% here) its part falls to 2.
 // The reversed cmp at +0x1854 is in the push_back of the star loop; its cause was not examined.
-// Sections of C1: everything has retail's instructions and registers, except
-//   map lookup                      retail merges two calls of _M_insert_(0, ...) that stay separate here
-//   assertion blocks at the end     other order; their frequencies are nearly equal
+// The calls of the two in retail: C1 expands three calls of vector<unsigned int>::size(), one of _M_insert_()
+// (operator new and _Rb_tree_insert_and_rebalance() are called in C1 only), and it joins the
+// calls of _M_insert_(0, ...) that C2 keeps apart. C2 has nothing expanded that C1 calls.
+// The test before._M_node->_M_right != 0 has the insertion before the hint first. With the branches exchanged, the block
+// "mov r2, r0" follows the test, the if-conversion after reload makes it conditional (IF-CASE-1), and the block
+// reordering then copies the joined call: 16 bytes more in C1, and no change in C2.
 // large-unit-insns=3076 gives both constructors the calls that retail has. Retail expanded the three calls of
 // vector<unsigned int>::size() in operator=, the copy constructor of the map value and one _M_insert_ in C1 only.
 // The whole class in one file with plain flags inlines more than retail; with a limit near 5350 it gives the same calls.
@@ -878,10 +882,10 @@ public:
             if (hint._M_node == header._M_left)
                 return _M_insert_(header._M_left, header._M_left, value);
             else if (Compare()(keyOf((--before)._M_node), KeyOfValue()(value))) {
-                if (before._M_node->_M_right == 0)
-                    return _M_insert_(0, before._M_node, value);
-                else
+                if (before._M_node->_M_right != 0)
                     return _M_insert_(hint._M_node, hint._M_node, value);
+                else
+                    return _M_insert_(0, before._M_node, value);
             } else
                 return _M_insert_unique(value).first;
         } else if (Compare()(keyOf(hint._M_node), KeyOfValue()(value))) {

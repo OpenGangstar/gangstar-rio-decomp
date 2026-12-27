@@ -2,8 +2,17 @@
 //
 // ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 2 of 764 words differ, first at +0x6a8.
 // The second push_back loop compares the size with the index in retail (cmp r3, r6; bls) and the index with the
-// size here (cmp r6, r3; bcs). The order follows the SSA numbers of the two values in the second dominator pass:
-// an int index cast to unsigned gives retail's order in the first loop only, where retail does not have it.
+// size here (cmp r6, r3; bcs).
+//
+// Cause, from the tree dumps: the second dominator pass puts the SSA name with the lower number first. An unsigned
+// index keeps its early, low number (i_57 < D_607). An int index that is cast gets its number in the induction variable
+// pass, which takes the name released last: 1076 in the first loop (size 521), 587 in the second (size 609), 638 in the
+// third (size 636) and 159 in the fourth (size 663). 587 was "newFinish" of the vector growth. Retail needs a number
+// above the size's in the second loop and below it in the first, so another name was released before the second loop.
+//
+// Five attempts. One index shared by both loops, swapped operands and an int index in the second loop only change
+// nothing. Round 9: all 16 choices of int and unsigned for the four loops (loops three and four must be int, the first
+// must be unsigned), then five other forms of the library's growth code with both choices: no change.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);

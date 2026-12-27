@@ -2,8 +2,11 @@
 //
 // Vehicle functions that do not match yet; the matching ones are in src/game/vehicles.
 // Differences of this file (words that differ, or size and retail size in bytes):
-//   LightNodeInfo::Enable 1 word (stack slot of a temporary),
-//   isSeatAccessible 21 (block order), setSpeed 70. The other open functions have files of their own.
+//   isSeatAccessible 21 (one misplaced block). The other open functions have files of their own.
+// The block of isSeatAccessible that sets the seat to -1 must be the last one. The edges out of the test
+// door >= doorCount have the frequency 1801, below the limit of 2000 of the block reordering pass, so this block
+// starts the next trace. With -fno-early-inlining and a helper isFree(seats, seat) the occupant tests fall through
+// as in retail, and only that block is left. About 16 variants tried.
 //
 // Vehicle, the shared base of cars, motorbikes, boats and helicopters.
 // Function bodies that also exist in Miami Vindication and West Coast Hustle
@@ -2084,60 +2087,4 @@ bool Vehicle::isSeatAccessible(int seat) const
     Character *occupant = seats[seat].occupant;
     Character *doorOccupant = seats[doorSeat].occupant;
     return !occupant && !doorOccupant;
-}
-
-void Vehicle::LightNodeInfo::Enable(bool enabled)
-{
-    SceneNodeManager *manager = SceneNodeManager::getInstance();
-    if (!enabled) {
-        if (firstNode) {
-            firstNode->remove();
-            manager->drop(pool, firstNode);
-            firstNode = 0;
-        }
-        if (secondNode) {
-            secondNode->remove();
-            manager->drop(pool, secondNode);
-            secondNode = 0;
-        }
-    } else {
-        if (!firstNode) {
-            firstNode = manager->grab(pool, 0, 0, 0, true);
-            if (firstDummy) {
-                firstDummy->addChild(firstNode);
-            }
-        }
-        if (!secondNode) {
-            secondNode = manager->grab(pool, 0, 0, 0, true);
-            if (secondDummy) {
-                secondDummy->addChild(secondNode);
-            }
-        }
-    }
-}
-
-void Vehicle::setSpeed()
-{
-    if (immobilized)
-        return;
-    const vector3df front = GetFront();
-    const PhysicInfo &info = *physics->info;
-    if (info.triangleUid == -1) {
-        glf::Console::Println("WARNING: cannot setSpeed because triangleUID is invalid\n");
-        return;
-    }
-    if (!getDriver() || !getDriver()->hasState(4)) {
-        PathLink link;
-        reinterpret_cast<int &>(link) = info.triangleUid;
-        const PathNode &node = gPhysicMgr->cells[link.cell].nodes[link.node];
-        if (node.hasLanes)
-            setTargetSpeed(getSpawnInitialSpeed(info.material, node.lanes[link.lane].count, (int)maxSpeed), false);
-        else
-            setTargetSpeed(getSpawnInitialSpeed(info.material, 1, (int)maxSpeed), false);
-    }
-    speed = getTargetSpeed();
-    body->SetLinearVelocity(b2Vec2(speed * front.X, speed * front.Y));
-    const b2Vec2 bodyVelocity = body->GetLinearVelocity();
-    velocity.X = bodyVelocity.x;
-    velocity.Y = bodyVelocity.y;
 }

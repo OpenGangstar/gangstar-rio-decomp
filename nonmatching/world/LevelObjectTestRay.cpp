@@ -2,6 +2,9 @@
 // Not matching: 2828 bytes, retail 2848. The calls and their order agree. The first differences are in the register
 // assignment and the stack frame at the start (284 bytes, retail 308: retail does not share the slots of the temporary
 // vectors); retail also places the tests of the top and bottom sides in the opposite order.
+// Sections of retail (offset, instructions, those equal here); none is exact:
+//   +000 86/29  +164 89/20  +2c8 89/35  +42c 89/19  +590 89/4  +6f4 89/47  +858 89/45  +9bc 89/12
+// Without early inlining and without the two parameters the size is 2,844, but the hit code gets another shape.
 // The two parameters in the flags are fitted: they make the compiler call some vector operators and inline the others
 // as retail does.
 // Partial layouts; members named unknown_ and most other member names are inferred.

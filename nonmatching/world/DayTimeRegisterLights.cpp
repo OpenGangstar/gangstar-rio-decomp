@@ -2,6 +2,9 @@
 // 22 of 448 words differ, first at +0x248. In the copies made for the two zone loops retail compares the start with
 // the old end and keeps advancing the start; GCC swaps the operands here and advances the end. The loop over
 // "cine_lights" also needs an unsigned "<", but that changes the registers of the whole function.
+// With push_back written as "if (_M_finish == _M_end_of_storage) _M_insert_aux(...); else ..." the unsigned "<" fits
+// (1792 bytes, 46 words): then all three expanded copies have the same swapped comparison. GCC puts the operand with
+// the lower SSA name number first, and here the end of the storage is numbered before the start, in retail after it.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

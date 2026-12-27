@@ -2,6 +2,9 @@
 // NativeGetSkillBonus: 1356 bytes, retail 1368. The same calls and stack layout. Retail keeps the global offset
 // table in r9 (r11 here), sets the zero of each new string anew and compares the vector ends once more after an
 // empty text; this source shares one zero register and joins that branch.
+// Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
+// eleven forms of the loop and of push_back(), and eighteen optimisation switches. With the string id and the value in
+// variables the size is 1368, but more instructions differ.
 // The flags without early inlining and the two limits reproduce which string functions retail calls and which it
 // expands.
 // Partial layouts; members without a name in the binary are named after their use.

@@ -1,7 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::_processAccel differs in 7 of 170 words. At +0x94 retail copies the low ratio before it adds the
-// index of the high one, and the stores of b2Body::SetAwake are scheduled in another order.
+// Vehicle::_processAccel has retail's size but differs in 7 of 170 words. At +0x94 retail copies the low ratio before it
+// adds the index of the high one, and the four instructions of b2Body::SetAwake stand in another order.
+//
+// Cause, from the dumps: both places are short branches that GCC turns into conditional instructions. Here the third
+// if-conversion pass does that before the second scheduling pass (-fdump-rtl-ce3, both on pass 2, after the block in
+// front of them was merged). Retail's order is the order of the unconverted blocks: with -fno-if-conversion2 the end of
+// the function has exactly retail's four instructions. So retail scheduled plain branches there and the ARM back end
+// made them conditional while printing, although it did convert the selection of the two gear indices before.
+// The other word is the address register, r8 in retail and r0 here, which reload chooses.
+//
+// Three attempts: an assignment before the test, an if/else for the high ratio and the opposite order of the two stores
+// of SetAwake change nothing or give 684 bytes. -O2 gives the same 7 words, -fno-if-conversion2 gives 704 bytes. Next:
+// a source form in which both blocks hold an instruction that has no conditional form when that pass runs.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

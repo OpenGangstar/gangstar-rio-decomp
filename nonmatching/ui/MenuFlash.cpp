@@ -264,6 +264,9 @@ private:
 };
 
 // Two words differ: retail loads r0 before it stores the name at +0x114.
+// Reason: the first scheduler takes the store first because the value of the name dies there. Retail's order needs a
+// use of the name after the store, or one more instruction before the call of Unload. Tried: 11 forms of the body with
+// four sets of flags, and the function at three places in MenuFlash.cpp.
 bool MenuFlash::Load(const char *name_, const char *file)
 {
     Unload();

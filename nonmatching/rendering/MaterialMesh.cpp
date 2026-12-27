@@ -6,6 +6,8 @@
 // the comparison of size() and moves the blocks that allocate.
 // Tried: comparison forms, empty _Destroy overloads, attributes of size(), inlining limits, a separate operator= for the
 // index vector, and single and paired optimisation switches.
+// Eight forms of operator= for the index vector with four sets of flags keep the order of the two blocks: GCC gives
+// both a frequency of 158, so an estimate that favours the copy without growth is missing.
 // Partial layouts; member names are inferred.
 #define GAME_VECTOR_COPY
 #include "../../src/game/core/LibraryContainers.h"

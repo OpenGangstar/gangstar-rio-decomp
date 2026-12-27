@@ -3,6 +3,7 @@
 // Radio::processTouch (0x436ea0, 416 bytes): 15 of 104 words differ. Retail places the last comparison of
 // the tab region before the block that tests TAB_HOVERED; this version places it after that block, where
 // the assembler output then uses conditional instructions instead of a branch.
+// Separate returns in contains() change nothing; -fno-early-inlining gives 412 bytes.
 class LevelObject;
 
 class ASprite;

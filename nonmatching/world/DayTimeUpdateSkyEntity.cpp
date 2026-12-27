@@ -6,6 +6,12 @@
 // normalisation at the start, in the copy to MyBillboard::direction and in the sum
 // with the camera position. The order of the vector operators, separate or combined
 // normalisation, and the usual flags do not change it.
+// The three values live in pseudo registers that the RTL pass gcse makes for the partly redundant loads of position.
+// It numbers them in the order of its hash table, and the register allocator takes them in that order: first s14, then
+// s13, then s12. Here X, Y and Z fall into buckets 0, 4 and 8 of 213. Retail's registers fit the order Z, X, Y, if X
+// is preferred for s14. With the hash value 8520 of X, computed from the buckets of two table sizes, only a table
+// of 203 buckets gives that order between 195 and 233. The table has a quarter as many buckets as the function has
+// instructions at that point, so retail had about 40 fewer there, which later passes even out.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

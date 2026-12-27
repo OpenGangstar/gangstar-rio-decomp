@@ -1,10 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished ASprite::PaintModule: 1424 bytes as in retail, 4 of 356 words differ. Four products of the inlined
-// matrix multiplication take their two factors in the other order.
-// The counter of IReferenceCounted is a base class here. Its conversion adds a null check to the copy constructor of
-// intrusive_ptr, GCC then estimates the null case at 10% and not 30%, and keeps the pointer in r0 as retail does.
-// The constructor of Renderer stays here because GCC only makes that estimate when it is in the file. The better
-// version of the constructor is in ASprite.cpp.
+// Unfinished ASprite::PaintModule: 1424 bytes as in retail, 1 of 356 words differs. At +0x3a4 retail has
+// "fmacs s27, s25, s5" and this version "fmacs s27, s5, s25": the factors of first.M[14] * second.M[3] in the
+// matrix product.
+//
+// Why: GCC 4.4 puts the factor with the lower SSA name number first (tree_swap_operands_p). The scalars that replace
+// the copy "temp" take their numbers from the list of freed names. Element 14 is the fifth to be named, and in this
+// version its number belonged to the cleanup flag of the temporary of GetTexture (PHI <0, 0>, number 120), below that
+// of second.M[3] (221). Retail's number lies between those of second.M[3] and second.M[7]. With the test of
+// gUseDraw2dOptim in an "if" of its own, that flag gets number 257 and all products are as in retail, but the block
+// is then estimated at 71% instead of 50%, and the pointer in GetTexture stays in r9 instead of r0. Another object
+// built in front of "scaleX" repairs the 50% and leaves only r8 and sl exchanged (7 words). So retail's condition has
+// a form in which the flag is not set on the path where gUseDraw2dOptim is false.
+//
+// Retail calls the destructor of intrusive_ptr<ITexture>, so it is only declared here. GetTexture has "used" because
+// the rest of retail's file calls it too; GCC then expands it late, which keeps the pointer in r0.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows
 // gangstar-wch-decomp. The record tables are Miami's. Rio moves members, counts
@@ -341,6 +350,7 @@ public:
 private:
     T* px;
 };
+template<> intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
 
 template<class T>
 inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<T>& b)
@@ -753,7 +763,7 @@ public:
         void Begin();
         void Clear();
         void End();
-        boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
+        __attribute__((used)) boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
         void setTexture(unsigned short id, const boost::intrusive_ptr<glitch::video::ITexture>& texture);
         void AppendQuad(const glitch::core::rect<int>& destination,
                         const glitch::core::rect<int>& source,
@@ -887,17 +897,14 @@ struct QuadVertex {
 // go to the sprite renderer; others are drawn through the 2D driver under the sprite
 // transform.
 namespace {
-template<class T> inline const T& smaller(const T& a, const T& b) { return b < a ? b : a; }
-template<class T> inline const T& larger(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> inline const T& smaller(const T& a, const T& b) { if (b < a) return b; return a; }
+template<class T> inline const T& larger(const T& a, const T& b) { if (a < b) return b; return a; }
 inline int magnitude(int value) { return value < 0 ? -value : value; }
 } // namespace
 
 void ASprite::PaintModule(int module, int x, int y, int flags) const
 {
-    if (hasTexture()) {
-        // Inferred: an object built here ends the block, so the call below does not lower the
-        // estimate of the test above. Retail only shows the 120.
-        const glitch::core::position2d<int> margin(120, 0);
+    if (texture) {
         Application* application = Application::s_application;
         const ASpriteData::PackedModule* modules =
             reinterpret_cast<const ASpriteData::PackedModule*>(
@@ -914,8 +921,7 @@ void ASprite::PaintModule(int module, int x, int y, int flags) const
             bounds.bottom = larger(y + height, bounds.bottom);
         } else if (entry->kind != 5) {
             if (hasMargin) {
-                x += margin.X;
-                y += margin.Y;
+                x += 120;
             }
             const int left = x + clipLeft;
             const int top = y + clipTop;
@@ -978,43 +984,6 @@ struct __attribute__((packed)) SpriteAnimation {
 };
 
 #define ASPRITE_FILE "../../project_vs2008/../sources/Data/ASprite/ASprite.cpp"
-
-// Registers the instance as s_renderer, binds the texture to a new sprite material and creates
-// one vertex stream set for 1024 vertices of 24 bytes: position, texture coordinates and color.
-// Driver option 1 is cleared while the texture handle is copied.
-inline void ASprite::Renderer::setTexture(unsigned short id, const boost::intrusive_ptr<glitch::video::ITexture>& texture)
-{
-    m_material->setParameter(id, 0, texture);
-    const glitch::video::ITexture* image = texture.operator->();
-    m_inverseWidth = 1.0f / image->getWidth();
-    m_inverseHeight = 1.0f / image->getHeight();
-}
-
-ASprite::Renderer::Renderer(boost::intrusive_ptr<glitch::video::ITexture> texture)
-    : m_texture(texture), m_vertexCount(0)
-{
-    using namespace glitch::video;
-    s_renderer = this;
-    IVideoDriver* driver = GetVideoDriver();
-    m_material = driver->materialRendererManager->createMaterialInstance(EMT_SPRITE);
-
-    const bool option = driver->getOption(1);
-    driver->setOption(1, false);
-    boost::intrusive_ptr<ITexture> spriteTexture = m_texture;
-    driver->setOption(1, option);
-
-    const unsigned short id = m_material->getMaterialRenderer()->getParameterID(ESPT_TEXTURE, 0);
-    if (spriteTexture)
-        setTexture(id, spriteTexture);
-
-    m_streams = CVertexStreams::allocate(1, 0x40000);
-    boost::intrusive_ptr<IBuffer> buffer = driver->createBuffer(0, 1, 0, 0, true);
-    m_streams->setStream(0, SVertexStreamData(buffer, 0, 6, 3, 24));
-    m_streams->setStream(1, SVertexStreamData(buffer, 12, 6, 2, 24));
-    m_streams->setStream(2, SVertexStreamData(buffer, 20, 1, 4, 24));
-    m_streams->vertexCount = 1024;
-    buffer->reset(0x6000, CustomAlloc(0x6000, ASPRITE_FILE, 104, 2), true);
-}
 
 glitch::core::CMatrix4<float> ASprite::s_global_transform;
 

@@ -30,18 +30,27 @@ enum EmitterExternState {
     EMITTER_STATE_FIRST
 };
 
-class EmitterHandle {
+// Name inferred; retail's code for an empty EmitterHandle requires a polymorphic base.
+class HandleBase {
 public:
-    EmitterHandle() : m_id(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
-    virtual ~EmitterHandle();
+    HandleBase() : unknown_08(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
+    virtual ~HandleBase() {}
 
 private:
-    long long m_id;
+    long long unknown_08;
     int unknown_10;
     int unknown_14;
     int unknown_18;
     int unknown_1c;
     int unknown_20;
+};
+
+class EmitterHandle : public HandleBase {
+public:
+    // The "used" is fitted: it delays the expansion of the constructor until the branches have been
+    // estimated, which fixes the registers and blocks of activate and deactivate.
+    __attribute__((used)) EmitterHandle() {}
+    virtual ~EmitterHandle();
 };
 }
 
@@ -511,10 +520,23 @@ void SniperControlHandler::onEvent(const IEvent* event, const EventManager*)
         handleStickMove(reinterpret_cast<const EvStickMove*>(event));
 }
 
+void SniperControlHandler::deactivate()
+{
+    playInterfaceSound(SoundManager::getInstance(), "sfx_sniper_aim_exit");
+    updateOnFootEvents<&EventManager::detach>();
+}
+
 SniperControlHandler::~SniperControlHandler()
 {
     character = 0;
     SniperControlHandler::deactivate();
+}
+
+void SniperControlHandler::activate()
+{
+    playInterfaceSound(SoundManager::getInstance(), "sfx_sniper_aim_enter");
+    CHudManager::getInstance()->sniping();
+    updateOnFootEvents<&EventManager::attach>();
 }
 
 bool SniperControlHandler::entering()

@@ -1,24 +1,27 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2435 --param inline-unit-growth=0
-// Not matching: 9,936 of 9,940 bytes. Stack frame, set of calls and every instruction up to +0xd84 are right.
-// The missing word is a branch between two cold blocks. The inlining limits are fitted to the point where the
-// original stops expanding b2Body functions and vector normalisation.
+// Not matching: 9,936 of 9,940 bytes. Frame size, stack slots compared so far and the set of calls are right.
+// The inlining limits are fitted to the point where the original stops expanding b2Body functions and
+// vector normalisation.
 //
-// Sections (offsets of the original):
-//   +0x0000 mass, wheels in the air, burnout trigger              exact
-//   +0x04b8 impulses of the axles, rear grip, skid measure        exact
-//   +0x0ad0 wheel smoke, engine and brake force, material normal  exact
-//   +0x0c30 water, speed limit, driving points                    exact
-//   +0x0d84 steep wheels, border of the world                     same shape; s21 and s23 swapped
-//   +0x0e40 steering, wheel springs, height above the ground      exact
-//   +0x1400 body transform, wheel nodes, wheelie counters         exact
-//   +0x15c0 length of the drag at +0x1600                         operands of two multiplications swapped
-//   +0x18d0 cold blocks: skid limits, steering to a destination   the two blocks are in the other order
-//   +0x1b48 driving on the ground, catching up, force             exact
-//   +0x1d98 wheelie and stoppie records, health ratio             wheelie block at +0x22cc comes too early
-//   +0x2140 burnout                                               same shape; s12 to s14 rotated
-//   +0x2328 floating and wall                                     floating block has to come before the wall
-// The order of cold blocks follows their estimated frequency; the blocks that are wrong tie with their neighbours.
-// Nested ifs around isCurrentPlayer(), instead of &&, give the player's part the original's frequency.
+// Sections (offsets of the original; "exact" ignores branch targets and constant pool offsets):
+//   +0x0000 mass, wheels in the air, burnout trigger         exact
+//   +0x0404 axle impulses, rear grip, drift                  exact
+//   +0x0754 drift timer, wheel smoke, steep slopes, input    exact
+//   +0x0d84 change of velocity, load of each wheel           same shape; s21 and s23 swapped
+//   +0x0e50 lift in water, ground height, wheelie, springs   exact
+//   +0x1294 lights, trail, landing                           exact
+//   +0x15c0 length of the drag                               operands of two multiplications swapped
+//   +0x1610 border of the world                              exact
+//   +0x18d0 skid limits, steering to a destination           exact, but the two blocks are in the other order
+//   +0x1b48 driving on the ground                            exact
+//   +0x1d98 wheelie and stoppie records                      exact
+//   +0x2140 burnout                                          same shape; s11 to s14 rotated
+//   +0x22ac health ratio, wheelie distance, steering curve   exact, but the wheelie block comes too early
+//   +0x2328 floating, catching up, wall                      floating block has to come first; swapped operands
+//   +0x25c8 no drag, stop at the wall, speed limit           two registers, one swapped operand pair
+// The compiler orders cold blocks by estimated frequency. The misplaced blocks tie with their neighbours, and
+// the reason for the original's order among equals is not known. Nested ifs around isCurrentPlayer(), instead
+// of &&, give the player's part the original's frequency.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;

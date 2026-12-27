@@ -1,12 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: triggerEnterVehicle: register pair allocation of the 64-bit flags differs in 11 of 74 words
-//   Tried without effect: nine ways to set the flags, in line and in helpers, and 23 flags.
-// NONMATCHING: resetBloodlustTimer: 388 of 396 bytes; retail duplicates the isSuspended test, and puts
-//   the empty handle last. The "used" helper gives the second store of the timer. With -fno-early-inlining and an expected
-//   !isSuspended() 9 instructions remain (388 bytes, without the second isSuspended test). The branch of
-//   the empty handle needs a probability between 10% and 38%. Tried: 14 forms of playInterfaceSound,
-//   3 of the singleton, 8 of this function.
-// NONMATCHING: canDetect: 940 of 944 bytes; retail moves the test of a human followTarget to the end
+// NONMATCHING: canDetect: 940 of 944 bytes; retail moves the tests of a human followTarget behind the
+//   tests of the current player. Everything else agrees. GCC gives the branch 71% here and 50% when the
+//   two comparisons are one condition or a helper (then the tests stand too early). Retail's place needs
+//   11% to 40%, as for a branch with a call that is not expanded early while the other side has none.
+//   Tried: 80 forms of the condition, of helpers with and without "used", and of named results.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;
 // offsets and logic follow Rio.
@@ -2453,33 +2450,4 @@ bool Player::canDetect(LevelObject *object)
             return false;
     }
     return Character::canDetect(object);
-}
-
-void Player::triggerEnterVehicle(bool unknown1, Vehicle *vehicle, bool unknown2)
-{
-    isNeedClearGoto = true;
-    if (vehicleFlags & GOTO_VEHICLE) {
-        clearGotoVehicle();
-        isNeedClearGoto = false;
-        isGotoVehicle = false;
-        return;
-    }
-    if (unknown2 && vehicleToEnter
-        && !(vehicleToEnter->getOccupant(0) && vehicleToEnter->getOccupant(0)->unknown_61c[0]
-             && FactionsManager::getInstance()->isFriendly(faction, vehicleToEnter->getOccupant(0)->faction)))
-        stateFlags |= STATE_DRIVING;
-    stateFlags |= 0x100000ULL;
-    Character::triggerEnterVehicle(unknown1, vehicle, unknown2);
-}
-
-
-void Player::resetBloodlustTimer()
-{
-    if (bloodlustTimer < 1000) {
-        bloodlustEnding = false;
-        if (MenuMgr::getInstance()->underlay)
-            MenuMgr::getInstance()->underlay->enterBloodlust(bloodlustTimer / 10, false);
-    }
-    bloodlustTimer = 5000;
-    playInterfaceSound(SoundManager::expandedInstance(), "sfx_potion_of_ancestors_rage");
 }

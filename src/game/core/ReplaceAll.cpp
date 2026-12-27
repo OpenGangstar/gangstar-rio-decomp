@@ -1,12 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NOT MATCHING: 736 instead of 732 bytes. Sections:
-//   first tests, find()                        same shape; the early return stands before the search, in retail behind it
-//   checks of replace()                        exact
-//   _M_disjunct, _M_is_shared                  different place: retail continues with the second test, GCC here with the call
-//   the three ways to replace                  same instructions in another block order
-// Without -fno-early-inlining the size is 720, and find() is laid out differently.
-// Tried: five forms of the loop and of the early return, less as a function and as a functor, and all parts of the string
-// written out like libstdc++ (base of _Rep, _M_destroy, get_allocator), each with and without -fno-early-inlining.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// ReplaceAll: replaces every occurrence of a text in a string.
+// "used" on _M_copy, _M_dispose and find() keeps them out of early inlining, as in retail's file, where other functions
+// call them too. GCC then predicts the branches of find() in a function of its own, which fixes the block order.
 
 #include <stddef.h>
 
@@ -48,7 +43,7 @@ class basic_string {
         static size_t _S_empty_rep_storage[];
         static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
         bool _M_is_shared() const { return _M_refcount > 0; }
-        void _M_dispose(const Alloc &)
+        __attribute__((used)) void _M_dispose(const Alloc &)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
                 if (__gnu_cxx::__exchange_and_add(&_M_refcount, -1) <= 0)
@@ -107,7 +102,7 @@ private:
         return inside ? offset : size() - position;
     }
     bool _M_disjunct(const Char *text) const { return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + size(), text); }
-    static void _M_copy(Char *destination, const Char *source, size_type length)
+    __attribute__((used)) static void _M_copy(Char *destination, const Char *source, size_type length)
     {
         if (length == 1)
             Traits::assign(*destination, *source);
@@ -129,7 +124,7 @@ private:
 };
 
 template <typename Char, typename Traits, typename Alloc>
-size_t basic_string<Char, Traits, Alloc>::find(const Char *text, size_t position, size_t length) const
+__attribute__((used)) inline size_t basic_string<Char, Traits, Alloc>::find(const Char *text, size_t position, size_t length) const
 {
     const size_type size = this->size();
     const Char *data = _M_data();
@@ -184,14 +179,15 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 // Replaces every occurrence of a text in the string and returns the string.
 GameString &ReplaceAll(GameString &text, const GameString &from, const GameString &to)
 {
+    if (text.empty() || from.empty())
+        return text;
     size_t position = 0;
-    if (!text.empty() && !from.empty())
-        while (true) {
-            position = text.find(from, position);
-            if (position == GameString::npos)
-                break;
-            text.replace(position, from.size(), to);
-            position += to.size();
-        }
+    while (true) {
+        position = text.find(from, position);
+        if (position == GameString::npos)
+            break;
+        text.replace(position, from.size(), to);
+        position += to.size();
+    }
     return text;
 }

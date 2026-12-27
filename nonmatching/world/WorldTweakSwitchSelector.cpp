@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 28 of 652 words differ.
+// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 16 of 652 words differ.
 //
 // Sections by retail offset:
 //   0x000-0x190  entry, map lookup, far plane                       exact
@@ -10,7 +10,7 @@
 //   0x634-0x770  second SetRangeDesc, UpdateSelectors               same shape, other registers
 //   0x770-0xa30  push_back of new names, string releases, literals  exact
 //
-// In each of the four finds the last compare holds the two lengths in r7 and r5, where GCC gives r5 and r7. The
+// In each of the four finds the last compare loads the two lengths into r7 and r5, where GCC takes r5 and r7. The
 // loop of the first SetRangeDesc also reverses the operands of one length compare, and "position != end()" is
 // "cmp r9, r1" in retail and "cmp r1, r9" here.
 //
@@ -18,6 +18,9 @@
 // and _Rb_tree has the library's separate _S_value and _S_key for links and for base pointers, which settles all
 // stack slots. No effect: either order of the end() compares, an early return in SetRangeDesc, a named Group or
 // Mapping, a base class for _Rep, the bounds checks in _S_compare.
+// Round 7, three searches: reading the size of the other string first in compare() brought 28 words to 16. No effect:
+// the order of the operands in the iterator compares, other forms of find, min and SetRangeDesc,
+// -fno-toplevel-reorder.
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
@@ -103,8 +106,8 @@ public:
     // Compares the common part first, then the lengths.
     int compare(const basic_string &other) const
     {
-        const size_t ownSize = size();
         const size_t otherSize = other.size();
+        const size_t ownSize = size();
         const size_t length = min(ownSize, otherSize);
         int result = Traits::compare(_M_data(), other.data(), length);
         if (!result)

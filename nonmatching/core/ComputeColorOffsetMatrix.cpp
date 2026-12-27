@@ -15,6 +15,14 @@
 // products with a transposed right side. A frame near 1272 bytes is possible (named transposed matrices by value,
 // with result assigned after its declaration, give 1268), but its slots are in another order than those of retail
 // and fewer instructions agree. Transposing the two parameters in place, as here, agrees best.
+// Round 7, three searches with 91 variants: named transposed matrices in four orders of declaration, one inverse
+// rotation for each call, scaling, saturations and result declared early, and the result kept in color. Assigning
+// scaling (or saturations) after its declaration gives a frame of 1256 bytes, the nearest to 1272, and a size 20 to 28
+// bytes too large, but fewer instructions agree than here. No variant agrees better than this source.
+// Sections of 400 bytes, words that are equal / equal but for registers and stack offsets / different:
+//   0x000 42/58/0   0x190 77/23/0   0x320 50/48/2   0x4b0 64/27/9   0x640 63/32/5   0x7d0 51/40/9
+//   0x960 46/43/11  0xaf0 22/26/52  0xc80 13/6/81   0xe10 6/1/93    0xfa0 5/5/82
+// None is exact. The scaling, the saturations and their products, from 0xaf0, are where the instructions differ.
 
 namespace MyMath {
 

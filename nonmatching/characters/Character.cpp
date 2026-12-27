@@ -12,29 +12,6 @@ static inline bool isSame(const LevelObject *left, const LevelObject *right)
     return left == right;
 }
 
-// Difference: size 472, retail 476.
-void Character::drawWeapon()
-{
-    int animation;
-    if ((isCurrentAnimation(144, isCovered()) && !isAnimationEnded(isCovered()))
-        || (isCurrentMainAnimation(119) && !mainAnimation.clip.unknown_02)) {
-        animation = -1;
-    } else if (isInAVehicle() || enterVehicleInstantly) {
-        if (WeaponManager::getInstance()->isWeaponUsable(*this, getWeapon()))
-            animation = getAimAnimation();
-        else
-            animation = -1;
-    } else if (hasState(STATE_ENTERING_VEHICLE) || hasState(STATE_EXITING_VEHICLE)) {
-        animation = -1;
-    } else if (canMelee(0) && (!isCurrentPlayer() || !g_throwGrenadeStarted)) {
-        animation = 142;
-    } else {
-        animation = getAimAnimation();
-    }
-    if (isAnimationValid(animation))
-        setAnimation(animation, 1.0f, 125, onAnimationEnd, false);
-}
-
 // Difference: 22 of 119 words differ, first at +0xc4.
 // Only the fallDown block differs in position; retail puts it at the end.
 // Tried: helpers for both conditions and nested forms.
@@ -65,23 +42,6 @@ void Character::meleeFlinch(Character *source)
         }
         }
     }
-}
-
-// Difference: size 348, retail 344.
-// Retail loads cornerOffset.Z with conditional instructions; here a block is
-// moved out of line. Tried: member tests, exchanged branches and five flags.
-void Character::roundCorner(const Vector3 &corner)
-{
-    if (cornerOffset == Vector3(0.0f, 0.0f, 0.0f)) {
-        cornerOffset = corner;
-        return;
-    }
-    cornerOffset += corner;
-    const Vector3 position = GetPosition();
-    Vector3 destination = cornerOffset;
-    destination *= 500.0f;
-    destination += position;
-    setDestination(destination, 100, true, false, false);
 }
 
 // Difference: size 1256, retail 1284.
@@ -586,22 +546,6 @@ void Character::updateSubAnimation()
     setAnimation(action, 1.0f, 125, onAnimationEnd, false);
 }
 
-// Difference: size 200, retail 196.
-// The block for a door without a close index is duplicated here. Tried: other
-// forms of the getters, a named node and two flags.
-void Character::endPushOutOfVehicle(Vehicle *, int)
-{
-    if (!vehicle)
-        return;
-    int door = vehicle->getDoorCloseIndex(vehicleDoor);
-    vehicle->setDoorUser(vehicleDoor, 0);
-    vehicleDoor = 0;
-    vehicle->setDoorUser(0, this);
-    if (vehicle->getDoorNode(vehicleDoor))
-        reparentNodeAndInheritOrientation(vehicle->getDoorNode(vehicleDoor));
-    vehicle->closeDoor(door);
-}
-
 // Difference: size 580, retail 540.
 void Character::setRandomDestination()
 {
@@ -757,147 +701,29 @@ void Character::reloadWeaponImmediately()
     getWeapon()->playReloadSound(this);
 }
 
-// Difference: 166 of 234 words differ, first at +0x18.
-void Character::onMonitoredAnimationInterupt(Character *character)
-{
-    character->resetAnimationToMonitor();
-    switch (character->mainAnimation.clip.action) {
-    case 67:
-        character->resetMass();
-        character->resetCollisions();
-        character->getBody()->fixtures->shape->SetZMax(1.85f);
-        character->getBody()->height = 1.85f;
-        character->collidingVehicle = 0;
-        character->unknown_88c = 0;
-        break;
-    case 70:
-        if (character->collidingVehicle || character->unknown_88c) {
-            if (character->isPlaying(31) || character->isPlaying(25) || character->isPlaying(26) || character->isPlaying(34)
-                || character->isPlaying(37)) {
-                character->getBody()->fixtures->shape->SetZMax(0.1f);
-                character->getBody()->height = 0.1f;
-            }
-        }
-        character->stopShooting();
-        character->setMass(0.01f);
-        break;
-    case 71:
-        if (character->isPlaying(220)) {
-            character->collidingVehicle = 0;
-            character->unknown_88c = 0;
-            character->isMeleeFlinching = false;
-        }
-        character->applyDamage(0, 14, 0, -1);
-        break;
-    case 119:
-        if (character->getWeapon())
-            character->getWeapon()->cleanupWeapon();
-        break;
-    case 150:
-        if (character->unknown_554) {
-            if (character->isCurrentPlayer()) {
-                if (character->isPlaying(170)) {
-                    g_throwGrenadeEnded = true;
-                    Player::s_player->setWeapon(character->getWeapon()->getWeaponType());
-                    Player::s_player->Character::leaveCombat();
-                }
-            } else if (character->getWeapon()) {
-                if (character->getWeapon()->getWeaponType() == 28 || character->getWeapon()->getWeaponType() == 29
-                    || character->getWeapon()->getWeaponType() == 30) {
-                    character->getWeapon()->reload(character->weaponInfos);
-                    character->getWeapon()->reloadProjectile(character->weaponInfos);
-                }
-            }
-        }
-        break;
-    case 211:
-        if (character->isPlaying(175) || character->isPlaying(176))
-            character->restoreWeapon();
-        break;
-    }
-}
-
-// Difference: 51 of 92 words differ, first at +0x40.
+// Difference: 37 of 92 words differ, first at +0x50, block order only.
+// The order of the three calls here gives the retail stack slots of the positions.
+// Retail puts the door block last; here it comes before the block for other objects.
+// The hint keeps the test of the scene node in line, as in retail.
 void Character::setDestinationFromAIDestination()
 {
     LevelObject *object = aiDestination;
     if (!object)
         return;
-    if (!object->isVehicle() || !object->getSceneNode()) {
+    if (object->isVehicle() && __builtin_expect(object->getSceneNode() != 0, true)) {
+        if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING)) {
+            setDestination(object->GetPosition(), destinationRadius, true, false, false);
+        } else {
+            Vehicle *car = static_cast<Vehicle *>(object);
+            setAssignedVehicleDoor(-2, car);
+            if (hasAssignedVehicleDoor(car) && car->getDoorDummy(assignedVehicleDoor))
+                setDestination(car->getDoorPosition(assignedVehicleDoor), destinationRadius, true, false, false);
+        }
+    } else {
         if (object->isHuman() && !object->getSceneNode())
             return;
         setDestination(object->GetPosition(), destinationRadius, true, false, false);
-    } else if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING)) {
-        setDestination(object->GetPosition(), destinationRadius, true, false, false);
-    } else {
-        Vehicle *car = static_cast<Vehicle *>(object);
-        setAssignedVehicleDoor(-2, car);
-        if (hasAssignedVehicleDoor(car) && car->getDoorDummy(assignedVehicleDoor))
-            setDestination(car->getDoorPosition(assignedVehicleDoor), destinationRadius, true, false, false);
     }
-}
-
-// Difference: size 192, retail 196.
-// With -fno-early-inlining only the zero for definitelyIdentity (loaded before
-// memset) and one unused copy of the matrix address differ. Tried: operator[],
-// the identity constructor, both orders and helpers.
-void Character::reparentNodeAndInheritOrientation(glitch::scene::ISceneNode *parent)
-{
-    glitch::scene::ISceneNode *node = getSceneNode();
-    if (!node || !parent)
-        return;
-    {
-    parent->addChild(node);
-    glitch::core::CMatrix4<float> matrix(glitch::core::CMatrix4<float>::EM4CONST_ZERO);
-    matrix.M[15] = matrix.M[10] = 1.0f;
-    matrix.M[5] = matrix.M[0] = -1.0f;
-    node->setRelativeTransformation(matrix);
-    node->updateAbsolutePosition(false);
-    }
-}
-
-// Difference: size 1132, retail 564.
-// With SINGLETONS_OUT_OF_LINE in a file of its own the size is equal. Retail keeps the third
-// animation on the stack across the calls; here it has a register, which moves the frame
-// (73 of 141 words, 34 with -fno-tree-copyrename). Tried: orders of the declarations, forms
-// of the tests and of the zeros, and about 60 flags.
-void Character::lean(float turn, float pitch)
-{
-    if (isPlayer()) {
-        static float previousTurn;
-        static float previousPitch;
-        smooth(turn, previousTurn, 2.5f);
-        previousTurn = turn;
-        smooth(pitch, previousPitch, 2.0f);
-        previousPitch = pitch;
-    }
-    if (!vehicle || isCurrentMainAnimation(178) || isCurrentMainAnimation(205)
-        || isCurrentMainAnimation(204) || target)
-        return;
-    int first;
-    int second;
-    int third;
-    int fourth;
-    int fifth;
-    if (GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5 || GameObjectManager::isBoat(vehicle->metatype)) {
-        first = AnimationManager::getInstance()->getAnimationID(animations, 194);
-        second = AnimationManager::getInstance()->getAnimationID(animations, 209);
-        third = AnimationManager::getInstance()->getAnimationID(animations, 210);
-        fourth = AnimationManager::getInstance()->getAnimationID(animations, 192);
-        fifth = AnimationManager::getInstance()->getAnimationID(animations, 193);
-        if (vehicle->metatype == 5)
-            pitch = 0.0f;
-    } else {
-        first = AnimationManager::getInstance()->getAnimationID(animations, 177);
-        second = AnimationManager::getInstance()->getAnimationID(animations, 209);
-        third = AnimationManager::getInstance()->getAnimationID(animations, 210);
-        fourth = 0;
-        fifth = 0;
-        pitch = 0.0f;
-    }
-    if (first == -1 || second == -1 || third == -1 || fourth == -1 || fifth == -1)
-        return;
-    animatorTree->setBlend2Weights(first, second, third, fourth, fifth, turn, pitch);
 }
 
 // Difference: 146 of 200 words differ, first at +0x20.
@@ -955,117 +781,28 @@ unknown_520 = true;
     }
 }
 
-// Difference: 9 of 189 words differ, first at +0x60.
-// The address of the first result and the object are set up before two stores in retail and
-// after them here. Tried: 30 forms of the counter and of the first product, about 50 flags.
-void Character::onBumped(Character *other, Vector3 direction)
-{
-    if (!GS3DStuff::isInGame() || other->isCurrentMainAnimation(119) || unknown_625 || (vehicleFlags & 16))
-        return;
-    const bool hard = other->isSprinting;
-    unknown_628 = other;
-    unknown_62c = hard ? 3 : unknown_62c + 1;
-    float strongest = 0.0f;
-    int bump;
-    int fall = 30;
-    int recover = 28;
-    float strength = GetFront().dotProduct(Vector3(-direction.X, -direction.Y, -direction.Z));
-    if (strongest < strength) {
-        strongest = strength;
-        if (hard) {
-            unknown_890 = 3;
-            bump = 26;
-        } else {
-            bump = 20;
-        }
-    }
-    strength = GetRight().dotProduct(Vector3(-direction.X, -direction.Y, -direction.Z));
-    if (strongest < strength) {
-        strongest = strength;
-        if (hard) {
-            unknown_890 = 7;
-            bump = 34;
-            fall = 36;
-            recover = 35;
-        } else {
-            bump = 22;
-        }
-    }
-    strength = GetFront().dotProduct(direction);
-    if (strongest < strength) {
-        strongest = strength;
-        if (hard) {
-            unknown_890 = 2;
-            bump = 31;
-            fall = 33;
-            recover = 32;
-        } else {
-            bump = 21;
-        }
-    }
-    strength = GetRight().dotProduct(direction);
-    if (strongest < strength) {
-        if (hard) {
-            unknown_890 = 5;
-            bump = 37;
-            fall = 39;
-            recover = 38;
-        } else {
-            bump = 23;
-        }
-    }
-    other->playSFX(17);
-    if (hard) {
-        setAction(70, bump);
-        setAction(65, fall);
-        setAction(67, recover);
-        fallDown();
-    } else {
-        setAction(19, bump);
-        if (mass == 0.00005f)
-            setMass(0.000001f);
-        unknown_625 = true;
-    }
-}
-
-// Difference: 19 of 89 words differ, first at +0xfc.
+// Difference: 17 of 89 words differ, first at +0x8, registers only: retail keeps this in r6 and
+// the offset of the last loop in r4, here they are exchanged.
 unsigned char Character::onSetLod(unsigned char newLod)
 {
-    const int index = newLod;
     for (int i = 0; i < 6; ++i) {
         if (skinMeshes[i].node.get())
             skinMeshes[i].node->setVisible(false);
     }
-    int shown = index;
-    while (!skinMeshes[shown].node.get() && --shown >= 0)
-        ;
-    skinMeshes[shown].node->setVisible(true);
-    for (int i = 0; i < newLod + 1; ++i) {
-        if (skinMeshes[newLod - i].node.get())
+    int shown = newLod;
+    glitch::scene::ISceneNode *node;
+    do {
+        node = skinMeshes[shown].node.get();
+    } while (!node && --shown >= 0);
+    node->setVisible(true);
+    const int count = newLod + 1;
+    int i = 0;
+    do {
+        // The hint moves the step of the loop out of line, as in retail.
+        if (__builtin_expect(skinMeshes[newLod - i].node.get() != 0, true))
             return newLod - i;
-    }
+    } while (++i != count);
     return 255;
-}
-
-// Difference: 27 of 86 words differ, first at +0x20.
-// Only the common tail is placed differently: retail puts it after the turret
-// block. Tried: exchanged and nested branches, helpers and conditional values.
-void Character::setInSeat()
-{
-    const int door = vehicleDoor;
-    vehicle->setDoorUser(door, this);
-    if (glitch::scene::ISceneNode *node = vehicle->getDoorNode(door))
-        reparentNodeAndInheritOrientation(node);
-    if (vehicle->isDoorTurret(door)) {
-        setAnimation(79, 1.0f, 0, onAnimationEnd, false);
-        setAnimation(89, 1.0f, 0, onAnimationEnd, false);
-    } else if (door != 0) {
-        setAnimation(199, 1.0f, 0, onAnimationEnd, false);
-    } else {
-        setAnimation(177, 1.0f, 0, onAnimationEnd, false);
-    }
-    assignedVehicleDoor = -1;
-    lastVehicle = vehicle;
 }
 
 // Difference: 80 of 119 words differ, first at +0x50.

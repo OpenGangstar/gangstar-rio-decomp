@@ -2,6 +2,8 @@
 // Not matching: the instructions agree up to the order of the first stores. Retail keeps the address of the GOT in r1
 // and stores it later, and it puts the block of ACTION_UNLOAD before the three searches after "atlas".
 // The explicit instances matter: without them the inliner works earlier and the cold blocks have another order.
+// 1,456 bytes, retail 1,452. Tried: constructor forms with and without isNullPointer(), all sets of the two explicit
+// instances, "if" for the switch, other search loops, the four tests in the function itself, and other loop exits.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

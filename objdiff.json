@@ -784,6 +784,16 @@
       "base_path": "build/android-arm/resolved/characters-CharacterDebugWeapon.o"
     },
     {
+      "name": "characters-CharacterDoors",
+      "target_path": "build/android-arm/target/characters-CharacterDoors.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterDoors.o"
+    },
+    {
+      "name": "characters-CharacterDrawWeapon",
+      "target_path": "build/android-arm/target/characters-CharacterDrawWeapon.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterDrawWeapon.o"
+    },
+    {
       "name": "characters-CharacterFreeParticles",
       "target_path": "build/android-arm/target/characters-CharacterFreeParticles.o",
       "base_path": "build/android-arm/resolved/characters-CharacterFreeParticles.o"
@@ -809,6 +819,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterLateInline.o"
     },
     {
+      "name": "characters-CharacterLean",
+      "target_path": "build/android-arm/target/characters-CharacterLean.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterLean.o"
+    },
+    {
       "name": "characters-CharacterLifecycle",
       "target_path": "build/android-arm/target/characters-CharacterLifecycle.o",
       "base_path": "build/android-arm/resolved/characters-CharacterLifecycle.o"
@@ -827,6 +842,16 @@
       "name": "characters-CharacterOnAnimationEnd",
       "target_path": "build/android-arm/target/characters-CharacterOnAnimationEnd.o",
       "base_path": "build/android-arm/resolved/characters-CharacterOnAnimationEnd.o"
+    },
+    {
+      "name": "characters-CharacterOnBumped",
+      "target_path": "build/android-arm/target/characters-CharacterOnBumped.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterOnBumped.o"
+    },
+    {
+      "name": "characters-CharacterOnMonitoredAnimationInterupt",
+      "target_path": "build/android-arm/target/characters-CharacterOnMonitoredAnimationInterupt.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterOnMonitoredAnimationInterupt.o"
     },
     {
       "name": "characters-CharacterPark",
@@ -969,6 +994,11 @@
       "base_path": "build/android-arm/resolved/characters-PlayerActions.o"
     },
     {
+      "name": "characters-PlayerBloodlustTimer",
+      "target_path": "build/android-arm/target/characters-PlayerBloodlustTimer.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerBloodlustTimer.o"
+    },
+    {
       "name": "characters-PlayerConstructor",
       "target_path": "build/android-arm/target/characters-PlayerConstructor.o",
       "base_path": "build/android-arm/resolved/characters-PlayerConstructor.o"
@@ -987,6 +1017,11 @@
       "name": "characters-PlayerDestructor",
       "target_path": "build/android-arm/target/characters-PlayerDestructor.o",
       "base_path": "build/android-arm/resolved/characters-PlayerDestructor.o"
+    },
+    {
+      "name": "characters-PlayerEnterVehicle",
+      "target_path": "build/android-arm/target/characters-PlayerEnterVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerEnterVehicle.o"
     },
     {
       "name": "characters-PlayerFacing",
@@ -1674,6 +1709,11 @@
       "base_path": "build/android-arm/resolved/core-removeAccent.o"
     },
     {
+      "name": "core-ReplaceAll",
+      "target_path": "build/android-arm/target/core-ReplaceAll.o",
+      "base_path": "build/android-arm/resolved/core-ReplaceAll.o"
+    },
+    {
       "name": "core-ReplaceChar",
       "target_path": "build/android-arm/target/core-ReplaceChar.o",
       "base_path": "build/android-arm/resolved/core-ReplaceChar.o"
@@ -1832,6 +1872,11 @@
       "name": "core-VehicleCamera",
       "target_path": "build/android-arm/target/core-VehicleCamera.o",
       "base_path": "build/android-arm/resolved/core-VehicleCamera.o"
+    },
+    {
+      "name": "core-VehicleCameraGoToSide",
+      "target_path": "build/android-arm/target/core-VehicleCameraGoToSide.o",
+      "base_path": "build/android-arm/resolved/core-VehicleCameraGoToSide.o"
     },
     {
       "name": "core-VehicleCameraInit",
@@ -3094,6 +3139,11 @@
       "base_path": "build/android-arm/resolved/persistence-StringManagerSheet.o"
     },
     {
+      "name": "persistence-StringManagerSheetAssign",
+      "target_path": "build/android-arm/target/persistence-StringManagerSheetAssign.o",
+      "base_path": "build/android-arm/resolved/persistence-StringManagerSheetAssign.o"
+    },
+    {
       "name": "persistence-StringManagerSheetCopy",
       "target_path": "build/android-arm/target/persistence-StringManagerSheetCopy.o",
       "base_path": "build/android-arm/resolved/persistence-StringManagerSheetCopy.o"
@@ -3152,6 +3202,11 @@
       "name": "rendering-ASpriteData",
       "target_path": "build/android-arm/target/rendering-ASpriteData.o",
       "base_path": "build/android-arm/resolved/rendering-ASpriteData.o"
+    },
+    {
+      "name": "rendering-ASpriteGetPixelInfoInFrame",
+      "target_path": "build/android-arm/target/rendering-ASpriteGetPixelInfoInFrame.o",
+      "base_path": "build/android-arm/resolved/rendering-ASpriteGetPixelInfoInFrame.o"
     },
     {
       "name": "rendering-ASpriteLoad",
@@ -3332,6 +3387,11 @@
       "name": "rendering-CStreamTextureManagerClearAll",
       "target_path": "build/android-arm/target/rendering-CStreamTextureManagerClearAll.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerClearAll.o"
+    },
+    {
+      "name": "rendering-CStreamTextureManagerCreate",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureManagerCreate.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerCreate.o"
     },
     {
       "name": "rendering-CStreamTextureManagerDestructor",
@@ -4804,6 +4864,11 @@
       "base_path": "build/android-arm/resolved/ui-NativeGetViewportWidth.o"
     },
     {
+      "name": "ui-NativeGetWeaponEquipInfo",
+      "target_path": "build/android-arm/target/ui-NativeGetWeaponEquipInfo.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetWeaponEquipInfo.o"
+    },
+    {
       "name": "ui-NativeGetWeaponShopStock",
       "target_path": "build/android-arm/target/ui-NativeGetWeaponShopStock.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetWeaponShopStock.o"
@@ -6099,6 +6164,11 @@
       "base_path": "build/android-arm/resolved/world-GameObjectManagerDespawn.o"
     },
     {
+      "name": "world-GameObjectManagerDestructor",
+      "target_path": "build/android-arm/target/world-GameObjectManagerDestructor.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerDestructor.o"
+    },
+    {
       "name": "world-GameObjectManagerFlags",
       "target_path": "build/android-arm/target/world-GameObjectManagerFlags.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerFlags.o"
@@ -6527,6 +6597,11 @@
       "name": "world-SpawnMgrCount",
       "target_path": "build/android-arm/target/world-SpawnMgrCount.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrCount.o"
+    },
+    {
+      "name": "world-SpawnMgrCreateAllSpawnInstances",
+      "target_path": "build/android-arm/target/world-SpawnMgrCreateAllSpawnInstances.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrCreateAllSpawnInstances.o"
     },
     {
       "name": "world-SpawnMgrPostLoad",

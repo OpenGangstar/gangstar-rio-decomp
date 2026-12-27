@@ -2,6 +2,10 @@
 // SunMoonSetup has the right size and the block layout of retail, except for two null assertions: the one of
 // "material" and the one of its renderer have changed places (48 of 469 words, first difference at +0xd0). GCC
 // gives all these blocks the same estimated frequency, so their order depends on ties in its block scheduler.
+// A simulation of that scheduler (its Fibonacci heap, driven by -fdump-rtl-bbro-blocks) gives this version's order
+// exactly. It gives retail's order when the block that deletes the renderer is taken from the heap first, or never
+// enters it, and the assertion of the renderer has the lowest frequency (unlikely, as "checked" makes it). An "if"
+// in the release of the renderer does the first, but GCC then places the delete in line (1872 bytes).
 // The switch in the release of the renderer keeps that release out of line, as in retail. -fno-early-inlining is
 // needed: it repeats the next pointer test after a failed assertion.
 extern "C" {

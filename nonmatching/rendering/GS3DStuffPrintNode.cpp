@@ -1,9 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 1176 bytes, retail 1132. The instructions are the same, but retail keeps node in r9 and the blocks for a
-// shared string after the epilogue; GCC spills node here. Tried: other loop forms, getChildren(), append(), the pass and
-// register-allocator flags.
-// Also tried: an early return, a sum of its own for the children, a reference to the list of children, a named literal
-// and a string made at the start. Retail spills the count only around the loops.
+// NONMATCHING: 1140 bytes, retail 1132. The attribute "used" on _M_check_length, _M_disjunct and the destructor of the
+// string delays their expansion until after branch prediction, which puts nearly all blocks in retail's order (1176
+// bytes without it). What is left: retail keeps node in r9 and spills the address of a string literal, GCC spills
+// node here; and the last three releases of a string stand in another order.
+// Tried: other loop forms, getChildren(), append(), an early return, a sum of its own for the children, a reference to
+// the list of children, a named literal, a string made at the start, the pass and register-allocator flags. A counter
+// that runs down gives 1132 bytes, but retail counts up. "used" on char_traits::length as well gives 1132 bytes with
+// 218 different words.
 // GS3DStuff::PrintNodeProperties, a debug dump of a scene graph. It has its own file because retail inlines the
 // whole string append here. The string follows libstdc++ 4.4.3; the other class views are partial.
 // The function follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp.
@@ -105,7 +108,7 @@ class basic_string {
 
 public:
     basic_string() : _M_dataplus(_S_empty_rep()._M_refdata(), Alloc()) {}
-    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    __attribute__((used)) ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
 
     size_t size() const { return _M_rep()->_M_length; }
     size_t max_size() const { return _Rep::_S_max_size; }
@@ -157,12 +160,12 @@ private:
     Char *_M_data() const { return _M_dataplus._M_p; }
     Char *_M_data(Char *text) { return (_M_dataplus._M_p = text); }
     _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
-    void _M_check_length(size_t removed, size_t added, const char *message) const
+    __attribute__((used)) void _M_check_length(size_t removed, size_t added, const char *message) const
     {
         if (this->max_size() - (this->size() - removed) < added)
             __throw_length_error(message);
     }
-    bool _M_disjunct(const Char *text) const
+    __attribute__((used)) bool _M_disjunct(const Char *text) const
     {
         return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + this->size(), text);
     }

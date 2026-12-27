@@ -226,7 +226,12 @@ public:
     T getDistanceFromSQ(const vector3d<T> &other) const;
 #endif
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
-    bool operator==(const vector3d<T> &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
+    bool operator==(const vector3d<T> &other) const
+    {
+        if (X != other.X || Y != other.Y || Z != other.Z)
+            return false;
+        return true;
+    }
 
     T X;
     T Y;
@@ -312,14 +317,12 @@ public:
     };
 
     CMatrix4() {}
-    CMatrix4(Constructor type)
+    CMatrix4(Constructor type) : definitelyIdentity(false)
     {
-        if (type == EM4CONST_ZERO) {
+        if (type == EM4CONST_ZERO)
             __builtin_memset(M, 0, sizeof(M));
-            definitelyIdentity = false;
-        } else {
+        else
             makeIdentity();
-        }
     }
     CMatrix4<T> &makeIdentity()
     {
@@ -1622,8 +1625,9 @@ public:
     }
     void setDoorUser(int door, LevelObject *user)
     {
-        if (isDoorIndex(door))
-            doors[door].user = user;
+        if (door < 0 || door >= doorCount)
+            return;
+        doors[door].user = user;
     }
     int getDoorSeat(int door) const
     {

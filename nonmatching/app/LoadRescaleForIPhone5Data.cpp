@@ -9,6 +9,9 @@
 // _S_empty_rep) change nothing.
 // None of the seven 400-byte sections is exact: 6 to 24 of the 100 words in each have another
 // instruction, most of them from the different stack frame; the other words agree or use other registers.
+// Round 7, one search: retail's frame is 2508 bytes and this one 2516. An else if chain for the property gives 2508, but
+// retail makes the four comparisons separately, and fewer instructions agree. The place and order of the declarations
+// of the strings, value, property and text, and locals for the map, the list and the fix, change next to nothing.
 // Reads the position and scale corrections that a wide screen needs. The library classes follow
 // the headers of GCC 4.4.3; only the members that this file uses are declared.
 #define GAME_VECTOR_GROWTH

@@ -8,6 +8,13 @@
 // The slots follow the reference frequency of the two values (-fdump-rtl-ira): 270 for the guard, 273 for the empty
 // string. 94 of the 273 come from the comparison in _M_dispose, whose block has frequency 942; retail's must be below
 // 910. A check of the length and get_allocator() change nothing, and _S_create marked as used stays a call.
+// clear() in place of the empty text gives 552 bytes.
+// Round 9, by dump. The guard has three uses in the entry and exit blocks (3 * 90). The empty string has two there and
+// one in _M_dispose, 0.1035 times the frequency of the loop. That factor is the chance of _M_replace_safe (0.207, the
+// call and early return predictions of assignText) times one half, the chance that _M_mutate makes a new text.
+// The half would be 0.29 if _S_create were still a call when GCC estimates the probabilities, but GCC expands it before.
+// A second caller of _S_create (_M_clone) and the four helpers defined outside the class, as in the library, with
+// every choice of "used" (15 variants) do not change that. Six attempts; the limit is reached.
 //
 // LightsManager::serialize writes every light zone as a line of text.
 

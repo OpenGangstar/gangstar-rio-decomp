@@ -9,8 +9,13 @@
 // - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
 // - the cold block of number.append, which retail places after the cold blocks of the loop: GCC estimates that
 //   block at 450 of 1421 here and retail needs less than a fifth.
+// Sections of retail (offset, instructions, those equal here):
+//   +000 89/77 different    +164 89/83 same shape   +2c8 89/76 different    +42c 68/67 different
+//   +590 89/89 exact        +6f4 89/86 same shape   +858 89/85 same shape   +9bc 89/89 exact
+//   +b20 89/47 different    +c84 88/30 different (the cold blocks in another order)
 // Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
-// of newArray, of the clamp and of the append call.
+// of newArray, of the clamp and of the append call; five forms of the clamp with two orders of the comparison; the
+// limit, the length and the early return of append(position, count).
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -319,7 +324,7 @@ Char *basic_string<Char, Traits, Alloc>::_S_construct(Iterator first, Iterator l
 {
     if (first == last && allocator == Alloc())
         return _Rep::_S_empty_rep()._M_refdata();
-    if (__builtin_expect(__is_null_pointer(first) && first != last, 0))
+    if (__is_null_pointer(first) && first != last)
         __throw_logic_error("basic_string::_S_construct null not valid");
 
     const size_t length = static_cast<size_t>(std::distance(first, last));

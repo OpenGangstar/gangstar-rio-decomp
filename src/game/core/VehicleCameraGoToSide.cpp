@@ -1,4 +1,7 @@
-// FLAGS: -fno-strict-aliasing
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// VehicleCamera::goToSide: moves the camera to one side of the vehicle.
+// The explicit instance of vector3d::operator* delays its expansion, as in retail's file, where other functions call it.
+// That decides the operand order of the three products, as in the twin FlyingCamera::goToSide.
 // Adapted from gangstar-mv-decomp, src/game/core/VehicleCamera.cpp, and
 // gangstar-wch-decomp, src/game/vehicles/VehicleCamera.cpp. Rio turns the
 // camera with a separate look-at node.
@@ -8,7 +11,7 @@ namespace core {
 
 template <class T> class vector3d {
 public:
-    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d &operator=(const vector3d &other)
@@ -21,16 +24,30 @@ public:
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
     vector3d operator-(const vector3d &other) const
     {
-        vector3d result(*this);
-        result.X -= other.X;
-        result.Y -= other.Y;
-        result.Z -= other.Z;
+        vector3d result;
+        result.X = X - other.X;
+        result.Y = Y - other.Y;
+        result.Z = Z - other.Z;
         return result;
     }
-    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+    vector3d operator*(T scale) const
+    {
+        vector3d result(*this);
+        result *= scale;
+        return result;
+    }
+    vector3d &operator*=(T scale)
+    {
+        X *= scale;
+        Y *= scale;
+        Z *= scale;
+        return *this;
+    }
 
     T X, Y, Z;
 };
+
+template vector3d<float> vector3d<float>::operator*(float) const;
 
 }
 
@@ -123,10 +140,6 @@ protected:
     int unknown_44;
 };
 
-extern float g_cameraDistance;
-extern float g_maxCameraAngle;
-extern float g_minCameraAngle;
-
 class VehicleCamera : public Camera {
 public:
     VehicleCamera(LevelObject *target, LookAt *lookAt);
@@ -135,7 +148,7 @@ public:
     virtual void init(LevelObject *target, int unknown);
     virtual void update(float elapsed);
     virtual void enter();
-    __attribute__((used)) virtual void debug(glitch::video::IVideoDriver *) {}
+    virtual void debug(glitch::video::IVideoDriver *driver);
     virtual void goToSide(bool left);
     virtual void lookAt(LevelObject *object);
 
@@ -152,24 +165,6 @@ private:
     int unknown_70; // Compared with 2000 by update(); probably milliseconds.
 };
 
-VehicleCamera::VehicleCamera(LevelObject *target, LookAt *lookAt)
-    : Camera(lookAt), unknown_6c(false), unknown_6d(false), unknown_70(2000)
-{
-    g_minCameraAngle = -5.0f;
-    g_maxCameraAngle = 45.0f;
-    init(target, 0);
-}
-
-VehicleCamera::~VehicleCamera()
-{
-}
-
-Vector3 VehicleCamera::getLookAt() const
-{
-    return lookAtNode->getPosition();
-}
-
-// Differs from retail: one word at +0x70, the operand order of the Z product.
 void VehicleCamera::goToSide(bool left)
 {
     if (!target)
@@ -177,17 +172,4 @@ void VehicleCamera::goToSide(bool left)
     offset = (left ? target->GetRight() : -target->GetRight()) * static_cast<float>(target->cameraDistance);
     offset.Z = static_cast<float>(-target->cameraElevation);
     setPosition(target->GetPosition() - offset);
-}
-
-void VehicleCamera::setDistance(int distance)
-{
-    g_cameraDistance = static_cast<float>(distance);
-}
-
-void VehicleCamera::enter()
-{
-    if (!entered) {
-        static_cast<Vehicle *>(target)->onCameraEnter();
-        entered = true;
-    }
 }

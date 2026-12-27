@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining --param large-unit-insns=0 --param inline-unit-growth=3
+// iff size 
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float fabsf(float);
 
@@ -84,7 +85,8 @@ class basic_string {
 public:
     basic_string() : data(reinterpret_cast<Char *>(reinterpret_cast<_Rep *>(&_Rep::_S_empty_rep_storage) + 1)) {}
     basic_string(const Char *text, const Alloc &allocator = Alloc());
-    ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(Alloc()); }
+    ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(this->get_allocator()); }
+    Alloc get_allocator() const { return Alloc(); }
     const Char *c_str() const { return data; }
     __SIZE_TYPE__ size() const { return (reinterpret_cast<_Rep *>(data) - 1)->length; }
     __SIZE_TYPE__ find(Char character, __SIZE_TYPE__ position = 0, __SIZE_TYPE__ count = 1) const
@@ -657,8 +659,13 @@ private:
 #define MINI_MAP_FILE \
     "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/HUD/Elements/MiniMap.cpp"
 
-// 14 of 191 words differ: four spill slots are rotated (retail gives the allocator of the released name the last
-// one, the candidate the first), and the length of the name is in r1 where retail has it in r0.
+// 764 bytes in both, 14 of 191 words differ: four spill slots are rotated and the length of the name is in r1 where
+// retail has it in r0. The rotation has a known cause: GCC orders the slots by use frequency, and the address of the
+// allocator for the released name (sp + 60) ties here with three others at 52. Retail must have counted less than that,
+// so the block behind "object == findObject(...)" was predicted a little less likely.
+// Without the test of name.size() the length does move to r0, but the two SetAnim blocks then change places.
+// Tried: 45 forms of the search and the comparison, 40 of the command loop, 44 of the string's find and the inlining
+// limits, 24 of the animation choice, 36 of the tests around the loop.
 void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
 {
     if (object->getMapIcon() == NO_ICON)
@@ -692,13 +699,10 @@ void MiniMap::registerForMapTracking(LevelObject *object, bool animated)
                                     static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)
                                         ->getCheckpointName())) {
                                 GameString name(ScriptManager::getInstance()->getScriptName(*script));
-                                switch (name.size() != 0 && name.find("S", 0, 1) != GameString::npos) {
-                                case false:
-                                    icon->SetAnim(MISSION_ICON);
-                                    break;
-                                default:
+                                if (name.size() != 0 && name.find("S", 0, 1) != GameString::npos)
                                     icon->SetAnim(STORY_MISSION_ICON);
-                                }
+                                else
+                                    icon->SetAnim(MISSION_ICON);
                                 found = true;
                             }
                         }

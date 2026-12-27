@@ -49,6 +49,9 @@ static inline bool isRoadLayer(const TriangleUID &triangle)
 }
 
 // Not matching: retail loads the segment array into r0 before the last layer test, this into r2; 2 of 330 words.
+// The allocator joins the array's start with the pointer to the segment, which is in r2, because a copy links them and
+// they do not conflict. In retail the start conflicts with r2. Tried: 11 forms of the layer test with accessors, a
+// pointer to the materials, a loop, exchanged operands and a helper per material.
 // The point where the path crosses into the next triangle: in the middle of the shared edge, or in the current lane.
 vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
 {

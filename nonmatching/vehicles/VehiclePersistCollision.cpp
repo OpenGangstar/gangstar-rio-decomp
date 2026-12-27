@@ -1,6 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Does not match yet: 740 bytes, retail 760: retail places the test after crushed = other out of line and expands the test for the fall-through path.
+// Retail still tests both pointers when the other vehicle is of neither kind. Here partial redundancy elimination
+// finds that the test is always false there, because the pointers can only both be set by the other vehicle, and the
+// second value range pass removes it. A named bool, a bool set in each branch, & in place of && and swapped operands
+// give the same 740 bytes; a helper with reference parameters gives 724.
 //
 // Vehicle::persistCollision keeps track of a vehicle that rolls over another one.
 

@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=69
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_SIZE_CALLED
-// Not matching: 1,776 bytes, retail 1,824. The calls and their order agree, but retail places the test of
-// unknown_36 after the loop, reloads the list for each size, and gives the stack slots other offsets.
+// Not matching: 1,788 bytes, retail 1,824. One copy constructor of the texture pointer seems to be a call in retail
+// and is inlined here. Retail also places the test of unknown_36 after the loop, reloads the list for each size, and gives the stack slots other offsets.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
@@ -82,6 +82,7 @@ namespace video {
 // Partial layout.
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
+    bool isBound() const { return (unknown_38 & 8) && !(unknown_36 & 2); } // Name inferred.
     void removeFromTextureManager() const;
 
     unsigned char unknown_08[0x2e];
@@ -152,7 +153,7 @@ void updateWaitingToBeBoundTextures()
     for (int i = 0; i < gTexturesToCheckIfBinded.inlineSize(); ++i) {
         WaitingTexture &waiting = gTexturesToCheckIfBinded[i];
         const glitch::video::ITexture *texture = waiting.third.get();
-        if (!texture || ((texture->unknown_38 & 8) && !(texture->unknown_36 & 2))) {
+        if (!texture || texture->isBound()) {
             if (waiting.second)
                 waiting.second->close();
             waiting.third = 0;

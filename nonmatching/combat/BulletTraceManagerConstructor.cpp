@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from gangstar-mv-decomp, src/game/combat/BulletTraceManager.cpp. Rio
 // has two impact nodes for each trace and draws a trace with a fixed colour.
+// Round 7: in one file with the other members of the class and -fno-toplevel-reorder, C2 gives the retail bytes and
+// C1 differs in 8 of 690 words. No file was found that gives both.
 extern "C" {
 float sqrtf(float value);
 long lrand48();

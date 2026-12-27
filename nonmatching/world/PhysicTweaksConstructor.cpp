@@ -12,6 +12,8 @@
 // address of the map's header is spilled, the disposed key's address is computed again after the last compare,
 // and more registers differ. The separate _S_value and _S_key functions that settled the stack slots of
 // WorldTweak::SwitchSelector do not help here, with or without that flag.
+// Round 7: a local "const Mapping mapping(type, variable)" that is then assigned, without -fno-early-inlining, gives 3888
+// bytes. The spilled map header, the operands of "cmp fp, r4" and two pairs of exchanged slots remain.
 //
 // Sections by retail offset (literal offsets not compared):
 //   0x000-0x190  entry, first registrations        different (order of two instructions, registers)

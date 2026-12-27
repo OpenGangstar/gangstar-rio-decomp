@@ -20,7 +20,8 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 }
 
 // NONMATCHING: 4 of 170 words differ at +0x188. Retail increments the loop index in r1 and copies it to r3; here the two
-// registers are exchanged. Tried: every loop form, a scoped index, postfix increment, a switch, accessors, -O2, no VRP.
+// registers are exchanged. Retail joins the incremented index with the index of the segment lookup and copies it for the
+// path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a scoped index, postfix increment, a switch, accessors, -O2, no VRP.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;

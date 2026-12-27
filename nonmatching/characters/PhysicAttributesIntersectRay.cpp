@@ -38,7 +38,10 @@ static inline vector3df cross(const vector3df &a, const vector3df &b)
 }
 
 // NONMATCHING: 3 of 161 words differ (9 without -fno-early-inlining): the factors of the products of the last dot
-// product stand in the other order.
+// product stand in the other order. The compiler puts the operand with the lower number first; the parts of q get their
+// numbers when the vector is split, after those of edge2, and retail needs them before. Without -fno-early-inlining the
+// last product is right, but nine earlier factors change places. About 250 positions of q, orders of the dot product and
+// forms of the helpers did not give both.
 bool PhysicAttributes::IntersectRayTriangle(const vector3df &origin, const vector3df &direction, const vector3df &v0,
                                             const vector3df &v1, const vector3df &v2, float *t, vector3df *point)
 {

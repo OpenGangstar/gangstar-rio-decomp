@@ -5,6 +5,26 @@
 //   _S_create() after _M_mutate() (retail: cmp r2, #4096; cmphi fp, r3).
 // - Retail puts the construction of the light factory before the loop that makes the scenes, and this source after it.
 // - The index of that loop has two registers in retail and one here.
+// Sections (offsets in retail):
+//   +0x000 to +0x0fc: exact, apart from the distances of branches.
+//   +0x0fc to +0x200: the scene loop and the first node loop have the operands of cmp in the other order.
+//   +0x200 to +0x2f4: exact.
+//   +0x2f4 to +0x4b8: the comparison of the old capacity with the new length has the other order, and the two tests
+//     of the page size become flags in registers. This is the surplus: 4 instructions here, less 1 that retail has
+//     only after "ldr r3, [r2, #8]" (addgt r0, sl, #13).
+//   +0x4b8 to +0x700: the same instructions, with other registers in _S_construct().
+//   +0x700 to +0x8f0: the blocks for the light factory, the infos loop, _M_clone() and the exceptions are in another
+//     order.
+//   +0x8f0 to the end: the cold blocks have the same contents in another order.
+// Why the comparisons differ: GCC puts the SSA name with the lower number first. The first dominator pass threads the
+// jump past the check of database.file and gives i a new, high number (i_1021 against 138 for the count). The partial
+// redundancy pass gives the reloaded nodeCount a number (1205) above that of j (37). strlen() has 125, and the old
+// capacity 302. In retail each of these pairs has the other order. Only -fno-tree-dominator-opts (20 bytes longer)
+// and -fno-early-inlining (many other differences) reverse the first; nothing reversed the others.
+// Searches in round 8, none closer than 161 differing words: 32 sets of explicit instances with and without
+// -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
+// the conditions and of the temporary mesh; string functions with all the layers of libstdc++ (the same code as this
+// file); 43 single compiler flags; 18 sets of types for the indices.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.

@@ -3,7 +3,9 @@
 // registers. The growth of the vector equals retail. Retail sends the two failures through the release
 // of the file with the result -1; GCC returns directly after the first here. The __builtin_expect in
 // push_back_expanded is a hint. Tried: early returns, nested tests, 13 forms of the new length,
-// 4 kinds of the test of the file, -fno-early-inlining.
+// 4 kinds of the test of the file, -fno-early-inlining, vector::insert at the
+// end in place of push_back, a null reader for the missing file (same start, but other registers in the
+// growth), the member pointer conversion of boost, -fno-tree-pre.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
 // The file system of the engine with two additions: archives that are read

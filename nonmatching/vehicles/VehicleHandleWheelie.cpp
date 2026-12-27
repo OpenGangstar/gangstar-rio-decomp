@@ -1,12 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 688 of 708 bytes. Retail does not fuse lift * 144 + wheelieForce and assigns the
-// VFP registers differently.
+// Does not match yet: 708 bytes, 25 of 177 words differ, all of them VFP register numbers. Retail gives s12 to s7 to
+// the velocity X, Y, Z and the front X, Y, Z in this order; here Z comes first and the two vectors alternate, and
+// s12 and s13 are swapped in the first half. The six have equal costs in the register allocator, so their order
+// follows the numbers of the pseudo registers. Local copies of both vectors change the order, but not to retail's.
+// The lift is computed in both branches: the compiler merges the two copies late, so the product is not fused with
+// the sum. Six variants tried.
 //
 // Vehicle::_handleWheelie computes the force that lifts the front wheel of a motorbike.
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"
+
+static inline vector3df divide(const vector3df &vector, float divisor)
+{
+    const float factor = 1.0f / divisor;
+    return vector3df(vector.X * factor, vector.Y * factor, vector.Z * factor);
+}
 
 void Vehicle::_handleWheelie(const glitch::core::vector2d<float> &offset, const vector3df &size)
 {
@@ -24,19 +34,23 @@ void Vehicle::_handleWheelie(const glitch::core::vector2d<float> &offset, const 
     vector3df front = GetFront();
     front.Z = 0.0f;
     front.normalize();
-    const float frequency = 1.0f / static_cast<unsigned int>(GS3DStuff::s_dt);
-    float change = ((velocity - acceleration) * 1000.0f * frequency).dotProduct(front);
+    const vector3df rate = divide((velocity - acceleration) * 1000.0f, static_cast<unsigned int>(GS3DStuff::s_dt));
+    float change = rate.dotProduct(front);
     if (change > 100.0f) {
         wheelieForce += 960.0f;
         change = 100.0f;
-    } else if (change < -100.0f) {
+    } else if (!(change < -100.0f)) {
+        wheelieForce += change * 0.1f * 96.0f;
+    } else {
         wheelieForce -= 960.0f;
         change = -100.0f;
-    } else {
-        wheelieForce += change * 0.1f * 96.0f;
     }
-    const float amount = clamp(change >= 0.0f ? input : -input, 0.0f, 1.0f);
-    wheelieForce += change * amount * 144.0f;
+    float lift;
+    if (change < 0.0f)
+        lift = change * clamp(-input, 0.0f, 1.0f) * 144.0f;
+    else
+        lift = change * clamp(input, 0.0f, 1.0f) * 144.0f;
+    wheelieForce += lift;
     wheelieForce += input * velocity.dotProduct(front) * 45.0f;
     wheelieForce *= wheelieScale;
 }

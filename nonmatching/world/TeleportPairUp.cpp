@@ -228,6 +228,8 @@ private:
 
 // Not matching: 1768 bytes, retail 1784. The code has retail's blocks, but GCC keeps the constant zero and the list's
 // address in registers across the inner loop, where retail loads them again.
+// Tried: 17 sets of flags (with early inlining the frame has the 44 bytes of retail, but the code has 1772), and four
+// forms of the string terminator and the inner loop.
 //
 // Connects every "...Enter..." teleport with the "...Exit..." one whose name begins alike.
 void Teleport::PairUpTeleports()

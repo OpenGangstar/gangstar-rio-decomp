@@ -1,18 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=60
-// 20 of 883 words: retail swaps two registers in the third "selected" assignment, and the stack slots of the
-// result array and of the "Ammo" text.
-// Tried: growth limits from 30 to 150, one combined test for "selected", other orders of the locals, a double for the
-// ammunition, toArray(), other forms of assign(), explicit instances of nine string members, and other forms of the
-// category flags, of the "selected" test, of the loop and of the last push.
-// Sections (offset: state):
-//   +000-+b70  arguments, loop over the weapons, members  same shape; only the slots sp+32 and sp+36 are exchanged
-//   +b74-+bc0  third "selected" assignment (cold)         same shape; the _Rep pointer is in ip in retail, r3 in ours
-//   +bc4-+dcc  other cold blocks and literals             exact, except for the same two slots
-// Causes: the result array and the "Ammo" text have the same spill frequency (219) in ours, so the lower register
-// number gets the higher slot; in retail the array has the lower frequency or "Ammo" the higher one. In the third
-// assignment retail allocates the _Rep pointer after the address and the count.
-// No effect either: six forms of toObject(), 18 forms of the "selected" test (nested, negated, switch, helpers), and
-// 11 forms of the category and ammunition flags.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=60 -fno-tree-copyrename
+// List of the weapons with their state, category and ammunition for the weapon shop.
+// The two inlining limits and -fno-tree-copyrename are fitted, not known build flags; only the matching bytes support
+// them. Without -fno-tree-copyrename, 15 words differ: the _Rep pointer of the third "selected" assignment is in r3
+// instead of ip. Tried in the source for these words: 18 forms of the "selected" test, 11 of the category and
+// ammunition flags, one and two helpers for the assignment, and explicit instances of the string members.
 extern "C" {
 unsigned int strlen(const char *text);
 void *memcpy(void *destination, const void *source, unsigned int size);
@@ -247,7 +238,8 @@ public:
     ~ASValue() { dropRefs(); }
     void setString(const char *text);
     void dropRefs();
-    ASObject *toObject() const { return type == OBJECT ? value.object : 0; }
+    bool isObject() const { return type == OBJECT; }
+    ASObject *toObject() const { if (isObject()) return value.object; return 0; }
 
 private:
     enum Type { UNDEFINED = 0, NUMBER = 2, OBJECT = 5 };
@@ -460,7 +452,9 @@ void NativeGetWeaponEquipInfo(const gameswf::FunctionCall &call)
     }
     WeaponManager *manager = WeaponManager::getInstance();
     WeaponInfos &infos = *Player::s_player->weaponInfos;
-    gameswf::ASArray *result = static_cast<gameswf::ASArray *>(call.arg(0).toObject());
+    gameswf::ASArray *result = 0;
+    if (call.arg(0).isObject())
+        result = static_cast<gameswf::ASArray *>(call.arg(0).toObject());
     for (int i = 0; i < WEAPON_COUNT; ++i) {
         Weapon *weapon = manager->getWeaponInList(i, infos);
         if (!weapon)

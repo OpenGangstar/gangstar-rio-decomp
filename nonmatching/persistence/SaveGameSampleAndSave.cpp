@@ -2,6 +2,9 @@
 // Not matching: the size and all instructions agree except the bottom tests of the BCOL and CCOL loops, which
 // compare (end, iterator) here and (iterator, end) in retail (first difference at +0x1288). GCC orders the
 // operands by SSA version; the version of the new induction variable depends on how many names were freed.
+// Without one of the _Destroy loops, or with the current weapon chosen by a conditional expression, a third loop
+// turns as well, so retail freed more names before this point, not fewer. The size tests (!= 0, > 0), postfix
+// iterator steps, a shared iterator and a named loop count change nothing.
 // The size limits of the inliner are fitted: retail calls WeaponManager::getInstance() at the start and expands
 // it in the WEPN loop.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio writes into a buffer first, encrypts it
