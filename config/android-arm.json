@@ -1,5 +1,6 @@
 {
   "retail_sha256": "7ae2565ba667d79c638559cea45b3017c296a4c4f0c40041bdc3c1ce73c6a048",
+  "got_origin": "0xe854ac",
   "stored_data_sections": [
     ".rodata",
     ".init_array",
@@ -39,6 +40,59 @@
           "address": "0x878230",
           "kind": "code"
         }
+      }
+    },
+    "relocation-probe": {
+      "source": "tests/probes/relocations.cpp",
+      "flags": [
+        "-O2",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "png_get_header_ver": {
+          "address": "0x8632c8",
+          "kind": "code"
+        },
+        "png_get_libpng_ver": {
+          "address": "0x8632c4",
+          "kind": "code"
+        },
+        "png_read_data": {
+          "address": "0x868f90",
+          "kind": "code"
+        },
+        "jzero_far": {
+          "address": "0x8626fc",
+          "kind": "code"
+        },
+        "jround_up": {
+          "address": "0x862688",
+          "kind": "code"
+        },
+        "Curl_srand": {
+          "address": "0xa75100",
+          "kind": "code"
+        },
+        "Curl_safefree": {
+          "address": "0xa95748",
+          "kind": "code"
+        },
+        "_ZTVN3vox7MiniBusE": {
+          "address": "0xe79350",
+          "kind": "data"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd649c4",
+        ".LC1": "0xd74b8c",
+        ".bss._ZL8randseed": "0x107d814"
       }
     }
   }

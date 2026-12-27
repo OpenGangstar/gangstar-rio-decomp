@@ -6,7 +6,12 @@
     {
       "name": "libpng-probe",
       "target_path": "build/android-arm/target/libpng-probe.o",
-      "base_path": "build/android-arm/base/libpng-probe.o"
+      "base_path": "build/android-arm/resolved/libpng-probe.o"
+    },
+    {
+      "name": "relocation-probe",
+      "target_path": "build/android-arm/target/relocation-probe.o",
+      "base_path": "build/android-arm/resolved/relocation-probe.o"
     }
   ]
 }

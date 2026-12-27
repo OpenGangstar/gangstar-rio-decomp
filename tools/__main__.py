@@ -8,7 +8,10 @@ import sys
 from pathlib import Path
 from zipfile import BadZipFile
 
-from .build import asm_symbol, assemble_reference, link_object, prepare_targets, retail_records, tool, verify
+from .build import (
+    asm_symbol, assemble_reference, check_compiler, compile_unit, link_object, prepare_targets,
+    retail_records, tool, verify,
+)
 from .bytematch import export
 from .analyze import audit
 from .workflow import publish_catalogues, progress
@@ -16,8 +19,9 @@ from .catalogue import inventory, split_sections
 from .elf import ElfError
 from .disasm import DEFAULT_OUTPUT, generate
 from .project import (
-    BASE, BUILD, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
+    BASE, BUILD, CONFIG, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
 )
+from .relocate import Retail, resolve
 
 EVIDENCE = ROOT / "config/android-arm-evidence.json"
 
@@ -50,6 +54,16 @@ def fallback(elf, name, value):
     print(f"Assembly fallback at {out} (no decompilation credit)")
 
 
+def suggest_locals(elf, unit):
+    """Print the retail addresses of the unnamed targets one unit refers to."""
+    if unit not in CONFIG["units"]:
+        raise ValueError(f"{unit}: unknown unit")
+    check_compiler()
+    _, compiled, extents = compile_unit(unit)
+    _, addresses = resolve(Retail(elf), compiled, extents, {}, suggest=True)
+    print(json.dumps({"locals": addresses}, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baselib", type=Path, default=BASE, help="supported .so or APK")
@@ -61,6 +75,8 @@ def main():
         sub.add_argument("symbol")
         sub.add_argument("--address", type=lambda value: int(value, 0),
                          help="retail symbol value, including the Thumb bit")
+    sub = commands.add_parser("locals", help="find the retail addresses of a unit's unnamed targets")
+    sub.add_argument("unit")
     listings = commands.add_parser("disasm-all", help="write annotated per-function listings")
     listings.add_argument("--include-vendored", action="store_true",
                           help="also emit library and unresolved analysis listings")
@@ -78,7 +94,7 @@ def main():
                 (BUILD / filename).unlink(missing_ok=True)
         if args.command == "ci":
             evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
-            verify(evidence["symbols"])
+            verify(evidence["symbols"], recorded=evidence["bindings"])
             export(evidence["inventory"], evidence["symbols"])
             return 0
         elf = load_retail(args.baselib)
@@ -92,6 +108,8 @@ def main():
             generate(elf, args.asm_root, args.limit, args.include_vendored)
         elif args.command == "disasm":
             disassemble(elf, args.symbol, args.address)
+        elif args.command == "locals":
+            suggest_locals(elf, args.unit)
         elif args.command == "fallback":
             fallback(elf, args.symbol, args.address)
         else:
@@ -101,9 +119,14 @@ def main():
             prepare_targets(elf)
             if args.command != "configure":
                 evidence = {"inventory": summary, "symbols": records}
-                if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
-                    raise ValueError("retail evidence differs; review with the record command")
-                verify(records)
+                stale = ValueError("retail evidence differs; review with the record command")
+                if args.command == "build":
+                    recorded = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+                    if evidence != {key: value for key, value in recorded.items() if key != "bindings"}:
+                        raise stale
+                evidence["bindings"] = verify(records, retail=elf)
+                if args.command == "build" and evidence != recorded:
+                    raise stale
                 if args.command == "record":
                     write_json(EVIDENCE, evidence)
                 export(summary, records)
