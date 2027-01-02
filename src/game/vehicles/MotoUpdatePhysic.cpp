@@ -1,116 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2254 --param inline-unit-growth=0
-// Not matching: 9,084 of 9,084 bytes, 2,187 of 2,190 instructions equal. Size, frame, calls and registers equal retail.
-// Open difference: the two blocks at +0x180c (the force starts a drift) and +0x1824 (the drift ends) have changed places.
-// Both have the edge frequency 96, so the heap of GCC's block ordering decides between them.
-// Round 24 found:
-// - updateBraking() as a member that is expanded late (limit 2254 for 2238) puts the two blocks for SetAwake(true) in
-//   the damping code (+0x1b44, +0x1b50) in order. Their contents are equal, so round 23 had missed that they were exchanged.
-// - The replay of the heap (build/shared/blockheap.py) then gives retail's whole order if the test against slideLimit
-//   (+0x15f8) has a frequency of 97 to 124 in place of 96, while the edge into +0x180c stays at 96. No other single
-//   frequency, no added block and none of the tried pairs of frequencies of other cold blocks does it.
-// - (!drifting && measure > skidLimit) || (!drifting && measure > slideLimit && (flags & 2)) gives that test 143, because GCC
-//   estimates the second !drifting before it removes it. It corrects the SetAwake(true) blocks without the late member,
-//   but the block at +0x180c gets 95. The second test of the drift would need about 39 percent in place of 50.
-// Attempts in round 24: six, 148 variants with the trials of the inlining limit.
-// - pushFromSlope() late, as in Car and Boat: other blocks change places (2,121 instructions equal at best).
-// - restartAllTrails() and the stop at rest late: the stop gives +0x180c and +0x1824 in retail's order, but its own block
-//   gets 175 in place of 130 (39 percent, from the early return together with the call) and moves.
-// - six forms of that stop: isResting() keeps 130, but then the order of the two blocks stays wrong.
-// - other parts late, alone or with updateBraking(): start of the drift, slow drift, drift timer, wheel trails, wall, weak
-//   steering, springs, end of a jump. None is better.
-// - countDown() for two of the timers: the same code, or other registers.
-// - the two thresholds as separate conditions, as statements, or in a helper with returns (early or late).
-// Round 23 found:
-// - The condition for the rear wheel's smoke as an inline member raises the edge to the second test from 124 to 142. That
-//   puts the block at +0x1768 in its place, and the two assertion blocks follow.
-// - The product at +0x0950 needs both parts of the velocity below linearFactor in GCC's numbering, which takes the names
-//   of local structures from a stack. The named steps `pushed`, `back` and `current` at the border of the world and the
-//   scaling of `push` in a statement of its own shift that stack by 11 to 13 places. Each alone is not enough.
-// Attempts in round 23 for the order of the blocks: six. The member as it is, delayed by `used` (worse) or for one part of
-//   the condition; eleven forms of its body (the same code, or the block of getHandbrake() leaves its place); further
-//   members for the other three smoke conditions, ten forms (no gain); forms of the drift conditions, eleven (`slideLimit`
-//   first gives retail's order, but exchanges the limits and the two amounts); thirteen single conditions of the same
-//   section; fourteen forms of the block that ends the drift. None of the others changes the order of the two blocks.
-// Attempts in round 23 for +0x0950: six, 72 variants (the damping, the border, the slope, scalars for the push).
-// Round 22 found, by comparison with CarUpdatePhysic.cpp and BoatUpdatePhysic.cpp:
-// - `steepWheels > 0` gives the block for SetAwake(true) of the slope 84, before the two of the damping code with 80. The
-//   range from 43 to 46 that older notes gave for those two was wrong.
-// - `else if (getDriver())` with a second read gives the block that clears the steering angle 34 instead of 68, because
-//   the test then guards no call directly.
-// - The plain conditions for wheelie and stoppie, the named test for the burnout's drag, the drag in Boat's form, and
-//   getHandbrake() > 0 from the sibling project put the other blocks in order; the wall has Car's form.
-// Attempts in round 22 for +0x1770..+0x1900: five, 56 variants. Without getHandbrake() the block has 128, but the test of
-//   controlMode stays in line. No gain from: the smoke as a member or static function with early returns (as a `used`
-//   member it stays a call), a test of the controller in both conditions, getHandbrake() in the second condition or
-//   compared with 1, a named test for the wheel, `&&` for the driver tests. A hint on `if (rear)` moves too much.
-// Attempts in round 22 for +0x0950: two, 21 variants of the velocity accessor, the locals and the damping. Those that turn this
-//   product turn one at the wall (+0x21d0) instead.
-// Older attempts; they started from a source that differed in all the points above:
-// Attempts in round 9: driver test 12 forms, getDriver() 6 (no effect), damping 3, handbrake test 3 (worse), wheelie and
-// stoppie 15 (each gets one of the two branches right, never both), length of the drag 7 (no effect), wall 6.
-// Attempts in round 10: steering angle section (+0x1db0..+0x1f40) one search of nine forms: the order of the three cases
-// and one or several calls of getDriver(). None is closer than this one; one form gives the same code.
-// Attempts in round 11, by section:
-// - +0x1770..+0x1900, two: ten forms of the condition for the rear wheel's smoke (operand order, nested groups, ?:, a
-//   named value) and a predicate member for the drift mode, twelve forms. The test of controlMode has frequency 15 here;
-//   its place behind the front wheel's blocks in retail needs 8 or less. No form moves it, the named forms are worse.
-// - +0x1a90..+0x1c20, four: SetAwake(bool) as a wrapper of WakeUp(), seven forms; SetAwake(bool) with its real body, which
-//   gives the unnamed function of retail (kept); the limit fitted again, 16 values; without the `used` attributes, 20
-//   forms. The blocks keep 80, 61 percent for the type test times 29 for the call. 45 would need a second predictor of
-//   about 33 percent at the test of the velocity; its source form is not found.
-// - +0x12c0..+0x1450, one: nine forms of the length of the drag. Seven give the same code, two are worse.
-// Attempts in round 12, +0x1770..+0x1900, two, no gain: a getter for controlMode, plain or `used`, at one to four places
-//   (six forms; the block keeps frequency 15 in the forms examined); nine forms of the weight of the flag test. With
-//   __builtin_expect on the first flag test for the rear wheel, for diagnosis only, the test of controlMode leaves the line
-//   and ends with the two branches of retail (bne, b +0x1704), but stands at +0x2368 instead of +0x20f4. So the weight of
-//   `flags & 2` is the cause, and it has to be lower than 50 percent but higher than with a hint.
-// Attempts in round 13, the same section, three, no gain: a named bool for the flag or for both tests, three forms (the
-//   test of controlMode stays in line or merges with others); a member with early returns for both tests, eight forms.
-//   As a delayed member its block gets frequency 18 instead of 30, so the test of controlMode would come near the 8 that
-//   retail needs, but at the limit of 2230 the member stays a call. Limits from 2235 to 2270, three forms, never expand it
-//   and change other code. A `continue` does not apply, because this code stands in no loop.
-// Attempts in round 19, no gain; the code is unchanged. The velocity accessor by value that decided CarUpdatePhysic.cpp is
-//   already used here. Three attempts shared by +0x1770..+0x1900 and +0x1a90..+0x1c20 (44, 22 and 32 variants):
-// - A test that GCC sees as an equality with the mask, (value & mask) == mask in a helper, gives 28 percent instead of
-//   50. For the damping code the two SetAwake(true) blocks then get 45 and 46, which is inside retail's 43 to 46, and the
-//   section has 97 instead of 94 instructions equal. But the test no longer merges with the earlier one of the same flag, and
-//   +0x07d0..+0x0af0 and +0x12c0..+0x15e0 get worse (1,973 instead of 2,080 instructions equal in all).
-// - For the first flag test of the rear wheel it gives the test of controlMode 9 instead of 15. The test leaves the line with
-//   retail's four instructions, but stands behind the code for the wall (frequency 11), which it precedes in retail. So
-//   its frequency has to lie between that of the wall and 15, not at 8 or less as noted above.
-// - A helper for both tests, six forms (early returns, ?:, &&) at four sets of places: 2,079 instructions equal at best.
-// Round 20, whole function, two attempts, for diagnosis only: does retail have a lower scale of all frequencies, from a loop that
-//   vanished? No. The SetAwake(true) blocks need 0.54 to 0.58 of the value here and the test of controlMode 0.73 to 1, so no
-//   single factor explains both, and a common factor does not change which of two blocks is the more frequent one.
-//   Scratch copies with a small loop, alone or nested in the first loop over the wheels (12 forms, entry 330 instead of 900
-//   in the one without other changes), have at most 1,804 instructions equal instead of 2,080. Loops under a condition
-//   (20 forms) give 1,757 to 1,944, or the same code where they do not change the scale. The limit for hot blocks
-//   (hot-bb-frequency-fraction from 50 to 10,000) changes nothing from 1,250 on, and lower values are worse.
-// The inlining limit is fitted to the point where the original stops expanding b2Body functions.
-// Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  exact
-//   +0x0190..+0x0320  exact
-//   +0x0320..+0x04b0  exact
-//   +0x04b0..+0x0640  exact
-//   +0x0640..+0x07d0  exact
-//   +0x07d0..+0x0960  exact
-//   +0x0960..+0x0af0  exact
-//   +0x0af0..+0x0c80  exact
-//   +0x0c80..+0x0e10  exact
-//   +0x0e10..+0x0fa0  exact
-//   +0x0fa0..+0x1130  exact
-//   +0x1130..+0x12c0  exact
-//   +0x12c0..+0x1450  exact
-//   +0x1450..+0x15e0  exact
-//   +0x15e0..+0x1770  exact
-//   +0x1770..+0x1900  different (4 of 96 instructions)
-//   +0x1900..+0x1a90  exact
-//   +0x1a90..+0x1c20  exact
-//   +0x1c20..+0x1db0  exact
-//   +0x1db0..+0x1f40  exact
-//   +0x1f40..+0x20d0  exact
-//   +0x20d0..+0x2260  exact
-//   +0x2260..+0x237c  exact
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2290 --param inline-unit-growth=0
+// Moto::UpdatePhysic, apart from Moto.cpp because of its flags and its larger view of the vehicle.
+// The inlining limits are fitted stand-ins: they mark the point where the original stops expanding b2Body functions, and
+// only the matching bytes support them.
+//
+// The compiler orders cold blocks by estimated frequency. Three things decide that order here and are inferred: the
+// members updateBraking() and startDrift(), which are expanded late, and the condition isRearWheelSmoking().
+//
+// The named steps `pushed`, `back` and `current` at the border of the world, the scaling of `push` in a statement of its
+// own and the nested ifs at the end of a jump decide the operand order of commutative instructions: GCC's early scalar
+// replacement names the components of local structures with numbers that earlier passes freed. Equivalent spellings swap
+// operands in the damping code or at the wall.
 #include "MotoUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -158,7 +57,8 @@ private:
     unsigned char unknown_00[64];
 };
 
-// The original file calls this operator elsewhere. The instance puts its assertion out of line, as in retail.
+// Stand-ins for unknown other users in the original file: the instances keep the assertions and the operator out of line,
+// as in retail.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
@@ -262,8 +162,8 @@ void Moto::UpdatePhysic(float dt)
             : ratioBreaking * breaking + grip * ratio;
 
         // The bike drifts when the side force of the rear wheel exceeds the threshold.
-        const float skidLimit = GetTireGrip() * 20000.0f;
-        const float slideLimit = GetTireGrip() * 5000.0f;
+        const float skidGrip = GetTireGrip();
+        const float slideGrip = GetTireGrip();
         const float stopLimit = GetTireGrip() * 20000.0f;
         const float inverse = 250.0f / mass;
         const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
@@ -274,14 +174,14 @@ void Moto::UpdatePhysic(float dt)
             driftAmount += dt * 0.5f;
             if (driftAmount > 1.0f)
                 driftAmount = 1.0f;
-            const float friction = mass * 0.24 / 250.0;
+            // 0.3f is the friction of Car; its product with a double 0.8 gives the constant of retail.
+            const float friction = mass * (0.3f * 0.8) / 250.0;
             frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
             rearImpulse *= rearGrip * friction * driftAmount + (1.0f - driftAmount);
             if (measure < stopLimit)
                 driftAmount = 0.0f;
         }
-        if (!drifting && (measure > skidLimit || (measure > slideLimit && (flags & 2))))
-            driftAmount = flags & 2 ? 1.0f : 0.5f;
+        startDrift(measure, skidGrip, slideGrip, drifting, 0.5f);
         if (speed < minDriftSpeed)
             driftAmount = 0.0f;
         if (isAirborne())
@@ -593,7 +493,8 @@ void Moto::UpdatePhysic(float dt)
         jumping = true;
     } else if (jumping) {
         jumping = false;
-        if (hasDriver() && passengers[0] == Player::s_player && !JumpParentMarker::s_isInSlowMotion)
+        if (hasDriver())
+            if (passengers[0] == Player::s_player && !JumpParentMarker::s_isInSlowMotion)
             Player::s_player->jumpFinished();
     }
     HandleLights(dt);

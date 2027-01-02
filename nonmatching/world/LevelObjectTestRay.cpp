@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=704
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=712
 // Not matching: 2848 bytes as retail, but 519 instructions still differ (round 13; 2828 to 2840 before, which the paragraphs
 // up to round 10 describe). The same 15 calls, but the two in the block of "length > 0" stand at the end. The first differences are in the register
 // assignment and the stack frame at the start (300 bytes now, 268 in round 10, 284 before that, retail 308: retail does not share the slots of the temporary
@@ -117,10 +117,8 @@
 // The last IntersectSegmentWithHeightMap(): solved. A block that starts with a visible call makes its branch 29%. As operator*() the product in the
 // first return left that call visible; written by components it starts new blocks, so the call is hidden. The code behind the test then
 // has 50% instead of 71%, and the shared "return false" stands where retail has it (32 lines).
-// The second null test of the object at +0x594: solved with -fno-delete-null-pointer-checks, which is a fitted flag. Without it GCC concludes from
-// the earlier reads of the object that it is not null and removes the test; the code is then 8 bytes shorter and nothing else in it
-// changes. Retail has no such test for the vehicle, so castToVehicle() (name and form inferred) sets it without one. A cast to a class with a second base in
-// front also keeps the test, but it compares with 8 instead of 0. Conversions to integers are folded.
+// The second null test of the object at +0x594 was obtained with -fno-delete-null-pointer-checks. Round 35 removed that flag: it contradicts
+// LevelObject::Release(), which matches only without it. Conversions of the pointer to integers are folded.
 // bottom and top as conditional expressions have retail's registers and comparisons, but the three moves at +0xbc still differ; "from" is taken from start and not from the line.
 // Still open: getVehicle() at +0x814 (retail +0x9d0). It has 34% of the entry and has to be under 20%. A loop over the objects that is tested at the end
 // lowers it to 20.6%, as calculated, but that is not enough and changes the registers (84 lines). An iterator class and a loop with break change nothing.
@@ -128,6 +126,23 @@
 // loop are exchanged. At least the additions follow from the numbers of the SSA names: by build/shared/nd.py the pair at +0x31c turns
 // alone when five or twelve names fewer are taken before it. Sixteen neutral forms of the points did not give that.
 // toMeters() in more places makes the inliner expand other calls (126 lines).
+// Round 35, 14 attempts (null test 2, getVehicle() 6, order and registers 6), 113 builds (12 of them repeated after a fault in the script): 2,848 bytes without the flag. Without
+// registers and stack slots 21 lines differ where 31 did, 48 with them where 92 did, and 144 words by tools.trial where 177 did.
+// The null test at +0x594: solved from the source. Retail tests r5, the object itself, loaded by GetFirst() or from the member at +0x14 and already read at
+// +0x540. With the description of the type in a base at +0x4c, the cast from that base back to the object carries its own null test, and after the
+// offsets are folded it compares the object with 0. The class TypedObject is inferred from this test only. The limit for large units is now 712; 708 to
+// 716 give the same code, 704 and 720 do not.
+// X before Y and Z: solved in all five places. When GCC leaves SSA form it puts a value with one use into the store that uses it, if both are in one block. This moves X
+// to its store, while Y and Z cannot pass that store. A copy of the finished vector starts a new block between the sums and the stores, so operator+,
+// operator* and the vector "rest" are copied. These copies are fitted. An empty base class with a constructor has the same effect,
+// but it moves the block of getVehicle() (2,844 bytes). "T v[3]" with members that index it changes nothing here.
+// Still open: getVehicle() at +0x814 (retail +0x9d0). Its frequency is 456 and the limit is 266, 20% of the entry (1330). Three factors were measured. An inline
+// function with an early return for the test of the collision node, in one condition with the vehicle of its own, gives 268 and moves the
+// block to +0x878. With the test of "object == this" joined to the tests of the kind it has 228 or 170 and stands at +0x9e0, as in
+// retail, but then the code is 2,852 bytes long, the block at +0x7ac is turned around, and in the second form "vehicle = 0" is set in another place
+// (39 and 41 lines against 32). These combinations were measured before the copies of the vectors. (kinds & mask) == mask gives 216, but compares twice.
+// Also open: the three moves at +0xbc, where six forms of bottom and top are equal or worse; the order of two stores at +0x30c; the operands of
+// six sums and products; and the registers from +0x68 to +0xb4.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -146,9 +161,18 @@ public:
         Z = other.Z;
         return *this;
     }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    // The copies in operator+ and operator* are fitted; they start a new block in front of the stores.
+    vector3d operator+(const vector3d &other) const
+    {
+        const vector3d sum(X + other.X, Y + other.Y, Z + other.Z);
+        return vector3d(sum);
+    }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
-    vector3d operator*(const T value) const { return vector3d(X * value, Y * value, Z * value); }
+    vector3d operator*(const T value) const
+    {
+        const vector3d product(X * value, Y * value, Z * value);
+        return vector3d(product);
+    }
     vector3d operator/(const T value) const
     {
         const T inverse = T(1) / value;
@@ -363,7 +387,20 @@ extern bool gDebugTestRay;
 
 class Vehicle;
 
-class LevelObject {
+// Base with the description of the type; the cast back to the object is inferred.
+class TypedObject {
+public:
+    bool isCharacter() const { return (metatypeInfo->kinds & 2) != 0; }
+    bool isVehicle() const { return metatypeInfo->unknown_20; }
+    bool isKind8() const { return (metatypeInfo->kinds & 8) != 0; }
+    LevelObject *asKind8();
+    bool castToVehicle(LevelObject *&vehicle);
+
+protected:
+    MetatypeInfo *metatypeInfo;
+};
+
+class LevelObjectBase {
 public:
     virtual void slot0();
     virtual void slot1();
@@ -447,19 +484,6 @@ public:
     virtual void slot79();
     virtual Vehicle *getVehicle() const; // Declared by Character.
 
-    bool TestRay(const Vector3 &start, Vector3 direction, bool vehicles, bool unknown, bool kind, bool objects,
-                 Vector3 *hitPoint, Vector3 *hitNormal, b2Fixture **hitFixture, int *hitChild);
-    bool isCharacter() const { return (metatypeInfo->kinds & 2) != 0; }
-    bool isVehicle() const { return metatypeInfo->unknown_20; }
-    bool isKind8() const { return (metatypeInfo->kinds & 8) != 0; }
-    bool castToVehicle(LevelObject *&vehicle)
-    {
-        if (!isVehicle())
-            return false;
-        vehicle = this;
-        return true;
-    }
-    LevelObject *asKind8() { return isKind8() ? this : 0; }
     LevelObject *GetNext() const { return next; }
 
 protected:
@@ -471,11 +495,30 @@ protected:
     unsigned char unknown_18[20];
     PhysicAttributes *physics;
     unsigned char unknown_30[28];
-    MetatypeInfo *metatypeInfo;
+};
+
+class LevelObject : public LevelObjectBase, public TypedObject {
+public:
+    bool TestRay(const Vector3 &start, Vector3 direction, bool vehicles, bool unknown, bool kind, bool objects,
+                 Vector3 *hitPoint, Vector3 *hitNormal, b2Fixture **hitFixture, int *hitChild);
+
     unsigned char unknown_50[76];
-    void *meshData;
+    void *collisionNode;
     CollisionMesh mesh;
 };
+
+inline LevelObject *TypedObject::asKind8()
+{
+    return isKind8() ? static_cast<LevelObject *>(this) : 0;
+}
+
+inline bool TypedObject::castToVehicle(LevelObject *&vehicle)
+{
+    if (!isVehicle())
+        return false;
+    vehicle = static_cast<LevelObject *>(this);
+    return true;
+}
 
 // Box2D works in meters, the game in centimeters. Name inferred; the inlined call keeps the estimates of the vertical test.
 inline float toMeters(float value)
@@ -507,7 +550,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
             if (object == this)
                 continue;
             if (vehicles && vehicle) {
-                if (!vehicle->meshData)
+                if (!vehicle->collisionNode)
                     continue;
                 if (!(isCharacter() && vehicle == reinterpret_cast<LevelObject *>(getVehicle()))) {
                     Vector3 point;
@@ -589,8 +632,12 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     }
 
     if ((toMeters(direction.X) == 0.0f && toMeters(direction.Y) == 0.0f) || !objects)
-        return physics->IntersectSegmentWithHeightMap(start, Vector3(direction.X * fraction, direction.Y * fraction, direction.Z * fraction), hitPoint, hitNormal, true)
+    {
+        // Fitted copy, see round 35.
+        const Vector3 rest(direction.X * fraction, direction.Y * fraction, direction.Z * fraction);
+        return physics->IntersectSegmentWithHeightMap(start, Vector3(rest), hitPoint, hitNormal, true)
                && fraction == 1.0f;
+    }
     direction *= fraction;
     Vector3 step(direction);
     const float length = step.getLength();

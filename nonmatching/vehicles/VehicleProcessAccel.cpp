@@ -58,6 +58,19 @@
 // gear, one that replaces gear -1 by 1) with six forms of the high ratio, and WakeUp() in place of SetAwake() (20 bytes too short).
 // Second: the cooling and SetAwake written out in both arms or behind each other's test, the end of the calculation in both arms (704 to
 // 744 bytes, GCC does not merge them again), the two outer arms exchanged (12 words), and a reference to the body (7 words).
+//
+// Round 22 of w12, five attempts (50, 48, 50, 49 and 45 forms), none below 7 words. Of the 7 words three belong to the high ratio (one
+// register, and its order) and four to the order in SetAwake.
+// - Both places get retail's order if jump threading leaves a copy of a block at the end of the function, in front of the epilogue,
+//   while the last if-conversion pass runs. With "lower > 0 && gear == gearCount" for the low ratio and "lower == 0" in the test of the
+//   progress, both orders are retail's in 680 bytes, but the gear selection keeps its branches and a second copy of the high ratio
+//   stays (162 words by position).
+// - "gear == gearCount && !first" keeps the gear selection and corrects SetAwake, because the copy of the low ratio then stands at the
+//   end. But the test of first stays in the code (708 bytes). Retail has no such test, so it would have to disappear after the threading.
+// - Searched: ten forms of the high ratio with five of the selection; the count compared first or last with about 25 redundant second
+//   tests, and with up to five tests in front of the progress; the same with an unsigned compare; and the parts of the function as
+//   helpers, expanded early or late, alone and in pairs (7 words or more).
+// - Redundant tests that GCC can remove disappear before the threading (7 words again); the others stay (692 bytes or more).
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

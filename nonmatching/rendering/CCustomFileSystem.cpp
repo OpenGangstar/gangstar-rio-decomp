@@ -33,6 +33,15 @@
 // - In the release test, with four forms of the function: a switch on the bool or on the address, __builtin_expect, and the pointer
 //   read through a cast give no change or 532 to 548 bytes. dom1 folds the first two, the third is gone before dom1.
 // - 44 single switched-off optimisations, as a diagnosis only: none has fewer than 17 different instructions.
+// Round 25, 6 attempts, source unchanged. The ten masked differences are the block of the two failures (six), a copy of `last`, and the
+// operands of "cmp r3, r8; bcs".
+// - A switch on the test of the reader: 544 bytes, 26 differences.
+// - The creation of the reader and the adding to the vector as members, 25 forms: the same code as now, or farther. With a switch on
+//   bool(file) in the first one the two failures share a block (536 bytes, 66 of 135 instructions equal), but the null test in the copy comes back.
+// - A switch on `last != limit` in push_back_expanded in place of the hint: 604 and 608 bytes, because the same test in
+//   insertAtEnd() then stays; with a member that only grows, 528 bytes and 20 differences.
+// - `limit` as the place of insertion, in the call or in one of the copies: no change, or 528 and 532 bytes.
+// - A switch on bool(file) with "case true" for the reader and "default" for the failure, seven forms: 540 to 616 bytes, 43 or more differences.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //

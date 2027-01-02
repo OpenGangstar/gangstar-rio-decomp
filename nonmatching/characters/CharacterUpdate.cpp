@@ -36,6 +36,11 @@
 // failed test: everything is retail's but "mov r2, #0" and the register. A test for type 5 in front of a second test for
 // all types gives 4488 to 4536 bytes. In all of them the value 0 is known to the tree passes, which then skip the
 // common test, or it is not known at all. In retail only the RTL passes can have found it.
+// Round 23: 3 attempts on the height test, none better. The result for the other types stored first, then "type 5 and low,
+// or stored" (40 forms: 4488 or 4528 bytes); a helper that returns early and repeats the test with exchanged sides (one form:
+// 4536 bytes); the second test as the opposite of a helper isAbove() (48 forms: 4488, 4532 or 4548 bytes). In the early return
+// form the tree keeps the second comparison, and it is expanded as a value: cse does not fold that from the failed branch,
+// so a movpl/movmi pair stays where retail has "mov r2, #0". The cause in the source is not known.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {

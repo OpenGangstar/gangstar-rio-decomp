@@ -2309,6 +2309,11 @@
       "base_path": "build/android-arm/resolved/hud-GPSConstructor.o"
     },
     {
+      "name": "hud-GPSCreateGeometry",
+      "target_path": "build/android-arm/target/hud-GPSCreateGeometry.o",
+      "base_path": "build/android-arm/resolved/hud-GPSCreateGeometry.o"
+    },
+    {
       "name": "hud-GPSDraw",
       "target_path": "build/android-arm/target/hud-GPSDraw.o",
       "base_path": "build/android-arm/resolved/hud-GPSDraw.o"
@@ -6307,6 +6312,11 @@
       "name": "vehicles-MotoStepPhysic",
       "target_path": "build/android-arm/target/vehicles-MotoStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-MotoStepPhysic.o"
+    },
+    {
+      "name": "vehicles-MotoUpdatePhysic",
+      "target_path": "build/android-arm/target/vehicles-MotoUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-MotoUpdatePhysic.o"
     },
     {
       "name": "vehicles-PassengerCar",

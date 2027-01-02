@@ -1,11 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=660
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=810
 // Reads the names of the train paths and creates the trains.
 // The library containers are written out here as in libstdc++ 4.4.3, because retail inlines the
 // editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
 // for the size of the original file: with them retail's choice of inlined members is reproduced.
 //
-// Not matching: 2308 bytes instead of 2312, 561 of 562 instructions, 185 words differ, with the same calls (round 20, see the
-// last notes; the list and the older notes describe the earlier form with 353 words):
+// Not matching: 2312 bytes as retail, all 562 instructions in the same order, 14 words differ (round 30, see the last notes): r7 and
+// sl are exchanged in the copy of the text that _M_leak_hard() makes. The list and the older notes describe the earlier form with 353
+// words:
 // - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
 //   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
 //   GCC inlined the two;
@@ -61,7 +62,7 @@
 // (+0x708, +0x7ec), the block that throws the logic error comes later, and r5 and r6 (the table of addresses and the stream) are
 // exchanged. Five other forms of the clamp and seven of the swap do not correct that; out-of-class or instantiated _M_dispose()
 // is not expanded at all.
-// The limit 660 for the unit is fitted. It stands for the size of retail's unit; 656 to 665 give the same code.
+// The limit 660 for the unit was fitted to the form of this round. It stands for the size of retail's unit; 656 to 665 give the same code.
 // Round 20, six attempts. Shared copies of getInstance(), of the string's constructor and of resize() are expanded late and put the
 // table of addresses into r5 as in retail. Without resize() the size is that of retail (2312 bytes, 562 instructions), but 206
 // words differ. The clamp stays in line in 25 forms of _M_check_len(), early or late. GCC expands it before the estimate, so both
@@ -76,9 +77,20 @@
 // must have at most a third of the weight of the edge around it (here both have 6), so the first arm needs about two
 // thirds of the growth. The block that throws the logic error needs at most the 75 of the block that creates the SoundManager
 // (here 168). Worth a try: a test that is expanded late from a function with a bool, as in src/game/world/PhysicInfo.cpp.
-// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
-//   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
-//   +0x7d0 to +0x908: different
+// Round 30, from 185 to 14 words:
+// - "== 0" as the test of the byte swap, as in src/game/core/Endian.cpp, moves the clamp of _M_check_len() out of line;
+// - the end of the text comes from a helper that is expanded late and tests for null first;
+// - _S_construct() also compares the allocators, as in libstdc++;
+// - getInstance() returns a local pointer, which gives two compares retail's operand order;
+// - a late copy of read() puts its locals below the iterators of _M_insert_aux(). The explicit instances of the byte swap are then
+//   not needed. The limit for the unit is fitted again: 810, or 829 with an instance for int.
+// Open: the address of the empty text is in r7 and the length in sl in retail, here the other way round (+0x270 to +0x340). GCC colours
+// the one with more weight first. The length has 337 here and the address 317; retail needs the length to be at most the same.
+// With read() expanded early the sums are 286 and 285, so one unit is missing, but then the stack slots are wrong (24 words).
+// By a model of the weights the loop over the paths would need 1,507 to 1,517 or 1,740 to 1,743 of 10,000 there; the forms of the swap
+// give 1,123, 1,249, 1,475 and 1,799. A late _M_mutate() gives the right registers, but its copies of the characters or of
+// _M_dispose() are then not expanded as in retail ("used" and extern template, limits 660 to 2000). No effect: seven forms of
+// _S_empty_rep() and _M_leak_hard(), four of __uninitialized_move_a(), the order of the tests in _M_mutate(), locals in init().
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -111,6 +123,12 @@ public:
     void construct(T *place, const T &value) { ::new (place) T(value); }
     void destroy(T *object) { object->~T(); }
 };
+
+template <class T>
+inline bool operator==(const GameAllocator<T> &, const GameAllocator<T> &)
+{
+    return true;
+}
 
 namespace __gnu_cxx {
 
@@ -215,7 +233,7 @@ class basic_string {
 public:
     basic_string() : _M_dataplus(_Rep::_S_empty_rep()._M_refdata(), Alloc()) {}
     basic_string(const Char *text, const Alloc &allocator = Alloc())
-        : _M_dataplus(_S_construct(text, text ? text + Traits::length(text) : text + size_t(-1), allocator), allocator)
+        : _M_dataplus(_S_construct(text, _S_end(text), allocator), allocator)
     {
     }
     ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
@@ -235,6 +253,13 @@ public:
     Alloc get_allocator() const { return _M_dataplus; }
 
 private:
+    // Inferred helper: the library has this choice in the constructor. "used" is a stand-in that has GCC expand it late.
+    __attribute__((used)) static const Char *_S_end(const Char *text)
+    {
+        if (!text)
+            return text + size_t(-1);
+        return text + Traits::length(text);
+    }
     static Char *_S_construct(const Char *first, const Char *last, const Alloc &allocator);
     static void _M_copy(Char *destination, const Char *source, size_t count)
     {
@@ -336,7 +361,7 @@ basic_string<Char, Traits, Alloc> &basic_string<Char, Traits, Alloc>::append(siz
 template <class Char, class Traits, class Alloc>
 Char *basic_string<Char, Traits, Alloc>::_S_construct(const Char *first, const Char *last, const Alloc &allocator)
 {
-    if (first == last)
+    if (first == last && allocator == Alloc())
         return _Rep::_S_empty_rep()._M_refdata();
     if (__builtin_expect(first == 0 && first != last, 0))
         __throw_logic_error("basic_string::_S_construct NULL not valid");
@@ -523,11 +548,12 @@ public:
     // "used" stands for the shared copy of this function that retail holds.
     __attribute__((used)) static SoundManager *getInstance()
     {
-        if (!s_soundManager) {
-            vox::VoxEngine &engine = vox::VoxEngine::GetVoxEngine();
-            s_soundManager = new ("../../sources_spec/IO/Audio/SoundManager.h", 479, 1) SoundManager(engine);
+        SoundManager *manager = s_soundManager;
+        if (!manager) {
+            manager = new ("../../sources_spec/IO/Audio/SoundManager.h", 479, 1) SoundManager(vox::VoxEngine::GetVoxEngine());
+            s_soundManager = manager;
         }
-        return s_soundManager;
+        return manager;
     }
     vox::EmitterHandle getEmitter(const char *name, const glitch::core::vector3d<float> *position);
 
@@ -595,26 +621,23 @@ public:
 };
 
 namespace Endian {
+// Retail holds instances of this as SwapFromLittleToSystem; the name here is inferred.
 template <class T>
 inline void swapInline(T *value)
 {
     int one = 1;
-    if (!(*reinterpret_cast<char *>(&one) == 1)) {
-    unsigned char *first = reinterpret_cast<unsigned char *>(value);
-    unsigned char *last = first + sizeof(T) - 1;
-    while (first < last) {
-        *first ^= *last;
-        *last ^= *first;
-        *first ^= *last;
-        ++first;
-        --last;
-    }
+    if (*reinterpret_cast<char *>(&one) == 0) {
+        unsigned char *first = reinterpret_cast<unsigned char *>(value);
+        unsigned char *last = first + sizeof(T) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
     }
 }
-
-// Retail holds both instances as SwapFromLittleToSystem; the name here is inferred.
-template void swapInline<int>(int *value);
-template void swapInline<unsigned int>(unsigned int *value);
 }
 
 template <class T>
@@ -628,7 +651,8 @@ namespace Data {
 class TrainPath {
 public:
     virtual void finalize();
-    virtual void read(IStreamBase *stream)
+    // "used" is a stand-in for the shared copy, which has GCC expand this one late.
+    __attribute__((used)) virtual void read(IStreamBase *stream)
     {
         unsigned int nameLength;
         readValue(stream, nameLength);

@@ -43,6 +43,13 @@
 //   but the copy of the vector is not in retail.
 // - Body of the goal helper (7 forms): an early "return false" puts the goal in fp, again with the PIC base spilled
 //   (1,947 instructions, 1,197 in order).
+// Round 23, 1 attempt on the second step, 1 on the waypoints; nothing kept:
+// - Second step: retail branches around "unknown_60 = progress", here the block becomes conditional instructions. Its five
+//   instructions may be just within the limit of ce3, so retail's block may hold one more at that point (not proved). Tried:
+//   turned and negated comparisons, references, helpers, the clamp at the end as "?:" (10 forms; some only change mi to gt).
+// - Waypoints: the order of the two tests, the step as a variable, reversePath read once (8 forms). "!reversePath" in front
+//   or reversePath read once saves 1 or 2 instructions, but 2 or 3 fewer agree in order.
+// - First points: here the test of unknown_85 is repeated behind both calls of translated(), where retail branches back.
 // - Corner loop: break at the top, step at the end, helper for the limit (8 forms, no gain).
 #define VECTOR_SUM_OUT_OF_LINE
 #define VECTOR_DIFFERENCE_OUT_OF_LINE

@@ -20901,6 +20901,36 @@
         "_Z9atomicAddPVii": "0x386c40"
       }
     },
+    "hud-GPSCreateGeometry": {
+      "source": "src/game/hud/GPSCreateGeometry.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-unit-at-a-time"
+      ],
+      "symbols": {
+        "_ZN3GPS15_createGeometryERKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS4_EERS7_RS0_INS1_5video6SColorES5_ISC_EERS0_ItS5_ItEE": {
+          "address": "0x42cf00",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd29ea4",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd370ac"
+      }
+    },
     "hud-GPSDraw": {
       "source": "src/game/hud/GPSDraw.cpp",
       "flags": [
@@ -64960,6 +64990,43 @@
         ".LC0": "0xd29d9c",
         ".LC1": "0xd29dd8",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88"
+      }
+    },
+    "vehicles-MotoUpdatePhysic": {
+      "source": "src/game/vehicles/MotoUpdatePhysic.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector",
+        "--param",
+        "large-unit-insns=2290",
+        "--param",
+        "inline-unit-growth=0"
+      ],
+      "symbols": {
+        "_ZN4Moto12UpdatePhysicEf": {
+          "address": "0x4f2088",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".bss._ZL20s_driftFinishedTimer": "0x102e508",
+        ".bss._ZL21s_frontRearRatioTimer": "0x102e504",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18ISceneNodeAnimatorEEptEvE19__PRETTY_FUNCTION__": "0xd44c88",
+        "_ZN6b2Body8SetAwakeEb.clone.0": "0x51ce48"
       }
     },
     "vehicles-PassengerCar": {

@@ -15661,6 +15661,14 @@
         "sha256": "8feba933332bda94310b608fd295192bb074106df41597b9a45faa39871d47e7"
       }
     },
+    "hud-GPSCreateGeometry": {
+      "_ZN3GPS15_createGeometryERKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS4_EERS7_RS0_INS1_5video6SColorES5_ISC_EERS0_ItS5_ItEE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 9944,
+        "sha256": "f105ff10d4c26738693e39e86f9b6b115cdbc92d10346c1afde5e42a4ff0f7ac"
+      }
+    },
     "hud-GPSDraw": {
       "_ZN3GPS7drawGPSEv": {
         "origin": "game",
@@ -53733,6 +53741,14 @@
         "section": ".text",
         "size": 2804,
         "sha256": "363722234275b47c3c6ea9ede02ffa46b78e51b8b2a74d5d130d927b246119e7"
+      }
+    },
+    "vehicles-MotoUpdatePhysic": {
+      "_ZN4Moto12UpdatePhysicEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 9084,
+        "sha256": "568573c09fc2b0cb85cb75980a136a182ac2675757c251cadad2c7c8f264ff10"
       }
     },
     "vehicles-PassengerCar": {
@@ -100784,6 +100800,68 @@
       "__assert2": {
         "kind": "import",
         "plt": "0x371380"
+      }
+    },
+    "hud-GPSCreateGeometry": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd370ac",
+        "size": 84,
+        "sha256": "deebb14181dc0b85229b53dddc0d8303d9c60bdd164dfe7c5c900ce37a2f4818"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_ZNKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE12_M_check_lenEjPKc": {
+        "kind": "function",
+        "address": "0x40c2e0"
+      },
+      "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE9push_backERKS3_": {
+        "kind": "function",
+        "address": "0x3f6804"
+      },
+      "_ZNSt6vectorIN6glitch5video6SColorE13GameAllocatorIS2_EE9push_backERKS2_": {
+        "kind": "function",
+        "address": "0x452b94"
+      },
+      "_ZNSt6vectorIt13GameAllocatorItEE9push_backERKt": {
+        "kind": "function",
+        "address": "0x452d34"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "atan2": {
+        "kind": "import",
+        "plt": "0x370624"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
       }
     },
     "hud-GPSDraw": {
@@ -176149,6 +176227,287 @@
       "sqrtf": {
         "kind": "import",
         "plt": "0x370828"
+      }
+    },
+    "vehicles-MotoUpdatePhysic": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".bss._ZL20s_driftFinishedTimer": {
+        "kind": "local",
+        "address": "0x102e508",
+        "size": 4
+      },
+      ".bss._ZL21s_frontRearRatioTimer": {
+        "kind": "local",
+        "address": "0x102e504",
+        "size": 4
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd44a88",
+        "size": 84,
+        "sha256": "f598a60aa7ef2a9ced265a7bfb03ec0031d158cc6c4cde442706e067bcc16465"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18ISceneNodeAnimatorEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd44c88",
+        "size": 92,
+        "sha256": "7e3f272092ccab2bc61e2453d05c953a1ce06b73ec938f73fb27d4dea5552bb9"
+      },
+      "_ZN10PhysicInfo19IsCurrentMaterialIDEi": {
+        "kind": "function",
+        "address": "0x3cfc98"
+      },
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN16InGameTextLayout25setReputationGainTextLongEPKc": {
+        "kind": "function",
+        "address": "0x5bd6c8"
+      },
+      "_ZN16JumpParentMarker16s_isInSlowMotionE": {
+        "kind": "object",
+        "address": "0x101fb1c",
+        "got": "0xe86bec"
+      },
+      "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfif": {
+        "kind": "function",
+        "address": "0x3d7020"
+      },
+      "_ZN18AchievementManager13recordStoppieEi": {
+        "kind": "function",
+        "address": "0x45eb80"
+      },
+      "_ZN18AchievementManager13recordWheelieEi": {
+        "kind": "function",
+        "address": "0x45eb74"
+      },
+      "_ZN4Moto19UseTweakerOverridesEv": {
+        "kind": "function",
+        "address": "0x4f169c"
+      },
+      "_ZN4Moto24GetSpringLengthOverWheelEv": {
+        "kind": "function",
+        "address": "0x4f16dc"
+      },
+      "_ZN4Moto25GetSpringLengthUnderWheelEv": {
+        "kind": "function",
+        "address": "0x4f170c"
+      },
+      "_ZN6Player12jumpFinishedEv": {
+        "kind": "function",
+        "address": "0x4b599c"
+      },
+      "_ZN6Player13driftFinishedEv": {
+        "kind": "function",
+        "address": "0x4b5770"
+      },
+      "_ZN6Player13getReputationEv": {
+        "kind": "function",
+        "address": "0x4b76cc"
+      },
+      "_ZN6Player13setReputationEi": {
+        "kind": "function",
+        "address": "0x4b76e0"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6b2Body10ApplyForceERK6b2Vec2S2_": {
+        "kind": "function",
+        "address": "0x4a377c"
+      },
+      "_ZN6b2Body17SetLinearVelocityERK6b2Vec2": {
+        "kind": "function",
+        "address": "0x41ef7c"
+      },
+      "_ZN6b2Body18ApplyLinearImpulseERK6b2Vec2S2_": {
+        "kind": "function",
+        "address": "0x4a3818"
+      },
+      "_ZN6b2Body18SetAngularVelocityEf": {
+        "kind": "function",
+        "address": "0x4a3704"
+      },
+      "_ZN6b2Body8SetAwakeEb.clone.0": {
+        "kind": "local",
+        "address": "0x51ce48",
+        "size": 32,
+        "sha256": "498a21ae0251f509f5028c929fcf44b181c0bac7c85bc72b796d842e06cb9474"
+      },
+      "_ZN6glitch4core8vector2dIfE8rotateByEdRKS2_": {
+        "kind": "function",
+        "address": "0x5149c0"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN7MenuMgr11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390a0c"
+      },
+      "_ZN7Vehicle11getVelDirecEv": {
+        "kind": "function",
+        "address": "0x624438"
+      },
+      "_ZN7Vehicle12HandleLightsEf": {
+        "kind": "function",
+        "address": "0x61c548"
+      },
+      "_ZN7Vehicle14_handleWheelieERKN6glitch4core8vector2dIfEERKNS1_8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x6212e4"
+      },
+      "_ZN7Vehicle14setTargetSpeedEfb": {
+        "kind": "function",
+        "address": "0x62d21c"
+      },
+      "_ZN7Vehicle17_handleDriverLeanEv": {
+        "kind": "function",
+        "address": "0x620cd8"
+      },
+      "_ZN7Vehicle21_handleBurnoutTriggerEbRK6b2Vec2": {
+        "kind": "function",
+        "address": "0x6211d0"
+      },
+      "_ZN9Character13updateCatchUpEf": {
+        "kind": "function",
+        "address": "0x59337c"
+      },
+      "_ZNK13StringManager9getStringEi": {
+        "kind": "function",
+        "address": "0x524548"
+      },
+      "_ZNK6b2Body31GetLinearVelocityFromWorldPointERK6b2Vec2": {
+        "kind": "function",
+        "address": "0x4a3744"
+      },
+      "_ZNK6glitch4core8vector3dIfE9getLengthEv": {
+        "kind": "function",
+        "address": "0x3f69e4"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+        "kind": "function",
+        "address": "0x69868c"
+      },
+      "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+        "kind": "function",
+        "address": "0x6988e0"
+      },
+      "_ZNK7Vehicle10isAirborneEv": {
+        "kind": "function",
+        "address": "0x629170"
+      },
+      "_ZNK7Vehicle13hasAWheelDownEv": {
+        "kind": "function",
+        "address": "0x62920c"
+      },
+      "_ZNK7Vehicle14getTargetSpeedEv": {
+        "kind": "function",
+        "address": "0x62d238"
+      },
+      "_ZNK7Vehicle19_accelerateVelocityEffff": {
+        "kind": "function",
+        "address": "0x62a7f0"
+      },
+      "_ZNK7Vehicle21shouldLeaveWheelTrailEv": {
+        "kind": "function",
+        "address": "0x62e2c8"
+      },
+      "_ZNK9Character15isCurrentPlayerEv": {
+        "kind": "function",
+        "address": "0x56ad04"
+      },
+      "_ZZN18AchievementManager11getInstanceEvE20s_achievementManager": {
+        "kind": "object",
+        "address": "0x101f390",
+        "got": "0xe86b1c"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "acos": {
+        "kind": "import",
+        "plt": "0x370f54"
+      },
+      "cosf": {
+        "kind": "import",
+        "plt": "0x370e94"
+      },
+      "g_frontRearRatioBreakingMoto": {
+        "kind": "object",
+        "address": "0xe8a7d0",
+        "got": "0xe87e20"
+      },
+      "g_frontRearRatioMoto": {
+        "kind": "object",
+        "address": "0xe8a7cc",
+        "got": "0xe89ddc"
+      },
+      "g_massMoto": {
+        "kind": "object",
+        "address": "0xe8a7bc",
+        "got": "0xe895b8"
+      },
+      "g_overrideMotoSpecs": {
+        "kind": "object",
+        "address": "0x102e025",
+        "got": "0xe8655c"
+      },
+      "g_springDamping": {
+        "kind": "object",
+        "address": "0xe8a7b0",
+        "got": "0xe88c70"
+      },
+      "g_springStiffness": {
+        "kind": "object",
+        "address": "0xe8a7ac",
+        "got": "0xe87e78"
+      },
+      "g_turningMoto": {
+        "kind": "object",
+        "address": "0xe8a7c8",
+        "got": "0xe883c0"
+      },
+      "pow": {
+        "kind": "import",
+        "plt": "0x3710e0"
+      },
+      "sinf": {
+        "kind": "import",
+        "plt": "0x371248"
+      },
+      "sprintf": {
+        "kind": "import",
+        "plt": "0x37120c"
       }
     },
     "vehicles-PassengerCar": {

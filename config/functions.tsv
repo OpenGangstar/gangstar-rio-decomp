@@ -2779,7 +2779,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x42bb3c	300	arm	7	4539	hud		game	matched	src/game/hud/GPS.cpp
 0x42bc68	1156	arm	7	31789	hud		game	matched	src/game/hud/GPSRetrievePath.cpp
 0x42c0ec	3604	arm	7	13100	hud		game	pending	
-0x42cf00	9944	arm	7	5355	hud		game	pending	
+0x42cf00	9944	arm	7	5355	hud		game	matched	src/game/hud/GPSCreateGeometry.cpp
 0x42f5d8	84	arm	7	3982	hud		game	matched	src/game/hud/GPS.cpp
 0x42f62c	1528	arm	7	34441	hud		game	matched	src/game/hud/GPSAttachToPath.cpp
 0x42fc24	500	arm	7	7560	hud		game	matched	src/game/hud/GPSUpdatePath.cpp
@@ -5765,7 +5765,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4f1cec	96	arm	7	13190	vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x4f1d4c	236	arm	7	4547	vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x4f1e38	588	arm	7	12075	vehicles		game	matched	src/game/vehicles/Moto.cpp
-0x4f2088	9084	arm	7	22321	vehicles		game	pending	
+0x4f2088	9084	arm	7	22321	vehicles		game	matched	src/game/vehicles/MotoUpdatePhysic.cpp
 0x4f4408	2804	arm	7	1651	vehicles		game	matched	src/game/vehicles/MotoStepPhysic.cpp
 0x4f4efc	2476	arm	7	8085	vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x4f58a8	1028	arm	7	12050	vehicles		game	matched	src/game/vehicles/Moto.cpp

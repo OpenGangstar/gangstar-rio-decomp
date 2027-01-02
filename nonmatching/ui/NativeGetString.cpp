@@ -1,6 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Text of a menu movie by pack name and string name.
-// Not matching: 908 bytes, retail 972. Retail keeps a second copy of the string header address for the
+// Not matching: 948 bytes, retail 972, 194 of 243 instructions in order since round 32 (w16; before that 908 bytes, 183). The file now has
+// its own short declarations of the string, whose calls follow the library's headers. The notes up to round 31 that speak of 908 bytes
+// and of LibraryContainers.h belong to the earlier form. What is left are the four copies named in round 19.
+// Retail keeps a second copy of the string header address for the
 // comparison with the shared empty string (mov r1, r3 at +0x108 and mov r1, r2 at +0x214), so it tests
 // an empty string again in the second begin(); here GCC skips those tests (+0x378 to +0x3bc).
 // With __builtin_expect(_M_rep() == &_S_empty_rep(), false) in _M_leak_hard() of LibraryContainers.h the size is
@@ -52,9 +55,134 @@
 // Without effect on that: 18 small string and iterator members late, helpers for the lower case by reference, pointer or iterators,
 // the comparison as void, const, by a member or with the sides exchanged (as a number, char or base 956 bytes, other instructions).
 
-#define GAME_LIBRARY_CONTAINERS
-#define GAME_INLINE_STRING_EDITING
-#include "../../src/game/core/LibraryContainers.h"
+// Round 32, six attempts (w16). Found in the dumps, as a test with the original headers:
+// - Retail's path of the empty string enters behind the test of the count and in front of the next comparison. dom2 does that alone
+//   only without vrp2 (-fno-tree-vrp as a test). Otherwise vrp2 passes the count and then dom2 also the comparison.
+// - After that two PHI nodes hold the same header, and copyrename4 joins them, because both are temporaries of PRE of the same type.
+// - Forms tried: 1. the count read through _Rep_base in eight ways, with and without the hint (932 to 980 bytes). 2. and 3. the comparison
+//   as _Rep_base, a number or char, also without vrp (932 to 964). 4. the empty header named first, or both tests in _M_leak() (932 to
+//   944). 5. and 6. the address of the header calculated through a pointer of another type, for the count or the comparison (932 to 1,004).
+//   That gives two registers, and 972 bytes in three forms, but the text pointer moves too: 165 instructions at most.
+
+typedef __SIZE_TYPE__ size_t;
+
+extern "C" size_t strlen(const char *text);
+
+template <class T> class GameAllocator {
+public:
+    GameAllocator() {}
+};
+
+// Parts of the library that this function uses. _S_construct(), _M_mutate() and _M_dispose() are calls in retail, so they are only
+// declared.
+namespace __gnu_cxx {
+
+template <class Pointer, class Container> class __normal_iterator {
+public:
+    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
+
+    typename Container::reference operator*() const { return *current; }
+    __normal_iterator &operator++()
+    {
+        ++current;
+        return *this;
+    }
+    const Pointer &base() const { return current; }
+
+private:
+    Pointer current;
+};
+
+template <class Pointer, class Container>
+inline bool operator!=(const __normal_iterator<Pointer, Container> &left, const __normal_iterator<Pointer, Container> &right)
+{
+    return left.base() != right.base();
+}
+
+}
+
+namespace std {
+
+template <class C> struct char_traits {
+    static size_t length(const C *text) { return strlen(text); }
+};
+
+template <class C, class Traits, class Allocator> class basic_string {
+public:
+    typedef C &reference;
+    typedef __gnu_cxx::__normal_iterator<C *, basic_string> iterator;
+
+private:
+    struct _Rep_base {
+        size_t _M_length;
+        size_t _M_capacity;
+        int _M_refcount;
+    };
+    struct _Rep : _Rep_base {
+        static size_t _S_empty_rep_storage[];
+
+        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+        bool _M_is_leaked() const { return this->_M_refcount < 0; }
+        bool _M_is_shared() const { return this->_M_refcount > 0; }
+        void _M_set_leaked() { this->_M_refcount = -1; }
+        void _M_dispose(const Allocator &allocator);
+    };
+    struct _Alloc_hider : Allocator {
+        _Alloc_hider(C *text, const Allocator &allocator) : Allocator(allocator), _M_p(text) {}
+
+        C *_M_p;
+    };
+
+public:
+    basic_string(const C *text, const Allocator &allocator = Allocator());
+    ~basic_string() { _M_rep()->_M_dispose(get_allocator()); }
+
+    iterator begin()
+    {
+        _M_leak();
+        return iterator(_M_data());
+    }
+    iterator end()
+    {
+        _M_leak();
+        return iterator(_M_data() + size());
+    }
+    size_t size() const { return _M_rep()->_M_length; }
+    const C *c_str() const { return _M_data(); }
+    Allocator get_allocator() const { return _M_dataplus; }
+
+private:
+    C *_M_data() const { return _M_dataplus._M_p; }
+    _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
+    void _M_leak()
+    {
+        if (!_M_rep()->_M_is_leaked())
+            _M_leak_hard();
+    }
+    void _M_leak_hard()
+    {
+        // The hint is fitted: with it the third comparison of each string has retail's order of operands.
+        if (__builtin_expect(_M_rep() == &_Rep::_S_empty_rep(), false))
+            return;
+        if (_M_rep()->_M_is_shared())
+            _M_mutate(0, 0, 0);
+        _M_rep()->_M_set_leaked();
+    }
+    void _M_mutate(size_t position, size_t oldLength, size_t newLength);
+    template <class Iterator> static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator);
+
+    _Alloc_hider _M_dataplus;
+};
+
+template <class C, class Traits, class Allocator>
+inline basic_string<C, Traits, Allocator>::basic_string(const C *text, const Allocator &allocator)
+    : _M_dataplus(_S_construct(text, text ? text + Traits::length(text) : text + static_cast<size_t>(-1), allocator), allocator)
+{
+}
+
+}
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 
 extern "C" int tolower(int character);
 
@@ -87,7 +215,8 @@ public:
     double toNumber() const;
     const char *toCStr() const;
     bool isString() const { return m_type == STRING || m_type == STRING_OBJECT; }
-    const char *toString() const { return isString() ? toCStr() : 0; } // Name inferred.
+    // "used" stands for other callers in retail's file. It puts the two blocks with strlen() in retail's order.
+    __attribute__((used)) const char *toString() const { return isString() ? toCStr() : 0; } // Name inferred.
 
 private:
     unsigned char m_type;
@@ -138,3 +267,6 @@ void NativeGetString(const gameswf::FunctionCall &call)
     std::transform(name.begin(), name.end(), name.begin(), tolower);
     *call.result = strings->getString(pack.c_str(), name.c_str());
 }
+
+// Stand-in for the shared copy of the constructor at 0x3f5048: with it GCC expands the constructor late.
+template String::basic_string(const char *, const GameAllocator<char> &);

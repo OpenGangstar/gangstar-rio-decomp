@@ -2,13 +2,18 @@
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 68 of 2,486 words differ. Two causes are
-// left:
-//   0x25a8-0x26b8  47 words: the eleven cold blocks that allocate for a corner have retail's order rotated by three.
-//                  The other words that differ are branches to these blocks.
-//   0x1bac         operands of the end test of a copy loop in a slow path of push_back()
-// The operands follow from the numbers of freed SSA names. No fitted parameter is needed: the limit for the growth of
-// one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls.
+// _createGeometry() matches here since round 28, and alone in src/game/hud/GPSCreateGeometry.cpp. What is left in this
+// file is the inlining of the other functions, see below. The notes on _createGeometry() stay because they explain how
+// the numbers of freed SSA names and the heap of the block reordering pass decide words that no operand explains. No
+// fitted parameter is needed: the limit for the growth of one large function (large-function-growth) stops GCC after 13
+// of the 22 push_back() calls.
+// Round 28: one cause settled both open differences, the operands at 0x1bac and the order of the eleven cold blocks.
+// The explicit instance of intrusive_ptr<ITexture>::operator->() keeps GCC from expanding this call before it predicts
+// the branches. The block that calls __assert2() then has the frequency 9 instead of 6; blockheap.py --want had named
+// this block and the range 7 to 9 as the only single change that gives retail's order. With the call
+// expanded late, vrp2 also makes two names less in front of the end pointer 1729: the shift of -2 at 0x1bac.
+// The same shift came from getSize() as the difference of two corners with an operator- of vector2d (47 words), but
+// not together with the instance. The place of the instance decides which push_back() stays a call.
 // Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the
 // same priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices
 // (retail has it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
@@ -1217,6 +1222,7 @@ typedef lines::Line2<float> Line;
 // have the same effect here.
 // The constructor vector3d() and rect::getSize() are stand-ins: retail has no symbol for either, and they are here
 // because they give the SSA names of _createGeometry() that settle 0x1228 and 0x1a2c.
+// So is operator->() of the pointer to the texture, which settles 0x1bac and the order of the cold blocks.
 template size_t PointList::_M_check_len(size_t count, const char *message) const;
 template void ColorList::push_back(const glitch::video::SColor &value);
 template Vector3::vector3d();
@@ -1228,6 +1234,7 @@ template float Vector3::getLength() const;
 template Vector3 Vector3::operator+(const Vector3 &) const;
 template Vector3 Vector3::operator-(const Vector3 &) const;
 template glitch::core::vector2d<float> glitch::core::rect<float>::getSize() const;
+template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
 template Vector3 Vector3::operator*(float) const;
 template Vector3 &Vector3::operator/=(float);
 template Vector3 &Vector3::normalize();

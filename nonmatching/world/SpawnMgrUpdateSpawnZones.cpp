@@ -56,6 +56,11 @@
 // mov r0, r9 (+0x3f8), moveq r0, r9 (+0x4cc), and mov r9, r0 with a branch to +0x404 (+0x514, +0x518) at the end of the loop.
 // - begin() and end() of the zones as extern template, in both forms: the same code. They are no larger than a call of them, so GCC
 //   expands them early in any case and no name is made later.
+// Round 32, two attempts (w16), code unchanged. The value in mov r9, r0 is not returned by Grab(): retail loads the start of the
+// metatypes again behind the call (ldr r0, [r3, #16] at +0x4f0), tests the count with it, and only then copies it to r9.
+// - size() late: of the metatypes 454 and 459, of the zones or of both 384 to 387, always 2,292 bytes.
+// - As a test only, -fno-tree-copyrename gives 2,368 bytes and 259, -fno-tree-vrp 2,280 and 399. So the two names are not joined by
+//   copyrename as in NativeGetString; the order of the PHI nodes (round 19) is still the cause.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

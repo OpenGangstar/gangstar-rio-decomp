@@ -2308,3 +2308,49 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - Explicit instances of `std::distance` and `std::copy`, which stand for other callers, make GCC expand the iterator difference late.
   The position in `_M_insert_aux` then gets a later name, and its compares have retail's order.
+
+### WorldPart::updateBillboards (w09, round 33, matches)
+
+- Plain nested source matched here: a nested `if` around a `continue` in place of one joined condition changes the estimates of the
+  blocks behind it, and with them the floating-point registers.
+- `vector3d` and `vector2d` with their components in an array, and a copy constructor that assigns them in order, are probably the
+  original declarations. All 12 matching files that include `PhysicAttributes.h` match with either form.
+
+### Moto::UpdatePhysic (w14, round 25, matches)
+
+- A late void member of the form `if (drifting || !(m > a)) { if (drifting) return; <late call> ... }` gives 39 percent at the second
+  test, while a block that both paths share keeps its estimate.
+- A constant argument makes GCC clone a member that has other users, and the clone is expanded first.
+- Nested ifs in place of `&&` in front of a call move the names of the early scalar replacement by one.
+- Tools that compare instructions can miss a wrong constant in the pool (`0.3f * 0.8` is not `0.24`). Only trial decides.
+
+### Vehicle::_processAccel (w12, round 22, still open)
+
+- A block copy that jump threading leaves in front of the epilogue stops the last if-conversion pass for the blocks before it.
+
+### AIController::update (w05, rounds 24 and 25, matches)
+
+- Value range propagation threads jumps through an `if`, but not through a `switch`. A switch with one case on an int keeps a test whose
+  result GCC could prove. A switch on `pointer != 0` avoids the 85 percent that GCC estimates for a pointer test. Both are fitted forms;
+  docs/WORKERS.md has the limit.
+
+### LevelObject::TestRay (w11, round 35, still open)
+
+- A null test stays if the pointer is cast back from a base class at an offset: the cast brings a test of its own.
+- A value that is used once moves into its store if both are in one block. The label of a constructor between them prevents this.
+
+### NativeGetString (w16, round 32, still open)
+
+- A constructor that is defined in its class is expanded early. Defined `inline` outside the class, with an explicit instance, it is
+  expanded late.
+- The copy rename pass joins temporaries of the partial redundancy pass only if they have one type. Two pointer types for the same
+  address keep two registers.
+
+### GS3DStuff::draw (w06, round 28, still open)
+
+- A block with a share below 0.40 moves behind the end of the function. An early return in a helper that is expanded late gives 0.39.
+- `i++` inside the argument of a call keeps the old and the new index alive.
+
+### Character::pollForCover (w02, round 23, still open)
+
+- Two instructions of equal priority are scheduled by their number, the lower one first. Such a difference is not an operand order.

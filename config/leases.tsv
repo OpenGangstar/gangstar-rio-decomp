@@ -148,7 +148,7 @@ _ZN4Moto21loadExtraNodeElementsEv	0x4f1a5c	656	vehicles	Moto	w01
 _ZN4Moto13dropSceneNodeEv	0x4f1cec	96	vehicles	Moto	w01
 _ZN4Moto12CreateWheelsEP13Box2DUserInfo	0x4f1d4c	236	vehicles	Moto	w01
 _ZN4Moto17ResetBodyPositionEv	0x4f1e38	588	vehicles	Moto	w01
-_ZN4Moto12UpdatePhysicEf	0x4f2088	9084	vehicles	Moto	w01
+_ZN4Moto12UpdatePhysicEf	0x4f2088	9084	vehicles	Moto	w14
 _ZN4Moto10stepPhysicEv	0x4f4408	2804	vehicles	Moto	w01
 _ZN4Moto4stepEv	0x4f4efc	2476	vehicles	Moto	w01
 _ZN4Moto12playDriveSfxEj	0x4f58a8	1028	vehicles	Moto	w01

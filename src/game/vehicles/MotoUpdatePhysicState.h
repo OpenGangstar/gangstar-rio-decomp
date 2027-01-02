@@ -1,5 +1,9 @@
-#ifndef GAME_VEHICLES_MOTO_PHYSICS_H
-#define GAME_VEHICLES_MOTO_PHYSICS_H
+// View of the declarations in Moto.h for MotoUpdatePhysic.cpp only.
+// The used attributes keep separate copies of inline functions. For those of b2Body, GetLinearVelocityFromWorldPoint(),
+// SetLinearVelocity() and SetAngularVelocity(), and for the vector operator they are stand-ins for the unknown callers of
+// the copies that retail calls out of line. Where there is another reason, a comment at the function gives it.
+#ifndef GAME_VEHICLES_MOTO_UPDATE_PHYSIC_STATE_H
+#define GAME_VEHICLES_MOTO_UPDATE_PHYSIC_STATE_H
 
 // Declarations used by Moto::UpdatePhysic. They agree with Moto.h and with the physics declarations of Car.
 
@@ -938,11 +942,6 @@ public:
             return (int)getHandbrakeAmount();
         return 0;
     }
-    // Inferred, with its name. As a member this condition puts the blocks for the smoke where retail has them.
-    bool isRearWheelSmoking(float previousDrift) const
-    {
-        return (driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || getHandbrake() > 0 || speed >= skidSpeed;
-    }
     // Inferred, with its name. The used attribute is a stand-in for unknown other users: GCC then expands the member late,
     // which puts the two blocks that wake the body in the damping code in the order of retail.
     __attribute__((used)) void updateBraking(float dt)
@@ -954,6 +953,37 @@ public:
             if (brakingTime < 0.0f)
                 brakingTime = 0.0f;
         }
+    }
+    // The next two members are inferred, with their names. The two cold blocks that start and end a drift have retail's
+    // order only if GCC expands both members late. Three parts of them are stand-ins or fitted:
+    // - The used attributes stand for unknown other users.
+    // - The kind of the limit is a fitted test that the compiler removes, since only SLIDE_LIMIT is passed here. Without
+    //   it the member is expanded early.
+    // - The parameter `amount` is always 0.5f here. The constant lets GCC make a copy of the member for this call.
+    enum DriftLimit { SLIDE_LIMIT, SKID_LIMIT };
+    __attribute__((used)) float getDriftLimit(float grip, int kind) const
+    {
+        switch (kind) {
+        case SLIDE_LIMIT: return grip * 5000.0f;
+        default: return grip * 20000.0f;
+        }
+    }
+    __attribute__((used)) void startDrift(float measure, float skidGrip, float slideGrip, bool drifting, float amount)
+    {
+        if (drifting || !(measure > skidGrip * 20000.0f)) {
+            // Fitted: the second test of `drifting` is removed, but it gives the block for the lower limit its estimate.
+            if (drifting)
+                return;
+            const float slideLimit = getDriftLimit(slideGrip, SLIDE_LIMIT);
+            if (!(measure > slideLimit && (flags & 2)))
+                return;
+        }
+        driftAmount = flags & 2 ? 1.0f : amount;
+    }
+    // Inferred, with its name. As a member this condition puts the blocks for the smoke where retail has them.
+    bool isRearWheelSmoking(float previousDrift) const
+    {
+        return (driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || getHandbrake() > 0 || speed >= skidSpeed;
     }
     void UpdatePhysic(float elapsed);
 

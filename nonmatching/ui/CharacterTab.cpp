@@ -208,7 +208,9 @@ inline ios_base::iostate operator|(ios_base::iostate left, ios_base::iostate rig
 class ios : public ios_base {
 public:
     void clear(iostate newState);
-    void setstate(iostate newState) { clear(iostate(state | newState)); }
+    // Stand-in: "used" stands for the other callers that the stream library has. GCC then expands setstate() late, as with the
+    // library's own headers, and operator<< for a text counts 22 instructions instead of 21.
+    __attribute__((used)) void setstate(iostate newState) { clear(iostate(state | newState)); }
 };
 
 class ostream : virtual public ios {

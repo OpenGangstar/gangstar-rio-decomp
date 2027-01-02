@@ -119,6 +119,11 @@
 // - combinations of the forms that keep size and registers. The least is 332 words, with pushFromSlope() as
 //   if (count > 0) { ... }, but with the exchanged groups of 225 and three turned multiplications.
 //
+// Round 22, calculation only, no new form. Each block was made a little colder (by 0.01 to 1), with everything behind it. Many
+// early blocks give 112, 112 and 130 in this way, so those three values can have one cause. None of them corrects 0x19d0: the
+// fall and the edge are both exactly 261.0 and stay equal, as 261 or as 260. Only the block of the fall itself separates them
+// (260 and 261), and then the other three values stay as they are. So 0x19d0 has a cause of its own. The function rests.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
