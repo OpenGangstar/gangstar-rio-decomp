@@ -300,6 +300,56 @@
 //   front does not change that. GCC hangs the sons of a block over in reverse when it merges the block into its predecessor. So if growth
 //   and call were merged between crited and dom2 only, the call would count 965, the block for length 0 would keep 46 and be visited
 //   first, and the record would be lost in time. This would explain retail, but it is a theory: no form was found that does it.
+// Worker w08, round 39: six attempts, one probe each, no match; the code below is unchanged (2 words). But the growth
+// is explained. The new base is build/workers/w08/r39/base39.cpp (scratch): base34.cpp without the copy constructor,
+// and with the types named below.
+// - Cause: without the copy constructor the blocks and the 46 of the block for length 0 are as in retail. vrp1 then
+//   replaces the old end by the end of storage, vrp2 turns that back in the compares in front of the two copies, and
+//   dom2 replaces it again. Only the last step is wrong. A copy is not propagated into a name of a restrict type, while
+//   the other direction is allowed.
+// - 2: "T *__restrict _M_finish" (a fitted type) therefore stops dom2, and dom2 need not lose its record. The compares
+//   at +0x518 and +0x588 then name the old end.
+// - 3 and 4: the position must be a plain T *, or vrp1 cannot use the end of storage in the first copy. The value has
+//   to be loaded straight into a local "T *const finish", and the iterator has to take its pointer by value. With the
+//   reference (3) nothing changes. With both (4) the growth in the dom2 dump has the blocks, the frequencies and both
+//   ends as in retail.
+// - Left, 2480 bytes: in the arm with free room retail has the constant 0 in the join behind the null test, and a
+//   register of its own (fp) for the new end. vrp2 may not put a plain null into a name of a restrict type, so the old
+//   and the new end share r6, fp becomes free, and the pointer to the mesh entry takes it. All other differences seem
+//   to follow from that.
+// - 1: "void *_M_finish" instead: 2544 bytes. The join has its 0, but vrp2 cannot put the old end into the compares.
+// - 5 and 6: a null test of _M_finish in front of construct(), and a cast of the old end through void * in the step:
+//   the same code as 4. The null has the plain type, and the front end drops the cast.
+// - Next: a conversion that stays in front of "+ 1", for example a value that passes through a void * parameter as in
+//   placement new. The join is then made for the converted value, which is a plain T * and may take the 0.
+// Worker w08, round 40: six attempts, no match; the code below is unchanged (2 words). The missing condition is known
+// now, and it is no type: some integer test of the function must be threaded by vrp2. The base is
+// build/workers/w08/r40/base40.cpp (scratch): base34.cpp without the copy constructor of the iterator (2460 bytes). It
+// needs no __restrict.
+// - Shown by a diagnostic build (diagnostic40.cpp beside it, no source form): two tests "if (count & 1)", each with a
+//   call, in front of the function. Apart from the code of these tests and the registers next to them, all instructions
+//   are as in retail, with +0x2a0 and the registers of the growth; only the two operands at +0x588 stay exchanged.
+// - Why: only the threading differs in the vrp2 dump, and dom2 then visits the blocks in another order. That fits a new
+//   calculation of the dominators after a threaded jump (read from the order of the blocks, not from the source of
+//   GCC). The block for length 0 (46) is then visited before the join behind it and no longer last. It drops one marker
+//   more, dom2 loses "end of storage = old end" in time, and vrp2's compares with the old end stay.
+// - What the test must be: an integer, because vrp2 threaded none of the pointer tests here. With the limit of 2 its
+//   block must be too long for vrp1 and dom1 (a load, a mask and the test), and the redundancy pass must leave only a
+//   PHI node in front of it. The test must leave no code of its own in retail. Which test that is stays open.
+// - The constant 0 in the join of the arm with room comes from vrp2: it replaces the old end by 0 in the PHI node in
+//   front of "+ 12". In base39.cpp (__restrict) vrp2 may not do that. So that base is a dead end.
+// - 1: the value through a void * parameter in base39.cpp: 2480 bytes, no change. The sum is taken from the unconverted
+//   value.
+// - 2: limit 1 in base40.cpp: the null test of the mesh buffer's release stays until vrp2 as a PHI node, but it is a
+//   pointer: no change.
+// - 3: that pointer read as an integer in both of its tests: GCC turns the test back into one of the pointer, no
+//   change.
+// - 4 and 5: the diagnostic with "if (count)" and limit 1 is not threaded (a PHI node counts as a statement); with the
+//   mask and limit 2 it is.
+// - 6: the result of the lock tested in the destructor of the lock, 40 forms (five types, late or early, two orders, as
+//   a bool or not): vrp2 threads nothing. 473 equal instructions at best, as in the base.
+// - Next: integer tests with a mask on a value that is known on one way in, for example the flags of a class that is
+//   still missing here.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

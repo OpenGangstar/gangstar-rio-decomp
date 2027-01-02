@@ -185,6 +185,24 @@
 //   the test is then inverted and "mov r3, #1" goes, as r2 already holds 1 (2,752 bytes). A helper that also tests the box: GCC threads
 //   the test away, which retail does not (2,720 bytes). The nearest helper is still that of round 43 with an early return for the first
 //   part: right registers, but 50 percent when it is expanded early, and 39 when late, which moves the arm behind the box test.
+// Round 45 (w07), three attempts, 12 builds. The code is unchanged.
+// - Selection with if/else and with `active` set to the first part beforehand, 4 builds: 160 words at best. With `active` joined to
+//   `first` the copies of the inactive part around the waiting loop go.
+// - selectPart() (or the same in place with ?:), 5 builds. The registers follow the arm that stands first in the source and so ends
+//   with a jump. With the first part first they are right, with the other first they are exchanged. Expanded early, both arms have
+//   50 percent and GCC lets the one in the source's first place fall through, which is the wrong one for the right registers. Marked
+//   `used`, with limit 752 and an early return for the first part, registers, test and arms are all right (128 words): only
+//   the arm for the first part stands behind the rest of the box test (+0x0458) and not in front of it (+0x0410). It has 351 there.
+//   Only blocks from 450 on (half of 900) are placed in the first round of the block order, and the rest of the box test
+//   comes before it in the second.
+//   So retail's arm has 50 percent when the order is made, and yet the arm behind it in the source falls through. Open.
+// - r6, r7 and sl, by calculation only. maximumSpeed has 11 + 2 references over about 20 conflicts (5), the scene manager 5 + 5 + 3 + 1
+//   over 15 (10), the address of view 3 * 3 over 13 (9). Retail reads the scene manager once and maximumSpeed in front of
+//   getLength(), as here, so neither its references nor its length of life can differ. Retail's order needs fewer than 30 in the
+//   camera's block, so a speed test of less than about 27 percent; the block for the scale of 1 would then follow the test directly.
+// - The vehicle as a plain pointer, 3 builds. A call behind the null test would give 69.8 percent and, by calculation, the right order.
+//   But hasState() is no larger than a call, so GCC expands it before the estimate, even if marked `used`: still 85 percent. A getter
+//   for the state lets GCC fold the test to one against zero (2,744 bytes). The smart pointer stays as a stand-in (17 words with it, 132 without).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -913,22 +931,18 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     aabbox3d box(-100206.078125f, -106975.71875f, -100000.0f, 100206.078125f, 100963.078125f, 100000.0f);
     const bool outside = !box.isPointInside(center);
     WorldPart *const previous = currentPart;
-    // A switch instead of if/else only because it is closer to retail, see round 43.
-    switch (outside) {
-    case true:
-        active = second;
-        inactive = first;
-        changed = active != previous;
-        currentPart = active;
-        inFirstPart = false;
-        break;
-    default:
+    if (!outside) {
         active = first;
         inactive = second;
         changed = active != previous;
         currentPart = active;
         inFirstPart = true;
-        break;
+    } else if (outside) { // fitted: GCC removes this test, but it halves the weight of the arm, see round 30 of w12
+        active = second;
+        inactive = first;
+        changed = active != previous;
+        currentPart = active;
+        inFirstPart = false;
     }
     inactive->Remove();
     if (inactive->node.get() && changed) {

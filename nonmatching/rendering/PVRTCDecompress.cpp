@@ -167,6 +167,29 @@
 //   names in the order of the statements, and in the list the later statement of a block always stands first with the higher number.
 //   Place 25 above place 24 needs a block boundary between the two, or other statements there. In later copies, which keep old names, the
 //   numbers can also rise.
+// Round 46 (w03), six attempts; no match, the code is unchanged, but there is a better base for the next round. Helpers and sources:
+// build/workers/w03/r46 (u4.cpp is the form described below).
+// - The text of the PowerVR SDK as gangstar-wch has it, with the seven assertions, without any early return in TwiddleUV, and with the
+//   coordinate limit as "size - 1 < position ? size - 1 : position", leaves 27 released names for PRE. That is a length at which all
+//   nine values of the group of sum 29 get retail's order. So the order of the slots supports the SDK's own text, and the early return
+//   below ("YSize <= 1 || XSize <= 1") is probably not in retail; it releases other names. The code of that form is 7,512 bytes of
+//   instructions (retail 7,492), because the YPos assertions of the last three calls go out of line.
+// - These three blocks stay in line if the block behind the loop is less frequent than the block of the call. Basic block reordering
+//   keeps a block in line if twice its frequency reaches that of the edge around it, so the limit is about 0.82 of the call's frequency.
+//   In the early return forms here it is 0.61. This needs a path around the end of TwiddleUV that the compiler removes later.
+// - The same text with "if (!YSize) return 0;" between the assertions and the selection (u4.cpp) has 7,492 bytes of instructions and
+//   differs in 60 words: nearly all are stack slots, the rest is the order of a few instructions and one operand in front of the
+//   loops. It leaves 31 names. The four that are too many are the PHIs of the return value, one for each call; dce1 releases them.
+//   With 27 the calculated order is right. XSize in the test, another return value, a nested block or the sum in the return statement
+//   give the same 31 names. The test is only a stand-in for the real cause, which is still unknown.
+// - Other tests (36 forms with the one above, three attempts): "<= 1", "== 1" or "< 2" on one size, 31 names, 1,876 instructions instead
+//   of 1,873; both sizes with "||", 43 or 47 names; on smallerSize, 47; in front of or between the assertions, 55; "&", "|" or the
+//   product of the sizes, other code.
+// - Unsigned block positions and sizes on that form (12): 20 to 30 names, always more differences. They are int.
+// - A test around the loop, around loop and shift, or around both and the sum, with while and do-while (13): 47 to 55 names.
+// - Frequencies: entry block 3, block of a pixel 278 of 10,000. The values of one group stand in blocks of equal frequency, so no own
+//   array for a scope was tried. Miami Vindication has only an unmatched draft of the same text.
+// - What is missing: a cause for the less frequent block that releases no name after copyprop2, or four names fewer elsewhere.
 
 typedef unsigned long U32;
 

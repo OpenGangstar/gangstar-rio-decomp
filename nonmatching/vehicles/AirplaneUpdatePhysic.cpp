@@ -198,6 +198,20 @@
 //   (any getter moves the wall), 41 of the speed ratio, 33 of the getter's places, and 37 of the two conditions themselves: none.
 // - A helper that is called once and not marked as used is expanded in a pass of its own, which the limit for the unit does not cover.
 //
+//
+// Round 29 of w12: no byte changed. Three attempts at 0x1e00/0x1f14 and three at 0x1ffc are used up.
+// - The replay of bbro wants 45 to 64 for the block at 0x1f14 (IsCurrentMaterialID(6), now 65) or 66 to 69 for the one at 0x1e00.
+//   Both blocks get 29 percent of 225, so rounding cannot separate them.
+// - 1. sinkInWater(): the whole body in a helper, 24 forms. 2. The same with the new maximum as its result, one form. GCC expands
+//   both early, and the 29 percent stay; the kept copies give 8,336 or 8,344 bytes.
+// - 3. `bool getHeightOnWater(airplane, float &height)` that sets the height and returns true, or sets 0 and returns false: the
+//   profile dump of the helper shows 20.7 percent (call 29 with early return 39), and expanded late the block gets 47, as the
+//   replay wants. But with one caller GCC expands it early, which gives 29 percent again. A kept copy is queued at priority 4,800
+//   (growth 12, frequency 0.25), behind the first SetLinearVelocity() that retail calls (2,758), so it stays a call. Only a growth
+//   of 6 or less would pass, and the helper has 16 instructions.
+// - 0x1ffc: the nested `if` was combined with 11 forms of getDriverOf(), 19 forms of the loop counters, and 18 forms of a helper
+//   for the chase. None keeps both 0x1ffc and the compares at 0xfec and 0x140c. In the replay, the changes of frequency that
+//   correct 0x1e00 leave 0x1ffc wrong in the plain and in the nested form, so 0x1ffc can only be settled after 0x1e00.
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 

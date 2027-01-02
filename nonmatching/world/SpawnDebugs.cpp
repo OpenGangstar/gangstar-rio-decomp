@@ -411,6 +411,16 @@ done:;
 // - int counters as in SpawnZoneTweaker.cpp, with size() in the header and one &&: 27 forms, 4 bytes more for each int counter, in each
 //   form. So the counters are unsigned here.
 // - The test of unknown_8c in the inner loop, for -O3 to move out of it: it is not moved (1,420 bytes).
+// Round 52 of w11, three attempts for one counted exit of the outer loop, 99 builds; the code is unchanged. Two source forms give the one exit of
+// 9 %, but neither gives retail's code. "No partner" counts lines without registers and stack offsets, 13 for the code below.
+// - A found flag in the loop's condition, as one value: isTrue(!found && i < zones.size()). The flag leaves no code, the spawn stands behind the loop, and
+//   all 48 combinations with four zone tests and four comparisons were built: 39 without a partner at best (1,496 bytes, zone tests in isTrue(), no hint).
+//   The condition now has several blocks, so GCC does not turn the loop: retail's test for an empty list in front of it (+0x354) is missing, and the
+//   end of the loop stands inside it. The global offset table costs 940 to 2340 and is spilled.
+// - The count in a variable and "i = zoneCount; break;" in the inner loop: the loop is turned, the list is not read again, and the table costs
+//   400 as round 48 asks. But the spawn stays inside the outer loop (jump back to its counter), because the following ++i makes zoneCount + 1, which GCC
+//   cannot fold, and with zoneCount - 1 it does not thread the jump through the loop's test either. 46 without a partner at best (1,484 bytes; 50 forms).
+// So the exit must leave the loop in the source, as "goto" does now, and the 9 % cannot come from the loop's own condition.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

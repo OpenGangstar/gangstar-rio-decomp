@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1590 -fno-gcse-lm
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1600 -fno-gcse-lm
 // Not matched: 6,800 bytes as retail. What is left stands under round 38; the older rounds describe older sources.
 // Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
 // buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
@@ -160,6 +160,18 @@
 // - Registers of the addresses of a, b and c, five attempts. The last reload before them is the mesh in r4, as in retail,
 //   and r5 is busy. Here reload goes on with ip, in retail with r0, so retail probably has one more reload there that left no
 //   instruction. Tried: 26 forms of the loop over j and the corners' declarations, 22 sets of options, types of the counters.
+// Round 48 (decompiled in Ghidra): 14 words, aligned 1,592 / 14 / 0 / 0 / 5 (91 words before).
+// - Cold blocks: solved, six attempts. Calculated with blockheap.py: retail's order needs 8 for the release block in the loop
+//   over "other", 10 for the unmapImpl() blocks of the maps and 3 for their flag blocks. The asserts may keep 10.1 percent.
+//   Release: two tests of one count, so the first test no longer leads to the return block: 29 instead of 39 percent.
+//   unmap(): the decrement comes first and "count <= 1" is tested directly, which gives 36.6 percent (27 with the arms
+//   swapped, 50 through a bool). The second test also makes unmap() dearer than the release, so GCC expands the release
+//   first, as retail does; without it the longer release stays a call. Both second tests are fitted; nothing proves that the
+//   original had them. large-unit-insns is fitted too: 1,600 and 1,610 give the calls of retail, 1,590 one expansion less,
+//   1,620 one more. Without effect or worse: null tests in the release, px read as an integer, px tested twice, always_inline
+//   on operator-> with the two tests (72 words), a bool for the last reference, four forms of the flag steps in unmap().
+// - Open: the operand order of eight comparisons of X (retail 495, 540, 630, 675, 765, 914, 920, 926), and the registers of
+//   the addresses of a, b and c (retail 325 to 330).
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -336,10 +348,12 @@ public:
 
 inline void intrusive_ptr_release(const IReferenceCounted *object)
 {
-    if (__sync_sub_and_fetch(&object->referenceCount, 1) == 0) {
+    const int count = __sync_sub_and_fetch(&object->referenceCount, 1);
+    if (count == 0)
         const_cast<IReferenceCounted *>(object)->onDelete();
+    // Fitted: the second test of count, which the compiler removes, gives the release an estimate of 29 percent.
+    if (count == 0)
         delete object;
-    }
 }
 
 namespace video {
@@ -357,9 +371,11 @@ public:
     // Ends one of up to 31 nested mappings; the last one marks the data as changed.
     void unmap() const
     {
-        if (static_cast<unsigned int>(mapState & 31) > 1) {
+        const unsigned int count = mapState & 31;
+        if (count > 1)
             mapState = ((mapState & 31) - 1) | (mapState & ~31);
-        } else {
+        // Fitted: the second test of count, which the compiler removes, makes the inliner expand the release first.
+        if (count <= 1) {
             if (flags & 64) {
                 const_cast<IBuffer *>(this)->unmapImpl();
             } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
@@ -823,8 +839,7 @@ inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glit
 
 inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
 {
-    const unsigned int count = values.size();
-    for (unsigned int i = 0; i < count; ++i) {
+    for (unsigned int i = 0; i < values.size(); ++i) {
         if (value == values[i])
             return true;
     }

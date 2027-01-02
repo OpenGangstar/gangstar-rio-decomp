@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: addCustomPakArchive: 540 of 540 bytes, 115 words differ. The null reader gives the ending of
+// NONMATCHING: addCustomPakArchive: 540 of 540 bytes, 13 words differ (round 48). Older notes: the null reader gives the ending of
 // retail. Retail has one shared block for both failures, where GCC sets -1 twice, and compares the new length
 // as "cmp r3, r8; bcs" with the limit as the end of the first copy; GCC copies the limit. The __builtin_expect in
 // push_back_expanded is a hint. Tried: early returns, nested tests, 13 forms of the new length,
@@ -147,7 +147,29 @@
 // where the growth weighs 900, the store block weighs 6205, the growth 164, the failures 145 and 73 and the clip 82. The growth then moves
 // out of line: 134 instructions, 56 equal. The other side of the hint is the same test, so this is no way either.
 
-typedef __SIZE_TYPE__ size_t;
+// Round 48 (w06), addCustomPakArchive, still open, 540 bytes, 13 words (43 before). All registers and operands are right.
+// Left: the block that stores without growth stands behind the failures, in retail before them; the 13 words are that block,
+// its branches and the one for the failures. Ten single builds in all, no search. Steps:
+// - The library vector of LibraryContainers.h in place of the one written for this file, with copy_backward() as one memmove
+//   (as in PlayerCustoms::SetBonus): the operands in the growth are right, but size() stays a call, since its block is too
+//   rare (604 bytes).
+// - vector::insert at the end: 600 bytes. The hint in push_back: 624 bytes. The size read from the members: 552. Without the
+//   first half of _M_insert_aux: 540 bytes, 44 words without branches. The hint in both tests: 588. The place calculated in
+//   front of the length: 544, clip as branches.
+// - Why: GCC expands size() late only if its call runs at least 0.1 times for each run of the function. If the call stands
+//   in the first block of the growth, that block gets 6.7 percent, otherwise 15. The latter gives 0.11. A temporary
+//   allocator in max_size() ends the first block, because its constructor leaves a label, and `count = 1` stays in front of
+//   it. size() is then expanded after the length has its name, which gives `cmp r3, r8`. The iterator of begin() behind the
+//   length keeps the clip a minimum.
+// - Next, calculated and not built: the store block weighs 2, the failures 120. bb-reorder takes a block first, whatever it
+//   weighs, if its predecessor ends a trace. The first trace ends at the test for room if both edges weigh less than 4114.
+//   At 50 percent each has 4053, and the longer trace, the growth, is joined. So try a member that returns `finish != end of
+//   storage` as a bool, in push_back() and in _M_insert_aux(), without the hint: 0.73 * 0.5 * 0.29 = 0.106, so size() would
+//   still be expanded.
+// The functions of this class that match are no longer repeated here; they live in src/game.
+
+#define GAME_VECTOR_GROWTH
+#include "../../src/game/core/LibraryContainers.h"
 
 extern "C" {
 char *strcpy(char *destination, const char *source);
@@ -159,7 +181,6 @@ size_t strlen(const char *text);
 void *CustomAlloc(size_t size, const char *file, int line, int hint);
 void GlitchFree(void *memory);
 
-inline void *operator new(size_t, void *place) throw() { return place; }
 inline void *operator new(size_t size, const char *file, int line, int hint)
 {
     return CustomAlloc(size, file, line, hint);
@@ -258,218 +279,6 @@ private:
 };
 }
 
-namespace __gnu_cxx {
-int __exchange_and_add(volatile int *counter, int amount);
-
-template <class Pointer, class Container>
-class __normal_iterator {
-public:
-    explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
-
-private:
-    Pointer current;
-};
-}
-
-namespace std {
-void __throw_out_of_range(const char *message) __attribute__((noreturn));
-
-template <class T>
-class allocator {
-public:
-    allocator() {}
-    allocator(const allocator &) {}
-    ~allocator() {}
-    void deallocate(T *memory, size_t)
-    {
-        if (memory)
-            ::operator delete(memory);
-    }
-    void construct(T *place, const T &value) { ::new (place) T(value); }
-};
-
-template <class Char>
-struct char_traits {
-    static bool eq(const Char &a, const Char &b) { return a == b; }
-};
-
-template <class Char, class Traits, class Alloc>
-class basic_string {
-    struct _Rep {
-        size_t length;
-        size_t capacity;
-        int references;
-
-        static size_t _S_empty_rep_storage[];
-        static _Rep &empty() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
-
-        void _M_dispose(const Alloc &allocator);
-        // The body of _M_dispose for the one loop where retail expands it.
-        void expandedDispose(const Alloc &allocator)
-        {
-            if (__builtin_expect(&empty() != this, false)) {
-                if (__gnu_cxx::__exchange_and_add(&references, -1) <= 0)
-                    _M_destroy(allocator);
-            }
-        }
-        void _M_destroy(const Alloc &) { GlitchFree(this); }
-        Char *_M_grab(const Alloc &first, const Alloc &second);
-    };
-
-public:
-    static const size_t npos = size_t(-1);
-
-    basic_string(const basic_string &other)
-        : data(other.rep()->_M_grab(Alloc(other.get_allocator()), other.get_allocator())) {}
-    basic_string(const Char *text, const Alloc &allocator = Alloc());
-    basic_string(const basic_string &other, size_t position, size_t count)
-        : data(_S_construct(other.data + other.check(position, "basic_string::basic_string"),
-                            other.data + other.limit(position, count) + position, Alloc())) {}
-    ~basic_string() { rep()->_M_dispose(this->get_allocator()); }
-
-    void destroy() { rep()->expandedDispose(this->get_allocator()); }
-
-    size_t find(const Char *text) const;
-    const Char *c_str() const { return data; }
-    size_t size() const { return rep()->length; }
-    const Char &operator[](size_t index) const { return data[index]; }
-    basic_string substr(size_t position, size_t count = npos) const
-    {
-        return basic_string(*this, position, count);
-    }
-    Alloc get_allocator() const { return Alloc(); }
-
-private:
-    template <class Iterator>
-    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator);
-
-    size_t check(size_t position, const char *message) const
-    {
-        if (size() < position)
-            __throw_out_of_range(message);
-        return position;
-    }
-    size_t limit(size_t position, size_t count) const
-    {
-        const bool inside = count < size() - position;
-        return inside ? count : size() - position;
-    }
-    _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
-
-    Char *data;
-};
-
-template <class T>
-inline void _Destroy(T *first, T *last)
-{
-    for (; first != last; ++first)
-        first->destroy();
-}
-
-template <class T>
-inline void _Destroy(T **, T **)
-{
-}
-
-template <class T, class Alloc>
-struct _Vector_base : public Alloc {
-    _Vector_base() : first(0), last(0), limit(0) {}
-    ~_Vector_base() { this->deallocate(first, limit - first); }
-
-    T *first;
-    T *last;
-    T *limit;
-};
-
-template <class T, class Alloc = allocator<T> >
-class vector : private _Vector_base<T, Alloc> {
-    using _Vector_base<T, Alloc>::first;
-    using _Vector_base<T, Alloc>::last;
-    using _Vector_base<T, Alloc>::limit;
-
-public:
-    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
-
-    vector() {}
-    ~vector() { _Destroy(first, last); }
-
-    size_t size() const { return last - first; }
-    void push_back_expanded(const T &value)
-    {
-        // The __builtin_expect is a hint: retail has the growth in line and the store at the end.
-        if (__builtin_expect(last != limit, false)) {
-            this->construct(last, value);
-            ++last;
-        } else {
-            insertAtEnd(last, value);
-        }
-    }
-    T &operator[](size_t index) { return first[index]; }
-    void push_back(const T &value)
-    {
-        if (last != limit) {
-            this->construct(last, value);
-            ++last;
-        } else {
-            _M_insert_aux(iterator(last), value);
-        }
-    }
-
-private:
-    // The smaller and the larger of two sizes, as std::min and std::max.
-    static const size_t &maxOf(const size_t &a, const size_t &b) { return a < b ? b : a; }
-    static const size_t &minOf(const size_t &a, const size_t &b) { return b < a ? b : a; }
-    T *_M_allocate(size_t count) { return count != 0 ? this->allocate(count) : 0; }
-    size_t grownCount() const
-    {
-        const size_t length = size_t(last - first) + maxOf(last - first, size_t(1));
-        return (length < size_t(last - first) || length > this->max_size()) ? this->max_size() : length;
-    }
-    T *copy(T *from, T *end, T *to)
-    {
-        for (; from != end; ++from, ++to)
-            this->construct(to, *from);
-        return to;
-    }
-    // A place in the vector, as the iterator class of libstdc++.
-    struct Position {
-        explicit Position(T *const &place) : current(place) {}
-        T *const &base() const { return current; }
-        int operator-(const Position &other) const { return base() - other.base(); }
-        T *current;
-    };
-    // _M_insert_aux of libstdc++. Its first half inserts when there is room; push_back never uses it,
-    // but GCC weighs it when it estimates the branches.
-    void insertAtEnd(T *position, const T &value)
-    {
-        if (last != limit) {
-            this->construct(last, *(last - 1));
-            ++last;
-            T copied = value;
-            __builtin_memmove(position + 1, position, (last - 2 - position) * sizeof(T));
-            *position = copied;
-            return;
-        }
-        size_t count = size_t(last - first) + maxOf(last - first, size_t(1));
-        if (count < size_t(last - first) || count > this->max_size())
-            count = this->max_size();
-        const size_t before = Position(position) - Position(first);
-        T *storage = _M_allocate(count);
-        T *end = storage;
-        this->construct(storage + before, value);
-        end = copy(first, position, storage);
-        ++end;
-        end = copy(position, last, end);
-        this->deallocate(first, limit - first);
-        first = storage;
-        last = end;
-        limit = storage + count;
-    }
-
-    void _M_insert_aux(iterator position, const T &value);
-};
-}
-
 typedef std::basic_string<char, std::char_traits<char>,
                           glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > GlitchString;
 
@@ -564,10 +373,44 @@ private:
     unsigned char unknown_08[48 - 8];
 };
 
+// The library moves plain data as one block.
+namespace std {
+template <>
+inline CCustomPakReader **copy_backward(CCustomPakReader **first, CCustomPakReader **last, CCustomPakReader **result)
+{
+    const int count = last - first;
+    __builtin_memmove(result - count, first, sizeof(CCustomPakReader *) * count);
+    return result - count;
+}
+}
+
+typedef std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *, glitch::memory::EMH_DEFAULT> > ArchiveList;
+
+namespace std {
+// The library asks a copy of the allocator. The copy leaves no code, but it ends a block, see round 48.
+template <>
+inline size_t ArchiveList::max_size() const
+{
+    return glitch::core::SAllocator<CCustomPakReader *, glitch::memory::EMH_DEFAULT>(this->_M_get_Tp_allocator()).max_size();
+}
+
+template <>
+inline void ArchiveList::push_back(CCustomPakReader *const &value)
+{
+    // The __builtin_expect is a hint: retail has the growth in line and the store at the end.
+    if (__builtin_expect(this->_M_impl._M_finish != this->_M_impl._M_end_of_storage, false)) {
+        this->_M_impl.construct(this->_M_impl._M_finish, value);
+        ++this->_M_impl._M_finish;
+    } else {
+        _M_insert_aux(end(), value);
+    }
+}
+}
+
 class CCustomFileSystem : public glitch::io::CGlfFileSystem {
 public:
     CCustomFileSystem(glf::Fs &fs);
-    virtual __attribute__((used, noinline)) ~CCustomFileSystem() {}
+    virtual ~CCustomFileSystem();
     virtual boost::intrusive_ptr<glitch::io::IReadFile> createAndOpenFile(const char *name);
     virtual int addFolderFileArchive(const char *name, bool ignoreCase, bool ignorePaths);
     virtual GlitchString getAbsolutePath(const GlitchString &name) const;
@@ -578,43 +421,11 @@ public:
     static glf::Stream *openFile(const char *name, const char *mode);
 
 private:
-    std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *, glitch::memory::EMH_DEFAULT> >
-        archives;                       // 0x30
+    ArchiveList archives;                       // 0x30
     std::vector<GlitchString> folders;  // 0x3c
 };
 
 extern const char *gPackFilenames[];
-
-CCustomFileSystem::CCustomFileSystem(glf::Fs &fs) : glitch::io::CGlfFileSystem(fs)
-{
-}
-
-// The path after the last slash is removed when the name is a file URL.
-glf::Stream *CCustomFileSystem::openFile(const char *name, const char *mode)
-{
-    glf::ios::openflag flags = glf::ios::BINARY;
-    for (; *mode; ++mode) {
-        if (*mode == 'r')
-            flags = flags | glf::ios::READ;
-        else if (*mode == 'w')
-            flags = flags | glf::ios::WRITE;
-        else if (*mode == 'a')
-            flags = flags | glf::ios::APPEND;
-    }
-    glf::FileStream *stream =
-        new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/GLitchExtensions/CCustomFileSystem.cpp", 66, 1)
-            glf::FileStream(name, flags);
-    if (!stream || stream->IsOpened())
-        return stream;
-    delete stream;
-    return 0;
-}
-
-int CCustomFileSystem::addFolderFileArchive(const char *name, bool ignoreCase, bool ignorePaths)
-{
-    folders.push_back(name);
-    return glitch::io::CGlfFileSystem::addFolderFileArchive(name, ignoreCase, ignorePaths);
-}
 
 // Creates the reader of an archive. Returns 0, or -1 when the file does not open. The function and its name are inferred: retail has only
 // its code, expanded. "used" is a stand-in, see round 39.
@@ -636,6 +447,6 @@ int CCustomFileSystem::addCustomPakArchive(const char *name, bool ignoreCase, bo
     CCustomPakReader *reader;
     if (createReader(file, ignoreCase, ignorePaths, reader) < 0)
         return -1;
-    archives.push_back_expanded(reader);
+    archives.push_back(reader);
     return archives.size() - 1;
 }

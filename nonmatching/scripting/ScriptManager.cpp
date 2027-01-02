@@ -150,6 +150,17 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Hints on the two tests of the command, which lower the entry block from 44 to 23 (one hint) and 15 (two): still r0. No return
 // statement on the path without a file: that path then jumps past the copy. A bool without a first value: r4 and mov r0, r4
 // (5 words), as the value then counts as live across open(). Without the redundant test of the count: 22 words.
+// Round 52 (w11), six attempts, 19 builds, code unchanged, but the cause of r3 is known. In retail the opened stream and the result are one value for the
+// register allocation. The stream is still read (its table of virtual functions) after r0 has been set for read(), so that value cannot be in r0.
+// GCC joins them only if both have the same type: uncprop then puts the stream back in place of the 0 on the path without a file.
+// - With the result as an IStreamBase * that is also returned, this function has retail's 944 bytes exactly (both fitted forms below are still
+//   needed). It is not usable: loadScripts() then differs in 4 words, because GCC estimates "!pointer" at its call, also with a cast to int there.
+//   The caller matches with bool, int, unsigned int and unsigned char, so retail returns one of these.
+// - Pointer inside, int returned: PRE moves the conversion into both branches, and the copy gets r0 (205 words).
+// - int result, pointer from open(): GCC tests the pointer again (948 bytes), or, with an integer handle, keeps two values (952).
+// - open() declared as int as well: one value in r3, but the test has 50 percent in place of 85, and GCC copies the return (948); with the
+//   branch hint moved to that test 944 bytes and 16 words, this and &command exchanged.
+// So the open question is how an integer result shares the value of the stream while the test keeps the estimate of a pointer.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);

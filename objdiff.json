@@ -789,6 +789,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterCalculateRotation.o"
     },
     {
+      "name": "characters-CharacterCheckDestination",
+      "target_path": "build/android-arm/target/characters-CharacterCheckDestination.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterCheckDestination.o"
+    },
+    {
       "name": "characters-CharacterClean",
       "target_path": "build/android-arm/target/characters-CharacterClean.o",
       "base_path": "build/android-arm/resolved/characters-CharacterClean.o"
@@ -4102,6 +4107,11 @@
       "name": "rendering-GS3DStuffDespawn",
       "target_path": "build/android-arm/target/rendering-GS3DStuffDespawn.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffDespawn.o"
+    },
+    {
+      "name": "rendering-GS3DStuffDraw",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffDraw.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffDraw.o"
     },
     {
       "name": "rendering-GS3DStuffDrawShape",

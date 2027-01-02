@@ -117,6 +117,32 @@
 // With the empty address named before the first header both comparisons read "empty == header", but then the first path passes the second
 // comparison too (960 bytes, 124). Not found: a form where the empty address is the older name, but is not yet known in dom1.
 
+// Round 37 of w05, six attempts (limit reached), code changed: 948 bytes as before, but without the hint. Without registers and branch targets
+// the code is now retail's up to +0x388, with the second copy of the header address at +0x108 and +0x214. Before, 17 words differed
+// without registers, now 16; the words that are equal with registers are as many as before (173, before 174).
+// NativeGetMissionInfo.cpp and NativeGetProgressInfo.cpp have no begin(), end() or _M_leak(), so their string layers do not help here. The
+// matched files with _M_leak() (TrainManagerInit.cpp, TrackingLogEntry.cpp) have the text that this draft had.
+// 1. Each use of the header through a second type, in all combinations (48 forms): none better.
+// 2. Diagnosis with flags (20 sets): without vrp and copyrename together the copy for the comparison is still missing.
+// 3. _M_leak() and _M_leak_hard() return the header, as _Rep *, const void * or _Rep_base * (48 forms). As _Rep_base * and with the length
+//    read from it the second copy appears, without a hint. As const void * the code is that of _Rep *.
+// 4. to 6. On that form: 6 comparisons with 3 other uses, 5 forms of the test with 3 estimates, 25 pairs of result types (48, 30, 50
+//    forms). Setting the count through _Rep_base gives the registers below; nothing closes the rest.
+// Left: a. retail compares the copy (r1) and reads the count through the original (r3), here it is the other way round; b. the third
+// comparison is "cmp r3, r8" in retail and "cmp r8, r3" here; c. the path of the empty string passes both later comparisons here, where
+// retail enters in front of each of them (+0x388 to +0x3bc, 8 instructions).
+
+// Round 38 of w05, four attempts (limit reached), code unchanged. Sizes here are without the constants at the end; this form has 940.
+// 1. The count read or set through _Rep or _Rep_base, with three results of _M_leak_hard(), all with the hint of round 19 (48 forms): 932 to
+//    980 bytes. With "return _M_rep()" at the end of _M_leak() and the hint, 956 bytes: the second join of each string is then entered as
+//    in retail, behind the count and in front of the comparison, and its block has retail's instructions in another order. The first join
+//    is still entered in front of the count, and "mov r1, r3" stands at the third comparison, not at the second. 154 words equal, 19
+//    differ without registers (here 173 and 16), so it is not the code below.
+// 2. On that form the comparison in four types, both orders, with a named header, with and without the hint (32 forms): order and name
+//    change nothing. Without the hint the empty string passes both comparisons (908 bytes); as _Rep_base or a number 964 to 980.
+// 3. On that form begin() and end() with the text or the length from the returned header (48 forms, half with the hint): 900 to 1,028 bytes.
+// 4. Without a hint, _M_leak_hard() with the header as a parameter of three types (48 forms): 908, 940 (this code) or 964 bytes.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);
@@ -197,8 +223,8 @@ public:
     }
     iterator end()
     {
-        _M_leak();
-        return iterator(_M_data() + size());
+        const size_t length = _M_leak()->_M_length;
+        return iterator(_M_data() + length);
     }
     size_t size() const { return _M_rep()->_M_length; }
     const C *c_str() const { return _M_data(); }
@@ -207,19 +233,22 @@ public:
 private:
     C *_M_data() const { return _M_dataplus._M_p; }
     _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
-    void _M_leak()
+    // Fitted: in the library neither function returns anything. Here both return the header as _Rep_base *, for end(); see round 37 of w05.
+    _Rep_base *_M_leak()
     {
-        if (!_M_rep()->_M_is_leaked())
-            _M_leak_hard();
+        _Rep_base *header = _M_rep();
+        if (!static_cast<_Rep *>(header)->_M_is_leaked())
+            header = _M_leak_hard();
+        return header;
     }
-    void _M_leak_hard()
+    _Rep_base *_M_leak_hard()
     {
-        // The hint is fitted: with it the third comparison of each string has retail's order of operands.
-        if (__builtin_expect(_M_rep() == &_Rep::_S_empty_rep(), false))
-            return;
+        if (_M_rep() == &_Rep::_S_empty_rep())
+            return _M_rep();
         if (_M_rep()->_M_is_shared())
             _M_mutate(0, 0, 0);
-        _M_rep()->_M_set_leaked();
+        static_cast<_Rep_base *>(_M_rep())->_M_refcount = -1;
+        return _M_rep();
     }
     void _M_mutate(size_t position, size_t oldLength, size_t newLength);
     template <class Iterator> static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator);

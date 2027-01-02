@@ -163,6 +163,24 @@ static inline bool isNearer(float distance, float previous)
 //     const float v = ((b.Y - c.Y) * pb.X - (b.X - c.X) * pb.Y) * scale;
 //   Three points are open in it: the second corner gets its registers too late; the test for -999999 stands behind the warning
 //   and not in front of it; the two parts of the first corner are in s9 and s8, where retail has s10 and s11.
+// Round 49 (w09), six attempts, no form with fewer than 38 words. What was learned, on the flag loop of round 39 over the first two edges
+// that chooses from and to for each step:
+// - With "const float area = ab.X * -ca.Y + ab.Y * ca.X;" from difference(b, a) and difference(a, c), and with the height as a
+//   local, that loop has retail's registers for all three edges and for the height (311 instructions instead of 312, 57 words).
+//   Sums: second corner 165, third edge 78, first edge 48, height 24. Two differences are left:
+//   1. X and Y of the first corner are exchanged (s11 and s10), and the first edge is subtracted before the offset. The block of the first
+//      edge is the last one of the loop there, so GCC numbers the values that live in it by their pseudo registers, and "from" gives the
+//      first corner its number. Without the local the corner is right, but the height is loaded behind the area, and X and Y
+//      of the first edge are exchanged.
+//   2. The test for -999999 stands in line. The block order passes an edge in its second round only from 200/1,000 of the count of the
+//      entry, which is 69 here; the edge behind the heights has 65. It needs a count of 139 or more for the heights, here 130, or
+//      a trace that starts later.
+// - Corners carried along as four floats (fromX = toX and so on), with the local and the area as above, give retail's size and all its
+//   instructions and blocks in the same order, with 61 words of registers: the second edge is a copied block there, with a count of only 57.
+//   It needs more than about 326.
+// - Attempts: 1, vectors carried through the loop: 310 instructions, edges in line. 2, do-while: not unrolled.
+//   3, the constructor in toPosition(): 316 instructions. 4, the area from vectors on 50 loops of round 39. 5, carried corners with the
+//   height as a local, 28 forms. 6, declaration, choice and passing of from and to, 48 forms.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

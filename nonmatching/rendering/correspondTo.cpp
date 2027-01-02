@@ -50,7 +50,18 @@
 // - With unsigned int or char * as the type of the result and of both sides, and "if (found && find() == end()) found = false;", the code has
 //   356 bytes, 45 of 91 words equal, retail's flag and ip on all ways out, but no "mov r3, ip", and the comparison is
 //   simplified at the end. Retail has the properties of both forms. Forms of the flag on the code below (32) change nothing.
-// - Not tested: the flag through a helper that returns int; the 16 forms for it were written wrongly.
+// - The flag through a helper that returns int was written wrongly in this round; see round 38.
+// Round 38, six attempts (limit reached), code unchanged. Masked differences to retail in brackets; the form below has 11.
+// 1. The library's const_iterator with its converting constructor, a const vector, and operator!= for two iterator types (12 forms): 340
+//    bytes (17) or 376. "T *const *" and "T **" are the same type for copyrename, so a const_iterator does not keep the names apart.
+// 2. The flag through a helper that returns int or unsigned char (32 forms, 16 of them those of round 37): always in r0, at best 11.
+// 3. The result in a named variable, by reference, with one exit, or as a plain pointer (20 forms): 340 to 384 bytes, no "mov r3, ip".
+// 4. begin, end and the found position named in the caller, in all combinations (40 forms): the same codes. A named end and a nested
+//    test put the flag in r3 (340 bytes, 25), without "moveq".
+// 5. The incremented position in a variable of another type, a member of another type, or a written copy constructor (40 forms): the
+//    first and the last leave the code below unchanged; the member gives 344 to 368 bytes, at best 12.
+// 6. Two conversions of the result, in __find() and in find(), and the type of the comparison (36 forms): only the type that __find()
+//    returns counts. const void * gives the code below, unsigned int and char * 348 bytes (19) with the end in r4.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

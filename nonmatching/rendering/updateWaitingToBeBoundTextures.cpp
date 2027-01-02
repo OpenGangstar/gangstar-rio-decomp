@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
+// FLAGS: -O2 -ftree-vectorize -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
 #define GAME_VECTOR_FILL
 // Not matching: 1,772 bytes, retail 1,824, with 40 calls like retail (up to round 33 the base was -O2, 1,764 bytes; rounds 9 and 10 had 1,788 bytes with
 // another structure: 638 instructions differed in those, 346 lines now).
@@ -108,6 +108,21 @@
 //   - Calculated: the release loop and the calls of size() stand in the growing path, the constructor of the copied value in the other. A weight of 56
 //     percent for the growing path would put the release loop before that constructor, but size() grows with it. So two causes are
 //     needed: that weight, and a size() that costs the inliner more than here.
+// Round 51 (w13), six attempts. The code changed: 1,804 bytes, 451 of 456 instructions, 89 lines without a partner on both sides together when registers
+// and stack offsets are left out (the code before: 1,772 bytes, 201 counted in the same way). The notes above describe that older code.
+//   - Solved: the first two members of tuple3 stand in a base class. A base at offset 0 is reached by a cast that GCC does not fold, so the temporary of
+//     resize() is read through r8, its third member directly, and the frame is 68 bytes. With an implicit copy of the base GCC moves both members with
+//     ldm (154 lines), with a written assignment 138, with a written copy constructor as well 225, because that is expanded early: the label at its end parts the call from the
+//     first block of the path with enough room, which then gets 71 percent, and the constructor of the copied value is expanded. So the copy constructor
+//     of tuple3 has to be expanded late; "used" does that here (fitted, a stand-in). The name tuple2 is inferred.
+//   - The base is -O2 -ftree-vectorize, which reads the list again in the loop test. At -O3 1,812 bytes and 99 lines. The neighbours need -O3, so this is open.
+//   - Still open: the copy constructor in the release loop (+0x67c, three instructions more in retail), the test of unknown_36 behind the loop (+0x528), the order
+//     of the release blocks (+0x4fc), and the allocation (+0x574 and +0x6ec), where retail has CustomAlloc() behind the function and the limit in line.
+//   - The inliner now stops at priority 302 again: the four size() in the growing path and the constructor of the copied value, and the one in the release at 383.
+//   - Attempt 1: nine forms of _M_check_len() with default arguments in tuple3, 170 lines at best. 2: limits 630 to 696 for these, 174 at best.
+//     3: 13 layouts of tuple3 with base classes. 4: limits 480 to 710 for the written copy constructor, 203 at best. 5: nine ways to write the copy
+//     constructor, which gave the code below. 6: 15 forms of the head of the growing path and of size() in scratch copies of the header, none better.
+//     A copy of the allocator there gives no label and no change; size() through iterators gives 1,768 bytes and 118 lines.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
@@ -224,12 +239,26 @@ public:
     void close();
 };
 
-template <class A, class B, class C>
-struct tuple3 {
-    tuple3() : first(), second(), third() {}
-
+// The first two members; the base class is inferred from the code that copies them.
+template <class A, class B>
+struct tuple2 {
+    tuple2() : first(), second() {}
+    tuple2(const tuple2 &o) : first(o.first), second(o.second) {}
+    tuple2 &operator=(const tuple2 &o)
+    {
+        first = o.first;
+        second = o.second;
+        return *this;
+    }
     A first;
     B second;
+};
+
+template <class A, class B, class C>
+struct tuple3 : tuple2<A, B> {
+    tuple3() : third() {}
+    // Stand-in: "used" keeps GCC from expanding this constructor early.
+    __attribute__((used)) tuple3(const tuple3 &o) : tuple2<A, B>(o), third(o.third) {}
     C third;
 };
 

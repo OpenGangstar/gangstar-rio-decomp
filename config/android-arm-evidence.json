@@ -6587,6 +6587,14 @@
         "sha256": "3ef25610dd17fe548b92d8990868591d38f1e9f266a0bdc7b9a1cb24c8d87815"
       }
     },
+    "characters-CharacterCheckDestination": {
+      "_ZN9Character16checkDestinationEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 7716,
+        "sha256": "09d28637693c02f7610b84cb53a06be1083550fb52e5ffbbaa7eb4cc986dcb51"
+      }
+    },
     "characters-CharacterClean": {
       "_ZN9Character5cleanEv": {
         "origin": "game",
@@ -29499,6 +29507,14 @@
         "section": ".text",
         "size": 1664,
         "sha256": "4fef4fb66ffe9b6b8e10f70513064137192e0539db72b75f18a0f81a1af0d839"
+      }
+    },
+    "rendering-GS3DStuffDraw": {
+      "_ZN9GS3DStuff4drawEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16024,
+        "sha256": "8b116778879509988188132ceb8002c47036b1f372fe3433a6af6eabb35e0528"
       }
     },
     "rendering-GS3DStuffDrawShape": {
@@ -78116,6 +78132,117 @@
       "sqrtf": {
         "kind": "import",
         "plt": "0x370828"
+      }
+    },
+    "characters-CharacterCheckDestination": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd4e690",
+        "size": 63,
+        "sha256": "241792d0034d53a2793309109f36a376c77826768bbcf65f9f6585a704f507ac"
+      },
+      "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES3_bbbbPS3_S6_PP9b2FixturePi": {
+        "kind": "function",
+        "address": "0x3cc9d4"
+      },
+      "_ZN16PhysicAttributes10GetPathPosEiN6glitch4core8vector3dIfEEb": {
+        "kind": "function",
+        "address": "0x3de838"
+      },
+      "_ZN16PhysicAttributes17UpdateCurrentLaneEv": {
+        "kind": "function",
+        "address": "0x3de5e4"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN7Vehicle14setTargetSpeedEfb": {
+        "kind": "function",
+        "address": "0x62d21c"
+      },
+      "_ZN7Vehicle20getSpawnInitialSpeedEiii": {
+        "kind": "function",
+        "address": "0x628a2c"
+      },
+      "_ZN9Character11initCatchUpEP11LevelObjectiii": {
+        "kind": "function",
+        "address": "0x593340"
+      },
+      "_ZN9Character12nextWaypointERN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x569b94"
+      },
+      "_ZN9Character14hasDestinationEb": {
+        "kind": "function",
+        "address": "0x593d8c"
+      },
+      "_ZN9Character14setDestinationERKN6glitch4core8vector3dIfEEibbb": {
+        "kind": "function",
+        "address": "0x5712f4"
+      },
+      "_ZN9Character31setDestinationFromAIDestinationEv": {
+        "kind": "function",
+        "address": "0x575b94"
+      },
+      "_ZN9GS3DStuff4s_dtE": {
+        "kind": "object",
+        "address": "0xe9cd34",
+        "got": "0xe899ac"
+      },
+      "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x4aeeac"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNK6glitch4core8vector3dIfEmlEf": {
+        "kind": "function",
+        "address": "0x3f483c"
+      },
+      "_ZNK6glitch4core8vector3dIfEngEv": {
+        "kind": "function",
+        "address": "0x513d5c"
+      },
+      "_ZNK6glitch4core8vector3dIfEplERKS2_": {
+        "kind": "function",
+        "address": "0x3f4798"
+      },
+      "_ZNK9Character18getDrivingManeuverEv": {
+        "kind": "function",
+        "address": "0x593648"
+      },
+      "_ZNK9Character21hasReachedDestinationEv": {
+        "kind": "function",
+        "address": "0x5935c8"
+      },
+      "_ZNK9Character9isDrivingEv": {
+        "kind": "function",
+        "address": "0x560578"
+      },
+      "_ZNKSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE4sizeEv": {
+        "kind": "function",
+        "address": "0x513ecc"
+      },
+      "acos": {
+        "kind": "import",
+        "plt": "0x370f54"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
       }
     },
     "characters-CharacterClean": {
@@ -130232,6 +130359,234 @@
         "kind": "object",
         "address": "0x101f4d8",
         "got": "0xe89154"
+      }
+    },
+    "rendering-GS3DStuffDraw": {
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_ZN13CameraManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x5015a4"
+      },
+      "_ZN15b2WorldManifold10InitializeEPK10b2ManifoldRK11b2TransformfS5_f": {
+        "kind": "function",
+        "address": "0x965280"
+      },
+      "_ZN16PhysicAttributes10GetPathPosEiN6glitch4core8vector3dIfEEb": {
+        "kind": "function",
+        "address": "0x3de838"
+      },
+      "_ZN16PhysicAttributes7s_worldE": {
+        "kind": "object",
+        "address": "0xe9def0",
+        "got": "0xe86dd8"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
+        "kind": "function",
+        "address": "0x3f4a24"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch4core8CMatrix4IfE12makeIdentityEv": {
+        "kind": "function",
+        "address": "0x3f4d90"
+      },
+      "_ZN6glitch4core8CMatrix4IfEC1ERKS2_": {
+        "kind": "declared",
+        "address": "0x41a160"
+      },
+      "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEhPKNS3_INS0_19CVertexAttributeMapEEE": {
+        "kind": "function",
+        "address": "0x777ff0"
+      },
+      "_ZN6glitch5video24CMaterialRendererManager19getMaterialInstanceEtb": {
+        "kind": "function",
+        "address": "0x753dd0"
+      },
+      "_ZN6glitch5video24CMaterialRendererManager22createMaterialRendererENS0_15E_MATERIAL_TYPEEPNS_7collada15CColladaFactoryE": {
+        "kind": "function",
+        "address": "0x753c2c"
+      },
+      "_ZN7Vehicle7getMeshEv": {
+        "kind": "function",
+        "address": "0x61aedc"
+      },
+      "_ZN8SpawnMgr14DbgDrawCirclesEv": {
+        "kind": "function",
+        "address": "0x4bf81c"
+      },
+      "_ZN9GS3DStuff10drawCircleERKN6glitch4core8vector3dIfEEfjRKNS0_5video6SColorE": {
+        "kind": "function",
+        "address": "0x3b2f3c"
+      },
+      "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+        "kind": "function",
+        "address": "0x3b3404"
+      },
+      "_ZN9GS3DStuff3gomE": {
+        "kind": "object",
+        "address": "0xe9cd2c",
+        "got": "0xe87a20"
+      },
+      "_ZN9GS3DStuff7drawBoxERKN6glitch4core8aabbox3dIfEE": {
+        "kind": "function",
+        "address": "0x3ad558"
+      },
+      "_ZN9GS3DStuff7drawBoxERKN6glitch4core8aabbox3dIfEERKNS0_5video6SColorE": {
+        "kind": "function",
+        "address": "0x3ad38c"
+      },
+      "_ZN9GS3DStuff8drawBodyEP6b2BodyN6glitch5video6SColorE": {
+        "kind": "function",
+        "address": "0x3b22a4"
+      },
+      "_ZN9GS3DStuff9drawPointEN6glitch4core8vector3dIfEEffNS0_5video6SColorE": {
+        "kind": "function",
+        "address": "0x3b3398"
+      },
+      "_ZNK13CollisionMesh7getAABBEv": {
+        "kind": "function",
+        "address": "0x3e4704"
+      },
+      "_ZNK17GameObjectManager8GetFirstEi": {
+        "kind": "function",
+        "address": "0x5ddce0"
+      },
+      "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x4aeeac"
+      },
+      "_ZNK6Camera6LookAt11getPositionEv": {
+        "kind": "function",
+        "address": "0x3905b4"
+      },
+      "_ZNK6b2Body17GetZSpanFromPointEP7b2ShapeRK6b2Vec2": {
+        "kind": "function",
+        "address": "0x96a2b4"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNK6glitch4core8vector3dIfEmlEf": {
+        "kind": "function",
+        "address": "0x3f483c"
+      },
+      "_ZNK6glitch4core8vector3dIfEplERKS2_": {
+        "kind": "function",
+        "address": "0x3f4798"
+      },
+      "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+        "kind": "function",
+        "address": "0x74ba34"
+      },
+      "__aeabi_idiv": {
+        "kind": "function",
+        "address": "0x381530"
+      },
+      "gDebugAllHeightmap": {
+        "kind": "object",
+        "address": "0xe9cced",
+        "got": "0xe86e90"
+      },
+      "gDebugBoundingBoxes": {
+        "kind": "object",
+        "address": "0xe9cd1c",
+        "got": "0xe89fa4"
+      },
+      "gDebugCollisionAABB": {
+        "kind": "object",
+        "address": "0xe9ccde",
+        "got": "0xe89c14"
+      },
+      "gDebugCollisionContactPair": {
+        "kind": "object",
+        "address": "0xe9cce0",
+        "got": "0xe868b8"
+      },
+      "gDebugCollisionFatAABB": {
+        "kind": "object",
+        "address": "0xe9ccdf",
+        "got": "0xe892c4"
+      },
+      "gDebugCollisionShape": {
+        "kind": "object",
+        "address": "0xe9ccdd",
+        "got": "0xe865e4"
+      },
+      "gDebugCopPosition": {
+        "kind": "object",
+        "address": "0xe9cce1",
+        "got": "0xe8753c"
+      },
+      "gDebugCurrentTriangle": {
+        "kind": "object",
+        "address": "0xe9ccf2",
+        "got": "0xe868c8"
+      },
+      "gDebugHeightmap": {
+        "kind": "object",
+        "address": "0xe9cce4",
+        "got": "0xe88044"
+      },
+      "gDebugIntersectionQueue": {
+        "kind": "object",
+        "address": "0xe9ccef",
+        "got": "0xe88a80"
+      },
+      "gDebugJumpMarkers": {
+        "kind": "object",
+        "address": "0xe9ccf4",
+        "got": "0xe87090"
+      },
+      "gDebugPathFinding": {
+        "kind": "object",
+        "address": "0xe9ccf1",
+        "got": "0xe898f8"
+      },
+      "gDebugWrongWay": {
+        "kind": "object",
+        "address": "0xe9ccee",
+        "got": "0xe88434"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
+      },
+      "gSpawnMgr": {
+        "kind": "object",
+        "address": "0x101fdf0",
+        "got": "0xe87ea0"
+      },
+      "g_collisionFrontDistance": {
+        "kind": "object",
+        "address": "0xe8a2a8",
+        "got": "0xe8920c"
+      },
+      "g_collisionUpperDistance": {
+        "kind": "object",
+        "address": "0xe8a2ac",
+        "got": "0xe86790"
+      },
+      "g_debugLookAt": {
+        "kind": "object",
+        "address": "0xe9ccf3",
+        "got": "0xe8609c"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
       }
     },
     "rendering-GS3DStuffDrawShape": {

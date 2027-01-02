@@ -1,36 +1,90 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param inline-unit-growth=0 --param large-unit-insns=1559
-// The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set (any value
-// from 1547 to 1571 gives the same code). With the plain flags GCC inlines every call and the function has 4,452 bytes.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1559
+// The two parameters are fitted: retail inlines only some of the calls, and this limit gives the right set. Values
+// from 1558 to 1585 gave the same code in round 37, measured with -fno-unit-at-a-time, which was still set then; 1556
+// gives 3,504 bytes and 1600 gives 3,720. Without either parameter GCC inlines nearly every call (4,448 bytes).
 //
-// GPS::_filterPath does not match yet, but the size is that of retail: 3,604 bytes. 692 of the 901 instructions are
-// exact, 102 more differ in registers, offsets or targets only. Sections of 512 bytes by retail offset, as exact / other
-// registers, offsets or targets / different:
-//   0x0000 115/  8/  5
-//   0x0200  79/ 11/ 38
-//   0x0400 128/  0/  0
-//   0x0600 125/  2/  1
-//   0x0800 120/  8/  0
-//   0x0a00  60/ 60/  8
-//   0x0c00  65/ 13/ 50
-//   0x0e00   0/  0/  5
-// The first difference is still the branch at +0x40, which shows the order of two blocks in the first loop.
+// GPS::_filterPath does not match yet: 3,604 bytes, 42 of 901 words differ, first at +0x418. All blocks stand as in
+// retail. Instructions in sections of 512 bytes by retail offset, as exact / other registers, offsets or targets /
+// different:
+//   0x0000 128/  0/  0
+//   0x0200 128/  0/  0
+//   0x0400 126/  2/  0
+//   0x0600 128/  0/  0
+//   0x0800 125/  3/  0
+//   0x0a00  91/ 37/  0
+//   0x0c00 128/  0/  0
+//   0x0e00   5/  0/  0
+// Open: the last double loop has r6, r7, r8, r9 and sl in other roles (most of the words) and the loads of q.X and q.Y
+// in the other order (+0xa44); the sharp turn has r0 and r1 exchanged and the operands of one sum (+0xb60 to +0xbe4);
+// two constants of the pool are exchanged (+0x418).
 //
-// Round 18, four attempts (searches of 40 to 50 forms). The form above uses the container code and the explicit instances
-// of GPSWhole.cpp, among them both push_back() instances, with vector operators that build their result directly and the
-// constructor of line3d as before; the earlier form had 3,640 bytes and 624 exact instructions. Without the other
-// instances, or with the operators on top of += and -=, fewer instructions agree at every limit. An unsigned count, which
-// settled the loops of _createGeometry(), makes this function worse, so the count is signed here.
+// Round 37 (w14), six attempts (123 builds), 50 words to 42.
+// 1. Limits from 1500 to 1750 together with an explicit instance of Line2::crosses() (27): 832 exact instructions at
+//    best (3,600 bytes at 1630 and 1640). These were two changes in one attempt.
+// 2. The destination of the last erase() (13): an iterator of its own, either order of the two iterators or a kept
+//    begin() give the same 50 words, "++from" 51; "&q" gives 3,608 bytes, an iterator from p 3,652.
+// 3. A second counter for i + 1 (17): 3,668 to 3,732 bytes.
+// 4. The sharp turn (20, and three that did not compile): "next = points[i + 1]; next -= points[i];" gives r0 and r1 the
+//    roles of retail, but exchanges s16 and s18: 51 words.
+// 5. That form with other forms of previous and of the product (16): 51 words at best.
+// 6. The flags (30): -fno-unit-at-a-time, a fitted flag, is not needed. Without it s8 and s9 are right as well, 42
+//    words. -fsigned-char changes nothing; without -fno-strict-aliasing the size is 3,560.
+// Calculated: GCC colours the loop over i as a region of its own, then the loop over j. In the first, i is not given up
+// early; it stands by its sum (176) between the destination (180) and q (153). In the second it is given up early and
+// then gets the register that it has in the first. So retail's r6 for i must come from the region of the loop over i or
+// from the one around it.
 //
-// Round 20. Crossing test, one attempt (48 forms): retail branches with "blt" and "bge" after the comparisons with zero,
-// so crosses() asks for the accepted range in nested tests. This adds the missing instruction and 28 exact ones.
-// Sharp turn, one attempt (48 forms): with both differences taken before the two normalize() calls the operands of the
-// dot product agree, but the size is 3,580 and 105 fewer instructions are exact. The dot product written out, and other
-// orders of the stores in the constructors, do not change them.
-// First loop, four attempts (46, 42, 36 and 45 forms). GCC gives "count > 2" and "i < count - 1" 29% each, because a call
-// follows both tests. A helper that returns true or false for "count > 2" makes that 50%, and GCC then does not rotate
-// the loop, although the blocks of both erase() calls come into retail's order. Also without success: a helper for the
-// distance test, for the limit of the merge loop and for both ends, expanded early or late, and the last one with 15
-// other limits.
+// Round 36 (w14), six attempts (152 builds), 54 words to 50. The window of the growth limits was not measured.
+// 1. Sharp turn (20): both vectors declared in front of the loop give the product the operands of retail, and "index
+//    < count" (+0x7a8) as well: 52 words.
+// 2. Conditions of the last double loop (37): all three conditions in the inner for are right; a break or another
+//    order changes the size.
+// 3. Its body (22): none better. A "continue" in place of the nested test moves the crossing test, 195 words.
+// 4. crosses() (28): Y in front of X in the members of Line2 puts q.X into s5 and q.Y into s6, but loads q.Y first:
+//    50 words.
+// 5. The points, indexes and limits of that loop (26): none better.
+// 6. Forms of "index < count" and of the loop in front of it (19), which attempt 1 had already put right: none
+//    better.
+// Calculated for the last loop: GCC colours by the sum of the references. Here: size of the copy 228, p 225,
+// destination of the copy 180, i 176, q 153. Retail's registers need the order i, size, p, q, destination. That does
+// not follow from any one weight for the blocks: "size before p" and "q before destination" contradict each other, so
+// the order in which GCC gives up values must differ as well (i is given up early here).
+//
+// Round 35 (w14), six attempts (129 builds), 346 words to 54, with plain code:
+// 1. --param hot-bb-frequency-fraction from 20 to 700 in place of the two fitted limits (23): the calls come close,
+//    but 531 exact instructions at best.
+// 2. A second test in the merge loop, to get its body below 22 percent (11): none better. "i >= 0" in the loop's
+//    condition changes nothing.
+// 3. -fno-early-inlining with limits from 1400 to 2900 (20): 264 exact instructions at best.
+// 4. Forms of the sharp turn (19), on the text with before() of round 44: the same or worse.
+// 5. The second loop (20), on that text. A value of its body had the weight 66 against 60 although both stand once in
+//    the loop: the body's estimate was not consistent. The "continue" at the end of the body, a fitted form, was the
+//    cause. Without it next, 0.5 and previous have the registers of retail, and 827 instructions are exact in place
+//    of 769.
+// 6. The first loop on the text without that "continue" (36). "changed = true; while (changed)", as in the second
+//    loop, in place of do-while, and no "continue" in the merge loop either: 54 words. Each alone gives 405 or 445
+//    exact instructions in place of 848.
+// The "continue" statements and the do-while loop had been fitted early, and the notes below measure everything
+// against them: their results on the first loop, the sharp turn and the limits hold only for that text.
+//
+// Round 18, four attempts (searches of 40 to 50 forms). The form above uses the container code and the explicit
+// instances of GPSWhole.cpp, among them both push_back() instances, with vector operators that build their result
+// directly and the constructor of line3d as before; the earlier form had 3,640 bytes and 624 exact instructions.
+// Without the other instances, or with the operators on top of += and -=, fewer instructions agree at every limit. An
+// unsigned count, which settled the loops of _createGeometry(), makes this function worse, so the count is signed
+// here.
+//
+// Round 20. Crossing test, one attempt (48 forms): retail branches with "blt" and "bge" after the comparisons with
+// zero, so crosses() asks for the accepted range in nested tests. This adds the missing instruction and 28 exact
+// ones.
+// Sharp turn, one attempt (48 forms): with both differences taken before the two normalize() calls the operands of
+// the dot product agree, but the size is 3,580 and 105 fewer instructions are exact. The dot product written out, and
+// other orders of the stores in the constructors, do not change them.
+// First loop, four attempts (46, 42, 36 and 45 forms). GCC gives "count > 2" and "i < count - 1" 29% each, because a
+// call follows both tests. A helper that returns true or false for "count > 2" makes that 50%, and GCC then does not
+// rotate the loop, although the blocks of both erase() calls come into retail's order. Also without success: a helper
+// for the distance test, for the limit of the merge loop and for both ends, expanded early or late, and the last one
+// with 15 other limits.
 //
 // Notes on the earlier form with its own copy of the vector:
 // The block order in the first loop depends on branch probabilities. GCC rotates the outer loop as in retail only if
@@ -39,107 +93,118 @@
 // GCC does not rotate. The erase() priorities point the same way.
 // Tried for this: while and do-while loops, "continue" at the end, a second condition in the merge loop, inverted
 // tests and jumps over the first block.
-// Round 12: nested tests in crosses() instead of early returns give the same code; vector operators built on -= and +=
-// give 3,548 bytes. With all GPS functions in one file, this crosses() and this getClosestPoint(), and a growth
+// Round 12: nested tests in crosses() instead of early returns give the same code; vector operators built on -= and
+// += give 3,548 bytes. With all GPS functions in one file, this crosses() and this getClosestPoint(), and a growth
 // limit after the corner calls of _createGeometry(), it has 3,728 bytes.
-// Round 13: with the real headers of libstdc++ 4.4.3 in place of the vector below it has 4,524 bytes, because the fitted
-// limit then expands other calls. No section work was done on that form.
-// Round 14. Section 0x114-0x2d4, three attempts (searches of 30 to 44 forms): helpers with an early return for the merge
-// and for both ends, also expanded late and with the limit fitted again, and forms of "count > 2" and of the merge loop.
-// None changes the first difference (+0x40) without breaking other sections; without the "continue" the frame differs.
-// Section 0x7b8-0x84c, two attempts: with *(points.end() - 1) as the argument getDistanceFromSQ() stays a call and the
-// size is 3,604, but retail does compute size() - 1 and far fewer instructions agree, so this is not the source. Forms
-// with size() - 1 expand the call at every limit that also expands the erase() calls as retail does.
+// Round 13: with the real headers of libstdc++ 4.4.3 in place of the vector below it has 4,524 bytes, because the
+// fitted limit then expands other calls. No section work was done on that form.
+// Round 14. Section 0x114-0x2d4, three attempts (searches of 30 to 44 forms): helpers with an early return for the
+// merge and for both ends, also expanded late and with the limit fitted again, and forms of "count > 2" and of the
+// merge loop. None changes the first difference (+0x40) without breaking other sections; without the "continue" the
+// frame differs.
+// Section 0x7b8-0x84c, two attempts: with *(points.end() - 1) as the argument getDistanceFromSQ() stays a call and
+// the size is 3,604, but retail does compute size() - 1 and far fewer instructions agree, so this is not the source.
+// Forms with size() - 1 expand the call at every limit that also expands the erase() calls as retail does.
 // Round 15, one attempt on section 0x114-0x2d4 (26 forms): a single __builtin_expect on any of the tests of the first
-// loop, either way, with and without the trailing "continue". None settles the section: 3,480 to 3,712 bytes, and most
-// of them change the frame.
-// Round 17, four attempts (searches of 46 to 48 forms). Retail's file keeps both forms of erase() and std::copy() of the
-// point list out of line (0x452a78, 0x452af0 and 0x453bc4). Explicit instances of them change which calls the fitted limit
-// expands: 3,412 to 3,672 bytes near the limit, and more instructions differ than without them (771 lines of the
-// comparison against 565). The merge step as a late helper with an early return, and four other forms of the merge
-// loop's limit, each with the limit fitted again, do not settle the first section either.
-// Round 21, 4 attempts on the first loop (searches of 36 to 45 forms), none better. GCC turns the loop so that the block
-// with the most frequent way out comes last. The way from "count > 2" has frequency 73 here, the way into the loop's body
-// 103; retail needs the first to be larger, but below one half of the block's 252. A template helper with an explicit
-// instance for the two ends, with an early return, raises it to 98, and then erase() is no longer expanded at this limit.
-// Without effect: goto in place of if, continue or the loops, a difference compared with zero, and inline helpers for the
-// ends or for one merge. Without the continue at the end of the body, the whole loop is laid out differently.
-// Round 22, two attempts on the first loop (22 and 17 forms), judged by the frequencies in the dump of the block order; no
-// form reached the range, so none was compared with retail. GCC also keeps the order if "count > 2" comes close to one
-// half: blocks whose estimates differ by less than a tenth count as equal, and the rarer one is taken first. That leaves
-// about 41 to 47 percent, or 104 to 119 of 252. A guard stored in a bool, in both polarities, gives 73 if the second
-// condition is folded early, and 126 if it is folded late ("&& !changed"). A test of a pointer as the second condition
-// gives 107, but the test stays in the code. Second conditions in the merge loop leave its body at 103. A late helper for
-// both ends gives 98, also with the last index as a variable of its own.
-// Round 24, four attempts (11, 50, 43 and 12 forms), none better. Loops over the three parts in members of the vector, or
-// over the corners in the constructors of line3d and Line2, do scale all frequencies, but the two ways keep their ratio
-// (24 and 33 of 81). They also change which calls the fitted limit expands: 530 exact instructions at best, with the copy
-// constructor and a limit of 1650 to 1670. Only the assignment with limits of 1620 to 1689 gives the branch at +0x40
-// retail's target, with at most 289 exact. Loops in operator== and operator*= change nothing else. A helper that returns
-// a constant other than 0 and 1 gives the 98 of the other late helpers. A loop over the two ends, or one pass of a loop
-// around them, gives 126.
-// Round 30 (w13). The library parts of GPSAttachToPath.cpp (std::distance() and uninitialized_copy() in two layers, _Destroy()
-// with two arguments, the distance in erase()) give the same code, still 346 words; the count as path.end() - path.begin()
-// gives 3,612 bytes. Crossing test, two attempts: exchanged factors in the six products of crosses() (25 forms) and the ways to
-// hold the two lines and their points (23 forms) are equal or worse. First loop, probes only: "last > 1" and "count >= 3"
-// give the same code, one or two late helpers for the ends 3,328 and 3,376 bytes at this limit. Sharp turn, probes only:
-// an instance of vector3d(), the dot product written out or exchanged, and normalize() in the expression change nothing; Z
-// first in dot() is worse.
-// Round 32 (w13). The 346 words by kind, after aligning the two listings: 88 differ in registers only, 25 in branch targets, 4
-// in the constant pool or its offsets, 100 belong to blocks at another place, and 129 only follow from the shift of those.
-// Sharp turn, two attempts (11 and 6 forms). The operations are those of retail. The product of the two Y has its operands
-// exchanged because next.Y has a lower SSA number (632) than previous.Y (1123); in retail previous is lower in all three.
-// A result that is assigned after its declaration ("Vector3 next; next = (...).normalize();", or both) gives the order of
-// retail, but 350 words, so it is not used. No form changes the ranking of the registers: retail gives next s16 to s18, the
-// constant 0.5 s19 and previous s20 to s22, here it is previous, next, 0.5. "index < count" at +0x788 is exchanged as well.
-// First loop, calculated only: the call (29) with an early return (61) gives 39 percent, with a positive value (73) 52, with a
-// constant result (67) 45. Only the last is in the range of 41 to 47, and that form was measured at 39 before.
-// Round 29 (w08). First the parts of GPSCreateGeometry.cpp, which matches: its library part, its explicit instances and
-// its flag, each with ten limits. None is nearer: 630 exact instructions at best in place of 707 (counted without the
-// addresses of branches), and without the fitted limit 1,112 to 1,165 instructions in place of 901.
-// - The last index from getLastIndex(), as in GPSAttachToPath.cpp, in the test "count > 2": GCC folds it back to count
-//   before it predicts, so the 29% stay.
-// - The test at the start as an early return, with size() or count, and with 1 or 2 as the limit (14 forms): GCC writes
-//   all of them as the same test, 63%.
-// - Explicit instances of crosses(), dot(), operator==(), operator*=(), size(), getClosestPoint() and the constructors
-//   of Line2 and line3d, each with six limits: none nearer, crosses() with 1620 gives 900 instructions and 700 exact
-//   ones.
-// - An idea that is not proven: GCC does not expand a call that it takes to be rare next to the function's start, so a
-//   body with less weight could leave retail's calls without the fitted limit. An extra test in front, compiled only to
-//   check this, lowers the weight of the body from 63% to 16%. With the plain flags it then leaves 13 calls, retail's
-//   14 without one erase(), but in 936 instructions, 489 of them exact. Two other tests gave 26 calls and a third 12.
-//   No natural form with such a weight is known.
-// Round 40 (w13), two attempts, still 346 words. The library copies of the object against retail: normalize() (0x3f47d8) calls
-// reciprocal_squareroot() (0x389164) in retail. The code below has that function now. It gives the same words with limits of 1547
-// to 1571, and no other limit from 1480 to 1650 has the size of retail. Three forms of the product give the same code.
-// Single flags (13 probes, among them no dominator, range or redundancy pass): 2,808 to 3,752 bytes, none better.
-// First loop: the last index, or the count less 2 or 3, as the variable in place of the count (calculated: 64 percent for "x > 0" with
-// the 29 of the call give 42): 3,612 to 3,628 bytes at this limit, 250 lines or more in place of 168. "points.size() > 2" gives 3,628.
-// Round 44 (w13), four attempts on the first loop, still 346 words. Judged first by the estimates in the dump of the profile pass.
-// 1. 28 forms of the two tests. A difference below zero as the limit of the merge loop, "before(i, count - 1) < 0" with an inline
-//    before() that returns left - right, lowers the body to 13 percent. That confirms the calculation in the notes on the earlier form: the order of the
-//    blocks becomes that of retail, and 123 lines of the comparison differ in place of 168. It has 3,616 bytes, because GCC keeps the
-//    subtraction ("rsb r2, r1, r8; cmp r2, #0; blt" for retail's "cmp r1, r8; bgt"), so the code below does not use it. Without a helper,
-//    or with i - count < -1, it is 3,636 bytes. Left are then that test, s19 and s22 exchanged, and the later sections.
-// 2. The merge loop in a function of its own, four signatures with 12 limits each: 350 words at 1559, the same calls stay, the
-//    estimate stays 29 because the exit leads to the next block. 3,512 bytes at 1545, 3,720 at 1575.
-// 3. That function left by a return inside the loop (14 forms): 349 words. The early return makes the way out less likely, so the
-//    body rises to 39 percent with no value returned; with a value it stays 29.
-// 4. One hint on the limit (11 forms): an int compared with 1 folds before the profile pass (347 words) or keeps both tests (13.7
-//    percent, 3,632 bytes); a switch 3,592 bytes or 351 words; __builtin_expect() gives 0 percent and 3,608 bytes, 496 lines.
-// Still needed: an estimate below 22 percent from a test that ends as a plain comparison.
+// loop, either way, with and without the trailing "continue". None settles the section: 3,480 to 3,712 bytes, and
+// most of them change the frame.
+// Round 17, four attempts (searches of 46 to 48 forms). Retail's file keeps both forms of erase() and std::copy() of
+// the point list out of line (0x452a78, 0x452af0 and 0x453bc4). Explicit instances of them change which calls the
+// fitted limit expands: 3,412 to 3,672 bytes near the limit, and more instructions differ than without them (771
+// lines of the comparison against 565). The merge step as a late helper with an early return, and four other forms of
+// the merge loop's limit, each with the limit fitted again, do not settle the first section either.
+// Round 21, 4 attempts on the first loop (searches of 36 to 45 forms), none better. GCC turns the loop so that the
+// block with the most frequent way out comes last. The way from "count > 2" has frequency 73 here, the way into the
+// loop's body 103; retail needs the first to be larger, but below one half of the block's 252. A template helper with
+// an explicit instance for the two ends, with an early return, raises it to 98, and then erase() is no longer
+// expanded at this limit. Without effect: goto in place of if, continue or the loops, a difference compared with
+// zero, and inline helpers for the ends or for one merge. Without the continue at the end of the body, the whole loop
+// is laid out differently.
+// Round 22, two attempts on the first loop (22 and 17 forms), judged by the frequencies in the dump of the block
+// order; no form reached the range, so none was compared with retail. GCC also keeps the order if "count > 2" comes
+// close to one half: blocks whose estimates differ by less than a tenth count as equal, and the rarer one is taken
+// first. That leaves about 41 to 47 percent, or 104 to 119 of 252. A guard stored in a bool, in both polarities,
+// gives 73 if the second condition is folded early, and 126 if it is folded late ("&& !changed"). A test of a pointer
+// as the second condition gives 107, but the test stays in the code. Second conditions in the merge loop leave its
+// body at 103. A late helper for both ends gives 98, also with the last index as a variable of its own.
+// Round 24, four attempts (11, 50, 43 and 12 forms), none better. Loops over the three parts in members of the
+// vector, or over the corners in the constructors of line3d and Line2, do scale all frequencies, but the two ways
+// keep their ratio (24 and 33 of 81). They also change which calls the fitted limit expands: 530 exact instructions
+// at best, with the copy constructor and a limit of 1650 to 1670. Only the assignment with limits of 1620 to 1689
+// gives the branch at +0x40 retail's target, with at most 289 exact. Loops in operator== and operator*= change
+// nothing else. A helper that returns a constant other than 0 and 1 gives the 98 of the other late helpers. A loop
+// over the two ends, or one pass of a loop around them, gives 126.
+// Round 30 (w13). The library parts of GPSAttachToPath.cpp (std::distance() and uninitialized_copy() in two layers,
+// _Destroy() with two arguments, the distance in erase()) give the same code, still 346 words; the count as
+// path.end() - path.begin() gives 3,612 bytes. Crossing test, two attempts: exchanged factors in the six products of
+// crosses() (25 forms) and the ways to hold the two lines and their points (23 forms) are equal or worse. First loop,
+// probes only: "last > 1" and "count >= 3" give the same code, one or two late helpers for the ends 3,328 and 3,376
+// bytes at this limit. Sharp turn, probes only: an instance of vector3d(), the dot product written out or exchanged,
+// and normalize() in the expression change nothing; Z first in dot() is worse.
+// Round 32 (w13). The 346 words by kind, after aligning the two listings: 88 differ in registers only, 25 in branch
+// targets, 4 in the constant pool or its offsets, 100 belong to blocks at another place, and 129 only follow from the
+// shift of those.
+// Sharp turn, two attempts (11 and 6 forms). The operations are those of retail. The product of the two Y has its
+// operands exchanged because next.Y has a lower SSA number (632) than previous.Y (1123); in retail previous is lower
+// in all three. A result that is assigned after its declaration ("Vector3 next; next = (...).normalize();", or both)
+// gives the order of retail, but 350 words, so it is not used. No form changes the ranking of the registers: retail
+// gives next s16 to s18, the constant 0.5 s19 and previous s20 to s22, here it is previous, next, 0.5. "index <
+// count" at +0x788 is exchanged as well.
+// First loop, calculated only: the call (29) with an early return (61) gives 39 percent, with a positive value (73)
+// 52, with a constant result (67) 45. Only the last is in the range of 41 to 47, and that form was measured at 39
+// before.
+// Round 29 (w08). First the parts of GPSCreateGeometry.cpp, which matches: its library part, its explicit instances
+// and its flag, each with ten limits. None is nearer: 630 exact instructions at best in place of 707 (counted without
+// the addresses of branches), and without the fitted limit 1,112 to 1,165 instructions in place of 901.
+// - The last index from getLastIndex(), as in GPSAttachToPath.cpp, in the test "count > 2": GCC folds it back to
+//   count before it predicts, so the 29% stay.
+// - The test at the start as an early return, with size() or count, and with 1 or 2 as the limit (14 forms): GCC
+//   writes all of them as the same test, 63%.
+// - Explicit instances of crosses(), dot(), operator==(), operator*=(), size(), getClosestPoint() and the
+//   constructors of Line2 and line3d, each with six limits: none nearer, crosses() with 1620 gives 900 instructions
+//   and 700 exact ones.
+// - An idea that is not proven: GCC does not expand a call that it takes to be rare next to the function's start, so
+//   a body with less weight could leave retail's calls without the fitted limit. An extra test in front, compiled
+//   only to check this, lowers the weight of the body from 63% to 16%. With the plain flags it then leaves 13 calls,
+//   retail's 14 without one erase(), but in 936 instructions, 489 of them exact. Two other tests gave 26 calls and a
+//   third 12. No natural form with such a weight is known.
+// Round 40 (w13), two attempts, still 346 words. The library copies of the object against retail: normalize()
+// (0x3f47d8) calls reciprocal_squareroot() (0x389164) in retail. The code below has that function now. It gives the
+// same words with limits of 1547 to 1571, and no other limit from 1480 to 1650 has the size of retail. Three forms of
+// the product give the same code. Single flags (13 probes, among them no dominator, range or redundancy pass): 2,808
+// to 3,752 bytes, none better.
+// First loop: the last index, or the count less 2 or 3, as the variable in place of the count (calculated: 64 percent
+// for "x > 0" with the 29 of the call give 42): 3,612 to 3,628 bytes at this limit, 250 lines or more in place of
+// 168. "points.size() > 2" gives 3,628.
+// Round 44 (w13), four attempts on the first loop, still 346 words. Judged first by the estimates in the dump of the
+// profile pass.
+// 1. 28 forms of the two tests. A difference below zero as the limit of the merge loop, "before(i, count - 1) < 0"
+//    with an inline before() that returns left - right, lowers the body to 13 percent. That confirms the calculation
+//    in the notes on the earlier form: the order of the blocks becomes that of retail, and 123 lines of the
+//    comparison differ in place of 168. It has 3,616 bytes, because GCC keeps the subtraction ("rsb r2, r1, r8; cmp
+//    r2, #0; blt" for retail's "cmp r1, r8; bgt"), so the code below does not use it. Without a helper, or with i -
+//    count < -1, it is 3,636 bytes. Left are then that test, s19 and s22 exchanged, and the later sections.
+// 2. The merge loop in a function of its own, four signatures with 12 limits each: 350 words at 1559, the same calls
+//    stay, the estimate stays 29 because the exit leads to the next block. 3,512 bytes at 1545, 3,720 at 1575.
+// 3. That function left by a return inside the loop (14 forms): 349 words. The early return makes the way out less
+//    likely, so the body rises to 39 percent with no value returned; with a value it stays 29.
+// 4. One hint on the limit (11 forms): an int compared with 1 folds before the profile pass (347 words) or keeps both
+//    tests (13.7 percent, 3,632 bytes); a switch 3,592 bytes or 351 words; __builtin_expect() gives 0 percent and
+//    3,608 bytes, 496 lines. Still needed: an estimate below 22 percent from a test that ends as a plain comparison.
 // Round 45 (w13), four attempts, still 346 words.
-// 1. A predicate with two returns in front of the merge body (18 forms: used, static, an explicit instance, by value or reference).
-//    GCC expands the inline ones before the profile pass, and the body rises to 50 percent: 3,632 or 3,640 bytes. By calculation a late
-//    one does not help either: its test and the test of its result are two branches, whose estimates are not combined, and the
-//    jump that is left keeps the 39 percent or more of the first.
-// 2. An int predicate compared with 1 has 13.7 percent as long as the call stands. An external function keeps the call (it may be
-//    replaced under -fPIC; 3,576 to 3,852 bytes), and GCC expands the inline ones too early, which gives the 29 back (347 words).
-// 3. Larger predicates (references, pointers, points.size()) are expanded early as well: 347 words or 3,668 bytes. With
-//    -fno-early-inlining the function has 2,808 bytes at this limit; other limits were not tried.
-// 4. With the first loop in retail's order (the before() form of round 44) the lines left are, apart from branch targets, mostly the
-//    second loop: registers of its variables, and the place and order of its rare blocks. Eleven forms of the sharp turn and the
-//    exchanged limits of the loop (34 combinations, 11 of them on the code below) are equal or worse.
+// 1. A predicate with two returns in front of the merge body (18 forms: used, static, an explicit instance, by value
+//    or reference). GCC expands the inline ones before the profile pass, and the body rises to 50 percent: 3,632 or
+//    3,640 bytes. By calculation a late one does not help either: its test and the test of its result are two
+//    branches, whose estimates are not combined, and the jump that is left keeps the 39 percent or more of the first.
+// 2. An int predicate compared with 1 has 13.7 percent as long as the call stands. An external function keeps the
+//    call (it may be replaced under -fPIC; 3,576 to 3,852 bytes), and GCC expands the inline ones too early, which
+//    gives the 29 back (347 words).
+// 3. Larger predicates (references, pointers, points.size()) are expanded early as well: 347 words or 3,668 bytes.
+//    With -fno-early-inlining the function has 2,808 bytes at this limit; other limits were not tried.
+// 4. With the first loop in retail's order (the before() form of round 44) the lines left are, apart from branch
+//    targets, mostly the second loop: registers of its variables, and the place and order of its rare blocks. Eleven
+//    forms of the sharp turn and the exchanged limits of the loop (34 combinations, 11 of them on the code below) are
+//    equal or worse.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -1246,7 +1311,7 @@ namespace lines {
 // before it predicts the branches: the call then makes the test in front of it unlikely to reach it, as in retail.
 template <typename T>
 struct Line2 {
-    Line2(const Vector3 &a, const Vector3 &b) : startX(a.X), startY(a.Y), endX(b.X), endY(b.Y) {}
+    Line2(const Vector3 &a, const Vector3 &b) : startY(a.Y), startX(a.X), endY(b.Y), endX(b.X) {}
     bool crosses(const Line2 &o) const
     {
         const T denominator = (o.endY - o.startY) * (endX - startX) - (o.endX - o.startX) * (endY - startY);
@@ -1261,7 +1326,7 @@ struct Line2 {
         return false;
     }
 
-    T startX, startY, endX, endY;
+    T startY, startX, endY, endX;
 };
 
 }
@@ -1297,7 +1362,8 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
         PointList points(path);
         count = points.size();
         bool changed;
-        do {
+        changed = true;
+        while (changed) {
             changed = false;
             if (count > 2) {
                 if (points[0].getDistanceFromSQ(points[1]) < 300.0f * 300.0f) {
@@ -1319,24 +1385,23 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                     --count;
                     changed = true;
                 }
-                continue;
             }
-        } while (changed);
+        }
 
         changed = true;
+        Vector3 previous, next;
         while (count > 2 && changed) {
             changed = false;
             for (int i = 1; i < count - 1 && count > 2; ++i) {
-                Vector3 next = points[i + 1] - points[i];
+                next = points[i + 1] - points[i];
                 next.normalize();
-                Vector3 previous = points[i - 1] - points[i];
+                previous = points[i - 1] - points[i];
                 previous.normalize();
                 if (previous.dot(next) > 0.5f) {
                     points.erase(points.begin() + i);
                     --count;
                     changed = true;
                 }
-                continue;
             }
         }
 

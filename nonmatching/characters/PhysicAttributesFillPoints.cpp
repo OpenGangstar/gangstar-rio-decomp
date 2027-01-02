@@ -216,6 +216,21 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // 6. 48 forms of the growth with both limits: 162 to 171 with the first half, 190 to 223 without. 162 needs a late function that fills the
 //    free capacity (a stand-in), so the text has the form with 171.
 // Left: the source behind the parameters, the registers and stack slots, and the steps of the loops.
+// Round 47 (w16), six attempts; the text is unchanged. Equal instructions of 524 with / without registers: 317 / 475 for this text.
+// The three missing instructions are the test of the new length for zero in the growth (0x7a8, 0x7ac and 0x7bc).
+// 1. and 2. Diagnosis: a local array of 16 floats, set in a loop in the triangle loop and never used, leaves no instruction. GCC unrolls
+//    it after it has estimated the frequencies, so the head of the outer loop becomes rare and the first parameter is not needed:
+//    2,116 bytes and 356 / 494, or 2,124 and 353 / 497 in front of the layer index. The two alias parameters are still needed. It is
+//    not in the text, because retail shows no trace of such a local. 3 to 15 passes and nested loops score no better without registers.
+// 3. and 4. The zero test stays if all three lengths of the growth come from size(), as in the library; with the + removed or with any
+//    length written out it goes. The size then comes later in GCC's numbering than the new length, and its value range is lost.
+// 5. Retail also has the product for the largest length as a constant (-4 at 0x540). Partial redundancy elimination makes it only if the
+//    growth runs at about 10 of 10,000 or more; at 9 it does not. Both parts appear together with size() and up to 10 passes (2,088 to
+//    2,124 bytes, at most 261 / 446), but then the head of the outer loop is not rare. Retail needs a rare head and a growth that is not.
+// 6. The vector of core/LibraryContainers.h, copied for the test: same code as 3. (251 / 465). Its call of __throw_length_error(), which
+//    retail does not have, gives 370 / 496 with 529 instructions.
+// Open: with size() the growth is estimated half as frequent as with the lengths written out (13 against 27). What halves it is not
+// known. The first half of _M_insert_aux() is a candidate; taking it out together with size() has not been tried.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

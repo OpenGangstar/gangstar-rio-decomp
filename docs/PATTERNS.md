@@ -3282,3 +3282,106 @@ right form for a class with misplaced blocks, but it does not replace the other 
   percent; expanded early it gives 85.
 - (w13, round 50, FillIAPArray) A bool helper with two returns also changes the names that are freed, so it can turn the operands of comparisons
   elsewhere. Look at the whole function after such a change, not only at the place it was meant for.
+
+### PhysicAttributes::CreateCollisionForTri (w16, round 45, still open)
+
+- bb-reorder ends a trace in front of a block that has several predecessors and is not longer than a jump. The other successor then comes early.
+- The exits of a loop share their 9 percent when the branches are estimated. Exits that GCC merges afterwards still count. If a block behind
+  the loop is too heavy in ours, count the exits that retail's source could have had: several `return` or `break` with the same target.
+
+### GPS::_filterPath (w14, round 35, still open: 346 words to 54)
+
+- A `continue` at the end of a loop body switches off GCC's estimate for the loop's exits. If a draft has such a `continue`, or a do-while in
+  place of a plain `while`, as an older fitted form, take it out first. Two loops can hide each other: change both before judging.
+- If a value's sum does not fit the number of its references within one loop body, the estimates in that body contradict each other. Look at the
+  form of the loop then, not at the registers.
+- After such a correction, older negative results for the same function no longer hold. Repeat the promising ones.
+
+### correspondTocl and NativeGetString (w05, round 37, still open)
+
+- A search loop that returns its position as another pointer type (`const void *` in the draft) keeps the result apart from the iterator, since
+  copyrename joins only values of one type. Converted back in the caller, the comparison with the end is not simplified where nothing is found.
+- A string header returned as its base type gives a second register for the same address; `const void *` does not do that.
+
+### CStreamTextureManager::UpdateStreamTexture (w06, round 38, still open, 7 words)
+
+- An inlined constructor that leaves no code still ends the block in front of the next call, and does not change that block's estimate.
+
+### Character::canSeeTarget (w15, round 40, still open, 113 words)
+
+- The names that negated tests release also number the parts of a vector that SRA splits, so a test far away can exchange its registers.
+- With equal frequencies, a block comes first if its neighbour starts a trace of its own.
+- (w07, round 45, World::UpdateStreaming) `used` does not delay the expansion of a helper that is no larger than a call: GCC still expands it
+  before the branches are estimated.
+
+### Application::Init (orchestrator, read in retail, still open)
+
+- Nothing in retail calls the base destructor of std::string (0xc6ecc4); all callers use the complete one (0xc6ec74). So no class of the
+  game is derived from std::string, and the one more call of _M_dispose() that the replay asks for has another source.
+
+### DestructibleInfo::BackupGeometry (w08, round 39, still open, 2 words)
+
+- GCC does not copy a plain pointer into a name declared `__restrict`, but it copies in the other direction. That stops the replacement
+  in dom2 and keeps what dom2 knows about the value. A fitted form; not accepted in a match so far.
+
+### SSegmentExt::CreateWallCollisionsList (w04, round 48, still open, 91 words to 14)
+
+- Two tests of one count in a release give 29 in place of 39 percent. `<= 1` tested directly gives 27 percent, 36.6 together with an early
+  return, and 50 through a bool.
+- A test that GCC removes still counts as cost for the inliner, so it can change which callee is expanded first.
+
+### PVRTCDecompress (w03, round 46) and GetTriangleFromPos (w09, round 49), both still open
+
+- If a published text of the original exists, prefer it as the base even if it has more wrong words. An early return that was added to fit the
+  size had hidden the right order of nine stack slots.
+- The last block of a loop numbers the values that live through it by their pseudo register.
+- (w14, round 36, GPS::_filterPath) The place of a declaration can correct operands far away: two vectors declared in front of the loop in place of
+  inside it corrected a product and a comparison. Look at the whole list of open words after each change, or the next attempt is wasted.
+- (w16, round 46, PhysicAttributes::CreateCollisionForTri) A bool or a helper for a test at the head of a function can raise the weight of the
+  entry (here 1742 to 2500). All later blocks then become colder in relation to it, without a change of their own.
+
+### SpawnMgr::GetValidPosition (w10, round 36, still open, 107 words)
+
+- GCC keeps block frequencies as whole numbers. At a low entry count two blocks with different probabilities can have the same frequency, and no
+  limit of bb-reorder can then part them. Look for a source that gives the function a higher entry count, or one block one unit more.
+- A block with a frequency below 10 counts as cold at an entry scale of 10,000, so a search at the end of a function can lose its loop form.
+
+### Airplane::UpdatePhysic (w12, round 29, still open)
+
+- A late helper that returns at once in one arm lowers the arm with the work from 29 to 20.7 percent. GCC expands a helper with one caller
+  early and the effect is gone. `-fdump-ipa-inline-details` prints the priorities, so read there whether a kept copy can be expanded at all.
+
+### updateWaitingToBeBoundTextures (w13, round 51, still open, 1,804 of 1,824 bytes)
+
+- The members of a base class at offset 0 are reached through a cast that GCC does not fold, so they are read through a pointer. If retail reads
+  the first members of an object through a register of its own, and the later ones from the frame, look for a base class.
+- A constructor that is expanded early leaves a label. The label parts a following call from its block, and the block loses the 29 percent that
+  GCC gives to a block with a call.
+
+### ScriptManager::loadScriptFile (w11, round 52, still open, 1 word)
+
+- The pass uncprop puts a tested variable in place of a constant 0 only if the variable and the result have one type and become one variable. If
+  retail returns the null that it has just tested (`mov r0, r3`), the tested value and the result have the same type in the source.
+- The estimate at a caller's null test shows whether the callee returns a pointer. Test a changed return type with all callers.
+
+### CCustomFileSystem::addCustomPakArchive (w06, round 39, still open, 43 words to 13)
+
+- Before you fit a vector by hand, try the one in LibraryContainers.h: it solved all registers and operands here at once.
+- size() is expanded late only if its call runs at least 0.1 times for each run of the function.
+- A call in the first block of a vector's growth gives that block 6.7 percent, otherwise 15. A temporary allocator in max_size() ends the block
+  before the call.
+- (w05, round 38, correspondTocl) A const pointee does not keep two pointers apart: `T *const *` and `T **` are one type for copyrename, so a
+  const_iterator does not separate anything. `const void *` does.
+- (w10, round 37, SpawnMgr::GetValidPosition) The frequency of an expanded function is scaled by its caller's block and rounded, so 0.96 becomes 1 and
+  1.66 becomes 2. A whole search can count as cold or not by such a step. A search written in place keeps its own numbers.
+- A null test gives 85 percent, 69.8 with a visible call behind it, 89.9 with an early return in the other arm, and 78.3 with an early return
+  behind it. The last one needs a function of its own that is expanded late.
+
+### GS3DStuff::draw (w01, round 47, matched, 16,024 bytes)
+
+- Where a cold arm stands when registers are allocated changes the sums of the values around it. `if (test) return true; return false;` in a small
+  helper puts the arm behind its block through jump threading; the plain comparison does not. A `goto` shows quickly whether that is the cause.
+- ivopts gives a converted counter the name of a conversion that it no longer needs. So the number of narrowing steps (int, unsigned short, short)
+  in front of an earlier loop decides the operand order in the next one. Steps that only widen do not count. Types of inlined parameters
+  are enough; they leave no instruction.
+- A result named in the function in place of a helper changes what the early inliner leaves, and so an operand order far behind it.

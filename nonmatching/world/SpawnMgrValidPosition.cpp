@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1344 bytes, retail 1340; 122 of 335 words differ by address. Rounds 28 to 35 below have
+// 0x4c494c: 1344 bytes, retail 1340; 318 of 335 instructions are equal in an aligned comparison. Rounds 28 to 40 below have
 // the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
@@ -162,6 +162,39 @@
 // the type only if the loop's body runs about 6.2 times as often as the entry (6.4 here, 4.8 there).
 // Calculated, not built: a smaller share for the guard reaches both limits, but then "i" comes before 425, and the stack slots
 // of the multiplier and the position stay exchanged.
+// Round 39 (w10), six attempts (127 builds): 1340 bytes, 107 words, before 1344 and 122. build/shared/tracesim.py repeats the
+// traces of this function exactly.
+// - Why kind = 4 stood at the end: GCC keeps the frequencies as whole numbers and rounds. With the loop test at 95.5 percent the
+//   call for Helicopter and the block behind it get the same number below 12, so the limit of a round cannot part them for an
+//   entry under 240. An early null test in isKindOf() (fitted) gives 11 and 7, and the block stands where retail has it.
+// - Left: kind = 0 has 32 now and has to be above the 36 of the tests for Boat; "flags = 6" stands in front; slots; count and i.
+// - Slots: retail has multiplier above position and kind above first zone. Both need the loops about 1.5 times as hot against the
+//   entry as with goto (entry 179). A flag "found" that is set before "break", and tested behind the inner loop, gives an entry of
+//   106 and all slots and all registers of the loops (309 equal instructions, 1324 bytes). Left there: kind = 4, count and i, and
+//   the last test for Vehicle: its search has 7, and below 10 GCC takes it for cold and drops the first comparison in front of it.
+//   The early null test in isKindOf() turns the registers there (1372 bytes). This form with a null test that fits is the lead.
+// - Without effect: late expansion of operator-, size(), operator[] or accepts(), and "used" on isFree(), which is gone. A late
+//   getPointCount() gives an entry of 218, and 323 without getLengthSQ(). With the flag it gives 183 and 211.
+// - Without effect on the cold search: 16 forms of the returns and of "flags" at the end; 9 others are farther.
+// - Farther: the flag in the conditions of the loops, a null test in front of the one for Helicopter, 7 other forms of isKindOf().
+// - Callees: GetVisibleSpawnZones() returns nothing. quaternion::set() returns *this, but LevelObject.h declares it void.
+//   The moves of its call have retail's order already; a declaration with the result was not tried.
+// Round 40 (w10), six attempts (44 builds), on the form with the flag "found": 318 equal instructions, before 309, 1344 bytes.
+// All slots, all registers of the loops and the last two searches are retail's now.
+// - The last search was cold because GCC stores the frequency of the block that calls it as a whole number: 0.96 gives 1 and the
+//   search 7. The test for Boat in front of it had 29 percent because the call of isA<Vehicle>() was visible behind it. With the
+//   search for Vehicle written in place that test gets 50, the block 1.66, stored as 2, and the search 12. The same for Boat is
+//   farther (313): isA<Boat>() is then expanded early, and kind = 0 and kind = 2 change their places.
+// - Left: kind = 4 stands at the end (one jump more, and r2 and r3 exchanged in its search); "flags = 6" stands behind "flags = 0",
+//   retail has it in front; count and i in one comparison. 11 forms of the last part do not turn the flags.
+// - kind = 4: the limit of round 3 is 5 here. The call for Helicopter has 5, and the block behind it round(5 * 0.955) = 5, which is
+//   not below the limit. Calculated: with a null test there that has between 75 and 82 percent the numbers are 6, 5 and 4, as
+//   wanted. 85 and 69.8 both fail. 78.3 is a pointer test with an early return, but that estimate needs a function that is
+//   expanded late. A late helper with the call in it (18 forms) is not expanded, because the call is cold, or is expanded early;
+//   with a higher --param hot-bb-frequency-fraction it is expanded, but the numbers stay 5 and 5 (7 builds).
+// - The early null test of round 39 in all searches loses here: it lowers the loops, so that the address table has the priority 87
+//   in the allocator, below the first zone (102), and goes to memory (1388 bytes). Without it the table has 106 against 95.
+// - quaternion::set() with *this as its result, in a scratch copy of the header: the same code.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -193,7 +226,7 @@ struct SpawnPointInfo {
     int unknown_28;
 
     // Stand-in: the attribute delays the inline expansion until the branch estimates are made.
-    __attribute__((used)) bool isFree() const
+    bool isFree() const
     {
         if (object) {
             if (SpawnedObject::getMetatype(object) == 437)
@@ -298,6 +331,7 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     const int wantedType = type;
     const SpawnPointInfo *best = 0;
     float bestDistance = 40000000.0f;
+    bool found = false;
     for (size_t i = 0, count = visible.size(); i < count; ++i) {
         SpawnZone *const zone = visible[i];
         if (ZoneAccess::accepts(zone, wantedType, kind)) {
@@ -310,13 +344,16 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
                         bestDistance = distance;
                         best = &info;
                     }
-                    if (distance < 5.0f)
-                        goto found;
+                    if (distance < 5.0f) {
+                        found = true;
+                        break;
+                    }
                 }
             }
         }
+        if (found)
+            break;
     }
-found:
     if (best) {
         position = best->position;
         rotation = best->rotation;
@@ -333,7 +370,7 @@ found:
     unsigned short flags = 1;
     if (isA<Boat>(object))
         flags = 6;
-    else if (isA<Vehicle>(object))
+    else if (object && isKindOf(object->GetRtti(), &Vehicle::sRtti))
         flags = 0;
     position = PhysicAttributes::GetRandomDestination(flags, destination, center, 500.0f, 1500.0f, true);
     return true;

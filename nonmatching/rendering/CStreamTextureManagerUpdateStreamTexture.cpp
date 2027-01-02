@@ -137,6 +137,20 @@
 //    would pass the mutex if the assertions had 12.0 to 12.7 percent and not 10.1 (10.8 to 11.4 with findNext()). No form gave another percentage.
 // 6: findNext() with a constant result, which round 44 had only calculated (20 forms, also with one unlock for both paths): 7 words, mutex 100.
 // For a match: the two fitted tests in _S_construct() hold three comparisons, and docs/WORKERS.md allows two, so one has to go.
+// Round 47 (w06), 6 attempts (limit reached), 61 forms: no change, 7 words, but a form with real code has all slots right.
+// The mutex has 113 = 3 + 62 (lock) + 45 + 3 (unlock). The 62 is an error of the jump threading: the lock's call is joined with the threaded
+// copy of the test of isStreamed(), which has 625, while the block itself has 487. An inlined constructor in front of the lock ends the block
+// there (its label stays), and the lock then has 487.
+// 1: a base class of the lock object that keeps the reference: the label is there, but the call is no longer in the first block, so the estimate
+//    is 61 and not 39 percent: mutex 155, 1,456 bytes. 2: "TextureVector::iterator found;" in front of the lock, assigned behind it, with the
+//    library's default constructor: that block is empty and goes, the 39 percent stay. Mutex 99 (7 words), and 88 with findNext() of round 46:
+//    all slots right, r9 and r11 exchanged (16 words).
+// What is missing there: "this" costs 1,980 and must reach 1.4 times the cost of the assertion text in r11, 1,560 (2,184). That text counts
+// 92 in the assertion and 64 in front of the inner loop. 64 is 900 * 72 percent, the first test of the loop's condition; at most 49 would do.
+// 3 and 4: that test in a helper, with one and with two returns: still 64. 5: 39 forms of the inner loop in findNext(), also with the pointer read as
+// an unsigned integer: 16 words at best. 6: the test twice, in 16 forms: folded at once, or 1,460 to 1,508 bytes.
+// No pair of sums without findNext() works either: mutex 99 and "this" 2,220 there, and both fall together with the block of the lock.
+// Fitted comparisons: still four, three with findNext(). None is a null test of a null-safe helper, so the new exception does not help.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

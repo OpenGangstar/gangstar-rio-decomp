@@ -211,3 +211,46 @@ The draft is unchanged (136 words). All builds below use the helper for the curr
 Files of these 25 builds (scratch, in `build/workers/w07/r41/`): `a2_p1`, `p1b`, `p2`, `p6`, `p7`, `p8`; `a3_ft`, `ft_z`, `tf`, `tf_z`, `ex`, `ex_z`, `loc`;
 `a4_v`, `ex`, `exn`, `ft`, `tf`; `a5_ao`, `az`, `aon2`, `azn2`, `aon3`, `azn3`, `sep`. The best one is `a5_ao.cpp` (1,652 bytes; `aon2` and `sep` give
 the same code). Its scripts are `a2.py` to `a5.py`.
+
+### Round 40 of w15: new draft, 113 words
+
+Six attempts (35, 29, 43, 11, 22 and 40 builds; 8 of the last 40 did not compile). `tools.trial` counts 113 words now and counted 136 before.
+
+Solved:
+
+- The registers of position.X and position.Z (s18 and s16). A local for the test of the cover, `const bool covered = hit && ...; if (covered)`,
+  corrects them (123 words). The parts of `position` get SSA numbers that forwprop1 released from negated tests, so a test far away decides
+  their order. The same test negated (`clear`) costs 4 bytes.
+- `this` in r4, and the GOT pointer and `visible` in r5. The larger sum is coloured first. The GOT pointer has 4,000 from the first block
+  alone, so `this` only wins if the main path is frequent enough. At 0.2606 and 0.2722 it depended on the form, at 0.3056 and 0.3313 it won.
+- The group search stands behind the human target and in front of the test of `s_player`. It needs the entry with the early return inside the
+  null test (`if (object) { if (isOut(object)) return visible; ...`, main path 0.3313), `isOut()` with its early return for an object that is not
+  human, and `isNpc()` with `return true` inside the test. The group then has 1,292. The first `getInstance()` stays a call without any growth limit.
+
+Open in the draft:
+
+- The vehicle for the eye (+0x294) stands behind the ray and the human target. All four blocks have 1,292, so the order of the heap decides.
+  The eye comes first if the block of the head node (half of the main path) starts a trace of its own: with 1,527 it does, with 1,657 not.
+- The flag at +0xb6f. The third if-conversion makes the two instructions conditional. If the GCC source is remembered correctly, it refuses
+  a block that falls through into the join, so the block `visible = true` may have to stand elsewhere before that pass. This is not proved.
+- The compare of the distance. Its operands follow the SSA numbers; the number of the range comes from PRE (`prephitmp`) and is the newer one.
+- The last `GetPosition()`. Retail loads the table of functions through the seen object (r8) and passes `object` (r6).
+- The stack slots in the loop. The 8-byte slot of the state flags is at +32 in retail and at +48 here; the other slots follow from it.
+
+Attempts:
+
+1. Sign and storage of the tests (human, eye, ray, cover). Only the local for the cover helps. Exchanged arms of the eye or the ray cost words.
+2. `isNpc()` on the entry of round 39, with two forms of `isOut()` and growth limits from 410 to 554. The limits change nothing; 373 is too low.
+   With `isOut()` that returns true inside the test the main path has 0.2722 and the group comes directly behind the eye.
+3. The seen object in the last call: `object`, `seen` or `character->target`, both orders of the compare, three forms of the tests, a local for the
+   position, and `seen` as `Character *` or `Vehicle *`. None is better. `object` keeps the size but exchanges registers in the loop.
+4. The entry with `isPerson(object) && unknown_6df` in 11 forms. The order is eye, ray, human as in retail, but the group comes first, because
+   its predecessor ends a trace one round earlier.
+5. The null test and `isOut()` in 22 forms. `if (!object) return visible; if (isOut(object)) return visible;` with the other `isOut()` gives
+   0.3056, and with it the right registers and the eye first. But the group has 1,191 like the other three and comes directly behind the eye.
+6. The form of `isNpc()` on four of these entries. With `if (c->isCurrentPlayer()) return false; return true;`, a result variable, a conditional
+   expression or a nested helper the order is eye, ray, human, test of `s_player`, head node, group. So eye, ray and human are right and the
+   group is too late. It has to lie between the test of `s_player` (1,179) and the three others (1,191); no form gave that.
+
+The two bases for the next round are the draft and `build/workers/w15/r40/c6_two1_false_first.cpp`. In the second one only the place of the
+group search, a few branches to it and the four open points above differ from retail.

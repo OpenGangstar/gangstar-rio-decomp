@@ -120,6 +120,35 @@
 // Round 41, on paper only: a loop that is hotter than the others does not help here. It lowers the entry and all blocks by the same factor,
 // and the limit of 5% is a share of the entry. Retail's frame has only the arrays of this text: three corners and three lengths.
 // The float registers and the two constants were not tried, because they depend on this block.
+// Round 45, six attempts (w16), none better without invented tests; the text is unchanged (2980 bytes, 408 words). Counted here are equal
+// instructions of 745, with / without register numbers: 522 / 598.
+// - The cause is now shown by a test, in a scratch file only. Exits of the loop on a comparison that FRE removes after the estimate keep
+//   GCC's small share. One gives 622 without registers, two 679 (572 with them), three 628. With two, the short edge weighs 78, inside the
+//   73 to 82 calculated in round 37, and stands in retail's place. So retail's loop behaves as if it had four exits.
+// - What is left then: the second length test and its call for two walls (retail +0xa6c, +0xad4) stand too early. The block
+//   behind them (+0x580, +0x8fc) has one instruction here, so GCC plans to copy it and ends the trace in front of it; its other
+//   successor then comes early. In retail the trace went on there. Not explained.
+//   1. The list tested in the loop's condition (11 more forms, also in place of the flag): 424 at most, or 3,008 bytes and more.
+//   2. A second condition joined to the test for 25 (8 forms): the test then no longer leaves the loop and gets 50%; 598 at most.
+//   3. On top of the two exits, 8 ways to write the two length tests of a wall: 679 at most, so they do not move those blocks.
+//   4. Tests at the head of the loop's body (14 forms): "if (hasWalls) break;" goes before the estimate, one test of the list gives 622.
+//      Only two tests of the same list together give 679 (2 forms). That is no source, so it is not kept.
+//   5. 20 orders of end, start, their references and the flat points: 598 at most.
+//   6. 13 forms of the points in the flat tests: the same code
+//      or worse. Retail sets end before start at +0x358 and +0x36c and has the base of the corners in sl later, at +0x2a4.
+// Round 46, six attempts (w16). New text: the lengths are calculated in a loop. 2980 bytes, 397 words (408 before), 530 / 597 of 745. The
+// subtraction at +0x14c then stands in front of the load, as in retail. But the comparison at +0x274 has turned operands now.
+// - Returns or breaks give no further exits: every path behind the test for 25 leaves the loop, so it is one edge out of it, and the loop
+//   has only two conditions in retail. The source of the other two exits is still not known.
+// - The blocks at +0xa6c and +0xad4, by build/shared/tracesim.py: if GCC could not copy the two blocks that only hold "add sl, sp, #344"
+//   (the address of bodies, +0x580 and +0x8fc), retail's order would follow except for a tie of two equally cold blocks.
+//   1. 9 forms of the test for zero lengths. With a bool or a helper the entry has 2500 in place of 1742 and the short edge 6.4%, but then
+//      the third comparison is not out of line (+0x3a0) as in retail. So the plain "&&" is right.
+//   2. 9 forms that look for the edge first and build the wall behind the loop: 598 at most. Each exit keeps 4.5% and the wall gets 50%.
+//   3. 5 other return and parameter types of push_back() and CreateFixtureForTri(), with the two exits of round 45: the same or worse.
+//   4. 16 orders and loops for the corners and lengths: only the loop over the lengths is better.
+//   5. 11 spellings of the comparisons that choose the middle corner: the same code, one is worse.
+//   6. 15 ways to write the loop over the lengths: the same code or worse. The turned comparison stays in each.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.
@@ -247,9 +276,8 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
     corners[1] = cornerPosition(triangle, 1);
     corners[2] = cornerPosition(triangle, 2);
     float lengths[3];
-    lengths[0] = flatDistanceSQ(corners[0], corners[1]);
-    lengths[1] = flatDistanceSQ(corners[1], corners[2]);
-    lengths[2] = flatDistanceSQ(corners[2], corners[0]);
+    for (int i = 0; i < 3; ++i)
+        lengths[i] = flatDistanceSQ(corners[i], corners[(i + 1) % 3]);
     if (lengths[0] == 0.0f && lengths[1] == 0.0f && lengths[2] == 0.0f)
         return false;
 

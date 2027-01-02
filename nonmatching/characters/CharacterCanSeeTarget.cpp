@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 118 words differ. The notes are in CharacterCanSeeTarget.md.
-// isPassenger(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 113 words differ. The notes are in CharacterCanSeeTarget.md.
+// isPassenger(), isNpc(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
 // removes the second test.
 #define SINGLETONS_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
