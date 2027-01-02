@@ -25,6 +25,17 @@
 // reference to the element, all with the unsigned size: the operands of "first != last" stay swapped.
 // Attempts in round 12: 2, searches of 44 and 36 forms, none better. Eleven forms of the cine loop with both forms of
 // _M_check_len, and three forms of push_back with two of the last loop. The best unsigned form differs in 58 words.
+// Attempts in round 17: 4, none better (searches of 36, 48, 46 and 48 forms). The cause is now known for the cine loop.
+// PRE numbers the old end ("prephitmp", its 23rd temporary) from the released names. With the unsigned "<" it gets a low
+// number (232), below that of the end of the storage (363), and the operands swap. The names before it come in a run,
+// one for each variable in memory that the loops merge (active, material, count four times, size() twice, one
+// partition). The run is two names too short: the alias pass puts the size() temporaries of the first two insertions
+// into the partition, because its estimate of the virtual operands is above 1000 until then (945 afterwards). The signed
+// "<" releases more names elsewhere, which is why it fits. So look for a library form with about six calls or stores
+// fewer before the alias pass; -fdump-tree-alias-all shows the count. copy_backward written out with
+// __builtin_memmove, as in the library, makes the zone loop right with the unsigned "<", but not the cine loop (94
+// words). Without effect on the partition: max_size() of the allocator, begin() + index, other forms of _M_check_len,
+// a conversion operator, int or unsigned long indexes, the forms of the element in each loop.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

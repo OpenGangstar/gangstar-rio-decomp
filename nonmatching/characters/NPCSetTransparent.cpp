@@ -14,6 +14,10 @@
 // with 8 of the technique; 4 destructors of the pointer with 5 forms of the null test. None is closer.
 // Round 14, two attempts: extern template on operator-> and get() of the pointers, which changes nothing here, also with
 // -finline-limit=300 -fno-unit-at-a-time; 17 forms with helpers for the alpha value, the shadow test and the technique.
+// Round 17, three attempts: the release through a pointer to the block header that CMaterial derives from (GCC drops the
+// casts before it joins the values); 48 sets of helpers that are expanded late for the shadow test, the alpha value and the
+// release; 12 more forms of the clamp, each also with -fno-tree-copyrename. The joined value comes from PRE: the first load
+// of the pointer and the later ones reach the release through one PHI.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);

@@ -839,6 +839,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterEndExitVehicle.o"
     },
     {
+      "name": "characters-CharacterEquipWeapon",
+      "target_path": "build/android-arm/target/characters-CharacterEquipWeapon.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterEquipWeapon.o"
+    },
+    {
       "name": "characters-CharacterFinalizeDeath",
       "target_path": "build/android-arm/target/characters-CharacterFinalizeDeath.o",
       "base_path": "build/android-arm/resolved/characters-CharacterFinalizeDeath.o"
@@ -5992,6 +5997,11 @@
       "name": "vehicles-EngineCarMovement",
       "target_path": "build/android-arm/target/vehicles-EngineCarMovement.o",
       "base_path": "build/android-arm/resolved/vehicles-EngineCarMovement.o"
+    },
+    {
+      "name": "vehicles-EngineCarMovePointOnPath",
+      "target_path": "build/android-arm/target/vehicles-EngineCarMovePointOnPath.o",
+      "base_path": "build/android-arm/resolved/vehicles-EngineCarMovePointOnPath.o"
     },
     {
       "name": "vehicles-EngineCarMoveTrain",

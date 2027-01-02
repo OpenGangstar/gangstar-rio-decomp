@@ -1264,3 +1264,23 @@ right form for a class with misplaced blocks, but it does not replace the other 
   returns an expression and one with `if (x) return true; return false;` give different frequencies: try both.
 - `-fdump-rtl-bbro-details` prints the keys that order the cold blocks.
 - `blt` or `bge` after a comparison of a float with zero means that the source tests the accepted range (`a >= 0`).
+
+### setupChildren (w04, round 23, still open)
+
+- `used` on an inline function with one caller can delay its expansion, which gives it branch estimates of its own. Small members are
+  still expanded early.
+
+### GetTrackingData (w07, round 17, still open)
+
+- If the frame is a few bytes too small, look at the calls for arguments that are stored at `[sp]`. Ghidra leaves them out where the
+  called function has no name. Here compare() takes five arguments.
+- Two nested tests written as one condition can change which value gets a register.
+
+### AABBQueryCallback::ReportFixture (w16, round 16) and EngineCar::movePointOnPath (w06, round 17)
+
+- Equal-looking registers in a late block can depend on tests far above it: the frequencies decide the allocator's priorities. Separate
+  `if (...) break;` guards in place of one joined condition gave retail's registers in the two ray tests.
+- GCC sorts case labels and drops empty cases, so only copies of a shared call change the order of a switch's blocks. Separate copies
+  add their frequencies, labels in one group count once.
+- Explicit instances of operators that retail has as functions keep a local in memory until the later scalar replacement, which
+  decided the operand order in EngineCar::movePointOnPath.

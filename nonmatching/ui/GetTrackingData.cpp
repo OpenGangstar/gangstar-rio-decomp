@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions and types of the map's tracking spots with one icon.
-// Does not match yet: 2724 bytes, retail 2740, with the same calls. Retail has a stack frame of 228
-// bytes, ours 220: it keeps the table of globals in r7, ours keeps it on the stack.
+// Does not match yet: 2724 bytes, retail 2740, with the same calls, stack frame and start. Left are the end of std::find(),
+// where retail copies the iterator once more, one reload of the icon before the first loop, and the place of three blocks.
 // The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
 // "used" on GameString::find() is a stand-in for other callers in retail's unit: GCC then expands it after the branch
 // estimates, which gives the place of the search loop. That it has other callers there is inferred.
@@ -17,6 +17,10 @@
 // map coordinates on the stack. Using the reference (or a pointer to the object) in the whole loop gives the frame of 228
 // bytes, but retail reads the spot again after unlocked(). No change: the library's two layers of std::find(), 18 helpers
 // that are expanded late, alone and combined. The merged file of the Native functions has the same differences here.
+// Round 17, four attempts: compare() takes five arguments, as the two words stored at 5a7ae0 show; they are the 8 bytes that the
+// frame lacked, so the remark of round 11 on the frame is wrong. The result of find("_CXM02") in a variable gives the
+// test at 5a7a74. Both tests of the search loop in one condition put the table of globals in r7. An allocator without
+// constructors and destructor puts the icon on the stack, but is not better together with that condition.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -204,9 +208,8 @@ public:
             return position <= size ? position : npos;
         if (count <= size) {
             for (; position <= size - count; ++position)
-                if (text[position] == searched[0])
-                    if (Traits::compare(text + position + 1, searched + 1, count - 1) == 0)
-                        return position;
+                if (text[position] == searched[0] && Traits::compare(text + position + 1, searched + 1, count - 1) == 0)
+                    return position;
         }
         return npos;
     }
@@ -418,7 +421,7 @@ public:
     Allocator get_allocator() const { return plus; }
     size_t find(const char *searched, size_t position = 0) const { return find(searched, position, __builtin_strlen(searched)); }
     size_t find(const char *searched, size_t position, size_t count) const;
-    int compare(size_t position, size_t count, const LibraryString &other) const;
+    int compare(size_t position, size_t count, const LibraryString &other, size_t otherPosition, size_t otherCount) const;
 
 private:
     // The library derives the pointer to the text from the allocator.
@@ -765,14 +768,15 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
                         const size_t spotMission = spotName.find("_CXM");
                         const size_t mission = name.find("_CXM");
                         if (spotMission != LibraryString::npos && mission != LibraryString::npos
-                            && spotName.compare(spotMission, 6, name) == 0) {
+                            && spotName.compare(spotMission, 6, name, mission, 6) == 0) {
                             used.push_back(*script);
                             found = true;
                         }
                     } else if (command->getType() == COMMAND_VAR_WAIT) {
                         const int variable = static_cast<ScriptCommands::VarWait *>(command)->getVariableId();
                         LibraryString spotName((*spot)->object->name);
-                        if (spotName.find("_CXM02") != LibraryString::npos && variable == 3) {
+                        const size_t mission = spotName.find("_CXM02");
+                        if (mission != LibraryString::npos && variable == 3) {
                             used.push_back(*script);
                             found = true;
                         }

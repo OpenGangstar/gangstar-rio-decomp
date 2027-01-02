@@ -37,6 +37,10 @@
 // block that loads r1 again from sp+32: that looks like a value in a call-clobbered register that is saved around calls, while
 // the address of the GOT and the offset of gDebugTestRay have sl and fp. Tried: the order of "from" and "to", both ends of
 // the line, seven forms of bottom and top, and start or line.start for the later uses: 513 to 520 instructions differ.
+// Round 20, 3 attempts, 130 builds, code unchanged. Without registers and stack slots, 260 lines of the listing still differ, so the
+// shape is open too: the block of "length > 0" stands at the end and the frame has 300 instead of 308 bytes. The step computed in a
+// helper, returned, assigned or set by reference, with early returns in both directions, expanded early or late: the block stays
+// at the end every time. The best form, a returned step that is then assigned, leaves 247 lines.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {

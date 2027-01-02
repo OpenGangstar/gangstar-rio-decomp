@@ -19,6 +19,12 @@
 // The order that is listed above as "here" is that of the earlier source.
 // Round 15, one attempt: the order of the keys in the draft of DP_Driving, by value and rotated. Nearly all orders give one of
 // three results; the order here is among the best. Only the order of the shared calls matters.
+// Round 16, four attempts. Retail's case bodies by address: 32, 64, 26, 12+36, second test of the guard (+0x26c), 33+38+86,
+// 1, 3, 2, 69, 68, 74, 29, 71, 4, 58, 39, 75, 5, 18, 14, 37, 61. The source in this order changes nothing: the order of
+// the groups, return instead of break, and empty cases have no effect, because GCC sorts the labels and drops empty ones.
+// Only the copies of the shared calls matter. The place of the guard's second test suggests that 33, 38 and 86 share one
+// group of labels in retail: separate copies add their frequencies, and their block then comes before that test. With one
+// group the test is in its place, but the size is 2420 and the blocks of equal frequency have another wrong order.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: exact

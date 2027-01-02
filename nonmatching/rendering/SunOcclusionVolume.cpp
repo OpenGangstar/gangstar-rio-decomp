@@ -107,6 +107,8 @@ static inline float lerp(float from, float to, float t)
 // update and the far value of the fast mode have equal priority (cost 9270, three uses each). On a tie GCC pushes the one
 // with the lower number first, here the near value, so the far value is coloured before it and takes s22. One more use
 // of the near value, or one register for it before and after the update, would give retail's s22 and s16.
+// Round 16, one attempt of 27 variants: near and far declared in either order, in the block or at the start of the function,
+// only one of them named, and the difference as a value of its own. All have 800 bytes and the copy.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

@@ -1,13 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2360
-// Not matching: 7,864 bytes as in retail; 138 words without relocations differ, first at +0x314. All 195 calls, the frame and
+// Not matching: 7,864 bytes as in retail; 97 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
-// Up to +0x1740 only 20 instructions differ, in registers or in the order of two operands, and the cold blocks with the copies of
-// one character are in place. Open, by cause:
-// 1. +0x604: retail compares "position > size" with the position first, here the operands are exchanged. GCC orders them by the
-//    number of the variable, which depends on the order in which the inliner expands the functions.
-// 2. +0xbf8, +0xd10: the end of both price texts is in r0 instead of r9. In the merged file with the real headers it is right.
-// 3. +0x110c to +0x1460: a few spilled values are reloaded into other registers.
-// 4. +0x1794 and from +0x1b20 on: cold blocks of equal frequency stand in another order, which also changes the branches to them.
+// Up to +0x1b20 only 11 instructions differ. Open, by cause:
+// 1. +0x584 and +0x604: "capacity reached" and "position > size" have their operands exchanged. GCC orders them by the number of the
+//    variable, which depends on the order in which it expands and releases names.
+// 2. +0x118c and +0x145c: two spilled values are reloaded into other registers.
+// 3. From +0x1b20 on: cold blocks that round to the same frequency, 0 or 1, stand in another order; their branches follow.
 // Proved: IsNull() with two returns, find() that returns the position of an empty text without a check, and the discount
 // set to zero in an else branch. Notes of earlier rounds on 583 against 568 and on isOnHeap() are superseded by round 19.
 // Round 9 (six more attempts on the cold blocks): retail's copies of one character stand among the blocks of frequency
@@ -59,6 +57,13 @@
 // blocks fall into retail's order here. 4 and 5: forms of the price, of the assignment and of the search. 6 to 8: 40 forms of
 // operator[], IsNull() and Size(), seven with the other constructor, and 32 combinations, each with several unit limits,
 // of the constructor, Size() and operator[]. Size() asks IsNull() first, and the constructor chooses between two pointers.
+// Round 20, 9 attempts of at most 50 builds (6 for the cold blocks, 3 for the rest) and 1 merged build: 138 words became 97.
+// The frequencies were compared with those of the merged file. What counted is char_traits::length(): GCC still has to see a call
+// there when it estimates the null test of the constructor, which then gets 69.8% instead of 85%. That put the blocks that free
+// the names into retail's order and moved the end of both price texts to r9. Explicit instances of _M_dispose, _M_copy and
+// _S_construct change nothing, one of the constructor is worse, and so is "used" on other helpers. equals() with an early return
+// gives the branches at +0x1238. The merged file with these forms has the same four places of the causes 1 and 2, so the real
+// headers do not explain them.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -95,6 +100,8 @@ void __throw_logic_error(const char *message) __attribute__((noreturn));
 template <class T>
 struct char_traits {
     static bool eq(const T &left, const T &right) { return left == right; }
+    // Expanded late, as in the original file; that gives the estimate for the null test of the constructor.
+    __attribute__((used)) static size_t length(const T *text) { return __builtin_strlen(text); }
     static int compare(const T *left, const T *right, size_t count) { return __builtin_memcmp(left, right, count); }
 };
 
@@ -158,7 +165,7 @@ public:
 
 public:
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + __builtin_strlen(text) : text + npos, allocator))
+        : data(_S_construct(text, text ? text + Traits::length(text) : text + npos, allocator))
     {
     }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
@@ -202,7 +209,9 @@ public:
     {
         const size_t length = size();
         const size_t otherLength = __builtin_strlen(text);
-        return Traits::compare(data, text, length < otherLength ? length : otherLength) == 0 && length == otherLength;
+        if (Traits::compare(data, text, length < otherLength ? length : otherLength) != 0)
+            return false;
+        return length == otherLength;
     }
     basic_string &replace(size_t position, size_t count, const basic_string &text)
     {
@@ -253,6 +262,10 @@ public:
         return *this;
     }
     void _M_mutate(size_t position, size_t oldLength, size_t newLength);
+    static void _S_copy_chars(T *destination, const T *first, const T *last)
+    {
+        _M_copy(destination, first, last - first);
+    }
     __attribute__((used)) static void _M_copy(T *destination, const T *source, size_t count)
     {
         if (count == 1)
@@ -277,7 +290,7 @@ private:
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
-        _M_copy(rep->text(), first, length);
+        _S_copy_chars(rep->text(), first, last);
         rep->setLengthAndSharable(length);
         return rep->text();
     }

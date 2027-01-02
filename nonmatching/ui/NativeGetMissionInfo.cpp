@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // Differs from retail in 6 of 786 words, first at +0x4c: the stack slots of "result" and "missions" are exchanged
 // (retail keeps result at sp+20 and missions at sp+16). Everything else is identical.
+// The cause is the order in which the register allocator (IRA) hands out the spill slots, by use frequency.
 // GCC gives the slots in order of use frequency: 600 for result and 574 for missions here (-fdump-rtl-ira-details), so
 // retail's estimate for missions is higher, or the one for result lower. 90 forms of the test of a spot, of the first two
 // conditions, of hasIcon() and of the loop keep result at 600 and lower missions, or change the code.

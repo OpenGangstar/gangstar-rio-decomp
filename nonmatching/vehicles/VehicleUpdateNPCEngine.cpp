@@ -11,6 +11,11 @@
 // order of the three assignments in the reset block changes nothing.
 // Round 10, one attempt: helpers for five of the tests, alone and in pairs, used or not (28 variants), give 91 words at
 // best.
+// Round 19, three attempts (83 variants), 91 words at best. In retail the last if-conversion pass converted "add r5, r4, #992" but
+// neither the block that resets the fade time nor the one that sets it to 2000. Without that pass (-fno-if-conversion2, as a
+// diagnosis) the function has 1,568 bytes, and the addition is a branch, so retail did run it. Locals for the fade time, five forms of
+// the limit, 16 forms of the reset and of the comparison with 1.0 do not keep the branches. A second variable for the
+// volume needs one more register (d10).
 
 #include "../../src/game/vehicles/Vehicle.h"
 

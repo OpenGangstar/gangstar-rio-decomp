@@ -8530,6 +8530,32 @@
         }
       }
     },
+    "characters-CharacterEquipWeapon": {
+      "source": "src/game/characters/CharacterEquipWeapon.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character11equipWeaponEP6Weaponbb": {
+          "address": "0x578ba8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd36a00"
+      }
+    },
     "characters-CharacterFinalizeDeath": {
       "source": "src/game/characters/CharacterFinalizeDeath.cpp",
       "flags": [
@@ -62291,6 +62317,29 @@
       "symbols": {
         "_ZN9EngineCar15getCurrentSpeedEf": {
           "address": "0x4fc098",
+          "kind": "code"
+        }
+      }
+    },
+    "vehicles-EngineCarMovePointOnPath": {
+      "source": "src/game/vehicles/EngineCarMovePointOnPath.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9EngineCar15movePointOnPathEbfRN6glitch4core8vector3dIfEERjRb": {
+          "address": "0x4fbc2c",
           "kind": "code"
         }
       }

@@ -31,6 +31,9 @@
 // gives the registers of the search there; the player then stays in fp and the function is 16 bytes too long. find()
 // expanded late, alone or together with these, is no better. Three attempts for the cold blocks: if (isValid()) with the
 // error message in the else branch gives retail's order of the three releases, but merges the two ends (4072 bytes).
+// Round 17, three attempts: an allocator with constructors or a destructor of its own, which _M_dispose() receives as in the
+// library, moves the release of the sound name behind the two others (4132 bytes); retail has it before them. This with
+// 10 forms of the error path and 10 sets of explicit instances with three limits does not give retail's order.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS
 #include "../../src/game/scripting/ScriptManager.h"

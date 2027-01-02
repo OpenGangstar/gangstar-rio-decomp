@@ -5940,7 +5940,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4fbb74	120	arm	7	30272	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fbbec	56	arm	7	12233	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fbc24	8	arm	7	17197	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
-0x4fbc2c	1100	arm	7	28403	vehicles		game	pending	
+0x4fbc2c	1100	arm	7	28403	vehicles		game	matched	src/game/vehicles/EngineCarMovePointOnPath.cpp
 0x4fc078	32	arm	7	10921	vehicles		game	matched	src/game/vehicles/EngineCar.cpp
 0x4fc098	552	arm	7	9056	vehicles		game	matched	src/game/vehicles/EngineCarMovement.cpp
 0x4fc2c0	1144	arm	7	26014	vehicles		game	matched	src/game/vehicles/EngineCarMoveTrain.cpp
@@ -7599,7 +7599,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x578388	564	arm	7	32053	characters		game	matched	src/game/characters/CharacterLean.cpp
 0x5785bc	1132	arm	7	27754	characters		game	matched	src/game/characters/CharacterScene.cpp
 0x578a28	384	arm	7	8029	characters		game	matched	src/game/characters/CharacterAttachWeapon.cpp
-0x578ba8	1128	arm	7	2220	characters		game	pending	
+0x578ba8	1128	arm	7	2220	characters		game	matched	src/game/characters/CharacterEquipWeapon.cpp
 0x579010	476	arm	7	20924	characters		game	matched	src/game/characters/CharacterDrawWeapon.cpp
 0x5791ec	868	arm	7	25927	characters		game	matched	src/game/characters/CharacterInlined.cpp
 0x579550	56	arm	7	23430	characters		game	matched	src/game/characters/Character.cpp

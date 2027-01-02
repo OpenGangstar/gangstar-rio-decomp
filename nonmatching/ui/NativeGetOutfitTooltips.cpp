@@ -24,6 +24,8 @@
 // keeps the loop difference.
 // Round 16, one attempt: the vector filled by a helper, by reference or as its result, the loop in a helper, a reference to
 // the vector and a block around it, with three growth limits (10 forms): none is better.
+// Round 17, two attempts: an allocator without some or all of its special members (no change), and the strings in variables
+// of their own. With the last one named the size is 1152, because it lives to the end, but more lines differ.
 #define GAME_INLINE_STRING_EDITING
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"

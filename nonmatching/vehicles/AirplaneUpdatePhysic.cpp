@@ -1,17 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,468 bytes, retail has 8,472; the first difference is at 0x600. State by section:
+// NONMATCHING: 8,472 bytes as in retail, with the same 2,052 instructions and the same literals; only the order of blocks and
+// some registers and operand orders differ (243 lines after alignment). No instruction was ever missing: the four bytes
+// that the earlier draft lacked were padding in the literal pools at 0x1760, 0x1dcc and 0x20fc, which follows from the
+// order of the blocks. State by section:
 // - 0x0000-0x05ff exact (wheel offsets, driver test, side forces, drift, attitude, speed ratio).
 // - 0x0600-0x0bbb same shape, other registers: s19 and s20 are exchanged (drag.y and the water height), and
 //   the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering angle) are in the other order.
 // - 0x0bbc-0x0c60 same shape: s14 and s15 are exchanged between the two limits of the wheel speed.
-// - 0x0c61-0x140b exact (wheel speeds, collision with the ground).
-// - 0x140c same shape: the loop over the wheel trails compares its counter with the wheel count the other way round.
-// - 0x1414-0x167f exact.
-// - 0x1680-0x1c97 the same blocks in another order. All blocks that are exchanged have equal estimated frequencies
-//   (225, 261, 113 or 65 where the entry has 900), so only the order among equals is open.
-// - 0x1c98-0x1dcb the wall: exact up to 0x1d38. There retail puts the second product behind a branch (0x2024), here
-//   it stands in line. Those are the four missing bytes.
-// - 0x1dcc-0x2117 the same blocks in another order; 0x1ff8 (vehicle type) now stands alone as in retail.
+// - 0x0c61-0x167f exact, apart from jumps into the sections below.
+// - 0x1680-0x2117 the same blocks in another order. Retail begins with the blocks that stand here at 0x18d8, 0x1974 and
+//   0x1988, then follow those of 0x1680-0x18b4. All have the estimated frequency 225 where the entry has 900, so the order
+//   among equals decides, and that depends on how many blocks wait in GCC's heap. Retail's wall (0x1c98) now has the
+//   right form, with the second product at 0x2024. The drift test at 0x1c28 stands too far back (0x1fc4): it has 79 here
+//   and needs 113 to 131.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -21,9 +22,7 @@
 // Why the accessor getType(): a call in a condition makes the front end keep the result of the whole condition in a
 // bool, even if the call is expanded at once. That moves the test of the vehicle type out of line, as in retail.
 // The open test in the same condition (!open && ...) merges the ends of both paths, so the wall is an else branch.
-// What is left: GCC enters a block behind a branch in the third round of its layout only if the edge has a
-// frequency of 45 or more. Retail's wall needs 90, here it has 80 (half of 160). A test that is taken in 61 percent
-// of the cases, as for an early return from a helper that is expanded late, would give 97. Not tried.
+// GCC enters a block behind a branch in the third round of its layout only if the edge has a frequency of 45 or more.
 //
 // The operand orders follow the numbers of GCC's temporaries, which shift with each change of the source: the accessor
 // alone corrected the loop at 0xfec, and a const copy of the cap turns the second fmacs at 0x9ac. They should be judged
@@ -47,6 +46,14 @@
 //   (0x51ce48), and with large-unit-insns=2170 or 2180 the code is the same as now. So the helper's name is explained, but
 //   it is not the cause of a difference here. Combined with the forms above: no change either.
 // Loop over the trails 1: four forms with unsigned or exchanged operands do not turn the compare at 0x140c.
+// Round 16, six attempts (the limit), each a search of 46 to 49 forms: single changes of 46 statements; the drift, speed
+//   and drag conditions; forms of the driver test before the drift; the single changes again on top of it; the same driver
+//   test with the drift and steering conditions; and hasDriver() in place of getDriver() in each test.
+// - The three nested ifs before the drift correct the size and the compare at 0x140c. With both tests in one condition
+//   the function has 8,468 bytes, but the drift test has retail's 113.
+// - hasDriver() in the test of the side forces, with the drift test in one condition, gives retail's order from 0x1680 to
+//   0x1c5c apart from the block of 0x14cc, which moves behind 0x194c (8,468 bytes, 224 lines). So the estimates around
+//   this test decide the order among equals. Not tried: other forms of the side forces that keep 0x14cc in its place.
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -172,34 +179,36 @@ void Airplane::UpdatePhysic(float elapsed)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     }
 
-    if (getDriver() && !isAirborne()) {
-        if (getDriver()->isCurrentPlayer()) {
-            // The airplane drifts when the side force of the rear axle exceeds the threshold.
-            const float weight = mass;
-            const float rearGrip = driftRearGrip;
-            const float threshold = skidThreshold;
-            const float inverse = 1000.0f / weight;
-            const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
-            const float measure = inverse * energy;
-            if (driftAmount > 0.0f) {
-                driftAmount += elapsed;
-                if (driftAmount > 1.0f)
-                    driftAmount = 1.0f;
-                const float friction = weight * 0.3f / 1000.0f;
-                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
-                const float rearFriction = rearGrip * friction;
-                rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
-                const float stopLimit = threshold * 15000.0f;
-                if (measure < stopLimit) {
-                    driftAmount = 0.0f;
-                    if (getDriver() == Player::s_player)
-                        Player::s_player->driftFinished();
+    if (getDriver()) {
+        if (!isAirborne()) {
+            if (getDriver()->isCurrentPlayer()) {
+                // The airplane drifts when the side force of the rear axle exceeds the threshold.
+                const float weight = mass;
+                const float rearGrip = driftRearGrip;
+                const float threshold = skidThreshold;
+                const float inverse = 1000.0f / weight;
+                const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+                const float measure = inverse * energy;
+                if (driftAmount > 0.0f) {
+                    driftAmount += elapsed;
+                    if (driftAmount > 1.0f)
+                        driftAmount = 1.0f;
+                    const float friction = weight * 0.3f / 1000.0f;
+                    frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                    const float rearFriction = rearGrip * friction;
+                    rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
+                    const float stopLimit = threshold * 15000.0f;
+                    if (measure < stopLimit) {
+                        driftAmount = 0.0f;
+                        if (getDriver() == Player::s_player)
+                            Player::s_player->driftFinished();
+                    }
+                } else {
+                    const float skidLimit = threshold * 20000.0f;
+                    const float slideLimit = threshold * 5000.0f;
+                    if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
+                        driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
                 }
-            } else {
-                const float skidLimit = threshold * 20000.0f;
-                const float slideLimit = threshold * 5000.0f;
-                if (measure > skidLimit || (measure > slideLimit && (soundFlags & 2)))
-                    driftAmount = soundFlags & 2 ? 1.0f : 0.5f;
             }
         }
     }

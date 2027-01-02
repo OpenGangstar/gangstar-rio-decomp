@@ -59,6 +59,10 @@
 // set aside as a possible spill before them and so is coloured after them: r6, r7 and r8 are gone and it gets r10. The test at
 // the head of an endless loop, a variable for the string id, a second pointer or a reference to the level, and the other
 // order of the iterators give the same 124 lines; the level in a variable gives 1,380 bytes, increments at the end 1,376.
+// Round 20, 2 attempts, 63 builds: an allocator without constructors of its own, as in FillIAPArray, leaves 90 lines different
+// instead of 124, and the loop needs no predicate any more. skill still loses r6 in the loop, for the same reason. Late expansion
+// of 19 helpers, 16 forms of the loop and its values: no better. Reading the string table in every pass gives 1,368 bytes, but
+// retail reads it once, before the loop.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -83,9 +87,6 @@ void throwLogicError(const char *message) __attribute__((noreturn));
 
 template <class T> class GameAllocator {
 public:
-    GameAllocator() throw() {}
-    template <class U> GameAllocator(const GameAllocator<U> &) throw() {}
-
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
@@ -450,15 +451,6 @@ typedef std::vector<int, GameAllocator<int> > NumberList;
 extern template class std::vector<int, GameAllocator<int> >;
 extern template class std::vector<GameString, GameAllocator<GameString> >;
 
-// Retail compares once per pass; this early return gives the order of the registers. Name inferred.
-inline bool isAtEnd(const NumberList::iterator &name, NumberList *names)
-{
-    if (name != names->end())
-        return false;
-    return true;
-}
-
-// Fills an array of the menu with one line of text for each bonus of a skill.
 void NativeGetSkillBonus(const gameswf::FunctionCall &call)
 {
     const int index = static_cast<int>(call.arg(0).toNumber());
@@ -487,7 +479,7 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         NumberList::iterator bonus = skill->bonuses.begin();
         NumberList *const names = skill;
         NumberList::iterator name = names->begin();
-        while (!isAtEnd(name, names)) {
+        while (name != names->end()) {
             char text[128];
             sprintf(text, "%s: %i%%", strings->getString(*name++), skill->level * *bonus++);
             lines.push_back(text);

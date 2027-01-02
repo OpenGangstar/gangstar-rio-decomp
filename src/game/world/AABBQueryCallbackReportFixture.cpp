@@ -188,6 +188,8 @@ private:
     enum { e_awakeFlag = 0x400 };
 
     bool IsAwake() const { return (flags & e_awakeFlag) == e_awakeFlag; }
+    // "used" stands for the other functions of the original unit that call WakeUp(): with more than one caller GCC
+    // expands it late, as in ProjectileLaunch.cpp.
     __attribute__((used)) void WakeUp()
     {
         if ((flags & e_awakeFlag) == 0) {

@@ -41,6 +41,14 @@
 //   as in retail, but 2832 bytes, because the two results of the predicate are not threaded.
 // - The alpha loops as one function called twice: 2904 bytes, with the first loop as a function 2920.
 // Next step: a predicate that is one expression, in the second form.
+//
+// Round 19, six attempts (about 190 variants). The draft now leaves the first loop with "continue" when the name is one of the shadows. That
+// puts the turret pointer in r5 with its two moves, and all registers and the order of the cold blocks agree with retail. It
+// has 2824 bytes instead of 2820, and one cause is left: "continue" gives the material a second copy of its destructor, in which
+// GCC knows that the pointer is not null. So "cmp r5, #0; beq" is missing at +0x114, and the cold block that sets the
+// technique has its own test and release, where retail jumps back to +0x114; one strb is shared there as well.
+// Forms with one destructor keep the test but lose the registers (2812 or 2816 bytes). The comments above describe the previous draft,
+// whose helper returned early when a bool for the three tests was false.
 
 #define VEHICLE_EXPANDS_MATERIAL_RELEASE
 #define VEHICLE_FORWARDS_TO_RENDERER
@@ -63,13 +71,9 @@ template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFi
 template boost::intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 template boost::intrusive_ptr<glitch::video::CMaterial> &boost::intrusive_ptr<glitch::video::CMaterial>::operator=(const intrusive_ptr &other);
 
-// The function and its name are inferred. "used": GCC expands it after the branch estimates, which orders the cold blocks.
-__attribute__((used)) static inline void setTechnique(const boost::intrusive_ptr<glitch::video::CMaterial> &material, const char *technique)
+// The function and its name are inferred.
+static inline void setTechnique(const boost::intrusive_ptr<glitch::video::CMaterial> &material, const char *technique)
 {
-    const bool solid = material && strcmp(material->getName(), "shadows") != 0
-        && strcmp(material->getName(), "shadows_alpha") != 0;
-    if (!solid)
-        return;
     const unsigned char id = material->getTechniqueID(technique);
     if (id != 255)
         material->technique = id;
@@ -98,7 +102,11 @@ void Vehicle::setTransparent(bool transparent, float alpha)
     if (isTransparent != transparent) {
         for (int i = 0; i < node->getMaterialCount(); ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
-            setTechnique(material, technique);
+            if (material) {
+                if (strcmp(material->getName(), "shadows") == 0 || strcmp(material->getName(), "shadows_alpha") == 0)
+                    continue;
+                setTechnique(material, technique);
+            }
         }
         if (unknown_568) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = unknown_568->getMaterial(0);

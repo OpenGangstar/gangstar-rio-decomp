@@ -29,6 +29,12 @@
 // Round 17, two attempts, none adopted. 49 compiler flags, one at a time as a diagnosis, give the same 7 words or more. Named
 // pointers and references for the ratios and the body, and the high ratio as an assignment behind the low one, keep the 7 words
 // or give 15.
+//
+// Round 19, dumps only, no new form (still 7 words). Here the last if-conversion pass works in two rounds. The first converts the
+// selection of the two gears and the lower limit of unknown_554; only the second converts the high ratio and SetAwake, whose
+// blocks were merged with the ones in front of them before. In retail the selection of the gears is converted and the two
+// others are not. Every other copy of SetAwake in retail has our order. Vehicle::_updateNPCEngine has the same trait.
+// Exchanged operands are therefore not the cause.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)
