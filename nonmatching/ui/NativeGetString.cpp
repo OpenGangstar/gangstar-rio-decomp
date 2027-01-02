@@ -204,6 +204,21 @@
 // Read from the operands: the third comparison is "header, empty" in retail, which the plain bodies give only without a PHI of PRE at the
 // second join. So the second join is that of the hint form. At the first join a second name for the header has to reach dom2.
 // Scratch: build/workers/w14/ng*.py.
+//
+// Round 43 of w14, four attempts, 74 builds, code unchanged. Question: is the work on the two strings a loop in the source?
+// Read in retail: the code for both strings (+0xac to +0x2c8) has the same instructions apart from registers and offsets, so it does not
+// decide. But the first string stands at sp + 20 and the second at sp + 16, and the second one is released first. In an array the first
+// one would have the lower address. The characters' loop holds no call of _M_mutate(), so text[i] in that loop is excluded too.
+// 1. An array, an array of pointers, or a reference chosen by the index, with a loop over transform(), and a loop of one pass around each
+//    transform() (8 builds): GCC 4.4 does not unroll a loop that holds another one, so the loop stays (672 to 728 bytes). One pass each
+//    gives the code without a loop.
+// 2. transform() and the members of the iterator as explicit instances, alone and in pairs (42 builds), after the idea that iterators passed
+//    by reference stay in memory and hide the count from dom1: the same code, or 912 bytes with transform() late.
+// 3. The empty address named in _M_leak() and given to _M_leak_hard(), with late members (22 builds): 904 or 944 bytes. It is then loaded in
+//    front of the test of the count; retail loads it behind that test.
+// 4. The two texts read in a loop, then the two strings (2 builds): 932 and 972 bytes, but the pointers stay on the
+//    stack, and the instructions are others (115 in order at most).
+// Still open: a second name for the header at the first join. Scratch: build/workers/w14/lp*.py.
 
 typedef __SIZE_TYPE__ size_t;
 

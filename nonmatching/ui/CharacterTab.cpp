@@ -222,6 +222,26 @@
 //   string or stream, so it does not keep a function of the strings in the queue.
 // Left: the sites of reserve in the sections 13 to 15 and 18. Registers in 11 and 12 and three instructions of section 8 in C1
 // were not tried again, because they may follow from those sites.
+// Round 52, five attempts with the joined unit of the whole retail file (scratch: build/workers/w04/r52/, see its README).
+// The source here is unchanged. The unit now holds all 382 functions of the address range and shares std::string, GameString,
+// std::vector and getInstance() of two managers between the tab and Character. Wrong sites in C1 + C2, of 64 (about 38 by
+// chance):
+//   renewed unit, strings not shared        20 + 26 = 46 at retail's place, 14 + 22 = 36 behind the unit
+//   shared strings and managers             20 + 8 = 28 at retail's place, 20 + 16 = 36 behind the unit
+//   equal helpers merged                    16 + 22 = 38; also without the mark "used" 18 + 28 = 46
+//   destructor inline, as retail's weak one 18 + 22 = 40
+//   vector operators late / _M_dispose as in the library / both   36 / 36 / 40
+// Each has 16 expansions in both copies. 46 builds, 44 of them with one doubtful element changed, gave 30 to 46, 38 on
+// average. So the 28 is most likely chance too.
+// - GameString::_Rep::_M_dispose() is an inline candidate in retail and no specialisation: with the library's own body
+//   ~CharacterTab() (312 bytes) and Character::onAnimationStart() get retail's size in the unit.
+// - Vector3::operator+ and operator- are candidates as well: retail calls them 21 and 15 times in this file and expands them
+//   elsewhere.
+// - 340 of 384 functions found in leases.tsv have retail's size in the unit. Most others expand getInstance() or push_back()
+//   where retail calls them. In our queue these checked calls are expanded late, from about number 850 of 909, after 9,900 of
+//   12,800 instructions of growth, while the sizes before inlining already add up to 42,431. If the limit is the default 30
+//   percent, retail's queue had at least about 2,000 more instructions of growth before that point. So the unit still lacks
+//   many late inline calls.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

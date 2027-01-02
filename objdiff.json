@@ -7574,6 +7574,11 @@
       "base_path": "build/android-arm/resolved/world-SpawnDebugsConstructor.o"
     },
     {
+      "name": "world-SpawnDebugsOnSetValue",
+      "target_path": "build/android-arm/target/world-SpawnDebugsOnSetValue.o",
+      "base_path": "build/android-arm/resolved/world-SpawnDebugsOnSetValue.o"
+    },
+    {
       "name": "world-SpawnMetatype",
       "target_path": "build/android-arm/target/world-SpawnMetatype.o",
       "base_path": "build/android-arm/resolved/world-SpawnMetatype.o"

@@ -1015,7 +1015,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a13a0	56	arm	7	12664	world		game	matched	src/game/world/SpawnDebugs.cpp
 0x3a13d8	5268	arm	7	15975	world		game	matched	src/game/world/SpawnDebugsConstructor.cpp
 0x3a286c	312	arm	7	12747	world		game	matched	src/game/world/SpawnDebugs.cpp
-0x3a29a4	1492	arm	7	19525	world		game	pending	
+0x3a29a4	1492	arm	7	19525	world		game	matched	src/game/world/SpawnDebugsOnSetValue.cpp
 0x3a2f78	56	arm	7	22314	core		game	matched	src/game/core/Update2Debugs.cpp
 0x3a2fb0	1304	arm	7	18450	core		game	matched	src/game/core/Update2Debugs.cpp
 0x3a34c8	352	arm	7	26533	core		game	matched	src/game/core/Update2DebugsOnSetValue.cpp

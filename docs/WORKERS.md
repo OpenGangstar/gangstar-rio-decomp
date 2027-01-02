@@ -37,6 +37,12 @@ retail at its address, and prints instruction differences. It writes nothing
 shared. `--symbol NAME` limits the output and `--flags "-O3"` tries a flag. A
 line `// FLAGS: -O3` in the source makes a flag permanent for that file.
 
+`trial` also compares every named game object that the file defines, such as a
+vtable or a table, and prints it as a `DATA` line. A `DATA` difference does not
+count against a function, but it shows a wrong declaration: a missing, invented
+or misplaced virtual function. Correct it if the task is about data. An object
+counts only if its size, its words and its dynamic relocations equal retail's.
+
 ## Evidence
 
 Using Ghidra's MCP server is required for every open function, not optional:

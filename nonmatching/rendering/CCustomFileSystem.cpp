@@ -219,6 +219,38 @@
 //   share of the test for room, so the queue cannot give this order.
 // The functions of this class that match are no longer repeated here; they live in src/game.
 
+// Round 36 (w12), the order of the two blocks, still open, code unchanged. Six attempts (36 + 18 + 26 + 18 + 22 + 15 builds).
+// - Of retail's other functions found with a push_back() in line, those with the growth directly behind the test for room have the store in
+//   front of it, mostly in loops. None found has it far behind, as here. StateMachine::_pushState (matched) uses the plain library member.
+// - New: --param hot-bb-frequency-fraction=10000 lets GCC expand size() although it runs only 0.02 times for each call. With
+//   it the library's own push_back(), without the hint, gives 540 bytes and 134 instructions as in retail, 84 equal in order with registers
+//   and 113 without (the hint: 131). So the limit of 0.1 from rounds 48 and 49 no longer rules out a form. 2000 is not enough.
+// - Without the hint the store always stands in line, at 85 percent and also at 70 (diagnosis: a call of size() without a use in the store).
+//   The early return, the turned test and push_back() expanded late change nothing essential (540 or 544 bytes).
+// - A late helper with "used" for the test (bool or int): 648 bytes, since the same test in _M_insert_aux() then stays. The same
+//   reason gives 612 to 640 bytes for five forms of a switch, the difference of the pointers against 0, and "<".
+// - The pointers cast to int are folded back into the pointers before the estimate.
+// - size() != capacity() with the parameter: 624 bytes.
+// - Twelve switched-off passes as a diagnosis, among them the block order and the estimate itself: none gives retail's order.
+// - Each older fitted form taken out alone, with the parameter at 10000 (always 540 bytes, same 131 without registers): the
+//   hint excepted, max_size() leaves 113 equal with registers, copy_backward() 123, "used" on createReader() 113. All are still needed.
+
+// Round 37 (w12), the weights of the failures, still open, code unchanged. Two of six attempts (4 diagnosis builds, one search of 37 forms).
+// - Weights in the last round of bb-reorder, where all three blocks are placed by weight: store 2, first failure (`mov r0, r3`) 60,
+//   shared block (`mvn r9, #0`) 120, entry 8226. The store comes first only if it weighs more than the shared block.
+// - The hint gives the store 0.04 percent, not 1. At the entry weight of 8226 that is 2 to 4. Each failure has 0.7 percent: the pointer
+//   test (15) combined with the negative return (4). The shared block holds both failures, so it weighs at least the sum.
+// - Diagnosis, over the limit of hints: both failures hinted as well gives 6 for their block against 2 for the store. It still comes first, and
+//   the two failure blocks become one (540 bytes, 128 instructions equal). The reader's test alone hinted: the code of the draft. So hints
+//   on both sides are no match either, and with this hint on the store no colder failure can help.
+// - Search, all with the hint on the store: createReader() in five forms (nested, early return, result variable, `&&`, compared with 0)
+//   with six forms of the caller (`< 0`, `== -1`, `>= 0`, `== 0`, an index that starts with -1, the index as the status), and
+//   seven forms without the helper, with the conversion to bool and with `!`. The lightest shared block is the 120 of the draft; the early return and the
+//   result variable give 159 for one block. `&&` and a reader that starts with 0 give each failure 15 percent and a conditional
+//   `mvneq r9, #0` in place of the shared block (548 and 536 bytes).
+// - -fno-reorder-blocks: the store stands in line in front of the growth, the failures at the end. -fno-guess-branch-probability: both stand
+//   in line at their tests. So the source order does not give retail's layout.
+
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 

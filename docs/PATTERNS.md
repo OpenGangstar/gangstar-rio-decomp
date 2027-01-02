@@ -3540,3 +3540,18 @@ right form for a class with misplaced blocks, but it does not replace the other 
   and combine the changes.
 - (w01, round 51, World::UpdateStreaming, 9 words open) A pointer that is tested once before a call and once behind a speed test needs only one fitted test, if
   both read the same local: vrp1 removes the second one, and the block order follows.
+- (w12, round 36, CCustomFileSystem::addCustomPakArchive, 13 words open) The limit for the expansion of rarely made calls (0.1) moves with `--param
+  hot-bb-frequency-fraction`. A form that was rejected only because `size()` stayed a call deserves another test with that parameter.
+- (w15, round 46, SpawnDebugs::onSetValue, matched) ivopts writes the test of a loop as `counter != bound`; dom2 then replaces the bound by an equal older value, and the
+  order follows the SSA names. A `size_t` counter kept the count as the first operand; an `int` counter with `!=` does not. Accessors with a real meaning can take the
+  place of a fitted test.
+- (w14, round 43, NativeGetString) GCC 4.4 leaves an outer loop of two passes around another loop in place, so a doubled body with an inner loop does not come from
+  such a loop.
+- (w07, round 50, updateWaitingToBeBoundTextures, 15 words open) `-O2 -ftree-vectorize -fgcse-after-reload` fits retail's file better than `-O3`: `-fgcse-after-reload` turns
+  reloads into copies, and the other passes of `-O3` change the loops.
+- (w01, round 52, World::UpdateStreaming) The conversion of a loaded value to float adds nothing to its cost in the register allocator; only the load counts.
+- (w04, round 52, CharacterTab) GameString's `_M_dispose()` is a candidate for expansion in retail: with the library's body ~CharacterTab() gets its 312 bytes. The operators +
+  and - of Vector3 are candidates too. One doubtful element changed at a time moves the number of wrong sites between 30 and 46, so a single good
+  number in such a unit is chance.
+- (w16, round 50, FillIAPArray, 37 words open) The body of a small expanded test, such as an `equals()` with one expression or with two returns, can decide the order of
+  compare operands at other places. Vary it together with the helpers that call it.

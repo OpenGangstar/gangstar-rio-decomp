@@ -236,6 +236,28 @@
 // 3: five more tests in such functions to move that place, all 31 combinations: 7,804 to 7,888 bytes. 4: the same, alone and in pairs, with
 // limits from 2394 to 2416, 45 builds: 7,796 to 7,896 bytes. In six builds of 3 and 4 trial named other constants instead of a size.
 // The containers of LibraryContainers.h were not tried: its string has no find() and no replace(), which retail expands here.
+// Worker w16, round 50: 6 attempts, 189 builds, code unchanged, still 37 words (40 with relocations).
+// Cold blocks, calculated only. Retail's order by block number of the bbro dump is 211, 214, 220, 85, 72, 249, 217 for the releases and
+// __stack_chk_fail, then 22, 48, 46, 126, 145, 62 for the throws. The replay is exact for this draft; 15 pairs are in the wrong order. The
+// order of the edges (the cause in round 38) does not help: no single exchange leaves fewer than 15, or 9 with __stack_chk_fail at 0. One
+// factor on all estimates, with the lost fractions drawn at random, leaves 9 or more, also together with one to three exchanged edges. Up
+// to three other branch estimates, each passed on to the blocks behind it, leave 8 or more in 273,000 runs of a random search. The best
+// single change is the throw for a null regular price (125) above the one for the price (144), both 152 here, with __stack_chk_fail at 0:
+// 5 pairs. With 211, 214 and 220 at 2 instead of 1 and __stack_chk_fail at 0 it is 4 pairs. A test of this kind has 1957 times 0.04
+// percent, so 2 is out of reach. Perhaps retail's graph has other blocks near the destructors, which would fit the second copy supposed
+// for +0x118c; not proved.
+// +0x118c, 1: one item in a function of its own that holds the locals, in eight forms (position outside, by reference or as the result, an
+// early return for the bundle or without a discount), five limits each: 7,520 to 8,024 bytes, none with retail's size.
+// +0x584, 2: the tests for the bundle and "KRW" in functions with two returns, 22 ways to pass the parameters, by value, pointer and
+// reference: the loads and comparisons at +0x110c and +0x111c turn in all of them, and in three +0x584 is wrong as well.
+// 3: 24 older forms of this file taken out one at a time, here and with those two functions. With the two functions and equals() as one
+// expression, "compare(...) == 0 && length == otherLength", +0x584, +0x110c and +0x111c are all right, but the two branches at +0x123c
+// turn (bne +0x115c, b +0x208): 40 words with relocations again, so it is not used. Three forms are not needed for the present code: the
+// local "characters" in find(), "isInside" in _M_limit() and the "else" in front of the third case of replace().
+// 4: 20 bodies of equals() with the two functions: of those with retail's size none has both +0x123c and +0x110c right. 5: ten spellings
+// of the condition that skips an item, three bodies each: the branches at +0x123c follow equals() alone. 6: the amount of the bonus, the
+// title, the two tests of "found", the discount and the promotion in functions with two returns, alone and in pairs: the same code or
+// another size.
 #include <stddef.h>
 
 extern "C" {

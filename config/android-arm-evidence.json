@@ -77410,6 +77410,14 @@
         "sha256": "d22dc4af5647abb34f9f8d8f390f00c59f21f0c261be319e014aa3fb64be96ab"
       }
     },
+    "world-SpawnDebugsOnSetValue": {
+      "_ZN11SpawnDebugs10onSetValueERKSs": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1492,
+        "sha256": "1c6dbdd64ac838c269d569a0139c194468bdf3db0ab16f0ec92185c05e76b259"
+      }
+    },
     "world-SpawnMetatype": {
       "_ZN13SpawnMetatype4DropEv": {
         "origin": "game",
@@ -235929,6 +235937,154 @@
       "strlen": {
         "kind": "import",
         "plt": "0x370564"
+      }
+    },
+    "world-SpawnDebugsOnSetValue": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2b654",
+        "size": 10,
+        "sha256": "4500fdcc35955c4e8e0d6ed7de860695154f65cdc423966ce8aee23a16c41754"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd2b664",
+        "size": 10,
+        "sha256": "6390560e1dd61bb23482c962cae520061f115f80b0a228fe25336d228120adad"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd2b61c",
+        "size": 10,
+        "sha256": "981e1d877c0044912081742e9a772d04190a5716120d7e83099d38f3733d56df"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2b6c8",
+        "size": 11,
+        "sha256": "51af85afda501bf3913ed01f9d611e3c703369eff4efbb35f77420ddd4debfb4"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd2b6d4",
+        "size": 11,
+        "sha256": "47da4d4faa4937690ac3b300fe5d815600192dab3323e84cc8fa3399f3a2a569"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd2b6ec",
+        "size": 17,
+        "sha256": "ef9c90e505e1c6883e78793750fed5cc7abbd563ba41adc8ceb54c46f229b63d"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd2b70c",
+        "size": 15,
+        "sha256": "a178f161b75675d1f39c4c9ce751d76f8b9c728c690ebab13db65e78cb4b2cfb"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd2b71c",
+        "size": 10,
+        "sha256": "b974d9ac5c11dcecef2330acf9441644a8d363d525f130cc2b3af132f5fd9101"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd2b74c",
+        "size": 11,
+        "sha256": "bf34755290b17ba673470d509f50a4b24989c8535c9c464566ef99b51cde8bc2"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd2b780",
+        "size": 9,
+        "sha256": "cf04cdd5047c9875cc68a9c61648bfaede2a9d292585421b7e060490317b8cab"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd2b7e0",
+        "size": 12,
+        "sha256": "4ebab6e427c0743e3ca13426a4ba53e9633f759f3188906bc1f5e622847cbed6"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_ZN10SpawnPoint5spawnEi": {
+        "kind": "function",
+        "address": "0x4c0904"
+      },
+      "_ZN11SpawnDebugs17activateSpawnTypeEi": {
+        "kind": "function",
+        "address": "0x3a286c"
+      },
+      "_ZN12AIController11setBehaviorEPK8Behavior": {
+        "kind": "function",
+        "address": "0x44e69c"
+      },
+      "_ZN15BehaviorManager8SHUTDOWNE": {
+        "kind": "object",
+        "address": "0x101f5c8",
+        "got": "0xe85aa4"
+      },
+      "_ZN16PhysicAttributes18GetTriangleFromPosERKN6glitch4core8vector3dIfEERf": {
+        "kind": "function",
+        "address": "0x3d82b0"
+      },
+      "_ZN17GameObjectManager17spawnNPCInVehicleEP7VehicleiP3NPC": {
+        "kind": "function",
+        "address": "0x5de2f0"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch2os10Randomizer4randEv": {
+        "kind": "function",
+        "address": "0x81b784"
+      },
+      "_ZN8SpawnMgr20GetVisibleSpawnZonesERSt6vectorIP9SpawnZone13GameAllocatorIS2_EE": {
+        "kind": "function",
+        "address": "0x4bdde0"
+      },
+      "_ZN9SpawnZone15GetMovingCarPosERK14SpawnPointInfoi": {
+        "kind": "function",
+        "address": "0x4c4474"
+      },
+      "_ZN9SpawnZone16ComputeLaneCountE11TriangleUID": {
+        "kind": "function",
+        "address": "0x4c61d4"
+      },
+      "_ZN9SpawnZone5SpawnERK14SpawnPointInfoRKN6glitch4core8vector3dIfEEiib": {
+        "kind": "function",
+        "address": "0x4c5ff8"
+      },
+      "_ZNK6glitch4core8vector3dIfEmlEf": {
+        "kind": "function",
+        "address": "0x3f483c"
+      },
+      "_ZNK6glitch4core8vector3dIfEplERKS2_": {
+        "kind": "function",
+        "address": "0x3f4798"
+      },
+      "_ZNKSs7compareEPKc": {
+        "kind": "declared",
+        "address": "0xc6e688"
+      },
+      "__aeabi_idivmod": {
+        "kind": "function",
+        "address": "0x38160c"
+      },
+      "gSpawnMgr": {
+        "kind": "object",
+        "address": "0x101fdf0",
+        "got": "0xe87ea0"
       }
     },
     "world-SpawnMetatype": {

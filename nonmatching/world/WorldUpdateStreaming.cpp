@@ -275,6 +275,18 @@
 // - Diagnosis with an invented smart pointer for the vehicle and the state in a bool, 1 build, 2,760 bytes: the state keeps 28 percent,
 //   and the smart pointer gives 72 percent in all, not 0.85 * 0.72. The arm has 113.
 // - A helper that returns the scale was not built: the slots of the view's vectors contradict it (round 44).
+// Round 52 (w01), two attempts, 15 builds. The code is unchanged, 9 words. The other factors of the cost per conflict, from the .ira dump:
+// - maximumSpeed: one load in the arm (133) and one conversion in the block of the comparison. Only the load counts in the cost of 130,
+//   because the conversion costs as much from memory. Local as int: same cost, but 2,760 bytes; the same for minimumSpeed and for both.
+//   One more use as an integer in the arm would add about 130 and be enough, but retail shows no such use.
+// - Scene manager, 7 builds: a constant pointer, a reference to it, a reference or a pointer to the camera's smart pointer, and the
+//   path read a second time behind the test all give the same 9 words. In the two that were dumped, PRE or FRE makes it one temporary
+//   with the same references, 150 / 15 = 10. With the device in the local, or the whole path read each time, the value is split (90,
+//   quotient 5), but GCC then loads the scene manager again behind the call, which retail does not (2,760 and 2,768 bytes).
+// - Splitting it would not be enough: the address of view (120, quotient 9) also comes before maximumSpeed (7), and takes r6.
+//   It would take a call of getAbsolutePosition() with 39 or less as well, which gives the address of view 90 / 13 = 6.
+// - Order of the three locals, 5 builds: the costs stay, only the order of the loads changes (9 or 10 words). No two costs are equal
+//   where it would matter, so the numbers of the allocnos decide nothing here.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
