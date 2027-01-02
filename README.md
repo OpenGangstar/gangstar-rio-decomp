@@ -31,11 +31,11 @@ repository's attribution rules.
 | missions | 352 | 59,372 | 56,904 |
 | persistence | 566 | 96,356 | 93,712 |
 | rendering | 559 | 233,720 | 148,172 |
-| scripting | 2,648 | 242,544 | 232,072 |
+| scripting | 2,648 | 242,544 | 232,992 |
 | ui | 753 | 267,448 | 204,228 |
 | vehicles | 680 | 275,244 | 211,644 |
-| world | 887 | 307,384 | 213,220 |
-| **total** | **9,772** | **2,371,920** | **1,915,904** |
+| world | 887 | 307,384 | 213,892 |
+| **total** | **9,772** | **2,371,920** | **1,917,496** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,784 bytes, with none matched.

@@ -31,6 +31,10 @@
 // With an explicit instance of _M_insert_aux() the registers of the growth agree, but the compares and the last release
 // differ (780 bytes) for every limit from 620 to 700. Further instances with eight limits and -fno-unit-at-a-time
 // (48 variants) give 780 bytes at best.
+// Round 16, three attempts, no gain. Extern instances of _M_insert_aux() and push_back() for LightValues, which mark a
+// shared copy without one in this file, give 780 or 784 bytes at best (48 variants). The limits 0 to 8 for jump
+// threading change no size (40 variants). Without the second capacity test in _M_insert_aux(), or with the growth written
+// directly in push_back(), GCC expands more of the library: 976 to 1320 bytes (48 variants).
 #include "../../src/game/rendering/LightZoneInfoLibrary.h"
 
 namespace std {

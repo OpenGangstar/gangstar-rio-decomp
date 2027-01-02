@@ -1618,7 +1618,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d02d0	496	arm	7	4137	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3d04c0	2512	arm	7	30199	world		game	pending	
 0x3d0e90	1420	arm	7	16175	world		game	matched	src/game/world/DestructibleInfo.cpp
-0x3d141c	672	arm	7	31197	world		game	pending	
+0x3d141c	672	arm	7	31197	world		game	matched	src/game/world/DestructibleInfoHit.cpp
 0x3d16bc	1848	arm	7	28013	world		game	pending	
 0x3d1df4	28	arm	7	9782	world		game	matched	src/game/world/GetInfoFromFixture.cpp
 0x3d1e10	3336	arm	7	25861	world		game	pending	
@@ -9899,7 +9899,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x608c2c	96	arm	7	17241	scripting		game	matched	src/game/scripting/ScriptCommands.cpp
 0x608c8c	96	arm	7	17040	scripting		game	matched	src/game/scripting/ScriptCommands.cpp
 0x608cec	4	arm	7	29034	scripting		game	matched	src/game/scripting/ScriptCommands.cpp
-0x608cf0	920	arm	7	20278	scripting		game	pending	
+0x608cf0	920	arm	7	20278	scripting		game	matched	src/game/scripting/ScriptCommandsFindRandom.cpp
 0x609088	56	arm	7	9063	scripting		game	matched	src/game/scripting/ScriptCommands.cpp
 0x6090c0	16	arm	7	4359	scripting		game	matched	src/game/scripting/ScriptCommands.cpp
 0x6090d0	88	arm	7	6880	scripting		game	matched	src/game/scripting/ScriptCommands.cpp

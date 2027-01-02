@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time -fstack-protector -Ibuild/ndk-headers/libstdcxx -Ibuild/ndk-headers/libstdcxx-arm -Ibuild/ndk-headers/bionic
+// FLAGS: -O3 -finline-limit=300 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time -fstack-protector -Ibuild/ndk-headers/libstdcxx -Ibuild/ndk-headers/libstdcxx-arm -Ibuild/ndk-headers/bionic
 //
 // TrackingLog::AddEntry with its neighbours in the order of retail's file: all four functions match (GetCurrentDate, AddEntry,
 // the copy constructor of TrackingLogEntry and LoadLog). GetCurrentDate, LoadLog and the constructor also match in src/game.
@@ -11,9 +11,12 @@
 // then the only caller that is left, the code no longer grows, and GCC expands them there too. The copy constructor is larger,
 // because _M_clone and _S_create are expanded in it, and stays a call.
 //
-// The two explicit instances stand for callers in retail's file. The one of insert() is proved by the copy at 0x55eb74. The one
-// of resize() stands for TrackingLogEntry::load, which calls it; with load itself in its place AddEntry matches as well, but
-// load then has 2056 bytes and not 2040. Without either one GCC expands _M_clone in AddEntry (772 bytes).
+// -finline-limit=300 comes from the NDK's own ARM release flags (setup.mk) and is what keeps insert() out of line: LoadLog and
+// AddEntry call it as in retail. Without the flag the file needs an explicit instance of insert() for that.
+//
+// The explicit instance of resize() stands for TrackingLogEntry::load, which calls it; with load itself in its place AddEntry
+// matches as well, but load then has 2056 bytes and not 2040. No other function of the unit has this effect. Without it GCC
+// expands _M_clone in AddEntry (772 bytes).
 //
 // Found in round 16 from a merged file of the whole unit (0x55b964 to 0x55fe74), which has 42 of 44 functions; the two others
 // are TrackingLogEntry::setStringParam (560 bytes, retail 576) and TrackingLogEntry::load (2048, retail 2040).
@@ -110,7 +113,6 @@ void TrackingLog::AddEntry(TrackingLogEntry &entry)
         entry.debug();
 }
 
-template void EntryList::insert(EntryList::iterator, size_t, const TrackingLogEntry &);
 template void GameString::resize(size_t, char);
 
 void TrackingLog::LoadLog()

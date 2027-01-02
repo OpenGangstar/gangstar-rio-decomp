@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
 #include "../../src/game/characters/PhysicAttributes.h"
 
 typedef std::vector<int, GameAllocator<int> > IntList;
@@ -54,20 +54,62 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
     return position;
 }
 
-// NONMATCHING: 696 bytes, retail 724. Retail computes the number of triangles again after each call; here GCC reuses
-// the difference. 48 variants of the loops and accessors were tried, and in round 8 one attempt with 24 more: "used"
-// accessors, unsigned indices, a helper for the flag test, single passes switched off (684 to 760 bytes).
-// Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
+// A copy of the matching function in src/game/characters/PhysicAttributes.cpp, which precedes the next one in retail too.
+// Its new expression makes GCC partition the memory of later functions in another way: without it the number of
+// triangles is not computed again after each call in CreateStaticCollisions.
+b2Body *PhysicAttributes::CreateFixtureForTri(vector3df &a, vector3df &b, vector3df &c, vector3df &d)
+{
+    b2BodyDef definition;
+    definition.position.Set(a.X / 100.0f, a.Y / 100.0f);
+    const float minimumHeight = d.Z < c.Z ? d.Z : c.Z;
+    const float maximumHeight = a.Z < b.Z ? b.Z : a.Z;
+    Box2DUserInfo *info = new ("PhysicAttributes.cpp", 5325, 1) Box2DUserInfo;
+    info->minimumHeight = minimumHeight;
+    info->maximumHeight = maximumHeight;
+    definition.userData = info;
+    b2Body *body = s_world->CreateBody(&definition);
+    b2FixtureDef fixture;
+    b2PolygonShape shape;
+    b2Vec2 vertices[2];
+    vertices[0].Set(0.0f, 0.0f);
+    vertices[1].x = (b.X - a.X) / 100.0f;
+    vertices[1].y = (b.Y - a.Y) / 100.0f;
+    float heights[4];
+    heights[0] = a.Z / 100.0f;
+    heights[1] = b.Z / 100.0f;
+    heights[2] = c.Z / 100.0f;
+    heights[3] = d.Z / 100.0f;
+    shape.Set(vertices, 2, heights);
+    fixture.density = 1.0f;
+    fixture.restitution = 0.0f;
+    fixture.categoryBits = 1;
+    fixture.maskBits = 0xffff;
+    fixture.groupIndex = 0;
+    fixture.shape = &shape;
+    body->CreateFixture(&fixture);
+    return body;
+}
+
+// NONMATCHING: 736 bytes, retail 724; 29 instructions differ when registers are ignored (43 before round 13). The
+// triangle array of the layer is spilled here (three more instructions and eight more bytes of stack); in retail it
+// stays in fp, because the segment index is loaded into r2. 72 variants of the loops and accessors were tried up to
+// round 8: "used" accessors, unsigned indices, a helper for the flag test, single passes switched off. Round 10, one
+// attempt with the inlining limits and the index. Round 13, six attempts: explicit instances, CreateFixtureForTri in
+// the same file, references to the segment and the layer, forms of size(), helpers for the flag test, forms of the
+// loops. The test of the layers inside the loop body puts the step of the segments in retail's order.
 void PhysicAttributes::CreateStaticCollisions()
 {
     const int bodyCount = s_world->GetBodyCount();
     int count = 0;
     for (int i = 0; i < gPhysicMgr.segments.size(); i++) {
-        for (int j = 0; j < gPhysicMgr.segments[i].layers.size(); j++) {
+        for (int j = 0;; j++) {
+            if (!(j < gPhysicMgr.segments[i].layers.size()))
+                break;
             for (int k = 0; k < gPhysicMgr.segments[i].layers[j].triangles.size(); k++) {
                 const TriangleUID triangle(i, j, k);
-                const NeighborsFlag *flags = triangle.getFlags();
-                if (flags->unknown_1 && !flags->unknown_2) {
+                const HeightmapTriangle &data = triangle.getTriangle();
+                const NeighborsFlag &flags = gPhysicMgr.neighborsFlags[data.neighborsFlag];
+                if (flags.unknown_1 && !flags.unknown_2) {
                     CreateCollisionForTri(triangle);
                     ++count;
                 }

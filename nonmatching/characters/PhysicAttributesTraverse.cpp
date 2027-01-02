@@ -17,7 +17,15 @@ static inline bool isSolid(const NeighborsFlag &flags) { return flags.unknown_1 
 
 static inline const TriangleUID &getItem(const TriangleUID *list, const unsigned int &index) { return list[index]; }
 
-// NONMATCHING: 1104 bytes, retail 1100. The instructions and blocks agree, the registers of the loop do not: retail
+static inline bool isBetween(float distance, float from, float to)
+{
+    if (!(distance > from))
+        return false;
+    return distance < to;
+}
+
+// NONMATCHING: 1,116 bytes, retail 1,100. Since round 13 the blocks are in retail's order; 40 instructions differ when
+// registers are ignored (62 before). The registers of the loop do not agree: retail
 // keeps the previous use counter in r6 and the address of the triangle on the stack, here it is the reverse and the
 // count has an extra copy. Tried: ten forms of the two tests, 36 loop and counter types, 15 forms of the result, eight
 // flags. Attempts in round 8: 3 (type and place of `previous`, helpers with and without "used", a hint on the last
@@ -27,8 +35,11 @@ static inline const TriangleUID &getItem(const TriangleUID *list, const unsigned
 // the recursive calls as in retail, but its frequency is 202 and GCC copies the end of the loop into it (1,124 bytes). The
 // copy is not made below about 137, a tenth of the entry. Named conditions, early `continue`s and helpers with and without
 // "used" did not get there; a helper for the whole leaf gives 88, but then the last recursive calls become jumps.
-// Finds the nearest triangle that the
-// current ray meets between the two distances.
+// Round 13, three attempts (48, 45 and 49 forms): the result of isBetween goes through a local flag, which puts the block that
+// restores the use counter behind the recursive calls without a copy of the end of the loop. With the hit tests joined by
+// && the size is 1,104, but then the last test of the flags jumps the other way. Without effect: forms of the solid test,
+// of the use counter's test, of the count and of the loop.
+// Finds the nearest triangle that the current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {
     if (node->isInner) {
@@ -64,9 +75,13 @@ bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
             triangle.getHeightmapPositions(points[0], points[1], points[2]);
             float distance = 1.0f;
             vector3df intersection;
-            if (intersectRayTriangle(s_start, s_dir, points, distance, intersection) && distance > 0.0f
-                && distance < s_currentT) {
-                if (distance > from && distance < to) {
+            if (intersectRayTriangle(s_start, s_dir, points, distance, intersection))
+            if (distance > 0.0f)
+            if (distance < s_currentT) {
+                bool isInside = false;
+                if (isBetween(distance, from, to))
+                    isInside = true;
+                if (isInside) {
                     s_currentT = distance;
                     s_currentA = points[0];
                     s_currentB = points[1];

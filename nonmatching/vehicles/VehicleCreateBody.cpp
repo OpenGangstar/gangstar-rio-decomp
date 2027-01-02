@@ -32,6 +32,9 @@
 //
 // Box2D 2.1: b2BodyDef, b2Shape, b2PolygonShape, b2CircleShape and b2FixtureDef are altered partial
 // declarations. Copyright (c) 2006-2009 Erin Catto http://www.gphysics.com
+//
+// Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
+// has the same 47 words. The calls that are expanded agree with retail, so the neighbours are not the cause.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

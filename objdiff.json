@@ -4304,6 +4304,11 @@
       "base_path": "build/android-arm/resolved/scripting-ScriptCommandsExitClimb.o"
     },
     {
+      "name": "scripting-ScriptCommandsFindRandom",
+      "target_path": "build/android-arm/target/scripting-ScriptCommandsFindRandom.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptCommandsFindRandom.o"
+    },
+    {
       "name": "scripting-ScriptCommandsInlined",
       "target_path": "build/android-arm/target/scripting-ScriptCommandsInlined.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptCommandsInlined.o"
@@ -6532,6 +6537,11 @@
       "name": "world-DestructibleInfo",
       "target_path": "build/android-arm/target/world-DestructibleInfo.o",
       "base_path": "build/android-arm/resolved/world-DestructibleInfo.o"
+    },
+    {
+      "name": "world-DestructibleInfoHit",
+      "target_path": "build/android-arm/target/world-DestructibleInfoHit.o",
+      "base_path": "build/android-arm/resolved/world-DestructibleInfoHit.o"
     },
     {
       "name": "world-DestructionListener",

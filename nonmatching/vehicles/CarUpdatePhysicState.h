@@ -802,6 +802,7 @@ public:
     glitch::core::vector3df transformedCentre;
     unsigned char unknown_120[24];
     glitch::core::vector3df previousVelocity;
+    glitch::core::vector3df getVelocity() const { return velocity; }
     glitch::core::vector3df velocity;
     glitch::scene::ISceneNode *bodyFollower; // name inferred: it copies the pose of the body
     unsigned char unknown_154[8];

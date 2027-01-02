@@ -26,6 +26,8 @@
 // GCC expands _M_clone in AddEntry too (788 bytes). Explicit instances of _M_insert_aux, "used" on _M_check_len and limits for the
 // growth of the file give 316 to 1140 bytes. The instances that retail keeps in this file are vector::insert,
 // copy_backward and __uninitialized_move_a.
+//
+// Round 16: the function matches together with its neighbours in TrackingLogMergedAddEntry.cpp, which holds the explanation.
 
 #define GAME_INLINE_STRING_GRAB
 #define GAME_VECTOR_GROWTH

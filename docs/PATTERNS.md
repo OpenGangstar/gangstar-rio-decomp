@@ -928,3 +928,44 @@ is 15 to 22 percent. With the default limits only one does.
   A commented `used` on the member has the same effect as the second caller; with it, an early return in push_back()
   matters for the copies of the pointers.
 - The DestructibleInfo class merged on its own, a slice of a large file, brought no open function either.
+
+### -finline-limit=300 is a flag of the NDK (w16, round 12)
+
+The ARM release flags of the NDK (`toolchains/arm-linux-androideabi-4.4.3/setup.mk`, line 52 on) contain
+`-finline-limit=300`, and retail was built with the NDK. In the merged file of GameObjectManager (unit 16) it raises the
+matches from 70 to 87 without any fitted parameter, and 89 of 96 named functions match in the end. The likely flags of
+retail are therefore: `-O3 -fno-strict-aliasing -fsigned-char -fstack-protector -finline-limit=300 -fno-unit-at-a-time`.
+Use them for every rebuilt file, and try them before any fitted `--param` or `-fno-early-inlining`.
+
+- `copy_backward` of simple elements is a `memmove` in the library, where `LibraryContainers.h` has a loop. Together with
+  a reference to the element of the vector this matched spawnNPC.
+- A library helper with a second user is expanded late. One explicit instance can stand for that user.
+
+### Stack slots that depend on string addresses (w05, round 14)
+
+GCC's first gcse pass orders the addresses of strings by a hash of the `.LC` name and the number of the position label,
+with a period of about 85 labels. In the constructors of BulletTraceManager three spilled addresses follow that order. With
+`-fno-toplevel-reorder` the functions in front decide the numbers, so real matching functions of the same unit in retail's
+order made both constructors match (src/game/combat/BulletTraceManagerConstructor.cpp).
+
+- An upcast to a virtual base adds a null test; calling a member of the base does not.
+
+### -finline-limit=300, second look (orchestrator; w03, round 16)
+
+- Alone, the drafts do not tell: of 429 draft functions none is gained and none lost with the flag, with or without
+  `-fno-unit-at-a-time`. The fitted limits of single-function drafts still matter there: without them 3 are gained and 3 lost.
+  The evidence for the flag is the merged files (unit 16: 70 to 87; TrackingLog: 40 to 42 of 44 without stand-ins).
+- TrackingLog::AddEntry matches in front of LoadLog, because `vector::insert(position, count, value)` is then a function of its
+  own and its inner calls are expanded first. AddEntry is their only caller left, so they are expanded there too.
+- In the Vehicle unit the flag gives 195 of 244; the best fitted growth limit gives 216 and rises as missing code is added.
+- Padding written as a `char` array turns on the stack protector for a function; use `int` or separate members.
+
+### extern template as the shared copy of a library member (w01, round 16)
+
+- `extern template void Vector<T>::push_back(T);` tells GCC that the function has a copy elsewhere. GCC then expands it only
+  after the branches of the caller are estimated, as with a second caller, and emits no copy. ObjectFindRandom::update matched
+  this way, where `used` (916 bytes) did not. Comment it as a stand-in, and name retail's shared copy.
+- GCC expects a pointer not to be null but has another estimate for an `int`. The result type of a virtual function can
+  therefore decide registers and stack slots: DestructibleInfo::Hit matched with a pointer. In DestructibleInfo::update and
+  BackupGeometry the same change of the type changes nothing.
+- GCC does not expand a function that would grow the code where the call's frequency is below 0.1.

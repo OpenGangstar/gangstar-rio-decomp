@@ -40,6 +40,9 @@
 // - 0x4d8, 0xa44, 0xa48 stayed in every form of the same size. At 0xa44 the scale needs a lower number than the sum: here
 //   the early replacement of aggregates gives the sum a freed number (469 against 632 for the scale).
 // - 0x1a58 and 0x1cc0 change with nearly every edit elsewhere (b2Dot with a vector by value, for instance).
+// Round 13, three attempts (48, 48 and 36 forms), no gain: the vector operators that fill a local vector or use the
+// constructor, in all combinations (the forms below are the only ones with five words), forms of the push, of the friction
+// and of GetLinearVelocityFromWorldPoint. 0x4d8, 0xa44 and 0xa48 differ in every one.
 // The fitted limit cannot be replaced by the other functions of Boat: together they have 5,460 units in GCC's estimate, and
 // the limit for a file works only from 10,000. Without the limit GCC expands three more calls of b2Body::SetLinearVelocity
 // and SetAngularVelocity (7,460 bytes). Retail's file holds at least the airplane, the boat and the cars, more than 14,000.

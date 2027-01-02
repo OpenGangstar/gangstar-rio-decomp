@@ -10,6 +10,9 @@
 //
 // Round 14, one attempt (15 forms): joined tests for the driver, flags set in steps, separate tests for the seat, the negated
 // comparison with continue and a late helper for it. They give 700 to 772 bytes, and 119 words at best.
+//
+// Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
+// has 728 bytes instead of 724. The calls that are expanded agree with retail, so the neighbours are not the cause.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

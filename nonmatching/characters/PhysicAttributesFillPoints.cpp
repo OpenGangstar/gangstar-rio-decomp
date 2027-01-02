@@ -137,6 +137,10 @@ static inline vector3df getCenter(const TriangleUID &triangle)
 // Round 10, six attempts: forms of the outer loop (28), of the new length and of the memory partitions (32), growth
 // without the free-capacity branch (24), forms of the zone test (36) and its type (24), the growth or the sizes
 // as explicit instances with inlining limits (28). None makes GCC load the segment array a second time.
+// Round 13, four attempts (16, 24, 48 and 49 forms), no gain: the position filled field by field, the steps of the three
+// loops (an index stepped in the body gives retail's head of the outer loop, but not its step at the bottom), the length
+// as in the library, the identifier built in other ways, the centre taken from a copy of the identifier,
+// CreateFixtureForTri in the same file.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

@@ -1,25 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::Hit: 8 of 168 words differ, first at +0x80. Only stack slots differ: retail keeps the address
-// of the lock at sp+0x1c and the three texts of the failed check at sp+0x10 to 0x18; here the lock comes first.
-// The slots follow the estimated block frequencies. Without the extra test of the count, the slots are right but
-// r5 and r6 are swapped (25 words). Do-while loops, continue statements and other forms of the search: no match.
-// A continue statement for an empty level gives 10 words, and __attribute__((used)) on the helpers changes nothing.
-// Cause: the pseudo registers of this (r5 in retail) and of the byte offset of the level (r6) have nearly the same
-// reference frequency. The extra test of the count doubles the frequency of the outer blocks, which gives the
-// registers of retail, but it also moves the spill slot of the lock.
-// Round 12, six attempts (limit reached), none closer. Measured: the lock's slot is last only when its frequency is
-// below that of the three texts, so the block of the lock must stay below 20 (19 without the count test, 39 with it).
-// Without the count test `this` needs about a tenth more references than the byte offset to get r5.
-// A delayed helper with an early return for a mesh that is not loaded raises that block from 50 to 61 percent, which
-// closes most of the gap, but not all of it (25 words). Its level must be passed as group->levels[level] directly;
-// through a local reference GCC computes the address again (704 bytes).
-// Forms tried: group and count tests with four loop exits (36), helpers for the inner body (24), outer branches (32),
-// ways to pass the level (28, of which 13 did not compile), a second early return for a full list (10), and
-// combinations of these helpers (36).
-// Round 15: in a merged scratch file with all ten functions of the class in the order of retail and
-// -fno-unit-at-a-time the same 8 words differ (584 bytes without the fitted flag), so neighbours are not the cause.
-// Two attempts, no gain: delayed expansion of seven helpers of the search, with and without the count test (36 forms;
-// only size() changes the code, 712 bytes); a member that adds to the list, and expansion after the estimates (30).
+// DestructibleInfo::Hit alone, because its flag and its views of the mesh differ from those of DestructibleInfo.cpp.
+// The limit for jump threading is fitted: only the matching bytes support it.
+// The virtual function of the mesh at 0x48 returns a pointer here. The type is inferred: GCC expects a pointer not to be
+// null, and only that estimate gives the registers and stack slots of retail.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -237,7 +220,7 @@ public:
     virtual void unknown_3c();
     virtual void unknown_40();
     virtual void unknown_44();
-    virtual int isLoaded(unsigned int segment);
+    virtual void *getLoadedSegment(unsigned int segment);
     virtual void unknown_4c();
     virtual void unknown_50();
     virtual void setSegmentVisible(unsigned int segment, bool visible); // these names are inferred
@@ -446,42 +429,6 @@ private:
     int count;
 };
 
-// Finds the streaming animator of a scene node.
-static inline SegmentLODStreaming *findLodStreaming(glitch::scene::ISceneNode *node)
-{
-    typedef glitch::scene::ISceneNode::Animator Link;
-    for (Link *link = node->animators.next, *end = &node->animators; link != end; link = link->next) {
-        glitch::scene::ISceneNodeAnimator *animator = link->value;
-        if (animator->getType() == 0x434c4f44)
-            return static_cast<SegmentLODStreaming *>(animator);
-    }
-    return 0;
-}
-
-// Reloads the visible meshes of a segment whose geometry was changed.
-static inline void reloadSegment(SegmentLODStreaming *streaming, unsigned int id)
-{
-    SegmentLODStreaming::StateMap::iterator state = streaming->states.find(id);
-    if (state == streaming->states.end())
-        return;
-    if (state->second->loaded) {
-        streaming->lock.Lock();
-        const int level = state->second->level;
-        SegmentLODStreaming::SLODState *current = state->second;
-        current->changed = true;
-        current->loaded = false;
-        const SegmentLODStreaming::SLevel &segments = current->group.levels[level];
-        for (SegmentLODStreaming::SSubSegment *segment = segments.first, *last = segments.last; segment != last;
-             ++segment) {
-            if (streaming->mesh->lockSegment(segment->id, true, false)) {
-                streaming->mesh->setSegmentVisible(segment->id, false);
-                streaming->mesh->unlockSegment(segment->id, true);
-            }
-        }
-        streaming->lock.Unlock();
-    }
-}
-
 bool DestructibleInfo::Hit()
 {
     if (segment) {
@@ -495,11 +442,11 @@ bool DestructibleInfo::Hit()
             streamedMesh = segment->mesh;
             AutoLockSegment lock(streamedMesh);
             SegmentLODStreaming::SGroup *group = streaming->findGroup(segment->state);
-            if (group && group->levels.count != 0) {
+            if (group) {
                 for (unsigned int level = 0; level < group->levels.count; ++level) {
                     SegmentLODStreaming::SLevel &segments = group->levels[level];
                     for (unsigned int i = 0; i < segments.size(); ++i) {
-                        if (streamedMesh->isLoaded(segments.first[i].id)) {
+                        if (streamedMesh->getLoadedSegment(segments.first[i].id)) {
                             if (meshCount < 8)
                                 meshes[meshCount++].segment = segments.first[i].id;
                             streaming->forceLevel(segment->state, level);

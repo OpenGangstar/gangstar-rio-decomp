@@ -22,6 +22,9 @@
 // Round 15, two attempts (about 40 forms), none adopted. Other forms of the gear selection, the high ratio, the cooling and the
 // call of SetAwake keep the 7 words or are worse. The same forms with -fno-if-conversion2 give 676 to 724 bytes, because the gear
 // selection then keeps its branches, which retail did convert.
+//
+// Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
+// has the same 7 words. The calls that are expanded agree with retail, so the neighbours are not the cause.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

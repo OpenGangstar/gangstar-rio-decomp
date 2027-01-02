@@ -18,6 +18,9 @@
 //
 // Round 14, one attempt (14 forms): the negated test first, both pointers set in each branch, conditional expressions, a flag
 // set in steps or in each branch. They give 732 to 752 bytes, and the test is still lost.
+//
+// Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
+// has the same 740 bytes. The calls that are expanded agree with retail, so the neighbours are not the cause.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

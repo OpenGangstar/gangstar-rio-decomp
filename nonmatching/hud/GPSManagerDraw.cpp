@@ -425,6 +425,10 @@ private:
 // Round 15, two attempts, no gain: the tests of the vehicle and of both GPS objects as nested tests, predicates and early
 // returns with delayed getters (36 forms); real members of intrusive_ptr with and without marks and -fno-unit-at-a-time
 // (32 forms). All forms of 896 bytes keep the exchange of r6 and r7.
+// Round 16, three attempts (48 forms each), no gain. A delayed constructor of intrusive_ptr with each choice of delayed
+// getters gives 676 to 876 bytes: the calls in the "useScissor" block then have the frequency 0.06, below the limit 0.1
+// under which GCC does not expand a call that makes the code grow. With hot-bb-frequency-fraction=2000 GCC expands them,
+// but the size is 900 bytes and r6 and r7 stay exchanged. The limits 0, 1 and 2 for jump threading keep the exchange.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

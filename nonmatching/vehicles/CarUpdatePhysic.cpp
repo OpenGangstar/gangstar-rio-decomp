@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2460 --param inline-unit-growth=0
-// Not matching: 9,936 of 9,940 bytes. Frame size, stack slots compared so far and the set of calls are right.
+// Not matching: 9,940 bytes like retail, 147 of 2,485 words differ. Frame size, stack slots compared so far and the set of calls are right.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
 //
@@ -12,15 +12,14 @@
 //   +0x1294 lights, trail, landing                           exact
 //   +0x15c0 length of the drag                               operands of two multiplications swapped
 //   +0x1610 border of the world                              exact
-//   +0x18d0 skid limits, steering to a destination           exact, but the two blocks are in the other order
+//   +0x18d0 skid limits, steering to a destination           exact, but the skid limits come too late
 //   +0x1b48 driving on the ground                            exact
 //   +0x1d98 wheelie and stoppie records                      exact
 //   +0x2140 burnout                                          same shape; s11 to s14 rotated
-//   +0x22ac health ratio, wheelie distance, steering curve   exact, but the wheelie block comes too early
-//   +0x2328 floating, catching up, wall                      floating block has to come first; swapped operands
+//   +0x22ac health ratio, wheelie distance, steering curve   exact
+//   +0x2328 floating, catching up, wall                      operands of two multiplications swapped
 //   +0x25c8 no drag, stop at the wall, speed limit           two registers, one swapped operand pair
-// The compiler orders cold blocks by estimated frequency. The misplaced blocks tie with their neighbours, and
-// the reason for the original's order among equals is not known. Nested ifs around isCurrentPlayer(), instead
+// The compiler orders cold blocks by estimated frequency. The skid limits tie with the blocks around them. Nested ifs around isCurrentPlayer(), instead
 // of &&, give the player's part the original's frequency.
 // Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
 // scaling of the drag as a b2Vec2 operation, b2Vec2::Length and other spellings of the drift, health and floating
@@ -30,6 +29,11 @@
 // as before. Without effect or further away: the drag scaled with b2Vec2::operator*= (factor by value or by reference),
 // late assigned velocities, and 48 forms of the health, floating and drift tests. Testing inWater before
 // hasAWheelDown() gives fewer different lines, but is wrong: retail always calls hasAWheelDown() first.
+// Round 13, six attempts (24, 30, 43, 15, 24 and 35 variants). A replay of GCC's block reordering showed that retail takes
+// the branches to the two distance sums for 29% likely, its estimate for a branch to a call, not for 50%. An accessor that
+// returns the velocity by value gives that: it is too big for the early inliner, so the estimate sees a call. 103
+// instead of 343 lines of the listing differ. In the replay no single probability moves the skid limits, and other
+// forms of that test and of the scaling of the drag change nothing or are further away.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -563,7 +567,7 @@ void Car::UpdatePhysic(float dt)
     // Wheelies and stoppies of the player give reputation.
     if (wheelieEnabled && hasDriver() && passengers[0] == Player::s_player) {
         if (wheels[2].skidding && wheels[3].skidding && !wheels[0].skidding && !wheels[1].skidding) {
-            wheelieDistance += glitch::core::vector3df(velocity).getLength() * dt;
+            wheelieDistance += getVelocity().getLength() * dt;
         } else if (wheels[2].skidding || wheels[3].skidding || wheels[0].skidding || wheels[1].skidding) {
             if (wheelieDistance > 10.0f) {
                 const int distance = static_cast<int>(wheelieDistance);
@@ -579,7 +583,7 @@ void Car::UpdatePhysic(float dt)
             wheelieDistance = 0.0f;
         }
         if (!wheels[2].skidding && !wheels[3].skidding && wheels[0].skidding && wheels[1].skidding) {
-            stoppieDistance += glitch::core::vector3df(velocity).getLength() * dt;
+            stoppieDistance += getVelocity().getLength() * dt;
         } else if (wheels[2].skidding || wheels[3].skidding || wheels[0].skidding || wheels[1].skidding) {
             if (stoppieDistance > 10.0f) {
                 const int distance = static_cast<int>(stoppieDistance);

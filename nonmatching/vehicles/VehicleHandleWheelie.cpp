@@ -16,6 +16,14 @@
 //
 // Round 14, one attempt (12 forms of a dot product that takes its vectors by value): no change, 25 words. Retail numbers
 // the temporaries in the order velocity X, Y, Z, then direction X, Y, Z.
+//
+// Round 16, one attempt (48 combinations of the force, the lift and the sum): 25 words at best, and 28 words in a merged file
+// of the whole unit. The dumps explain the order of the registers. The gcse pass numbers the six values in the order of its
+// hash table. The position there depends linearly on the register number of this, the stack offset of front and the table size
+// (a quarter of the number of instructions). Copying velocity first, as vector3df(velocity), already gives retail's order
+// there (velocity X, Y, Z, front X, Y, Z), but still 25 words: the register allocator meets the values in the last block
+// first, in the order of its instructions. Retail's order would follow if it met them first as live at the entry of another
+// block, which means that a block that is placed behind the last product in the block chain still exists at that point.
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

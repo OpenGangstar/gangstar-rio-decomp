@@ -1,25 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3328 of 3336 bytes. All calculations, calls and constants agree.
-// The table is from round 8, before the two named conditions that round 9 added.
-// Sections, with the instructions that agree when registers and stack offsets are ignored:
-//   +0x000 objects of both fixtures, rotor test    19 of  25  different: loads scheduled in another order
-//   +0x064 collisionWithVehicle                    35 of  38  same shape, other registers
-//   +0x0fc rotor call                              17 of  17  same shape, other registers
-//   +0x140 sensor of a vehicle                     60 of  89  the tests of the obstacle are laid out later here
-//   +0x2a4 projectile                              50 of  55  same shape, other registers
-//   +0x380 metatypes of the train cars             18 of  19  same shape, other registers
-//   +0x3cc first setCollisionParams                41 of  43  same shape, other registers
-//   +0x478 two humans, test                        18 of  18  same shape, other registers
-//   +0x4c0 segment, destructible threshold         36 of  61  different: the cover test and the threshold change places
-//   +0x5b4 collisionWithTrainCar                   30 of  37  same shape, other place of the returns
-//   +0x648 second setCollisionParams               33 of  33  same shape, other registers
-//   +0x6cc bouncing projectile                     46 of  51  same shape, other registers
-//   +0x798 cover test of an object                  1 of  49  same instructions, laid out before the segment section
-//   +0x85c onBumped                                76 of  76  same shape, other registers
-//   +0x98c segment of a cover                      41 of  48  same shape, one branch inverted
-//   +0xa4c impact sound                            56 of  79  the call for a suspended sound is not laid out of line
-//   +0xb88 destructible                            61 of  68  same shape, other schedule
-//   +0xc98 blocks at the end                        8 of  28  different: other blocks are laid out of line
+// NOT MATCHING ProcessBeginContact: 3336 bytes, retail's size, with all blocks in retail's order. Unmatched instructions of
+// both sides, with registers / without them: 380 / 46; the text of round 17 had 518 / 298.
+// Sections, with the percentage of retail's instructions that agree without register numbers:
+//   +0x000 objects of both fixtures, rotor test     96   +0x5b4 explosion, collisionWithTrainCar      100
+//   +0x064 collisionWithVehicle                     97   +0x648 second setCollisionParams             100
+//   +0x0fc rotor call                              100   +0x6cc bouncing projectile                    92
+//   +0x140 sensor of a vehicle                      97   +0x798 cover test of an object               100
+//   +0x2a4 projectile                              100   +0x85c onBumped                              100
+//   +0x380 metatypes of the train cars              94   +0x98c segment of a cover                     95
+//   +0x3cc first setCollisionParams                 95   +0xa4c impact sound                          100
+//   +0x478 two humans, test                        100   +0xb88 destructible                           97
+//   +0x4c0 segment, destructible threshold         100   +0xc98 blocks at the end                      71
+// What is left is the register allocation: retail has the object in r4, the GOT in r5 and the normal in fp, and spills the
+// vehicle flag of the object to [sp, #28] and the address of setCollisionParams() to [sp, #32]. GCC here has the object in
+// r5, the GOT in r4 and the flag in fp, and reads the normal from the stack each time. The frame is 8 bytes smaller for that
+// reason, which accounts for most of the 380. Apart from that, the second is<Player>() call is laid out at the end in
+// retail, and the branch around WakeUp() is inverted.
+// The notes below, up to round 17, describe the older text.
 // Retail keeps the normal in a register and spills the vehicle flag of the first object, GCC here does the opposite.
 // Retail also computes "info is valid" as a value (subs, movne) after the test of two humans, also when there is no object.
 // Tried: joined and nested conditions for each section (joined conditions for the sensor and for collisionWithVehicle
@@ -64,6 +61,20 @@
 // Round 17, one search of 32 forms, none better than 518 / 298: the rotor test as isRotor() or in place, four structures of
 //   the sensor and collisionWithVehicle sections, the sections up to the cover test inside one "if (object)" or not, and the
 //   train test as an inline predicate. Only "if (!sensor) {...} else {...}" has retail's size (737 / 535).
+// Round 19, 15 searches of at most 50 forms that vary several sections at once. What brought the blocks in order:
+//   - Segment: two separate tests of the type instead of "else if", and "if (info)" around the test of the segment.
+//   - Impact sound: "if (!isSuspended())" in the inline function play().
+//   - Objects: each object is read directly after its information, not both informations first.
+//   - Sensor: if/else on the sensor flag, as round 12 found, and early returns for everything that is no obstacle.
+//   - The kind of an object is tested by an inline conversion that returns a pointer or 0, for the vehicle and the character
+//     of collisionWithVehicle, the projectile and the first of the two humans. GCC estimates the null test at 85% before the
+//     two tests are threaded; this lowers the sections from the train on below the projectile. In the other places the
+//     conversion moves blocks away from retail's order. The projectile needs the null test both in the conversion and in
+//     front of it.
+//   - The named conditions of round 9 are not needed any more; plain conditions give the same code.
+//   Without effect or worse: hints at ten places, a switch over the segment type or the train cars, other orders of the tests
+//   of owner and sensor, a name for "info is valid" at four places, other forms of the calculation in the bouncing and the
+//   collision sections, and the rotor test in place. No form changed the registers named above.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 
@@ -102,10 +113,11 @@ public:
                               float pitch, void (*callback)(vox::EmitterHandle &, void *, vox::EmitterExternState));
     vox::EmitterHandle play(const char *label, const Vector3 &position)
     {
-        if (isSuspended())
-            return vox::EmitterHandle();
-        StartingSound starting(this);
-        return playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
+        if (!isSuspended()) {
+            StartingSound starting(this);
+            return playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
+        }
+        return vox::EmitterHandle();
     }
 
 private:
@@ -196,12 +208,28 @@ enum Metatype {                           // Names inferred.
     METATYPE_TRAIN_CAR_5 = 505
 };
 
+// The object as another class, or 0 if it is of a different kind. The names are inferred. GCC treats a test of a pointer
+// as more likely true than a test of a flag, and only that gives retail's order of the blocks.
+static inline Vehicle *asVehicle(LevelObject *object)
+{
+    return object->isVehicle() ? static_cast<Vehicle *>(object) : 0;
+}
+
+static inline Character *asCharacter(LevelObject *object)
+{
+    return object->isHuman() ? static_cast<Character *>(object) : 0;
+}
+
+static inline Projectile *asProjectile(LevelObject *object)
+{
+    return object && object->type->type == KIND_PROJECTILE ? static_cast<Projectile *>(object) : 0;
+}
 
 bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, b2Vec2 &point, b2Vec2 &normal, b2Vec2 &velocity)
 {
     Box2DUserInfo *info = fixture->GetBody()->GetUserData();
-    Box2DUserInfo *otherInfo = other->GetBody()->GetUserData();
     LevelObject *object = info ? info->object : 0;
+    Box2DUserInfo *otherInfo = other->GetBody()->GetUserData();
     LevelObject *otherObject = otherInfo ? otherInfo->object : 0;
 
     if (isRotor(fixture, object)) {
@@ -210,43 +238,52 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         return true;
     }
 
-    if (object && object->type->type == KIND_PROJECTILE) {
-        Projectile *projectile = static_cast<Projectile *>(object);
-        Character *owner = projectile->owner;
-        if (otherObject) {
-            if (owner && (otherObject == owner || otherObject == owner->getVehicle()))
-                return true;
-            if (other->IsSensor())
-                return true;
-        }
-        if (!projectile->hasStruck) {
-            if (projectile->metatype == METATYPE_BOUNCING_PROJECTILE) {
-                const b2Vec2 before = projectile->getBody()->GetLinearVelocity();
-                const float restitution = projectile->getBody()->GetFixtureList()->GetRestitution();
-                const float speed = powf(before.x * before.x + before.y * before.y, 0.5f);
-                const float projectileSpeed = projectile->speed;
-                const b2Vec2 along = projectileSpeed * normal;
-                const float ratio = speed / projectileSpeed;
-                const b2Vec2 after(before.x - along.x * ratio, before.y - along.y * ratio);
-                projectile->getBody()->SetLinearVelocity(b2Vec2(after.x * restitution, after.y * restitution));
+    if (object) {
+        Projectile *projectile = asProjectile(object);
+        if (projectile) {
+            Character *owner = projectile->owner;
+            if (otherObject) {
+                if (owner && (otherObject == owner || otherObject == owner->getVehicle()))
+                    return true;
+                if (other->IsSensor())
+                    return true;
+            }
+            if (!projectile->hasStruck) {
+                if (projectile->metatype == METATYPE_BOUNCING_PROJECTILE) {
+                    const b2Vec2 before = projectile->getBody()->GetLinearVelocity();
+                    const float restitution = projectile->getBody()->GetFixtureList()->GetRestitution();
+                    const float speed = powf(before.x * before.x + before.y * before.y, 0.5f);
+                    const float projectileSpeed = projectile->speed;
+                    const b2Vec2 along = projectileSpeed * normal;
+                    const float ratio = speed / projectileSpeed;
+                    const b2Vec2 after(before.x - along.x * ratio, before.y - along.y * ratio);
+                    projectile->getBody()->SetLinearVelocity(b2Vec2(after.x * restitution, after.y * restitution));
+                    return true;
+                }
+                if (projectile->isExplosive())
+                    projectile->explode(true, true);
+                else
+                    projectile->strikeObject(otherObject);
+                if (otherObject && otherObject->isVehicle() && otherObject->isDead()) {
+                    Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
+                    if (!vehicle->unknown_56d)
+                        vehicle->unknown_5ec = 6000;
+                }
                 return true;
             }
-            if (!projectile->isExplosive())
-                projectile->strikeObject(otherObject);
-            else
-                projectile->explode(true, true);
-            if (otherObject && otherObject->isVehicle() && otherObject->isDead()) {
-                Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
-                if (!vehicle->unknown_56d)
-                    vehicle->unknown_5ec = 6000;
-            }
-            return true;
         }
     }
 
-    if (fixture->IsSensor() && object && object->isVehicle()) {
-        const bool isObstacle = !other->IsSensor() && otherObject && (otherObject->isVehicle() || otherObject->isHuman());
-        if (!isObstacle)
+    if (!fixture->IsSensor()) {
+        if (object && asVehicle(object) && otherObject && asCharacter(otherObject)) {
+            static_cast<Character *>(otherObject)->collisionWithVehicle(static_cast<Vehicle *>(object),
+                                                                        Vector3(velocity.x, velocity.y, 0.0f));
+            return true;
+        }
+    } else if (object && object->isVehicle()) {
+        if (other->IsSensor() || !otherObject)
+            return true;
+        if (!otherObject->isVehicle() && !otherObject->isHuman())
             return true;
         Vehicle *vehicle = static_cast<Vehicle *>(object);
         ++vehicle->sensorContacts;
@@ -269,11 +306,6 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
             vehicle->playHorn();
         return true;
     }
-    if (!fixture->IsSensor() && object && object->isVehicle() && otherObject && otherObject->isHuman()) {
-        static_cast<Character *>(otherObject)->collisionWithVehicle(static_cast<Vehicle *>(object),
-                                                                    Vector3(velocity.x, velocity.y, 0.0f));
-        return true;
-    }
 
     if (object
         && (object->getMetatype() == METATYPE_TRAIN_CAR_5 || object->getMetatype() == METATYPE_TRAIN_CAR_2
@@ -286,9 +318,8 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    const bool isHit = object && object->isVehicle() && !other->IsSensor()
-        && (!otherObject || otherObject->type->type != KIND_PROJECTILE);
-    if (isHit) {
+    if (object && object->isVehicle() && !other->IsSensor()
+        && (!otherObject || otherObject->type->type != KIND_PROJECTILE)) {
         Vector3 axis(normal.x, normal.y, 0.0f);
         b2Vec2 impact = b2Dot(normal, velocity) * normal;
         static_cast<Vehicle *>(object)->setCollisionParams(
@@ -307,9 +338,8 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    const bool areHumans = object && object->isHuman() && otherObject && otherObject->isHuman()
-        && (!object->is<Player>() || !otherObject->is<Player>());
-    if (areHumans) {
+    if (object && asCharacter(object) && otherObject && otherObject->isHuman()
+        && (!object->is<Player>() || !otherObject->is<Player>())) {
         Character *character = static_cast<Character *>(object);
         Character *otherCharacter = static_cast<Character *>(otherObject);
         if (character->isCurrentPlayer()) {
@@ -336,30 +366,33 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    if (info && info->segment && !other->IsSensor()) {
-        AutoLockSegment lock(info->segment->handle);
-        DestructibleSegment *segment = info->segment;
-        if (segment->type == DestructibleSegment::COVER) {
-            if (otherObject && otherObject->isHuman()) {
-                Character *character = static_cast<Character *>(otherObject);
-                if (character->isInCover && character->coverFixture != fixture
-                    && fixture->GetShape()->GetType() == b2Shape::e_polygon) {
-                    if (fabsf(b2Dot(normal, static_cast<b2PolygonShape *>(fixture->GetShape())->firstNormal)) > 0.707f) {
-                        character->isTouchingCover = true;
-                        return true;
+    if (info) {
+        if (info->segment && !other->IsSensor()) {
+            AutoLockSegment lock(info->segment->handle);
+            DestructibleSegment *segment = info->segment;
+            if (segment->type == DestructibleSegment::COVER) {
+                if (otherObject && otherObject->isHuman()) {
+                    Character *character = static_cast<Character *>(otherObject);
+                    if (character->isInCover && character->coverFixture != fixture
+                        && fixture->GetShape()->GetType() == b2Shape::e_polygon) {
+                        if (fabsf(b2Dot(normal, static_cast<b2PolygonShape *>(fixture->GetShape())->firstNormal)) > 0.707f) {
+                            character->isTouchingCover = true;
+                            return true;
+                        }
                     }
                 }
             }
-        } else if (segment->type == DestructibleSegment::DESTRUCTIBLE) {
-            float threshold = 30.8642f;
-            if (otherObject && otherObject->isVehicle()) {
-                Character *driver = static_cast<Vehicle *>(otherObject)->getDriver();
-                if (driver && driver != Player::s_player)
-                    threshold = 0.0f;
-            }
-            const b2Body *otherBody = other->GetBody();
-            if (otherBody->GetMass() / 1000.0f * otherBody->GetLinearVelocity().LengthSquared() > threshold) {
-                DestructibleInfo *destructible = AcquireDestructible();
+            if (segment->type == DestructibleSegment::DESTRUCTIBLE) {
+                float threshold = 30.8642f;
+                if (otherObject && otherObject->isVehicle()) {
+                    Character *driver = static_cast<Vehicle *>(otherObject)->getDriver();
+                    if (driver && driver != Player::s_player)
+                        threshold = 0.0f;
+                }
+                const b2Body *otherBody = other->GetBody();
+                DestructibleInfo *destructible = 0;
+                if (otherBody->GetMass() / 1000.0f * otherBody->GetLinearVelocity().LengthSquared() > threshold)
+                    destructible = AcquireDestructible();
                 if (destructible) {
                     destructible->staticShape = fixture;
                     destructible->shape = other;
@@ -372,21 +405,22 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                     destructible->count = 2000;
                     if (otherObject && otherObject->isVehicle()) {
                         Vehicle *playerVehicle = Player::s_player->getVehicle();
-                        if (playerVehicle)
+                        if (playerVehicle) {
                             if (otherObject == playerVehicle)
-                            AchievementManager::getInstance()->recordDestroyedDestructible(*destructible);
+                                AchievementManager::getInstance()->recordDestroyedDestructible(*destructible);
+                        }
                     }
                     if (!destructible->Hit())
                         destructible->Deinit();
                 }
+                if (otherObject->isVehicle() && otherObject->getSpeed() > 15.0f) {
+                    Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
+                    const char *sound = vehicle->getImpactSound(vehicle->getSpeed(), 2, 0);
+                    if (sound && !Player::s_player->hasState(Character::STATE_EJECTED) && vehicle == Player::s_player->getVehicle())
+                        SoundManager::getInstance()->play(sound, vehicle->GetPosition());
+                }
+                return true;
             }
-            if (otherObject->isVehicle() && otherObject->getSpeed() > 15.0f) {
-                Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
-                const char *sound = vehicle->getImpactSound(vehicle->getSpeed(), 2, 0);
-                if (sound && !Player::s_player->hasState(Character::STATE_EJECTED) && vehicle == Player::s_player->getVehicle())
-                    SoundManager::getInstance()->play(sound, vehicle->GetPosition());
-            }
-            return true;
         }
     }
     return false;
