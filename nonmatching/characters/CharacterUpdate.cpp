@@ -2,11 +2,11 @@
 //
 // Character::Update: advances everything that a character does in one frame.
 //
-// Difference: size 4544 as in retail; 9 of 1136 words differ, first at +0xd88. Sections (retail offsets):
+// Difference: size 4544 as in retail; 8 of 1136 words differ, first at +0xd88 (9 words until round 39). Sections (retail offsets):
 //   +0x000..+0xd80  main path, arms, aiming        exact
-//   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here (6 words)
+//   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here (7 words)
 //   +0xdb4..+0xfd4  exits, boats, sniping          exact
-//   +0xfd4..+0xfec  height test for type 5         branch in retail, conditional move here (3 words)
+//   +0xfd4..+0xfec  height test for type 5         r2 in retail, r3 here (1 word; until round 39 a conditional move, 3 words)
 //   +0xfec..+0x11c0 states, turning                exact
 //
 // Character::isAlive() stands in this file because it shares isDeathOver() with Update. It is the function of
@@ -75,6 +75,36 @@
 //   conversion out of the common test, and the bypass is back (4488 bytes).
 // - So in retail no register was known to be 0 when cse2 ran: the type was probably compared directly with 5, and the 0 came from something
 //   that only the RTL passes know to follow from type == 5. No form for that is known.
+// Round 40 (w01): 6 attempts on the height test (4 single forms, searches of 36 and 12 variants). Two of the three causes are solved,
+// and all instructions now have retail's shape and order. Only the register of the type and of the flag is wrong.
+// - "mov r2, #0", solved: init-regs, which runs after cse2, gives 0 to a register that is used without a value. So in retail the flag has
+//   no value for type 5 after a failed test. A helper that ends without a return there gives 4540 bytes, because the value without a
+//   definition belongs to the same variable as the result and needs no copy. A local of a helper is set to 0 by the inliner (4488
+//   bytes). A second local of Update, "low", gives the instruction. "low" is fitted: retail's real variable is not known.
+// - The branch to it, solved: ce3 makes a conditional move of a block that ends with a jump, but not of one that falls into the next
+//   block (find_if_case_1). So the arm for type 5 stands directly in front of the common test, and the source tests "type != 5" first.
+// - r2, open: the vehicle in r3 has to be needed until the flag is tested. Nine ways to read the type and four to read the height change
+//   nothing. Probe, no proposal for the source: applyDamage() in both arms of a test of the vehicle (metatype or doorCount). GCC merges
+//   the arms after the allocation and removes the test and its load, and all eight registers are right. But then the arguments of the
+//   call have another order and the cold blocks from +0x1148 on move (24 words). So retail probably had such a use of the vehicle that
+//   disappears after the allocation. Which one is not known.
+// Round 41 (w01): 6 attempts, none adopted; the code is unchanged. The same 8 words are open, all of them r2 in retail and r3 here.
+// - One flag that type 5 forgets to set, without "low" (type 5 second or first, the flag outside of the test of unknown_4f4, an int flag):
+//   4540 bytes, without "mov r2, #0". The empty value and the result are one variable and get one register, so there is no copy for
+//   init-regs to fill. A late helper without a return on that path (16 variants) gives 4540 bytes, or 4544 with other code. Its flag
+//   counts as live from the start of the function and gets r7. So in retail the empty value belongs to another variable than the flag.
+// - The vehicle in r3 cannot be kept by a use behind a call, because r3 does not survive calls. On the way to applyDamage() and on the way to
+//   isInTurret() nothing else stands in front of the call, and retail loads the vehicle anew behind applyDamage(). So the use stands between
+//   the test of the flag and the next call, and it is gone after the allocation.
+// - Probes, no proposals for the source: the whole block of the damage in both arms of a test of the vehicle (doorCount or metatype). Then
+//   all registers and the order of the arguments are right, and one block is in the wrong place: isCurrentPlayer() of +0x1170 stands at
+//   +0x1148 (19 words). It has the frequency 105 and must have less than 68. Here it has 61, because the block behind the flag starts with
+//   a call when GCC estimates it (29 percent); with the test in front of the call it is 50 percent. With only applyDamage(), or that and
+//   getSpeed(), in both arms the arguments or the speed comparison differ as well (24 and 20 words).
+// - So the test would have to be a function that is expanded after the estimates. Two small ones are expanded before them or leave code
+//   behind (4552 bytes). An artificial one stayed a call; then the cold blocks are in retail's order. With
+//   hot-bb-frequency-fraction=2000 other calls are expanded too (4688 bytes without the test). No form was exact, so this is not proved.
+// - gangstar-mv-decomp has no such height test in Character::Update.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {
@@ -156,10 +186,15 @@ void Character::Update(int elapsed)
         if (vehicle->unknown_4f4) {
             const float height = vehicle->GetPosition().Z;
             bool isSunk;
-            if (vehicle->info->type == 5)
-                isSunk = !(height >= 200.0f);
-            else
+            bool low; // Fitted: it never gets a value. See round 40.
+            if (vehicle->info->type != 5) {
                 isSunk = height < 200.0f;
+            } else {
+                if (height < 200.0f)
+                    isSunk = true;
+                else
+                    isSunk = low;
+            }
             if (isSunk) {
                 applyDamage(1, 7, 0, -1);
                 if (vehicle->getSpeed() <= 1.0f && (vehicle->unknown_188[32] || !isCurrentPlayer())) {

@@ -350,7 +350,7 @@
 // (5) Colors at sp+200 to sp+252: a named color for the police cars and an operator* that returns SColor(...) give all 14
 // slots together with (1) and (2). The body that gives the masks of the second contact line (red, green and alpha named,
 // then "SColor result;" and the four fields) keeps its slot at sp+252 instead of sp+200, which moves all 14.
-// Round 35: the code is on a new base, 30 of 4,006 words differ (114 before). No function is marked "used" any more, and the
+// Round 35: the code is on a new base, 19 of 4,006 words differ (114 before). No function is marked "used" any more, and the
 // fitted null test of the character is gone. 16,024 bytes, frame 1,476.
 // The axes and the paths stand in draw() itself, as round 34 describes. The axes are exact with pointAlong(). GCC expands a
 // call in a block of frequency 0 only if the code does not grow over all calls. translated() and scaled() have 9
@@ -363,14 +363,27 @@
 // calculated between the stores. On ARM a constructor returns "this" behind a label, and the label ends the basic block, so
 // red is not moved into its store. A named result has this label too, but GCC gives the variables of a scope their slots
 // last (sp+252). "SColor()" filled by setters that return the color has the label and no name (sp+200, as retail).
-// Open: the first section (13 words), slots sp+52 and sp+56 (7), and the sides of four comparisons (+0x6a8, +0x8f8, +0x13a4,
-// +0x2860). Notes of rounds 9 to 34 about "used", drawPlayerAxes(), drawPathLines() and these colors are history.
+// Comparisons: GCC puts the SSA name with the lower version first. A length from a function gets its name when the function is
+// expanded, so it is younger than the index, and retail's order follows: getPathLength() at all four places in the paths
+// gives +0x2860 and, through the names that are free again, +0x1a7c. With path.size() > 0 or hasPath() it is the same.
+// Open: the first section (14 words). The address of the temporary needs one reference more than the manager (both 40, the
+// higher number wins). With setMaterial() in both arms of the technique test it has 50 and gets r5 as in retail, but the arms
+// are not merged again (7 instructions too many). A named material moves to sp+432, so retail has a temporary. A named
+// manager and four forms of getSolidRenderer() have no effect.
+// Open: +0x8f8. GCC sorts the sides when it expands isCrossing(). If the value of the test is also returned ("if (crossing)
+// return crossing;"), the order is retail's, but the branch has 39 percent instead of 28 and the slots sp+48 and sp+52 are
+// exchanged. 51 forms of the function in two searches. +0x6a8 and +0x13a4: the index gets a new name in the pass ivopts.
+// Other types of the counters (38 forms) change much more.
+// Slots sp+52 and sp+56: right. The counter of the layers had a sum of 252, the offset of the segment 254. The block of the
+// layer test weighs more if the test of hasMaterial is taken less often: "!(hasMaterial > 0)" gives that. It is a fitted
+// spelling without an instruction of its own, and a plain source for the same estimate is still to be found.
+// Notes of rounds 9 to 34 about "used", drawPlayerAxes(), drawPathLines() and the colors of the contacts are history.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
 //   3ad8e4-3ad994 color table: exact (44 words, 44 same shape, 44 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: same shape, other registers (138 words, 138 same shape, 132 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 164 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: exact (138 words, 138 same shape, 138 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 165 equal)
 //   3ade94-3ae070 wrong way, loops and flags: exact (119 words, 119 same shape, 119 equal)
 //   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 113 equal)
 //   3ae238-3ae368 wrong way, arrows of the crossing edge: exact (76 words, 76 same shape, 76 equal)
@@ -381,7 +394,7 @@
 //   3aee30-3aef20 intersection queue: exact (60 words, 60 same shape, 60 equal)
 //   3aef20-3af000 bodies: exact (41 words, 41 same shape, 41 equal)
 //   3af000-3af1c0 contacts, points of the first body: exact (112 words, 112 same shape, 112 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 116 same shape, 115 equal)
+//   3af1c0-3af394 contacts, normals and points: exact (117 words, 117 same shape, 117 equal)
 //   3af394-3af44c end and flag tests: exact (46 words, 46 same shape, 46 equal)
 //   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
 //   3af5fc-3af7c0 path, node list: exact (113 words, 113 same shape, 113 equal)
@@ -389,7 +402,7 @@
 //   3af980-3afb20 path, destination: exact (104 words, 104 same shape, 104 equal)
 //   3afb20-3afce0 path, waypoints: exact (112 words, 112 same shape, 112 equal)
 //   3afce0-3afeb0 path, drive destination: exact (116 words, 116 same shape, 116 equal)
-//   3afeb0-3b0080 path, remaining lines: different (116 words, 115 same shape, 114 equal)
+//   3afeb0-3b0080 path, remaining lines: exact (116 words, 116 same shape, 116 equal)
 //   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
 //   3b0244-3b0344 police cars, flag tests: exact (64 words, 64 same shape, 64 equal)
 //   3b0344-3b0430 jump markers: exact (50 words, 50 same shape, 50 equal)
@@ -402,7 +415,7 @@
 //   3b10c0-3b1280 bounding boxes, other player boxes: exact (112 words, 112 same shape, 112 equal)
 //   3b1280-3b1440 bounding boxes, object loop: exact (112 words, 112 same shape, 112 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: exact (115 words, 115 same shape, 115 equal)
-// 35 sections, 27 exact, 3 same shape; 3947 words, 3940 same shape, 3916 equal
+// 35 sections, 30 exact, 2 same shape; 3947 words, 3942 same shape, 3927 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -877,6 +890,8 @@ inline const TriangleUID &TriangleUID::getNeighbor(int index) const
 
 class PhysicAttributes {
 public:
+    // Inferred, like the function of the same name in CharacterDebug.cpp: retail compares the index first.
+    int getPathLength() const { return pathLength; }
     Vector3 GetPathPos(int index, Vector3 position, bool useLane);
 
     Vector3 getPathDestination() const { return pathDestination; }
@@ -1267,7 +1282,9 @@ void GS3DStuff::draw()
                 }
                 for (int j = 0; j < segment.layers.size(); ++j) {
                     // The last color shows the segments without any material.
-                    if ((material == 8 && !hasMaterial) || gPhysicMgr.segments[i].materials[material] == j)
+                    // Fitted: "> 0" on a bool means the same as the plain value.
+                    // Only the branch estimate differs (27 percent, not 50).
+                    if ((material == 8 && !(hasMaterial > 0)) || gPhysicMgr.segments[i].materials[material] == j)
                     {
                         const HeightmapLayer &layer = segment.layers[j];
                         for (int k = 0; k < layer.triangles.size(); ++k) {
@@ -1481,7 +1498,7 @@ void GS3DStuff::draw()
                 if (object->physicAttributes->path.size()) {
                     int i = object->physicAttributes->pathIndex;
                     Vector3 last = object->GetPosition();
-                    while (i < object->physicAttributes->pathLength) {
+                    while (i < object->physicAttributes->getPathLength()) {
                         const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, 50.0f));
                         const Vector3 b = translated(object->physicAttributes->path[i].getPosition(1), Vector3(0.0f, 0.0f, 50.0f));
                         const Vector3 c = translated(object->physicAttributes->path[i].getPosition(2), Vector3(0.0f, 0.0f, 50.0f));
@@ -1514,7 +1531,7 @@ void GS3DStuff::draw()
 
                     Vector3 start;
                     Vector3 end;
-                    if (character->physicAttributes->pathLength > 0) {
+                    if (character->physicAttributes->getPathLength() > 0) {
                         if (character->physicAttributes->pathIndex == 0)
                             start = translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
                         else

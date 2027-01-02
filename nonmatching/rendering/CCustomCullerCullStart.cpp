@@ -166,6 +166,23 @@
 //     the cause is not visible there. The slot order of "str r2" follows from this one choice.
 //   - Texts: a question of the order of the constants only, no register and no code. In the first section all five are kept
 //     in both builds, at different loop levels.
+// Round 48 (w11), code unchanged (60 words), about 175 builds:
+//   - End of the table, seven searches, cause found. The blocks of read() and this block must have equal weights, or this one must lie between 1 percent
+//     less and 1 percent more. Here that is 54 to 77. "if (!visited[id] && batch_mesh->getSegment(id))" in the first section gives 54 to 53: the second test
+//     is then estimated without the call behind it (85 and not 70 percent). That alone is 3,116 bytes, because the code in front of the loops falls to the weight 0.49
+//     of 10,000, is rounded to 0, and GCC no longer inlines size() and calc_num_blocks() there. So the way from the lock to the innermost loop must be
+//     rarer in retail, and the only estimate on it that is free is the compare with end() (85 percent here).
+//   - With that compare in an iterator operator== with two returns (50 percent) the first section has retail's blocks, 3,100 bytes, 161 words: the
+//     weight in front is 0.83, which moves the block that unlocks the grid forward (about 30 words) and exchanges stack slots. With "if (found == end())
+//     readUnlock(); else { ...; readUnlock(); }" as well (71 percent) it is 0.59: all blocks of the first section are right, but the loop of the
+//     second section is turned (322 words). The weight must lie between, so the compare at about 60 to 70 percent. No form for that is known;
+//     a late get_node() gives 70 percent but changes the lookup (410 words).
+//   - No estimate: goto and continue are not predicted by this compiler, 32 forms give the same code. So 85 with 70 percent does not come from a goto.
+//     32 forms of read() give its rare block 10.6 or 7.8 percent of the loop, never the 7.4 percent that fits the nested tests.
+//   - Compares, two searches: 19 forms that move a test into a function with two returns, without and with the assertion in "reference". None
+//     turns the three compares of the first section alone; most turn those of the second section as well.
+//   - "mvn r1, #0", no build, the scheduler's table read: the move has the dependents {next write of r0, next write or clobber of r2, the call, the jump}, the constant
+//     {next write of r1, the call, the jump}. Whether r2 dies in the move is not asked after register allocation, so that pattern does not apply.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

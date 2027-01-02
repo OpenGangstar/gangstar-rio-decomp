@@ -2,12 +2,12 @@
 //
 // MyMath::ComputeColorOffsetMatrix, apart from MyMath.cpp because it needs matrix operators.
 //
-// Not matching: 4,292 bytes against 4,368 (1,073 instructions against 1,092).
-// Sections of 400 bytes, instructions that agree with retail apart from stack offsets / also apart from registers:
-//   0x000 100/100  0x190 100/100  0x320 97/97  0x4b0 90/100  0x640 96/100  0x7d0 92/100  0x960 87/88
-//   0xaf0 47/68    0xc80 10/58    0xe10 2/57   0xfa0 10/66
-// The first 0x4b0 bytes differ only in stack offsets, which follow from the 16 bytes that are missing in the frame
-// (1,256 against 1,272). Up to 0xa5c there is one more difference, s12 and s13 exchanged.
+// Not matching: the size (4,368 bytes), the frame and the number of each kind of instruction are right, but 87 of
+// 1,092 words differ, the first at +0x4b4. All come from two registers: two sums of the matrix products, which
+// belong to the second and the fourth row, have s12 and s13 exchanged in the products before +0xc60; between +0xb0c
+// and +0xc54 some instructions are in another order as a consequence, and one reload takes s4 instead of s3.
+// The comments on rounds 13 to 34 describe older sources. Round 46 refutes three of their conclusions, see the end
+// of this comment.
 //
 // Round 13 found the layout of the stack. Retail has 18 matrices there, from the top: color, three locals, x, y, the
 // results of GetXRotMat, GetYRotMat, x * y and GetZRotMat, six more temporaries, and the copies of x and y for
@@ -76,6 +76,32 @@
 //     pointer to the row 4,208. 4: functions that make or fill the two matrices: no change, by value 4,212. 5: the code below and
 //     24 relatives; Vect4D columns have a larger frame. 6: the scale copied or the sums made in front of an earlier product: the
 //     same code behind the second product, 4,292 to 4,356 bytes and fewer equal instructions in front of it.
+// Round 46 (w09) solved the operands, the frame and the spills. The code of both sides was executed symbolically:
+// both calculate the same 349 values, so only the order, the operands and the registers could differ.
+//   - Operands, two attempts. Retail calculates the products with the zeros of the scale and the saturations
+//     separately in the trees and joins them only in the RTL passes. So the two matrices stay in memory. The
+//     members are written by name (m00) and read through m[i][j], which GCC 4.4.3 does not connect in the trees.
+//     Each sum with the contrast is the value of such an assignment, so that the target is memory and scale.x stays
+//     in front. With a loop over k and a sum that starts with 0.0f in operator* no operand is exchanged any more.
+//     Members that are written through m[i][j] give 35 exchanged additions, a function that gets all sixteen values
+//     as arguments 2.
+//   - Frame: retail's 18 matrices also fit to a source in which x and y are replaced by their transposed matrices,
+//     and the scale and the saturations are locals in front of x and y. The three Vect3D are gone.
+//   - Spills, five attempts. Without effect: the order of the assignments, sums inside the expressions, a cleared
+//     matrix with +=, and vectors for the columns. Solved by writing the result of operator* through elements[i * 4
+//     + j] and reading it through m[i][j]: then the last element of a product is not passed on as a value in the
+//     trees either. That gave the 11 stores, the 8 loads and the 16 bytes. Saturations in front of the scale
+//     correct the slots +48 and +52.
+//   - The two registers, six attempts, not solved. Worse or equal: separate matrices for the transposed ones (87
+//     words and 128 bytes more in the frame, or 682 words as initialized constants), one matrix for the scale and
+//     the saturations (110 to 222), Transpose in the expression (4,396 and 4,400 bytes) or two statements (4,328),
+//     y transposed first (159), the other paths for Transpose and operator=, a pointer that walks through the
+//     result, and a loop over 16 elements (1,023 words and more).
+//   - What is known about them: the scheduler prefers the instruction in which more registers die. Here the last
+//     element of the transposed x dies in the fourth row, so that row comes before the second one, and the
+//     allocator numbers the two sums in this order. Retail must have the second row first. The first CSE pass
+//     forgets its table after 1,000 instructions, which is in this source exactly in the second row of that
+//     product. Moving that limit alone (994 to 1,037, a diagnosis with --param max-cse-insns) changes nothing.
 
 namespace MyMath {
 
@@ -91,30 +117,8 @@ struct Vect3D {
     };
 };
 
-struct Vect4D {
-    Vect4D() {}
-    Vect4D(float vx, float vy, float vz, float vw) : x(vx), y(vy), z(vz), w(vw) {}
-
-    float &operator[](int index) { return elements[index]; }
-
-    union {
-        struct {
-            float x, y, z, w;
-        };
-        float elements[4];
-    };
-};
-
 struct Mat4D {
     Mat4D() {}
-    void Set(float v00, float v01, float v02, float v03, float v10, float v11, float v12, float v13, float v20,
-             float v21, float v22, float v23, float v30, float v31, float v32, float v33)
-    {
-        m00 = v00; m01 = v01; m02 = v02; m03 = v03;
-        m10 = v10; m11 = v11; m12 = v12; m13 = v13;
-        m20 = v20; m21 = v21; m22 = v22; m23 = v23;
-        m30 = v30; m31 = v31; m32 = v32; m33 = v33;
-    }
     Mat4D &operator=(const Mat4D &other)
     {
         for (int i = 0; i < 4; ++i)
@@ -129,7 +133,6 @@ struct Mat4D {
         };
         float m[4][4];
         float elements[16];
-        float rows[4][4];
     };
 };
 
@@ -137,8 +140,7 @@ inline Mat4D operator*(const Mat4D &left, const Mat4D &right)
 {
     Mat4D result;
     for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j)
-        {
+        for (int j = 0; j < 4; ++j) {
             float sum = 0.0f;
             for (int k = 0; k < 4; ++k)
                 sum += left.m[i][k] * right.m[k][j];
@@ -154,30 +156,6 @@ inline Mat4D Transpose(Mat4D matrix)
     for (int i = 0; i < 4; ++i)
         for (int j = 0; j < 4; ++j)
             result.m[i][j] = matrix.m[j][i];
-    return result;
-}
-
-inline Vect3D operator+(const Vect3D &left, const Vect3D &right)
-{
-    Vect3D result;
-    for (int i = 0; i < 3; ++i)
-        result.elements[i] = left.elements[i] + right.elements[i];
-    return result;
-}
-
-inline Vect3D operator+(const Vect3D &left, float right)
-{
-    Vect3D result;
-    for (int i = 0; i < 3; ++i)
-        result.elements[i] = left.elements[i] + right;
-    return result;
-}
-
-inline Vect3D operator*(const Vect3D &left, float right)
-{
-    Vect3D result;
-    for (int i = 0; i < 3; ++i)
-        result.elements[i] = left.elements[i] * right;
     return result;
 }
 
@@ -203,22 +181,6 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
     x = Transpose(x);
     y = Transpose(y);
     color = color * y * x;
-    scaling.m00 = scale.x + contrast;
-    scaling.m01 = 0.0f;
-    scaling.m02 = 0.0f;
-    scaling.m03 = 0.0f;
-    scaling.m10 = 0.0f;
-    scaling.m11 = scale.y + contrast;
-    scaling.m12 = 0.0f;
-    scaling.m13 = 0.0f;
-    scaling.m20 = 0.0f;
-    scaling.m21 = 0.0f;
-    scaling.m22 = scale.z + contrast;
-    scaling.m23 = 0.0f;
-    scaling.m30 = 0.0f;
-    scaling.m31 = 0.0f;
-    scaling.m32 = 0.0f;
-    scaling.m33 = 1.0f;
     const float red = base.y + saturation.x;
     const float green = base.y + saturation.y;
     const float blue = base.y + saturation.z;
@@ -238,6 +200,22 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
     saturations.m31 = 0.0f;
     saturations.m32 = 0.0f;
     saturations.m33 = 1.0f;
+    scaling.m00 = scale.x + contrast;
+    scaling.m01 = 0.0f;
+    scaling.m02 = 0.0f;
+    scaling.m03 = 0.0f;
+    scaling.m10 = 0.0f;
+    scaling.m11 = scale.y + contrast;
+    scaling.m12 = 0.0f;
+    scaling.m13 = 0.0f;
+    scaling.m20 = 0.0f;
+    scaling.m21 = 0.0f;
+    scaling.m22 = scale.z + contrast;
+    scaling.m23 = 0.0f;
+    scaling.m30 = 0.0f;
+    scaling.m31 = 0.0f;
+    scaling.m32 = 0.0f;
+    scaling.m33 = 1.0f;
     Mat4D result = color * scaling * saturations;
     result.m[3][0] = base.z - 1.0f + offset.x;
     result.m[3][1] = base.z - 1.0f + offset.y;

@@ -11118,6 +11118,35 @@
         "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
+    "characters-PhysicAttributesRandomDestination": {
+      "source": "src/game/characters/PhysicAttributesRandomDestination.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "--param",
+        "large-unit-insns=100",
+        "--param",
+        "inline-unit-growth=27",
+        "-O3",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUIDRKN6glitch4core8vector3dIfEEffb": {
+          "address": "0x3ded60",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4"
+      }
+    },
     "characters-PhysicAttributesRandomSegment": {
       "source": "src/game/characters/PhysicAttributesRandomSegment.cpp",
       "flags": [
@@ -58634,6 +58663,41 @@
       },
       "locals": {
         ".LC0": "0xd744ec"
+      }
+    },
+    "ui-NativeGetMissionInfo": {
+      "source": "src/game/ui/NativeGetMissionInfo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_Z20NativeGetMissionInfoRKN7gameswf12FunctionCallE": {
+          "address": "0x5a5b6c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd4fe58",
+        ".LC1": "0xd4fe6c",
+        ".LC2": "0xd4fe78",
+        ".LC3": "0xd4fe88",
+        ".LC4": "0xd4fea0",
+        ".LC5": "0xd4feb4",
+        ".LC6": "0xd4fec4",
+        ".LC7": "0xd744ec",
+        "_ZNSt15_List_node_base4hookEPS_": "0xc3b420"
       }
     },
     "ui-NativeGetMissionSkip": {

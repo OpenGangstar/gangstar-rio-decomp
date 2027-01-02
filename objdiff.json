@@ -1234,6 +1234,11 @@
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesLoadArrays.o"
     },
     {
+      "name": "characters-PhysicAttributesRandomDestination",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesRandomDestination.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesRandomDestination.o"
+    },
+    {
       "name": "characters-PhysicAttributesRandomSegment",
       "target_path": "build/android-arm/target/characters-PhysicAttributesRandomSegment.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesRandomSegment.o"
@@ -5402,6 +5407,11 @@
       "name": "ui-NativeGetMissionFailCondition",
       "target_path": "build/android-arm/target/ui-NativeGetMissionFailCondition.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetMissionFailCondition.o"
+    },
+    {
+      "name": "ui-NativeGetMissionInfo",
+      "target_path": "build/android-arm/target/ui-NativeGetMissionInfo.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetMissionInfo.o"
     },
     {
       "name": "ui-NativeGetMissionSkip",

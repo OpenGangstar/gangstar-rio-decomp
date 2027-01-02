@@ -89,7 +89,7 @@
 // file name alone was not found. The class views are partial and members
 // without a name in the binary are named after their use.
 //
-// Round 41 (w16), addCustomPakArchive, still open; the code is that of round 40. 4 attempts:
+// Round 41 (w16), addCustomPakArchive, still open; the code was that of round 40. 4 attempts:
 // 1. -fno-tree-dominator-opts keeps both names of the vector's end, but gives 143 instructions (retail 134).
 //    --param max-fields-for-field-sensitive=0 changes nothing (135). Neither turns `cmp r8, r3` or moves the store block.
 //    The position is the loaded member, not a name of PRE. In the pre dump both names carry the no-tbaa mark, so it does not part them.
@@ -97,7 +97,7 @@
 // 3. _M_allocate() as a function of its own: the same code.
 // 4. Calls of the allocator through the vector's own base object, as libstdc++ does, in 32 combinations. Only construct() of the new
 //    element counts: with it the first copy's loop takes its end from the limit, as in retail, but the value that goes around the loop
-//    is still `last`, and the registers get worse (137 instructions, 67 equal instead of 104). So it is not in the code below.
+//    is still `last`, and the registers get worse (137 instructions, 67 equal instead of 104). Round 42 uses it.
 // Why dom2 keeps both names (dumps of the matched PlayerCustoms::SetBonus): dom2 records `limit = last` for the growing path on a stack
 // with one marker per dominator level. Threading over the only edge of a block, or over the false edge of its test, into a block with
 // several predecessors and a test removes one marker, and leaving the block removes another. So the record of an outer level is lost
@@ -105,6 +105,26 @@
 // The draft was one level short: the temporary Alloc() in front of construct() left an empty block of its own in the dominator tree.
 // Retail needs more: the record must be lost before the test in front of the first copy, because the value around the loop is the limit.
 // Next: one more threaded block between the test for room and that copy, or one level less (the end of Position(first) is such a block).
+//
+// Round 42 (w16), addCustomPakArchive, still open. Solved: both names of the vector's end stay (`cmp r7, r0`, loop end and the value
+// around the loop from the limit, no copy of `last`); 122 of 134 instructions equal, 135 in all. What did it, together:
+// - the allocator is the vector's base object and is called through it, so no temporary Alloc() leaves a block;
+// - the position is an iterator with a written copy constructor that begin() returns (w05's form in DestructibleInfo::BackupGeometry).
+// An inlined constructor ends in a label of its own, because constructors return `this` on ARM. GCC never merges the block behind it.
+// Such a block behind grownCount() kept the jumps apart and was one dominator level. Without it vrp1 threads the overflow edge, and the
+// clip and the allocation are two threaded blocks. Each removes one marker too many, so dom2 forgets `limit = last` before the copy.
+// Open: 1. vrp1 also threads the edge `length > max_size()`, so the clip becomes branches, where retail has a minimum (`movcs`). Retail
+// multiplies before its test for 0, so the overflow edge was still whole at PRE, but the record was lost before the copy's test.
+// Calculated: that needs a jump threaded in vrp2 (dominators are then made anew and the block for length 0 comes first).
+// 2. The operands of `cmp r3, r8`. 3. The store block stands behind the failure block, in retail before it.
+// 6 attempts, and 2 for the iterator:
+// 1. The size read once: length 0 is threaded too early and PRE folds it (`moveq r9, #4`), 137 instructions.
+// 2. 9 places and forms of `before`: position - first gives the same code as the iterator; behind the allocation 136 to 139.
+// 3. 14 forms of the length check on two bases. `if (grown < size) grown = max; return minOf(grown, max);` has 124 equal, but the clip
+//    is still a branch. A minimum from a constant gives `movcs` and the calculated blocks, but the product comes behind the test (136).
+// 4. -fno-tree-copy-prop: with the old position 133 instructions, both names kept, but `add r5, r0, r2` is missing. With the new 134.
+// 5. 12 forms of maxOf(): by reference the same code, by value 133 instructions, 60 to 64 equal.
+// 6. _M_allocate() and _M_check_len(count) as functions: the same code. With calls of size() 146 to 148: GCC then calls it.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -331,9 +351,9 @@ inline void _Destroy(T **, T **)
 }
 
 template <class T, class Alloc>
-struct _Vector_base {
+struct _Vector_base : public Alloc {
     _Vector_base() : first(0), last(0), limit(0) {}
-    ~_Vector_base() { Alloc().deallocate(first, limit - first); }
+    ~_Vector_base() { this->deallocate(first, limit - first); }
 
     T *first;
     T *last;
@@ -357,17 +377,17 @@ public:
     {
         // The __builtin_expect is a hint: retail has the growth in line and the store at the end.
         if (__builtin_expect(last != limit, false)) {
-            Alloc().construct(last, value);
+            this->construct(last, value);
             ++last;
         } else {
-            insertAtEnd(last, value);
+            insertAtEnd(end(), value);
         }
     }
     T &operator[](size_t index) { return first[index]; }
     void push_back(const T &value)
     {
         if (last != limit) {
-            Alloc().construct(last, value);
+            this->construct(last, value);
             ++last;
         } else {
             _M_insert_aux(iterator(last), value);
@@ -381,42 +401,46 @@ private:
     size_t grownCount() const
     {
         const size_t length = size_t(last - first) + maxOf(last - first, size_t(1));
-        return (length < size_t(last - first) || length > Alloc().max_size()) ? Alloc().max_size() : length;
+        return (length < size_t(last - first) || length > this->max_size()) ? this->max_size() : length;
     }
-    static T *copy(T *from, T *end, T *to)
+    T *copy(T *from, T *end, T *to)
     {
         for (; from != end; ++from, ++to)
-            Alloc().construct(to, *from);
+            this->construct(to, *from);
         return to;
     }
     // A place in the vector, as the iterator class of libstdc++.
+    // The written copy constructor is inferred: begin() then returns through memory and leaves no block behind it.
     struct Position {
         explicit Position(T *const &place) : current(place) {}
+        Position(const Position &other) : current(other.current) {}
         T *const &base() const { return current; }
         int operator-(const Position &other) const { return base() - other.base(); }
         T *current;
     };
+    Position begin() { return Position(first); }
+    Position end() { return Position(last); }
     // _M_insert_aux of libstdc++. Its first half inserts when there is room; push_back never uses it,
     // but GCC weighs it when it estimates the branches.
-    void insertAtEnd(T *position, const T &value)
+    void insertAtEnd(Position position, const T &value)
     {
         if (last != limit) {
-            Alloc().construct(last, *(last - 1));
+            this->construct(last, *(last - 1));
             ++last;
             T copied = value;
-            __builtin_memmove(position + 1, position, (last - 2 - position) * sizeof(T));
-            *position = copied;
+            __builtin_memmove(position.base() + 1, position.base(), (last - 2 - position.base()) * sizeof(T));
+            *position.base() = copied;
             return;
         }
         const size_t count = grownCount();
-        const size_t before = Position(position) - Position(first);
-        T *storage = count ? Alloc().allocate(count) : 0;
+        const size_t before = position - begin();
+        T *storage = count ? this->allocate(count) : 0;
         T *end = storage;
-        Alloc().construct(storage + before, value);
-        end = copy(first, position, storage);
+        this->construct(storage + before, value);
+        end = copy(first, position.base(), storage);
         ++end;
-        end = copy(position, last, end);
-        Alloc().deallocate(first, limit - first);
+        end = copy(position.base(), last, end);
+        this->deallocate(first, limit - first);
         first = storage;
         last = end;
         limit = storage + count;

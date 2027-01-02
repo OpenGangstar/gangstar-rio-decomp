@@ -45,26 +45,61 @@ template <class T> inline const T &max(const T &a, const T &b)
 {
     return a < b ? b : a;
 }
-template <class T>
-inline T *copyItems(T *first, T *last, T *result)
-{
-    for (; first != last; ++first, ++result)
-        new (static_cast<void *>(result)) T(*first);
-    return result;
-}
+// The allocator and the vector, as far as the growth needs them.
+template <class T> struct VectorAllocator {
+    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+    void construct(T *place, const T &value) { new (static_cast<void *>(place)) T(value); }
+};
+template <> class vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > : private VectorAllocator<SpawnPointInfo> {
+    typedef SpawnPointInfo T;
 
-template <class T, class Allocator>
-inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value)
-{
+public:
+    size_t size() const { return finish - start; }
+    inline void push_back(const T &value)
     {
+        if (finish != limit) {
+            new (static_cast<void *>(finish)) T(value);
+            ++finish;
+        } else {
+            insertAtEnd(end(), value);
+        }
+    }
+
+private:
+    struct iterator {
+        explicit iterator(T *const &place) : current(place) {}
+        T *const &base() const { return current; }
+        int operator-(const iterator &other) const { return base() - other.base(); }
+        T *current;
+    };
+    iterator begin() { return iterator(start); }
+    iterator end() { return iterator(finish); }
+    inline T *copyItems(T *first, T *last, T *result)
+    {
+        for (; first != last; ++first, ++result)
+            new (static_cast<void *>(result)) T(*first);
+        return result;
+    }
+    inline void insertAtEnd(iterator position, const T &value)
+    {
+        if (finish != limit) {
+            new (static_cast<void *>(finish)) T(*(finish - 1));
+            ++finish;
+            T copied = value;
+            for (T *to = finish - 2; to > position.base(); --to)
+                *to = *(to - 1);
+            *position.base() = copied;
+            return;
+        }
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t length = size() + max(size(), size_t(1));
-        // The + gives values instead of variables; only then does GCC see a minimum here, as retail has.
         const size_t count = length < size() ? maximum : (+length < +maximum ? +length : +maximum);
-        const size_t before = position.base() - start;
-        T *const newStart = count ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
+        const size_t before = position - begin();
+        T *newStart = count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
+        T *newFinish = newStart;
         new (static_cast<void *>(newStart + before)) T(value);
-        T *newFinish = copyItems(start, position.base(), newStart);
+        newFinish = copyItems(start, position.base(), newStart);
         ++newFinish;
         newFinish = copyItems(position.base(), finish, newFinish);
         if (start)
@@ -73,18 +108,11 @@ inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *
         finish = newFinish;
         limit = newStart + count;
     }
-}
-// Without the hint of the shared header, so that the growth is inlined here.
-template <>
-inline void vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> >::push_back(const SpawnPointInfo &value)
-{
-    if (finish != limit) {
-        new (static_cast<void *>(finish)) SpawnPointInfo(value);
-        ++finish;
-    } else {
-        _M_insert_aux(__gnu_cxx::__normal_iterator<SpawnPointInfo *, vector>(finish), value);
-    }
-}
+
+    T *start;
+    T *finish;
+    T *limit;
+};
 } // namespace std
 
 static inline float clampToRange(float value, float low, float high)
@@ -168,6 +196,9 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 //   2. The same with --param hot-bb-frequency-fraction=600 as a diagnosis: 521 instructions, 447 / 159. The head is then as in retail, but
 //      the step of the segments still stands in front of the growth and the segment array is loaded once.
 // Loops of three inside each other are not enough, and retail gives no number of passes for another loop. The function rests.
+// Round 46 (w13). The growth is settled: the vector below has the first half of the library's _M_insert_aux(), which inserts when there is
+// room. GCC removes it, because the caller has made that test, but weighs it when it estimates the branches. With it the growth has
+// the instructions of retail in retail's order; only four stack slots differ. 524 instructions, 446 / 260 unmatched (572 / 318 before).
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

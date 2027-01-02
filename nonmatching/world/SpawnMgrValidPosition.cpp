@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1340 bytes as in retail, 81 of 335 words differ. Rounds 28 to 31 below have
+// 0x4c494c: 1344 bytes, retail 1340; 122 of 335 words differ by address. Rounds 28 to 35 below have
 // the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
@@ -135,7 +135,24 @@
 // - For the int compared with 1: "continue" or nested tests in both loops with three forms of isFree() still give 614
 //   (written out) or 278 (bool) as the entry's frequency. A helper that returns the zone or null gives 252 (314
 //   words).
-// - The form is not allowed in src/game: it has two hints, the switch on a condition and the int compared with 1.
+// - The form of that round had two hints, the switch on a condition and the int compared with 1.
+// Round 35. The int compared with 1 is gone; one hint is left, the switch. All registers of the loops are retail's.
+// An aligned comparison has 299 equal instructions, before 268. By address more words differ than the 81 of round 31,
+// because the block kind = 4 stands at the end and shifts what follows its place.
+// - What replaced the hint: a bool guard, and a late expansion of getLengthSQ(), which lowers the entry's frequency
+//   from 327 to 179. The type and the address table then get fp. A late isFree() puts "i" after 425. Both are
+//   stand-ins. The early return in accepts() gives the length computation at +0x1a4 retail's registers.
+// - Block kind = 4. In all measured builds it stays in the chain only if the entry has 278 or more, and not at 322 or
+//   323. The edge from the last test for Helicopter to its loop has to be below the limit of the third round of the
+//   block reordering (a twentieth of the entry), and below an entry of about 240 GCC does not cut that edge.
+//   A late getPointCount() instead of the hint gives 323 (268 equal), just short of 327.
+// - Farther for kind = 4: 25 forms of the three tests for vehicles, a null test in front of the one for Helicopter,
+//   isFree() written out in the loop, and a flag with "break" instead of goto (entry 122).
+// - Stack slots, 4 attempts. Their order follows the sums of the references: multiplier, position, rotation, kind,
+//   first zone. The flag form with this accepts() has exactly retail's slots (272 equal), but it moves kind = 2. So
+//   the slots want a low entry frequency and kind = 4 a high one; no form has both. Farther: both tests of accepts()
+//   joined with "&", and the flag in the conditions of both loops.
+// - Left besides: "count" before "i" in the comparison of the outer loop; no old build has that order either.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -166,7 +183,8 @@ struct SpawnPointInfo {
     TriangleUID triangle;
     int unknown_28;
 
-    bool isFree() const
+    // Stand-in: the attribute delays the inline expansion until the branch estimates are made.
+    __attribute__((used)) bool isFree() const
     {
         if (object) {
             if (SpawnedObject::getMetatype(object) == 437)
@@ -223,6 +241,9 @@ template <class T> inline bool isA(const LevelObject *object)
     return false;
 }
 
+// Stand-in: the explicit instance delays the inline expansion of getLengthSQ() in the same way.
+template float glitch::core::vector3d<float>::getLengthSQ() const;
+
 bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rotation, const Vector3 &center,
                                 SpawnType::Enum type, const LevelObject *object, bool, bool canBeAnywhere)
 {
@@ -231,9 +252,11 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     struct ZoneAccess {
         static size_t getPointCount(const SpawnZone *zone) { return zone->lastInfo - zone->firstInfo; }
 
-        static int accepts(const SpawnZone *zone, int type, int kind)
+        static bool accepts(const SpawnZone *zone, int type, int kind)
         {
-            return type == zone->spawnType && kind == zone->unknown_8c ? 1 : 0;
+            if (type != zone->spawnType)
+                return false;
+            return kind == zone->unknown_8c;
         }
     };
 
@@ -268,8 +291,7 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     float bestDistance = 40000000.0f;
     for (size_t i = 0, count = visible.size(); i < count; ++i) {
         SpawnZone *const zone = visible[i];
-        // Fitted: the comparison of an int with 1 counts as a branch hint.
-        if (ZoneAccess::accepts(zone, wantedType, kind) == 1) {
+        if (ZoneAccess::accepts(zone, wantedType, kind)) {
             const size_t infoCount = ZoneAccess::getPointCount(zone);
             for (size_t j = 0; j < infoCount; ++j) {
                 const SpawnPointInfo &info = zone->firstInfo[j];

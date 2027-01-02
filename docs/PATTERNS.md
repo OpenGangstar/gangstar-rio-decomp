@@ -3059,3 +3059,58 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - If copyrename joins one of two equal sums with the variable that it is assigned to, the register of the other is lost. Give both sums the
   same other type (`static_cast<const void *>(text) + size`) and cast only the destination back. PRE then still sees them as equal, but
   copyrename cannot join them, because the types differ. Retyping only one of the two does not help.
+
+### More on the order of the blocks (w14, round 31, and w12, round 27, both functions still open)
+
+- Before you add a fitted test for an estimate, try two real tests in one condition (here `objectFlags` and `isHuman()`), and a test of an
+  outer pointer joined with the next one. In `ProcessBeginContact` these replaced three fitted tests without a change of the registers.
+- A late helper for a real question (`isOperated()`: has a driver and is not destroyed) doubled the count of the block behind it in
+  `Airplane::UpdatePhysic`.
+- A block that jump threading has copied stands last during reload. Reload hands out its registers in turn, so all later ones shift by one.
+
+### Character::Update (w01, round 40, still open)
+
+- A lone `mov rN, #0` in front of a shared test can come from the pass `init-regs`, which runs after cse2 and zeroes a register that is used
+  without a value. The source then has a flag that one path does not set.
+- `ce3` does not turn a branch into a conditional move if the block falls through into the common test (`find_if_case_1`). So the place of
+  the block decides whether the branch stays.
+
+### CCustomCuller::cullStart (w11, round 48, still open)
+
+- In `a && b` the test of `b` loses the estimate for a call behind it. Two nested `if` keep it.
+- This compiler does not predict `goto` and `continue`. Only returns count.
+- After the registers are given, the death of a source register no longer matters to the scheduler. Then the number of dependents decides.
+
+### DestructibleInfo::BackupGeometry (w05, round 34, still open)
+
+- `--param max-jump-thread-duplication-stmts=2` keeps a null test that dom1 threads away otherwise. Two matched functions of this class need
+  the same flag, so try the flags of a class's matched files before you search for new ones.
+- The mark `no-tbaa` can keep a copy of a pointer alive. Its block is then merged and not removed, and passes on its frequency.
+
+### Both ends of a growing vector stay apart (w16, round 42, CCustomFileSystem::addCustomPakArchive, still open)
+
+- Two things together keep the old end and the end of storage apart as in retail: a written copy constructor of the iterator, with `begin()`
+  and `end()` returning the iterator, and the allocator called through the vector's own base. Each alone was not enough here.
+- An inlined constructor leaves a block that GCC never merges, because constructors on ARM return `this`.
+
+### PhysicAttributes::GetRandomDestination (w03, round 43, matched)
+
+- The early scalar replacement (`esra`) numbers the parts of a local class object with the names that `forwprop1` and `ccp1` have freed.
+  These numbers decide the order in which the parts are cleared or copied later.
+- A small helper is optimized before it is expanded, so the names of its addresses (`&x->layers`) never reach the caller's list of freed
+  names. An inlined comparison of two iterators adds names there. So a helper takes names out of the list and an iterator puts some in.
+- The list can be replayed from the dumps of `forwprop1`, `ccp1` and `copyrename1`. The replay predicted the match before it was built.
+- (w01, round 41, Character::Update) Two equal arms of a test are merged after the registers are given, and then the test disappears. Its only
+  trace is that the tested value stayed live longer. Such a test counts as a fitted test.
+
+### SpawnMgr::GetValidPosition (w08, round 35, still open)
+
+- The place of a cold block depends on the count of the entry and not only on its own. Here a block stays in its chain at entry counts of 278,
+  316, 327 and 443, and moves to the end at 234 or less and at 322 and 323. Measured in this function only; the cause is not proved.
+
+### NativeGetMissionInfo (w04, round 45, matched)
+
+- A pointer that is received as `const void *`, tested, converted and tested again keeps the second test until after the estimates. The code
+  behind it then counts 85 % times 69.8 % of the block in front. The conversion keeps the first block alive, so that one keeps its own count.
+  It is a fitted test. `a && b` on plain values, a second test without the conversion, and `&p->member` are folded too early.
+- Spill slots follow the sums of references, so the count of a late block can decide the order of two large locals on the stack.

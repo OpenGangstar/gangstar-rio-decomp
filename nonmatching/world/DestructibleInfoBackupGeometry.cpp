@@ -263,6 +263,26 @@
 //   three constructors of intrusive_ptr, both tests of the lock, the segment), 279 (_M_deallocate(), the loop of _M_move(), the
 //   constructors, staticShape; 2512 bytes, 483 instructions) and 274 (the same with the segment in place of staticShape).
 // - Next: take the new base and check the older forms that were fitted with the pass off (late size(), the two extern templates).
+// Worker w05, round 34: six attempts on the new base of round 33 (written copy constructor in the iterator, dominator pass on), no
+// match. The code below is still the older one with 2 wrong words. The new base is build/workers/w05/r34/base34.cpp (scratch): it is the
+// code below with that constructor and "--param max-jump-thread-duplication-stmts=2" in place of -fno-tree-dominator-opts.
+// - The limit of 2 is the flag of the matched DestructibleInfoUpdate.cpp and DestructibleInfoHit.cpp. Without it dom1 threads the null
+//   test of the lock at +0x188, which retail keeps. With it: 2512 bytes, 584 instead of 512 of 628 instructions in order. What is left
+//   is one exchange of r2 and r3 in the growth, with what follows from it, and the compare at +0x588. +0x2a0 and the slots are right.
+// - Every late member, both extern templates and the late size() are still needed (7 removals: 368 to 575 instructions). begin(),
+//   startPosition() and _M_start in "before" give the same code.
+// - Why r2 and r3 are exchanged: the block for length 0 counts 685, retail needs less than about 270. vrp1 removes the second test for
+//   room and merges its block (965) with the growth (65). That block is not empty because it holds the copy of the position, which the
+//   no-tbaa mark of the end keeps alive. If it is empty it disappears, and the growth counts 65 and the block for length 0 46.
+// - Forms that empty it: the test, the place or the position through end() or a helper (2480 bytes), a local of the end in the arm that
+//   grows, or the position made in the growth (2536 or 2544 bytes). But then the call of _M_check_len() counts 65 as well, and registers in
+//   the whole function move (at most 429 instructions). So retail probably has 965 for the call and 46 behind it, as without the
+//   copy constructor, and dom2 must lose its record although the block is split.
+// - Tried for that: existing tests in two-return helpers without the copy constructor (19 forms), 13 forms of the second test, 21 ways
+//   to read the end, 37 forms of a local, 11 places of the position.
+// - Next: what makes dom2 visit the block for length 0 before the one behind it. It is visited last because it is made when critical
+//   edges are split; rebuilt dominators between that pass and dom2 would put it first, and the record would then be lost in time.
+// - No call in retail takes the iterator, so the constructor changes no interface.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

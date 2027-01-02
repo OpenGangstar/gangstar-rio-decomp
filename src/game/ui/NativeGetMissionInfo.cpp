@@ -1,0 +1,389 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// Tells the menu about the running mission, or about all missions that the map offers.
+// Fitted form: the entry of a mission on the map is received as a void pointer, converted and tested again. GCC removes the
+// second test, but its estimate lowers the frequency of the code behind it, which decides the stack slots of "result" and
+// "missions". The name hasIcon() is inferred; the match needs the three icon tests in such a function.
+namespace gameswf {
+
+enum MemHint { MEM_HINT_DEFAULT = 0 };
+
+void free_internal(void *pointer, unsigned int size);
+
+}
+
+void *operator new(__SIZE_TYPE__ size, gameswf::MemHint hint);
+void operator delete(void *pointer, gameswf::MemHint hint);
+
+namespace gameswf {
+
+class Player;
+class ASValue;
+
+// Partial layout of a 20-byte string that keeps short text inline.
+class StringI {
+public:
+    StringI(const char *text);
+    ~StringI()
+    {
+        if (isOnHeap())
+            free_internal(value.heap.text, value.heap.capacity);
+    }
+
+private:
+    bool isOnHeap() const { return value.local.length == -1; }
+
+    union {
+        struct {
+            signed char length;
+            char text[15];
+        } local;
+        struct {
+            signed char length;
+            int size;
+            unsigned int capacity;
+            char *text;
+        } heap;
+    } value;
+    int hash;
+};
+
+class RefCounted {
+public:
+    void addRef() const;
+};
+
+class ASObject : public RefCounted {
+public:
+    ASObject(Player *player);
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual bool setMember(const StringI &name, const ASValue &value);
+
+private:
+    unsigned char members[56];
+};
+
+class ASArray : public ASObject {
+public:
+    void push(const ASValue &value);
+};
+
+// Partial layout of a 12-byte script value.
+class ASValue {
+public:
+    ASValue(int from) : type(NUMBER), flags(0)
+    {
+        const double number = from;
+        __builtin_memcpy(value.number, &number, sizeof(number));
+    }
+    explicit ASValue(bool from) : type(BOOLEAN), flags(0) { value.boolean = from; }
+    ASValue(const char *text) : type(UNDEFINED), flags(0) { setString(text); }
+    ASValue(ASObject *object_) : type(OBJECT), flags(0)
+    {
+        value.object = object_;
+        if (value.object != 0)
+            value.object->addRef();
+    }
+    ~ASValue() { dropRefs(); }
+    ASValue &operator=(const ASValue &other);
+    void setString(const char *text);
+    void dropRefs();
+    ASObject *toObject() const { return type == OBJECT ? value.object : 0; }
+
+private:
+    enum Type { UNDEFINED = 0, BOOLEAN = 1, NUMBER = 2, OBJECT = 5 };
+
+    signed char type;
+    unsigned char flags;
+    union {
+        bool boolean;
+        ASObject *object;
+        int number[2]; // An unaligned double.
+    } value;
+};
+
+struct ArgumentStack {
+    ASValue *values;
+};
+
+struct FunctionCall {
+    const ASValue &arg(int index) const { return stack->values[first_argument - index]; }
+
+    ASValue *result;
+    void *unknown_04;
+    void *unknown_08;
+    ArgumentStack *stack;
+    int argument_count;
+    int first_argument;
+};
+
+}
+
+void *CustomAlloc(__SIZE_TYPE__ size);
+void CustomFree(void *memory, int hint);
+
+inline void *operator new(__SIZE_TYPE__, void *place) throw() { return place; }
+
+template <class T>
+class GameAllocator {
+};
+
+namespace std {
+
+// Follows libstdc++, whose link function is unnamed in retail.
+struct _List_node_base {
+    _List_node_base *next;
+    _List_node_base *previous;
+
+    void hook(_List_node_base *position) throw();
+};
+
+template <class T, class Alloc>
+class list {
+    struct Node : _List_node_base {
+        T data;
+    };
+
+public:
+    struct iterator {
+        explicit iterator(_List_node_base *node_) : node(node_) {}
+        T &operator*() const { return static_cast<Node *>(node)->data; }
+        T *operator->() const { return &static_cast<Node *>(node)->data; }
+        iterator &operator++()
+        {
+            node = node->next;
+            return *this;
+        }
+        bool operator!=(const iterator &other) const { return node != other.node; }
+
+        _List_node_base *node;
+    };
+
+    list()
+    {
+        header.next = &header;
+        header.previous = &header;
+    }
+    ~list()
+    {
+        _List_node_base *node = header.next;
+        while (node != &header) {
+            _List_node_base *const removed = node;
+            node = node->next;
+            CustomFree(removed, 0);
+        }
+    }
+    iterator begin() { return iterator(header.next); }
+    iterator end() { return iterator(&header); }
+    void push_back(const T &value)
+    {
+        Node *node = static_cast<Node *>(CustomAlloc(sizeof(Node)));
+        new (&node->data) T(value);
+        node->hook(&header);
+    }
+
+private:
+    _List_node_base header;
+};
+
+template <class T, class Alloc>
+class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+private:
+    T *start;
+    T *finish;
+    T *endOfStorage;
+};
+
+}
+
+class LevelObject;
+
+class Script {
+public:
+    int getMissionID() const;
+};
+
+// An object that is shown on the map and in the tracking view.
+struct TrackingSpot {
+    enum Icon { RACE = 35, MAIN_MISSION = 36, SIDE_MISSION = 41 };
+
+    bool hasIcon(int wanted) const { return icon == wanted; }
+
+    LevelObject *object;
+    int icon;
+    int index;
+    Script *script;
+};
+
+typedef std::list<TrackingSpot, GameAllocator<TrackingSpot> > TrackingSpotList;
+
+class MenuMgr {
+public:
+    static MenuMgr *getInstance();
+
+    unsigned char unknown_00[252];
+    TrackingSpotList trackingSpots;
+};
+
+class StringManager {
+public:
+    const char *getString(int id) const;
+};
+
+class Application {
+public:
+    static Application *s_application;
+    StringManager *getStringManager() const { return stringManager; }
+
+private:
+    unsigned char unknown_00000[97000];
+    StringManager *stringManager;
+};
+
+// Partial layout; the names of the members follow the keys that the menu receives.
+struct MissionEntry {
+    unsigned char unknown_00[12];
+    const char *giver;
+    int character;
+    int location;
+    unsigned char unknown_18[24];
+    int title;
+    unsigned char unknown_34[4];
+    int typeName;
+};
+
+class Mission {
+public:
+    const MissionEntry *mission(int index) const;
+    int getState() const;
+    int getLastObjectiveText() const;
+
+    unsigned char unknown_00[20];
+    int current;
+};
+
+class StoryManager {
+public:
+    static StoryManager *getInstance();
+
+    int unknown_00;
+    Mission *missions;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager *getInstance();
+    void getAvailableMissionScripts(std::vector<Script *, GameAllocator<Script *> > &scripts, bool unknown) const;
+
+    unsigned char unknown_00[20];
+    int missionHistory; // Name inferred from the global variable that receives it.
+};
+
+class SideMission {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unknown_1c();
+    virtual void unknown_20();
+    virtual int getTitle() const; // Name inferred.
+    bool inProgress();
+
+    unsigned char unknown_04_[32];
+    const char *objective;
+};
+
+class SideMissionManager {
+public:
+    static SideMission *s_currentMission;
+};
+
+extern int g_missionHistory;
+
+// Adds the spots with the given icon to the list.
+static inline void collectSpots(std::list<TrackingSpot *, GameAllocator<TrackingSpot *> > &spots, int icon)
+{
+    TrackingSpotList &all = MenuMgr::getInstance()->trackingSpots;
+    for (TrackingSpotList::iterator it = all.begin(); it != all.end(); ++it) {
+        if (it->icon == icon)
+            spots.push_back(&*it);
+    }
+}
+
+// Describes the current mission, or else every mission that the map offers. Returns true to the menu when a mission is running.
+void NativeGetMissionInfo(const gameswf::FunctionCall &call)
+{
+    gameswf::ASArray *result = static_cast<gameswf::ASArray *>(call.arg(0).toObject());
+    Mission *missions = StoryManager::getInstance()->missions;
+    if (missions && missions->mission(missions->current) && missions->getState() != 6) {
+        g_missionHistory = ScriptManager::getInstance()->missionHistory;
+        gameswf::ASObject *info = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASObject(0);
+        const StringManager *strings = Application::s_application->getStringManager();
+        *call.result = gameswf::ASValue(true);
+        info->setMember("objective_string", strings->getString(missions->getLastObjectiveText()));
+        info->setMember("type_string", strings->getString(missions->mission(missions->current)->typeName));
+        info->setMember("location_string", strings->getString(missions->mission(missions->current)->location));
+        info->setMember("mission_title_string", strings->getString(missions->mission(missions->current)->title));
+        info->setMember("character_string", strings->getString(missions->mission(missions->current)->character));
+        info->setMember("giver_string", missions->mission(missions->current)->giver);
+        result->push(info);
+    } else if (SideMissionManager::s_currentMission && SideMissionManager::s_currentMission->inProgress()) {
+        gameswf::ASObject *info = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASObject(0);
+        const StringManager *strings = Application::s_application->getStringManager();
+        *call.result = gameswf::ASValue(true);
+        SideMission *mission = SideMissionManager::s_currentMission;
+        info->setMember("objective_string", mission->objective);
+        info->setMember("mission_title_string", strings->getString(mission->getTitle()));
+        result->push(info);
+    } else {
+        const ScriptManager *scriptManager = ScriptManager::getInstance();
+        const StringManager *strings = Application::s_application->getStringManager();
+        std::vector<Script *, GameAllocator<Script *> > scripts;
+        scriptManager->getAvailableMissionScripts(scripts, false);
+        *call.result = gameswf::ASValue(false);
+        std::list<TrackingSpot *, GameAllocator<TrackingSpot *> > spots;
+        collectSpots(spots, TrackingSpot::MAIN_MISSION);
+        collectSpots(spots, TrackingSpot::SIDE_MISSION);
+        collectSpots(spots, TrackingSpot::RACE);
+        for (std::list<TrackingSpot *, GameAllocator<TrackingSpot *> >::iterator it = spots.begin();
+             it != spots.end(); ++it) {
+            const TrackingSpot *spot = *it;
+            if ((spot->hasIcon(TrackingSpot::MAIN_MISSION) || spot->hasIcon(TrackingSpot::SIDE_MISSION) ||
+                 spot->hasIcon(TrackingSpot::RACE)) && spot->script) {
+                const int icon = spot->index;
+                const void *const found = missions->mission(spot->script->getMissionID());
+                if (found) {
+                    const MissionEntry *const mission = static_cast<const MissionEntry *>(found);
+                    if (mission) { // Fitted: always true here.
+                        gameswf::ASObject *info = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASObject(0);
+                        info->setMember("icone_id", icon);
+                        info->setMember("objective_string", "");
+                        info->setMember("type_string", strings->getString(mission->typeName));
+                        info->setMember("location_string", strings->getString(mission->location));
+                        info->setMember("mission_title_string", strings->getString(mission->title));
+                        info->setMember("character_string", strings->getString(mission->character));
+                        info->setMember("giver_string", mission->giver);
+                        result->push(info);
+                    }
+                }
+            }
+        }
+    }
+}
