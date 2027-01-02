@@ -92,6 +92,17 @@
 // No gain: isInAVehicle(), hasState() and isHuman() as templates with an "extern template" declaration (13 forms; the
 // first then stays a call, 8804 to 9040 bytes, the others change nothing), and one shared function for the equal
 // conditions of cases 30/31, 93/127, 132/133 and 24/25 (10 forms, 269 words or another size).
+// Round 19: 6 attempts on the out-of-line blocks, no gain; decompiled in Ghidra. Comparing places in the code (and not
+// the order in which the heap gives the blocks, as rounds 9 to 16 did, which adds 28 pairs that are right) leaves only 18
+// pairs of the 53 traces in the wrong order. The replay is exact. With that target one changed frequency leaves 10 pairs,
+// two leave 8, four (by a beam search) 3; one factor on all frequencies leaves 11, a trace split in two 18. One more
+// trace of frequency 39 with the first block of case 155 at 50 in place of 68 leaves 5. None gives retail's order.
+// Forms tried: 1. isCop with two returns, a flag, a conditional expression and others (10; two returns give 9272 bytes);
+// 2. all cases or groups of cases with "return" in place of value and break (7; all cases together: no change);
+// 3. one returning case at a time (46); 4. case 13 with one other, and all cases with several results but one (33);
+// 5. "return false" and "return true" only, or only the other results (45); 6. the 15 numbers without a result as cases
+// of their own, a default, and the cases in numerical or reverse order (26). Mixed returns keep the size of 9268 and, if
+// case 13 is among them, all main blocks, but leave 36 or more wrong pairs.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

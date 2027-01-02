@@ -41,6 +41,16 @@
 // shape is open too: the block of "length > 0" stands at the end and the frame has 300 instead of 308 bytes. The step computed in a
 // helper, returned, assigned or set by reference, with early returns in both directions, expanded early or late: the block stays
 // at the end every time. The best form, a returned step that is then assigned, leaves 247 lines.
+// Round 29, 6 attempts, 93 builds, code unchanged. The first difference, at +0x8, is a register: retail keeps the address of the GOT and the offset
+// of gDebugTestRay in sl and fp and "start" in memory, here it is the other way round. The objects on the stack have the same sizes and order as
+// in retail; the missing 8 bytes of the frame are two spill slots below the callback. So both follow from the register allocation.
+// The block of "length > 0" still stands at the end: its test has only the call heuristic (29%), so 110 against 189 for the last branch.
+// 1: the test as a predicate, as a bool, reversed: 29%. 2: an else branch, a conditional expression, early returns in a helper: 29% where measured
+// (one of them). 3: getLength() in the block: 29%. "Vector3(direction) / length" gives 50%, because the constructor that is expanded there splits
+// the block before the first call, but it leaves a copy that retail does not have, and with 189 both blocks are equally frequent, so the inliner
+// expands operator/ here first. 4 and 5: these forms with limits from 400 to 900; 5 also with an object with an empty constructor, in scratch for
+// diagnosis only, which does not split the block. 6: five forms of the last branch. None has retail's calls; the frame has 260 to 372 bytes.
+// The estimate has to lie between 126 (33%) and 189 (50%).
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {

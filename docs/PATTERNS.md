@@ -1933,3 +1933,69 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - `cmp; movcs` against a limit is a minimum. GCC folds `a < b ? a : b` to it only for values, not for variables (`+a` makes a value).
 - `size()` written out each time keeps the test of the new length for zero.
 - Reload hands out r0, ip and lr along the chain of blocks. Code that moves behind a jump changes them.
+
+### CharacterProperties::getProperty (w02, round 19, still open)
+
+- Mixing `return ...;` with `value = ...; break;` in the cases of a switch reorders the cold blocks while the size stays the same.
+- In a replay, compare the position of the blocks in the code, not their order in the heap.
+
+### NativeGetSkillBonus and LevelObject::TestRay (w11, round 29, both still open)
+
+- A copy constructor that is expanded before the first call of a block splits the block. The branch in front then counts 50 in place of
+  29 percent.
+- A second, redundant test of a pointer lowers the block behind it by 10 to 15 percent. It is a fitted test.
+
+### Airplane::UpdatePhysic (w12, round 19, still open)
+
+- `const b2Vec2 current` followed by `drag = current`, as in Boat::UpdatePhysic, corrected the last three operands.
+- Several exchanged pairs of cold blocks with equal estimates point to one cause elsewhere, not to one cause for each pair.
+
+### Moto::UpdatePhysic (w14, round 22, still open)
+
+- `count > 0` in place of a `switch` or of `!= 0` raised a guarded block from 46 to 84.
+- `else if (getDriver())` together with a second read of the driver removes the prediction for the call and lowered a block from 68 to 34.
+- A named bool for `a && b` halves the else block.
+- Local structures shift the operand order through the name stack of the early scalar replacement. `build/shared/nd.py` shows it with
+  `--pass esra`; its predictions of the shift are not confirmed yet.
+
+### SpawnDebugs::onSetValue (w15, round 25, still open)
+
+- `return a && b && c` in a late helper counts 50 percent for each test; early returns count 61.
+
+### LightZoneInfo::operator= (w07, round 27, still open)
+
+- The compiler writes this assignment itself. `size()` and `capacity()` of its vectors must still be calls while the branches are
+  estimated.
+- When the last caller takes over the body of a helper, the calls inside keep their unscaled frequencies.
+
+### LightsManager::deserialize and Vehicle::SetUv (w03, round 25, both still open)
+
+- deserialize matches with the real library headers, which are not in the repository, so it is not counted. The string of `lines[i]` and
+  the sum of prefix and line are each built in a late helper.
+- Rare cold blocks behind a search loop: the work stands inside the loop and returns from there.
+- `index + 2` written in the call gives `and #255` in place of `uxtb`.
+- Explicit instances of `operator->` make its assertions likelier.
+- `if (p) delete p;` moves the stack slot of `p`, although GCC removes the test.
+- A late helper around a copied string moves the slot of its allocator.
+
+### GPSManager::drawGPS (w16, round 25, still open)
+
+- A late helper that holds only a guarded block raises that block to 0.61. One that continues behind the block keeps 0.50.
+- A scope of its own for a temporary can exchange stack slots.
+
+### PVRTCDecompress (w04, round 29, still open)
+
+- A spilled value that is loaded twice need not be a second read in the source. Exchanged operands, which follow from the order of
+  the SSA versions, can cause the additional load.
+
+### SpawnMgr::GetValidPosition (w08, round 26, still open)
+
+- A `switch` with one case in an inline predicate keeps the steps of the counters in the last block of the loop.
+- `const bool fits = a && b; if (!fits) continue;` keeps the constants of the loop in registers.
+
+### WorldTweak::SwitchSelector (w13, round 31, matches) and DestructibleInfo::BackupGeometry (still open)
+
+- Cure for the last exchanged compare of SwitchSelector: a late helper that takes the array and the index. PRE then makes the value for
+  the converted index later. A table of operands, their depth in the list of freed names and the needed shift showed that no single
+  shift could work; nine calculated compiles did what six rounds of searches had not.
+- If a function contains a call that does not return, GCC counts the calls in a join against both sides of a branch.

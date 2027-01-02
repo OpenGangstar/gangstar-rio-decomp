@@ -248,3 +248,8 @@ These rules apply to every file in `src/game`. A function that needs more than t
 - `used`, explicit instances, `extern template` on inferred helpers and fitted compiler flags need a comment that calls them stand-ins.
 - After a match, try the file without each of its older fitted forms and stand-ins, one by one, and remove those that it does not
   need.
+
+## Library headers
+
+A file in `src/game` must build from the repository and the toolchain alone. `build/ndk-headers` is ignored by Git, so neither CI nor
+ByteMatch has it. A function that matches only with these headers stays a draft in `nonmatching/` and is not counted.

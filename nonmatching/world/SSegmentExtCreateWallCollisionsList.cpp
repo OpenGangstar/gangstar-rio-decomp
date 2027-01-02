@@ -83,6 +83,12 @@
 //   its expansion explains neither the registers nor the asserts.
 // - push_back after the loop with a flag or an index test, a flag in the loop condition, the loop over the buffers with "!=" or
 //   an unsigned index, a nested condition for j (48): flag and nesting give the same code, the others are worse.
+// Round 29: the source is now this better form (6,812 bytes, 22 / 25 without partner), read in Ghidra in round 28. It is 12 bytes
+// too long because of the end of the loop over i: retail adds 3 to i and jumps back to the one test at the top; here GCC copies the
+// test to the end (load of the index count, compare, branch) and adds a move. One instruction less elsewhere makes it 3 words.
+// The other unpartnered ones are mostly two moves in retail for two loads from the stack here before each call of FindWallOrder.
+// One attempt (24): start value of i before the loop, before the buffer, before the count or outside the loop over the buffers;
+// for, while and an endless loop with a break; the outer loop as for or while. None removes the copied test (22 / 25 at best).
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -731,7 +737,8 @@ __attribute__((always_inline)) inline void getCorner(Vector3 &corner, const char
 
 inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
 {
-    for (unsigned int i = 0; i < values.size(); ++i) {
+    const unsigned int count = values.size();
+    for (unsigned int i = 0; i < count; ++i) {
         if (value == values[i])
             return true;
     }
@@ -776,12 +783,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             const IndexMap indices(buffer->getIndexStream());
             const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
             const VertexMap vertices(stream);
-            int i = 0;
-            while (i < indexCount) {
-                if (contains(combined, i)) {
-                    i += 3;
+            for (int i = 0; i < indexCount; i += 3) {
+                if (contains(combined, i))
                     continue;
-                }
                 const unsigned int indexA = indices.get()[i];
                 const unsigned int indexB = indices.get()[i + 1];
                 const unsigned int indexC = indices.get()[i + 2];
@@ -818,7 +822,6 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                         break;
                     }
                 }
-                i += 3;
             }
         }
         const int count = mesh->getMeshBuffer(0)->getIndexStream().getCount() / 3;

@@ -15,6 +15,16 @@
 // int or unsigned int all become uxtb. releaseObject is an inferred helper.
 // Round 10, idea of late inlining: used on unmap, getStream, getStreams and the release overloads, an instance of
 // SMapBuffer and an unsigned char index, alone and in pairs (45 variants), all give 1,808 bytes.
+//
+// Round 25, six attempts (44, 16, 39, 10, 45 and 32 variants): 1,776 bytes as in retail, 42 words differ. The notes above describe the
+// previous draft; the order of the blocks had one cause, the place of the work. Retail's cold blocks show that the part behind the search for the
+// node is rare, so the work stands inside the loop over the names and returns there. The index counts from 0 and gets its 2
+// in the call of getStream(), which gives "and #255". The explicit instances of operator-> are stand-ins for the other users in
+// retail's Vehicle.cpp: GCC expands them late, and their assertions become likelier. An early or late helper for the index and
+// other forms of unmap() and of the releases change nothing useful.
+// Left are two places. The first assertion for buffer->streams (+0x414) is placed later here: it has 125, and the block for
+// the second name 154. And the assertions of the two unmap() calls are exchanged (+0x5ac). Not tried yet: buffer->streams-> for both
+// the vertex count and the stream count, as in the sibling project, in place of the pointer. Two assertions would join there.
 
 #define VEHICLE_CALLS_NODE_RELEASE
 #include "../../src/game/vehicles/Vehicle.h"
@@ -150,19 +160,14 @@ public:
 }
 }
 
-static inline void measure(const glitch::video::CVertexStreams &s, unsigned int &v, unsigned char &c) { v = s.vertexCount; c = s.streamCount; }
+template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams >::operator->() const;
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode >::operator->() const;
 void Vehicle::SetUv(bool random)
 {
     const char *const names[] = {"car_body-mesh-morpher-skin", "car_body-mesh-morpher", "car_body-mesh"};
-    ISceneNode *node = 0;
-    for (int i = 0; i < 3; ++i) {
-        node = sceneNode->getSceneNodeFromUID(names[i]).get();
-        if (node)
-            break;
-    }
-    if (!node)
-        return;
-
+for (int i = 0; i < 3; ++i) {
+ISceneNode *const node = sceneNode->getSceneNodeFromUID(names[i]).get();
+if (node) {
     boost::intrusive_ptr<glitch::scene::IMesh> mesh = node->getMesh();
     for (int i = mesh->getMeshBufferCount(); --i >= 0;) {
         boost::intrusive_ptr<glitch::scene::IMeshBuffer> held = mesh->getMeshBuffer(i);
@@ -171,10 +176,10 @@ void Vehicle::SetUv(bool random)
         const unsigned int vertexCount = streams->vertexCount;
         const unsigned char streamCount = streams->streamCount;
         if (streamCount > 1) {
-            int index = 2;
-            if (random)
-                index = static_cast<unsigned int>(lrand48()) % (streamCount - 1) + 2;
-            glitch::video::SVertexStream *stream = buffer->streams->getStream(index);
+int index = 0;
+if (random)
+index = static_cast<unsigned int>(lrand48()) % (streamCount - 1);
+glitch::video::SVertexStream *stream = buffer->streams->getStream(index + 2);
             unsigned char *source =
                 static_cast<unsigned char *>(stream->buffer->map(glitch::video::EBMA_READ)) + stream->offset;
             {
@@ -192,4 +197,7 @@ void Vehicle::SetUv(bool random)
                 stream->buffer->unmap();
         }
     }
+return;
+}
+}
 }

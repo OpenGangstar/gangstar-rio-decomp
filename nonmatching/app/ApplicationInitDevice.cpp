@@ -69,6 +69,12 @@
 //   seven sets of the event functions: none. The 28 sets with ScriptTweaks did not compile (ScriptManager is declared twice).
 // - A set puts three given releases of eleven first by chance about once in 165 times. A set that fits is therefore evidence
 //   only if it is the whole unit of retail.
+// Round 22, two attempts, after LoadProfile matched in a file of its own. The pair of stand-ins that it needs is no help here:
+// - An instance of ~basic_string() with "extern template" on _M_dispose() gives the same as the instance alone: no word of Init
+//   differs except for relocations, but the emitted copy of ~basic_string() is not the library's. The "extern template" alone: 26 words.
+// - LoadProfile next to Init with all eight sets of the three event functions, in three forms each (24 tests, scratch only): none expands
+//   3, 4 and 6 first. The closest, with all three, begins 3, 4, 5. The test is weak: it needs more members in the string and
+//   vector classes, and these alone change the order without LoadProfile from 2, 3, 4 to 1, 8, 5.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

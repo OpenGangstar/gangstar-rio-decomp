@@ -19,6 +19,8 @@
 // The growth has 6.7 percent of 965 in _M_insert_aux; retail needs at least 150 there.
 // Round 17, two attempts, in LightsManagerMergedDeserialize.cpp: with the neighbours of retail's file and the library's own headers the
 // blocks and their order agree with retail, and only stack slots and two comparisons differ. Continue there.
+// Round 25: the merged file matches now. Its source form (see there) gives 2,144 bytes here, and 1,528 to 2,860 with 16 other limits, so this
+// header lacks something that the library has. This draft keeps its form.
 //
 // The inlining limits are fitted: they decide that the constructor and push_back() are expanded only inside the loop.
 // 1200 instead of 1210 since the library header keeps a copy of _M_dispose.

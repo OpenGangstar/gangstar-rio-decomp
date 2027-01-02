@@ -57,6 +57,12 @@
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 15 or 60 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.
+// Round 26, 3 attempts (87 compiles, 31 of them failed because SpawnPoint::spawnType is private, so a getter for the
+// type is not tried), none nearer. The two instructions too many are still the two moves of the first zone. No
+// effect: a switch with one case for each type in getCount(), a local bool for each spawn, and small getters for the
+// statistics and the limits of the phone (1,724 to 1,728 bytes). Farther: the day test as a bool or as a helper with
+// two or three returns, and getters for the two limits of the zone (1,696 or 1,756 bytes), one switch in getCount(),
+// and the function next to its real neighbours in SpawnMgrUnit.cpp (1,780 bytes).
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

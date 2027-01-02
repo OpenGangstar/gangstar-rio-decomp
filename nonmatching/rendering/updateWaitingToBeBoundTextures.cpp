@@ -41,6 +41,14 @@
 // without -ftree-pre 1,788 bytes and 41 calls. 5: the original <vector> with seven limits gives the same sizes as the partial layouts.
 // 6: eleven forms of the loop with both forms of tuple3: 1,368 to 1,864 bytes, none with retail's order of the tests.
 // Still open: the temporary read through r8, the constructor in the release loop, and the test of unknown_36 behind the loop.
+// Later round (worker w15, round 25), 6 attempts, about 200 builds, code unchanged. Lines are compared without register names and
+// stack offsets here; the code below has 74 retail lines without a partner. 1 and 2: default arguments in tuple3 with the limit 650 leave
+// 66 (-O3, 1,832 bytes of code) and 62 (-O2, 1,840), with retail's calls and frame. Their fault is the loop test: PRE loads the two ends of
+// the list on the path that deletes an element, so the other path keeps them in registers, while retail always reads them again.
+// Lower limits for aliased operands (max-aliased-vops, avg-aliased-vops) do not prevent it: 2,156 to 2,196 bytes and 46 calls.
+// 3 to 5: a base class for the first two members, with implicit and written copy functions and limits from 420 to 670: 1,184 to 1,972 bytes.
+// Only the implicit copy at 600 to 620 keeps retail's 40 calls and frame (1,764 bytes, 76 lines), and it copies both members with ldm.
+// 6: written copy constructors and assignments in tuple3, 48 combinations: no change, or 7 lines more where the body assigns.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

@@ -60,6 +60,12 @@
 // the allocation block of the normals loop is placed, or one more beside each of the 13 allocation blocks. No block of
 // the source fits: the block on the edge "nothing to copy" gives another order in its natural place. One more key
 // change does not help.
+// Round 26, 3 attempts: the order at each end test is now fully explained. The second value range pass gives the end
+// pointer a temporary name from the list of released ones, and the pointer of the loop comes first if that name has
+// the higher number. This rule holds for every form that was compiled. With the form here retail needs the list four
+// places further on; with a copy of the sum in the corner loop and a copy of the difference in the normals loop it
+// needs one place. Copies of a vector mix the list, and copies of two floats, named values and other forms of the
+// library do not move it.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -1189,8 +1195,8 @@ typedef lines::Line2<float> Line;
 
 // Many files of the game use these members, so GCC does not inline them before the other optimizations. The instances
 // have the same effect here.
-// The constructor vector3d() and rect::getSize() are a hint: retail has no symbol for either, and they are here because
-// they give the SSA names of _createGeometry() that settle 0x1228 and 0x1a2c.
+// The constructor vector3d() and rect::getSize() are stand-ins: retail has no symbol for either, and they are here
+// because they give the SSA names of _createGeometry() that settle 0x1228 and 0x1a2c.
 template size_t PointList::_M_check_len(size_t count, const char *message) const;
 template void ColorList::push_back(const glitch::video::SColor &value);
 template Vector3::vector3d();

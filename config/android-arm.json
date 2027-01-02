@@ -2044,6 +2044,57 @@
         "_ZN6glitch9atomicAddEPii": "0x386c40"
       }
     },
+    "app-ApplicationLoadProfile": {
+      "source": "src/game/app/ApplicationLoadProfile.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=760"
+      ],
+      "symbols": {
+        "_ZN11Application11LoadProfileEPKc": {
+          "address": "0x3926fc",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2a0c0",
+        ".LC1": "0xd2a0d8",
+        ".LC10": "0xd960d4",
+        ".LC2": "0xc8fbc4",
+        ".LC3": "0xd2a0ec",
+        ".LC4": "0xd29d9c",
+        ".LC5": "0xd29dd8",
+        ".LC6": "0xda6524",
+        ".LC7": "0xd2a0fc",
+        ".LC8": "0xd2a100",
+        ".LC9": "0xd2a120",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch2io9IReadFileEEptEvE19__PRETTY_FUNCTION__": "0xd32018",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNSs12_M_leak_hardEv": "0xc6fb74",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep10_M_disposeERKSaIcE": "0xc6df78",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignERKSs": "0xc6f67c",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c",
+        "_ZNSsC1ERKSs": "0xc6f5bc",
+        "_ZSt17__throw_bad_allocv": "0xc38ec0"
+      }
+    },
     "app-ApplicationOnEvent": {
       "source": "src/game/app/ApplicationOnEvent.cpp",
       "flags": [
@@ -38682,6 +38733,38 @@
       "locals": {
         ".LC0": "0xd44294",
         ".LC1": "0xd29ea4",
+        "_ZSt17__throw_bad_allocv": "0xc38ec0"
+      }
+    },
+    "rendering-LightZoneInfoAssign": {
+      "source": "src/game/rendering/LightZoneInfoAssign.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=1833"
+      ],
+      "symbols": {
+        "_ZN13LightZoneInfoaSERKS_": {
+          "address": "0x517fa0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_Z14exchangeAndAddPii": "0xc83ee0",
+        "_Z9atomicAddPii": "0xc84004",
         "_ZSt17__throw_bad_allocv": "0xc38ec0"
       }
     },
@@ -76004,6 +76087,42 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEptEvE19__PRETTY_FUNCTION__": "0xd32bbc",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video7IBufferEEptEvE19__PRETTY_FUNCTION__": "0xd2f020",
         "_Z13yieldToLoaderv": "0x3873f4"
+      }
+    },
+    "world-WorldTweakSwitchSelector": {
+      "source": "src/game/world/WorldTweakSwitchSelector.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN10WorldTweak14SwitchSelectorEj": {
+          "address": "0x3f0214",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2e4a4",
+        ".LC1": "0xd2cdec",
+        ".LC2": "0xd744ec",
+        ".LC3": "0xd2e4ac",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignEPKcj": "0xc6fd88",
+        "_ZNSs6assignERKSs": "0xc6f67c",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c"
       }
     }
   }

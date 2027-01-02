@@ -59,6 +59,16 @@
 //   same code or worse. Difference 2 stays.
 // - isLocked() with constant returns (1840 bytes) or with a null test of its own (same code), early and late.
 // The branch has 30.2 percent, from the pointer heuristic (15) and the call heuristic against it.
+// Round 25, five attempts (w16), no gain; the code is unchanged. Only difference 2 was examined, with the names that partial
+// redundancy elimination (PRE) creates. In all three sums retail has the operands of MaxEdge first. GCC puts the lower number first,
+// so MaxEdge must have the lower numbers although MinEdge is loaded first. Here PRE has used up all released names before it
+// names the corners (new names from 877 on), and new names always rise. Reused names could give retail's order; not proved.
+// - Operators with a named result, copies through operator=, accessors, and the visitor passed on once more (12 forms): the
+//   pool stays empty or the code changes.
+// - Late operator*=, with operator* written through it, keeps the code and gives one corner a reused name (428). Late operator+=
+//   gives two, but 60 words then differ. Pairs and triples with the other ten members (21 sets) add nothing useful.
+// - Late findSegment(), findBatch(), addJob() and find() release nothing for PRE.
+// - Diagnosis only: 6 to 24 late identity calls on a float also leave the pool empty; they only raise the numbers.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

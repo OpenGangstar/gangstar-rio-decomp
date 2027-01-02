@@ -65,6 +65,21 @@
 // - An object that holds the mapped buffer (36 variants). With a reference to the smart pointer and a test of the data
 //   before unmap() there are 2504 bytes and 422 equal instructions, but retail has no such test. With its own smart pointer
 //   there are 2556 bytes and 427 equal instructions.
+// Round 31, six attempts (one or two single probes each, no search), no match; the code is unchanged. The seven missing
+// instructions are the sum of two differences in the lock: retail has the last release of the mesh twice (14 more), and
+// this draft reports the missing mesh twice, through the initialiser and through the use of the member (7 fewer).
+// - mesh(reference) with "locked = reference->lockSegment()" gives one report, as in retail: 2456 bytes.
+// - The locked side has 50 percent because the join behind the test starts with a call as well. __throw_length_error()
+//   does not return, so no block comes after all others for certain, and GCC counts the call in the join against both sides.
+// - __builtin_expect on the lock: 2164 bytes, the locked side becomes cold. On GetSegmentInfo(): 2452 bytes, lock still 50.
+// - unlock() called in the function in place of the destructor: 2412 bytes, 2428 with a hint on GetSegmentInfo(); still 50.
+// - The same with the destructor of intrusive_ptr without "used": 2476 bytes, the lock has 29 percent and the fourth release
+//   of retail appears, but the growth in vector::reserve moves again.
+// - unlock() and a plain pointer as member with its own test in the destructor: lock 29 and GetSegmentInfo() 50 percent, 2364
+//   bytes, because the release is then a call; 2388 with the hint.
+// - The same with mesh->drop() in the destructor: 2444 bytes. The frame has the 156 bytes of retail, the vertex buffer has
+//   its slot at sp+44 and the side without a lock comes first. But the pointer to the entry gets fp, which is on the stack
+//   in retail, and the release is not duplicated. So the locked side needs more than 29 and less than 50 percent.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

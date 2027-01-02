@@ -52,6 +52,13 @@
 // 4468 bytes with a do-while for the loop that fills the lists. 18 forms of the tutorial with the flag, the keyboard texts, the
 // layout or one of the two predicates in a helper, expanded late or not: 19 or 89 words, 4384 or 4476 bytes. 11 forms of the
 // compare with end() and of isDone() as helpers: the same code.
+// Round 27, four attempts, none better. The function has no intrusive_ptr, list or clear(), so the forms that solved
+// playCinematic have nothing to act on. By the replay of the block order, either 44 to 54 for the isXperia test or 36 to 41
+// for the Power A tutorial is enough. A predicate with two returns for the flag gives 53 and 43, but the function then has
+// 4476 bytes, as that block moves into an earlier round. With that predicate and the whole block at 124 to 138 in place of
+// 149 both would be in range (computed, not reached). Tried: 20 tutorial helpers that return a value, 7 forms of the
+// predicate, 21 helpers for the layout test and the condition around it, and 18 with the whole block in a helper. GCC merges
+// plain static helpers before the estimates (149 again, or 43 with nested ifs); helpers marked as used give other sizes.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

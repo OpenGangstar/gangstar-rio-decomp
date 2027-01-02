@@ -2,18 +2,18 @@
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// C1 matches (6976 bytes). C2 has retail's 6860 bytes, and 14 of its 1715 words differ, so the file stays here: the
-// compiler makes both from one definition.
+// C1 matches (6976 bytes). C2 has retail's 6860 bytes, and 2 of its 1715 words differ since round 30, so the file stays
+// here: the compiler makes both from one definition.
 // Sections of C2:
 //   prologue, base classes, members                                exact
 //   scene, far city nodes, cloud nodes, sorting, animator          exact
 //   sky node, sun and moon                                         exact
-//   star and city vertex loops with push_back                      same shape: the pointer to the position stream and the
-//                                                                  strings of the assertions exchange the slots sp+44 and
-//                                                                  sp+48, and one cmp has its operands reversed
+//   star and city vertex loops with push_back                      exact but for two cmp with reversed operands, at +0x131c
+//                                                                  (heights) and +0x1854 (second city); both compare the
+//                                                                  end of the vector with the position of the insertion
 //   map lookup and insertion, copying the heights                  exact
 //   assertion blocks at the end                                    exact
-// What GCC decided (-fdump-rtl-ira-details): it sorts the spill slots by the summed frequencies of their users and then by
+// What GCC decided before round 30 (-fdump-rtl-ira-details): it sorts the spill slots by the summed frequencies of their users and then by
 // register number. The group of the stream pointer (41, plus 3 for one string of the cloud loop) and that of the strings
 // (13 + 13 + 18) both have 44, and the pointer has the lower number. Retail needs 43 or less for the first group. The
 // blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
@@ -29,8 +29,9 @@
 // vector<unsigned int>::size() in operator=, the copy constructor of the map value and one _M_insert_ in C1 only.
 // The whole class in one file with plain flags inlines more than retail; with a limit near 5350 it gives the same calls.
 // Proved on the way:
-// - The vertex buffers are unmapped by a guard at the end of the scope, not by an explicit statement. That sets the
-//   frequencies of the assertion blocks and therefore their order.
+// - The two city buffers are unmapped by a guard at the end of the scope, not by an explicit statement. That sets the
+//   frequencies of the assertion blocks and therefore their order. The position buffer is unmapped by a statement at the
+//   end of the constructor (round 30).
 // - The loops read the vertex count through a constant member of the mesh buffer.
 // - The reference count is initialised in a base class without virtual functions, before the vtable pointer is stored.
 // - map::operator[] inserts through map::insert, and vector<unsigned int>::size() is out of line in retail.
@@ -79,6 +80,29 @@
 //      4. 24 limits from 2950 to 4200 with it: never both sizes.
 //   5. The same function with always_inline: both sizes are right, but the sums stay 44 and 44, and 98 words of C2 and 84 of
 //      C1 differ. With -fno-early-inlining both constructors are more than 2000 bytes too small.
+// Round 30, six attempts; the two slots are solved, the two cmp are not. Rounds 9 to 25 above describe the form in which a
+// guard unmapped the position buffer too.
+//   The slots. The group of the stream pointer had 41 + 3, that of the strings 18 + 13 + 13. Equal sums go by register number,
+//   and the pointer always has the lower one, so neither the SSA versions nor the declarations can exchange them. C2 needs
+//   43 or less for the pointer and C1 needs 42 or more, because its strings have 42. The block with positions->buffer->unmap()
+//   counted 7 (frequency 70, from 78.3%: pointer 85%, early return 61%, call 29%). As a statement of the constructor the
+//   test has no early return behind it, 69.8%, the block has frequency 62 and counts 6: 43 in both constructors.
+//   The guard of the two cities must keep a frequency of 45 or more (half of the entry block, 89), or its blocks go to a
+//   later round of the block order. With 69.8% they have 43, so a guard that clears its data after the test is excluded.
+//   The cheaper test changes the order in which the inliner takes the calls: C1 then gets what C2 should have. An explicit
+//   instance of intrusive_ptr<IMesh>::operator->() or of the one for CVertexStreams corrects that with the limit 3076.
+//   1. A guard that maps in its constructor, as SMapVertexStream in BulletTraceManagerConstructor.cpp, 8 forms: both sizes
+//      right at best, but operator->() is expanded earlier, its assertion gets 6.7% instead of 10.1% and its blocks move.
+//   2. A base class boost::noncopyable for the guard, 5 forms: the same code. 3. Guards with other probabilities, 46
+//      builds with limits: the slots right, the calls of C1 and C2 exchanged. An integer member gives the pointer 40, too low
+//      for C1. 4. One of them with 38 explicit instances, 33 of which compiled: the calls right, the city blocks wrong.
+//   5. The statement for the positions with instances and limits, 33 builds: this file. 6. 42 spellings of the locals and
+//      loops on top of it: none better, most give the same code.
+//   The two cmp. Their operands follow the SSA versions. The left one is the PHI that the copying of loop headers (ch) makes,
+//   and its name comes from those that dce1 has freed, the last freed first. In C2 the names are first_576, compared with
+//   634, and first_509, compared with 969; retail needs higher numbers than these two. C1 has the right order with 844 and
+//   550. At the end of the list for C2 stand, from the last: 223, 833, 823, 934, 871, 863, 795, 732, 724, 601, 509, 500, 5,
+//   1009. The second cmp is therefore right if three more names are taken before it, or three fewer are freed after the 509.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F
@@ -1928,7 +1952,6 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
     video::SVertexStream *positions = streams->getStream(video::EVA_POSITION);
     unsigned char *positionData =
         static_cast<unsigned char *>(positions->buffer->map(video::EBMA_UNKNOWN_5)) + positions->offset;
-    StreamUnmapper positionUnmapper(positions, positionData);
     for (unsigned int i = 0; i < streams->getVertexCount(); ++i) {
         const core::vector3d<float> *position =
             reinterpret_cast<core::vector3d<float> *>(positionData + i * positions->stride);
@@ -1964,7 +1987,10 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
             unknown_13c.push_back(*reinterpret_cast<core::vector2d<float> *>(data + i * stream->stride));
     }
     UpdateSkyboxLighting();
+    if (positionData)
+        positions->buffer->unmap();
 }
 
-// Retail has a copy of this member outside the constructors.
-template size_t std::vector<unsigned int, GameAllocator<unsigned int> >::size() const;
+// Fitted: this explicit instance only changes the order in which GCC expands the calls of C1 and C2. Without it the two
+// constructors exchange three calls of size() and one of _M_insert_(). Retail is not known to have a copy of this function.
+template glitch::scene::IMesh *boost::intrusive_ptr<glitch::scene::IMesh>::operator->() const;

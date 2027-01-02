@@ -27,6 +27,22 @@
 // So about 41 free names, nearly all from the unrolled loops of UnpackModulations, fit retail's order best. What is missing is
 // a form of that function that frees them without the additional load.
 //
+// Round 29 (read in Ghidra in round 28). The additional load is not a second read of memory: it is y, a spilled register, loaded twice
+// for the row, because y - 2 and height - 1 change places in the "&" of the row limit. The order of SSA versions causes this too.
+// Needs on retail's list, L0 being the first name that PRE takes (indexes as in this source: L1 is y - 2, L2 width - 1, L3 height - 1,
+// L6 columns - 1, L15, L16, L17 the addresses +32, +64, +96, L18 +16, L19 +48, L20 +80, L21 +112):
+//   L2 > L6 > L15 > L16 > L18 > L17 > L20 > L21 > L19. This source also has L3 < L1, L8 < L7 and L10 < L11 (operand order).
+// The slots from +284 down already agree here with ascending fresh names, so retail's list is probably only 22 to about 34 long; the
+// 41 names of round 28 were then too many, and their single wrong pair was chance.
+// This source's own list meets L2 to L18 exactly if it starts 17 names earlier; then only L19 to L21 are wrong, which are the
+// copies left by TwiddleUV (728, 72, 469). So the search should go on there, not in UnpackModulations.
+// Four attempts (words differ / pairs in the wrong order):
+// - Types and order of the block positions on the form with 41 names (48): an unsigned column gives 7,900 bytes, 66 words at best.
+// - Block indices in variables of their own, same form (48): always 7,904 or 7,908 bytes, 1 pair at best.
+// - TwiddleUV on this source: selection as "if", start value or conditional, result by early return, nested or in a variable, the test
+//   in a bool, the result in a variable before the address (48): the list stays the same, 36 words at best.
+// - The early return with one comparison, also with an unsigned mode (36): 7 or 39 names, 7,908 and 7,912 bytes.
+//
 // Round 27, six attempts on the number of free names (words that differ / free names; 61 / 5 before):
 // - 31 forms one by one. Only dead branches add names: u from blockColumn(x, 1) or blockColumn(x, 0), 61 / 13. A conditional
 //   expression for the single modulation bits frees 107 and nearly gives retail's order, but other code (7,904 bytes).

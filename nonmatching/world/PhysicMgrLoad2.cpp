@@ -120,6 +120,21 @@
 //   loop. With elementAt() for the materials of the last loop it is the only difference; with elementAt() for the neighbours there as well
 //   it becomes equal, but the compare at +0x0ed0 is then exchanged; with neither, both are. Other places do not change the two.
 //   Untried: one or two names more from there, for example elementAt() in only one or two of the three reads of the positions.
+// Round 27, six attempts (14, 30, 29, 14, 40 and 48 forms, 4 did not compile), still 2006 of 2007: only the operands at +0x0fe4.
+// The list of released names is now modelled: names released by copy propagation stand in block order, the last block of the code on top.
+// Loop header copying takes them for the triangle list's copy loops in this order: memory, memory, memory, start at the loop, start at the
+// exit, finish at the loop, memory. The start at the exit must be below 1119 (+0x0fe4), and of the two at the loop at most one may be above
+// 1227 (+0x0ed0). The model explains every form of rounds 26 and 27 that was compared with it.
+// - elementAt() in one, two or three reads of the positions: these names lie deeper than the two compares, so they only move the version of
+//   the size at the head of the materials loop, and the triangle lists are lost for most counts.
+// - Named or late assigned counts, for the positions, the nodes and the triangle list: no change.
+// - Members getMaterial() and getNeighbor() around operator[] or elementAt(): one more level of inlining releases no more names. The
+//   iterator with an int index releases one name less than operator[]; with a size_t index, one more.
+// - With both members as begin() + index and elementAt() for intersections and meshes, +0x0fe4 is one name away from its value.
+// - The same with each of the eight skipped words read by readData() into a local of its own block: +0x0fe4 and +0x0ed0 are both equal,
+//   but +0x18b8 is then exchanged (2006 again). Only the fourth or only the eighth word read this way leaves +0x0fe4 exchanged.
+//   Untried, and the next step: two to seven of the eight words, above all those that stand behind the read of unknown_0c.
+// - Locals for the two flags do not help; locals declared outside the loops, or for the number of positions, change the stack frame.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"

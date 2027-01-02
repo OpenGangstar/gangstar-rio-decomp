@@ -204,6 +204,11 @@
       "base_path": "build/android-arm/resolved/app-ApplicationInitRenderTarget.o"
     },
     {
+      "name": "app-ApplicationLoadProfile",
+      "target_path": "build/android-arm/target/app-ApplicationLoadProfile.o",
+      "base_path": "build/android-arm/resolved/app-ApplicationLoadProfile.o"
+    },
+    {
       "name": "app-ApplicationOnEvent",
       "target_path": "build/android-arm/target/app-ApplicationOnEvent.o",
       "base_path": "build/android-arm/resolved/app-ApplicationOnEvent.o"
@@ -4149,6 +4154,11 @@
       "base_path": "build/android-arm/resolved/rendering-LightZoneInfoAddTime.o"
     },
     {
+      "name": "rendering-LightZoneInfoAssign",
+      "target_path": "build/android-arm/target/rendering-LightZoneInfoAssign.o",
+      "base_path": "build/android-arm/resolved/rendering-LightZoneInfoAssign.o"
+    },
+    {
       "name": "rendering-LightZoneInfoCopy",
       "target_path": "build/android-arm/target/rendering-LightZoneInfoCopy.o",
       "base_path": "build/android-arm/resolved/rendering-LightZoneInfoCopy.o"
@@ -7597,6 +7607,11 @@
       "name": "world-WorldReset",
       "target_path": "build/android-arm/target/world-WorldReset.o",
       "base_path": "build/android-arm/resolved/world-WorldReset.o"
+    },
+    {
+      "name": "world-WorldTweakSwitchSelector",
+      "target_path": "build/android-arm/target/world-WorldTweakSwitchSelector.o",
+      "base_path": "build/android-arm/resolved/world-WorldTweakSwitchSelector.o"
     }
   ]
 }

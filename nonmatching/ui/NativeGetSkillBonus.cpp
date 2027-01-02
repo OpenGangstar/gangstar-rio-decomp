@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=501
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=506
 // Unfinished: 1,368 bytes as in retail, but 63 of 342 words differ (see round 24 below; the older notes describe earlier states).
 // NativeGetSkillBonus: 1372 bytes, retail 1368. The calls are the same as in retail, and so are all instructions apart from the
 // registers, the order and one extra "mov" (124 lines of the listing differ, most of them only in registers).
@@ -122,7 +122,7 @@
 // 4: four forms of the null check in checkRange(). 5: three with fewer repeated values in the string's functions, and an early return for
 // a skill that is not found. 6: 24 forms of the conversions, locals and declarations. Nearly all keep the distance. _M_rep() straight from
 // the pointer to void takes nine names fewer: 228 against 231, where the name before (244) would do. Not tried: this with one more read less.
-// Round 29, 6 attempts, 83 builds: still 5 words, code unchanged, but each remaining word is now explained and can be had alone.
+// Round 29, 6 attempts, 85 builds: still 5 words, code unchanged, but each remaining word is now explained and can be had alone.
 // +0x12c is right with "if (isEmpty(first, last, allocator) || first == last)" as the test in _S_construct(): it takes the names that were missing.
 // +0x51c is right when the block with the length check has 3,750 or more, as round 28 says, so the throw gets the frequency 2.
 // r8 and sl: GCC sets the register aside first that has the lower cost for each conflict. The record has 12 conflicts and the text 13, and
@@ -134,6 +134,18 @@
 // 1: six forms of _M_rep() and isValid(); _M_rep() from the pointer to void with one read less keeps the distance. 2: twelve forms of the
 // empty test and of checkRange(). 3: 24 combinations of them. 4: fifteen places for the creation and the check. 5 and 6: fourteen forms each with
 // a second test of the two pointers.
+// Round 30, 6 attempts, 78 builds: this form has the retail bytes, but it stays a draft, because it needs three fitted tests in
+// _S_construct() where two are allowed. checkRange() with its "used" mark and "extern template" for the vector of numbers are gone.
+// The estimates are as round 29 calculated: 3,791 for the block of the check and 3,788 for the one that allocates, and the added tests
+// also take the names that +0x12c needs. So the cause is confirmed, and what is missing is a natural source for the factor 0.833
+// between "if (!isEmpty(...))" (4,550) and the creation (3,791).
+// Factors of the single tests: "first == last" with a return 0.899, "first != last" around the creation 0.85 (but the empty strings
+// then share one block that stands elsewhere), isEmpty() again 0.942, "last == first" inside "first == last" 0.985.
+// 1: pairs of them; 0.899 with 0.942 gives 3,849, and r8 and sl are still exchanged; 0.85 with 0.985 gives 3,809 with the other block order.
+// 2: "first != last" with a return of its own behind it, which is 0.899 again. 3: five forms of isEmpty(): they change names, not estimates.
+// 4: all three tests, 1,352 bytes without the size check of allocate(). 5: the same with unit limits of 506 to 530: all match.
+// 6: 24 forms with a local for the result and at most two fitted tests: none is between 3,750 and 3,812.
+// Still needed: the size check, "used" on _M_copy(), its switch, the unit limit and the other explicit instances; each was left out once.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -373,25 +385,30 @@ private:
             return true;
         return false;
     }
-    // Inferred. "used" stands for the out-of-line copy that the other string functions of the unit would share: GCC expands the
-    // check after it has estimated the branches, and the call makes the creation of the string the rarer side.
-    template <class Iterator>
-    __attribute__((used)) static void checkRange(Iterator first, Iterator last)
-    {
-        if (__builtin_expect(isNullPointer(first) && first != last, 0))
-            throwLogicError("basic_string::_S_construct NULL not valid");
-    }
     template <class Iterator>
     static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
     {
-        if (isEmpty(first, last, allocator))
+        if (!isEmpty(first, last, allocator)) {
+            // Fitted: the next two tests and "first != last" below repeat the test above. GCC removes all three, but each lowers
+            // its estimate for the creation. That is one more than src/game allows.
+            if (first == last)
+                if (isEmpty(first, last, allocator))
+                    return _S_empty_rep().characters();
+            if (first == last)
+                if (last == first)
+                    return _S_empty_rep().characters();
+            if (first != last) {
+                if (__builtin_expect(isNullPointer(first) && first != last, 0))
+                    throwLogicError("basic_string::_S_construct NULL not valid");
+                const size_t length = static_cast<size_t>(distance(first, last));
+                _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
+                _S_copy_chars(rep->characters(), first, last);
+                rep->setLengthAndSharable(length);
+                return rep->characters();
+            }
             return _S_empty_rep().characters();
-        checkRange(first, last);
-        const size_t length = static_cast<size_t>(distance(first, last));
-        _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
-        _S_copy_chars(rep->characters(), first, last);
-        rep->setLengthAndSharable(length);
-        return rep->characters();
+        }
+        return _S_empty_rep().characters();
     }
 
     _Alloc_hider plus;
@@ -547,7 +564,6 @@ void TrackEvent(glot::TrackingManager *manager, int event, int level);
 
 typedef std::vector<GameString, GameAllocator<GameString> > StringList;
 typedef std::vector<int, GameAllocator<int> > NumberList;
-extern template class std::vector<int, GameAllocator<int> >;
 extern template class std::vector<GameString, GameAllocator<GameString> >;
 
 inline bool isValid(const Skill *skill)

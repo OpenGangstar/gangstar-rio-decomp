@@ -104,6 +104,9 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // extra moveq), 21 pairs of a type and a return expression and 5 forms of the comparison (uxtb, and with 1, or r0),
 // 29 pairs of the two redundant tests with forms of the loops and of the flag, and 18 forms around the command loop. With
 // "if (commandCount > 0)" only r5 and r6 and the result are wrong (9 words); both tests together give 23.
+// Round 27, one attempt of 13 forms of the result (assigned in an else branch, combined with |= or &=, cleared on a mismatch,
+// kept in the stream): none better. The function has no intrusive_ptr, list or clear(), so the forms of playCinematic do not
+// apply.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

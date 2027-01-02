@@ -1,92 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 3 of 652 words differ.
-//
-// Sections by retail offset:
-//   0x000-0x190  entry, map lookup, far plane                       exact
-//   0x190-0x34c  first registration and Mapping                     exact
-//   0x34c-0x464  first SetRangeDesc                                 exact but for the minimum of two lengths
-//   0x464-0x634  second registration and Mapping                    exact
-//   0x634-0x770  second SetRangeDesc, UpdateSelectors               exact
-//   0x770-0xa30  push_back of new names, string releases, literals  exact
-//
-// What is left is one operand order: the minimum of the two lengths in the loop of the first SetRangeDesc is
-// "cmp r4, r7" with two moves in retail and has its operands exchanged here (+0x3a4, three words). It follows the
-// numbers of SSA versions that inlining reuses.
-//
-// Round 14, six attempts (searches of 32 to 48 forms). The six exchanged compares of a string's _Rep are gone since the
-// distances are limited by a conditional expression instead of std::min(). With std::min() for just one of the two
-// distances the three words above agree, but five of those compares are exchanged again. No effect on that: an explicit
-// instance of vector<string>::size(), "used" on or off for the helpers, accessors for the distances, other forms of the
-// tests, of the range text and of the entry. Dividing farPlane by 100 before the loop also changes which compares agree.
-//
-// Round 17, six attempts (searches of 42 to 48 forms), none below 3 words. No effect: seven ways to limit the distances
-// that keep a conditional, registerVariable() and setRangeDesc() of CTweakable as the helpers, in one or two levels (retail
-// has both out of line at 0x38b7fc and 0x38bb2c), and the place of the buffers, of the range values and of the first test.
-// What changes the set of exchanged compares is the kind of loop together with the place of the division by 100. A do
-// loop with "const float limit = farPlane / 100" in front of it has the minimum at +0x3a4 right, but four other words
-// differ from +0x610 on.
-//
-// Round 18, two attempts (48 forms each), none below 3 words: the do loop with and without a limit in front of it, each
-// with a conditional or std::min() on either distance, and with an unsigned index, a reference to the ranges, a reference
-// to the distance or a local for the limited distance. These names have no effect. An "if" that stores only the larger
-// distances is 4 to 12 bytes shorter. -fno-unit-at-a-time exchanges other compares, but leaves the best forms at 3 and 4.
-//
-// Round 13: with the real headers of libstdc++ 4.4.3 the registers of the sizes in all four finds agree, and 9 words
-// are left instead of 16. The cause is one line of the library, "extern template class basic_string<char>", together
-// with compare() as it is in the library, own size first. The same line made the constructor of PhysicTweaks match.
-// Attempts after that (six): the constructor of Mapping per type, an early return and the negated == in SetRangeDesc,
-// currentRanges assigned first, empty() for the first test, the buffers outside the loop, vector<string> as an extern
-// template: all give the same 9 words. currentRanges read again in the loop: 2560 bytes.
-//
-// From earlier rounds: what brought it from 2596 bytes is that early inlining stays enabled, World's instance is an
-// object and not a pointer, and _Rb_tree has the library's separate _S_value and _S_key for links and for base
-// pointers, which settles all stack slots. No effect: either order of the end() compares, a named Group or Mapping, a
-// base class for _Rep, the bounds checks in _S_compare, -fno-toplevel-reorder, the constructor of Update2Debugs in front.
-//
-// Round 23 (w13), four attempts (searches of 42, 42, 42 and 36 forms), none below 3 words. Explicit instances of min(),
-// less, operator<, find(), end(), the iterator's == and vector<string>::size(): only operator< and _M_lower_bound() have an
-// effect. Instances of find() and _M_lower_bound() together give the minimum at +0x3a4 right, but exchange seven compares
-// of a string's _Rep with the empty one. The same set comes from a do loop with an integer limit in front of it. Both
-// with other limits of the distances, "used" on or off for the three helpers, and other forms of _M_dispose(), the lower
-// bound, find() and compare(): 6 words or more.
-//
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
-// Round 15, six attempts (searches of 47 or 48 forms), still three words. The compares depend only on the values that
-// this function itself names: an integer limit in front of the loop, std::min() on one or both distances, and members that
-// limit or return a distance move the difference between the compare of the lengths (+0x3a4), the releases of the strings
-// (+0x294, +0x324, +0x420) and back. Layers inside the string, the map, Mapping and the two registration helpers do not
-// matter. The best forms have three words, always with the compare of the lengths among them.
-//
-// Further round (w05), four attempts (searches of 45, 36, 40 and 45 forms), none below 3 words. The cause of +0x3a4:
-// reassoc2 puts the higher SSA number first in MIN_EXPR, and the hoisted length of the search key gets its number in PRE
-// ("pretmp.333", the 28th temporary) from the names that phicprop1 released. Retail needs a number below that of the
-// length in the node (212); here it is 491, and the next one in the list would be 179. So one released name too many
-// stands between the 6th (the empty _Rep, 344, which has to stay between 172 and 351) and the 28th. Those names are
-// merges of the four lengths that the alias pass leaves outside its partition, four per block, and of the partition.
-// The do loop with a float limit gives the 34 that is needed there, but 413 to the empty _Rep, hence its four words.
-// No effect on the names: locals or references for the distances, pointers for the name and World, arrays by pointer
-// (36 to 39 words, other stack slots), Mapping with a type argument, empty(), references as arguments of the helpers, an
-// early return in SetRangeDesc. RegisterVariableName written out in the caller changes the stack slots (22 words).
-//
-// Round 23 (w08), two attempts (searches of 8 and 35 forms), none below 3 words. No effect on the three words: one of
-// the distances limited through a predicate or a function, by value or by reference (the other one plain), the range
-// limit through a function, Mapping filled through a reference or a function, and the test for the end as a member.
-// The search for a name as a member that returns a bool gives 17 words in one statement and 53 or 59 with two
-// returns; one that returns a pointer gives 2624 bytes. The names that PRE takes do not move: with the test for the
-// end or the search in one statement as a member the key's length still gets 491 and the node's length 212.
-//
-// Round 30 (w13), six attempts (39, 32, 45, 44, 40 and 45 forms), none below 3 words. The form of the addresses does change the
-// compares: with "ranges->distances + i" in place of "&ranges->distances[i]" for one of the two arguments the minimum at +0x3a4
-// is right, but four compares of a _Rep (+0x610, +0x620, +0x630, +0x848) are exchanged. Crossed with the kind of loop, a float
-// or integer limit in front of it, and std::min(), these forms only move between about ten fixed sets of compares, and the
-// set without any was not among them. Other forms of the assignment for both distances change the stack slots (36 words).
-// No effect: size and type of the empty _Rep's storage and of World, a volatile counter, finer flags (-fwrapv,
-// -finline-limit=300, -funswitch-loops). Worse: strict aliasing (122 words), -O2, -ffast-math.
-// Single probes without effect: the reference or the untyped pointer as the argument of the helper, a reference to the
-// Mapping in SetRangeDesc, and other forms of _Select1st, operator-> and operator[]. Other code: count() in place of find(),
-// a named Mapping, and the division after the conversion to int.
+// What the exact code depends on:
+// - "used" on RegisterVariableName(), SetRangeDesc() and registerDistance() is a stand-in. It delays their expansion, as a
+//   second caller in another function of retail's file would. Without one of the first two the stack slots differ.
+// - registerDistance() is an inferred helper. It computes the address with an unsigned index after the first name was
+//   registered. The order of the operands in the compare of two lengths follows from this, as the numbers of GCC's values do.
+// - std::string is an extern template, as in the library, and compare() reads its own size first.
 #include <stddef.h>
 
 extern "C" {
@@ -437,6 +358,12 @@ public:
     void SwitchSelector(unsigned int selector);
 
 private:
+    // Registers one distance of a list. The name is inferred; see the head of the file for "used".
+    __attribute__((used)) void registerDistance(const char *name, float *distances, int index)
+    {
+        registerInline(name, distances + index);
+    }
+
     unsigned int currentSelector;
     MyLodRanges *currentRanges;
     std::map<std::string, MyLodRanges *> lodRanges;
@@ -461,7 +388,7 @@ void WorldTweak::SwitchSelector(unsigned int selector)
             SetRangeDesc(variable, range, "");
             sprintf(variable, "lod%d(driving)", i);
             ranges->drivingDistances[i] = ranges->drivingDistances[i] < farPlane ? ranges->drivingDistances[i] : farPlane;
-            registerInline(variable, &ranges->drivingDistances[i]);
+            registerDistance(variable, ranges->drivingDistances, i);
             SetRangeDesc(variable, range, "");
         }
         World::sWorld.UpdateSelectors(name);

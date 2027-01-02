@@ -77,15 +77,18 @@ private:
 
 typedef glitch::core::vector3d<float> vector3df;
 
+// The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
+template <class Flag> inline bool isTrue(Flag value)
+{
+    return value;
+}
+template bool isTrue<bool>(bool);
+
 struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
     template <class Id> bool isSame(const Id &other) const
     {
-        if (room != other.room)
-            return false;
-        if (mesh != other.mesh)
-            return false;
-        return triangle == other.triangle;
+        return room == other.room && mesh == other.mesh && triangle == other.triangle;
     }
 
     union {
@@ -255,7 +258,7 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
     const size_t zoneCount = zones.size();
     for (size_t i = 0; i < zoneCount; ++i) {
         SpawnZone *zone = zones[i];
-        if (zone->kind == 1 && zone->unknown_8c == 1) {
+        if (isTrue(zone->kind == 1) && __builtin_expect(zone->unknown_8c == 1, 1)) {
             const size_t pointCount = zone->points.size();
             for (size_t j = 0; j < pointCount; ++j) {
                 const SpawnPointInfo &info = zone->points[j];
@@ -271,12 +274,6 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
 done:;
 }
 
-// The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
-template <class Flag> inline bool isTrue(Flag value)
-{
-    return value;
-}
-template bool isTrue<bool>(bool);
 template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 
 // NONMATCHING: 1,492 bytes, the right size and block order; 126 words differ, the first at +0x4, all of them registers and
@@ -300,6 +297,17 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // stays at a tenth of the entry. 48 combinations of estimates for the two tests (28, 50 and 97 %) with and without it give
 // 1,488 to 1,500 bytes. A diagnosis with empty loops of one to four levels, before the tests, behind them or in
 // spawnCarAhead(), gives 1,420 to 1,508 bytes, so a hotter block elsewhere is not the cause.
+// Later round (worker w15, round 25), six attempts; the code now has 1,492 bytes and 119 different words (126 before).
+// Cause of the difference at +0x4: retail keeps the global offset table in r6 through both loops and spills the start of the
+// list, the count, `object`, `this`, the constant of the division and the lower half of the triangle. Then the loop counter gets
+// r9, where the zero of the last comparison already is, and `name` gets sl. Two estimates decide this. With && in isSame() each
+// of its tests counts 50 % instead of 61 %, so the last half is used less and is spilled instead of the table. The tests of the
+// zone must pass more often than 28 % each: the hint on unknown_8c is fitted and stands for a form that is not known.
+// With both, the set of spilled values is that of retail. Still different: the counter is in fp and the zone in r9, so `name`
+// stays in r9, and the end of the outer loop is placed inside it. Without isTrue() around the test of `kind` the block order is
+// also that of retail, but the counter goes to r0 (1,496 bytes). Tried with these: 49 loop headers, 30 forms of the zone test
+// without a hint, 32 pairs of hints, and 36 helpers with one hint. A late helper with && and a hint puts `name` in sl as in
+// retail, with 1,476 bytes; that form was found last and is the place to continue.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

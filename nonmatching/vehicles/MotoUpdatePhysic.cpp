@@ -4,6 +4,8 @@
 // - The ten instructions at +0x1768 (second test for the rear wheel's smoke) stand behind hasAWheelDown() (+0x17dc) here.
 //   Blocks out of line follow the estimated frequencies of the edges into them. This one has 124 and needs at least 132,
 //   more than _accelerateVelocity() (+0x1790) with 131.
+// - The two assertion blocks at +0x1bf4 and +0x1c1c have changed places. Their frequencies are equal, so their order
+//   probably follows from the block above.
 // - The operands of one product at +0x0950 (damping of the velocity) are exchanged. This depends on GCC's numbering only.
 // Round 22 found, by comparison with CarUpdatePhysic.cpp and BoatUpdatePhysic.cpp:
 // - `steepWheels > 0` gives the block for SetAwake(true) of the slope 84, before the two of the damping code with 80. The
@@ -12,7 +14,7 @@
 //   the test then guards no call directly.
 // - The plain conditions for wheelie and stoppie, the named test for the burnout's drag, the drag in Boat's form, and
 //   getHandbrake() > 0 from the sibling project put the other blocks in order; the wall has Car's form.
-// Attempts in round 22 for +0x1770..+0x1900: five, 62 variants. Without getHandbrake() the block has 128, but the test of
+// Attempts in round 22 for +0x1770..+0x1900: five, 56 variants. Without getHandbrake() the block has 128, but the test of
 //   controlMode stays in line. No gain from: the smoke as a member or static function with early returns (as a `used`
 //   member it stays a call), a test of the controller in both conditions, getHandbrake() in the second condition or
 //   compared with 1, a named test for the wheel, `&&` for the driver tests. A hint on `if (rear)` moves too much.

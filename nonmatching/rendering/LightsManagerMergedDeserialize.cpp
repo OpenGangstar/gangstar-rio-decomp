@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -finline-limit=300 -fno-unit-at-a-time --param inline-unit-growth=0 --param large-unit-insns=5750 -Ibuild/ndk-headers/libstdcxx -Ibuild/ndk-headers/libstdcxx-arm -Ibuild/ndk-headers/bionic
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -finline-limit=300 --param inline-unit-growth=0 --param large-unit-insns=5750 -Ibuild/ndk-headers/libstdcxx -Ibuild/ndk-headers/libstdcxx-arm -Ibuild/ndk-headers/bionic
 //
 // LightsManager::deserialize with its neighbours of retail's file (0x50df40 to 0x5126dc), built with the library's own <string>
 // and <vector> from build/ndk-headers, which are not in the repository.
@@ -31,6 +31,19 @@
 //   append(), reserve(), operator+ and construct() are worse.
 // - -fno-early-inlining gives 812 to 2,364 bytes. TimedValues::serialize as one more user of string vectors changes nothing.
 // - at(), begin() + i, a named reference, append() or += in place of operator+ and insert() do not move lines[i].
+//
+// Round 25, six attempts (32, 22, 20, 3, 35 and 32 variants): deserialize() has retail's 2,192 bytes in this file now. It is still a draft,
+// because nine neighbours in this file do not match and because the file needs the library headers, which are not in the repository.
+// What gave the match:
+// - the string of lines[i] is copied in a helper that GCC expands late, which puts its allocator behind the others as in retail;
+// - the sum of prefix and line is added in such a helper too, which turns the two comparisons;
+// - -fno-unit-at-a-time is gone, which exchanges the two allocators of _M_grab();
+// - "if (text) delete text;" in place of operator delete(text). GCC removes the test, but it moves the stack slot of text.
+// getLine() and addLine() are inferred, and "used" on them is a stand-in for the late expansion. Each of the two is needed.
+// Without getLine() the function has 2,204 bytes.
+// Not enough: the same source with src/game/rendering/LightZoneInfoLibrary.h (2,144 bytes, other limits are worse; with getLine() only
+// one limit was tried, 2,148 bytes). This file cut down to deserialize() alone gives 1,844 bytes or less with limits from 600 to
+// 6,500, but by mistake that search ran without getLine(), so it has to be repeated with it.
 
 #include <string>
 #include <vector>
@@ -463,6 +476,8 @@ void LightsManager::serialize()
     }
 }
 
+__attribute__((used)) static inline GameString getLine(const std::vector<GameString> &lines, int index) { return lines[index]; }
+__attribute__((used)) static inline void addLine(std::vector<GameString> &lines, const GameString &prefix, const char *line) { lines.push_back(prefix + GameString(line)); }
 void LightsManager::deserialize()
 {
     std::vector<GameString> files;
@@ -489,15 +504,16 @@ void LightsManager::deserialize()
         const size_t length = __builtin_strlen(line);
         if (line[length - 1] == '\r')
             line[length - 1] = '\0';
-        lines.push_back(prefix + GameString(line));
+addLine(lines, prefix, line);
         line = strtok(0, "\n");
     }
-    operator delete(text);
+    if (text)
+        delete text;
     zones.resize(lines.size());
-    for (int i = 0; static_cast<unsigned int>(i) < lines.size(); ++i) {
-        zones[i].deserialize(lines[i]);
-        zones[i].unknown_24 = false;
-    }
+for (int i = 0; static_cast<unsigned int>(i) < lines.size(); ++i) {
+zones[i].deserialize(getLine(lines, i));
+zones[i].unknown_24 = false;
+}
 }
 
 void LightsManager::createNewLightZone(std::string name)

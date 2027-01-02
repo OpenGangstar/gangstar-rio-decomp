@@ -68,7 +68,8 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
-// Not matching: 2180 bytes as retail, 509 words differ because the blocks stand in another order. Sections, by retail offset:
+// Not matching: 2192 bytes, retail has 2180. The frame has retail's size (148 bytes). The blocks stand in another order.
+// Sections, by retail offset:
 //   0x000 set-up of the band and the thorough search      same shape, other registers
 //   0x170 triangle outside the band, walk of a layer      retail puts the closest triangle before the head of the loop
 //   0x304 shuffle and first return                        exact shape, but retail places it before the quick form
@@ -79,10 +80,39 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 // Attempts of round 10: 6 on the whole function (searches of 24, 24, 32, 22, 48 and 44 forms).
 // The limits of the inliner are fitted: retail's file is larger and has reached its limit here, so that one size() and one
 // destructor of the list stay calls. The explicit instances, which retail has too, are needed for the same reason.
-// Open: which estimate makes the triangle inside the band the likely case in the thorough search.
+// Round 23: eight attempts, two more than the limit of the round allowed; the text comes from the second.
+//   - The text of round 10 had retail's size but a frame of 132 bytes. Retail keeps the three centres in separate stack
+//     slots, which GCC only does when each is declared first and then assigned the result of GetTriCenter().
+//   - 1 (30 forms of the centres), 2 (49 forms of both band tests): the tests written in place lower the instructions that
+//     differ in kind from 456 to 370 and give the frame of 148 bytes.
+//   - 3 (45 forms, flags), 4 (42 forms, order of the two arms and late helpers), 5 (50 forms of the band helper and the
+//     limits of the world), 6 (48 forms, helper in one or both places): none better.
+//   - Over the limit, not used here: 7 (48 forms, push_back() and the constructor of the list kept as calls) and 8 (44
+//     limits of the inliner). inline-unit-growth=1 gives 296 but only 1836 bytes, as more calls stay.
+// Open: retail lays out the rest of the thorough search before the quick form. Here the quick form is estimated at 50% of
+// the entry, 31 of 63, and GCC places it earlier. Retail's estimate must be lower.
 static inline bool isBetween(float distance, float minimum, float maximum)
 {
     return minimum <= distance && maximum >= distance;
+}
+static inline bool isInside(float distance, float minimum, float maximum)
+{
+    if (minimum <= distance && maximum >= distance)
+        return true;
+    return false;
+}
+static inline bool isSwitched(float distance, float minimum, float maximum)
+{
+    switch (minimum <= distance && maximum >= distance) {
+    case true:
+        return true;
+    default:
+        return false;
+    }
+}
+static inline bool isOutside(float distance, float minimum, float maximum)
+{
+    return minimum > distance || maximum < distance;
 }
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
@@ -103,17 +133,18 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
                     continue;
                 for (unsigned int k = 0; k < gPhysicMgr.segments[i].layers[j].triangles.size(); ++k) {
                     const TriangleUID candidate(i, j, k);
-                    const vector3df center = GetTriCenter(candidate);
+                    vector3df center;
+                    center = GetTriCenter(candidate);
                     const float distance = center.getDistanceFromSQ(origin);
-                    if (isBetween(distance, minimum, maximum)) {
-                        found.push_back(candidate);
-                    } else {
+                    if (minimum > distance || maximum < distance) {
                         const float difference = fabsf(distance - middle);
                         if (difference < bestDistance) {
                             triangle = candidate;
                             best = center;
                             bestDistance = difference;
                         }
+                    } else {
+                        found.push_back(candidate);
                     }
                 }
             }
@@ -130,7 +161,8 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
         for (segment = 0; segment < segmentCount; ++segment) {
             const unsigned char layer = gPhysicMgr.segments[segment].materials[material];
             if (layer != 254) {
-                const vector3df center = GetTriCenter(randomTriangle(segment, layer));
+                vector3df center;
+                center = GetTriCenter(randomTriangle(segment, layer));
                 if (fabsf(center.X) < 98000.0f && fabsf(center.Y) < 98000.0f)
                     segments.push_back(segment);
             }
@@ -142,17 +174,19 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
         const int first = lrand48() % count;
         int index = first;
         for (int i = 0; i < count; ++i, index = (first + i) % count) {
-            const vector3df center = GetTriCenter(TriangleUID(segment, layer, index));
+            vector3df center;
+            center = GetTriCenter(TriangleUID(segment, layer, index));
             const float distance = center.getDistanceFromSQ(origin);
-            if (isBetween(distance, minimum, maximum)) {
+            if (minimum <= distance && maximum >= distance) {
                 triangle = TriangleUID(segment, layer, index);
                 return center;
-            }
-            const float difference = fabsf(distance - middle);
-            if (difference < bestDistance) {
-                bestDistance = difference;
-                best = center;
-                triangle = TriangleUID(segment, layer, index);
+            } else {
+                const float difference = fabsf(distance - middle);
+                if (difference < bestDistance) {
+                    bestDistance = difference;
+                    best = center;
+                    triangle = TriangleUID(segment, layer, index);
+                }
             }
         }
     }

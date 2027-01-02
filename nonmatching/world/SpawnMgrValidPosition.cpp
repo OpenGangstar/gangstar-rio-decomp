@@ -41,6 +41,21 @@
 // isFree(), and two separate guards for the zone. Farther: one bool for the guard of the zone (1324 bytes), and breaks
 // with a second test in the outer loop in place of goto (1332 to 1416). One of these has 1340 bytes, but by chance: it
 // tests 5.0 only for a nearer point, and retail tests it for each free point.
+// Round 26, 6 attempts (223 compiles). The cause in the loop over the points is found. isFree() tests 437 first and
+// then the two others in a switch each, and the guard of the zone is one bool: the steps of the counters stay in the
+// last block, the loop is left by falling out of the test of 5.0, and the constants 437, 423 and 425 stay in
+// registers. 73 of the 74 instructions from 0x134 to 0x25c, which hold both loops, now have retail's shape.
+// What is left: GCC lays out the tests for Boat, Airplane and Helicopter in front of the loops, retail behind the end
+// of the function, and so the function has other registers for the table of addresses and for the type, and a frame
+// of 92 bytes instead of 100. The whole function has only 277 of 335 instructions in retail's order for that reason;
+// the old form had 292. With the guard as two ifs, the second one as a switch over a bool, and the same for the test
+// of 5.0, the tests stay behind the end and 307 have retail's order, but the start of the zones is then in a register
+// and the type on the stack.
+// - No effect on the layout: the kind as a function, as bools, as nested else, and a result variable in isKindOf().
+// Farther: isKindOf() with do-while or with one test at its end, and one test of the object around both branches. A
+// switch over the result of isKindOf<Vehicle>() gives 266 instructions in order.
+// - No effect on the loop over the zones: size() in the test and other orders of the declarations. Farther: int
+// indices, which give 165 instructions in order with the bool guard.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -73,7 +88,19 @@ struct SpawnPointInfo {
 
     bool isFree() const
     {
-        return !object || (SpawnedObject::getMetatype(object) != 437 && SpawnedObject::getMetatype(object) != 423 && SpawnedObject::getMetatype(object) != 425);
+        if (object) {
+            if (SpawnedObject::getMetatype(object) == 437)
+                return false;
+            switch (SpawnedObject::getMetatype(object)) {
+            case 423:
+                return false;
+            }
+            switch (SpawnedObject::getMetatype(object)) {
+            case 425:
+                return false;
+            }
+        }
+        return true;
     }
 };
 
@@ -140,7 +167,8 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     float bestDistance = 40000000.0f;
     for (size_t i = 0, count = visible.size(); i < count; ++i) {
         SpawnZone *const zone = visible[i];
-        if (zone->spawnType != type || zone->unknown_8c != kind)
+        const bool fits = zone->spawnType == type && zone->unknown_8c == kind;
+        if (!fits)
             continue;
         const size_t infoCount = zone->lastInfo - zone->firstInfo;
         for (size_t j = 0; j < infoCount; ++j) {
