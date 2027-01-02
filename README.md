@@ -1,8 +1,8 @@
 # Gangstar Rio: City of Saints — decompilation
 
-[![CI](https://github.com/OpenGangstar/gangstar-rio-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/gangstar-rio-decomp/actions/workflows/ci.yml)
-[![Code](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp)
-[![Functions](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/OpenGangstar/gangstar-rio-decomp)
+[![CI](https://github.com/OpenGangstar/grio-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/grio-decomp/actions/workflows/ci.yml)
+[![Code](https://bytematch.dev/OpenGangstar/grio-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/OpenGangstar/grio-decomp)
+[![Functions](https://bytematch.dev/OpenGangstar/grio-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/OpenGangstar/grio-decomp)
 
 A reverse-engineering research and matching-decompilation project for the
 Android native library of **Gangstar Rio: City of Saints** (Gameloft).
@@ -23,7 +23,7 @@ repository's attribution rules.
 | app | 310 | 108,108 | 87,764 |
 | audio | 179 | 50,072 | 48,152 |
 | characters | 859 | 294,472 | 210,580 |
-| combat | 229 | 58,316 | 51,404 |
+| combat | 229 | 58,316 | 52,160 |
 | core | 385 | 114,264 | 103,180 |
 | hud | 532 | 117,968 | 89,936 |
 | input | 283 | 36,368 | 36,368 |
@@ -31,11 +31,11 @@ repository's attribution rules.
 | missions | 352 | 59,372 | 54,964 |
 | persistence | 566 | 96,356 | 72,840 |
 | rendering | 559 | 233,720 | 133,128 |
-| scripting | 2,648 | 242,544 | 229,744 |
-| ui | 753 | 267,448 | 194,472 |
+| scripting | 2,648 | 242,544 | 230,856 |
+| ui | 753 | 267,448 | 195,256 |
 | vehicles | 680 | 275,244 | 199,124 |
-| world | 887 | 307,384 | 197,656 |
-| **total** | **9,772** | **2,371,920** | **1,793,760** |
+| world | 887 | 307,384 | 203,488 |
+| **total** | **9,772** | **2,371,920** | **1,802,244** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,784 bytes, with none matched.
@@ -92,8 +92,8 @@ Install Python 3.11 or newer; the tools use only the standard library.
 Supply your own copy of the library:
 
 ```sh
-git clone https://github.com/OpenGangstar/gangstar-rio-decomp.git
-cd gangstar-rio-decomp
+git clone https://github.com/OpenGangstar/grio-decomp.git
+cd grio-decomp
 mkdir -p baselib
 cp /path/to/libgl2jni.so baselib/libgl2jni.so
 python -m tools configure

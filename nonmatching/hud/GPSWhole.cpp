@@ -2,20 +2,34 @@
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// Retail compiled GPS.cpp together with many other source files: the shared template functions of unrelated classes
-// lie together after a long run of ordinary functions (0x45278c-0x454200, directly after Persistence::Reset()). So the
-// growth limit of that large unit, not of this file, stopped the inlining. The flags
-//     --param inline-unit-growth=0 --param large-unit-insns=7330
-// imitate it. The value 7330 is fitted to this source and has to be fitted again after each change.
+// This file holds the best form of _createGeometry(): 9,908 bytes, retail 9,944. 2,002 of its 2,486 instructions are
+// exact, 199 more differ in registers or offsets only. No fitted parameter is needed: the limit for the growth of one
+// large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls, as in retail.
+// Sections of 512 bytes by retail offset, as exact / other registers / different:
+//   0x0000 121/  6/  1   0x0a00 107/ 16/  5   0x1400 112/ 16/  0   0x1e00  28/  2/ 98
+//   0x0200 121/  0/  7   0x0c00 128/  0/  0   0x1600 106/ 19/  3   0x2000 121/  7/  0
+//   0x0400 125/  2/  1   0x0e00 128/  0/  0   0x1800 121/  4/  3   0x2200 123/  3/  2
+//   0x0600 104/ 11/ 13   0x1000 111/  6/ 11   0x1a00 118/ 10/  0   0x2400  79/ 44/  5
+//   0x0800 110/ 18/  0   0x1200  84/ 29/ 15   0x1c00  28/  2/ 98   0x2600  27/  4/ 23
+// Main cause: one push_back() of the corners stays a call. In retail it is "point + miter * inner" of the left turn, the
+// fifth one, here "point + after * inner" of the right turn. All of them have the same priority, so the position in the
+// inliner's heap decides, which depends on every other call in the unit. Retail's unit has 26 callers of the point
+// list's push_back(): one in _retrievePath(), one in _filterPath(), 22 here, one in _updatePath() and one in
+// GPSManager::setMissionDestination(). Only two of them stand before this function, so the "eight or nine calls before
+// it" of an earlier experiment do not exist. Adding setMissionDestination() moves the call to the sixth one of the right
+// turn, the forms of _attachToPath() from its own draft move it to the fourth. With the two corner cases swapped the
+// call is retail's, but the blocks are mirrored (1,487 exact).
+// A diagnostic build that forced retail's choice gave 2,347 exact instructions and 9,936 bytes. What it still had:
+//   0x007c-0x0178  registers and load order of the map's bounds (six forms tried)
+//   0x0484-0x1a00  the corner loop: retail enters with "ble" and repeats with "bne", here "beq" and "bne", or "ble" and
+//                  "bgt" with "i < last" (six forms tried)
+//   0x057c         operand order of one fmacs in before.dot(miter)
 //
-// With these flags drawGPS() and 12 other functions are exact, and the calls agree with retail in all functions except:
-//   _filterPath      3,872 bytes against 3,604: one erase() too many is inlined, one getClosestPoint() keeps calls
-//   update           768 bytes against 744: one getDistanceFromSQ() too many is inlined (matches in GPS.cpp)
-// Same calls, but different code:
+// _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
+// that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
+// _createGeometry() stays the same, _filterPath() gets 3,864 bytes (retail 3,604), update() 768 (retail 744).
 //   _retrievePath    1,184 against 1,156: retail reuses the end pointer of the first copy loop of _M_insert_aux()
-//   _createGeometry  9,820 against 9,944: another push_back() of the left turn is the one that stays a call
-//   _attachToPath    12 of 382 words: in insert() the scratch registers of the two element counts are r0, r1, ip in
-//                    retail and r1, r0 here. Tried: 50 forms of the count, the comparison, distance() and the layers.
+//   _attachToPath    1,512 against 1,528: with the two parameters 1,528, and 12 of 382 words differ in insert()
 // _updatePath() matches in src/game/hud/GPSUpdatePath.cpp with another form of operator!=.
 // The constructor, the destructor and clean() match in their own files (atomic helpers, -fno-early-inlining).
 typedef __SIZE_TYPE__ size_t;
@@ -442,8 +456,32 @@ public:
     }
     bool operator==(const vector3d &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     bool operator!=(const vector3d &other) const { return X != other.X || Y != other.Y || Z != other.Z; }
-    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator-(const vector3d &other) const
+    {
+        vector3d result(*this);
+        result -= other;
+        return result;
+    }
+    vector3d operator+(const vector3d &other) const
+    {
+        vector3d result(*this);
+        result += other;
+        return result;
+    }
+    vector3d &operator+=(const vector3d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        Z += other.Z;
+        return *this;
+    }
+    vector3d &operator-=(const vector3d &other)
+    {
+        X -= other.X;
+        Y -= other.Y;
+        Z -= other.Z;
+        return *this;
+    }
     vector3d operator*(T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
     vector3d &operator/=(T divisor)
     {
@@ -1110,6 +1148,8 @@ typedef lines::Line2<float> Line;
 
 // Many files of the game use these members, so GCC does not inline them before the other optimizations. The instances
 // have the same effect here.
+template size_t PointList::_M_check_len(size_t count, const char *message) const;
+template void ColorList::push_back(const glitch::video::SColor &value);
 template float Vector3::getDistanceFromSQ(const Vector3 &) const;
 template float Vector3::getLengthSQ() const;
 template float Vector3::getLength() const;

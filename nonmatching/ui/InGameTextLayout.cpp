@@ -463,6 +463,8 @@ static unsigned int getNow() { return Application::s_application->device->timer-
 // to the end of the function, one block too far, and 40 words differ. Retail's prediction must lie in between.
 // Tried: 72 forms of helpers and tests for that block, and 12 forms of the number constructor, which all give the same
 // order of the two stores.
+// Round 12: one condition around the survival block with one call of GSFailSkipMenu::update() gives 960 bytes; "used" on
+// isVisible() 952 with the same block order, on a helper for the whole test 944, on the number constructor 932.
 void InGameTextLayout::Update(int elapsed)
 {
     if (MenuMgr::getInstance()->unknown_b6 || paused)

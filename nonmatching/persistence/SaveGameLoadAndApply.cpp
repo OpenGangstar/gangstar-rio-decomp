@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 8,292 bytes, the size of retail, but the order of the case blocks and some registers differ.
+// Not matching: 8,296 bytes, retail has 8,292. The order of the case blocks and some registers differ.
 //   The order of the cases in the source is not known. This order comes from a local search over about 1,300
 //   orders, scored by the block layout and by the registers of the reloaded spill slots of retail.
 // Section table: one section per case (named after the tag of the block) and one for the code before the

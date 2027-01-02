@@ -2,20 +2,25 @@
 //
 // ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 2 of 764 words differ, first at +0x6a8.
 // The second push_back loop compares the size with the index in retail (cmp r3, r6; bls) and the index with the
-// size here (cmp r6, r3; bcs).
+// size here (cmp r6, r3; bcs). Everything outside that loop condition is exact.
 //
-// Cause, from the tree dumps: the second dominator pass puts the SSA name with the lower number first. An unsigned
-// index keeps its early, low number (i_57 < D_607). An int index that is cast gets its number in the induction variable
-// pass, which takes the name released last: 1076 in the first loop (size 521), 587 in the second (size 609), 638 in the
-// third (size 636) and 159 in the fourth (size 663). 587 was "newFinish" of the vector growth. Retail needs a number
-// above the size's in the second loop and below it in the first, so another name was released before the second loop.
+// Cause, from the tree dumps:
+// - The second dominator pass puts the SSA name with the lower number first in a comparison.
+// - An int index that is cast to unsigned gets its compared name in the induction variable pass (ivopts). That pass
+//   handles the last loop of the function first and an inner loop before its outer loop, and it takes the name that
+//   was released last. Here that is the highest numbered index of the loop that copies the elements before the
+//   position: 501 in the first push_back loop (its size has 527) and 592 in the second (its size has 618).
+// - Retail needs a name above 618 in the second loop. Only the PHI names of that copy loop can be that high. The
+//   pass that copies loop headers (ch) gives them out from the list of released names, so they depend on how many
+//   names all earlier passes released, also in code that leaves no instructions.
 //
-// Five attempts. One index shared by both loops, swapped operands and an int index in the second loop only change
-// nothing. Round 9: all 16 choices of int and unsigned for the four loops (loops three and four must be int, the first
-// must be unsigned), then five other forms of the library's growth code with both choices: no change.
-// Round 10, two more attempts: used on ten members of the vector and iterator, alone and in pairs, and the same with an
-// int index in the second loop. 2 words at best; used on _M_insert_aux with the int index gives 4, on _M_allocate 3008
-// bytes and on _M_deallocate 3064.
+// Attempts before round 11 (seven): one index shared by both loops, swapped operands, all 16 choices of int and
+// unsigned for the four loops, five forms of the library's growth code, "used" on members of the vector.
+// Round 11 (five, by hand): the destroy loop of the library; copy_backward as a memmove, which makes the first loop
+// right with an int index; both; the list of the library with its iterators and allocators, which also puts the two
+// loads before the third loop right, so that all four loops now have a plain int index; the full chain of helpers
+// behind copy_backward and uninitialized_move (same bytes). Real list iterators for getAnimators() as well change the
+// layout of the last part (3076 bytes or so), and were not followed further. The attempts are used up.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);
@@ -80,12 +85,16 @@ inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *res
 
 template <class T> inline T *copy_backward(T *first, T *last, T *result)
 {
-    for (int count = last - first; count > 0; --count)
-        *--result = *--last;
-    return result;
+    const int count = last - first;
+    __builtin_memmove(result - count, first, sizeof(T) * count);
+    return result - count;
 }
 
-template <class T, class Alloc> inline void _Destroy(T **, T **, Alloc &) {}
+template <class Iterator, class Alloc> inline void _Destroy(Iterator first, Iterator last, Alloc &allocator)
+{
+    for (; first != last; ++first)
+        allocator.destroy(&*first);
+}
 
 template <class T, class Alloc> struct _Vector_base {
     struct _Vector_impl : Alloc {
@@ -158,63 +167,125 @@ private:
 };
 }
 
-void *GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
-void GlitchFree(void *memory);
-
-// A list whose copy constructor and destructor are expanded in the retail function.
+// The list as in libstdc++ 4.4.3, with its iterators and base class. Its copy constructor and destructor are expanded
+// in the retail function.
 namespace std {
 struct _List_node_base {
-    _List_node_base *next;
-    _List_node_base *previous;
+    _List_node_base *_M_next;
+    _List_node_base *_M_prev;
     // File-local clone at 0xc3b420 of the library function.
     void hook(_List_node_base *position);
 };
+
+template <class T> struct _List_node : public _List_node_base {
+    T _M_data;
+};
+
+template <class T> struct _List_iterator {
+    _List_iterator() : _M_node() {}
+    explicit _List_iterator(_List_node_base *node) : _M_node(node) {}
+    T &operator*() const { return static_cast<_List_node<T> *>(_M_node)->_M_data; }
+
+    _List_node_base *_M_node;
+};
+
+template <class T> struct _List_const_iterator {
+    _List_const_iterator() : _M_node() {}
+    explicit _List_const_iterator(const _List_node_base *node) : _M_node(node) {}
+    const T &operator*() const { return static_cast<const _List_node<T> *>(_M_node)->_M_data; }
+    _List_const_iterator &operator++()
+    {
+        _M_node = _M_node->_M_next;
+        return *this;
+    }
+    bool operator!=(const _List_const_iterator &other) const { return _M_node != other._M_node; }
+
+    const _List_node_base *_M_node;
+};
 }
-typedef std::_List_node_base ListNodeBase;
+
+void *GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
+void GlitchFree(void *memory);
+
+namespace glitch { namespace core {
+template <class T> class SAllocator {
+public:
+    SAllocator() {}
+    SAllocator(const SAllocator &) {}
+    template <class U> SAllocator(const SAllocator<U> &) {}
+    ~SAllocator() {}
+    T *allocate(unsigned int count) { return static_cast<T *>(GlitchAlloc(count * sizeof(T), memory::HINT_NONE)); }
+    void deallocate(T *memory, unsigned int) { GlitchFree(memory); }
+    void construct(T *place, const T &value) { ::new (static_cast<void *>(place)) T(value); }
+    void destroy(T *object) { object->~T(); }
+};
+} }
 
 template <class T> class NodeList {
 public:
-    struct Node : ListNodeBase {
-        T value;
-    };
+    typedef std::_List_node<T> Node;
+    typedef glitch::core::SAllocator<Node> NodeAllocator;
+    typedef glitch::core::SAllocator<T> Allocator;
+    typedef std::_List_iterator<T> iterator;
+    typedef std::_List_const_iterator<T> const_iterator;
 
-    NodeList() { init(); }
-    NodeList(const NodeList &other)
+    NodeList(const NodeList &other) : impl(static_cast<const NodeAllocator &>(other.impl))
     {
         init();
-        append(other.head.next, &other.head);
+        _M_initialize_dispatch(other.begin(), other.end());
     }
-    ~NodeList()
-    {
-        ListNodeBase *node = head.next;
-        while (node != &head) {
-            ListNodeBase *const current = node;
-            node = node->next;
-            GlitchFree(current);
-        }
-    }
-    bool empty() const { return head.next == &head; }
-    T &front() { return static_cast<Node *>(head.next)->value; }
+    ~NodeList() { _M_clear(); }
+
+    iterator begin() { return iterator(impl._M_node._M_next); }
+    iterator end() { return iterator(&impl._M_node); }
+    const_iterator begin() const { return const_iterator(impl._M_node._M_next); }
+    const_iterator end() const { return const_iterator(&impl._M_node); }
+    bool empty() const { return impl._M_node._M_next == &impl._M_node; }
+    T &front() { return *begin(); }
+    void push_back(const T &value) { _M_insert(end(), value); }
 
 private:
-    void append(const ListNodeBase *first, const ListNodeBase *last)
-    {
-        for (; first != last; first = first->next)
-            push_back(static_cast<const Node *>(first)->value);
-    }
+    struct Impl : public NodeAllocator {
+        Impl(const NodeAllocator &allocator) : NodeAllocator(allocator), _M_node() {}
+        std::_List_node_base _M_node;
+    };
+
     void init()
     {
-        head.next = &head;
-        head.previous = &head;
+        impl._M_node._M_next = &impl._M_node;
+        impl._M_node._M_prev = &impl._M_node;
     }
-    void push_back(const T &value)
+    template <class Iterator> void _M_initialize_dispatch(Iterator first, Iterator last)
     {
-        Node *const node = static_cast<Node *>(GlitchAlloc(sizeof(Node), glitch::memory::HINT_NONE));
-        new (static_cast<void *>(&node->value)) T(value);
-        node->hook(&head);
+        for (; first != last; ++first)
+            push_back(*first);
+    }
+    Node *_M_get_node() { return impl.NodeAllocator::allocate(1); }
+    void _M_put_node(Node *node) { impl.NodeAllocator::deallocate(node, 1); }
+    Allocator _M_get_Tp_allocator() const { return Allocator(impl); }
+    Node *_M_create_node(const T &value)
+    {
+        Node *node = _M_get_node();
+        _M_get_Tp_allocator().construct(&node->_M_data, value);
+        return node;
+    }
+    void _M_insert(iterator position, const T &value)
+    {
+        Node *node = _M_create_node(value);
+        node->hook(position._M_node);
+    }
+    void _M_clear()
+    {
+        Node *current = static_cast<Node *>(impl._M_node._M_next);
+        while (current != &impl._M_node) {
+            Node *node = current;
+            current = static_cast<Node *>(current->_M_next);
+            _M_get_Tp_allocator().destroy(&node->_M_data);
+            _M_put_node(node);
+        }
     }
 
-    ListNodeBase head;
+    Impl impl;
 };
 
 class CCarMorphingMesh;
@@ -774,9 +845,9 @@ void ExplosiveCar::Load(const Structs::ExplosiveCar &data)
         destroyedParents.push_back(root->getSceneNodeFromUID("dummy_x_p_fire_00-node").get());
         destroyedParents.push_back(root->getSceneNodeFromUID("dummy_x_p_fire_01-node").get());
 
-        for (unsigned int i = 0; i < burningParents.size(); ++i)
+        for (int i = 0; static_cast<unsigned int>(i) < burningParents.size(); ++i)
             burningNodes.appendInline(manager->grab(gSmoke00PoolId, 0, 0, 0, true));
-        for (unsigned int i = 0; i < destroyedParents.size(); ++i)
+        for (int i = 0; static_cast<unsigned int>(i) < destroyedParents.size(); ++i)
             destroyedNodes.appendInline(manager->grab(gFirePoolId, 0, 0, 0, true));
 
         for (int i = 0; static_cast<unsigned int>(i) < burningParents.size(); ++i) {

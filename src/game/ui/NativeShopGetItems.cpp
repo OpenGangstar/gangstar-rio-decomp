@@ -13,8 +13,7 @@ public:
     // "used" delays the expansion until after branch prediction, which keeps the clearing of a null text out of the
     // test.
     __attribute__((used)) basic_string(const Char *text, const Allocator &allocator = Allocator())
-        // The hint is the one of libstdc++'s string helpers; it keeps the strlen block out of line.
-        : data(_S_construct(text, __builtin_expect(text != 0, 0) ? text + strlen(text) : text - 1, allocator))
+        : data(_S_construct(text, text ? text + strlen(text) : text - 1, allocator))
     {
     }
     ~basic_string() { (reinterpret_cast<_Rep *>(data) - 1)->_M_dispose(Allocator()); }

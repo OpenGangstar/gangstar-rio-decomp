@@ -15,6 +15,12 @@
 //     the order of the three returned pairs, but then the stream's address takes the register of the tree.
 //   - An explicit instance of vector::_M_check_len places the allocation of push_back (0x880) as in retail, but moves
 //     other blocks.
+// Round 10, the missing 8 bytes: retail has the copy of the found position (0x380) and, in the comparison after it, a second
+// copy of the length and its spill (0x4b0 to 0x640); the draft has other instructions there. The rest only moves.
+// Six attempts with the headers of the library itself (NDK r8e, GCC 4.4.3), limits read from -fdump-ipa-inline-details:
+// a file with RescaleForIPhone5 and the real map of maps makes GCC emit the local copy of operator[] by itself. With
+// findFlashFixes declared only, the copy constructor of the vector not expanded and limit 800, the two expanded
+// _M_insert_ of retail follow, but the size is 2,748 bytes, the frame is larger and more instructions differ than here.
 // findFlashFixes is in truth a local copy of map<string, FlashFixMap>::operator[] with a constant map.
 // 26 written forms in round 9, for the whole function, and one search of 24 growth values. value_type(key, T()) with the copy constructor of
 // vector in view gives fewer calls than retail.

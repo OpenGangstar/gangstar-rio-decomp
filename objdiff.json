@@ -1299,6 +1299,11 @@
       "base_path": "build/android-arm/resolved/combat-WeaponManagerKeepCost.o"
     },
     {
+      "name": "combat-WeaponManagerNextIndex",
+      "target_path": "build/android-arm/target/combat-WeaponManagerNextIndex.o",
+      "base_path": "build/android-arm/resolved/combat-WeaponManagerNextIndex.o"
+    },
+    {
       "name": "combat-WeaponManagerPickup",
       "target_path": "build/android-arm/target/combat-WeaponManagerPickup.o",
       "base_path": "build/android-arm/resolved/combat-WeaponManagerPickup.o"
@@ -4154,6 +4159,11 @@
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerRewind.o"
     },
     {
+      "name": "scripting-ScriptManagerSetState",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerSetState.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerSetState.o"
+    },
+    {
       "name": "scripting-ScriptManagerSkip",
       "target_path": "build/android-arm/target/scripting-ScriptManagerSkip.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerSkip.o"
@@ -4522,6 +4532,11 @@
       "name": "ui-MenuMgrRender",
       "target_path": "build/android-arm/target/ui-MenuMgrRender.o",
       "base_path": "build/android-arm/resolved/ui-MenuMgrRender.o"
+    },
+    {
+      "name": "ui-MenuMgrTrackingSpots",
+      "target_path": "build/android-arm/target/ui-MenuMgrTrackingSpots.o",
+      "base_path": "build/android-arm/resolved/ui-MenuMgrTrackingSpots.o"
     },
     {
       "name": "ui-MenuMgrUnload",
@@ -6154,6 +6169,11 @@
       "base_path": "build/android-arm/resolved/world-CoverObject.o"
     },
     {
+      "name": "world-CoverObjectLoad",
+      "target_path": "build/android-arm/target/world-CoverObjectLoad.o",
+      "base_path": "build/android-arm/resolved/world-CoverObjectLoad.o"
+    },
+    {
       "name": "world-Data",
       "target_path": "build/android-arm/target/world-Data.o",
       "base_path": "build/android-arm/resolved/world-Data.o"
@@ -6539,6 +6559,11 @@
       "base_path": "build/android-arm/resolved/world-LevelObjectUnsetupSceneNode.o"
     },
     {
+      "name": "world-LevelObjectUpdateParticles",
+      "target_path": "build/android-arm/target/world-LevelObjectUpdateParticles.o",
+      "base_path": "build/android-arm/resolved/world-LevelObjectUpdateParticles.o"
+    },
+    {
       "name": "world-MeshCollision",
       "target_path": "build/android-arm/target/world-MeshCollision.o",
       "base_path": "build/android-arm/resolved/world-MeshCollision.o"
@@ -6729,6 +6754,11 @@
       "base_path": "build/android-arm/resolved/world-SpawnMgrAllZones.o"
     },
     {
+      "name": "world-SpawnMgrCenters",
+      "target_path": "build/android-arm/target/world-SpawnMgrCenters.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrCenters.o"
+    },
+    {
       "name": "world-SpawnMgrCount",
       "target_path": "build/android-arm/target/world-SpawnMgrCount.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrCount.o"
@@ -6857,6 +6887,11 @@
       "name": "world-Teleport",
       "target_path": "build/android-arm/target/world-Teleport.o",
       "base_path": "build/android-arm/resolved/world-Teleport.o"
+    },
+    {
+      "name": "world-TeleportPairUp",
+      "target_path": "build/android-arm/target/world-TeleportPairUp.o",
+      "base_path": "build/android-arm/resolved/world-TeleportPairUp.o"
     },
     {
       "name": "world-TeleportUpdate",

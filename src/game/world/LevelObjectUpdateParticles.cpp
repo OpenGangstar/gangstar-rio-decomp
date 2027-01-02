@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Partial layouts; members and enumerators named unknown_ and most other member names are inferred.
-#include "../../src/game/world/LevelObject.h"
+#include "LevelObject.h"
 
 namespace boost {
 template <bool Condition, typename T>
@@ -75,6 +75,9 @@ inline void intrusive_ptr_release(const CMaterial *material)
 }
 }
 
+// The other files of the retail unit call this member too, so its own copy stays and GCC expands it late.
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+
 extern bool gCullParticles;
 
 class SceneNodeManager {
@@ -112,8 +115,6 @@ static inline void updateVisibility(Node *root)
     }
 }
 
-// Not matching: 4 of 230 words. The stack slots that hold the addresses of gCullParticles and "Object_Alpha" are
-// exchanged (+0x34, +0x44, +0xa8, +0x160). The slots follow the estimated frequency of the uses.
 void LevelObject::updateParticles()
 {
     for (int i = 0; static_cast<size_t>(i) < particleSystems.size(); ++i) {

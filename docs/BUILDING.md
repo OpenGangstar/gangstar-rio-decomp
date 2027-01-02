@@ -114,7 +114,7 @@ and one vtable, which earn no game progress. Its libpng function needs
 
 ## Progress and ByteMatch
 
-Progress is tracked at https://bytematch.dev/OpenGangstar/gangstar-rio-decomp. CI uploads
+Progress is tracked at https://bytematch.dev/OpenGangstar/grio-decomp. CI uploads
 `build/android-arm/report.json` as the `android-arm_report` artifact, and
 ByteMatch imports it from successful runs on main. No upload token is needed.
 `python -m tools ci` writes the same report locally.

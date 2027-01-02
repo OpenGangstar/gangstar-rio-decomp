@@ -22,6 +22,11 @@
 // the unit limits are used up before GCC expands it.
 // Round 7: the pointer arguments together with intrusive_ptr::operator-> marked used (limit 760) give 2848 bytes and the
 // right place for the assertion block. Left are the order of the cold blocks and some rotated spill slots.
+// Round 10, three attempts with the headers of the library itself (NDK r8e, GCC 4.4.3), limits read from the
+// overall_insns of -fdump-ipa-inline-details: without a limit 2996 bytes; with an instance of ~basic_string() and limit 755
+// 2852 bytes, the calls of retail, and differences only in vector::operator=, its cold blocks and the spill slots 56, 60 and 64.
+// A call cycle through operator new makes GCC expand vector::operator= late (limit 770): also 2852 bytes, and the path
+// "length > size()" still comes too early.
 // Sections: strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 

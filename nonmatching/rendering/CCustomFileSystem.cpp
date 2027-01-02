@@ -6,6 +6,8 @@
 // 4 kinds of the test of the file, -fno-early-inlining, vector::insert at the
 // end in place of push_back, a null reader for the missing file (same start, but other registers in the
 // growth), the member pointer conversion of boost, -fno-tree-pre.
+// Round 8, one sweep of 22: explicit instances of the pointer's members, a return inside the test and
+// eight switched-off passes leave 116 words or change the size.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
 // The file system of the engine with two additions: archives that are read

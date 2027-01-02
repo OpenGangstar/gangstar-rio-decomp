@@ -9,6 +9,8 @@
 // node before the test leaves 5 words, with the address made before the test instead of after it.
 // The address (r3 in retail) is one pseudo whose only later uses are the sums passed in r1 and r0, so
 // IRA prefers r1 for it. Ten forms of the access and 20 switched-off passes leave the same 7 words.
+// Round 8: the 7 words were confirmed with a copy of the header; no new form was tried.
+// Round 9 (1 attempt): an inline accessor for the node, called at each use, leaves the same 7 words.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

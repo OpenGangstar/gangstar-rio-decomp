@@ -9,10 +9,12 @@
 //   "it != transparentNodes.end()" before the insertion (0x46b638). GCC puts the lower SSA name first, and the names of
 //   these values are made when loop headers are copied, from the list of names that earlier passes freed. The missing
 //   block probably shifts that list too.
-// Attempts of round 11: tail 4 (test of camera, setDepthRange with a result, onRegisterSceneNode with a result, the same
-// with a block behind the return), search loop and insertion 6 (local end, one && condition, separate result, library
-// layers of insert, insertion at end(), no outer test), list growth 3 (renderList with a cull flag, first size() without
-// iterators, fixed g_midZVal), depth range 1 (both arms written out, 6,212 bytes).
+// - The containers are not the cause: a scratch copy against the original libstdc++ 4.4.3 headers, with _M_insert_aux made
+//   inline, leaves the same 6 words.
+// Attempts of round 11: tail 5 (test of camera, setDepthRange with a result, onRegisterSceneNode with a result, the same
+// with a block behind the return, the whole body inside "if (driver)"), search loop and insertion 6 (local end, one &&
+// condition, separate result, library layers of insert, insertion at end(), no outer test), list growth 3 (renderList
+// with a cull flag, first size() without iterators, fixed g_midZVal), depth range 1 (both arms written out, 6,212 bytes).
 // What is known: slot 0x10 of the scene nodes is onRegisterSceneNode (0x6814f4 in the vtable of CCameraSceneNode) and
 // returns a bool, which is why r0 is set last for it. The layers of vector::insert with their category tags fix the two
 // stack slots of the insertion. The explicit instances of _M_insert_aux and operator-> stand for retail's late inlining

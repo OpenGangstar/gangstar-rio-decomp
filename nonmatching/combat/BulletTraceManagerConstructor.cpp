@@ -17,6 +17,11 @@
 // 2. The members that match in one file (without those two), RandomEncountersTweaks, ConsumableItem and PlayerCustoms, in all
 //    combinations: C1 matches in five of them, C2 in none. GCC emits C2 first as soon as PlayerCustoms is there, and
 //    the strings of RandomEncountersTweaks move the range of C2 to 131 to 221, which excludes that of C1 in that order.
+// Round 10, two files of real neighbours: Script from its first member with BulletAnimCallback (C2 starts at label 57, C1
+// at 88) leaves 8 words in both; the same from Script::nextCommand on makes C1 match and leaves 8 words in C2, as the
+// hash model above predicts. Labels and strings of the matching functions back to 0x454350 were then counted: the model
+// allows no run of neighbours that starts after 0x4673b8, about 1,000 labels and 150 strings before C2, for both constructors.
+// With all of Script and RandomEncounterManager the buckets are 139 and 111, so only C2 would match.
 // The other functions before 0x483d60 belong to Script and RandomEncounterManager.
 extern "C" {
 float sqrtf(float value);

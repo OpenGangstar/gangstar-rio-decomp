@@ -1,6 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-fre
-// Differs from retail: the size agrees and 39 words differ, first at +0x80, where the fields of the texture description
-// are stored in another order; a few blocks that report a null pointer are placed differently. -fno-tree-fre is fitted.
+// Differs from retail: the size agrees and 22 words differ, first at +0x88. All of them follow from one exchange of two
+// cold blocks: retail puts the report of a null render target (first statement) at the end of the function and the report
+// of a null material before "texture0" third, and this file has them the other way round. All these blocks have the same
+// frequency (1013 of 10000), so -fdump-rtl-bbro shows that only the order inside the compiler's heap decides.
+// -fno-tree-fre is fitted: without it the size is 2904, because the two copies of blurMaterial in the setTechnique
+// statement share their registers in another way (retail: movne r8, r7 before the branch).
+// Round 11, 5 attempts: the description built by a constructor with arguments (39 words to 22; kept), operator-> with a
+// conditional expression (no change), operator-> marked used (no change), the assignment
+// marked used (no change), and the copy constructor and destructor as well (2924 bytes).
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -238,9 +245,10 @@ private:
 inline void intrusive_ptr_add_ref(const IRenderTarget *target) { raiseReferences(&target->counter, 1); }
 
 struct STextureDesc {
-    // Member names follow Miami Vindication; the format is left to the caller.
-    STextureDesc()
-        : type(0), unknown_08(0), unknown_0c(0), size(0, 0), depth(1), unknown_1c(false), unknown_1d(true), unknown_1e(true)
+    // Member names follow Miami Vindication; some are inferred from the values.
+    explicit STextureDesc(const core::dimension2d<int> &size)
+        : type(1), format(10), unknown_08(0), unknown_0c(0), size(size), depth(1), unknown_1c(false), unknown_1d(true),
+          unknown_1e(false)
     {
     }
 
@@ -492,11 +500,7 @@ void PostEffects::EffectParamBloomHD::Init(boost::intrusive_ptr<CMaterial> value
     EffectParam::Init(value);
 
     const glitch::core::dimension2d<int> size = GetVideoDriver()->getRenderTarget()->getSize();
-    glitch::video::STextureDesc description;
-    description.type = 1;
-    description.format = 10;
-    description.size = size;
-    description.unknown_1e = false;
+    const glitch::video::STextureDesc description(size);
     blurTexture = GetVideoDriver()->textureManager->addTexture("blurTex", description, true);
     blurTexture->setMinFilter(glitch::video::ETFT_NEAREST);
     blurTexture->setMagFilter(glitch::video::ETFT_NEAREST);

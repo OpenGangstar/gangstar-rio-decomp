@@ -743,6 +743,7 @@ inline float clampCosine(float value)
 // "used" on normalize() delays its expansion, which set the place of its call of sqrtf (201 words before that).
 // Tried: 13 forms of the clamp and the angle helper, 8 of the centred case, 14 of the declarations (attempts 1 to 5 of
 // round 11), and before that six orders of the four sizes and seven sets of flags.
+// Round 12: "used" on clampCosine() leaves the two cold blocks in the wrong order.
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const

@@ -27,6 +27,9 @@
 // two exchanged stack slots follow from the same frequencies. Tried: "used" on 14 string members ("_M_copy" makes the
 // rest closer, but 3,528 bytes), extern template for the class and for the append members (2,576 to 3,676 bytes), and
 // a switch or a helper for the early return as a diagnosis (they raise the frequency instead).
+// Round 11, five attempts, none adopted: "used" on size() (no change), no early inlining with the limit (2,312 bytes) and
+// without limits (7,912), "used" on eight larger members (3,616), on _M_check and _M_limit (3,548, one exact section
+// less) and on _M_copy (3,528). A frequency of 39% instead of 50% for the append block would put it where retail has it.
 
 typedef __SIZE_TYPE__ size_t;
 

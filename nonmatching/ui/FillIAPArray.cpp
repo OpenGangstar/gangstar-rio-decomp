@@ -40,6 +40,11 @@
 // _S_construct (which only shifts the limit to 2375), and nine forms of "position > size()". None changes the 48.8%:
 // it combines the guesses "not equal" (72%) and "block with a call" (29%), and a separate _M_copy adds the early
 // return (37.8%). Retail needs 46% to 47.5% after the same 61%.
+// Round 11: a scratch copy on the original headers of libstdc++ 4.4.3 is farther away with every tried setting (four
+// limits from 2350 to 2900, an instance of compare(), the equality test in place): at 2680 it has 8,032 bytes and 196
+// calls. The copies of one character have 23.1% there, as with "used" on _M_copy, so the original layers do not explain
+// retail's 28% to 29% either. -fdump-ipa-inline-details lists the order of the expansions: _S_construct four times,
+// _S_create four times, then replace(). Retail stops after replace() and does not expand compare().
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -506,7 +511,7 @@ void EraseArray(gameswf::ASArray *array);
 template GameString::_Rep *GameString::_Rep::_S_create(size_t, size_t, const GameAllocator<char> &);
 
 // The neighbour ReplaceAll of retail (0x599798): its use of find() and replace() keeps them from being expanded too
-// early. Its own draft is nonmatching/core/ReplaceAll.cpp, which does not match yet.
+// early. It matches in src/game/core/ReplaceAll.cpp.
 extern inline __attribute__((gnu_inline, used)) GameString &ReplaceAll(GameString &text, const GameString &wanted, const GameString &replacement)
 {
     if (text.size() == 0 || wanted.size() == 0)

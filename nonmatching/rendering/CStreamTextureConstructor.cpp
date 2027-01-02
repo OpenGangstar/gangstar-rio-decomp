@@ -12,6 +12,9 @@
 // registers. Two tests, if (flag) and then if (!flag): 1,916 bytes, and the first branch is unlikely without the hint,
 // because GCC's call heuristic looks only at the first block of each arm and the other arm then begins without a call.
 // But the address is still forwarded, and the code of previous() differs.
+// Compared with a scratch copy against the original libstdc++ 4.4.3 headers: with the string constructor called, as in
+// retail, the address is forwarded there too. With that constructor expanded, its blocks separate the address from its
+// use and the address stays in a register over the call. So retail has a block boundary at this place, of unknown origin.
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.

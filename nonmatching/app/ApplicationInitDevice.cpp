@@ -29,6 +29,8 @@
 //   So the choice follows from the number of entries in the inliner's queue, where equal calls are tied, and not from
 //   the form of the calls. The limit for a group can be calculated from "N insns turned to M insns" and the "net change"
 //   lines of -fdump-ipa-inline-details.
+//   Round 10: read again, no new form. All string destructors have priority 1400 in the inliner's queue; the first
+//   place goes to the instance of ~basic_string() itself, so only the order of equal entries is left to explain.
 // Sections, in the order of the code:
 //   device, folders, colour matrix ........... exact
 //   driver options, screen size, files ....... exact

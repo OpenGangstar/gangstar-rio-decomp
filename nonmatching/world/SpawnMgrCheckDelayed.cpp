@@ -12,6 +12,10 @@
 //   count of streamed types, new task              same shape, other block order
 //   removal of the other objects                   same shape, other registers
 //
+// Round 8, 3 attempts: a sweep of 48 forms (the type as local, reference or global, a constructor of
+// DelayedSpawn, the object as reference, the size test, the loop test) gives 2424 to 2504 bytes, none
+// closer; explicit instances of six deque members and four sets of flags do not help either.
+//
 // "noinline" stands for the other callers of pop_front and reset in the retail unit.
 //
 // SpawnMgr::CheckDelayed, apart from SpawnMgr.cpp because it expands the library's deque in line.

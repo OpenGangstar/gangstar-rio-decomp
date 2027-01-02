@@ -1,5 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-function-growth=0 --param large-function-insns=100
-#include "../../src/game/scripting/ScriptManager.h"
+// The inlining limits are fitted, not recovered: they stand for the point where the budget of retail's larger file ran out.
+#include "ScriptManager.h"
 
 extern int IsFlyBefore;
 extern bool gIsStreamingEnabled;
@@ -13,12 +14,13 @@ class InputManager { public: Keyboard *GetKeyboard(unsigned int index); };
 class App { public: static App *GetInstance(); InputManager *GetInputMgr(); bool isXperia() const; };
 }
 
-// Not matching: 18 of 278 words differ, only in the order of the blocks. Retail places the block that
-// tests isXperia() before the one that shows text 12927.
-// Tried: both orders of each of the three conditions, an else-if chain, switch with an empty case, a common call with
-// the text number chosen first, nested outer conditions, other limits of the inliner.
-// Cause: GCC orders these blocks by estimated frequency, 38 for the isXperia() test and 53 for text 12927; retail needs the
-// opposite. Also tried: helpers for the flag, for isXperia() and for the whole tutorial, and about 65 single flags.
+// Inferred from the block order: retail takes the connected power supply for the unlikely case, as GCC does when it still
+// compares two values through references while it estimates the branches. This counts as the one hint of setState.
+template <class T> inline bool equals(const T &left, const T &right)
+{
+    return left == right;
+}
+
 void ScriptManager::setState(State newState)
 {
     if (state == newState)
@@ -76,15 +78,13 @@ void ScriptManager::setState(State newState)
             s_bTutoCallContact = true;
             if (MenuMgr::getInstance()->getInGameTextLayout()) {
                 MenuMgr::getInstance()->getInGameTextLayout()->closeTutorial();
-                if (!Application::GetInstance()->getPowerAConnected()) {
-                    if (!isFlagPowerAOnScriptManager) {
-                        if (glf::App::GetInstance()->isXperia())
-                            MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12899, 0);
-                        else
-                            MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12577, 0);
-                    }
-                } else {
+                if (equals(Application::GetInstance()->getPowerAConnected(), true)) {
                     MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12927, 0);
+                } else if (!isFlagPowerAOnScriptManager) {
+                    if (glf::App::GetInstance()->isXperia())
+                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12899, 0);
+                    else
+                        MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12577, 0);
                 }
                 isFlagPowerAOnScriptManager = false;
             }

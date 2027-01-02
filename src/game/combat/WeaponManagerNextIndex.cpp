@@ -271,7 +271,7 @@ public:
 class Vehicle : public LevelObject {
 public:
     unsigned char unknown_54[784];
-    int unknown_364;
+    void *unknown_364;
 };
 
 class Weapon : public LevelObject {
@@ -427,7 +427,7 @@ class WeaponManager {
 public:
     WeaponManager();
     ~WeaponManager();
-    __attribute__((used)) static WeaponManager *getInstance()
+    static WeaponManager *getInstance()
     {
         static WeaponManager s_weaponManager;
         return &s_weaponManager;
@@ -507,9 +507,6 @@ private:
     int encodedAmmunition[WeaponInfos::AMMO_COUNT];
 };
 
-// Differs from retail: 768 bytes against 756. Only the block that tests the weapon of the full list after the loop
-// is placed differently: retail has it at the end of the function. Tried: break, goto and a flag in the loop, both
-// orders of the final branches, and other forms of the first index.
 // Steps through the full list or the carried classes to the next usable weapon.
 // Returns its type, or -1. A negative start means the current weapon.
 int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int step, int start)
@@ -528,14 +525,14 @@ int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int
     int i = index;
     do {
         i += step;
+        bool isUsable = false;
         if (infos.usingFullList) {
             if (i > WeaponInfos::WEAPON_COUNT - 1)
                 i = 1;
             else if (i < 1)
                 i = WeaponInfos::WEAPON_COUNT - 1;
-            if (!getWeaponInList(i, infos)->isLocked() && isWeaponUsable(character, getWeaponInList(i, infos))) {
-                index = i;
-            }
+            if (!getWeaponInList(i, infos)->isLocked() && isWeaponUsable(character, getWeaponInList(i, infos)))
+                isUsable = true;
         } else {
             if (i > WeaponInfos::CLASS_COUNT - 1)
                 i = 0;
@@ -545,7 +542,7 @@ int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int
                 && (g_grenadesInSelector || !infos.carried[i]->isGrenade())) {
                 if (isWeaponUsable(character, infos.carried[i])) {
                     infos.altVehicleWeapon = 0;
-                    index = i;
+                    isUsable = true;
                 } else if (infos.carried[i]->isDouble()) {
                     int single = infos.carried[i]->doubleType;
                     if (isWeaponUsable(character, getWeaponInList(single, infos)))
@@ -553,6 +550,8 @@ int WeaponManager::nextWeaponIndex(Character &character, WeaponInfos &infos, int
                 }
             }
         }
+        if (isUsable)
+            index = i;
     } while (index != i);
     int type = -1;
     if (infos.usingFullList) {

@@ -11,11 +11,10 @@
 //   0x0aa8 last row               178 /  39 /   0    0x2100 slow paths, points     118 /  47 /  91
 //   0x0e0c normals                 58 /  86 /  28    0x2500 slow paths, checks      39 /  49 /  30
 //   0x10bc right turn, points      69 /  23 /   5
+// The better form is in GPSWhole.cpp (2,002 exact instructions), which builds all GPS functions as one file.
 // Main cause of the differences from 0x07a8 on: the calls in the corner have equal priority for the inliner. Retail
-// leaves the call for "point + miter * inner" of the left turn, ours the third one of the right turn. The choice
-// depends on the other push_back() calls of the translation unit: in an experiment, eight or nine more calls in a
-// function before this one gave retail's choice, and no other count up to 16 that was tried did. So this function
-// probably needs the other GPS functions in the same file.
+// leaves the call for "point + miter * inner" of the left turn, ours the sixth one of the right turn. The choice
+// depends on the other push_back() calls of the translation unit; GPSWhole.cpp lists retail's callers.
 // Tried and worse: the corner cases in the other order, a variable for the first vertex of a row, corner loops from 0,
 // indexing in place of the references point, before and after, a "continue" at the end of the normals loop.
 #define GAME_VECTOR_GROWTH

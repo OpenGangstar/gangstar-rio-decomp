@@ -1,11 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,188 bytes against 2,076 in retail.
-// Every call, block type, tag and branch agrees. The difference is register allocation: retail
-// keeps the address of the current block in r8 for the whole loop, while GCC here moves the
-// address of the BlockHeader3 and of its key out of the loop instead and rebuilds the block
-// address in every case. In retail only the AMMO case and the PPOS case share a copied address
-// (r5). Tried without effect: other loop conditions, a goto for the end tag, int instead of bool,
-// other forms of the key copy, grouped case labels, a break after AMMO.
+// Not matching: SaveGame::LoadValueFromFile, 2,084 bytes against 2,076 in retail. The frame, the registers
+//   kept over the loop and the code around the switch agree.
+// What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
+//   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
+//   expensive address out of the loop first, as retail does.
+// Section table: one section per case, named after the tag, followed to the end of the switch; branch
+//   targets are ignored.
+// Exact (38): TCAM, RCAR, SMDN, RDON, TSNI, TSAV, TCON, WLIM, TWAN, TWEP, CDIE, CBUS, CCOL, BCOL, CACO,
+//   ECAR, CFAL, OCLT, PCOL, PCON, MDON, PCUS, REVE, FAOG, SKIP, THEL, TMOT, TCOV, -1, PEGO, -2, PNID, CASH,
+//   LVL, USHP, DFV, AMMO, STAT.
+// Same shape, other registers (2): -3, WEPN.
+// Different (1): ARMR.
+// Most BlockInt cases are merged into common tails, and the order of the cases decides which copies stay.
+//   Retail keeps one full copy for SKIP, TMOT, TCOV, THEL and -1 and a part of one for PNID; here it is the
+//   other way round. The order is the best of a local search over several thousand orders.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -223,6 +231,7 @@ private:
     int size;               // +0x410
     int capacity;           // +0x414
     int position;           // +0x418
+    bool ownBuffer;         // +0x41c
 };
 
 namespace glf {
@@ -361,13 +370,13 @@ public:
         int second;
     };
 
-    struct BlockByte : public Block {
-        virtual ~BlockByte() {}
+    struct BlockBool : public Block {
+        virtual ~BlockBool() {}
         virtual void Read(DataStream *stream);
         virtual void Write(DataStream *stream) const;
         virtual int Size() const;
 
-        signed char value;
+        bool value;
     };
 
     struct BlockHeader : public Block {
@@ -556,8 +565,68 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
         valid = true;
         while (!finished && valid && PeekBlock(next)) {
             switch (next.id) {
-            case -1: {
+            case 0x43425553 /* CBUS */: {
                 BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case EndTag:
+                finished = true;
+                break;
+            case 0x4c564c20 /* LVL  */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    level = block.value;
+                break;
+            }
+            case 0x50434f4c /* PCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5745504e /* WEPN */: {
+                BlockWeapon block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4341434f /* CACO */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5448454c /* THEL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52455645 /* REVE */: {
+                BlockBool block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f56 /* TCOV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x544d4f54 /* TMOT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x534b4950 /* SKIP */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x414d4d4f /* AMMO */: {
+                BlockAmmo block;
+                valid = ReadBlock(block);
+            }
+            // Falls through in retail too.
+            case 0x50504f53 /* PPOS */: {
+                BlockV3D block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -566,6 +635,99 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 if (valid)
                     Decrypt(buffer.getCurrent(), buffer.getRemaining(), block.unknown_10, 0);
+                break;
+            }
+            case 0x534d444e /* SMDN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x46414f47 /* FAOG */: {
+                BlockString block;
+                valid = ReadBlock(block);
+                glot::GetDeviceUDID();
+                break;
+            }
+            case 0x54534156 /* TSAV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x41524d52 /* ARMR */: {
+                BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54534e49 /* TSNI */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54574550 /* TWEP */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x45434152 /* ECAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4f434c54 /* OCLT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4d444f4e /* MDON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f4e /* TCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x43415348 /* CASH */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    cash = block.value;
+                break;
+            }
+            case 0x43444945 /* CDIE */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x43434f4c /* CCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4346414c /* CFAL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x574c494d /* WLIM */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52434152 /* RCAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x42434f4c /* BCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x50434f4e /* PCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
                 break;
             }
             case -3: {
@@ -580,6 +742,21 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
+            case 0x52444f4e /* RDON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5457414e /* TWAN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5443414d /* TCAM */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x44465620 /* DFV  */: {
                 BlockString block;
                 valid = ReadBlock(block);
@@ -591,68 +768,16 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
-            case 0x46414f47 /* FAOG */: {
-                BlockString block;
-                valid = ReadBlock(block);
-                glot::GetDeviceUDID();
-                break;
-            }
-            case 0x43415348 /* CASH */: {
+            case -1: {
                 BlockInt block;
                 valid = ReadBlock(block);
-                if (valid)
-                    cash = block.value;
                 break;
             }
-            case 0x4c564c20 /* LVL  */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                if (valid)
-                    level = block.value;
+            default:
+                valid = false;
                 break;
-            }
-            case 0x50435553 /* PCUS */: {
-                BlockCustoms block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50534b49 /* PSKI */: {
-                BlockSkills block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5745504e /* WEPN */: {
-                BlockWeapon block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x414d4d4f /* AMMO */: {
-                BlockAmmo block;
-                valid = ReadBlock(block);
-            }
-            // Falls through in retail too.
-            case 0x50504f53 /* PPOS */: {
-                BlockV3D block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52455645 /* REVE */: {
-                BlockByte block;
-                valid = ReadBlock(block);
-                break;
-            }
             case 0x53544154 /* STAT */: {
                 BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x41524d52 /* ARMR */: {
-                BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5045474f /* PEGO */: {
-                BlockString block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -661,128 +786,8 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x4f434c54 /* OCLT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52434152 /* RCAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x45434152 /* ECAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4346414c /* CFAL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4d444f4e /* MDON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x534d444e /* SMDN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52444f4e /* RDON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x534b4950 /* SKIP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54434f4e /* TCON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5457414e /* TWAN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43444945 /* CDIE */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43425553 /* CBUS */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50434f4e /* PCON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x574c494d /* WLIM */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54574550 /* TWEP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54534156 /* TSAV */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43434f4c /* CCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x42434f4c /* BCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4341434f /* CACO */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50434f4c /* PCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5443414d /* TCAM */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54534e49 /* TSNI */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x544d4f54 /* TMOT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5448454c /* THEL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54434f56 /* TCOV */: {
-                BlockInt block;
+            case 0x50435553 /* PCUS */: {
+                BlockCustoms block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -791,12 +796,16 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case EndTag:
-                finished = true;
+            case 0x50534b49 /* PSKI */: {
+                BlockSkills block;
+                valid = ReadBlock(block);
                 break;
-            default:
-                valid = false;
+            }
+            case 0x5045474f /* PEGO */: {
+                BlockString block;
+                valid = ReadBlock(block);
                 break;
+            }
             }
         }
     }

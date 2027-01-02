@@ -1,27 +1,18 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: UpdateSpawnCenters: 1 of 387 words differs, at +0x54c: retail has "fmuls s19, s16, s15" and
-// GCC "fmuls s19, s15, s16". GCC orders the factors of ahead.X by the numbers of their SSA names: distance
-// has 41 here and direction.X has 46. With the distance in a helper it has 114, and then the factors of
-// ahead.Y are exchanged instead, because direction.Y has 66.
+// SpawnMgr::UpdateSpawnCenters, apart from SpawnMgr.cpp because it needs the camera classes below.
 //
-// Why these numbers (read from -fdump-tree-ssa, -forwprop1 and -esra, round 8): the names of direction.X
-// and direction.Y are not new. SRA inserts their PHI nodes first and takes the names that were released
-// last, so X gets 46, the test "i < 6" of the loop, and Y gets 66, a copy of &camera. forwprop1 releases both
-// in the order of the blocks. distance is numbered in the first SSA pass, 41, before the loop. Retail needs
-// X < distance < Y. So the name released last must stand before distance in the function, for example a
-// condition above it, and the test of the loop must not be released last. The scales of the loop (52 and 56)
-// must also stay between X and Y. No form of this has been compiled.
-//
-// What fixed the other words:
-// - The members of direction are set in the order Z, Y, X, so that X gets the lower register.
-// - intrusive_ptr_add_ref takes the counter base: retail adds 4 to the offset of the virtual base first.
-// - moveAhead as a helper orders the sums of the speed offset.
-// - getHeight tests for no vehicle first; its "used" is fitted, only the matching bytes support it. It is
-//   expanded after the branch prediction, which puts the block without a vehicle behind the failed check.
-// 17 sweeps were made in round 7, more than the limit of six attempts. Do not repeat: orders of the
-// members, squares and scaling; forms of clamp, distance, ahead, the loop and the copy of the camera.
+// GCC orders the factors of "direction * distance" by the numbers of their SSA names, which come from the
+// names that earlier passes released. Three forms decide them:
+// - getActiveCamera returns a plain pointer (returning the smart pointer by value keeps an address alive);
+// - the distance is computed in a helper, so its name is numbered with the inlined code;
+// - moveAhead takes the offset by value.
+// The members of direction are set in the order Z, Y, X, so that X gets the lower register, and
+// intrusive_ptr_add_ref takes the counter base: retail adds 4 to the offset of the virtual base first.
+// The "used" on getHeight is fitted, only the matching bytes support it: the helper is then expanded after
+// the branch prediction, which puts the block without a vehicle behind the failed check.
+// The names of the helpers are inferred.
 
-#include "../../src/game/world/SpawnMgr.h"
+#include "SpawnMgr.h"
 
 extern "C" float sqrtf(float value);
 
@@ -48,7 +39,7 @@ inline void intrusive_ptr_add_ref(const ReferenceCounter *object)
 // The copy of the camera pointer, written as in Boost.
 namespace boost {
 template <>
-inline intrusive_ptr<glitch::scene::ICameraSceneNode>::intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+inline intrusive_ptr<glitch::scene::ICameraSceneNode>::intrusive_ptr(glitch::scene::ICameraSceneNode *pointer) : px(pointer)
 {
     if (px)
         glitch::intrusive_ptr_add_ref(px);
@@ -59,7 +50,7 @@ namespace scene {
 // Partial layout.
 class CSceneManager {
 public:
-    boost::intrusive_ptr<ICameraSceneNode> getActiveCamera() const { return activeCamera; }
+    ICameraSceneNode *getActiveCamera() const { return activeCamera.get(); }
 
 private:
     unsigned char unknown_00[216];
@@ -124,10 +115,18 @@ __attribute__((used)) inline float getHeight(const Player *player)
     return position.Z;
 }
 
-inline void moveAhead(Vector3 &center, const Vector3 &ahead)
+inline void moveAhead(SpawnInfo &info, Vector3 ahead)
 {
-    center.X += ahead.X;
-    center.Y += ahead.Y;
+    info.innerCenter.X += ahead.X;
+    info.innerCenter.Y += ahead.Y;
+    info.outerCenter.X += ahead.X;
+    info.outerCenter.Y += ahead.Y;
+}
+
+// How far ahead of the camera objects appear for a vehicle at this speed.
+inline float getSpeedOffset(const LevelObject *vehicle)
+{
+    return clamp((vehicle->getSpeed() - 75.0f) / 50.0f, 0.0f, 1.0f) * 1500.0f;
 }
 
 // Moves the circles in which objects appear in front of the camera, and further
@@ -144,7 +143,7 @@ void SpawnMgr::UpdateSpawnCenters(int elapsed)
     Vector3 ahead;
     const LevelObject *const vehicle = Player::s_player->getVehicle();
     if (vehicle && vehicle->getSpeed() >= 75.0f) {
-        const float distance = clamp((vehicle->getSpeed() - 75.0f) / 50.0f, 0.0f, 1.0f) * 1500.0f;
+        const float distance = getSpeedOffset(vehicle);
         ahead = direction * distance;
     }
     const Player *const player = Player::s_player;
@@ -153,10 +152,8 @@ void SpawnMgr::UpdateSpawnCenters(int elapsed)
         const SpawnConstants *const constants = gSpawnInfos[i].constants;
         gSpawnInfos[i].innerCenter = position + direction * constants->innerOffset;
         gSpawnInfos[i].outerCenter = position + direction * constants->outerOffset;
-        if (constants->followsSpeed) {
-            moveAhead(gSpawnInfos[i].innerCenter, ahead);
-            moveAhead(gSpawnInfos[i].outerCenter, ahead);
-        }
+        if (constants->followsSpeed)
+            moveAhead(gSpawnInfos[i], ahead);
         gSpawnInfos[i].innerCenter.Z = height;
         gSpawnInfos[i].outerCenter.Z = height;
     }

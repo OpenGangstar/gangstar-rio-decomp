@@ -1,36 +1,42 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2202 --param inline-unit-growth=0
-// Not matching: 9,080 of 9,084 bytes. The frame, the calls and the number of instructions (2,188) equal retail.
-// Open differences: two callee-saved float registers (s19 and s20) are exchanged through the whole function, and some
-// blocks that the compiler moves out of line stand in another order. That order follows the estimated block
-// frequencies: retail needs 0.43 to 0.47 of the entry frequency for the player's smoke code, this source gives 0.42.
-// Other forms of the driver test, of the grip, of the drift timer and of the smoke conditions: no change or worse.
-// An inline member that returns whether the player drives, with or without early returns and with or without
-// __attribute__((used)), moves more blocks (at least 282 instructions out of order against 98 here).
+// Not matching: 9,080 of 9,084 bytes. The frame and the calls equal retail.
+// Open differences:
+// - s19 and s20 (tyre factors, drag) are exchanged through the whole function.
+// - The four missing bytes: at +0x184c retail moves the test of controlMode for the rear wheel's smoke to the end of the
+//   function (+0x20f4) and jumps back, this source keeps it in line. Retail also turns the wheelie test at +0x1898 round.
+// - Blocks that stand out of line follow the estimated frequencies. From their order in retail (entry = 900): the
+//   player's smoke code needs 391 to 431, here 382 (`&&` instead of the nested ifs gives 450, a test of the count first
+//   gives 279 or 328); the two WakeUp() blocks of the damping code (+0x1b44, +0x1b50) need 43 to 46, here 80, although
+//   Stop() (+0x17c0) must stay near 130; the block that clears the steering angle (+0x1e2c) needs 33 to 39, here 68.
+//   The damping code as a member function, whole or in parts, gives the first number but moves the code out of line.
+// - Two stack slots at +0x21ec and +0x22c0 are exchanged, and two products there have their operands swapped.
+// Attempts in round 9: driver test 12 forms, getDriver() 6 (no effect), damping 3, handbrake test 3 (worse), wheelie and
+// stoppie 15 (each gets one of the two branches right, never both), length of the drag 7 (no effect), wall 6.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
-// Sections of the retail function:
-//   +0x0000..+0x0190  same shape, other registers
-//   +0x0190..+0x0320  same shape, other registers
-//   +0x0320..+0x04b0  same shape, other registers
-//   +0x04b0..+0x0640  same shape, other registers
+// Sections of the retail function (branch targets and constant pool offsets ignored):
+//   +0x0000..+0x0190  same shape, 1 instructions with other registers
+//   +0x0190..+0x0320  same shape, 2 instructions with other registers
+//   +0x0320..+0x04b0  same shape, 6 instructions with other registers
+//   +0x04b0..+0x0640  same shape, 1 instructions with other registers
 //   +0x0640..+0x07d0  exact
-//   +0x07d0..+0x0960  same shape, other registers
+//   +0x07d0..+0x0960  same shape, 2 instructions with other registers
 //   +0x0960..+0x0af0  exact
-//   +0x0af0..+0x0c80  same shape, other registers
+//   +0x0af0..+0x0c80  exact
 //   +0x0c80..+0x0e10  exact
 //   +0x0e10..+0x0fa0  exact
 //   +0x0fa0..+0x1130  exact
-//   +0x1130..+0x12c0  same shape, other registers
-//   +0x12c0..+0x1450  same shape, other registers
+//   +0x1130..+0x12c0  same shape, 2 instructions with other registers
+//   +0x12c0..+0x1450  same shape, 9 instructions with other registers
 //   +0x1450..+0x15e0  exact
-//   +0x15e0..+0x1770  different (2 of 100 instructions)
-//   +0x1770..+0x1900  different (24 of 96 instructions)
-//   +0x1900..+0x1a90  different (18 of 85 instructions)
-//   +0x1a90..+0x1c20  different (7 of 100 instructions)
-//   +0x1c20..+0x1db0  same shape, other registers
-//   +0x1db0..+0x1f40  different (3 of 100 instructions)
-//   +0x1f40..+0x20d0  same shape, other registers
-//   +0x20d0..+0x2260  different (3 of 85 instructions)
-//   +0x2260..+0x237c  different (7 of 71 instructions)
+//   +0x15e0..+0x1770  different (3 of 100 instructions)
+//   +0x1770..+0x1900  different (21 of 96 instructions)
+//   +0x1900..+0x1a90  different (19 of 85 instructions)
+//   +0x1a90..+0x1c20  different (6 of 100 instructions)
+//   +0x1c20..+0x1db0  same shape, 2 instructions with other registers
+//   +0x1db0..+0x1f40  different (7 of 100 instructions)
+//   +0x1f40..+0x20d0  same shape, 6 instructions with other registers
+//   +0x20d0..+0x2260  different (8 of 85 instructions)
+//   +0x2260..+0x237c  different (14 of 71 instructions)
 #include "MotoUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -287,7 +293,7 @@ void Moto::UpdatePhysic(float dt)
                     if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
                         maximum = (float)((double)maximum * ((double)turnIntensity * -0.7 + 1.0));
                         const glitch::core::vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                        maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 4500.0f, -1.0f, 1.0f) * 0.67f;
+                        maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 4500.0f, -1.0f, 1.0f) * 0.67f;
                     }
                 }
                 b2Vec2 slowing;
@@ -399,7 +405,7 @@ void Moto::UpdatePhysic(float dt)
         const float slope = physics->getMaterial(i + 1).normal.Z;
         if (slope < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
             && !physics->getMaterial(i + 1).IsCurrentMaterialID(0)) {
-            const float amount = (0.766f - slope) / 0.424f;
+            const float amount = (0.766f - slope) / (0.766f - 0.342f);
             push.x += amount * physics->getMaterial(i + 1).normal.X;
             push.y += amount * physics->getMaterial(i + 1).normal.Y;
             ++steepWheels;
@@ -433,8 +439,9 @@ void Moto::UpdatePhysic(float dt)
 
     if (!isEngineKept()) {
         // A wheelie weakens the steering.
-        if (getDriver() && wheelieAmount > 0.0f)
-            turnIntensity *= glitch::core::clamp(wheelieSteering + 1.0f - wheelieAmount, 0.0f, 1.0f);
+        if (getDriver())
+            if (wheelieAmount > 0.0f)
+                turnIntensity *= glitch::core::clamp(wheelieSteering + 1.0f - wheelieAmount, 0.0f, 1.0f);
         turnAmount = turnIntensity;
         const float limit = turning * glitch::core::DEGTORAD;
         float angle = limit * turnAmount * (turnRight ? 1.0f : -1.0f);

@@ -471,8 +471,11 @@ public:
     {
         if (references == 2)
             removeFromRootSceneNode();
-        if (__sync_sub_and_fetch(&references, 1) == 0)
-            delete this;
+        if (__sync_sub_and_fetch(&references, 1) == 0) {
+            // Unlike a delete expression, this has no null test.
+            this->~CMaterial();
+            operator delete(const_cast<CMaterial *>(this));
+        }
     }
     const boost::intrusive_ptr<CMaterialRenderer> &getMaterialRenderer() const { return renderer; }
 
@@ -978,19 +981,20 @@ private:
 };
 
 // Retail evaluates the value after the lookup of the name, which a function would not do.
+// Retail has shared copies of operator-> in this file, among them those of the billboard, the light node and the light.
+template glitch::scene::CBillboardSceneNode *boost::intrusive_ptr<glitch::scene::CBillboardSceneNode>::operator->() const;
+template glitch::scene::CLightSceneNode *boost::intrusive_ptr<glitch::scene::CLightSceneNode>::operator->() const;
+template glitch::video::CLight *boost::intrusive_ptr<glitch::video::CLight>::operator->() const;
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template MyBillboard *boost::intrusive_ptr<MyBillboard>::operator->() const;
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
+
 #define SET_GLOBAL_PARAMETER(name, value)                                                                              \
     GetVideoDriver()->getGlobalMaterialParameterManager()->setParameter(                                               \
         GetVideoDriver()->getGlobalMaterialParameterManager()->getId(name), 0, value)
 
 namespace {
-
-inline void setScaledParameter(const char *name, const vector3df &value, const float &scale)
-{
-    glitch::video::CGlobalMaterialParameterManager *parameters = GetVideoDriver()->getGlobalMaterialParameterManager();
-    const unsigned short id = GetVideoDriver()->getGlobalMaterialParameterManager()->getId(name);
-    const vector3df scaled = value * scale;
-    parameters->setParameter(id, 0, scaled);
-}
 
 inline bool isInRange(long long time, int start, int duration)
 {
@@ -1000,28 +1004,35 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: 13,268 bytes, retail 13,324. 2,686 of the 3,331 instructions agree when registers are ignored,
-// 1,630 agree exactly. Sections by retail offset, as exact / other registers, offsets or targets / different:
-//   0x0000 start, dawn test            53 /  38 /  10   0x1844 car rental and water light    0 /   0 / 112
-//   0x0194 light animation             83 /  28 /   4   0x1a04 colours of light 1          103 /  28 /   3
-//   0x0360 ambient and direct nodes   118 /  92 /  14   0x1c1c light values of the zone    115 /  50 /  29
-//   0x06e0 sky entities, camera       192 /  86 /  19   0x1f24 direction of the light       71 /  39 /  10
-//   0x0b84 sun glow and lens flare     74 /  37 /   2   0x2104 light copy at dawn          145 /  75 /  19
-//   0x0d48 debug camera, moon glow     37 /  21 /  44   0x24c0 light map set, sun factor    96 /  65 /  35
-//   0x0ee0 night                       47 /  46 /  19   0x27d0 day start, light matrix      45 /  58 /  37
-//   0x10a0 light map percentages       98 /  69 /  17   0x2a00 failed pointer checks        85 /  97 /  10
-//   0x1380 sky colours                 63 /  32 /   1   0x2d00 light copy at night, checks 109 / 122 / 220
-//   0x1500 day and dusk                96 /  73 /  40
+// Does not match yet: 13,292 bytes, retail 13,324. 2,908 of the 3,331 instructions agree when registers are ignored,
+// 1,856 agree exactly. Sections by retail offset, as exact / other registers, offsets or targets / different:
+//   0x0000 start, dawn test            67 /  28 /  10   0x1844 car rental and water light   49 /  34 / 145
+//   0x0194 light animation             94 /  18 /   6   0x1a04 colours of light 1            5 /  27 / 121
+//   0x0360 ambient and direct nodes   135 /  79 /  17   0x1c1c light values of the zone    128 /  51 /  30
+//   0x06e0 sky entities, camera       214 /  79 /   8   0x1f24 direction of the light       75 /  35 /  12
+//   0x0b84 sun glow and lens flare     80 /  33 /   0   0x2104 light copy at dawn          160 /  61 / 102
+//   0x0d48 debug camera, moon glow     67 /  32 /   5   0x24c0 light map set, sun factor    79 /  71 /  47
+//   0x0ee0 night                       66 /  34 /  23   0x27d0 day start, light matrix      62 /  52 /  54
+//   0x10a0 light map percentages      127 /  56 /   3   0x2a00 failed pointer checks       124 /  63 /  28
+//   0x1380 sky colours                 69 /  27 /   0   0x2d00 light copy at night, checks 142 / 199 / 201
+//   0x1500 day and dusk               113 /  73 /  26
+// What decided parts of the code:
+// - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
+//   slot, so this is one statement in a loop that GCC unrolled.
+// - The cast to CLightSceneNode keeps the null test after the release of the temporary pointer (0x0360).
+// - The release of a material without a null test puts the loop that sets the scale back into the hot path (0x0d48).
+// - The product is stored in "length" itself, which keeps it before the call of setSpeed.
 // Known differences:
-// - All 280 calls agree in kind and number. Retail's frame has 564 bytes of locals and ours 556, so two stack slots
-//   are missing, together with 14 instructions.
-// - The blocks at 0x1844 are a placement difference: ours has the same code after the block of 0x1a04. The cause
-//   is not proved; the order of blocks with equal estimated frequency depends on the rest of the function.
-// - Retail has the loop that sets the scale back to 1 (0x0d48) inside the hot path.
-// - Retail gives "lmpercentage0" and "lmpercentage1" one stack slot, and ours puts it in another place.
-// Tried without effect: a scoped lock around the matrix pool, other forms of the test for the two menus, other
-// orders of the sum for the end of the night. Nested tests of unknown_040, a loop over the two light map percentages
-// with a conditional name, the product in the call of the light map helper, and a helper for the light copy are worse.
+// - All 280 calls agree in kind and number. Retail has 564 bytes of locals and ours 572: the locals agree, and ours
+//   has two more spilled registers.
+// - Retail keeps the address of lights[0] in a stack slot (0x0450) and reads lights[1] through it. Pointer
+//   arithmetic, an accessor, an array class and a local pointer do not give that.
+// - The blocks at 0x1844 come after the block of 0x1a04 here, and the second normalisation (0x1670) after the first.
+//   Both are blocks of equal estimated frequency, so their order depends on the rest of the function.
+// Tried in round 5 (6 attempts on 0x0360 to 0x0b84, 4 on 0x0d48, 1 on the frame) without effect or worse: a
+// conditional name in the loop, a release of the light without a null test, external atomic functions, an early
+// return in the normalisation. An explicit instance of the ITexture destructor corrects the order of the blocks at
+// 0x1844, but then the releases are calls (13,108 bytes).
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.
@@ -1108,7 +1119,7 @@ void DayTime::UpdateInfo()
         glitch::scene::ITimelineController *timeline = animator->getTimelineController().get();
         animator->setCurrentAnimation(gDayStateInfos[state].name);
         const int start = int(timeline->getStart());
-        const int length = int(timeline->getLength());
+        int length = int(timeline->getLength());
         float ratio;
         float brightness = 1.0f;
         if (state == STATE_NIGHT) {
@@ -1125,19 +1136,18 @@ void DayTime::UpdateInfo()
                     float(now - *gDayStateInfos[0].start) / (*gDayStateInfos[0].duration / 1.5f), 0.0f, 1.0f);
             ratio = float(now - *gDayStateInfos[state].start) / *gDayStateInfos[state].duration;
         }
-        float offset = length;
-        offset *= ratio;
+        length = int(length * ratio);
         timeline->setSpeed(0.0f);
-        timeline->setTime(float(int(offset) + start));
+        timeline->setTime(float(length + start));
         sky_node->updateAnim(now);
 
         glitch::scene::ISceneNode *ambient = ambient_node;
         if (!ambient)
             ambient = node->getSceneNodeFromUID(gDefaultAmbientLightName).get();
-        glitch::scene::ISceneNode *direct =
-            node->getSceneNodeFromUID(state == STATE_NIGHT ? "moon-light" : "sun-light").get();
+        glitch::scene::CLightSceneNode *direct = static_cast<glitch::scene::CLightSceneNode *>(
+            node->getSceneNodeFromUID(state == STATE_NIGHT ? "moon-light" : "sun-light").get());
         if (!direct)
-            direct = node->getSceneNodeFromUID("sun-light").get();
+            direct = static_cast<glitch::scene::CLightSceneNode *>(node->getSceneNodeFromUID("sun-light").get());
 
         boost::intrusive_ptr<glitch::video::CLight> light = lights[0]->getLight();
         if (direct)
@@ -1246,11 +1256,12 @@ void DayTime::UpdateInfo()
     // The player hides the sun after a while, unknown_068 counts down.
     if (unknown_068 > 0)
         unknown_068 -= int(elapsed_time);
-    if (Player::s_player && (++unknown_1a0 & 3) == 3) {
+    Player *const player = Player::s_player;
+    if (player && (++unknown_1a0 & 3) == 3) {
         if (direction.Z < -10.0f)
             unknown_1a4 = false;
         else
-            unknown_1a4 = Player::s_player->TestRay(CameraManager::getInstance()->getCamera()->getAbsolutePosition(),
+            unknown_1a4 = player->TestRay(CameraManager::getInstance()->getCamera()->getAbsolutePosition(),
                                                     direction * 20.0f, false, true, true, true, 0, 0, 0, 0);
     }
     if (unknown_064 != unknown_1a4)
@@ -1397,8 +1408,9 @@ void DayTime::UpdateInfo()
         CStreamTextureManager::Get()->SetLightmapId(light_map_set, GS3DStuff::s_LightMapPercentage[1]);
         const vector3df factor(GS3DStuff::s_LightMapFactor.X, GS3DStuff::s_LightMapFactor.Y,
                                GS3DStuff::s_LightMapFactor.Z);
-        setScaledParameter("lmpercentage0", factor, GS3DStuff::s_LightMapPercentage[0]);
-        setScaledParameter("lmpercentage1", factor, GS3DStuff::s_LightMapPercentage[1]);
+        static const char *const names[2] = {"lmpercentage0", "lmpercentage1"};
+        for (int i = 0; i < 2; ++i)
+            SET_GLOBAL_PARAMETER(names[i], factor * GS3DStuff::s_LightMapPercentage[i]);
     }
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);
 

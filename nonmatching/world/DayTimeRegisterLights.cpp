@@ -1,10 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// 22 of 448 words differ, first at +0x248. In the copies made for the two zone loops retail compares the start with
-// the old end and keeps advancing the start; GCC swaps the operands here and advances the end. The loop over
-// "cine_lights" also needs an unsigned "<", but that changes the registers of the whole function.
-// With push_back written as "if (_M_finish == _M_end_of_storage) _M_insert_aux(...); else ..." the unsigned "<" fits
-// (1792 bytes, 46 words): then all three expanded copies have the same swapped comparison. GCC puts the operand with
-// the lower SSA name number first, and here the end of the storage is numbered before the start, in retail after it.
+// 4 of 448 words differ: the loop over "cine_lights" compares unsigned in retail (lsrs/beq at +0x31c, bcs at +0x35c,
+// bcc at +0x48c), here signed. Everything else, all registers included, agrees.
+// With the unsigned "<" the size is right, but GCC swaps the operands of "first != last" in the copies made for the
+// two zone loops. The cause is in the second value range pass: it replaces the old end by the end of the storage,
+// under the name of an ASSERT_EXPR, and folding puts the lower SSA name number first. That number comes from the
+// list of released names, so it depends on small details of the code before it.
+// The empty loop of _Destroy is needed: GCC removes it, but it counts for the names and the block frequencies.
+// push_back must test "!=" with the growth in the else part. With "==" and the unsigned "<" all registers agree too,
+// but the growth then ends in a jump, and GCC orders the stores and loads after it differently (14 words).
+// Attempts in round 5: 5 (shared container header, library details, forms of the loops, of push_back and of the last
+// loop; about 150 variants in all).
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 
@@ -118,8 +123,10 @@ inline void fill(Iterator first, Iterator last, const T &value)
 }
 
 template <typename Iterator, typename Alloc>
-inline void _Destroy(Iterator, Iterator, Alloc &)
+inline void _Destroy(Iterator first, Iterator last, Alloc &allocator)
 {
+    for (; first != last; ++first)
+        allocator.destroy(&*first);
 }
 
 template <typename From, typename To, typename T>
@@ -435,7 +442,7 @@ void DayTime::RegisterLights(glitch::scene::CSceneManager *manager)
         active.push_back(lights[1].get());
     for (unsigned int i = 0; i < zone_lights.size(); ++i)
         active.push_back(*(zone_lights.begin() + i));
-    for (int i = 0; i != (int)cine_lights.size(); ++i)
+    for (int i = 0; i < (int)cine_lights.size(); ++i)
         active.push_back(cine_lights[i]);
     for (unsigned int i = 0; i < active.size(); ++i) {
         glitch::scene::CLightSceneNode *light = active[i];

@@ -1589,7 +1589,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ce7c8	56	arm	7	4846	world		game	matched	src/game/world/LevelObject.cpp
 0x3ce800	60	arm	7	10131	world		game	matched	src/game/world/LevelObject.cpp
 0x3ce83c	280	arm	7	34031	world		game	matched	src/game/world/AttachedParticleSystem.cpp
-0x3ce954	920	arm	7	30060	world		game	pending	
+0x3ce954	920	arm	7	30060	world		game	matched	src/game/world/LevelObjectUpdateParticles.cpp
 0x3cecec	100	arm	7	21207	rendering		game	matched	src/game/rendering/particlesFXCallback.cpp
 0x3ced50	100	arm	7	36189	rendering		game	matched	src/game/rendering/particlesFXCallbackSpecial.cpp
 0x3cedb4	288	arm	7	31857	world		game	matched	src/game/world/LevelObject.cpp
@@ -3404,7 +3404,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x44bc54	40	arm	7	4707	combat		game	matched	src/game/combat/WeaponManager.cpp
 0x44bc7c	40	arm	7	12135	combat		game	matched	src/game/combat/WeaponManager.cpp
 0x44bca4	4	arm	7	24489	combat		game	matched	src/game/combat/WeaponManager.cpp
-0x44bca8	756	arm	7	4653	combat		game	pending	
+0x44bca8	756	arm	7	4653	combat		game	matched	src/game/combat/WeaponManagerNextIndex.cpp
 0x44bf9c	28	arm	7	11146	combat		game	matched	src/game/combat/WeaponManager.cpp
 0x44bfb8	176	arm	7	33619	combat		game	matched	src/game/combat/WeaponManager.cpp
 0x44c068	60	arm	7	15475	combat		game	matched	src/game/combat/WeaponManager.cpp
@@ -4444,7 +4444,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x487048	68	arm	7	27091	world		game	matched	src/game/world/CoverObject.cpp
 0x48708c	68	arm	7	1791	world		game	matched	src/game/world/CoverObject.cpp
 0x4870d0	48	arm	7	23112	world		game	matched	src/game/world/CoverObject.cpp
-0x487100	1580	arm	7	2507	world		game	pending	
+0x487100	1580	arm	7	2507	world		game	matched	src/game/world/CoverObjectLoad.cpp
 0x487730	4	arm	7	11484	characters		game	matched	src/game/characters/PlayerCustoms.cpp
 0x487734	100	arm	7	2035	characters		game	matched	src/game/characters/PlayerCustoms.cpp
 0x487798	468	arm	7	23974	characters		game	matched	src/game/characters/PlayerCustoms.cpp
@@ -5334,7 +5334,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4be7f4	2420	arm	7	22453	world		game	pending	
 0x4bf168	1716	arm	7	30586	world		game	pending	
 0x4bf81c	284	arm	7	36034	world		game	matched	src/game/world/SpawnMgr.cpp
-0x4bf938	1548	arm	7	20601	world		game	pending	
+0x4bf938	1548	arm	7	20601	world		game	matched	src/game/world/SpawnMgrCenters.cpp
 0x4bff44	2308	arm	7	21202	world		game	pending	
 0x4c0848	8	arm	7	32566	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4c0850	8	arm	7	31993	world		game	matched	src/game/world/SpawnMgr.cpp
@@ -5426,7 +5426,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c7620	100	arm	7	23437	world		game	matched	src/game/world/Teleport.cpp
 0x4c7684	76	arm	7	13401	world		game	matched	src/game/world/Teleport.cpp
 0x4c76d0	196	arm	7	25709	world		game	matched	src/game/world/Teleport.cpp
-0x4c7794	1784	arm	7	7874	world		game	pending	
+0x4c7794	1784	arm	7	7874	world		game	matched	src/game/world/TeleportPairUp.cpp
 0x4c7e8c	52	arm	7	10290	world		game	matched	src/game/world/Teleport.cpp
 0x4c7ec0	228	arm	7	4714	world		game	matched	src/game/world/Teleport.cpp
 0x4c7fa4	12	arm	7	35017	world		game	matched	src/game/world/Teleport.cpp
@@ -7275,7 +7275,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55690c	64	arm	7	24446	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x55694c	100	arm	7	6784	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5569b0	108	arm	7	22889	scripting		game	matched	src/game/scripting/ScriptManager.cpp
-0x556a1c	1112	arm	7	20096	scripting		game	pending	
+0x556a1c	1112	arm	7	20096	scripting		game	matched	src/game/scripting/ScriptManagerSetState.cpp
 0x556e74	144	arm	7	28121	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x556f04	140	arm	7	17925	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x556f90	148	arm	7	34089	scripting		game	matched	src/game/scripting/ScriptManager.cpp
@@ -8218,7 +8218,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5c3e38	28	arm	7	1736	ui		game	matched	src/game/ui/WeaponShopLayoutDestructor.cpp
 0x5c3e54	84	arm	7	28557	ui		game	matched	src/game/ui/WeaponShopLayout.cpp
 0x5c3ea8	4	arm	7	20736	ui		game	matched	src/game/ui/WeaponShopLayout.cpp
-0x5c3eac	784	arm	7	16086	ui		game	pending	
+0x5c3eac	784	arm	7	16086	ui		game	matched	src/game/ui/MenuMgrTrackingSpots.cpp
 0x5c41bc	204	arm	7	11482	ui		game	matched	src/game/ui/DeathScreenLayout.cpp
 0x5c4288	204	arm	7	22220	ui		game	matched	src/game/ui/DeathScreenLayout.cpp
 0x5c4354	104	arm	7	7443	ui		game	matched	src/game/ui/DeathScreenLayout.cpp

@@ -40,9 +40,19 @@ before relying on it: each only says what worked elsewhere.
 - The library's `_Destroy` loop over plain pointers is removed by GCC, but it
   counts for the block frequencies and can reverse the order of cold blocks
   (`GAME_POINTER_DESTROY_LOOP` in `core/LibraryContainers.h`).
+- `vector::insert` with the dispatch over iterator tags fixes its spill slots.
 - `delete p` behind a test of `p` moves later cold blocks.
 - `map::operator[]` through `insert(position, value)` fixes the block order of
   `_M_insert_unique_`.
+- Do not guess the layers of a library function: read them. The original headers of
+  libstdc++ 4.4.3 are in the NDK archive under
+  `sources/cxx-stl/gnu-libstdc++/4.4.3`; the local copy for the workers is
+  `build/ndk-headers` (`libstdcxx`, `libstdcxx-arm`, `bionic`, never committed).
+  Compile a scratch copy of the draft against them with three `-I` options and
+  compare: which calls are expanded, block order, operand order. Then give the
+  partial classes of the draft the same functions with the same calls between them.
+  Shorter layers number the temporaries differently. This gave both constructors of
+  `CustomItem`. `overall_insns` in `-fdump-ipa-inline` shows the inlining budget.
 - For vector growth that is expanded in place, keep the unused first half of
   `_M_insert_aux` and use the iterator difference.
 - `extern template` together with an `inline` body expands a member late and
@@ -159,6 +169,11 @@ before relying on it: each only says what worked elsewhere.
 - Comparing the nodes of a map directly, in place of iterators, changes the
   estimate of a guard (39 to 78 percent).
 - Passing vectors by value changes registers.
+- `if (f() && g())` and two nested tests give different block frequencies.
+- The order of the cases of a `switch` changes the size, because GCC merges equal
+  tails.
+- The prediction for calls reads only the first block of each arm. Two tests,
+  `if (x) {...} if (!x) {...}`, can so make the first arm unlikely without a hint.
 - A named bool for a compound condition changes the block order.
 - For `resize()`, an unsigned count that the loop test casts to int fixes a
   swapped compare.
@@ -180,6 +195,10 @@ before relying on it: each only says what worked elsewhere.
 - Each level of inlining reverses the order of the two halves of a returned pair.
 - A reference bound to a temporary keeps its stack slot from being shared.
 - The order of a helper's arguments sets the order of addresses hoisted from a loop.
+- `int n = atLeastZero(max - count)` through a helper keeps the difference and the
+  result in one register.
+- One missing member shifts the offsets of the whole frame. A local whose address
+  needs two instructions is hoisted from a loop first.
 - Same-type locals share a stack slot only if each branch is a real block. An
   inline wrapper reverses stack temporaries. The nesting depth of members and
   helpers decides the stack slots of allocators.
@@ -259,6 +278,14 @@ before relying on it: each only says what worked elsewhere.
 - Where a value is stored as another type, put the pun on the store, not on the load.
 - An unsigned index with `!=` keeps `cmp count, index`.
 - The label of an inlined constructor stops the copying of a loop header.
+- Passing the parameter itself to `std::find` puts the element first in its compares.
+- `&&` with one inline test of the flags avoids copied blocks; the order of the
+  operands of `||` in a type test changes the size.
+- Setters that return a reference change the scheduling.
+- A callee that returns a value gets its first argument (r0) set last.
+- If the last block of a function ended in a jump during the first scheduling pass,
+  loads of virtual tables stand before constant arguments. Then one more block
+  stood behind the return in the source.
 - Testing the end of a loop first in its body fixes the operand order of an
   iterator compare.
 - `extern const T table[]` without a bound does not count as read-only, so later

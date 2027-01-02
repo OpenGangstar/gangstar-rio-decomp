@@ -1,17 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// AssociateTrackingSpotAndScript: 784 bytes as in retail; 13 instructions differ, all in the block before the loop.
-// Retail computes the address of the list first and the address of the temporary name last, and uses r2 for the first;
-// here the order is reversed. Everything after that block agrees. Proved: the explicit instance of the string constructor
-// (it replaces -fno-early-inlining), the null test of _S_construct in a helper of its own without a hint, and the end of
-// the text computed in each branch of the conditional. Tried without effect: other loops over the list and the scripts,
-// named temporaries, the order of the locals, -O2.
-// Round 10 (three attempts, 33 forms): the first scheduling pass decides it. It issues two instructions per cycle and
-// takes ties in their original order. Here the hoisted address of the temporary name is the second hoisted value and fills
-// the free slot of the cycle in which "finish" is loaded, before the load of the list; it then takes r2, and the reload of the list
-// address gets r1. In retail another hoisted value (a constant without a register of its own later) must stand before
-// the address. Tried: "used" on the iterator constructor, end(), both operator!= and the destructor of the vector; iterators
-// without a constructor and a named end of the list (both copy the loop header, 796 to 820 bytes); the place of
-// "changed" and "index", other loops over the commands, references instead of iterators and pointers.
+// MenuMgr::AssociateTrackingSpotAndScript, apart from the other MenuMgr functions because it needs the library classes.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -24,15 +12,20 @@ void *CustomAlloc(size_t size);
 void CustomFree(void *memory, int hint);
 inline void *operator new(size_t, void *place) throw() { return place; }
 
-// Unnamed in the retail symbol table: atomic operations of the C++ library. The
-// first returns the old value.
+// Unnamed in the retail symbol table: an atomic operation of the C++ library that
+// returns the old value.
 int exchangeAndAdd(volatile int *value, int amount);
-void atomicAdd(volatile int *value, int amount);
-// Also unnamed: reports a string that would be too long.
+// Also unnamed: report a string that would be too long and a null text.
 void throwLengthError(const char *message) __attribute__((noreturn));
+void throwLogicError(const char *message) __attribute__((noreturn));
 
 template <class T> class GameAllocator {
 public:
+    GameAllocator() throw() {}
+    GameAllocator(const GameAllocator &) throw() {}
+    template <class U> GameAllocator(const GameAllocator<U> &) throw() {}
+    ~GameAllocator() throw() {}
+
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
@@ -79,102 +72,152 @@ inline bool isNullPointer(T *pointer)
     return pointer == 0;
 }
 
-template <class C> struct char_traits;
+template <class C> struct char_traits {
+    static void assign(C &to, const C &from) { to = from; }
+    static size_t length(const C *text) { return __builtin_strlen(text); }
+    static C *copy(C *to, const C *from, size_t count)
+    {
+        return static_cast<C *>(__builtin_memcpy(to, from, count));
+    }
+};
 
+struct input_iterator_tag {};
+struct forward_iterator_tag : input_iterator_tag {};
+struct random_access_iterator_tag : forward_iterator_tag {};
+struct false_type {};
+
+template <class Iterator>
+inline ptrdiff_t distanceOf(Iterator first, Iterator last, random_access_iterator_tag)
+{
+    return last - first;
+}
+
+template <class Iterator>
+inline ptrdiff_t distance(Iterator first, Iterator last)
+{
+    return distanceOf(first, last, random_access_iterator_tag());
+}
+
+// The functions and the calls between them follow libstdc++ 4.4.3: fewer layers number the temporaries in another way
+// and change the order of the instructions before the loop.
 template <class C, class Traits, class Allocator> class basic_string {
-    struct _Rep {
+    struct _Rep_base {
         size_t length;
         size_t capacity;
         int references;
+    };
 
+    struct _Rep : _Rep_base {
+        static const size_t MAX_SIZE = ((static_cast<size_t>(-1) - sizeof(_Rep_base)) / sizeof(C) - 1) / 4;
         static size_t _S_empty_rep_storage[];
-        static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
+
+        static _Rep &_S_empty_rep()
+        {
+            void *storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
+        void setSharable() { this->references = 0; }
+        void setLengthAndSharable(size_t count)
+        {
+            this->setSharable();
+            this->length = count;
+            Traits::assign(this->characters()[count], C());
+        }
+        C *characters() throw() { return reinterpret_cast<C *>(this + 1); }
 
         static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator)
         {
-            const size_t maximum = 0x3ffffffc;
-            if (capacity > maximum)
+            if (capacity > MAX_SIZE)
                 throwLengthError("basic_string::_S_create");
             const size_t pageSize = 4096;
             const size_t mallocHeader = 4 * sizeof(void *);
             if (capacity > oldCapacity && capacity < 2 * oldCapacity)
                 capacity = 2 * oldCapacity;
-            size_t size = capacity + 1 + sizeof(_Rep);
+            size_t size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
             const size_t adjusted = size + mallocHeader;
             if (adjusted > pageSize && capacity > oldCapacity) {
-                capacity += pageSize - adjusted % pageSize;
-                if (capacity > maximum)
-                    capacity = maximum;
-                size = capacity + 1 + sizeof(_Rep);
+                const size_t extra = pageSize - adjusted % pageSize;
+                capacity += extra / sizeof(C);
+                if (capacity > MAX_SIZE)
+                    capacity = MAX_SIZE;
+                size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
             }
-            _Rep *rep = new (GameAllocator<char>(allocator).allocate(size)) _Rep;
+            void *place = GameAllocator<char>(allocator).allocate(size);
+            _Rep *rep = new (place) _Rep;
             rep->capacity = capacity;
             rep->setSharable();
             return rep;
         }
-
-        C *characters() { return reinterpret_cast<C *>(this + 1); }
-        void setSharable() { references = 0; }
-        void setLength(size_t count)
-        {
-            setSharable();
-            length = count;
-            characters()[count] = C();
-        }
-        C *share()
-        {
-            if (__builtin_expect(this != &_S_empty_rep(), false))
-                atomicAdd(&references, 1);
-            return characters();
-        }
-        C *_M_clone(const Allocator &allocator, size_t extra);
-        C *_M_grab(const Allocator &allocator, const Allocator &)
-        {
-            return references >= 0 ? share() : _M_clone(allocator, 0);
-        }
         void _M_dispose(const Allocator &allocator)
         {
-            if (__builtin_expect(this != &_S_empty_rep(), false)) {
-                if (exchangeAndAdd(&references, -1) <= 0)
-                    Allocator(allocator).deallocate(reinterpret_cast<C *>(this), 0);
-            }
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                if (exchangeAndAdd(&this->references, -1) <= 0)
+                    _M_destroy(allocator);
+        }
+        void _M_destroy(const Allocator &allocator) throw()
+        {
+            const size_t size = sizeof(_Rep_base) + (this->capacity + 1) * sizeof(C);
+            GameAllocator<char>(allocator).deallocate(reinterpret_cast<char *>(this), size);
         }
     };
 
+    // The library derives the pointer to the text from the allocator.
+    struct _Alloc_hider : Allocator {
+        _Alloc_hider(C *data, const Allocator &allocator) : Allocator(allocator), data(data) {}
+        C *data;
+    };
+
 public:
+    static const size_t npos = static_cast<size_t>(-1);
+
     basic_string(const C *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + __builtin_strlen(text) : text + size_t(-1), allocator))
+        : plus(_S_construct(text, text ? text + Traits::length(text) : text + npos, allocator), allocator)
     {
     }
-    basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
-    ~basic_string() { rep()->_M_dispose(Allocator()); }
-    const C *c_str() const { return data; }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    Allocator get_allocator() const { return plus; }
 
 private:
-    _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
+    C *_M_data() const { return plus.data; }
+    _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
+    static _Rep &_S_empty_rep() { return _Rep::_S_empty_rep(); }
 
-    static void copy(C *to, const C *from, size_t count)
+    // The other string functions of the retail unit call this one too, so GCC expands it late: that gives the order of
+    // the two branches.
+    __attribute__((used)) static void _M_copy(C *to, const C *from, size_t count)
     {
-        if (count != 1)
-            memcpy(to, from, count);
+        if (count == 1)
+            Traits::assign(*to, *from);
         else
-            *to = *from;
+            Traits::copy(to, from, count);
     }
+    static void _S_copy_chars(C *to, const C *first, const C *last) { _M_copy(to, first, last - first); }
 
-    static C *_S_construct(const C *first, const C *last, const Allocator &allocator)
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator)
+    {
+        return _S_construct_aux(first, last, allocator, false_type());
+    }
+    template <class Iterator>
+    static C *_S_construct_aux(Iterator first, Iterator last, const Allocator &allocator, false_type)
+    {
+        return _S_construct(first, last, allocator, random_access_iterator_tag());
+    }
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
     {
         if (first == last && allocator == Allocator())
-            return _Rep::_S_empty_rep().characters();
-        if (isNullPointer(first) && first != last)
-            throwLengthError("basic_string::_S_construct NULL not valid");
-        const size_t length = last - first;
-        _Rep *rep = _Rep::_S_create(length, 0, allocator);
-        copy(rep->characters(), first, length);
-        rep->setLength(length);
+            return _S_empty_rep().characters();
+        if (__builtin_expect(isNullPointer(first) && first != last, 0))
+            throwLogicError("basic_string::_S_construct NULL not valid");
+        const size_t length = static_cast<size_t>(distance(first, last));
+        _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
+        _S_copy_chars(rep->characters(), first, last);
+        rep->setLengthAndSharable(length);
         return rep->characters();
     }
 
-    C *data;
+    _Alloc_hider plus;
 };
 
 template <class T, class Allocator> struct _Vector_base {
@@ -224,6 +267,7 @@ private:
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+// The constructor has other callers in the retail unit, so its own copy stays and GCC expands it late.
 template GameString::basic_string(const char *, const GameAllocator<char> &);
 
 class Script;

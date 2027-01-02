@@ -22,6 +22,9 @@
 // GCC does not rotate. The erase() priorities point the same way.
 // Tried for this: while and do-while loops, "continue" at the end, a second condition in the merge loop, inverted
 // tests and jumps over the first block.
+// Round 12: nested tests in crosses() instead of early returns give the same code; vector operators built on -= and +=
+// give 3,548 bytes. With all GPS functions in one file, this crosses() and this getClosestPoint(), and a growth
+// limit after the corner calls of _createGeometry(), it has 3,728 bytes.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

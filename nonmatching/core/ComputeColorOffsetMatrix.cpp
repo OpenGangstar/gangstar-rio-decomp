@@ -23,6 +23,7 @@
 //   0x000 42/58/0   0x190 77/23/0   0x320 50/48/2   0x4b0 64/27/9   0x640 63/32/5   0x7d0 51/40/9
 //   0x960 46/43/11  0xaf0 22/26/52  0xc80 13/6/81   0xe10 6/1/93    0xfa0 5/5/82
 // None is exact. The scaling, the saturations and their products, from 0xaf0, are where the instructions differ.
+// Round 10: read again and measured, 4,288 bytes against 4,368; no new variant was tried.
 
 namespace MyMath {
 

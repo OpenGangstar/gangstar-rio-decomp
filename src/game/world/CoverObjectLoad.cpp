@@ -1,11 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Differs from retail in the operand order of two multiplications of toEulerDegree: retail has fmuls s18, s16, s13
-// (Z * z2) and fnmacs s23, s22, s25 (Y * y2); this source gives the operands the other way around. Without the
-// copy of the quaternion both are right, but y and x2 then swap s21 and s22. The declaration order of the products,
-// a matrix or plain locals, and local copies of the components were tried.
 // CoverObject::Load, kept apart from CoverObject.cpp because it needs the Box2D declarations.
 // Adapted from the Miami Vindication reconstruction and from src/game/world/GameObjectCreateBody.cpp.
-#include "../../src/game/world/LevelObject.h"
+#include "LevelObject.h"
 
 extern "C" {
 double atan2(double y, double x);
@@ -173,31 +169,36 @@ inline float clamp(float value, float low, float high)
     return value > high ? high : value < low ? low : value;
 }
 
-// The rotation matrix, column by column.
+// The rotation matrix, column by column. Same body as in src/game/combat/WeaponShootBullets.cpp; the named copies of
+// the components decide the operand order.
 struct Matrix {
     Matrix(const glitch::core::quaternion &rotation)
     {
-        const float x2 = rotation.X + rotation.X;
-        const float y2 = rotation.Y + rotation.Y;
-        const float z2 = rotation.Z + rotation.Z;
-        const float xx = rotation.X * x2;
-        const float yy = rotation.Y * y2;
-        const float zz = rotation.Z * z2;
-        const float xy = x2 * rotation.Y;
-        const float xz = x2 * rotation.Z;
-        const float yz = y2 * rotation.Z;
-        const float yw = y2 * rotation.W;
-        const float zw = z2 * rotation.W;
+        const float x1 = rotation.X;
+        const float x2 = x1 + x1;
+        const float y1 = rotation.Y;
+        const float y2 = y1 + y1;
+        const float z1 = rotation.Z;
+        const float z2 = z1 + z1;
+        const float w1 = rotation.W;
+        const float xx = x1 * x2;
+        const float yy = y1 * y2;
+        const float zz = z1 * z2;
+        const float xy = x2 * y1;
+        const float xz = x2 * z1;
+        const float yz = y2 * z1;
+        const float yw = y2 * w1;
+        const float zw = z2 * w1;
         M[0] = 1.0f - yy - zz;
         M[1] = xy + zw;
         M[2] = xz - yw;
         M[3] = 0.0f;
         M[4] = xy - zw;
         M[5] = 1.0f - xx - zz;
-        M[6] = x2 * rotation.W + y2 * rotation.Z;
+        M[6] = x2 * w1 + y2 * z1;
         M[7] = 0.0f;
         M[8] = xz + yw;
-        M[9] = yz - x2 * rotation.W;
+        M[9] = yz - x2 * w1;
         M[10] = 1.0f - yy - xx;
         M[11] = 0.0f;
         M[12] = 0.0f;
@@ -264,7 +265,7 @@ void CoverObject::Load(const Structs::CoverObject &data)
     fixture.shape = &shape;
 
     Vector3 angles;
-    const glitch::core::quaternion rotation = GetRotation();
+    const glitch::core::quaternion &rotation = GetRotation();
     toEulerDegree(rotation, angles);
     float axis[3] = { 0.0f, 0.0f, 1.0f };
     body->SetTransformZ(0.0f, axis);

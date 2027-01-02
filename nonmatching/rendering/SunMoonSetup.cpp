@@ -1,13 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// SunMoonSetup has the right size and the block layout of retail, except for two null assertions: the one of
-// "material" and the one of its renderer have changed places (48 of 469 words, first difference at +0xd0). GCC
-// gives all these blocks the same estimated frequency, so their order depends on ties in its block scheduler.
-// A simulation of that scheduler (its Fibonacci heap, driven by -fdump-rtl-bbro-blocks) gives this version's order
-// exactly. It gives retail's order when the block that deletes the renderer is taken from the heap first, or never
-// enters it, and the assertion of the renderer has the lowest frequency (unlikely, as "checked" makes it). An "if"
-// in the release of the renderer does the first, but GCC then places the delete in line (1872 bytes).
-// The switch in the release of the renderer keeps that release out of line, as in retail. -fno-early-inlining is
-// needed: it repeats the next pointer test after a failed assertion.
+// 12 of 469 words differ, all in the two releases at +0x380 to +0x3d0. Retail deletes the material in line and the
+// renderer in a block at the end of the function (+0x4b4); here it is the other way round. The code of both blocks
+// is the same, and the assertions, which had changed places in the earlier draft, are now in retail's order.
+// What decided it: the material is destroyed with an explicit destructor call and "operator delete", which has no
+// null test, and the renderer with a plain delete expression. The null test of a delete expression goes away later,
+// but it counts for the frequencies and the order in which GCC's block scheduler takes blocks from its heap.
+// With the two forms exchanged the size is 1884, with the explicit form in both 1856, with plain deletes 1872.
+// "checked" (a null test marked as unlikely) is still needed for the renderer; without it the size is 1884.
+// -fno-early-inlining is needed: without it GCC repeats the next pointer test after a failed assertion.
+// Attempts in round 5: 4 (forms of the two releases, explicit instances of operator->, the place of "checked", and
+// the two combined; 100 variants).
 extern "C" {
 void __assert2(const char *file, int line, const char *function, const char *expression);
 float sqrtf(float value);
@@ -235,13 +237,8 @@ public:
 
 inline void intrusive_ptr_release(CMaterialRenderer *renderer)
 {
-    switch (__sync_sub_and_fetch(&renderer->references, 1) == 0) {
-    case false:
-        break;
-    default:
-        renderer->~CMaterialRenderer();
-        operator delete(renderer);
-    }
+    if (__sync_sub_and_fetch(&renderer->references, 1) == 0)
+        delete renderer;
 }
 
 class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
@@ -265,7 +262,10 @@ inline void intrusive_ptr_release(CMaterial *material)
     if (material->references == 2)
         material->removeFromRootSceneNode();
     if (__sync_sub_and_fetch(&material->references, 1) == 0)
-        delete material;
+    {
+        material->~CMaterial();
+        operator delete(material);
+    }
 }
 }
 

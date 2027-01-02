@@ -4,6 +4,12 @@
 //   two comparisons are one condition or a helper (then the tests stand too early). Retail's place needs
 //   11% to 40%, as for a branch with a call that is not expanded early while the other side has none.
 //   Tried: 80 forms of the condition, of helpers with and without "used", and of named results.
+//   Round 9 (5 attempts by hand): one late helper for both tests, as "isHuman() && isAimedAt(this, object)",
+//   is the right shape: the other side then starts without a call, and a call of the helper would give 29%.
+//   The tests do move out of line, but GCC expands the helper early even with "used" (it is smaller than a
+//   call), so the branch has 50% and the tests stand one trace too early. Below 43% they come after the
+//   tests of the current player. -fno-early-inlining changes other parts (932 bytes). Declaring the offset
+//   before it is assigned does not hide the call of GetPosition.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;
 // offsets and logic follow Rio.

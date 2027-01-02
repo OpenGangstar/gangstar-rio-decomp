@@ -12,6 +12,11 @@
 // isWait() with two returns puts waits.push_back() in line; the allDone flag gives the missions loop its shape.
 // Also tried: every if/else of the function inverted once, helpers with a second caller (they are then not expanded with
 // this limit of the inliner), and about 65 single flags. None matches.
+// Round 8: std::vector of the original libstdc++ 4.4.3 headers gives the same words as the partial class, so the source of
+// the loops decides. Named bools for the conditions, 23 more forms of the finished missions loop (among them end() != it,
+// a counter, one test of the flag), and the tutorial with equals(const T &, const T &) as in setState(), in line and as a
+// helper, do not give both ranges. equals() lowers the Power A tutorial to 14..20; !equals(flag, true) gives 54 and 43, in
+// range, but 4468 bytes, as the constant 0 is then no longer shared.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 
