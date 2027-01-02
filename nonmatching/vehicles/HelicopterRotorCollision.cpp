@@ -7,6 +7,10 @@
 // unknown have no known meaning. The names of the other members are inferred from their use.
 // Attempts in round 6: 2, searches of 35 and 10 forms of the sums, comparisons, references and planes, none better.
 // The register allocator takes position.X before position.Y; retail must have taken them in the other order.
+// Attempts in round 7: 2, searches of 41 forms (vectors by value, helpers for the sums, the constructor of the plane)
+// and 48 forms (the sums, the dot product, the order of edges and planes). None changes the order. Here two products of
+// the plane distances get s13 and s12 before position.X is allocated; retail must allocate X and Y before them, so X and
+// Y probably had more conflicts there.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

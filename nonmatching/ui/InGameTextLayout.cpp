@@ -456,15 +456,19 @@ InGameTextLayout::InGameTextLayout()
 }
 
 static unsigned int getNow() { return Application::s_application->device->timer->getTime(); }
-// Right size, first difference at +0xa4. Two differences remain: retail places the block that shows the survival
-// text near the end, before the "slideChange" block, and it stores the flags of the "updateIngame" argument
-// before the type. The words in between differ only because the first block has moved.
+// Right size, first difference at +0xa4. One difference remains: retail places the block that shows the survival text
+// near the end, before the "slideChange" block. The words in between differ only because the first block has moved.
 // The survival block moves when GCC predicts the objective text as visible: with __builtin_expect on isShown() it goes
 // to the end of the function, one block too far, and 40 words differ. Retail's prediction must lie in between.
 // Tried: 72 forms of helpers and tests for that block, and 12 forms of the number constructor, which all give the same
 // order of the two stores.
 // Round 12: one condition around the survival block with one call of GSFailSkipMenu::update() gives 960 bytes; "used" on
 // isVisible() 952 with the same block order, on a helper for the whole test 944, on the number constructor 932.
+// Round 14, five attempts (searches of 24 to 48 forms): the argument of "updateIngame" is an array of one value, which
+// settles the order of its two stores. From the log of the block reordering pass: the survival block has frequency 2012
+// here and must lie between 82 ("slideChange") and 139 (the block that reads review_popup_pending). A hint on the whole
+// isShown() gives 1, a hint on only one of its two tests 934 or 1546. With that first hint only the place of the block
+// differs (34 words). Forms that put the result of the tests in a bool give 960 to 972 bytes, because the block is copied.
 void InGameTextLayout::Update(int elapsed)
 {
     if (MenuMgr::getInstance()->unknown_b6 || paused)
@@ -480,8 +484,8 @@ void InGameTextLayout::Update(int elapsed)
             flash->getRootHandle().invokeMethod("slideChange", &argument, 1);
         }
         if (keyReleased_CtoF > 0) {
-            gameswf::ASValue argument(static_cast<double>(keyReleased_CtoF));
-            flash->getRootHandle().invokeMethod("updateIngame", &argument, 1);
+            gameswf::ASValue argument[1] = { gameswf::ASValue(static_cast<double>(keyReleased_CtoF)) };
+            flash->getRootHandle().invokeMethod("updateIngame", argument, 1);
             keyReleased_CtoF = 0;
         }
     }

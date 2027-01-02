@@ -3724,7 +3724,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x45763c	20	arm	7	28016	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x457650	4	arm	7	20000	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x457654	20	arm	7	16581	persistence		game	matched	src/game/persistence/SaveGame.cpp
-0x457668	6032	arm	7	5859	persistence		game	pending	
+0x457668	6032	arm	7	5859	persistence		game	matched	src/game/persistence/SaveGameSampleAndSave.cpp
 0x458df8	956	arm	7	26857	persistence		game	matched	src/game/persistence/SaveGameScripts.cpp
 0x4591b4	500	arm	7	9794	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x4593a8	500	arm	7	28790	persistence		game	matched	src/game/persistence/SaveGame.cpp
@@ -5158,7 +5158,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4b5e54	40	arm	7	7814	characters		game	matched	src/game/characters/Player.cpp
 0x4b5e7c	4	arm	7	10595	characters		game	matched	src/game/characters/Player.cpp
 0x4b5e80	36	arm	7	23983	characters		game	matched	src/game/characters/Player.cpp
-0x4b5ea4	944	arm	7	25550	characters		game	pending	
+0x4b5ea4	944	arm	7	25550	characters		game	matched	src/game/characters/PlayerCanDetect.cpp
 0x4b6254	540	arm	7	2787	characters		game	matched	src/game/characters/PlayerThreatFactor.cpp
 0x4b6470	288	arm	7	28814	characters		game	matched	src/game/characters/Player.cpp
 0x4b6590	84	arm	7	8936	characters		game	matched	src/game/characters/Player.cpp
@@ -6060,7 +6060,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x502a6c	268	arm	7	34140	core		game	matched	src/game/core/CameraManager.cpp
 0x502b78	268	arm	7	26886	core		game	matched	src/game/core/CameraManager.cpp
 0x502c84	268	arm	7	24309	core		game	matched	src/game/core/CameraManager.cpp
-0x502d90	4036	arm	7	6140	core		game	pending	
+0x502d90	4036	arm	7	6140	core		game	matched	src/game/core/CameraManagerUpdate.cpp
 0x503d54	168	arm	7	17934	core		game	matched	src/game/core/CameraManagerCinematicNode.cpp
 0x503dfc	444	arm	7	12203	core		game	matched	src/game/core/CameraManagerDebug.cpp
 0x503fb8	24	arm	7	28530	core		game	matched	src/game/core/CameraManager.cpp
@@ -6559,7 +6559,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x52a3e0	4	arm	7	20670	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
 0x52a3e4	8	arm	7	34463	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
 0x52a3ec	4	arm	7	13237	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallback.cpp
-0x52a3f0	1020	arm	7	27388	rendering		game	pending	
+0x52a3f0	1020	arm	7	27388	rendering		game	matched	src/game/rendering/SCustomSegmentCompileCallbackPostBatch.cpp
 0x52a7ec	64	arm	7	20380	persistence		game	matched	src/game/persistence/globals.cpp
 0x52a82c	60	arm	7	11018	persistence		game	matched	src/game/persistence/globals.cpp
 0x52a868	120	arm	7	14719	persistence		game	matched	src/game/persistence/globals.cpp
@@ -7328,7 +7328,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5595c8	176	arm	7	15163	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x559678	108	arm	7	7438	characters		game	matched	src/game/characters/FindBipNode.cpp
 0x5596e4	276	arm	7	26052	scripting		game	matched	src/game/scripting/ScriptManagerDress.cpp
-0x5597f8	1216	arm	7	33356	scripting		game	pending	
+0x5597f8	1216	arm	7	33356	scripting		game	matched	src/game/scripting/FindMarkers.cpp
 0x559cb8	4128	arm	7	34382	scripting		game	pending	
 0x55acd8	292	arm	7	28257	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x55adfc	532	arm	7	34619	scripting		game	matched	src/game/scripting/ScriptManagerReturn.cpp
@@ -7625,7 +7625,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57ab50	72	arm	7	25538	characters		game	matched	src/game/characters/Character.cpp
 0x57ab98	808	arm	7	27714	characters		game	matched	src/game/characters/CharacterSingletons.cpp
 0x57aec0	444	arm	7	16423	characters		game	matched	src/game/characters/CharacterLateInline.cpp
-0x57b07c	320	arm	7	1292	characters		game	pending	
+0x57b07c	320	arm	7	1292	characters		game	matched	src/game/characters/CharacterUpdateSubAnimation.cpp
 0x57b1bc	256	arm	7	20041	characters		game	matched	src/game/characters/Character.cpp
 0x57b2bc	20	arm	7	20687	characters		game	matched	src/game/characters/Character.cpp
 0x57b2d0	696	arm	7	30154	characters		game	matched	src/game/characters/CharacterDebug.cpp
@@ -7668,7 +7668,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57efa4	404	arm	7	6895	characters		game	matched	src/game/characters/CharacterCombat.cpp
 0x57f138	48	arm	7	20437	characters		game	matched	src/game/characters/Character.cpp
 0x57f168	640	arm	7	29326	characters		game	matched	src/game/characters/CharacterParticles.cpp
-0x57f3e8	636	arm	7	31389	characters		game	pending	
+0x57f3e8	636	arm	7	31389	characters		game	matched	src/game/characters/CharacterGetThreatFactor.cpp
 0x57f664	2332	arm	7	110	characters		game	pending	
 0x57ff80	8	arm	7	34585	characters		game	matched	src/game/characters/Character.cpp
 0x57ff88	20	arm	7	347	characters		game	matched	src/game/characters/Character.cpp
@@ -7682,7 +7682,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x580374	440	arm	7	10722	characters		game	matched	src/game/characters/Character.cpp
 0x58052c	16	arm	7	11422	characters		game	matched	src/game/characters/Character.cpp
 0x58053c	268	arm	7	35762	characters		game	matched	src/game/characters/Character.cpp
-0x580648	392	arm	7	35330	characters		game	pending	
+0x580648	392	arm	7	35330	characters		game	matched	src/game/characters/CharacterSprintManagementUpdate.cpp
 0x5807d0	60	arm	7	15393	characters		game	matched	src/game/characters/Character.cpp
 0x58080c	316	arm	7	5526	characters		game	matched	src/game/characters/Character.cpp
 0x580948	84	arm	7	25208	characters		game	matched	src/game/characters/Character.cpp

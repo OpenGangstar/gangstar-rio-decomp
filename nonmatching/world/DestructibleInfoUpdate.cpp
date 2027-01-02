@@ -1,28 +1,27 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::update: the size (1848 bytes) matches, 102 words differ, nearly all of them branch distances.
-// Two real differences are left:
-// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, before the code after the loop. Here
-//    its estimated frequency (30 of 440) is below that of the code after the loop, so it follows the square root.
-// 2. The centre of the box adds MaxEdge to MinEdge for Y and Z, and s27 and s28 are swapped for X. The operands follow
-//    the numbers of the SSA names that partial redundancy elimination creates after normalize().
-// The two last flags are fitted: without them GCC threads the second null test of the mesh. With the dominator passes
-// on, difference 2 disappears, but the test is threaded (1864 bytes).
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
+// DestructibleInfo::update does not match: the size (1848 bytes) is equal, 439 of 462 words are in place; most words that
+// trial counts are branch distances. Three real differences are left:
+// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, behind the report for the buffer. Here its
+//    frequency is 133; it has to be between that of the code after the loop (55) and that of the buffer's report (60).
+// 2. The centre of the box adds MinEdge to MaxEdge in retail, here the operands are exchanged and with them s27 and s28.
+//    The operands follow the numbers of the SSA names that partial redundancy elimination creates after normalize().
+// 3. The cold reports at the end stand in another order.
+// The flag is fitted; RestoreGeometry() is kept with the value 1, but also matches with 2. Here the limit has to be 2: the second test of `locked`
+// has one statement before it and is threaded in retail. The null test in SegmentLock must not be threaded from the one
+// in the temporary intrusive_ptr. The number of the segment is therefore signed in Mesh: its conversion to unsigned is the
+// second statement before that test. This replaces -fno-tree-dominator-opts. A scratch
+// copy of DestructibleInfo.cpp with the signed number and the value 2 still matches all its functions.
 // __attribute__((used)) on the constructor of quaternion, on normalize() and on crossProduct() delays their expansion,
 // as copies in other files of retail would. Their temporaries then get higher SSA numbers than the vertex, which gives
 // the operand order of retail in the products. The first sum in PointMover must go into the vertex itself for that.
-// Round 9 (six more attempts, limit reached): the block layout of retail needs a frequency of the "px != 0" block between
-// that of the code after the loop (55) and that of the failed check of the buffer in the loop (60). The forms tried give
-// 30 (check before the reference), 66 (if/else, which also raises the priority of the address of the counter above that
-// of the mesh pointer) and 133 (reference before the check, limit 1 instead of 2, dominator passes on). An unlock() call
-// inside the branch instead of the test in the destructor gives 1840 bytes.
-// Round 10 (four attempts): the single decision behind the differences is a jump that the first dominator pass threads,
-// from the null test in the temporary intrusive_ptr to the null test of SegmentLock. Retail keeps both tests. In a
-// scratch copy with the dominator passes on, "mesh(reference.get())", "if (mesh) add; if (!mesh) report" and a barrier
-// (an empty asm, for diagnosis only) before the second test, 438 of 462 words are in place at the size of retail.
-// What is left there: the frequency of the "px != 0" block is 133 (66 with if/else) and has to be 55 to 60; the
-// operand order of the centre of the box (difference 2) is there as well, so it has another cause than the flag; and
-// one store before the second test. Passing the number of the segment or the pointer in other ways, an intrusive_ptr as
-// the member of SegmentLock, late inlining and other limits of the threading do not stop that jump.
+// Round 9, six attempts: frequencies of the block of difference 1 were 30 (check before the reference), 66 (if/else) and
+// 133 (reference before the check).
+// Round 10, four attempts: an empty asm before the second test, for diagnosis only, showed that one jump, threaded by the
+// first dominator pass between the two null tests, is the decision behind the difference in layout.
+// Round 11, six attempts (limit reached): explicit instances of the members of intrusive_ptr; getters, predicates and a
+// lock() member; -O2 and other flags; the lock class of RestoreGeometry(); the signed segment number (this form); seven
+// forms of the check with five of getCenter(). Reading MaxEdge first in getCenter() is worse (422 words), copying a
+// corner and adding to it as well (400), and an explicit instance of operator-> gives the same code as this form.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -734,10 +733,12 @@ static inline void reportNullMesh()
 class SegmentLock { // name inferred
 public:
     SegmentLock(const boost::intrusive_ptr<SegmentBatchMesh> &reference, unsigned int segment, bool write)
-        : mesh(reference.operator->()), segment(segment), write(write)
+        : mesh(reference.get()), segment(segment), write(write)
     {
         if (mesh)
             __sync_add_and_fetch(&mesh->referenceCount, 1);
+        if (!mesh)
+            reportNullMesh();
         locked = mesh->lockSegment(segment, write, false);
     }
     ~SegmentLock()
@@ -818,7 +819,7 @@ public:
     };
 
     struct Mesh {
-        unsigned int segment; // name inferred
+        int segment; // name inferred
         glitch::core::aabbox3d<float> bounds;
         Array<glitch::core::vector3d<float> > points;
     };

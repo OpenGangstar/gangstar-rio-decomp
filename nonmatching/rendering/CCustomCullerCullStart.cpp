@@ -1,32 +1,25 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// Not matching yet: 3116 bytes, retail has 3100. Same stack frame and calls, and
-// the first loop has the retail instructions apart from registers and spill
-// slots. The first difference is the slot of the GOT address at +0x24. In the
-// second loop retail lets the test for a box that is completely inside fall
-// through to the planes; here the overlap test comes first.
-// Retail did not rotate the outer loops because they counted as cold. That needs
-// the loops over the replaced parts written out in this function.
-// Tried for the box test: a positive test around the loop, a negated "or" and the size comparison of resize() the
-// other way round (the same code), nested tests and a flag for the result (worse).
-// Also four forms of intersects() with helpers, three of the loop conditions and three sets of flags: never below 3116
-// at -O3, and 2920 at -O2 with -finline-functions.
-// Sections of retail (round 11); ours has the same calls and the same frame of 124 bytes:
-//   +0x000..0x168 camera, locks, resize and reset of the set: exact but for registers and the order of two compares
-//   +0x168..0x478 first loop over the ranges: same shape, other spill slots
-//   +0x478..0x574 cold blocks between the loops: ours has the exit of the function here
-//   +0x574..0x6c0 second loop, start: same shape, other registers
-//   +0x6c0..0x8c0 test of the box and the three planes: different. Ours has 3 instructions more, one for each plane:
-//                 retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 * index", ours adds 8 first.
-//   +0x8c0..0xa40 visible segment: same shape, other registers
-//   +0xa40..0xc1c overlap test and cold blocks: different order
-// -fno-early-inlining is fitted. It keeps the outer loops cold, so that GCC does not copy their tests. Without it the
-// function has 3,224 bytes and a frame of 132, also with "used" on each of 17 members, one or several at a time.
-// Tried in round 11: 6 forms of the box test in a helper, 10 of the plane test (none changes the addition of 8), 7 of
-// the loops. Testing the end first in the body of the first loop gives 3,108 bytes, but loses a load that retail has.
-// Later in round 11, four searches with the vector of the real libstdc++ 4.4.3 headers. With _M_fill_insert as an explicit instance and
-// -fno-early-inlining: 3,084 bytes and the retail frame of 124, but size() is expanded where retail calls it. With early inlining
-// the sizes are 2,548 to 3,528 bytes at limits of the unit size from 400 to 2000, and the frame is 132 or 140 where it was read. The plane tests
-// differ from retail in the same way as here, so the cause is in the code of the game and not in the vector.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Not matching yet: 3112 bytes, retail has 3100. Apart from registers and spill slots 727 of the 775 words agree, and the
+// first 204 instructions agree. No fitted flag is left.
+// What is known about retail (round 12):
+//   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name of
+//     the inlined function. Retail also has SViewFrustum::intersectsEx() (0x6b09f0) and aabbox3d::intersectsWithBoxEx()
+//     (0x6e2b3c) as functions of their own; the bodies here follow them.
+//   - A group has 10 levels: they start at 0x30 and DestructibleInfo.cpp shows that the next member is at 0xd0. With an
+//     array of one GCC expects the loop over the levels to end at once, and the outer loops become too cold.
+//   - Retail's file also holds the destructor of the bit set. It calls m_highest_block() a second time, so that GCC does not
+//     inline it early, and the block that clears the unused bits moves to the end as in retail.
+//   These replace -fno-early-inlining, which rounds 10 and 11 needed.
+// Open:
+//   - Three instructions, one for each plane: retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 * index",
+//     ours adds 8 first. The cause is the first if-conversion: it turns the choice of nearest.X into a conditional move,
+//     which puts both reads into one block, and the second CSE pass then shares "+ 8". With -fno-if-conversion two of the
+//     three additions go away, but the function grows to 3156 bytes. In retail the two arms cannot have been single moves at that time.
+//   - In the second loop ours keeps the counter of the levels on the stack; retail has it in a register.
+//   - The order of three pairs of cold blocks.
+// Attempts in round 12: 12 (two sections of 2,000 bytes). Index types, result forms of the three-plane test, lengths of the
+// levels, 13 + 10 + 48 small tests of the plane address, the vector of the real headers, the block count, the
+// members of the bit set, its destructor, a shared member for the levels (worse: 711 words), forms of the corners.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -56,12 +49,21 @@ inline bool operator!=(const __normal_iterator<Iterator, Container> &left, const
     return left.base() != right.base();
 }
 
+template <typename Iterator, typename Container>
+inline int operator-(const __normal_iterator<Iterator, Container> &left, const __normal_iterator<Iterator, Container> &right)
+{
+    return left.base() - right.base();
+}
+
 }
 
 namespace std {
 
 template <typename T>
-class allocator;
+class allocator {
+public:
+    void deallocate(T *memory, size_t) { ::operator delete(memory); }
+};
 
 template <typename Iterator, typename T>
 inline void fill(Iterator first, Iterator last, const T &value)
@@ -78,13 +80,17 @@ public:
     typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
     typedef __gnu_cxx::__normal_iterator<const T *, vector> const_iterator;
 
+    ~vector()
+    {
+        if (_M_start)
+            Alloc().deallocate(_M_start, size_t(_M_end_of_storage - _M_start));
+    }
     iterator begin() { return iterator(_M_start); }
     iterator end() { return iterator(_M_finish); }
     const_iterator begin() const { return const_iterator(_M_start); }
     const_iterator end() const { return const_iterator(_M_finish); }
-    size_t size() const;
-    // The same for the calls that retail inlined.
-    size_t inlineSize() const { return size_t(_M_finish - _M_start); }
+    size_t size() const { return size_t(end() - begin()); }
+    size_t capacity() const { return size_t(const_iterator(_M_end_of_storage) - begin()); }
     T &operator[](size_t index) { return *(_M_start + index); }
     const T &operator[](size_t index) const { return *(_M_start + index); }
     const T &back() const { return *(end() - 1); }
@@ -106,6 +112,9 @@ private:
     T *_M_finish;
     T *_M_end_of_storage;
 };
+
+// Retail calls the shared copy of this function, which the linker took from another file.
+template size_t vector<unsigned int>::size() const;
 
 }
 
@@ -159,11 +168,18 @@ public:
         Y = y;
         Z = z;
     }
+    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     bool operator<=(const vector3d &other) const { return X <= other.X && Y <= other.Y && Z <= other.Z; }
     bool operator>=(const vector3d &other) const { return X >= other.X && Y >= other.Y && Z >= other.Z; }
 
     T X, Y, Z;
 };
+
+enum EIntersectionRelation3D { ISREL3D_FRONT = 0, ISREL3D_BACK, ISREL3D_PLANAR, ISREL3D_SPANNING, ISREL3D_CLIPPED };
+enum E_INTERSECTION { EI_NONE = 0, EI_INSIDE = 1, EI_PARTIAL = 2 };
+
+template <typename T>
+class plane3d;
 
 template <typename T>
 class aabbox3d {
@@ -175,6 +191,14 @@ public:
             && MaxEdge.X >= other.MinEdge.X && MaxEdge.Y >= other.MinEdge.Y && MaxEdge.Z >= other.MinEdge.Z;
     }
 
+    E_INTERSECTION intersectsWithBoxEx(const aabbox3d &other) const
+    {
+        if (isFullInside(other))
+            return EI_INSIDE;
+        return intersectsWithBox(other) ? EI_PARTIAL : EI_NONE;
+    }
+    EIntersectionRelation3D classifyPlaneRelation(const plane3d<T> &plane) const;
+
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
 };
@@ -182,18 +206,42 @@ public:
 template <typename T>
 class plane3d {
 public:
-    // The corner of the box that lies farthest against the normal.
-    bool isInFront(const aabbox3d<T> &box) const
-    {
-        const vector3d<T> nearest(Normal.X >= 0 ? box.MinEdge.X : box.MaxEdge.X,
-                                  Normal.Y >= 0 ? box.MinEdge.Y : box.MaxEdge.Y,
-                                  Normal.Z >= 0 ? box.MinEdge.Z : box.MaxEdge.Z);
-        return Normal.X * nearest.X + Normal.Y * nearest.Y + Normal.Z * nearest.Z + D > 0;
-    }
-
     vector3d<T> Normal;
     T D;
 };
+
+template <typename T>
+inline EIntersectionRelation3D aabbox3d<T>::classifyPlaneRelation(const plane3d<T> &plane) const
+{
+    vector3d<T> nearest;
+    vector3d<T> farthest;
+    if (plane.Normal.X >= 0) {
+        nearest.X = MinEdge.X;
+        farthest.X = MaxEdge.X;
+    } else {
+        nearest.X = MaxEdge.X;
+        farthest.X = MinEdge.X;
+    }
+    if (plane.Normal.Y >= 0) {
+        nearest.Y = MinEdge.Y;
+        farthest.Y = MaxEdge.Y;
+    } else {
+        nearest.Y = MaxEdge.Y;
+        farthest.Y = MinEdge.Y;
+    }
+    if (plane.Normal.Z >= 0) {
+        nearest.Z = MinEdge.Z;
+        farthest.Z = MaxEdge.Z;
+    } else {
+        nearest.Z = MaxEdge.Z;
+        farthest.Z = MinEdge.Z;
+    }
+    if (plane.Normal.dotProduct(nearest) + plane.D > 0)
+        return ISREL3D_FRONT;
+    if (plane.Normal.dotProduct(farthest) + plane.D > 0)
+        return ISREL3D_CLIPPED;
+    return ISREL3D_BACK;
+}
 
 }
 
@@ -303,14 +351,24 @@ class dynamic_bitset {
 public:
     typedef size_t size_type;
 
-    bool test(size_type pos) const { return (m_bits[pos / 32] & bit_mask(pos)) != 0; }
+    typedef size_type width_type;
+    bool test(size_type pos) const
+    {
+        return m_unchecked_test(pos);
+    }
     dynamic_bitset &set(size_type pos, bool value = true)
     {
         BOOST_ASSERT_AT(pos < m_num_bits, "dynamic_bitset/dynamic_bitset.hpp", 895);
         if (value)
-            m_bits[pos / 32] |= bit_mask(pos);
+            m_bits[block_index(pos)] |= bit_mask(pos);
         else
-            m_bits[pos / 32] &= ~bit_mask(pos);
+            reset(pos);
+        return *this;
+    }
+    dynamic_bitset &reset(size_type pos)
+    {
+        BOOST_ASSERT_AT(pos < m_num_bits, "dynamic_bitset/dynamic_bitset.hpp", 920);
+        m_bits[block_index(pos)] &= ~bit_mask(pos);
         return *this;
     }
     dynamic_bitset &reset()
@@ -318,8 +376,9 @@ public:
         std::fill(m_bits.begin(), m_bits.end(), Block(0));
         return *this;
     }
+    ~dynamic_bitset() { BOOST_ASSERT_AT(m_check_invariants(), "dynamic_bitset/dynamic_bitset.hpp", 617); }
     size_type size() const { return m_num_bits; }
-    size_type num_blocks() const { return m_bits.inlineSize(); }
+    size_type num_blocks() const { return m_bits.size(); }
     void resize(size_type num_bits, bool value = false)
     {
         const size_type old_num_blocks = num_blocks();
@@ -327,23 +386,47 @@ public:
         const Block v = value ? ~Block(0) : Block(0);
         if (required_blocks != old_num_blocks)
             m_bits.resize(required_blocks, v);
+        if (value && num_bits > m_num_bits) {
+            const width_type extra_bits = count_extra_bits();
+            if (extra_bits != 0) {
+                // Folded away here, so the line number is not known.
+                BOOST_ASSERT_AT(old_num_blocks >= 1 && old_num_blocks <= m_bits.size(), "dynamic_bitset/dynamic_bitset.hpp", 700);
+                m_bits[old_num_blocks - 1] |= (v << extra_bits);
+            }
+        }
         m_num_bits = num_bits;
         m_zero_unused_bits();
     }
 
 private:
-    static Block bit_mask(size_type pos) { return Block(1) << (pos % 32); }
-    static size_type calc_num_blocks(size_type num_bits) { return num_bits / 32 + (num_bits % 32 != 0); }
+    bool m_unchecked_test(size_type pos) const { return (m_bits[block_index(pos)] & bit_mask(pos)) != 0; }
+    static size_type block_index(size_type pos) { return pos / 32; }
+    static width_type bit_index(size_type pos) { return static_cast<width_type>(pos % 32); }
+    static Block bit_mask(size_type pos) { return Block(1) << bit_index(pos); }
+    static size_type calc_num_blocks(size_type num_bits) { return num_bits / 32 + static_cast<int>(num_bits % 32 != 0); }
+    width_type count_extra_bits() const { return bit_index(size()); }
     Block &m_highest_block() { return const_cast<Block &>(static_cast<const dynamic_bitset *>(this)->m_highest_block()); }
     const Block &m_highest_block() const
     {
         BOOST_ASSERT_AT(size() > 0 && num_blocks() > 0, "dynamic_bitset/dynamic_bitset.hpp", 1725);
         return m_bits.back();
     }
+    bool m_check_invariants() const
+    {
+        const size_type extra_bits = count_extra_bits();
+        if (extra_bits > 0) {
+            const Block mask = ~static_cast<Block>(0) << extra_bits;
+            if ((m_highest_block() & mask) != 0)
+                return false;
+        }
+        if (m_bits.size() > m_bits.capacity() || num_blocks() != calc_num_blocks(size()))
+            return false;
+        return true;
+    }
     void m_zero_unused_bits()
     {
         BOOST_ASSERT_AT(num_blocks() == calc_num_blocks(m_num_bits), "dynamic_bitset/dynamic_bitset.hpp", 1738);
-        const size_type extra_bits = m_num_bits % 32;
+        const width_type extra_bits = count_extra_bits();
         if (extra_bits != 0)
             m_highest_block() &= ~(~static_cast<Block>(0) << extra_bits);
     }
@@ -425,6 +508,7 @@ class ExtraDataHandlingPolicy;
 class GroupExtraDataHandlingPolicy;
 class LodExtraDataHandlingPolicy;
 
+
 namespace std {
 
 template <typename First, typename Second>
@@ -455,29 +539,39 @@ public:
 
 namespace scene {
 
+enum E_CULLING_TYPE { ECT_BOX = 1, ECT_BOX_AND_PLANES = 2, ECT_BOX_AND_THREE_PLANES = 4 };
+
 class SViewFrustum {
 public:
-    bool intersects(const core::aabbox3d<float> &box) const
+    core::E_INTERSECTION intersectsEx(E_CULLING_TYPE type, const core::aabbox3d<float> &box) const
     {
-        if (!isBoxVisible(box))
-            return false;
-        for (int i = 0; i < 3; ++i) {
-            if (planes[testedPlanes[i]].isInFront(box))
-                return false;
+        switch (type) {
+        case ECT_BOX:
+            return box.intersectsWithBoxEx(boundingBox);
+        case ECT_BOX_AND_THREE_PLANES:
+            if (box.intersectsWithBoxEx(boundingBox) == core::EI_NONE)
+                return core::EI_NONE;
+            return intersectsExWithoutBoxTest3(box);
+        default:
+            return core::EI_PARTIAL;
         }
-        return true;
     }
 
-    bool isBoxVisible(const core::aabbox3d<float> &box) const
+    core::E_INTERSECTION intersectsExWithoutBoxTest3(const core::aabbox3d<float> &box) const
     {
-        if (box.isFullInside(boundingBox))
-            return true;
-        return box.intersectsWithBox(boundingBox);
+        static const int planes[3] = {0, 2, 3};
+        core::E_INTERSECTION result = core::EI_INSIDE;
+        for (int i = 0; i < 3; ++i) {
+            const core::EIntersectionRelation3D relation = box.classifyPlaneRelation(this->planes[planes[i]]);
+            if (relation == core::ISREL3D_FRONT)
+                return core::EI_NONE;
+            if (relation == core::ISREL3D_CLIPPED)
+                result = core::EI_PARTIAL;
+        }
+        return result;
     }
 
-private:
-    static const int testedPlanes[3];
-
+public:
     core::vector3d<float> cameraPosition;
     core::plane3d<float> planes[6];
     core::aabbox3d<float> boundingBox;
@@ -582,7 +676,7 @@ public:
         struct SLevel {
             int unknown_00;
             std::vector<SItem> items;
-        } levels[1];
+        } levels[10];
     };
 
     typedef typename SLODState::SItem Item;
@@ -715,7 +809,9 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
             if (!visited.test(id)) {
                 const glitch::scene::SSegment *const segment = batch_mesh->getSegment(id);
                 if (segment) {
-                    if (frustum->intersects(*segment->box)) {
+                    if (
+segment->box->intersectsWithBoxEx(frustum->boundingBox) && frustum->intersectsExWithoutBoxTest3(*segment->box)
+) {
                         ++unknown_0c;
                         ++visible_segments;
                         batch_node->addVisibleSegment(id);
@@ -749,3 +845,6 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
     grid->unlock();
     batch_mesh->mutex.Unlock();
 }
+
+// Retail's file also holds the destructor of the bit set.
+template boost::dynamic_bitset<unsigned int, std::allocator<unsigned int> >::~dynamic_bitset();

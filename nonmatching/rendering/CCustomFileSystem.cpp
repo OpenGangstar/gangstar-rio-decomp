@@ -1,13 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: addCustomPakArchive: 540 of 540 bytes, 116 words differ, 18 instructions apart from the
-// registers. The growth of the vector equals retail. Retail sends the two failures through the release
-// of the file with the result -1; GCC returns directly after the first here. The __builtin_expect in
+// NONMATCHING: addCustomPakArchive: 540 of 540 bytes, 115 words differ. The null reader gives the ending of
+// retail. Retail has one shared block for both failures, where GCC sets -1 twice, and compares the new length
+// as "cmp r3, r8; bcs" with the limit as the end of the first copy; GCC copies the limit. The __builtin_expect in
 // push_back_expanded is a hint. Tried: early returns, nested tests, 13 forms of the new length,
 // 4 kinds of the test of the file, -fno-early-inlining, vector::insert at the
-// end in place of push_back, a null reader for the missing file (same start, but other registers in the
-// growth), the member pointer conversion of boost, -fno-tree-pre.
+// end in place of push_back, the member pointer conversion of boost, -fno-tree-pre.
 // Round 8, one sweep of 22: explicit instances of the pointer's members, a return inside the test and
 // eight switched-off passes leave 116 words or change the size.
+// Round 12, 6 attempts: five forms of the two returns, also with the real <vector> (no change); the null reader
+// (115 words); 45 explicit instances of vector members and 20 forms of the length and the full test (none
+// closer); "limit != last" (528 and 532 bytes); extern template class basic_string (no change).
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
@@ -486,15 +488,12 @@ int CCustomFileSystem::addFolderFileArchive(const char *name, bool ignoreCase, b
 int CCustomFileSystem::addCustomPakArchive(const char *name, bool ignoreCase, bool ignorePaths)
 {
     boost::intrusive_ptr<glitch::io::IReadFile> file = createAndOpenFile(name);
-    int index = -1;
-    if (file) {
-        CCustomPakReader *reader = new (
-            0, 0, "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/GLitchExtensions/CCustomFileSystem.cpp",
-            182) CCustomPakReader(file, ignoreCase, ignorePaths);
-        if (reader) {
-            archives.push_back_expanded(reader);
-            index = archives.size() - 1;
-        }
-    }
-    return index;
+    CCustomPakReader *reader = 0;
+    if (file)
+        reader = new (0, 0, "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/GLitchExtensions/CCustomFileSystem.cpp",
+                      182) CCustomPakReader(file, ignoreCase, ignorePaths);
+    if (!reader)
+        return -1;
+    archives.push_back_expanded(reader);
+    return archives.size() - 1;
 }

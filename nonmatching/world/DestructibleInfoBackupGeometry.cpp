@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=1
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
 // DestructibleInfo::BackupGeometry: 2456 bytes, retail 2512. The operations agree. What differs:
 // +0x000 to +0x230: other order. Retail puts the release of the mesh without a lock before GetSegmentInfo.
 // +0x230 to +0x3b0: same shape, other registers (retail keeps the address of the mesh entry on the stack).
@@ -8,7 +8,8 @@
 // +0x770 to the end: same blocks, other order.
 // __attribute__((used)) on _M_allocate_and_copy, SetLinearVelocity and the destructor of intrusive_ptr delays their
 // expansion, as copies in other files of retail would. The growth in vector::reserve then moves behind the loop and
-// the test of the body type gets the order of retail. The flag is the one that RestoreGeometry needs to match.
+// the test of the body type gets the order of retail. The number of the segment is signed in Mesh, as in
+// the draft of update(). With it the flag value 2 gives the code that needed 1 before, so all three functions agree.
 // Compared with the original headers of libstdc++ (scratch copies only): std::vector, its growth and push_back give the
 // same calls and nearly the same blocks as the classes below, so the library is not the cause. Two estimates are:
 // - The test of the lock. Retail continues with the segment that is not locked, so the locked side has less than about
@@ -20,6 +21,9 @@
 // The release of the vertex buffer shares ip and a stack slot in retail when the locked side has the lower frequency.
 // Attempts in round 10 (5): original headers with 3 forms; lock helper and early exit, 24 forms; the same with an
 // explicit _M_allocate_and_copy, 24 and 24 forms; unmap, 6 forms; helpers with an early return, 32 forms, no effect.
+// Attempts in round 11, section +0x000..+0x230 (2, no gain): three forms of the null check in the lock, two destructors
+// and both types of the number, 24 forms; nested, joined and early exits with two orders of the handle and delayed
+// members of the lock, 32 forms.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -984,7 +988,7 @@ public:
     void update(unsigned int elapsed);
 
     struct Mesh {
-        unsigned int segment; // name inferred
+        int segment; // name inferred
         glitch::core::aabbox3d<float> bounds;
         std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > > points;
     };

@@ -1,20 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=0
-// Not matching: the size and all instructions agree except the bottom test of one collectible loop, which
-// compares (end, iterator) here and (iterator, end) in retail. GCC orders the
-// operands by SSA version; the version of the new induction variable depends on how many names were freed.
-// Without one of the _Destroy loops, or with the current weapon chosen by a conditional expression, a third loop
-// turns as well, so retail freed more names before this point, not fewer. The size tests (!= 0, > 0), postfix
-// iterator steps, a shared iterator and a named loop count change nothing.
-// Round 8, four attempts: with the real headers of libstdc++ 4.4.3 the same loops turn, so the containers are not the
-// cause. ivopts takes names from the list of freed names, and the cash loop comes first: in retail the car and ball
-// loops also got old names with low numbers. The loop over the four consumables, which GCC unrolls just before
-// ivopts, frees more names and gives the same bytes as four written statements; other forms of that loop, of the choice
-// of the current weapon, of the sums and of the return path changed nothing or more.
-// Round 9, six attempts: explicit instances of the members that retail shares (size() of the three pointer vectors, the
-// string constructor, compare, append, both assignments, _M_dispose and _M_grab) and 40 forms of the six iterator loops
-// change nothing. vrp2 numbers the tested iterator with the last freed names. The outfit as a loop over three parts,
-// together with an unsigned index for the consumables, frees them in another order and turns one of the two loops; one
-// word is left. Of 42 variants on top of that none turned the last one.
+// SaveGame::SampleAndSave, apart from the other parts of SaveGame because it needs its own inlining limits.
+// The operand order of the collectible loops depends on the SSA names that GCC frees before them. The loops over the
+// three parts of the outfit and the four consumables, and the second read of the position for the padded size, free
+// as many as in retail.
 // The size limits of the inliner are fitted: retail calls WeaponManager::getInstance() at the start and expands
 // it in the WEPN loop.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio writes into a buffer first, encrypts it
@@ -637,7 +625,7 @@ bool SaveGame::SampleAndSave(const char *name)
 
     // The encrypted part is filled up to a multiple of eight bytes.
     const int size = buffer.getPosition() - start;
-    int padded = size;
+    int padded = buffer.getPosition() - start;
     if (size != 0)
         padded = (size + 7) & ~7;
     if (size != padded) {

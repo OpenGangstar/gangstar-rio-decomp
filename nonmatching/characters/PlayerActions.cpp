@@ -12,6 +12,8 @@
 // Round 8: the 7 words were confirmed with a copy of the header; no new form was tried.
 // Round 9 (1 attempt): an inline accessor for the node, called at each use, leaves the same 7 words.
 // Round 10 (1 attempt): the empty node tested first, as in gangstar-mv-decomp, leaves the same 7 words.
+// Round 12 (1 attempt): 48 forms with reference parameters, local references, get() and other index types
+// leave the same 7 words, so the spelling of the access is not the cause.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

@@ -13,6 +13,13 @@
 // Round 12, dumps only: nothing in retail leaves the function between the first `if` and the rest, so the other reading is
 // more likely: the three assertions of the first `if` have more than 135, that is over 17 percent of its 770 instead of 10.
 // A branch without the pointer estimate (29 percent) or with an early return in a late helper (39 percent) would do.
+// Round 13, two attempts. Every call through operator-> (GCC removes the first assertion, 64 instead of 77): still 47 words.
+// The first `if` as a function with an early return that is expanded late: 82, the order stays and 65 words differ.
+// A replay of the heap of bb-reorder for these five cold blocks shows that the three assertions cannot have equal frequencies
+// in retail: the order third, first, second, second Box2DUserInfo, last assertion never appears then. With 135 and 91 for the
+// last two it appears for example with 150, 135, 460 or 200, 150, 222 (first, second, third), so the third must be the
+// most frequent. In both forms above the three are equal, and all four come from the same operator->. Open: what makes
+// the third differ.
 //
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.

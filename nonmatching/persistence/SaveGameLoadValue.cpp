@@ -1,19 +1,23 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile has retail's size of 2,076 bytes, but 200 of 519 words differ, first at
-//   +0x1d8. The frame and the registers kept over the loop agree.
+// Not matching: SaveGame::LoadValueFromFile, @SIZE@. The frame and the registers
+//   kept over the loop agree. Only the choice of the merged BlockInt copies is open.
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
 //   expensive address out of the loop first, as retail does.
-// Section table: one section per case, named after the tag, followed to the end of the switch; branch
-//   targets are ignored. Exact: all 41.
-// What is left is the choice of the copies that GCC keeps when it merges the BlockInt cases. Of the 21 groups of
-//   cases with one common entry 19 agree. Retail keeps SMDN with the large group and PNID alone; here SMDN and PNID
-//   share a copy. Some of the kept copies also stand at another address.
-// Round 8, three forms: two orders after LoadAndApply were further away; a separate variable for the padded
-//   size made case -3 exact.
-// Round 9, six searches over the order of the cases (45, 42, 48, 40, 48 and 39 orders at most). The registers of the reloaded
-//   tags rotate in source order, which puts AMMO before REVE, ARMR and WEPN. SMDN after PCOL and CACO after
-//   CASH give the size. The case between PCOL and AMMO is the one that shares its copy with PNID.
+// The order of the cases is derived, not fitted (round 10). Retail reloads the vtable addresses of the other block
+//   types in r1 and r2 by turns in source order: PSKI r1, WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2. That
+//   is the order of LoadAndApply with the level and outfit blocks before the weapons, as SampleAndSave writes them.
+//   The last BlockInt case keeps its own copy, in retail PNID. The ones before it share a copy with -1, in
+//   retail TMOT, THEL, TCOV and SKIP, so these stand after the collectibles, as in Miami Vindication.
+// State: 19 of the 21 groups of cases with one common entry agree. SKIP shares with -1 as in retail, but TMOT, THEL
+//   and TCOV still go to the large group.
+// Round 8, three forms: a separate variable for the padded size made case -3 exact.
+// Round 9, six searches scored by the number of differing words found an order with retail's size of 2,076 bytes,
+//   200 of 519 words different and 41 of 41 sections exact, but with the registers as the only support:
+//   CBUS EndTag LVL PCOL SMDN AMMO PPOS THEL REVE TCOV TMOT ARMR WEPN -2 SKIP FAOG TSAV TSNI TWEP ECAR OCLT MDON TCON
+//   CASH CACO CDIE CCOL CFAL WLIM RCAR BCOL PCON -3 RDON TWAN TCAM DFV -1 default STAT USHP PCUS PNID PSKI PEGO.
+// Round 10, three searches (9, 48 and 16 orders). The position of PEGO, MDON, SMDN, RDON and the order of CCOL and
+//   BCOL change nothing.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -565,166 +569,7 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
         valid = true;
         while (!finished && valid && PeekBlock(next)) {
             switch (next.id) {
-            case 0x43425553 /* CBUS */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case EndTag:
-                finished = true;
-                break;
-            case 0x4c564c20 /* LVL  */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                if (valid)
-                    level = block.value;
-                break;
-            }
-            case 0x50434f4c /* PCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x534d444e /* SMDN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x414d4d4f /* AMMO */: {
-                BlockAmmo block;
-                valid = ReadBlock(block);
-            }
-            case 0x50504f53 /* PPOS */: {
-                BlockV3D block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5448454c /* THEL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52455645 /* REVE */: {
-                BlockBool block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54434f56 /* TCOV */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x544d4f54 /* TMOT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x41524d52 /* ARMR */: {
-                BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5745504e /* WEPN */: {
-                BlockWeapon block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case -2: {
-                BlockHeader block;
-                valid = ReadBlock(block);
-                if (valid)
-                    Decrypt(buffer.getCurrent(), buffer.getRemaining(), block.unknown_10, 0);
-                break;
-            }
-            case 0x534b4950 /* SKIP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x46414f47 /* FAOG */: {
-                BlockString block;
-                valid = ReadBlock(block);
-                glot::GetDeviceUDID();
-                break;
-            }
-            case 0x54534156 /* TSAV */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54534e49 /* TSNI */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54574550 /* TWEP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x45434152 /* ECAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4f434c54 /* OCLT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4d444f4e /* MDON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54434f4e /* TCON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43415348 /* CASH */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                if (valid)
-                    cash = block.value;
-                break;
-            }
-            case 0x4341434f /* CACO */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43444945 /* CDIE */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43434f4c /* CCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4346414c /* CFAL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x574c494d /* WLIM */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52434152 /* RCAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x42434f4c /* BCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50434f4e /* PCON */: {
+            case -1: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
@@ -742,19 +587,11 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
-            case 0x52444f4e /* RDON */: {
-                BlockInt block;
+            case -2: {
+                BlockHeader block;
                 valid = ReadBlock(block);
-                break;
-            }
-            case 0x5457414e /* TWAN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5443414d /* TCAM */: {
-                BlockInt block;
-                valid = ReadBlock(block);
+                if (valid)
+                    Decrypt(buffer.getCurrent(), buffer.getRemaining(), block.unknown_10, 0);
                 break;
             }
             case 0x44465620 /* DFV  */: {
@@ -768,31 +605,28 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
-            case -1: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            default:
-                valid = false;
-                break;
-            case 0x53544154 /* STAT */: {
-                BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x55534850 /* USHP */: {
+            case 0x46414f47 /* FAOG */: {
                 BlockString block;
                 valid = ReadBlock(block);
+                glot::GetDeviceUDID();
+                break;
+            }
+            case 0x43415348 /* CASH */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    cash = block.value;
+                break;
+            }
+            case 0x4c564c20 /* LVL  */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    level = block.value;
                 break;
             }
             case 0x50435553 /* PCUS */: {
                 BlockCustoms block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x504e4944 /* PNID */: {
-                BlockInt block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -801,11 +635,181 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x4f434c54 /* OCLT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52434152 /* RCAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x45434152 /* ECAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5745504e /* WEPN */: {
+                BlockWeapon block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x414d4d4f /* AMMO */: {
+                BlockAmmo block;
+                valid = ReadBlock(block);
+            }
+            case 0x50504f53 /* PPOS */: {
+                BlockV3D block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x55534850 /* USHP */: {
+                BlockString block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f4e /* TCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5457414e /* TWAN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4d444f4e /* MDON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x534d444e /* SMDN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52444f4e /* RDON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x53544154 /* STAT */: {
+                BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x5045474f /* PEGO */: {
                 BlockString block;
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x43444945 /* CDIE */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x43425553 /* CBUS */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4346414c /* CFAL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x50434f4e /* PCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x574c494d /* WLIM */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54574550 /* TWEP */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54534156 /* TSAV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x43434f4c /* CCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x42434f4c /* BCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4341434f /* CACO */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x50434f4c /* PCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x41524d52 /* ARMR */: {
+                BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5443414d /* TCAM */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54534e49 /* TSNI */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x544d4f54 /* TMOT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5448454c /* THEL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f56 /* TCOV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52455645 /* REVE */: {
+                BlockBool block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x534b4950 /* SKIP */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x504e4944 /* PNID */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case EndTag:
+                finished = true;
+                break;
+            default:
+                valid = false;
+                break;
             }
         }
     }

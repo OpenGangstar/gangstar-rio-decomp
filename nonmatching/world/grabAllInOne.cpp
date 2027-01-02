@@ -1,12 +1,25 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: the size (2444 bytes) and all instructions agree, but 150 words name other registers, first at
+// Does not match yet: the size (2444 bytes) and all instructions agree, but 108 words differ, first at +0x24c (round 13).
+// Before round 13: the size (2444 bytes) and all instructions agree, but 150 words name other registers, first at
 // +0xc. Retail keeps the address of the global offset table, the mutex and the loop index in r5, r6 and r7; here they
 // are in r7, r5 and r6.
 // Round 12, two attempts. The register allocator colours these three in the order of their weighted uses (-fdump-rtl-ira,
 // "Popping"). Here the outer loop runs 2.9 times per call in the estimate (880 against 306), so the mutex and the
 // loop index outweigh the table address; in retail the table address comes first. A joined test
 // "slot < 0 && !create" before the creation gives 2,396 bytes, a positive condition around the rest 2,440.
+// Round 13, six attempts. The first part up to +0x24c now has the registers of retail. Weighted uses needed: table address,
+// mutex, loop index, in this order. Two estimates give it (228, 200, 189):
+// - The mesh test is a positive condition without "continue", which GCC estimates at 27 instead of 47 percent.
+// - The test of `create` stays at 50 percent. With one "continue" alone it falls to 29, because the block of that
+//   "continue" then also holds the call of Unlock (2424 bytes). The path that creates must begin with a call to balance
+//   this, so the mutex is in its own function. Without "used" GCC expands it before the estimates (2424 bytes).
+// - Leaving with "break" from a block gives 2472 bytes: without "continue" the path that creates counts as a loop exit, 97 percent.
+// The rest is the loop over the meshes. Retail: first element of the parts r7, j r8, offset r9, first node r11, other nodes r7;
+// behind the loop the pointer to the parts r7 and its offset r4. Here: r10, r7, r9, r8, r8, r4, r7. Here j (1164) and the pointer
+// (170) are coloured first, in retail the nodes (944) come before j and the offset (42) before the pointer. Retail also compares
+// the mesh with j in all six copies, here the first copy has the other order. "selected == index" changes nothing; a bool
+// for the comparison outside the loop over the parts turns the other five copies round as well (108 words each).
 //
 // grabAllInOne takes an unused scene that holds the character mesh `name`, or creates one. It is adapted
 // from gangstar-mv-decomp src/game/characters/Character.cpp; the classes follow AllInOneInfo.cpp.
@@ -306,6 +319,13 @@ private:
 // Other users in the retail file keep the body of the destructor, so the cold path calls it.
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 
+// The function and its name are inferred. "used": GCC expands it after the branch estimates, see above.
+__attribute__((used)) static inline glf::Mutex &getReclaimMutex()
+{
+    static glf::Mutex s_mutex(glf::RECURSIVE);
+    return s_mutex;
+}
+
 SceneNodePointer grabAllInOne(const char *name, bool create, bool)
 {
     if (!strstr(name, "char_"))
@@ -313,51 +333,50 @@ SceneNodePointer grabAllInOne(const char *name, bool create, bool)
     for (int i = 0; i < 16; ++i) {
         MutexLock lock(*gAllInOneDefinitions[i].mutex);
         const int mesh = gAllInOneDefinitions[i].findMesh(name);
-        if (mesh < 0)
-            continue;
-        int slot = gAllInOneDefinitions[i].findFree();
-        if (slot < 0) {
-            AllInOneDefinition &definition = gAllInOneDefinitions[i];
-            std::vector<AllInOneInfo *, GameAllocator<AllInOneInfo *> > &infos = gAllInOneDefinitions[i].infos;
-            if (!create)
-                continue;
-            {
-                // The first attempt frees unused scene nodes and starts again.
-                static glf::Mutex s_mutex(glf::RECURSIVE);
-                static bool s_reclaiming;
-                MutexLock reclaimLock(s_mutex);
-                if (!s_reclaiming) {
-                    SceneNodeManager::getInstance()->reclaimGarbage(true);
-                    s_reclaiming = true;
-                    SceneNodePointer node = grabAllInOne(name, true, false);
-                    s_reclaiming = false;
-                    if (node.get())
-                        return node;
+        if (mesh >= 0) {
+            int slot = gAllInOneDefinitions[i].findFree();
+            if (slot < 0) {
+                AllInOneDefinition &definition = gAllInOneDefinitions[i];
+                std::vector<AllInOneInfo *, GameAllocator<AllInOneInfo *> > &infos = gAllInOneDefinitions[i].infos;
+                if (!create)
+                    continue;
+                {
+                    // The first attempt frees unused scene nodes and starts again.
+                    static bool s_reclaiming;
+                    MutexLock reclaimLock(getReclaimMutex());
+                    if (!s_reclaiming) {
+                        SceneNodeManager::getInstance()->reclaimGarbage(true);
+                        s_reclaiming = true;
+                        SceneNodePointer node = grabAllInOne(name, true, false);
+                        s_reclaiming = false;
+                        if (node.get())
+                            return node;
+                    }
                 }
+                slot = gAllInOneDefinitions[i].infos.size();
+                infos.resize(slot + 1);
+                AllInOneInfo *const created =
+                    new ("../../project_vs2008/../sources_spec/Game/Gangstar/Character.cpp", 709, 1) AllInOneInfo();
+                gAllInOneDefinitions[i].infos[slot] = created;
+                created->Construct(definition);
             }
-            slot = gAllInOneDefinitions[i].infos.size();
-            infos.resize(slot + 1);
-            AllInOneInfo *const created =
-                new ("../../project_vs2008/../sources_spec/Game/Gangstar/Character.cpp", 709, 1) AllInOneInfo();
-            gAllInOneDefinitions[i].infos[slot] = created;
-            created->Construct(definition);
+            AllInOneInfo *const info = gAllInOneDefinitions[i].infos[slot];
+            for (unsigned int j = 0; j < info->parts.size(); ++j) {
+                AllInOneParts &parts = info->parts[j];
+                for (int k = 0; k < 6; ++k)
+                    AllInOneParts::select(parts.parts[k].node.get(), j, mesh);
+            }
+            AllInOneParts &parts = info->parts[mesh];
+            for (int k = 0; k < 6; ++k) {
+                if (parts.parts[k].node.get())
+                    info->node->addChild(parts.parts[k].node);
+            }
+            parts.parts[0].node.get()->setUserData(info);
+            info->inUse = true;
+            info->animators.reset();
+            info->animationInfo.parts = &info->parts[mesh];
+            return info->node;
         }
-        AllInOneInfo *const info = gAllInOneDefinitions[i].infos[slot];
-        for (unsigned int j = 0; j < info->parts.size(); ++j) {
-            AllInOneParts &parts = info->parts[j];
-            for (int k = 0; k < 6; ++k)
-                AllInOneParts::select(parts.parts[k].node.get(), j, mesh);
-        }
-        AllInOneParts &parts = info->parts[mesh];
-        for (int k = 0; k < 6; ++k) {
-            if (parts.parts[k].node.get())
-                info->node->addChild(parts.parts[k].node);
-        }
-        parts.parts[0].node.get()->setUserData(info);
-        info->inUse = true;
-        info->animators.reset();
-        info->animationInfo.parts = &info->parts[mesh];
-        return info->node;
     }
     return 0;
 }

@@ -19,6 +19,12 @@
 // visibleZones[i] with the one in size() before that, so the source must keep them apart in some way.
 // Attempts in round 8: 6 (mask instead of MAX, limits first, clamps in place, one sweep of 20 forms of the
 // loop and of the numbers, clamping at once, do-while and test inside the loop). Earlier rounds: 31 orders.
+// Round 12, 5 attempts: the library's shuffle and iter_swap, without and with an explicit instance of the
+// iterators' operator- (no change); the real <vector> and <algorithm> (the same 1724 bytes and both PHI nodes,
+// so the partial vector is not the cause); 48 forms of the element, size, clamp and day test (std::max and the
+// distance of iterators lose blocks); 48 forms with "continue", the exit test and getCount ("continue" gives
+// 1716 bytes, but by chance: both PHI nodes stay and the calls of Spawn change); 16 forms with a copy of the
+// numbers between the two loads (1944 bytes or no change).
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

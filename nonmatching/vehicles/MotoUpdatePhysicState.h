@@ -412,7 +412,24 @@ public:
     float GetAngle() const { return m_angle; }
     const b2Vec2 &GetLinearVelocity() const { return m_linearVelocity; }
     const b2Vec2 &GetPosition() const { return m_position; }
-    void WakeUp(); // unnamed in retail, name taken from the older game
+    // Retail calls an unnamed function here. The compiler makes the same one from this member: a copy for the constant
+    // argument true, which has no dynamic symbol.
+    void SetAwake(bool awake)
+    {
+        if (awake) {
+            if ((m_flags & 0x400) == 0) {
+                m_flags |= 0x400;
+                m_sleepTime = 0.0f;
+            }
+        } else {
+            m_flags &= ~0x400;
+            m_sleepTime = 0.0f;
+            m_linearVelocity = b2Vec2(0.0f, 0.0f);
+            m_angularVelocity = 0.0f;
+            m_force = b2Vec2(0.0f, 0.0f);
+            m_torque = 0.0f;
+        }
+    }
     __attribute__((used)) b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &worldPoint) const
     {
         return m_linearVelocity + b2Cross(m_angularVelocity, worldPoint - m_center);
@@ -423,7 +440,7 @@ public:
         if (m_type != 2)
             return;
         if (!IsAwake())
-            WakeUp();
+            SetAwake(true);
         m_force += force;
         m_torque += b2Cross(point - m_center, force);
     }
@@ -432,7 +449,7 @@ public:
         if (m_type != 2)
             return;
         if (!IsAwake())
-            WakeUp();
+            SetAwake(true);
         m_linearVelocity += m_invMass * impulse;
         m_angularVelocity += m_invI * b2Cross(point - m_center, impulse);
     }
@@ -443,7 +460,7 @@ public:
         if (m_type == 0)
             return;
         if (b2Dot(v, v) > 0.0f)
-            WakeUp();
+            SetAwake(true);
         m_linearVelocity = v;
     }
     __attribute__((used)) void SetAngularVelocity(float w)
@@ -451,7 +468,7 @@ public:
         if (m_type == 0)
             return;
         if (w * w > 0.0f)
-            WakeUp();
+            SetAwake(true);
         m_angularVelocity = w;
     }
 

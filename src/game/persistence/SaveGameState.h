@@ -3,7 +3,7 @@
 #ifndef GAME_PERSISTENCE_SAVE_GAME_STATE_H
 #define GAME_PERSISTENCE_SAVE_GAME_STATE_H
 
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 

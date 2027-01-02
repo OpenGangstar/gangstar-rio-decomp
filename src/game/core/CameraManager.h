@@ -337,7 +337,7 @@ public:
     virtual vector3df GetPosition() const;
 
     // Names of the parameters are inferred.
-    bool TestRay(const vector3df &start, const vector3df &direction, bool unknown_1, bool unknown_2, bool unknown_3,
+    bool TestRay(const vector3df &start, vector3df direction, bool unknown_1, bool unknown_2, bool unknown_3,
                  bool unknown_4, vector3df *hitPosition, vector3df *hitNormal, b2Fixture **fixture, int *material);
     bool isCharacter() const { return (info->flags & ObjectInfo::FLAG_CHARACTER) != 0; }
 

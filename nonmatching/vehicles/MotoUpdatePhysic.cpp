@@ -1,12 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2202 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2230 --param inline-unit-growth=0
 // Not matching: 9,080 of 9,084 bytes. The frame and the calls equal retail.
 // Open differences:
 // - s19 and s20 (tyre factors, drag) are exchanged through the whole function.
-// - The four missing bytes: at +0x184c retail moves the test of controlMode for the rear wheel's smoke to the end of the
+// - The four missing bytes are the branch `b +0x1704` at +0x2100: at +0x184c retail moves the test of controlMode for the rear wheel's smoke to the end of the
 //   function (+0x20f4) and jumps back, this source keeps it in line. Retail also turns the wheelie test at +0x1898 round.
 // - Blocks that stand out of line follow the estimated frequencies. From their order in retail (entry = 900): the
 //   player's smoke code needs 391 to 431, here 382 (`&&` instead of the nested ifs gives 450, a test of the count first
-//   gives 279 or 328); the two WakeUp() blocks of the damping code (+0x1b44, +0x1b50) need 43 to 46, here 80, although
+//   gives 279 or 328); the two SetAwake(true) blocks of the damping code (+0x1b44, +0x1b50) need 43 to 46, here 80, although
 //   Stop() (+0x17c0) must stay near 130; the block that clears the steering angle (+0x1e2c) needs 33 to 39, here 68.
 //   The damping code as a member function, whole or in parts, gives the first number but moves the code out of line.
 // - Two stack slots at +0x21ec and +0x22c0 are exchanged, and two products there have their operands swapped.
@@ -14,6 +14,15 @@
 // stoppie 15 (each gets one of the two branches right, never both), length of the drag 7 (no effect), wall 6.
 // Attempts in round 10: steering angle section (+0x1db0..+0x1f40) one search of nine forms: the order of the three cases
 // and one or several calls of getDriver(). None is closer than this one; one form gives the same code.
+// Attempts in round 11, by section:
+// - +0x1770..+0x1900, two: ten forms of the condition for the rear wheel's smoke (operand order, nested groups, ?:, a
+//   named value) and a predicate member for the drift mode, twelve forms. The test of controlMode has frequency 15 here;
+//   its place behind the front wheel's blocks in retail needs 8 or less. No form moves it, the named forms are worse.
+// - +0x1a90..+0x1c20, four: SetAwake(bool) as a wrapper of WakeUp(), seven forms; SetAwake(bool) with its real body, which
+//   gives the unnamed function of retail (kept); the limit fitted again, 16 values; without the `used` attributes, 20
+//   forms. The blocks keep 80, 61 percent for the type test times 29 for the call. 45 would need a second predictor of
+//   about 33 percent at the test of the velocity; its source form is not found.
+// - +0x12c0..+0x1450, one: nine forms of the length of the drag. Seven give the same code, two are worse.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  same shape, 1 instructions with other registers

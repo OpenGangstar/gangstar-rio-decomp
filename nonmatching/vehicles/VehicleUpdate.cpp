@@ -28,6 +28,16 @@
 // references (no change against the earlier draft).
 // Round 12: three attempts. A named bool for the condition of the fade-out, as in the sibling project, gives the same 297
 // words. A fade-in that tests "not an actor and time left" in one condition gives 5892 bytes, alone and together with it.
+// Round 13: three attempts, with the block order dumps of each.
+// - Two clearing blocks again (5864 bytes): the path into the fade gets 1052 as needed, and the clearing block is taken late, but
+//   over an edge of 284, still before blocks with 282 and 151. An edge below 151, 14 percent of the time test instead of 27, would
+//   put it behind them. The 24 missing bytes are the copy of the steering test behind accelerate(), which bb-reorder makes
+//   only in some orders.
+// - The high estimate of the fade-out (1277) comes from the "&&" with a call: GCC makes a bool of it, estimates it at 50 percent
+//   of all calls (2555), and the blocks of clamp keep this after the jump threads. Nested ifs correct it to 342, but the
+//   blocks before the fade-out then fall from 5110 to 4723, which moves the limit of round 2 from 1022 to 945: 5940 bytes, together
+//   with two clearing blocks 5896.
+// So retail has both the 5110 at the entry and a fade-out below the clearing block.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

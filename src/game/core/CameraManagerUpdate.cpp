@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-#include "../../src/game/core/CameraManager.h"
+#include "CameraManager.h"
 
 template <class T>
 inline const T &Min(const T &a, const T &b)
@@ -53,7 +53,11 @@ public:
     virtual bool ReportFixture(b2Fixture *fixture);
 
     unsigned char unknown_04[92];
-    vector3df corners[4];
+    // Four members and not an array: GCC then knows that they do not overlap PhysicAttributes::s_world.
+    vector3df rightStart;
+    vector3df rightEnd;
+    vector3df leftStart;
+    vector3df leftEnd;
     float rightFraction;
     float leftFraction;
 };
@@ -83,34 +87,6 @@ static bool sAvoidWalls = true;
 static const float PHYSICS_SCALE = 100.0f;
 static const float GROUND_DISTANCE = 50.0f;
 
-// NONMATCHING: same size as retail (4036 bytes). Remaining causes:
-// - "if (unknown_37)" at the end: its body stands in line here. It is the last statement, so GCC applies the
-//   early-return heuristic (39%) to it; in retail the body is a far block, as with the 29% of the call heuristic.
-//   The branches to it and the literal offsets make most of the small differences.
-// - the block of the second getHeight() call: nested tests make sections +0x1f4 and +0xfa0 exact, but the
-//   function is then 4 bytes longer.
-// - the order of the first stores into callback.corners before QueryAABB: retail mixes the two values that it
-//   loads from the stack for corners[3] with the stores of the two registers, this build stores the registers first.
-//
-// Also tried: seven forms of Min and six of Max, the comparisons nested the other way round, 24 orders of the
-// corner stores and an inline setter, 48 combinations of the two transition tests and the height test, six forms of
-// the unknown_37 block, and explicit instances of the vector members with early inlining on.
-// Round 8, three attempts: named bools for the transition test, the height test, the cinematic test, the result of
-// TestRay() and unknown_37, and early returns, give the same code or 4040 bytes. An inline function for the last block
-// does not make it cold (172 words). Without -fno-early-inlining the function has 4088 bytes, so the flag stays.
-// Round 9, one attempt: in a test, a call that is inlined late to nothing behind the unknown_37 block left the code
-// unchanged. So the early-return heuristic is probably not the only reason why the block stands in line.
-// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
-// where literal words count as different:
-//   +0x0 to +0x1f4: exact
-//   +0x1f4 to +0x3e8: different
-//   +0x3e8 to +0x5dc: different
-//   +0x5dc to +0x7d0: exact
-//   +0x7d0 to +0x9c4: exact
-//   +0x9c4 to +0xbb8: different
-//   +0xbb8 to +0xdac: exact
-//   +0xdac to +0xfa0: exact
-//   +0xfa0 to +0xfc4: exact
 void CameraManager::update(float elapsed)
 {
     if (gDisableCameraUpdate)
@@ -164,10 +140,10 @@ void CameraManager::update(float elapsed)
             const vector3df upperLookAt = currentCamera->getLookAt();
             bounds.upperZ = Max(upperLookAt.Z, currentCamera->getPosition().Z) / PHYSICS_SCALE;
             AABBQueryCallback callback(AABB_QUERY_CAMERA);
-            callback.corners[0] = corner0;
-            callback.corners[1] = corner1;
-            callback.corners[2] = corner2;
-            callback.corners[3] = corner3;
+            callback.rightStart = corner0;
+            callback.rightEnd = corner1;
+            callback.leftStart = corner2;
+            callback.leftEnd = corner3;
             PhysicAttributes::s_world->QueryAABB(&callback, bounds);
             if (callback.rightFraction < 1.0f || callback.leftFraction < 1.0f) {
                 LevelObject *const target = currentCamera->target;
@@ -192,16 +168,17 @@ void CameraManager::update(float elapsed)
                     const float right = callback.rightFraction;
                     const float left = callback.leftFraction;
                     if (right < left) {
-                        position = callback.corners[0] + (callback.corners[1] - callback.corners[0]) * right - side
+                        position = callback.rightStart + (callback.rightEnd - callback.rightStart) * right - side
                             - direction * 5.0f;
                     } else {
-                        position = callback.corners[2] + (callback.corners[3] - callback.corners[2]) * left + side
+                        position = callback.leftStart + (callback.leftEnd - callback.leftStart) * left + side
                             - direction * 5.0f;
                     }
                 }
             }
             if (currentCamera->target) {
                 vector3df hit(0.0f, 0.0f, 0.0f);
+                // A switch and not an if: with an if GCC makes the function four bytes longer.
                 switch (currentCamera->target->TestRay(currentCamera->getLookAt(),
                                                     position + vector3df(0.0f, 0.0f, GROUND_DISTANCE)
                                                         - currentCamera->getLookAt(),
@@ -210,14 +187,17 @@ void CameraManager::update(float elapsed)
                     position = hit - vector3df(0.0f, 0.0f, GROUND_DISTANCE);
             }
         }
-        if (inTransition && !positionTransition.isFinished()) {
-        } else {
-            if (Player::s_player->unknown_524 != 1.0f || Player::s_player->unknown_528 != 1.0f)
+        // Named bools: they give the far blocks of this function retail's order.
+        const bool startPosition = !inTransition || positionTransition.progress >= 1.0f;
+        if (startPosition) {
+            const bool scaled = Player::s_player->unknown_524 != 1.0f || Player::s_player->unknown_528 != 1.0f;
+            if (scaled)
                 startPositionTransition(position, 0.1f);
             else
                 startPositionTransition(position, 0.0f);
         }
-        if (canStart(lookAtTransition))
+        const bool startLookAt = !inTransition || lookAtTransition.progress >= 1.0f;
+        if (startLookAt)
             startLookAtTransition(currentCamera->getLookAt(), 0.1f);
         if (unknown_00) {
             positionTransition.begin(sceneCamera->getPosition(), position);

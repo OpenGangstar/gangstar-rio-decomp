@@ -192,6 +192,12 @@ A `switch` on a condition with `case false:` and a redundant `!this` test only
 steer the branch estimate, so they count as hints: natural source first, at most
 one hint of any kind per function, with a comment that names it as one.
 
+`__attribute__((used))` on an inline helper is not a hint in this sense, because it only
+says when GCC expands the helper, but it is a stand-in all the same: it stands for a copy or
+a second caller that the original file had. Prefer an explicit instance of a library member
+or a real neighbour. Where `used` stays, a comment says what it does and that the name of an
+inferred helper is inferred.
+
 Before creating a file under `src/game/`, check that the name is free. Never
 overwrite a file that holds matching functions; choose another name.
 

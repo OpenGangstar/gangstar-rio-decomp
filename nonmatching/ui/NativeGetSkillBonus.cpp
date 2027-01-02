@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=488
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=476
 // NativeGetSkillBonus: 1352 bytes, retail 1368, 82 instructions differ. The calls are the same as in retail.
 // Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
 // eleven forms of the loop and of push_back(), and eighteen optimisation switches. With the string id and the value in
@@ -27,6 +27,11 @@
 // Why "names" differs: the first forwprop pass, right after early inlining, folds the address skill + 20 into the reads of
 // begin() and end(). Retail still computes that address in r11 before the loop, so there the address reached end() only after
 // that pass. The other registers, and the order in which the members of "call" are loaded, probably follow from that.
+// Round 14, 4 attempts, still 1,352 bytes and 82 instructions. 1: the allocator without its own copy constructor and
+// destructor and eleven sets of explicit instances or "extern template" for the string and the vectors: "extern template"
+// for both vectors replaces the "used" mark of round 13 with the same code. 2: the body of the loop or its test in a helper,
+// inline, "used" or static: 82 to 95. 3: a late getter for the names. 4: const iterators, a pointer and other loops. None
+// keeps the address of the names.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -52,9 +57,7 @@ void throwLogicError(const char *message) __attribute__((noreturn));
 template <class T> class GameAllocator {
 public:
     GameAllocator() throw() {}
-    GameAllocator(const GameAllocator &) throw() {}
     template <class U> GameAllocator(const GameAllocator<U> &) throw() {}
-    ~GameAllocator() throw() {}
 
     T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
@@ -269,8 +272,7 @@ private:
 
 template <class T, class Allocator> struct _Vector_base {
     _Vector_base() : start(0), finish(0), end_of_storage(0) {}
-    // Other vector functions of the retail unit call it too, so it is expanded late; that this applies here is a guess.
-    __attribute__((used)) ~_Vector_base()
+    ~_Vector_base()
     {
         if (start)
             Allocator().deallocate(start, 0);
@@ -317,8 +319,8 @@ private:
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 // The constructor has other callers in the retail unit, so its own copy stays and GCC expands it late.
 template GameString::basic_string(const char *, const GameAllocator<char> &);
-// The same for this function, which retail calls in the cases of the switch.
 template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);
+// The same for this function, which retail calls in the cases of the switch.
 
 namespace gameswf {
 
@@ -416,6 +418,8 @@ void TrackEvent(glot::TrackingManager *manager, int event, int level);
 
 typedef std::vector<GameString, GameAllocator<GameString> > StringList;
 typedef std::vector<int, GameAllocator<int> > NumberList;
+extern template class std::vector<int, GameAllocator<int> >;
+extern template class std::vector<GameString, GameAllocator<GameString> >;
 
 // Fills an array of the menu with one line of text for each bonus of a skill.
 void NativeGetSkillBonus(const gameswf::FunctionCall &call)

@@ -1,23 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-//
-// NON_MATCHING: SCustomSegmentCompileCallback::PostBatchCompilationStep (0x52a3f0, 1020 bytes). The size
-// agrees and 249 of 255 words agree. In the second loop r6 and r8 are exchanged (end of
-// gSegExtToNodeGroups and the entry of gNodeToSegmentCollisions); the first word is at +0x5c.
-//
-// The inline function for the quantize loop is what gives the operand order of retail in the compares
-// of the first and the last loop. Tried for the registers: a plain and a layered map and tree like the
-// library's, inline functions around each loop and the lookup, references to the maps, forms of the
-// iterators and the loops, and 45 optimization switches.
-//
-// Round 8, reason from -fdump-rtl-ira-details: both values live through the whole second loop. The allocator colours the
-// value that it pushed last first, and that one takes r6. Here the end of the loop (pseudo 291, memory cost 4150) is
-// pushed after the map entry (pseudo 292, cost 2700). Retail must have had the two the other way round, so there the
-// entry was used more often or the end less often. No variant was compiled in round 8.
-//
-// Round 9, two attempts of 29 and 13 variants: explicit instances of find(), end(), begin() and _M_lower_bound(), the
-// forms of the compares, nested tests instead of continue, a while loop, and inline functions for the lookup and the
-// body. The two costs stay 4150 and 2700 in every variant that was dumped, and the words do not change or get worse.
-//
 // The last step of the batch compiler: hands the extra data to the batch, connects the collisions and
 // the neon lights of the segments and quantizes the vertices.
 
@@ -445,10 +426,12 @@ void SCustomSegmentCompileCallback::PostBatchCompilationStep(BatchMesh &mesh)
          it != gSegExtToNodeGroups.end(); ++it) {
         SSegmentExt *const segment = it->first;
         glitch::scene::ISceneNode *const node = it->second;
-        if (!node || segment->type != SSegmentExt::TYPE_PROP)
+        // A named bool: it makes the tree lookup likely enough for retail's registers.
+        const bool isProp = node && segment->type == SSegmentExt::TYPE_PROP;
+        if (!isProp)
             continue;
         std::map<glitch::scene::ISceneNode *, unsigned int>::iterator found = gNodeToSegmentCollisions.find(node);
-        if (!(found != gNodeToSegmentCollisions.end()))
+        if (found == gNodeToSegmentCollisions.end())
             continue;
         const unsigned int collisionSegment = found->second;
         if (glitch::scene::ISceneNode *const parent = GetParentNode(node, "coll_wall")) {

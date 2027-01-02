@@ -3,7 +3,8 @@
 // Application::LoadProfile: looks up the colour correction of the device in a text file. Member names
 // are inferred from use; unknown_ members and virtual functions are named after their offset.
 //
-// Not matching: 711 words against 712. All calls, inlining decisions and temporaries' stack slots agree.
+// Not matching: same size as retail since round 12, and the first 552 instructions agree, registers and stack slots aside; the
+// rest is the order of the cold blocks (see round 12 below). The next lines describe the state before round 12.
 // What is left, all of it in the inlined vector::operator= and what depends on it:
 // - Retail places the "length > size()" path after the cold assertion block of seek(), so GCC gave it a
 //   lower frequency than here (about 37 to 57 against 76, see -fdump-rtl-bbro).
@@ -30,12 +31,22 @@
 // Round 11, three attempts with the headers of the library: explicit instances of ten functions, alone or with _M_allocate_and_copy, at
 // limits from 740 to 800. Closest is _M_allocate_and_copy alone: 2,844 bytes at every limit tried from 770 to 795, with differences
 // only in vector::operator=, its cold blocks and the constant pool. An instance of vector::operator= gives 2,308 to 2,428 bytes.
-// Sections: strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
+// Round 12, seven attempts. Two things together give the size of retail: the stored pointers as arguments of
+// _M_allocate_and_copy, and an instance of intrusive_ptr<IReadFile>::operator->, of which retail holds a copy.
+// The instruction that differed between the sizes 2844, 2848 and 2852 is the copy of the new start of the vector: with iterators it
+// comes before the copy loop, with pointers after the old storage is freed.
+// Order of the cold blocks by -fdump-rtl-bbro-details: retail has the two exits of _M_leak() (frequency 62), then the
+// assertion of seek(), then the path "length > size()". Ours has 91 for the assertion and 76 for the path; without the instance
+// the assertion has 60, which fits, but the path still has 76 and must be below that.
+// Also tried: two and three more functions that assign such a vector (limit 950: GCC expands operator= late, same size, same
+// frequency of the path), second callers of std::copy and _Destroy, size() expanded in the last branch (2,816 bytes), and an instance
+// of operator= at limits from 800 to 980 (2,440 bytes).
+// Sections (round 11): strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING
-#define GAME_VECTOR_COPY
+#define GAME_VECTOR_RESERVE
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" {
@@ -91,6 +102,29 @@ template <>
 void string::_M_leak_hard();
 template <>
 void string::_Rep::_M_destroy(const allocator<char> &allocator) throw();
+
+template <class T, class Alloc>
+vector<T, Alloc> &vector<T, Alloc>::operator=(const vector &other)
+{
+    if (&other != this) {
+        const size_t length = other.size();
+        if (length > capacity()) {
+            T *storage = _M_allocate_and_copy(length, other._M_impl._M_start, other._M_impl._M_finish);
+            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+            this->_M_impl._M_start = storage;
+            this->_M_impl._M_end_of_storage = this->_M_impl._M_start + length;
+        } else if (size() >= length) {
+            std::_Destroy(std::copy(other.begin(), other.end(), begin()), end(), this->_M_get_Tp_allocator());
+        } else {
+            std::copy(other._M_impl._M_start, other._M_impl._M_start + size(), this->_M_impl._M_start);
+            std::__uninitialized_copy_a(other._M_impl._M_start + size(), other._M_impl._M_finish, this->_M_impl._M_finish,
+                                        this->_M_get_Tp_allocator());
+        }
+        this->_M_impl._M_finish = this->_M_impl._M_start + length;
+    }
+    return *this;
+}
 
 // Delays the inlining of the destructor, so three calls of _M_dispose stay calls as in retail.
 template string::~basic_string();
@@ -199,6 +233,9 @@ public:
 };
 
 }
+
+// Retail holds a copy of this function; the instance keeps the call in seek() until late, which gives its frequency.
+template glitch::io::IReadFile *boost::intrusive_ptr<glitch::io::IReadFile>::operator->() const;
 
 namespace MyMath {
 

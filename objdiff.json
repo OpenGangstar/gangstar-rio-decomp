@@ -839,6 +839,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterFreeParticles.o"
     },
     {
+      "name": "characters-CharacterGetThreatFactor",
+      "target_path": "build/android-arm/target/characters-CharacterGetThreatFactor.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterGetThreatFactor.o"
+    },
+    {
       "name": "characters-CharacterInit",
       "target_path": "build/android-arm/target/characters-CharacterInit.o",
       "base_path": "build/android-arm/resolved/characters-CharacterInit.o"
@@ -974,6 +979,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterSingletons.o"
     },
     {
+      "name": "characters-CharacterSprintManagementUpdate",
+      "target_path": "build/android-arm/target/characters-CharacterSprintManagementUpdate.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSprintManagementUpdate.o"
+    },
+    {
       "name": "characters-CharacterStartEjectVehicle",
       "target_path": "build/android-arm/target/characters-CharacterStartEjectVehicle.o",
       "base_path": "build/android-arm/resolved/characters-CharacterStartEjectVehicle.o"
@@ -1002,6 +1012,11 @@
       "name": "characters-CharacterUpdateCatchUp",
       "target_path": "build/android-arm/target/characters-CharacterUpdateCatchUp.o",
       "base_path": "build/android-arm/resolved/characters-CharacterUpdateCatchUp.o"
+    },
+    {
+      "name": "characters-CharacterUpdateSubAnimation",
+      "target_path": "build/android-arm/target/characters-CharacterUpdateSubAnimation.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterUpdateSubAnimation.o"
     },
     {
       "name": "characters-CharacterVisibility",
@@ -1117,6 +1132,11 @@
       "name": "characters-PlayerBloodlustTimer",
       "target_path": "build/android-arm/target/characters-PlayerBloodlustTimer.o",
       "base_path": "build/android-arm/resolved/characters-PlayerBloodlustTimer.o"
+    },
+    {
+      "name": "characters-PlayerCanDetect",
+      "target_path": "build/android-arm/target/characters-PlayerCanDetect.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerCanDetect.o"
     },
     {
       "name": "characters-PlayerConstructor",
@@ -1467,6 +1487,11 @@
       "name": "core-CameraManagerDebug",
       "target_path": "build/android-arm/target/core-CameraManagerDebug.o",
       "base_path": "build/android-arm/resolved/core-CameraManagerDebug.o"
+    },
+    {
+      "name": "core-CameraManagerUpdate",
+      "target_path": "build/android-arm/target/core-CameraManagerUpdate.o",
+      "base_path": "build/android-arm/resolved/core-CameraManagerUpdate.o"
     },
     {
       "name": "core-CinematicCamera",
@@ -3259,6 +3284,11 @@
       "base_path": "build/android-arm/resolved/persistence-SaveGameDeviceId.o"
     },
     {
+      "name": "persistence-SaveGameSampleAndSave",
+      "target_path": "build/android-arm/target/persistence-SaveGameSampleAndSave.o",
+      "base_path": "build/android-arm/resolved/persistence-SaveGameSampleAndSave.o"
+    },
+    {
       "name": "persistence-SaveGameScripts",
       "target_path": "build/android-arm/target/persistence-SaveGameScripts.o",
       "base_path": "build/android-arm/resolved/persistence-SaveGameScripts.o"
@@ -4004,6 +4034,11 @@
       "base_path": "build/android-arm/resolved/rendering-SCustomSegmentCompileCallback.o"
     },
     {
+      "name": "rendering-SCustomSegmentCompileCallbackPostBatch",
+      "target_path": "build/android-arm/target/rendering-SCustomSegmentCompileCallbackPostBatch.o",
+      "base_path": "build/android-arm/resolved/rendering-SCustomSegmentCompileCallbackPostBatch.o"
+    },
+    {
       "name": "rendering-setParamIfPresent",
       "target_path": "build/android-arm/target/rendering-setParamIfPresent.o",
       "base_path": "build/android-arm/resolved/rendering-setParamIfPresent.o"
@@ -4122,6 +4157,11 @@
       "name": "scripting-EventManagerInput",
       "target_path": "build/android-arm/target/scripting-EventManagerInput.o",
       "base_path": "build/android-arm/resolved/scripting-EventManagerInput.o"
+    },
+    {
+      "name": "scripting-FindMarkers",
+      "target_path": "build/android-arm/target/scripting-FindMarkers.o",
+      "base_path": "build/android-arm/resolved/scripting-FindMarkers.o"
     },
     {
       "name": "scripting-IEvent",

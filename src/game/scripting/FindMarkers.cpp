@@ -1,22 +1,13 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=48
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=52
 // Searches a cinematic for the nodes that it moves.
-// Does not match yet: same size, and the registers r4 and r7 are exchanged for the address of sGom and that of the second
-// mapping (6 words). All calls and releases are expanded as in retail, and the order of the blocks is right.
-// The function secondCallerOfAssignment is a stand-in and the reason why this file cannot move to src/game. With one caller,
-// GCC expands intrusive_ptr::operator= early, and its releases then stay calls. With a second caller it expands it late.
-// In retail the second caller is probably vector<CineMeshMapping>::push_back (0x55b538), which has the assignments of
-// _M_insert_aux expanded in it. push_back from LibraryContainers.h with GAME_VECTOR_GROWTH in its place gives
-// -140 to +832 bytes, because its many small functions change the budget. An explicit instance of operator= does not help.
-// The growth limit is fitted: 48 to 52 give the same code. -fno-early-inlining is no longer needed.
-// Round 9, seven attempts (one more than the limit, for push_back): a separate drop() with "used"; five forms of the assignment with five of drop(); copies and
-// "used" on the assignment; the second caller; the function in one file with cleanCinematicNode, which assigns the same type,
-// but on the declarations of ScriptManager.h (-176 to +32 bytes); push_back as above. Seven forms of the
-// second branch do not change the two registers.
-// Before: every combination of explicit instances of the destructor, copy constructor and assignment, five forms of the child
-// loop, a constructor for CineMeshMapping, and "used" or extern template for the destructor and intrusive_ptr_release.
-#include "../../src/game/core/LibraryContainers.h"
+// The two inlining limits are fitted: every growth from 48 to 56 gives the same code. They stand for the budget of retail's
+// larger unit and are not evidence of its command line.
+#include "../core/LibraryContainers.h"
+
+typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 
 extern "C" {
+void __assert2(const char *file, int line, const char *function, const char *expression);
 size_t strlen(const char *text);
 char *strchr(const char *text, int character);
 char *strstr(const char *text, const char *pattern);
@@ -84,7 +75,20 @@ public:
         intrusive_ptr(other).swap(*this);
         return *this;
     }
+    intrusive_ptr &operator=(T *pointer)
+    {
+        intrusive_ptr(pointer).swap(*this);
+        return *this;
+    }
     T *get() const { return px; }
+    T *operator->() const
+    {
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
+        return px;
+    }
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
     void swap(intrusive_ptr &other)
     {
         T *const old = px;
@@ -159,6 +163,13 @@ public:
     virtual void slot_30();
     virtual void slot_34();
     virtual const char *getName() const;  // +0x38; name inferred
+    virtual void slot_3c(); virtual void slot_40(); virtual void slot_44(); virtual void slot_48();
+    virtual void slot_4c(); virtual void slot_50();
+    virtual void setVisible(bool visible);  // +0x54; name inferred
+    virtual void slot_58(); virtual void slot_5c(); virtual void slot_60(); virtual void slot_64();
+    virtual void slot_68(); virtual void slot_6c(); virtual void slot_70(); virtual void slot_74();
+    virtual void slot_78();
+    virtual void remove();  // +0x7c; name inferred
 
     boost::intrusive_ptr<ISceneNode> getSceneNodeFromName(const char *name);
     bool isVisible() const { return (flags & 0x18) == 0x18; }  // name inferred
@@ -185,7 +196,7 @@ class LevelObject;
 class ObjectPlace {
 public:
     virtual ~ObjectPlace();
-    virtual void slot_08();
+    virtual void slot_08(LevelObject *object, int unknown);
     virtual void remove(LevelObject *object);
 };
 
@@ -234,10 +245,73 @@ struct CineMeshMapping {
 namespace std {
 template <>
 void vector<CineMeshMapping>::push_back(const CineMeshMapping &mapping);
+template <>
+void vector<CineMeshMapping>::resize(size_t count, CineMeshMapping value);
 }
 
-// Stand-in for a caller that the unit has in retail; see above.
-void secondCallerOfAssignment(SceneNodePointer &first, const SceneNodePointer &second) { first = second; }
+extern std::vector<CineMeshMapping> gCineMeshes;
+extern ISceneNode *gCineScenePositionMarker;
+
+class DayTime {
+public:
+    static DayTime *Get()
+    {
+        static DayTime s_dayTime;
+        return &s_dayTime;
+    }
+
+    DayTime();
+    ~DayTime();
+    void RemoveCineLights();
+};
+
+namespace glitch {
+namespace scene {
+class ITimelineController;
+}
+}
+
+// Partial layout.
+class ScriptManager {
+public:
+    void cleanCinematicNode();
+
+    unsigned char unknown_000[1344];
+    SceneNodePointer cinematicNode;
+    SceneNodePointer cinematicRoot;  // name inferred
+    glitch::scene::ITimelineController *cinematicController;
+    unsigned char unknown_54c[36];
+    GameString cinematicSound;
+};
+
+// Not emitted. In retail's unit this function is a second caller of intrusive_ptr::operator=, so GCC expands the assignment
+// late. The body is that of ScriptManagerCinematicNode.cpp, with the names of this file.
+extern inline __attribute__((gnu_inline, used)) void ScriptManager::cleanCinematicNode()
+{
+    DayTime::Get()->RemoveCineLights();
+    for (int i = 0; (unsigned int)i < gCineMeshes.size(); ++i) {
+        CineMeshMapping &mesh = gCineMeshes[i];
+        if (mesh.source) {
+            mesh.source->remove();
+            mesh.source = 0;
+        }
+        if (mesh.object) {
+            mesh.object->place->remove(mesh.object);
+            mesh.object->sceneNode->setVisible(mesh.wasVisible);
+            mesh.place->slot_08(mesh.object, 0);
+        }
+    }
+    gCineMeshes.resize(0);
+    if (cinematicNode) {
+        if (gCineScenePositionMarker)
+            gCineScenePositionMarker->remove();
+        cinematicNode->remove();
+        cinematicRoot = 0;
+        cinematicController = 0;
+        cinematicNode = boost::intrusive_ptr<glitch::scene::ISceneNode>();
+    }
+    cinematicSound = "";
+}
 
 // Searches a cinematic for its markers. "marker_NAME" stands for the scene NAME.bdae, where the name may end in
 // two more characters that number its copies; "go_NAME" stands for an object of the game.
@@ -289,7 +363,12 @@ void FindMarkers(ISceneNode *cinematic, ISceneNode *node, std::vector<CineMeshMa
             }
         }
     } else if (stristr(nodeName, objectPrefix)) {
-        LevelObject *const object = GameObjectManager::sGom.GetGameObjectByName(nodeName + 3, false);
+        // Inferred: the prefix "go_" is skipped in a loop. GCC folds the loop, but only after it has estimated the branches,
+        // and retail's registers need the estimate for a branch that does not start with a call.
+        const char *objectName = nodeName;
+        for (int i = 0; i < 3; ++i)
+            ++objectName;
+        LevelObject *const object = GameObjectManager::sGom.GetGameObjectByName(objectName, false);
         if (object) {
             CineMeshMapping mapping = {0};
             mapping.object = object;

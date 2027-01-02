@@ -542,3 +542,19 @@ If no natural form is found, the parameter may stay as a fitted flag with a comm
 - Small loops with a constant count are unrolled before the induction variable pass and change the recycled SSA
   numbers.
 - The last expanded `push_back` keeps an unscaled frequency, so its calls of `size()` stay out of line.
+
+### From DestructibleInfo and Moto (w01, round 11)
+
+- **Keeping a test from being threaded.** A signed member that is passed as unsigned adds a conversion statement before
+  the next test, which then stays below the jump threading limit. In `DestructibleInfo::update` (not matching yet) this
+  replaces `-fno-tree-dominator-opts`. Try it wherever a file still needs that flag.
+- **The unnamed helper at 0x51ce48** is probably GCC's own clone of `b2Body::SetAwake(bool)` for the constant `true`.
+  Writing the real body of `SetAwake` in the draft makes GCC produce that clone.
+
+### From Player::canDetect and SpawnMetatype::Grab (w08, round 12)
+
+- A named bool for a nested predicate gives its outer test 29%, and the `return true` behind it more than 50%.
+- Two `return false` tests joined with `||` raise the frequency of the next block. It then becomes a trace of its own,
+  which stops an extra copy of the block.
+- `std::max(1, x)`, with the constant first, gives the order of the compare in `Grab` (not matching yet).
+- A draft may include the local library headers to find a cause, with a note that says so. A file in `src/game` may not.
