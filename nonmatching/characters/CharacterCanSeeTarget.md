@@ -52,3 +52,57 @@ Round 39 (w13), six attempts, no match; the code is unchanged (1,688 bytes, 143 
 - The compare of the distance: 13 forms (range in a local before or after the distance, negated and strict compares, helpers) keep the
   exchanged operands. The distance from a late helper gives 195 to 204 lines, or 143 with the operands unchanged.
 - The flag at +0xb6f: `switch` (three forms), a branch hint both ways and an empty first arm still become conditional instructions.
+
+Round 37 of w07, six attempts (10, 8, 8, 7, 17 and 14 variants), no match. The draft is now 1,676 bytes and has all 19 calls of retail. With
+the color below it is 1,664 bytes, and 310 instead of 247 of its instructions equal retail when stack offsets and branch targets are ignored.
+
+- The surplus was a copied block. GCC copied the block with the second `isCurrentPlayer()` behind the vehicle arm of the target, because it
+  copies a small block when the jump into it has a frequency of 1,000 or more. The arm had 1,657, since a pointer test counts as 85 percent.
+  `hasVehicle()`, expanded late, returns bool: 50 percent, 974, no copy. It needs a growth limit of 369 to 377.
+- The register of the object: the vehicle in a variable of its own puts `object` in r6, as in retail.
+- The color of the line: a union of the four bit fields and one `unsigned int` in `SColor`, filled in the body of the constructor, gives
+  white and red in one piece as in retail, and 12 bytes less. Plain bytes, an array or only the body do not. The change belongs in
+  `CharacterInternal.h`, so the draft does not have it. The five files in src/game/characters that use both the header and `SColor`
+  compile to the same code with it; `nonmatching/rendering/GS3DStuffDraw.cpp` was not checked.
+
+Still open, with the union:
+
+- The order of the late blocks. Retail: vehicle for the eye, vehicle for the ray, human target, group search. Here the human target comes
+  first, then the group search, and the ray's vehicle after the constants. `isInAVehicle()` in place of `isRiding()` for the eye, the ray or both, the arms
+  in the other order, `!isHuman()`, `isPerson()` and a branch hint do not give it.
+- The flag at +0xb6f (four more forms), the compare of the distance, and the last `GetPosition()`. Passing `object` there exchanges
+  registers in the rest of the function.
+- Two constant loads in the block that draws the circle stand in another order.
+
+Round 38 of w07, on the base of 1,664 bytes (219 words). The draft now has 1,664 bytes and 202 words. In lines of the disassembly it went from
+276 to 258 that differ at the same address, and from 26 to 10 before +0x294. The blocks behind +0x50c
+stand one instruction too early, so most of the lines there differ only for that reason.
+
+Solved:
+
+- The order of the components x, y, z, one pair of float registers and the two constant loads of the circle had one cause: retail stores each
+  component before it computes the next one. `difference()` in `CharacterInternal.h` has that form; the operators of `Character.h` do not.
+- The vehicle for the eye, the vehicle for the ray and the human target now stand in retail's order. `const bool human` with
+  `if (human && getVehicle()) ... else if (!human) ...` gives the human arm 29 percent: only this arm is guarded by the test, so only it gets
+  the estimate for a call. `hasVehicle()` and its mark are no longer needed.
+
+Open, in the order of the words that hang on them:
+
+- The group search (+0x42c; with the blocks that it moves, +0x294 to +0x50c, 158 of the 258 lines). Retail has it behind the human target, here it comes first of the late
+  blocks. GCC puts a block first if it waited one round and its predecessor ends a trace. Six attempts (9, 7, 21, 5, 12 and 11 variants: tests of
+  the entry, one return at the end, a shared helper for player and vehicle, helpers for the aim and for the cover test).
+  A lower frequency of the main path puts it behind the vehicle for the eye, but then the entry no longer agrees.
+- The registers of position.X and position.Z (s18 and s16 in retail, exchanged here) and the slots of the positions of the target that is not human
+  and of the one in a vehicle. The three components have equal sums, so their numbers decide. Three attempts (7, 12 and 7 variants).
+- The flag at +0xb6f (5 words). The RTL has retail's blocks until the third if-conversion, which makes the store conditional (IF-CASE-1). Two
+  attempts (4 and 6 variants: type of `visible`, setters, helpers, `|=`, a volatile store as a diagnosis) change nothing.
+- The compare of the distance (2 words): one attempt with 6 variants (late helpers, a square helper, `continue`). The range comes
+  from an expanded function, so its SSA name is newer and GCC exchanges the operands.
+
+- The last `GetPosition()` (about 5 words): one attempt with 3 variants. `object->GetPosition()` passes `object` as retail does, but then the
+  new FactionsManager goes through the stack instead of r8 and the draft has 215 words, so `seen` stays.
+
+Without limits: `if (!object) return visible;`, then the body inside `if (!(isPerson(object) && ...))`, and one helper that tests
+`isCurrentPlayer()` and then `isRiding()` give 1,664 bytes and all 19 calls with -O3 and neither parameter. GCC then keeps the first
+`getInstance()` as a call because its frequency is below 0.100. But the test at +0x274 is then in line, where retail has it behind the
+return, and 370 lines differ at the same address. So the draft keeps the two limits (373 to 381 give the same result).

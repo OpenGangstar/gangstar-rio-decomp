@@ -55,8 +55,8 @@ glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filename,
                                                                glitch::collada::CColladaFactory *factory);
 
-// Not matching: equal size, 6 of 236 words differ: the slots sp+20 and sp+24 are exchanged, and the result is copied with
-// uxtb instead of mov. The notes up to round 21 describe an older form with 18 words: retail holds this in r7 and the address of the command type in r8, ours
+// Not matching: equal size, 2 of 236 words differ since round 40: the swap of the command count adds r3, which holds 1, instead
+// of the constant 1, and the result is copied with uxtb instead of mov. The notes up to round 21 describe an older form with 18 words: retail holds this in r7 and the address of the command type in r8, ours
 // the other way round, and two stack slots are exchanged with them. Ours copies the result with uxtb instead of mov.
 // Writing out the first read, and the result as a conditional, gives the comparisons of the byte-swapping loops.
 // The store through void ** is what gives the retail size: with the declared type the compiler folds the offset of
@@ -124,45 +124,58 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Also tried: a bool result, an early return for a missing file, four forms of the assignment to scripts[type],
 // swap loops that count down, and explicit instances of FromLittleEndian() and readValue().
 // About 65 single compiler flags do not give the retail size.
+// Round 40. The slots sp+20 and sp+24 are right (one search of 24 forms): "if (!valid) break;" at the head of the loop instead of
+// "&& valid" makes two loop exits of 9 percent each. The loop then weighs less and the allocation more, as round 34 calculated.
+// - add r3, r0, #1: the pass after the register allocation replaces the constant by r3, which holds 1 from the byte order test,
+//   because the swap now follows that test directly. With "&& valid" a label stands between them, but the slots are wrong. Four
+//   searches (17 forms of the flag, 28 of the loop, a probe with goto and with declarations outside, 8 of the exits): no form has
+//   both.
+// - mov r0, r3: with a bool result the copy is a mov, but the result gets r0 and the extra moveq returns. In retail the result
+//   shares r3 with the stream; -fira-coalesce shows this (insn 225 right, r4 and r5 exchanged), but is no flag of this file. Four
+//   searches: 25 forms of the result with bool and again with int as the return type, 20 flags, 12 forms that start as the
+//   stream.
+// The result may start as 0: the cast of the stream from round 22 is not needed.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);
-    int loaded = reinterpret_cast<int>(stream); // Stand-in, see round 22.
+    int loaded = 0;
     if (stream) {
-    stream->read(reinterpret_cast<unsigned char *>(&scriptCapacities[type]), sizeof(int));
-    FromLittleEndian(scriptCapacities[type]);
-    if (scriptCapacities[type] > 0) {
-        Script **const list = new (SCRIPT_MANAGER_FILE, 759, 2) Script *[scriptCapacities[type]];
-        reinterpret_cast<void **>(scripts)[type] = list;
-        memset(list, 0, scriptCapacities[type] * sizeof(Script *));
-        bool valid = true;
-        if (scriptCapacities[type] > 0) { // Redundant; GCC folds it after the branch estimates.
-        for (int i = 0; i < scriptCapacities[type] && valid; ++i) {
-            int commandCount;
-            readValue(stream, commandCount);
-            Script *script = new (SCRIPT_MANAGER_FILE, 769, 1) Script(commandCount, type);
-            for (int j = 0; j < commandCount; ++j) {
-                // Each command starts with its type, which the command reads again itself.
-                unsigned long long position = stream->tell();
-                int command = -1;
-                readValue(stream, command);
-                stream->seek(position);
-                if (static_cast<unsigned int>(command) < COMMAND_COUNT && commandCreators[command]) {
-                    IScriptCommand *created = commandCreators[command](script);
-                    created->read(stream);
-                    script->addCommand(created);
-                } else {
-                    glf::Console::Println("Unknown command type %d or command creator not registered", command);
-                    valid = false;
-                    break;
+        stream->read(reinterpret_cast<unsigned char *>(&scriptCapacities[type]), sizeof(int));
+        FromLittleEndian(scriptCapacities[type]);
+        if (scriptCapacities[type] > 0) {
+            Script **const list = new (SCRIPT_MANAGER_FILE, 759, 2) Script *[scriptCapacities[type]];
+            reinterpret_cast<void **>(scripts)[type] = list;
+            memset(list, 0, scriptCapacities[type] * sizeof(Script *));
+            bool valid = true;
+            if (scriptCapacities[type] > 0) { // Fitted: redundant; GCC folds it after the branch estimates.
+                for (int i = 0; i < scriptCapacities[type]; ++i) {
+                    if (!valid)
+                        break;
+                    int commandCount;
+                    readValue(stream, commandCount);
+                    Script *script = new (SCRIPT_MANAGER_FILE, 769, 1) Script(commandCount, type);
+                    for (int j = 0; j < commandCount; ++j) {
+                        // Each command starts with its type, which the command reads again itself.
+                        unsigned long long position = stream->tell();
+                        int command = -1;
+                        readValue(stream, command);
+                        stream->seek(position);
+                        if (static_cast<unsigned int>(command) < COMMAND_COUNT && commandCreators[command]) {
+                            IScriptCommand *created = commandCreators[command](script);
+                            created->read(stream);
+                            script->addCommand(created);
+                        } else {
+                            glf::Console::Println("Unknown command type %d or command creator not registered", command);
+                            valid = false;
+                            break;
+                        }
+                    }
+                    addScript(script, type);
                 }
             }
-            addScript(script, type);
         }
-        }
-    }
-    FileSystemBase::s_fileSystemBase->close(stream);
-    loaded = scriptCapacities[type] == scriptCounts[type];
+        FileSystemBase::s_fileSystemBase->close(stream);
+        loaded = scriptCapacities[type] == scriptCounts[type];
     }
     return loaded;
 }

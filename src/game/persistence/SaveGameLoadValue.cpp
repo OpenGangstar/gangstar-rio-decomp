@@ -1,65 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail, 103 of 519 words differ, first at +0x1f0. All
-//   shared tails are as in retail: each case jumps through the same copies of the call. Two small groups of blocks
-//   still stand in another place: the one with the body of PNID (+0x574 in retail, +0x52c here), and the tests of PSKI
-//   (+0x6b0 in retail, +0x7a0 here). Both are ties of equal frequency in GCC's block reordering.
-// What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
-//   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
-//   expensive address out of the loop first, as retail does.
-// The order of the cases follows from three facts of retail:
-//   Reload gives r1 and r2 by turns in source order, and r1 directly after -3. Retail has DFV r1, LVL r2, PSKI r1,
-//   WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2, CASH r1 and r2 at the return. So CASH stands behind REVE.
-//   -1, TMOT, THEL, SKIP and TCOV share one body in retail, so they are labels of one case (round 14).
-//   PSKI joins the large group at retail's instruction when FAOG stands behind PPOS or USHP.
-// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders). Round 13 seven: the
-//   entry and the return (45 forms, no change), then the order of the cases (49, 50, 50, 50, 44 and 48 orders). Eleven
-//   other orders give the same code as this one. PNID in front of REVE and the group of -1 is further away.
-// Round 14, three attempts (42, 48 and 48 variants): one body for the five tags at all likely places; then the orders of REVE, CASH,
-//   PNID, PEGO and this body; then PNID at twelve places further up. None moves REVE to the second copy.
-// Round 15, four attempts (48, 36, 48 and 48 variants), no gain: the order of SaveGame::LoadAndApply, which matches and has TMOT,
-//   THEL, TCOV, REVE and SKIP side by side, the tags of the second shared copy. The registers also allow LVL and CASH in
-//   front of WEPN with PSKI behind REVE, so CASH need not stand behind REVE. With that order and PEGO last all
-//   instructions agree, but more blocks are out of place than with the order below.
-// Round 17, six attempts (36, 48, 48, 50, 50 and 50 variants). Other guards of the loop, const bool results and other forms
-//   of the bodies of REVE and the group change nothing or the size. EndTag and default belong at the end.
-//   Cause of the two copies, from the merge log of the csa pass (-da): GCC joins three equal instructions only when they are
-//   a whole block. The ends of -2, LVL and CASH are such blocks, and the first of them cuts the group of -1 at its tail.
-//   With REVE in front of LVL (order of the r2 cases: REVE, LVL, WEPN, STAT or REVE, WEPN, STAT, LVL), REVE joins the
-//   second copy at +0x434 as in retail. Then PNID joined the group as a whole (2,056 bytes).
-// Round 18, six attempts (48, 48, 48, 48, 50 and 49 orders), scored by the shared tails first. The order below gives all
-//   tails of retail. REVE stands directly behind DFV, and -2 behind REVE, so that REVE takes the whole group of -1 before
-//   the tail of -2 cuts it. PNID stands in front of the group, CASH and PEGO behind it. OCLT, RCAR and ECAR must not
-//   stand between PSKI and LVL (239 words). Most orders of the plain integer cases give the
-//   same code; the others change two tests (189 words). Of 49 single moves from this order, ten keep the
-//   tails and none moves the last two groups of blocks.
-// Round 19, four attempts (18, 8, 24 and 36 forms), none better. All instructions and registers agree here, so the
-//   frequencies must be those of retail already:
-//   - separate exits of the loop, or a guard after IsValid() that is forced to be rare, change 30 to 550 instructions;
-//   - the 21 plain integer cases cannot share labels in large groups: the registers hold with 37 to 41 cases of the switch,
-//     not with fewer. Small groups (TCON, TWAN, OCLT, RCAR, ECAR, or TCAM, TSNI) give the same code as below;
-//   - other forms and places of the default and EndTag cases give the same code or lose the shared tails.
-//   Wanted order of the start blocks, in the numbers of the bbro dump of this file: 12 (body of -2) in front of 29 (body of
-//   PNID), and 84 (tests of PSKI) in front of 65, all others as they are. A replay of the heap does not reach it with up to four
-//   changed frequencies, nor with two insertions moved, added or left out. So the graph of blocks differs somewhere.
-// Round 20, two attempts (11 and 16 forms) and one replay, no gain. One common factor on all frequencies, from 0.02 to 4, leaves
-//   at least the same 7 wrong pairs, so a hidden loop that only scales the function is not the cause. Loops that GCC unrolls
-//   completely in LVL, CASH, EndTag and default, and memcpy for the key, give the same code; in the main loop or for the key
-//   they change the size or the registers. The loop test in a helper ("return a || b") gives 2,080 to 2,096 bytes, the test
-//   of DFV in such a helper the same code.
-// Round 31 (w04, three attempts of 46, 48 and 49 variants, read in Ghidra), no gain. 1: values that are read from a block and
-//   never used ("if (valid) x = block.value"), in the cases with a value, alone or together with PNID: the same code. 2: the
-//   bodies of -3, -2 and DFV as in LoadAndApply (size, copy of the key, a flag for the encryption, four forms of DFV's test):
-//   the same code, or 105 words with the size in one variable. 3: AMMO with its own copy of the read of PPOS, with PPOS at 16
-//   places: 2,116 to 2,232 bytes, so AMMO does fall through into PPOS. AMMO without the assignment gives the same code.
-// Round 36 (w04, two attempts of 5 forms each, read in Ghidra), no gain. Of the 519 instructions 500 agree in order. The other 19
-//   are the same 19 in another place (4 of PNID, 15 of the tests of PPOS and PSKI); the remaining words are branches and literal
-//   addresses. So no register, string or SSA name is open, only the order of blocks. 1: the cases that drop their value read through
-//   an inline member template, for the integers, the strings, all types, or all but the integers: the same code. 2: LVL and CASH
-//   through an inline member with the value as an output: the same code, or 2,084 bytes with separate returns.
-// Round 37 (w04, two attempts, read in Ghidra), no gain. 1: members that are expanded late for -2 and -3, with an early return, and
-//   for DFV. DFV gives the same code, -2 gives 2,080 bytes, -3 gives 133 words. 2: the whole switch in one member, with "valid" or with
-//   returns: GCC does not expand it, and with raised limits (a diagnosis) it gives 2,096 and 2,100 bytes. A replay over all blocks, hot
-//   and cold, leaves one wrong pair for -2 in front of PNID with one or two changed frequencies; three, and PSKI, were not finished.
+// SaveGame::LoadValueFromFile, apart from the other parts of SaveGame like SaveGame::LoadAndApply.
+// The order of the cases is not proved. Retail shows that -1, TMOT, THEL, SKIP and TCOV share one body, but the order of
+// its blocks needs the frequency of five separate cases there, which GCC joins only after it has placed the blocks. Which
+// equal bodies it joins depends on the order of the cases. This order was found with a replay of that step; at least one
+// other order gives the same bytes.
+// AMMO has no break: it falls through into PPOS, as the jumps of retail show.
+// BufferStream::ownBuffer moves the buffer in the frame, so that its address takes one instruction.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -138,9 +84,6 @@ inline bool operator==(const basic_string<C, Traits, Allocator> &left, const bas
 
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
 
-// Compiled out of line in another file.
-template <> string::basic_string(const char *text, const allocator<char> &allocator);
-extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 struct _Bit_iterator {
     bool operator!=(const _Bit_iterator &other) const { return !(other.word == word && other.offset == offset); }
@@ -611,6 +554,16 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
         valid = true;
         while (!finished && valid && PeekBlock(next)) {
             switch (next.id) {
+            case 0x5448454c /* THEL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case -1: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case -3: {
                 BlockHeader3 block;
                 valid = ReadBlock(block);
@@ -624,6 +577,11 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
+            case 0x544d4f54 /* TMOT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x44465620 /* DFV  */: {
                 BlockString block;
                 valid = ReadBlock(block);
@@ -635,16 +593,19 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 }
                 break;
             }
+            case 0x54434f56 /* TCOV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x52455645 /* REVE */: {
                 BlockBool block;
                 valid = ReadBlock(block);
                 break;
             }
-            case -2: {
-                BlockHeader block;
+            case 0x50534b49 /* PSKI */: {
+                BlockSkills block;
                 valid = ReadBlock(block);
-                if (valid)
-                    Decrypt(buffer.getCurrent(), buffer.getRemaining(), block.unknown_10, 0);
                 break;
             }
             case 0x50435553 /* PCUS */: {
@@ -652,8 +613,8 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x50534b49 /* PSKI */: {
-                BlockSkills block;
+            case 0x55534850 /* USHP */: {
+                BlockString block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -679,52 +640,7 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 glot::GetDeviceUDID();
                 break;
             }
-            case 0x55534850 /* USHP */: {
-                BlockString block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54434f4e /* TCON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5457414e /* TWAN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4f434c54 /* OCLT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52434152 /* RCAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x45434152 /* ECAR */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5745504e /* WEPN */: {
-                BlockWeapon block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4d444f4e /* MDON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x534d444e /* SMDN */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x52444f4e /* RDON */: {
+            case 0x43434f4c /* CCOL */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
@@ -734,62 +650,7 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x43425553 /* CBUS */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4346414c /* CFAL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50434f4e /* PCON */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x574c494d /* WLIM */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54574550 /* TWEP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x54534156 /* TSAV */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x42434f4c /* BCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43434f4c /* CCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x4341434f /* CACO */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x50434f4c /* PCOL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x41524d52 /* ARMR */: {
-                BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5443414d /* TCAM */: {
+            case 0x52444f4e /* RDON */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
@@ -799,8 +660,110 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x54534156 /* TSAV */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4d444f4e /* MDON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5745504e /* WEPN */: {
+                BlockWeapon block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x43425553 /* CBUS */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5457414e /* TWAN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x574c494d /* WLIM */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4f434c54 /* OCLT */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54574550 /* TWEP */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x534d444e /* SMDN */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4346414c /* CFAL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x45434152 /* ECAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x4341434f /* CACO */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x50434f4e /* PCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x52434152 /* RCAR */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x42434f4c /* BCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case -2: {
+                BlockHeader block;
+                valid = ReadBlock(block);
+                if (valid)
+                    Decrypt(buffer.getCurrent(), buffer.getRemaining(), block.unknown_10, 0);
+                break;
+            }
+            case 0x41524d52 /* ARMR */: {
+                BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f4e /* TCON */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x50434f4c /* PCOL */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x53544154 /* STAT */: {
                 BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5443414d /* TCAM */: {
+                BlockInt block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -809,11 +772,7 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case -1:
-            case 0x544d4f54 /* TMOT */:
-            case 0x5448454c /* THEL */:
-            case 0x534b4950 /* SKIP */:
-            case 0x54434f56 /* TCOV */: {
+            case 0x534b4950 /* SKIP */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;

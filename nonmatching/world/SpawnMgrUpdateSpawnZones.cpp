@@ -67,6 +67,17 @@
 // Round 35, one attempt (w07), 8 builds, code unchanged. r9 holds the start of the metatypes, which retail loads again only behind Grab(),
 // so no function returns it. Helpers with a result: for the levels, for the metatype, for the spawn by reference, and "continue" after
 // the search give the same 455; the search by levels or by index 423, the spawn or 0 as a result 425, and a helper for the step 423.
+// Round 36, five attempts (w08; 31, 31, 35, 29 and 46 variants), code unchanged, 455 is still the best with 2,292
+// bytes.
+// - No effect at all (the same score): "continue" in each of the four loops and an early return for an unchanged
+//   level, in all combinations; the indices, the results of the searches and the zone declared in front of the loops,
+//   in all combinations.
+// - clear() as the library's erase(begin(), end()), with a test of its own, or called behind !empty(): 2,280 to 2,300
+//   bytes, 440 to 456. The 456 has 2,288 bytes and fewer instructions in shape (495 against 498).
+// - Small helpers expanded late: a store of the level through a reference gives 2,308 bytes, but by chance, because
+//   GCC calls it (379). Helpers for the spawn entry, for the notification and for the comparisons: 454 or less.
+// - The helpers of the vector assignment in SpawnMgr.h expanded late, one to three at a time (on a scratch copy of
+//   the header): none better. The copy of a range gives 2,220 bytes, the assignment of a range 2,300 and 397.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

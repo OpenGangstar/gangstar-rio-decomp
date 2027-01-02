@@ -1,9 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,472 bytes as in retail, with the same instructions, registers and operands. Only the order of cold blocks
-// differs, at three places where two blocks have equal estimates. Retail has the turn at the edge of the world in X
-// (0x19d0) before the block that asks isAirborne() while the airplane dives (both 261), the block that ends the turning
-// (0x1bdc) before the one that calls Stop() (both 131), and the limits of the drift (0x1c28) before the second test of the
-// speed ratio (0x1c68, both 113). Jumps and the offsets of literals follow from that.
+// NONMATCHING: 8,472 bytes as in retail; 371 words differ. Since round 26 the code has no fitted test. Open are three places:
+// the block of the side forces at 0x14cc stands behind 0x194c (estimate 225, it needs 309 or more), the limits of the drift (0x1c28)
+// stand behind the second test of the speed ratio (0x1c68, both 113), and the compare at 0xfec is turned round. Jumps and the
+// offsets of literals follow from that. The notes of rounds 12 to 25 speak of the older code with `getDriver() && drivers[0] &&` in
+// front of the side forces and one condition in the loop over the steep ground: 453 words, registers and operands as in retail,
+// but with 0x19d0, 0x1bdc and 0x1c28 each behind a block of the same estimate (261, 131 and 113).
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -149,6 +150,23 @@
 //   bytes. What is missing is a nop in front of a literal pool, but the compare at 0xfec turns round as well. Its variants
 //   were not searched. This is the place to continue.
 //
+// Round 26 of w12. Seven probes, no search, because none had a better size or order. The replays below are for the older code.
+// - The grouped loop and hasDriver() combine: 371 words, and 0x19d0 and 0x1bdc are right. The code below has this form. With the late
+//   helper for the speed flag on top it has 8,468 bytes, and 0x19d0 is wrong again.
+// - 0x1c28: the late helper for the two tests of the speed flag (round 25) corrects it, but exchanges the blocks at 0x1e00 and 0x1f14
+//   (both 65). In the replay no change of one block by up to a fifth corrects that. A late helper that returns nothing and stores the
+//   flag itself gives the store 61 percent, not 39 (8,468 bytes). `a ? true : b` in place of `a || b`: the same code as before.
+// - The replay with Stop() at 130 puts 0x1c28 right as well if the block that reads the driver for the steering (0xa54) has 383 to
+//   395 in place of 328. hasDriver() in that test gives 8,468 bytes.
+// - 0x19d0: the test in front of isAirborne() cannot have 27 or 28 percent alone, because the call behind it always adds its 29. A
+//   state compared with 1 gives 13.7 percent (62, 8,484 bytes). Retail compares the pitch itself with 0 (0x638) and keeps the result
+//   as 0 or 1, so nothing there speaks for a state. Of all combinations of up to three of GCC's usual estimates that contain the
+//   call, only .29 with .27 and .72 falls into the range of the fall, and .29 with .72 and .33 or with .73 and .28 into that of the edge.
+// - The edge written as in Car and Boat, with a named Y and a second `if` in the `else`: the same code as before.
+// - In the replay with 0x1bdc and 0x1c28 right, no other single branch corrects 0x19d0, and none of 57,000 pairs of two others.
+// - Car and Boat have a hasDriver() that tests only the count. That test in front of the side forces gives 329, which the replay accepts
+//   if the block at 0xa54 has 329 or more too; compiled, it has 8,464 bytes.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -269,7 +287,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
-    if (getDriver() && drivers[0] && !getDriver()->isCurrentPlayer()) { // fitted second test, see above
+    if (hasDriver() && !getDriver()->isCurrentPlayer()) {
         frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     } else {
@@ -476,11 +494,12 @@ void Airplane::UpdatePhysic(float elapsed)
     while (i < wheelCount) {
         ++i; // the first entry of the ground belongs to the body
         const float slope = physicAttributes->ground[i].normal.Z;
-        if (slope < 0.766f && wheels[i - 1].onGround && !physicAttributes->ground[i].IsCurrentMaterialID(7)
-            && !physicAttributes->ground[i].IsCurrentMaterialID(0)) {
-            const vector3df &surface = physicAttributes->ground[i].normal;
-            push += (0.766f - slope) / (0.766f - 0.342f) * b2Vec2(surface.X, surface.Y);
-            ++steepWheels;
+        if (slope < 0.766f && wheels[i - 1].onGround) {
+            if (!physicAttributes->ground[i].IsCurrentMaterialID(7) && !physicAttributes->ground[i].IsCurrentMaterialID(0)) {
+                const vector3df &surface = physicAttributes->ground[i].normal;
+                push += (0.766f - slope) / (0.766f - 0.342f) * b2Vec2(surface.X, surface.Y);
+                ++steepWheels;
+            }
         }
     }
     if (steepWheels > 0) {

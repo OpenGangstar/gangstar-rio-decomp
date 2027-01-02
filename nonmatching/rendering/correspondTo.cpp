@@ -30,6 +30,12 @@
 // not thread jumps through a switch. On the comparison it is no help: the comparison becomes an assignment, which pre splits again. On the
 // flag the comparison survives (340 bytes, at most 20 of 91 words equal), but the flag still shares r0 with the return value and
 // "moveq r0, r3" does not appear. The same with the first two tests in a switch and with const_iterator as class and as pointer.
+// Round 31, four attempts (45 + 19 + 45 + 28 variants), 340 to 384 bytes, none of 364. Code unchanged. Nearest to retail, without the
+// fitted flag: "const bool has = ...; bool found = has; if (found && find() == end()) found = false; if (found) return true; return
+// false;" gives 384 bytes, "moveq r0, r3" and 31 of 91 words; up to +0xe8 mainly the end's register and the jump targets differ. What
+// remains there is that the comparison with the end is made once for each way to it, and is simplified where nothing is found. The same
+// form with "return found" keeps one comparison (340 bytes), but then the flag and the found position are in r0. A search that
+// assigns to its own "first" or leaves by one exit changes nothing; pointers or a copy constructor as iterator give 340 or 376 bytes.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

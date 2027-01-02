@@ -53,6 +53,20 @@
 //   second use, forwprop3 then puts the comparison back into the test, and dom2 threads it. The bool also gives the test 50 instead of
 //   85 percent, which changes the loops of the vector (528 bytes, 39 differences; 524 and 84 without the hint in push_back_expanded).
 // So the source needs something that keeps the test on a bool from the profile pass to dom2 without a second use in the code.
+// Round 39 (w16), 6 attempts (limit reached), new code for the two failures. In order and with registers 100 of 134 instructions agree
+// (95 before), without registers 121 (129 before, where -1 was set twice). The size is now 544 bytes, 540 in retail.
+// - Solved: retail's block for both failures. An empty block with two predecessors is merged by mergephi. But if both failures lead to a
+//   second test whose result is known, VRP sends both past it and makes one copy of that block for them, after mergephi has run. The copy
+//   has PHI nodes, so the clean-up keeps it, and dom1 and dom2 cannot thread the null file through it. So the source tests a result twice:
+//   here a helper returns a status. Its name is inferred. No second test is left in the code.
+// - Expanded late ("used", a stand-in) and with -1 as the failure, the helper gives the block the low weight (180) that puts it behind the
+//   return, and the first 41 instructions get retail's registers. With a bool: weight 3339 or 1014, and the block stands in line. With two
+//   early "return -1": 136 instructions. The tests "< 0", "== -1" and "!= 0", and 0, 1 or 2 as the success, give the same code.
+// - Without effect: --param max-jump-thread-duplication-stmts from 3 to 15 (0 to 2 are farther), -fno-tree-copy-prop with four forms of the
+//   returns (farther), the index in a small class (early SRA removes it).
+// - Left, all in the growth of the vector: the copy of `last` (retail uses the limit as the end of the first copy), "moveq r3, #1" for the
+//   new length, the operands of "cmp r3, r8; bcs", and the block that stores without growth. Retail puts that one in front of the failures,
+//   so it has a higher weight there; the hint in push_back_expanded gives it 0. Without the hint: 132 instructions, 99 without registers.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
@@ -485,6 +499,7 @@ public:
     virtual GlitchString getAbsolutePath(const GlitchString &name) const;
     virtual boost::intrusive_ptr<glitch::io::IReadFile> CreateAndOpenFile(const char *name);
     virtual int addCustomPakArchive(const char *name, bool ignoreCase, bool ignorePaths);
+    __attribute__((used)) static int createReader(const boost::intrusive_ptr<glitch::io::IReadFile> &file, bool ignoreCase, bool ignorePaths, CCustomPakReader *&reader);
 
     static glf::Stream *openFile(const char *name, const char *mode);
 
@@ -527,15 +542,24 @@ int CCustomFileSystem::addFolderFileArchive(const char *name, bool ignoreCase, b
     return glitch::io::CGlfFileSystem::addFolderFileArchive(name, ignoreCase, ignorePaths);
 }
 
+// Creates the reader of an archive. Returns 0, or -1 when the file does not open. Name inferred; "used" is a stand-in, see round 39.
+inline int CCustomFileSystem::createReader(const boost::intrusive_ptr<glitch::io::IReadFile> &file, bool ignoreCase, bool ignorePaths, CCustomPakReader *&reader)
+{
+    if (file) {
+        reader = new (0, 0, "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/GLitchExtensions/CCustomFileSystem.cpp",
+                      182) CCustomPakReader(file, ignoreCase, ignorePaths);
+        if (reader)
+            return 0;
+    }
+    return -1;
+}
+
 // Returns the index of the new archive, or -1 when the file does not open.
 int CCustomFileSystem::addCustomPakArchive(const char *name, bool ignoreCase, bool ignorePaths)
 {
     boost::intrusive_ptr<glitch::io::IReadFile> file = createAndOpenFile(name);
-    CCustomPakReader *reader = 0;
-    if (file)
-        reader = new (0, 0, "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/GLitchExtensions/CCustomFileSystem.cpp",
-                      182) CCustomPakReader(file, ignoreCase, ignorePaths);
-    if (!reader)
+    CCustomPakReader *reader;
+    if (createReader(file, ignoreCase, ignorePaths, reader) < 0)
         return -1;
     archives.push_back_expanded(reader);
     return archives.size() - 1;

@@ -26,3 +26,21 @@ The allocator colours the heavier value first, and that one gets r2: `begin` wei
   - The estimates can come closer. `if (!occupied || (!isCopKind(metatype) && !unoccupied && driver is not the player))` around the rest
     gives 125, 82 and 41, and 120 with the byte pointers, but moves blocks (89 words). Two separate tests of `occupied` give 138, 82 and 68
     (36 words). Helpers for `occupied` or for the whole decision give 119 words or more, or 872 bytes.
+- Round 35 (w15), 6 attempts (6, 10, 10, 15, 18 and 8 forms). The draft keeps its 34 words; a form with 44 words is closer in its causes.
+  - Which key is true: in the region of the loop `begin` has the sum 130, `doorCount` 82 and `end` 74. The memory cost of `begin` is 158,
+    because it is also the base address of two loads (28 more). Both keys give the same order here. The 158 and 42 under "Correction to
+    round 34" are therefore not the sum, and the numbers of round 34 were right.
+  - Retail does not need two variables for `begin`. Its order is `groups` (r3), `doorCount` (r2), `begin` (r1), `end` (ip), and it needs a
+    larger sum for `doorCount`, not a smaller one for `begin`. Here the whole test of the kind of vehicle goes through one merged value.
+    GCC threads the jumps through it later and takes 267 of 660 from the block of `doorCount`. Without that, the sums of `groups`,
+    `doorCount` and `begin` are nearly equal at every scale.
+  - Own variables for `begin` and `end` (53 or 62 words), and other pointer types for them as a diagnosis: GCC still joins the values.
+  - Kind of vehicle in separate tests: `begin` gets r1 and `end` ip. Tests for 7 and 6 side by side without the merged value become one
+    range test (876 bytes). Three tests of their own keep both, but `doorCount` then has 342 or 393 and the block of `taggedBy` moves
+    (108 words).
+  - Best form: `if ((isActor() && not the last vehicle) || type == 7) continue;`, then `if (type == 6) continue;`, and inside
+    `if (occupied)` one `continue` each for the police, for `unoccupied` and for the player as driver. It has 880 bytes, retail's blocks, r1
+    and ip, and also retail's compare of `end` with `begin`. Its 44 words come from r2 and r3, which are exchanged between `groups` and
+    `doorCount`: the sums are 96 and 97, `begin` has 95. With equal sums `groups` goes first (seen with a switch, 76 and 76).
+  - Other forms of the test of `field_184` and `isDead()` on that base: the same 44 words, or 64 and 68 with moved blocks.
+  - Not tried on that base: other forms of the first test (`isVehicle()` and `isDead()`), which also sets the scale.

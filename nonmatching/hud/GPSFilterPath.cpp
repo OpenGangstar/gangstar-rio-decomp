@@ -109,6 +109,12 @@
 //   check this, lowers the weight of the body from 63% to 16%. With the plain flags it then leaves 13 calls, retail's
 //   14 without one erase(), but in 936 instructions, 489 of them exact. Two other tests gave 26 calls and a third 12.
 //   No natural form with such a weight is known.
+// Round 40 (w13), two attempts, still 346 words. The library copies of the object against retail: normalize() (0x3f47d8) calls
+// reciprocal_squareroot() (0x389164) in retail. The code below has that function now. It gives the same words with limits of 1547
+// to 1571, and no other limit from 1480 to 1650 has the size of retail. Three forms of the product give the same code.
+// Single flags (13 probes, among them no dominator, range or redundancy pass): 2,808 to 3,752 bytes, none better.
+// First loop: the last index, or the count less 2 or 3, as the variable in place of the count (calculated: 64 percent for "x > 0" with
+// the 29 of the call give 42): 3,612 to 3,628 bytes at this limit, 250 lines or more in place of 168. "points.size() > 2" gives 3,628.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -518,6 +524,11 @@ inline void intrusive_ptr_release(const IReferenceCounted *object) { object->dro
 
 namespace core {
 
+inline float reciprocal_squareroot(const float value)
+{
+    return 1.0f / sqrtf(value);
+}
+
 template <class T>
 class vector3d {
 public:
@@ -583,7 +594,7 @@ public:
     {
         const T length = getLengthSQ();
         if (length != 0)
-            *this *= 1 / sqrtf(length);
+            *this *= reciprocal_squareroot(length);
         return *this;
     }
 

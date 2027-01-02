@@ -50,6 +50,31 @@
 //   second half in an inline helper, where the second read and test stay); __builtin_isless() for the second value (4556 bytes: it needs
 //   fcmps and a compare of its own); "(type != 5) & low" as the second half (4488 bytes).
 // - r2 instead of r3 suggests that the vehicle in r3 is still needed while the flag is set. This is not proved.
+// Round 36 (w01): 6 attempts on the height test (5 single forms and one search of 48 variants), none better; the code is unchanged.
+// - How an RTL pass can know the 0: the branch for type 5 tests a bool and copies an int made from it ("value = low; if (low) ...;
+//   isSunk = value"). vrp2 folds the copy if "value" has no other use, because sink then moves it behind the branch. With a use on both
+//   sides of the branch the copy reaches RTL. cse1 learns from the failed test that it is 0 (not through the flags of fcmpes).
+//   cse1 writes this 0 only into a note (REG_EQUAL) of the copy.
+// - gcse1 then skips the common test as well (4488 bytes), since its jump bypass follows a constant into a block that holds only a compare
+//   and a jump. It gives up if another instruction stands in front of the compare. A conversion in the common test, (unsigned char)isSunk,
+//   does that, and combine removes the conversion later. The common test and the branch back to it then stay as in retail (4556 bytes).
+// - Open there: cse1 knows the 0 but keeps the copy of the register, and the test on the way in from type 5 is not folded. Types of the
+//   flag, the copy and the test (48 variants): 4488, 4500, 4548 or 4564 bytes.
+// - So the source probably has an int or char that becomes a truth value only in the common test. This is not proved.
+// Round 37 (w01): 6 attempts on the base of round 36 (5 single forms and one search of 49 variants), none adopted; the code is unchanged.
+// - Why "mov r2, #0" is missing there: for cse1 and cse2 a register costs nothing, so they write a known 0 as a copy of any register that
+//   they know to be 0. The tested flag is such a register. The copy then shares its register and disappears. The mode of the copy and a
+//   conversion in it, (unsigned char) or (signed char), change nothing.
+// - The second test disappears if the two ways are separated in the condition: "(low && isSunk) || (!low && (unsigned char)isSunk)", with
+//   isSunk set in both arms from the int copy of low. Then only the 0 and the register are wrong at this place, but the cold blocks
+//   from +0x1148 on change their order (4548 bytes, 43 differing lines of the listing).
+// - The flag inverted (value == 0 behind a failed "above"): vrp1 makes "value ^ 1" of it, which cse1 does not fold (4552 bytes).
+// - The type test stored as a flag ("other = type != 5", an int copy of it as the result for type 5): gcse1 takes a register that failed a
+//   test as 0 in the later blocks and does write "isSunk = 0" in the right place. cse2 then replaces the 0 by the register of the flag again.
+//   The flag also stays in the code (subs, movne). 4548 bytes, 35 lines. An arm that gives the constant 0 in the source lets PRE move the
+//   conversion out of the common test, and the bypass is back (4488 bytes).
+// - So in retail no register was known to be 0 when cse2 ran: the type was probably compared directly with 5, and the 0 came from something
+//   that only the RTL passes know to follow from type == 5. No form for that is known.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {

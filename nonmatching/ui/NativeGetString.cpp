@@ -85,6 +85,20 @@
 //    the base type 972 bytes, but 175 instructions. A late test that takes the header by value: 908 bytes, 99.
 // 4. That test with other parameter types (7 forms): base type or number 964 bytes, 179; with the hint 948 bytes, 103.
 
+// Round 38 (w16), six attempts (limit reached), code unchanged. Numbers as in round 37: bytes, changed lines without branches.
+// 1. The constructor's path written out down to _S_create(), the layers from NativeGetSkillBonus: 1,396 bytes, everything is expanded.
+// 2. In retail _S_construct() (2), _M_mutate() (6) and _M_dispose() (2) are calls here; only the constructor and the leak path are
+//    expanded. --param max-inline-insns-single from 20 to 80 keeps _S_construct() a call. _M_dispose() is then still expanded (1,020
+//    bytes); only declared, the code is that of this draft: 908 bytes, 103, and 948, 93 with the hint. So the bodies decide nothing.
+// 3. Single passes off on that base (12 sets, with and without the hint): none better. What is left, by kind: the jumps of the empty
+//    string (behind the count, in front of the comparison), the second register for the header, the registers of the second string.
+//    Retail's "beq" after "cmp r2, #0" shows that vrp ran ("ble" without it), so -fno-tree-vrp is no answer.
+// 4. The comparison in 11 other types, with and without the hint (908 to 1,012 bytes). As a number, with the hint, 980 bytes, 189: a second
+//    register appears and the second join skips only the count, but the first skips both tests and the text pointer splits.
+// 5. --param max-jump-thread-duplication-stmts from 1 to 12. With the hint and 7: 948 bytes, 117, but only 155 changed lines in all (169
+//    here): the second join is entered as in retail, the first is entered in front of the count.
+// 6. The count read through _Rep_base with that limit from 4 to 15: 940 to 1,012 bytes, at best 147.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);

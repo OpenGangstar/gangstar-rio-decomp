@@ -33156,6 +33156,33 @@
         ".LC9": "0xd3786c"
       }
     },
+    "persistence-SaveGameLoadValue": {
+      "source": "src/game/persistence/SaveGameLoadValue.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN8SaveGame17LoadValueFromFileEPKcRiS2_": {
+          "address": "0x459790",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd378e0"
+      }
+    },
     "persistence-SaveGameSampleAndSave": {
       "source": "src/game/persistence/SaveGameSampleAndSave.cpp",
       "flags": [
@@ -58640,6 +58667,41 @@
         }
       }
     },
+    "ui-NativeGetOutfitTooltips": {
+      "source": "src/game/ui/NativeGetOutfitTooltips.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector",
+        "--param",
+        "large-unit-insns=0",
+        "--param",
+        "inline-unit-growth=13",
+        "--param",
+        "max-fields-for-field-sensitive=0"
+      ],
+      "symbols": {
+        "_Z23NativeGetOutfitTooltipsRKN7gameswf12FunctionCallE": {
+          "address": "0x5a88a8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd4ff8c",
+        "_Z10TrackEventPN4glot15TrackingManagerEii": "0x5b4dbc",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0"
+      }
+    },
     "ui-NativeGetPlayerLevel": {
       "source": "src/game/ui/NativeGetPlayerLevel.cpp",
       "flags": [
@@ -72944,6 +73006,33 @@
         "_ZN6glitch5video15lowerReferencesEPKNS0_9CMaterialEi": "0x386c78"
       }
     },
+    "world-LevelObjectTestRay": {
+      "source": "src/game/world/LevelObjectTestRay.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=712"
+      ],
+      "symbols": {
+        "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES3_bbbbPS3_S6_PP9b2FixturePi": {
+          "address": "0x3cc9d4",
+          "kind": "code"
+        }
+      }
+    },
     "world-LevelObjectUnsetupSceneNode": {
       "source": "src/game/world/LevelObjectUnsetupSceneNode.cpp",
       "flags": [
@@ -75763,8 +75852,7 @@
         "-fno-rtti",
         "-O3",
         "-fno-strict-aliasing",
-        "-fsigned-char",
-        "-fno-gcse"
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZN11SSegmentExt17MakeWallCollisionERN6glitch4core8vector3dIfEES4_S4_S4_PNS0_5scene10ISceneNodeE": {

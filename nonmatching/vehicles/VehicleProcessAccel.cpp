@@ -81,6 +81,16 @@
 //   or more.
 // - In one file with VehicleUpdate.cpp, its caller, and with 24 other Vehicle files, before or behind them: 7 words, or more with
 //   VehicleCloseDoor.cpp and VehicleGrabSceneNode.cpp. The neighbours have no influence on the address register either.
+//
+// Round 36 (w01), dumps only, no new form and no attempt (still 7 words). The question was whether a block that is longer during the last
+// if-conversion pass explains retail, or a limit of 3 instructions as supposed in round 34.
+// - A limit does not explain it. The selection (5 instructions, converted in retail) and the high ratio (4, not converted) both have an
+//   else block and so the same limit. Any limit that lets the selection through also lets the high ratio through.
+// - Length is improbable. With the limits of round 34 the high ratio would need 7 more instructions during the pass and SetAwake 2 more, and
+//   all of them would have to disappear before the second scheduling pass.
+// - The pass converts the selection and the lower limit of unknown_554 in its first round, the high ratio and SetAwake in the second, and
+//   finds nothing more in the third. So what remains is the position of the blocks, as in rounds 20, 22 and 24: another block between each
+//   of the two and its join while the pass runs. No natural source form with that effect is known.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

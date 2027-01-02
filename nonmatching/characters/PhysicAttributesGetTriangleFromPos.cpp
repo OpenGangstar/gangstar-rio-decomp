@@ -104,6 +104,19 @@ static inline bool isNearer(float distance, float previous)
 //   isNearer() expanded late do not correct that.
 // - The array form of the vectors (PHYSIC_VECTOR_ARRAY): the same 38 words. The edge tests in the loop itself: 47 words. isOutside() in the
 //   loop itself: 1,416 or 1,436 bytes. Branch hints, only as a diagnosis: 1,284 to 1,444 bytes.
+// Round 35 (w15), seven attempts (14, 1, 16, 17, 12, 29 and 42 forms), none below 38 words.
+// - Block frequencies here: first edge 1,352, second 392, third 114, area 676, heights 338. Weights, and registers here and in retail:
+//     first edge X, Y     337   s3, s0     s19, s18        second corner X, Y   111   s16, s18   s3, s0
+//     third edge X, Y      89   s5, s19    s17, s16        height of position   168   s17        s20
+//   So retail's order is second corner, third edge, first edge, height. Free registers are taken in the order s5, s3, s0, s16, s17 and up.
+// - The box test as ranges, pairs or returns, and with its sense turned, keeps the frequencies: 38 words, or 75 to 89. Branch hints on
+//   it, only as a diagnosis: 1,444 bytes. Box and edges joined by one flag: 1,284 to 1,312 bytes, or 1,288 with 95 words.
+// - Nearest in registers: a loop over the first two edges (an array of pointers to the corners, return false in the loop), the third edge
+//   behind it, and a box test and a decision that go through a flag. The second corner, the second edge and the third edge then have
+//   retail's registers; only X and Y of the first edge are exchanged. But it has 1,296 bytes, the edges stand in line, where retail has
+//   them behind the function, and the height of the position is loaded after the area, where retail loads it in the first edge.
+//   With the box test as pairs the height is loaded in the first edge and has s20, but the second corner gets s0 and s3, exchanged.
+//   Seven statements for that loop (for, do, while, counting down, a pointer) do not change the size or the place of the edges.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

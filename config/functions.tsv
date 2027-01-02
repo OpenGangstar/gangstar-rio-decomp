@@ -1564,7 +1564,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3cc934	136	arm	7	8897	world		game	matched	src/game/world/LevelObject.cpp
 0x3cc9bc	4	arm	7	17774	world		game	matched	src/game/world/RayCastCallback.cpp
 0x3cc9c0	20	arm	7	900	world		game	matched	src/game/world/RayCastCallback.cpp
-0x3cc9d4	2848	arm	7	17993	world		game	pending	
+0x3cc9d4	2848	arm	7	17993	world		game	matched	src/game/world/LevelObjectTestRay.cpp
 0x3cd4f4	200	arm	7	32846	world		game	matched	src/game/world/LevelObject.cpp
 0x3cd5bc	144	arm	7	26064	world		game	matched	src/game/world/LevelObject.cpp
 0x3cd64c	60	arm	7	27393	world		game	matched	src/game/world/LevelObject.cpp
@@ -3729,7 +3729,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4591b4	500	arm	7	9794	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x4593a8	500	arm	7	28790	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45959c	500	arm	7	13947	persistence		game	matched	src/game/persistence/SaveGame.cpp
-0x459790	2076	arm	7	30083	persistence		game	pending	
+0x459790	2076	arm	7	30083	persistence		game	matched	src/game/persistence/SaveGameLoadValue.cpp
 0x459fac	8292	arm	7	14481	persistence		game	matched	src/game/persistence/SaveGameLoadAndApply.cpp
 0x45c010	956	arm	7	36387	persistence		game	matched	src/game/persistence/SaveGameScripts.cpp
 0x45c3cc	16	arm	7	31443	persistence		game	matched	src/game/persistence/SaveGame.cpp
@@ -7907,7 +7907,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5a7168	104	arm	7	4786	ui		game	matched	src/game/ui/NativeGetMissionSkip.cpp
 0x5a71d0	2740	arm	7	23277	ui		game	matched	src/game/ui/GetTrackingData.cpp
 0x5a7c84	3108	arm	7	5578	ui		game	matched	src/game/ui/NativeGetMapHotSpots.cpp
-0x5a88a8	1152	arm	7	1587	ui		game	pending	
+0x5a88a8	1152	arm	7	1587	ui		game	matched	src/game/ui/NativeGetOutfitTooltips.cpp
 0x5a8d28	7368	arm	7	11384	ui		game	pending	
 0x5aa9f0	512	arm	7	16243	ui		game	matched	src/game/ui/NativeGetEndType.cpp
 0x5aabf0	88	arm	7	13901	ui		game	matched	src/game/ui/NativeShowLevelUp.cpp

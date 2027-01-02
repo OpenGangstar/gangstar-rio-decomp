@@ -184,6 +184,24 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //   the parts at their first use, which is the constructor in the header, so another order would rename both loops alike.
 // Open: the copies at 0x868 follow the numbers of the names that SRA gives the parts of `best` in the head of the loop
 // over the segments. Retail needs X < Z < Y there, and Z < X < Y in the loop of the quick form. Here both are Z < X < Y.
+// Round 39 (w03). Copies of the zero, six attempts (five single probes, and one probe with a search of 28 forms). None
+//   matches; the text is unchanged. Two places can turn the copies, and both were read from the tree dumps:
+//   - The early SRA (the line above): no shift of all names turns them. One to four names that are lower than that of Z must
+//     be freed shortly before the name that X takes.
+//   - The first VRP pass. It gives the values that leave the two loops new names, in the ascending order of the old ones,
+//     and takes the names that copy propagation has freed: blocks in reverse, and inside a block in the order of the text.
+//     At 0x868 the copies follow these names: Z 203, X 198, Y 28. The quick form has 477, 443, 41 and is right. Retail
+//     needs Y < Z < X at 0x868. That follows if one or two more names are freed between size() in the first loop of the
+//     quick form (477) and the last read of found.start (443). The dead copies of the number of segments (450, 451, 476)
+//     lie there.
+//   1. A local for the number inside countSegments(): GCC merges it early, so no name is added.
+//   2. The layer of the first loop as int: one more name, but it lies in front of 203 and turns the wrong names.
+//   3. countSegments() with an unsigned result: one copy is replaced by another, so the number of names stays the same.
+//   4. A helper that returns the layer as int, for both readings: names are added in the later blocks only.
+//   5. An explicit instance of size() for the segments: 2136 bytes. Retail has no such symbol either.
+//   6. An int and an unsigned conversion in countSegments(): folded early. Then 28 forms: the number through a reference
+//      (2148 to 2188 bytes, or calls that stay), and a second helper inside the first (16 forms, all 2136 bytes).
+//   Not tried: the second helper together with other limits of the inliner. By the count above it adds the two names.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.

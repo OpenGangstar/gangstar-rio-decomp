@@ -82,6 +82,15 @@
 // changes one word more. A header type of its own for the loop (a structure, a cast of the text minus 12, an array index): 860 bytes. The
 // length read right behind the search: 876 bytes with one header type and 856 with two. In retail r4 cannot be another part of the spilled
 // variable, because r4 still holds the tree node where [sp, #20] is written, so these are two variables.
+//
+// Round 36, two attempts (w08; 44 and 21 forms, both constructors), none adopted, always 880 bytes.
+// - The allocator treats the search loop as a region of its own and gives a value a place outside the loop and one
+//   inside it. That could explain the store in front of the loop and the load of r4 behind it with one variable, but
+//   it does not: the outer value also counts the conflicts inside the loop, among them the tree node, which has r4
+//   there. So retail has two names here, and GCC joins ours.
+// - No effect: the last comparison turned round with && or ||, nested tests, returns or a bool, each with five forms
+//   of setRangeDesc(); helpers that pass the iterator by reference, also expanded late; the place of the declaration
+//   of "range". A helper with two returns is farther (174 instead of 182 instructions equal and in order).
 
 typedef unsigned int size_t;
 

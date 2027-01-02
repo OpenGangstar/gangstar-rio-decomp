@@ -159,6 +159,33 @@
 // of its own, eight bodies in six places: 26 words at best. Frequencies of the block of the check, of 9,100: 4,089 with one plain test of the two pointers,
 // 3,674 with two of them, 3,849 and 4,026 with one and a nested one, 3,791 with all three. So two plain tests are too many and one with a
 // nested one too few; the gap between 3,674 and 3,849 was not reached with two tests.
+// Round 37 (w03), 6 attempts, 46 builds and 4 for a diagnosis: the retail bytes with two fitted tests in place of three, without the switch in _M_copy() and without
+// "used" on it. One of the two holds a second comparison, so it is three comparisons if each is counted; therefore it is still a draft.
+// - The upper limit of 3,812 came from the switch. It gives memcpy() 39%, and each use of the text there raises the text's cost. With
+//   memcpy() at 51% r8 and sl are right up to between 4,023 and 4,085 for the block that allocates (about 4,029 by calculation).
+// - "if (count == 1)" in a late _M_copy() gives the single character 37.8% (28% for the comparison, 71% for the call, 39% for the early
+//   return), or 1,455, and it has to pass the block with 1,674. Expanded early the early return is missing: 48.8%, or 1,875. GCC keeps the
+//   order of the source when two branches are that close, so the test is written as "count != 1".
+// - 40 structures with at most two of the tests: "last == first" inside "first == last" together with "first == last" or with "first != last"
+//   match (4,023). One word is left (+0x12c) with isEmpty() inside "first == last" and a second test (3,846).
+// - One test only: 4,085 with "first == last" or "first != last", which is about 56 too many, and +0x12c differs. "first == last && last == first"
+//   in one condition: 5 words. "first != last" without a return of its own: 77 words. A test of the length is not removed (1,384 bytes).
+// - Left out once each, and still needed: the size check of allocate(), the three explicit instances, "extern template", isValid(), the two
+//   returns of isEmpty() and both limits. Every tested unit limit from 500 to 540 matches.
+// Round 38 (w03), 4 attempts, 94 builds and a few for a diagnosis; the code below is unchanged and has three fitted comparisons, one too many.
+// - Best candidate, one word left (+0x12c) with a single fitted comparison, in _S_construct():
+//       if (isEmpty(first, last, allocator)) return the empty text;
+//       if (first != last) { checkRange(first, last); create, copy, set the length; return the text; }
+//       return the empty text;
+//   checkRange() holds the null check with its throw and is "used", so GCC expands it late (a stand-in). The creation then begins with a call:
+//   85% for the pointers and 29% for a call give 69.8%, and with 61% for the first test the block has 3,873. Everything else is as below.
+// - +0x12c: the address of the empty string takes the free name 154, the record has 240. The next free names are 155, 196, 249 and 984, and
+//   986 lies two above, so two more names have to be freed after 154. 33 forms of the check, the constructor, the allocators, the copy, the
+//   release and of a second test do not change that. isEmpty() with a single return does, but then 34 words differ at the start.
+// - A second comparison with a return gives 3,480, which is too rare for the throw. Joined with a first one it changes nothing.
+// - "last - first == 0" becomes the comparison of the pointers (0.899). A local for the result gives 0.61 * 0.899 (4,984), or 4,479 with two
+//   tests; 38 forms, none in the window. isEmpty() inside "first == last" is two comparisons as well.
+// - The library's own limit in allocate() gives 1,352 bytes with the candidate too.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
 
@@ -364,19 +391,13 @@ private:
     _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
     static _Rep &_S_empty_rep() { return _Rep::_S_empty_rep(); }
 
-    // The other string functions of the retail unit call this one too, so GCC expands it late: that gives the order of
-    // the two branches.
-    __attribute__((used)) static void _M_copy(C *to, const C *from, size_t count)
+    // The inferred order of the two cases: with "count == 1" first GCC puts the single character in line, where retail has memcpy().
+    static void _M_copy(C *to, const C *from, size_t count)
     {
-        // A switch in place of "if (count == 1)" makes this block frequent enough to stand before that of the empty string.
-        switch (count) {
-        case 1:
-            Traits::assign(*to, *from);
-            break;
-        default:
+        if (count != 1)
             Traits::copy(to, from, count);
-            break;
-        }
+        else
+            Traits::assign(*to, *from);
     }
     static void _S_copy_chars(C *to, const C *first, const C *last) { _M_copy(to, first, last - first); }
 
@@ -401,11 +422,8 @@ private:
     static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
     {
         if (!isEmpty(first, last, allocator)) {
-            // Fitted: the next two tests and "first != last" below repeat the test above. GCC removes all three, but each lowers
-            // its estimate for the creation. That is one more than src/game allows.
-            if (first == last)
-                if (isEmpty(first, last, allocator))
-                    return _S_empty_rep().characters();
+            // Fitted: these tests repeat the one above. GCC removes them, but each lowers its estimate for the creation. Counted one by
+            // one they are three comparisons, "first == last", "last == first" and "first != last".
             if (first == last)
                 if (last == first)
                     return _S_empty_rep().characters();

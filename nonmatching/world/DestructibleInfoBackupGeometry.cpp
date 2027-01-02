@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts
-// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 89 of 628 words differ. The operations agree. What differed up to round 31:
+// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 2 of 628 words differ. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -183,13 +183,56 @@
 //   start once (1440 against 1030). The block is that heavy because dom1 threads the second capacity test away, and the block with
 //   _M_check_len() then merges with the one before it (965), while all blocks behind the call keep 65. The start comes first
 //   when the block for length 0 counts below about 270, which needs the block with the call to stay apart.
-// - It stays apart if an iterator is made in front of the call ("const iterator oldEnd = finishPosition();"): 65 and 46. But then the
-//   second capacity test stays in the code and slots and registers of the whole function move (2536 bytes, about 200 lines). With the
+// - It stays apart if an iterator is made in front of the call ("const iterator oldEnd = finishPosition();"): 65 and 46. But then
+//   slots and registers of the whole function move (2536 bytes, about 200 lines; the second capacity test is threaded all the same). With the
 //   old end read through finishPosition() the call is hidden from the estimate (15 percent): 2544 bytes. 22 forms in front of the call.
 // - Late helpers: _M_move_backward() in the other arm, construct() with "used" or as an extern template, _M_allocate(), _M_deallocate()
 //   and _M_move(). They keep the register order. The best ones have the same 22 lines. Others repair the wrong compare of the growth
 //   but turn two that were right (23 lines, 90 words). 32 forms of the other arm give only these two states or 2492 bytes.
 // - Flags, one probe each: -fno-early-inlining 2496 bytes and about 480 lines, -fno-tree-vrp 2376 bytes, -fno-tree-dominator-opts 90 words.
+// Round 39, four attempts and one comparison, no match; the code is unchanged (22 lines, 89 words).
+// - The block for length 0 has one way in, from the block with _M_check_len(). That block counts 965 after vrp1 has threaded the second
+//   capacity test. The block for length 0 is the side without a call, so it gets 71 percent (685), or 61 (589) with a late _M_allocate().
+//   The 39 and 29 percent belong to the side with the allocation. ?:, if/else, an early return and a local give the same numbers, and so
+//   does a late allocate() (16 forms).
+// - The arm with free room in a late function of its own: the growth then has 21.6 instead of 6.7 percent and the start ranks above the
+//   size (2320 against 2000), but 2492 bytes and about 180 lines. Expanded early it changes nothing. 26 forms of its copy loop: the loop
+//   sets the scale of all frequencies (965, 1148 or 1365 for the block of the call), none is better.
+// - The flag for the threading, 1 to 10 and the default, with this code and two forms of round 38: 22 lines with 1, otherwise 94 or more.
+// - The library's begin() in "before" (position.base() - begin().base(), seen in PhysicAttributesRandomDestination.cpp) ends the block
+//   behind the call, as calculated: the block for length 0 counts 46, and the start ranks above the size (390 against 160). Compiled once:
+//   2460 bytes, 147 lines, because the pointer to the mesh entry now gets fp, which is on the stack in retail. This is the most
+//   natural form so far and the next base to look at; the weight of that pointer in the outer loop is then the open question.
+// Round 40, no match, but the code below replaces the older one: 2 of 628 words differ, the branch at +0x2a0 and the compare at +0x588.
+// - New: begin() in "before", -fno-tree-dominator-opts (a fitted flag) in place of the limit for the threading, and a late size()
+//   ("used", a stand-in) in place of the one on _M_allocate_and_copy(). The late size() corrects the compare of reserve(). begin() alone
+//   does not change that compare.
+// - With the dominator pass on, begin() gives 2460 bytes, and the pointer to the mesh entry takes fp. Its own weight (sum 472, before 581)
+//   does not decide that. In the block behind the first capacity test the second dominator pass records that the old end equals the end of
+//   storage and replaces the later uses, so the old end dies early and fp is free. Six attempts with the pass on (places of the iterators,
+//   late helpers, the arm with free room as a function, no second capacity test): 145 lines or more. With the pass off, the entry is on
+//   the stack, and all 52 missing bytes are back.
+// - +0x2a0: retail jumps from the test of the count behind the null test of the buffer, which only the dominator pass does for a pointer
+//   (the range pass of GCC 4.4 seems to thread tests of integers only). Four attempts: the limit of the threading, ten forms of the two
+//   tests, the pass on with late helpers, and 22 forms of the capacity tests with the pass on (2428 to 2584 bytes).
+// - +0x588: "cmp r0, r6", retail "cmp r6, r0". The order follows the SSA numbers. The old end is the value that the redundancy pass makes
+//   in its second round, number 864; retail needs one between those of the first start (267) and the new load of the end (280). Four
+//   attempts: late helpers of the growth, the text of the arm with free room, the forms of DestructibleInfoUpdate.cpp (check(), its lock,
+//   Boost's conversion), and the ways to hold the old end (the library's position.base() gives 2492 bytes). The number stays fresh.
+// Round 41, six attempts on the marks of the points-to analysis (no-tbaa), no match; the code is unchanged (2 words). Attempts 1 to 5
+// have the dominator pass on, with and without the limit for the threading.
+// - The marks: only the end that goes into placement new is marked. The end in the capacity test and the end of storage are not. The old
+//   end that the second dominator pass sees is a new name of the redundancy pass, and it behaves as unmarked even if its source is
+//   marked. So this mark cannot keep the two values apart here.
+// - 1: --param max-fields-for-field-sensitive=0, 1 and 200: 2452 and 2460 bytes, and 2460 also with 0 and the dominator pass off.
+// - 2: six forms of construct(): 2428 to 2480 bytes. A cast through void * changes nothing.
+// - 3: twelve ways to read the ends in push_back(): 2416 to 2476 bytes. One local for the test and for construct() ("loc") marks the end
+//   and gives the compares of retail before the second dominator pass, also "old end, new end" at +0x588, but that pass undoes it.
+// - 4: a mark forced on the end of storage by a call of placement new's function (a probe, not a source form): 2396 to 2468 bytes, 73
+//   lines or more, because the passes before it change as well.
+// - 5: one more join between _M_check_len() and the first compare (30 forms of _M_allocate(), construct() and _M_move()): 103 lines or more.
+// - 6: the reads of attempt 3 with the pass off: 2 words at best, 36 with the one local. The old end keeps a number of 863 to 866 in the
+//   three forms whose numbers were read.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -349,6 +392,7 @@ public:
     iterator finishPosition() { return iterator(_M_finish); }
     iterator startPosition() { return iterator(_M_start); }
 
+    // "used" is a stand-in that delays the expansion.
     __attribute__((used)) unsigned int size() const;
     T *begin() const { return _M_start; }
     T *end() const { return _M_finish; }

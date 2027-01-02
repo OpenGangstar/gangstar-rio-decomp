@@ -2779,3 +2779,160 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A member function that is expanded late takes the address of its object. GCC then splits a local smart pointer late and uses about 100
   more SSA names, which turns operands far away. A late static helper that gets the pointer by value has the same estimate and avoids it.
 - The lock that matched takes its reference first and then tests the pointer through Boost's conversion, with the report written out.
+
+### SpawnMgr::Update (w08, round 31, matched)
+
+- `if (A || B) continue;` in place of a nested `if` corrected the registers of the whole loop (106 to 18 words).
+- A product in a `const int` of its own decides which operand of `fmacs` is the accumulator.
+- If two values have equal weights, the order of their declarations decides their stack slots, and not the order of their calculation.
+
+### CCustomFileSystem::addCustomPakArchive (w01, round 35, still open)
+
+- VRP follows a `bool` back to the comparison that made it; DOM knows only the `bool` itself. So a null pointer that is tested through a
+  `bool` stays hidden from DOM, until `forwprop3` folds the comparison into the last use that is left.
+
+- (w11, round 43) If an inner loop is the hottest part of a function, the test in front of it scales the whole outer loop: a higher share for
+  the way into the inner loop makes all other blocks of the outer one colder. For `!= 255` (72) an early return on the other path gives
+  80.1 percent, a call there 86.3, and both together 90.8.
+
+### CCustomCuller::cullStart (w05, round 30, still open)
+
+- GCC leaves a call unexpanded in a block that is rare beside the deepest loop of the function itself.
+- Boost's `dynamic_bitset::test()` has an assertion. If retail has none at such a place, the source is probably `bits[id]` with its proxy.
+
+### NativeGetSkillBonus (w03, round 37, matches with three fitted tests, so still a draft)
+
+- A fitted form can itself create the condition that the next one has to meet: the `switch` in `_M_copy()` lowered the limit for another
+  block from about 4,029 to 3,812. So take the older fitted form out first, and calculate the window again.
+- Between branches of nearly equal frequency GCC keeps the order of the source.
+
+### NativeGetOutfitTooltips (w10, round 30, matched) and CreateWallCollisionsList (w04, round 39, still open)
+
+- Placement new in `push_back()` marks the end of the vector `no-tbaa` in the points-to analysis (`-fdump-tree-alias-details-alias`). The
+  tree passes never exchange a marked pointer with an unmarked one, so VRP finds that two are equal and replaces nothing.
+  `--param max-fields-for-field-sensitive=0` removes the difference; it is a fitted flag.
+- `!(a == b)`, `.base()` or a loop with plain pointers removes the last register copy that `a != b` can leave.
+- The first forward propagation of RTL puts in registers and constants only, so `&object` plus an offset stays in two instructions.
+- Conversions of integers in inlined helpers change the SSA names that PRE uses again, and with them the operands of `fcmps`.
+- A shape type of -1 that the constructor of `b2Shape` stores replaces the flag `-fno-gcse` in `SSegmentExt::MakeWallCollision`.
+
+### Character::canSeeTarget (w07, round 37, still open)
+
+- GCC copies a small block to the jumps into it when such a jump has a frequency of 1,000 or more. A surplus copy can so be avoided by a
+  helper that lowers the frequency.
+- A colour as a union of its four bit fields and one whole number is built with other instructions than one with the bit fields alone.
+- The inliner refuses a call that grows the function only if its block has a frequency below a tenth of the entry's.
+
+- (w11, round 44) GCC sees that an empty function has no effect, so a call of it does not count for the 29 percent of a call.
+- The destructor of a string temporary in the other path does count, but it leaves a second copy of its code.
+
+### The constructors of SpawnZoneTweaker (w08, round 32, still open)
+
+- GCC's allocator handles a loop as a region of its own, but a value that lives outside as well also counts the conflicts of the loop. In
+  retail an address is on the stack in the loop, in r4 behind it, and calculated into r4 on the path around it. One variable cannot do
+  that, so the source probably has two, and GCC joins the two of our draft.
+
+### DestructibleInfo::BackupGeometry (w13, round 40, still open, two words left)
+
+- If a comparison of pointers uses the wrong one of two equal values, probe `-fno-tree-dominator-opts`. Here dom2 replaced the old end of a
+  vector by its end of storage, and a register was missing for a whole section. The flag shows the cause; see also the `no-tbaa` marks in
+  the section on NativeGetOutfitTooltips.
+- A late `size()` in `reserve()` turns the operands of its comparison.
+
+### NativeGetSkillBonus (w03, round 38) and Character::Update (w01, round 36), both still open
+
+- A check function that is expanded late at the start of a guarded block adds the estimate for a call: 85 percent becomes 69.8.
+- `last - first == 0` is folded to a comparison of the two pointers.
+- cse1 can give a register the value 0 from a branch on a bool, if an `int` made from it is copied and the copy is used on both sides of
+  the branch. Otherwise the copy is folded earlier.
+- One more instruction in front of a compare, such as a conversion to `unsigned char`, stops the jump bypass of gcse.
+
+- (w11, round 45, UpdateStreamTexture) A search that is expanded late counts as a call in the estimates, whatever its loop does.
+
+### PVRTCDecompress (w09, round 42, still open)
+
+- Each level of inlining reverses the order of the locals. Where the sums of two values are equal, that order decides their stack slots.
+- The number of SSA names that are released can be calculated exactly from the length of the list of free names.
+
+- (w05, round 31, CCustomCuller::cullStart) Copying a whole iterator frees SSA names and turns the operands of later comparisons.
+
+- (w16, round 38, NativeGetString) `beq` after `cmp r2, #0` for a test `> 0` shows that vrp ran on the original's test. Without it GCC
+  writes `ble`.
+
+- (w13, round 41, DestructibleInfo::BackupGeometry) The names that PRE makes behave as unmarked, so a `no-tbaa` mark does not protect a
+  value that PRE has replaced. The marks do not explain this function.
+
+### FillIAPArray (w10, round 31, still open)
+
+- Only an inlined `operator new` that receives the place sets the `no-tbaa` mark, whatever the type and the other arguments are. A cast
+  through `void *`, a helper that returns `void *` and a plain assignment do not.
+- Reload takes the registers for spilled values in turn, along the chain of blocks. Two reloads that differ only in the register can so
+  follow from another end of the chain; put the blocks right first.
+
+- (w09, round 43, PVRTCDecompress) Merge a helper that returns results through pointers into its caller as a test. If the code changes much,
+  because the results become registers earlier, the original had the helper.
+
+### GS3DStuff::draw (w06, round 33, still open)
+
+- A point passed by value whose members are assigned one by one loads x before y.
+- The inliner's copy of a function reverses the order of its temporaries and can turn a comparison. If retail has neither reversal, the
+  lines stood in the function itself.
+
+- (w05, round 32, CCustomCuller::cullStart) Two copies of a block with assertions are not joined if only one of them is hot, because the
+  texts come from the pool in the cold copy and from the stack in the other.
+
+- (w01, round 37, Character::Update) cse gives a register the cost 0, so it writes a known 0 as a copy of any register that is known to be 0.
+  A `mov rN, #0` in retail therefore means that no register was known to be 0 there.
+- gcse1 treats a register that failed a `!= 0` test as 0 in later blocks.
+- A constant 0 in one arm lets PRE move a conversion out of the common block.
+
+### getClosestVehicleFrom (w15, round 35, still open)
+
+- A condition that is merged into one value loses frequency when its jumps are threaded, and the block behind it then counts less in the
+  sums. Separate tests with `continue` keep it.
+- `build/shared/colour.py` takes the frequencies from the cse2 dump (`-fdump-rtl-cse2-details`), has `--loop N`, and marks ties.
+
+### ScriptManager::loadScriptFile (w04, round 40, still open, two words left)
+
+- A test with its own `break` at the head of a loop, in place of one more `&&` in the loop's condition, makes two loop exits of 9 percent.
+  The loop then weighs less and the blocks outside it more, which can put stack slots right.
+- postreload takes a register that already holds the needed constant, even one that is left from an unrelated test just before.
+
+- (w09, round 44, PVRTCDecompress) The copies of an unrolled loop take the released SSA names first and new ones after that. New names fall
+  within a block of PRE's list, while old ones can rise.
+
+### CCustomFileSystem::addCustomPakArchive (w16, round 39, still open)
+
+- A block that two failures share: if both lead to a second test whose result is known, such as the -1 that a helper returns, vrp1 sends
+  both past the test into one copied block. The copy is made after `mergephi` and keeps its PHI nodes, so dom does not thread one of the
+  failures to a return of its own.
+
+### PhysicAttributes::GetRandomDestination (w03, round 39, still open, two words left)
+
+- Not only SRA numbers the parts of a structure. The first VRP pass renames the values that leave a loop and takes names that copy
+  propagation has freed: the blocks in reverse order, and the statements of a block in the order of the text. To exchange two copies, free
+  one or two names between the places that the two come from.
+
+- (w07, round 38, Character::canSeeTarget) A block of one instruction with two predecessors always forms a trace of its own.
+- A helper that assigns X, Y and Z of a local vector one by one stores each part before it calculates the next. `operator+` and
+  `operator-` through the constructor calculate all three first.
+
+- (w11, round 46, updateWaitingToBeBoundTextures) Before you take a new form of an inline destructor or of a release function, compare the
+  copy that retail emits of it. If that copy has another order of blocks, the form is wrong even if the open function gets nearer.
+- At -O3 an extra step of PRE keeps values in registers that -O2 reads again in a loop's test.
+
+- (w12, round 26, Airplane::UpdatePhysic) A call behind a test always adds its 29 percent to the estimate of that test, so 27 or 28 percent
+  cannot stand alone there; together they give 13.7.
+
+### CStreamTexture::updateMaterials (w13, round 42, still open, one word left)
+
+- vrp1 can fix the order of a comparison through the names that it makes for values that leave a loop. Later passes may put in other
+  values without sorting the operands again.
+- Copies in functions that are expanded early are gone before that pass. Only functions that are expanded late reach those names.
+
+### LevelObject::TestRay (w08, round 34, matched)
+
+- Names that are released together come back in the reverse order, and `build/shared/nd.py` is not reliable inside such a group. Compare
+  the names that the dumps of several variants really use.
+- PRE hands the released names out in the order in which the loads appear, so the order of the loads in the source decides which value
+  gets which name. Reading a pointer's target once into a local takes one name more.

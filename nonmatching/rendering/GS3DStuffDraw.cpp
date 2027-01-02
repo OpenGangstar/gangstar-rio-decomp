@@ -303,8 +303,8 @@
 // (3) Arrows: normalize() is a statement of its own in both loops. That gives retail's registers for the direction, and
 // both together also gave the comparison of i in the heightmap its order (a shift of the SSA names).
 // (4) hasMaterial outside the loop over the segments gives the counter i retail's slot. hasMaterial itself still has a
-// sum of 17 in the allocator, 13 of it from the test in the layer loop (frequency 138); retail needs 14 or less. Eight
-// helpers for the test of a layer kept 138 or changed the code.
+// sum of 17 in the allocator, 13 of it from the test in the layer loop (frequency 138). See round 33: the sum is right.
+// Eight helpers for the test of a layer kept 138 or changed the code.
 // (5) First section: its different words have one cause. The address of the temporary material and the materials manager
 // both cost 40, and the tie goes to the manager. If getSolidMaterial() returns from both arms, the address costs more
 // and the part up to the call of makeIdentity is exact, but the two calls of getMaterialInstance() are not merged,
@@ -317,44 +317,63 @@
 // start and end declared the other way round. Named results of GetPathPos(): 3,931 to 3,976.
 // (8) Heightmap, tried for (1): loops with an index, a counter that runs down, the first material apart, functions of
 // the segment. An index as the result has 3,961. The comparison of j in the wrong way loops: ten forms of named values.
+// Round 33: 16,024 bytes, 3,947 instructions. The condition of the crossing edge is a function, isCrossing(), that returns
+// early inside "if (arrows)". Its block keeps a frequency of 93 that way (45 in place), so the offset of the layer has a
+// sum of 16 in the allocator, above the 15 of the corners, and shares the slot sp+108 with hasMaterial, as in retail.
+// So hasMaterial did not need a smaller sum. It is declared inside the loop over the segments again.
+// Contacts, first line: the ends come from toWorld(), which takes the point by value and assigns the three fields one by
+// one. The line is exact with that (x is loaded before y). By reference it has 7 instructions too many, and a constructor
+// call loads y first.
+// Contacts, color of the second line: the product is written in place. Red, green and alpha are named values, blue is
+// calculated in its assignment, and the fields are assigned in the order red, green, blue, alpha. This gives the masks of
+// retail (only blue without uxtb). The same statements in a function keep red in its assignment, one instruction too few.
+// Open, slots sp+52 and sp+56 of the heightmap: the counter of the layers and the offset of the segment are exchanged. A
+// function for the test of a layer gives retail's slots, but 8 instructions too many; a counter as hasMaterial is worse.
+// Open, first section: all seven forms of getSolidMaterial() that return from both arms make it exact (43 of 43 words) and
+// have 6 instructions too many, because the address of the temporary moves in front of the first call in the cold arm.
+// Open, points of the second contact line: retail loads x before the step of the pointer. Sixteen forms.
+// Open, paths: retail has the temporaries of each call in the order of their identifiers and subtracts the object from the
+// player, as written. A copy by the inliner reverses both. So the lines probably stand in draw() itself in retail. That form
+// has "subs ip, ip, r4", but the loop over the nodes has a frequency of 5 (12 here) and four calls of translated() stay;
+// with these inlined it has 3,951 instructions and a frame of 1,460 bytes. The frequencies are the next lead.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
-//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 43 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: same shape, other registers (138 words, 138 same shape, 126 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: same shape, other registers (167 words, 167 same shape, 163 equal)
-//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 104 equal)
-//   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 109 equal)
-//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 74 equal)
-//   3ae368-3ae5f4 wrong way, blue edge: same shape, other registers (161 words, 161 same shape, 154 equal)
-//   3ae5f4-3ae890 wrong way, marked edge: same shape, other registers (167 words, 167 same shape, 154 equal)
-//   3ae890-3aeb3c wrong way, red edge: different (171 words, 170 same shape, 163 equal)
-//   3aeb3c-3aee30 wrong way, arrows of the marked edge: same shape, other registers (189 words, 189 same shape, 183 equal)
+//   3ad8e4-3ad994 color table: exact (44 words, 44 same shape, 44 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: same shape, other registers (138 words, 138 same shape, 132 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: same shape, other registers (167 words, 167 same shape, 166 equal)
+//   3ade94-3ae070 wrong way, loops and flags: exact (119 words, 119 same shape, 119 equal)
+//   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 113 equal)
+//   3ae238-3ae368 wrong way, arrows of the crossing edge: exact (76 words, 76 same shape, 76 equal)
+//   3ae368-3ae5f4 wrong way, blue edge: exact (161 words, 161 same shape, 161 equal)
+//   3ae5f4-3ae890 wrong way, marked edge: exact (167 words, 167 same shape, 167 equal)
+//   3ae890-3aeb3c wrong way, red edge: different (171 words, 170 same shape, 169 equal)
+//   3aeb3c-3aee30 wrong way, arrows of the marked edge: exact (189 words, 189 same shape, 189 equal)
 //   3aee30-3aef20 intersection queue: exact (60 words, 60 same shape, 60 equal)
-//   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 40 equal)
-//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 110 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 92 same shape, 72 equal)
+//   3aef20-3af000 bodies: exact (41 words, 41 same shape, 41 equal)
+//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 109 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 107 same shape, 90 equal)
 //   3af394-3af44c end and flag tests: exact (46 words, 46 same shape, 46 equal)
 //   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
-//   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 104 equal)
+//   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 107 equal)
 //   3af7c0-3af980 path, lines between nodes: same shape, other registers (112 words, 112 same shape, 96 equal)
 //   3af980-3afb20 path, destination: same shape, other registers (104 words, 104 same shape, 96 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 88 equal)
-//   3afce0-3afeb0 path, drive destination: same shape, other registers (116 words, 116 same shape, 115 equal)
-//   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 108 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 95 equal)
+//   3afce0-3afeb0 path, drive destination: exact (116 words, 116 same shape, 116 equal)
+//   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 112 equal)
 //   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
 //   3b0244-3b0344 police cars, flag tests: same shape, other registers (64 words, 64 same shape, 63 equal)
 //   3b0344-3b0430 jump markers: exact (50 words, 50 same shape, 50 equal)
-//   3b0430-3b0620 current triangle, neighbor count and first corner: same shape, other registers (124 words, 124 same shape, 110 equal)
-//   3b0620-3b0810 current triangle, further corners: different (124 words, 123 same shape, 95 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: same shape, other registers (124 words, 124 same shape, 120 equal)
+//   3b0430-3b0620 current triangle, neighbor count and first corner: exact (124 words, 124 same shape, 124 equal)
+//   3b0620-3b0810 current triangle, further corners: exact (124 words, 124 same shape, 124 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: exact (124 words, 124 same shape, 124 equal)
 //   3b0a00-3b0c00 current triangle, positions: exact (128 words, 128 same shape, 128 equal)
-//   3b0c00-3b0efc current triangle, lines: same shape, other registers (185 words, 185 same shape, 183 equal)
+//   3b0c00-3b0efc current triangle, lines: exact (185 words, 185 same shape, 185 equal)
 //   3b0efc-3b10c0 bounding boxes, first player boxes: exact (113 words, 113 same shape, 113 equal)
 //   3b10c0-3b1280 bounding boxes, other player boxes: exact (112 words, 112 same shape, 112 equal)
 //   3b1280-3b1440 bounding boxes, object loop: exact (112 words, 112 same shape, 112 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: exact (115 words, 115 same shape, 115 equal)
-// 35 sections, 9 exact, 21 same shape; 3947 words, 3916 same shape, 3695 equal
+// 35 sections, 21 exact, 10 same shape; 3947 words, 3932 same shape, 3840 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -503,6 +522,7 @@ enum E_TRANSFORMATION_STATE { ETS_WORLD = 0 };
 
 class SColor {
 public:
+    SColor() {}
     SColor(unsigned int red, unsigned int green, unsigned int blue, unsigned int alpha)
     {
         r = red;
@@ -1188,6 +1208,26 @@ static inline bool needsDriver()
         || gDebugBoundingBoxes || g_debugLookAt;
 }
 
+// Whether the edge to the next layer is drawn. The name is inferred. The early return gives its block retail's frequency.
+static inline bool isCrossing(int arrows, int i, int j)
+{
+    if (arrows) {
+        if (gPhysicMgr.segments[i].materials[4] == j)
+            return true;
+    }
+    return gPhysicMgr.segments[i].materials[5] == j;
+}
+
+// Changes a contact point to world units. The copy of the point and the single assignments give the first line its code.
+static inline Vector3 toWorld(b2Vec2 point, float height)
+{
+    Vector3 result;
+    result.X = point.x * PHYSICS_SCALE;
+    result.Y = point.y * PHYSICS_SCALE;
+    result.Z = height * PHYSICS_SCALE;
+    return result;
+}
+
 // Draws everything that the debug menu has switched on.
 void GS3DStuff::draw()
 {
@@ -1282,10 +1322,9 @@ void GS3DStuff::draw()
     };
     for (int material = 0; material < 9; ++material) {
         if (gDebugAllHeightmap || gDebugHeightmap[material]) {
-            bool hasMaterial;
             for (int i = 0; i < gPhysicMgr.segments.size(); ++i) {
                 const HeightmapSegment &segment = gPhysicMgr.segments[i];
-                hasMaterial = false;
+                bool hasMaterial = false;
                 for (int j = 0; j < 8; ++j) {
                     hasMaterial = hasMaterial || segment.materials[j] < 8;
                 }
@@ -1367,7 +1406,7 @@ void GS3DStuff::draw()
                             translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
                             SColor(0, 0, 255, 255));
                     }
-                    if ((arrows && gPhysicMgr.segments[i].materials[4] == j) || gPhysicMgr.segments[i].materials[5] == j) {
+                    if (isCrossing(arrows, i, j)) {
                         const HeightmapTriangle &triangle = gPhysicMgr.segments[i].layers[j].triangles[k];
                         for (int current = 0; current < 3; ++current) {
                             const TriangleUID &neighbor = triangle.neighbors[current];
@@ -1475,8 +1514,15 @@ void GS3DStuff::draw()
                 const b2Vec2 spanB = fixtureB->GetBody()->GetZSpanFromPoint(fixtureB->GetShape(), manifold.points[i]);
                 if (spanA.x > spanB.y || spanA.y < spanB.x)
                     color = SColor(0, 255, 0, 255);
-                draw3DLineBuffered(Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanA.x * PHYSICS_SCALE), Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanA.y * PHYSICS_SCALE), color);
-                const SColor half = color * 0.5f;
+                draw3DLineBuffered(toWorld(manifold.points[i], spanA.x), toWorld(manifold.points[i], spanA.y), color);
+                const unsigned char red = glitch::video::limitToByte((unsigned int)(color.getRed() * 0.5f));
+                const unsigned char green = glitch::video::limitToByte((unsigned int)(color.getGreen() * 0.5f));
+                const unsigned char alpha = glitch::video::limitToByte((unsigned int)(color.getAlpha() * 0.5f));
+                SColor half;
+                half.r = red;
+                half.g = green;
+                half.b = glitch::video::limitToByte((unsigned int)(color.getBlue() * 0.5f));
+                half.a = alpha;
                 draw3DLineBuffered(Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanB.x * PHYSICS_SCALE), Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanB.y * PHYSICS_SCALE), half);
             }
         }

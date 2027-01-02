@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-gcse
-// MakeWallCollision is apart from the rest of the class because only -fno-gcse keeps the mask 0xffff in one
-// register across the calls, as retail does.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// MakeWallCollision is apart from the rest of the class. The type -1 that the constructor of b2Shape stores keeps the mask
+// 0xffff in one register across the calls, as in retail.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -298,8 +298,9 @@ struct b2BodyDef {
 
 class b2Shape {
 public:
-    enum Type { e_circle = 0, e_polygon = 1 };
+    enum Type { e_unknownShape = -1, e_circle = 0, e_polygon = 1 };
 
+    b2Shape() { type = e_unknownShape; }
     virtual ~b2Shape();
 
 protected:

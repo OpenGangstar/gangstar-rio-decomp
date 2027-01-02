@@ -146,6 +146,20 @@
 // - Registers of the addresses of a, b and c, one attempt: reload takes its registers in turn, and retail is one step further.
 //   Tried: the index map from the mesh buffer, two forms of the loop over j.
 // -fno-gcse-lm stays a fitted stand-in: without it 1,505 instead of 1,559 equal instructions on the base of this round.
+// Round 39 (decompiled in Ghidra): 91 words, aligned 1,578 / 9 / 0 / 19 / 24.
+// - Comparisons of X: three instead of five are wrong (retail 540, 585, 810). Only the number of names that die before the loops
+//   counts: three more of them, from the named position in getCorner() or from "int" for the indices of d, e and f, give three
+//   wrong ones, six give four. 32 sets of index types and 48 forms of getCorner() give no better result.
+// - Cold blocks, four attempts. The release block needs 29 percent for the counter and 69.8 for the pointer, and every
+//   assert of operator-> 6.7 percent. Both are the estimates without GCC's factor for an early return.
+//   Boost's conversion to a member pointer does not fit. In the destructor it gives 10, or 8 if the destructor is expanded early
+//   (calculated and measured). But it makes the release colder than the outer unmap, which GCC then expands in its place, while
+//   retail expands the release. Eleven limits from 1,480 to 1,780 do not repair that.
+//   always_inline on operator-> gives the asserts 6.7 percent and replaces the extern template of CVertexStreams, but three more
+//   comparisons are wrong (126 words). Five forms of the release (returning the count or a bool, a separate destroy()) keep 11.
+// - Registers of the addresses of a, b and c, five attempts. The last reload before them is the mesh in r4, as in retail,
+//   and r5 is busy. Here reload goes on with ip, in retail with r0, so retail probably has one more reload there that left no
+//   instruction. Tried: 26 forms of the loop over j and the corners' declarations, 22 sets of options, types of the counters.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -803,7 +817,8 @@ namespace {
 inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glitch::video::SVertexStream, char> &vertices,
                       unsigned int index, const glitch::core::CMatrix4<float> &transformation)
 {
-    transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(vertices.get() + vertices.getStream().stride * index));
+    const char *position = vertices.get() + vertices.getStream().stride * index;
+    transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(position));
 }
 
 inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)

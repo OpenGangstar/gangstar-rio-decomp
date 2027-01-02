@@ -120,6 +120,53 @@
 //   are there), but the code is then 7,908 or 7,920 bytes.
 // - unpackColours() with that base and the limit: 14 forms. Alpha before the widened blue gives 143 words. Each widening of the other
 //   branch right behind its own value gives 82 words, 17 of them more than a slot. The list of names is no better.
+// Round 42 (w09), six attempts; no match, the code is unchanged. Helpers: build/workers/w09/r42.
+// - The 36 words are three groups of spilled values with equal sums: 18 words for the nine values of sum 29 (+288 to +328), 12 for the
+//   addresses of the rows 1 and 2 in UnpackModulations (+136, +140, +144; sum 79) and 6 for the rows y - 1 and y + 1 of getModulation
+//   (+360, +364; sum 4). This code has no second load of y; that belongs only to the head of InterpolateColours from round 34. The sum of
+//   y is 13 with both heads and y is in memory with both, so it does not compete for a register.
+// - Each level of inline expansion reverses the order of the local variables, and this order decides the groups of 12 and 6. Without the
+//   function decompress(), its body written in PVRTCDecompress with "int tile = 1", the group of 6 is right, and so are +140 and +328.
+//   But the released names shift: 7,900 bytes, 56 words, with two comparisons turned round and some instructions in front of the loops in
+//   another order. This suggests, but does not prove, that retail has one level less or expands these two helpers late.
+// - The list of names was calculated for every length, and the calculation agreed with the builds name by name. With packed[i] in a local
+//   only +32/+64 is wrong if 41 names are left; that build leaves 6 (61 words). With y - 2 below height - 1, as 41 names would give it,
+//   the form without decompress() has retail's code for the row.
+// - +32/+64 would need a block of the first loop of UnpackModulations that releases only one name. Pointers to the rows do that, but the
+//   code is then 7,604 or 7,680 bytes of instructions, retail has 7,492. The row, the column or both as integer locals, in one, two or
+//   three loops (16): 7,324, 7,496 or 7,744 bytes.
+// - The head of round 34 on the form without decompress(), with that local: 44 names, 7,496 bytes of instructions. 45 heads (order of u,
+//   v and width, three forms each of u and width): 0, 36, 40 or 44 names, never 41, and 7,476, 7,496, 7,532 or 7,536 bytes of
+//   instructions.
+// - The turned limit of round 34, 161 words: 93 slots, 15 registers, 53 other instructions or another order (34 in front of the loops, 19
+//   in TwiddleUV). They are not the registers of one loop, so it is no better base. Without decompress() the turned limit has no effect,
+//   because tile is then known early.
+// Round 43 (w09), one attempt, otherwise calculated; no match, the code is unchanged.
+// - One inline level less changes the order of the locals but hardly the number of released names: 482 in the list instead of 481, 20
+//   left for PRE instead of 19, and the first 37 places have the same order. So it cannot be joined with the local for packed[i] to a
+//   match: at 41 names +32/+64 stays wrong in both.
+// - getModulation() merged with decompress(), to turn only the group of 6 (calculated: 30 words): 7,444 bytes of instructions, 1,841
+//   words. weight and transparent then have no address taken and become registers too early. So retail has this function, with pointers
+//   for both results.
+// - Unsigned sizes and block positions, which leave out some of the four casts in front of TwiddleUV, were calculated on eight of the
+//   lists for each set of casts and up to 420 names: no list has all relations right, the best have one wrong (+32/+64 or +16/+96).
+// - What is missing: with the local for packed[i], 35 more released names behind UnpackModulations (6 are left, 41 are needed), and in
+//   the first loop of UnpackModulations place 25 of the list above place 24 (now 1662 and 1664: the scaled row and the column of the same
+//   statement).
+// Round 44 (w09), only calculated from the dumps of round 42, nothing built; the code is unchanged. Can code that GCC removes supply the
+// 35 names?
+// - Checks with an empty body: expected 0 (not built), because they should vanish when the helper is cleaned up, before it is expanded.
+//   Each further call of TwiddleUV releases 5 names.
+// - Weight tables filled by loops: against retail, which reads them from constant data.
+// - Copying the colours by element: already here, InterpolateColours releases 48 and 43 names in its two calls.
+// - Work per colour channel: by the builds of round 30, 12 for the pixel offset in each store and 4 for the colour sum in two statements.
+//   No sum of these gives 35. Besides, such counts did not add up in round 30.
+// - A constant mode, blockColumn(x, 1) and blockColumn(x, 0): 8 for both calls (round 27), already here.
+// - The second number cannot come from any of them, nor from the order of row and column in the source. cunrolli makes the first pixel of
+//   the first loop in UnpackModulations only after about 797 other names, and only 15 released names exist then. So its copies get new
+//   names in the order of the statements, and in the list the later statement of a block always stands first with the higher number.
+//   Place 25 above place 24 needs a block boundary between the two, or other statements there. In later copies, which keep old names, the
+//   numbers can also rise.
 
 typedef unsigned long U32;
 

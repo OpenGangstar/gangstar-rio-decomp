@@ -161,6 +161,21 @@
 // 2: find() as in ReplaceAll.cpp and as here, with find(), its wrapper, compare() or eq() late, limits 2390 to 2700: the entry stays
 // at 673 or 674 (902 or 903 if only the wrapper or compare() of the library form is late), 7,524 to 8,532 bytes. Wherever find() or its
 // wrapper is late, one search stays a call, which retail expands. Only compare() late, with find() as here, has 7,864 bytes: 160 words.
+// Round 37 (w10), 3 attempts, 36 builds, and 1 build as a diagnosis: still 76 words.
+// The two reloads at +0x118c are no question of aliases. Both versions load the same two spill slots; only the registers differ (r0 and ip in
+// retail, r2 and r6 here). GCC hands out reload registers in turn, over the blocks in their order before the block layout. Our last reload
+// before the exit takes r1; retail's must take sl. So retail has another end of that chain of blocks. At +0x145c the code is the same now.
+// The alias dump has no "no-tbaa" mark in this function, and --param max-fields-for-field-sensitive=0 gives the same code. Seven small test
+// functions show what sets the mark: an inlined operator new that is given the place, whatever its other arguments and the type of the
+// object. A cast through void *, a helper that returns void * and a plain assignment do not set it.
+// +0x604: PRE replaces "(unsigned) found" by a new name, which is younger than the size, so the operands turn. 1: "found" as a size_t that is
+// tested as signed: 7,832 bytes. 2: 25 forms with one more or one less named local: the operands never turn back.
+// Cold blocks: all have retail's instructions, only their order differs. The four pairs of the two price texts are mirrored: retail
+// has 123, 142, 143, 124, 247, 246 and then 126, 145 (block numbers of the bbro dump). All have equal estimates, and in the replay a
+// difference of one unit puts the first six into retail's order: 123 at 295 or 142 at 293 in place of 294, or one of the two branches of
+// the last currency.compare("cash") (197 and 206, 284 each) one unit apart. The other group has the estimates 0 and 1; with 0 for
+// __stack_chk_fail as well 11 of 16 pairs stay wrong. That call's estimate counts entry and return together in every function.
+// 3: ten forms of the order and nesting of the branches on that comparison: the same code, or 7,852 and 7,872 bytes.
 #include <stddef.h>
 
 extern "C" {

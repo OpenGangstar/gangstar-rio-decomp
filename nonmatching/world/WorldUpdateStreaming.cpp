@@ -121,6 +121,14 @@
 //   Without the limit on threading: 480 and 603. `used` or extern template on these functions does not bring the calls back.
 // - The changed part with a branch hint: 463. As int or unsigned char compared with 1: 2,756 bytes, 485 and 605. Its two
 //   statements exchanged: 2,756 bytes, 485 and 615, but one call less.
+// Round 37, three attempts (6, 8 and 8 variants); the code is unchanged.
+// - Why the second pop_front() needs the limits: GCC refuses a call that makes the code grow when its frequency is below 0.100. The arm of
+//   pop_front() that calls _M_pop_front_aux() gets 0.101 here, so _M_set_node() and __deque_buf_size() are expanded. _M_pop_front_aux()
+//   outside the class or delayed, and the destroy() calls of the library, do not change that.
+// - The test the other way round (aux first) gives the arm 0.044 and all 49 calls without any limit, but both aux blocks then leave the
+//   loops, where retail has them: 446 equal, 575 of the same shape. A form between the two values was not found.
+// - The second mesh assertion: eight forms of the loop over the two parts with the stores behind it or in its last pass. None brings the
+//   assertion in line; the closest has 2,752 bytes, 486 equal and 614 of the same shape.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

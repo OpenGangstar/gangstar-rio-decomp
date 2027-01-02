@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=365 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=377 --param inline-unit-growth=0
 //
-// Character::canSeeTarget, open: 1688 of 1664 bytes. The notes are in CharacterCanSeeTarget.md.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 202 words differ. The notes are in CharacterCanSeeTarget.md.
 // The two parameters are stand-ins: the retail file reached its growth limit, so the first getInstance() stays a call.
 #define SINGLETONS_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -38,6 +38,17 @@ static inline float getViewRange(const Character *c)
     return c->isInAVehicle() ? 2000.0f : 1000.0f;
 }
 
+// Stand-in for operator+ of vector3d: retail stores each component before it computes the next one. The constructor of three
+// values in the operator of Character.h computes y and z first. difference() in CharacterInternal.h has this form already.
+static inline Vector3 addVector(const Vector3 &left, const Vector3 &right)
+{
+    Vector3 result;
+    result.X = left.X + right.X;
+    result.Y = left.Y + right.Y;
+    result.Z = left.Z + right.Z;
+    return result;
+}
+
 bool Character::canSeeTarget(LevelObject *object)
 {
     bool visible = false;
@@ -73,26 +84,25 @@ bool Character::canSeeTarget(LevelObject *object)
         eye.Z += 50.0f;
 
     Vector3 position;
-    if (object->isHuman()) {
-        Character *character = static_cast<Character *>(object);
-        if (character->getVehicle()) {
-            object = character->getVehicle();
-            position = object->GetPosition();
-            position.Z += 50.0f;
-        } else {
-            position = character->headNode->getAbsolutePosition();
-            position.Z += 50.0f;
-        }
-    } else {
+    const bool human = object->isHuman();
+    if (human && static_cast<Character *>(object)->getVehicle()) {
+        LevelObject *const vehicle = static_cast<Character *>(object)->getVehicle();
+        position = vehicle->GetPosition();
+        object = vehicle;
+        position.Z += 50.0f;
+    } else if (!human) {
         position = object->GetPosition();
+        position.Z += 50.0f;
+    } else {
+        position = static_cast<Character *>(object)->headNode->getAbsolutePosition();
         position.Z += 50.0f;
     }
 
     b2Fixture *hit = 0;
     if (isCurrentPlayer() || !isRiding(this))
-        TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+        TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
     else
-        getVehicle()->TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+        getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
 
     if (hit && hit->body->cover && hit->body->cover->object != object)
         visible = false;
@@ -105,7 +115,7 @@ bool Character::canSeeTarget(LevelObject *object)
     if (unknown_734) {
         using glitch::video::SColor;
         GS3DStuff::drawLine(eye, position, 0.0f, visible ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
-        GS3DStuff::drawCircle(getTargetLastKnowPosition() + Vector3(0.0f, 0.0f, 50.0f), 50.0f, 360,
+        GS3DStuff::drawCircle(addVector(getTargetLastKnowPosition(), Vector3(0.0f, 0.0f, 50.0f)), 50.0f, 360,
             hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
     }
     return visible;

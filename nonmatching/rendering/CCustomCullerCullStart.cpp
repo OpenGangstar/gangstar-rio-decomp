@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 63 words differ. The state and the open differences are under "Round 29"; the notes of
+// Not matching yet: 3100 bytes as in retail, 60 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
 // the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -121,6 +121,51 @@
 //     stands once in each loop in both builds. No effect: Boost's assertion_failed(), eleven older forms of the source,
 //     38 compiler options (a diagnosis only).
 //   - Open, "mvn r1, #0" before "mov r0, r2": ten forms of the lock's address and of the timeout change nothing.
+// Round 30, 3,100 bytes, 62 words differ, 692 of 755 equal, the same 16 differences apart from registers, slots and pools:
+//   - Solved: the compare before the first loop over a cell (+0x250), by the order of the operands of "!=". The same compare
+//     at five other places (+0x26c, +0x450, +0x5f8, +0x61c, +0x9d8) has the iterator first, where retail has "last" first.
+//     GCC puts the older SSA name first. In the four loop compares "last" has a name that PRE made, here younger than the
+//     iterator; so more names were probably free in retail before PRE. 32 forms of "!=" and of the loop change only +0x250.
+//   - Boost's test() has an assertion that retail lacks, so the source may be "visited[id]" with Boost's proxy "reference".
+//     The proxy gives the same bytes. With the assertion of its constructor +0x5f8 is right too, but two stack slots are
+//     then exchanged (4 words). 10 forms of the proxy; functors for the hash and the compare of the keys change nothing.
+//   - Why size() stays a call in resize(): GCC does not inline a call in a block that is rare beside the deepest loop of
+//     the function itself. That holds only while the loop over the levels stands in cullStart before the inlining pass.
+//   - Open, the end of the table, six attempts. The block needs 6 percent more than the reader (57 to 54), so one null test at
+//     90 instead of 85 would do. That estimate needs an early return in a member that is inlined late, and a member for the
+//     first section fails: in both sections size() is inlined (2,984 bytes), in the first alone the blocks move (69 to 54).
+//     "node = lod ? batch_node : 0" with one return in read() gives 48 to 54 and retail's order, but every weight drops by
+//     15 percent and the registers of the second section change (501 equal). A member with test() and getSegment(): 2,836
+//     to 3,060 bytes. A guard before the loop of find(): 83, but 3,000 bytes.
+//   - Open, the texts kept in the stack, no new attempt: equal texts share one label in GCC, also over several assertions,
+//     so they cannot be told apart by how the assertion is written. All have the same cost, and the first in the order of
+//     the instructions wins. Retail's choice therefore asks for the expression before the function name at line 895 in the
+//     first section, and after it in the second.
+// Round 31, 3,100 bytes, 60 words differ, 694 of 755 equal, the same 16 differences apart from registers, slots and pools:
+//   - The test for visited segments is "visited[id]" with Boost's proxy "reference", because Boost's test() has an assertion
+//     that retail lacks. Same bytes as before.
+//   - Solved: the compares at +0x5f8, +0x61c and +0x9d8 (second section). operator*() reads from a copy of the whole
+//     iterator, with a written copy constructor (inferred), which frees more SSA names; operator++ adds in two steps. The
+//     compare at +0x250 is exchanged again. Boost's assertion in the constructor of "reference" corrects +0x26c and +0x450
+//     (first section) instead and turns the two of the second section back (693 equal), so the count of free names is near.
+//     Two attempts, 30 + 48 forms of the iterator's members.
+//   - Open, the end of the table, two attempts: 16 forms of the second section beside "lod ? batch_node : 0" (at most 501
+//     equal). "if (!lod) { visited.set(id); continue; }" gives 54 to 52 and retail's order, but a second copy of set() that
+//     retail lacks (3,112 bytes); "break" out of a block changes nothing.
+// Round 32, code unchanged (60 words):
+//   - End of the table: "if (!lod) { visited.set(id); continue; }" gives retail's first section up to +0x528, apart from the
+//     order at the lock and one compare. The second copy of set() stands in the trees already, so it does not come from the
+//     block order. It stays because its block is cold: the loop pass leaves its three texts in the pool, while the first copy
+//     has them on the stack, so cross jumping sees different code. The estimate that helps (93 instead of 85 percent) comes
+//     from a call on the side of the null pointer. Retail has no call left there. "++it" as that call, written out behind the
+//     guards (12 forms), is copied too: 3,164 to 3,304 bytes.
+//   - Compares: with the assertion in "reference", 18 further copies of the iterator in either section change none of the six
+//     or spoil the code; without it none is better than now.
+//   - "mvn r1, #0" and "mov r0, r2" have the priority 40 in the second scheduling. The move has four dependents, the constant
+//     three: the move also reads r2, which is written again behind the call. Retail's code behind the call is the same, so
+//     the cause is not visible there. The slot order of "str r2" follows from this one choice.
+//   - Texts: a question of the order of the constants only, no register and no code. In the first section all five are kept
+//     in both builds, at different loop levels.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -359,15 +404,17 @@ public:
     class CRLEBitSetIterator {
     public:
         CRLEBitSetIterator() : position(0), base(0) {}
+        CRLEBitSetIterator(const CRLEBitSetIterator &other) : position(other.position), base(other.base) {}
         bool operator!=(const CRLEBitSetIterator &other) const { return other.position != position; }
         T operator*() const
         {
-            const unsigned char *data = position;
-            return base + read(data);
+            CRLEBitSetIterator next = *this;
+            return base + read(next.position);
         }
         CRLEBitSetIterator &operator++()
         {
-            base += read(position) + 1;
+            base += read(position);
+            ++base;
             return *this;
         }
 
@@ -439,10 +486,17 @@ public:
     typedef size_t size_type;
 
     typedef size_type width_type;
-    bool test(size_type pos) const
-    {
-        return m_unchecked_test(pos);
-    }
+    // Stands for one bit, as in Boost.
+    class reference {
+    public:
+        reference(Block &block, Block mask) : m_block(block), m_mask(mask) {}
+        operator bool() const { return (m_block & m_mask) != 0; }
+
+    private:
+        Block &m_block;
+        const Block m_mask;
+    };
+    reference operator[](size_type pos) { return reference(m_bits[block_index(pos)], bit_mask(pos)); }
     dynamic_bitset &set(size_type pos, bool value = true)
     {
         BOOST_ASSERT_AT(pos < m_num_bits, "dynamic_bitset/dynamic_bitset.hpp", 895);
@@ -869,7 +923,7 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
             grid->getIteratorsForGridCell(position, first, last);
             for (StreamingGrid::iterator it = first; it != last; ++it) {
                 const unsigned int id = *it;
-                if (!visited.test(id)) {
+                if (!visited[id]) {
                     if (batch_mesh->getSegment(id)) {
                         batch_node->addVisibleSegment(id);
                         ++visible_segments;
@@ -906,7 +960,7 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
         grid->getIteratorsForGridCell(position, first, last);
         for (StreamingGrid::iterator it = first; it != last; ++it) {
             const unsigned int id = *it;
-            if (!visited.test(id)) {
+            if (!visited[id]) {
                 const glitch::scene::SSegment *const segment = batch_mesh->getSegment(id);
                 if (segment) {
                     if (frustum->intersectsEx(glitch::scene::ECT_BOX_AND_THREE_PLANES, *segment->box) > glitch::core::EI_NONE) {

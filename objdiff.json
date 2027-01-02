@@ -3499,6 +3499,11 @@
       "base_path": "build/android-arm/resolved/persistence-SaveGameLoadAndApply.o"
     },
     {
+      "name": "persistence-SaveGameLoadValue",
+      "target_path": "build/android-arm/target/persistence-SaveGameLoadValue.o",
+      "base_path": "build/android-arm/resolved/persistence-SaveGameLoadValue.o"
+    },
+    {
       "name": "persistence-SaveGameSampleAndSave",
       "target_path": "build/android-arm/target/persistence-SaveGameSampleAndSave.o",
       "base_path": "build/android-arm/resolved/persistence-SaveGameSampleAndSave.o"
@@ -5409,6 +5414,11 @@
       "base_path": "build/android-arm/resolved/ui-NativeGetObjectiveTabIsOpen.o"
     },
     {
+      "name": "ui-NativeGetOutfitTooltips",
+      "target_path": "build/android-arm/target/ui-NativeGetOutfitTooltips.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetOutfitTooltips.o"
+    },
+    {
       "name": "ui-NativeGetPlayerLevel",
       "target_path": "build/android-arm/target/ui-NativeGetPlayerLevel.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetPlayerLevel.o"
@@ -7242,6 +7252,11 @@
       "name": "world-LevelObjectShaderTechnique",
       "target_path": "build/android-arm/target/world-LevelObjectShaderTechnique.o",
       "base_path": "build/android-arm/resolved/world-LevelObjectShaderTechnique.o"
+    },
+    {
+      "name": "world-LevelObjectTestRay",
+      "target_path": "build/android-arm/target/world-LevelObjectTestRay.o",
+      "base_path": "build/android-arm/resolved/world-LevelObjectTestRay.o"
     },
     {
       "name": "world-LevelObjectUnsetupSceneNode",

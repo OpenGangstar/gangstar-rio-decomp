@@ -1,5 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-#define LIST_RELEASE_IN_LINE
 #define LIST_LOCAL_END
 #include "../../src/game/rendering/CStreamTexture.h"
 
@@ -108,7 +107,44 @@ private:
 
 typedef List<MaterialSlot>::iterator SlotIterator;
 template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
-template void List<MaterialSlot>::remove(const MaterialSlot &);
+
+// Removes the node at a position, as the library's _M_erase(iterator). "used" is a stand-in that delays the expansion, and the position
+// must be taken by value. Only the last call in remove() goes through it: in the loop it gives 996 bytes.
+__attribute__((used)) static void eraseNode(SlotIterator position)
+{
+    ListNodeOf<MaterialSlot> *node = static_cast<ListNodeOf<MaterialSlot> *>(position.node);
+    node->unhook();
+    if (node->data.material.px)
+        releaseMaterial(node->data.material.px);
+    ::operator delete(node);
+}
+
+// The member of CStreamTexture.h, except for that call. "used" stands in for the separate copy.
+template <> __attribute__((used)) inline void List<MaterialSlot>::remove(const MaterialSlot &value)
+{
+    iterator first = begin();
+    iterator last = end();
+    iterator extra = last;
+    while (first != last) {
+        iterator next = first;
+        ++next;
+        if (*first == value) {
+            // The value may be part of the list, so its own node goes last.
+            if (&*first != &value) {
+                Node *node = static_cast<Node *>(first.node);
+                node->unhook();
+                if (node->data.material.px)
+                    releaseMaterial(node->data.material.px);
+                ::operator delete(node);
+            } else {
+                extra = first;
+            }
+        }
+        first = next;
+    }
+    if (extra != last)
+        eraseNode(extra);
+}
 
 // Sets the texture of a material that is still in use. The name is inferred.
 static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot, TexturePointer &texture)
@@ -120,7 +156,7 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
     return false;
 }
 
-// NONMATCHING: 1,020 bytes, the right size. Only the operands of two comparisons are exchanged (0x1c8 and 0x368; until
+// NONMATCHING: 1,020 bytes, the right size. Since round 42 only the operands of one comparison are exchanged (0x108, before: 0x1c8 and 0x368; until
 // round 30 also 0x2c0 and 0x2fc); GCC orders them by the numbers of its internal names, so they follow from how the names were created.
 // What gave the rest its form: the iterator class of the vector and _M_insert_aux() taking one by value, the test of the
 // new capacity as in libstdc++, a local end in the list's destroyNodes(), and the signed index of the last loop.
@@ -174,6 +210,20 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // 4: the last loop as a helper or in other forms, and push_back() with the full test first. 5: that push_back() with forms of 2 and the sizes exchanged.
 // None has both right without other differences.
 // Round 42 (w11), 1 build: the limit of copyRange() in a local, which corrected the compare in UpdateStreamTexture(), changes nothing here.
+// Round 42 (w13), six attempts, no match, but the code replaces the older one: 1 word instead of 2.
+// - Cause of 0x1c8: vrp1 compares "extra" (213) with the new name of its loop-closed copy (271) and puts the lower number first. Later
+//   passes only substitute there and do not sort again. Retail needs a new name below 213, which comes from the names freed just before vrp1.
+// - 1: whole copies of the list's iterator (45 forms). 28 keep the 2 words. end() in the last test of remove() gives 1,024 bytes, and a
+//   written copy constructor 1,020 or 1,004 bytes with other registers in the
+//   first loop. 3: the same for the vector's iterator, with both orders of push_back() (46 forms): no effect at all, because those
+//   copies are gone before remove() is expanded.
+// - 2: push_back() with the full test first has 0x368 right and 0xec, 0x108 and 0x1c8 wrong. Late or converted sizes change nothing there.
+// - 4: the library's _M_erase(iterator), expanded late and with the position by value, for the last node: 0x1c8 and 0x368 are right.
+//   For the node in the loop as well it gives 996 bytes, by reference 2 words.
+// - Left, 0x108, "node != first" in front of the loop of remove(): PRE makes its name for the first node (199) long after the others, when
+//   only low numbers are free, and the loop pass calls "node" 284. Retail needs "node" below it, as in the older code (260 and 295).
+//   5: late and converted sizes and a late clear() on top (50 forms). 6: eleven shapes of the helper, also with copies of the
+//   iterator (47 forms). None has all three right.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

@@ -72,6 +72,19 @@
 //     No change: single optimisations switched off (without -ftree-pre 1,788 bytes and 41 calls), 44 forms of the loop and of the access
 //     (reference, pointer, getter, index), limits for aliases, and an assertion in operator->.
 //   - One attempt is left for each; the temporary read through r8, the frame and the test behind the loop were not tried again.
+// Round 46 (w11), four attempts for the calls, three for the list, code unchanged.
+//   - Calls. The window for the share is 0.099 to 0.125: above it the constructors in three other releases are expanded too. A predicate for the last
+//     test ("if (texture->referenceCount != 1) return false; return true;") gives 0.153, and with the count tested as "!= 0" and the deletion in the
+//     else branch 0.114. With that form and limits from 618 to 644 the calls are retail's in kind and number (1,784 bytes, 67 retail lines without a partner
+//     and not 74). It is not adopted: the shared copy of ~intrusive_ptr() in retail (0x3f49ac) has the order of the blocks that the code below gives, and the
+//     new form puts the deletion behind the return. So the release function below is right, its share is 0.078, and the cause is elsewhere: the
+//     release loop (now 13.4 per call) must run 1.27 times as often against the constructor of the copied value and size() (1.32).
+//     Deletion in a late function: 1,360 to 1,620 bytes. Default arguments in tuple3 with the new form: 1,864 bytes, also 67 lines.
+//   - List. -O3 itself is the cause, not one of its passes: -O2 with all of them reads the list again, but eight files of the stream textures need -O3. Only
+//     there PRE also takes values that are needed on some paths only. It finds both ends at the head of the loop on both ways in (block 3 of the dump), so
+//     the path that deletes nothing keeps them. Only a store or a call on that path would end this, and nothing on it writes.
+//     No change with the list as a static member, a member of an object, an array, a local reference or behind getInstance(); hidden 1,860 bytes, behind a
+//     pointer 2,188. No change in the loop test either with the deletion or the step in a function that takes the index by reference (1,764 bytes).
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

@@ -100,8 +100,30 @@
 // Mutex: it has 113 (lock 62, two unlocks 45 and 3, and 3) and must be below the texts (95). 5: nine forms of the inner loop; the outer loop then
 // runs at 0.72 of its present frequency without "if (parameter != 255)", and the slots are right, but 1,460 bytes. 6: that loop as a late function with an early return: 0.90.
 // With the last search returned behind the other three, all slots are right, but r9 and r11 are exchanged (18 words); with the form below the mutex has 101, 7 words.
-// Calculated, not built: for the form below the factor has to be 0.78 to 0.81, so the test of the parameter needs 89 to 92 percent. 72 (not equal) with 61 (early
-// return) and 67 (a constant is returned) gives 89: a late function that returns 255 as a constant.
+// Round 43 (w11), 4 attempts, 20 builds: no change, 7 words. The inner loop is the hottest part, so the outer loop runs at 0.72/p, where p is the percentage
+// of the test "parameter != 255" in front of the inner loop. The mutex needs a sum of at most 94. "this" needs a cost of 2,205 (1,560 * 21 / 15) to keep r9.
+// Both hold together only for p of about 86 to 92 percent. 1: a late function for the inner loop, seven forms that return 255 or the parameter: p is 80.1,
+// 72 with 61 for the early return. GCC sees no constant there, and a constant would be predicted as likely, which is the wrong direction. Round 42 had the sign
+// wrong. Retail also never reads 255 behind the loop. 2: a reset() in the path for 255, whose call gives 90.8 percent: all registers and slots looked right,
+// but the second reset() is not removed (1,492 bytes). 3: the whole body of the outer loop as a function, so that the destructor of the name is the call:
+// 1,448 to 1,484 bytes. 4: a hint on the test, one build: 0.727, the mutex is right, but r9 and r11 are exchanged (16 words). So it is not a missing hint.
+// Calculated, not built: a constant returned behind the loop replaces the early return and gives 83.9 percent, a null pointer for 255 gives 96.3. Both miss.
+// Round 44 (w11), 4 attempts, 26 builds: no change, 7 words. 1: the destructor of the name on the path for 255 ("continue", or a return from a function
+// for the whole body; the destructor, _M_dispose() and _M_destroy() each expanded late): p is 86.3 and the mutex has 94, but with two copies of the destructor
+// the address of the GOT stays in r8, and "this" goes to the stack (1,448 and 1,484 bytes). Retail keeps the GOT on the stack, so it had one copy only.
+// 2: an empty function as a diagnosis, in scratch only: GCC finds out that it has no effect and does not count the call, so p stays 80.1.
+// Then the other terms of the sum: 62 is the block of the lock, 45 the unlock. 3: reset() inside updateTexture(): the early return stays, 37 words.
+// 4: the test of the name outside updateTexture(), and the inner loop as a late function: the search has 29 percent and not 39, the mutex has 91 as calculated,
+// but the block of ACTION_UNLOAD falls behind the three searches, and "action" and "atlas" exchange their slots (30 words). So the unlock has to keep 39 percent.
+// Then left open: with p of 80.1 the block of the lock must have 482 to 499, which is 43 to 44 percent of the loop.
+// Round 45 (w11), 3 attempts, 61 builds: no change, 7 words. 1: the four tests as one condition in place, or a return for each hit: 25 and 99 percent, not the
+// 44.4 that round 44 expected (1,456 bytes). When GCC estimates, the search for "atlas" is still a call, so its hit counts 72 percent and not 7, and the
+// direct jumps add up to 99. 2: the last three searches in a function of their own, 42 forms: 3 to 7, 25, 39, 50, 86 and 93 percent. 39 exchanges r9 and r11.
+// 3: the inner loop with two exits and not one, thirteen forms: outer loop 0.88, mutex 98 and not 101, but 20 to 60 bytes more, as the path for 255 is copied.
+// Direct jumps with the search expanded early would give the unlock 44 percent too, so the sum would be 99 to 102, too much.
+// The two texts have 94 from their assertions in the inner loop (10.1 percent of 9,100), and no form of that loop changes it.
+// So p between 86 and 92 is still the only calculated way, and no source for it is known.
+// For a match: the two fitted tests in _S_construct() hold three comparisons, and docs/WORKERS.md allows two, so one has to go.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

@@ -649,7 +649,12 @@ class SColor {
 public:
     SColor() {}
     SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
-        : r(red), g(green), b(blue), a(alpha) {}
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
 
     void set(unsigned char alpha, unsigned char red, unsigned char green, unsigned char blue)
     {
@@ -659,10 +664,15 @@ public:
         b = blue;
     }
 
-    unsigned int r : 8;
-    unsigned int g : 8;
-    unsigned int b : 8;
-    unsigned int a : 8;
+    union {
+        struct {
+            unsigned int r : 8;
+            unsigned int g : 8;
+            unsigned int b : 8;
+            unsigned int a : 8;
+        };
+        unsigned int color; // The union is inferred from the copies of a whole color.
+    };
 };
 }
 }

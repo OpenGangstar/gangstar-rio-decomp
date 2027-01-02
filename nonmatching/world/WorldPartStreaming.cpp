@@ -165,6 +165,15 @@
 // frequency behind the loop cancels. The edge has 0.61 * 0.899 * 0.899 = 49.3% of the entry and needs 50%. A second exit that returns would
 // lower it. Only the null test of the node (0.899), the test of interrupt() (0.61) and the assertion (0.899) count.
 // Left: the order of the assertions and the load of the grid for setPos().
+// Round 40, code unchanged: 14 words: the order of the assertion blocks (12) and the load before setPos() with its move (2).
+// - Assertions, three searches: a branch hint inside operator->() as a probe (1428 bytes: the sizes for the inliner change), nine
+//   forms of the test before interrupt() (nested 1588 bytes, reversed 1584 or 1636, others the same code or 15 words), 48 limits
+//   from 560 to 900. Calculation: the block of the second isLoaded() has 549 of 900, 61 percent. Retail's order needs 62, so that
+//   the trace goes on (0.61 * 0.899 * 0.899 is 49.3 percent of the entry, 50 are needed), and less than 80.8, because above that
+//   the operator->() of unknown_7c() is expanded before the one of interrupt(). Nested tests give 85. An estimate of 6.7 percent
+//   for the assertion of the second isLoaded(), without the early return, would also do.
+// - setPos(), two searches: ten forms of the argument and 40 compiler options. The load is combined into the move to r0, which is
+//   emitted before the move to r1; both have equal priority in the schedulers, so the order of emission decides.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
