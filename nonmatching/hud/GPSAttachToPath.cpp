@@ -468,6 +468,10 @@ private:
 // layers under __uninitialized_copy_a() and an explicit instance of the iterator's operator-() together settle the compare
 // of "last" with the position at +0x540. An instance of size() gives 1552 bytes. No effect on the two registers: eleven
 // forms of the room test, four of the counts, and the order, names and nesting of the statements around the insert.
+// Round 15, four attempts (searches of 24 to 47 forms), still ten words. From the log of the register allocator: the count
+// wants r1, because it is the argument of _M_check_len(), and this keeps the calculation of the room out of r1. Retail's
+// registers follow if the count has no such wish, for example if the argument is a value of its own. Conversions, copies,
+// a helper around the slow path and hints on the outer tests do not give that.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char
-#include "../../src/game/characters/PhysicAttributes.h"
+#include "PhysicAttributes.h"
 
 typedef std::vector<b2Body *, GameAllocator<b2Body *> > BodyList;
 
@@ -23,6 +23,7 @@ struct BodyEntry {
 };
 // The library's tree, reduced to the members used here.
 class TriangleBodyMap {
+public:
     struct Node : std::_Rb_tree_node_base {
         BodyEntry value;
     };
@@ -71,18 +72,15 @@ private:
     size_t count;
 };
 
-// Destroys the bodies of a triangle and forgets them. NONMATCHING: 280 = 280 bytes, 9 of 70 words: retail keeps the
-// address of s_world in r7 and the GOT pointer in r8, this swaps them. The allocator serves them by the sum of their
-// block frequencies: with the guard "found" at 78 percent the GOT pointer has 834 and the address 777; the address wins
-// once the guard is above 86 percent. Comparing the node pointers directly gave 78 percent; through operator!= it is 39
-// percent and three more registers differ. Attempts: 6 (forms of the guard, of the loop, switch, helpers, "used"
-// members, no -fno-early-inlining).
+// Destroys the bodies of a triangle and forgets them. The list is reached through the node: at the time of the compiler's
+// branch estimate the iterator's operators are still calls, and a call behind the test makes the test look less likely.
+// The flag -fno-early-inlining is fitted.
 void PhysicAttributes::DeleteCollisionForTri(TriangleUID triangle)
 {
     const int key = triangle.getValue();
     TriangleBodyMap::iterator position = s_triCollisionMap.find(key);
     if (position.node != s_triCollisionMap.end().node) {
-        BodyList &bodies = position->second;
+        BodyList &bodies = static_cast<TriangleBodyMap::Node *>(position.node)->value.second;
         for (int i = 0; i < bodies.size(); ++i)
             DestroyBody(s_world, position->second[i], true);
         s_triCollisionMap.erase(position);

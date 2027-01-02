@@ -52,7 +52,14 @@ template <class T> struct vector3d {
         Z = other.Z;
         return *this;
     }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator+(const vector3d &other) const
+    {
+        vector3d sum(*this);
+        sum.X += other.X;
+        sum.Y += other.Y;
+        sum.Z += other.Z;
+        return sum;
+    }
 
     T X, Y, Z;
 };
@@ -369,6 +376,13 @@ public:
     static Rtti sRtti;
 
 private:
+    Vector3 getLookAtOffset() const
+    {
+        if (followTarget)
+            return lookAtOffset;
+        return Vector3();
+    }
+
     bool followTarget;      // +0xd0
     Vector3 lookAtLocal;    // +0xd4
     Vector3 positionOffset; // +0xe0
@@ -412,6 +426,15 @@ void SceneCamera::init(LevelObject *object, int)
         positionOffset = target->sceneNode->getAbsoluteRotation() * GetPosition();
         lookAtOffset = target->sceneNode->getAbsoluteRotation() * lookAtLocal;
         update(0);
+    }
+}
+
+void SceneCamera::update(float)
+{
+    if (target) {
+        if (followTarget)
+            setPosition(target->GetPosition() + positionOffset);
+        setLookAt(target->GetPosition() + getLookAtOffset());
     }
 }
 

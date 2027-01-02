@@ -28,6 +28,13 @@
 // places (getters, toArray(), isRunning(), isMission()): the same six words. Spilled registers are ordered by frequency and
 // not by number, so a level of expansion cannot exchange them. 2: the bodies of the branches and of the loop as static
 // helpers, alone and combined: 189 words or more.
+// Round 16, 6 attempts, about 110 forms, still the same six words. 1 and 2: the test of a spot as a bool predicate in 17
+// spellings; an inline one gives 3,140 bytes, and one that is expanded late gives missions a register. 3: predicates for the
+// first two conditions. 4: the last branch without a call in its first block. GCC then estimates the side mission at 29%
+// instead of 50%, and result falls from 600 to 449, below missions (574), which gives retail's order of these two slots.
+// But 449 is too low: the GOT pointer and missions exchange r7 and r8, and retail calls ScriptManager::getInstance() first.
+// Retail's estimate is thus probably between 29% and 50%. 5: the same with returns and predicates. 6: exchanged arms, a named
+// bool and a local pointer for the side mission.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

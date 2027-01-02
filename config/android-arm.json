@@ -9028,6 +9028,29 @@
         }
       }
     },
+    "characters-CharacterMoveTo": {
+      "source": "src/game/characters/CharacterMoveTo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character6moveToEP11LevelObject": {
+          "address": "0x575d04",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterNotifyAttacked": {
       "source": "src/game/characters/CharacterNotifyAttacked.cpp",
       "flags": [
@@ -10370,6 +10393,33 @@
           "address": "0x3e10e8",
           "kind": "code"
         }
+      }
+    },
+    "characters-PhysicAttributesDeleteCollision": {
+      "source": "src/game/characters/PhysicAttributesDeleteCollision.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-early-inlining",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes21DeleteCollisionForTriE11TriangleUID": {
+          "address": "0x3e0668",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_": "0xc3f55c"
       }
     },
     "characters-PhysicAttributesGetHeight": {
@@ -14501,6 +14551,29 @@
         "_ZNSs6assignEPKcj": "0xc6fd88"
       }
     },
+    "core-CameraLookAtPosition": {
+      "source": "src/game/core/CameraLookAtPosition.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK6Camera6LookAt11getPositionEv": {
+          "address": "0x3905b4",
+          "kind": "code"
+        }
+      }
+    },
     "core-CameraManager": {
       "source": "src/game/core/CameraManager.cpp",
       "flags": [
@@ -17389,6 +17462,10 @@
         },
         "_ZN11SceneCamera5debugEPN6glitch5video12IVideoDriverE": {
           "address": "0x509778",
+          "kind": "code"
+        },
+        "_ZN11SceneCamera6updateEf": {
+          "address": "0x50967c",
           "kind": "code"
         },
         "_ZN11SceneCameraC1Eb": {
@@ -28716,6 +28793,33 @@
         "_Z14exchangeAndAddPVii": "0xc83ee0"
       }
     },
+    "missions-StoryManagerInlined": {
+      "source": "src/game/missions/StoryManagerInlined.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK12StoryManager17LockAllSafeHousesEv": {
+          "address": "0x463de4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_Z14unhookListNodeP8ListNode": "0xc3b438",
+        "__dso_handle": "0xe8a024"
+      }
+    },
     "missions-StoryManagerItems": {
       "source": "src/game/missions/StoryManagerItems.cpp",
       "flags": [
@@ -29661,6 +29765,39 @@
         ".LC2": "0xd29dd8",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch2io9IReadFileEEptEvE19__PRETTY_FUNCTION__": "0xd3a0fc",
         "__sync_add_and_fetch_4": "0x386c40"
+      }
+    },
+    "persistence-CCustomPakReaderScan": {
+      "source": "src/game/persistence/CCustomPakReaderScan.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=560"
+      ],
+      "symbols": {
+        "_ZN16CCustomPakReader15scanLocalHeaderEv": {
+          "address": "0x468af0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd37d28",
+        ".LC3": "0xd29ea4",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch2io9IReadFileEEptEvE19__PRETTY_FUNCTION__": "0xd3a0fc",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "persistence-closeWrapper": {
@@ -53679,6 +53816,36 @@
         "_ZSt16__ostream_insertRSt7ostreamPKci": "0xc665d8"
       }
     },
+    "ui-InGameTextLayoutUpdate": {
+      "source": "src/game/ui/InGameTextLayoutUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN16InGameTextLayout6UpdateEi": {
+          "address": "0x5bc274",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2a6b4",
+        ".LC1": "0xd51924",
+        ".LC2": "0xd2a458",
+        ".LC3": "0xd51934"
+      }
+    },
     "ui-isFlash": {
       "source": "src/game/ui/isFlash.cpp",
       "flags": [
@@ -65052,6 +65219,33 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd55d88",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch7collada8CResFileEEptEvE19__PRETTY_FUNCTION__": "0xd55ddc",
         "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
+    "vehicles-VehicleSetSpeed": {
+      "source": "src/game/vehicles/VehicleSetSpeed.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle8setSpeedEv": {
+          "address": "0x628aa8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd553c8",
+        "_ZN6b2Body6WakeUpEv": "0x62f040"
       }
     },
     "vehicles-VehicleSetupSceneNode": {

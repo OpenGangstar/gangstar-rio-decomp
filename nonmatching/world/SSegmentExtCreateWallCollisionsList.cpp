@@ -56,6 +56,13 @@
 // the body of the loop over i, 61, and the loop over j 921. GCC expects at most 22 rounds (95.5%), so with the loop over
 // j unchanged the body of i cannot fall below about 40, and a guard before the loop over j would make i hotter. Something
 // else must keep the load of i, for example a store or a call that GCC sees after the increment.
+// Round 14 (three sets): one parameter at a time. hot-bb-frequency-fraction from 1 to 10000, inline-unit-growth,
+// large-unit-insns, large-function-growth and max-inline-insns-auto: none is closer than the values above, so neither a
+// threshold nor a limit explains the difference; the structure does. Six forms of the loop over i, each with contains()
+// taking a value or a const reference and limits from 1440 to 1520: for, a nested condition, while, an endless loop
+// with a break, a goto and an increment in the test. The first five give the same code. A const reference gives 1,010
+// equal instructions against 1,008, but 6,796 bytes, so the source stays as it was.
+// The first difference is at 0x8: retail keeps this in a register and moves the first assert behind the function.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

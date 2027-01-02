@@ -8,68 +8,6 @@ inline void *operator new(size_t size, const char *file, int line, int hint)
     return CustomAlloc(size, file, line, hint);
 }
 
-extern "C" size_t strlen(const char *text);
-void CustomFree(void *pointer, int hint);
-int exchangeAndAdd(volatile int *value, int amount); // Unnamed in retail.
-
-template <typename T>
-class GameAllocator {
-};
-
-// The parts of the reference-counted libstdc++ string that this file uses.
-namespace std {
-
-template <typename T>
-class allocator {
-};
-
-template <typename T>
-struct char_traits;
-
-template <typename Char, typename Traits, typename Alloc>
-class basic_string {
-    struct _Rep {
-        static size_t _S_empty_rep_storage[];
-
-        void dispose(const Alloc &)
-        {
-            // Retail compares the two addresses as integers.
-            if (__builtin_expect(reinterpret_cast<size_t>(this) != reinterpret_cast<size_t>(&_S_empty_rep_storage), false)) {
-                if (exchangeAndAdd(&references, -1) <= 0)
-                    CustomFree(this, 0);
-            }
-        }
-
-        size_t length;
-        size_t capacity;
-        int references;
-    };
-
-public:
-    basic_string() : data(reinterpret_cast<Char *>(reinterpret_cast<_Rep *>(&_Rep::_S_empty_rep_storage) + 1)) {}
-    basic_string(const Char *text, const Alloc &allocator = Alloc());
-    ~basic_string() { rep()->dispose(Alloc()); }
-    basic_string &operator=(const Char *text);
-    basic_string &operator+=(const Char *text);
-    const Char *c_str() const { return data; }
-    bool empty() const { return rep()->length == 0; }
-
-private:
-    _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
-
-    Char *data;
-};
-
-typedef basic_string<char, char_traits<char>, allocator<char> > string;
-
-// The general string releases its storage out of line.
-template <>
-void string::_Rep::dispose(const allocator<char> &allocator);
-
-}
-
-typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
-
 namespace glf {
 
 struct Rtti {
@@ -123,11 +61,6 @@ public:
 private:
     char unknown_00[36];
 };
-
-class PlayerContext;
-
-void clearFonts(PlayerContext *context);
-void clearGlyphTextureCaches(PlayerContext *context);
 
 class RenderFX {
 public:
@@ -326,13 +259,8 @@ extern int keyReleased_CtoF;
 extern bool IsPopupShow;
 extern int s_PopupReviewShowed;
 
-extern bool gIsIPhone5;
-
-void RescaleForIPhone5(std::string file, MenuFlash *flash);
-
 class SpecialFlashLayout {
 public:
-    SpecialFlashLayout(MenuFlash *flash_) : flash(flash_), owns_flash(true), paused(false) {}
     virtual ~SpecialFlashLayout()
     {
         if (owns_flash)
@@ -348,10 +276,8 @@ protected:
     bool paused;
 };
 
-static unsigned int getNow();
 class InGameTextLayout : public SpecialFlashLayout {
 public:
-    InGameTextLayout();
     virtual ~InGameTextLayout();
     virtual void Update(int elapsed);
     virtual void Render();
@@ -384,7 +310,6 @@ public:
     void closeTutorial();
     void showReviewPopup();
     void hideReviewPopup();
-    void setDebugText(GameString text);
     void pause();
     void resume();
     void clearAllText();
@@ -392,46 +317,7 @@ public:
     void showMissionSkipBox(const char *text);
 
 private:
-    // Positions of the texts in the Flash movie.
-    enum TextType {
-        CAR_NAME = 0,
-        MISSION_COMPLETE = 1,
-        OBJECTIVE = 2,
-        MISSION_TITLE = 3,
-        NEW_OBJECTIVE = 4,
-        LEVEL_UP = 6,
-        WARNING = 7,
-        RACE_POSITION = 8,
-        LOADING_CINEMATIC = 9,
-        DIALOG = 10,
-        REPUTATION_GAIN_LONG = 11,
-        SPEAKER = 12,
-        FAIL_BOX = 14,
-        CONFIRM_BOX = 15,
-        REPUTATION_GAIN_SHORT = 18,
-        STUNT = 19
-    };
-
-    static const char *text(int id) { return id == -1 ? "" : Application::s_application->strings->getString(id); }
-
-    bool isHiddenX() { if (flash) { if (flash->find("anim_txt_mission_objective", gameswf::CharacterHandle(NULL)).isVisible()) return false; } return true; }
-    void updateSurvival() { if (!showXtraMissionComplete()) return; if (flash && flash->find("anim_txt_mission_objective", gameswf::CharacterHandle(NULL)).isVisible()) return; setXtraMissionCompleteSurvival(); showXtraMissionComplete(false, NULL); }
-    bool isWaited() { if (review_popup_time == 0) return false; if (getNow() < review_popup_time + 500) return false; return true; }
-    static bool isReviewDue() { if (MenuMgr::getInstance()->review_popup_requested) return true; return Player::s_player != NULL && Player::s_player->unknown_67c == 0 && MenuMgr::getInstance()->review_popup_pending; }
-    bool hasReviewPopupWaited() const
-    {
-        unsigned int now = Application::s_application->device->timer->getTime();
-        return review_popup_time + 500 <= now;
-    }
-
-    bool isShown(const char *name) { if (!flash) return false; return flash->find(name, gameswf::CharacterHandle(NULL)).isVisible(); }
     bool isVisible(const char *name) { return flash->find(name, gameswf::CharacterHandle(NULL)).isVisible(); }
-
-    void setText(const char *text, TextType type)
-    {
-        gameswf::ASValue arguments[2] = { gameswf::ASValue(text), gameswf::ASValue(static_cast<double>(type)) };
-        flash->getRootHandle().invokeMethod("set_in_game_text", arguments, 2);
-    }
 
     unsigned int review_popup_time;
     bool xtra_mission_shown;
@@ -443,32 +329,9 @@ private:
     int xtra_best_waves;
 };
 
-#define NATIVE_MENU_MGR_FILE "../../project_vs2008/../sources_spec/Game/Menus/NativeMenuMgr.cpp"
-
-InGameTextLayout::InGameTextLayout()
-    : SpecialFlashLayout(new (NATIVE_MENU_MGR_FILE, 1097, 1) MenuFlash("InGameTextLayout", "./in_game_text.abc")),
-      review_popup_time(0), xtra_mission_shown(false)
-{
-    gameswf::clearFonts(NULL);
-    gameswf::clearGlyphTextureCaches(NULL);
-    if (gIsIPhone5)
-        RescaleForIPhone5("./in_game_text.abc", flash);
-}
-
 static unsigned int getNow() { return Application::s_application->device->timer->getTime(); }
-// Right size, first difference at +0xa4. One difference remains: retail places the block that shows the survival text
-// near the end, before the "slideChange" block. The words in between differ only because the first block has moved.
-// The survival block moves when GCC predicts the objective text as visible: with __builtin_expect on isShown() it goes
-// to the end of the function, one block too far, and 40 words differ. Retail's prediction must lie in between.
-// Tried: 72 forms of helpers and tests for that block, and 12 forms of the number constructor, which all give the same
-// order of the two stores.
-// Round 12: one condition around the survival block with one call of GSFailSkipMenu::update() gives 960 bytes; "used" on
-// isVisible() 952 with the same block order, on a helper for the whole test 944, on the number constructor 932.
-// Round 14, five attempts (searches of 24 to 48 forms): the argument of "updateIngame" is an array of one value, which
-// settles the order of its two stores. From the log of the block reordering pass: the survival block has frequency 2012
-// here and must lie between 82 ("slideChange") and 139 (the block that reads review_popup_pending). A hint on the whole
-// isShown() gives 1, a hint on only one of its two tests 934 or 1546. With that first hint only the place of the block
-// differs (34 words). Forms that put the result of the tests in a bool give 960 to 972 bytes, because the block is copied.
+// Tells the Flash movie about the keyboard, asks for a review after half a second, and shows the result of a survival
+// mission as soon as the text of the objective is gone.
 void InGameTextLayout::Update(int elapsed)
 {
     if (MenuMgr::getInstance()->unknown_b6 || paused)
@@ -508,11 +371,13 @@ void InGameTextLayout::Update(int elapsed)
         GSFailSkipMenu::update();
         return;
     }
-    if (flash && isVisible("anim_txt_mission_objective")) {
+    // The hint is the only one in this function and a guess. The place of this block in retail needs an execution frequency
+    // that the natural forms do not reach, and the way without a movie must keep its own prediction.
+    if (!flash || !__builtin_expect(isVisible("anim_txt_mission_objective"), true)) {
+        setXtraMissionCompleteSurvival();
+        showXtraMissionComplete(false, NULL);
         GSFailSkipMenu::update();
         return;
     }
-    setXtraMissionCompleteSurvival();
-    showXtraMissionComplete(false, NULL);
     GSFailSkipMenu::update();
 }

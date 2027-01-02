@@ -6,6 +6,8 @@
 // have become conditional only in the final pass. No source form was found that delays it. Assigning the box of the car
 // instead of constructing it gives the order of the loads. Tried: references, forms of the overlap test, of the final
 // branch, of the order of its stores and of the arguments, and single optimization flags.
+// Round 11, one attempt: 34 more forms of the last branch (early returns, a named bool, two separate tests, a helper
+// for the two stores), also with -O2, give the same five words. -fno-if-conversion2 keeps a real branch (284 bytes).
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

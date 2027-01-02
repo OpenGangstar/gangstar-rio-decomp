@@ -130,6 +130,11 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // the test of the last loop freed just before, and "unused.finish" gets 1 from that loop's counter; the loop pass then
 // renames "node" to 260. In retail both must be high first, and the renamed "node" low. Helpers around each part of the
 // function, "used" copies of the small functions and other forms of the last loop leave these numbers as they are.
+// Round 14, five attempts in scratch copies with the original <vector>, <list> and <string> headers; the code below is
+// unchanged. The original headers give 1,012 bytes and 14 different lines: the comparisons at 0x1c8 and 0x2c0 are right
+// there, but remove() keeps the address of the slot instead of the address of its value, and 0x368 stays exchanged.
+// Tried on top of that: forms of the last loop and of the slot's operator==, explicit instances of the vector's and the
+// iterators' members, limits for inlining, helpers around the last loop, and attachMaterial() in the same file.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

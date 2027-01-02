@@ -33,6 +33,9 @@
 // Section 0x7b8-0x84c, two attempts: with *(points.end() - 1) as the argument getDistanceFromSQ() stays a call and the
 // size is 3,604, but retail does compute size() - 1 and far fewer instructions agree, so this is not the source. Forms
 // with size() - 1 expand the call at every limit that also expands the erase() calls as retail does.
+// Round 15, one attempt on section 0x114-0x2d4 (26 forms): a single __builtin_expect on any of the tests of the first
+// loop, either way, with and without the trailing "continue". None settles the section: 3,480 to 3,712 bytes, and most
+// of them change the frame.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

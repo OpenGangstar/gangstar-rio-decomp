@@ -673,3 +673,25 @@ If no natural form is found, the parameter may stay as a fitted flag with a comm
 - The functions that stand before a function in retail can make a fitted explicit instance unnecessary: the copy
   constructors of `PhysicMesh` and `MaterialMesh` replace one of `size()` before `PhysicMgr::load2`.
 - Fewer differing lines can mislead. Keep the form whose calls stand in retail's order.
+
+### When no parameter helps (w04, round 14)
+
+If changing one `--param` at a time never brings a function closer, stop tuning limits and look at the structure. When
+only `large-function-growth` changes much, the inliner's order is the cause and not a frequency; then add the functions
+that stand beside it in retail.
+
+### Spill slots and frequencies (w01, round 12, not proved by a match yet)
+
+- In `DestructibleInfo::Hit` the slot of the lock is last only if its block stays below the frequency of the block with
+  the three texts. Measure the two frequencies in the dump before you try forms.
+- A diagnostic `__builtin_expect` that is too strong, while 50% is too weak, points to a natural form between them:
+  a named bool for a nested predicate (29%), a single `continue` (29%) or an early return in a helper that is expanded
+  late (39%).
+
+### When only a hint is left (w13, round 15, both functions matched with one hint)
+
+- A loop that leaves with `beq` and returns with `b`: put the exit test behind the decrement,
+  `if (__builtin_expect(last == first, true)) break;` (`GPS::_retrievePath`).
+- A block whose frequency lies between two estimates: for `!a || !b` hint only `b`, and write it in the `if` itself;
+  inside a helper it fails (`InGameTextLayout::Update`).
+- Use these only after the natural forms, once per function, with a comment that calls the hint a stand-in.

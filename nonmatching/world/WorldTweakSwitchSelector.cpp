@@ -34,6 +34,11 @@
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
+// Round 15, six attempts (searches of 47 or 48 forms), still three words. The compares depend only on the values that
+// this function itself names: an integer limit in front of the loop, std::min() on one or both distances, and members that
+// limit or return a distance move the difference between the compare of the lengths (+0x3a4), the releases of the strings
+// (+0x294, +0x324, +0x420) and back. Layers inside the string, the map, Mapping and the two registration helpers do not
+// matter. The best forms have three words, always with the compare of the lengths among them.
 #include <stddef.h>
 
 extern "C" {

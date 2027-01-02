@@ -13,6 +13,10 @@
 // Round 11 (two sets): bools or inline predicates for "helicopter || airplane", "bike || car || boat" and the pressed
 // test, in the keys 12, 13, 33, 36 and 38 or in all. The predicates give this same code or more differences, the bools
 // another size. The function uses no library member, so an explicit instance is no option.
+// Round 14 (three sets): the 12 words are the branches at +0x558, +0x7bc, +0xd40 and +0xe3c and eight words of the two
+// swapped blocks, so they have one cause. Early returns in the keys 12, 13 and 38 (47 forms) give this same code. A
+// switch over the event type in key 38 moves its block too far up (133 words). Key 13 before key 12 with five forms of
+// key 37 and five of key 13 gives this same code at best ("if (!helicopter) pitch = 0" and then turn = 1).
 // Class views are partial; the key numbers and several field names are uncertain.
 namespace glf {
 struct CoreEvent {

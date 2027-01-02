@@ -94,83 +94,17 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: 146 of 200 words differ, first at +0x20.
-void Character::moveTo(LevelObject *object)
+// Difference: 58 of 119 words, first at +0x68, without a hint. All registers are right. Left: retail places the
+// second comparison of aimYaw out of line, behind the block that changes the turn side (that moves the branches),
+// and it stores unknown_550 before animationPlayerBlend.
+// Attempts in rounds 8 and 10: 7. Round 11: 6, so the limit is reached. The late predicate together with an
+// early return for the other case fixed the registers and made the hint unnecessary. rotatesClockwise must be
+// tested first and the two state changes written as if/else if/else. Next: a hint or a form that makes the first
+// comparison of isAimingBehind likely, and the order of the three assignments (it had no effect on older forms).
+// Name inferred. "used" makes GCC expand it only after it has estimated the branches.
+__attribute__((used)) inline bool isAimingBehind(const Character *character)
 {
-    aiSetDestination(0);
-    if (aiVehicle || getVehicle()) {
-        if (vehicleFlags & 2) {
-            if (aiVehicle)
-                moveToVehicle(static_cast<Vehicle *>(aiVehicle), true);
-            else if (getVehicle())
-                moveToVehicle(getVehicle(), true);
-        } else if (vehicleFlags & 4) {
-            moveOutOfVehicle();
-        }
-    }
-    if (isInAVehicle()) {
-        moveOutOfVehicle();
-    } else {
-        if (unknown_554)
-            leaveCover(true);
-        if (!object->isVehicle() && (unknown_778 || climbKind || isHurdling || isClimbing)) {
-            resetCollisions();
-            setClimbing(false);
-            if (attachNode)
-                attachNode->setPosition(Vector3(0.0f, 0.0f, 0.0f));
-            setAnimation(79, 1.0f, 125, onAnimationEnd, false);
-            setAnimation(89, 1.0f, 125, onAnimationEnd, false);
-unknown_520 = true;
-            unknown_521 = true;
-            unknown_65c = false;
-            unknown_778 = 0;
-            unknown_66a = false;
-            unknown_660 = 0.0f;
-            unknown_664 = 0.0f;unknown_640 = 0.0f;
-            climbState.unknown_04 = 0.0f;
-            climbState.height = 0.0f;
-            unknown_64c = 0.0f;
-            unknown_650 = 1;unknown_654 = true;
-            unknown_658 = 5000.0f;climbKind = 0;isHurdling = false;
-            unknown_6bc = 0.0f;
-        }
-    }
-    reparentToWorld(true);
-    physicAttributes->ResetPlaneGrounds();
-    if (object->isVehicle()) {
-        Vehicle *car = static_cast<Vehicle *>(object);
-        bool waiting = false;
-        if (!car->getDriver())
-            waiting = !hasState(0x4000000ULL);
-        moveToVehicle(car, waiting);
-    } else {
-        LevelObject::moveTo(object);
-        setMoveAnimation(0.0f, true);
-    }
-}
-
-// Difference: 72 of 119 words, first at +0x50. Retail places the change of the turn side out of line, and
-// the second comparison of aimYaw after its first half. The __builtin_expect is a hint. A static function
-// without "inline" is expanded, but with "used" the call stays (252 bytes). Also tried: the hint on the first
-// comparison only (92 words), no hint (468 bytes) and an early return. Attempts in round 8: 6.
-// Round 10: 1, a late helper for the comparison in four forms, "used" and static, in both arm orders (472).
-// Turns the character in place toward the other side; name inferred.
-static void changeTurnSide(Character *character)
-{
-    character->unknown_550 = true;
-    character->animationPlayerBlend = 1;
-    character->rotatesClockwise = !character->rotatesClockwise;
-    if (character->rotatesClockwise) {
-        if (character->hasState(0x200000ULL))
-            { character->stateFlags &= ~0x200000ULL; character->stateFlags |= 0x80000ULL; }
-        else
-            { character->stateFlags &= ~0x400000ULL; character->stateFlags |= 0x100000ULL; }
-    } else {
-        if (character->hasState(0x80000ULL))
-            { character->stateFlags &= ~0x80000ULL; character->stateFlags |= 0x200000ULL; }
-        else
-            { character->stateFlags &= ~0x100000ULL; character->stateFlags |= 0x400000ULL; }
-    }
+    return character->aimYaw < -1.57079637f || character->aimYaw > 1.57079637f;
 }
 
 void Character::updateAim()
@@ -182,16 +116,34 @@ void Character::updateAim()
     if (!aimingTimer)
         return;
     computeAim();
-    if (__builtin_expect(aimYaw < -1.57079637f || aimYaw > 1.57079637f, true)) {
-        unknown_9b6 = true;
-        if ((stateFlags & STATE_IDLE) != 0) {
-            changeTurnSide(this);
-        }
-        if (!hasTurnTowardPoint)
-            rotate(3.1415927f, !isInTurret());
-    } else {
+    if (!isAimingBehind(this)) {
         unknown_9b6 = false;
+        applyAim();
+        return;
     }
+    unknown_9b6 = true;
+    if ((stateFlags & STATE_IDLE) != 0) {
+        unknown_550 = true;
+        animationPlayerBlend = 1;
+        rotatesClockwise = !rotatesClockwise;
+        if (rotatesClockwise) {
+            if (hasState(0x200000ULL)) {
+                stateFlags &= ~0x200000ULL;
+                stateFlags |= 0x80000ULL;
+            } else {
+                stateFlags &= ~0x400000ULL;
+                stateFlags |= 0x100000ULL;
+            }
+        } else if (hasState(0x80000ULL)) {
+            stateFlags &= ~0x80000ULL;
+            stateFlags |= 0x200000ULL;
+        } else {
+            stateFlags &= ~0x100000ULL;
+            stateFlags |= 0x400000ULL;
+        }
+    }
+    if (!hasTurnTowardPoint)
+        rotate(3.1415927f, !isInTurret());
     applyAim();
 }
 

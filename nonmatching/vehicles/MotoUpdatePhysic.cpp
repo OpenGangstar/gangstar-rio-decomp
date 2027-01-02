@@ -23,6 +23,11 @@
 //   forms. The blocks keep 80, 61 percent for the type test times 29 for the call. 45 would need a second predictor of
 //   about 33 percent at the test of the velocity; its source form is not found.
 // - +0x12c0..+0x1450, one: nine forms of the length of the drag. Seven give the same code, two are worse.
+// Attempts in round 12, +0x1770..+0x1900, two, no gain: a getter for controlMode, plain or `used`, at one to four places
+//   (six forms; the block keeps frequency 15 in the forms examined); nine forms of the weight of the flag test. With
+//   __builtin_expect on the first flag test for the rear wheel, for diagnosis only, the test of controlMode leaves the line
+//   and ends with the two branches of retail (bne, b +0x1704), but stands at +0x2368 instead of +0x20f4. So the weight of
+//   `flags & 2` is the cause, and it has to be lower than 50 percent but higher than with a hint.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  same shape, 1 instructions with other registers

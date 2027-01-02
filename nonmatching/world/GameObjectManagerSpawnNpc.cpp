@@ -14,6 +14,11 @@
 // pointers and helpers, and single optimization passes switched off. None changes the 4 words without the flags. With
 // -O3 both loads of the metatypes have the order of retail, because the partial PRE gives the end a second use, so TER
 // leaves it alone. But then the start and the record of the loop get two registers and the size is 1320.
+// Round 11, five attempts: the matching files of this class all use -O3, so -O3 without the two -fno flags is probably
+// right. There the shuffle loop and both loads are exact. The extra register comes from two equal PHIs for the start of
+// the metatypes: FRE merges the load of metatypes[i] with the load in size(), so copying the loop header creates one PHI,
+// and PRE inserts a second one for the reload at the end of the loop. Out-of-SSA keeps both and adds a copy on the back
+// edge. Retail has one PHI. Forms of the element access, the count, the index and the shuffle do not change this.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH

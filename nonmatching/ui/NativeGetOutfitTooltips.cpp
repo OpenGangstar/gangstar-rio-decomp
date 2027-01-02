@@ -10,6 +10,11 @@
 // Round 10, six attempts: the first version; 48 settings of the growth limit and the instances; 36 finer ones; 24 forms of
 // the loop, all with the same code; 42 combinations of instances that retail shares (copy constructor, destructors); 50
 // settings without early inlining, of which the best has the same size and a third slot exchanged.
+// Round 11, four attempts: 3 loops over plain pointers; 14 forms with a helper, a reference or a turned test; 24 growth
+// limits without early inlining; 15 more forms of the loop (postfix increment, a named line, a copy of end()). All forms of
+// the loop give the same two differences. The dumps show more: FRE merges the two loads of end() before the loop header is
+// copied, and the PHI that closes the loop then hides from DOM that the iterator equals the end. Retail's code needs the
+// two loads to be separate until DOM, so the iterators probably became registers only in the late scalar replacement.
 #define GAME_INLINE_STRING_EDITING
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"

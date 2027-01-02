@@ -909,6 +909,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterMoveOutOfVehicle.o"
     },
     {
+      "name": "characters-CharacterMoveTo",
+      "target_path": "build/android-arm/target/characters-CharacterMoveTo.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterMoveTo.o"
+    },
+    {
       "name": "characters-CharacterNotifyAttacked",
       "target_path": "build/android-arm/target/characters-CharacterNotifyAttacked.o",
       "base_path": "build/android-arm/resolved/characters-CharacterNotifyAttacked.o"
@@ -1107,6 +1112,11 @@
       "name": "characters-PhysicAttributesCarHeight",
       "target_path": "build/android-arm/target/characters-PhysicAttributesCarHeight.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesCarHeight.o"
+    },
+    {
+      "name": "characters-PhysicAttributesDeleteCollision",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesDeleteCollision.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesDeleteCollision.o"
     },
     {
       "name": "characters-PhysicAttributesGetHeight",
@@ -1497,6 +1507,11 @@
       "name": "core-CameraDebugs",
       "target_path": "build/android-arm/target/core-CameraDebugs.o",
       "base_path": "build/android-arm/resolved/core-CameraDebugs.o"
+    },
+    {
+      "name": "core-CameraLookAtPosition",
+      "target_path": "build/android-arm/target/core-CameraLookAtPosition.o",
+      "base_path": "build/android-arm/resolved/core-CameraLookAtPosition.o"
     },
     {
       "name": "core-CameraManager",
@@ -3049,6 +3064,11 @@
       "base_path": "build/android-arm/resolved/missions-StoryManagerHitList.o"
     },
     {
+      "name": "missions-StoryManagerInlined",
+      "target_path": "build/android-arm/target/missions-StoryManagerInlined.o",
+      "base_path": "build/android-arm/resolved/missions-StoryManagerInlined.o"
+    },
+    {
       "name": "missions-StoryManagerItems",
       "target_path": "build/android-arm/target/missions-StoryManagerItems.o",
       "base_path": "build/android-arm/resolved/missions-StoryManagerItems.o"
@@ -3117,6 +3137,11 @@
       "name": "persistence-CCustomPakReader",
       "target_path": "build/android-arm/target/persistence-CCustomPakReader.o",
       "base_path": "build/android-arm/resolved/persistence-CCustomPakReader.o"
+    },
+    {
+      "name": "persistence-CCustomPakReaderScan",
+      "target_path": "build/android-arm/target/persistence-CCustomPakReaderScan.o",
+      "base_path": "build/android-arm/resolved/persistence-CCustomPakReaderScan.o"
     },
     {
       "name": "persistence-closeWrapper",
@@ -4637,6 +4662,11 @@
       "name": "ui-InGameTextLayoutUnlockedItems",
       "target_path": "build/android-arm/target/ui-InGameTextLayoutUnlockedItems.o",
       "base_path": "build/android-arm/resolved/ui-InGameTextLayoutUnlockedItems.o"
+    },
+    {
+      "name": "ui-InGameTextLayoutUpdate",
+      "target_path": "build/android-arm/target/ui-InGameTextLayoutUpdate.o",
+      "base_path": "build/android-arm/resolved/ui-InGameTextLayoutUpdate.o"
     },
     {
       "name": "ui-isFlash",
@@ -6222,6 +6252,11 @@
       "name": "vehicles-VehicleSetShaderTechniques",
       "target_path": "build/android-arm/target/vehicles-VehicleSetShaderTechniques.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleSetShaderTechniques.o"
+    },
+    {
+      "name": "vehicles-VehicleSetSpeed",
+      "target_path": "build/android-arm/target/vehicles-VehicleSetSpeed.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleSetSpeed.o"
     },
     {
       "name": "vehicles-VehicleSetupSceneNode",

@@ -78,6 +78,27 @@
 // constants pairs with a store. Here x and y are stored in one cycle, so the zeros at +400 and +404 are issued after
 // r0 = &button and get a lower priority in sched2. Three positions of x, y and z and five ways to assign them (vector
 // assignment, a set function, a constructor in place, integers, a chain) did not give retail's order.
+//
+// Round 14, a diagnosis without searches: one parameter at a time, 22 sections cut after the calls of PushGroup and
+// numbered as in the table above. E = exact, s = equal apart from stack offsets, r = equal apart from registers,
+// d = same number of instructions, . = another number.
+//   parameter                              C1                      C2
+//   none                                   dsss.sssdssrr...ss..s.  dsss.Esssssss.......r.
+//   large-function-growth=60               drs..srd...dr...r...r.  drsd.srd...dr.......s.
+//   large-function-growth=90               dsss.ssssss.........r.  dssE.sEsdssss.......r.
+//   large-function-growth=110              dsss.sssdssrr...ss.ds.  dsss.Essdssrr......dr.
+//   large-function-growth=150              dssr.srsdssrr.......r.  dssr.srssssrr.......r.
+//   large-function-growth=300              dsdr.s...ssdd.........  dsdr.s...ssdd.........
+//   hot-bb-frequency-fraction=100          dssr.sssdssrr...rd..s.  dssr.Essdssss.......r.
+//   hot-bb-frequency-fraction=2000, 10000  as without              as without
+// Without effect: inline-unit-growth 0 to 200, large-unit-insns=100000, large-function-insns 1000 to 4000,
+// large-stack-frame=1000, its growth, max-inline-insns-auto=60 and max-inline-insns-single. Smaller values of
+// large-unit-insns, large-stack-frame and max-inline-insns-auto, and inline-call-cost 8 and 20, leave at most three
+// sections equal. No parameter makes more sections equal than the default values. The cause is the inliner, not the
+// block frequencies: most sections that differ hold the lists, and the growth limit decides how many calls they expand.
+// Neighbours in retail by address: Character::setRandomAnimation, onSetLod, updateShader and updateSpecValues before
+// the constructors; onSetValue, Character::addToDebugger, removeFromDebugger, setCollisionMask, addHealth,
+// updateState and debug after them. This draft contains none of these functions.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

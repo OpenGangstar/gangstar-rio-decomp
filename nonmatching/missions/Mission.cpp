@@ -1,23 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: Mission::update: 1900 of 1896 bytes; the instructions agree, the block layout after the state switch differs
-//   Retail runs from STATE_ENDED straight into the message test at the end, so GCC gave that test less than
-//   a fifth of the frequency of the entry. Ours has 6,567 of 7,135. Closest so far: the cases in the order
-//   of their numbers and the test in a member with separate returns (266 of 452 lines have the same shape).
-//   Tried: both case orders, a shared helper for the waves (it is called instead of inlined), an early return.
-//   Round 8, 3 attempts: the message test as an inline member called once or by every case (1916 and 1928
-//   bytes), int instead of bool for the calls and members that the cases test (no change), and 12 switched-off
-//   passes (none has the layout of retail).
-//   Round 10 (1 attempt): a pointer that is set on failure and tested before the message test, in place of the
-//   goto, gives 1908 bytes. The message test falls to 2,153 of 7,135, still above a fifth, and the test of the
-//   pointer stays in the code. gangstar-mv-decomp matches only with a static trace level that is never set;
-//   that is dummy code and was not used.
-//   Round 11, 3 attempts. (1) A __builtin_expect that makes the message test cold (1904 bytes) does join
-//   STATE_ENDED to it, so the cause is right, but the two tests after it become cold as well, which retail
-//   does not have. All three must be a little colder than one case of the switch (1,020 of 7,135).
-//   (2) Retail also runs from IsAllStreamingDone straight into the save. The save as a helper with early
-//   returns does not give that: 29% when it is expanded early, 39% when late.
-//   (3) One search of 8: these forms with and without -fno-early-inlining. One has 1896 bytes, by chance: the
-//   layout is no closer, and the flag breaks Mission::message.
+// NONMATCHING: Mission::update: 11 of 474 words differ. The code and the order of the blocks equal retail.
+//   All 11 come from one choice: retail keeps the mission's data in r6 and the value of s_isInInGameMenu in r7,
+//   here they are exchanged. (The two exchanged pairs of mov before the sounds follow from it, because the
+//   scheduler counts the later redefinition of r7.) GCC colours the value with the larger weight first: the flag
+//   has 53 and the data 31, because the block behind "not in the menu and a layout exists" gets 35% of the block
+//   that saves. It would have to get about 65%.
+//   What fixed the layout in round 14 (6 attempts):
+//   - A flag for the failure instead of a goto. GCC threads it away later, but it takes half of the estimate from
+//     the message test, which then follows STATE_ENDED as in retail.
+//   - The cases in the order of their numbers, and the test "type != 4" with its arms in that order.
+//   - isReadyToSave() as a predicate. Written out, the block that saves starts with a call and gets 29%, which is
+//     below the limit for a place in the trace (5% of the entry).
+//   Without effect on the 11 words: 48 forms of the display test (nested, a named bool, predicates, a helper),
+//   the order of the step and chapter tests, and the form of the sound calls. The predicate
+//   expanded late gives 1872 bytes.
+//   Older findings: gangstar-mv-decomp matches only with a static trace level that is never set; that is dummy
+//   code and was not used. -fno-early-inlining breaks Mission::message.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,
@@ -564,6 +562,16 @@ public:
     void registerCondition(IMissionCondition *condition);
     void removeCondition(IMissionCondition *condition);
     void clearConditions();
+    bool isMessageOver() const { return currentMessage >= 0 && (textDuration <= 0 || textTimer <= 0); }
+    // Waits for the streaming before the progress is saved.
+    bool isReadyToSave()
+    {
+        if (!savePending)
+            return false;
+        if (!streamingRequested)
+            streamingRequested = true;
+        return GS3DStuff::IsAllStreamingDone();
+    }
     void update(int elapsed);
     void draw();
     void setState(eState newState);
@@ -977,57 +985,8 @@ void Mission::update(int elapsed)
         textTimer -= elapsed;
     GSFailSkipMenu::update();
 
+    bool failed = false;
     switch (state) {
-    case STATE_ENDED:
-        if (savePending) {
-            if (!streamingRequested)
-                streamingRequested = true;
-            if (GS3DStuff::IsAllStreamingDone()) {
-                SaveGame save;
-                save.SampleAndSave(SaveGame::GetDefaultFilename());
-                save.SampleAndSaveScripts(SaveGame::GetDefaultScriptsFilename());
-                savePending = false;
-                streamingRequested = false;
-                SoundManager *sound = SoundManager::getInstance();
-                sound->stop("mission_start", 0.0f);
-                sound->stop("mission_end", 0.0f);
-                sound->playPriorityAudio("mission_end", false);
-                if (!StateMachine::s_isInInGameMenu && MenuMgr::getInstance()->textLayout) {
-                    Structs::Mission *data = mission(currentMissionId);
-                    if (data->type == 4) {
-                        if (data->step == 10 && data->chapter == 7) {
-                            StoryManager::getInstance()->setFailurable(false);
-                            int waves = ScriptManager::getInstance()->wave - 1;
-                            StoryManager::getInstance()->setMaxWavesSucceeded(waves);
-                            if (waves > StoryManager::getInstance()->getBestWavesSurvived()) {
-                                StoryManager::getInstance()->setBestWavesSurvived(waves);
-                                SaveGame waveSave;
-                                waveSave.SampleAndSave(SaveGame::GetDefaultFilename());
-                            }
-                            MenuMgr::getInstance()->textLayout->showXtraMissionComplete(true, data);
-                        } else {
-                            MenuMgr::getInstance()->textLayout->setXtraMissionComplete(
-                                12869, missions[currentMissionId]->text, 3000);
-                        }
-                    } else {
-                        MenuMgr::getInstance()->textLayout->setMissionComplete(data->text, 3000);
-                        setTextToPrint(missions[currentMissionId]->text);
-                        CHudManager::getInstance()->setMessage(currentMessage, textDuration);
-                    }
-                }
-            }
-            if (savePending)
-                break;
-        }
-        if (textDuration <= 0 || textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
-            state = STATE_IDLE;
-            SoundManager::getInstance()->resetVolumeSlidersToOptionDefault();
-            currentMissionId = -1;
-            setTextToPrint(-1);
-            if (MenuMgr::getInstance()->textLayout)
-                MenuMgr::getInstance()->textLayout->setMissionComplete(-1, 3000);
-        }
-        break;
     case STATE_FADE:
         if (textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
             textTimer = 100;
@@ -1083,7 +1042,8 @@ void Mission::update(int elapsed)
     case STATE_RUNNING:
         if (getState() == STATE_FAILED) {
             fail();
-            goto clearText;
+            failed = true;
+            break;
         }
         for (int i = 0; i < conditionCount; ++i) {
             if (!conditions[i]->evaluate(elapsed)) {
@@ -1104,16 +1064,61 @@ void Mission::update(int elapsed)
                     StoryManager::getInstance()->setFailureStringID(cause);
                 }
                 fail();
-                goto clearText;
+                failed = true;
+                break;
             }
+        }
+        break;
+    case STATE_ENDED:
+        if (isReadyToSave()) {
+            SaveGame save;
+            save.SampleAndSave(SaveGame::GetDefaultFilename());
+            save.SampleAndSaveScripts(SaveGame::GetDefaultScriptsFilename());
+            savePending = false;
+            streamingRequested = false;
+            SoundManager *sound = SoundManager::getInstance();
+            sound->stop("mission_start", 0.0f);
+            sound->stop("mission_end", 0.0f);
+            sound->playPriorityAudio("mission_end", false);
+            if (!StateMachine::s_isInInGameMenu && MenuMgr::getInstance()->textLayout) {
+                Structs::Mission *data = mission(currentMissionId);
+                if (data->type != 4) {
+                    MenuMgr::getInstance()->textLayout->setMissionComplete(data->text, 3000);
+                    setTextToPrint(missions[currentMissionId]->text);
+                    CHudManager::getInstance()->setMessage(currentMessage, textDuration);
+                } else {
+                    if (data->step == 10 && data->chapter == 7) {
+                        StoryManager::getInstance()->setFailurable(false);
+                        int waves = ScriptManager::getInstance()->wave - 1;
+                        StoryManager::getInstance()->setMaxWavesSucceeded(waves);
+                        if (waves > StoryManager::getInstance()->getBestWavesSurvived()) {
+                            StoryManager::getInstance()->setBestWavesSurvived(waves);
+                            SaveGame waveSave;
+                            waveSave.SampleAndSave(SaveGame::GetDefaultFilename());
+                        }
+                        MenuMgr::getInstance()->textLayout->showXtraMissionComplete(true, data);
+                    } else {
+                        MenuMgr::getInstance()->textLayout->setXtraMissionComplete(
+                            12869, missions[currentMissionId]->text, 3000);
+                    }
+                }
+            }
+        }
+        if (savePending)
+            break;
+        if (textDuration <= 0 || textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            state = STATE_IDLE;
+            SoundManager::getInstance()->resetVolumeSlidersToOptionDefault();
+            currentMissionId = -1;
+            setTextToPrint(-1);
+            if (MenuMgr::getInstance()->textLayout)
+                MenuMgr::getInstance()->textLayout->setMissionComplete(-1, 3000);
         }
         break;
     }
 
-    if (currentMessage >= 0 && (textDuration <= 0 || textTimer <= 0)) {
-clearText:
+    if (failed || isMessageOver())
         setTextToPrint(-1);
-    }
 }
 
 void Mission::draw()

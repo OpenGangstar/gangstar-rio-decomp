@@ -35,6 +35,15 @@
 //   - Four more functions of the class in this file (48 variants): only UnRegisterForDrawingInScene changes the order (10, 1, 2).
 //   - Instances of vector::size, queue::size, map::operator[] and deque::_M_push_back_aux (12 and 64 variants; the latter count as two
 //     attempts): none has 3, 4 and 6 first.
+// Round 13, six attempts, all about the order of the releases. The log shows what the instance of ~basic_string() does: its body
+// stays in the file, so one more call of _M_dispose() enters the queue, and the order becomes 3, 6, 4. What was tried instead:
+//   - Neighbours as "extern inline gnu_inline, used" functions, as in FindMarkers.cpp: GCC treats them like the emitted ones,
+//     so only which functions are present counts. In this class only suspendGame, resumeGame, OnEventDisplay and LoadProfile
+//     destroy strings; LoadProfile does not match yet and was left out. 32 sets of the others: none.
+//   - AddEvent() itself for event 20979 in place of addAirplayEndEvent (36 sets): retail has that copy at 0x41a524. None.
+//   - In tests only, a function with 1 to 16 calls or 1 to 12 strings: none, so no small number of entries gives it.
+//   - The real bodies of ~basic_string() and assign(const basic_string &) with "used" (33 sets): none. A specialization of the
+//     destructor is an error after the extern template.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

@@ -28,6 +28,11 @@
 // the class, and the file without "extern template", with limits of 435, 470 and 520, give the same code or more
 // differences. Thirteen forms of the condition and of the match block (predicates inside "||", a conditional expression,
 // a comparison of the pointers, continue) also give the same code or more differences.
+// Round 14 (three sets): one parameter at a time. hot-bb-frequency-fraction from 1 to 4000 and inline-unit-growth and
+// large-unit-insns around the values above give 432 to 1524 bytes, never retail's code, so no parameter brings the
+// missing instruction. It is the jump back from a cold block: retail moves the clamp of the length at 0x294 out of
+// line. Other forms of the test of skipEmpty and the length, and a lower probability forced as a diagnosis, give this
+// same code or more differences. One frequency alone therefore does not explain it.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

@@ -13,6 +13,11 @@
 // and _M_dispose() is expanded at the last release, because it costs less than _M_insert_aux(). Forms of the loop,
 // early expansion of the comparison layers, explicit instances of operator=, operator==, compare() and ~vector(), and
 // `used` in place of the explicit instances do not combine the two.
+// Round 12, five attempts, no gain. The growth part of src/game/core/LibraryContainers.h has the same statements; it
+// stands outside the class there, which changes nothing here (11 forms). Retail has neither an own copy of push_back()
+// nor of _M_insert_aux() for LightValues, so both had a single caller when they were expanded. A second caller of
+// push_back() gives 776 or 784 bytes, one of _M_insert_aux() 780 as with the explicit instance. The bodies of the string
+// functions, _M_dispose() without `used` and a delayed compare(), each with four limits, give 776 to 784 bytes at best.
 // Before round 11 this draft had its own copy of the library and -fno-early-inlining with large-unit-insns=581: 772
 // bytes, 16 words differ (the same swapped compares, and the spill slots sp+8 and sp+12).
 // Round 9: a second caller of push_back() and max-inline-insns-auto=110 expand _M_insert_aux() late with the original

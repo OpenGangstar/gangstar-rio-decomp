@@ -7,6 +7,11 @@
 // Tried: other forms of the first test and of the split between reusing and loading, wrapped or split range check, more
 // instantiations, places and forms of the null test, forms of the vector functions in the container header, the flags
 // of GCC pass by pass, and allocators without declared constructors or destructor.
+// Round 11, five attempts: without the hint the growth path has frequency 2, its copy loops 20 and the allocation 1
+// (0.56 rounded up). With the hint they are 2, 17 and 0. Retail seems to have 2, about 20 and 0: an explicit instance of
+// _Vector_base<Node *>::_M_allocate leaves a call there and gives both the increment and the copy loop the registers of
+// retail. So the test of the length was probably expanded late, where the scaled frequency is cut off. Helpers for the
+// pool part, the loading and the push_back, named conditions and instances of the allocator did not produce that.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/world/SceneNodeManager.h"

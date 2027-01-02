@@ -260,6 +260,7 @@ public:
     void SetLastAddedPoint(Vector3 point);
     bool Update(Vector3 &left, Vector3 &right, bool force);
     void Update();
+    bool agePoints(int &activeIndexCount);
     void Render();
     void ModifyLife(float scale);
     void AddPoint(Vector3 &left, Vector3 &right, bool transparent);
