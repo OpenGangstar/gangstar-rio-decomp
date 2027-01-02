@@ -45,6 +45,11 @@
 // with an explicit instance of size, max or _Destroy: this same code, or 960 bytes with _Destroy. The case of a text of length
 // zero does not occur here, because the constructor of the string is called. 2: the condition as a predicate with early returns,
 // four forms with limits of 435, 450 and 470: 964 to 1,120 bytes, none closer.
+// Round 18 (four attempts, w16): one of retail's 266 instructions is missing. "const bool drop = skipEmpty && length == 0; if (!drop)"
+// moves the clamp of the length behind the function as in retail, with the same size, but the constant 0 and the load of
+// _S_empty_rep then take other registers (shape 34 instead of 25). The opposite bool, "keep", gives 1,048 bytes. A minimum or
+// a mutable bool in _M_check_len gives 1,076 bytes and 266 instructions, but not retail's: one block for max_size() serves both
+// tests. Limits from 430 to 500 and eleven forms of the loop with "drop" are not closer.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

@@ -2,8 +2,8 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: 397 of 416 instructions have retail's shape and order, but the size is 1668 bytes against 1664. 97 words
-// differ, most of them because one block stands in another place.
+// NONMATCHING: 397 of 416 instructions have retail's shape and order, but the size is 1668 bytes against 1664. 52 words
+// differ. The draft has no branch hint.
 // Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
 // are small functions with early returns. The early returns make the way to the centre for people rarer than the
 // vehicle's part, so GCC continues with it, as retail does.
@@ -42,13 +42,24 @@
 // slots now match.
 // Round 17 (6 attempts, 282 scripted forms) gives 97 words. The dump of the block reordering shows the cause: the branch
 // on isActor() of the driver had no prediction (50 percent, both ways a frequency of 156), and then GCC goes on with the
-// next block. Retail goes on with the other way, so the branch was less likely there. The hint below stands for that.
-// What is left: (1) the block of the hint stands at the end, in retail behind the chase (+0x538); (2) the type index of
+// next block. Retail goes on with the other way, so the branch was less likely there. A hint stood for that until
+// round 18.
+// What was left then: (1) the block of the hint stood at the end, in retail behind the chase (+0x538); (2) the index of
 // isHelicopter uses mla in retail, as in code that GCC holds for cold (frequency below 10; here 21); (3) the operands of
 // two pointer compares and of the distance limit are exchanged.
 // The flag -fno-early-inlining gives the place of (1) and the mla of (2), but breaks other blocks. So some helpers, such
 // as getDriver(), were probably expanded late in retail: a call in the block behind a test gives 29 percent. No effect:
 // "used" on these helpers, other forms of getDriver(), named values and functions for both tests of the driver.
+// Round 18 (7 runs, about 190 scripted forms) gives 52 words and solves (1) without the hint. "used" alone has no effect
+// on a helper whose body is not larger than a call. getPassenger(index) tests both ends of the range. The first test
+// falls away for index 0, but it makes the body large enough, so GCC expands the function after it has estimated the
+// branches. The call in the block behind isActor() then gives that block 29 percent. Only the tests inside
+// isDriverNeeded() use it: the first test there and the one of the chase must be expanded early.
+// Left: (2) and (3) above, and the order of the block at +0x650. The estimate for the block of (2) is 21, and it must be
+// below 10. "used" on larger forms of isHelicopter() makes (3) right in one form and lowers the estimate to 12, but then
+// it stays a call, because GCC does not expand a rare call that lets the file grow. The same forms of isCar(), isBike()
+// and isBoat(), the parameter LevelObject *, members of sGom, a function for both kinds of aircraft, and explicit or
+// extern templates for the two arrays do not help.
 namespace glitch {
 namespace core {
 template <class T>
@@ -192,6 +203,12 @@ public:
 class Vehicle : public LevelObject {
 public:
     Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
+    // The name is inferred. "used" stands for other callers in retail's file, which delay the expansion. It is fitted:
+    // see round 18 above.
+    __attribute__((used)) Character *getPassenger(int index) const
+    {
+        return index >= 0 && index < passengerCount ? passengers[index] : 0;
+    }
 
     unsigned char unknownData_54[148];
     bool unknown_e8;
@@ -271,11 +288,9 @@ public:
 static inline bool isDriverNeeded(const Vehicle *vehicle)
 {
     if (vehicle->getDriver()) {
-        // The hint is not proved. It replaces a prediction that is still unknown, see the head of the file.
-        if (__builtin_expect(vehicle->getDriver()->isActor(), false)
-            && !(vehicle->getDriver()->objectFlags & 0x800))
+        if (vehicle->getPassenger(0)->isActor() && !(vehicle->getPassenger(0)->objectFlags & 0x800))
             return true;
-        if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
+        if (vehicle->getPassenger(0)->hasEitherFlag() && vehicle->getPassenger(0)->unknown_68())
             return true;
     }
     return false;

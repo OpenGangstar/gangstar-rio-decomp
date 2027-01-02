@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 0x4bff44: 2292 bytes, retail 2308. Round 18, 6 attempts: 453 of 577 instructions are equal and in
-// order. The start, both zone loops but for two instructions, the vector assignment and the wanted level instance are
-// equal. What made them equal, in the order of the finds:
+// NONMATCHING: 0x4bff44: 2292 bytes, retail 2308. Since round 20 455, in round 18 453 of 577 instructions are equal
+// and in order. The start, both zone loops but for two instructions, the vector assignment and the wanted level
+// instance are equal. What made them equal, in the order of the finds:
 // - Named results of the searches. GCC leaves SSA form by joining only names of the same variable, so a named result
 //   gives the separate stepped pointers of the zone loops and the joined ones of the level loops.
 // - The difference of the zone iterators expanded late (extern template), that of the levels early.
@@ -18,14 +18,21 @@
 // Round 19, 6 attempts, draft unchanged. Retail calls Grab and Drop, it does not expand them.
 // - Cause of the register pair: of the two equal PHI nodes, loop header copying makes one (H) and PRE the other (P).
 //   When GCC leaves SSA form, pairs of equal cost are joined in the order of their name numbers. Here H < P (300 and
-//   848), so the first load joins H. Retail's moves fit P < H: the first load joins P (r9), and the reload joins H (r0).
-//   SpawnMgrUpdate.cpp has the reverse: P < H there, and retail needs H < P. The numbers come from the list of released
-//   names, so they depend on all that GCC expanded late before that point. No variant reached P < H here.
-// - The list of metatypes is a vector in retail, which has a shared copy of its size() (0x5df97c). A small list class
-//   with size() inside GameObjectManager, called by getMetatypeCount(), makes the last section exact (455 equal). It
-//   is not in SpawnMgr.h yet, because other files use that header.
-// - With it, testing zones.size() twice before clear() gives 460: the reload in the first loop becomes exact. The double
-//   test itself is not plausible, but it shows that only the number of released names is missing there.
+//   848), so the first load joins H. Retail's moves fit P < H: the first load joins P (r9), and the reload joins H
+//   (r0). SpawnMgrUpdate.cpp has the reverse: P < H there, and retail needs H < P. The numbers come from the list of
+//   released names, so they depend on all that GCC expanded late before that point. No variant reached P < H here.
+// - The list of metatypes is a vector in retail, which has a shared copy of its size() (0x5df97c). With the vector in
+//   SpawnMgr.h (round 20) the last section is exact.
+// - With it, testing zones.size() twice before clear() gives 460: the reload in the first loop becomes exact. The
+//   double test itself is not plausible, but it shows that only the number of released names is missing there.
+// Round 20, 6 attempts (about 250 compiles, 39 of them failed for a missing class), no variant with P < H.
+// - The real <vector> and <algorithm> with only operator- of the zone iterators as an extern template and __copy_m
+//   declared give the same 455 instructions. So the partial library of this file and of SpawnMgr.h is not the cause.
+// - PRE asks for 195 names here, and about 166 come from the list of released names. P is then a new name. It would
+//   need about 40 more released names before PRE to be a small one. This distance hardly changed in all forms.
+// - The second zone loop as an inline member marked used gives 460, like the double test: its reload is exact then.
+//   That member is invented, so it is not in the draft. Loops as members only shift all numbers together.
+// - size() or the levels' operator- expanded late, and results without a name, are farther from retail.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 

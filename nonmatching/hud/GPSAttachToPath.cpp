@@ -480,6 +480,9 @@ private:
 // headers of libstdc++ and the copy there give the same ten words with two limits and four sets of instances, so neither
 // the library's text nor its instances cause them. Early returns make the function 12 to 24 bytes longer. Hints that make
 // the insert rare leave the two registers as they are, so the estimated frequency is not the cause either.
+// Round 22, one attempt (48 forms), still ten words: explicit instances of operator+, operator- and operator* in every
+// combination, and the point declared before the segment or initialized directly, change nothing. The connection declared
+// before the target gives 1,524 bytes. The two registers belong to integers, so the vectors do not decide them.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

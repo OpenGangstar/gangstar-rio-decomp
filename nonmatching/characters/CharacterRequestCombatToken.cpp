@@ -27,6 +27,19 @@ static bool isMounted(const Character *character)
 // of vehicleFlags is in a function that is called once and so expanded late; its name is inferred. What is left: retail
 // keeps an exit of its own for unknown_6de (release = 1, prolong = the value read), loads combatToken before the
 // comparison of the two distances, and uses this instead of combatToken where the two are equal.
+// Round 22: 6 (268 forms), 473 of 478 instructions equal, still one instruction short. Causes found:
+// - combatToken is read into a local before the comparison with this; retail then uses this, not the local.
+// - The result of the range test is assigned (release = a > b), so the local is read before the branch.
+// - "ldrb ip; cmp ip, #0; moveq r6, #1": the pass uncprop replaces the 0 of a PHI by a name that is known to be 0,
+//   but only by a name of the same variable. So the value of unknown_6de is assigned to prolong itself. With the type
+//   bool the other edge is known to be 1 and retail's "mov ip, #1" disappears, so prolong is not a bool.
+// What is left: unknown_6de is a bool in Character.h, and the conversion gives the compared value another name; that
+// costs the three instructions of this exit. And "bne; ldr" after isCovered() is "ldreq; beq" here.
+// A lead for the next round: build/workers/w01/r22/a6_12.cpp (1,928 bytes, 455 equal) has both right. It reads
+// unknown_6de as unsigned char in the chain of the outer conditions (else if (!(prolong = ...))), keeps the range test in a flag
+// of its own, far, and ends with if (far) / else if (this == holder && ...) / else if (now >= ...). What
+// differs: the exit of the range test is not shared with the last condition, the test of isMeleeing stands one
+// block too late, and one cmp in push_back() has exchanged operands.
 //
 // The target hands its token to one of the characters that want to attack it. combatTokenId is the
 // time until which the holder keeps the token.
@@ -42,7 +55,7 @@ void Character::requestCombatToken()
     Character *opponent = static_cast<Character *>(target);
     const unsigned int now = currentTime();
     bool release = false;
-    bool prolong = false;
+    unsigned char prolong = 0;
     if (opponent->combatToken) {
         if (opponent->combatToken->isDead()) {
             release = true;
@@ -50,31 +63,34 @@ void Character::requestCombatToken()
             || opponent->combatToken->unknown_77d || opponent->combatToken->unknown_77e) {
             release = true;
         } else {
-            if (!opponent->combatToken->unknown_6de)
+            prolong = opponent->combatToken->unknown_6de;
+            if (!prolong) {
                 release = true;
-            if (!release && (!opponent->combatToken->unknown_554 || isMounted(opponent->combatToken))) {
-                // Released when out of range, if this character is closer relative to the range of its weapon.
-                const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
-                const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
-                    * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
-                if (range > 0.0f) {
-                    if (distance > range) {
-                        const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
-                        const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
-                        if (distance / range > ownDistance / ownRange)
-                            release = true;
+            } else {
+                prolong = 0;
+                if (!opponent->combatToken->unknown_554 || isMounted(opponent->combatToken)) {
+                    // Released when out of range, if this character is closer relative to the range of its weapon.
+                    const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                    const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
+                        * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
+                    if (range > 0.0f) {
+                        if (distance > range) {
+                            const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                            const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
+                            release = distance / range > ownDistance / ownRange;
+                        }
                     }
                 }
             }
-            if (!release && this == opponent->combatToken) {
+            const Character *const holder = opponent->combatToken;
+            if (!release && this == holder) {
                 if (isMeleeing)
-                    prolong = true;
+                    prolong = 1;
                 else if (unknown_554 && !isCovered())
-                    prolong = true;
+                    prolong = 1;
             }
-            if (!release && !prolong && now >= opponent->combatTokenId
-                && (opponent->tokenHolders.size() > 1
-                    || (!opponent->tokenHolders.empty() && opponent->tokenHolders[0] != opponent->combatToken)))
+            if (!release && !prolong && now >= opponent->combatTokenId && (opponent->tokenHolders.size() > 1
+                || (!opponent->tokenHolders.empty() && opponent->tokenHolders[0] != opponent->combatToken)))
                 release = true;
         }
     }

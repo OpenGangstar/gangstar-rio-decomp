@@ -1,13 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2360
-// Not matching: 7,864 bytes as in retail; 97 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
+// Not matching: 7,864 bytes as in retail; 93 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
-// Up to +0x1b20 only 11 instructions differ. Open, by cause:
-// 1. +0x584 and +0x604: "capacity reached" and "position > size" have their operands exchanged. GCC orders them by the number of the
+// Up to +0x1b20 only 7 instructions differ. Open, by cause:
+// 1. +0x604: "position > size" has its operands exchanged (+0x584 agrees since round 21). GCC orders them by the number of the
 //    variable, which depends on the order in which it expands and releases names.
 // 2. +0x118c and +0x145c: two spilled values are reloaded into other registers.
 // 3. From +0x1b20 on: cold blocks that round to the same frequency, 0 or 1, stand in another order; their branches follow.
-// Proved: IsNull() with two returns, find() that returns the position of an empty text without a check, and the discount
-// set to zero in an else branch. Notes of earlier rounds on 583 against 568 and on isOnHeap() are superseded by round 19.
+// Proved: IsNull() with two returns, find() that returns the position of an empty text without a check, and a discount
+// that is set to zero in its own branch. Notes of earlier rounds on 583 against 568 and on isOnHeap() are superseded by round 19.
 // Round 9 (six more attempts on the cold blocks): retail's copies of one character stand among the blocks of frequency
 // 549 to 568, so their share is 28.0% to 29.0% of the entry; here it is 29.8% (61% times 48.8%). Tried without gain:
 // the string parts of the matching ReplaceAll.cpp ("used" on _M_copy, _M_dispose and find(), which gives the copies
@@ -64,6 +64,12 @@
 // _S_construct change nothing, one of the constructor is worse, and so is "used" on other helpers. equals() with an early return
 // gives the branches at +0x1238. The merged file with these forms has the same four places of the causes 1 and 2, so the real
 // headers do not explain them.
+// Round 21, 4 attempts for the operands and 2 for the cold blocks, 193 builds: 97 words became 93. The discount is set to zero in the
+// first branch of its "if"; that gives the operands at +0x584. At +0x604 a local "size_t start = found" before the test
+// gives retail's operands, but every combination tried exchanges those at +0x584 again or changes the size; it is not used. "discount" from a
+// conditional expression gives both, but has 7,856 bytes and other stack slots. Cold blocks: 50 forms and ten unit limits, none with retail's order.
+// The heap of the block layout, replayed from -fdump-rtl-bbro-details, gives the order here exactly. In the replay, changing the frequency of one
+// block, or of two (one of them the copy in replace() or the allocation for an empty text), never gives retail's order.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -631,10 +637,10 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
         entry->setMember("regular_price", gameswf::ASValue(formattedRegularPrice));
 
         double discount;
-        if (!isBundle || hasPriceDiscount)
-            discount = CalcPriceDiscount(regularPrice, price, items[i]->GetAmount(), referencePrice, 0.0);
-        else
+        if (isBundle && !hasPriceDiscount)
             discount = 0.0;
+        else
+            discount = CalcPriceDiscount(regularPrice, price, items[i]->GetAmount(), referencePrice, 0.0);
             if (discount > 0.0) {
                 if (currency.compare("cash") == 0) {
                     if (hasPriceDiscount)

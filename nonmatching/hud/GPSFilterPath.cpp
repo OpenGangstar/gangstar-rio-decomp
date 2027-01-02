@@ -64,6 +64,13 @@
 // instance for the two ends, with an early return, raises it to 98, and then erase() is no longer expanded at this limit.
 // Without effect: goto in place of if, continue or the loops, a difference compared with zero, and inline helpers for the
 // ends or for one merge. Without the continue at the end of the body, the whole loop is laid out differently.
+// Round 22, two attempts on the first loop (22 and 17 forms), judged by the frequencies in the dump of the block order; no
+// form reached the range, so none was compared with retail. GCC also keeps the order if "count > 2" comes close to one
+// half: blocks whose estimates differ by less than a tenth count as equal, and the rarer one is taken first. That leaves
+// about 41 to 47 percent, or 104 to 119 of 252. A guard stored in a bool, in both polarities, gives 73 if the second
+// condition is folded early, and 126 if it is folded late ("&& !changed"). A test of a pointer as the second condition
+// gives 107, but the test stays in the code. Second conditions in the merge loop leave its body at 103. A late helper for
+// both ends gives 98, also with the last index as a variable of its own.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

@@ -35,6 +35,14 @@
 // with the diagonal of the saturations last, 4,308 in reverse), not the exchanged operands; a fill in the order of the
 // columns, an identity matrix that is then changed, and sums computed inside helper functions have no effect. Worse: an
 // inner loop in operator*, helpers that take a Vect3D by value, and scaling the color before the saturations are computed.
+// Round 22, three attempts (40, 40 and 48 forms). The 19 missing instructions, counted without literal pools, are 11 stores
+// and 8 loads of spilled registers between 0xaf0 and the end; all other kinds of instructions have equal numbers. The
+// order of the instructions differs there, so they cannot be assigned to smaller sections. Without effect: sums in float
+// arrays filled by loops, sums in a Vect3D or Vect4D made by its constructor, a named matrix for the first product, and
+// the brightness as a local. Worse: both matrices filled by loops with a table of weights, and the result declared first
+// and assigned later (4,392 bytes, one matrix more in the frame). One Vect3D for the sums, filled by a loop over its
+// elements, gives retail's frame size and 4,300 bytes, but this is a coincidence: the same 19 instructions are missing,
+// and there are two more for addresses.
 
 namespace MyMath {
 

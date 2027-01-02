@@ -1,32 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions and types of the map's tracking spots with one icon.
-// Does not match yet: retail's 2740 bytes with the same calls and stack frame. Left are the place of three blocks (the copy of one
-// character at 5a7b44, the release at 5a7bc8 and the error at 5a7c20), the order of two stack words, and the operands of
-// one comparison in the search loop (5a73f8).
 // The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
-// "used" on GameString::find() is a stand-in for other callers in retail's unit: GCC then expands it after the branch
-// estimates, which gives the place of the search loop. That it has other callers there is inferred.
-// Round 10, six attempts: the first version (2692 bytes); the name as a variable of its own (2712); 8 forms of find() with a
-// copy of the allocator in the destructor (to 2728); 12 flags and limits; _M_destroy() as a call (2740); 22 combinations of
-// -fno-early-inlining, the limits, std::find() and the search loop (no better).
-// Round 11, four attempts: the iterator of the second loop starts before the result is created, as the load at 5a722c shows
-// (7 forms); the first loop in a member of MenuMgr, as in NativeStartMission, which gives retail's compares there (16 forms);
-// 13 sets of string instances with and without "used" on find(); 16 forms of the two "continue" tests. The two words of the
-// frame are no missing object: they hold the icon and the address of the list, which ours keeps in registers.
-// Round 16, five attempts: a reference to the spot for the first tests, and the item in a variable of its own before
-// getInstance(), give retail's registers in the first tests; the point as a named variable gives the order of the two
-// map coordinates on the stack. Using the reference (or a pointer to the object) in the whole loop gives the frame of 228
-// bytes, but retail reads the spot again after unlocked(). No change: the library's two layers of std::find(), 18 helpers
-// that are expanded late, alone and combined. The merged file of the Native functions has the same differences here.
-// Round 17, four attempts: compare() takes five arguments, as the two words stored at 5a7ae0 show; they are the 8 bytes that the
-// frame lacked, so the remark of round 11 on the frame is wrong. The result of find("_CXM02") in a variable gives the
-// test at 5a7a74. Both tests of the search loop in one condition put the table of globals in r7. An allocator without
-// constructors and destructor puts the icon on the stack, but is not better together with that condition.
-// Round 18, six attempts: std::find() as in SpawnMgrCheckDelayed.cpp, with the distance expanded late, and push_back() over
-// _M_insert() with the position by value, give retail's code for both; the second "used" find() gives the order of three stack
-// words, and two separate tests of the level and the item that of one more. About 20 forms of the search loop, 17 late string
-// members and their pairs, and about 30 forms of the command loop and the outer tests do not move the blocks. The block at 5a7b44 stands
-// between blocks of the command loop, so retail probably weighs that loop more than GCC does here; the cause is not known.
+//
+// What decides the match, apart from the layers of the library:
+// - The two tests of the icon stand in separate guards, not in an else if. That sets the block frequencies, and through them
+//   the place of the cold blocks and the order of the spilled words on the stack.
+// - GameString::find() holds the next position in a variable. Without it GCC shares "position + 1" with the loop, and its new
+//   name exchanges the operands of the loop's comparison.
+// - Three members are expanded late, because the other functions of retail's unit use them too: both find() of the string and
+//   the copy of its characters ("used"). That they have other callers there is inferred from the order of the code.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -206,6 +188,7 @@ public:
     ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
     Allocator get_allocator() const { return plus; }
     size_t size() const { return _M_rep()->length; }
+    // "used" stands in for the other callers in retail's unit: the function is then expanded late.
     __attribute__((used)) size_t find(const C *searched, size_t position, size_t count) const
     {
         const size_t size = this->size();
@@ -213,13 +196,15 @@ public:
         if (count == 0)
             return position <= size ? position : npos;
         if (count <= size) {
-            for (; position <= size - count; ++position)
-                if (text[position] == searched[0] && Traits::compare(text + position + 1, searched + 1, count - 1) == 0)
+            for (; position <= size - count; ++position) {
+                const size_t next = position + 1;
+                if (text[position] == searched[0] && Traits::compare(text + next, searched + 1, count - 1) == 0)
                     return position;
+            }
         }
         return npos;
     }
-    // "used" stands in for the other callers in retail's unit, as above.
+    // "used" stands in for the other callers in retail's unit: the function is then expanded late.
     __attribute__((used)) size_t find(const C *searched, size_t position = 0) const
     {
         return this->find(searched, position, Traits::length(searched));
@@ -715,12 +700,12 @@ public:
     WantedLevelManager();
     static WantedLevelManager *getInstance()
     {
-        if (!s_instance)
-            s_instance = new ("../../sources/Game/AI/WantedLevelManager.h", 133, 1) WantedLevelManager;
-        return s_instance;
+        if (!sWlm)
+            sWlm = new ("../../sources/Game/AI/WantedLevelManager.h", 133, 1) WantedLevelManager;
+        return sWlm;
     }
 
-    static WantedLevelManager *s_instance;
+    static WantedLevelManager *sWlm;
 
     int unknown_00;
     int level;
@@ -777,11 +762,10 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
             continue;
         if (icon == MapIcons::BADGE) {
             const Item *const item = static_cast<Item *>((*spot)->object);
-            if (WantedLevelManager::getInstance()->level <= 0)
+            if (WantedLevelManager::getInstance()->level <= 0 || !item->unlocked())
                 continue;
-            if (!item->unlocked())
-                continue;
-        } else if (icon == MapIcons::REPEAT_MISSION) {
+        }
+        if (icon == MapIcons::REPEAT_MISSION) {
             bool found = false;
             for (ScriptList::iterator script = scripts.begin(); script != scripts.end(); ++script) {
                 if (std::find(used.begin(), used.end(), *script) != used.end())

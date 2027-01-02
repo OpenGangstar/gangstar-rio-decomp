@@ -6,8 +6,7 @@
 // Unfinished: 3,552 of 3,556 bytes since round 23 (865 of 867 instructions before), first difference at +0x70 (the register of a global offset). The code before the "End" loop, the loop and the
 // code after it have the retail instructions, except for
 // - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
-// - the cold block of number.append, which retail places after the cold blocks of the loop: GCC estimates that
-//   block at 450 of 1421 here and retail needs less than a fifth.
+// - the order of the last cold blocks (see round 21 below; the notes on the block of number.append before it are superseded).
 // Sections of retail (offset, instructions, those equal here):
 //   +000 89/77 different    +164 89/83 same shape   +2c8 89/76 different    +42c 68/67 different
 //   +590 89/89 exact        +6f4 89/86 same shape   +858 89/85 same shape   +9bc 89/89 exact
@@ -44,8 +43,17 @@
 // by another compare and not by the movcc, so it is not used. 4: twelve small members marked "used": no change, because GCC still
 // expands them early. 5: the guard at the start as a helper, early and late: the block falls only to 528. 6: a call inside
 // the block (3,344 to 3,828 bytes).
-// Open: the cold block of number.append has the frequency 549 of 1421 (900 after the guard, 61% for the early return) and stands before
-// the cold blocks of the loop; for retail's place it must be below 284. A block of 900 with GCC's 29% for a call would have 261.
+// Round 21 of w11 (after round 23), 4 attempts, 139 builds: still 3,552 bytes, but 45 instead of 223 instructions differ when registers
+// are ignored, and the "used" mark on append(string, position, count) is gone. char_traits::length() is expanded late instead, as in
+// other files. With that and the clamp as an "if", the cold block of number.append stands where retail has it. 1: fourteen forms of the
+// clamp and of the allocators, each with and without the late length(). std::min() with references gives 3,556 bytes here too, but by
+// another compare. 2: "used" on 27 string members, no gain. 3: 29 forms of the inverse rotation and of the loop; an argument by
+// value loads the rotation in retail's order. 4: 35 forms of the constructor, vector and quaternion helpers, no gain.
+// Open: the clamp in the loop is one instruction in both, an unsigned minimum, and the register allocator decides whether it needs a
+// movcc. Here the sum gets the register of the result. In retail the sum has r3 and the result sl, as if the result were allocated
+// after the sum. Here the result is a potential spill of priority 976, next to one of 977, so it is allocated first; a slightly
+// different frequency in the loop would change that. The rest is the order of the cold blocks that free strings or throw, two
+// stack slots of the loop, and r7 and sl exchanged before it.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -132,7 +140,8 @@ struct char_traits;
 template <>
 struct char_traits<char> {
     static void assign(char &target, const char &value) { target = value; }
-    static size_t length(const char *text) { return __builtin_strlen(text); }
+    // Expanded late, as in the original file; that gives the estimate for the null test of the string constructor.
+    __attribute__((used)) static size_t length(const char *text) { return __builtin_strlen(text); }
     static char *copy(char *target, const char *source, size_t count)
     {
         return static_cast<char *>(__builtin_memcpy(target, source, count));
@@ -257,8 +266,7 @@ public:
 
     void reserve(size_t capacity);
     basic_string &append(const basic_string &other);
-    // Fitted: "used" makes GCC expand it late; see round 23 above.
-    __attribute__((used)) basic_string &append(const basic_string &other, size_t position, size_t count);
+    basic_string &append(const basic_string &other, size_t position, size_t count);
     basic_string &append(const Char *text, size_t count);
     basic_string &append(const Char *text) { return this->append(text, Traits::length(text)); }
 
@@ -327,7 +335,8 @@ basic_string<Char, Traits, Alloc>::_Rep::_S_create(size_t capacity, size_t oldCa
     if (adjustedSize > pageSize && capacity > oldCapacity) {
         const size_t extra = pageSize - adjustedSize % pageSize;
         capacity += extra / sizeof(Char);
-        capacity = capacity > _S_max_size ? _S_max_size : capacity;
+        if (capacity > _S_max_size)
+            capacity = _S_max_size;
         size = (capacity + 1) * sizeof(Char) + sizeof(_Rep);
     }
 
@@ -622,14 +631,12 @@ inline glitch::core::quaternion operator*(const glitch::core::quaternion &left, 
                                     right.W * left.W - right.X * left.X - right.Y * left.Y - right.Z * left.Z);
 }
 
-inline glitch::core::quaternion getInverse(const glitch::core::quaternion &rotation)
+inline glitch::core::quaternion getInverse(glitch::core::quaternion rotation)
 {
-    glitch::core::quaternion inverse(0, 0, 0, 1);
-    inverse = rotation;
-    inverse.Z = -inverse.Z;
-    inverse.Y = -inverse.Y;
-    inverse.X = -inverse.X;
-    return inverse;
+    rotation.X = -rotation.X;
+    rotation.Y = -rotation.Y;
+    rotation.Z = -rotation.Z;
+    return rotation;
 }
 
 class JumpParentMarker : public ParentMarker {

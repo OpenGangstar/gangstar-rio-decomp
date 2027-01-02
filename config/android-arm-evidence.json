@@ -47119,6 +47119,14 @@
         "sha256": "647ed2009a593739e3d4709607dd6de7f404eafe7429d83a2a57d5b8745d9af1"
       }
     },
+    "ui-GetTrackingData": {
+      "_Z15GetTrackingDataN8MapIcons4EnumE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2740,
+        "sha256": "26a6e878f773f782fc70c58954036aa2bb672acf4f3d4c3e121f229e99adeba8"
+      }
+    },
     "ui-GSBlockingTutorial": {
       "_ZN18GSBlockingTutorial4ctorEPK12StateMachine": {
         "origin": "game",
@@ -146273,6 +146281,184 @@
       "_ZNK3iap9StoreItem7GetNameEv": {
         "kind": "function",
         "address": "0xa5df4c"
+      }
+    },
+    "ui-GetTrackingData": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29f6c",
+        "size": 43,
+        "sha256": "16f2230bbeb7fd86fc1babcc76e2ab9c0962a731b57e34a7f6b43440d121eced"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd2e308",
+        "size": 42,
+        "sha256": "be324db6e6ac3a3f9b26f5ee32c5de7f44138dfe8b8537a0ba2338bd699a0a8d"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2e2e4",
+        "size": 24,
+        "sha256": "5fd9a10504f44ad22c73ea9439788b88d3d57b4ae1db50132c2720b76465bfb0"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd4fed0",
+        "size": 5,
+        "sha256": "54898747c763e4c258217cb64bfb111c9d5dc554bd58aa36ec34fc48c9aac747"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd4fed8",
+        "size": 7,
+        "sha256": "bebefd997f3f851b1646184f9af1f864db7a91739b0de05813531a863d6cc858"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd3b274",
+        "size": 5,
+        "sha256": "8081fe60f4d42706241d0956c9f775410b8e3344d3ee572fbc00e16bfe96ef25"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_Z14exchangeAndAddPVii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_Z15throwLogicErrorPKc": {
+        "kind": "declared",
+        "address": "0xc39794"
+      },
+      "_Z16throwLengthErrorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_Z8hookNodePSt15_List_node_baseS0_": {
+        "kind": "declared",
+        "address": "0xc3b420"
+      },
+      "_ZN13LibraryString3Rep5emptyE": {
+        "kind": "declared",
+        "address": "0x1080d9c",
+        "got": "0xe89ff8"
+      },
+      "_ZN13LibraryString3Rep7destroyERKNS_9AllocatorE": {
+        "kind": "declared",
+        "address": "0xc6df74"
+      },
+      "_ZN13LibraryStringC1EPKcRKNS_9AllocatorE": {
+        "kind": "declared",
+        "address": "0xc6e91c"
+      },
+      "_ZN13ScriptManager10findObjectERKSbIcSt11char_traitsIcE13GameAllocatorIcEE": {
+        "kind": "function",
+        "address": "0x5565d0"
+      },
+      "_ZN13ScriptManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390c20"
+      },
+      "_ZN18WantedLevelManager4sWlmE": {
+        "kind": "object",
+        "address": "0x101f5d4",
+        "got": "0xe88100"
+      },
+      "_ZN18WantedLevelManagerC1Ev": {
+        "kind": "function",
+        "address": "0x450e90"
+      },
+      "_ZN3Map24getWorldPointInMapCoordsERKN6glitch4core8vector2dIiEE": {
+        "kind": "function",
+        "address": "0x433d88"
+      },
+      "_ZN3Map5s_mapE": {
+        "kind": "object",
+        "address": "0x101f4b0",
+        "got": "0xe889f0"
+      },
+      "_ZN7MenuMgr11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390a0c"
+      },
+      "_ZN7gameswf7ASArray4pushERKNS_7ASValueE": {
+        "kind": "function",
+        "address": "0x97f170"
+      },
+      "_ZN7gameswf7ASArrayC1EPNS_6PlayerE": {
+        "kind": "function",
+        "address": "0x97ea80"
+      },
+      "_ZN7gameswf7ASValue8dropRefsEv": {
+        "kind": "function",
+        "address": "0xa188c8"
+      },
+      "_ZNK13LibraryString4findEPKcjj": {
+        "kind": "declared",
+        "address": "0xc6e4d0"
+      },
+      "_ZNK13LibraryString7compareEjjRKS_jj": {
+        "kind": "declared",
+        "address": "0xc6e2a4"
+      },
+      "_ZNK13ScriptManager36getAvailableRepeatableMissionScriptsERSt6vectorIP6Script13GameAllocatorIS2_EEb": {
+        "kind": "function",
+        "address": "0x557888"
+      },
+      "_ZNK14ScriptCommands19StoryWaitCheckpoint17getCheckpointNameEv": {
+        "kind": "function",
+        "address": "0x610694"
+      },
+      "_ZNK14ScriptCommands7VarWait13getVariableIdEv": {
+        "kind": "function",
+        "address": "0x615e28"
+      },
+      "_ZNK4Item8unlockedEv": {
+        "kind": "function",
+        "address": "0x48b7a8"
+      },
+      "_ZNK6Script11peekCommandEi": {
+        "kind": "function",
+        "address": "0x4835dc"
+      },
+      "_ZNK7gameswf10RefCounted6addRefEv": {
+        "kind": "function",
+        "address": "0x989c98"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSt6vectorIP6Script13GameAllocatorIS1_EE9push_backERKS1_": {
+        "kind": "function",
+        "address": "0x55b384"
+      },
+      "_ZnwjN7gameswf7MemHintE": {
+        "kind": "function",
+        "address": "0x986c60"
+      },
+      "memcmp": {
+        "kind": "import",
+        "plt": "0x370d14"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
       }
     },
     "ui-GSBlockingTutorial": {

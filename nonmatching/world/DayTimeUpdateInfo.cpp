@@ -1028,6 +1028,13 @@ inline bool isInRange(long long time, int start, int duration)
 // - No better: every order of the declarations of the four vectors, five forms of the initialisation of view, explicit
 //   instances of the other operators, and three forms of operator-.
 // - A default constructor with "X = Y = Z = 0" numbers Z first. X and Y then exchange s19 and s20 (26 words differ).
+// Round 17, 2 searches (49 and 48 forms) of the two loops that set the scale:
+// - Other tests at the start or end (while, reversed, break inside) give this same code. A do-while inside an "if" keeps
+//   the size too, but GCC then copies no loop header and releases fewer names, so the operands below change.
+// - Both loops as such a do-while, in the last form of round 16 (empty default constructor, no operator=, explicit instance
+//   of operator-, flat_direction declared before "view"): all of 0x0b98 to 0x0b9c agrees for the first time. Two words are
+//   left, at 0x1404 and 0x1408. Only one of the two loops as a do-while is worse. Not used below, since two words differ.
+//   Next: the forms of the two flat vectors on that form.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.

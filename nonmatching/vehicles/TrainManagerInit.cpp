@@ -47,6 +47,12 @@
 // joins both tests into one block for max_size(), so the size is 2304 and 37 instead of 42 instructions differ in shape.
 // Retail keeps the minimum itself out of line. __builtin_expect() on any of the tests, other forms of init() and of the
 // byte swap, and a bool for the guards do not give that.
+// Round 18, five attempts. Without literal pools this source has retail's 562 instructions; the form with the minimum has 560: the
+// conditional "mvncc" and the jump back from the clamp are missing. The cause lies far above: the frequencies are scaled to the
+// loop of the byte swap. The loop over the paths gets 1,798 of 10,000 and the clamp 9. With "!= 1" as the test of the byte order
+// it is 1,248 and 6; if the test is forced to true as a diagnosis, 899 and 5, and then the length stays in fp and the compare with
+// size() is that of retail (301 instead of 369 words differ). Retail's estimate must be lower still, so its byte swap weighs more
+// than here. Nine other forms of the swap loop and ten of _M_insert_aux() do not give that.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

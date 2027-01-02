@@ -1,9 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=352
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=548
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1604 bytes, retail has 1636. All calls agree in number and order. The explicit instance of queue::pop()
-// keeps GCC from expanding pop() early; both copies of the node insertion are then expanded where retail has them.
+// NONMATCHING: 1604 bytes, retail has 1636; 124 instructions have no partner, 98 without
+// register numbers. All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
+// pop() early; both copies of the node insertion are then expanded where retail has them.
 // Differences left:
 // - Retail keeps the two copies of the node insertion apart, with the flag for the side in fp. Here the flag is on the
 //   stack, and GCC joins the ends of the copies.
@@ -30,7 +31,23 @@
 //   has too few users. Eight more users in an unlikely block put one copy of the insertion before them, and the comparison
 //   of the keys then has retail's operands (1600 bytes at a limit of 416, 161 lines differ). Higher limits are untested.
 //   The rest of retail's unit would supply these users, as updateBillboards() and LoadGraphicalMap() use operator->() too.
+// Round 23, six attempts. This text has retail's order of the expansions, checked in the dumps; the older note on the cause
+// (round 22) is settled by it:
+//   1. Explicit instances of operator->() for the mesh, the node and the camera, 30 limits: with the force expanded node
+//      insertion of the old text the best was 1660 bytes, 121 / 109.
+//   2. The same with the library's node insertion: six uses of operator->() and then the two copies of the insertion, as in
+//      retail. But the last two uses follow at once, because the second copy makes the unit smaller again.
+//   3. With the complete deque _M_set_node() is expanded in pop(); an instance of it does not stop that (1580 bytes).
+//      12 more builds of this attempt did not compile.
+//   4. One unit with buildCollisions(), Remove() and this function. The dump shows what lies between: the difference of the
+//      iterators in std::find(), which is larger than the room that is left.
+//   5. The instances of WorldPartRemove.cpp in that unit do not keep the calls of _M_set_node() either.
+//   6. _M_set_node() and __deque_buf_size() only declared, with and without the two neighbours: both give this result, so
+//      the neighbours are not in this file and the instance of std::find() stands for them.
+// Left: the branch of the distance test (retail has the restart directly behind it), the two copies of the node insertion,
+// whose ends GCC joins here, r8 and sl exchanged, and the operands of two pointer comparisons.
 typedef __SIZE_TYPE__ size_t;
+typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -49,10 +66,10 @@ public:
 }
 
 namespace std {
-size_t __deque_buf_size(size_t size);
-
 template <typename T>
 class allocator {
+public:
+    void deallocate(T *memory, size_t) { ::operator delete(memory); }
 };
 
 template <typename T>
@@ -123,7 +140,7 @@ public:
         }
         iterator position(y);
         if (less) {
-            if (position == iterator(header._M_left))
+            if (position == first())
                 return pair<iterator, bool>(_M_insert_(x, y, value), true);
             else
                 --position;
@@ -138,6 +155,8 @@ private:
     static Node *left(_Rb_tree_node_base *node) { return static_cast<Node *>(node->_M_left); }
     static Node *right(_Rb_tree_node_base *node) { return static_cast<Node *>(node->_M_right); }
     Node *begin() { return static_cast<Node *>(header._M_parent); }
+    iterator first() { return iterator(header._M_left); }
+    const Node *constEnd() const { return static_cast<const Node *>(&header); }
     Node *end() { return static_cast<Node *>(&header); }
     Node *createNode(const Value &value)
     {
@@ -145,11 +164,11 @@ private:
         ::new (&node->value) Value(value);
         return node;
     }
-    __attribute__((always_inline)) iterator _M_insert_(_Rb_tree_node_base *x, _Rb_tree_node_base *p, const Value &value)
+    iterator _M_insert_(const _Rb_tree_node_base *x, const _Rb_tree_node_base *p, const Value &value)
     {
-        bool insertLeft = x != 0 || p == end() || Compare()(KeyOfValue()(value), key(p));
+        bool insertLeft = x != 0 || p == constEnd() || Compare()(KeyOfValue()(value), key(p));
         Node *z = createNode(value);
-        _Rb_tree_insert_and_rebalance(insertLeft, z, p, header);
+        _Rb_tree_insert_and_rebalance(insertLeft, z, const_cast<_Rb_tree_node_base *>(p), header);
         ++count;
         return iterator(z);
     }
@@ -170,17 +189,31 @@ private:
     _Rb_tree<T, T, _Identity<T>, Compare, Alloc> tree;
 };
 
+size_t __deque_buf_size(size_t size);
+
 template <typename T, typename Reference, typename Pointer>
 struct _Deque_iterator {
     typedef _Deque_iterator<T, T &, T *> iterator;
+
+    static size_t _S_buffer_size() { return __deque_buf_size(sizeof(T)); }
 
     _Deque_iterator(const iterator &other)
         : _M_cur(other._M_cur), _M_first(other._M_first), _M_last(other._M_last), _M_node(other._M_node)
     {
     }
+    Reference operator*() const { return *_M_cur; }
+    _Deque_iterator &operator++()
+    {
+        ++_M_cur;
+        if (_M_cur == _M_last) {
+            _M_set_node(_M_node + 1);
+            _M_cur = _M_first;
+        }
+        return *this;
+    }
     void _M_set_node(T **node);
     bool operator==(const _Deque_iterator &other) const { return _M_cur == other._M_cur; }
-    Reference operator*() const { return *_M_cur; }
+    bool operator!=(const _Deque_iterator &other) const { return !(*this == other); }
 
     T *_M_cur;
     T *_M_first;
@@ -188,32 +221,89 @@ struct _Deque_iterator {
     T **_M_node;
 };
 
-template <typename T, typename Alloc = allocator<T> >
-class deque {
+template <typename T, typename Reference, typename Pointer>
+inline ptrdiff_t operator-(const _Deque_iterator<T, Reference, Pointer> &x,
+                           const _Deque_iterator<T, Reference, Pointer> &y)
+{
+    return ptrdiff_t(_Deque_iterator<T, Reference, Pointer>::_S_buffer_size()) * (x._M_node - y._M_node - 1)
+           + (x._M_cur - x._M_first) + (y._M_last - y._M_cur);
+}
+
+struct random_access_iterator_tag {
+};
+
+template <typename Iterator>
+inline random_access_iterator_tag __iterator_category(const Iterator &)
+{
+    return random_access_iterator_tag();
+}
+
+template <typename Iterator, typename T>
+inline Iterator __find(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
+{
+    ptrdiff_t trips = (last - first) >> 2;
+    for (; trips > 0; --trips) {
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+        if (*first == value)
+            return first;
+        ++first;
+    }
+    switch (last - first) {
+    case 3:
+        if (*first == value)
+            return first;
+        ++first;
+    case 2:
+        if (*first == value)
+            return first;
+        ++first;
+    case 1:
+        if (*first == value)
+            return first;
+        ++first;
+    case 0:
+    default:
+        return last;
+    }
+}
+
+template <typename Iterator, typename T>
+inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    return std::__find(first, last, value, std::__iterator_category(first));
+}
+
+template <typename T>
+class deque : private allocator<T> {
 public:
     typedef _Deque_iterator<T, T &, T *> iterator;
 
-    bool empty() const { return finish == start; }
     iterator begin() { return start; }
+    iterator end() { return finish; }
     T &front() { return *begin(); }
+    bool empty() const { return finish == start; }
     void push_back(const T &value);
     void pop_front()
     {
         if (start._M_cur != start._M_last - 1)
             ++start._M_cur;
         else
-            popFrontNode();
+            _M_pop_front_aux();
     }
 
 private:
-    void deallocateNode(T *node)
+    void _M_deallocate_node(T *node) { this->deallocate(node, __deque_buf_size(sizeof(T))); }
+    void _M_pop_front_aux()
     {
-        __deque_buf_size(sizeof(T));
-        ::operator delete(node);
-    }
-    void popFrontNode()
-    {
-        deallocateNode(start._M_first);
+        _M_deallocate_node(start._M_first);
         start._M_set_node(start._M_node + 1);
         start._M_cur = start._M_first;
     }
@@ -227,13 +317,13 @@ private:
 template <typename T, typename Sequence = deque<T> >
 class queue {
 public:
-    bool empty() const { return container.empty(); }
-    T &front() { return container.front(); }
-    void push(const T &value) { container.push_back(value); }
-    void pop() { container.pop_front(); }
+    bool empty() const { return c.empty(); }
+    T &front() { return c.front(); }
+    void push(const T &value) { c.push_back(value); }
+    void pop() { c.pop_front(); }
 
 private:
-    Sequence container;
+    Sequence c;
 };
 }
 
@@ -508,6 +598,13 @@ private:
 };
 
 template void std::queue<SSegmentExt *>::pop();
+// Stand-ins for other users of these members in retail's unit (round 23). updateBillboards() and LoadGraphicalMap() use
+// operator->() of the mesh too, and retail has a shared copy of std::find() (0x4046b8), which Remove() uses. Without the
+// first two, GCC expands the last two uses of operator->() before the node insertion; the third one takes up the room
+// between the node insertion and these two uses, so that both stay calls as in retail.
+template glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> *boost::intrusive_ptr<glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> >::operator->() const;
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
 
 // Hands over the segments that the loader has changed, then streams the surroundings of a new position unless the
 // last one is still near enough.

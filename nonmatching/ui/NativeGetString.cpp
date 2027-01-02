@@ -19,6 +19,10 @@
 // with pointers of another type, as an integer or on the text, and the header address computed first (956 to 980 bytes):
 // GCC then does keep a second name, but of the text pointer. Nearest is the comparison with __builtin_expect as above, 948
 // bytes, 58 instructions.
+// Round 19. Difference of the 948-byte form (the hint in _M_leak_hard()) to retail, 24 bytes: for each of the two strings retail
+// has the copies "mov r1, r3" (+0x108; +0x214 with r2) on the path of the changed string and "mov r1, r8" (+0x3a8; r5 at
+// +0x38c) on that of the empty one, and compares r1, not r3, with the empty string. The other differences are the order of the
+// four small blocks at the end (+0x378 to +0x3bc) and one branch in them.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING

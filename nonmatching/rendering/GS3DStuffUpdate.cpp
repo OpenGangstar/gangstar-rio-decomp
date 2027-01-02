@@ -33,6 +33,11 @@
 // pointer's members leave the count at 2143 or lower. With the parameter of type IReferenceCounted, 23 forms of the call
 // of grab() (references, templates, own members) either leave the 2 words or have retail's fold in none of them: a cast
 // inside the function keeps a null test (2148, 4 words), and a parameter of the camera's own type gives 2143 again.
+// Round 18 (2 attempts, 38 forms, all with the parameter of type ReferenceCounter) did not improve it. The count stays at
+// 2143 with explicit instances of operator+, - and * (again), both orders of the corners of the camera box, constructors
+// that assign in their body, accessors declared in Character and Vehicle instead of LevelObject, unsigned copies of an
+// index, other forms of the despawn turn, the flags, the elapsed time, the reputation and the queue. One form gives 2144
+// and retail's table size, the wanted time compared through a difference, but it has 12 bytes too many.
 // Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
 // matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
 // the cold blocks; setRotationDegrees() returns the matrix.

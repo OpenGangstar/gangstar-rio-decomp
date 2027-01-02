@@ -18,6 +18,15 @@
 // loops and of the maximum change nothing more.
 // Round 13, 2 attempts, 50 forms of the first fill loop, of the maximum and of the size in bytes: the first fill loop is
 // entered by a jump in all forms that keep the rest of the code. None reaches the size of retail.
+// Round 17, 6 attempts, about 220 forms; 300 instructions, retail 297. Three separate causes are known now:
+// - std::max by value gives retail's operands of the maximum (used below). By reference, count lives in memory, the second
+//   size() call is joined too late, and the reassociation pass sorts the operands the other way.
+// - The first fill over an Iterator made from _M_finish (a template _M_fill) gives both fill loops of retail, because the
+//   scheduler then moves the pointer step of the first loop only. It costs other instructions: 303, and two stack slots swap.
+// - Both pointer compares have the lower SSA name first. The position takes the name of the _M_finish that the inlined
+//   size() of loadMap loads (228); retail needs a name below that of _M_start (166, a reused name). `used` on
+//   _M_check_len does that, but keeps it a call. _M_finish - _M_start in place of size() in loadMap inlines other calls.
+// Joining the first two causes (48 forms with _M_move, limit, position) leaves 29 differing instructions; below are 24.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {
@@ -40,7 +49,7 @@ inline void *operator new(unsigned int, void *place) throw() { return place; }
 namespace std {
 void __throw_length_error(const char *message) __attribute__((noreturn)); // unnamed in retail
 
-inline const unsigned int &max(const unsigned int &a, const unsigned int &b)
+inline unsigned int max(unsigned int a, unsigned int b)
 {
     return a < b ? b : a;
 }
@@ -112,7 +121,11 @@ private:
         return length < 0x3fffffffu ? length : 0x3fffffffu;
     }
 
-    T *_M_allocate(unsigned int count) { return count != 0 ? this->allocate(count) : 0; }
+    T *_M_allocate(unsigned int count)
+    {
+        const unsigned int bytes = count * sizeof(T);
+        return count != 0 ? static_cast<T *>(CustomAlloc(bytes)) : 0;
+    }
     void _M_deallocate(T *pointer)
     {
         if (pointer)

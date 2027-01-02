@@ -3,14 +3,12 @@
 // its declarations are those of NativeResetGameInfo.cpp, with the library members that retail inlines
 // here as well (std::stringstream, std::map::operator[] and the size functions).
 //
-// NONMATCHING: 6408 of 6428 bytes. All calls and the size of the stack frame agree. Apart from branch
+// NONMATCHING: 6428 of 6428 bytes and retail's 1,567 instructions since round 18. All calls and the size of the stack frame agree. Apart from branch
 // targets and the numbers of spill slots, the code agrees up to +0x2e4.
 // What remains:
 // - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
 //   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
 // - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
-// - In the part of AddEvent for a batched event, retail adds the offsets of the stream's members to the
-//   address in a stack slot; here the compiler uses the stack pointer.
 // - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. The blocks
 //   have the same estimated frequency and leave GCC's Fibonacci heap in an order that depends on their number and on
 //   the order of the edges of the switch.
@@ -39,6 +37,14 @@
 // A bool for the three tests before getError() gives 7, a predicate for the event type with two returns gives 11, and both
 // give 15, but each changes other parts (6,384 to 6,436 bytes). An allocator without its own copy constructor and
 // destructor, the case as a helper, and other forms of the error, type and identifier tests do not help.
+// Round 18, four attempts on the purchase and six on the end. Three changes give retail's size, its number of instructions and the
+// block for a batched event: the three tests before getError() in a bool, "if (error > 3)" as a test of its own instead of an
+// "else if", and the missing cash type in the "else" behind the finished purchase. Each raises the estimated frequency of the event
+// (40 to 75 of 10,000), so that the batched block gets 10 and is no longer cold. 99 instructions differ in shape, nearly all
+// through the order of blocks: the cases at the end are 5/6, 2, 3, 0, 1, -1 here, and the blocks for failed transactions
+// are in another order. The order of the cases does not depend on their bodies, on the purchase or on the error blocks. It
+// changes only with the first "if" (nested tests or a bool give -1, 0, 1, 2, 3, but also 28 bytes less) and with the place of the
+// cases 4, 5 and 6 (33 orders). "index < Size()" gives the same comparison.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -973,7 +979,8 @@ void InGameAppStore::Update(int elapsed)
         break;
     case STATE_PURCHASING: {
         iap::StoreTransactionInfo *const transaction = store->GetCurrentTransaction();
-        if (transaction && Player::s_player && s_SaveLoadDoneIAP) {
+        const bool ready = transaction && Player::s_player && s_SaveLoadDoneIAP;
+        if (ready) {
             const int error = transaction->getError();
             if (error < 0) {
                 if (error < -9999) {
@@ -1000,16 +1007,13 @@ void InGameAppStore::Update(int elapsed)
                         showTransactionSuccess(false);
                     store->CompleteTransaction(transaction, false);
                 }
-            } else if (error > 3) {
+            }
+            if (error > 3) {
                 state = STATE_PURCHASED;
                 const char *const type = transaction->getString("virtual_cash_type");
                 const int bundle = strcmp(transaction->getItemUid(), kBundleId);
                 const int amount = transaction->getInt("amount");
-                if (!type) {
-                    store->CompleteTransaction(transaction, false);
-                    showTransactionSuccess(false);
-                    break;
-                }
+                if (type) {
                 int cash;
                 int levels;
                 if (strcmp(type, "cash") == 0) {
@@ -1048,6 +1052,10 @@ void InGameAppStore::Update(int elapsed)
                 attempts = 0;
                 showTransactionSuccess(true);
                 store->CompleteTransaction(transaction, false);
+                } else {
+                    store->CompleteTransaction(transaction, false);
+                    showTransactionSuccess(false);
+                }
             }
         }
         break;

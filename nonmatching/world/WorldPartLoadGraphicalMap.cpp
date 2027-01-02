@@ -1,31 +1,31 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1526
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1772
 // WorldPart::LoadGraphicalMap. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6336 bytes, retail has 6332. 55 instructions of both sides have no partner, 31 without
+// NONMATCHING: 6336 bytes, retail has 6332. 7 instructions of both sides have no partner, 1 without
 // register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
-// register numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
-//   +0x0000 file name without extension            same  87%, shape  96%
-//   +0x0160 lod distances, device                  same  76%, shape  97%
+// register numbers and stack offsets, both by a sequence comparison against the whole function). Round 23:
+//   +0x0000 file name without extension            same 100%, shape 100%
+//   +0x0160 lod distances, device                  same  97%, shape 100%
 //   +0x01fc open the model file                    same 100%, shape 100%
 //   +0x02d8 nine views of the file                 same 100%, shape 100%
 //   +0x0440 grid and mesh                          same 100%, shape 100%
-//   +0x0550 scene node                             same  83%, shape  86%
-//   +0x06d0 callbacks of the mesh                  same  91%, shape  97%
+//   +0x0550 scene node                             same 100%, shape 100%
+//   +0x06d0 callbacks of the mesh                  same 100%, shape 100%
 //   +0x075c lod selector                           same 100%, shape 100%
-//   +0x08a0 search for lod ranges                  same  81%, shape  98%
-//   +0x0b5c release of the nine views              same  72%, shape  89%
-//   +0x0c44 ranges of the selector                 same   2%, shape   2%
-//   +0x0cfc materials                              same  89%, shape 100%
-//   +0x0de4 textures and passes                    same  79%, shape  94%
-//   +0x0fb0 end of the loops, return               same  82%, shape 100%
-//   +0x1108 releases, start of unlikely blocks     same  87%, shape  96%
-//   +0x1290 unlikely blocks, texts of strstr       same  84%, shape  94%
-//   +0x15c8 unlikely blocks                        same  86%, shape  90%
-//   +0x1828 literals and cold ends                 same  94%, shape 100%
-// Differences left:
+//   +0x08a0 search for lod ranges                  same 100%, shape 100%
+//   +0x0b5c release of the nine views              same 100%, shape 100%
+//   +0x0c44 ranges of the selector                 same 100%, shape 100%
+//   +0x0cfc materials                              same  97%, shape 100%
+//   +0x0de4 textures and passes                    same 100%, shape 100%
+//   +0x0fb0 end of the loops, return               same 100%, shape 100%
+//   +0x1108 releases, start of unlikely blocks     same 100%, shape 100%
+//   +0x1290 unlikely blocks, texts of strstr       same 100%, shape 100%
+//   +0x15c8 unlikely blocks                        same 100%, shape 100%
+//   +0x1828 literals and cold ends                 same 100%, shape 100%
+// Differences left in round 14, all settled since:
 // - Stack address of the allocator in the first two sections: retail keeps it in r6, GCC here in a stack slot.
 // - Scene node: retail stores through r0+348 and keeps r0+284 in a register for the table.
 // - The nine releases and the return stand behind the search for lod ranges in retail, here behind the materials.
@@ -88,6 +88,20 @@
 //   - Two unlikely blocks stand elsewhere: the check of the driver (+0x16cc) and the branch with "_design" (+0x17e0). A
 //     second user of intrusive_ptr<IVideoDriver>::operator->() should move the first one, but GCC then expands it only after
 //     a call of _M_dispose() that retail does not expand (priority 1176 after 1021).
+// Round 23. The unlikely blocks and the slots of the allocators are settled; the notes above on both are out of date.
+//   - Unlikely blocks, three attempts (49 forms, of which 35 did not compile, 20 and 3): the instances and the text of
+//     vector::_M_insert_aux() at the instances below. All cold blocks now stand in retail's order.
+//   - Slots, six attempts (about 16, 2, 7, 13, 6 and 27 forms): the instances of String's destructor and copy constructor,
+//     and _M_copyOf() in the copy constructor. All are now retail's. The limit follows the changes and is 1772.
+//   - Registers, six attempts (11, 13, about 5, 10, 26 and 12 forms), no gain. Left are two places, with these causes:
+//     "cmp r0, r3" at +0x164: GCC orders the operands by the version numbers of the SSA names. The name that the
+//     partial redundancy elimination makes for fileName's text is new here, and reused (so lower) in retail. In a test with 32
+//     redundant reads, which free names before that pass, the comparison is retail's. So the original has more reads
+//     or temporaries that GCC removes; which ones is not known. The test itself is not in this text.
+//     "add ip, r2, ip, lsl #2" at +0xd48 (+0xb7c in the older notes, which count without the literals): reload takes the
+//     first register that dies in the instruction, and the notes of dying registers follow the numbers of the pseudo
+//     registers. The index must have a higher number than the start of the vector, which also depends on the SSA names.
+//   - The last "nop" of this text is the filling of the section and not a difference in the source.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -102,6 +116,7 @@ double ceil(double value);
 
 #define WORLD_SOURCE "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/World/World.cpp"
 
+inline void *operator new(size_t, void *memory) throw() { return memory; }
 void *CustomAlloc(size_t size, const char *file, int line, int hint);
 void CustomFree(void *memory, int hint);
 void *operator new(size_t size, int, int, const char *file, int line);
@@ -206,7 +221,7 @@ public:
     static const size_t npos = static_cast<size_t>(-1);
 
     basic_string(const basic_string &other)
-        : _M_dataplus(other._M_rep()->_M_grab(Alloc(other.get_allocator()), other.get_allocator()), other.get_allocator())
+        : _M_dataplus(other._M_copyOf(other.get_allocator()), other.get_allocator())
     {
     }
     basic_string(const basic_string &other, size_t position, size_t count)
@@ -249,6 +264,8 @@ public:
     }
 
 private:
+    // Inferred: one more level here puts the two allocators of the copy in retail's order on the stack.
+    Char *_M_copyOf(const Alloc &allocator) const { return _M_rep()->_M_grab(Alloc(allocator), allocator); }
     Char *_M_data() const { return _M_dataplus._M_p; }
     Char *_M_data(Char *data) { return _M_dataplus._M_p = data; }
     _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
@@ -359,10 +376,45 @@ public:
     const T &operator[](size_t index) const { return first[index]; }
 
 private:
+    size_t _M_check_len(size_t count, const char *text) const;
+    T *_M_allocate(size_t count);
+    void _M_insert_aux(iterator position, const T &value);
+
     T *first;
     T *last;
     T *limit;
 };
+
+template <typename Input, typename Output>
+Output copy_backward(Input first, Input last, Output result);
+template <typename T, typename Alloc>
+T *__uninitialized_move_a(T *first, T *last, T *result, Alloc &allocator);
+
+template <typename T, typename Alloc>
+void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
+{
+    if (last != limit) {
+        ::new (static_cast<void *>(last)) T(*(last - 1));
+        ++last;
+        T copy = value;
+        std::copy_backward(position.base(), last - 2, last - 1);
+        *position = copy;
+    } else {
+        const size_t length = _M_check_len(1, "vector::_M_insert_aux");
+        T *const newFirst = _M_allocate(length);
+        Alloc allocator;
+        ::new (static_cast<void *>(newFirst + (position.base() - first))) T(value);
+        T *newLast = std::__uninitialized_move_a(first, position.base(), newFirst, allocator);
+        newLast = std::__uninitialized_move_a(position.base(), last, newLast + 1, allocator);
+        for (T *item = first; item != last; ++item)
+            item->~T();
+        if (first)
+            allocator.deallocate(first, limit - first);
+        first = newFirst;
+        last = newLast;
+        limit = newFirst + length;
+    }
+}
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
@@ -1013,6 +1065,18 @@ public:
     ApplicationDevice *device;
 };
 
+// A car that can be rented. The members' names are not known. Only the instance of vector::_M_insert_aux() below uses it.
+struct CarRentalItem {
+    virtual void unknown_slot();
+
+    int unknown_04[3];
+    bool unknown_10[4];
+    int unknown_14[5];
+    bool unknown_28;
+    int unknown_2c[3];
+    String unknown_38;
+};
+
 // The distances of one kind of model at which its details change.
 struct LodInfo {
     int unknown_00;
@@ -1084,6 +1148,17 @@ template SegmentMesh *boost::intrusive_ptr<SegmentMesh>::operator->() const;
 template boost::intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
+
+// Stand-ins for other users in retail's unit (round 23). operator->() of the driver and of the node needs a second user to
+// give retail's order of the unlikely blocks. Retail's unit holds a copy of vector<CarRentalItem>::_M_insert_aux()
+// (0x4062e4) with two calls of String::_Rep::_M_dispose(); its text follows the library. More unexpanded users of
+// _M_dispose() delay its expansion, as retail needs. The destructor and the copy constructor of String are instances so
+// that GCC expands them late, which gives their allocators retail's stack slots; no copies in this unit are known for them.
+template glitch::video::IVideoDriver *boost::intrusive_ptr<glitch::video::IVideoDriver>::operator->() const;
+template glitch::scene::CStreamedBatchSceneNode<SegmentMesh> *boost::intrusive_ptr<glitch::scene::CStreamedBatchSceneNode<SegmentMesh> >::operator->() const;
+template void std::vector<CarRentalItem, GameAllocator<CarRentalItem> >::_M_insert_aux(__gnu_cxx::__normal_iterator<CarRentalItem>, const CarRentalItem &);
+template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::~basic_string();
+template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::basic_string(const std::basic_string<char, std::char_traits<char>, GameAllocator<char> > &);
 
 // Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
 // replaces the materials with ones that show both sides.

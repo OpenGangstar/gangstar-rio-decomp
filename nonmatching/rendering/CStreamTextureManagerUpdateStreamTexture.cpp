@@ -49,6 +49,10 @@
 // still stands after the empty string (188), and the entry asserts rise from 4 to 13. GCC copies blocks of 10 or more: these
 // are the 36 bytes more. So in retail the entry, and with it the exit, has less than about 93, and frequency alone does not put the
 // exit before the empty string unless that block is colder too. 2: -fno-early-inlining with eight limits: 1,512 or 1,444 bytes.
+// Round 21, 3 attempts, 89 builds, code unchanged. 1: char_traits::length() expanded late, alone and with other late string members and
+// forms of the loops: the same code, because the constructor gets no other estimate here. 2: 37 forms of the null test, the smart
+// pointers, the lock and the switch: the same code or farther away. 3: thirteen forms of the loop, also with helpers for the next
+// texture and for the work on one: the same code or farther away.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

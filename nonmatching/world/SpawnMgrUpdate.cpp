@@ -34,17 +34,26 @@
 // - No change: the index or the zone declared before the loop, the zone through begin(), a reference or a const vector,
 //   and "extern template" for size() and operator[]. Farther: the day test as a conditional expression.
 // - 19 single passes switched off (FRE, PRE, loop header copying and others): none gives retail's loop.
-// Round 18, 3 attempts (112 compiles), none nearer. One lead: size() expanded late (used) on a reference to visibleZones
-// that is declared before the loop gives one PHI node, because GCC does not forward an address into a deeper loop, so
-// FRE no longer joins the two loads. But then PRE does not keep the end and the start where no zone spawned (1660 bytes).
-// Retail needs the opposite: size() on the member itself and the element through an address from outside the loop.
-// operator[], helpers for the element and a helper for the reference are all expanded early and change nothing.
-// Round 19, 4 attempts (200 compiles), draft unchanged. The cause of the two moves is now known, and two PHI nodes are not
-// wrong by themselves. Pairs of equal cost are joined in the order of their name numbers when GCC leaves SSA form. The
-// node of the loop header copying has number 1087 here and the one of PRE 1066, so the first load joins the second and
-// the loop needs moves. In UpdateSpawnZones the order is the reverse, and there GCC needs no moves. Retail fits an order
-// like that. PRE takes its numbers from the list of released names; getCount() with an unsigned result changes the
-// number of PRE to 6, and "spawned" increased twice to 1070, but none of the forms made it larger than the other.
+// Round 18, 3 attempts (112 compiles), none nearer. One lead: size() expanded late (used) on a reference to
+// visibleZones that is declared before the loop gives one PHI node, because GCC does not forward an address into a
+// deeper loop, so FRE no longer joins the two loads. But then PRE does not keep the end and the start where no zone
+// spawned (1660 bytes). Retail needs the opposite: size() on the member itself and the element through an address
+// from outside the loop. operator[], helpers for the element and a helper for the reference are all expanded early
+// and change nothing.
+// Round 19, 4 attempts (200 compiles), draft unchanged. The cause of the two moves is now known, and two PHI nodes
+// are not wrong by themselves. Pairs of equal cost are joined in the order of their name numbers when GCC leaves SSA
+// form. The node of the loop header copying has number 1087 here and the one of PRE 1066, so the first load joins the
+// second and the loop needs moves. In UpdateSpawnZones the order is the reverse, and there GCC needs no moves. Retail
+// fits an order like that. PRE takes its numbers from the list of released names; getCount() with an unsigned result
+// changes the number of PRE to 6, and "spawned" increased twice to 1070, but none of the forms made it larger than
+// the other.
+// Round 20, 5 attempts (196 compiles), draft unchanged, no form with the right order of the two numbers.
+// - The node of the loop header copying gets the last new name of that pass (1087). PRE takes its name from the middle
+//   of the released ones, about 10 names after they start to run down from 1072. Retail needs one of two things: at
+//   least 15 more released names before the loop header copying, or some 60 fewer before PRE.
+// - No change: the real library headers (316 of 429, as here), operator- and size() as extern templates, parts of the
+//   function as inline members, unsigned numbers, other forms of the shuffle, of getCount() and of the clamp.
+// - The missing numbers in a structure of their own are farther from retail (297 to 315 equal).
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

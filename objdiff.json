@@ -4619,6 +4619,11 @@
       "base_path": "build/android-arm/resolved/ui-GetTitle.o"
     },
     {
+      "name": "ui-GetTrackingData",
+      "target_path": "build/android-arm/target/ui-GetTrackingData.o",
+      "base_path": "build/android-arm/resolved/ui-GetTrackingData.o"
+    },
+    {
       "name": "ui-GSBlockingTutorial",
       "target_path": "build/android-arm/target/ui-GSBlockingTutorial.o",
       "base_path": "build/android-arm/resolved/ui-GSBlockingTutorial.o"

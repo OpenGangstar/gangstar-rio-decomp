@@ -7905,7 +7905,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5a6e44	376	arm	7	14743	ui		game	matched	src/game/ui/NativeAbortMission.cpp
 0x5a6fbc	428	arm	7	29181	ui		game	matched	src/game/ui/NativeSkipMission.cpp
 0x5a7168	104	arm	7	4786	ui		game	matched	src/game/ui/NativeGetMissionSkip.cpp
-0x5a71d0	2740	arm	7	23277	ui		game	pending	
+0x5a71d0	2740	arm	7	23277	ui		game	matched	src/game/ui/GetTrackingData.cpp
 0x5a7c84	3108	arm	7	5578	ui		game	matched	src/game/ui/NativeGetMapHotSpots.cpp
 0x5a88a8	1152	arm	7	1587	ui		game	pending	
 0x5a8d28	7368	arm	7	11384	ui		game	pending	

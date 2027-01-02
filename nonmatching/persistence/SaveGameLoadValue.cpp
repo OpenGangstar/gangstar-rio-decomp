@@ -21,6 +21,14 @@
 //   THEL, TCOV, REVE and SKIP side by side, the tags of the second shared copy. The registers also allow LVL and CASH in
 //   front of WEPN with PSKI behind REVE, so CASH need not stand behind REVE. With that order and PEGO last all
 //   instructions agree, but more blocks are out of place than with the order below.
+// Round 17, six attempts (36, 48, 48, 50, 50 and 50 variants). Other guards of the loop, const bool results and other forms
+//   of the bodies of REVE and the group change nothing or the size. EndTag and default belong at the end.
+//   Cause of the two copies, from the merge log of the csa pass (-da): GCC joins three equal instructions only when they are
+//   a whole block. The ends of -2, LVL and CASH are such blocks, and the first of them cuts the group of -1 at its tail.
+//   With REVE in front of LVL (order of the r2 cases: REVE, LVL, WEPN, STAT or REVE, WEPN, STAT, LVL), REVE joins the
+//   second copy at +0x434 as in retail. Then PNID joins the group as a whole (2,056 bytes); in retail it has its own body
+//   and joins only four instructions at +0x2bc. Next: places of PNID and CASH with this order. Not used below, since
+//   more words differ.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

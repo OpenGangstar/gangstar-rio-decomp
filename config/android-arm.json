@@ -52862,6 +52862,46 @@
         }
       }
     },
+    "ui-GetTrackingData": {
+      "source": "src/game/ui/GetTrackingData.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z15GetTrackingDataN8MapIcons4EnumE": {
+          "address": "0x5a71d0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29f6c",
+        ".LC1": "0xd2e308",
+        ".LC2": "0xd2e2e4",
+        ".LC3": "0xd4fed0",
+        ".LC4": "0xd4fed8",
+        ".LC5": "0xd3b274",
+        "_Z14exchangeAndAddPVii": "0xc83ee0",
+        "_Z15throwLogicErrorPKc": "0xc39794",
+        "_Z16throwLengthErrorPKc": "0xc39530",
+        "_Z8hookNodePSt15_List_node_baseS0_": "0xc3b420",
+        "_ZN13LibraryString3Rep5emptyE": "0x1080d9c",
+        "_ZN13LibraryString3Rep7destroyERKNS_9AllocatorE": "0xc6df74",
+        "_ZN13LibraryStringC1EPKcRKNS_9AllocatorE": "0xc6e91c",
+        "_ZNK13LibraryString4findEPKcjj": "0xc6e4d0",
+        "_ZNK13LibraryString7compareEjjRKS_jj": "0xc6e2a4"
+      }
+    },
     "ui-GSBlockingTutorial": {
       "source": "src/game/ui/GSBlockingTutorial.cpp",
       "flags": [

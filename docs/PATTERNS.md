@@ -1349,3 +1349,50 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - Store a guard with `&&` in a bool first: `const bool invalid = !a && b; if (invalid) return;`. GCC then estimates a lower frequency
   for everything behind it, which put all blocks of a switch in retail's order at once. Try both polarities: `valid = a || !b` gave
   the right order too, but 4 bytes more. In DP_Driving the same forms change nothing.
+
+### equipWeapon and updateAim (w02, round 14)
+
+- Conditions in one early inline helper, with nested `if`s and a single `return true`, change the estimates after jump threading and
+  with them the order of the cold blocks.
+- A call to a late helper inside a tested block lowers the estimate of that block; so does returning a copy of a vector from it.
+- A helper marked as used is still expanded early if its body does not make the code grow, so it does not act as a late helper then.
+
+### FillIAPArray and setupChildren (w11, round 21, both still open)
+
+- The order of the branches of an if/else can exchange the operands of a comparison elsewhere in the function.
+- A helper for the inverse rotation that takes its argument by value gives retail's order of loads.
+- The late length() of a string replaced a fitted `used` on append() in setupChildren and put its cold block into retail's place.
+
+### Character::updatePhysic and CustomBillboardSceneNode::onAnimate (w05, round 17)
+
+- A local in place of a second read of a member (`parent`, `elapsed`) keeps its names off the list of released SSA names.
+- The alias pass partitions the memory variables above about 1,000 estimated virtual operands. Each variable outside the partition
+  adds a merge name per block, which shifts the numbers that PRE gives. `-fdump-tree-alias-all` shows it.
+- reassoc2 puts the higher SSA number first in a `MIN_EXPR`.
+
+### LoadGraphicalMap and WorldPart::UpdateStreaming (w09, round 23, both still open)
+
+- PRE uses freed SSA names again, and the versions decide the operands of comparisons. So the number of names freed before it matters.
+- Reload takes the first register that dies.
+- Explicit instances of string members delay their expansion and move the allocators' stack slots.
+- A large expansion of `std::find()` uses up the growth limit before later small functions get their turn.
+
+### LoadValueFromFile, loadMap and UpdateInfo (w15, round 17, all still open)
+
+- Cross-jumping accepts a tail of only three equal instructions if it is a whole block, and the first such tail cuts its partner. The
+  csa dump (`-da`) shows the merges, so the order of the cases decides which copies remain.
+- A do-while inside an `if` releases fewer SSA names than the equal for loop, at the same size.
+- A `max` by reference keeps its argument in memory and delays the merging of calls; `std::max` by value fixed the operands.
+
+### GPS::_filterPath (w13, round 22, still open)
+
+- The block order treats estimates within a tenth of each other as equal, so an edge has to exceed the other by more than that to be
+  preferred.
+
+### When `used` delays an expansion (w06, round 18)
+
+- `used` delays the expansion of an inline function only if its body is larger than the call. A test that disappears for a constant
+  argument, such as `index >= 0` for index 0, still makes the body large enough.
+- A function marked as used that is called with a constant argument is cloned and expanded late. If the test stands in the caller, it
+  stays a call.
+- A rare call to such a helper is not expanded if the file would grow.
