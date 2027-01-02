@@ -102,6 +102,12 @@
 // forms give the same six words or 3,152 bytes. Calculated, not tested: missions has to rise by 27 to 600 or more, its spill cost is then
 // about 6,930, and over 26 conflicts that is above the 262 of the function pointer. So retail's loop probably has at least one more value
 // that is alive together with missions, but not with the first function pointer.
+// Round 38, 2 attempts, 26 builds (8 did not compile), code unchanged, still the same six words. The search for the value that is alive in
+// the loop as well: each form alone and with one icon test at 50%. 4: a local for missions, for the new object or for the type name in the loop, and a
+// function that makes the object. 5: a postfix increment in the loop header, the increment together with the read of the spot, the increment
+// at the top of the loop, a local for missions in front of the loop, and the end of the list in a local. The locals for missions and the object, the
+// function and the postfix increment in the header leave no trace (the same six words, or 3,148 bytes with the icon test); the others change
+// the size (3,136 to 3,192 bytes). A counter with the size of the list was not tested.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

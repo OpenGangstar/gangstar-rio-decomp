@@ -94,6 +94,21 @@
 // constant 0.5 s19 and previous s20 to s22, here it is previous, next, 0.5. "index < count" at +0x788 is exchanged as well.
 // First loop, calculated only: the call (29) with an early return (61) gives 39 percent, with a positive value (73) 52, with a
 // constant result (67) 45. Only the last is in the range of 41 to 47, and that form was measured at 39 before.
+// Round 29 (w08). First the parts of GPSCreateGeometry.cpp, which matches: its library part, its explicit instances and
+// its flag, each with ten limits. None is nearer: 630 exact instructions at best in place of 707 (counted without the
+// addresses of branches), and without the fitted limit 1,112 to 1,165 instructions in place of 901.
+// - The last index from getLastIndex(), as in GPSAttachToPath.cpp, in the test "count > 2": GCC folds it back to count
+//   before it predicts, so the 29% stay.
+// - The test at the start as an early return, with size() or count, and with 1 or 2 as the limit (14 forms): GCC writes
+//   all of them as the same test, 63%.
+// - Explicit instances of crosses(), dot(), operator==(), operator*=(), size(), getClosestPoint() and the constructors
+//   of Line2 and line3d, each with six limits: none nearer, crosses() with 1620 gives 900 instructions and 700 exact
+//   ones.
+// - An idea that is not proven: the calls that retail leaves are those with the lowest frequencies, and GCC never
+//   expands a call that runs less than about a tenth as often as the function's start. If the body of the function had
+//   five to six times less weight than here, that rule alone would leave them without the fitted limit. An extra test
+//   in front, compiled only to check this, gives 13 of the 14 calls with the plain flags, but 936 instructions. No form
+//   with such a weight is known.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

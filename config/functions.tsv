@@ -7459,7 +7459,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x566710	24	arm	7	2413	characters		game	matched	src/game/characters/Character.cpp
 0x566728	24	arm	7	6934	characters		game	matched	src/game/characters/Character.cpp
 0x566740	40	arm	7	13139	characters		game	matched	src/game/characters/Character.cpp
-0x566768	9268	arm	7	30006	characters		game	pending	
+0x566768	9268	arm	7	30006	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x568b9c	2464	arm	7	22988	characters		game	matched	src/game/characters/CharacterSetProperty.cpp
 0x56953c	652	arm	7	14534	characters		game	matched	src/game/characters/Character.cpp
 0x5697c8	36	arm	7	17697	characters		game	matched	src/game/characters/Character.cpp
@@ -7650,7 +7650,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57d690	476	arm	7	1773	characters		game	matched	src/game/characters/CharacterMeleeFlinch.cpp
 0x57d86c	784	arm	7	2987	characters		game	matched	src/game/characters/CharacterDebug.cpp
 0x57db7c	24	arm	7	20234	characters		game	matched	src/game/characters/Character.cpp
-0x57db94	464	arm	7	35942	characters		game	matched	src/game/characters/CharacterCombat.cpp
+0x57db94	464	arm	7	35942	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x57dd64	540	arm	7	6654	characters		game	matched	src/game/characters/CharacterSetRandomDestination.cpp
 0x57df80	304	arm	7	23450	characters		game	matched	src/game/characters/Character.cpp
 0x57e0b0	196	arm	7	33960	characters		game	matched	src/game/characters/Character.cpp
@@ -7691,7 +7691,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x580b7c	112	arm	7	16112	characters		game	matched	src/game/characters/Character.cpp
 0x580bec	8	arm	7	4884	characters		game	matched	src/game/characters/Character.cpp
 0x580bf4	756	arm	7	5622	characters		game	matched	src/game/characters/CharacterOnBumped.cpp
-0x580ee8	268	arm	7	4776	characters		game	matched	src/game/characters/Character.cpp
+0x580ee8	268	arm	7	4776	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x580ff4	104	arm	7	9342	characters		game	matched	src/game/characters/Character.cpp
 0x58105c	8	arm	7	20327	characters		game	matched	src/game/characters/Character.cpp
 0x581064	8	arm	7	26121	characters		game	matched	src/game/characters/Character.cpp
@@ -7763,11 +7763,11 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x592f84	168	arm	7	7308	characters		game	matched	src/game/characters/Character.cpp
 0x59302c	60	arm	7	7333	characters		game	matched	src/game/characters/Character.cpp
 0x593068	180	arm	7	34050	characters		game	matched	src/game/characters/Character.cpp
-0x59311c	148	arm	7	19041	characters		game	matched	src/game/characters/Character.cpp
+0x59311c	148	arm	7	19041	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x5931b0	92	arm	7	16827	characters		game	matched	src/game/characters/Character.cpp
 0x59320c	64	arm	7	2163	characters		game	matched	src/game/characters/Character.cpp
 0x59324c	64	arm	7	29854	characters		game	matched	src/game/characters/Character.cpp
-0x59328c	180	arm	7	7323	characters		game	matched	src/game/characters/CharacterLateInline.cpp
+0x59328c	180	arm	7	7323	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x593340	60	arm	7	13724	characters		game	matched	src/game/characters/Character.cpp
 0x59337c	460	arm	7	1953	characters		game	matched	src/game/characters/CharacterUpdateCatchUp.cpp
 0x593548	60	arm	7	3080	characters		game	matched	src/game/characters/Character.cpp
@@ -7784,9 +7784,9 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x593d5c	48	arm	7	4896	characters		game	matched	src/game/characters/Character.cpp
 0x593d8c	8	arm	7	7936	characters		game	matched	src/game/characters/Character.cpp
 0x593d94	48	arm	7	3095	characters		game	matched	src/game/characters/Character.cpp
-0x593dc4	184	arm	7	23558	characters		game	matched	src/game/characters/Character.cpp
+0x593dc4	184	arm	7	23558	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x593e7c	8	arm	7	6906	characters		game	matched	src/game/characters/Character.cpp
-0x593e84	104	arm	7	30421	characters		game	matched	src/game/characters/CharacterLateInline.cpp
+0x593e84	104	arm	7	30421	characters		game	matched	src/game/characters/CharacterGetProperty.cpp
 0x593eec	8	arm	7	6564	characters		game	matched	src/game/characters/Character.cpp
 0x593ef4	120	arm	7	7922	characters		game	matched	src/game/characters/TurnCharacterIntoZombie.cpp
 0x593f6c	124	arm	7	8095	characters		game	matched	src/game/characters/Character.cpp

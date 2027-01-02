@@ -223,19 +223,3 @@ void Character::rotate(float angle, bool absolute)
         attachNode->setRotation(rotation);
     }
 }
-
-bool Character::isAggressive() const
-{
-    if (unknown_66d)
-        return true;
-    if (GameObjectManager::isCop(metatype))
-        return true;
-    return hasState(STATE_IN_VEHICLE) && vehicleDoor == 0 && path && unknown_920 == 1;
-}
-
-bool Character::hasTargetLastKnowPosition() const
-{
-    if (!knowsTargetLastPosition && GameObjectManager::isCop(metatype))
-        return s_hasCopsTargetLastKnowPosition;
-    return knowsTargetLastPosition;
-}

@@ -1881,23 +1881,6 @@ void Character::onVehicleBumped()
     shout(5);
 }
 
-void Character::onCombat()
-{
-    getWeapon();
-    if (!target)
-        return;
-    const unsigned int now = Application::s_application->device->timer->getTime();
-    if (now < attackedShoutTimer + 10000)
-        return;
-    if (GameObjectManager::isCop(target->metatype))
-        shout(38);
-    else if (GameObjectManager::isCritter(target))
-        shout(39);
-    else if (target->isHuman())
-        shout(12);
-    attackedShoutTimer = now;
-}
-
 void Character::onAttacked()
 {
     ITimer *timer = Application::s_application->device->timer;
@@ -2396,16 +2379,6 @@ bool Character::heardGunshot(LevelObject *)
     return heard;
 }
 
-void Character::setScared(LevelObject *)
-{
-    if (!isHuman())
-        return;
-    if (GameObjectManager::isCop(metatype))
-        s_shooter->isCurrentPlayer(); // The result is not used.
-    else if (!isAggressive())
-        isFleeing = true;
-}
-
 Weapon *Character::getWeapon() const
 {
     if (vehicle && hasState(STATE_IN_VEHICLE) && vehicle->turretWeapon)
@@ -2514,13 +2487,6 @@ void Character::setTargetLastKnowPosition(Vector3 position)
 {
     targetLastKnownPosition = position;
     knowsTargetLastPosition = true;
-}
-
-Vector3 Character::getTargetLastKnowPosition() const
-{
-    if (knowsTargetLastPosition || !GameObjectManager::isCop(metatype) || !s_hasCopsTargetLastKnowPosition)
-        return targetLastKnownPosition;
-    return s_copsTargetLastKnowPosition;
 }
 
 void Character::setHasTargetLastKnowPosition(bool value)

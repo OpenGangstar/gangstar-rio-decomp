@@ -178,6 +178,16 @@
 // Tried again without them, one by one: the copies in operator+, operator+= and make(), the use of make() in the first return, and the
 // assignment of to.y before to.x. Without any of these more words differ (3 to 146 in all). Without an explicit instance, or with the
 // unit limit at 700, 704 or 708, the size changes; 712, 716 and 720 give the same code. The forms for the type tests were not tried again.
+// Round 38, 6 attempts, 133 builds, still the one word at +0x31c. operator* is now written plainly, with the same code.
+// 1 and 2: a second function in the file that uses +, +=, -, -=, *, / or getLength() of the vectors, in front of TestRay or behind it. None of the matched
+// LevelObject functions uses + or *, so these were test functions. Each makes the unit larger; with the unit limit raised to match (718 to 727 for
+// most) the code is the same again, the word included. 40 of the builds were void, because the limit did not reach the compiler.
+// 3: five forms of operator*. 4: one read fewer of callback.fraction, *hitFixture or direction.Z. 5: the heights and the parts of position in locals, 14
+// combinations. 6: five forms of operator/ and operator*. Measured with the length taken from direction (as in round 37), where the names of both X and Y
+// come from places 76 and 77 of the free names. Those are the dead copies of bottom and top, lower than the sums. Names that are freed less often
+// in front of them move both places along, and names that are added behind them move neither, so the distance to the next
+// fitting pair (4 places on) stays. With two or more of the locals in the loop a second word differs. The order of the statements for the two
+// heights and the ends of the segment was not tried.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -211,7 +221,7 @@ public:
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(const T value) const
     {
-        return vector3d(*this) *= value;
+        return vector3d(X * value, Y * value, Z * value);
     }
     vector3d operator/(const T value) const
     {
@@ -544,7 +554,8 @@ class LevelObject : public LevelObjectBase, public TypedObject {
 public:
     bool TestRay(const Vector3 &start, Vector3 direction, bool vehicles, bool unknown, bool kind, bool objects,
                  Vector3 *hitPoint, Vector3 *hitNormal, b2Fixture **hitFixture, int *hitChild);
-    // Inferred; the comparison with a number is fitted and gives the estimate for the call of getVehicle().
+    // Inferred. The test of the collision node is real, but the enum is a disguised branch hint: compared with a constant other than 0, the
+    // result gives the call of getVehicle() its low estimate. It is the one branch hint of this function.
     enum CollisionType { COLLISION_NONE, COLLISION_MESH };
     CollisionType getCollisionType() const
     {

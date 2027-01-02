@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 110 words without relocations differ. The operations agree. What differed up to round 31:
+// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 89 of 628 words differ. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -164,6 +164,20 @@
 // - Growth: a late operator-() of the iterator gives 140 lines or more. A late second layer around only the first copy
 //   corrects its compare but turns that of the second copy; 16 ways to read the ends do not correct both. 15 forms of reserve()
 //   do not turn its compare.
+// Round 37, six attempts, no match, but the frequencies are solved and the code below replaces the older one: 22 lines of retail are
+// missing in the comparison, all in push_back(), its growth and reserve(), from +0x4dc on.
+// - The lock holds a plain pointer, adds its reference and reports the missing mesh in one test, and releases the mesh in its
+//   destructor (the class and its members are inferred). The branch with the report then has 15 instead of 30 percent, so the report
+//   counts 129 instead of 259 and lies behind the end of unmap() with the outer loop at 860. The window of 764 to 772 from
+//   round 36 was only needed for a report with 30 percent. Slots, second release and exit of the function stay right.
+// - With a call in place of the release the function has 2444 bytes, so mesh->drop() must stay expanded behind a test of its own.
+// - 20 triples of the known percentages give 764 to 772 with 39 percent for the lock; none has the conversion of Boost.
+//   0.71 * 0.85 * 0.5 gives 766 with an object that holds mesh.bounds in front of GetMeshBuffer(), but the exit of the function then
+//   lies in front of the reports and four slots are exchanged (145 words). An early inline constructor hides the call behind it
+//   only if its argument is the address of a member; references to the whole mesh, the handle or the buffer do not.
+// - An instance of ~intrusive_ptr, "continue" for the lock, and a bounds reader passed by value: 42 lines or more, or 26 as before.
+// - Growth: ten forms of the capacity tests and of the split of the growth, 22 lines at best. Still open there: the first compare of
+//   the copy, the one in reserve(), and the registers of start, length and bytes.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -1041,15 +1055,24 @@ static inline void reportNullMesh()
 class SegmentLock { // name inferred
 public:
     SegmentLock(const boost::intrusive_ptr<SegmentBatchMesh> &reference, unsigned int segment, bool write)
-        : mesh(reference), segment(segment), write(write)
+        : mesh(reference.get()), segment(segment), write(write)
     {
-        locked = reference->lockSegment(segment, write, false);
+        if (mesh)
+            __sync_add_and_fetch(&mesh->referenceCount, 1);
+        else
+            reportNullMesh();
+        locked = mesh->lockSegment(segment, write, false);
     }
-    void unlock() { mesh.get()->unlockSegment(segment, write); }
+    ~SegmentLock()
+    {
+        if (mesh)
+            mesh->drop();
+    }
+    void unlock() { mesh->unlockSegment(segment, write); }
     bool isLocked() const { return locked != 0; }
 
 private:
-    boost::intrusive_ptr<SegmentBatchMesh> mesh;
+    SegmentBatchMesh *mesh;
     unsigned int segment;
     bool write;
     int locked;

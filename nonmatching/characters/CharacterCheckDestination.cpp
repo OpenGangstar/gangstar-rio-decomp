@@ -1,22 +1,23 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
 //
-// Parked. Difference: 7,728 bytes instead of 7,716 (1,932 instructions instead of 1,929), first at +0x8. All calls agree
-// in number, and 1,369 instructions agree in order.
+// Parked. Difference: 1,933 instructions instead of 1,929; 1,393 agree in order with their registers, 1,503 by opcode.
+// Without regard to order, 83 instructions of retail have no partner. All calls agree in number.
 //
-// Main cause of the rest: retail keeps the goal in fp, the PIC base in r5 and the address of position on the stack. Here the
-// PIC base and the address of position have registers and the goal is on the stack. The goal is therefore loaded again at each
-// test and the flags of the target are stored with strd.
-// Weights in the allocator: goal 1,460, PIC base 2,100, address of position 2,280. The value with the lowest weight for each
-// conflict (about 26, 24 to 27 and 22 to 25) is spilled first. So the goal needs about 2,000, and the address of position less
-// than about 1,900. Its definition, the return slot of GetPosition() and the argument of TestRay() count about 610 each, the
-// three uses at the side about 150 each. Retail therefore probably does not count one of the first three. Its two tests of the
-// goal also differ: the one after a free ray looks at the fixture first, the other one at the goal first.
-// The test for the larger height compares point with position here, position with point in retail.
+// -fno-early-inlining is fitted: GCC then expands the small helpers only after it has estimated the branches. This gives
+// retail's registers for the goal (fp) and the PIC base (r5), its stack frame, and most of its block order. Without the flag
+// the addresses in the loop over points are hotter than the PIC base and take r5. The flag of CharacterPark.cpp is the same.
+// For the same reason a test behind a helper of its own (isZero, hasWaypoint, isOther) is laid out differently.
+// The address of position is on the stack only if the outer condition is a variable (hasWay).
 //
-// Sections (instructions of retail / here, blocks paired by likeness, state of round 21) and attempts in round 21:
-//   start 45/53, first points 119/116, lane speed 114/122 (1), crossing 112/111 (1), waypoints 72/75, first step 122/125 (1),
-//   loop over points 72/72 (1), loop over waypoints 71/71, corner 197/200 (1), ray 153/159 (4), detour 130/128,
-//   side 368/368 (1), second step 93/98, second loops 72/72 and 70/70, end 92/93 (1).
+// Open: registers of the saved index (r2 and r3) and of two temporaries at the side (r8 and r9), of corner and direction,
+// the height test before the ray (order of two additions, one copy), the copy of the attributes at the second center, the
+// conditional instructions of the second step, and the place of the tests for the far point and for driving.
+//
+// Sections (instructions of retail / here, blocks paired by likeness) and attempts of all rounds:
+//   start 49/55 (6), first points 121/120 (3), lane speed 114/114 (1), crossing 112/113 (2), waypoints 64/65 (2),
+//   first step 122/124 (1), loop over points 72/72 (5), loop over waypoints 71/71 (0), corner 181/186 (4), ray 155/148 (6),
+//   detour 119/118 (2), side 396/404 (4), second step 93/98 (1), second loops 80/83 and 70/70, end 92/92 (3).
+//   Only the last forms of first points, crossing, waypoints, corner, detour, side and end were tried with the new flag.
 //
 // Round 20, 5 attempts: the saved index is a float (kept); static inline or inline for the helpers of this file (no
 // effect); the progress step and the loops as shared helpers (not closer); getSideCenter() in 13 forms with the offset first.
@@ -51,6 +52,16 @@
 //   or reversePath read once saves 1 or 2 instructions, but 2 or 3 fewer agree in order.
 // - First points: here the test of unknown_85 is repeated behind both calls of translated(), where retail branches back.
 // - Corner loop: break at the top, step at the end, helper for the limit (8 forms, no gain).
+// Round 24. Kept: hasWay, always_inline for getSideCenter(), height read before point, the flag, and the following.
+// - Start: vector as an array (no effect), first test and guard in other forms. Ray: both goal tests (31 forms).
+// - First points (3): start test turned, far and lane tests nested or as helpers; only the nested lane test is kept.
+// - Loop over points (4): break, continue, do and helpers for its condition. One way back instead of two lowers the estimate
+//   of the loop, but not enough by itself.
+// - Side (3): center compared by a helper, sums with the X edge first, y set to zero before x.
+// - Corner (2): order of declarations and factors (no effect); hasWaypoint() for the limit.
+// - Detour (1): index put back in 8 ways (no gain without changing the code), isZero().
+// - Crossing and end: isAtTheWheel() as in setDestination(), other exits (no gain). Waypoints: step and offset (no gain).
+// - setDestination() and parkVehicle() in front and behind in the same file: no effect.
 #define VECTOR_SUM_OUT_OF_LINE
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -80,15 +91,15 @@ static inline b2Vec2 getMiddle(const b2Segment &bounds)
 // Hint: always_inline, because retail has both calls in line, and GCC refuses the second one on its unlikely path.
 static inline __attribute__((always_inline)) b2Vec2 getSideCenter(const b2Fixture *fixture)
 {
-    float x = 0.0f;
     float y = 0.0f;
+    float x = 0.0f;
     const b2PolygonShape *shape = reinterpret_cast<const b2PolygonShape *>(fixture->shape);
     if (shape->type == b2Shape::POLYGON && shape->vertexCount == 2) {
         const b2Transform &transform = fixture->body->transform;
         const float edgeX = shape->vertices[1].x - shape->vertices[0].x;
         const float edgeY = shape->vertices[1].y - shape->vertices[0].y;
-        x = edgeY * transform.column2.x + edgeX * transform.column1.x;
-        y = edgeY * transform.column2.y + edgeX * transform.column1.y;
+        x = edgeX * transform.column1.x + edgeY * transform.column2.x;
+        y = edgeX * transform.column1.y + edgeY * transform.column2.y;
     }
     b2Vec2 center = getMiddle(fixture->bounds);
     b2Vec2 offset;
@@ -99,12 +110,23 @@ static inline __attribute__((always_inline)) b2Vec2 getSideCenter(const b2Fixtur
     return center;
 }
 
+// Name inferred.
+static inline bool isOther(const b2Vec2 &left, const b2Vec2 &right) { return !(left.x == right.x && left.y == right.y); }
 
 // Moves a point halfway to another one. Name inferred.
 static inline void moveHalfway(b2Vec2 &point, const b2Vec2 &target)
 {
     point.x += (target.x - point.x) * 0.5f;
     point.y += (target.y - point.y) * 0.5f;
+}
+
+// Name inferred.
+static inline bool isZero(const b2Vec2 &vector) { return vector.x == 0.0f && vector.y == 0.0f; }
+
+// Whether the path goes on at the index in the direction of travel. Name inferred.
+static inline bool hasWaypoint(const Path *path, int index, bool isReverse)
+{
+    return isReverse ? index >= 0 : index < (int)path->waypoints.size();
 }
 
 // Whether the fixture belongs to the goal, which the character may run into. Name inferred.
@@ -144,18 +166,20 @@ void Character::checkDestination()
             } else {
                 start = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c - 1, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
             }
-            if (!physicAttributes->unknown_85 && isDriving() && physicAttributes->UpdateCurrentLane()) {
-                const TriangleUID uid = getVehicle()->physicAttributes->ground->triangle;
-                if (uid.value != -1) {
-                    const HeightmapLayer &layer = gPhysicMgr.segments[uid.segment].layers[uid.layer];
-                    if (layer.hasIntersections)
-                        getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58,
-                            static_cast<unsigned int>(gPhysicMgr.segments[uid.segment].layers[uid.layer].triangles[uid.triangle].unknown_12[0]) >> 6, (int)getVehicle()->getMaxSpeed()), false);
-                    else
-                        getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58, 1,
-                            (int)getVehicle()->getMaxSpeed()), false);
-                } else {
-                    glf::Console::Println("WARNING: cannot setTargetSpeed because triangleUID is invalid!");
+            if (!physicAttributes->unknown_85) {
+                if (isDriving() && physicAttributes->UpdateCurrentLane()) {
+                    const TriangleUID uid = getVehicle()->physicAttributes->ground->triangle;
+                    if (uid.value != -1) {
+                        const HeightmapLayer &layer = gPhysicMgr.segments[uid.segment].layers[uid.layer];
+                        if (layer.hasIntersections)
+                            getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58,
+                                static_cast<unsigned int>(gPhysicMgr.segments[uid.segment].layers[uid.layer].triangles[uid.triangle].unknown_12[0]) >> 6, (int)getVehicle()->getMaxSpeed()), false);
+                        else
+                            getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58, 1,
+                                (int)getVehicle()->getMaxSpeed()), false);
+                    } else {
+                        glf::Console::Println("WARNING: cannot setTargetSpeed because triangleUID is invalid!");
+                    }
                 }
             }
             end = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
@@ -238,7 +262,7 @@ void Character::checkDestination()
                     Vector3 direction = (end - start).normalize();
                     Vector3 corner = end;
                     Vector3 next(0.0f, 0.0f, 0.0f);
-                    for (int i = physicAttributes->unknown_5c + (reversePath ? -1 : 1); reversePath ? i >= 0 : i < (int)path->waypoints.size();
+                    for (int i = physicAttributes->unknown_5c + (reversePath ? -1 : 1); hasWaypoint(path, i, reversePath);
                          reversePath ? --i : ++i) {
                         path->getWaypoint(i, next);
                         const Vector3 nextDirection = Vector3(next.X - corner.X, next.Y - corner.Y, next.Z - corner.Z).normalize();
@@ -290,7 +314,7 @@ void Character::checkDestination()
             Vector3 along(0.0f, 0.0f, 0.0f);
             fixture = 0;
             const Vector3 previous = driveDestination;
-            if (physicAttributes->unknown_64 && physicAttributes->unknown_68.x == 0.0f && physicAttributes->unknown_68.y == 0.0f)
+            if (physicAttributes->unknown_64 && isZero(physicAttributes->unknown_68))
                 physicAttributes->unknown_64 = false;
             if (physicAttributes->unknown_64)
                 ray = Vector3(physicAttributes->unknown_68.x * 100.0f, physicAttributes->unknown_68.y * 100.0f, driveDestination.Z) - driveDestination;
@@ -301,7 +325,7 @@ void Character::checkDestination()
                     along.X = -hitNormal.Y;
                     along.Y = hitNormal.X;
                     const b2Vec2 center = getSideCenter(fixture);
-                    if (center.x != physicAttributes->unknown_68.x || center.y != physicAttributes->unknown_68.y) {
+                    if (isOther(center, physicAttributes->unknown_68)) {
                         physicAttributes->unknown_68 = center;
                         physicAttributes->unknown_70 = getMiddle(fixture->bounds);
                     }
@@ -328,7 +352,7 @@ void Character::checkDestination()
                     across = across.normalize() * (isDriving() ? 100.0f : 30.0f);
                     if (!TestRay(position + across, position + across - driveDestination, false, false, false, true, 0, &hitNormal, &side, 0) && side) {
                         const b2Vec2 sideCenter = getSideCenter(side);
-                        if (sideCenter.x != physicAttributes->unknown_68.x || sideCenter.y != physicAttributes->unknown_68.y) {
+                        if (isOther(sideCenter, physicAttributes->unknown_68)) {
                             const b2PolygonShape *shape = reinterpret_cast<const b2PolygonShape *>(side->shape);
                             if (fixture->body->cover->object && shape->type == b2Shape::POLYGON && shape->vertexCount == 2) {
                                 const float edgeX = shape->vertices[0].x - shape->vertices[1].x;

@@ -49,6 +49,11 @@
 // 3 to 5: a base class for the first two members, with implicit and written copy functions and limits from 420 to 670: 1,184 to 1,972 bytes.
 // Only the implicit copy at 600 to 620 keeps retail's 40 calls and frame (1,764 bytes, 76 lines), and it copies both members with ldm.
 // 6: written copy constructors and assignments in tuple3, 48 combinations: no change, or 7 lines more where the body assigns.
+// Round 32 (w15), no attempt: nothing of the container is missing. Retail has three comparisons with -1. Two are here as well: size() against
+// max_size() in both growing paths (+0x2f4, +0x55c). The third (+0x5e8) ends the loop that fills the new storage in _M_fill_insert(). resize()
+// asks there for (size() - 1) - size() elements, which GCC folds to -1, so the loop counts from 0 up to 0xffffffff; the code below
+// counts from -1 down to 0 (the mvn at +0x54c). The streq at +0x584 belongs to the allocation of the same storage, where retail sets the
+// stored begin to 0 when there is nothing to allocate.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

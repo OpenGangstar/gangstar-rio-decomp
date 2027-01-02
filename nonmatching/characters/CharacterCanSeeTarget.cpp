@@ -1,0 +1,112 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=365 --param inline-unit-growth=0
+//
+// Character::canSeeTarget, open: 1688 of 1664 bytes. The notes are in CharacterCanSeeTarget.md.
+// The two parameters are stand-ins: the retail file reached its growth limit, so the first getInstance() stays a call.
+#define SINGLETONS_OUT_OF_LINE
+#include "../../src/game/characters/CharacterInternal.h"
+
+// "used" stands for the callers of the other functions in the retail file.
+__attribute__((used)) inline FactionsManager *FactionsManager::getInstance()
+{
+    if (!s_factionsManager) {
+        s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54, 1) FactionsManager;
+        s_factionsManager->init();
+    }
+    return s_factionsManager;
+}
+
+// Names inferred. "used" stands for other callers in the retail file.
+__attribute__((used)) inline bool isPerson(const LevelObject *o)
+{
+    if (!o->isHuman())
+        return false;
+    return true;
+}
+
+__attribute__((used)) inline bool isRiding(const Character *c)
+{
+    if (c->vehicle) {
+        if (c->hasState(Character::STATE_IN_VEHICLE))
+            return true;
+    }
+    return false;
+}
+
+// Name inferred.
+static inline float getViewRange(const Character *c)
+{
+    return c->isInAVehicle() ? 2000.0f : 1000.0f;
+}
+
+bool Character::canSeeTarget(LevelObject *object)
+{
+    bool visible = false;
+    if (!object || (isPerson(object) && static_cast<Character *>(object)->unknown_6df))
+        return visible;
+
+    if (!isCurrentPlayer()) {
+        if (FactionsManager::getInstance()->isActive(faction)) {
+            for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
+                if (other == this || !isPerson(other))
+                    continue;
+                Character *character = static_cast<Character *>(other);
+                if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
+                    continue;
+                LevelObject *seen = character->target;
+                if (object != seen || !character->unknown_6de)
+                    continue;
+                const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
+                if (getViewRange(this) * getViewRange(this) >= distance) {
+                    setTargetLastKnowPosition(seen->GetPosition());
+                    break;
+                }
+            }
+        }
+    }
+
+    Vector3 eye;
+    if (isCurrentPlayer() || !isRiding(this))
+        eye = headNode->getAbsolutePosition();
+    else
+        eye = getVehicle()->GetPosition();
+    if (unknown_554)
+        eye.Z += 50.0f;
+
+    Vector3 position;
+    if (object->isHuman()) {
+        Character *character = static_cast<Character *>(object);
+        if (character->getVehicle()) {
+            object = character->getVehicle();
+            position = object->GetPosition();
+            position.Z += 50.0f;
+        } else {
+            position = character->headNode->getAbsolutePosition();
+            position.Z += 50.0f;
+        }
+    } else {
+        position = object->GetPosition();
+        position.Z += 50.0f;
+    }
+
+    b2Fixture *hit = 0;
+    if (isCurrentPlayer() || !isRiding(this))
+        TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+    else
+        getVehicle()->TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
+
+    if (hit && hit->body->cover && hit->body->cover->object != object)
+        visible = false;
+    else {
+        visible = true;
+        if (Player::s_player == object && static_cast<Player *>(object)->unknown_b6e)
+            static_cast<Player *>(object)->unknown_b6f = true;
+    }
+
+    if (unknown_734) {
+        using glitch::video::SColor;
+        GS3DStuff::drawLine(eye, position, 0.0f, visible ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+        GS3DStuff::drawCircle(getTargetLastKnowPosition() + Vector3(0.0f, 0.0f, 50.0f), 50.0f, 360,
+            hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+    }
+    return visible;
+}

@@ -1,6 +1,23 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 104 words differ. Every block now stands
-// in retail's order; what is left is registers, and three loads of the bouncing projectile that depend on them. See round 31.
+// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 95 words differ. Every block now stands
+// in retail's order; what is left is registers, and three loads of the bouncing projectile that depend on them. See rounds 31 and 32.
+// Round 32 (w15). The allocator does not compare the costs (51,110 and so on, in round 31). For values that are live at the same time it
+// takes the sum of the block frequencies over all references, each divided by ten and cut off, but at least 1. The larger sum is
+// coloured first and gets the lower register; in a tie the order of the numbers decides.
+//   Object in r4, GOT in r5, four attempts: the sums are 4,232 and 4,263 here, so the object needs 32 more. Every build that was
+//      computed agrees with this rule. With the rotor test from before round 31 (a flag and two tests) the sums are 4,267 and 4,262: r4, r5 and the
+//      three loads of the bouncing projectile are then as in retail, but the impact sound and the destructible change places (both
+//      have 16, a tie). One return for all three sensor tests raises the cost of the object only to 51,200 and makes the same exchange. 7 forms of the head of the sensor arm and
+//      12 of the test for two humans do not help.
+//   Shape and body of the cover test, and threshold and mass: solved. The sum of the body is larger only if the cover test is rare
+//      (below 20). Two nested tests for the flag and the human do that (17 forms); they also move the threshold behind the mass.
+//      A conversion to a polygon pointer moved other blocks.
+//   Segment in r9 and destructible in r8: the block of the destructible needs 20 to 28. It has 15 with AcquireDestructible() inside the
+//      threshold test, 52 outside, and 30 if a bool keeps the result; that gives both registers, but the achievement block still gets 1
+//      (8 * 6.7%) and needs 0. So a frequency that is 5 to 10% lower at this place would solve it. 7 forms.
+//   Impact sound in front of the destructible, on the text with r4 and r5 right, two attempts (17 forms of the nesting of the test for two
+//      humans): a nested test for the second human solves it, but the arm of the second player (32) then falls behind the lock.
+//   r0 or ip at +0x194 is a scratch register that the reload pass picks in turn. It followed none of these changes.
 // Round 31 (w15). The matching PersistContact() was the model. The estimates of all blocks behind the train section had to
 // fall by the same factor, so setCollisionParams() without a second object (+0x98c) and the release of the lock both fit.
 //   Order of the blocks. The second vehicle is tested with isVehicle() again, the rotor test has the form of PersistContact(), and
@@ -419,14 +436,18 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         return true;
     }
 
-    if (info && object && !object->isVehicle() && (object->objectFlags & 0x2000) && otherObject->isHuman()) {
-        Character *character = static_cast<Character *>(otherObject);
-        if (character->isInCover && character->coverFixture != fixture && fixture->GetShape()->GetType() == b2Shape::e_polygon) {
-            const b2Vec2 side = b2Mul(fixture->GetBody()->GetTransform().R,
-                                      static_cast<b2PolygonShape *>(fixture->GetShape())->firstNormal);
-            if (fabsf(b2Dot(side, normal)) > 0.707f) {
-                character->isTouchingCover = true;
-                return true;
+    if (info && object && !object->isVehicle()) {
+        if (object->objectFlags & 0x2000) {
+            if (otherObject->isHuman()) {
+                Character *character = static_cast<Character *>(otherObject);
+                if (character->isInCover && character->coverFixture != fixture && fixture->GetShape()->GetType() == b2Shape::e_polygon) {
+                    const b2Vec2 side = b2Mul(fixture->GetBody()->GetTransform().R,
+                                              static_cast<b2PolygonShape *>(fixture->GetShape())->firstNormal);
+                    if (fabsf(b2Dot(side, normal)) > 0.707f) {
+                        character->isTouchingCover = true;
+                        return true;
+                    }
+                }
             }
         }
     }

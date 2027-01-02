@@ -93,6 +93,22 @@
 // - PVRTCDecompress: the pixel offset written out in each of the four stores, 31 / 7,900, 83 words: some comparisons turn round.
 //   With blockColumn() split and an unsigned k, 35 / 7,892; as a pixel loop with both, 0 / 7,940.
 // The names of these changes do not add up, so a length cannot be predicted from the single counts. TwiddleUV was not changed.
+// Round 34 (w16), seven searches, none better; the code is unchanged. All 36 words are offsets of stack slots.
+// - The head of InterpolateColours decides how many freed names are left: as here 19; with u set by an "if" of its own behind v and the
+//   two subtractions later 57 (by the prediction), 7,904 bytes, and only two of the 36 pairs wrong: +32/+64 and +80/+112. Three such
+//   forms give the same.
+// - With that head and the coordinate limit as "size - 1 < position ? size - 1 : position" the length is right again: 7,900 bytes, 161
+//   words, 38 of them more than a slot. The same two pairs are wrong, and the unsigned rows and columns are exchanged.
+// - The names at the end of the list do not depend on that head. So for each form all lengths of the list can be tried without a build.
+//   For the present UnpackModulations and TwiddleUV no length fits; at least three relations stay wrong, also with seven other forms of
+//   TwiddleUV.
+// - The pair +80/+112 comes from the reads of packed[i] in the opaque branch of unpackColours(). It is right if the blue is read first or
+//   packed[i] is kept in a local, at 47 or 41 names. Then +32/+64, which comes from the smallest loop of UnpackModulations, and one
+//   operand order are left.
+// - The local with the new head gives 43 names instead of the needed 41, 7,904 bytes.
+// - An unsigned mode leaves one wrong pair (+16/+96), but only at 241 to 257 names; 75 to 89 are there.
+// - No effect: an array for the two words of the block, const parameters, all locals at the top of the function, the sum of TwiddleUV in
+//   a statement.
 
 typedef unsigned long U32;
 

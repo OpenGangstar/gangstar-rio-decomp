@@ -1,110 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::getProperty: the property numbers that the AI scripts read.
+// Character::getProperty() and the functions that share the inline GameObjectManager::isCop() with it. With fewer than six
+// of these callers in the file GCC expands isCop() early, and case 115 of getProperty() gets one instruction more.
 //
-// Difference: size 9268 as in retail, 269 of 2317 words, first at +0x3b8 (since round 18; the text below
-// describes the version without the six callers, 9272 bytes).
-//   Jump table, range check and return     exact
-//   Main blocks of all 146 cases           exact, in retail order
-//   Out-of-line blocks of the cases        same code, about 12 of 50 at other
-//                                          positions
-//   Case 115, the isCop part               "lsl, sub, add" for the retail "mla"
-//
-// The last two have one cause: GCC estimates how often each block runs after
-// its early inlining pass, which takes a function only when all its callers in
-// the file together do not grow. Retail inlined isCop later, because
-// Character.cpp was one file with many callers. With six more callers of isCop
-// in this file the size is exact (9268), the "mla" appears, and only the order
-// of the out-of-line blocks with equal frequencies differs.
-//
-// Round 8 proves this with real functions: together with the seven matching
-// functions of Character that call isCop (onCombat, setScared, isAggressive,
-// getTargetLastKnowPosition, hasTargetLastKnowPosition, meleeAttack, canDetect)
-// the size is 9268 and 269 of 2317 words differ, first at +0x3b8. A "used" helper
-// around isCop does not replace them: GCC keeps the rare calls (9172 bytes).
-// Attempts in round 8: 5.
-//
-// Sections of that version (464 bytes each; words that differ, without relocations):
-//   +0x0000 jump table, first cases           exact
-//   +0x01d0                                   exact
-//   +0x03a0, +0x0570                          exact but for 3 branch targets
-//   +0x0740, +0x0910                          exact
-//   +0x0ae0, +0x0cb0, +0x0e80                 exact but for 12 branch targets
-//   +0x1050 sweet spot ranges                 2 branch targets, s13 for s14 (2)
-//   +0x1220                                   exact
-//   +0x13f0, +0x15c0, +0x1790                 exact but for 10 branch targets
-//   +0x1960                                   1 branch target, 3 pool offsets
-//   +0x1b30 end of the main blocks            8 branch targets, 1 pool offset, 3
-//   +0x1d00 out-of-line blocks                98, same blocks in another order
-//   +0x1ed0, +0x20a0 out-of-line blocks       21, same blocks in another order
-//   +0x2270 out-of-line blocks                87, same blocks in another order
-//
-// Round 9: each displaced block is a tie between equal keys in the heap of the block reordering pass
-// (-fdump-rtl-bbro), so its place follows from the order of insertion. A simulation of that heap, in
-// which one or two cases or groups of similar cases change their keys, never gives the retail order; the
-// best result leaves 6 wrong pairs. One attempt on the source: "used" helpers around isCop, 269 words
-// or another size.
-// Round 12: the instruction too many is the multiplication by 56 in isCop, case 115 (retail +0x2400): "mla"
-// in retail, "lsl" and "sub" in front of the "add" here. One search on case 115 (33 forms of the driver test,
-// the nesting and helpers), none better. None of -fno-unit-at-a-time, -fno-toplevel-reorder and
-// -fno-early-inlining helps.
-// Round 13: 3 attempts, on the version with the seven real callers (9268 bytes, "mla" present). It has all 49
-// out-of-line blocks with retail's contents; 11 of them stand at other places among blocks of equal frequency.
-// The whole Character file as one unit gives the same order, so the neighbours are not the cause. 64 other forms
-// of single cases and of isInAVehicle, hasState, isHuman and getDriver change the code or keep that order; the
-// order of the cases in the source has almost no effect. In a replay of the heap no single change of one block's
-// frequency, and no pair of changes that was tried, gives retail's order.
-// State with the seven callers (round 14, no attempt): the source of onCombat, setScared,
-// getTargetLastKnowPosition, meleeAttack, isAggressive, hasTargetLastKnowPosition and canDetect stands in this
-// order before getProperty. The size is 9268. These out-of-line blocks are misplaced (case/number of the branch
-// that leads there, address in retail, address here); the others only move with them:
-//   159/1 1ce4 1cfc   76/1 1d14 1d2c   37/1 1e88 1ce4   retail has 159, 76, 37; here 37, 159, 76
-//   25/3  1f3c 1f4c   24/3 1f4c 1f3c                     exchanged
-//   31/1  2078 2088   127/1 2080 2078  155/3 2098 2080   31, 127, 93, 30, 155; here 127, 155, 31, 93, 30
-//   116/1 20b0 20d4   114/1 20d4 20b0                    exchanged
-//   113/3 2244 224c   116/3 224c 2244                    exchanged
-//   23/3  225c 22ac   15/3  2270 225c                    exchanged
-//   17/2  22c0 234c   35/4  2348 22c0                    exchanged
-//   113/2 23b0 23ec   116/2 23c4 2414  114/2 23d8 2400  115/4 23ec 23b0
-//                     retail has 113, 116, 114, 115; here 115, 113, 114, 116
-// Round 15: without the literal pools retail has 2,293 instructions and this draft 2,294, so the four bytes are an
-// instruction and no padding; the version with the seven callers has 2,293. 3 attempts on the out-of-line blocks of
-// that version (36, 36 and 44 forms): a bool with two separate tests in place of else, the inverted bool, a value
-// set first, and conditional expressions, for 31 cases. Either the code changes or the order stays. The inverted
-// test in case 11 lowers the number of wrong pairs from 16 to 14, but it changes the main blocks (929 words).
-// Round 16: 2 attempts (19 forms of case 70, and written-out results at each of the 29 tests of isInAVehicle, isHuman and
-// hasState), on the version with the seven callers. All 230 traces are paired with retail's by walking both flow graphs
-// from the jump table, and the replay of the heap is exact. 46 pairs of the 53 out-of-line traces are in the wrong
-// order. One factor on all frequencies leaves 41, one changed frequency 37 (the second half of the flag test in case
-// 70, 25 in place of 10), two 33, and one trace more or less 39. So several causes add up. Of the 29 tests only those
-// of cases 36, 64, 70 and 151 react to written-out results; case 70 then has 263 words with relocations in place of
-// 275, but 50 wrong pairs.
-// Round 17: the instruction too many is explained. GCC expands a block below a thousandth of the highest possible
-// frequency (10 of 10000) for size, and only then multiplies by 56 with "mov, mla". The block of isCop in case 115 has 12
-// here and 7 in the version with the seven callers: 24 for isHostile(), times 50 percent here, times 29 percent when
-// isCop is still a call at the time of the estimate. 1 attempt on the source (8 forms of case 115 with nested
-// tests, returns, a flag and a variable for the driver): all change the main block (9240 to 9264 bytes). So isCop needs
-// its other callers in the same file, and only the order of the out-of-line blocks is open.
-// Round 18: 3 attempts. The six functions in front of getProperty are copies of matching functions of src/game/characters
-// and match here too. They are real callers of isCop: with six of the seven known callers GCC no longer takes isCop
-// early, with five it still does (14 combinations). The size is now 9268, with 269 of 2317 words and only the order of
-// the out-of-line blocks open. When getProperty matches, these six have to leave their files.
-// No gain: isInAVehicle(), hasState() and isHuman() as templates with an "extern template" declaration (13 forms; the
-// first then stays a call, 8804 to 9040 bytes, the others change nothing), and one shared function for the equal
-// conditions of cases 30/31, 93/127, 132/133 and 24/25 (10 forms, 269 words or another size).
-// Round 19: 6 attempts on the out-of-line blocks, no gain; decompiled in Ghidra. Comparing places in the code (and not
-// the order in which the heap gives the blocks, as rounds 9 to 16 did, which adds 28 pairs that are right) leaves only 18
-// pairs of the 53 traces in the wrong order. The replay is exact. With that target one changed frequency leaves 10 pairs,
-// two leave 8, four (by a beam search) 3; one factor on all frequencies leaves 11, a trace split in two 18. One more
-// trace of frequency 39 with the first block of case 155 at 50 in place of 68 leaves 5. None gives retail's order.
-// Forms tried: 1. isCop with two returns, a flag, a conditional expression and others (10; two returns give 9272 bytes);
-// 2. all cases or groups of cases with "return" in place of value and break (7; all cases together: no change);
-// 3. one returning case at a time (46); 4. case 13 with one other, and all cases with several results but one (33);
-// 5. "return false" and "return true" only, or only the other results (45); 6. the 15 numbers without a result as cases
-// of their own, a default, and the cases in numerical or reverse order (26). Mixed returns keep the size of 9268 and, if
-// case 13 is among them, all main blocks, but leave 36 or more wrong pairs.
-#define VECTOR_DIFFERENCE_OUT_OF_LINE
-#include "../../src/game/characters/CharacterInternal.h"
+// The blocks behind the main part stand in the order of GCC's branch estimates. Two forms decide it: the conditional
+// expression in case 130 (if/else gives its distance test 29 percent instead of 39), and hasHostileDriver() in case 115.
+#define VECTOR_DIFFERENCE_OUT_OF_LINE // Vector3::operator- stays a call, as in retail; needed for the size.
+#include "CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);
 
 void Character::onCombat()
@@ -192,15 +94,26 @@ bool Character::hasTargetLastKnowPosition() const
     return knowsTargetLastPosition;
 }
 
+// Inferred helper of case 115, also by name. The early returns give the block of isCop() retail's place.
+static inline bool hasHostileDriver(const Character *character, Vehicle *vehicle)
+{
+    // Fitted: case 115 has tested the driver already, so the compiler removes this test. It only lowers the estimate.
+    if (!vehicle->getDriver())
+        return false;
+    if (FactionsManager::getInstance()->isHostile(
+            character->faction, static_cast<Character *>(vehicle->getDriver())->faction))
+        return true;
+    return GameObjectManager::isCop(character->metatype);
+}
+
 int Character::getProperty(int property) const
 {
     int value;
     switch (property) {
     case 130:
-        if (!hasTargetLastKnowPosition())
-            value = true;
-        else
-            value = GetPosition().getDistanceFromSQ(getTargetLastKnowPosition()) < 10000.0f;
+        value = hasTargetLastKnowPosition()
+            ? GetPosition().getDistanceFromSQ(getTargetLastKnowPosition()) < 10000.0f
+            : true;
         break;
     case 76:
         value = physicAttributes->ground->unknown_5c
@@ -280,6 +193,14 @@ int Character::getProperty(int property) const
     case 16:
         value = isCurrentPlayer() || !unknown_9b5;
         break;
+    // The place of case 21 is a guess: a case with a 64-bit flag test stands between cases 15 and 17 in retail's source,
+    // which shows in the registers s13 and s14 of cases 17 and 18. Nine other cases would do as well.
+    case 21:
+        if (followTarget && followTarget->isHuman())
+            value = static_cast<Character *>(followTarget)->isInAVehicle();
+        else
+            value = false;
+        break;
     case 17: {
         if (target) {
             const float distance = GetPosition().getDistanceFromSQ(target->GetPosition());
@@ -303,12 +224,6 @@ int Character::getProperty(int property) const
     }
     case 19:
         value = isCurrentPlayer() || unknown_6de;
-        break;
-    case 21:
-        if (followTarget && followTarget->isHuman())
-            value = static_cast<Character *>(followTarget)->isInAVehicle();
-        else
-            value = false;
         break;
     case 28:
         value = static_cast<Character *>(followTarget)->hasState(0x100000ULL) || static_cast<Character *>(followTarget)->hasState(0x400000ULL);
@@ -662,13 +577,8 @@ int Character::getProperty(int property) const
     }
     case 115: {
         Vehicle *other = static_cast<Vehicle *>(aiVehicle);
-        bool usable = false;
-        if (hasAssignedVehicleDoor(other) && other->getDriver()
-            && (FactionsManager::getInstance()->isHostile(
-                    faction, static_cast<Character *>(other->getDriver())->faction)
-                || GameObjectManager::isCop(metatype)))
-            usable = other->unknown_7d8 && other->unknown_7d9;
-        value = usable;
+        value = hasAssignedVehicleDoor(other) && other->getDriver() && hasHostileDriver(this, other)
+            && other->unknown_7d8 && other->unknown_7d9;
         break;
     }
     case 116: {

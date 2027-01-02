@@ -39,6 +39,13 @@
 // copy constructor; with the ends compared the other way round, or the end in a variable, the size is 1152, but 38 or 40 words
 // differ and the loop is unchanged. 4: 30 diagnostic bodies of construct() and forms of operator new. 5: up to four functions
 // between construct() and the placement new, and one or two below push_back(). 6: 36 settings of optimization flags.
+// Round 33, 3 attempts, 76 builds, 1156 bytes. There is no ".clone." copy, and ~vector() equals retail's copy at 0x3f5d58. Retail's copy
+// of push_back() (0x3f6220) has _M_insert_aux() expanded, so its source saw that body; here it is only declared.
+// 1: with the body (GAME_VECTOR_GROWTH) and no instance of construct(), growth limits 2 to 50: 1132 to 1740 bytes.
+// 2: the same with an instance of _M_insert_aux(), which retail shares at 0x5b2f24: 1156 bytes at 7 to 9, the same extra
+// instruction, and the two allocators are exchanged again. 3: instances of push_back(), ~vector(), the copy constructor and
+// construct() on top, 16 sets with three limits: 1156 bytes at best. The forms without the extra instruction call push_back()
+// for the last text as well, or are 44 bytes or more too short.
 #define GAME_INLINE_STRING_EDITING
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"

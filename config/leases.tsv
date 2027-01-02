@@ -80,7 +80,7 @@ _ZN16DestructibleInfoD2Ev	0x3d0108	216	world	DestructibleInfo	w01
 _ZN16DestructibleInfoD1Ev	0x3d01e0	216	world	DestructibleInfo	w01
 _ZN16DestructibleInfo4InitEv	0x3d02b8	24	world	DestructibleInfo	w01
 _ZN16DestructibleInfo6DeinitEv	0x3d02d0	496	world	DestructibleInfo	w01
-_ZN16DestructibleInfo14BackupGeometryEv	0x3d04c0	2512	world	DestructibleInfo	w01
+_ZN16DestructibleInfo14BackupGeometryEv	0x3d04c0	2512	world	DestructibleInfo	w13
 _ZN16DestructibleInfo15RestoreGeometryEv	0x3d0e90	1420	world	DestructibleInfo	w01
 _ZN16DestructibleInfo3HitEv	0x3d141c	672	world	DestructibleInfo	w01
 _ZN16DestructibleInfo6updateEj	0x3d16bc	1848	world	DestructibleInfo	w16
@@ -1636,7 +1636,7 @@ _ZNK9Character20isMonitoredAnimationEi	0x5666f0	32	characters	Character	w02
 _ZNK9Character21hasMonitoredAnimationEv	0x566710	24	characters	Character	w02
 _ZNK9Character36hasUninterruptibleMonitoredAnimationEv	0x566728	24	characters	Character	w02
 _ZN9Character4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE	0x566740	40	characters	Character	w02
-_ZNK9Character11getPropertyEi	0x566768	9268	characters	Character	w02
+_ZNK9Character11getPropertyEi	0x566768	9268	characters	Character	w14
 _ZN9Character11setPropertyEii	0x568b9c	2464	characters	Character	w02
 _ZNK9Character14isInMeleeRangeEP11LevelObject	0x56953c	652	characters	Character	w02
 _ZNK9Character14wantToMeleeHitEv	0x5697c8	36	characters	Character	w02
@@ -1669,7 +1669,7 @@ _ZNK9Character8getSpeedEv	0x56ad90	96	characters	Character	w02
 _ZNK9Character17getLinearVelocityEv	0x56adf0	196	characters	Character	w02
 _ZN9Character11filterSpeedEi	0x56aeb4	188	characters	Character	w02
 _ZN9Character10fireUpdateEv	0x56af70	160	characters	Character	w02
-_ZN9Character6UpdateEi	0x56b010	4544	characters	Character	w02
+_ZN9Character6UpdateEi	0x56b010	4544	characters	Character	w14
 _ZN9Character16updateVisibilityEv	0x56c1d0	484	characters	Character	w02
 _ZN9Character4StopEv	0x56c3b4	360	characters	Character	w02
 _ZNK9Character9isCoveredEv	0x56c51c	20	characters	Character	w02
@@ -1840,7 +1840,7 @@ _ZN9Character8setGuardEfb	0x57e6dc	176	characters	Character	w02
 _ZN9Character12setGuardZoneEN6glitch4core8vector3dIfEENS1_10quaternionE	0x57e78c	76	characters	Character	w02
 _ZN9Character12setGuardZoneEN6glitch4core8vector3dIfEES3_	0x57e7d8	276	characters	Character	w02
 _ZN9Character12getGuardZoneEv	0x57e8ec	56	characters	Character	w02
-_ZN9Character12canSeeTargetEP11LevelObject	0x57e924	1664	characters	Character	w02
+_ZN9Character12canSeeTargetEP11LevelObject	0x57e924	1664	characters	Character	w13
 _ZN9Character15canDetectTargetEPS_	0x57efa4	404	characters	Character	w02
 _ZNK9Character18getGuardZoneCenterEv	0x57f138	48	characters	Character	w02
 _ZN9Character9canDetectEP11LevelObject	0x57f168	640	characters	Character	w02
@@ -6434,7 +6434,7 @@ _ZNK7EnvZone12getLightZoneEb	0x489100	40	world	EnvZone	w11
 _ZN21EvUpDownStickReleasedD1Ev	0x4273d4	4	input	EvUpDownStickReleased	w11
 _ZN21EvUpDownStickReleasedD0Ev	0x4273d8	20	input	EvUpDownStickReleased	w11
 _Z21ExplosionAnimCallbackPN6glitch5scene19ITimelineControllerEPv	0x442a94	32	combat	ExplosionAnimCallback	w11
-_Z12FillIAPArrayPN7gameswf7ASArrayEN4glwt14ObjectArrayRefIPN3iap9StoreItemEEERKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x599c58	7864	ui	FillIAPArray	w11
+_Z12FillIAPArrayPN7gameswf7ASArrayEN4glwt14ObjectArrayRefIPN3iap9StoreItemEEERKSbIcSt11char_traitsIcE13GameAllocatorIcEE	0x599c58	7864	ui	FillIAPArray	w07
 _Z12FormatAmountRKSbIcSt11char_traitsIcE13GameAllocatorIcEEiib	0x599a74	480	ui	FormatAmount	w11
 _ZNK14GSGameloftLogo7GetRttiEv	0x390cb8	16	app	GSGameloftLogo	w11
 _ZN14GSGameloftLogoC2Ev	0x3c0fc4	44	app	GSGameloftLogo	w11

@@ -2493,3 +2493,83 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - The order in which two locals are declared can swap their registers (`end` in front of `start`).
 - GCC joins the blocks of a helper that it expands early before it estimates the branches, so such a helper does not hide a call.
+
+### TrainManager::init (w07, round 32, matched)
+
+- GCC's constant propagation clones a member whose callers all pass the same constant (`.clone.0` in the inline dump) and counts the calls
+  inside it as too rare. If retail calls the plain function, try `-fno-ipa-cp`, a fitted flag.
+- An inlined function that nobody else needs is moved, and the calls inside it keep their own frequencies. A function that is needed
+  elsewhere is cloned, and the calls inside it are scaled by the frequency of the call.
+- `#pragma interface` in front of a class together with `used` on its inline member gives a late expansion without emitted code. It is a
+  stand-in for the shared copy in another file and needs its comment.
+
+### LevelObject::TestRay (w11, round 37, one word open)
+
+- A getter that returns an enum, compared with a constant other than 0, gives 28 percent and can leave no trace in the code. It is a
+  disguised branch hint and counts as the function's one hint.
+- If a vector operator reads the vector before it calculates the inverse, the vector has the older name and becomes the first operand.
+- Conditions like `direction.Z > 0` and `<= 0` differ for NaN: `le`/`gt` in retail against `ls`/`hi` show which one the source asked.
+
+### DestructibleInfo::update and PVRTCDecompress (w16, round 34, both still open)
+
+- An explicit `operator=` in place of the implicit one leaves more released SSA names for the partial redundancy pass. This gave the
+  order of three sums in `DestructibleInfo::update`.
+- From one build the end of the list of released names can be compared with retail for every possible length
+  (`build/shared/nd.py`), so calculate the length that is needed before you search for a form.
+
+### Character::pollForCover (w03, round 33, still open)
+
+- With equal priorities in the scheduler, one step less in the chain of a competing constant turns the order of two instructions. This
+  shows what decides, but it changes the constant's code as well.
+
+### Which of two values gets its register first (w15, round 32, from ContactListener::ProcessBeginContact)
+
+- If two values live at the same time and compete for registers, the allocator colours the one with the larger sum first. The sum runs over
+  all references of the value; each adds the frequency of its block divided by 10, cut off, at least 1. The cost in the dump does
+  not decide.
+- So an exchanged pair of registers can be calculated: compare both sums, then look for a reference that stands in another block, or for
+  a block whose frequency passes a multiple of 10. References in cold blocks still count 1 each.
+
+### LevelObject::TestRay (w11, round 38, one word open)
+
+- The shift that `build/shared/nd.py` calculates is wrong if a form changes both the released SSA names and the names that the partial
+  redundancy pass takes. Compare the two dumps in that case.
+
+### Character::checkDestination (w02, round 24, still open)
+
+- `-fno-early-inlining`, a fitted flag as in `src/game/characters/CharacterPark.cpp`, gives retail's frame and the registers of the goal
+  and of the PIC pointer. Helpers that only delay an expansion may be unnecessary with it. Small test helpers change the block order.
+- An outer condition that is held in a variable puts the address of `position` on the stack.
+
+### DestructibleInfo::BackupGeometry and Character::canSeeTarget (w13, round 37, both still open)
+
+- A lock can hold a plain pointer, add its reference and report the missing object in one test. This moved a cold report out of the way
+  where no combination of the guards could do it.
+- Constants in the ratio 4 : 2 : 1 together with a repeated test mean that an inline getter was called twice for a square
+  (`range() * range()`).
+- The priorities in the dump of `-fdump-ipa-inline` give the growth limit that is needed directly.
+
+### Character::getProperty (w14, rounds 26 and 27, matched)
+
+- A conditional expression and `if`/`else` with the same two values get different estimates (39 percent against 29 for one test). In a
+  large `switch` this decides the order of many cold blocks far away: one case corrected 188 words.
+- Reload takes its registers in turn from one list for integers and floats, in the order of the source. If two float registers are
+  exchanged in a `switch`, a case that needs a reload stands at another place in the source.
+- `-fno-early-inlining` does not belong to every function of Character: it is worse here.
+
+### PhysicAttributes::CreateCollisionForTri (w09, round 36, still open; patterns not proved)
+
+- A constructor that is expanded behind a statement that stays splits the block. A call behind it is then no longer in the block that
+  the call heuristic looks at.
+- Nested tests with one common exit share the cleanup of the objects.
+
+### FillIAPArray (w07, round 33, still open)
+
+- Compare every copy of a library function that the draft's object emits with retail's copy of it (`build/shared/lib.py`). The constructor
+  `gameswf::String(const char *)` lacked a null test this way, which no comparison of the large function had shown.
+
+### A guard that is repeated in a helper (w14, round 27, from Character::getProperty)
+
+- A null test that is repeated inside an inline helper, which guards its own pointer, leaves no instruction, but the blocks behind it
+  keep its 85 percent. 24 * 0.85 * 0.29 gave the frequency of 6 that the order of the cold blocks needed. It is a fitted test and needs
+  its comment.

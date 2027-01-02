@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1530
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1570 -fno-gcse-lm
 // Not matched: every call, string and branch of retail is there, but the registers and the block order differ.
 // - Retail keeps this, node and mesh in registers up to the loop over the triangles and only then stores them on the
 //   stack; here they are on the stack from the start. GCC allocates by the guessed block frequencies.
@@ -794,50 +794,102 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
     if (!circle) {
         std::vector<int, GameAllocator<int> > combined;
         if (bufferCount > 0) {
-            const int indexCount = mesh->getMeshBuffer(0)->getIndexStream().getCount();
-            const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(0);
-            const IndexMap indices(buffer->getIndexStream());
-            const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
-            const VertexMap vertices(stream);
-            for (int i = 0; i < indexCount; i += 3) {
-                if (contains(combined, i))
-                    continue;
-                const unsigned int indexA = indices.get()[i];
-                const unsigned int indexB = indices.get()[i + 1];
-                const unsigned int indexC = indices.get()[i + 2];
-                Vector3 a, b, c;
-                getCorner(a, vertices.get(), stream, indexA, transformation);
-                getCorner(b, vertices.get(), stream, indexB, transformation);
-                getCorner(c, vertices.get(), stream, indexC, transformation);
-                // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
-                for (int other = 0; other < bufferCount; ++other) {
-                    const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
-                    const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(other);
-                    const IndexMap otherIndices(otherBuffer->getIndexStream());
-                    const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
-                    const VertexMap otherVertices(otherStream);
-                    for (int j = i; j < otherCount; j += 3) {
-                        if (contains(combined, j))
-                            continue;
-                        const unsigned int indexD = otherIndices.get()[j];
-                        const unsigned int indexE = otherIndices.get()[j + 1];
-                        const unsigned int indexF = otherIndices.get()[j + 2];
-                        Vector3 d, e, f;
-                        getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
-                        getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
-                        getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
-                        if ((a == e && b == d && FindWallOrder(d, e, f, a, b, c, node)) ||
-                            (b == e && c == d && FindWallOrder(d, e, f, b, c, a, node)) ||
-                            (c == e && a == d && FindWallOrder(d, e, f, c, a, b, node)) ||
-                            (a == f && b == e && FindWallOrder(e, f, d, a, b, c, node)) ||
-                            (b == f && c == e && FindWallOrder(e, f, d, b, c, a, node)) ||
-                            (c == f && a == e && FindWallOrder(e, f, d, c, a, b, node)) ||
-                            (a == d && b == f && FindWallOrder(f, d, e, a, b, c, node)) ||
-                            (b == d && c == f && FindWallOrder(f, d, e, b, c, a, node)) ||
-                            (c == d && a == f && FindWallOrder(f, d, e, c, a, b, node))) {
-                            combined.push_back(j);
-                            combined.push_back(i);
-                            break;
+            for (int index = 0; index < bufferCount; ++index) {
+                const int indexCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
+                const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(index);
+                const IndexMap indices(buffer->getIndexStream());
+                const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
+                const VertexMap vertices(stream);
+                for (int i = 0; i < indexCount; i += 3) {
+                    if (contains(combined, i))
+                        continue;
+                    const unsigned int indexA = indices.get()[i];
+                    const unsigned int indexB = indices.get()[i + 1];
+                    const unsigned int indexC = indices.get()[i + 2];
+                    Vector3 a, b, c;
+                    getCorner(a, vertices.get(), stream, indexA, transformation);
+                    getCorner(b, vertices.get(), stream, indexB, transformation);
+                    getCorner(c, vertices.get(), stream, indexC, transformation);
+                    // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
+                    for (int other = 0; other < bufferCount; ++other) {
+                        const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
+                        const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(other);
+                        const IndexMap otherIndices(otherBuffer->getIndexStream());
+                        const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
+                        const VertexMap otherVertices(otherStream);
+                        for (int j = i; j < otherCount; j += 3) {
+                            if (contains(combined, j))
+                                continue;
+                            const unsigned int indexD = otherIndices.get()[j];
+                            const unsigned int indexE = otherIndices.get()[j + 1];
+                            const unsigned int indexF = otherIndices.get()[j + 2];
+                            Vector3 d, e, f;
+                            getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
+                            getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
+                            getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
+                            if (a == e && b == d) {
+                                if (FindWallOrder(d, e, f, a, b, c, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (b == e && c == d) {
+                                if (FindWallOrder(d, e, f, b, c, a, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (c == e && a == d) {
+                                if (FindWallOrder(d, e, f, c, a, b, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (a == f && b == e) {
+                                if (FindWallOrder(e, f, d, a, b, c, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (b == f && c == e) {
+                                if (FindWallOrder(e, f, d, b, c, a, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (c == f && a == e) {
+                                if (FindWallOrder(e, f, d, c, a, b, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (a == d && b == f) {
+                                if (FindWallOrder(f, d, e, a, b, c, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (b == d && c == f) {
+                                if (FindWallOrder(f, d, e, b, c, a, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
+                            if (c == d && a == f) {
+                                if (FindWallOrder(f, d, e, c, a, b, node)) {
+                                    combined.push_back(j);
+                                    combined.push_back(i);
+                                    break;
+                                }
+                            }
                         }
                     }
                 }
@@ -898,10 +950,11 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
 
             b2FixtureDef *fixture = new (SEGMENT_FILE, 319, 1) b2FixtureDef;
             b2CircleShape *shape = new (SEGMENT_FILE, 320, 1) b2CircleShape;
+            const b2Vec2 offset = b2Vec2(center.X, center.Y) - definition->body.position;
             shape->setRadius(radius / 100.0f);
             shape->lowest = lowest / 100.0f;
             shape->highest = highest / 100.0f;
-            shape->center = b2Vec2(center.X, center.Y) - definition->body.position;
+            shape->center = offset;
             fixture->density = 1.0f;
             fixture->restitution = 0.0f;
             fixture->filter.categoryBits = 0x0001;

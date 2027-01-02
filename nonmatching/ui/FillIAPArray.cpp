@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2360
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2390
 // Not matching: 7,864 bytes as in retail; 93 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
 // Up to +0x1b20 only 7 instructions differ. Open, by cause:
@@ -118,6 +118,18 @@
 // "regularPriceText = priceText". 1: _M_replace_safe() late ("used"), 13 limits: it stays a call, but retail expands it, so it is
 // expanded early. 2: _M_disjunct() late, 9 limits: 1,222 words at best. GCC makes no clones of the string members for constants
 // here, so -fno-ipa-cp, which TrainManagerInit.cpp needs, is no cause.
+// Round 33, 4 attempts: still 93 words. No function in the inline dump is a ".clone." copy, so -fno-ipa-cp is of no use here.
+// The copies that this file emits were compared with retail's: _S_construct(), _M_dispose(), _S_create(), _M_copy(),
+// operator=(), the copy constructor and the destructor are the same. gameswf::String(const char *) was 4 bytes short: it tests
+// the text for null, and with that test it equals retail's copy at 0x599128. The larger body needs the limit 2390 (2385 to 2395).
+// The string's constructor from a text equals retail's copy at 0x3f5048 only when _M_copy(), _S_end() and length() are all
+// expanded late; _S_end() tests the text first. Whether a member is moved or cloned changes only the order of expansion,
+// not the frequencies of the blocks.
+// 1: the null test, with the limits from 2360 on. 2: on the form with 120 words, length() expanded late as well: 7,868 bytes at 2400
+// to 2410, with the same instructions as retail but for one comparison, five turned branches and one nop. The cold blocks stand in
+// another order. 3: _S_end() with a conditional expression (the same code) or with a variable for the result (7,752 to 8,016 bytes, and the
+// constructor is no longer exact). 4: the two price texts as conditional expressions of strings: 7,708 to 7,832 bytes.
+// Open: retail expands the first _M_copy() in _M_replace_safe() and calls the second, which needs "if (newLength)" at 0.35 or more.
 #include <stddef.h>
 
 extern "C" {
@@ -388,9 +400,11 @@ public:
     {
         local.length = 1;
         local.text[0] = 0;
-        const int length = strlen(text);
-        resize(length);
-        Strcpy_s(data(), length + 1, text);
+        if (text) {
+            const int length = strlen(text);
+            resize(length);
+            Strcpy_s(data(), length + 1, text);
+        }
         hash = -1;
         unknown_13 = false;
     }

@@ -77,6 +77,20 @@
 // - vector3d with its components in an array: 1840 bytes. Copy constructor by assignment: same code.
 // - normalize() written in five other ways: same code, or 63 and 69 words.
 // - 31 members expanded late one by one, and 24 sets: only a few more released names, used up at MinEdge.X at the latest.
+// Round 34 (w16), code unchanged. Difference 2: a test confirms that released names for the corners give the sums of retail.
+// - An explicit quaternion::operator= (four assignments, early or late) leaves more released names, and with getCenter() or operator*(T)
+//   expanded late ("used") all six corners get released names. Then the three sums and the copies to s27 to s30 are exactly as in retail.
+// - But that form is not finished: 33 words by the count of round 33 (21 for the code below). Besides the 15 of difference 1, 18 words
+//   exchange s23 with s25 (offset.X and offset.Z) and s16 with s18 (two parts of the rotation). With operator*(T) late it is 37 words,
+//   and s19 and s21 are exchanged too.
+// - operator-(vector3d) late instead: all six names released too, but only the sums of Y and Z are right. Not enough: late +=, +, move(),
+//   operator->, the constructor of the lock, and sets of them; a copy constructor of quaternion.
+// - The rotation built by the constructor directly, or by fromAngleAxis() late: same code. fromAngleAxis() or the constructor early: 39
+//   and 33 words.
+// Difference 1, two attempts: the reference taken in a late helper, with the test or an early return in it, lowers the report from 133 to
+// 95 (55 to 60 is needed), but the second null test then stays (1852 or 1856 bytes). Together with operator-> in that helper, or with a
+// late operator->: same code. Other limits than 2 for the duplicated statements (1, 3, 4, 6 and the default) give 1860 to 1892 bytes with
+// all these forms.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

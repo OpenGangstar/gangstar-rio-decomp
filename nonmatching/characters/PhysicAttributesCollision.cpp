@@ -77,6 +77,20 @@
 //      inside the helper, point declared before direction (frame 372), and an accessor for the corners in all 31 sets of places.
 //      GCC joins the blocks again before it estimates, so the block keeps 120 in the three that were dumped.
 // Wanted: the text of 3 with at least 5% of the entry (125 of 2500) for the block behind the tests.
+// Round 36, six attempts (28 builds). New text: 2980 bytes as in retail (trial), 408 words differ, 739 of 740 instructions, 434 / 284 (495 / 99 before). The frame, the stack slots and
+// the registers of the corners are now retail's. What is left is one block that stands elsewhere, which the count of lines
+// rates too high, some float registers in front of the flat tests and the order of two constants.
+//   1. point constructed before direction: the block behind the flat tests keeps 120 of 2500. GCC removes the zeros and then the empty block.
+//   2. The corners named as references in front of point: calculated 1422 * 0.29 * 0.50 = 206, measured 206. An inlined constructor ends with
+//      a label that keeps the blocks apart, so the call behind it is not seen by the estimate of the test. 2980 bytes, 461 / 307.
+//   3. The flat tests nested, with one "return false" behind them: both tests then share the cleanup as in retail (480 / 284).
+//   4. 7 forms with both tests joined in front of one exit: calculated and measured 290, too much, middle in r6 again.
+//   5. That exit inside "if (!hasWalls)": this text. The edge tests of the walls in a helper hasLength(): it stays a call, 2852 bytes.
+//   6. 13 places and spellings of the flag: the same code, or 524 / 310. This text has the fewest names.
+// Left at +0x61c: the block that builds the wall of a short edge comes before the insertion into the map. GCC's heap compares 52 (181 * 0.29)
+// for the short edge with 51 (72 * 0.71) for the walls. A replay gives retail's order if the short edge has one less. Wanted: 2% more
+// for the walls, or 2% less for the short edge.
+// A late helper for the flat tests was only calculated: 1422 * 0.29 = 412, because the test of its result has the call behind it.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.
@@ -184,6 +198,16 @@ static inline vector3df cornerPosition(const TriangleUID &triangle, int corner)
     return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
 }
 
+// Inferred: the difference of two points in the plane of the map.
+static inline vector3df flatDifference(const vector3df &a, const vector3df &b) { return vector3df(a.v[0] - b.v[0], a.v[1] - b.v[1], 0.0f); }
+// Inferred. The early return gives retail's registers for the three corners.
+static inline bool isZero(const vector3df &v)
+{
+    if (v.getLengthSQ() < 1.4210855e-14f)
+        return true;
+    return false;
+}
+
 // Builds the walls of a steep triangle and keeps them in the map of the bodies. A triangle with a short edge gives one
 // wall. The others are split at the corner that faces the longest edge.
 bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
@@ -201,7 +225,7 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         return false;
 
     vector3df a, b, c, d;
-    bool hasShortEdge = false;
+    bool hasWalls = false;
     for (int shortEdge = 0; shortEdge < 3; ++shortEdge) {
         if (lengths[shortEdge] < 25.0f) {
             const vector3df &first = corners[shortEdge];
@@ -222,11 +246,11 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
             if (!(x * x + y * y > 1.4210855e-14f))
                 return false;
             bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            hasShortEdge = true;
+            hasWalls = true;
             break;
         }
     }
-    if (!hasShortEdge) {
+    if (!hasWalls) {
         // The corner that faces the longest edge.
         int middle;
         if (lengths[1] < lengths[0]) {
@@ -239,52 +263,58 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         } else {
             middle = 1;
         }
-        const int start = (middle + 1) % 3;
         const int end = (middle + 2) % 3;
+        const int start = (middle + 1) % 3;
         const vector3df flatMiddle = flat(corners[middle]);
         const vector3df flatStart = flat(corners[start]);
-        if (flatDistanceSQ(corners[end], corners[middle]) < 1.4210855e-14f
-            || (flatStart - flatMiddle).getLengthSQ() < 1.4210855e-14f)
-            return false;
-
-        // The point of the longest edge above or below the middle corner.
-        const vector3df direction = corners[end] - corners[start];
-        vector3df point;
-        if (fabsf(direction.v[0]) > fabsf(direction.v[1]))
-            point = corners[start] + direction * ((corners[middle].v[0] - corners[start].v[0]) / direction.v[0]);
-        else
-            point = corners[start] + direction * ((corners[middle].v[1] - corners[start].v[1]) / direction.v[1]);
-        if (point.v[2] > corners[middle].v[2]) {
-            a = corners[end];
-            b = corners[middle];
-            b.v[2] = point.v[2];
-            c = corners[end];
-            d = corners[middle];
-            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            a = corners[middle];
-            a.v[2] = point.v[2];
-            b = corners[start];
-            c = corners[middle];
-            d = corners[start];
-            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                bodies.push_back(CreateFixtureForTri(a, b, c, d));
-        } else {
-            a = corners[start];
-            b = point;
-            b.v[2] = corners[middle].v[2];
-            c = corners[start];
-            d = point;
-            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            a = point;
-            a.v[2] = corners[middle].v[2];
-            b = corners[end];
-            c = point;
-            d = corners[end];
-            if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
-                bodies.push_back(CreateFixtureForTri(a, b, c, d));
+        if (!isZero(flatDifference(corners[end], corners[middle]))) {
+            if (!isZero(flatStart - flatMiddle)) {
+                // The point of the longest edge above or below the middle corner.
+                // The references stand in front of "point" so that GCC estimates the last test at 50%; see the head comment.
+                const vector3df &endCorner = corners[end];
+                const vector3df &startCorner = corners[start];
+                vector3df point;
+                const vector3df direction = endCorner - startCorner;
+                if (fabsf(direction.v[0]) > fabsf(direction.v[1]))
+                    point = corners[start] + direction * ((corners[middle].v[0] - corners[start].v[0]) / direction.v[0]);
+                else
+                    point = corners[start] + direction * ((corners[middle].v[1] - corners[start].v[1]) / direction.v[1]);
+                if (point.v[2] > corners[middle].v[2]) {
+                    a = corners[end];
+                    b = corners[middle];
+                    b.v[2] = point.v[2];
+                    c = corners[end];
+                    d = corners[middle];
+                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                    a = corners[middle];
+                    a.v[2] = point.v[2];
+                    b = corners[start];
+                    c = corners[middle];
+                    d = corners[start];
+                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                } else {
+                    a = corners[start];
+                    b = point;
+                    b.v[2] = corners[middle].v[2];
+                    c = corners[start];
+                    d = point;
+                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                    a = point;
+                    a.v[2] = corners[middle].v[2];
+                    b = corners[end];
+                    c = point;
+                    d = corners[end];
+                    if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
+                        bodies.push_back(CreateFixtureForTri(a, b, c, d));
+                }
+                hasWalls = true;
+            }
         }
+        if (!hasWalls)
+            return false;
     }
     s_triCollisionMap.insert(BodyPair<int, BodyList>(triangle.getValue(), bodies));
     return true;

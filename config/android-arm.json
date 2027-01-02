@@ -7652,10 +7652,6 @@
           "address": "0x57d66c",
           "kind": "code"
         },
-        "_ZN9Character8onCombatEv": {
-          "address": "0x580ee8",
-          "kind": "code"
-        },
         "_ZN9Character8setGuardEfb": {
           "address": "0x57e6dc",
           "kind": "code"
@@ -7706,10 +7702,6 @@
         },
         "_ZN9Character9setOnFireEv": {
           "address": "0x580148",
-          "kind": "code"
-        },
-        "_ZN9Character9setScaredEP11LevelObject": {
-          "address": "0x59311c",
           "kind": "code"
         },
         "_ZN9Character9setWeaponEi": {
@@ -7886,10 +7878,6 @@
         },
         "_ZNK9Character22hasAssignedVehicleDoorEP7Vehicle": {
           "address": "0x593584",
-          "kind": "code"
-        },
-        "_ZNK9Character25getTargetLastKnowPositionEv": {
-          "address": "0x593dc4",
           "kind": "code"
         },
         "_ZNK9Character26getMaxSweetSpotWeaponRangeEP11LevelObject": {
@@ -8397,10 +8385,6 @@
         "-fsigned-char"
       ],
       "symbols": {
-        "_ZN9Character11meleeAttackEv": {
-          "address": "0x57db94",
-          "kind": "code"
-        },
         "_ZN9Character15canDetectTargetEPS_": {
           "address": "0x57efa4",
           "kind": "code"
@@ -8814,6 +8798,53 @@
         ".LC0": "0xd36a00"
       }
     },
+    "characters-CharacterGetProperty": {
+      "source": "src/game/characters/CharacterGetProperty.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character11meleeAttackEv": {
+          "address": "0x57db94",
+          "kind": "code"
+        },
+        "_ZN9Character8onCombatEv": {
+          "address": "0x580ee8",
+          "kind": "code"
+        },
+        "_ZN9Character9setScaredEP11LevelObject": {
+          "address": "0x59311c",
+          "kind": "code"
+        },
+        "_ZNK9Character11getPropertyEi": {
+          "address": "0x566768",
+          "kind": "code"
+        },
+        "_ZNK9Character12isAggressiveEv": {
+          "address": "0x59328c",
+          "kind": "code"
+        },
+        "_ZNK9Character25getTargetLastKnowPositionEv": {
+          "address": "0x593dc4",
+          "kind": "code"
+        },
+        "_ZNK9Character25hasTargetLastKnowPositionEv": {
+          "address": "0x593e84",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterGetThreatFactor": {
       "source": "src/game/characters/CharacterGetThreatFactor.cpp",
       "flags": [
@@ -9008,20 +9039,12 @@
           "address": "0x573618",
           "kind": "code"
         },
-        "_ZNK9Character12isAggressiveEv": {
-          "address": "0x59328c",
-          "kind": "code"
-        },
         "_ZNK9Character14isFacingTargetEP11LevelObject": {
           "address": "0x570c88",
           "kind": "code"
         },
         "_ZNK9Character15hasNextWaypointEv": {
           "address": "0x569d38",
-          "kind": "code"
-        },
-        "_ZNK9Character25hasTargetLastKnowPositionEv": {
-          "address": "0x593e84",
           "kind": "code"
         }
       },

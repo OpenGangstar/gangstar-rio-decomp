@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1340 bytes as in retail, 286 of 335 words differ, most of them because some blocks stand elsewhere. Rounds
-// 27 and 28 below have the state; the next lines describe an older form.
+// 0x4c494c: 1340 bytes as in retail, 95 of 335 words differ. Rounds 28 and 29 below have
+// the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
 // counter at the top of the loop, where GCC falls out of the counter; the order of the blocks that
@@ -86,6 +86,22 @@
 // rounding. Entry frequencies of 179, 218 and 323 do not give that, 278 did, but with the type on the stack.
 // - Without effect on that: 43 forms of the kind, isFree() with the first two tests in one condition or with "used". A
 //   flag in place of goto is farther (250 to 292 instructions in order).
+// Round 29. Only the block kind = 3 is out of place now; the rest are registers, slots and the order of operands.
+// - Block kind = 4, 5 attempts (148 variants). GCC ends the trace for Helicopter in front of its loop if the first
+//   comparison has just 5% of the entry's frequency. That works for an entry frequency of 327 and not for 179 to 323.
+//   327 comes from a guard that is an int and compared with 1, because GCC takes an equality with a constant other than
+//   0 for unlikely (28%). The stand-in getLengthSQ() of round 28 is not needed any more. Without effect: other guards,
+//   39 forms of the kind and 9 of isKindOf(). Farther: explicit instances of isKindOf(), which GCC does not expand
+//   there.
+// - Blocks kind = 0 and kind = 3, 6 attempts (193 variants). Retail needs kind = 0 above the 74 of the tests for Boat
+//   and kind = 3 above the 49 of the block after the search. The switch over the test for Vehicle lowers the tests for
+//   Boat from 114 to 74, and a test for Character without a second null test raises kind = 0 from 67 to 79. Then kind =
+//   3 has 44, five too few. With the second null test it has 73, but kind = 0 is too low. Without effect or farther:
+//   where kind = 1 is assigned, tests of the object in the other places, and isKindOf() as an int compared with 1.
+// - Registers, 3 attempts (64 variants). Retail saves the address table first in front of the loops and has the
+//   operands of the comparisons in the other order. Without effect: other explicit instances, count in front of the
+//   loop, and swapped operands in the source. The search as an inline helper swaps two of the pairs, but is farther
+//   (292).
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -167,8 +183,14 @@ template <class T> inline bool isKindOf(const LevelObject *object)
     return false;
 }
 
-// A stand-in for the other callers of the original file: it delays the expansion, see round 28.
-template float glitch::core::vector3d<float>::getLengthSQ() const;
+// The same search for an object that the caller has tested. Inferred from the frequencies, see round 29.
+template <class T> inline bool isKindOf(const LevelObject &object)
+{
+    for (const glf::Rtti *type = object.GetRtti(); type; type = type->parent)
+        if (type == &T::sRtti)
+            return true;
+    return false;
+}
 
 bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rotation, const Vector3 &center,
                                 SpawnType::Enum type, const LevelObject *object, bool, bool canBeAnywhere)
@@ -177,11 +199,8 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     GetVisibleSpawnZones(visible);
 
     int kind = 1;
-    if (!isKindOf<Vehicle>(object)) {
-        if (object && isKindOf<Character>(object)) {
-            kind = 0;
-        }
-    } else {
+    switch (isKindOf<Vehicle>(object)) {
+    case true:
         if (isKindOf<Boat>(object)) {
             kind = 2;
         } else {
@@ -192,6 +211,11 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
                     kind = 4;
                 }
             }
+        }
+        break;
+    default:
+        if (object && isKindOf<Character>(*object)) {
+            kind = 0;
         }
     }
 
@@ -205,8 +229,8 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     float bestDistance = 40000000.0f;
     for (size_t i = 0, count = visible.size(); i < count; ++i) {
         SpawnZone *const zone = visible[i];
-        const bool fits = zone->spawnType == type && zone->unknown_8c == kind;
-        if (!fits)
+        const int fits = zone->spawnType == type && zone->unknown_8c == kind ? 1 : 0;
+        if (fits != 1)
             continue;
         const size_t infoCount = zone->lastInfo - zone->firstInfo;
         for (size_t j = 0; j < infoCount; ++j) {

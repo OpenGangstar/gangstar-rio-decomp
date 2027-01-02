@@ -879,6 +879,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterGetAimAnimation.o"
     },
     {
+      "name": "characters-CharacterGetProperty",
+      "target_path": "build/android-arm/target/characters-CharacterGetProperty.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterGetProperty.o"
+    },
+    {
       "name": "characters-CharacterGetThreatFactor",
       "target_path": "build/android-arm/target/characters-CharacterGetThreatFactor.o",
       "base_path": "build/android-arm/resolved/characters-CharacterGetThreatFactor.o"
