@@ -91,6 +91,17 @@
 // - No effect: the last comparison turned round with && or ||, nested tests, returns or a bool, each with five forms
 //   of setRangeDesc(); helpers that pass the iterator by reference, also expanded late; the place of the declaration
 //   of "range". A helper with two returns is farther (174 instead of 182 instructions equal and in order).
+//
+// Round 36, second order (w08), two attempts (1 and 15 builds, both constructors) and dumps, none adopted, always 880 bytes.
+// - In retail the empty tree jumps to +0x164, just behind the load of r4 at +0x160. So that load is the copy for the edge
+//   from the loop to a PHI node, and the PHI node has another variable than the value in front of the loop.
+// - copyrename4 refuses to join two variables that both have a symbol memory tag ("2 memory tags. No coalesce."), which would
+//   give this copy. Only a pointer that is dereferenced itself gets such a tag, and the last pass that gives tags is PRE.
+//   With "return rep()->length" in size() the variable in front of the loop has a tag, but the one of the PHI node does
+//   not: at the end of PRE its value is still read through a copy, which goes away only afterwards. With the void
+//   pointer in size() neither has one. Not found: a source that dereferences the PHI node's variable within PRE.
+// - No effect: a written copy constructor of the iterator; as a diagnosis, 15 flags on the form with "rep()->length",
+//   among them --param max-jump-thread-duplication-stmts=2. The three unrolling flags and two others are farther.
 
 typedef unsigned int size_t;
 

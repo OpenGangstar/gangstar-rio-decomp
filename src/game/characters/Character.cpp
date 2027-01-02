@@ -2464,15 +2464,6 @@ void Character::setCoverState(bool covered)
     }
 }
 
-bool Character::isAlive() const
-{
-    if (!LevelObject::isAlive())
-        return false;
-    if (hasState(STATE_DEAD) && !hasState(STATE_DYING))
-        return isInSnipingHUD();
-    return true;
-}
-
 bool Character::hasDestination() const
 {
     return destinationSet && (isActor() || !unknown_af5);

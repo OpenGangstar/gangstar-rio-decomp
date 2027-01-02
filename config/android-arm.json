@@ -7916,10 +7916,6 @@
           "address": "0x4a473c",
           "kind": "code"
         },
-        "_ZNK9Character7isAliveEv": {
-          "address": "0x593ce0",
-          "kind": "code"
-        },
         "_ZNK9Character8canBurstEv": {
           "address": "0x5795c0",
           "kind": "code"
@@ -10126,6 +10122,35 @@
       "locals": {
         ".LC0": "0xd36a00",
         ".LC1": "0xd4e89c"
+      }
+    },
+    "characters-CharacterUpdate": {
+      "source": "src/game/characters/CharacterUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=3000"
+      ],
+      "symbols": {
+        "_ZN9Character6UpdateEi": {
+          "address": "0x56b010",
+          "kind": "code"
+        },
+        "_ZNK9Character7isAliveEv": {
+          "address": "0x593ce0",
+          "kind": "code"
+        }
       }
     },
     "characters-CharacterUpdateAim": {
@@ -38208,6 +38233,28 @@
       "symbols": {
         "_ZN9GS3DStuff15checkForDespawnEP11LevelObject": {
           "address": "0x3b3944",
+          "kind": "code"
+        }
+      }
+    },
+    "rendering-GS3DStuffDrawShape": {
+      "source": "src/game/rendering/GS3DStuffDrawShape.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9GS3DStuff9drawShapeEP9b2FixtureN6glitch5video6SColorE": {
+          "address": "0x3b22d4",
           "kind": "code"
         }
       }

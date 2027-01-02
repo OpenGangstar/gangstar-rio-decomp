@@ -194,6 +194,20 @@
 // end. 2: "continue" after push() with 34 limits: 7,860 bytes at best and another frame. 3: six forms in which the bundle without a discount
 // ends by itself, eight limits each: 7,864 bytes with 932 words at best.
 // Left in the cold blocks: the six releases, __stack_chk_fail and the throws (15 pairs; 13 with 0 for __stack_chk_fail).
+// Round 39 (w10): no new code, still 37 words. Cold blocks, 4 attempts, 129 builds; operands, 3 attempts, 134 builds; +0x118c, 3 attempts, 111 builds.
+// Cold blocks: all 15 wrong pairs are ties: the releases and __stack_chk_fail have frequency 1, the throws 0. The order in which the heap of
+// bbro is emptied decides, and estimates elsewhere change it. Calculated only, not built: the two blocks "if (newLength)" in replace() at 50
+// instead of 29 percent, with 569 instead of 568 in one block, give retail's order of the releases with __stack_chk_fail at 1. The
+// call rule holds them at 29 percent. 1: 41 forms of the test for a shared or overlapping text. 2: 20 places of the returns in replace()
+// and _M_replace_safe(). 3: 36 uses of functions that return one of two values: another size, except for the title alone. 4: 13 tests written the other way round,
+// 19 combinations. No build of 1 to 4 with retail's size changes the order.
+// Operands: each inlined test with two returns leaves PHIs with one argument. dce1 frees their names, and the last one is taken first.
+// The copying of loop headers (ch) takes the limit of find() from place 20 of that list, PRE later the address of the empty string. +0x584 needs
+// a name below that of the index at place 20 (1298 against 1244 here). +0x110c and +0x111c need a low name for the empty string: lists of
+// 88 and 92 names gave one, 89 and 90 did not. The tests for the bundle and "KRW" give place 20, but 89 names.
+// 1: 47 builds of such functions, 2: 39 of named locals, which change nothing unless the code changes, 3: 48 of places where results are kept.
+// +0x118c: 1: 25 forms with two ends of the iteration, 7,820 bytes at best. 2: 44 forms of find(), the registers of their bases in the three that were
+// compared. 3: 42 forms with the last promotion test in a function: r7 and sl, not ip and r0, and the block at +0x1bac changes.
 #include <stddef.h>
 
 extern "C" {

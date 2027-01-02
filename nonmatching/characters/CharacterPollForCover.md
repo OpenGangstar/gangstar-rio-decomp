@@ -27,3 +27,18 @@ have the same priority and the same number of dependents in sched1, so the order
   share it: r5 holds `&callback` only up to `QueryAABB()`.
 - A copy of the segment in front of the colour creates the address first and in one step, as in retail, but leaves a store of four
   words and 16 bytes of stack (1,384 bytes). So retail needs a statement that forms this address in one step without such a copy.
+
+Round 38 (w15), 3 attempts, no gain. The pass is sched1. With equal priority it compares, in this order: the register weight (registers set
+minus registers that die), the relation to the last instruction, the number of dependents and the order of creation. Both
+instructions have weight 1, the same relation and two dependents, so the order of creation decides.
+
+- A pointer to the segment that is not folded, built with `-fno-gcse`, gives retail's sequence from `drawShape()` to `drawSegment()`
+  word for word, with `add r3, sp, #64` first. The rest of the function then differs (1,384 bytes), because retail needs gcse1
+  for the address of the area and for the cover fixture. So this is evidence for a pointer in the source, not a solution.
+- What is missing is a reason why gcse1 does not share `&callback` with `QueryAABB()`. Without sharing, a later pass joins
+  `&callback` and `+ 52` into one step in front of the colour.
+- 1: an inline helper that returns the address of the segment, or 0 without a cover fixture. Expand still forms `&callback` and
+  `+ 52`, the base is shared, and the test stays in the code (1,388 bytes).
+- 2: the unfolded pointer without a setting and with 17 compiler settings (one was rejected). None matches; the plain form and seven settings have 36 words.
+- 3: the same pointer with the drawing block marked as unlikely, as a diagnosis only. The cheaper constants of a cold block do not make
+  cse1 fold the sum (1,380 bytes).

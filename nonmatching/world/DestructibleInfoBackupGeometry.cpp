@@ -283,6 +283,23 @@
 // - Next: what makes dom2 visit the block for length 0 before the one behind it. It is visited last because it is made when critical
 //   edges are split; rebuilt dominators between that pass and dom2 would put it first, and the record would then be lost in time.
 // - No call in retail takes the iterator, so the constructor changes no interface.
+// Worker w05, round 35: six attempts on base34.cpp, no match, no gain (88 words); the code below is unchanged (2 words).
+// - The limit for the threading now has three users, this function and the matched update() and Hit(). So it looks like a property of the
+//   original file.
+// - The 685 of the block for length 0 is 71 percent (the other arm calls) of the merged block of 965, so the test itself is not the cause.
+// - 1: 10 forms of _M_allocate() and of the length check (if, early return, arms exchanged, a local, a function of its own), on this base
+//   and without the copy constructor: the same blocks and frequencies.
+// - 2: the library's text (begin() and end() return the iterator, "position - begin()", an implementation object that derives from the
+//   allocator, 17 forms on both bases, w16's pair among them): the same code as now, so the plain library text may replace ours.
+// - 3: the lock of update() (locked tested in the destructor, two null tests in the constructor), 23 forms on both bases: 580 instructions at
+//   best, so the lock below stays.
+// - 4: 48 combinations of what the two tests for room, the place and the position read: vrp1 always removes the second test.
+// - 5: diagnostic probes with one more test in the growth: none is removed later than vrp1 and leaves retail's blocks.
+// - 6: __builtin_expect on "count != 0": the block for length 0 becomes light, but the allocation moves into line; retail has it at the end.
+// - In the dumps dom2 visits the block for length 0 last in every base, because crited appends it to the dominator tree. An unrolled loop in
+//   front does not change that. GCC hangs the sons of a block over in reverse when it merges the block into its predecessor. So if growth
+//   and call were merged between crited and dom2 only, the call would count 965, the block for length 0 would keep 46 and be visited
+//   first, and the record would be lost in time. This would explain retail, but it is a theory: no form was found that does it.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

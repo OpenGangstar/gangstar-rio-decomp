@@ -1094,6 +1094,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterStrings.o"
     },
     {
+      "name": "characters-CharacterUpdate",
+      "target_path": "build/android-arm/target/characters-CharacterUpdate.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterUpdate.o"
+    },
+    {
       "name": "characters-CharacterUpdateAim",
       "target_path": "build/android-arm/target/characters-CharacterUpdateAim.o",
       "base_path": "build/android-arm/resolved/characters-CharacterUpdateAim.o"
@@ -4092,6 +4097,11 @@
       "name": "rendering-GS3DStuffDespawn",
       "target_path": "build/android-arm/target/rendering-GS3DStuffDespawn.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffDespawn.o"
+    },
+    {
+      "name": "rendering-GS3DStuffDrawShape",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffDrawShape.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffDrawShape.o"
     },
     {
       "name": "rendering-GS3DStuffForceDespawn",

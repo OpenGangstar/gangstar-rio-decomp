@@ -4,6 +4,22 @@
 // helpers, where the pointer is known already: isVehicle(object) and isVehicle(otherObject) in the sensor arm, isHuman(otherObject) in the other
 // arm, and the older asProjectile(object). In round 30 each of the first five was tried
 // without, one by one: 182, 1 and 158 words for the helpers, 3332 bytes for the body type, 11 words for the achievement.
+// Round 32 of w14, six attempts (156 builds) on the text with two removed comparisons (asProjectile() and the body type, counted in the source).
+// No match. The code below is still the matching text with six; a copy is build/workers/w14/PBC_match_six.cpp. The best text with two is
+// build/workers/w14/PBC_base_two.cpp: 87 words, first at +0x14.
+//   1. Early returns in isVehicle(), isHuman() and asProjectile() (30 forms): 3332 or 3340 bytes, or the 172 words of round 31. In the sensor arm
+//      they turn the edges, but the blocks behind it change too.
+//   2. The solid arm's condition as one helper (32 forms): expanded before the estimates, so no change; with an early return 541 words.
+//   3. Forms of the rotor test, the owner test and the projectile test (29 forms). With owner && (a || b) in one condition all late blocks are in the
+//      order of retail, and 87 words are left: object and GOT are exchanged (r5, r4), and +0x194 has ip for r0.
+//   4. Other joins of the owner test with the sensor test (26 forms): 87 words at best, two forms with the same estimates as 3.
+//   5. The owner test as an inline helper (12 forms): the same totals as the written tests, 2157 or 2210, or 2510 with the sensor test joined.
+//   6. The later tests of the object nested in one another (27 forms): the object's sum falls (4162 to 4178) and the achievement block is 1.
+//   Why 3 works: the block that tests fixture->IsSensor() has frequency 2157 there. In the dumps the two arms differ by 1 behind an odd number (459 and
+//   458, 486 and 485) and are equal behind an even one (2210: 470 and 470; 2282: 485 and 485; 2172: 462 and 462).
+//   What is needed: the object's sum above the 4263 of the GOT (2157 gives 4208, 2210 gives 4267) together with an odd number, so probably an odd
+//   number from about 2209 on. At 2282 and 2285 the achievement block is 1, which is too much. No form tried gives a number between 2210 and 2282.
+//   The body type was not tested again on this text. By the replay nearly any additional start block that an early trace finds turns the late pairs as well.
 // Round 31 of w14, six attempts (96 builds) to get from six removed comparisons to two. None matches, so the code is unchanged.
 //   1. The outer test removed and the one in the helper kept, each alone on this text (10 builds): isVehicle(object) as the only test of the sensor
 //      arm 183 words; isVehicle() and isHuman() of the other object behind IsSensor() alone 1 word (+0x194, ip for r0) or 73; the projectile

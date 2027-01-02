@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=70 --param max-aliased-vops=100 --param avg-aliased-vops=1
+// The three parameters are stand-ins. The first makes the head of the outer loop rare, the others make GCC partition the memory; in retail
+// something else does both, see the notes of round 46.
 #include "../../src/game/characters/PhysicAttributes.h"
 
 void *CustomAlloc(size_t size);
@@ -59,7 +61,7 @@ public:
     inline void push_back(const T &value)
     {
         if (finish != limit) {
-            new (static_cast<void *>(finish)) T(value);
+            this->construct(finish, value);
             ++finish;
         } else {
             insertAtEnd(end(), value);
@@ -78,13 +80,14 @@ private:
     inline T *copyItems(T *first, T *last, T *result)
     {
         for (; first != last; ++first, ++result)
-            new (static_cast<void *>(result)) T(*first);
+            this->construct(result, *first);
         return result;
     }
     inline void insertAtEnd(iterator position, const T &value)
     {
+        // The library's first half inserts when there is room. push_back() never uses it, but GCC weighs it in its estimates.
         if (finish != limit) {
-            new (static_cast<void *>(finish)) T(*(finish - 1));
+            this->construct(finish, *(finish - 1));
             ++finish;
             T copied = value;
             for (T *to = finish - 2; to > position.base(); --to)
@@ -94,16 +97,17 @@ private:
         }
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t length = size() + max(size(), size_t(1));
-        const size_t count = length < size() ? maximum : (+length < +maximum ? +length : +maximum);
+        // The + gives values instead of variables; only then does GCC see a minimum here, as retail has.
+        const size_t count = length < size_t(finish - start) ? maximum : (+length < +maximum ? +length : +maximum);
         const size_t before = position - begin();
-        T *newStart = count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
+        T *newStart = count != 0 ? this->allocate(count) : 0;
         T *newFinish = newStart;
-        new (static_cast<void *>(newStart + before)) T(value);
+        this->construct(newStart + before, value);
         newFinish = copyItems(start, position.base(), newStart);
         ++newFinish;
         newFinish = copyItems(position.base(), finish, newFinish);
         if (start)
-            CustomFree(start, 0);
+            this->deallocate(start, limit - start);
         start = newStart;
         finish = newFinish;
         limit = newStart + count;
@@ -196,9 +200,22 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 //   2. The same with --param hot-bb-frequency-fraction=600 as a diagnosis: 521 instructions, 447 / 159. The head is then as in retail, but
 //      the step of the segments still stands in front of the growth and the segment array is loaded once.
 // Loops of three inside each other are not enough, and retail gives no number of passes for another loop. The function rests.
-// Round 46 (w13). The growth is settled: the vector below has the first half of the library's _M_insert_aux(), which inserts when there is
-// room. GCC removes it, because the caller has made that test, but weighs it when it estimates the branches. With it the growth has
-// the instructions of retail in retail's order; only four stack slots differ. 524 instructions, 446 / 260 unmatched (572 / 318 before).
+// Round 46 (w13), six attempts. Counts as in round 40, by another script: 572 / 318 unmatched before, 427 / 171 now, 529 instructions.
+// The two instructions too many and most of the growth came from the vector, the second load and the order of the blocks from two limits:
+// 1. and 2. The new list from a test of the count and the place as the difference of two iterators give the path of the empty vector
+//    (283, 2,124 bytes). 30 forms of the length and 28 spellings of its tests do not add to that.
+// 3. The first half of the library's _M_insert_aux(), which GCC removes again: without parameters the growth then has the instructions of
+//    retail in order, apart from stack slots (446 / 260, 2,096 bytes). A written copy constructor of the iterator, alone or with the
+//    allocator as the vector's base, is worse here. The value copied by constructor and the allocator as the base are in the text below.
+// 4. Diagnosis: with hot-bb-frequency-fraction=70 the head of the outer loop is rare, and all blocks stand in retail's order if the free
+//    capacity is filled by a late function (496 / 254).
+//    Diagnosis: with max-aliased-vops of 10 to 300 and avg-aliased-vops=1 GCC puts memory into partitions, and the second load of the
+//    segment array appears. So round 40 was right that retail had more at this place: more accesses to memory and loops that GCC
+//    removed later. That source is still not known.
+// 5. The vector with its components in an array, as the header suggests, gives the same code as the names, also with the sum in a loop.
+// 6. 48 forms of the growth with both limits: 162 to 171 with the first half, 190 to 223 without. 162 needs a late function that fills the
+//    free capacity (a stand-in), so the text has the form with 171.
+// Left: the source behind the parameters, the registers and stack slots, and the steps of the loops.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 60 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
+// Not matching yet: 3100 bytes as in retail, 50 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
 // the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -183,6 +183,20 @@
 //     turns the three compares of the first section alone; most turn those of the second section as well.
 //   - "mvn r1, #0", no build, the scheduler's table read: the move has the dependents {next write of r0, next write or clobber of r2, the call, the jump}, the constant
 //     {next write of r1, the call, the jump}. Whether r2 dies in the move is not asked after register allocation, so that pattern does not apply.
+// Round 49 (w11), 3,100 bytes, 50 words differ, about 190 builds:
+//   - Solved: the block that reads the end of the table in the first section. The two null tests, the lock and the lookup stand in an inlined
+//     function that returns bool (findState(), name inferred). The caller's test of that result has no estimate (50 percent), which takes the place
+//     of the two null tests (72 percent) on the way to the loops. The code in front of the loops so keeps its weight of about 0.7 with "!visited[id] &&
+//     getSegment(id)", and the second section keeps its registers. Inside findState() the lock has 72 percent of the calls, and the block has
+//     78 beside 77 for the reader. The timeout must be passed on from the caller: if it is folded inside findState(), the lock call stands directly
+//     behind the null test, that test falls from 85 to 70 percent, and the block to 64.
+//   - Other ways, calculated and built: a bool lookup without the null tests is expanded early and gives 50 percent, 3,116 bytes. An accessor
+//     of the value that is expanded late gives 70 percent and retail's first blocks, but the weight in front is then 0.60 and the second section
+//     loses its registers (3,108 bytes). If it is used only once, GCC expands it early and nothing changes.
+//   - Solved: the three compares with "last" of the first section, and all six together, in three searches (36 + 33 + 48 forms). "it" is declared first and assigned
+//     afterwards in both sections, "reference" has Boost's assertion, and operator++ adds the distance and 1 in one step. Each alone is not enough.
+//   - Open: "mvn r1, #0" and "mov r0, r2" in both sections, unchanged by the new base. The slots at +28 and +32 are exchanged as well.
+//   - Open: which texts of the assertions are kept in the stack, and in which slots.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -430,8 +444,7 @@ public:
         }
         CRLEBitSetIterator &operator++()
         {
-            base += read(position);
-            ++base;
+            base += read(position) + 1;
             return *this;
         }
 
@@ -506,14 +519,18 @@ public:
     // Stands for one bit, as in Boost.
     class reference {
     public:
-        reference(Block &block, Block mask) : m_block(block), m_mask(mask) {}
+        // Boost takes the position and makes the mask itself.
+        reference(Block &block, Block pos) : m_block(block), m_mask(Block(1) << pos)
+        {
+            BOOST_ASSERT_AT(pos < 32, "dynamic_bitset/dynamic_bitset.hpp", 85);
+        }
         operator bool() const { return (m_block & m_mask) != 0; }
 
     private:
         Block &m_block;
         const Block m_mask;
     };
-    reference operator[](size_type pos) { return reference(m_bits[block_index(pos)], bit_mask(pos)); }
+    reference operator[](size_type pos) { return reference(m_bits[block_index(pos)], bit_index(pos)); }
     dynamic_bitset &set(size_type pos, bool value = true)
     {
         BOOST_ASSERT_AT(pos < m_num_bits, "dynamic_bitset/dynamic_bitset.hpp", 895);
@@ -891,6 +908,26 @@ public:
     void cullStart(glitch::scene::CSceneManager *manager);
 
 private:
+    // Inferred function, retail has it only as an inlined copy. It locks the table and looks up the group of a
+    // segment. The timeout is passed on as in lockBatch().
+    bool findState(unsigned int id, LodStreaming *&lod, glitch::scene::CStreamedBatchSceneNode *&node,
+                   LodStreaming::Table::iterator &found, const unsigned int &timeout = 0) const
+    {
+        LodStreaming *const streaming = lod_streaming;
+        if (streaming) {
+            glitch::scene::CStreamedBatchSceneNode *const target = batch_node;
+            if (target) {
+                lod = streaming;
+                node = target;
+                const unsigned int group = streaming->groups[id];
+                streaming->lock.readLock(timeout);
+                found = streaming->states.find(group);
+                return true;
+            }
+        }
+        return false;
+    }
+
     void *culler;
     StreamingGrid *grid;
     LodStreaming *lod_streaming;
@@ -938,33 +975,29 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
             position.v[1] = range->row;
             position.v[2] = 0;
             grid->getIteratorsForGridCell(position, first, last);
-            for (StreamingGrid::iterator it = first; it != last; ++it) {
+            StreamingGrid::iterator it;
+            it = first;
+            for (; it != last; ++it) {
                 const unsigned int id = *it;
-                if (!visited[id]) {
-                    if (batch_mesh->getSegment(id)) {
-                        batch_node->addVisibleSegment(id);
-                        ++visible_segments;
-                        LodStreaming *const lod = lod_streaming;
-                        if (lod) {
-                            glitch::scene::CStreamedBatchSceneNode *const node = batch_node;
-                            if (node) {
-                                const unsigned int group = lod->groups[id];
-                                lod->lock.readLock();
-                                const LodStreaming::Table::iterator found = lod->states.find(group);
-                                if (found.base() != lod->states.end().base()) {
-                                    const LodStreaming::SLODState *const state = found->second;
-                                    for (unsigned int i = 0; i < state->level_count; ++i) {
-                                        std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
-                                        const std::vector<LodStreaming::Item>::const_iterator end = state->levels[i].items.end();
-                                        for (; item != end; ++item)
-                                            node->addVisibleSegment(item->segment);
-                                    }
-                                }
-                                lod->lock.readUnlock();
+                if (!visited[id] && batch_mesh->getSegment(id)) {
+                    batch_node->addVisibleSegment(id);
+                    ++visible_segments;
+                    LodStreaming *lod;
+                    glitch::scene::CStreamedBatchSceneNode *node;
+                    LodStreaming::Table::iterator found(0);
+                    if (findState(id, lod, node, found)) {
+                        if (found.base() != lod->states.end().base()) {
+                            const LodStreaming::SLODState *const state = found->second;
+                            for (unsigned int i = 0; i < state->level_count; ++i) {
+                                std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
+                                const std::vector<LodStreaming::Item>::const_iterator end = state->levels[i].items.end();
+                                for (; item != end; ++item)
+                                    node->addVisibleSegment(item->segment);
                             }
                         }
-                        visited.set(id);
+                        lod->lock.readUnlock();
                     }
+                    visited.set(id);
                 }
             }
         }
@@ -975,7 +1008,9 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
         position.v[1] = cell->Y;
         position.v[2] = 0;
         grid->getIteratorsForGridCell(position, first, last);
-        for (StreamingGrid::iterator it = first; it != last; ++it) {
+        StreamingGrid::iterator it;
+        it = first;
+        for (; it != last; ++it) {
             const unsigned int id = *it;
             if (!visited[id]) {
                 const glitch::scene::SSegment *const segment = batch_mesh->getSegment(id);

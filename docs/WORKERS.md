@@ -254,7 +254,8 @@ These rules apply to every file in `src/game`. A function that needs more than t
 - Another type for an operand, such as a sum on `void *`, may stay as a fitted form if it adds no test, call or hint. Each place needs
   its comment.
 - A flag that one path leaves without a value may stay if retail shows it, such as a register that GCC sets to zero only for that reason.
-  At most one in a function, written as the plain omission, with a comment that names the proof. No extra variable that is never set.
+  At most one in a function, written as the plain omission, with a comment that names the proof. Only if the
+  plain omissions have been tried and fail may a separate local stand for the missing value, and its comment says that its source is unknown.
 - `#pragma interface` in front of a class whose code stands in another file is a stand-in and needs its comment.
 - `used`, explicit instances, `extern template` on inferred helpers and fitted compiler flags need a comment that calls them stand-ins.
 - After a match, try the file without each of its older fitted forms and stand-ins, one by one, and remove those that it does not

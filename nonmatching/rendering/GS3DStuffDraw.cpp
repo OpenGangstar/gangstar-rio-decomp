@@ -375,9 +375,22 @@
 // exchanged. 51 forms of the function in two searches. +0x6a8 and +0x13a4: the index gets a new name in the pass ivopts.
 // Other types of the counters (38 forms) change much more.
 // Slots sp+52 and sp+56: right. The counter of the layers had a sum of 252, the offset of the segment 254. The block of the
-// layer test weighs more if the test of hasMaterial is taken less often: "!(hasMaterial > 0)" gives that. It is a fitted
-// spelling without an instruction of its own, and a plain source for the same estimate is still to be found.
+// layer test weighs more if the test of hasMaterial is taken less often: "!(hasMaterial > 0)" gives that. It is the one
+// branch hint of this function. A plain source for the same estimate is still to be found.
 // Notes of rounds 9 to 34 about "used", drawPlayerAxes(), drawPathLines() and the colors of the contacts are history.
+// Round 36 (two searches, 54 new forms, and two probes; no change of the code but the comment of the hint). The sides of the
+// three open comparisons come from two passes:
+// (1) +0x6a8 (counter i) and +0x13a4 (counter j): ivopts writes the converted counter again and takes the name that was
+// released last. The new counters of the loop take two names first. So the loop inside, which is done before, must release
+// three old names or more, and it releases one here (a conversion of k in the constructor of TriangleUID). The names below it
+// are virtual ones from 4,588 to 4,611, all younger than the sizes (925 to 1,025). Twenty-eight types and bodies of the
+// constructor give the same code. What would do it: a size_t counter that ivopts puts in the place of k.
+// (2) +0x8f8: the early inliner folds the comparison in isCrossing() and puts j (356) in front of the layer (965).
+// References, other integer types and a segment as the argument: the same order or a length that is wrong.
+// First section: the temporary's address and the manager both have a sum of 40, and the address has the lower allocno number
+// (301 and 305), so it is colored second. It needs 50. Two calls of getMaterialInstance() give that, but the scheduler lifts
+// the address over createMaterialRenderer(), which retail does not show. Two calls of setMaterial() give it too, but the move
+// of the technique has to wait for getTechnique() in one arm only, so the arms cannot be merged.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
@@ -1282,8 +1295,8 @@ void GS3DStuff::draw()
                 }
                 for (int j = 0; j < segment.layers.size(); ++j) {
                     // The last color shows the segments without any material.
-                    // Fitted: "> 0" on a bool means the same as the plain value.
-                    // Only the branch estimate differs (27 percent, not 50).
+                    // Branch hint, the only one in this function: "> 0" on a bool means the same as the plain value.
+                    // GCC estimates 27 percent for it, not 50, which puts two stack slots of this loop in retail's order.
                     if ((material == 8 && !(hasMaterial > 0)) || gPhysicMgr.segments[i].materials[material] == j)
                     {
                         const HeightmapLayer &layer = segment.layers[j];

@@ -1130,7 +1130,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3b1bb0	648	arm	7	16977	rendering		game	matched	src/game/rendering/GS3DStuffInteractions.cpp
 0x3b1e38	1132	arm	7	24392	rendering		game	matched	src/game/rendering/GS3DStuffPrintNode.cpp
 0x3b22a4	48	arm	7	27651	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x3b22d4	1896	arm	7	28218	rendering		game	pending	
+0x3b22d4	1896	arm	7	28218	rendering		game	matched	src/game/rendering/GS3DStuffDrawShape.cpp
 0x3b2a3c	904	arm	7	4252	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b2dc4	376	arm	7	1153	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b2f3c	836	arm	7	23792	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -7492,7 +7492,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56adf0	196	arm	7	26943	characters		game	matched	src/game/characters/Character.cpp
 0x56aeb4	188	arm	7	31067	characters		game	matched	src/game/characters/Character.cpp
 0x56af70	160	arm	7	27945	characters		game	matched	src/game/characters/Character.cpp
-0x56b010	4544	arm	7	6225	characters		game	pending	
+0x56b010	4544	arm	7	6225	characters		game	matched	src/game/characters/CharacterUpdate.cpp
 0x56c1d0	484	arm	7	24805	characters		game	matched	src/game/characters/CharacterVisibility.cpp
 0x56c3b4	360	arm	7	15396	characters		game	matched	src/game/characters/CharacterStop.cpp
 0x56c51c	20	arm	7	21775	characters		game	matched	src/game/characters/Character.cpp
@@ -7780,7 +7780,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x59371c	160	arm	7	29590	characters		game	matched	src/game/characters/Character.cpp
 0x5937bc	928	arm	7	6269	characters		game	matched	src/game/characters/CharacterReleaseLate.cpp
 0x593b5c	388	arm	7	26395	characters		game	matched	src/game/characters/CharacterScene.cpp
-0x593ce0	124	arm	7	25723	characters		game	matched	src/game/characters/Character.cpp
+0x593ce0	124	arm	7	25723	characters		game	matched	src/game/characters/CharacterUpdate.cpp
 0x593d5c	48	arm	7	4896	characters		game	matched	src/game/characters/Character.cpp
 0x593d8c	8	arm	7	7936	characters		game	matched	src/game/characters/Character.cpp
 0x593d94	48	arm	7	3095	characters		game	matched	src/game/characters/Character.cpp

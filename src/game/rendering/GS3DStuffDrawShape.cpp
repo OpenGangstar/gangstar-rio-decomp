@@ -1,49 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing
 // GS3DStuff::drawShape, after gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. In Rio the shapes of the physics
 // world have heights, so this version outlines volumes. The class views are partial; member names follow Box2D where
 // it has the member and are inferred elsewhere.
-// NONMATCHING: the size is right (1896 bytes) and 4 of 474 words differ, at +0x74c to +0x75c. For the end point of the
-// last line, retail subtracts in place (fsubs s21, s21, s14 and fsubs s19, s19, s15), this version writes the result to
-// s14 and s15, as if the side were still needed later in retail. Subtracting from both vertices and comparing with count - 1
-// made -fno-tree-ccp unnecessary. Tried for the last four words: subtraction with b2Vec2 operators, in place, through
-// named end points or a negated side; other constructions of the side and the centres; accessors for the shape,
-// the body and the count; sweeps of all optimisation and register allocation flags.
-// Cause, from -fdump-rtl-ira: the result has copies of equal weight to both operands that end at the subtraction, the
-// vertex in s21 and s19 and the side in s14 and s15. The allocator colors the side before the result, so the result
-// takes the registers of the side. In retail the side did not end there or was colored after the result. Round 8 tried
-// six more forms: a loop over both ends and operator-= that returns a reference (4 words), the vertices in reverse order
-// (1908 bytes), and named and plain end points (6 words).
-// Round 11 (33 more forms, still 4 words): the allocator colors by the number of references. The side has three (the load
-// and two uses) and the result two, so the side comes first. Retail needs a result with at least as many as the side.
-// Round 12 (2 attempts, 86 scripted forms) did not improve it: a point with a height made from a b2Vec2 by a function or a
-// constructor, expanded early or late, for the last line or for all lines; the last subtraction by component, as a sum,
-// through a reference, a pointer, a copy of the side or a loop; b2Vec2 with its own copy members.
-// Round 13 (1 attempt, 14 forms) did not improve it: separate end points, the heights before or between the two
-// subtractions, a negated side, and the first line in place too.
-// Round 14 (1 attempt, 14 forms) did not improve it: helpers that take the vertices or the side by value, a copied
-// side, a loop over pointers and subtraction by component. In one file with the other functions of the class, and with
-// the flags -finline-limit=300 -fno-unit-at-a-time, the same four words differ: the neighbours have no influence here.
-// Round 15 (1 attempt, 92 forms) did not improve it: a later expansion ("used") of each helper and of each pair of helpers
-// (b2Mul, the vector constructor, set, and the constructors and operators of b2Vec2), with the subtraction in place
-// (always 4 words) and with named end points (always 6 words).
-// Round 17 (2 attempts, 64 forms) did not improve it: named end points in both orders and by component, one vertex in place
-// and the other not (9 words or more), and functions for one line or for both lines of a side, with the vertices by
-// reference, by value or as a pointer (12 words or more). The size stays right in most of them.
-// Round 23 (w08, 2 attempts, 16 forms) did not improve it. Still 4 words: one operand, the subtraction or the height
-// of the last end point through a scalar helper, and the side assigned to itself. 6 words: the difference as an
-// argument, by value or by reference, set() on named end points, and a reference to the side. 1908 bytes: the second
-// vertex subtracted first. Writing to the side after the last subtraction makes it 8 to 32 bytes longer.
-// Round 24 (w06, 4 attempts, 64 forms) did not improve it. The side and the result are one register class with copies of
-// equal weight, and the side is colored first because it has three references and the result two. Still 4 words: references
-// to the vertices, a loop or a copy of the side for the subtraction, the subtraction by component in the order of the
-// vertices. 6 words: both differences as arguments. 1,892 bytes: named copies of the vertices. 1,876 bytes: do loop over the
-// two vertices. 37 words: multiplication of a whole vector. 8 words or 1,904 to 1,912 bytes: other orders of the components.
-// Round 34 (w03, 2 attempts, 52 forms) did not improve it. The sums by which the allocator orders the values (build/shared/colour.py) are
-// 150 for each component of the side (the load and two uses) and 100 for each result (one definition, one use), all in one block. No
-// percentage changes that order; retail needs a third reference of the result, one less of the side, or one variable for vertex and result.
-// Vectors named after the second vertex, the first or both, declared at eight places: 4 words for one, 6 for both, 1,892 bytes if the
-// second is read before the first circle. Named components with -= in both orders, and a late operator-= on named vectors: 4 to 10 words.
-// GCC gives the result a temporary of its own each time, because the named value is replaced by the temporary it was copied from.
+// The polygon and the capsule each have an array of their own. With one array for both, the last two subtractions of the capsule get
+// other registers: GCC then estimates the code outside the loops at 4,000 in place of 10,000.
 namespace glitch {
 namespace core {
 template <class T>
@@ -216,9 +176,9 @@ void GS3DStuff::drawShape(b2Fixture *fixture, SColor color)
     GetVideoDriver();
     const b2Body *body = fixture->body;
     if (gDebugCollisionShape) {
-        b2Vec2 vertices[4];
         switch (fixture->shape->type) {
         case e_polygonShape: {
+            b2Vec2 vertices[4];
             const b2PolygonShape *polygon = static_cast<const b2PolygonShape *>(fixture->shape);
             const int count = polygon->vertexCount;
             for (int i = 0; i < count; ++i) {
@@ -259,6 +219,7 @@ void GS3DStuff::drawShape(b2Fixture *fixture, SColor color)
         }
         case e_capsuleShape: {
             const b2CapsuleShape *capsule = static_cast<const b2CapsuleShape *>(fixture->shape);
+            b2Vec2 vertices[2];
             for (int i = 0; i < 2; ++i) {
                 vertices[i] = b2Mul(body->transform, capsule->positions[i]);
                 vertices[i] *= 100.0f;

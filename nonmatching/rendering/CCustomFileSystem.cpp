@@ -107,7 +107,7 @@
 // Next: one more threaded block between the test for room and that copy, or one level less (the end of Position(first) is such a block).
 //
 // Round 42 (w16), addCustomPakArchive, still open. Solved: both names of the vector's end stay (`cmp r7, r0`, loop end and the value
-// around the loop from the limit, no copy of `last`); 122 of 134 instructions equal, 135 in all. What did it, together:
+// around the loop from the limit, no copy of `last`); 122 of 134 instructions equal, 135 in all. What did it, together (round 43 went back on the second):
 // - the allocator is the vector's base object and is called through it, so no temporary Alloc() leaves a block;
 // - the position is an iterator with a written copy constructor that begin() returns (w05's form in DestructibleInfo::BackupGeometry).
 // An inlined constructor ends in a label of its own, because constructors return `this` on ARM. GCC never merges the block behind it.
@@ -125,6 +125,24 @@
 // 4. -fno-tree-copy-prop: with the old position 133 instructions, both names kept, but `add r5, r0, r2` is missing. With the new 134.
 // 5. 12 forms of maxOf(): by reference the same code, by value 133 instructions, 60 to 64 equal.
 // 6. _M_allocate() and _M_check_len(count) as functions: the same code. With calls of size() 146 to 148: GCC then calls it.
+//
+// Round 43 (w16), addCustomPakArchive, still open, now 540 bytes as in retail. 97 of 134 instructions equal in order with registers,
+// 129 without. Round 42's code had 122 and 123, but one instruction too many; it differs only in the two points of "Solved".
+// Solved: the clip (`movcs`). The length check stands in the growing path and assigns to the count, and the position is the class without
+// the written copy constructor. The block that its constructor leaves behind the count keeps vrp1 from threading `length > max_size()`, and
+// phiopt makes the minimum. No copy of `last` either: the loop's end is the limit. But the value around the loop is not the limit yet.
+// Open: 1. The operands of `cmp r3, r8`. 2. The store block stands behind the failures. 3. The registers of `last` and the limit are
+// exchanged, and two comparisons (`cmp r7, r0`, `cmp r5, r1`) have turned operands.
+// Clip, 2 attempts: --param max-jump-thread-duplication-stmts from 1 to 8 on round 42's code is no cure: 1 and 2 stop every threading (134
+// instructions, 65 equal), 3 and 4 give 136, 5 to 8 give 133 and lose dom2's threading of length 0. Five forms of the check in place, with
+// _M_allocate() by value and by reference, on two bases: the one in the code is the best; value or reference is the same code.
+// Store, 3 attempts. The hint gives 0.04 percent, so the block weighs 2 and the failures 120 and 60. bb-reorder prefers a block that the
+// end of a trace leads to, but the first trace runs on into the growth, because it looks at the weight of the edge (8099).
+// - 17 forms of the full test, with and without the second test and the hint: 132 to 137 instructions, 47 to 95 equal.
+// - 9 ways to hand over the position: the same code or farther. Without the parameter the growth weighs 900 in place of 6000; no effect.
+// - 8 forms of the failure test: none leaves a jump for vrp2.
+// Operands, 2 attempts: 11 forms of the overflow test (two returns, size read by a function, turned) and 22 forms of the sum and maxOf():
+// the same code or farther. GCC puts the older name first, and dom2 replaces the newly read size by the first one.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -380,7 +398,7 @@ public:
             this->construct(last, value);
             ++last;
         } else {
-            insertAtEnd(end(), value);
+            insertAtEnd(last, value);
         }
     }
     T &operator[](size_t index) { return first[index]; }
@@ -398,6 +416,7 @@ private:
     // The smaller and the larger of two sizes, as std::min and std::max.
     static const size_t &maxOf(const size_t &a, const size_t &b) { return a < b ? b : a; }
     static const size_t &minOf(const size_t &a, const size_t &b) { return b < a ? b : a; }
+    T *_M_allocate(size_t count) { return count != 0 ? this->allocate(count) : 0; }
     size_t grownCount() const
     {
         const size_t length = size_t(last - first) + maxOf(last - first, size_t(1));
@@ -410,36 +429,34 @@ private:
         return to;
     }
     // A place in the vector, as the iterator class of libstdc++.
-    // The written copy constructor is inferred: begin() then returns through memory and leaves no block behind it.
     struct Position {
         explicit Position(T *const &place) : current(place) {}
-        Position(const Position &other) : current(other.current) {}
         T *const &base() const { return current; }
         int operator-(const Position &other) const { return base() - other.base(); }
         T *current;
     };
-    Position begin() { return Position(first); }
-    Position end() { return Position(last); }
     // _M_insert_aux of libstdc++. Its first half inserts when there is room; push_back never uses it,
     // but GCC weighs it when it estimates the branches.
-    void insertAtEnd(Position position, const T &value)
+    void insertAtEnd(T *position, const T &value)
     {
         if (last != limit) {
             this->construct(last, *(last - 1));
             ++last;
             T copied = value;
-            __builtin_memmove(position.base() + 1, position.base(), (last - 2 - position.base()) * sizeof(T));
-            *position.base() = copied;
+            __builtin_memmove(position + 1, position, (last - 2 - position) * sizeof(T));
+            *position = copied;
             return;
         }
-        const size_t count = grownCount();
-        const size_t before = position - begin();
-        T *storage = count ? this->allocate(count) : 0;
+        size_t count = size_t(last - first) + maxOf(last - first, size_t(1));
+        if (count < size_t(last - first) || count > this->max_size())
+            count = this->max_size();
+        const size_t before = Position(position) - Position(first);
+        T *storage = _M_allocate(count);
         T *end = storage;
         this->construct(storage + before, value);
-        end = copy(first, position.base(), storage);
+        end = copy(first, position, storage);
         ++end;
-        end = copy(position.base(), last, end);
+        end = copy(position, last, end);
         this->deallocate(first, limit - first);
         first = storage;
         last = end;

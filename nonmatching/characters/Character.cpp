@@ -112,6 +112,8 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // b2Vec2 in the callback with a cast to the segment put the address first, but expand splits it and gcse1 shares it
 // with the QueryAABB call (36 words).
 // Round 11: 1 attempt. The height repeated as an expression (13 words), one named point (8 bytes shorter), other fixture names.
+// Round 38: 3 attempts, none better. An unfolded pointer to the segment gives retail's order if gcse1 does not share
+// &callback with QueryAABB(), but the rest of the function needs gcse1. See CharacterPollForCover.md.
 // The vertices are read through a cast, because naming the member gives another
 // address form.
 // Name inferred.

@@ -3114,3 +3114,54 @@ right form for a class with misplaced blocks, but it does not replace the other 
   behind it then counts 85 % times 69.8 % of the block in front. The conversion keeps the first block alive, so that one keeps its own count.
   It is a fitted test. `a && b` on plain values, a second test without the conversion, and `&p->member` are folded too early.
 - Spill slots follow the sums of references, so the count of a late block can decide the order of two large locals on the stack.
+
+### MyMath::ComputeColorOffsetMatrix (w09, round 46, still open)
+
+- The tree passes of GCC 4.4.3 do not forward a value that is written through one member of a union and read through another. The stores and
+  loads then stay, as in retail. A matrix with both `m[i][j]` and `elements[i * 4 + j]` gives this.
+- CSE forgets its table after 1,000 instructions, so in a long function the same form can give different code in its later part.
+- If size and frame agree but many registers differ, run both sides symbolically and compare the values. That shows a changed order or
+  operand directly, without the noise of the register names.
+
+### GS3DStuff::draw (w06, round 35, still open, 19 of 4,006 words)
+
+- GCC expands a call in a cold block only if the function does not grow by it. A vector passed by value lowers the growth, so a helper with
+  value parameters may be expanded where one with references stays a call.
+- On ARM an inlined constructor ends the basic block, because it returns `this`.
+- The value of an inlined getter is younger than the index of a loop. That decides the order of the operands in a comparison of the two.
+- The direction of a tie is not settled: among equal spill costs the higher allocno number won here, while w15 measured the lower one for
+  registers in `getClosestVehicleFrom`. Read it in the dump of the function.
+
+### GS3DStuff::drawShape (w03, round 44, matched)
+
+- Look at the frequency of the entry block in the dump. If it is below 10,000, a loop has scaled the whole function down, and rounding of the
+  small numbers can decide registers far away from the loop. The size and the scope of a local array can change that.
+- Here the polygon and the capsule shared one `vertices[4]`. An array of its own for each, `vertices[4]` and `vertices[2]`, gave the match
+  after hundreds of forms at the place of the four wrong words. So give each `case` its own locals before you work on registers.
+
+### Ties and the heat of loops (w14, round 32, and w07, round 42, both functions still open)
+
+- Two arms of one test tie if the block in front has an even count, and differ by 1 if it is odd (2,157 gives 459 and 458, 2,210 gives 470 and
+  470). So a change of one in an earlier block can settle a tie.
+- `owner && (a || b)` in one condition can put late blocks right where nested tests do not.
+- bbro may put a cold block at the end of the function and pay with a jump back, which costs one instruction. Whether a loop counts as hot
+  can differ between PRE and the passes after complete unrolling; the estimate for the exit of the loop in front decides it.
+
+### Four functions that are still open (rounds of 2 January 2027)
+
+- (w01, Character::Update) A helper with `bool result = a; if (!result) result = b; return result;` keeps two comparisons apart that
+  `return a || b;` would change for the code around it, so that equal arms can still be merged.
+- (w13, PhysicAttributes::FillPointsFromZone) The library's first half of `_M_insert_aux()`, the case with room, is removed by GCC where the
+  caller has tested the room already. But it is weighed before, and changes the code of the growth. Keep it in the text.
+- (w13) If GCC loads a pointer a second time in retail, its memory was partitioned: the function had more memory accesses when the alias
+  passes ran. `max-aliased-vops` and `avg-aliased-vops` show that as a diagnosis.
+- (w15, Character::pollForCover) At equal priority `sched1` prefers the instruction where an input register dies. Creation order counts last.
+- (w05, DestructibleInfo::BackupGeometry) dom2 visits the block for length 0 last, because the splitting of critical edges appends it.
+- (w16, round 43, CCustomFileSystem::addCustomPakArchive) bb-reorder prefers a block that is reached from a finished trace, but it compares
+  the weight of the edge and not that of the block. An assignment to the count inside the growing path keeps the limit of the length as a
+  conditional move.
+- (w11, round 49, CCustomCuller::cullStart) The caller's test of an inlined bool result counts 50 percent. A late helper with only one call is
+  expanded early. If a constant is folded inside a helper, a call stands directly behind the test and the estimate changes (85 becomes 70);
+  a default argument that passes the constant on prevents it.
+- (w11) An iterator that is declared first and assigned in the next statement has other names than one that is initialised. That turned
+  operands of comparisons.

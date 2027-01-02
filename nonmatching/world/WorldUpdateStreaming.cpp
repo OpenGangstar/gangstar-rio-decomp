@@ -1,22 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=717 --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=725 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,760 of 2,756 bytes and 647 instructions instead of 646, 486 of them equal and 609 with the same shape (481 in round 29). All calls
-// and assertions of retail are there since round 28, when it was 2,764 bytes and 648 instructions. In round 27 it was 2,752 bytes with 479 equal and 605 of the same shape, and
-// one call of __deque_buf_size() was missing. Before round 27 the size and the number of
-// instructions equalled retail, but only 471 were equal and 587 had the same shape.
-// Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  90 of 100 instructions equal, 100 with the same shape
-//   +0x0190..+0x0320  80 of 100 instructions equal, 99 with the same shape
-//   +0x0320..+0x04b0  87 of 100 instructions equal, 98 with the same shape
-//   +0x04b0..+0x0640  36 of 57 instructions equal, 53 with the same shape
-//   +0x0640..+0x07d0  55 of 100 instructions equal, 89 with the same shape
-//   +0x07d0..+0x0960  55 of 100 instructions equal, 82 with the same shape
-//   +0x0960..+0x0af0  83 of 89 instructions equal, 88 with the same shape
+// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls since round 42, 515 instructions equal and 621 with the same shape
+// (2,760 bytes, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
-// Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size().
+// Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Since round 42: limits from 724 to 730.
 // What the compiler decided:
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
@@ -34,8 +24,8 @@
 //   (without any mark, limits 1940 to 2158), so the cause is the size of the original file.
 // - The block for velocityLead (+0x06b8) is inline in retail and out of line here, because its call gives 29 percent.
 //   Corrected in round 27 by hasVelocityLead() with two returns.
-// - The block that marks a changed part (+0x0864) comes too early, and the second mesh test has its assertion inline in
-//   retail.
+// - The block that marks a changed part (+0x0864) comes too early (see round 42). Solved in round 42: the second mesh test
+//   has its assertion inline, as in retail.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -129,6 +119,26 @@
 //   loops, where retail has them: 446 equal, 575 of the same shape. A form between the two values was not found.
 // - The second mesh assertion: eight forms of the loop over the two parts with the stores behind it or in its last pass. None brings the
 //   assertion in line; the closest has 2,752 bytes, 486 equal and 614 of the same shape.
+// Round 42, six attempts, 122 builds (w07). The one instruction too many is gone, and "add r2, r2, #1" (+0x688) is there.
+// - It was the jump back from the second mesh assertion, which the block order (bbro) had put at the end. Retail needs both copies of
+//   the second loop hot when PRE runs (it moves the load of the mesh) and cold, with a frequency near 0, after cunroll. The
+//   edge from the unrolled first loop into the second decides that, so the estimate of the first loop counts, not of the second.
+//   A branch hint on the first loop gives it. The hint is a stand-in; the natural form is unknown.
+// - Loop over the two parts, 29 builds: other exits and bounds of the second loop, elements with a constructor, a copy of the loops of
+//   BOOST_FOREACH, hints on either loop. A hint on the second loop cools only its second copy and leaves the assertion out of line.
+// - Loops without the limit on threading, 10 builds: 2,720 to 2,800 bytes, never better.
+// - Limits for the hinted form, 21 builds: 724 to 730 give this draft; 705 to 715 call the copy constructor of the camera's pointer.
+// - The changed part, 35 builds. Its block has a frequency of 182 here. The second round of the block order takes blocks from 180 (a
+//   fifth of 900) on, so retail's must be a little colder. `if (active->node)` in place of `active->node.get()` gives 134 and brings
+//   the block near its place, but the block for vertexBufferLost then comes in front of the camera (485 and 581). With
+//   `if (inactive->node.get()) if (changed)` as well, the camera is right again: 2,748 bytes, 521 equal, but 606 of the same shape,
+//   because the assertions in front of the changed part get 39 and 26, and retail's need 45 or more.
+// - Limits from 715 to 760 for the form with `if (active->node)`, 12 builds: 485 and 581 at best.
+// - Explicit instances of operator->() for the node, the mesh and the camera, 15 builds: 2,572 to 2,712 bytes. An instance
+//   raises the share of an assertion from 6.7 to 10.1 percent, as its test is then estimated inside operator->(). With the node's
+//   instance and `if (active->node)` the camera and the changed part both stand near their places (2,696 bytes, 499 and 595).
+//   Limits for that form were not tried. Retail has no such instance for the node, so it would be one more stand-in.
+// - Also open: the order of "mov" and "str" for currentPart (+0x410) and of the loads for the camera direction (+0x4cc).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -812,7 +822,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         }
         WorldPart *both[2];
         int count = 0;
-        for (WorldPart *part = parts; part != parts + 2; ++part)
+        // The branch hint is a stand-in, see round 42: retail's second loop is cold after GCC has unrolled the first.
+        for (WorldPart *part = parts; __builtin_expect(part != parts + 2, 0); ++part)
             both[count++] = part;
         for (int i = 0; i < count; ++i)
             both[i]->mesh->reinitVertexBuffer(gVertexBuffer);
