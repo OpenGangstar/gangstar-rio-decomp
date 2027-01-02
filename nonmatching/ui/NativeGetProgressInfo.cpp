@@ -26,6 +26,8 @@
 // The string of the original libstdc++ 4.4.3 headers was also tried in a scratch copy, with 9 sets of explicit instances
 // and growth limits from 100 to 300. Its members are not declared inline, so GCC expands others: 5260 to 9412 bytes, the
 // nearest 7372, never with the calls of retail.
+// Round 12, one attempt: six forms of the test for an outside pointer with seven forms of the destination. None has fewer
+// than 6 words.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

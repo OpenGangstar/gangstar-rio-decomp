@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
 // WorldPart::Remove. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use.
 //
@@ -42,6 +42,15 @@
 // of "found in case 3". Only its own frequency does, and it must be 19 to 26 (7.1 to 9.7 percent).
 // Round 16, one search (29 forms of the state test, of the erase and of the delete, in place and as inline helpers, kept and
 // not kept): the two blocks stay exchanged in every form.
+// Round 18, five searches (170 builds), with -fno-unit-at-a-time, which retail's file was very likely built with.
+// - With that flag 29 words were wrong. The iterators that copy() and copy_backward() take by value stood in exchanged stack
+//   slots. GCC now compiles Remove before the separate copies of the library functions, and the explicit instances of
+//   __copy_move_a2() and __copy_move_backward_a2() had made up for the other order. Instances of copy() and
+//   copy_backward() themselves are right with the flag. deque<SSegmentExt *, GameAllocator>::_M_insert_aux(), which retail
+//   has at 0x410cc4, calls both for the same iterators.
+// - Of the members of the iterator only operator--() is needed. It is one more caller of _M_set_node().
+// - A merged file of the five functions from LoadGraphicalMap() to UpdateStreaming() does not replace these instances.
+// - The 7 words of the null root stay.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -498,10 +507,6 @@ private:
     std::queue<SSegmentExt *> removedSegments; // Name inferred.
 };
 
-template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
-template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
-template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::__copy_move_a2(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
-template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::__copy_move_backward_a2(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
 // Deletes the segments that wait for their removal, and takes them out of the other lists.
 void WorldPart::Remove()
 {
@@ -518,3 +523,9 @@ void WorldPart::Remove()
         segment = 0;
     }
 }
+
+// Stand-ins for other callers in the original file. Retail keeps its copies behind the last game function too.
+template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::copy(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::copy_backward(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);

@@ -17,6 +17,15 @@
 // out in place of the calls gives 540 bytes. As a diagnosis, -fno-early-inlining or a larger hot-bb-frequency-fraction expands
 // the calls and gives retail's sequence, but then the copy constructor of the new entry is expanded too (704 to 804 bytes).
 // So retail expanded the three calls and not that constructor. The real library headers give 504 to 872 bytes.
+//
+// Round 15, six attempts, none adopted. In the inliner's dump the average growth is +2 for three calls of size(), 0 for two
+// and -6 for one, and a rare call is expanded only without growth. Any form with at most two calls of one name is expanded early and
+// gives 540 bytes. Retail needs three late expansions. hot-bb-frequency-fraction has no value between the calls
+// of size() and the copy constructor: up to 2510 both stay calls (580 bytes), from 2600 the function has 752. With the bodies
+// of _M_clone and _S_create visible the copy constructor matches retail's 384 bytes, so retail's file contained them, but then
+// GCC expands _M_clone in AddEntry too (788 bytes). Explicit instances of _M_insert_aux, "used" on _M_check_len and limits for the
+// growth of the file give 316 to 1140 bytes. The instances that retail keeps in this file are vector::insert,
+// copy_backward and __uninitialized_move_a.
 
 #define GAME_INLINE_STRING_GRAB
 #define GAME_VECTOR_GROWTH

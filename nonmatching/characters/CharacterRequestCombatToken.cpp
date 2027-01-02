@@ -9,11 +9,13 @@
 
 extern bool gDebugNPCToken;
 
-// Difference: size 1936, retail 1932, and block order. Retail puts the test of vehicleFlags of the holder
+// Difference: the size is right, the block order is not. Retail puts the test of vehicleFlags of the holder
 // after the block that chooses a new holder, and the comparison of the two distances after the
 // test of the number of holders. Tried: nested and chained forms, helpers for each condition, a
 // switch, -fno-early-inlining, one helper for the whole decision to release, and separate
 // conditions for the number of holders.
+// Round 11: 4. Declaring start before choose gives the size and their registers. Tried without gain: forms of
+// the release test, of the range test and of the last condition, a late helper for the latter.
 //
 // The target hands its token to one of the characters that want to attack it. combatTokenId is the
 // time until which the holder keeps the token.
@@ -80,8 +82,8 @@ void Character::requestCombatToken()
         }
     }
 
-    bool choose = false;
     bool start = false;
+    bool choose = false;
     if (!opponent->combatToken) {
         choose = true;
         if (opponent->combatTokenId == 0)

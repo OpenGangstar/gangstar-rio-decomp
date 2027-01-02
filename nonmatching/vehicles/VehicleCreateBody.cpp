@@ -21,6 +21,11 @@
 // most frequent. In both forms above the three are equal, and all four come from the same operator->. Open: what makes
 // the third differ.
 //
+// Round 15, one attempt (ten forms), none adopted. Late helpers for a part of the first `if` or for all of it: 47 to 65 words. A
+// branch hint on skinMesh moves the second Box2DUserInfo behind the three assertions, but the last assertion stays in front and
+// s16 and s18 are exchanged (40 words). A hint on the first `if` puts the last assertion in its place (44 words). Neither
+// hint changes the order of the three assertions among themselves.
+//
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.
 // Adapted from the Miami Vindication reconstruction; Rio uses Box2D 2.1 with heights added by the game.

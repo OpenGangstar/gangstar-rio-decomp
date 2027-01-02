@@ -54,6 +54,8 @@ static inline bool isRoadLayer(const TriangleUID &triangle)
 // pointer to the materials, a loop, exchanged operands and a helper per material.
 // Round 11, three attempts (117 forms), no effect: a local for the array's start, the manager, the element or the materials;
 // "used" helpers for them; named conditions for the lane test, whole and in parts.
+// Round 12, two attempts (24 and 48 forms) with -fno-unit-at-a-time, no effect: other bodies of vector::operator[] and of
+// getSegment(), other layer tests, the triangle by value. In one file with the other functions of the class it is no closer.
 // The point where the path crosses into the next triangle: in the middle of the shared edge, or in the current lane.
 vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
 {

@@ -33,6 +33,12 @@
 // the heightmap as size_t, the counter j of the wrong way edges as int and wrongWay as a reference. That form has 15,804
 // bytes, but only 1733 equal words, so the draft does not use it. In it, "driver" still stands at sp+128 (retail sp+124)
 // and the first section has other registers. The segment pointer of the heightmap is used more often here than in retail.
+// Round 13 (comparison of the instances, 1 run of 8 forms): the calls to the vector operators, makeIdentity and the
+// release of the material agree with retail in number, and retail keeps all of them as separate functions. The matrix
+// copies go to a function without a name in retail. So no instance is missing or wrong. Retail gives no information on
+// "used" at drawPlayerAxes. Helpers that copy the left side and change the copy make the code of the player's axes
+// nearly equal (98 of 101 words) and raise the equal words to 1852, but lower the same shape to 3151 (15,836 bytes).
+// The table was measured again in round 13 and is unchanged.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 83 same shape, 49 equal)

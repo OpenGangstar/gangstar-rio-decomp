@@ -59,6 +59,15 @@
 // - Corners and jobs, 3 searches of 20 to 24 forms: no form of the loop over the corners keeps -12 inside it.
 // Round 16, one search of 48 forms: the corners read by a helper (expanded early or late, with and without a count, with a
 // return in place of the break), combined with six forms of changeVertices(). None is better than 110 / 16.
+// Round 17, one search of 32 sets of explicit instances that retail's unit has (tools/instances.py); 16 of them did not
+// compile. The operators of vector3d as instances change nothing. Without the instances of the camera's operator-> and of
+// getCenter(), which the tool does not show, the counts rise to 138 / 44 and 425 / 247.
+// Round 18, three searches (117 forms). -fno-unit-at-a-time changes nothing here.
+//   1. Two more functions that call the camera's operator-> and two that call getCenter() replace the two explicit
+//      instances completely; with one each the counts are 425 / 247. So the instances stand for other callers in retail's
+//      file. Retail keeps no separate copy there: the linker's copies are at 0x48c7b8 and 0x6a476c, in later files.
+//   2. 36 forms of isBehind() with the members of vector2d: all are expanded early and give 425 / 247.
+//   3. 48 forms of the store into corners[] and of the types of its counters: none keeps -12 inside the loop.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

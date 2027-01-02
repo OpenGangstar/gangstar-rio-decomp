@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// DIAGNOSTIC ONLY, not for src/game: a whole unit compiled with -fno-early-inlining refuted it as a flag of retail.
 // -fno-early-inlining is fitted: only the shape of the search loops and the other functions of this file support it.
 // NONMATCHING: 0x4bff44: 2324 bytes, retail 2308; about 480 of 577 instructions have retail's shape. Sections:
 //   004bff44 clear and GetVisibleSpawnZones: same shape, other registers and order

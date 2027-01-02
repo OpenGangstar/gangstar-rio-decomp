@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=478
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=501
 // NativeGetSkillBonus: 1372 bytes, retail 1368. The calls are the same as in retail, and so are all instructions apart from the
 // registers, the order and one extra "mov" (124 lines of the listing differ, most of them only in registers).
 // Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
@@ -42,6 +42,13 @@
 // Open: GCC colours the address of the names (priority 1741) before the global offset table (1475), so they have r9 and r11
 // instead of r11 and r9, and skill is split into r6 and r10 with a "mov". Retail also puts the block for a null place of the
 // new string before the block for an empty text, so its frequency is higher there than the 784 here (the other has 1365).
+// Round 17, 4 attempts, about 70 forms. 1: placement forms of push_back(): with _M_grab() of the string as a function of its
+// own (it is one in retail at 0x4050a0; here an explicit instance) the block for a null place has the frequency 1674 and
+// stands in retail's order. 2: the end test of the loop as a predicate with an early return: the offset table gets priority
+// 1825, above the address of the names (1492), and both have retail's registers r9 and r11. Both are adopted: 118 lines of the
+// listing differ instead of 124. 3: other layers expanded late, and 4: seventeen forms of the loop: no better.
+// Open, and now the only cause found: in the loop GCC colours skill (cost 38220, priority 3185) after the three
+// temporaries of the new string, so skill moves from r6 to r10, which is the extra "mov". Retail colours skill first.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -330,6 +337,7 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 // The constructor has other callers in the retail unit, so its own copy stays and GCC expands it late.
 template GameString::basic_string(const char *, const GameAllocator<char> &);
 template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);
+template char *GameString::_Rep::_M_grab(const GameAllocator<char> &, const GameAllocator<char> &);
 // The same for this function, which retail calls in the cases of the switch.
 
 namespace gameswf {
@@ -432,6 +440,14 @@ typedef std::vector<int, GameAllocator<int> > NumberList;
 extern template class std::vector<int, GameAllocator<int> >;
 extern template class std::vector<GameString, GameAllocator<GameString> >;
 
+// Retail compares once per pass; this early return gives the order of the registers. Name inferred.
+inline bool isAtEnd(const NumberList::iterator &name, NumberList *names)
+{
+    if (name != names->end())
+        return false;
+    return true;
+}
+
 // Fills an array of the menu with one line of text for each bonus of a skill.
 void NativeGetSkillBonus(const gameswf::FunctionCall &call)
 {
@@ -460,7 +476,8 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         StringManager *strings = Application::s_application->strings;
         NumberList::iterator bonus = skill->bonuses.begin();
         NumberList *const names = skill;
-        for (NumberList::iterator name = names->begin(); name != names->end();) {
+        NumberList::iterator name = names->begin();
+        while (!isAtEnd(name, names)) {
             char text[128];
             sprintf(text, "%s: %i%%", strings->getString(*name++), skill->level * *bonus++);
             lines.push_back(text);

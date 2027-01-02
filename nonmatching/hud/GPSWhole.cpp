@@ -2,28 +2,31 @@
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// This file holds the best form of _createGeometry(): 9,908 bytes, retail 9,944. 2,002 of its 2,486 instructions are
-// exact, 199 more differ in registers or offsets only. No fitted parameter is needed: the limit for the growth of one
-// large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls, as in retail.
-// Sections of 512 bytes by retail offset, as exact / other registers / different:
-//   0x0000 121/  6/  1   0x0a00 107/ 16/  5   0x1400 112/ 16/  0   0x1e00  28/  2/ 98
-//   0x0200 121/  0/  7   0x0c00 128/  0/  0   0x1600 106/ 19/  3   0x2000 121/  7/  0
-//   0x0400 125/  2/  1   0x0e00 128/  0/  0   0x1800 121/  4/  3   0x2200 123/  3/  2
-//   0x0600 104/ 11/ 13   0x1000 111/  6/ 11   0x1a00 118/ 10/  0   0x2400  79/ 44/  5
-//   0x0800 110/ 18/  0   0x1200  84/ 29/ 15   0x1c00  28/  2/ 98   0x2600  27/  4/ 23
-// Main cause: one push_back() of the corners stays a call. In retail it is "point + miter * inner" of the left turn, the
-// fifth one, here "point + after * inner" of the right turn. All of them have the same priority, so the position in the
-// inliner's heap decides, which depends on every other call in the unit. Retail's unit has 26 callers of the point
-// list's push_back(): one in _retrievePath(), one in _filterPath(), 22 here, one in _updatePath() and one in
-// GPSManager::setMissionDestination(). Only two of them stand before this function, so the "eight or nine calls before
-// it" of an earlier experiment do not exist. Adding setMissionDestination() moves the call to the sixth one of the right
-// turn, the forms of _attachToPath() from its own draft move it to the fourth. With the two corner cases swapped the
-// call is retail's, but the blocks are mirrored (1,487 exact).
-// A diagnostic build that forced retail's choice gave 2,347 exact instructions and 9,936 bytes. What it still had:
-//   0x007c-0x0178  registers and load order of the map's bounds (six forms tried)
-//   0x0484-0x1a00  the corner loop: retail enters with "ble" and repeats with "bne", here "beq" and "bne", or "ble" and
-//                  "bgt" with "i < last" (six forms tried)
+// This file holds the best form of _createGeometry(): 9,936 bytes, retail 9,944. 2,265 of its 2,486 instructions are
+// exact, 172 more differ in registers, offsets or targets only. No fitted parameter is needed: the limit for the growth of
+// one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls, as in retail.
+// Sections of 512 bytes by retail offset, as exact / other registers, offsets or targets / different:
+//   0x0000 119/  9/  0   0x0a00 126/  2/  0   0x1400 127/  1/  0   0x1e00 116/ 12/  0
+//   0x0200 128/  0/  0   0x0c00 128/  0/  0   0x1600 126/  2/  0   0x2000 115/ 13/  0
+//   0x0400 126/  1/  1   0x0e00 127/  1/  0   0x1800  74/ 51/  3   0x2200 118/ 10/  0
+//   0x0600 124/  4/  0   0x1000 126/  2/  0   0x1a00  82/ 27/ 19   0x2400 117/ 11/  0
+//   0x0800 127/  1/  0   0x1200 125/  3/  0   0x1c00 105/ 14/  9   0x2600  29/  8/ 17
+// Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the same
+// priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices (retail has
+// it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
+// stand below; either one alone does not. Without any
+// instance the sixth call or one of the right turn stays, which was the difference between the drafts of this function.
+// What is left:
+//   0x007c-0x0178  registers and load order of the map's bounds
+//   0x0484-0x0aac  the corner loop: retail enters with "ble" and repeats with "bne" on "cmp i, last"; "i < last" gives
+//                  "ble" and "bgt", "i != last" gives "beq" and "bne". The "bne" comes from GCC's choice of induction
+//                  variables, which needs a limit that costs nothing to compute.
 //   0x057c         operand order of one fmacs in before.dot(miter)
+//   0x1800-0x1e00  slow path of two calls: retail stores and reloads one pointer more, which is the missing 8 bytes
+// Six attempts (36 to 48 forms): which GPS functions stand in the file, with six sets of instances; the loop from 0 and
+// from 1, with int and unsigned, as for, while and do; the bounds as copy, reference, corners or dimensions; the order of
+// the dot product. An unsigned index has retail's 9,944 bytes, but 592 words differ and both branches are unsigned. A loop
+// from 0 with the limit in the condition repeats with "bne", but GCC does not copy its test in front of the loop.
 //
 // _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
 // that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
@@ -1155,6 +1158,8 @@ template size_t PointList::_M_check_len(size_t count, const char *message) const
 template void ColorList::push_back(const glitch::video::SColor &value);
 template float Vector3::getDistanceFromSQ(const Vector3 &) const;
 template float Vector3::getLengthSQ() const;
+template void IndexList::push_back(const unsigned short &value);
+template void PointList::push_back(const Vector3 &value);
 template float Vector3::getLength() const;
 template Vector3 Vector3::operator+(const Vector3 &) const;
 template Vector3 Vector3::operator-(const Vector3 &) const;

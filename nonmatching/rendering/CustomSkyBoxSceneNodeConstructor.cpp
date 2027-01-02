@@ -60,6 +60,11 @@
 //   2. 27 forms of the tests of cityNode and unknown_170. With 85% in place of 70% the strings reach 45 in C2 while C1 keeps
 //      its order, but the forms that raise the probability move other blocks (434 or more unmatched instructions).
 //   3. 48 combinations of these with 12 inlining limits: none better.
+// Round 17, two searches with the library functions that retail's unit keeps out of line (tools/instances.py: size() and the
+// copy constructor of vector<unsigned int>, size() and push_back() of the vector of nodes, size() of the vector of
+// vector2d, the tree's insertion, intrusive_ptr<MyBillboard>::operator->). 40 sets with the limits 3076 and 3300, and two
+// sets with 25 limits each: C2 keeps its 14 words or changes its size, and the two sums stay 44 and 44. C1 is exact only
+// with this file's set; without the explicit instance of size() the code is the same.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

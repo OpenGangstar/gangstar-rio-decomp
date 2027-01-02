@@ -16,6 +16,18 @@
 //   expanded late gives 1872 bytes.
 //   Older findings: gangstar-mv-decomp matches only with a static trace level that is never set; that is dummy
 //   code and was not used. -fno-early-inlining breaks Mission::message.
+//   Round 15, 6 attempts (about 190 forms) in a merged file of the whole unit: all 40 functions of Mission in retail's
+//   order, getFrameModuleRect and the two static objects, with -fno-toplevel-reorder and without any stand-in. 44 of
+//   its 45 functions match, and update keeps the same 11 words. So the neighbours are not the cause.
+//   - The registers can be put right: a helper that returns the layout, or 0 in the menu, and a test of that pointer
+//     ("InGameTextLayout *layout = s_isInInGameMenu ? 0 : MenuMgr::getInstance()->textLayout; if (layout)"). The
+//     pointer estimate gives the block 70% and all 11 words are right. Then only the block that saves the best waves
+//     moves behind the function (1900 bytes).
+//   - GCC keeps that block in place if twice its weight reaches the weight of the edge around it. In whole numbers
+//     that holds for a weight of 5.2 to 6.5 or 8.6 to 9.5; it is 6.75 with the helper and 3 without.
+//   - An early return for STATE_FAILED gives 6 and puts the block right, but repeats the failure's end (1920 bytes).
+//   - No effect on the weight: forms of the type, step and chapter tests, goto, the display as a member that is
+//     expanded late. The loop over the conditions as a member gives other stack slots than retail.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

@@ -34,7 +34,7 @@
 //   _M_reallocate_map for the constant object. pop_front and reset have no caller outside this function, so the
 //   earlier "noinline" was wrong: it also forbids GCC 4.4 to make these copies. In the retail unit the calls stay
 //   because the growth limit of the unit is reached.
-// - The two --param flags are FITTED to this small file: they stand for the size of the retail unit, which is above
+// - DIAGNOSTIC ONLY, not for src/game: the two --param flags are FITTED to this small file. They stand for the size of the retail unit, which is above
 //   large-unit-insns. Growth 1 or 2 gives retail's calls; 0 loses the copy of _M_reallocate_map, 3 inlines reset.
 // - _M_reallocate_map needs its other callers, else GCC inlines it as a function called once.
 // - First difference (+048): retail loads the finish first and into r1, ours the start first and the finish into r2.
@@ -43,6 +43,13 @@
 //   of the loop and so has none left for the offset of sGom. Without effect: four forms of the use of find, two loops,
 //   operator- and the comparisons of the iterator as free functions as in the library. "end() == find()" gives 2420
 //   bytes, but by chance: its blocks stand further from retail's. -fno-early-inlining is far off.
+//
+// Round 15, a merged file of SpawnMgr and SpawnMetatype (44 functions in retail's order, over the library's own
+// headers, with -fno-toplevel-reorder; 8 builds). Without the --param flags the file is too small for the growth limit:
+// this function gets 3768 bytes. With large-unit-insns=0 as a diagnostic and a growth of 15, 20 or 22, GCC makes all
+// five of retail's copies without the two functions below: pop_front, reset, _M_reallocate_map and both reserve
+// functions of Grab. It also makes one of _M_reserve_map_at_front, which retail has not. Sizes at growth 20: 2456 bytes
+// here, Grab 820 of 860, UpdateSpawnZones 2280 of 2308, GetValidPosition 1328 of 1340, Update 1780 of 1716.
 //
 // SpawnMgr::CheckDelayed, apart from SpawnMgr.cpp because it expands the library's deque in line.
 // The deque follows libstdc++ 4.4.3. The names of the members are inferred.
@@ -447,7 +454,7 @@ public:
 };
 
 
-// Stand for SpawnMetatype::Grab, whose insertions call these two members of the same list in retail (0x51e228 and
+// DIAGNOSTIC ONLY, not for src/game. The next two functions stand for SpawnMetatype::Grab, whose insertions call these two members of the same list in retail (0x51e228 and
 // 0x51e3a0). They are not functions of the game.
 typedef std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> > DelayedSpawnList;
 

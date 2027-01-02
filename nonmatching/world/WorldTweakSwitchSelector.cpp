@@ -20,6 +20,13 @@
 // instance of vector<string>::size(), "used" on or off for the helpers, accessors for the distances, other forms of the
 // tests, of the range text and of the entry. Dividing farPlane by 100 before the loop also changes which compares agree.
 //
+// Round 17, six attempts (searches of 42 to 48 forms), none below 3 words. No effect: seven ways to limit the distances
+// that keep a conditional, registerVariable() and setRangeDesc() of CTweakable as the helpers, in one or two levels (retail
+// has both out of line at 0x38b7fc and 0x38bb2c), and the place of the buffers, of the range values and of the first test.
+// What changes the set of exchanged compares is the kind of loop together with the place of the division by 100. A do
+// loop with "const float limit = farPlane / 100" in front of it has the minimum at +0x3a4 right, but four other words
+// differ from +0x610 on.
+//
 // Round 13: with the real headers of libstdc++ 4.4.3 the registers of the sizes in all four finds agree, and 9 words
 // are left instead of 16. The cause is one line of the library, "extern template class basic_string<char>", together
 // with compare() as it is in the library, own size first. The same line made the constructor of PhysicTweaks match.

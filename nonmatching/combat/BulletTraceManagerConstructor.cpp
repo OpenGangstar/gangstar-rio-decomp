@@ -1,31 +1,22 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Adapted from gangstar-mv-decomp, src/game/combat/BulletTraceManager.cpp. Rio
-// has two impact nodes for each trace and draws a trace with a fixed colour.
-// Round 7: in one file with the other members of the class and -fno-toplevel-reorder, C2 gives the retail bytes and
-// C1 differs in 8 of 690 words. No file was found that gives both.
-// Round 8, two attempts: -fdump-rtl-gcse1 shows the cause. GCSE numbers its expressions by hash bucket. The hash of
-// a string address adds the number of its PIC label and a hash of the string's .LCn name, and the bucket of
-// "./sfx_muzzle_flash_large.bdae" decides whether its register, and so its stack slot, comes first or last. C2 needs that bucket
-// above 75 (of 169), C1 below 36 (of 173). With only these constructors that means 88 to 94 more PIC labels before them in the
-// source order of -fno-toplevel-reorder. Tried: the RandomEncountersTweaks constructor before them with that flag (buckets
-// 13 and 162), and after all members of the class without it (60 and 138). The source itself is complete.
-// Round 9, two attempts with real functions of the same unit in this file; the bucket of "./sfx_muzzle_flash_large.bdae"
-// must be above 75 of 169 in C2 and below 36 of 173 in C1. As long as no other string comes first, that is so when C1 starts
-// at PIC label 107 to 141 and C2 at 104 to 194 (here: 31 and 62).
-// 1. The other members of the class with ConsumableItem and PlayerCustoms, which follow it in retail: C2 starts at 76 and C1
-//    at 107. C1 then gives the retail bytes, C2 differs in 6 words, and render() and onAnimate() do not match with this header.
-// 2. The members that match in one file (without those two), RandomEncountersTweaks, ConsumableItem and PlayerCustoms, in all
-//    combinations: C1 matches in five of them, C2 in none. GCC emits C2 first as soon as PlayerCustoms is there, and
-//    the strings of RandomEncountersTweaks move the range of C2 to 131 to 221, which excludes that of C1 in that order.
-// Round 10, two files of real neighbours: Script from its first member with BulletAnimCallback (C2 starts at label 57, C1
-// at 88) leaves 8 words in both; the same from Script::nextCommand on makes C1 match and leaves 8 words in C2, as the
-// hash model above predicts. Labels and strings of the matching functions back to 0x454350 were then counted: the model
-// allows no run of neighbours that starts after 0x4673b8, about 1,000 labels and 150 strings before C2, for both constructors.
-// With all of Script and RandomEncounterManager the buckets are 139 and 111, so only C2 would match.
-// The other functions before 0x483d60 belong to Script and RandomEncounterManager.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-toplevel-reorder
+// BulletTraceManager's two constructors, with real functions of the same unit in front of them in retail's order.
+// Adapted from gangstar-mv-decomp, src/game/combat/BulletTraceManager.cpp. Rio has two impact nodes for each trace.
+//
+// Every function here reports MATCH (round 14). The constructors alone match only in C2. The reason: three constants of
+// a constructor are spilled, and their stack slots follow GCC's gcse hash table. The hash of a string address depends
+// on the number of its .LC name and of its position label, so the number of labels in front of the constructors counts.
+// With -fno-toplevel-reorder (retail's functions stand in source order) labels are numbered in source order, and both
+// constructors match in a window of four labels only. Functions without strings of their own do not move that window.
+//
+// The functions in front are copies: each already matches in a file of its own in src/game. If this file goes
+// there, it takes the place of Preferences.cpp, InitEncryptionKey.cpp, GetLowResFarPlane.cpp, ComputeFadeParameters.cpp,
+// CLowResCitySceneManagerDraw.cpp and CLightFactoryGeometry.cpp, because a function may have one source only.
+// Retail has more functions between them; this selection fits the window but does not show what retail's file counted.
+// -fstack-protector is for Preferences::Exist.
 extern "C" {
 float sqrtf(float value);
 long lrand48();
+char *strstr(const char *text, const char *pattern);
 void __assert2(const char *file, int line, const char *function, const char *expression);
 }
 
@@ -39,9 +30,13 @@ extern int atomicSubtract(volatile int *value, int amount);
 
 namespace glitch {
 // Set up before the virtual table pointer, so it is a base class.
+class ReferenceCounter;
+int raiseReferences(const ReferenceCounter *counter, int amount);
+
 class ReferenceCounter {
 public:
     ReferenceCounter() : references(0) {}
+    void grab() const { raiseReferences(this, 1); }
 
 private:
     mutable int references;
@@ -55,18 +50,21 @@ public:
 
 void intrusive_ptr_release(const IReferenceCounted *object);
 
-int raiseReferences(const ReferenceCounter *counter, int amount);
-
 inline void intrusive_ptr_add_ref(const ReferenceCounter *counter)
 {
     raiseReferences(counter, 1);
 }
 
 namespace video {
+enum E_BUFFER_MAP_ACCESS { EBMA_READ = 3, EBMA_WRITE = 4 };
+
 class IBuffer : public IReferenceCounted {
 public:
     // The name and the parameter meanings are inferred from the caller.
     virtual void setData(unsigned int size, void *data, bool ownsData);
+
+    void *map(E_BUFFER_MAP_ACCESS access, unsigned int offset = 0, unsigned int size = 0xffffffff);
+    void unmap() const;
 
     // Retail has no name for this function; it is at 0x49e9a0.
     void discardLocalCopy();
@@ -134,6 +132,35 @@ template <class T> inline intrusive_ptr<T> &intrusive_ptr<T>::operator=(const in
 template <> intrusive_ptr<glitch::video::CVertexStreams>::~intrusive_ptr();
 template <> intrusive_ptr<glitch::video::IBuffer> &
 intrusive_ptr<glitch::video::IBuffer>::operator=(const intrusive_ptr &other);
+}
+
+namespace std {
+
+template<class T, class Allocator> class vector {
+public:
+    unsigned int size() const;
+    T &operator[](unsigned int index) { return first[index]; }
+
+private:
+    T *first;
+    T *last;
+    T *limit;
+};
+
+}
+
+namespace glitch {
+
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
+namespace core {
+
+template<class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+template<class T> void heapsort(T *array, int count);
+
+}
 }
 
 namespace glitch {
@@ -204,6 +231,23 @@ public:
 };
 typedef vector3d<float> vector3df;
 
+template <class T> class vector2d {
+public:
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d &other) : X(other.X), Y(other.Y) {}
+    vector2d &operator=(const vector2d &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+
+    T X;
+    T Y;
+};
+
+typedef vector2d<float> vector2df;
+
 template <class T> class aabbox3d {
 public:
     aabbox3d(T minX, T minY, T minZ, T maxX, T maxY, T maxZ)
@@ -229,6 +273,8 @@ template <class T> class CMatrix4 {
 public:
     CMatrix4() : isDefinitelyIdentity(false) { makeIdentity(); }
     CMatrix4 &makeIdentity();
+
+    T operator[](int index) const { return M[index]; }
 
 private:
     T M[16];
@@ -336,6 +382,10 @@ public:
             stride = stream.stride;
             return *this;
         }
+        template <class T> const T &getElement(const void *data, unsigned int index) const
+        {
+            return *reinterpret_cast<const T *>(static_cast<const char *>(data) + index * stride);
+        }
 
         boost::intrusive_ptr<IBuffer> buffer;
         unsigned int offset;
@@ -347,7 +397,8 @@ public:
 
     unsigned int unknown_04;
     unsigned int vertexCount;
-    unsigned int unknown_0c[2];
+    unsigned char streamCount;
+    unsigned char unknown_0d[7];
 };
 
 inline void intrusive_ptr_add_ref(const CVertexStreams *streams)
@@ -361,7 +412,33 @@ inline void intrusive_ptr_release(const CVertexStreams *streams)
         delete streams;
 }
 
-enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4 };
+namespace detail {
+struct SVertexAttributeTypeInspection {
+    static const unsigned char ValueTypeSize[];
+};
+}
+
+// Maps the data of one vertex stream. unmap() can end the mapping before the end of the scope.
+template <E_BUFFER_MAP_ACCESS Access> class SMapVertexStream {
+public:
+    explicit SMapVertexStream(const CVertexStreams::Stream *stream)
+        : stream(stream), data(static_cast<unsigned char *>(stream->buffer->map(Access)) + stream->offset)
+    {
+    }
+    ~SMapVertexStream() { unmap(); }
+    void unmap()
+    {
+        if (data) {
+            stream->buffer->unmap();
+            data = 0;
+        }
+    }
+    const void *get() const { return data; }
+
+private:
+    const CVertexStreams::Stream *stream;
+    unsigned char *data;
+};
 
 // Keeps a buffer mapped during the life of the object.
 class SMapBufferWrite {
@@ -410,8 +487,23 @@ public:
     virtual void slot_054();
     // The name and the parameter meanings are inferred from the caller.
     virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size, void *data, bool ownsData);
+    virtual void slot_05c();
+    virtual void slot_060();
+    virtual void slot_064();
+    virtual void slot_068();
+    virtual void slot_06c();
+    virtual void slot_070();
+    virtual void slot_074();
+    virtual void slot_078();
+    virtual void slot_07c();
+    virtual void slot_080();
+    virtual void setOption(int option, bool enabled); // name inferred
 
-    unsigned int unknown_04[48];
+    bool isOptionEnabled(unsigned int option) const { return (options & option) != 0; }
+
+    unsigned int unknown_04[29];
+    unsigned int options; // name inferred
+    unsigned int unknown_7c[18];
     CMaterialRendererManager *materials;
 };
 }
@@ -490,24 +582,8 @@ struct AnimatorListNode {
     boost::intrusive_ptr<ISceneNodeAnimator> value;
 };
 
-class RenderQueue {
-public:
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void registerNode(ISceneNode *node, const void *data, const boost::intrusive_ptr<video::CMaterial> *material,
-                              int unknown, int layer, int unknown2, int order);
-};
-
 class ICameraSceneNode;
-
-struct SceneManager {
-    unsigned int unknown_00[4];
-    video::IVideoDriver *videoDriver;
-    unsigned int unknown_14[6];
-    RenderQueue *renderQueue;
-    unsigned int unknown_30[42];
-    boost::intrusive_ptr<ICameraSceneNode> activeCamera;
-};
+class CSceneManager;
 
 class ITriangleSelector;
 class ICullingDataConsumer;
@@ -577,7 +653,7 @@ public:
     virtual void resetTransform(bool recursive);
     virtual void setAsShadowCaster(bool caster);
     virtual void onDelete();
-    virtual void setSceneManager(SceneManager *manager);
+    virtual void setSceneManager(CSceneManager *manager);
     virtual void onVisibilityChange(bool visible);
     virtual void onChangedSceneManager();
 
@@ -587,11 +663,84 @@ public:
 
 protected:
     unsigned int unknown_004[59];
-    SceneManager *sceneManager;
+    CSceneManager *sceneManager;
     unsigned int unknown_0f4[5];
 };
 
 class ICameraSceneNode : public ISceneNode {
+public:
+    virtual void slot_0f4();
+    virtual const core::CMatrix4<float> &getProjectionMatrix() const;
+    virtual void slot_0fc();
+    virtual void slot_100();
+    virtual void slot_104();
+    virtual void slot_108();
+    virtual void slot_10c();
+    virtual void slot_110();
+    virtual float getNearValue() const;
+    virtual float getFarValue() const;
+    virtual void slot_11c();
+    virtual void slot_120();
+    virtual void slot_124();
+    virtual void setNearValue(float value);
+    virtual void setFarValue(float value);
+};
+
+inline void intrusive_ptr_add_ref(const ICameraSceneNode *camera)
+{
+    camera->grab();
+}
+
+inline void intrusive_ptr_release(const ICameraSceneNode *camera)
+{
+    const IReferenceCounted *const object = camera;
+    glitch::intrusive_ptr_release(object);
+}
+
+struct RegistrationState { // name inferred
+    unsigned char unknown_00[40];
+    bool unknown_28;
+};
+
+class CSceneManager {
+public:
+    struct SDefaultNodeEntry {
+        unsigned int unknown_00[4];
+    };
+    typedef std::vector<SDefaultNodeEntry, core::SAllocator<SDefaultNodeEntry, memory::EMH_DEFAULT> > DefaultNodeList;
+
+    virtual void slot_0();
+    virtual void slot_4();
+    virtual void slot_8();
+    virtual void slot_c();
+    virtual void slot_10();
+    virtual void slot_14();
+    virtual void slot_18();
+    virtual void slot_1c();
+    virtual void slot_20();
+    virtual void slot_24();
+    virtual void slot_28();
+    virtual void registerSceneNodes(const boost::intrusive_ptr<ISceneNode> &root); // name from Miami Vindication
+
+    void setActiveCamera(const boost::intrusive_ptr<ICameraSceneNode> &camera);
+    const boost::intrusive_ptr<ICameraSceneNode> &getActiveCamera() const { return activeCamera; }
+
+protected:
+    void renderListAutoBatching(DefaultNodeList &nodes, bool clear); // unnamed in retail
+
+    boost::intrusive_ptr<ISceneNode> root;
+    unsigned char unknown_08[8];
+    video::IVideoDriver *driver;
+    unsigned char unknown_14[20];
+    RegistrationState *registrationState;
+    unsigned char unknown_2c[76];
+    DefaultNodeList defaultNodes;
+    unsigned char unknown_84[84];
+    boost::intrusive_ptr<ICameraSceneNode> activeCamera;
+    unsigned char unknown_dc[160];
+
+public:
+    ~CSceneManager();
 };
 
 inline void intrusive_ptr_release(ISceneNode *node)
@@ -605,9 +754,50 @@ inline void intrusive_ptr_release(ISceneNode *node)
 }
 }
 
+namespace glitch {
+namespace scene {
+
+class CMeshBuffer : public IReferenceCounted {
+public:
+    const boost::intrusive_ptr<video::CVertexStreams> &getVertexStreams() const { return vertexStreams; }
+
+private:
+    boost::intrusive_ptr<video::CVertexStreams> vertexStreams;
+};
+
+}
+
+namespace collada {
+
+class CColladaDatabase;
+
+struct SGeometry {
+    int unknown_00;
+    const char *name;
+};
+
+class CMesh : public IReferenceCounted {
+public:
+    virtual void unknown_slot_0c();
+    virtual void unknown_slot_10();
+    virtual boost::intrusive_ptr<scene::CMeshBuffer> getMeshBuffer(unsigned int index) const;
+};
+
+class CColladaFactory {
+public:
+    virtual ~CColladaFactory();
+    virtual boost::intrusive_ptr<CMesh> createGeometry(const CColladaDatabase &database, video::IVideoDriver *driver,
+                                                       SGeometry *geometry);
+};
+
+}
+}
+
 using glitch::core::vector3df;
 using glitch::scene::ISceneNode;
 
+// Retail keeps these checks out of line. Without the first one the assertions of createGeometry change places.
+template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
 template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 template glitch::video::IBuffer *boost::intrusive_ptr<glitch::video::IBuffer>::operator->() const;
 template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
@@ -674,15 +864,329 @@ private:
     Impact impacts[8];
 };
 
-// Creates one vertex buffer for eight traces of three vertices and the two impact nodes of
-// each trace.
-// C1 and C2 have retail's sizes (2760 and 2716 bytes), but 8 words differ in each: three
-// constants that the compiler spills are in other stack slots. The slots depend only on the
-// numbers of the compiler's string labels: with 46 to 55 other string literals earlier in the
-// file, both match. Which literals retail's file had is not known, so none are invented here.
-// GCC's -fgcse numbers the registers of the constants that it shares in the order of a hash table, and the hash of a
-// string address adds the number of its position label. All functions of the original file together (they match in one
-// file, and GCC then compiles C2 before C1) still need 46 to 52 more labels before the constructors.
+class Persistence {
+public:
+    Persistence();
+    virtual ~Persistence();
+
+private:
+    unsigned char unknown_04[4];
+};
+
+class FileStream {
+public:
+    FileStream(const char *path, int mode);
+    ~FileStream();
+    bool isOpen() const { return open; }
+
+    static void Delete(const char *path, int mode);
+
+private:
+    unsigned char unknown_000[4];
+    bool open;
+    char unknown_005[1399];
+};
+
+extern bool g_devCheat;
+
+class Preferences : public Persistence {
+public:
+    Preferences();
+    virtual ~Preferences();
+
+    static const char *GetDefaultFilename();
+    void DeleteFile(const char *path);
+    bool Exist(const char *path);
+};
+
+// Name inferred. Retail reads the pointer at run time, as for a constant that the
+// compiler sees only after its use.
+namespace {
+extern const char *const defaultFilename;
+}
+
+Preferences::Preferences() {}
+Preferences::~Preferences() {}
+
+const char *Preferences::GetDefaultFilename() { return defaultFilename; }
+
+bool Preferences::Exist(const char *path)
+{
+    FileStream file(path, 129);
+    return file.isOpen();
+}
+
+void Preferences::DeleteFile(const char *path)
+{
+    if (g_devCheat)
+        FileStream::Delete(path, 128);
+}
+
+namespace {
+const char *const defaultFilename = "Gangstar3.preferences";
+}
+
+extern unsigned char gEncryptionKey[16];
+
+static bool s_keyInitialized;  // Name inferred.
+
+// Fills the key with random bytes the first time.
+void InitEncryptionKey()
+{
+    if (s_keyInitialized)
+        return;
+    for (int i = 0; i < 16; ++i)
+        gEncryptionKey[i] = lrand48();
+    s_keyInitialized = true;
+}
+
+// Only the virtual slots used below are identified.
+class LevelObject {
+public:
+    virtual void unknown_000();
+    virtual void unknown_004();
+    virtual void unknown_008();
+    virtual void unknown_00c();
+    virtual void unknown_010();
+    virtual void unknown_014();
+    virtual void unknown_018();
+    virtual void unknown_01c();
+    virtual void unknown_020();
+    virtual void unknown_024();
+    virtual void unknown_028();
+    virtual void unknown_02c();
+    virtual void unknown_030();
+    virtual void unknown_034();
+    virtual void unknown_038();
+    virtual void unknown_03c();
+    virtual void unknown_040();
+    virtual void unknown_044();
+    virtual void unknown_048();
+    virtual void unknown_04c();
+    virtual void unknown_050();
+    virtual void unknown_054();
+    virtual void unknown_058();
+    virtual void unknown_05c();
+    virtual void unknown_060();
+    virtual void unknown_064();
+    virtual void unknown_068();
+    virtual vector3df GetPosition() const;
+    virtual void unknown_070();
+    virtual void unknown_074();
+    virtual void unknown_078();
+    virtual void unknown_07c();
+    virtual void unknown_080();
+    virtual void unknown_084();
+    virtual void unknown_088();
+    virtual void unknown_08c();
+    virtual void unknown_090();
+    virtual void unknown_094();
+    virtual void unknown_098();
+    virtual void unknown_09c();
+    virtual void unknown_0a0();
+    virtual void unknown_0a4();
+    virtual void unknown_0a8();
+    virtual void unknown_0ac();
+    virtual void unknown_0b0();
+    virtual void unknown_0b4();
+    virtual void unknown_0b8();
+    virtual void unknown_0bc();
+    virtual void unknown_0c0();
+    virtual void unknown_0c4();
+    virtual void unknown_0c8();
+    virtual void unknown_0cc();
+    virtual void unknown_0d0();
+    virtual void unknown_0d4();
+    virtual void unknown_0d8();
+    virtual void unknown_0dc();
+    virtual void unknown_0e0();
+    virtual void unknown_0e4();
+    virtual void unknown_0e8();
+    virtual void unknown_0ec();
+    virtual void unknown_0f0();
+    virtual void unknown_0f4();
+    virtual void unknown_0f8();
+    virtual void unknown_0fc();
+    virtual void unknown_100();
+    virtual void unknown_104();
+    virtual void unknown_108();
+    virtual void unknown_10c();
+    virtual void unknown_110();
+    virtual void unknown_114();
+    virtual void unknown_118();
+    virtual void unknown_11c();
+    virtual void unknown_120();
+    virtual void unknown_124();
+    virtual void unknown_128();
+    virtual void unknown_12c();
+    virtual void unknown_130();
+    virtual void unknown_134();
+    virtual void unknown_138();
+    virtual void unknown_13c();
+    virtual LevelObject *GetVehicle(); // name inferred
+};
+
+class Player : public LevelObject {
+public:
+    static Player *s_player;
+};
+
+float GetLowResFarPlaneDistance();
+
+float GetLowResFarPlane()
+{
+    const float farthest = 60000.0f;
+    float distance = GetLowResFarPlaneDistance();
+    if (distance < farthest) {
+        float height = 0.0f;
+        if (Player::s_player) {
+            LevelObject *object = Player::s_player;
+            LevelObject *vehicle = object->GetVehicle();
+            if (vehicle)
+                object = vehicle;
+            height = object->GetPosition().Z;
+        }
+        float raised = distance + (height - 1000.0f) / 4000.0f * (farthest - distance);
+        if (raised > farthest)
+            raised = farthest;
+        else if (raised < distance)
+            raised = distance;
+        return raised;
+    }
+    return distance;
+}
+
+// Depth after projection where the fade ends and the inverse of its length.
+struct FadeParameters {
+    float end;
+    float inverseLength;
+};
+
+static inline float projectDepth(const glitch::core::CMatrix4<float> &projection, const float &depth)
+{
+    return projection[14] + projection[10] * depth;
+}
+
+FadeParameters ComputeFadeParameters(const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> &camera, float start,
+                                     float end, bool fromNearPlane)
+{
+    float startDepth;
+    if (fromNearPlane) {
+        const float nearValue = camera->getNearValue();
+        const float range = camera->getFarValue() - nearValue;
+        startDepth = -(nearValue + start * range);
+        end = -(nearValue + end * range);
+    } else {
+        const float farValue = -camera->getFarValue();
+        startDepth = start * farValue;
+        end = end * farValue;
+    }
+
+    const glitch::core::CMatrix4<float> &projection = camera->getProjectionMatrix();
+    start = projectDepth(projection, startDepth);
+    end = projection[14] + end * projection[10];
+    float length = end - start;
+    if (length < 0.01f)
+        length = 0.01f;
+
+    FadeParameters parameters;
+    parameters.end = end;
+    parameters.inverseLength = 1.0f / length;
+    return parameters;
+}
+
+class CLowResCitySceneManager : public glitch::scene::CSceneManager {
+public:
+    void setFarPlane(float value);
+    void drawAllLowRes(glitch::scene::CSceneManager *source);
+
+private:
+    float farPlane;
+};
+
+extern bool gDisplayLowRes;
+
+// Draws the low-resolution city behind the normal one. The camera's near plane becomes the old far plane and its far
+// plane the low-resolution one; the default nodes are sorted and drawn, and then the camera is restored.
+void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager *source)
+{
+    registrationState->unknown_28 = false;
+    if (!gDisplayLowRes)
+        return;
+    setFarPlane(GetLowResFarPlane());
+    const bool option = driver->isOptionEnabled(2);
+    if (option)
+        driver->setOption(2, false);
+    boost::intrusive_ptr<glitch::scene::ICameraSceneNode> camera = source->getActiveCamera();
+    if (camera.get()) {
+        source->setActiveCamera(boost::intrusive_ptr<glitch::scene::ICameraSceneNode>());
+        const float nearValue = camera->getNearValue();
+        const float farValue = camera->getFarValue();
+        camera->setNearValue(farValue - 2000.0f);
+        camera->setFarValue(farPlane);
+        camera->onRegisterSceneNode(0);
+        camera->render(0);
+        setActiveCamera(camera);
+        registerSceneNodes(root);
+        if (defaultNodes.size() > 1)
+            glitch::core::heapsort(&defaultNodes[0], defaultNodes.size());
+        renderListAutoBatching(defaultNodes, true);
+        camera->setNearValue(nearValue);
+        camera->setFarValue(farValue);
+        camera->onRegisterSceneNode(0);
+        camera->render(0);
+        source->setActiveCamera(camera);
+    }
+    if (option)
+        driver->setOption(2, true);
+}
+
+class CLightFactory : public glitch::collada::CColladaFactory {
+public:
+    virtual ~CLightFactory();
+    virtual boost::intrusive_ptr<glitch::collada::CMesh> createGeometry(const glitch::collada::CColladaDatabase &database,
+                                                                        glitch::video::IVideoDriver *driver,
+                                                                        glitch::collada::SGeometry *geometry);
+};
+
+// Geometry whose name contains "car_body" gets its own copy of vertex stream 1 of mesh buffer 0:
+// the first two floats of each vertex, packed in a new driver buffer.
+boost::intrusive_ptr<glitch::collada::CMesh> CLightFactory::createGeometry(
+    const glitch::collada::CColladaDatabase &database, glitch::video::IVideoDriver *driver,
+    glitch::collada::SGeometry *geometry)
+{
+    using namespace glitch::video;
+    boost::intrusive_ptr<glitch::collada::CMesh> mesh =
+        glitch::collada::CColladaFactory::createGeometry(database, driver, geometry);
+    if (strstr(geometry->name, "car_body")) {
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> meshBuffer = mesh->getMeshBuffer(0);
+        const glitch::scene::CMeshBuffer *const buffer = meshBuffer.operator->();
+        const boost::intrusive_ptr<CVertexStreams> &streams = buffer->getVertexStreams();
+        if (streams->streamCount > 1) {
+            CVertexStreams::Stream *stream = &streams.get()->getStreams()[1];
+            const int vertexCount = streams.get()->vertexCount;
+            const unsigned short valueType = stream->type;
+            const unsigned int typeSize = detail::SVertexAttributeTypeInspection::ValueTypeSize[valueType];
+            const unsigned short componentCount = stream->count;
+            const unsigned int size = vertexCount * componentCount * typeSize;
+            const unsigned int stride = componentCount * typeSize;
+            SMapVertexStream<EBMA_READ> source(stream);
+            boost::intrusive_ptr<IBuffer> copy = GetVideoDriver()->createBuffer(0, 0, 0, 0, true);
+            copy->setData(size, CustomAlloc(size, "e:\\HRP\\GangstarRio\\project_vs2008/../sources/Utils/CGameFactory.cpp", 293, 2),
+                        true);
+            SMapBufferWrite mapping(copy, EBMA_WRITE);
+            glitch::core::vector2df *destination = static_cast<glitch::core::vector2df *>(mapping.get());
+            for (int vertex = 0; vertex < vertexCount; ++vertex)
+                destination[vertex] = stream->getElement<glitch::core::vector2df>(source.get(), vertex);
+            source.unmap();
+            const SVertexStream data(copy, 0, valueType, componentCount, stride);
+            buffer->getVertexStreams()->setStream(1, data);
+        }
+    }
+    return mesh;
+}
+
+// Creates one vertex buffer for eight traces of three vertices and the two impact nodes of each trace.
 BulletTraceManager::BulletTraceManager()
     : ISceneNode(-1, vector3df(0.0f, 0.0f, 0.0f), glitch::core::quaternion(), vector3df(1.0f, 1.0f, 1.0f)), traceCount(0)
 {

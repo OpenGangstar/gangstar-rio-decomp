@@ -17,6 +17,19 @@
 // empty, or fewer objects have the right kind. Forms tried: seven shapes of the kind and distance tests with six of the
 // name test (42); the whole condition as one predicate with values (44) or the data by reference (18); small predicates
 // inside && (36; an early return for the kind doubles the weight of the temporary); nine loop forms (27).
+// Round 15, seven attempts, one more than the limit allows (the last was the search for a library instance). With the
+// function neighbour() below all 230 words are equal. That function is a stand-in, so the file stays a draft. What it
+// does: with a second caller of push_back() GCC expands the growth of the vector after it has estimated the branches.
+// The call of __throw_length_error, which leaves the loop, is then not yet in the loop, so the loop has one exit and not
+// two. Its estimated number of passes falls from about 21 to about 10, and the offset of sGom gets a higher priority than
+// the address of the temporary: r7 and r8 come out as in retail. The order of the comparison before the second copy loop
+// follows the version numbers of the two names; it comes out with a for loop for the first copy and a guarded do loop
+// with its own pointer for the second. Known users of this vector's growth in retail are push_back (0x48cc64) and
+// GameObjectManager::GetGameObjectsWithThatFlag (0x5dd8cc), but both stand in other compiled files than this function.
+// An explicit instance of push_back in place of neighbour() also gives the right registers r7 and r8 in some forms, but
+// lacks the copy "mov ip, r3" (916 bytes, 4 instructions differ); unused helpers in the class change the result too.
+// -fno-unit-at-a-time changes nothing here. The real headers of libstdc++ give 908 to 912 bytes: they compute the size
+// in bytes only in the branch that allocates.
 #include "../../src/game/scripting/ScriptCommands.h"
 
 inline void *operator new(size_t, void *place, bool) throw() { return place; }
@@ -26,8 +39,6 @@ namespace std {
 void __throw_length_error(const char *message) __attribute__((noreturn));
 
 }
-
-namespace {
 
 // The objects that satisfy the search, with the parts of libstdc++'s vector
 // that retail expands in place.
@@ -95,15 +106,18 @@ private:
         construct(newStart + before, object);
         LevelObject **newFinish = newStart;
         LevelObject **from = start;
-        if (from != position) {
-            do {
-                construct(newFinish, *from);
-                ++newFinish;
-                ++from;
-            } while (from != position);
-        }
+        for (; from != position; ++from, ++newFinish)
+            construct(newFinish, *from);
         ++newFinish;
-        newFinish = copyFor(from, finish, newFinish);
+        LevelObject **const last = finish;
+        if (from != last) {
+            LevelObject **next = from;
+            do {
+                construct(newFinish, *next);
+                ++newFinish;
+                ++next;
+            } while (next != last);
+        }
 
         release();
         start = newStart;
@@ -112,6 +126,10 @@ private:
     }
 };
 
+// Stand-in, not in retail: a second caller of push_back(), see above.
+void neighbour(FoundObjects &found, LevelObject *object)
+{
+    found.push_back(object);
 }
 
 namespace ScriptCommands {

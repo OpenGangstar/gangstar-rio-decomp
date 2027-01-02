@@ -3,15 +3,16 @@
 // its declarations are those of NativeResetGameInfo.cpp, with the library members that retail inlines
 // here as well (std::stringstream, std::map::operator[] and the size functions).
 //
-// NONMATCHING: 6404 of 6428 bytes. All calls and the stack frame agree, and the code agrees up to +0x2e4.
+// NONMATCHING: 6404 of 6428 bytes. All calls and the size of the stack frame agree. Apart from branch
+// targets and the numbers of spill slots, the code agrees up to +0x2e4.
 // What remains:
 // - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
 //   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
 // - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
 // - In the part of AddEvent for a batched event, retail adds the offsets of the stream's members to the
 //   address in a stack slot; here the compiler uses the stack pointer.
-// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. The order
-//   in the source does not change this, because the blocks have the same estimated frequency and leave
+// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. In the
+//   orders tried, the order in the source changes this only through the place of 5/6 and PURCHASING, because the blocks have the same estimated frequency and leave
 //   GCC's Fibonacci heap in an order that depends only on the number and order of the edges of the switch.
 //
 // Round 11, four attempts on the beginning and four on the end. What corrected the code:
@@ -20,8 +21,9 @@
 // - ObjectArrayRef::operator[] tests for an invalid index first and takes the index by reference.
 // - std::map has lower_bound(), insert() and key_comp() as members, and std::map::find is not instantiated
 //   explicitly.
-// Without effect: the short overload of AddEvent (this event has no std::string argument), and the event,
-// the finished or failed transaction, or the whole case as an inline function.
+// Without effect: the short overload of AddEvent (this event has no std::string argument). The event as an inline
+// function changes only the code that the reference parameter also corrects. The finished or failed transaction, or
+// the whole case, as an inline function moves many more blocks away from their place in retail.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);

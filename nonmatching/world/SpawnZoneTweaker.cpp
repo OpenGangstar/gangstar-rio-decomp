@@ -19,6 +19,12 @@
 // PhysicTweaksConstructor.cpp with and without the extern template (880 or 884), late helpers of the base class (880 or 884),
 // and -O2, no early inlining, a named key or a named end (860 to 884). Retail holds the address of the tree's header in two
 // registers, one before the search loop and one after it. Here one variable on the stack serves both.
+//
+// Round 15, one attempt (eleven source forms), none adopted. Named header pointers in the destructor, in compare() and in size(),
+// the other order of the two lengths, separate returns in find() and an iterator that is set to end() first keep 880
+// bytes. A named key string gives 860. As a diagnosis, -fno-tree-copyrename gives 892, -fno-tree-pre 856, -fno-gcse 864 and
+// -fno-if-conversion2 896 bytes. The two instructions that retail does not have are the second load of the header address
+// from [sp, #20] behind the loop and, on the path for an empty tree, the store of this address to [sp, #20].
 
 typedef unsigned int size_t;
 

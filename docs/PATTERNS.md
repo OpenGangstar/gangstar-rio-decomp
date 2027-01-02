@@ -760,6 +760,9 @@ mark. Presence proves the copy. Absence proves nothing, because the linker drops
 - A local clone that takes a float in `r1` and not in `s0` points to `-fno-unit-at-a-time`, which includes the flag above.
   w04 found nine such functions in retail and none with `s0` (round 18). With the flag the three clones of the Character
   file come out byte for byte. Use this flag for a rebuilt file.
+- Counter-test: `-fno-unit-at-a-time` added to every matching file of `src/game` keeps 10,094 of 10,101 checked functions.
+  The seven that differ are in CStreamTextureConstructor (2), CStreamTextureHighRes, ParrotLoad, GetRotationFromTri,
+  StructsPerfProfileCopy and CharacterSFXManagerGetRandom. They probably lack neighbours or still have a wrong form.
 - The inliner prices a clone at the size of the original function, not at its own.
 
 ### From NPC::Update (w07, round 11)
@@ -833,3 +836,78 @@ write all its functions once, in the order of the addresses, with one set of cla
   behind a guard lowers it from 90 to 78 percent; reach the node directly to avoid that.
 - Not proved by a match yet: GCC's tree pass moves `&ref.member` out of a loop because it counts as a memory access. A sum
   made with a pointer to member stays for the later pass.
+
+### From w16, round 11 (not proved by a match yet)
+
+- Equal cases of a switch with separate bodies are merged late. The merged block has the sum of the frequencies, and that
+  moves it forward.
+- Early returns joined into one condition raise the frequency of the code behind them.
+- Blocks with equal frequency leave GCC's Fibonacci heap in an order that can be computed. `build/shared/fib.py` (local,
+  not in the repository) replays it from the dump of the block reordering pass.
+- Two separate `return object->flag()` statements keep `ubfx` and `cmp`.
+- A colour as a union of bytes and a word loads white again for each call.
+- A `map::operator[]` that calls the members lower_bound() and insert() corrects the operand order.
+- One level of inlining reverses the order of temporary vectors, and a second level turns them back. Named locals still
+  come first (w09, round 17).
+
+### From the GS3DStuff functions (w06, round 13, not proved by a match yet)
+
+- A weak copy that stands only in a later file of retail proves that the earlier file emitted none. Without such a later
+  copy, absence still proves nothing. An instance that is proved absent can still be a useful stand-in for a neighbour.
+- `operator+` as a copy followed by `+=` gives the order X, Y, Z.
+- Stack slots follow the order of the declarations; the body of an expanded function numbers its named locals first.
+
+### From World::UpdateStreaming (w01, round 14, not proved by a match yet)
+
+- Nested `if` in place of `&&` or of a bool helper moved an estimate from 50 to 24 percent.
+- A null test on a pointer member in place of one on an integer gives 7 percent when a call follows.
+- `-fdump-rtl-bbro-details` lists the traces of the block order. Compare their order with retail.
+
+### From UpdateStreamTexture (w11, round 17, not proved by a match yet)
+
+- A late-expanded member with a lock object and two early returns raises its block from 29 to 51 percent.
+- A test for the end of a loop as a predicate with an early return changes the priorities of the registers.
+- GCC divides its 9 percent for leaving a loop by the number of exits, and the throws count as exits.
+
+### From Vehicle::_handleDestruction (w03, round 15)
+
+- `fcmps` in retail against our `fcmpes`: GCC had put a block for a repeated load behind the comparison. A separate outer
+  `if` around the other tests gives that load a block of its own at the join.
+- GCC expands a call that it estimates as rare only if the code does not grow.
+
+### From triBoxOverlap and NPC::updateState (w07, round 12, not proved by a match yet)
+
+- A plain `if (a < b)` in an inline helper corrects both the block order and the registers of pairs of minimum and maximum.
+- A getter that retail expands only at its first use: natural body, and a small budget for the growth of the file.
+- A replay of the block reordering heap shows which cold block is one too many (see `build/shared/fib.py`).
+
+### Merging a slice of a large file does not help (w10, round 12)
+
+PhysicAttributes is 46 functions out of a file with more than 2,000. Merged in retail's order, without stand-ins and with
+`-fno-unit-at-a-time`, none of its 12 open functions matched, and most of them moved further away from retail's size. The
+budget for expanding calls belongs to the whole file. So rebuild complete files (docs/UNITS.md), not classes out of a
+large one. In the same test `-fno-tree-vrp` broke a function that matches, so it is probably no flag of retail.
+
+### A complete file works (Mission.cpp, w08, round 15)
+
+Mission.cpp is unit 13 with 40 functions. Rebuilt completely, in retail's order and with `-fno-toplevel-reorder`, 44 of 45
+checked functions match without any stand-in: no `used`, no `extern template`, no fitted limit. The one that stays open
+(Mission::update, 11 words) has the same difference as alone, so its own text is wrong and not its neighbours.
+
+In a merged SpawnMgr, which is a slice of unit 5, all five clones that retail has arise by themselves when the growth limit
+is 15 to 22 percent. With the default limits only one does.
+
+### WorldPart merged (w09, round 18)
+
+- Five functions of WorldPart are a slice of a large file, and merged without stand-ins all four open ones moved away from
+  retail. With the original headers, 18 library instances and one growth limit, nine library functions get retail's size
+  together, so retail's file had probably reached the growth limit. Neighbours of one class cannot imitate that.
+- Instances of `copy()` and `copy_backward()` correct what instances of `__copy_move_a2` and `__copy_move_backward_a2`
+  spoil under `-fno-unit-at-a-time`.
+
+### From GPS::_createGeometry and SwitchSelector (w13, round 17, not proved by a match yet)
+
+- The order of the explicit instances in a file also changes what the inliner chooses. Two explicit instances of
+  push_back() together gave retail's choice of the calls that stay.
+- GCC does not copy the test of a loop to its front when the test computes the limit and nothing follows the body. Give the
+  limit a name. The reverse helps where retail has no such copy.

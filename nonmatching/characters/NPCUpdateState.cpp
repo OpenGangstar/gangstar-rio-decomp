@@ -1,9 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=1
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
 // Not matching: equal size, 5 of 1929 words differ. All five are branches of the test before the exchange of seats
 // (+0x6cc to +0x72c). Their targets, +0x4a8 and +0x788, are two copies of the same block, and retail chooses
-// the other copy. -fno-tree-dce is no longer needed, and "used" on expandedFactionsManager replaced its stand-in caller.
+// the other copy.
+// The two limits on unit growth are fitted. They stand for the large file of retail: FactionsManager::getInstance is
+// expanded at its first use, and the budget is spent before the second. They replace the stand-in of earlier drafts.
 // Why: partial redundancy elimination puts a load of stateFlags on every edge into the test of isDriving(). The cross
 // jumping of the csa pass then merges these loads in the order of the predecessors: those that stand before the first
 // predecessor without a load form the copy at +0x788, the others the copy at +0x4a8.
@@ -19,6 +21,13 @@
 // One helper for both calls in updateState, 13 forms of the search, 12 of the test for a policeman (137 words without
 // the stand-in, or other sizes) and a helper with a bool parameter for both calls: that helper has 16 instructions, and
 // GCC leaves it a call because both places are cold (7664 bytes).
+// Round 12, twelve attempts for the four sections. With the nested conditions above, the first if/else for the followed
+// vehicle the natural way round and "if (unknown_6b4 != 0 && canMoveInCover(...)) coverFacingLeft = ...; else
+// unknown_6b4 = 0;", 34 words differ. All five branches are right then, and only the creation of the FactionsManager
+// (+0x1144) and the block at +0x10f0 change places. A model of the heap says that one cold block fewer, or another order
+// of two blocks of the vehicle section, would exchange them. 24 forms of the exchange, 22 of single conditions, 24 near
+// the two blocks, 45 helpers and 35 pairs of these did not do it. Without the stand-in caller (large-unit-insns 2005 to
+// 2018 and no growth) the size is right too, but 137 words differ, in every one of six forms of the vehicle search.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two
@@ -29,9 +38,8 @@
 //   1144-1e24 cold blocks                                  order differs in eight places
 // Useful forms: a guard helper (isDriving, isLookingForVehicle, hasLostTarget) gives a condition its final 50%
 // test, which decides the order of the cold blocks.
-// Two frequencies need a helper that the compiler does not expand early: expandedFactionsManager (1013 against 672)
-// and isNearFreeVehicle (12 against 27). "used" does that for the first. With "used" the second is not expanded at
-// all (7660 bytes), so the function before updateState still stands in for a caller that is not known.
+// isNearFreeVehicle must be expanded late (frequency 12 against 27). With "used" it is not expanded at all (7660 bytes),
+// so the function before updateState still stands in for a caller that is not known.
 // Tried for the last five words: every way to split the six conditions into nested ifs, the same in a helper with
 // early returns, helpers for one or two of the conditions, and every if/else of the function inverted.
 // Tried for takeDriversSeat: early returns, nested ifs, a named condition, and the body written at the call.
@@ -73,14 +81,13 @@ public:
     bool hasRoomForFollower(int type) const; // A member of Player.
 };
 
-// Body of FactionsManager::getInstance, which retail expanded in the first use only.
-inline __attribute__((used)) FactionsManager *expandedFactionsManager()
+inline FactionsManager *FactionsManager::getInstance()
 {
-    if (!FactionsManager::s_factionsManager) {
-        FactionsManager::s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54, 1) FactionsManager;
-        FactionsManager::s_factionsManager->init();
+    if (!s_factionsManager) {
+        s_factionsManager = new ("../../sources/Game/Gangstar/FactionsManager.h", 54, 1) FactionsManager;
+        s_factionsManager->init();
     }
-    return FactionsManager::s_factionsManager;
+    return s_factionsManager;
 }
 
 class NPC : public Character {
@@ -264,7 +271,7 @@ void NPC::updateState()
         vehicleFlags |= SHOOTING_FROM_AFAR;
     }
 
-    if (expandedFactionsManager()->isFriendly(faction, Player::s_player->faction)) {
+    if (FactionsManager::getInstance()->isFriendly(faction, Player::s_player->faction)) {
         if (!isActor() && !hasState(STATE_FOLLOWING)
             && Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= 1440000.0f
             && static_cast<FollowedPlayer *>(Player::s_player)->hasRoomForFollower(level))

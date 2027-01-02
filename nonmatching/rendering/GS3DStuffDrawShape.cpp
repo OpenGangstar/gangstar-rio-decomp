@@ -18,6 +18,8 @@
 // Round 12 (2 attempts, 86 scripted forms) did not improve it: a point with a height made from a b2Vec2 by a function or a
 // constructor, expanded early or late, for the last line or for all lines; the last subtraction by component, as a sum,
 // through a reference, a pointer, a copy of the side or a loop; b2Vec2 with its own copy members.
+// Round 13 (1 attempt, 14 forms) did not improve it: separate end points, the heights before or between the two
+// subtractions, a negated side, and the first line in place too.
 namespace glitch {
 namespace core {
 template <class T>

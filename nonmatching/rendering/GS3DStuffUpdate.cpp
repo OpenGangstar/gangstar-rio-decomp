@@ -1,5 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8732). 2 of 2183 words differ.
+// Round 13 also tried 48 sets of instances, 48 forms of the pointer members, 43 repeated or named expressions and 36
+// other forms (loops, lists, matrices). None gives the missing instructions in the right place. Fetching the body list
+// of the world again gives retail's hash table size and 18 words, all in the block of that expression. With only the
+// instances that retail proves (operator+, - and * of the vector) and the parameter of type ReferenceCounter, 324 words
+// differ; with the three instances below and that parameter, 25.
 // What is left is the order of two additions at +0xf40, the address of the reference counter of the camera. Retail adds
 // 4 to the offset of the virtual base and then the node; ours adds the node first.
 // Cause: retail's order needs intrusive_ptr_add_ref(const ReferenceCounter *), where the conversion folds both offsets.
@@ -831,8 +836,10 @@ extern PhonePerf *gPhonePerf;
 extern bool g_MatrixPerfTest;
 extern int g_MatrixPerfTestCount;
 
-// Other functions of this unit use these members too, so retail had them as separate functions. The explicit instances
-// stand for that: they delay the expansion, which gives retail's branch frequencies.
+// The explicit instances delay the expansion, which gives retail's branch frequencies. They are fitted and stand for
+// something that the real neighbours do. The destructor of the camera pointer is proved to be absent in retail's file:
+// retail keeps a copy only in a later file (0x6e2c44), and the linker keeps the first copy. For the copy constructor
+// and for operator-> of the render target retail has no kept copy at all, which proves nothing.
 template boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::intrusive_ptr(const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> &);
 template boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::~intrusive_ptr();
 template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;

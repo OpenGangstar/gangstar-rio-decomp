@@ -26,6 +26,8 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 // Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
 // Round 11, two attempts with 96 forms: helpers for the layer, named tests, the next index or a copy of the index as a local:
 // no effect or more differences.
+// Round 12, two attempts (24 and 48 forms) with -fno-unit-at-a-time, no effect: other bodies of vector::operator[] and of the
+// segment access, other forms of randomTriangle() and of the test. In one file with the whole class the same 4 words remain.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;

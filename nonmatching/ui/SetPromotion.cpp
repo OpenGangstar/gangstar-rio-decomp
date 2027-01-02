@@ -22,6 +22,11 @@
 // another order.
 // Round 10, two attempts: "extern template class basic_string" for std::string and for the game string, each with and
 // without the instance of _M_dispose(), growth limits from 20 to 160: 1344 to 2140 bytes, never 1988.
+// Round 12, one attempt and a model of the heap of the block reordering pass. The model reproduces our order, and gives
+// retail's order of all nine blocks when one of the two cold blocks with a frequency of 361 is absent from the list of
+// its first round. These blocks release the heap text of the two names inside the loop. The layout points to the
+// second one: its frequency would be at least 746, a probability of 29% instead of 13.7%. 17 forms of the end of the
+// loop, of the names and of ~String() leave both at 361 (20 words or more, or other sizes) or lower both to 181.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 

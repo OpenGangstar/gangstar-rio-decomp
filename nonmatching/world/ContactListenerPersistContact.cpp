@@ -1,15 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PersistContact: 2016 of 2016 bytes, 211 of 504 words differ, first at +0xc. All calculations, calls and
-// blocks agree.
+// NOT MATCHING PersistContact: 2024 of 2016 bytes, with retail's stack frame of 340 bytes. All calculations and calls agree.
+// The counts are unmatched instructions of both sides, with registers / without them: 94 / 30 here, 113 / 15 for the text
+// of round 17 (1996 bytes).
 // Sections:
-//   +0x000 rotor tests, checkForClimbingAndHurdle   exact, except for the frame size (332 bytes here, 340 in retail)
-//   +0x280 choice of the character and the vehicle  same shape, other registers: retail keeps the character in sl and the
-//                                                   vehicle in r7, and spills the type of the first object and the second
-//                                                   fixture; here the character is in r7 and the second object is spilled
-//   +0x43c climbing onto the vehicle                same shape, r7 and sl exchanged, stack slots 8 bytes lower; the dot
-//                                                   product is scheduled differently
-//   +0x34c counter of the player's contacts         same shape, r2 and r3 exchanged
-//   +0x140, +0x378 persistCollision calls           same shape
+//   +0x000 rotor tests, checkForClimbingAndHurdle   exact
+//   +0x280 choice of the character and the vehicle  retail keeps the second object in fp and the first fixture in ip, GCC
+//                                                   here spills the second object and the first fixture
+//   +0x344 counter of the player's contacts         retail has the second copy of infoA->object in r3, here it is spilled
+//   +0x43c climbing onto the vehicle                the stack slots of the vector temporaries agree; a few scratch registers
+//                                                   are exchanged
+//   +0x140, +0x378 persistCollision calls           exact
 // The block that loads the object for the counter after a cutscene is laid out late in retail. GCC expects a valid pointer
 // (85%), which puts the block inline.
 // Tried: 5 inline functions for the counter, 34 forms of the choice in place and 36 as an inline function (used here,
@@ -38,6 +38,26 @@
 // What is left there: retail keeps the second object in fp and spills the type of the first object.
 // Of the forms that read infoA->object or infoB->object again, only the vehicle's assignment after the change of the normal
 // matters (2020 bytes, shape count 19). The hint at the counter stays better than three forms of that test.
+// Round 17, six searches (36 to 48 forms each). The notes above describe the older text.
+//   1. The choice and the vehicle test in one helper that returns the vehicle, the character or a bool: 2000 to 2020 bytes.
+//   2. The whole climbing code as an inline function that is called by a second inline function. One level of inlining puts
+//      the vector temporaries in reverse, the second level turns them round again: 113 / 15. This is the text below. The
+//      exchange of the two objects in place and the hint are needed; nested tests change nothing. With the fixtures read
+//      in the branches the count is 361 / 21 and the size 1980.
+//   3. to 5. 136 forms, most with the climbing code in PersistContact itself and the choice in front of it, in place or as
+//      a helper (references, values, typed locals): all of these have a frame of 332 bytes. Allowing for that, the closest have 86 (2008 bytes) and 87 (2012 bytes).
+//   6. Eight forms of the counter on six of these texts: none changes the register of infoA->object.
+// Round 18, four searches (194 forms). The text below solves the question of round 17: with the climbing code in
+// PersistContact itself and only the choice in a helper that returns a bool and hands the fixture back by reference, GCC
+// gives both retail's frame and retail's order of the vector temporaries.
+//   1. 48 forms of the choice in place, half of them with -fno-unit-at-a-time: 176 or more, and the flag changes nothing.
+//   2. 48 helpers for the choice. With a bool result and the test of both infos in front of the call the count is 151 / 125,
+//      because the climbing code stays in line, but the registers of the choice agree there. A helper that returns the
+//      fixture gives a frame of 332 bytes.
+//   3. 48 forms of the counter and of the hints for that text: none moves the climbing code out of line.
+//   4. 48 helpers that test both infos themselves: this text. The form of the second test and local names for the objects
+//      change nothing.
+// The next step is a text that has the registers of form 2 and the block order of form 4.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
@@ -49,23 +69,29 @@ extern float g_collisionFrontDistance;
 // Counts the contacts of the player; without a symbol in retail, the name is inferred.
 extern int playerContactCount __attribute__((visibility("hidden")));
 
-inline b2Fixture *getClimbPair(b2Contact *contact, b2WorldManifold &worldManifold, LevelObject *first, LevelObject *second,
-                               Character *&character, Vehicle *&vehicle)
+// Finds the character that touches a vehicle, and the fixture of the vehicle. The name is inferred.
+inline bool findClimbers(b2Contact *contact, b2WorldManifold &worldManifold, Box2DUserInfo *infoA, Box2DUserInfo *infoB,
+                         LevelObject *&first, LevelObject *&second, b2Fixture *&fixture)
 {
-    b2Fixture *fixtureA = contact->GetFixtureA();
-    b2Fixture *fixtureB = contact->GetFixtureB();
-    if (first->isHuman() && second->isVehicle()) {
-        character = static_cast<Character *>(first);
-        vehicle = static_cast<Vehicle *>(second);
-        worldManifold.normal = -worldManifold.normal;
-        return fixtureB;
+    if (infoA && infoA->object && infoB && infoB->object) {
+        first = infoA->object;
+        second = infoB->object;
+        b2Fixture *fixtureA = contact->GetFixtureA();
+        b2Fixture *fixtureB = contact->GetFixtureB();
+        if (first->isHuman() && second->isVehicle()) {
+            worldManifold.normal = -worldManifold.normal;
+            fixture = fixtureB;
+            return true;
+        }
+        if (second->isHuman() && first->isVehicle()) {
+            LevelObject *other = first;
+            first = second;
+            second = other;
+            fixture = fixtureA;
+            return true;
+        }
     }
-    if (second->isHuman() && first->isVehicle()) {
-        character = static_cast<Character *>(second);
-        vehicle = static_cast<Vehicle *>(first);
-        return fixtureA;
-    }
-    return 0;
+    return false;
 }
 
 void ContactListener::PersistContact(b2Contact *contact)
@@ -94,16 +120,15 @@ void ContactListener::PersistContact(b2Contact *contact)
     checkForClimbingAndHurdle(contact, worldManifold.normal, contact->GetFixtureA(), infoB, infoA, objectB, objectA);
 
     if (!ScriptManager::getInstance()->isInCinematic()) {
-        if (infoA && infoA->object && infoB && infoB->object) {
-            LevelObject *first = infoA->object;
-            LevelObject *second = infoB->object;
-            Character *character = 0;
-            Vehicle *vehicle = 0;
-            b2Fixture *vehicleFixture = getClimbPair(contact, worldManifold, first, second, character, vehicle);
-            if (vehicleFixture && vehicleFixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collision
-                && !vehicle->getDriver() && !vehicle->isInWater()) if (!character->isHurdling && !character->isClimbing
-                && !character->isCovered() && !character->unknown_66a && character->climbState == 0
-                && character->hasState(Character::STATE_IDLE)) {
+        LevelObject *first;
+        LevelObject *second;
+        b2Fixture *fixture;
+        if (findClimbers(contact, worldManifold, infoA, infoB, first, second, fixture)) {
+            Character *character = static_cast<Character *>(first);
+            Vehicle *vehicle = static_cast<Vehicle *>(second);
+            if (fixture && fixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collision && !vehicle->getDriver()
+                && !vehicle->isInWater() && !character->isHurdling && !character->isClimbing && !character->isCovered()
+                && !character->unknown_66a && character->climbState == 0 && character->hasState(Character::STATE_IDLE)) {
                 Vector3 front = character->GetFront();
                 front.normalize();
                 Vector3 normal(worldManifold.normal.x, worldManifold.normal.y, 0.0f);

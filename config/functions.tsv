@@ -3730,7 +3730,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4593a8	500	arm	7	28790	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45959c	500	arm	7	13947	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x459790	2076	arm	7	30083	persistence		game	pending	
-0x459fac	8292	arm	7	14481	persistence		game	pending	
+0x459fac	8292	arm	7	14481	persistence		game	matched	src/game/persistence/SaveGameLoadAndApply.cpp
 0x45c010	956	arm	7	36387	persistence		game	matched	src/game/persistence/SaveGameScripts.cpp
 0x45c3cc	16	arm	7	31443	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45c3dc	16	arm	7	22836	persistence		game	matched	src/game/persistence/SaveGame.cpp
@@ -8455,7 +8455,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5ddcb8	40	arm	7	26206	world		game	matched	src/game/world/GameObjectManager.cpp
 0x5ddce0	12	arm	7	23314	world		game	matched	src/game/world/GameObjectManager.cpp
 0x5ddcec	68	arm	7	10759	world		game	matched	src/game/world/GameObjectManager.cpp
-0x5ddd30	1308	arm	7	29612	world		game	pending	
+0x5ddd30	1308	arm	7	29612	world		game	matched	src/game/world/GameObjectManagerSpawnNpc.cpp
 0x5de24c	164	arm	7	20971	world		game	matched	src/game/world/GameObjectManager.cpp
 0x5de2f0	476	arm	7	6144	world		game	matched	src/game/world/GameObjectManagerDespawn.cpp
 0x5de4cc	96	arm	7	23075	world		game	matched	src/game/world/GameObjectManager.cpp
@@ -11350,7 +11350,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x62d20c	16	arm	7	23946	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62d21c	28	arm	7	5455	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62d238	8	arm	7	20060	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x62d240	184	arm	7	731	vehicles		game	pending	
+0x62d240	184	arm	7	731	vehicles		game	matched	src/game/vehicles/VehicleGrabDoor.cpp
 0x62d2f8	128	arm	7	13949	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62d378	48	arm	7	13991	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62d3a8	48	arm	7	34956	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

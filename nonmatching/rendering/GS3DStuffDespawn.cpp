@@ -17,7 +17,14 @@
 // Round 12 (3 attempts, 124 scripted forms) did not improve it: the story test of the driver, the range of the parking
 // place, the whole parking test and the test for a rented vehicle as functions, other forms of getDriver, early and late
 // expansion. Swapping the operands of the compares with stealVehicle and lastUsedVehicle has no effect.
-// Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the offset of a
+// Round 13 (6 attempts, 258 scripted forms) did not improve the number of equal words. Explicit instances of the vector
+// members that retail keeps do not change the code. The stack slots show that the test is no function of its own: GCC
+// gives slots by declaration number, an inlined body numbers its named locals first, and retail has plain source order.
+// With the test written directly in checkForDespawn, "return object" for an object that stays and a named offset also
+// for the attached object, the size, all stack slots and the operands of the compares in (4) and of the limit are
+// retail's. That form has 326 different words, because the block of the last distance test stands too early and the
+// object of the compares is loaded to r0 instead of r3, so the draft keeps the form below.
+// In the form below, the test is a function of its own, inlined, so that checkForDespawn has one return; the offset of a
 // police officer is a named local. The attribute "used" on isDespawnable delays its expansion; without it the code is
 // further from retail.
 // Tried: -O2, "used" on every helper, getDriver, isActor tests, the rented vehicles, the centre, the limit and the list

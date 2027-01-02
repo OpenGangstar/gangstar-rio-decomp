@@ -1,15 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Triangle/box overlap test of the Akenine-Moller algorithm.
-// 6 of 302 words differ, first at +0x30c: in the AXISTEST_Y1 test and the last AXISTEST_Z12 test retail stores the
-// two conditional results of min and max in another order.
-// Tried: nine forms of the choice between min and max for either test, six orders of the declarations, -O1, -O2,
-// -ffast-math and single passes switched off.
-// Round 8, five attempts: each of the two tests with six comparisons and both orders of its assignments, both orders in
-// which its products are calculated, six more forms, and eleven for the declarations and the other tests. The order
-// of the two assignments and of the products has no effect. Retail keeps the comparison "pl" and the registers of !(p0 < p1),
-// but lists the move of the "mi" case first, as p0 < p1 does, which exchanges the registers of p0 and p1.
-// Round 9, two attempts: the comparisons of the matching function in gangstar-mv-decomp in 13 combinations with two forms of
-// operator- (14 to 110 words), and 16 forms of the limits, the sums, the last test and find_minmax() (6 to 113 words).
+// 4 of 302 words differ, all in the last AXISTEST_Z12: two pairs of conditional moves stand in the other order. All
+// other tests match, AXISTEST_Y1 included, with the plain order() helper. AXISTEST_Z12 keeps the inverted comparison:
+// with order(p2, p1) the compiler turns "p2 < p1" into "p1 > p2", because p1 is calculated first (10 words).
+// Round 13, one attempt with 15 forms, each also with -fno-unit-at-a-time, which changes nothing: calculating p2 before
+// p1 in AXISTEST_Z12 exchanges the registers of the two products (26 words with order(), 30 with the inverted form).
+// Before round 12 the choice stood in the macros as "if (!(p0 < p1))"; that gives 6 words, in Y1 and the last Z12.
+// The order of the two conditional results there follows from the order of the blocks, and the registers from the order
+// in which the edges meet; only an inline function with the plain comparison gives both.
+// Round 12, six attempts: the plain comparison in the macros (91 words), 24 flags with both forms, 48 uniform forms of
+// comparison, body and declarations, 26 forms with defaults assigned first (1204 bytes), 32 helpers, switches and split
+// tests, and order(p1, p2) in AXISTEST_Z12 (26 words).
 
 namespace glitch {
 
@@ -52,45 +53,57 @@ bool planeBoxOverlap(const vector3df &normal, const vector3df &vertex, const vec
 
 template<class T> void find_minmax(T x0, T x1, T x2, T &min, T &max);
 
+// Name inferred.
+inline void order(float a, float b, float &min, float &max)
+{
+    if (a < b) {
+        min = a;
+        max = b;
+    } else {
+        min = b;
+        max = a;
+    }
+}
+
 #define AXISTEST_X01(a, b, fa, fb)                                \
     p0 = a * v0.Y - b * v0.Z;                                   \
     p2 = a * v2.Y - b * v2.Z;                                   \
-    if (!(p0 < p2)) { min = p2; max = p0; } else { min = p0; max = p2; } \
+    order(p0, p2, min, max);                                    \
     rad = fa * boxhalfsize.Y + fb * boxhalfsize.Z;              \
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_X2(a, b, fa, fb)                                 \
     p0 = a * v0.Y - b * v0.Z;                                   \
     p1 = a * v1.Y - b * v1.Z;                                   \
-    if (!(p0 < p1)) { min = p1; max = p0; } else { min = p0; max = p1; } \
+    order(p0, p1, min, max);                                    \
     rad = fa * boxhalfsize.Y + fb * boxhalfsize.Z;              \
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_Y02(a, b, fa, fb)                                \
     p0 = -a * v0.X + b * v0.Z;                                  \
     p2 = -a * v2.X + b * v2.Z;                                  \
-    if (!(p0 < p2)) { min = p2; max = p0; } else { min = p0; max = p2; } \
+    order(p0, p2, min, max);                                    \
     rad = fa * boxhalfsize.X + fb * boxhalfsize.Z;              \
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_Y1(a, b, fa, fb)                                 \
     p0 = -a * v0.X + b * v0.Z;                                  \
     p1 = -a * v1.X + b * v1.Z;                                  \
-    if (!(p0 < p1)) { min = p1; max = p0; } else { min = p0; max = p1; } \
+    order(p0, p1, min, max);                                    \
     rad = fa * boxhalfsize.X + fb * boxhalfsize.Z;              \
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_Z12(a, b, fa, fb)                                \
     p1 = a * v1.X - b * v1.Y;                                   \
     p2 = a * v2.X - b * v2.Y;                                   \
-    if (!(p2 < p1)) { min = p1; max = p2; } else { min = p2; max = p1; } \
+    if (!(p2 < p1)) { min = p1; max = p2; } else { min = p2; max = p1; }                                    \
     rad = fa * boxhalfsize.X + fb * boxhalfsize.Y;              \
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_Z0(a, b, fa, fb)                                 \
     p0 = a * v0.X - b * v0.Y;                                   \
     p1 = a * v1.X - b * v1.Y;                                   \
-    if (!(p0 < p1)) { min = p1; max = p0; } else { min = p0; max = p1; } \
+    order(p0, p1, min, max);                                    \
     rad = fa * boxhalfsize.X + fb * boxhalfsize.Y;              \
     if (min > rad || max < -rad) return false;
 

@@ -35,6 +35,11 @@
 // But 449 is too low: the GOT pointer and missions exchange r7 and r8, and retail calls ScriptManager::getInstance() first.
 // Retail's estimate is thus probably between 29% and 50%. 5: the same with returns and predicates. 6: exchanged arms, a named
 // bool and a local pointer for the side mission.
+// Round 17, 4 attempts, about 110 forms, code unchanged. 1: the side mission test as a predicate in six spellings, inline and
+// expanded late: six words at best, or four bytes more. 2: the test of a found mission as a predicate, "continue" or a
+// declaration. 3: the story mission test, its state and its entry as helpers: result keeps the frequency 600. 4: each of the
+// last two branches in a helper, with early returns: result gets 600 to 670, or the code becomes longer. The estimate for
+// the side mission stayed at 50% in all forms of the same size. Result has to fall below 574, which needs about 46% or less.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

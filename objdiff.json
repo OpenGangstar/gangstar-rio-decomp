@@ -3359,6 +3359,11 @@
       "base_path": "build/android-arm/resolved/persistence-SaveGameDeviceId.o"
     },
     {
+      "name": "persistence-SaveGameLoadAndApply",
+      "target_path": "build/android-arm/target/persistence-SaveGameLoadAndApply.o",
+      "base_path": "build/android-arm/resolved/persistence-SaveGameLoadAndApply.o"
+    },
+    {
       "name": "persistence-SaveGameSampleAndSave",
       "target_path": "build/android-arm/target/persistence-SaveGameSampleAndSave.o",
       "base_path": "build/android-arm/resolved/persistence-SaveGameSampleAndSave.o"
@@ -6224,6 +6229,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehicleGetSeatedDummy.o"
     },
     {
+      "name": "vehicles-VehicleGrabDoor",
+      "target_path": "build/android-arm/target/vehicles-VehicleGrabDoor.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleGrabDoor.o"
+    },
+    {
       "name": "vehicles-VehicleGrabSceneNode",
       "target_path": "build/android-arm/target/vehicles-VehicleGrabSceneNode.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleGrabSceneNode.o"
@@ -6707,6 +6717,11 @@
       "name": "world-GameObjectManagerShop",
       "target_path": "build/android-arm/target/world-GameObjectManagerShop.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerShop.o"
+    },
+    {
+      "name": "world-GameObjectManagerSpawnNpc",
+      "target_path": "build/android-arm/target/world-GameObjectManagerSpawnNpc.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerSpawnNpc.o"
     },
     {
       "name": "world-GasTank",

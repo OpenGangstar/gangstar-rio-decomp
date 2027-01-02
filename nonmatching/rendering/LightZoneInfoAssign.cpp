@@ -26,6 +26,9 @@
 // the copy behind the loop and not the loop, although the inliner rates that _M_grab() worst (3,864 against 1,915 for
 // the name). Explicit instances of the copy constructor, get_allocator(), _M_refcopy(), push_back(), _M_insert_aux() and
 // extern templates of uninitialized_copy() do not change that. The layers were not carried over into this file.
+// Round 14, one attempt of 33 variants: two more layers in copy() give the same 2,484 bytes (limits 872 to 940), and calls
+// of size() in place of the written sizes stay calls (816 bytes). Retail's file keeps none of _M_grab(), _M_dispose() or
+// __copy_m() for the names, but keeps ~vector(), push_back() and insert() of their vector.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

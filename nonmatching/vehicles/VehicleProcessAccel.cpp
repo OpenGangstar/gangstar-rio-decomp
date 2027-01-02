@@ -19,6 +19,9 @@
 // Round 14, dumps only, no new form (still 7 words): the last if-conversion pass turns two short branches into conditional
 // instructions here. Retail kept the branches.
 
+// Round 15, two attempts (about 40 forms), none adopted. Other forms of the gear selection, the high ratio, the cooling and the
+// call of SetAwake keep the 7 words or are worse. The same forms with -fno-if-conversion2 give 676 to 724 bytes, because the gear
+// selection then keeps its branches, which retail did convert.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

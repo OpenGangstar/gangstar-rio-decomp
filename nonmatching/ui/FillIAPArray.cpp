@@ -55,6 +55,15 @@
 // character among the cold blocks, which moves every branch to a block behind them; 2, two pairs of equal frequency, the
 // names freed on the heap and the two blocks with the discount, in the other order; 3, the end of the two price texts in r0
 // instead of r9. The attempt was nine forms of the tests and of copy() at two limits: none is closer than 99 words.
+// Round 17, 5 attempts, about 160 forms, code unchanged (7,864 bytes, 99 instructions that are no branches). 1 and 2: the
+// returned address, the empty text and the null test of the string constructor in other spellings, with and without a branch
+// hint: the three one-character copies keep the frequencies 583, 582 and 582, above the bonus calls (568). 3 and 4: without
+// the helper isNullPointer() the end of both price texts gets r9 as in retail, but the block that handles a null text
+// disappears (7,760 bytes at best). 5: equality of allocators, empty text, null test and the copy expanded late, and the
+// first condition split in two: 583 again, or 859. Retail's order needs copies just below 568, which is 46% to 47.5% of
+// the estimate for a text that is not empty; the forms so far give 48.8% or 37.8%.
+// The end of a price text is in r0 here because its copy with the result of strlen() weighs 1074 and the one with the
+// length 1016; retail probably weighs them in the other order. The order of the blocks that free the names is a tie.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

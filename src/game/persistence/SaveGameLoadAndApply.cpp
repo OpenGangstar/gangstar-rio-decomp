@@ -1,161 +1,33 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 8,304 bytes, retail has 8,292. The head is exact; the order of the blocks from TIME on differs, and
-//   with it the code that GCC shares between cases.
-// Section table: one section per case (named after the tag of the block) and one for the code before the
-//   switch, 54 in all. Branch targets, literal pool offsets and the position of a section are ignored. A
-//   section runs up to the next case, so a case that is followed by other code counts as different.
-// Exact (42): the head, ARAB, PNID, TCOV, CFAL, RDON, PCUS, ARMR, MEDK, LVL, WAVE, TWEP, USHP, PPOS, SMDN, NITR, DFV,
-//   CSMB, MDON, AMMO, -1, REVE, BCOL, CASH, TMOT, CBUS, CCOL, TSAV, TSNI, STAT, TCAM, OCLT, PCOL, PCON, ENDX, FAOG,
-//   WEPV, WEQU, WLIM, RCAR, -2, -3.
-// Same shape, other registers (1): WEPN.
-// Different (11): SKIP, TIME, CACO, ECAR, PEGO, THEL, CDIE, TWAN, TCON, JUMP, PSKI.
-// The order of the cases follows the registers of the reloaded stack slots: reload takes r0-r3, ip and lr in
-//   turn, in the order of the source, so retail shows that BCOL, CCOL, CACO, PCOL and PEGO stand together.
-//   The flag is set before the four clear() calls; that gives the head of retail.
-// The order of the blocks: a replay of the heap of GCC's block reordering gives the order of retail when the
-//   body of TWEP, TCOV or PCUS has twice its estimated frequency, or is not a block of its own.
-// Round 8, attempts: the head 4, the order of the cases 2, the frequencies of the blocks 4.
-// Round 9, three attempts on the frequencies: the three parts of PCUS as an unrolled loop, as in SampleAndSave, makes the
-//   frame 24 bytes smaller than retail's, so they are three statements here. The tests of TWEP, TSAV, TCOV, TMOT,
-//   THEL and PCUS with continue, a named result, an early break or the read inside the condition (33 variants) leave the
-//   first different block where it is. An early break in all seven tutorial cases makes one more section exact (40).
-// Round 10, one attempt: 26 other orders with the level, collectible and mission blocks moved as in SampleAndSave and
-//   LoadValueFromFile. The level blocks before the weapons are further away (27 to 36 exact sections), the
-//   collectibles before RDON too (32). Other moves change nothing, so the order here stays.
-// Round 11, six attempts: 36 other orders of the cases (no gain); one Println with a conditional text at the end, which
-//   gives the end of retail; the order of the local variables, which makes the head exact; other forms of TWEP, TCOV and
-//   PCUS; and nested ifs in place of && in one or more cases. Nested ifs in WEPV and WEPN bring the code closest (831
-//   instead of 1,169 differing lines of the listing); in most other cases they change only the numbers of the labels.
+// SaveGame::LoadAndApply, apart from the other parts of SaveGame because it needs views of most of the game's classes.
+// The order of the cases follows from retail: reload gives r0-r3, ip and lr by turns in the order of the source, so
+// BCOL, CCOL, CACO, PCOL, PEGO and USHP stand together at the end of the vehicles.
+// LVL tests for a negative level first. GCC takes that branch for unlikely, and the estimate decides the order of
+// most blocks of the function.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
-// Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
-// other classes are partial; members called unknown_* have no confirmed meaning.
-#ifndef GAME_PERSISTENCE_SAVE_GAME_H
-#define GAME_PERSISTENCE_SAVE_GAME_H
-
-#include "../../src/game/core/LibraryContainers.h"
+// The views of other classes are partial; members called unknown_* have no confirmed meaning.
+#include "../core/LibraryContainers.h"
+#include "../core/LibraryBitVector.h"
 
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 void InitEncryptionKey();
 
 namespace std {
-typedef unsigned long _Bit_type;
-enum { _S_word_bit = 32 };
-
-struct _Bit_reference {
-    _Bit_type *_M_p;
-    _Bit_type _M_mask;
-
-    _Bit_reference(_Bit_type *word, _Bit_type mask) : _M_p(word), _M_mask(mask) {}
-    _Bit_reference() : _M_p(0), _M_mask(0) {}
-    operator bool() const { return !!(*_M_p & _M_mask); }
-    _Bit_reference &operator=(bool value)
-    {
-        if (value)
-            *_M_p |= _M_mask;
-        else
-            *_M_p &= ~_M_mask;
-        return *this;
-    }
-};
-
-struct random_access_iterator_tag {};
-
-template <class Category, class T>
-struct iterator {};
-
-struct _Bit_iterator_base : iterator<random_access_iterator_tag, bool> {
-    _Bit_type *_M_p;
-    unsigned int _M_offset;
-
-    _Bit_iterator_base(_Bit_type *word, unsigned int offset) : _M_p(word), _M_offset(offset) {}
-};
-
-inline int operator-(const _Bit_iterator_base &left, const _Bit_iterator_base &right)
-{
-    return int(_S_word_bit) * (left._M_p - right._M_p) + left._M_offset - right._M_offset;
-}
-
-struct _Bit_iterator : _Bit_iterator_base {
-    _Bit_iterator() : _Bit_iterator_base(0, 0) {}
-    _Bit_iterator(_Bit_type *word, unsigned int offset) : _Bit_iterator_base(word, offset) {}
-    _Bit_reference operator*() const { return _Bit_reference(_M_p, 1UL << _M_offset); }
-};
-
-struct _Bit_const_iterator : _Bit_iterator_base {
-    _Bit_const_iterator() : _Bit_iterator_base(0, 0) {}
-    _Bit_const_iterator(_Bit_type *word, unsigned int offset) : _Bit_iterator_base(word, offset) {}
-    _Bit_const_iterator(const _Bit_iterator &other) : _Bit_iterator_base(other._M_p, other._M_offset) {}
-};
-
-template <class Alloc>
-struct _Bvector_base {
-    typedef typename Alloc::template rebind<_Bit_type>::other _Bit_alloc_type;
-
-    struct _Bvector_impl : _Bit_alloc_type {
-        _Bit_iterator _M_start;
-        _Bit_iterator _M_finish;
-        _Bit_type *_M_end_of_storage;
-
-        _Bvector_impl() : _Bit_alloc_type(), _M_start(), _M_finish(), _M_end_of_storage(0) {}
-        _Bvector_impl(const _Bit_alloc_type &allocator)
-            : _Bit_alloc_type(allocator), _M_start(), _M_finish(), _M_end_of_storage(0)
-        {
-        }
-    };
-
-    const _Bit_alloc_type &_M_get_Bit_allocator() const { return *static_cast<const _Bit_alloc_type *>(&_M_impl); }
-
-    _Bvector_base() : _M_impl() {}
-    _Bvector_base(const _Bit_alloc_type &allocator) : _M_impl(allocator) {}
-    ~_Bvector_base() { this->_M_deallocate(); }
-
-    void _M_deallocate()
-    {
-        if (_M_impl._M_start._M_p)
-            _M_impl.deallocate(_M_impl._M_start._M_p, _M_impl._M_end_of_storage - _M_impl._M_start._M_p);
-    }
-
-    _Bvector_impl _M_impl;
-};
-
-template <class Alloc>
-class vector<bool, Alloc> : protected _Bvector_base<Alloc> {
-    typedef _Bvector_base<Alloc> _Base;
-
+// The packed vector of flags with the members that the save game uses.
+template <> class vector<bool, GameAllocator<bool> > : protected _Bvector_base<GameAllocator<bool> > {
 public:
-    typedef _Bit_iterator iterator;
-    typedef _Bit_const_iterator const_iterator;
-    typedef _Bit_reference reference;
-
-    vector() : _Base() {}
-    vector(const vector &other) : _Base(other._M_get_Bit_allocator())
-    {
-        _M_initialize(other.size());
-        _M_copy_aligned(other.begin(), other.end(), this->_M_impl._M_start);
-    }
-    ~vector() {}
-    vector &operator=(const vector &other);
-
-    iterator begin() { return this->_M_impl._M_start; }
-    const_iterator begin() const { return this->_M_impl._M_start; }
-    iterator end() { return this->_M_impl._M_finish; }
-    const_iterator end() const { return this->_M_impl._M_finish; }
-    size_t size() const { return size_t(end() - begin()); }
-    reference operator[](size_t index)
-    {
-        return *iterator(this->_M_impl._M_start._M_p + index / int(_S_word_bit), index % int(_S_word_bit));
-    }
-
+    _Bit_iterator begin() { return _M_impl._M_start; }
+    _Bit_const_iterator begin() const { return _M_impl._M_start; }
+    _Bit_const_iterator end() const { return _M_impl._M_finish; }
+    size_t size() const { return end() - begin(); }
+    _Bit_reference operator[](size_t index) { return *_Bit_iterator(_M_impl._M_start._M_p + index / 32, index % 32); }
     void push_back(bool value);
-    void clear() { _M_erase_at_end(begin()); }
+    void clear() { truncate(_M_impl._M_start); }
 
-protected:
-    void _M_erase_at_end(iterator position) { this->_M_impl._M_finish = position; }
-    void _M_initialize(size_t count);
-    iterator _M_copy_aligned(const_iterator first, const_iterator last, iterator result);
+private:
+    void truncate(_Bit_iterator position) { _M_impl._M_finish = position; }
 };
-
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
@@ -795,8 +667,6 @@ public:
     static BitVector s_parrotCollectibleSwitch;
 };
 
-#endif
-
 namespace std {
 // Called out of line in retail.
 template <> GameString &GameString::operator=(const GameString &other);
@@ -1215,30 +1085,26 @@ int SaveGame::LoadAndApply(const char *name)
             case 0x57455056: { // WEPV
                 BlockInt block;
                 loaded = ReadBlock(block);
-                if (loaded) {
-                    if (Application::isGameLoaded()) {
-                        weaponVersion = block.value;
-                    }
+                if (loaded && Application::isGameLoaded()) {
+                    weaponVersion = block.value;
                 }
                 break;
             }
             case 0x5745504e: { // WEPN
                 BlockWeapon block;
                 loaded = ReadBlock(block);
-                if (loaded) {
-                    if (Application::isGameLoaded()) {
-                        WeaponInfos &infos = *Player::s_player->getWeaponInfos();
-                        if (weaponVersion == 1)
-                            block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
-                        else
-                            block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
-                        if (block.weaponId != -1) {
-                            Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
-                            weapon->clip = block.clip;
-                            weapon->setClipSize(block.clipSize);
-                            if (!block.locked)
-                                Player::s_player->addWeapon(block.weaponId, false);
-                        }
+                if (loaded && Application::isGameLoaded()) {
+                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
+                    if (weaponVersion == 1)
+                        block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
+                    else
+                        block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
+                    if (block.weaponId != -1) {
+                        Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
+                        weapon->clip = block.clip;
+                        weapon->setClipSize(block.clipSize);
+                        if (!block.locked)
+                            Player::s_player->addWeapon(block.weaponId, false);
                     }
                 }
                 break;
@@ -1280,11 +1146,6 @@ int SaveGame::LoadAndApply(const char *name)
                     Player::s_player->Respawn(386, true);
                     Player::s_player->miniReset();
                 }
-                break;
-            }
-            case 0x55534850: { // USHP
-                BlockString block;
-                loaded = ReadBlock(block);
                 break;
             }
             case 0x54434f4e: { // TCON
@@ -1463,15 +1324,15 @@ int SaveGame::LoadAndApply(const char *name)
                 loaded = ReadBlock(block);
                 if (loaded) {
                     Player::s_player->setLevel(block.value, true);
-                    if (block.value >= 0) {
+                    if (block.value < 0) {
+                        StoryManager::getInstance()->UnlockSpecialLevelFeatures();
+                    } else {
                         StoryManager::getInstance()->LockAllSafeHouses();
                         StoryManager::getInstance()->LockAllShopItem();
                         for (int i = 0; i <= block.value; ++i) {
                             StoryManager::getInstance()->UnlockAllShopItemWithLevel(i, false);
                             StoryManager::getInstance()->UnlockAllSafeHousesWithLevel(i);
                         }
-                    } else {
-                        StoryManager::getInstance()->UnlockSpecialLevelFeatures();
                     }
                 }
                 break;
@@ -1588,6 +1449,11 @@ int SaveGame::LoadAndApply(const char *name)
                         }
                     }
                 }
+                break;
+            }
+            case 0x55534850: { // USHP
+                BlockString block;
+                loaded = ReadBlock(block);
                 break;
             }
             case 0x4a554d50: { // JUMP

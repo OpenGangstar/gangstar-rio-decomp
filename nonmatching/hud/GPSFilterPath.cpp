@@ -36,6 +36,11 @@
 // Round 15, one attempt on section 0x114-0x2d4 (26 forms): a single __builtin_expect on any of the tests of the first
 // loop, either way, with and without the trailing "continue". None settles the section: 3,480 to 3,712 bytes, and most
 // of them change the frame.
+// Round 17, four attempts (searches of 46 to 48 forms). Retail's file keeps both forms of erase() and std::copy() of the
+// point list out of line (0x452a78, 0x452af0 and 0x453bc4). Explicit instances of them change which calls the fitted limit
+// expands: 3,412 to 3,672 bytes near the limit, and more instructions differ than without them (771 lines of the
+// comparison against 565). The merge step as a late helper with an early return, and four other forms of the merge
+// loop's limit, each with the limit fitted again, do not settle the first section either.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

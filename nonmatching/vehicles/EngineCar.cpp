@@ -17,26 +17,18 @@ inline vector3d<T> &vector3d<T>::normalize()
 }
 template Vector3 &Vector3::normalize();
 
-// Whether a waypoint is the last or the first of its path. The name is inferred. The attribute "used" stands for other
-// callers and delays the expansion.
-__attribute__((used)) static inline bool isPathEnd(const Path *track, unsigned int index)
-{
-    bool isEnd = index == track->waypoints.size() - 1;
-    if (!isEnd)
-        isEnd = index == 0;
-    return isEnd;
-}
-
-// NONMATCHING: movePointOnPath has retail's size (1100 bytes); 111 of 275 words differ, first at +0x40.
+// NONMATCHING: movePointOnPath has retail's size (1100 bytes); 88 of 275 words differ, first at +0x68.
 // Round 11 (6 attempts, 179 scripted forms): "current" is a copy of the first index ("first"), made after "next" is
 // computed, and "next" is unsigned. first += ... ? 1 : 0 gives retail's sum of size and step.
 // Round 12 (6 attempts, 285 scripted forms): the test for the end of the path is a function of its own with two steps.
 // That raises the estimated frequency of the loop block that calls getWaypoint, so the address of "to" stays in r8 and
-// "point" is spilled, as in retail. The last step writes to "current", as retail's movne does.
-// What is left: (1) "next" and "step" have each other's register (r6 and r5 in retail); (2) the block that goes back
-// to the start of the loop stands at the end of the function in retail (+0x434) and directly after its test here, so
-// retail's estimate for "index is not 0" is lower; (3) the order of the components in the first target and the operands
-// of two products.
+// "point" is spilled, as in retail. Writing the last step to "current" gives
+// retail's movne, but in the form of round 13 it leaves 94 words.
+// Round 13 (6 attempts, 254 scripted forms): operator+ and operator- of the vector copy the left side and add to or
+// subtract from the copy, which gives the order of the components. The test for the end is a local flag set in two
+// steps, in place of the function of round 12. That puts the block that goes back to the start of the loop at the end.
+// What is left: (1) "first" and "next" have each other's register (r4 and r6 in retail), as have s13 and s14; (2) the operands of two
+// products, which GCC orders by SSA version; (3) the order of a few instructions around the calls.
 // No effect: the shape of the loop, instances of the vector operators, the order of the two sums, the opposite
 // predicate. A function for closest == to makes the code worse.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
@@ -67,7 +59,9 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
     closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
     from = point;
     while (closest == to) {
-        if (!isPathEnd(track, next)) {
+        bool isEnd = next == track->waypoints.size() - 1;
+        isEnd = isEnd || next == 0;
+        if (!isEnd) {
             remaining -= (to - from).getLength();
             from = to;
             current += step;
@@ -82,9 +76,7 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
             break;
         }
     }
-    if (step != 1)
-        current = next;
-    pointSegment = current;
+    pointSegment = step == 1 ? current : next;
     point = closest;
 }
 

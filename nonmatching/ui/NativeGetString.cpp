@@ -7,6 +7,11 @@
 // 948 bytes and the tests are there, but the second copy of the address is not. The shared header is unchanged.
 // Tried with it: named pointers in _M_leak() and _M_leak_hard(), other forms of the comparison and of end(), allocators
 // without declared constructors, and single optimization flags.
+// Round 11, three attempts: compiled against the string and algorithm headers of libstdc++ 4.4.3 (in scratch files), with
+// _M_mutate(), _S_construct() and _M_dispose() only declared, the size is 948 bytes too, again without the second copy of
+// the address. A helper with the string by reference or by pointer, named iterators, and other casts of tolower
+// do not change that code; a written loop gives 980 bytes, and nine single optimization flags do not match either.
+// _M_leak_hard() defined outside the class changes nothing.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING

@@ -318,6 +318,7 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
 // named and shared colours, a copy of the segment, inline helpers and references.
 // Round 10: 2 attempts. Late helpers for the segment, the colour, the single call and the whole drawing
 // block (2 or 10 words); a helper that takes the colour by value exchanges more of its instructions (5).
+// Round 11: 1 attempt. The height repeated as an expression (13 words), one named point (8 bytes shorter), other fixture names.
 // The vertices are read through a cast, because naming the member gives another
 // address form.
 // Name inferred.
@@ -558,40 +559,59 @@ LevelObject *Character::getAttackableTarget()
     return best;
 }
 
-// Difference (canSeeTarget): block order. Compiled with -fno-early-inlining, which
-// puts the vehicle tests out of line as in retail; testing the arguments with one
-// condition around the whole body then places the first "return false" correctly.
-// Open: the order of the blocks for the target's position, the white and red
-// colours of the line (retail builds them in two separate blocks), and
-// getInstance(), which retail calls once and expands once. Tried: nested, negated
-// and helper forms of the vehicle test, five forms of the visibility test, twelve
-// forms of the line colour, five of the circle position.
+// Difference (canSeeTarget): 1716 of 1664 bytes, no special flags. Retail calls the first
+// getInstance() and expands the second; here both are expanded (about 48 bytes).
+// Also open: retail builds the white and the red colour of the line in two separate
+// blocks, and the registers that follow from both. Round 11: 6 (limit). The two nested
+// tests before getInstance() and the two predicates, which are expanded late because
+// of "used" (it stands for callers elsewhere in the retail file), put the blocks of
+// the vehicle tests behind the function as in retail and replace
+// -fno-early-inlining. Retail really tests the vehicle state twice for the distance.
+// Names of the helpers inferred.
+__attribute__((used)) inline bool isPerson(const LevelObject *o)
+{
+    if (!o->isHuman())
+        return false;
+    return true;
+}
+
+__attribute__((used)) inline bool isRiding(const Character *c)
+{
+    if (c->vehicle) {
+        if (c->hasState(Character::STATE_IN_VEHICLE))
+            return true;
+    }
+    return false;
+}
+
 bool Character::canSeeTarget(LevelObject *object)
 {
     bool visible = false;
-    if (!object || (object->isHuman() && static_cast<Character *>(object)->unknown_6df))
+    if (!object || (isPerson(object) && static_cast<Character *>(object)->unknown_6df))
         return visible;
 
-    if (!isCurrentPlayer() && FactionsManager::getInstance()->isActive(faction)) {
-        for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
-            if (other == this || !other->isHuman())
-                continue;
-            Character *character = static_cast<Character *>(other);
-            if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
-                continue;
-            LevelObject *seen = character->target;
-            if (object != seen || !character->unknown_6de)
-                continue;
-            const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
-            if (distance <= (isInAVehicle() ? 4000000.0f : isInAVehicle() ? 2000000.0f : 1000000.0f)) {
-                setTargetLastKnowPosition(seen->GetPosition());
-                break;
+    if (!isCurrentPlayer()) {
+        if (FactionsManager::getInstance()->isActive(faction)) {
+            for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
+                if (other == this || !isPerson(other))
+                    continue;
+                Character *character = static_cast<Character *>(other);
+                if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
+                    continue;
+                LevelObject *seen = character->target;
+                if (object != seen || !character->unknown_6de)
+                    continue;
+                const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
+                if (distance <= (isInAVehicle() ? 4000000.0f : isRiding(this) ? 2000000.0f : 1000000.0f)) {
+                    setTargetLastKnowPosition(seen->GetPosition());
+                    break;
+                }
             }
         }
     }
 
     Vector3 eye;
-    if (!isCurrentPlayer() && isInAVehicle())
+    if (!isCurrentPlayer() && isRiding(this))
         eye = getVehicle()->GetPosition();
     else
         eye = headNode->getAbsolutePosition();
@@ -615,7 +635,7 @@ bool Character::canSeeTarget(LevelObject *object)
     }
 
     b2Fixture *hit = 0;
-    if (!isCurrentPlayer() && isInAVehicle())
+    if (!isCurrentPlayer() && isRiding(this))
         getVehicle()->TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
     else
         TestRay(eye, position - eye, false, false, false, true, 0, 0, &hit, 0);
@@ -635,168 +655,6 @@ bool Character::canSeeTarget(LevelObject *object)
             hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
     }
     return visible;
-}
-
-// Difference (slowToStop): with VECTOR_SUM_OUT_OF_LINE defined and
-// -fno-tree-dominator-opts the size and all but 8
-// instructions agree once registers are ignored; without it GCC threads the test
-// "found == end" out of the search loop (1968 bytes against 1976). Retail keeps
-// the search result in r3, here it takes r6 and shifts the other registers.
-// Tried: the search written in the function, as a helper on links and on an
-// iterator class, the order of the three comparisons, and eight option sets.
-extern bool gDebugIntersectionQueue;
-
-namespace GS3DStuff {
-extern float s_dt;
-void drawBox(Vector3 center, const glitch::video::SColor &color);
-}
-
-inline void *operator new(size_t, void *memory) throw() { return memory; }
-
-namespace std {
-// Linked list of the retail GCC C++ library; only the members used here.
-struct _List_node_base {
-    void hook(_List_node_base *position);
-    void unhook();
-
-    _List_node_base *next;
-    _List_node_base *previous;
-};
-}
-
-// Names inferred: the drivers that wait at one intersection.
-struct IntersectionQueue : public std::_List_node_base {
-    struct Node : public std::_List_node_base {
-        Character *driver;
-    };
-
-    void push_back(Character *driver)
-    {
-        Node *node = static_cast<Node *>(operator new(sizeof(Node)));
-        new (&node->driver) Character *(driver);
-        node->hook(this);
-    }
-
-    void erase(std::_List_node_base *node)
-    {
-        node->unhook();
-        operator delete(node);
-    }
-
-    unsigned char unknown_08[16];
-};
-
-struct IntersectionLayer {
-    unsigned char unknown_00[12];
-    unsigned short *intersections;
-    unsigned short *intersectionsEnd;
-    unsigned char unknown_14[8];
-};
-
-struct IntersectionMgr {
-    size_t getQueueCount() const { return queuesEnd - queues; }
-
-    IntersectionQueue *queues;
-    IntersectionQueue *queuesEnd;
-};
-
-// Names inferred.
-struct DriverIterator {
-    explicit DriverIterator(std::_List_node_base *node) : node(node) {}
-    Character *&operator*() const { return static_cast<IntersectionQueue::Node *>(node)->driver; }
-    DriverIterator &operator++()
-    {
-        node = node->next;
-        return *this;
-    }
-    bool operator==(const DriverIterator &other) const { return node == other.node; }
-    bool operator!=(const DriverIterator &other) const { return node != other.node; }
-
-    std::_List_node_base *node;
-};
-
-inline DriverIterator findDriver(DriverIterator first, DriverIterator last, Character *const &driver)
-{
-    while (first != last && !(*first == driver))
-        ++first;
-    return first;
-}
-
-void Character::slowToStop(bool approaching)
-{
-    PhysicAttributes::Ground *ground = physicAttributes->ground;
-    const Vector3 position = vehicle->GetPosition();
-    const Vector3 front = vehicle->GetFront();
-    const float vehicleLength = getVehicle()->unknown_328;
-    const Vector3 delta = ground->unknown_60 - translated(position, scaled(scaled(front, vehicleLength), 0.5f));
-    const float distance = delta.getLength() / 100.0f;
-    const float speed = vehicle->forwardSpeed;
-
-    if (physicAttributes->unknown_91) {
-        if ((speed > 0.5f || distance > 0.5f) && delta.dotProduct(vehicle->GetFront()) > 0.0f) {
-            if (speed >= distance)
-                vehicle->brake(glitch::core::clamp((speed - distance) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
-            else
-                vehicle->accelerate(glitch::core::clamp((distance - speed) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
-        } else if (speed > 0.1f) {
-            vehicle->brake(1.0f);
-        } else {
-            physicAttributes->unknown_91 = false;
-            setProperty(76, 0);
-            hasDestination(false);
-        }
-    } else if (approaching) {
-        if (speed > 40.0f) {
-            if (distance < 250000.0f)
-                vehicle->brake(0.5f);
-            else if (distance < 2000000.0f)
-                vehicle->brake(((distance - 360000.0f) / -1640000.0f + 1.0f) * 0.5f);
-        } else {
-            setProperty(76, 0);
-        }
-    } else if ((speed > 0.5f || distance > 0.5f) && delta.dotProduct(vehicle->GetFront()) > 0.0f) {
-        if (speed >= distance)
-            vehicle->brake(glitch::core::clamp((speed - distance) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
-        else
-            vehicle->accelerate(glitch::core::clamp((distance - speed) * 30.0f / (unsigned int)GS3DStuff::s_dt, 0.0f, 1.0f));
-        if (gDebugIntersectionQueue)
-            glf::Console::Println("%s speed: %f length: %f\n", getIdString().c_str(), speed, distance);
-    } else if (ground->unknown_6c.value != -1) {
-        const TriangleUID &triangle = ground->unknown_6c;
-        IntersectionMgr &manager = reinterpret_cast<IntersectionMgr &>(gPhysicMgr);
-        IntersectionLayer &layer = reinterpret_cast<IntersectionLayer *>(gPhysicMgr.segments[triangle.segment].layers)[triangle.layer];
-        const int edge = triangle.triangle;
-        if (layer.intersections == layer.intersectionsEnd)
-            return;
-        const unsigned int index = layer.intersections[edge];
-        if (index >= manager.getQueueCount())
-            return;
-        IntersectionQueue &queue = manager.queues[index];
-        DriverIterator found = findDriver(DriverIterator(queue.next), DriverIterator(&queue), this);
-        if (queue.next != &queue && DriverIterator(queue.next) == found) {
-            if (gDebugIntersectionQueue) {
-                glf::Console::Println("%s can pass intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
-                GS3DStuff::drawBox(vehicle->GetPosition() + Vector3(0.0f, 0.0f, 300.0f), glitch::video::SColor(0, 255, 0, 255));
-            }
-            setProperty(76, 0);
-            return;
-        }
-        if (found == DriverIterator(&queue)) {
-            if (gDebugIntersectionQueue)
-                glf::Console::Println("%s is added in wait queue for intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
-            queue.push_back(this);
-            physicAttributes->intersectionQueue = &queue;
-            physicAttributes->intersection = layer.intersections[triangle.triangle];
-            physicAttributes->isQueued = true;
-            vehicle->brake(1.0f);
-            return;
-        }
-        if (gDebugIntersectionQueue) {
-            glf::Console::Println("%s is waiting at intersection %i\n", getIdString().c_str(), layer.intersections[triangle.triangle]);
-            GS3DStuff::drawBox(vehicle->GetPosition() + Vector3(0.0f, 0.0f, 300.0f), glitch::video::SColor(255, 0, 0, 255));
-        }
-        vehicle->brake(1.0f);
-    }
 }
 
 // Difference (equipWeapon): with --param large-unit-insns=0 --param

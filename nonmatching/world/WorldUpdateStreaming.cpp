@@ -1,29 +1,37 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=780 --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=711 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching, but the size (2,756 bytes), the number of instructions (646) and all calls and assertions equal retail.
+// Not matching, but the size (2,756 bytes), the number of instructions (646) and the assertions equal retail. One call of
+// __deque_buf_size() is missing.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  92 of 100 instructions equal, 94 with the same shape
-//   +0x0190..+0x0320  82 of 100 instructions equal, 97 with the same shape
-//   +0x0320..+0x04b0  72 of 100 instructions equal, 83 with the same shape
-//   +0x04b0..+0x0640  15 of 57 instructions equal, 21 with the same shape
-//   +0x0640..+0x07d0  55 of 100 instructions equal, 88 with the same shape
-//   +0x07d0..+0x0960  48 of 100 instructions equal, 61 with the same shape
-//   +0x0960..+0x0ac4  43 of 89 instructions equal, 43 with the same shape
-// The flags after -fsigned-char are fitted. Limits from 777 to 780 give this result.
+//   +0x0000..+0x0190  88 of 100 instructions equal, 97 with the same shape
+//   +0x0190..+0x0320  78 of 100 instructions equal, 99 with the same shape
+//   +0x0320..+0x04b0  85 of 100 instructions equal, 98 with the same shape
+//   +0x04b0..+0x0640  36 of 57 instructions equal, 53 with the same shape
+//   +0x0640..+0x07d0  47 of 100 instructions equal, 70 with the same shape
+//   +0x07d0..+0x0960  55 of 100 instructions equal, 83 with the same shape
+//   +0x0960..+0x0af0  82 of 89 instructions equal, 87 with the same shape
+// The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
 // What the compiler decided:
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
-// - __attribute__((used)) on __deque_buf_size() stands in for its other callers and raises its growth, so that the second
-//   pop_front() keeps the calls.
+// - The camera's code stands out of line (+0x0474) when the first block behind the test still holds a call, which gives
+//   29 percent. __attribute__((used)) on the copy constructor of intrusive_ptr stands in for its other callers in the
+//   original file, which delay its expansion. The explicit instances are functions that retail keeps for this file.
+// - The word at +8 of the buffer is a pointer: its test then gets 7 percent and the block moves to the end, as in retail.
+// - Nested tests of the vehicle and its state give the arm 24 percent, so that the scale of 1 and the block that applies
+//   the scale form a trace of their own (+0x0880) and radiusAdd stays on the stack.
+// - StreamingGuard is a stand-in: without a block behind `if (active->node)` that returns, GCC drops its early return
+//   estimate (61 percent), and the order of the late blocks comes closer. Its real form is unknown.
 // Open differences:
-// - The code for the camera (+0x0468) stands out of line in retail, here it follows its test. Its first block holds no call
-//   when GCC estimates the branches, which gives 50 percent instead of 29.
-// - At +0x0720 retail continues with the camera's part, here the block that applies the scale comes first. Both edges
-//   are estimated at 50 percent.
-// - radiusAdd stays on the stack in retail and takes a register here.
+// - The second pop_front() calls __deque_buf_size() in retail; here the limit that expands the first gVertexBuffer->
+//   also expands this call. The instances of deque<SSegmentExt *, GameAllocator> with the original library give it
+//   (without any mark, limits 1940 to 2158), so the cause is the size of the original file.
+// - The block for velocityLead (+0x06b8) is inline in retail and out of line here, because its call gives 29 percent.
+// - The block that marks a changed part (+0x0864) comes too early, and the second mesh test has its assertion inline in
+//   retail.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -32,6 +40,9 @@
 // By section: array of the two parts ten forms (a pointer as loop variable keeps the stores to the stack, as in retail),
 // selection of the part three, scale nine (nested tests instead of &&), camera seven (none gets 29 percent without
 // another difference; `used` on getActiveCamera() moves the code out of line but then operator-() is expanded).
+// Round 14, by section: deque and instances six searches (some with the original library headers, scratch only), camera two
+// (delayed getter or copy constructor), scale seven searches, one over the limit (vehicle test, delayed getter, test of the
+// changed part, null tests, a diagnostic for the early return, form of the last block, all combined; 68 variants).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -65,7 +76,7 @@ template<class T, class Reference, class Pointer> struct _Deque_iterator {
     T **_M_node;
 };
 
-__attribute__((used)) inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
+inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
 
 template<class T, class Allocator = allocator<T> > class deque {
 public:
@@ -159,7 +170,8 @@ public:
         if (px)
             intrusive_ptr_add_ref(px);
     }
-    intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+    // `used` stands in for the other callers in the original file.
+    __attribute__((used)) intrusive_ptr(const intrusive_ptr &other) : px(other.px)
     {
         if (px)
             intrusive_ptr_add_ref(px);
@@ -238,7 +250,7 @@ public:
             update(6, 0);
     }
 
-    unsigned int size;
+    void *data;
     unsigned char unknown_0c[13];
     unsigned char state;
     unsigned char flags;
@@ -624,8 +636,7 @@ public:
 };
 
 // Other functions of the original file use these as well.
-template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
-template class std::deque<void *, GameAllocator<void *> >;
+template void std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::_M_set_node(SSegmentExt ***);
 template class boost::intrusive_ptr<glitch::video::IBuffer>;
 template class boost::intrusive_ptr<glitch::scene::ISceneNode>;
 template vector3d<float> vector3d<float>::operator-(const vector3d<float> &) const;
@@ -680,14 +691,25 @@ inline bool isOutside(const vector3d<float> &position) // name inferred
         || !(position.Y <= 100963.078125f) || !(position.Z >= -100000.0f) || !(position.Z <= 100000.0f);
 }
 
+// Stand-in for an unknown form, see the top of this file.
+class StreamingGuard { // name inferred
+public:
+    ~StreamingGuard()
+    {
+        gReprocess = false;
+        CStreamTextureManager::Get()->Update();
+    }
+};
+
 // The differences are listed at the top of this file.
 // Tried: ten forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
 // explicit instantiations, four forms of the queue loops.
 void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe)
 {
+    StreamingGuard guard;
     if (vertexBufferLost) {
         ScriptManager::getInstance()->WaitForStreaming(true);
-        if (gVertexBuffer->size == 0) {
+        if (!gVertexBuffer->data) {
             const unsigned int size = gPhonePerf->vertexBufferKilobytes * 1024;
             void *data = GlitchAlloc(size, glitch::memory::EMH_DEFAULT);
             gVertexBuffer->reset(size, data, true);
@@ -703,7 +725,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     vector3d<float> center = position;
     if (Player::s_player->slot_184()) {
         const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> camera =
-            Application::s_application->device->sceneManager->getActiveCamera();
+            Application::s_application->device->sceneManager->activeCamera;
         vector3d<float> direction = camera->getTarget() - position;
         direction.normalize();
         const float lead = gPhonePerf->cameraLead;
@@ -747,7 +769,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         inFirstPart = true;
     }
     inactive->Remove();
-    if (inactive->node && changed) {
+    if (inactive->node.get() && changed) {
         while (!inactive->isLoaded()) {
             Application::s_application->device->getTimer()->update(false);
             glf::Thread::Sleep(0);
@@ -756,13 +778,15 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         inactive->mesh->clear(false);
     }
 
-    if (active->node) {
+    if (active->node.get()) {
         const vector3d<float> velocity = Player::s_player->getLinearVelocity();
         vector3d<float> direction(velocity);
         direction.normalize();
         vector3d<float> streamed(center);
         float radius = radiusAdd;
-        if (Player::s_player->isInVehicle()) {
+        // Two nested tests: with isInVehicle() the arm gets 50 percent.
+        if (Player::s_player->vehicle)
+        if (Player::s_player->hasState(Player::STATE_IN_VEHICLE)) {
             if (gPhonePerf->velocityLead > 0.0f)
                 streamed += velocity * gPhonePerf->velocityLead;
             const float minimumSpeed = gPhonePerf->minimumSpeed;
@@ -799,6 +823,4 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         active->UpdateStreaming(streamed, radius, radiusSafe,
                                 (gLowestLODRangeFactor < 1.0f ? gLowestLODRangeFactor : 1.0f) * radius);
     }
-    gReprocess = false;
-    CStreamTextureManager::Get()->Update();
 }

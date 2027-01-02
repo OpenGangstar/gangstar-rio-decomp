@@ -37,6 +37,8 @@ static inline bool isZero(float value)
 // Round 13, five attempts: SoundManager::getInstance() as a shared inline member (the only library or inline member here
 // of which retail holds a copy), the function compiled together with the others of the class, other loop headers,
 // const iterators, and other orders of increments and declarations. None is better than this word.
+// Round 14, one attempt of 44 forms: each && condition of the function and the test of the volume as a local bool, the
+// boost amount read again in place of the local, and the increment of volume apart. None is better than this word.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();

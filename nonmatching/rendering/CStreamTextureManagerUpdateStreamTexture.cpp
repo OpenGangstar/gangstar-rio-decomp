@@ -37,6 +37,13 @@
 // texture in a member function, with and without an early return. 4: if/else for the switch: 1,452 bytes, but the load is
 // then a cold block, unlike retail. In all of them that were looked at GCC gives the streamed texture 29%, because its
 // block starts with a call; ACTION_UNLOAD gets half of 85% of that. For retail's order it needs about 40% to 44%.
+// Round 17, 3 attempts, about 60 forms, still 1,448 bytes, but 47 differing instructions instead of 57. 1: the work on one texture
+// in a member function that is expanded late, with a lock object and two early returns: the streamed texture gets 637 of 1250
+// (51%), so ACTION_UNLOAD stands before the searches as in retail. Adopted. With one return, or expanded early, nothing changes.
+// 2: twelve forms of the outer loop test: no change. 3: string constructor layers expanded late: the exit of the function rises
+// from 39 to 124, but the code has 36 bytes more.
+// Open: the exit has to stand between the searches (214) and the empty string (188). GCC divides its 9% for a loop exit by
+// three exits, of which two are the throws. Retail also spills the offset of the empty string, which is in fp here.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -517,6 +524,8 @@ class CStreamTextureManager {
 public:
     enum Action { ACTION_LOAD, ACTION_UNLOAD }; // Names inferred.
 
+    void updateTexture(const String &name, const TexturePointer &texture, const MaterialPointer &material,
+        unsigned char parameter, int action);
     void UpdateStreamTexture(const MaterialPointer &material, int action);
     void AddHighResTexturesToLoad(CStreamTexture &texture, const MaterialPointer &material, unsigned char parameter);
     void AddHighResTexturesToUnload(CStreamTexture &texture, const MaterialPointer &material, unsigned char parameter);
@@ -548,6 +557,37 @@ inline bool isStreamed(const String &name)
             || findText(name, "lightmap") != String::npos || findText(name, "reflection") != String::npos;
 }
 
+// Holds a lock until the end of the scope.
+class MutexLock {
+public:
+    explicit MutexLock(glf::Mutex &mutex) : mutex(mutex) { mutex.Lock(); }
+    ~MutexLock() { mutex.Unlock(); }
+
+private:
+    glf::Mutex &mutex;
+};
+
+// Requests or releases the detailed form of one texture. Fitted: "used" makes GCC expand it late. Name inferred.
+__attribute__((used)) inline void CStreamTextureManager::updateTexture(const String &name, const TexturePointer &texture,
+    const MaterialPointer &material, unsigned char parameter, int action)
+{
+    if (!isStreamed(name))
+        return;
+    MutexLock lock(texturesMutex);
+    TextureVector::iterator found =
+        std::find_if(textures.begin(), textures.end(), correspondTo(texture.get()));
+    if (!(found != textures.end()))
+        return;
+    switch (action) {
+    case ACTION_LOAD:
+        AddHighResTexturesToLoad(**found, material, parameter);
+        break;
+    case ACTION_UNLOAD:
+        AddHighResTexturesToUnload(**found, material, parameter);
+        break;
+    }
+}
+
 // Requests or releases the detailed form of every texture of the material that is streamed.
 void CStreamTextureManager::UpdateStreamTexture(const MaterialPointer &material, int action)
 {
@@ -557,22 +597,7 @@ void CStreamTextureManager::UpdateStreamTexture(const MaterialPointer &material,
     while (texture.get()) {
         const unsigned short id = texture->id;
         const String name(GetVideoDriver()->getTextureManager()->getTextureFileName(id));
-        if (isStreamed(name)) {
-            texturesMutex.Lock();
-            TextureVector::iterator found =
-                std::find_if(textures.begin(), textures.end(), correspondTo(texture.get()));
-            if (found != textures.end()) {
-                switch (action) {
-                case ACTION_LOAD:
-                    AddHighResTexturesToLoad(**found, material, parameter);
-                    break;
-                case ACTION_UNLOAD:
-                    AddHighResTexturesToUnload(**found, material, parameter);
-                    break;
-                }
-            }
-            texturesMutex.Unlock();
-        }
+        updateTexture(name, texture, material, parameter, action);
         texture.reset();
         if (parameter != 255) while (parameter != 255 && !texture.get()) {
             parameter = material->getParameterID(glitch::video::ESPT_TEXTURE, parameter + 1, true);

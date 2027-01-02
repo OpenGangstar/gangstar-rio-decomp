@@ -26113,6 +26113,14 @@
         "sha256": "0dd67e7b0e96ddc90703b1fe6fc473fc7b1d791456812a8464862f656b997e22"
       }
     },
+    "persistence-SaveGameLoadAndApply": {
+      "_ZN8SaveGame12LoadAndApplyEPKc": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8292,
+        "sha256": "611b301d5baf5c7f3cb78d311305d800d4012e34ae64b3c2c46983d7d70f2d9d"
+      }
+    },
     "persistence-SaveGameSampleAndSave": {
       "_ZN8SaveGame13SampleAndSaveEPKc": {
         "origin": "game",
@@ -55063,6 +55071,14 @@
         "sha256": "c11649d8656dadd7edefaffb8a09ccf48252bc94c89a96d1f50f1556702c228c"
       }
     },
+    "vehicles-VehicleGrabDoor": {
+      "_ZN7Vehicle8grabDoorEP9Characteri": {
+        "origin": "game",
+        "section": ".text",
+        "size": 184,
+        "sha256": "06cc130b78a677d8feaf1f32a9b0602162a714a9ebd583d67ce7d0cbb0c1ad79"
+      }
+    },
     "vehicles-VehicleGrabSceneNode": {
       "_ZN7Vehicle13grabSceneNodeEiPPPvb": {
         "origin": "game",
@@ -57223,6 +57239,14 @@
         "section": ".text",
         "size": 816,
         "sha256": "6dcf6144ec7883dbb7bf494a438bdfccc9962d82c6621d3b4f4deb97d90143bf"
+      }
+    },
+    "world-GameObjectManagerSpawnNpc": {
+      "_ZN17GameObjectManager8spawnNPCEiii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1308,
+        "sha256": "2b647c924d730f526eb66474e154cea5e311e516400e5aab9640118cc9530565"
       }
     },
     "world-GasTank": {
@@ -114947,6 +114971,605 @@
         "address": "0x4050a0"
       }
     },
+    "persistence-SaveGameLoadAndApply": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd378f4",
+        "size": 24,
+        "sha256": "43e543e0f086fb761954d9eb37eb303fc65c00b47130d87176d3bc1a88f6653b"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd3790c",
+        "size": 21,
+        "sha256": "a71e5e2f5b0f480bf1276dd6fad737a60765042e5ebd036273bf00b5a292cbb1"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2d6f8",
+        "size": 7,
+        "sha256": "c8cd96766bc7b72fb82d0a585bf921b1655b5dea0d5ed6d9c1b09440ad892a52"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd2d700",
+        "size": 9,
+        "sha256": "13609d0a8646d9c11c3d2df6702b83e2d7fe5392e2cebab3bbfb5a731c7a42b0"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd2d714",
+        "size": 9,
+        "sha256": "54f86987220fad155376cf43d8545fbf65ce05d23c3e2d02e530a8f7c6381ed1"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd2d70c",
+        "size": 8,
+        "sha256": "11cef551cc23f1576948e1d55931b0e47d02e13571f0b42ef1dbca9a0bda799c"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd744ec",
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd37924",
+        "size": 17,
+        "sha256": "b9ba0d64adefcbe8abe8b1eee9acc4999e1096220c268bb47c9ea7778cb2acdd"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd37874",
+        "size": 4,
+        "sha256": "c9a18416659e4d3a4f61d143a183000672e9b598b3e62ef55eb794afb595bd98"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd3786c",
+        "size": 8,
+        "sha256": "defe528d285dfe1d1e88cf2d386026e4cdc52e380763447e0b61e407e1447d80"
+      },
+      "_Z36translateWeaponTypeFromGoldToUpdate1i": {
+        "kind": "function",
+        "address": "0x45d128"
+      },
+      "_Z4HashPKvii": {
+        "kind": "function",
+        "address": "0x53206c"
+      },
+      "_Z7DecryptPciiPh": {
+        "kind": "function",
+        "address": "0x532210"
+      },
+      "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+        "kind": "function",
+        "address": "0x53526c"
+      },
+      "_ZN10FileStream4ReadEPvi": {
+        "kind": "function",
+        "address": "0x535dd8"
+      },
+      "_ZN10FileStream4SizeEv": {
+        "kind": "function",
+        "address": "0x535fd0"
+      },
+      "_ZN10FileStream5CloseEv": {
+        "kind": "function",
+        "address": "0x535d98"
+      },
+      "_ZN10FileStreamC1EPKci": {
+        "kind": "function",
+        "address": "0x535b40"
+      },
+      "_ZN10FileStreamD1Ev": {
+        "kind": "function",
+        "address": "0x535be8"
+      },
+      "_ZN10GameObject20s_parrotCollectiblesE": {
+        "kind": "object",
+        "address": "0x102e02c",
+        "got": "0xe885dc"
+      },
+      "_ZN10Helicopter20s_helicopterTutorialE": {
+        "kind": "object",
+        "address": "0x102dff6",
+        "got": "0xe85d18"
+      },
+      "_ZN11Application12isGameLoadedEv": {
+        "kind": "function",
+        "address": "0x3915e8"
+      },
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN11Persistence11BlockStringC1Ev": {
+        "kind": "function",
+        "address": "0x4521a8"
+      },
+      "_ZN11Persistence11BlockStringD1Ev": {
+        "kind": "function",
+        "address": "0x452250"
+      },
+      "_ZN11Persistence13SetDataStreamEP10DataStream": {
+        "kind": "function",
+        "address": "0x4524c0"
+      },
+      "_ZN11Persistence9PeekBlockERNS_5BlockE": {
+        "kind": "function",
+        "address": "0x452558"
+      },
+      "_ZN11Persistence9ReadBlockERNS_5BlockE": {
+        "kind": "function",
+        "address": "0x452604"
+      },
+      "_ZN12BufferStreamC1EiiPv": {
+        "kind": "function",
+        "address": "0x5325b4"
+      },
+      "_ZN12BufferStreamD1Ev": {
+        "kind": "function",
+        "address": "0x532654"
+      },
+      "_ZN12StoryManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x460e9c"
+      },
+      "_ZN12StoryManager13s_reviewPopupE": {
+        "kind": "object",
+        "address": "0x101f720",
+        "got": "0xe896c8"
+      },
+      "_ZN12StoryManager15LockAllShopItemEv": {
+        "kind": "function",
+        "address": "0x463a20"
+      },
+      "_ZN12StoryManager20setBestWavesSurvivedEi": {
+        "kind": "function",
+        "address": "0x462480"
+      },
+      "_ZN12StoryManager26UnlockAllShopItemWithLevelEib": {
+        "kind": "function",
+        "address": "0x463710"
+      },
+      "_ZN12StoryManager26UnlockSpecialLevelFeaturesEv": {
+        "kind": "function",
+        "address": "0x4614d8"
+      },
+      "_ZN12StoryManager9gameResetEbi": {
+        "kind": "function",
+        "address": "0x460f40"
+      },
+      "_ZN13PlayerCustoms5EquipERKSbIcSt11char_traitsIcE13GameAllocatorIcEE": {
+        "kind": "function",
+        "address": "0x455858"
+      },
+      "_ZN13ScriptManager18s_bTutoCallContactE": {
+        "kind": "object",
+        "address": "0x1030055",
+        "got": "0xe892a8"
+      },
+      "_ZN13WeaponManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390e24"
+      },
+      "_ZN13WeaponManager15getWeaponInListEiR11WeaponInfos": {
+        "kind": "function",
+        "address": "0x44c068"
+      },
+      "_ZN13WeaponManager20getWeaponIndexFromIDEiR11WeaponInfos": {
+        "kind": "function",
+        "address": "0x44dd54"
+      },
+      "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+        "kind": "function",
+        "address": "0x44b99c"
+      },
+      "_ZN14ConsumableItem9setAmountEi": {
+        "kind": "function",
+        "address": "0x486dfc"
+      },
+      "_ZN14MainMenuLayout9showAlertEi": {
+        "kind": "function",
+        "address": "0x5c0170"
+      },
+      "_ZN15CControlManager16s_cameraTutorialE": {
+        "kind": "object",
+        "address": "0x101f521",
+        "got": "0xe85e14"
+      },
+      "_ZN15CControlManager16s_sniperTutorialE": {
+        "kind": "object",
+        "address": "0x101f520",
+        "got": "0xe875ac"
+      },
+      "_ZN15ShopItemManager13getCustomItemEi": {
+        "kind": "function",
+        "address": "0x3e8320"
+      },
+      "_ZN15ShopItemManager16getCarRentalItemEi": {
+        "kind": "function",
+        "address": "0x3e859c"
+      },
+      "_ZN15ShopItemManager3BuyEiP6Player": {
+        "kind": "function",
+        "address": "0x3e86fc"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN18AchievementManager10updateStatEi": {
+        "kind": "function",
+        "address": "0x45ec18"
+      },
+      "_ZN18AchievementManager11recordStuntEv": {
+        "kind": "function",
+        "address": "0x460424"
+      },
+      "_ZN18AchievementManager11s_statCountE": {
+        "kind": "object",
+        "address": "0x101f6f4",
+        "got": "0xe89da0"
+      },
+      "_ZN18AchievementManager4Stat8setValueEi": {
+        "kind": "function",
+        "address": "0x45d9ec"
+      },
+      "_ZN18AchievementManager7s_statsE": {
+        "kind": "object",
+        "address": "0x101f700",
+        "got": "0xe879b0"
+      },
+      "_ZN18WantedLevelManager18s_bTutoWantedLevelE": {
+        "kind": "object",
+        "address": "0x101f5d0",
+        "got": "0xe880c0"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZN4Item17s_carCollectiblesE": {
+        "kind": "object",
+        "address": "0x101f954",
+        "got": "0xe8692c"
+      },
+      "_ZN4Item18s_ballCollectiblesE": {
+        "kind": "object",
+        "address": "0x101f96c",
+        "got": "0xe85a50"
+      },
+      "_ZN4Item18s_cashCollectiblesE": {
+        "kind": "object",
+        "address": "0x101f960",
+        "got": "0xe89a88"
+      },
+      "_ZN4Item4lockEv": {
+        "kind": "function",
+        "address": "0x48b744"
+      },
+      "_ZN4Item6unlockEv": {
+        "kind": "function",
+        "address": "0x48b79c"
+      },
+      "_ZN4Moto14s_motoTutorialE": {
+        "kind": "object",
+        "address": "0x102e015",
+        "got": "0xe871c8"
+      },
+      "_ZN4Race6encodeEv": {
+        "kind": "function",
+        "address": "0x4573f0"
+      },
+      "_ZN4glot13GetDeviceUDIDEv": {
+        "kind": "function",
+        "address": "0xc30348"
+      },
+      "_ZN4glot15GetDeviceHDIDFVEv": {
+        "kind": "function",
+        "address": "0xc30438"
+      },
+      "_ZN6Player13switchContextENS_8eContextEb": {
+        "kind": "function",
+        "address": "0x4b3940"
+      },
+      "_ZN6Player14LoadReputationEi": {
+        "kind": "function",
+        "address": "0x4b79f8"
+      },
+      "_ZN6Player15updateFollowersEv": {
+        "kind": "function",
+        "address": "0x4b7c50"
+      },
+      "_ZN6Player17s_coverTutoPoppedE": {
+        "kind": "object",
+        "address": "0x101fb4a",
+        "got": "0xe881f0"
+      },
+      "_ZN6Player18s_weaponTutoPoppedE": {
+        "kind": "object",
+        "address": "0x101fb49",
+        "got": "0xe88d5c"
+      },
+      "_ZN6Player20s_minisaveTutoPoppedE": {
+        "kind": "object",
+        "address": "0x101fb48",
+        "got": "0xe877f4"
+      },
+      "_ZN6Player6decodeEv": {
+        "kind": "function",
+        "address": "0x4b53d4"
+      },
+      "_ZN6Player6encodeEv": {
+        "kind": "function",
+        "address": "0x4b5348"
+      },
+      "_ZN6Player7RespawnEib": {
+        "kind": "function",
+        "address": "0x4b49a0"
+      },
+      "_ZN6Player7setCashEi": {
+        "kind": "function",
+        "address": "0x4b5168"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6Player8setArmorEi": {
+        "kind": "function",
+        "address": "0x4b54c8"
+      },
+      "_ZN6Player8setLevelEib": {
+        "kind": "function",
+        "address": "0x4b792c"
+      },
+      "_ZN6Player9addWeaponEib": {
+        "kind": "function",
+        "address": "0x4b43c0"
+      },
+      "_ZN6Player9miniResetEv": {
+        "kind": "function",
+        "address": "0x4b9190"
+      },
+      "_ZN6Skills11ResetSkillsEv": {
+        "kind": "function",
+        "address": "0x4c959c"
+      },
+      "_ZN6Skills13AddSkillPointEi": {
+        "kind": "function",
+        "address": "0x4c9f44"
+      },
+      "_ZN6Skills9LoadSkillEiRKSbIcSt11char_traitsIcE13GameAllocatorIcEE": {
+        "kind": "function",
+        "address": "0x4c9e7c"
+      },
+      "_ZN6Weapon11setClipSizeEi": {
+        "kind": "function",
+        "address": "0x449dc4"
+      },
+      "_ZN7MenuMgr11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390a0c"
+      },
+      "_ZN7Mission6decodeEv": {
+        "kind": "function",
+        "address": "0x3909ac"
+      },
+      "_ZN7Mission6encodeEv": {
+        "kind": "function",
+        "address": "0x455878"
+      },
+      "_ZN8SaveGame10DeleteFileEPKc": {
+        "kind": "function",
+        "address": "0x45c5dc"
+      },
+      "_ZN8SaveGame18GetDefaultFilenameEv": {
+        "kind": "function",
+        "address": "0x45c3cc"
+      },
+      "_ZN8SaveGame19s_isLoadingSaveGameE": {
+        "kind": "object",
+        "address": "0x101f660",
+        "got": "0xe87c1c"
+      },
+      "_ZN8SaveGame22s_carCollectibleSwitchE": {
+        "kind": "object",
+        "address": "0x101f664",
+        "got": "0xe898ec"
+      },
+      "_ZN8SaveGame23s_ballCollectibleSwitchE": {
+        "kind": "object",
+        "address": "0x101f68c",
+        "got": "0xe8869c"
+      },
+      "_ZN8SaveGame23s_cashCollectibleSwitchE": {
+        "kind": "object",
+        "address": "0x101f678",
+        "got": "0xe87dcc"
+      },
+      "_ZN8SaveGame25s_parrotCollectibleSwitchE": {
+        "kind": "object",
+        "address": "0x101f6a0",
+        "got": "0xe876b4"
+      },
+      "_ZN9Character12setNameStrIDEi": {
+        "kind": "function",
+        "address": "0x581064"
+      },
+      "_ZN9Character9setHealthEi": {
+        "kind": "function",
+        "address": "0x593fe8"
+      },
+      "_ZN9GSFailure14s_bCutsceneDieE": {
+        "kind": "object",
+        "address": "0xe9cec4",
+        "got": "0xe89e6c"
+      },
+      "_ZN9GSFailure17s_bCutsceneBustedE": {
+        "kind": "object",
+        "address": "0xe9cec5",
+        "got": "0xe89f4c"
+      },
+      "_ZN9GSFailure24s_bCutsceneMissionFailedE": {
+        "kind": "object",
+        "address": "0xe9cec6",
+        "got": "0xe89750"
+      },
+      "_ZNK10FileStream7IsValidEv": {
+        "kind": "function",
+        "address": "0x535ea4"
+      },
+      "_ZNK12StoryManager17LockAllSafeHousesEv": {
+        "kind": "function",
+        "address": "0x463de4"
+      },
+      "_ZNK12StoryManager28UnlockAllSafeHousesWithLevelEi": {
+        "kind": "function",
+        "address": "0x463a80"
+      },
+      "_ZNK13StringManager9getStringEi": {
+        "kind": "function",
+        "address": "0x524548"
+      },
+      "_ZNK17GameObjectManager8GetFirstEi": {
+        "kind": "function",
+        "address": "0x5ddce0"
+      },
+      "_ZNK6Player10getCustomsEv": {
+        "kind": "function",
+        "address": "0x4b723c"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEC1EPKcRKS2_": {
+        "kind": "function",
+        "address": "0x3f5048"
+      },
+      "_ZNSt6vectorIb13GameAllocatorIbEE9push_backEb": {
+        "kind": "function",
+        "address": "0x48c8fc"
+      },
+      "_ZTV6Stream": {
+        "kind": "object",
+        "address": "0xe44a80",
+        "got": "0xe88504"
+      },
+      "_ZTVN11Persistence11BlockHeaderE": {
+        "kind": "object",
+        "address": "0xe3ca98",
+        "got": "0xe89938"
+      },
+      "_ZTVN11Persistence12BlockHeader3E": {
+        "kind": "object",
+        "address": "0xe3ca78",
+        "got": "0xe88424"
+      },
+      "_ZTVN11Persistence12BlockIntPairE": {
+        "kind": "object",
+        "address": "0xe3cab8",
+        "got": "0xe89f54"
+      },
+      "_ZTVN11Persistence5BlockE": {
+        "kind": "object",
+        "address": "0xe3cbb8",
+        "got": "0xe892ec"
+      },
+      "_ZTVN11Persistence8BlockIntE": {
+        "kind": "object",
+        "address": "0xe3cb98",
+        "got": "0xe85e84"
+      },
+      "_ZTVN11Persistence9BlockBoolE": {
+        "kind": "object",
+        "address": "0xe3cb18",
+        "got": "0xe87618"
+      },
+      "_ZTVN8SaveGame11BlockSkillsE": {
+        "kind": "object",
+        "address": "0xe3ea20",
+        "got": "0xe878d0"
+      },
+      "_ZTVN8SaveGame11BlockWeaponE": {
+        "kind": "object",
+        "address": "0xe3eac0",
+        "got": "0xe85ae4"
+      },
+      "_ZTVN8SaveGame12BlockCustomsE": {
+        "kind": "object",
+        "address": "0xe3ea40",
+        "got": "0xe880d4"
+      },
+      "_ZTVN8SaveGame16BlockWeaponEquipE": {
+        "kind": "object",
+        "address": "0xe3eaa0",
+        "got": "0xe87078"
+      },
+      "_ZTVN8SaveGame8BlockV3DE": {
+        "kind": "object",
+        "address": "0xe3ea60",
+        "got": "0xe89fe8"
+      },
+      "_ZTVN8SaveGame9BlockAmmoE": {
+        "kind": "object",
+        "address": "0xe3ea80",
+        "got": "0xe877d4"
+      },
+      "_ZTVN8SaveGame9BlockJumpE": {
+        "kind": "object",
+        "address": "0xe3ea00",
+        "got": "0xe89fe0"
+      },
+      "_ZZN18AchievementManager11getInstanceEvE20s_achievementManager": {
+        "kind": "object",
+        "address": "0x101f390",
+        "got": "0xe86b1c"
+      },
+      "__aeabi_idiv": {
+        "kind": "function",
+        "address": "0x381530"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "gEncryptionKey": {
+        "kind": "object",
+        "address": "0x101f6b4",
+        "got": "0xe8959c"
+      },
+      "g_JumpCount": {
+        "kind": "object",
+        "address": "0xe9c984",
+        "got": "0xe87df8"
+      },
+      "g_isJumpCompleted": {
+        "kind": "object",
+        "address": "0xe9c980",
+        "got": "0xe88158"
+      },
+      "strcmp": {
+        "kind": "import",
+        "plt": "0x370a38"
+      },
+      "strstr": {
+        "kind": "import",
+        "plt": "0x3712fc"
+      }
+    },
     "persistence-SaveGameSampleAndSave": {
       ".LC0": {
         "kind": "local",
@@ -169746,6 +170369,24 @@
         "got": "0xe88aac"
       }
     },
+    "vehicles-VehicleGrabDoor": {
+      "_ZN7Vehicle11setDoorUserEP9Characteri": {
+        "kind": "function",
+        "address": "0x62d2f8"
+      },
+      "_ZN9Character22setAssignedVehicleDoorEiP7Vehicle": {
+        "kind": "function",
+        "address": "0x593548"
+      },
+      "_ZNK7Vehicle12isDoorUsableEPK9Characteri": {
+        "kind": "function",
+        "address": "0x62d3d8"
+      },
+      "_ZNK7Vehicle14getNearestDoorEP9Character": {
+        "kind": "function",
+        "address": "0x62d880"
+      }
+    },
     "vehicles-VehicleGrabSceneNode": {
       ".LC0": {
         "kind": "local",
@@ -175876,6 +176517,84 @@
       "_ZNSt6vectorIi13GameAllocatorIiEE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPiS2_EEjRKi": {
         "kind": "function",
         "address": "0x453c28"
+      }
+    },
+    "world-GameObjectManagerSpawnNpc": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+        "kind": "function",
+        "address": "0x53526c"
+      },
+      "_ZN12BufferStreamC1EiiPv": {
+        "kind": "function",
+        "address": "0x5325b4"
+      },
+      "_ZN12BufferStreamD1Ev": {
+        "kind": "function",
+        "address": "0x532654"
+      },
+      "_ZN17GameObjectManager15SpawnGameObjectEi": {
+        "kind": "function",
+        "address": "0x5dd580"
+      },
+      "_ZN7Structs15GameObjectBasicD2Ev": {
+        "kind": "function",
+        "address": "0x491064"
+      },
+      "_ZN7Structs3NPC4ReadER10DataStream": {
+        "kind": "function",
+        "address": "0x4a6d68"
+      },
+      "_ZNKSt6vectorIN8Metatype4EnumE13GameAllocatorIS1_EE4sizeEv": {
+        "kind": "function",
+        "address": "0x5e03b8"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZSt20__throw_length_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_ZTV6Stream": {
+        "kind": "object",
+        "address": "0xe44a80",
+        "got": "0xe88504"
+      },
+      "__aeabi_idivmod": {
+        "kind": "function",
+        "address": "0x38160c"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "lrand48": {
+        "kind": "import",
+        "plt": "0x3714e8"
       }
     },
     "world-GasTank": {

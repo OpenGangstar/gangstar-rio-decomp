@@ -65,8 +65,22 @@ public:
         Z = other.Z;
         return *this;
     }
-    vector3d<T> operator+(const vector3d<T> &other) const { return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z); }
-    vector3d<T> operator-(const vector3d<T> &other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d<T> operator+(const vector3d<T> &other) const
+    {
+        vector3d<T> result(*this);
+        result.X += other.X;
+        result.Y += other.Y;
+        result.Z += other.Z;
+        return result;
+    }
+    vector3d<T> operator-(const vector3d<T> &other) const
+    {
+        vector3d<T> result(*this);
+        result.X -= other.X;
+        result.Y -= other.Y;
+        result.Z -= other.Z;
+        return result;
+    }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> &operator*=(T scale)
     {

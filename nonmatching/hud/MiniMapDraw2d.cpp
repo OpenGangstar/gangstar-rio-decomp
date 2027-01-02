@@ -21,6 +21,8 @@
 // Round 16, three attempts (14, 24 and 35 forms): the position of the GPS path is accumulated in one vector, which made
 // the section at +0x3a4 exact. No effect on the operands at +0x8b8: the order of the two dot products, six forms of the
 // heading and three of the marker's position. Six forms of the loop's end test do not settle the loop.
+// Round 17, one attempt (16 forms): a while loop that advances the iterator in front of every "continue" has 4,100 bytes,
+// but far more instructions differ (465 against 134).
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float sqrtf(float);
 extern "C" double sqrt(double);

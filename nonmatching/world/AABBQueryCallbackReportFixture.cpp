@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: AABBQueryCallback::ReportFixture, 4952 bytes against 4956. The stack frame, the calls and the code of all
-// blocks agree except for two places; the order of some cold blocks does not:
+// NONMATCHING: AABBQueryCallback::ReportFixture, 4952 bytes against 4956. The stack frame and the calls agree.
+// What remains:
 // - in the two ray tests, s13 and s14 are exchanged (first ray), and the height is divided before the span is loaded
 //   (second ray)
+// - retail loads the constant 1.0 of clampToOne() into s17 and copies it to s15; here it is the reverse
 // - the blocks for "no cover segment" and for the target of the character come too late, and getTopOf() uses a
 //   conditional load where retail branches
 // Round 11, six attempts on the cover section, one on the explosion and two on the rays. What corrected the code:

@@ -32222,6 +32222,42 @@
         }
       }
     },
+    "persistence-SaveGameLoadAndApply": {
+      "source": "src/game/persistence/SaveGameLoadAndApply.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN8SaveGame12LoadAndApplyEPKc": {
+          "address": "0x459fac",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd378f4",
+        ".LC1": "0xd3790c",
+        ".LC2": "0xd2d6f8",
+        ".LC3": "0xd2d700",
+        ".LC4": "0xd2d714",
+        ".LC5": "0xd2d70c",
+        ".LC6": "0xd744ec",
+        ".LC7": "0xd37924",
+        ".LC8": "0xd37874",
+        ".LC9": "0xd3786c"
+      }
+    },
     "persistence-SaveGameSampleAndSave": {
       "source": "src/game/persistence/SaveGameSampleAndSave.cpp",
       "flags": [
@@ -65112,6 +65148,29 @@
         }
       }
     },
+    "vehicles-VehicleGrabDoor": {
+      "source": "src/game/vehicles/VehicleGrabDoor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle8grabDoorEP9Characteri": {
+          "address": "0x62d240",
+          "kind": "code"
+        }
+      }
+    },
     "vehicles-VehicleGrabSceneNode": {
       "source": "src/game/vehicles/VehicleGrabSceneNode.cpp",
       "flags": [
@@ -68717,6 +68776,34 @@
       },
       "locals": {
         "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0"
+      }
+    },
+    "world-GameObjectManagerSpawnNpc": {
+      "source": "src/game/world/GameObjectManagerSpawnNpc.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN17GameObjectManager8spawnNPCEiii": {
+          "address": "0x5ddd30",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "world-GasTank": {

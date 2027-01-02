@@ -1,16 +1,16 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1864 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 13 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param large-unit-insns=1864 --param inline-unit-growth=0
+// Not matching: 7,440 bytes like retail, 5 of 1,860 words differ, all with swapped operands. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
 // Sections (offset in the function):
 //   0x0000 lean and propeller             exact
 //   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
-//   0x0520 drag                           same shape, operands of two multiplications swapped (0x5cc)
+//   0x0520 drag                           exact
 //   0x05d8 contact normal                 exact
 //   0x06f0 kept engine                    exact
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
-//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged
+//   0x0b88 wheel spin                     exact
 //   0x0d2c tilted hull                    exact
 //   0x0e60 wheel contacts                 exact
 //   0x1120 jump, trail, lights            exact
@@ -34,6 +34,15 @@
 // clone for true that retail has at 0x51ce48; the fitted limit is 1,864 with it. Without effect or with more differences:
 // GetLinearVelocity by reference, operators with one argument by value, other forms of the change of velocity, of the drag
 // and of the push. Some of these swap single operands at other places, so the order follows small changes of the numbering.
+// Round 12, six attempts (48, 39, 48, 48, 50 and 45 forms), 13 to 5 words. -fno-unit-at-a-time, as in the rest of retail, gives
+// the change of velocity retail's registers. The velocity for the drag goes through a local of its own, which gives the
+// scaled drag a higher number, and the motion at the wall is filled with set(). The five words have two causes:
+// - 0x4d8, 0xa44, 0xa48 stayed in every form of the same size. At 0xa44 the scale needs a lower number than the sum: here
+//   the early replacement of aggregates gives the sum a freed number (469 against 632 for the scale).
+// - 0x1a58 and 0x1cc0 change with nearly every edit elsewhere (b2Dot with a vector by value, for instance).
+// The fitted limit cannot be replaced by the other functions of Boat: together they have 5,460 units in GCC's estimate, and
+// the limit for a file works only from 10,000. Without the limit GCC expands three more calls of b2Body::SetLinearVelocity
+// and SetAngularVelocity (7,460 bytes). Retail's file holds at least the airplane, the boat and the cars, more than 14,000.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -126,9 +135,10 @@ void Boat::UpdatePhysic(float dt)
     b2Vec2 slide;
     b2Vec2 drag;
     if (engineOn && speed > 0.5f) {
-        drag = body->GetLinearVelocityFromWorldPoint(
+        const b2Vec2 current = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                    (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
+        drag = current;
     } else {
         drag = b2Vec2(0.0f, 0.0f);
     }
@@ -207,7 +217,8 @@ void Boat::UpdatePhysic(float dt)
                         if (-wall.Z > physics->ground->normal.Z)
                             wall = physics->ground->normal;
                         const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
-                        const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                        glitch::core::vector3df motion;
+                        motion.set(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                         wall.Z = 0.0f;
                         wall.normalize();
                         const float push = force.dotProduct(wall);

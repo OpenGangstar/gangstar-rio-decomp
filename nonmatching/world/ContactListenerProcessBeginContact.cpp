@@ -61,6 +61,9 @@
 //   is 20 percent of the entry frequency. The reaction to a train car as a static function that is called once, with the
 //   sections from the sensor to the two humans inside one "if (object)", gives retail's size of 3336, 30 of 38 landmarks
 //   and the parameters behind the projectile, but the train block has 2,540 and stays in front (1077 / 625).
+// Round 17, one search of 32 forms, none better than 518 / 298: the rotor test as isRotor() or in place, four structures of
+//   the sensor and collisionWithVehicle sections, the sections up to the cover test inside one "if (object)" or not, and the
+//   train test as an inline predicate. Only "if (!sensor) {...} else {...}" has retail's size (737 / 535).
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 

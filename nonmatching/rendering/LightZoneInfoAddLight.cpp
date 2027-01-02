@@ -1,12 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=560
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=540
 // LightZoneInfo::addLight does not match: 776 of 772 bytes. The calls are those of retail in the same order, and all code
 // outside the growth of `lights` (+0x01c4..+0x02ac, with the constants that are loaded for it at +0x00f8) is exact.
 // In the growth part only registers and spill slots differ: retail keeps the address of the vector in r9 and the new
 // storage in fp and spills the message of _M_check_len() and the factor of the division; here it is the reverse.
 // Cause: retail expands _M_insert_aux() late, after the branch estimates, so the call of _M_check_len() has a frequency
 // of 682. Here the early inliner puts it into push_back(), and the frequency is 46.
-// The explicit instances stand for uses in the original file. The one of push_back(const LightValues &) is not in
-// retail; it only delays the expansion. The inlining limit is fitted.
+// The explicit instances stand for uses in the original file; retail keeps both functions there (0x5152fc, 0x515288).
+// The inlining limit is fitted.
 // Round 10: five attempts with the original <string> and <vector>; they gave the same picture (157 of 193 words).
 // Round 11: six attempts (limit reached). An explicit instance of _M_insert_aux(), with or without one of push_back(),
 // gives 780 bytes: the growth part is then exact, but the compares in the two loops and in min() get swapped operands,
@@ -18,6 +18,9 @@
 // nor of _M_insert_aux() for LightValues, so both had a single caller when they were expanded. A second caller of
 // push_back() gives 776 or 784 bytes, one of _M_insert_aux() 780 as with the explicit instance. The bodies of the string
 // functions, _M_dispose() without `used` and a delayed compare(), each with four limits, give 776 to 784 bytes at best.
+// Round 14, one attempt of 40 variants: the instance of push_back(const LightValues &), which retail does not have, is not
+// needed. Without it the limits 480 (536 to 548 with the instance of ~vector()) give the same code; 560 and more give
+// 784 bytes. Instances of ~vector() for both vectors give 784 bytes at best.
 // Before round 11 this draft had its own copy of the library and -fno-early-inlining with large-unit-insns=581: 772
 // bytes, 16 words differ (the same swapped compares, and the spill slots sp+8 and sp+12).
 // Round 9: a second caller of push_back() and max-inline-insns-auto=110 expand _M_insert_aux() late with the original
@@ -31,7 +34,7 @@ template<> LightValues *_Vector_base<LightValues, allocator<LightValues> >::_M_a
 }
 
 template void std::vector<GameString>::push_back(const GameString &);
-template void std::vector<LightValues>::push_back(const LightValues &);
+template std::vector<GameString>::~vector();
 
 void LightZoneInfo::addLight(std::string name)
 {

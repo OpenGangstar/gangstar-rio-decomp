@@ -91,10 +91,9 @@ static inline void trace(void (*event)())
     event();
 }
 
-// NONMATCHING: 1,080 bytes, retail 1,076; two places differ (4 lines after alignment). At +0x39c GCC makes the zero of
-// `last` a conditional instruction, retail sets it in a block of its own at +0x42c. At +0x3f4 retail branches to the load
-// of subStackIndex that the second loop already has at +0x294, and this code to a copy of that load. With `level` itself as
-// the counter that copy disappears, but then the zero of `level` at +0x418 is missing too.
+// NONMATCHING: 1,072 bytes, retail 1,076; one place differs. At +0x39c GCC makes the zero of `last` a conditional
+// instruction, retail sets it in a block of its own at +0x42c (one instruction and a branch). The local `isInside`
+// corrected the second place of the earlier rounds, the branch at +0x3f4.
 // The conversion of `top` to unsigned keeps GCC from replacing the sum with the value before the subtraction; retail has
 // the addition.
 // Earlier rounds: eight forms of the canExit() loop, nine of the resolveChild() loop, that loop as an inline member of the
@@ -102,6 +101,10 @@ static inline void trace(void (*event)())
 // Round 13, six attempts (the limit), each a search of 40 to 48 forms: empty helpers that GCC inlines early; the first pass
 // of the resolveChild() loop written out; the helpers of Miami Vindication, which gave the copy of that pass; the
 // arithmetic of the counter; a counter apart from `level`; and the place where `last` gets its zero.
+// Round 14, six attempts (the limit). The pass ce3 makes the zero conditional because its block stands directly before the
+// loop and ends with a jump. If `last = 0` stands after the loop (for (;;) with the test and the zero inside, or goto out
+// of the loop), the block is retail's, but then the exit of the loop with top == 0 goes through it too, and the block at
+// +0x414 loses its zero of `level` and follows the test directly.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.
@@ -139,7 +142,10 @@ void AIController::update(int)
             }
         }
 
-        while (next && level <= 10) {
+        for (;;) {
+            const bool isInside = next && level <= 10;
+            if (!isInside)
+                break;
             const Behavior* current = subStacks[subStackIndex].states[level].behavior;
             if (next != current) {
                 while (subStacks[subStackIndex].count > level) {
