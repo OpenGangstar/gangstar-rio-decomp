@@ -26,6 +26,9 @@
 // Round 15 (1 attempt, 92 forms) did not improve it: a later expansion ("used") of each helper and of each pair of helpers
 // (b2Mul, the vector constructor, set, and the constructors and operators of b2Vec2), with the subtraction in place
 // (always 4 words) and with named end points (always 6 words).
+// Round 17 (2 attempts, 64 forms) did not improve it: named end points in both orders and by component, one vertex in place
+// and the other not (9 words or more), and functions for one line or for both lines of a side, with the vertices by
+// reference, by value or as a pointer (12 words or more). The size stays right in most of them.
 namespace glitch {
 namespace core {
 template <class T>

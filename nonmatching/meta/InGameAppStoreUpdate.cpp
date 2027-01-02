@@ -33,6 +33,12 @@
 // Round 14, six attempts: getBool() with the negative test first gives retail's two jumps to one later block, and 365
 // differing lines. Without a gain: branch hints on each condition, other forms of the purchase, of the loop over the
 // items, of the error cases and of the stream, pointer tests through a member pointer, and 12 more orders of the cases.
+// Round 17, six attempts on the purchase section. In the block for a batched event retail addresses the stream members
+// through the saved address of the stream, here through sp. The block has the estimated frequency 5 of 10,000 here; below 10
+// GCC counts it as cold and the first common subexpression pass prefers the shorter form. Retail must have at least 10.
+// A bool for the three tests before getError() gives 7, a predicate for the event type with two returns gives 11, and both
+// give 15, but each changes other parts (6,384 to 6,436 bytes). An allocator without its own copy constructor and
+// destructor, the case as a helper, and other forms of the error, type and identifier tests do not help.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);

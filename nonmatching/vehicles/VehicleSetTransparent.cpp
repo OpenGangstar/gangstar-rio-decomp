@@ -42,7 +42,7 @@
 // - The alpha loops as one function called twice: 2904 bytes, with the first loop as a function 2920.
 // Next step: a predicate that is one expression, in the second form.
 //
-// Round 19, six attempts (about 190 variants). The draft now leaves the first loop with "continue" when the name is one of the shadows. That
+// Round 19, six attempts (about 225 variants). The draft now leaves the first loop with "continue" when the name is one of the shadows. That
 // puts the turret pointer in r5 with its two moves, and all registers and the order of the cold blocks agree with retail. It
 // has 2824 bytes instead of 2820, and one cause is left: "continue" gives the material a second copy of its destructor, in which
 // GCC knows that the pointer is not null. So "cmp r5, #0; beq" is missing at +0x114, and the cold block that sets the

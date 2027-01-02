@@ -12,6 +12,13 @@
 // the address. A helper with the string by reference or by pointer, named iterators, and other casts of tolower
 // do not change that code; a written loop gives 980 bytes, and nine single optimization flags do not match either.
 // _M_leak_hard() defined outside the class changes nothing.
+// Round 18, six attempts. Retail has two names for the header address where the paths of the empty string join, and it
+// keeps the test because the first path arrives with a known value. 1: _M_leak_hard() and end() expanded late give retail's
+// 972 bytes, but another structure (197 instructions differ, 63 in the code below). 2: seven smaller helpers expanded late
+// too, no change. 3: the original headers with late instances, 1,020 bytes with the release expanded. 4 to 6: the comparison
+// with pointers of another type, as an integer or on the text, and the header address computed first (956 to 980 bytes):
+// GCC then does keep a second name, but of the text pointer. Nearest is the comparison with __builtin_expect as above, 948
+// bytes, 58 instructions.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING

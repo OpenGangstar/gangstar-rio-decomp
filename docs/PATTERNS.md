@@ -1284,3 +1284,68 @@ right form for a class with misplaced blocks, but it does not replace the other 
   add their frequencies, labels in one group count once.
 - Explicit instances of operators that retail has as functions keep a local in memory until the later scalar replacement, which
   decided the operand order in EngineCar::movePointOnPath.
+
+### The late length() of a string (w11, round 20)
+
+- `char_traits::length()` marked as used is expanded late. The null test in the string's constructor then gets an estimate of 69.8
+  percent in place of 85, which corrected block order and registers in FillIAPArray (still open).
+
+### The rested Vehicle functions (w03, round 19, all still open)
+
+- `continue` past an object with a destructor gives that path its own copy of the destructor and an estimate of 50 percent.
+- Inline accessors such as getSeatFirstDoor() can reproduce the registers in which retail holds a pointer twice.
+
+### Airplane::UpdatePhysic (w12, round 16, still open)
+
+- Compare the number of instructions without the literal pools before you look for a missing one: four bytes may be padding.
+- An odd block frequency decides a branch of 50 to 50 in the block order. Nested `if`s in place of `&&` change estimates, and the
+  direction of comparisons, in other places too.
+
+### Car::step and Car::UpdatePhysic (w14, round 16; UpdatePhysic still open)
+
+- Car::step matched as one long condition with getDriver() written out in every test and no local variable.
+- For blocks with equal estimates, `const bool drifting = x > 0; if (drifting) { ... } if (!drifting) { ... }` in place of `else`
+  moved the cold block into retail's place.
+- Accessors declared in the derived class and not in its base release no SSA name for the conversion. That fixed several operand
+  pairs in Car::UpdatePhysic (see "Released names and base class conversions").
+
+### DayTime::UpdateInfo (w15, round 16, still open)
+
+- GCC names the joins of a scalar in the order in which its components are first accessed. An explicit instance of `operator-`
+  delays that access.
+
+### GS3DStuff::checkForDespawn (w06, round 17, still open)
+
+- An unsigned copy of a signed index, made before the next sum, stays a value of its own and corrects the order of call arguments.
+- A vector that explicit instances of `operator+` and `operator-` keep in memory takes the higher released names if it is declared
+  before the other vector.
+
+### grabAllInOne (w04, round 24, still open)
+
+- Moving a loop into an inline member gives its index a later SSA name, which can reverse the operands of a comparison.
+
+### std::find and std::list in GetTrackingData (w07, round 18, still open)
+
+- `std::find`: with the distance helper declared as `extern template`, GCC expands it late, as in retail.
+- `list::push_back` through `_M_insert` with the iterator by value loads the address early.
+- Two separate `continue` tests in place of `||` can change the order of the spill slots.
+- A comparison through another pointer type keeps a second name for the pointer.
+
+### UpdateSpawnZones and SpawnMgr::Update (w08, round 19, both still open)
+
+- The copying of loop headers and the partial redundancy elimination (PRE) each make an equal PHI node. The conversion out of SSA
+  joins pairs of equal cost by SSA number: if the number from PRE is lower, extra moves appear.
+- GameObjectManager holds its metatypes in a `std::vector`: retail has the vector's size() at 0x5df97c.
+
+### PhysicMgr::load2 and Character::requestCombatToken (w01, round 21, both still open)
+
+- PRE takes the versions of its PHI nodes from freed SSA names. Compare the two versions in the `.pre` dump and score only the
+  variants in which their order is right: 2 of 216 forms of load2 had it, and they made 1,200 bytes exact.
+- A call inside `||` makes a join with an estimate of 50 percent, so later blocks look too hot. An `if` of its own for the call cures
+  that.
+
+### DP_Jetpacking::onKeyboardInput (w16, round 17)
+
+- Store a guard with `&&` in a bool first: `const bool invalid = !a && b; if (invalid) return;`. GCC then estimates a lower frequency
+  for everything behind it, which put all blocks of a switch in retail's order at once. Try both polarities: `valid = a || !b` gave
+  the right order too, but 4 bytes more. In DP_Driving the same forms change nothing.

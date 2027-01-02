@@ -15,6 +15,8 @@
 // second scheduling pass. Twelve forms with goto, loops, flags and a switch did not give it without these flags.
 // Round 14, three attempts: two separate tests keep a real branch until the final pass, but GCC also keeps the second
 // test (284 bytes). Helpers that store, or that return a value from both branches, give five or seven different words.
+// Round 17, two attempts: separate guards or a bool in front of the call (two to four tests) give 280 bytes; the overlap test
+// as a guard with nine forms of the end gives the same five words at best.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

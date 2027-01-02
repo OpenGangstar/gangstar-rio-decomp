@@ -26,6 +26,9 @@
 // it. For r3, retail must have set the other argument first in both branches, or used the address once more.
 // Round 16 (1 attempt): 19 forms: the smart pointer's test as a pointer to member, operator== and "empty" helpers, a named
 // bool, and the address or index declared first and assigned in the test. 7 words, or 5 with the address as before.
+// Round 19 (1 attempt): 31 forms: operator= only declared, with a body out of line, and with boost's copy and swap (GCC then
+// expands one or both calls, also with an extern template of the class); each with assignment helpers, a class derived
+// from the pointer, and a const copy of the context. 7 words, 5 with the derived class, or more.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

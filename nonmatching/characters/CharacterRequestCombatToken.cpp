@@ -9,6 +9,11 @@
 
 extern bool gDebugNPCToken;
 
+static bool isMounted(const Character *character)
+{
+    return (character->vehicleFlags & 0x40) != 0;
+}
+
 // Difference: the size is right, the block order is not. Retail puts the test of vehicleFlags of the holder
 // after the block that chooses a new holder, and the comparison of the two distances after the
 // test of the number of holders. Tried: nested and chained forms, helpers for each condition, a
@@ -16,6 +21,12 @@ extern bool gDebugNPCToken;
 // conditions for the number of holders.
 // Round 11: 4. Declaring start before choose gives the size and their registers. Tried without gain: forms of
 // the release test, of the range test and of the last condition, a late helper for the latter.
+// Round 21: 5 (212 forms), 466 instead of 412 of 478 instructions equal; the draft is one instruction short. Three
+// causes of the block order were found. The prolong and expiry tests stand inside the last else. isDead() has its own
+// if: a call inside || makes a join with an estimate of 50%, which made the blocks behind it too frequent. The test
+// of vehicleFlags is in a function that is called once and so expanded late; its name is inferred. What is left: retail
+// keeps an exit of its own for unknown_6de (release = 1, prolong = the value read), loads combatToken before the
+// comparison of the two distances, and uses this instead of combatToken where the two are equal.
 //
 // The target hands its token to one of the characters that want to attack it. combatTokenId is the
 // time until which the holder keeps the token.
@@ -33,31 +44,39 @@ void Character::requestCombatToken()
     bool release = false;
     bool prolong = false;
     if (opponent->combatToken) {
-        if (opponent->combatToken->isDead() || opponent->combatToken->knockedOut || opponent->combatToken->isFallenDown
+        if (opponent->combatToken->isDead()) {
+            release = true;
+        } else if (opponent->combatToken->knockedOut || opponent->combatToken->isFallenDown
             || opponent->combatToken->unknown_77d || opponent->combatToken->unknown_77e) {
             release = true;
-        } else if (!opponent->combatToken->unknown_6de) {
-            release = true;
-        } else if (!opponent->combatToken->unknown_554 || (opponent->combatToken->vehicleFlags & 0x40)) {
-            // Released when out of range, if this character is closer relative to the range of its weapon.
-            const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
-            const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
-                * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
-            if (range > 0.0f) {
-                if (distance > range) {
-                    const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
-                    const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
-                    if (distance / range > ownDistance / ownRange)
-                        release = true;
+        } else {
+            if (!opponent->combatToken->unknown_6de)
+                release = true;
+            if (!release && (!opponent->combatToken->unknown_554 || isMounted(opponent->combatToken))) {
+                // Released when out of range, if this character is closer relative to the range of its weapon.
+                const float distance = opponent->combatToken->GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                const float range = opponent->combatToken->getMaxSweetSpotWeaponRange(opponent)
+                    * opponent->combatToken->getMaxSweetSpotWeaponRange(opponent);
+                if (range > 0.0f) {
+                    if (distance > range) {
+                        const float ownDistance = GetPosition().getDistanceFromSQ(opponent->GetPosition());
+                        const float ownRange = getMaxSweetSpotWeaponRange(opponent) * getMaxSweetSpotWeaponRange(opponent);
+                        if (distance / range > ownDistance / ownRange)
+                            release = true;
+                    }
                 }
             }
+            if (!release && this == opponent->combatToken) {
+                if (isMeleeing)
+                    prolong = true;
+                else if (unknown_554 && !isCovered())
+                    prolong = true;
+            }
+            if (!release && !prolong && now >= opponent->combatTokenId
+                && (opponent->tokenHolders.size() > 1
+                    || (!opponent->tokenHolders.empty() && opponent->tokenHolders[0] != opponent->combatToken)))
+                release = true;
         }
-        if (!release && this == opponent->combatToken && (isMeleeing || (unknown_554 && !isCovered())))
-            prolong = true;
-        if (!release && !prolong && now >= opponent->combatTokenId
-            && (opponent->tokenHolders.size() > 1
-                || (!opponent->tokenHolders.empty() && opponent->tokenHolders[0] != opponent->combatToken)))
-            release = true;
     }
 
     bool add = false;

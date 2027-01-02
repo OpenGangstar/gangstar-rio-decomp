@@ -39,6 +39,12 @@
 // FRE no longer joins the two loads. But then PRE does not keep the end and the start where no zone spawned (1660 bytes).
 // Retail needs the opposite: size() on the member itself and the element through an address from outside the loop.
 // operator[], helpers for the element and a helper for the reference are all expanded early and change nothing.
+// Round 19, 4 attempts (200 compiles), draft unchanged. The cause of the two moves is now known, and two PHI nodes are not
+// wrong by themselves. Pairs of equal cost are joined in the order of their name numbers when GCC leaves SSA form. The
+// node of the loop header copying has number 1087 here and the one of PRE 1066, so the first load joins the second and
+// the loop needs moves. In UpdateSpawnZones the order is the reverse, and there GCC needs no moves. Retail fits an order
+// like that. PRE takes its numbers from the list of released names; getCount() with an unsigned result changes the
+// number of PRE to 6, and "spawned" increased twice to 1070, but none of the forms made it larger than the other.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

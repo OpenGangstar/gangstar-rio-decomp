@@ -53,6 +53,19 @@
 // of single cases and of isInAVehicle, hasState, isHuman and getDriver change the code or keep that order; the
 // order of the cases in the source has almost no effect. In a replay of the heap no single change of one block's
 // frequency, and no pair of changes that was tried, gives retail's order.
+// State with the seven callers (round 14, no attempt): the source of onCombat, setScared,
+// getTargetLastKnowPosition, meleeAttack, isAggressive, hasTargetLastKnowPosition and canDetect stands in this
+// order before getProperty. The size is 9268. These out-of-line blocks are misplaced (case/number of the branch
+// that leads there, address in retail, address here); the others only move with them:
+//   159/1 1ce4 1cfc   76/1 1d14 1d2c   37/1 1e88 1ce4   retail has 159, 76, 37; here 37, 159, 76
+//   25/3  1f3c 1f4c   24/3 1f4c 1f3c                     exchanged
+//   31/1  2078 2088   127/1 2080 2078  155/3 2098 2080   31, 127, 93, 30, 155; here 127, 155, 31, 93, 30
+//   116/1 20b0 20d4   114/1 20d4 20b0                    exchanged
+//   113/3 2244 224c   116/3 224c 2244                    exchanged
+//   23/3  225c 22ac   15/3  2270 225c                    exchanged
+//   17/2  22c0 234c   35/4  2348 22c0                    exchanged
+//   113/2 23b0 23ec   116/2 23c4 2414  114/2 23d8 2400  115/4 23ec 23b0
+//                     retail has 113, 116, 114, 115; here 115, 113, 114, 116
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

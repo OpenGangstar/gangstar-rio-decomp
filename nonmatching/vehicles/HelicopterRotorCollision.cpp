@@ -18,6 +18,9 @@
 // Attempts in round 14: 2, none better. The ira dump shows that a product of the plane distance and blade.end.Z are
 // coloured before position.X and position.Y. Loops that scale the block frequencies (10 forms, diagnosis only) and 33
 // forms of the height tests, the box, the references and the plane do not change that.
+// Round 16, 2 searches, none better: explicit instances of operator-, operator*, unary minus and getLength(), which
+// change no word, and of operator+, which changes the size; a default constructor with "X = Y = Z = 0" (23 words); an
+// explicit operator=; and three forms of the constructors of the plane and of the vector.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

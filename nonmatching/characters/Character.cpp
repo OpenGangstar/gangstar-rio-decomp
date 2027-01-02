@@ -96,60 +96,6 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: 58 of 119 words, first at +0x68, without a hint. All registers are right. Left: retail places the
-// second comparison of aimYaw out of line, behind the block that changes the turn side (that moves the branches),
-// and it stores unknown_550 before animationPlayerBlend.
-// Attempts in rounds 8 and 10: 7. Round 11: 6, so the limit is reached. The late predicate together with an
-// early return for the other case fixed the registers and made the hint unnecessary. rotatesClockwise must be
-// tested first and the two state changes written as if/else if/else. Next: a hint or a form that makes the first
-// comparison of isAimingBehind likely, and the order of the three assignments (it had no effect on older forms).
-// Name inferred. "used" makes GCC expand it only after it has estimated the branches.
-__attribute__((used)) inline bool isAimingBehind(const Character *character)
-{
-    return character->aimYaw < -1.57079637f || character->aimYaw > 1.57079637f;
-}
-
-void Character::updateAim()
-{
-    if (isCovered() || isCurrentMainAnimation(163)) {
-        unknown_9b6 = false;
-        return;
-    }
-    if (!aimingTimer)
-        return;
-    computeAim();
-    if (!isAimingBehind(this)) {
-        unknown_9b6 = false;
-        applyAim();
-        return;
-    }
-    unknown_9b6 = true;
-    if ((stateFlags & STATE_IDLE) != 0) {
-        unknown_550 = true;
-        animationPlayerBlend = 1;
-        rotatesClockwise = !rotatesClockwise;
-        if (rotatesClockwise) {
-            if (hasState(0x200000ULL)) {
-                stateFlags &= ~0x200000ULL;
-                stateFlags |= 0x80000ULL;
-            } else {
-                stateFlags &= ~0x400000ULL;
-                stateFlags |= 0x100000ULL;
-            }
-        } else if (hasState(0x80000ULL)) {
-            stateFlags &= ~0x80000ULL;
-            stateFlags |= 0x200000ULL;
-        } else {
-            stateFlags &= ~0x100000ULL;
-            stateFlags |= 0x400000ULL;
-        }
-    }
-    if (!hasTurnTowardPoint)
-        rotate(3.1415927f, !isInTurret());
-    applyAim();
-}
-
-
 // Difference: 57 of 220 words, first at +0x48. Size and order of the blocks are right. Left: the registers of the
 // group lookup (retail r3 for the groups and r1, ip for the two iterators; here r2, r3, r1), and with them the
 // order of the compare at the merge (retail: end, begin). Attempts in round 9: 3. Round 11: 6, so the limit is
@@ -207,6 +153,12 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 // tests, both orders of each damage and driver test, and both orders of the tail.
 // Round 11: 4, no gain: late helpers for the first conditions, the directions, the damage and the driver
 // test, and local variables for the attacker. The first pair has equal estimates (134 each).
+// Round 14: 5 attempts, no gain. Causes, from -fdump-rtl-bbro-details: in both pairs retail takes the block that is
+// found later first. The missing driver has the estimate 0 and the state test 23. It becomes 30, and the
+// second pair is right, when the block after the driver test contains a call while GCC estimates it (a late helper
+// for the kind of vehicle), but that helper then stays a call, because it runs less than once in ten calls. The
+// first pair stays a tie of 134. Tried: 8 forms of the driver test and 4 of the state tests, 17 and 30 forms of
+// the vehicle kind, 18 of the damage, 30 of the nesting of the speed tests.
 class AchievementManager {
 public:
     static AchievementManager *getInstance()
@@ -432,17 +384,18 @@ break;
     }
 }
 
-// Difference (getAttackableTarget): 2352 bytes against 2332. Only the block that
-// scales the vector towards each object differs: here it is copied after the call
-// of sqrtf, retail jumps back into it. Its registers differ as well. Using
-// "attackable = false" instead of "continue" for the objects of flag 8 gives the
-// retail size and that block, but moves the update of the smallest distance out of
-// place. Tried: orders and forms of all conditions, both loops, the minimum
-// updates, the vector normalisation, and the compiler options for block order.
-// Round 13: 3 attempts (36 forms of the tests in the loop, 27 and 24 forms of the normalisation). The late
-// normalizeDirection below corrects the first normalisation. Cause of the rest, from -fdump-rtl-bbro-details:
-// the block with sqrtf in the loop has the frequency 331 and the call in it 166. The call must reach 180, or the
-// block must stay below 180, to remain in one piece.
+// Difference (getAttackableTarget): 48 of 583 words, first at +0x88. The size and the instructions are retail's.
+// Left: the two blocks that scale a vector (+0x8b8 and +0x8e8) are exchanged, and with them some registers of
+// the loop (s17, s18, s19, s23) and two stack slots.
+// Round 13: 3 attempts (36 forms of the tests in the loop, 27 and 24 forms of the normalisation). Cause
+// of the former 20 bytes, from -fdump-rtl-bbro-details: the block with sqrtf in the loop had the frequency 331 and
+// the call in it 166, and a block is split unless both lie on one side of 180.
+// Round 14: 4 attempts. A copy of the vector that is returned from inside the block gives 176 and 88, and retail's
+// size. 24 forms with a late square root or scaling, 24 forms of the helper's results, and 36 forms of its
+// parameter and its use: the order of the two blocks stays.
+// Tried before: "attackable = false" instead of "continue" for the objects of flag 8 (it moves the update of the
+// smallest distance), orders and forms of all conditions, both loops, the minimum updates, the vector
+// normalisation, and the compiler options for block order.
 // Only the slots that are used here are known.
 class GameObject : public LevelObject {
 public:
@@ -479,10 +432,18 @@ struct MyTarget {
 };
 
 // Name inferred. "used" stands for the other callers in retail's file: GCC expands this copy only after it has
-// estimated the branches.
-__attribute__((used)) inline void normalizeDirection(Vector3 &vector)
+// estimated the branches. The return inside the block lowers the estimate of that block to 0.21.
+__attribute__((used)) inline Vector3 normalizeDirection(Vector3 vector)
 {
-    normalizeVector(vector);
+    float length = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
+    if (length != 0.0f) {
+        length = 1.0f / __builtin_sqrtf(length);
+        vector.X *= length;
+        vector.Y *= length;
+        vector.Z *= length;
+        return vector;
+    }
+    return vector;
 }
 
 LevelObject *Character::getAttackableTarget()
@@ -543,9 +504,7 @@ LevelObject *Character::getAttackableTarget()
             const float objectCameraDistance = (origin - object->GetPosition()).getLengthSQ();
             if (cameraDistance == 0.0f || objectCameraDistance < cameraDistance)
                 cameraDistance = objectCameraDistance;
-            Vector3 toObject;
-            toObject = object->GetPosition() - origin;
-            normalizeDirection(toObject);
+            const Vector3 toObject = normalizeDirection(object->GetPosition() - origin);
             const float objectAngle = 1.0f - glitch::core::clamp(direction.dotProduct(toObject), -1.0f, 1.0f);
             if (angle == 0.0f || objectAngle < angle)
                 angle = objectAngle;

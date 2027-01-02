@@ -21,6 +21,12 @@
 // also for the keys 10, 37 and 39: 3,740 to 3,792 bytes, and "used" makes no difference because GCC expands these members early.
 // The order of released SSA names, which decides the operands in Boat::UpdatePhysic, is not the cause here: no operand
 // differs, and the two blocks are ordered by their frequencies (94 and 88).
+// Round 24, two attempts: the pressed test as a predicate. With "return type == Pressed", a conditional expression or a bool it gives
+// this same code. With "if (...) return true; return false;" the keys 13, 36, 37 and 39 stay the same, and key 38 (41 words), 10 (41),
+// 33 (30) and 12 (100) move further away, also in 30 combinations. The shared store has the 88 of key 13 plus the 6 of key 12, and
+// key 38 has the same 88, so no estimate of the pressed test alone can put key 38 first.
+// The guards of the keys 32, 33, 37, 39 and 86 as a bool, in both polarities (which matched DP_Jetpacking), give this same code;
+// as two separate tests they give this same code or more differences.
 // Class views are partial; the key numbers and several field names are uncertain.
 // Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
 // this same code.

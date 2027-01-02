@@ -2,9 +2,8 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: the size is right (1664 bytes) and 392 of 416 instructions have retail's shape and order. The place of
-// one
-// block shifts many words (299 words differ, first at +0xc).
+// NONMATCHING: 397 of 416 instructions have retail's shape and order, but the size is 1668 bytes against 1664. 97 words
+// differ, most of them because one block stands in another place.
 // Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
 // are small functions with early returns. The early returns make the way to the centre for people rarer than the
 // vehicle's part, so GCC continues with it, as retail does.
@@ -41,10 +40,15 @@
 // front of "return object" lets GCC return the loaded pointer itself; with "vehicle == ..." it returns object. All
 // stack
 // slots now match.
-// What is left: (1) the second test of the driver (retail +0x538) stands behind the chase in retail and in line here;
-// (2)
-// the type index of isHelicopter uses mla in retail, as in code that GCC holds for cold (frequency below 10; here 21);
-// (3) the operands of two pointer compares and of the distance limit are exchanged.
+// Round 17 (6 attempts, 282 scripted forms) gives 97 words. The dump of the block reordering shows the cause: the branch
+// on isActor() of the driver had no prediction (50 percent, both ways a frequency of 156), and then GCC goes on with the
+// next block. Retail goes on with the other way, so the branch was less likely there. The hint below stands for that.
+// What is left: (1) the block of the hint stands at the end, in retail behind the chase (+0x538); (2) the type index of
+// isHelicopter uses mla in retail, as in code that GCC holds for cold (frequency below 10; here 21); (3) the operands of
+// two pointer compares and of the distance limit are exchanged.
+// The flag -fno-early-inlining gives the place of (1) and the mla of (2), but breaks other blocks. So some helpers, such
+// as getDriver(), were probably expanded late in retail: a call in the block behind a test gives 29 percent. No effect:
+// "used" on these helpers, other forms of getDriver(), named values and functions for both tests of the driver.
 namespace glitch {
 namespace core {
 template <class T>
@@ -267,7 +271,9 @@ public:
 static inline bool isDriverNeeded(const Vehicle *vehicle)
 {
     if (vehicle->getDriver()) {
-        if (vehicle->getDriver()->isActor() && !(vehicle->getDriver()->objectFlags & 0x800))
+        // The hint is not proved. It replaces a prediction that is still unknown, see the head of the file.
+        if (__builtin_expect(vehicle->getDriver()->isActor(), false)
+            && !(vehicle->getDriver()->objectFlags & 0x800))
             return true;
         if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
             return true;

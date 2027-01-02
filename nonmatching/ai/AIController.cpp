@@ -78,24 +78,14 @@ struct ResumeScope {
     ResumeScope() {}
 };
 
-// Inferred only from the branch estimates that retail's block order needs; retail holds no trace of these names. GCC
-// inlines the empty function after it has estimated the branches, so a call leaves no code but makes its branch less
-// likely.
-template <typename T> struct AIControllerTrace {
-    static void event() {}
-};
-extern template struct AIControllerTrace<int>;
-
-static inline void trace(void (*event)())
-{
-    event();
-}
-
-// NONMATCHING: 1,076 bytes, the right size; 7 of 269 words differ (+0x388 to +0x3b4), which hold subStackIndex in r2 where
-// retail has ip. Every block and branch is retail's. That needs the inferred trace() behind the outer test, which raises the
-// estimate of `stackIndex > subStackIndex`: without it the function has 1,072 bytes, because GCC makes the zero of `last`
-// at +0x39c a conditional instruction, and retail sets it in a block of its own at +0x42c. The local `isInside` corrected
-// the branch at +0x3f4.
+// NONMATCHING: 1,052 bytes, retail has 1,076; 32 lines differ after alignment. The branch estimates at three places are not
+// explained. Up to round 16 this draft had calls of an invented empty function trace() in the else branch of `top != 0` and
+// before the last break of the second resolveChild() loop, as the matched file of Miami Vindication still has. They gave
+// the right size and every block and branch, with 7 of 269 words left (+0x388 to +0x3b4, subStackIndex in r2 where retail
+// has ip). Neither game holds evidence for such a function, so round 17 removed it; the cause of these estimates is open.
+// The hint on `stackIndex > subStackIndex` stands for a third unknown cause: with it, and with those calls, GCC sets the
+// zero of `last` at +0x39c in a block of its own at +0x42c as retail does, and not in a conditional instruction. The local
+// `isInside` corrected the branch at +0x3f4.
 // The conversion of `top` to unsigned keeps GCC from replacing the sum with the value before the subtraction; retail has
 // the addition.
 // Earlier rounds: eight forms of the canExit() loop, nine of the resolveChild() loop, that loop as an inline member of the
@@ -110,8 +100,8 @@ static inline void trace(void (*event)())
 // Round 15, two attempts (the limit): hints on each of five tests with three sets of flags (44 forms), which found one on
 // the outer test, and 48 forms of the copy of the stack, the locals of the first loop and `root` on top of it, which leave
 // the register as it is.
-// Round 16, three attempts (the limit): forms of the first loop and of both tests (48), places for trace() (48), which made
-// the hint unnecessary, and forms of the code behind the loop (48). As soon as the block at +0x42c stands alone, the index
+// Round 16, three attempts (the limit): forms of the first loop and of both tests (48), places for trace() (48), one of
+// which could replace the hint, and forms of the code behind the loop (48). As soon as the block at +0x42c stands alone, the index
 // gets r2; no form has both.
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
@@ -125,7 +115,7 @@ void AIController::update(int)
     while (next && subStackIndex < 2) {
         const Behavior::Child* child = 0;
         int level = 0;
-        if (stackIndex > subStackIndex) {
+        if (__builtin_expect(stackIndex > subStackIndex, 1)) { // fitted hint, see above
             const Behavior* root = stacks[subStackIndex].states[0].behavior;
             if (next == root) {
                 subStacks[subStackIndex] = stacks[subStackIndex];
@@ -144,12 +134,8 @@ void AIController::update(int)
                     level = top;
                     child = last->resolveChild(owner, 0);
                     next = child ? child->behavior : 0;
-                } else {
-                    trace(AIControllerTrace<int>::event); // Inferred.
                 }
             }
-        } else {
-            trace(AIControllerTrace<int>::event); // Inferred.
         }
 
         for (;;) {
@@ -187,7 +173,6 @@ void AIController::update(int)
                     break;
                 if (!child)
                     continue;
-                trace(AIControllerTrace<int>::event); // Inferred.
                 break;
             }
         }

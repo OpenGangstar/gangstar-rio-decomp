@@ -6517,7 +6517,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5282b0	84	arm	7	30974	ai		game	matched	src/game/ai/DP_Jetpacking.cpp
 0x528304	12	arm	7	6426	ai		game	matched	src/game/ai/DP_Jetpacking.cpp
 0x528310	156	arm	7	26456	ai		game	matched	src/game/ai/DP_Jetpacking.cpp
-0x5283ac	2424	arm	7	17937	ai		game	pending	
+0x5283ac	2424	arm	7	17937	ai		game	matched	src/game/ai/DP_Jetpacking.cpp
 0x528d24	76	arm	7	27659	core		game	matched	src/game/core/AddTweaker.cpp
 0x528d70	80	arm	7	15444	core		game	matched	src/game/core/AddTweaker.cpp
 0x528dc0	164	arm	7	751	core		game	matched	src/game/core/CreateTweakers.cpp
@@ -7593,7 +7593,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x577820	88	arm	7	32551	characters		game	matched	src/game/characters/Character.cpp
 0x577878	1192	arm	7	33865	characters		game	matched	src/game/characters/Character.cpp
 0x577d20	456	arm	7	28414	characters		game	matched	src/game/characters/Character.cpp
-0x577ee8	476	arm	7	977	characters		game	pending	
+0x577ee8	476	arm	7	977	characters		game	matched	src/game/characters/CharacterUpdateAim.cpp
 0x5780c4	612	arm	7	21227	characters		game	matched	src/game/characters/Character.cpp
 0x578328	96	arm	7	25386	characters		game	matched	src/game/characters/smooth.cpp
 0x578388	564	arm	7	32053	characters		game	matched	src/game/characters/CharacterLean.cpp

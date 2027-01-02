@@ -42,6 +42,11 @@
 // longer kept and 84 instructions differ in shape instead of 42. The length in _M_check_len() is saved in r3 around the
 // last size() here and stays in fp in retail. Later expansion of 16 inline members, seven forms of the clamp and six hints on
 // it do not move the clamp out of line.
+// Round 17, five attempts. The clamp of _M_check_len() leaves the line, and the length stays in fp as in retail, if the second
+// half is a minimum: "if (length < size()) return max_size(); return length < max_size() ? length : max_size();". GCC then
+// joins both tests into one block for max_size(), so the size is 2304 and 37 instead of 42 instructions differ in shape.
+// Retail keeps the minimum itself out of line. __builtin_expect() on any of the tests, other forms of init() and of the
+// byte swap, and a bool for the guards do not give that.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

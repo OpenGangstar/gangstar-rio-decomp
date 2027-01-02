@@ -15,6 +15,17 @@
 // nodes for the start; the allocator joins them here. The copy also moves the whole Drop loop behind the other blocks,
 // which accounts for most of the count. Without effect there: continue, a bool, pointers, enumerations with a negative
 // value, a late getMetatype. A bool helper for the search is worse.
+// Round 19, 6 attempts, draft unchanged. Retail calls Grab and Drop, it does not expand them.
+// - Cause of the register pair: of the two equal PHI nodes, loop header copying makes one (H) and PRE the other (P).
+//   When GCC leaves SSA form, pairs of equal cost are joined in the order of their name numbers. Here H < P (300 and
+//   848), so the first load joins H. Retail's moves fit P < H: the first load joins P (r9), and the reload joins H (r0).
+//   SpawnMgrUpdate.cpp has the reverse: P < H there, and retail needs H < P. The numbers come from the list of released
+//   names, so they depend on all that GCC expanded late before that point. No variant reached P < H here.
+// - The list of metatypes is a vector in retail, which has a shared copy of its size() (0x5df97c). A small list class
+//   with size() inside GameObjectManager, called by getMetatypeCount(), makes the last section exact (455 equal). It
+//   is not in SpawnMgr.h yet, because other files use that header.
+// - With it, testing zones.size() twice before clear() gives 460: the reload in the first loop becomes exact. The double
+//   test itself is not plausible, but it shows that only the number of released names is missing there.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 
@@ -33,7 +44,8 @@ class WantedLevelManager {
 public:
     WantedLevelManager();
 
-    // used keeps it out of the early inliner, as other callers would in the retail unit.
+    // used stands for the other callers of getInstance() in the retail unit, among them SpawnMgr::Update. With more
+    // than one caller GCC expands it late.
     static __attribute__((used)) WantedLevelManager *getInstance()
     {
         if (!s_instance)

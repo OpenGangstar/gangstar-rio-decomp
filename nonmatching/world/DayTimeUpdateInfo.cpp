@@ -1016,8 +1016,18 @@ inline bool isInRange(long long time, int start, int duration)
 // - Both: the order is Z, Y, X. The word at 0x0b98 agrees, but X and Y exchange s19 and s20 (26 words differ).
 // - Both, and an explicit instance of vector3d<float>::operator-, of which retail has a shared copy at 0x3f4870: the
 //   order is Z, X, Y and 0x0b98 agrees. Two words differ instead, the factors of flat_direction.X at 0x168c and
-//   0x2128. This is the best lead, although this draft has one word fewer. Six orders of the flat vectors, the
-//   places of both declarations and an instance of operator* did not cure the two words.
+//   0x2128.
+// Round 16 went on from that last form, 7 searches:
+// - With flat_direction also declared before "view", 0x168c and 0x2128 agree. One word is left, the third product of
+//   view.dotProduct(direction) at 0x0b9c. It has as few wrong words as this draft.
+// - The names of the joins explain each of these words. The components of view and of the flat vectors take one released
+//   name each, those of direction three. In that form view.Z takes 22, and it would have to be above the 2017 of
+//   direction.Z. Here X of direction takes 2015, and it would have to be above the 2018 of view.X.
+// - 2015 and 2018 come from the two loops that set the scale. GCC numbers them and releases them in the order of the
+//   blocks, so neither the conditions in front of the loops nor a helper function exchanges them.
+// - No better: every order of the declarations of the four vectors, five forms of the initialisation of view, explicit
+//   instances of the other operators, and three forms of operator-.
+// - A default constructor with "X = Y = Z = 0" numbers Z first. X and Y then exchange s19 and s20 (26 words differ).
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.

@@ -659,6 +659,10 @@
           "address": "0x528304",
           "kind": "code"
         },
+        "_ZN13DP_Jetpacking15onKeyboardInputERKN3glf13KeyboardEventE": {
+          "address": "0x5283ac",
+          "kind": "code"
+        },
         "_ZN13DP_Jetpacking5steerEbfRbbb": {
           "address": "0x528310",
           "kind": "code"
@@ -671,6 +675,24 @@
           "address": "0x5282ac",
           "kind": "code"
         }
+      },
+      "locals": {
+        ".LC0": "0xd45d08",
+        ".LC1": "0xd45d24",
+        ".LC10": "0xd45df4",
+        ".LC11": "0xd45d94",
+        ".LC12": "0xd45da8",
+        ".LC13": "0xd45dbc",
+        ".LC14": "0xd45dcc",
+        ".LC15": "0xd45de0",
+        ".LC2": "0xd45d40",
+        ".LC3": "0xd45d5c",
+        ".LC4": "0xd45d78",
+        ".LC5": "0xd45ca8",
+        ".LC6": "0xd45cbc",
+        ".LC7": "0xd45cd0",
+        ".LC8": "0xd45ce0",
+        ".LC9": "0xd45cf4"
       }
     },
     "ai-DP_Melee": {
@@ -9798,6 +9820,29 @@
       "locals": {
         ".LC0": "0xd36a00",
         ".LC1": "0xd4e89c"
+      }
+    },
+    "characters-CharacterUpdateAim": {
+      "source": "src/game/characters/CharacterUpdateAim.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character9updateAimEv": {
+          "address": "0x577ee8",
+          "kind": "code"
+        }
       }
     },
     "characters-CharacterUpdateCatchUp": {

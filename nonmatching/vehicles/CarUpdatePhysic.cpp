@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2472 --param inline-unit-growth=0
-// Not matching: 9,940 bytes like retail, 144 of 2,485 words differ. Frame size, stack slots compared so far and the set of calls are right.
+// Not matching: 9,940 bytes like retail, 11 of 2,485 words differ.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
 //
@@ -7,19 +7,19 @@
 //   +0x0000 mass, wheels in the air, burnout trigger         exact
 //   +0x0404 axle impulses, rear grip, drift                  exact
 //   +0x0754 drift timer, wheel smoke, steep slopes, input    exact
-//   +0x0d84 change of velocity, load of each wheel           exact but the place of one load
+//   +0x0d84 change of velocity, load of each wheel           exact
 //   +0x0e50 lift in water, ground height, wheelie, springs   exact
 //   +0x1294 lights, trail, landing                           exact
 //   +0x15c0 length of the drag                               exact
-//   +0x1610 border of the world                              exact but two registers in the limit of Y
-//   +0x18d0 skid limits, steering to a destination           exact, but the skid limits come too late
+//   +0x1610 border of the world                              registers of one vector in the limit of X
+//   +0x18d0 skid limits, steering to a destination           exact
 //   +0x1b48 driving on the ground                            exact
 //   +0x1d98 wheelie and stoppie records                      exact
 //   +0x2140 burnout                                          exact
 //   +0x22ac health ratio, wheelie distance, steering curve   exact
 //   +0x2328 floating, catching up, wall                      operands of one multiplication swapped
-//   +0x25c8 no drag, stop at the wall, speed limit           operands of one multiplication swapped
-// The compiler orders cold blocks by estimated frequency. The skid limits tie with the blocks around them. Nested ifs around isCurrentPlayer(), instead
+//   +0x25c8 no drag, stop at the wall, speed limit           exact
+// The compiler orders cold blocks by estimated frequency. Nested ifs around isCurrentPlayer(), instead
 // of &&, give the player's part the original's frequency.
 // Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
 // scaling of the drag as a b2Vec2 operation, b2Vec2::Length and other spellings of the drift, health and floating
@@ -48,6 +48,15 @@
 // damped velocity as a local variable that is multiplied in place. Skid limits, four attempts (21, 32, 28 and 42 variants): the
 // block has the same estimate (191) as the steering to a destination (+0x1924). In the replay it takes retail's place with 192,
 // or when the steering has 185 to 190. Other forms of both tests and a function for the steering do not give that.
+// Round 16. Skid limits, six attempts (26, 36, 48, 48, 35 and 41 variants): solved. The block has the exact estimate
+// 900 * 0.85 * 0.5 * 0.5, like the steering to a destination. A separate test of the saved drift state puts it into
+// retail's place. Small operand pairs, six attempts (36, 48, 48, 45, 38 and 48 variants): forwprop1 releases the names of the
+// conversions to the base class that inline accessors need, which changes the operand order everywhere. With the three
+// accessors isEngineKept(), hasDriver() and getDriver() in Car, the natural form of the damped velocity, the speed limit and the
+// limit of Y are exact; a copy of the velocity makes its change exact. Left: the order of two cold SetAwake() calls
+// (+0xb60, +0xc5c), the limit of X (+0x176c, registers) and the second product of the wall (+0x258c, operands). A drift
+// update in a member function exchanges the operands of the wall too, but also those of the limit of X.
+// lengthOf() is marked used to stand for other users of the function, which are not identified yet.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -223,7 +232,8 @@ void Car::UpdatePhysic(float dt)
             const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
             const float measure = inverse * energy;
             const float previousDrift = driftAmount;
-            if (driftAmount > 0.0f) {
+            const bool drifting = driftAmount > 0.0f;
+            if (drifting) {
                 driftAmount += dt;
                 if (driftAmount > 1.0f)
                     driftAmount = 1.0f;
@@ -233,7 +243,8 @@ void Car::UpdatePhysic(float dt)
                 const float stopLimit = threshold * 15000.0f;
                 if (measure < stopLimit)
                     driftAmount = 0.0f;
-            } else {
+            }
+            if (!drifting) {
                 const float skidLimit = threshold * 20000.0f;
                 const float slideLimit = threshold * 5000.0f;
                 if (measure > skidLimit || (measure > slideLimit && (flags & 2)))
@@ -427,9 +438,7 @@ void Car::UpdatePhysic(float dt)
         const float grip = contacts * 0.25f;
         const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
         const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
-        b2Vec2 slowed = body->GetLinearVelocity();
-        slowed *= linearFactor;
-        body->SetLinearVelocity(slowed);
+        body->SetLinearVelocity(linearFactor * body->GetLinearVelocity());
         body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
         if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
             Stop();
@@ -491,10 +500,11 @@ void Car::UpdatePhysic(float dt)
         steeringAngle = -angle;
     }
 
+    const glitch::core::vector3df current = getVelocity();
     glitch::core::vector3df delta;
-    delta.X = velocity.X - previousVelocity.X;
-    delta.Y = velocity.Y - previousVelocity.Y;
-    delta.Z = velocity.Z - previousVelocity.Z;
+    delta.X = current.X - previousVelocity.X;
+    delta.Y = current.Y - previousVelocity.Y;
+    delta.Z = current.Z - previousVelocity.Z;
     float slope = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         if (physics)

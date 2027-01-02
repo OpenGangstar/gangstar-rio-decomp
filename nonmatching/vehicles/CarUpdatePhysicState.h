@@ -773,10 +773,7 @@ public:
     void setTargetSpeed(float speed, bool unknown);
     void HandleLights(float elapsed);
     bool shouldLeaveWheelTrail() const;
-    bool isEngineKept() const { return unknown_fc & 1; }
 
-    bool hasDriver() const { return passengerCount > 0; }
-    Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
 
     unsigned int objectFlags;
     unsigned char unknown_0c[24];
@@ -921,6 +918,9 @@ class Car : public Vehicle {
 public:
     void step();
     void stepPhysic();
+    bool isEngineKept() const { return unknown_fc & 1; }
+    bool hasDriver() const { return passengerCount > 0; }
+    Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
     void UpdatePhysic(float elapsed);
 
     unsigned char unknown_81c[20];

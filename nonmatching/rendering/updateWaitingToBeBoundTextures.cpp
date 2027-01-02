@@ -23,6 +23,12 @@
 // constructor and the destructor of intrusive_ptr. Without the instance of the constructor the size falls to 1,300 bytes;
 // leaving out that of the destructor or of __uninitialized_move_a() changes nothing at this limit; an instance of
 // operator=(T *) or of the vector gives 1,288 and 940 bytes. So the list below is the right one.
+// Round 18, 5 attempts, code unchanged. Retail also expands the copy constructor in the loop that releases the old storage
+// (ldr r0, [r9, #80] at 47514c); here it is a call. 1: limits from 590 to 700: the code below is the same from 600 to 624,
+// and from 628 on the constructor of the copied value is expanded and the function falls to about 1,370 bytes. 2 to 4: late
+// instances of _Destroy(), __uninitialized_fill_n_a(), fill(), _M_check_len(), _M_erase_at_end(), with limits calculated again:
+// _Destroy() changes nothing, the others lose code (1,260 to 1,692 bytes). 5: default arguments in tuple3 with such instances:
+// 1,792 and 1,860 bytes, and 1,840 with _M_check_len() late; none reads the temporary of resize() through a register.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

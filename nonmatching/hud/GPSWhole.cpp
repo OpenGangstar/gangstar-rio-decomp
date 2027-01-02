@@ -41,6 +41,12 @@
 // _createGeometry() grows to 11,608 bytes.
 // _updatePath() matches in src/game/hud/GPSUpdatePath.cpp with another form of operator!=.
 // The constructor, the destructor and clean() match in their own files (atomic helpers, -fno-early-inlining).
+// Round 21, five searches of 48 forms, none better. Without effect: "X = Y = Z = 0", constructors that assign in their
+// body, helpers for the angle, the order of each product in the projection, and exchanged operands of the outer corner.
+// The instance of getLengthSQ() is needed: without it the function gets 9,948 bytes. Retail has no such symbol, so its
+// source probably differs there. The form of round 19 that settles 0x1a2c (copy of the difference, dimension2d with a copy
+// constructor, a named point filled field by field) keeps 109 words: it exchanges the two loads of the corner at 0xa4 and
+// the operands of another end test at 0x201c. No form moves the test at 0x1228.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

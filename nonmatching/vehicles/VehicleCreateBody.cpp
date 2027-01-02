@@ -36,7 +36,7 @@
 // Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
 // has the same 47 words. The calls that are expanded agree with retail, so the neighbours are not the cause.
 //
-// Round 19, three attempts (81 variants), none adopted. The estimates are 77 for each of the first three assertions, 135 for the second
+// Round 19, three attempts (105 variants), none adopted. The estimates are 77 for each of the first three assertions, 135 for the second
 // Box2DUserInfo and 91 for the last assertion. A second copy of operator-> for the last assertion, with an explicit instance
 // of the first, lowers the last one to 60 and puts it at the end as in retail (44 words). The second Box2DUserInfo
 // stays at 135 in every form of its test, in helpers with an early return as well; a branch hint there lowers it too far.

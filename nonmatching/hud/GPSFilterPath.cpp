@@ -58,6 +58,12 @@
 // expands: 3,412 to 3,672 bytes near the limit, and more instructions differ than without them (771 lines of the
 // comparison against 565). The merge step as a late helper with an early return, and four other forms of the merge
 // loop's limit, each with the limit fitted again, do not settle the first section either.
+// Round 21, 4 attempts on the first loop (searches of 36 to 45 forms), none better. GCC turns the loop so that the block
+// with the most frequent way out comes last. The way from "count > 2" has frequency 73 here, the way into the loop's body
+// 103; retail needs the first to be larger, but below one half of the block's 252. A template helper with an explicit
+// instance for the two ends, with an early return, raises it to 98, and then erase() is no longer expanded at this limit.
+// Without effect: goto in place of if, continue or the loops, a difference compared with zero, and inline helpers for the
+// ends or for one merge. Without the continue at the end of the body, the whole loop is laid out differently.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

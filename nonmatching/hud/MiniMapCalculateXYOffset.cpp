@@ -756,6 +756,10 @@ inline float clampCosine(float value)
 // forms of the clamp with statements without a call in front of either arm; and the calls of acos() behind the tests of
 // the clamp. Each form left the same words different or changed the size.
 // Places a position of the world on the map, or on the border of the map when it is too far away.
+// Round 21, 4 attempts (searches of 25 to 48 forms), none better. Same code: "X = Y = Z = 0" in the constructors, a helper
+// for the test of the borders, a helper for the angle of the second arm, a pure GetPosition(), an explicit instance of
+// normalize(), and this function placed in the file of draw2d() with large-unit-insns=1700 or more. Worse: other forms of
+// the centered case and of the second test of "centered", and lower limits for the growth of the unit.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const
 {

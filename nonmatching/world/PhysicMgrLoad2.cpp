@@ -33,6 +33,15 @@
 // loop over neighborsFlags is still untried). Nearly all give the same code.
 // Round 15, one attempt, no gain: the loop over neighborsFlags in a helper, alone and with each other loop, expanded early or
 // late (30 forms, 28 compiled). The function has no operator new and no test of a pointer as a condition.
+// Round 21, six attempts (281 forms; 16 did not compile, and attempts 4 to 6 were first sorted by SSA version, so only part
+// of their forms was scored against retail). The cause is now exact. The start of the materials has two PHI nodes at
+// the head of the triangle loop, one from loop header copying and one from PRE. The load joins the one with the smaller
+// version, and retail needs that to be PRE's. PRE takes its versions from the list of freed names, which here runs out
+// just before this loop (versions 244 and 2659). Of 216 forms looked at, only two fulfil the condition (1909 and
+// 938): an int node index compared with s_serialisedKDTree.size(), together with two lookups of the parent node. They
+// make +0x0c80 to +0x1130 exact (1810 instructions instead of 1754), but their node loop is not retail's. Needed is a form
+// that raises the version of the header copy to about 1900 and keeps the node loop. &*begin() at the end is
+// slightly closer than &[0].
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -373,5 +382,5 @@ void PhysicMgr::load2(ReadFilePtr &file)
                 parentNode.right = &node;
         }
     }
-    PhysicAttributes::s_KDTree = &s_serialisedKDTree[0];
+    PhysicAttributes::s_KDTree = &*s_serialisedKDTree.begin();
 }

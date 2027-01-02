@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions and types of the map's tracking spots with one icon.
-// Does not match yet: 2724 bytes, retail 2740, with the same calls, stack frame and start. Left are the end of std::find(),
-// where retail copies the iterator once more, one reload of the icon before the first loop, and the place of three blocks.
+// Does not match yet: retail's 2740 bytes with the same calls and stack frame. Left are the place of three blocks (the copy of one
+// character at 5a7b44, the release at 5a7bc8 and the error at 5a7c20), the order of two stack words, and the operands of
+// one comparison in the search loop (5a73f8).
 // The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
 // "used" on GameString::find() is a stand-in for other callers in retail's unit: GCC then expands it after the branch
 // estimates, which gives the place of the search loop. That it has other callers there is inferred.
@@ -21,6 +22,11 @@
 // frame lacked, so the remark of round 11 on the frame is wrong. The result of find("_CXM02") in a variable gives the
 // test at 5a7a74. Both tests of the search loop in one condition put the table of globals in r7. An allocator without
 // constructors and destructor puts the icon on the stack, but is not better together with that condition.
+// Round 18, six attempts: std::find() as in SpawnMgrCheckDelayed.cpp, with the distance expanded late, and push_back() over
+// _M_insert() with the position by value, give retail's code for both; the second "used" find() gives the order of three stack
+// words, and two separate tests of the level and the item that of one more. About 20 forms of the search loop, 17 late string
+// members and their pairs, and about 30 forms of the command loop and the outer tests do not move the blocks. The block at 5a7b44 stands
+// between blocks of the command loop, so retail probably weighs that loop more than GCC does here; the cause is not known.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -213,7 +219,8 @@ public:
         }
         return npos;
     }
-    size_t find(const C *searched, size_t position = 0) const
+    // "used" stands in for the other callers in retail's unit, as above.
+    __attribute__((used)) size_t find(const C *searched, size_t position = 0) const
     {
         return this->find(searched, position, Traits::length(searched));
     }
@@ -284,10 +291,16 @@ public:
 };
 
 // The library's find() for random access iterators, four elements at a time.
-template <class Iterator, class T>
-inline Iterator find(Iterator first, Iterator last, const T &value)
+template <class Iterator> inline int distanceOf(const Iterator &last, const Iterator &first)
 {
-    for (int count = (last.base() - first.base()) >> 2; count > 0; --count) {
+    return last.base() - first.base();
+}
+
+template <class Iterator, class T>
+Iterator findUnrolled(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
+{
+    int trips = distanceOf(last, first) >> 2;
+    for (; trips > 0; --trips) {
         if (*first == value)
             return first;
         ++first;
@@ -301,7 +314,7 @@ inline Iterator find(Iterator first, Iterator last, const T &value)
             return first;
         ++first;
     }
-    switch (last.base() - first.base()) {
+    switch (distanceOf(last, first)) {
     case 3:
         if (*first == value)
             return first;
@@ -318,6 +331,11 @@ inline Iterator find(Iterator first, Iterator last, const T &value)
     default:
         return last;
     }
+}
+
+template <class Iterator, class T> inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    return findUnrolled(first, last, value, random_access_iterator_tag());
 }
 
 struct _List_node_base {
@@ -372,11 +390,19 @@ public:
     iterator begin() { return iterator(node.next); }
     iterator end() { return iterator(&node); }
     bool empty() const { return node.next == &node; }
-    void push_back(const T &value)
+    void push_back(const T &value) { this->_M_insert(end(), value); }
+
+protected:
+    _List_node<T> *_M_create_node(const T &value)
     {
         _List_node<T> *const created = static_cast<_List_node<T> *>(CustomAlloc(sizeof(_List_node<T>)));
         ::new (static_cast<void *>(&created->data)) T(value);
-        hookNode(created, &node);
+        return created;
+    }
+    void _M_insert(iterator position, const T &value)
+    {
+        _List_node<T> *const created = _M_create_node(value);
+        hookNode(created, position.node);
     }
 
 private:
@@ -671,6 +697,8 @@ public:
 };
 
 typedef std::vector<Script *, GameAllocator<Script *> > ScriptList;
+// Other functions of the unit are taken to use this too, so GCC expands it late. This emits nothing.
+extern template int std::distanceOf(const ScriptList::iterator &, const ScriptList::iterator &);
 
 class ScriptManager {
 public:
@@ -749,7 +777,9 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
             continue;
         if (icon == MapIcons::BADGE) {
             const Item *const item = static_cast<Item *>((*spot)->object);
-            if (WantedLevelManager::getInstance()->level <= 0 || !item->unlocked())
+            if (WantedLevelManager::getInstance()->level <= 0)
+                continue;
+            if (!item->unlocked())
                 continue;
         } else if (icon == MapIcons::REPEAT_MISSION) {
             bool found = false;

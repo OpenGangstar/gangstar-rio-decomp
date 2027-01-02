@@ -1044,6 +1044,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterStrings.o"
     },
     {
+      "name": "characters-CharacterUpdateAim",
+      "target_path": "build/android-arm/target/characters-CharacterUpdateAim.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterUpdateAim.o"
+    },
+    {
       "name": "characters-CharacterUpdateCatchUp",
       "target_path": "build/android-arm/target/characters-CharacterUpdateCatchUp.o",
       "base_path": "build/android-arm/resolved/characters-CharacterUpdateCatchUp.o"

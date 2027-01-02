@@ -51,6 +51,17 @@
 // limit or return a distance move the difference between the compare of the lengths (+0x3a4), the releases of the strings
 // (+0x294, +0x324, +0x420) and back. Layers inside the string, the map, Mapping and the two registration helpers do not
 // matter. The best forms have three words, always with the compare of the lengths among them.
+//
+// Further round (w05), four attempts (searches of 45, 36, 40 and 45 forms), none below 3 words. The cause of +0x3a4:
+// reassoc2 puts the higher SSA number first in MIN_EXPR, and the hoisted length of the search key gets its number in PRE
+// ("pretmp.333", the 28th temporary) from the names that phicprop1 released. Retail needs a number below that of the
+// length in the node (212); here it is 491, and the next one in the list would be 179. So one released name too many
+// stands between the 6th (the empty _Rep, 344, which has to stay between 172 and 351) and the 28th. Those names are
+// merges of the four lengths that the alias pass leaves outside its partition, four per block, and of the partition.
+// The do loop with a float limit gives the 34 that is needed there, but 413 to the empty _Rep, hence its four words.
+// No effect on the names: locals or references for the distances, pointers for the name and World, arrays by pointer
+// (36 to 39 words, other stack slots), Mapping with a type argument, empty(), references as arguments of the helpers, an
+// early return in SetRangeDesc. RegisterVariableName written out in the caller changes the stack slots (22 words).
 #include <stddef.h>
 
 extern "C" {

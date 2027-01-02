@@ -438,7 +438,7 @@ public:
     void disable(LevelObject *object, bool unknown);
     void despawn(LevelObject *object);
     void printAlias() const;
-    int getMetatypeCount() const { return metatypesEnd - metatypes; }
+    int getMetatypeCount() const { return metatypes.size(); }
     const MetatypeInfo &getMetatype(int metatype) const { return metatypes[metatype]; }
     int GetMetatypeFromName(const char *name);
     // Whether the metatype belongs to a wanted level; inferred from the search in UpdateSpawnZones.
@@ -454,8 +454,7 @@ public:
 
 private:
     unsigned char unknown_00[16];
-    MetatypeInfo *metatypes;
-    MetatypeInfo *metatypesEnd;
+    std::vector<MetatypeInfo, GameAllocator<MetatypeInfo> > metatypes;
 };
 
 class Player : public LevelObject {

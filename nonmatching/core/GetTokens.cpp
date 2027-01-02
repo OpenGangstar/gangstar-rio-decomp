@@ -41,6 +41,10 @@
 // expands the first push_back and the first release and leaves the second ones, size() and _M_allocate as calls, like
 // retail. The size is 1,100 bytes, though, and both differences above stay. 46 combinations of the type of length, the
 // condition and the last test under these limits are not closer. The limits are therefore not the cause.
+// Round 24 (two attempts): 1: six forms of std::allocator and of new_allocator, with and without own constructors and destructor, each
+// with an explicit instance of size, max or _Destroy: this same code, or 960 bytes with _Destroy. The case of a text of length
+// zero does not occur here, because the constructor of the string is called. 2: the condition as a predicate with early returns,
+// four forms with limits of 435, 450 and 470: 964 to 1,120 bytes, none closer.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

@@ -14,7 +14,7 @@
 // Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
 // has 728 bytes instead of 724. The calls that are expanded agree with retail, so the neighbours are not the cause.
 //
-// Round 19, three attempts (109 variants), started again from retail. This draft now uses getSeatFirstDoor() and getSeatDoor(), a
+// Round 19, three attempts (111 variants), started again from retail. This draft now uses getSeatFirstDoor() and getSeatDoor(), a
 // separate if for the friendship and early continues. It has 720 bytes instead of 724, but the two copies of the seat pointer
 // and the update of the nearest door out of line agree with retail (87 instead of 83 percent of the mnemonics in order).
 // Left: the friendship test is in line here, the first door seat is a conditional sequence where retail has a branch, and two

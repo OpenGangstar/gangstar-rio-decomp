@@ -20,6 +20,15 @@
 // (170) are coloured first, in retail the nodes (944) come before j and the offset (42) before the pointer. Retail also compares
 // the mesh with j in all six copies, here the first copy has the other order. "selected == index" changes nothing; a bool
 // for the comparison outside the loop over the parts turns the other five copies round as well (108 words each).
+// Round 24, 5 attempts. Adopted: the loop over the meshes is a member of AllInOneInfo. All six comparisons then have the order of
+// retail, because the index gets a later SSA name than mesh. The registers stay, so the 108 words do too. Without effect on them:
+// 1: select() with other parameter types, its body in the loop, the reference to the parts (without it 2,528 bytes, a pointer
+// 2,424). 2: select() and the loop over the nodes as members, "used" or not, with other forms of the tests. 3 and 4: that
+// member with one, both or all parts of the rest; an int as loop index gives 2,448 bytes, as index of findMesh 2,440. 5: forms of the
+// part behind the loop (animationInfo.parts from the reference gives 2,432 bytes).
+// From -fdump-rtl-ira-details: no estimate can make one node outweigh j, because each copy uses j as often as a node does and the
+// loop adds three more uses. So in retail the order must come from the step in which a register candidate becomes colourable,
+// that is from the number of conflicts, and not from the weights.
 //
 // grabAllInOne takes an unused scene that holds the character mesh `name`, or creates one. It is adapted
 // from gangstar-mv-decomp src/game/characters/Character.cpp; the classes follow AllInOneInfo.cpp.
@@ -257,6 +266,16 @@ public:
     virtual void drop();
     void Construct(AllInOneDefinition &definition);
 
+    // Name inferred; retail has no symbol for it.
+    void selectMesh(int mesh)
+    {
+        for (unsigned int j = 0; j < this->parts.size(); ++j) {
+            AllInOneParts &parts = this->parts[j];
+            for (int k = 0; k < 6; ++k)
+                AllInOneParts::select(parts.parts[k].node.get(), j, mesh);
+        }
+    }
+
     bool inUse;
     glitch::scene::ISceneNode *parentNode;
     SceneNodePointer node;
@@ -361,11 +380,7 @@ SceneNodePointer grabAllInOne(const char *name, bool create, bool)
                 created->Construct(definition);
             }
             AllInOneInfo *const info = gAllInOneDefinitions[i].infos[slot];
-            for (unsigned int j = 0; j < info->parts.size(); ++j) {
-                AllInOneParts &parts = info->parts[j];
-                for (int k = 0; k < 6; ++k)
-                    AllInOneParts::select(parts.parts[k].node.get(), j, mesh);
-            }
+            info->selectMesh(mesh);
             AllInOneParts &parts = info->parts[mesh];
             for (int k = 0; k < 6; ++k) {
                 if (parts.parts[k].node.get())
