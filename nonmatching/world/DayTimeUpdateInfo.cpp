@@ -1232,10 +1232,11 @@ void DayTime::UpdateInfo()
     UpdateSkyEntity(manager, sky_box->getSun().get(), sun_node.get(), sun, lens_flare.get());
     glitch::scene::CBillboardSceneNode *sun_glow = sun.get();
     glitch::scene::CBillboardSceneNode *moon_glow = moon.get();
-    if (sun_glow)
-        sun_glow->setVisible(false);
-    if (moon_glow)
-        moon_glow->setVisible(false);
+    glitch::scene::CBillboardSceneNode *const glows[2] = {sun_glow, moon_glow};
+    for (int i = 0; i < 2; ++i) {
+        if (glows[i])
+            glows[i]->setVisible(false);
+    }
     if (lens_flare)
         lens_flare.get()->setVisible(false);
 
@@ -1416,7 +1417,7 @@ void DayTime::UpdateInfo()
         const vector3df factor(GS3DStuff::s_LightMapFactor.X, GS3DStuff::s_LightMapFactor.Y,
                                GS3DStuff::s_LightMapFactor.Z);
         static const char *const names[2] = {"lmpercentage0", "lmpercentage1"};
-        for (int i = 0, next = 1; i < 2; i = next, ++next)
+        for (int i = 0; i < 2; ++i)
             SET_GLOBAL_PARAMETER(names[i], factor * GS3DStuff::s_LightMapPercentage[i]);
     }
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);

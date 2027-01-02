@@ -4067,7 +4067,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x46a3cc	8	arm	7	3896	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
 0x46a3d4	276	arm	7	11078	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
 0x46a4e8	348	arm	7	21574	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
-0x46a648	6196	arm	7	5906	rendering		game	pending	
+0x46a648	6196	arm	7	5906	rendering		game	matched	src/game/rendering/CCustomSceneManagerDrawAll.cpp
 0x46be80	240	arm	7	18543	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
 0x46bf70	260	arm	7	25702	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
 0x46c074	28	arm	7	34900	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
@@ -5311,7 +5311,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4bbe24	4	arm	7	14730	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4bbe28	4	arm	7	8280	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4bbe2c	12	arm	7	8371	world		game	matched	src/game/world/DelayedSpawnTask.cpp
-0x4bbe38	860	arm	7	22460	world		game	pending	
+0x4bbe38	860	arm	7	22460	world		game	matched	src/game/world/SpawnMgrCheckDelayed.cpp
 0x4bc194	172	arm	7	18460	world		game	matched	src/game/world/SpawnMetatype.cpp
 0x4bc240	556	arm	7	2191	world		game	matched	src/game/world/SpawnMgrZones.cpp
 0x4bc46c	556	arm	7	8803	world		game	matched	src/game/world/SpawnMgrZones.cpp
@@ -5331,7 +5331,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4be1ac	1464	arm	7	21198	world		game	matched	src/game/world/SpawnMgrCount.cpp
 0x4be764	132	arm	7	9686	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4be7e8	12	arm	7	4905	world		game	matched	src/game/world/SpawnMgr.cpp
-0x4be7f4	2420	arm	7	22453	world		game	pending	
+0x4be7f4	2420	arm	7	22453	world		game	matched	src/game/world/SpawnMgrCheckDelayed.cpp
 0x4bf168	1716	arm	7	30586	world		game	pending	
 0x4bf81c	284	arm	7	36034	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4bf938	1548	arm	7	20601	world		game	matched	src/game/world/SpawnMgrCenters.cpp

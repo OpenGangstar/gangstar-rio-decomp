@@ -54,6 +54,21 @@
 // with the number.
 // Retail seems to have one unit from 0x375e44 to 0x4188ec here (tools.instances), so the entries would come from many more
 // functions.
+// Round 21, five attempts (one compile and four searches of at most 49 variants, orders read from -fdump-ipa-inline-details).
+// - With an explicit instance of ~basic_string() and the present limit, no word of Init, suspendGame, resumeGame and OnEventDisplay
+//   differs except for relocations. The limit is calculated: 5623 to 5637 let the releases 3, 6 and 4 in and no fourth. It is
+//   still no match: the instance makes this file emit a copy of ~basic_string() that differs from the library's at 0xc6ec74.
+// - Retail calls the constructor of std::stringstream at 0x41a41c, inside the code of the game and without the argument for the
+//   mode: a clone made by GCC. So the bodies of the stream classes were visible in retail's unit, and their strings are in
+//   the queue too.
+// - That clone has 28 callers: AddEvent is expanded in Init, suspendGame, resumeGame (2) and OnEventDisplay, and the stream is
+//   used in GlobalTweaks (2), SpawnDebugs (11), Cinematic, ScriptTweaks, PerfTweak, GSMain::update (2), GSWeaponShopMenu and four
+//   unnamed functions. About 100 named functions between 0x375e44 and 0x41e000 release strings.
+// - With the bodies of the stream classes, the order depends on the number of entries in the queue and changes irregularly with it. In
+//   tests only, 20 and 44 copies of AddEvent put 3, 4 and 6 first, 28 copies do not. HUDDebugs, Cinematic and both of them next to
+//   seven sets of the event functions: none. The 28 sets with ScriptTweaks did not compile (ScriptManager is declared twice).
+// - A set puts three given releases of eleven first by chance about once in 165 times. A set that fits is therefore evidence
+//   only if it is the whole unit of retail.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

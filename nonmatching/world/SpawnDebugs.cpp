@@ -289,6 +289,12 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // comparison; 1,492 to 1,500 bytes) and 48 forms of the conditions in the loops (1,424 to 1,508 bytes). None is better.
 // The difference at +0x4 is only the register of `name` (sl in retail, r9 here). Retail spills the list start, the count
 // and half of the triangle; here the start and the count get registers and the global offset table is spilled.
+// Round 15, four attempts: 48 forms of the two tests on the zone and of isSame() (helpers expanded early and late, local
+// bools), 36 single changes (extern template on the vectors' members, loop headers, hints), 48 forms with isTrue() around
+// the tests, and 40 with a late comparison helper and hints. None has fewer words. The cause is the estimated frequency of
+// the outer loop (1299) against the inner one (1105): a hint that one of the two tests holds makes GCC spill the list start
+// and the count as in retail (1,500 bytes, 74 lines), but then it also spills the global offset table. Retail's estimate
+// for the two tests lies between 28 % each and that.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

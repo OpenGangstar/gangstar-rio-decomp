@@ -3589,6 +3589,11 @@
       "base_path": "build/android-arm/resolved/rendering-CCustomSceneManager.o"
     },
     {
+      "name": "rendering-CCustomSceneManagerDrawAll",
+      "target_path": "build/android-arm/target/rendering-CCustomSceneManagerDrawAll.o",
+      "base_path": "build/android-arm/resolved/rendering-CCustomSceneManagerDrawAll.o"
+    },
+    {
       "name": "rendering-CGameBillboardFactory",
       "target_path": "build/android-arm/target/rendering-CGameBillboardFactory.o",
       "base_path": "build/android-arm/resolved/rendering-CGameBillboardFactory.o"
@@ -7127,6 +7132,11 @@
       "name": "world-SpawnMgrCenters",
       "target_path": "build/android-arm/target/world-SpawnMgrCenters.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrCenters.o"
+    },
+    {
+      "name": "world-SpawnMgrCheckDelayed",
+      "target_path": "build/android-arm/target/world-SpawnMgrCheckDelayed.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrCheckDelayed.o"
     },
     {
       "name": "world-SpawnMgrCount",

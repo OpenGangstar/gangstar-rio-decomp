@@ -1,16 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matched: 6,196 bytes as in retail, but one of 1,549 words differs: at 0x46b6c8 (+0x1080), the test before the copy
-// loop of the city nodes, "middle != last", has its operands swapped. GCC puts the lower SSA name first, and the names of
-// these values come from the list of names that earlier passes freed.
-// Found in round 14 (18 attempts, the limit for three sections of 2,000 bytes); six words differed before:
-// - The order at 0x46b050 and 0x46b068 needs one more block behind the return in the first scheduling pass. The local
-//   isFixed gives it: GCC threads the jump for the first half of the || and puts the copied block at the end.
-// - The nested tests of root and the size correct the comparison at 0x46b410.
-// - The loop of renderList() with a separate index corrects "it != transparentNodes.end()" at 0x46b638, but swaps the one
-//   at +0x1080. With "last = i" as the step in the first of two copies of renderList() it is the other way round.
-// Without effect on the last word: about 120 forms of the search loop, the insertion, the iterators, the library layers,
-// getParameterId(), the other conditions as local bools, and helpers for parts of the function.
-// What is known: slot 0x10 of the scene nodes is onRegisterSceneNode (0x6814f4 in the vtable of CCameraSceneNode) and
+// The local isFixed gives the order at 0x46b050: GCC threads the jump for the first half of the || and puts the copied
+// block at the end.
+// Slot 0x10 of the scene nodes is onRegisterSceneNode (0x6814f4 in the vtable of CCameraSceneNode) and
 // returns a bool, which is why r0 is set last for it. The layers of vector::insert with their category tags fix the two
 // stack slots of the insertion. The explicit instances of _M_insert_aux and operator-> stand for retail's late inlining
 // and give its block order, and so does the test of the pointers through unspecified_bool_type. The specialisations that
@@ -960,6 +951,22 @@ public:
     virtual void drawAll(const boost::intrusive_ptr<glitch::scene::ISceneNode> &root, bool unknown, bool unknown2);
 
 private:
+    // Retail holds no copies of these two, their names are inferred. The comparisons of the city nodes show that the
+    // calls are inlined: GCC numbers "it" and "last" with the names of the base class pointers that it drops here.
+    void drawTransparentNodes(bool sort)
+    {
+        if (sort) {
+            if (transparentNodes.size() > 1)
+                glitch::core::heapsort(&transparentNodes[0], transparentNodes.size());
+        }
+        renderListAutoBatching(transparentNodes);
+    }
+    void finishDrawing()
+    {
+        clearDeletionList();
+        currentPass = 9;
+    }
+
     boost::intrusive_ptr<CLowResCitySceneManager> lowResCity;
     TransparentNodes cityNodes; // name inferred
     unsigned char unknown_150[8];
@@ -1155,11 +1162,7 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
 
     glf::Mutex &mutex = getCurrentStreamedBatchMesh()->mutex;
     mutex.Lock();
-    if (root) {
-        if (transparentNodes.size() > 1)
-            glitch::core::heapsort(&transparentNodes[0], transparentNodes.size());
-    }
-    renderListAutoBatching(transparentNodes);
+    drawTransparentNodes(root);
     mutex.Unlock();
 
     if (glitch::scene::ISceneNode *const bullets = GS3DStuff::GetBulletManager()) {
@@ -1172,7 +1175,6 @@ void CCustomSceneManager::drawAll(const boost::intrusive_ptr<glitch::scene::ISce
     driver->setDepthRange(0.0f, g_midZVal);
     camera->onRegisterSceneNode(0);
     camera->render(0);
-    clearDeletionList();
-    currentPass = 9;
+    finishDrawing();
     driver->setDepthRange(0.0f, g_midZVal);
 }

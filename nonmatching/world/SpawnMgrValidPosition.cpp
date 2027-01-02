@@ -28,6 +28,11 @@
 //   three of the test of the zone. Farther: isKindOf() that returns a pointer, or its search as a second function;
 //   the search of the points as a function that is expanded late.
 // - Not the cause: blocks that GCC takes for cold (--param hot-bb-frequency-fraction gives 1308 bytes at most).
+// Round 17, 3 attempts (74 compiles, 12 of them failed), none closer.
+// - Without effect: indices declared before their loops, the test of the zone as two nested ifs. isFree() written in
+//   place gives 1328 bytes, three nested ifs 1380, and both are farther.
+// - "extern template" keeps a helper from being expanded early. For the vector operators and size() it changes nothing;
+//   for isKindOf() GCC then no longer expands it at all, whatever the growth limit (up to 400).
 // Table now (retail's instructions, ours, same shape, exact): kind 56, 55, 55, 46; copy of the centre 21, 25, 16, 5;
 // loop over the zones 33, 23, 23, 5; loop over the points 38, 38, 33, 25; result 31, 36, 27, 20; other kinds
 // 63, 60, 57, 46; the rest 19, 19, 19, 15 and 74, 77, 66, 56. The first cause is still the loop over the points:

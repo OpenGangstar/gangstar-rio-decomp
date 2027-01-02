@@ -480,9 +480,9 @@ void WorldPart::Remove()
 }
 
 // Stand-ins for other users of these members in retail's unit. Retail has shared copies of _M_set_node() (0x40f600) and
-// std::find() (0x4046b8); for the other members no copy is known, so those instances are fitted. GCC does not scale the estimates inside the last copy of a
-// function, so another user must exist for the calls inside pop_front() and std::find() to get their place in the order. The
-// instance of pop_back() decides only the order of the operands of one comparison.
+// std::find() (0x4046b8); for the other members no copy is known, so those instances are fitted. GCC does not scale the
+// estimates inside the last copy of a function, so another user must exist for the calls inside pop_front() and std::find()
+// to get their place in the order. The instance of pop_back() decides only the order of the operands of one comparison.
 template void std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::_M_set_node(SSegmentExt ***);
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> &std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::operator--();
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);

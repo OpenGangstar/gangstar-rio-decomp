@@ -39,6 +39,13 @@ static inline bool isZero(float value)
 // const iterators, and other orders of increments and declarations. None is better than this word.
 // Round 14, one attempt of 44 forms: each && condition of the function and the test of the volume as a local bool, the
 // boost amount read again in place of the local, and the increment of volume apart. None is better than this word.
+// Round 16, four attempts of 48 forms each, all outside the loop, guided by the SSA names in the tree dumps: the state
+// flags and moveStrength as locals or references; hasDriver() written out and through getDriver(); the && conditions as
+// inline predicates with reference parameters; those predicates together with locals for their results. At ivopts the
+// list holds only six names, all taken by the induction variables, so "it" and "volume" get new, high numbers.
+// One combination corrects the word at +0x1b0: no local for boostAmount, and inline predicates with reference parameters
+// for the conditions !unknown_4f4 && !unknown_56d && unknown_5dc > 0 and unknown_793 && unknown_5dc > 0. It swaps the
+// comparison at +0x1d8 (retail cmp r3, r6) instead, so one word still differs.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();

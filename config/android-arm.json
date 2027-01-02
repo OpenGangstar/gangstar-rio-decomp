@@ -34403,6 +34403,43 @@
         "_ZN9__gnu_cxx12__atomic_addEPVii": "0x386c40"
       }
     },
+    "rendering-CCustomSceneManagerDrawAll": {
+      "source": "src/game/rendering/CCustomSceneManagerDrawAll.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN19CCustomSceneManager7drawAllERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEbb": {
+          "address": "0x46a648",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd29ea4",
+        ".LC3": "0xd37dec",
+        ".LC4": "0xd37de8",
+        ".LC5": "0xd36600",
+        ".LC6": "0xd37e04",
+        ".rodata._ZZNK5boost13intrusive_ptrI23CLowResCitySceneManagerEptEvE19__PRETTY_FUNCTION__": "0xd39b0c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd39508",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd396e0",
+        "_ZN6glitch5scene13CSceneManager22renderListAutoBatchingERSt6vectorINS1_17SDefaultNodeEntryENS_4core10SAllocatorIS3_LNS_6memory13E_MEMORY_HINTE0EEEEb": "0x49fed4",
+        "_ZN6glitch5scene13CSceneManager22renderListAutoBatchingERSt6vectorINS1_21STransparentNodeEntryENS_4core10SAllocatorIS3_LNS_6memory13E_MEMORY_HINTE0EEEE": "0x4a05b0"
+      }
+    },
     "rendering-CGameBillboardFactory": {
       "source": "src/game/rendering/CGameBillboardFactory.cpp",
       "flags": [
@@ -72382,6 +72419,51 @@
         ".LC1": "0xd29dd8",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd45060",
         "__sync_add_and_fetch_4": "0x386c40"
+      }
+    },
+    "world-SpawnMgrCheckDelayed": {
+      "source": "src/game/world/SpawnMgrCheckDelayed.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=0",
+        "--param",
+        "inline-unit-growth=23"
+      ],
+      "symbols": {
+        "_ZN13SpawnMetatype4GrabEP9SpawnZone": {
+          "address": "0x4bbe38",
+          "kind": "code"
+        },
+        "_ZN8SpawnMgr12CheckDelayedEv": {
+          "address": "0x4be7f4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2e7f0",
+        ".LC1": "0xd744ec",
+        ".LC2": "0xd3b154",
+        ".LC3": "0xd2e7d0",
+        "_ZN13ScopedPointerI16DelayedSpawnTaskE5resetEPS0_.clone.3": "0x51d960",
+        "_ZN16DelayedSpawnTaskC1Ev": "0x51d9b0",
+        "_ZN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEC1EPS3_": "0x51d5fc",
+        "_ZNSt5dequeI12DelayedSpawn13GameAllocatorIS0_EE17_M_reallocate_mapEjb.clone.6": "0x51e584",
+        "_ZNSt5dequeI12DelayedSpawn13GameAllocatorIS0_EE27_M_reserve_elements_at_backEj.clone.0": "0x51e3a0",
+        "_ZNSt5dequeI12DelayedSpawn13GameAllocatorIS0_EE28_M_reserve_elements_at_frontEj.clone.2": "0x51e228",
+        "_ZNSt5dequeI12DelayedSpawn13GameAllocatorIS0_EE9pop_frontEv.clone.1": "0x51d900",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "world-SpawnMgrCount": {

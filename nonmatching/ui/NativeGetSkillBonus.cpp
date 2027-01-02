@@ -49,6 +49,11 @@
 // listing differ instead of 124. 3: other layers expanded late, and 4: seventeen forms of the loop: no better.
 // Open, and now the only cause found: in the loop GCC colours skill (cost 38220, priority 3185) after the three
 // temporaries of the new string, so skill moves from r6 to r10, which is the extra "mov". Retail colours skill first.
+// Round 18, 3 attempts, about 43 forms, in a merged file of the whole unit with the real string and vector headers,
+// -finline-limit=300 -fno-unit-at-a-time and no fitted limit: 1,372 bytes, the calls of retail and the same single cause.
+// 1: plain loops instead of isAtEnd() exchange r9 and r11 again. 2: other predicates, and 3: the text and the value in
+// variables. Inside the loop GCC colours names (one read per test, frequency 1000) before skill (one read per pass, 910),
+// so skill loses r6 to the temporaries. Without a separate allocation for the loop, skill would get r6 as in retail.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

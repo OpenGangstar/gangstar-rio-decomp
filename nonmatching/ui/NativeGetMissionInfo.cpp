@@ -40,6 +40,10 @@
 // declaration. 3: the story mission test, its state and its entry as helpers: result keeps the frequency 600. 4: each of the
 // last two branches in a helper, with early returns: result gets 600 to 670, or the code becomes longer. The estimate for
 // the side mission stayed at 50% in all forms of the same size. Result has to fall below 574, which needs about 46% or less.
+// Round 18, 2 attempts, in a merged file of the whole unit with -finline-limit=300 -fno-unit-at-a-time: the same six words.
+// 1: collectTrackingSpots() as a member of MenuMgr that NativeStartMission and GetTrackingData share; its three copies here
+// are then expanded as in retail. 2: 28 forms with the branches in helpers: 360 words or more. The early return heuristic
+// (39%) could give an estimate in the range that is needed, but it needs a branch that is a single block.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

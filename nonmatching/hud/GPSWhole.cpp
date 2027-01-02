@@ -2,14 +2,14 @@
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 109 of 2,486 words differ. Apart from the
-// branch targets and the order of the cold blocks that follow from them, these causes are left:
-//   0x057c         operand order of two fmacs in before.dot(miter)
-//   0x1228         operands of the capacity test before the push_back() of "point + miter * outer" in the left turn
-//   0x1724, 0x1a2c operands of the end test of a copy loop in the slow path of push_back()
-//   0x1b28-0x1c70  registers of one slow path of push_back()
-// All of them are exchanged operands or registers, which follow from the numbering of GCC's SSA names, so some statement
-// still creates or frees a different number of temporaries than in retail. No fitted parameter is needed: the limit
+// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 107 of 2,486 words differ. Apart from the
+// branch targets and the order of the cold blocks, these causes are left:
+//   0x1228         operands of the capacity test before the push_back() of "point + miter * outer" in the left turn; the
+//                  registers of its slow path at 0x1b28-0x1c70 follow from it
+//   0x1a2c         operands of the end test of a copy loop in the slow path of "point - before * outer"
+// Both follow from the numbers of freed SSA names. At 0x1228 the partial redundancy pass gives its PHI for the end
+// pointer a freed number; retail's is lower than the number of the capacity. At 0x1a2c the second value range pass
+// gives the end pointer a temporary number. No fitted parameter is needed: the limit
 // for the growth of one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls.
 // Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the same
 // priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices (retail has
@@ -23,8 +23,13 @@
 // Without effect or worse: other operators of the vector class, other orders and forms of the references, the miter and
 // the dot product, a variable for the first vertex of a row, the places of edge, inner and outer, a count in front of the
 // first test, and -fno-unit-at-a-time, which changes nothing here and is kept because retail was probably built with it.
-// A copy of the sum "before + after" makes one more word equal. Six searches were aimed at the fmacs
-// and six at the other operands.
+// Round 19, six searches of 44 to 48 forms. The dot product written out in place of dot() settles both fmacs, and the copy
+// of the sum "before + after" settles the end test at 0x1724. No form moves the test at 0x1228. The end test at 0x1a2c also
+// agrees with a copy of the difference in the normals loop, a dimension2d with a copy constructor as the result of
+// getSize() and a named local for each point on the map, all together, but then the bounds have other registers (109
+// words). Named offsets or sums for the arguments of push_back() change nothing; vectors filled field by field, named
+// references for the first and last row, and operators with a local result are equal or worse. The real headers of
+// libstdc++ give the same code once the instance of ColorList::push_back() is removed, so the cause is in the text here.
 //
 // _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
 // that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
@@ -1442,9 +1447,10 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
         const Vector3 &point = points[i];
         const Vector3 &before = normals[i - 1];
         const Vector3 &after = normals[i];
-        Vector3 miter = before + after;
+        const Vector3 sum = before + after;
+        Vector3 miter = sum;
         miter.normalize();
-        const float projection = before.dot(miter);
+        const float projection = before.X * miter.X + before.Y * miter.Y + before.Z * miter.Z;
         if (projection != 0)
             miter *= 1.0f / projection;
         float angle = atan2(after.Y, after.X) - atan2(before.Y, before.X);

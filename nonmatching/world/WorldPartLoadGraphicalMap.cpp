@@ -3,7 +3,7 @@
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6336 bytes, retail has 6332. 147 calls, retail has 147. 443 instructions of both sides have no partner, 209 without
+// NONMATCHING: 6344 bytes, retail has 6332. 239 instructions of both sides have no partner, 189 without
 // register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
 // register numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
@@ -59,6 +59,19 @@
 //   3. 24 limits from 1480 to 1568: 1512 to 1519 stay the best.
 // Retail also saves the global offset table at [sp, #32] over the loop (+0xc3c, +0xda8, +0xf64, +0xff0) and keeps the address of
 // the texture name in fp. That follows from the stack slots and the registers, not from a missing statement.
+// Round 21, three attempts. The instruction that was too many came from the stack slots: the address of the allocator had
+// no register, so GCC stored it twice in the first two sections.
+//   1. 19 forms with parts of the loops in inline functions. With the body of the selector loop in setSelectorRanges() all
+//      shared slots are those of retail: fullName with material; name with textureName and alphaTexture; scales with texture
+//      and both allocators. GCC seems to join variables of the same size in the order of their DECL_UID, and the copies of
+//      an inline function have later numbers than the variables of the caller. 443 / 209 became 239 / 189. The older notes
+//      on the slots and on the allocator are settled by this.
+//   2. 32 forms of the search for the ranges. With a class for the iterator of vector and end() in the loop test, GCC does
+//      not copy the loop header and puts the nine releases behind the search, both as in retail; but the frame is then 8
+//      bytes smaller and the offset table is in r9 instead of fp: 6320 bytes, 577 / 125.
+//   3. 25 forms with GameObjectManager::sGom as an object (the symbol has 244 bytes), which is in this text: no change here,
+//      579 / 123 with the iterator class. The whole loop over the materials as a function is worse (505 / 159).
+// Open: the eight bytes of the frame with the iterator class, the scene node (+0x564), and the order of the unlikely blocks.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -963,7 +976,7 @@ struct LodInfo {
 
 class GameObjectManager {
 public:
-    static GameObjectManager *sGom;
+    static GameObjectManager sGom;
 
     unsigned char unknown_00[180];
     std::vector<LodInfo> lodInfos;
@@ -1024,6 +1037,24 @@ template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNo
 
 // Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
 // replaces the materials with ones that show both sides.
+// Inferred: an inline function of its own, because only its copied variables give retail's stack slots.
+static inline void setSelectorRanges(glitch::scene::CRangedBasedLODSelector *selector)
+{
+    const std::string fullName(selector->getName());
+    const String name(fullName.substr(0, fullName.find('#')).c_str());
+    std::vector<LodInfo> &lodInfos = GameObjectManager::sGom.lodInfos;
+    for (std::vector<LodInfo>::iterator info = lodInfos.begin(); info != lodInfos.end(); ++info) {
+        if (info->name == name) {
+            const unsigned int count = info->ranges.size();
+            float scales[10] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+            for (int j = 0; j < info->scales.size(); ++j)
+                scales[j] = info->scales[j];
+            selector->setRanges(&info->ranges[0], &info->fades[0], scales, count, 100.0f);
+            break;
+        }
+    }
+}
+
 void WorldPart::LoadGraphicalMap()
 {
     if (fileName.empty())
@@ -1090,19 +1121,7 @@ void WorldPart::LoadGraphicalMap()
             for (unsigned int i = 0; i < lodStreaming->selectors.size(); ++i) {
                 glitch::scene::CRangedBasedLODSelector *selector =
                     boost::intrusive_ptr<glitch::scene::CRangedBasedLODSelector>(lodStreaming->selectors[i]).get();
-                const std::string fullName(selector->getName());
-                const String name(fullName.substr(0, fullName.find('#')).c_str());
-                std::vector<LodInfo> &lodInfos = GameObjectManager::sGom->lodInfos;
-                for (std::vector<LodInfo>::iterator info = lodInfos.begin(); info != lodInfos.end(); ++info) {
-                    if (info->name == name) {
-                        const unsigned int count = info->ranges.size();
-                        float scales[10] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-                        for (int j = 0; j < info->scales.size(); ++j)
-                            scales[j] = info->scales[j];
-                        selector->setRanges(&info->ranges[0], &info->fades[0], scales, count, 100.0f);
-                        break;
-                    }
-                }
+                setSelectorRanges(selector);
             }
         }
     }

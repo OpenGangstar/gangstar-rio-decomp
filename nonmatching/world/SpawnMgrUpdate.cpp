@@ -28,6 +28,12 @@
 // Round 13, 1 attempt: 48 forms with do-while or a test at the end. They have only one PHI node for the start,
 // because the load in the body then has another memory state than the first test. But they are not retail's form:
 // the end of the vector is loaded again where no zone spawned, and retail keeps it (1688 to 1772 bytes).
+// Round 17, 3 attempts (96 compiles), all over 1724 bytes or farther from retail's order.
+// - The numbers in the order people, cars, others, officers, police cars (now below) give 316 of 429 instructions in
+//   retail's order instead of 307: retail clamps them in this order too. 35 orders were compared.
+// - No change: the index or the zone declared before the loop, the zone through begin(), a reference or a const vector,
+//   and "extern template" for size() and operator[]. Farther: the day test as a conditional expression.
+// - 19 single passes switched off (FRE, PRE, loop header copying and others): none gives retail's loop.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.
@@ -178,11 +184,11 @@ void SpawnMgr::Update(int elapsed)
         copCarShare = 0.75f;
     }
     const int copCount = copCounts[level];
-    int missingCops = atLeastZero(static_cast<int>(copShare * copCount + 0.5f) - stats.cops);
-    int missingCopCars = atLeastZero(static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars);
     int missingPeople = atLeastZero(gPhonePerf->maxPeople - stats.people);
     int missingCars = atLeastZero(gPhonePerf->maxCars - stats.cars);
     int missingOthers = atLeastZero(gPhonePerf->maxOthers - stats.others);
+    int missingCops = atLeastZero(static_cast<int>(copShare * copCount + 0.5f) - stats.cops);
+    int missingCopCars = atLeastZero(static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars);
 
     std::random_shuffle(visibleZones.begin(), visibleZones.end());
 

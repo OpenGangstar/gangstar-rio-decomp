@@ -1112,3 +1112,48 @@ right form for a class with misplaced blocks, but it does not replace the other 
   replaced the fitted `-fno-early-inlining` and matched the function.
 - Replaying the heap of the block reordering with one start block removed names the block whose frequency is wrong
   (`build/shared/bbro_sim.py`, for contributors).
+
+### GS3DStuff unit (w06, round 14)
+
+- 80 of 112 functions of the merged file match with the likely flags of retail, 88 with a growth limit that is used up
+  (`inline-unit-growth=0`, fitted `large-unit-insns`). Retail's unit probably exhausted its limit: cold destructors stay calls.
+- GS3DStuff::UpdateWaterShaders matches behind nine real neighbours (nonmatching/rendering/GS3DStuffWaterShadersNeighbours.cpp).
+  As in BulletTraceManager, the order of its spilled literal addresses follows the numbers of the literals and labels in the file.
+
+### The unit of the Native functions (w11, round 18)
+
+- The merged file (198 sources, NDK flags, no stand-ins or fitted limits) matches 178 of 211 functions, and retail's eight
+  clones arise by themselves. SetPromotion matches there, and still in a file of the first 90 sources.
+- `IsNull() { return array() == 0; }` with `!IsNull() && index < Size()` expands every access to an array: GetMinPriceItem matches.
+- DynamicCast needs `isKindOf` as an inline loop of its own. Calls in a helper that two functions share are expanded as in retail.
+
+### Exchanged operands far from their cause (w05, round 16)
+
+- For values that live after a loop, the vrp1 pass takes its numbers from the names that copyprop2 freed last, and those stand in
+  the last blocks of the function. In CCustomSceneManager::drawAll they were base class casts for the last calls. Moving those
+  calls into inline members gave higher numbers and corrected a comparison in the middle; the text of the loop does not matter.
+- Crossjumping tries the block directly in front of the join first, so GCC's chain of blocks decides which copy stays. An inline
+  helper that returns bool can change that (WantedLevelManager::update).
+
+### Application::Init (w04, round 21)
+
+- An explicit instance of `std::string`'s destructor makes Init exact, but the emitted copy is not retail's: that one, at 0xc6ec74,
+  comes from the precompiled library. In RescaleForIPhone5 the instance is harmless, because nothing there calls the copy.
+- If GCC folds the test for self-assignment during the expansion, the block frequencies are rescaled (seen in a probe only).
+
+### CheckDelayed and Grab (w08, round 17)
+
+- A struct without a constructor is copied in whole words, with its tail padding. SpawnMetatype::Grab matched once DelayedSpawn
+  had none.
+- A member that is only declared always stays a call. `extern template` keeps a helper with few callers from being expanded early.
+- Loops that vanish later, such as the destruction of elements without a destructor, still scale the block frequencies; a
+  constant loop bound changes them.
+- Where retail expands a library function in some places and calls it in others, a second copy of it under another name, with a
+  comment, gives both forms.
+
+### WorldPart::Remove and LoadGraphicalMap (w09, round 21)
+
+- A second user of the member that contains a call changes the order in which GCC expands; an explicit instance of pop_back()
+  corrected the last exchanged comparison in WorldPart::Remove.
+- `-fdump-rtl-expand-details` lists the stack slots that objects share. Objects of an inline function get later numbers than those
+  of its caller, which apparently decides who shares: moving a loop body into an inline function gave retail's shared slots.

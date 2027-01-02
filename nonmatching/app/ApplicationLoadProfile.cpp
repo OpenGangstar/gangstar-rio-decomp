@@ -49,6 +49,18 @@
 // Round 15, three attempts: instances of vector<string>::size() and operator==<char>(), which retail holds, and of
 // ~intrusive_ptr<IReadFile>() at limits from 720 to 1000 (48 sets); four of them with -finline-limit=300; 48 forms of the two
 // other branches of vector::operator=. None is better.
+// Round 21, four attempts (160 variants), the best state so far, but only with test code, so the source below is unchanged:
+// - Cause of the registers and stack slots: LoadProfile is the only caller of vector<string>::operator= here, so GCC expands it in the
+//   early pass. With a second caller (tests only) it is expanded late. Then, with the instance of operator-> and limits
+//   from 920 to 980, all registers and stack slots agree, and 68 words are left: the order of the cold blocks, the branches to them and
+//   the offsets to the constant pool. Without the instance 89 words are left (limits 920 to 960). Which function of retail is
+//   the second caller is not known; LoadPerfProfiles is not, its strings use GameAllocator.
+// - The order of the cold blocks: in operator= itself the test of self assignment has 78 percent (frequencies 1618 and 1268). If
+//   GCC can fold the test while it expands the call, it scales by 1268 and the path "length > size()" gets 76. A small test shows that
+//   the factor stays if the test is still there after the expansion. The path would then get 107 * 900 / 1618 = 59.5, below
+//   the exits of _M_leak() (62) and the assertion of seek() without the instance (60), which is the order of retail.
+// - This is not confirmed in LoadProfile: helpers that return the source or the target by reference (tests only), expanded early
+//   or with a second caller, leave the frequency at 76. A source form that keeps the test until later is what is missing.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING

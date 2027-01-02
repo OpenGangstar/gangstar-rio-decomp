@@ -64,6 +64,12 @@
 // the estimate for a text that is not empty; the forms so far give 48.8% or 37.8%.
 // The end of a price text is in r0 here because its copy with the result of strlen() weighs 1074 and the one with the
 // length 1016; retail probably weighs them in the other order. The order of the blocks that free the names is a tie.
+// Round 18, 6 attempts, in a merged file of all 198 sources between 0x598608 and 0x5b32d0 with the real string headers,
+// -finline-limit=300 -fno-unit-at-a-time and no fitted limit: 7,824 bytes at best, with every call that GCC expands or
+// keeps as in retail. 1 and 2: 60 forms of operator[] and IsNull(): with "!IsNull() && index < Size()" and IsNull() as
+// "array() == 0" all 23 accesses are expanded as in retail, and GetMinPriceItem matches in the same file. 3: 23 more forms.
+// 4 and 5: 24 forms of the two price texts. 6: 36 combinations; the test with == "" and "found == -1" is closest.
+// Still missing there: the two blocks that handle a null price text whose end is null too (+0x1d2c and +0x1d54).
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
