@@ -5,6 +5,9 @@
 // of the world again gives retail's hash table size and 18 words, all in the block of that expression. With only the
 // instances that retail proves (operator+, - and * of the vector) and the parameter of type ReferenceCounter, 324 words
 // differ; with the three instances below and that parameter, 25.
+// Round 14 (2 attempts): the flags -finline-limit=300 -fno-unit-at-a-time change nothing, here or with the parameter of type
+// ReferenceCounter (25 words). In one file with the other functions of the class the size is right, but about 300 words
+// differ: the order of cold blocks and the operands of compares. There the parameter of type ReferenceCounter gives 8736.
 // What is left is the order of two additions at +0xf40, the address of the reference counter of the camera. Retail adds
 // 4 to the offset of the virtual base and then the node; ours adds the node first.
 // Cause: retail's order needs intrusive_ptr_add_ref(const ReferenceCounter *), where the conversion folds both offsets.

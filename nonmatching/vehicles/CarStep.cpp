@@ -10,6 +10,7 @@
 // the mass and the driver, early and late, with and without a hint; ten forms of getDriver(); forms of both driver
 // tests), no gain. One attempt
 // for 0x600-0x7ff solved it: operator* of vector3d is a copy and a multiplication in place.
+// Round 13, one attempt: 40 forms with the lean of the driver, the player test and the mass in functions of their own, no gain.
 // Car::step, apart from Car.cpp because it uses the complete vehicle layout. Adapted from
 // src/game/vehicles/Moto.cpp and from gangstar-mv-decomp, src/game/vehicles/Car.cpp.
 #include "../../src/game/vehicles/CarPhysics.h"

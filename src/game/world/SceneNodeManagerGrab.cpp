@@ -1,19 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -finline-limit=300
-// NONMATCHING: grab has the right size and, apart from branch targets and pool offsets, the same instructions as
-// retail. One block stands in another place: the calls of ConstructScene and grabAnyOne (+0x30c in retail) come after
-// the growth of the vector instead of before it. The two blocks have nearly the same estimated frequency.
-// Round 12: the other functions of the retail unit also use _Vector_base<Node *>::_M_allocate. With a second user GCC
-// expands it late and its test of the length gets the frequency 0, so the allocation leaves the line as in retail. The
-// instance of _M_fill_insert below stands for these users; it replaces the null test before push_back, which was a hint
-// (with the hint 11 words differed, all in registers). Two attempts in round 12: with and without the hint, copies of
-// pointers as one block, and instances of the other members of the vector.
-// Tried before: other forms of the first test and of the split between reusing and loading, wrapped or split range
-// check, forms of the vector functions in the container header, the flags of GCC pass by pass, and allocators without
-// declared constructors or destructor.
+// SceneNodeManager::grab. Two things outside the function decide the order of its blocks: the conversion of the
+// intrusive pointer to a condition is boost's member pointer, and the other functions of the retail unit use the
+// vector of nodes too, so GCC expands the allocation of the vector late.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
 #define GAME_VECTOR_FILL
-#include "../../src/game/world/SceneNodeManager.h"
+#include "SceneNodeManager.h"
 template class std::vector<Pool *, GameAllocator<Pool *> >;
 
 // Retail has this function on its own; here one call is inlined and one is not.
@@ -24,7 +16,7 @@ template <>
 size_t vector<Node *, GameAllocator<Node *> >::_M_check_len(size_t count, const char *message) const;
 }
 
-// Stands for the other users of the vector in the retail unit, see above.
+// A hint for GCC: this instance stands for the other users of the vector in the retail unit, see above.
 template void std::vector<Node *, GameAllocator<Node *> >::_M_fill_insert(iterator, size_t, Node *const &);
 
 class World {

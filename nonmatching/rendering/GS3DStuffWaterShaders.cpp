@@ -19,6 +19,8 @@
 // function must be .LCn with n = 8 mod 10 and n >= 18, and the number of labels before it, modulo 147, must be in a
 // window of six values: 126-131 for n = 18, 144-2 for 28, 15-20 for 38, 33-38 for 48, 51-56 for 58 and 69-74 for 68.
 // One file with ChangeMaterialType does not give such a position and breaks that function.
+// Round 14: solved by position. GS3DStuffWaterShadersNeighbours.cpp holds this function behind real functions of the
+// class in retail's order; there all of its 2812 bytes match. This file remains as the version that stands alone.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 void operator delete(void *memory);

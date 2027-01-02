@@ -29,6 +29,9 @@
 // Round 14, one attempt of 33 variants: two more layers in copy() give the same 2,484 bytes (limits 872 to 940), and calls
 // of size() in place of the written sizes stay calls (816 bytes). Retail's file keeps none of _M_grab(), _M_dispose() or
 // __copy_m() for the names, but keeps ~vector(), push_back() and insert() of their vector.
+// Round 17, three attempts, no gain. Extern templates of _M_grab() and _M_dispose() give the same code as the marks. With
+// them: nine other members of the string, the vector and the copy helpers (45 variants), the two helpers of the second
+// loop (48 variants, 2,120 to 2,772 bytes) and six forms of the branches (48 variants) at limits from 745 to 940.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

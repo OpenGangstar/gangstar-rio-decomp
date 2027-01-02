@@ -969,3 +969,84 @@ order made both constructors match (src/game/combat/BulletTraceManagerConstructo
   therefore decide registers and stack slots: DestructibleInfo::Hit matched with a pointer. In DestructibleInfo::update and
   BackupGeometry the same change of the type changes nothing.
 - GCC does not expand a function that would grow the code where the call's frequency is below 0.1.
+
+### Whole units of DayTime and ASprite (w15, round 11)
+
+- `nonmatching/world/DayTimeUnit.cpp` matches 35 of 39 and `nonmatching/rendering/ASpriteUnit.cpp` 50 of 54 functions in
+  retail's order, almost without stand-ins. Each loses some functions that match in files of their own, so the separate files stay.
+- A nested `if` around the body in place of an early return fixed the registers of DayTime::UpdateSkyEntity.
+- A release function with a single caller is expanded early into its destructor, which is then expanded late; that decides the
+  order of the cold blocks. Separate releases for const and non-const CVertexStreams fixed ASprite::Renderer's constructors.
+- The release of ITexture is a member `drop()`; its add_ref is the one of the base class.
+
+### PhysicAttributes (w10, round 13)
+
+- Compare the shape first: count the instructions that differ when registers are ignored. At zero only allocation is left.
+- A local result vector filled field by field, in place of its constructor, gets higher SSA numbers.
+- `for (bool inner = node->isInner; inner; inner = node->isInner)` gives retail's `tst` and a zero index of its own.
+- A helper with several returns that sets a local flag moves the cold block to retail's place.
+- With `-fno-unit-at-a-time` a `new` expression in an earlier function changes the alias analysis of the later ones.
+
+### MenuMgr unit and contacts (w04, round 19; w09, round 19)
+
+- The merged MenuMgr unit matches 223 of 245 functions. The merged Character unit has 305 of 363 with the NDK's inline limit,
+  and the constructors of CharacterTab stay at chance.
+- A wrong return type exchanges register moves around a call: MenuFlash::Load matched once RenderFX::load returned nothing.
+- Explicit padding members keep copies of an object on the stack. A `char[8]` member moves the object beside the stack guard.
+- `extern template` does not change the release of a string inside map::operator[].
+- Inline conversions that return a pointer or 0 change the estimated frequencies and with them the order of the blocks; so do
+  two separate `if`s on a type in place of `else if`, and a bool getter with two returns.
+
+### Car, PhysicMgr and SaveGame (w14, round 13)
+
+- Replaying GCC's block reordering from the RTL dump names the branch whose probability is wrong, before any variant is compiled.
+- An accessor by value (`getVelocity().getLength()`) keeps the estimate of a call (29 %); an expanded copy constructor in front
+  of the call loses it (50 %). Test the negative case first where retail's estimate needs it.
+- Equal instructions can hide different branch targets: compare those too.
+- Two opposite register copies around a loop point to a tie in the coalescing of PHI nodes, apparently decided by SSA versions.
+
+### SpawnMgr (w08, round 16)
+
+- SpawnMgr::CheckDelayed matches in `nonmatching/world/SpawnMgrUnit.cpp` (diagnostic, with stand-ins), and so does
+  SpawnMetatype::Grab. What its text needed:
+  - `iterator it; for (it = begin(); ...)` in place of an initialised iterator changes the partial redundancy pass and with it
+    the registers of the whole function.
+  - Two nested `if`s in place of `&&` move the cold block.
+- A struct with a constructor is copied without its tail padding.
+- If every caller passes the same constant, GCC clones the callee; a second value, such as another element size, prevents that.
+
+### Streaming textures, wanted level, Jetpack (w12, round 14)
+
+- A local bool for `||` that is tested negated makes GCC thread a jump and leave a block behind the return; that changes the
+  schedule of the last block. A local bool for `&&` gives an estimate of 50 %.
+- A written empty constructor of an allocator leaves a label that splits blocks.
+- An explicit instance of `operator->` delays its expansion: 10.1 % in place of 6.7 %.
+- `for (count = n(); i < count; ++i, count = n())` corrects exchanged operands of a comparison.
+- Jetpack::UpdateSoundsAndParticles stays one word off (operands of a comparison). 135 forms of its last loop, over the order of
+  the declarations, the loop header and the body, leave that word (orchestrator); it depends on freed SSA names.
+
+### ScriptManager unit (w07, round 13)
+
+- 119 of 129 functions match with the NDK's inline limit and one `used`, 125 with four stand-ins. No fitted limit is needed.
+- A test written out in the loop (`||`) in place of a helper fixed the loop over the finished missions in ScriptManager::update.
+
+### -finline-limit=300 on all accepted sources (orchestrator)
+
+Of 10,116 matching functions in `src/game`, 10,107 still match with the flag added. The nine others come out much smaller,
+because one helper is then larger than the limit and stays a call: AnimatorTree::createTree, Weapon::NewAndLoad, Pool::extend,
+ChoosePerfProfile (larger), CCustomFileSystem::CreateAndOpenFile, MaterialMesh::operator=, ScriptManager::cleanCinematicNode,
+EnvZoneMgr::Remove and ParentMarker::SetRotation. If the flag is right, retail had these helpers as static functions with one
+caller, or wrote their text in place. The test does not prove the flag, but it does not speak against it either.
+
+### DestructibleInfo and addLight (w01, round 17)
+
+- `extern template` of `intrusive_ptr::operator->` for CMeshBuffer (retail's copy: 0x3f4c30) and CVertexStreams (0x3f4b54) puts
+  the cold reports of a null pointer in retail's order (DestructibleInfo::update from 45 to 20 words).
+- The number of `extern template` lines alone can change the code, so test pairs too, and keep only lines with a real copy.
+
+### RescaleForIPhone5 and the growth limit (w04, round 20)
+
+- A caller left outside keeps `_M_dispose` a call inside map::operator[]: GCC does not count the last copy of a function as free
+  while another user exists. One commented explicit instance of `~basic_string` stands for the other users.
+- GCC stops expanding only after the growth limit has been exceeded. So `inline-unit-growth` can be calculated from
+  `-fdump-ipa-inline-details` and need not be searched: find the last expansion that retail shows, and take the limit it reaches.

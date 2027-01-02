@@ -1,32 +1,29 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// This file holds the best form of _createGeometry(): 9,936 bytes, retail 9,944. 2,265 of its 2,486 instructions are
-// exact, 172 more differ in registers, offsets or targets only. No fitted parameter is needed: the limit for the growth of
-// one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls, as in retail.
-// Sections of 512 bytes by retail offset, as exact / other registers, offsets or targets / different:
-//   0x0000 119/  9/  0   0x0a00 126/  2/  0   0x1400 127/  1/  0   0x1e00 116/ 12/  0
-//   0x0200 128/  0/  0   0x0c00 128/  0/  0   0x1600 126/  2/  0   0x2000 115/ 13/  0
-//   0x0400 126/  1/  1   0x0e00 127/  1/  0   0x1800  74/ 51/  3   0x2200 118/ 10/  0
-//   0x0600 124/  4/  0   0x1000 126/  2/  0   0x1a00  82/ 27/ 19   0x2400 117/ 11/  0
-//   0x0800 127/  1/  0   0x1200 125/  3/  0   0x1c00 105/ 14/  9   0x2600  29/  8/ 17
+// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 109 of 2,486 words differ. Apart from the
+// branch targets and the order of the cold blocks that follow from them, these causes are left:
+//   0x057c         operand order of two fmacs in before.dot(miter)
+//   0x1228         operands of the capacity test before the push_back() of "point + miter * outer" in the left turn
+//   0x1724, 0x1a2c operands of the end test of a copy loop in the slow path of push_back()
+//   0x1b28-0x1c70  registers of one slow path of push_back()
+// All of them are exchanged operands or registers, which follow from the numbering of GCC's SSA names, so some statement
+// still creates or frees a different number of temporaries than in retail. No fitted parameter is needed: the limit
+// for the growth of one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls.
 // Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the same
 // priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices (retail has
 // it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
-// stand below; either one alone does not. Without any
-// instance the sixth call or one of the right turn stays, which was the difference between the drafts of this function.
-// What is left:
-//   0x007c-0x0178  registers and load order of the map's bounds
-//   0x0484-0x0aac  the corner loop: retail enters with "ble" and repeats with "bne" on "cmp i, last"; "i < last" gives
-//                  "ble" and "bgt", "i != last" gives "beq" and "bne". The "bne" comes from GCC's choice of induction
-//                  variables, which needs a limit that costs nothing to compute.
-//   0x057c         operand order of one fmacs in before.dot(miter)
-//   0x1800-0x1e00  slow path of two calls: retail stores and reloads one pointer more, which is the missing 8 bytes
-// Six attempts (36 to 48 forms): which GPS functions stand in the file, with six sets of instances; the loop from 0 and
-// from 1, with int and unsigned, as for, while and do; the bounds as copy, reference, corners or dimensions; the order of
-// the dot product. An unsigned index has retail's 9,944 bytes, but 592 words differ and both branches are unsigned. A loop
-// from 0 with the limit in the condition repeats with "bne", but GCC does not copy its test in front of the loop.
+// stand below; either one alone does not.
+// Round 18, nine searches of 38 to 48 forms. What settled a difference:
+//   the corner loop ("ble" in front, "bne" at the end): count and last are unsigned, and the signed index is compared
+//     with last cast to int; the last row has its own signed index;
+//   the map's bounds: a rect of two corner vectors with a copy constructor, the corner copied before getSize();
+//   the missing 8 bytes at 0x1800-0x1e00: the normals loop runs from 0 and reads points[i + 1] and points[i].
+// Without effect or worse: other operators of the vector class, other orders and forms of the references, the miter and
+// the dot product, a variable for the first vertex of a row, the places of edge, inner and outer, a count in front of the
+// first test, and -fno-unit-at-a-time, which changes nothing here and is kept because retail was probably built with it.
+// A copy of the sum "before + after" makes one more word equal. Six searches touched the fmacs and six the other operands.
 //
 // _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
 // that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
@@ -554,11 +551,24 @@ struct dimension2d {
 };
 
 template <class T>
-struct rect {
-    T getWidth() const { return right - left; }
-    T getHeight() const { return bottom - top; }
+class vector2d {
+public:
+    vector2d() : X(0), Y(0) {}
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d &other) : X(other.X), Y(other.Y) {}
 
-    T left, top, right, bottom;
+    T X, Y;
+};
+
+template <class T>
+class rect {
+public:
+    T getWidth() const { return LowerRightCorner.X - UpperLeftCorner.X; }
+    T getHeight() const { return LowerRightCorner.Y - UpperLeftCorner.Y; }
+    vector2d<T> getSize() const { return vector2d<T>(getWidth(), getHeight()); }
+
+    vector2d<T> UpperLeftCorner;
+    vector2d<T> LowerRightCorner;
 };
 
 }
@@ -1397,22 +1407,21 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
     if (!map || path.size() <= 1)
         return;
 
-    const glitch::core::rect<float> bounds = map->bounds;
-    const float map_width = bounds.getWidth();
-    const float map_height = bounds.getHeight();
+    const glitch::core::rect<float> &bounds = map->bounds;
+    const glitch::core::vector2d<float> corner = bounds.UpperLeftCorner;
+    const glitch::core::vector2d<float> extent = bounds.getSize();
     const glitch::core::dimension2d<int> size = map->texture->size;
     PointList points;
-    const int count = path.size();
-    for (int i = 0; i < count; ++i)
-        points.push_back(Vector3((path[i].X - bounds.left) / map_width * size.Width,
-                                 (1.0f - (path[i].Y - bounds.top) / map_height) * size.Height, 0.0f));
+    const size_t count = path.size();
+    for (int i = 0; i < static_cast<int>(count); ++i)
+        points.push_back(Vector3((path[i].X - corner.X) / extent.X * size.Width,
+                                 (1.0f - (path[i].Y - corner.Y) / extent.Y) * size.Height, 0.0f));
 
     const glitch::video::SColor edge(0, 0, 0, 0);
-    const int last = count - 1;
+    const size_t last = count - 1;
     PointList normals;
-    int i = 0;
-    while (i++ < last) {
-        Vector3 direction = points[i] - points[i - 1];
+    for (int i = 0; i < static_cast<int>(last); ++i) {
+        Vector3 direction = points[i + 1] - points[i];
         direction.normalize();
         normals.push_back(Vector3(-direction.Y, direction.X, 0.0f));
     }
@@ -1428,7 +1437,7 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
     colors.push_back(color);
     colors.push_back(edge);
 
-    for (int i = 1; i != last; ++i) {
+    for (int i = 1; i < static_cast<int>(last); ++i) {
         const Vector3 &point = points[i];
         const Vector3 &before = normals[i - 1];
         const Vector3 &after = normals[i];
@@ -1525,6 +1534,7 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
         }
     }
 
+    const int row = last - 1;
     positions.push_back(points[last] - normals[last - 1] * outer);
     positions.push_back(points[last] - normals[last - 1] * inner);
     positions.push_back(points[last] + normals[last - 1] * inner);
@@ -1533,24 +1543,24 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
     colors.push_back(color);
     colors.push_back(color);
     colors.push_back(edge);
-    indices.push_back((last - 1) * 6 + 4);
-    indices.push_back((last - 1) * 6);
-    indices.push_back((last - 1) * 6 + 5);
-    indices.push_back((last - 1) * 6 + 5);
-    indices.push_back((last - 1) * 6);
-    indices.push_back((last - 1) * 6 + 1);
-    indices.push_back((last - 1) * 6 + 5);
-    indices.push_back((last - 1) * 6 + 1);
+    indices.push_back(row * 6 + 4);
+    indices.push_back(row * 6);
+    indices.push_back(row * 6 + 5);
+    indices.push_back(row * 6 + 5);
+    indices.push_back(row * 6);
+    indices.push_back(row * 6 + 1);
+    indices.push_back(row * 6 + 5);
+    indices.push_back(row * 6 + 1);
     indices.push_back(last * 6);
     indices.push_back(last * 6);
-    indices.push_back((last - 1) * 6 + 1);
-    indices.push_back((last - 1) * 6 + 2);
+    indices.push_back(row * 6 + 1);
+    indices.push_back(row * 6 + 2);
     indices.push_back(last * 6);
-    indices.push_back((last - 1) * 6 + 2);
-    indices.push_back((last - 1) * 6 + 7);
-    indices.push_back((last - 1) * 6 + 7);
-    indices.push_back((last - 1) * 6 + 2);
-    indices.push_back((last - 1) * 6 + 3);
+    indices.push_back(row * 6 + 2);
+    indices.push_back(row * 6 + 7);
+    indices.push_back(row * 6 + 7);
+    indices.push_back(row * 6 + 2);
+    indices.push_back(row * 6 + 3);
 }
 
 void GPS::_computeNewPath(const Vector3 &position)
@@ -1735,10 +1745,10 @@ void GPS::setColor(const glitch::video::SColor &color_)
 
 Vector3 GPS::_getMapCoordinates(const Vector3 &position)
 {
-    const float left = map->bounds.left;
-    const float top = map->bounds.top;
-    const float width = map->bounds.right - left;
-    const float height = map->bounds.bottom - top;
+    const float left = map->bounds.UpperLeftCorner.X;
+    const float top = map->bounds.UpperLeftCorner.Y;
+    const float width = map->bounds.LowerRightCorner.X - left;
+    const float height = map->bounds.LowerRightCorner.Y - top;
     const glitch::core::dimension2d<int> size = map->texture->size;
     Vector3 result((position.X - left) / width, 1.0f - (position.Y - top) / height, 0.0f);
     result.X *= size.Width;

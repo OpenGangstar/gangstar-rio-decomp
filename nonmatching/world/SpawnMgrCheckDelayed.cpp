@@ -1,5 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=1
-// NONMATCHING: CheckDelayed: 2428 of 2420 bytes, all 35 calls as in retail.
+// NONMATCHING: CheckDelayed: 2432 of 2420 bytes in this file. The text below MATCHES in the merged file
+// nonmatching/world/SpawnMgrUnit.cpp; only the decisions of the inliner are still wrong here. The notes up to round 15
+// describe an older text with 2428 bytes.
 // The calls, conditions and stored values equal retail.
 //
 //   section                                        state
@@ -50,6 +52,14 @@
 // five of retail's copies without the two functions below: pop_front, reset, _M_reallocate_map and both reserve
 // functions of Grab. It also makes one of _M_reserve_map_at_front, which retail has not. Sizes at growth 20: 2456 bytes
 // here, Grab 820 of 860, UpdateSpawnZones 2280 of 2308, GetValidPosition 1328 of 1340, Update 1780 of 1716.
+//
+// Round 16, merged file: what made it match, in this order.
+// - DelayedSpawn has no constructor. With one it is no POD, and GCC copies it without its tail padding.
+// - __deque_buf_size is called with one more size in the unit, else GCC makes a copy of it for 12 and expands it.
+// - Growth 28 to 32: _M_reserve_map_at_front is expanded, 2424 bytes.
+// - "iterator spawn; for (spawn = begin(); ...)" instead of an initialized iterator: 14 of 605 words left. This gave the
+//   early load of the finish, and with it the registers of the whole function, the masks in the removal loop included.
+// - Two nested "if" for the finished task: the block of PostLoad moves behind the others. Match.
 //
 // SpawnMgr::CheckDelayed, apart from SpawnMgr.cpp because it expands the library's deque in line.
 // The deque follows libstdc++ 4.4.3. The names of the members are inferred.
@@ -471,31 +481,33 @@ void reserveDelayedSpawnsAtBack(size_t count, DelayedSpawnList::iterator &positi
 void SpawnMgr::CheckDelayed()
 {
     gDelayedSpawnMutex.Lock();
-    if (gDelayedSpawnTask.get() && gDelayedSpawnTask.get()->isFinished) {
-        if (gDelayedSpawns.size()) {
-            LevelObject *object = gDelayedSpawnResult;
-            World::sWorld.GetObjectRoot()->addChild(SpawnPoint::view(object)->sceneNode.get());
-            if (SpawnPoint::view(object)->metatypeInfo->isVehicle)
-                static_cast<StreamedVehicle *>(object)->PostLoad(true);
-            const int type = gCurrentDelayedSpawn.type;
-            if (gSpawnMgr.spawns[type].type == 10)
-                glf::Console::Println("");
-            gDelayedSpawnResult = 0;
-            if (!gSpawnMgr.spawns[type].unknown_2c) {
-                gToDelete.push_back(object);
-            } else {
-                gSpawnMgr.spawns[type].pool.push_back(object);
-                ++gSpawnMgr.spawns[type].vehicleCount;
+    if (gDelayedSpawnTask.get()) {
+        if (gDelayedSpawnTask.get()->isFinished) {
+            if (gDelayedSpawns.size()) {
+                LevelObject *object = gDelayedSpawnResult;
+                World::sWorld.GetObjectRoot()->addChild(SpawnPoint::view(object)->sceneNode.get());
+                if (SpawnPoint::view(object)->metatypeInfo->isVehicle)
+                    static_cast<StreamedVehicle *>(object)->PostLoad(true);
+                const int type = gCurrentDelayedSpawn.type;
+                if (gSpawnMgr.spawns[type].type == 10)
+                    glf::Console::Println("");
+                gDelayedSpawnResult = 0;
+                if (!gSpawnMgr.spawns[type].unknown_2c) {
+                    gToDelete.push_back(object);
+                } else {
+                    gSpawnMgr.spawns[type].pool.push_back(object);
+                    ++gSpawnMgr.spawns[type].vehicleCount;
+                }
+                gDelayedSpawns.pop_front();
+                gDelayedSpawnTask.reset(0);
             }
-            gDelayedSpawns.pop_front();
-            gDelayedSpawnTask.reset(0);
         }
     }
 
     if (!gDelayedSpawns.empty()) {
         if (!gDelayedSpawnTask.get() && (unknown_e121 || GS3DStuff::IsAllStreamingDone())) {
-            for (std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> >::iterator spawn = gDelayedSpawns.begin();
-                 spawn != gDelayedSpawns.end(); ++spawn) {
+            std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> >::iterator spawn;
+            for (spawn = gDelayedSpawns.begin(); spawn != gDelayedSpawns.end(); ++spawn) {
                 if (isLoaded(GameObjectManager::sGom.getMetatype((*spawn).type))) {
                     const DelayedSpawn moved = *spawn;
                     gDelayedSpawns.erase(spawn);

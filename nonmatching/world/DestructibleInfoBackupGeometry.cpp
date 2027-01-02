@@ -43,6 +43,13 @@
 // before 47). The code grows by 28 bytes, but the release is still not duplicated as in retail.
 // Round 15: a merged scratch file with all ten functions of the class in the order of retail, -fno-unit-at-a-time and no
 // marks gives 2464 bytes with the lock class below and 2432 or 2436 with those of the other two files.
+// Round 17, three attempts, same size. The two extern templates in front of the function make the last section exact and
+// +0x07d0..+0x0960 86 of 100 instructions instead of 76. An extern template of operator-> for const IBuffer gives 6 more
+// in all, but this unit of retail keeps only the copy for IBuffer without const (0x3f48b0), and the text of the report says
+// const, so it is not used. The lock as a template with extern constructor, destructor, isLocked() and release changes
+// at most one instruction (48 variants), so it does not stand for the missing difference. An early "continue" for the
+// lock gives 2504 bytes, but 493 instead of 530 instructions with the same shape. Five forms of push_back() and three of
+// unmap() change nothing, apart from a local copy of the end in push_back(), which gives 2552 bytes (45 variants).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -1063,6 +1070,11 @@ struct PointReader {
 
     Points &points;
 };
+
+// Stand-ins for the copies that retail keeps in this unit at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams).
+// GCC then expands both members only after the branch estimates, and the cold reports of the last section get the order of retail.
+extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
+extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 
 void DestructibleInfo::BackupGeometry()
 {

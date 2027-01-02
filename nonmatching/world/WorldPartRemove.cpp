@@ -51,6 +51,16 @@
 // - Of the members of the iterator only operator--() is needed. It is one more caller of _M_set_node().
 // - A merged file of the five functions from LoadGraphicalMap() to UpdateStreaming() does not replace these instances.
 // - The 7 words of the null root stay.
+// Round 20, three attempts (42, 40 and 24 builds), none better than 7 words.
+//   1. "extern template" on each member of the set, the tree, the deque, the queue and their iterators, and on eight groups.
+//      Most change nothing. equal_range() and erase() give 2424 to 2440 bytes with other registers.
+//   2. Five forms of the delete with eight of these sets. Without "segment = 0" the two blocks stand in retail's order, for a
+//      reason now known: the entry has 45 instead of 95, so the block after the test of case 3 (39) passes the limit of the
+//      first round (half of the entry). The test is then not the end of a trace, "found in case 3" gets no bonus, and the null
+//      root (12) comes before it (11). But the same estimate raises the calls of _M_set_node() in cases 3 and 2 above 0.1 per
+//      call of Remove(), and GCC expands them (2436 bytes). Retail keeps all three as calls. So the loop must count as 10
+//      rounds when GCC expands functions and as more than 12 when it orders the blocks, or that test itself differs.
+//   3. Limits for the growth of the unit do not stop the expansion of these calls.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

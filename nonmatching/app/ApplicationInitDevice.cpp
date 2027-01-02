@@ -44,6 +44,16 @@
 //   - In tests only, a function with 1 to 16 calls or 1 to 12 strings: none, so no small number of entries gives it.
 //   - The real bodies of ~basic_string() and assign(const basic_string &) with "used" (33 sets): none. A specialization of the
 //     destructor is an error after the extern template.
+// Round 15, four attempts. The cause is not the order of string addresses, as it was for the BulletTraceManager constructors:
+// the 26 words are the choice of the three releases. With -fno-toplevel-reorder and -finline-limit=300 the same 26 words
+// differ.
+// - LoadProfile in front, headers of the library, 24 limits up to 9200: 5,032 to 6,792 bytes.
+// - All 48 orders of Init with one, two or three of the event functions: the order of the source has no effect, only which
+// functions are present counts.
+// - In tests only, a function with 17 to 64 strings in front: none expands 3, 4 and 6 first, and the order changes irregularly
+// with the number.
+// Retail seems to have one unit from 0x375e44 to 0x4188ec here (tools.instances), so the entries would come from many more
+// functions.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

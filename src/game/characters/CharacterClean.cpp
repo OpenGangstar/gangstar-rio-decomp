@@ -1,22 +1,30 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::clean: returns a character to its initial state before it goes
-// back to the pool.
+// Character::clean: returns a character to its initial state before it goes back to the pool.
 //
-// Difference: size 2208, retail 2212. Sections (retail offsets):
-//   +0x000..+0x144  weapon, sound, vehicle, flags      exact
-//   +0x144..+0x1b0  search in the intersection queue   r3 here for r2 in retail;
-//                   the removal is out of line here and inline in retail
-//   +0x1b0..+0x4e0  animations, cover, weapon infos    exact
-//   +0x4e0..+0x620  loop over the materials            the release of the last
-//                   reference is inline here and out of line in retail
-//   +0x620..+0x8a4  out-of-line blocks                 same code, other order
-// Retail inlined the accessors of this function after it had estimated the
-// block frequencies, which the last option reproduces, but it inlined the
-// comparison of the list iterators before.
-// Tried: five forms of the search, two of the comparison, five of the release.
+// The helpers marked "used" stand for functions with more callers in retail's file: GCC expands them after
+// it has estimated the branches, which places the blocks as in retail.
+#define MATERIAL_DESTROYED_DIRECTLY
 #define STRING_DESTRUCTOR_OUT_OF_LINE
-#include "../../src/game/characters/CharacterInternal.h"
+#include "CharacterInternal.h"
+
+namespace boost {
+template <>
+__attribute__((used)) inline glitch::video::CMaterial *intrusive_ptr<glitch::video::CMaterial>::operator->() const
+{
+    if (!px)
+        __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
+    return px;
+}
+
+template <>
+__attribute__((used)) inline glitch::video::CMaterialRenderer *intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const
+{
+    if (!px)
+        __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
+    return px;
+}
+}
 
 extern bool gDebugIntersectionQueue;
 
@@ -42,6 +50,8 @@ struct IntersectionQueue : public std::_List_node_base {
         node->unhook();
         operator delete(node);
     }
+
+    bool empty() const { return next == this; }
 
     unsigned char unknown_08[16];
 };
@@ -124,11 +134,38 @@ public:
 }
 }
 
+// Names inferred.
+__attribute__((used)) inline void stopSounds(Character *character)
+{
+    SoundManager::getInstance()->stop(character->emitter, 0.0f);
+}
+
+__attribute__((used)) inline void resetCombatAnimations(Character *character)
+{
+    AnimationManager::getInstance()->resetCombatAnimList(*character);
+}
+
+// Name inferred.
+__attribute__((used)) inline void resetCover(Character *character)
+{
+    if (character->unknown_554 && character->coverFixture && !character->coverFixture->isSensor)
+        character->coverFixture->body->cover->user = 0;
+    character->unknown_554 = false;
+    character->unknown_557 = true;
+    character->coverMovingLeft = false;
+    character->unknown_559 = false;
+    character->coverCameraState = 4;
+    character->coverEdge = -1;
+    character->unknown_564 = 0.0f;
+    character->coverFixture = 0;
+    character->unknown_5b0 = false;
+}
+
 void Character::clean()
 {
     if (getWeapon() && !GameObjectManager::sGom.unknown_f0)
         getWeapon()->cleanShootSound();
-    SoundManager::getInstance()->stop(emitter, 0.0f);
+    stopSounds(this);
     if (vehicle) {
         vehicle->removeOccupant(this);
         stateFlags &= ~STATE_IN_VEHICLE;
@@ -156,7 +193,8 @@ void Character::clean()
 
     turnDirection = Vector3(0.0f, 0.0f, 0.0f);
     isTurning = false;
-    if (physicAttributes && physicAttributes->intersectionQueue) {
+    if (physicAttributes && physicAttributes->intersectionQueue
+        && !static_cast<IntersectionQueue *>(physicAttributes->intersectionQueue)->empty()) {
         IntersectionQueue &queue = *static_cast<IntersectionQueue *>(physicAttributes->intersectionQueue);
         DriverIterator found = findDriver(DriverIterator(queue.next), DriverIterator(&queue), this);
         if (found != DriverIterator(&queue)) {
@@ -185,7 +223,7 @@ void Character::clean()
     mainAnimation.reset();
     subAnimation.reset();
     if (!GameObjectManager::isCritter(this))
-        AnimationManager::getInstance()->resetCombatAnimList(*this);
+        resetCombatAnimations(this);
     setAnimation(79, 1.0f, 125, onAnimationEnd, false);
     setAnimation(89, 1.0f, 125, onAnimationEnd, false);
     unknown_6b0 = false;
@@ -193,17 +231,7 @@ void Character::clean()
     meleeRange = 0;
     enterVehicleInstantly = false;
     setAttacked(0, false);
-    if (unknown_554 && coverFixture && !coverFixture->isSensor)
-        coverFixture->body->cover->user = 0;
-    unknown_554 = false;
-    unknown_557 = true;
-    coverMovingLeft = false;
-    unknown_559 = false;
-    coverCameraState = 4;
-    coverEdge = -1;
-    unknown_564 = 0.0f;
-    coverFixture = 0;
-    unknown_5b0 = false;
+    resetCover(this);
     setCoverState(false);
     unknown_600 = -1;
     unknown_621 = true;
@@ -224,7 +252,7 @@ void Character::clean()
         return;
     for (int i = 0; i < node->getLibraryMaterialCount(); ++i) {
         glitch::video::MaterialPointer material = node->getMaterial(i);
-        if (material.get()) {
+        if (material) {
             const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
             if (alpha != 0xffff)
                 material->setParameter(alpha, 0, 1.0f);

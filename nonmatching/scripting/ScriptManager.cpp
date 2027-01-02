@@ -73,6 +73,9 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Round 11, three attempts: 15 forms (named bools for the tests, an early return, predicates and reads in static functions);
 // 14 with a redundant test of this, of which the one around the memset and the loop again leaves only the result and the two
 // slots; 18 with the whole body in a static function.
+// Round 13, in a merged file of the unit with the original libstdc++ headers and -finline-limit=300 -fno-unit-at-a-time
+// (no fitted limit): 20 words, and 18 with the byte order test in a function that returns "first byte == 1". The registers of
+// this and of the command type stay exchanged. Three attempts, 88 forms.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

@@ -2,13 +2,16 @@
 // NONMATCHING after seven attempts: 2,360 bytes; retail has 2,368. The control flow, the stack frame and the growth of
 // the vector agree. Open:
 // - the last loop keeps isVerbose in fp and spills the address of unitNames in retail, here it is the other way round
-//   (two instructions, and with them the slots of the spilled values);
-// - the comparisons of the insertion sort (0x3e0) and of i with the count (0x5c4) have their operands exchanged.
+//   (two instructions, and with them the slots of the spilled values).
 // "used" on _M_check_len() and getTexture() keeps their own copies, so that GCC expands them late and with their own
 // block frequencies; that gave retail's second computation of the new size in the vector's growth.
 // Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy),
 // "used" on the other 27 small functions, and 20 forms of the last loop.
 // Round 11, one attempt: PFDTable with its real bound, so that GCC treats it as read-only. The code stays the same.
+// Round 14, five attempts. The count as a local that is read again after ++i corrects the comparisons of the insertion
+// sort (0x3e0) and of i with the count (0x5c4), whose operands were exchanged. Without effect on the register of
+// isVerbose: copies of it, forms of getUnit() and unitNames, the printing as a helper of its own, __builtin_expect, and
+// the limit for cold blocks.
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
 #include <stddef.h>
@@ -597,7 +600,7 @@ unsigned int CheckVram(bool isVerbose)
 
     int i = 0;
     unsigned int total = 0;
-    for (; i < textures.count(); ++i) {
+    for (size_t count = textures.count(); i < count; ++i, count = textures.count()) {
         if (isVerbose) {
             const TextureInfo &info = textures[i];
             float size = info.size;

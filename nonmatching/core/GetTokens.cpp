@@ -36,6 +36,11 @@
 // The limits keep the last push_back and the last string release out of line, as in retail.
 // Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
 // this same code.
+// Round 20 (two attempts): the list of calls is explained. With the real library headers, instances of ~basic_string() and
+// push_back(), -finline-limit=400 and a growth limit calculated from -fdump-ipa-inline-details (70 percent of 283), GCC
+// expands the first push_back and the first release and leaves the second ones, size() and _M_allocate as calls, like
+// retail. The size is 1,100 bytes, though, and both differences above stay. 46 combinations of the type of length, the
+// condition and the last test under these limits are not closer. The limits are therefore not the cause.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

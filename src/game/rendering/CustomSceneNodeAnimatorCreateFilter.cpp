@@ -80,7 +80,8 @@ public:
         return *this;
     }
 
-    T *get() const { return px; }
+    typedef T *intrusive_ptr::*BoolType;
+    operator BoolType() const { return px == 0 ? 0 : &intrusive_ptr::px; }
     T *operator->() const
     {
         px != 0 ? (void)0
@@ -180,6 +181,10 @@ private:
 }
 }
 
+// A stand-in for the other users of this conversion in retail's file: GCC expands it only after it has estimated the early
+// return of createFilter(), which decides the stack slots and the order of the cold blocks.
+extern template boost::intrusive_ptr<glitch::collada::CAnimationTrackWeights>::operator BoolType() const;
+
 // Four parts for each of three groups.
 extern boost::intrusive_ptr<glitch::collada::CAnimationTrackWeights> s_filter[12];
 extern boost::intrusive_ptr<glitch::collada::CAnimationTreeCookie> s_treeCookies[12];
@@ -212,22 +217,12 @@ private:
     }
 };
 
-// 0x46db88: 1248 bytes like retail. The last two checks of a null pointer are placed in the other
-// order, and the stack
-// slots differ: retail keeps channelCount at sp+8, index at sp+12, the check's strings at sp+16 to
-// sp+24 and the address of s_filter at sp+28; GCC uses sp+12, sp+8, sp+20 to sp+28 and sp+16.
-// Tried: other loops, other forms of the check, other forms of the index.
-// Round 12: six attempts (about 250 variants), no gain. The slots follow the estimated frequencies. GCC gives the path
-// behind the early return 21.6 percent (89 of 412), from the predictors for an early return and for a pointer. The
-// order of retail needs 32 percent or more; the early return alone gives 39. So the test of s_filter is probably a bool
-// that is expanded late. Small helpers, also with the attribute used or an explicit instance, are still expanded early;
-// one that returns true and false in two statements adds three instructions.
 // Makes the filter that lets only the channels with one of the names in their own name through.
 void CustomSceneNodeAnimatorTrackBlender::createFilter(glitch::collada::ISceneNodeAnimator *animator, int group,
                                                        const NameList &names, int part)
 {
     const int index = getFilterIndex(group, part);
-    if (s_filter[index].get())
+    if (s_filter[index])
         return;
 
     boost::intrusive_ptr<glitch::collada::CAnimationTrackWeights> weights(

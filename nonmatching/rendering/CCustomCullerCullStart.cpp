@@ -20,6 +20,9 @@
 // Attempts in round 12: 12 (two sections of 2,000 bytes). Index types, result forms of the three-plane test, lengths of the
 // levels, 13 + 10 + 48 small tests of the plane address, the vector of the real headers, the block count, the
 // members of the bit set, its destructor, a shared member for the levels (worse: 711 words), forms of the corners.
+// Round 15, three attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 48 further forms of the result, and 36
+// of the access to the plane and of the corners. The additions go away only when "result & 3" or the like tests a counted
+// result (3,132 bytes, 726 words); then each plane has one shift more, and the address of the table is loaded again.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

@@ -24,6 +24,8 @@
 // In the dumps the first scheduling pass puts "r1 = address + 4" in front of "r0 = this + 36", because the address
 // dies there. So r1 is still free when the address is allocated, and the branch with 85% of the frequency prefers
 // it. For r3, retail must have set the other argument first in both branches, or used the address once more.
+// Round 16 (1 attempt): 19 forms: the smart pointer's test as a pointer to member, operator== and "empty" helpers, a named
+// bool, and the address or index declared first and assigned in the test. 7 words, or 5 with the address as before.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

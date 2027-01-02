@@ -429,6 +429,8 @@ private:
 // getters gives 676 to 876 bytes: the calls in the "useScissor" block then have the frequency 0.06, below the limit 0.1
 // under which GCC does not expand a call that makes the code grow. With hot-bb-frequency-fraction=2000 GCC expands them,
 // but the size is 900 bytes and r6 and r7 stay exchanged. The limits 0, 1 and 2 for jump threading keep the exchange.
+// Round 17, one attempt, no gain: extern templates of six members of intrusive_ptr and CMatrix4, alone and in pairs, with
+// and without the mark on getScissorEnable() (44 variants). All forms of 896 bytes keep the exchange.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

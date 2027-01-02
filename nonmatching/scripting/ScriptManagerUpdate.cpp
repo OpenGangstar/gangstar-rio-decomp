@@ -20,6 +20,10 @@
 // and startsMission() with "return false" first puts missionStarts.push_back() before the waits test. 35 forms of the two
 // sections, 19 of the tests for the type, 24 and 12 of the tutorial helper, 22 of the conditions around it and 20
 // combinations; for the tutorials none is better.
+// Round 13, in a merged file of the unit with the original libstdc++ headers and -finline-limit=300 -fno-unit-at-a-time
+// (no fitted limit): 4480 bytes, 72 words, only the order of the tutorials and of the blocks behind them. The loop of the finished
+// missions is then right with the two tests written out in the loop (||) instead of isDone(). The isXperia block has the
+// frequency 31 there, because the tutorial helper is expanded before branch prediction. Five attempts, 100 forms.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

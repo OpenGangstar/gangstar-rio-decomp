@@ -20,6 +20,9 @@
 // through a reference, a pointer, a copy of the side or a loop; b2Vec2 with its own copy members.
 // Round 13 (1 attempt, 14 forms) did not improve it: separate end points, the heights before or between the two
 // subtractions, a negated side, and the first line in place too.
+// Round 14 (1 attempt, 14 forms) did not improve it: helpers that take the vertices or the side by value, a copied
+// side, a loop over pointers and subtraction by component. In one file with the other functions of the class, and with
+// the flags -finline-limit=300 -fno-unit-at-a-time, the same four words differ: the neighbours have no influence here.
 namespace glitch {
 namespace core {
 template <class T>

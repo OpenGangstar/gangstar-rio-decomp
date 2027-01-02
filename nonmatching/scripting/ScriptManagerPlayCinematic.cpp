@@ -23,6 +23,9 @@
 // 565 words); 39 sets of explicit instances of the string members (35 or 36 words, or other sizes). In the loop's region
 // the end of the search weighs 8390 and the text nothing, so the end is coloured first and takes r8.
 // Round 8 and before: 91 forms of find(), 12 of the call, 45 sets of explicit instances.
+// Round 13, in a merged file of the unit with the original libstdc++ headers and -finline-limit=300 -fno-unit-at-a-time
+// (no fitted limit): 4144 bytes. The registers of the search for ".bdae" are then right, but player stays in fp instead of
+// sp+16, and one release of a string still lies too early. Three attempts, 47 forms of the body and explicit instances.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS
 #include "../../src/game/scripting/ScriptManager.h"

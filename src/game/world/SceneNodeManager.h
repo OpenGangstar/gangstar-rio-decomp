@@ -299,7 +299,9 @@ public:
         return px;
     }
     T *get() const { return px; }
-    operator bool() const { return px != 0; }
+    // As in boost for GCC 4; the null member pointer changes how GCC estimates a test of the pointer.
+    typedef T *intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 
 private:
     T *px;

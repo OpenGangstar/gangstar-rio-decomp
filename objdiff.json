@@ -774,6 +774,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterCalculateRotation.o"
     },
     {
+      "name": "characters-CharacterClean",
+      "target_path": "build/android-arm/target/characters-CharacterClean.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterClean.o"
+    },
+    {
       "name": "characters-CharacterCloseVehicleDoor",
       "target_path": "build/android-arm/target/characters-CharacterCloseVehicleDoor.o",
       "base_path": "build/android-arm/resolved/characters-CharacterCloseVehicleDoor.o"
@@ -3129,6 +3134,11 @@
       "base_path": "build/android-arm/resolved/missions-WantedLevelManagerMayhem.o"
     },
     {
+      "name": "missions-WantedLevelManagerUpdate",
+      "target_path": "build/android-arm/target/missions-WantedLevelManagerUpdate.o",
+      "base_path": "build/android-arm/resolved/missions-WantedLevelManagerUpdate.o"
+    },
+    {
       "name": "persistence-AddZipFileArchives",
       "target_path": "build/android-arm/target/persistence-AddZipFileArchives.o",
       "base_path": "build/android-arm/resolved/persistence-AddZipFileArchives.o"
@@ -3444,6 +3454,11 @@
       "base_path": "build/android-arm/resolved/persistence-TrackingLog.o"
     },
     {
+      "name": "persistence-TrackingLogAddEntry",
+      "target_path": "build/android-arm/target/persistence-TrackingLogAddEntry.o",
+      "base_path": "build/android-arm/resolved/persistence-TrackingLogAddEntry.o"
+    },
+    {
       "name": "persistence-TrackingLogCallback",
       "target_path": "build/android-arm/target/persistence-TrackingLogCallback.o",
       "base_path": "build/android-arm/resolved/persistence-TrackingLogCallback.o"
@@ -3507,6 +3522,11 @@
       "name": "rendering-ASpriteRendererAppendQuad",
       "target_path": "build/android-arm/target/rendering-ASpriteRendererAppendQuad.o",
       "base_path": "build/android-arm/resolved/rendering-ASpriteRendererAppendQuad.o"
+    },
+    {
+      "name": "rendering-ASpriteRendererConstructor",
+      "target_path": "build/android-arm/target/rendering-ASpriteRendererConstructor.o",
+      "base_path": "build/android-arm/resolved/rendering-ASpriteRendererConstructor.o"
     },
     {
       "name": "rendering-BatchUserData",
@@ -3737,6 +3757,11 @@
       "name": "rendering-CustomSceneNodeAnimatorBlender",
       "target_path": "build/android-arm/target/rendering-CustomSceneNodeAnimatorBlender.o",
       "base_path": "build/android-arm/resolved/rendering-CustomSceneNodeAnimatorBlender.o"
+    },
+    {
+      "name": "rendering-CustomSceneNodeAnimatorCreateFilter",
+      "target_path": "build/android-arm/target/rendering-CustomSceneNodeAnimatorCreateFilter.o",
+      "base_path": "build/android-arm/resolved/rendering-CustomSceneNodeAnimatorCreateFilter.o"
     },
     {
       "name": "rendering-CustomSceneNodeAnimatorSet",
@@ -4729,6 +4754,11 @@
       "base_path": "build/android-arm/resolved/ui-MenuFlashCallbacks.o"
     },
     {
+      "name": "ui-MenuFlashLoad",
+      "target_path": "build/android-arm/target/ui-MenuFlashLoad.o",
+      "base_path": "build/android-arm/resolved/ui-MenuFlashLoad.o"
+    },
+    {
       "name": "ui-MenuMgr",
       "target_path": "build/android-arm/target/ui-MenuMgr.o",
       "base_path": "build/android-arm/resolved/ui-MenuMgr.o"
@@ -5704,9 +5734,9 @@
       "base_path": "build/android-arm/resolved/ui-ReleaseCarRentalShop.o"
     },
     {
-      "name": "ui-RescaleForIPhone5",
-      "target_path": "build/android-arm/target/ui-RescaleForIPhone5.o",
-      "base_path": "build/android-arm/resolved/ui-RescaleForIPhone5.o"
+      "name": "ui-RescaleForIPhone5WithLoad",
+      "target_path": "build/android-arm/target/ui-RescaleForIPhone5WithLoad.o",
+      "base_path": "build/android-arm/resolved/ui-RescaleForIPhone5WithLoad.o"
     },
     {
       "name": "ui-RespectShopLayout",
@@ -6519,6 +6549,11 @@
       "base_path": "build/android-arm/resolved/world-DayTimeSleep.o"
     },
     {
+      "name": "world-DayTimeUpdateSkyEntity",
+      "target_path": "build/android-arm/target/world-DayTimeUpdateSkyEntity.o",
+      "base_path": "build/android-arm/resolved/world-DayTimeUpdateSkyEntity.o"
+    },
+    {
       "name": "world-DeinitAllInOnes",
       "target_path": "build/android-arm/target/world-DeinitAllInOnes.o",
       "base_path": "build/android-arm/resolved/world-DeinitAllInOnes.o"
@@ -7027,6 +7062,11 @@
       "name": "world-SceneNodeManager",
       "target_path": "build/android-arm/target/world-SceneNodeManager.o",
       "base_path": "build/android-arm/resolved/world-SceneNodeManager.o"
+    },
+    {
+      "name": "world-SceneNodeManagerGrab",
+      "target_path": "build/android-arm/target/world-SceneNodeManagerGrab.o",
+      "base_path": "build/android-arm/resolved/world-SceneNodeManagerGrab.o"
     },
     {
       "name": "world-SceneNodeManagerPath",

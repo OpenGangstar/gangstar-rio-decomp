@@ -15,6 +15,8 @@
 // intrusive_ptr_release() instead of the destructor or in both (364 to 372 bytes). In retail the cold path of the release also
 // returns to the second test, so nothing before the register allocation knew that both values are the same.
 // Member names are inferred from use; unknown_ members are padding.
+// Round 15, two attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 32 sets of release forms in the
+// destructor and of instances of intrusive_ptr members give 364 to 384 bytes, at most 78 of 97 words.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 

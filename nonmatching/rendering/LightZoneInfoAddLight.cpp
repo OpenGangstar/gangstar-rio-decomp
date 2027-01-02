@@ -35,6 +35,14 @@
 // shared copy without one in this file, give 780 or 784 bytes at best (48 variants). The limits 0 to 8 for jump
 // threading change no size (40 variants). Without the second capacity test in _M_insert_aux(), or with the growth written
 // directly in push_back(), GCC expands more of the library: 976 to 1320 bytes (48 variants).
+// Round 17, four attempts, no match. Extern templates of the string's and vector's members, alone and in pairs, give 776
+// or 780 bytes at best (42 variants). New: with push_back() and ~vector() of the names declared as extern templates
+// (retail keeps them at 0x5152fc and 0x515288) and the second capacity test of _M_insert_aux() removed, or marked as
+// unlikely with __builtin_expect, the size is 772 bytes (limits 320, or 470 and 480). The order of the instructions is
+// that of retail apart from the setup at +0x0100. What is left is an exchange: the address of the vector has fp and the
+// new storage r9, and the spill slots sp+8 and sp+12 are exchanged. The allocator serves the storage first (cost 3980
+// against 3400); retail serves the address first. Nine forms of the statements of the growth keep that order. The code
+// below is unchanged, because the library header is shared with matched files.
 #include "../../src/game/rendering/LightZoneInfoLibrary.h"
 
 namespace std {

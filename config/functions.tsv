@@ -1726,7 +1726,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e6168	320	arm	7	10962	world		game	matched	src/game/world/SceneNodeManagerPath.cpp
 0x3e62a8	84	arm	7	24311	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e62fc	272	arm	7	6941	world		game	matched	src/game/world/SceneNodeManager.cpp
-0x3e640c	1192	arm	7	1164	world		game	pending	
+0x3e640c	1192	arm	7	1164	world		game	matched	src/game/world/SceneNodeManagerGrab.cpp
 0x3e68b4	388	arm	7	12682	world		game	matched	src/game/world/SceneNodeManager.cpp
 0x3e6a38	952	arm	7	619	world		game	matched	src/game/world/SceneNodeManagerReclaim.cpp
 0x3e6df0	556	arm	7	4272	world		game	matched	src/game/world/SceneNodeManager.cpp
@@ -3517,7 +3517,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4512dc	4	arm	7	4355	missions		game	matched	src/game/missions/WantedLevelManager.cpp
 0x4512e0	16	arm	7	16355	missions		game	matched	src/game/missions/WantedLevelManager.cpp
 0x4512f0	8	arm	7	16612	missions		game	matched	src/game/missions/WantedLevelManager.cpp
-0x4512f8	572	arm	7	7369	missions		game	pending	
+0x4512f8	572	arm	7	7369	missions		game	matched	src/game/missions/WantedLevelManagerUpdate.cpp
 0x451538	12	arm	7	20277	missions		game	matched	src/game/missions/WantedLevelManager.cpp
 0x451544	36	arm	7	7856	missions		game	matched	src/game/missions/WantedLevelManager.cpp
 0x451568	88	arm	7	24251	missions		game	matched	src/game/missions/WantedLevelManager.cpp
@@ -3960,7 +3960,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x465178	148	arm	7	26993	world		game	matched	src/game/world/Trail.cpp
 0x46520c	28	arm	7	16013	world		game	matched	src/game/world/Trail.cpp
 0x465228	316	arm	7	1584	world		game	matched	src/game/world/Trail.cpp
-0x465364	528	arm	7	4766	world		game	pending	
+0x465364	528	arm	7	4766	world		game	matched	src/game/world/Trail.cpp
 0x465574	4	arm	7	11481	world		game	matched	src/game/world/Trail.cpp
 0x465578	124	arm	7	28770	world		game	matched	src/game/world/Trail.cpp
 0x4655f4	576	arm	7	20522	world		game	matched	src/game/world/Trail.cpp
@@ -4101,7 +4101,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x46d4f0	72	arm	7	7473	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
 0x46d538	1272	arm	7	31655	rendering		game	pending	
 0x46da30	344	arm	7	17741	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
-0x46db88	1248	arm	7	32235	rendering		game	pending	
+0x46db88	1248	arm	7	32235	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorCreateFilter.cpp
 0x46e068	288	arm	7	10770	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorTrackBlender.cpp
 0x46e188	52	arm	7	10418	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorTrackBlender.cpp
 0x46e1bc	16	arm	7	17623	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorSet.cpp
@@ -7374,7 +7374,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55c0ac	4	arm	7	25561	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55c0b0	16	arm	7	607	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55c0c0	16	arm	7	34557	persistence		game	matched	src/game/persistence/TrackingLog.cpp
-0x55c0d0	568	arm	7	11406	persistence		game	pending	
+0x55c0d0	568	arm	7	11406	persistence		game	matched	src/game/persistence/TrackingLogAddEntry.cpp
 0x55c308	320	arm	7	26190	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55c448	192	arm	7	14291	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55c508	156	arm	7	34282	persistence		game	matched	src/game/persistence/TrackingLog.cpp
@@ -7558,7 +7558,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x573bb4	144	arm	7	20549	characters		game	matched	src/game/characters/Character.cpp
 0x573c44	272	arm	7	5412	characters		game	matched	src/game/characters/Character.cpp
 0x573d54	1108	arm	7	4063	characters		game	matched	src/game/characters/CharacterInit.cpp
-0x5741a8	2212	arm	7	5933	characters		game	pending	
+0x5741a8	2212	arm	7	5933	characters		game	matched	src/game/characters/CharacterClean.cpp
 0x574a4c	1284	arm	7	30679	characters		game	matched	src/game/characters/CharacterLoadParticles.cpp
 0x574f50	308	arm	7	20183	characters		game	matched	src/game/characters/CharacterFreeParticles.cpp
 0x575084	100	arm	7	36166	characters		game	matched	src/game/characters/Character.cpp
@@ -8035,8 +8035,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5b7d1c	64	arm	7	27795	ui		game	matched	src/game/ui/SpecialFlashLayout.cpp
 0x5b7d5c	72	arm	7	21920	ui		game	matched	src/game/ui/SpecialFlashLayout.cpp
 0x5b7da4	76	arm	7	17868	ui		game	matched	src/game/ui/SpecialFlashLayout.cpp
-0x5b7df0	448	arm	7	22991	app		game	matched	src/game/ui/RescaleForIPhone5.cpp
-0x5b7fb0	2736	arm	7	2063	app		game	pending	
+0x5b7df0	448	arm	7	22991	app		game	matched	src/game/ui/RescaleForIPhone5WithLoad.cpp
+0x5b7fb0	2736	arm	7	2063	app		game	matched	src/game/ui/RescaleForIPhone5WithLoad.cpp
 0x5b8a60	260	arm	7	9049	ui		game	matched	src/game/ui/MenuTweak.cpp
 0x5b8b64	156	arm	7	14127	persistence		game	matched	src/game/persistence/MyIoStream.cpp
 0x5b8c00	908	arm	7	18690	ui		game	matched	src/game/ui/MyHostInterfaceTexture.cpp
@@ -8055,7 +8055,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5b9708	68	arm	7	19945	ui		game	matched	src/game/ui/MenuFlash.cpp
 0x5b974c	8	arm	7	7392	ui		game	matched	src/game/ui/MenuFlash.cpp
 0x5b9754	28	arm	7	26970	ui		game	matched	src/game/ui/MenuFlash.cpp
-0x5b9770	56	arm	7	25699	ui		game	pending	
+0x5b9770	56	arm	7	25699	ui		game	matched	src/game/ui/MenuFlashLoad.cpp
 0x5b97a8	20	arm	7	34312	ui		game	matched	src/game/ui/MenuFlash.cpp
 0x5b97bc	8	arm	7	2224	ui		game	matched	src/game/ui/NativeFlushTextCallback.cpp
 0x5b97c4	372	arm	7	31195	ui		game	matched	src/game/ui/MenuFlashCallbacks.cpp
@@ -8358,7 +8358,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5d25a8	48	arm	7	8171	world		game	matched	src/game/world/DayTime.cpp
 0x5d25d8	60	arm	7	17632	world		game	matched	src/game/world/DayTime.cpp
 0x5d2614	184	arm	7	7702	world		game	matched	src/game/world/DayTime.cpp
-0x5d26cc	3268	arm	7	27910	world		game	pending	
+0x5d26cc	3268	arm	7	27910	world		game	matched	src/game/world/DayTimeUpdateSkyEntity.cpp
 0x5d3390	132	arm	7	25142	world		game	matched	src/game/world/DayTime.cpp
 0x5d3414	820	arm	7	25998	rendering		game	matched	src/game/rendering/OverrideVertexColor.cpp
 0x5d3748	728	arm	7	27920	rendering		game	matched	src/game/rendering/OverrideVertexColor.cpp
@@ -8578,8 +8578,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5e75f4	152	arm	7	10091	characters		game	matched	src/game/characters/AnimObject.cpp
 0x5e76e4	204	arm	7	26373	rendering		game	matched	src/game/rendering/ASpriteCreateRenderer.cpp
 0x5e77b0	72	arm	7	31318	rendering		game	matched	src/game/rendering/ASprite.cpp
-0x5e77f8	2212	arm	7	31663	rendering		game	pending	
-0x5e809c	2212	arm	7	8412	rendering		game	pending	
+0x5e77f8	2212	arm	7	31663	rendering		game	matched	src/game/rendering/ASpriteRendererConstructor.cpp
+0x5e809c	2212	arm	7	8412	rendering		game	matched	src/game/rendering/ASpriteRendererConstructor.cpp
 0x5e8940	304	arm	7	6849	rendering		game	matched	src/game/rendering/ASprite.cpp
 0x5e8a70	304	arm	7	15576	rendering		game	matched	src/game/rendering/ASprite.cpp
 0x5e8ba0	28	arm	7	24732	rendering		game	matched	src/game/rendering/ASprite.cpp

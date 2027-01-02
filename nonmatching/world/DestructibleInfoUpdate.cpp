@@ -29,6 +29,10 @@
 // Round 15: a merged scratch file with all ten functions of the class in the order of retail, -fno-unit-at-a-time and no
 // marks gives 1888, 1804 or 1856 bytes, depending on which of the three lock classes all functions share. With the marks
 // and the lock class below it is 1848 bytes, but 348 words differ. The neighbours do not replace the marks.
+// Round 17, three attempts. The two extern templates in front of the function repair difference 3, and the lock now uses the
+// real operator-> in place of a written report, with the same code. Differences 1 and 2 are left. No effect or worse:
+// extern templates of nine vector and box members, alone and in pairs (45 variants); five forms of getCenter() with them
+// (45 variants with the pointer members); five forms of the lock with nine sets (45 variants).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -725,17 +729,6 @@ private:
     unsigned int segment;
 };
 
-// The failed check of boost::intrusive_ptr::operator->. Retail makes a single test for the check and
-// for the new reference, which a call of that operator does not reproduce.
-static inline void reportNullMesh()
-{
-    __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
-              "T* boost::intrusive_ptr<T>::operator->() const [with T = "
-              "glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, "
-              "glitch::scene::SProactiveMemoryAllocator>]",
-              "px != 0");
-}
-
 // Keeps a segment in memory while its vertices are read or changed.
 class SegmentLock { // name inferred
 public:
@@ -744,8 +737,7 @@ public:
     {
         if (mesh)
             __sync_add_and_fetch(&mesh->referenceCount, 1);
-        if (!mesh)
-            reportNullMesh();
+        reference.operator->();
         locked = mesh->lockSegment(segment, write, false);
     }
     ~SegmentLock()
@@ -905,6 +897,11 @@ struct PointMover {
     glitch::core::quaternion rotation;
     glitch::core::vector3d<float> center;
 };
+
+// Stand-ins for the copies that retail keeps in this unit at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams).
+// GCC then expands both members only after the branch estimates, and the cold reports get the order of retail.
+extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
+extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 
 void DestructibleInfo::update(unsigned int elapsed)
 {

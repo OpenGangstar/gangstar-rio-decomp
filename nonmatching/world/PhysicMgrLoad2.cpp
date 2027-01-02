@@ -20,6 +20,13 @@
 // and PhysicAttributes::LoadArrays directly after it. With the constructors in this file the explicit instance of
 // vector<unsigned short>::size() is not needed any more, so they are its real users. They do not bring the copied
 // register, and neither do 37 forms with accessors for the materials and the neighbours (all the same code).
+// Round 13, five attempts (37, 35, 45, 29 and 47 variants), no gain. The cause of the copied register is known: after
+// vector::size() and operator[] the start of the materials has two PHI nodes at the loop's head. Leaving SSA form, GCC
+// joins the first load with one of them; here it takes the one for operator[], so both copies go the same way and copy
+// propagation removes them. In retail the load is joined with the other one. Both choices cost the same, and the smaller
+// SSA version number seems to win, so statements elsewhere shift the choice. One form shows it: with the triangle count
+// read by readValue() and the resize inside the test of the count, the head of the loop is retail's, but GCC inlines
+// more and the listing has 40 instructions too many. 17 other spellings, alone and combined, leave this loop as it is.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"

@@ -1,14 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 2,716 bytes as in retail, with the same calls and the same stages; 168 instructions of both sides have no
-// partner, 128 without register numbers. What differs (offsets in retail):
+// NONMATCHING: 2,716 bytes as in retail, with the same calls and the same stages; 186 instructions of both sides have no
+// partner, 110 without register numbers (168 and 128 before round 19). What differs (offsets in retail):
 //   +0x000 to +0x2f8: exact, apart from the distances of branches.
 //   +0x2f8 and +0x434: the comparisons of strlen()'s result with the old capacity and with the position have their operands
 //     in the other order. GCC puts the SSA name with the lower number first; strlen() has 128 here, the others 268 and up.
 //   +0x300 to +0x430 and +0x43c to +0x500: exact.
 //   +0x500 to +0x6e8: the same instructions, with other registers in _S_construct().
-//   +0x6e8 to +0x8f0: retail puts the construction of the light factory before the loop that makes the scenes, and this
-//     source after it. The blocks of the infos loop, _M_clone() and the exceptions are in another order too.
-//   +0x8f0 to the end: the cold blocks have the same contents in another order.
+//   +0x6e8 to +0x768: exact, apart from one cold block for a null string, which is laid out here earlier than in retail.
+//   +0x768 to +0x88c: in retail the call of _M_fill_insert() in resize() is out of line, here the shrinking case is.
+//   +0x88c to the end: the cold blocks have the same contents in another order.
+// No register or stack slot runs through the function: the first differing word, at +0x20, is only the distance of a branch
+// to one of these cold blocks.
 // Notes up to round 13 describe a text of 2,728 bytes that was exact to +0x190.
 // Searches in round 8, none closer than 161 differing words: 32 sets of explicit instances with and without
 // -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
@@ -45,6 +47,14 @@
 //      as the end of a range, with other types. The two comparisons keep their order.
 //   2. 49 combinations of "used" members or an instance of operator=(const char *) with forms of the level test.
 //   3. 45 forms of the end of _S_create() and _S_construct(), for the registers at +0x500: the code does not change at all.
+// Round 19, three searches:
+//   1. 40 forms: the name of a level set by a member of MeshInfo in three ways or with a signed level, each with eight forms
+//      of the rest (nested test, helpers for the two halves, early return, local factory, named database). None is better.
+//   2. 48 forms: twelve of isLoaded() and four of the test of count. isLoaded() with two returns or as an int puts the
+//      light factory in retail's place, because the function runs on with a lower estimated frequency. Kept,
+//      although 231 words differ now (182 before), because more of the cold blocks have moved.
+//   3. 48 forms: four of the test in resize() on top of that. The code does not change for the better.
+//   The estimated frequencies of the blocks that are left are 0 to 3, so rounding decides their order.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.
@@ -558,7 +568,14 @@ public:
         factory = other.factory;
         other.factory = oldFactory;
     }
-    bool isLoaded() const { return file; }
+    // Written with two returns, GCC expects the file to be loaded less often. Only then the construction of the light factory
+    // stands before the loop that makes the scenes, as in retail.
+    bool isLoaded() const
+    {
+        if (file)
+            return true;
+        return false;
+    }
 
     unsigned int getVisualSceneCount() const { return file->header->collada->visualSceneCount; }
     const SVisualScene *getVisualScene(int index) const;

@@ -11,6 +11,8 @@
 // registers aside), but then the result of find() shares a register with the return value. Explicit instances of find(), end() and
 // operator!=, the instance of std::find_if() with this predicate (retail has it at 0x490904), a search with a predicate,
 // and smart pointers as elements or as member do not change that.
+// Round 15, two attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 48 sets of return forms and instances of
+// std::find(), operator!= and end() give 340 to 400 bytes, at most 78 of 91 words. The instances have no effect.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

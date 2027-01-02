@@ -479,3 +479,45 @@ void Trail::BuildPoint(int index, bool transparent)
         rightVertex.u = rightU;
     }
 }
+
+// Retail's file has other users of this operator. The instance stands for them: it delays the expansion in Update().
+template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
+
+// Ages the points and counts the leading live ones. Returns whether there is a segment to draw.
+// The name is inferred. `used` is fitted: like a second caller, it makes GCC expand the helper after it has estimated the
+// branches of Update(). The test stands at the head of the loop, because the operands of the compare follow that order.
+__attribute__((used)) inline bool Trail::agePoints(int &activeIndexCount)
+{
+    activePointCount = 0;
+    for (int i = 0;; ++i) {
+        if (i >= trailPointCount)
+            break;
+        points[i].remainingLife = glitch::core::max_(points[i].remainingLife - 1, 0);
+        if (points[i].remainingLife <= 0)
+            break;
+        ++activePointCount;
+    }
+    activeIndexCount = (activePointCount - 1) * 6;
+    return activeIndexCount > 0;
+}
+
+// Sets the drawn index range and fades the alpha of each vertex pair with the remaining life. The node is hidden
+// without a live pair.
+void Trail::Update()
+{
+    int activeIndexCount;
+    bool visible = false;
+    if (agePoints(activeIndexCount)) {
+        mesh->setRange(activeIndexCount, 0, vertexCount);
+        glitch::video::SMapBufferWrite mapped(vertexBuffer, glitch::video::EBMA_WRITE);
+        TrailVertex *vertices = static_cast<TrailVertex *>(mapped.data);
+        for (int i = 0; i < trailPointCount; ++i) {
+            const unsigned char alpha = static_cast<int>(
+                color.a * (static_cast<float>(points[i].remainingLife) / trailLifetime));
+            vertices[i * 2].color.a = alpha;
+            vertices[i * 2 + 1].color.a = alpha;
+        }
+        visible = true;
+    }
+    meshSceneNode->setVisible(visible);
+}

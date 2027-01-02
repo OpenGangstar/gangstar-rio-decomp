@@ -57,7 +57,7 @@
 //   3. 48 forms of the counter and of the hints for that text: none moves the climbing code out of line.
 //   4. 48 helpers that test both infos themselves: this text. The form of the second test and local names for the objects
 //      change nothing.
-// Round 19, six searches (236 forms). The two instructions too many were the spill of the fixture that is read first; with
+// Round 19, six searches (227 forms). The two instructions too many were the spill of the fixture that is read first; with
 // the second fixture read before the first one the size is retail's, 2016 bytes. What is left is one choice of the register
 // allocator: retail keeps the second object in fp, GCC here spills it at [sp, #52] and moves the other slots.
 //   1. 24 helpers with the vehicle test inside, 2. 48 places of the tests of both infos and three forms of the counter,
@@ -67,6 +67,20 @@
 //   5. 50 places for the hint: only the one at the counter keeps retail's block order.
 //   6. 39 orders of the declarations, assignments and tests: testing isVehicle() first gives 2012 bytes and 95 / 45.
 // The next step is a text that has the registers of form 2 and the block order of form 4.
+// Round 20, four searches (145 builds), none closer than this text. What they explain:
+//   - The hint at the counter hides the null test of infoA from the value range pass. Without it GCC joins the paths with a
+//     valid infoA as retail does and loads infoA->object ahead: "mov r3, sl" in the choice and the load of the second
+//     object's attributes at +0x2cc appear, which this text lacks.
+//   - Retail has three groups of exits. Null infos or objects go to +0x34c, a failed choice and the vehicle tests up to
+//     isInWater() go to +0x344 / +0x348, and the tests of the character go to +0x428. So the tests of the infos stand outside,
+//     and one inline function holds the choice and the vehicle tests.
+//   1. Five forms of the helper with five of the counter: without the hint 2024 to 2032 bytes, and the counter is not late.
+//   2. 36 helpers with the vehicle tests, without the hint. The best has 2016 bytes and retail's "ldr; mov" pair before the
+//      counter, but GCC lays the path without a cutscene first, where retail lays the path with a cutscene first (444 / 132),
+//      and the frame is 332.
+//   3. 40 pairs of nested helpers that test the infos inside: 1980 to 1988 bytes.
+//   4. 48 forms of the cutscene test, two of them with a hint there, and of the result types: the frame stays 332.
+//   Open: what makes GCC lay the cutscene path first, and the 8 bytes of the frame.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

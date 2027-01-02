@@ -46,6 +46,9 @@
 // it stays a call, from 809 on GCC expands it together with all releases of the strings (2,984 bytes).
 // Sections (round 11): strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
+// Round 15, three attempts: instances of vector<string>::size() and operator==<char>(), which retail holds, and of
+// ~intrusive_ptr<IReadFile>() at limits from 720 to 1000 (48 sets); four of them with -finline-limit=300; 48 forms of the two
+// other branches of vector::operator=. None is better.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING

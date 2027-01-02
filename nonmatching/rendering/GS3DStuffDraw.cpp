@@ -38,6 +38,9 @@
 // copies go to a function without a name in retail. So no instance is missing or wrong. Retail gives no information on
 // "used" at drawPlayerAxes. Helpers that copy the left side and change the copy make the code of the player's axes
 // nearly equal (98 of 101 words) and raise the equal words to 1852, but lower the same shape to 3151 (15,836 bytes).
+// Round 14 (1 attempt, 30 builds): a lower limit for the growth of the unit, which many neighbours need, does not help
+// here; every limit that changes the code makes it worse. In one file with the other functions of the class the size is
+// 15,532 to 15,560 bytes.
 // The table was measured again in round 13 and is unchanged.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:

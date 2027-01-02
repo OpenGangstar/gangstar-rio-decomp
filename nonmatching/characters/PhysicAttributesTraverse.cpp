@@ -75,21 +75,23 @@ bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
             triangle.getHeightmapPositions(points[0], points[1], points[2]);
             float distance = 1.0f;
             vector3df intersection;
-            if (intersectRayTriangle(s_start, s_dir, points, distance, intersection))
-            if (distance > 0.0f)
-            if (distance < s_currentT) {
-                bool isInside = false;
-                if (isBetween(distance, from, to))
-                    isInside = true;
-                if (isInside) {
-                    s_currentT = distance;
-                    s_currentA = points[0];
-                    s_currentB = points[1];
-                    s_currentC = points[2];
-                    s_intersection = intersection;
-                    found = true;
-                } else {
-                    triangle.getNeighborsFlag()->lastUsed = previous;
+            if (intersectRayTriangle(s_start, s_dir, points, distance, intersection)) {
+                if (distance > 0.0f) {
+                    if (distance < s_currentT) {
+                        bool isInside = false;
+                        if (isBetween(distance, from, to))
+                            isInside = true;
+                        if (isInside) {
+                            s_currentT = distance;
+                            s_currentA = points[0];
+                            s_currentB = points[1];
+                            s_currentC = points[2];
+                            s_intersection = intersection;
+                            found = true;
+                        } else {
+                            triangle.getNeighborsFlag()->lastUsed = previous;
+                        }
+                    }
                 }
             }
         }

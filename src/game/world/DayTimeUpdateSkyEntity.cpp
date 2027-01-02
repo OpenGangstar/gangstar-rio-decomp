@@ -1,24 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-//
-// Unfinished: DayTime::UpdateSkyEntity (0x5d26cc, 3268 bytes) has the retail size and
-// differs in 21 of 817 words. Every difference is the same swap: retail keeps
-// position.Y in s12 and position.Z in s13, and this source does the reverse, in the
-// normalisation at the start, in the copy to MyBillboard::direction and in the sum
-// with the camera position. The order of the vector operators, separate or combined
-// normalisation, and the usual flags do not change it.
-// The three values live in pseudo registers that the RTL pass gcse makes for the partly redundant loads of position.
-// It numbers them in the order of its hash table, and the register allocator takes them in that order: first s14, then
-// s13, then s12. Here X, Y and Z fall into buckets 0, 4 and 8 of 213. Retail's registers fit the order Z, X, Y, if X
-// is preferred for s14. With the hash value 8520 of X, computed from the buckets of two table sizes, only a table
-// of 203 buckets gives that order between 195 and 233. The table has a quarter as many buckets as the function has
-// instructions at that point, so retail had about 40 fewer there, which later passes even out.
-// Attempts in round 5: 1, a search of 32 forms. Compound or reversed addition of the camera position, a reference for the
-// camera position, the product chained to normalize() and a constant sight either change nothing or are worse.
-// Attempts in round 6: 2, searches of 32 forms of the vector operators and 16 of the statements and smart pointer. The
-// table keeps 211 to 221 buckets in all of them; no form with fewer instructions keeps the size.
-// Attempts in round 8: 1, 24 forms of the release, the vector operators, the scale, the camera position and the lens
-// flare statements. GCC counts 844 instructions at gcse here. Retail needs 808 to 815 by the calculation above. All
-// forms of the release keep 844; a helper for the lens flares gives 762, but it changes the whole function.
+// DayTime::UpdateSkyEntity (0x5d26cc, 3268 bytes) matches since round 11. The test of the node at the start must enclose
+// the body: with an early return, position.Y and position.Z change places in s12 and s13. It also matches in
+// DayTimeUnit.cpp among its real neighbours, there without the always_inline that this file needs.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 
@@ -148,7 +131,9 @@ template <class T>
 class intrusive_ptr {
 public:
     intrusive_ptr() : px(0) {}
-    // Retail inlines this constructor on the unlikely paths too.
+    // Stand-in for the other functions of DayTime.cpp that use this constructor: among them, in
+    // nonmatching/world/DayTimeUnit.cpp, GCC expands it on the unlikely paths too without the attribute. An
+    // "extern template" of the constructor, the destructor or operator-> does not replace it.
     __attribute__((always_inline)) intrusive_ptr(T *pointer) : px(pointer)
     {
         if (px != 0)
@@ -313,14 +298,6 @@ private:
 }
 }
 
-namespace boost {
-
-// Retail calls the shared copy of this operator.
-template <>
-glitch::scene::CBillboardSceneNode *intrusive_ptr<glitch::scene::CBillboardSceneNode>::operator->() const;
-
-}
-
 // Partial layout.
 class MyBillboard : public glitch::scene::CBillboardSceneNode {
 public:
@@ -363,67 +340,66 @@ void DayTime::UpdateSkyEntity(glitch::scene::CSceneManager *manager, MyBillboard
     typedef glitch::scene::vector3df vector3df;
     const int DEBUG_CAMERA = 6; // Uncertain name.
 
-    if (!node || !node->getParent())
-        return;
+    if (node && node->getParent()) {
+        vector3df position = node->getParent()->getAbsolutePosition();
+        const float scale = node->getParent()->getScale().X;
+        position.normalize();
+        position *= 1000.0f;
 
-    vector3df position = node->getParent()->getAbsolutePosition();
-    const float scale = node->getParent()->getScale().X;
-    position.normalize();
-    position *= 1000.0f;
-
-    glitch::scene::ICameraSceneNode *camera = manager->getActiveCamera().get();
-    if (glow) {
-        if (CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
-            if (glow->getParent() != World::sWorld.GetObjectRoot())
-                World::sWorld.GetObjectRoot()->addChild(glow.get());
-        } else {
-            if (camera != glow->getParent()) {
-                glow->remove();
-                camera->addChild(glow.get());
+        glitch::scene::ICameraSceneNode *camera = manager->getActiveCamera().get();
+        if (glow) {
+            if (CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
+                if (glow->getParent() != World::sWorld.GetObjectRoot())
+                    World::sWorld.GetObjectRoot()->addChild(glow.get());
+            } else {
+                if (camera != glow->getParent()) {
+                    glow->remove();
+                    camera->addChild(glow.get());
+                }
+                glow->setPosition(position);
             }
-            glow->setPosition(position);
         }
-    }
 
-    const vector3df eye = manager->getActiveCamera()->getAbsolutePosition();
-    if (billboard)
-        billboard->direction = position;
-    position = position + eye;
-    if (billboard) {
-        billboard->setPosition(position);
-        billboard->setSize(billboard->size * scale);
-    }
+        const vector3df eye = manager->getActiveCamera()->getAbsolutePosition();
+        if (billboard)
+            billboard->direction = position;
+        position = position + eye;
+        if (billboard) {
+            billboard->setPosition(position);
+            billboard->setSize(billboard->size * scale);
+        }
 
-    if (!lens_flare)
-        return;
-    if (CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
-        if (lens_flare->getParent() != World::sWorld.GetObjectRoot()) {
-            lens_flare->remove();
-            World::sWorld.GetObjectRoot()->addChild(lens_flare);
+        if (!lens_flare)
+            return;
+        if (CameraManager::getInstance()->isActiveCamera(DEBUG_CAMERA)) {
+            if (lens_flare->getParent() != World::sWorld.GetObjectRoot()) {
+                lens_flare->remove();
+                World::sWorld.GetObjectRoot()->addChild(lens_flare);
+            }
+            glow->setPosition(billboard->getAbsolutePosition());
+            vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
+                                    - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).normalize();
+            view *= 1500.0f;
+            lens_flare->setPosition(camera->getAbsolutePosition() + view);
+            const vector3df direction =
+                (billboard->getAbsolutePosition() - (camera->getAbsolutePosition() + view)).normalize();
+            lens_flare->getSceneNodeFromUID("lens_flare_05-node")->setPosition(direction + direction * flare_distances[0]);
+            lens_flare->getSceneNodeFromUID("lens_flare_04-node")->setPosition(direction + direction * flare_distances[1]);
+            lens_flare->getSceneNodeFromUID("lens_flare_03-node")->setPosition(direction + direction * flare_distances[2]);
+            lens_flare->getSceneNodeFromUID("lens_flare_02-node")->setPosition(direction + direction * flare_distances[3]);
+        } else {
+            if (camera != lens_flare->getParent()) {
+                lens_flare->remove();
+                camera->addChild(lens_flare);
+            }
+            const vector3df view = (camera->getTarget() - camera->getPosition()).normalize() * 1000.0f;
+            lens_flare->setPosition(view);
+            vector3df sight = billboard->getPosition() - camera->getTarget();
+            sight.normalize();
+            lens_flare->getSceneNodeFromUID("lens_flare_05-node")->setPosition(sight + sight * flare_distances[0]);
+            lens_flare->getSceneNodeFromUID("lens_flare_04-node")->setPosition(sight + sight * flare_distances[1]);
+            lens_flare->getSceneNodeFromUID("lens_flare_03-node")->setPosition(sight + sight * flare_distances[2]);
+            lens_flare->getSceneNodeFromUID("lens_flare_02-node")->setPosition(sight + sight * flare_distances[3]);
         }
-        glow->setPosition(billboard->getAbsolutePosition());
-        vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
-                                - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).normalize();
-        view *= 1500.0f;
-        lens_flare->setPosition(camera->getAbsolutePosition() + view);
-        const vector3df direction =
-            (billboard->getAbsolutePosition() - (camera->getAbsolutePosition() + view)).normalize();
-        lens_flare->getSceneNodeFromUID("lens_flare_05-node")->setPosition(direction + direction * flare_distances[0]);
-        lens_flare->getSceneNodeFromUID("lens_flare_04-node")->setPosition(direction + direction * flare_distances[1]);
-        lens_flare->getSceneNodeFromUID("lens_flare_03-node")->setPosition(direction + direction * flare_distances[2]);
-        lens_flare->getSceneNodeFromUID("lens_flare_02-node")->setPosition(direction + direction * flare_distances[3]);
-    } else {
-        if (camera != lens_flare->getParent()) {
-            lens_flare->remove();
-            camera->addChild(lens_flare);
-        }
-        const vector3df view = (camera->getTarget() - camera->getPosition()).normalize() * 1000.0f;
-        lens_flare->setPosition(view);
-        vector3df sight = billboard->getPosition() - camera->getTarget();
-        sight.normalize();
-        lens_flare->getSceneNodeFromUID("lens_flare_05-node")->setPosition(sight + sight * flare_distances[0]);
-        lens_flare->getSceneNodeFromUID("lens_flare_04-node")->setPosition(sight + sight * flare_distances[1]);
-        lens_flare->getSceneNodeFromUID("lens_flare_03-node")->setPosition(sight + sight * flare_distances[2]);
-        lens_flare->getSceneNodeFromUID("lens_flare_02-node")->setPosition(sight + sight * flare_distances[3]);
     }
 }

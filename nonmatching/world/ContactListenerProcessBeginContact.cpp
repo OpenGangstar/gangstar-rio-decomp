@@ -61,7 +61,7 @@
 // Round 17, one search of 32 forms, none better than 518 / 298: the rotor test as isRotor() or in place, four structures of
 //   the sensor and collisionWithVehicle sections, the sections up to the cover test inside one "if (object)" or not, and the
 //   train test as an inline predicate. Only "if (!sensor) {...} else {...}" has retail's size (737 / 535).
-// Round 19, 15 searches of at most 50 forms that vary several sections at once. What brought the blocks in order:
+// Round 19, 19 searches of at most 50 forms that vary several sections at once. What brought the blocks in order:
 //   - Segment: two separate tests of the type instead of "else if", and "if (info)" around the test of the segment.
 //   - Impact sound: "if (!isSuspended())" in the inline function play().
 //   - Objects: each object is read directly after its information, not both informations first.

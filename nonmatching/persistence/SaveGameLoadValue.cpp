@@ -1,8 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail. All 503 instructions agree, registers included,
-//   but two blocks stand in another place: the body of PNID (+0x574 in retail, here in front of that of -2) and the
-//   tests of PEGO and PSKI (+0x688 in retail, here behind those of REVE and STAT). Both are ties of equal frequency
-//   in GCC's block reordering.
+// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail, 107 of 519 words differ, first at +0x1f0. All 503
+//   instructions agree, registers included, but some branches have another target and two blocks stand in another
+//   place. Retail has two shared copies of the call: the second one (+0x430) serves -1, TMOT, THEL, SKIP, TCOV and, at
+//   +0x434, REVE. Here only TCOV uses it and the others go to the first one (+0x2b0). The moved blocks are the body of
+//   PNID (+0x574 in retail, here in front of that of -2) and the tests of PEGO and PSKI (+0x688 in retail, here behind
+//   those of REVE and STAT).
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
 //   expensive address out of the loop first, as retail does.
@@ -11,9 +13,9 @@
 //   WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2, CASH r1 and r2 at the return. So CASH stands behind REVE.
 //   The group of -1 (TMOT, THEL, SKIP, TCOV) keeps its own copy of the call when TCOV stands behind PNID.
 //   PSKI joins the large group at retail's instruction when FAOG stands behind PPOS or USHP.
-// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders). Round 13 six: the
-//   entry and the return (45 forms, no change), then the order of the cases (49, 50, 50, 50 and 44 orders). Eleven
-//   other orders give the same code as this one, so the order of the cases does not decide the two ties.
+// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders). Round 13 seven: the
+//   entry and the return (45 forms, no change), then the order of the cases (49, 50, 50, 50, 44 and 48 orders). Eleven
+//   other orders give the same code as this one. PNID in front of REVE and the group of -1 is further away.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
