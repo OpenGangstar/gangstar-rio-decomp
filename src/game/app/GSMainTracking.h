@@ -1,6 +1,7 @@
 // The event tracker of the glot library as GSMain and GSWeaponShopMenu use it. The declarations
 // follow src/game/ui/NativeResetGameInfo.cpp, which also explains the source forms that AddEvent
-// needs to match when it is inlined.
+// needs to match when it is inlined. The log level is tested by a plain if here: the copy of AddEvent
+// that GSMain::update calls (0x41c7e8) needs it.
 #ifndef GAME_APP_GSMAINTRACKING_H
 #define GAME_APP_GSMAINTRACKING_H
 
@@ -518,21 +519,16 @@ inline void TrackingManager::AddEvent(int event, eventPriority priority, T0 a0, 
         stream.clear();
         stream.output() << root;
     }
-    switch (logLevel) {
-    case 0:
-        break;
-    default: {
-            Json::Value log;
-            log["EventType"] = collected->type;
-            log["Data"] = root;
-            log["GlotState"] = m_state;
-            log["InternalTimer"] = internalTimer;
-            log["CurrentMessageQueueSize"] = static_cast<int>(messages.size());
-            log["CurrentPrioMessageQueueSize"] = static_cast<int>(priorityMessages.size());
-            log["CollectorQueueSize"] = static_cast<int>(collectedEvents.size());
-            GlotLog(log, 1);
-        break;
-    }
+    if (logLevel) {
+        Json::Value log;
+        log["EventType"] = collected->type;
+        log["Data"] = root;
+        log["GlotState"] = m_state;
+        log["InternalTimer"] = internalTimer;
+        log["CurrentMessageQueueSize"] = static_cast<int>(messages.size());
+        log["CurrentPrioMessageQueueSize"] = static_cast<int>(priorityMessages.size());
+        log["CollectorQueueSize"] = static_cast<int>(collectedEvents.size());
+        GlotLog(log, 1);
     }
     collected->data = stream.str().c_str();
     collectorMutex.Lock();

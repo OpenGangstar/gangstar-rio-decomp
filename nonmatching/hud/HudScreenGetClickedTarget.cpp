@@ -25,6 +25,8 @@
 // 3,528 bytes), without GCSE 1. In the small test only -fno-gcse gives the conditional moves with 300 tested first: GCC's constant
 // propagation puts 300 into the assignment, and a load from the constant pool is too expensive for the move. In this
 // function that flag does not give them.
+// Round 12, one attempt: explicit instances of eight geometry members, 20 sets with and without "used". The instance of operator+
+// gives the same code as "used" and replaces it. An instance of intersectsWithSegment undoes that; the others change nothing.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -45,7 +47,7 @@ public:
         Z = other.Z;
         return *this;
     }
-    __attribute__((used)) vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d &normalize()
@@ -129,6 +131,9 @@ public:
     vector3d<T> MaxEdge;
 };
 }
+
+// Delays the expansion of this operator, as "used" did in round 11.
+template core::vector3d<float> core::vector3d<float>::operator+(const core::vector3d<float> &) const;
 
 namespace scene {
 class ISceneNode {

@@ -36,6 +36,17 @@
 // - limits of the wheel speed 2: direct arguments or a reference to the wheel (two compares turn round), and a helper
 //   that takes its values by copy (other registers, but one more move in the loop).
 // - loop over the trails 1: a reference to the wheel (no change there, 0xfec turns back).
+// Round 13, only the wall, six attempts (the limit), each a search of 24 to 48 forms:
+// - a helper for the two products that returns early. Expanded early, it puts the second product behind a branch as in
+//   retail (8,476 bytes), but then the end of the section stands behind ApplyForce() instead of the stop. Expanded
+//   late: 8,468 bytes and more different lines.
+// - that helper together with helpers for the vehicle type, and helpers for the vehicle type with one for the test of
+//   open (8,460 to 8,476 bytes).
+// - eleven forms of the condition. The two named products used here leave 299 different lines after alignment, not 324.
+// - b2Body::SetAwake(bool) with its real body instead of WakeUp(): GCC makes the unnamed copy for the constant true
+//   (0x51ce48), and with large-unit-insns=2170 or 2180 the code is the same as now. So the helper's name is explained, but
+//   it is not the cause of a difference here. Combined with the forms above: no change either.
+// Loop over the trails 1: four forms with unsigned or exchanged operands do not turn the compare at 0x140c.
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -314,7 +325,9 @@ void Airplane::UpdatePhysic(float elapsed)
                 const vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                 wall.Z = 0.0f;
                 wall.normalize();
-                if (force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f) {
+                const float forceIntoWall = force.dotProduct(wall);
+                const float motionIntoWall = motion.dotProduct(wall);
+                if (forceIntoWall < 0.0f || motionIntoWall < 0.0f) {
                     body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
                     body->SetAngularVelocity(0.0f);
                     for (int i = 0; i < wheelCount; ++i)

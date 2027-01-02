@@ -34,6 +34,9 @@ static inline bool isZero(float value)
 // written out, references to the emitter, while loops, declaration orders.
 // Round 12, UpdateSoundsAndParticles(): a scratch copy against the original libstdc++ 4.4.3 headers gives the same 1,344
 // bytes and the same single word at +0x1b0 (cmp r3, r7; retail cmp r7, r3), so the containers are not the cause.
+// Round 13, five attempts: SoundManager::getInstance() as a shared inline member (the only library or inline member here
+// of which retail holds a copy), the function compiled together with the others of the class, other loop headers,
+// const iterators, and other orders of increments and declarations. None is better than this word.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();

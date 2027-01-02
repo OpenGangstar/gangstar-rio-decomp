@@ -558,3 +558,52 @@ If no natural form is found, the parameter may stay as a fitted flag with a comm
   which stops an extra copy of the block.
 - `std::max(1, x)`, with the constant first, gives the order of the compare in `Grab` (not matching yet).
 - A draft may include the local library headers to find a cause, with a note that says so. A file in `src/game` may not.
+
+### From PostEffects and MenuMgr (w11, round 14)
+
+- **`extern template` on `operator->` changes the order of cold blocks.** List only the instances that other functions
+  of the file really use. Dropping the one for `IRenderTarget` matched the BloomHD file and made `-fno-tree-fre`
+  unnecessary.
+- **Each level of early inlining reverses the numbering of temporaries.** Moving statements into a member function
+  corrected two exchanged stack slots in `MenuMgr::RemoveUnusedTexture`.
+
+### From SwitchSelector and the path functions (w13, round 14, not proved by a match yet)
+
+- A conditional expression in place of `std::min()` on floats turned the operands of six unrelated string compares.
+- `ASValue argument[1] = {...}` gives retail's order of the stores of type and flags.
+- `std::distance()`, two layers of `uninitialized_copy` and an explicit instance of the iterators' `operator-()` turn
+  the end compare in a range insert.
+
+### From SaveGame and the shops (w14, round 10)
+
+- **Ties in the inliner's heap depend on the other functions of the file.** `CustomShop::LoadStock` matches only beside
+  `CarRentalShop::LoadStock`. Classes that are adjacent in retail suggest one source file; try the real neighbour first.
+- **Repeating an expression instead of copying a local** changes which SSA names are freed, and with them the operand
+  order of later compares (`padded = getPosition() - start` in `SaveGame::SampleAndSave`).
+- Reload registers alternate in the order of the cases, and the last of several identical cases keeps its own copy.
+
+### From Radio and AllInOneInfo (w03, round 13, not proved by a match yet)
+
+- A single `continue` merges with the cleanup call behind it and gives 29% instead of 50%. Without `continue`, a path
+  that returns from inside a loop counts as a loop exit (97%).
+- `a && call()` can become a bool whose 50% raises the frequency of blocks that are inlined later.
+- The call estimate ignores calls without side effects, such as `strlen`.
+
+### From Boat and the path zones (w10, round 10)
+
+- Flags tested in one inline member (`isFireSilent()` in `Boat::_handleDestruction`) fix the order of assertion blocks.
+- A helper that is still a call when GCC estimates the branches makes the path into it unlikely.
+- `b2Vec2::operator*=` with its argument by value, and vectors that are declared first and assigned later, correct the
+  operand order of float code (`Boat::UpdatePhysic`, not matching yet).
+- The real body of `b2Body::SetAwake(bool)` does produce the clone at 0x51ce48 in the boat file as well.
+
+### From GSMain::update (w04, round 13, matched) and WantedLevelManager (w12, round 13)
+
+- **Cold blocks follow their estimated frequency**, so a distant misplaced block can come from an unrelated condition.
+  In `GSMain::update` the estimate of the update message put the blocks of two events in the wrong order.
+- A local bool for the first conditions of an `&&` raises later estimates without changing the tests.
+- With equal probability, GCC joins the longer trace.
+- If trial reports "contents differ" for a `.clone`, compare that copy separately.
+- Explicit instances of `copy_backward`, the iterators' `operator-` and `push_back` replaced a fitted
+  `-fno-tree-copy-prop` (w12).
+- Nested bool helpers that are expanded late fixed the block order in `WantedLevelManager::update` (3 words left).

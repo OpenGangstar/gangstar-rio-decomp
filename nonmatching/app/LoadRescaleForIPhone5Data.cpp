@@ -1,6 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=42
-// Not matching yet: 2,728 bytes for 2,736. The calls, their number, the frame of 2,508 bytes and the places of all named
-// variables are those of retail. 655 of retail's 684 words have the same instruction, registers and stack places aside.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=40
+// Not matching yet: 2,736 bytes as in retail since round 12. 658 of retail's 684 words have the same instruction, registers and
+// stack places aside; the rest is five pairs of instructions in another order and the place of one block.
+// Round 12, six attempts: without the explicit instance of lower_bound, growth 38 to 41 gives the copies of the found position and
+// of the length that were missing. What is left:
+//   - Retail places the allocation in push_back (0x888 to 0x898) where "length != 0" falls through to it; ours places it after the
+//     test of the largest length. allocator::allocate() of the library also tests its argument against max_size(). That test
+//     folds away but may change the estimate; here it also makes GCC expand _M_insert_unique before the release of the
+//     strings: 2,704 bytes and 597 equal words at best. Instances of ~basic_string(), _M_dispose(), _M_check_len(), _M_insert_aux(),
+//     push_back(), _M_allocate(), size() and max_size() do not change that order.
+//   - Reads of the stream's tables in another order (0x408 to 0x464), and "sub r0, r2, #8" at 0x75c, which ours has at 0x694.
+// The rounds before worked with growth 42 and the instance (2,728 bytes).
 // Round 9 found, each by trial:
 // 1. The three strings are one array. Retail places them between the 8-byte pairs and the 16-byte stream, and GCC sorts
 //    the stack by size; the array also removes two temporary allocators (8 bytes of the frame).
@@ -563,7 +572,6 @@ typedef std::vector<FlashElementFix, std::allocator<FlashElementFix> > FlashElem
 
 typedef std::map<std::string, std::vector<FlashElementFix, std::allocator<FlashElementFix> > > FlashFixMap;
 
-template FlashFixMap::iterator FlashFixMap::lower_bound(const std::string &);
 FlashFixMap &findFlashFixes(const std::string &menu); // unnamed in retail; name inferred
 
 void LoadRescaleForIPhone5Data()

@@ -64,6 +64,12 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // the class, 10 types for the store, 31 more forms of the loop variables, helpers and explicit instances, and 12 flags.
 // Round 9, four attempts: 46 combinations of the result with reads that are written out, 14 forms of the allocation, the
 // loop and an int result, 30 more forms of the result, and 48 with a redundant null test as in the sibling project.
+// Round 10, six attempts: 34 forms of the two loops; 7 positions of a null test; 12 forms with the command loop in a helper;
+// 12 with a constant test that is folded late; 17 positions of a redundant test of this; 44 forms of the result with it.
+// Cause: the register allocator weighs the address of the command type at 1720 and this at 1680. A test that GCC folds
+// after the branch estimates, around the memset and the loop, raises this to 1720 and exchanges the two registers as in
+// retail. What is left then is the result, which retail builds in r3, and the slots sp+20 and sp+24. No natural form of
+// such a test was found, so the draft keeps the plain source.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

@@ -379,7 +379,7 @@ struct b2Vec2 {
         x += v.x;
         y += v.y;
     }
-    void operator*=(const float &a)
+    void operator*=(float a)
     {
         x *= a;
         y *= a;

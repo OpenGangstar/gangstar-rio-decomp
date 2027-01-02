@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, @SIZE@. The frame and the registers
+// Not matching: SaveGame::LoadValueFromFile, 2,120 bytes, retail has 2,076. The frame and the registers
 //   kept over the loop agree. Only the choice of the merged BlockInt copies is open.
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more

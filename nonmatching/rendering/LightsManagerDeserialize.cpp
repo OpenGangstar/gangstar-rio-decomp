@@ -7,6 +7,16 @@
 // Round 12, four attempts: an explicit instance of append() gives 2,148 bytes, one of _M_insert_aux() 2,292, one of
 // _Rep::_M_grab() changes nothing. A scratch copy compiled with the original library headers gives 1,612 bytes with
 // large-unit-insns=1000 and 2,848 with 1200, so the headers alone do not decide it.
+// Round 13, six attempts, with the block order dumps. Retail has the cold blocks of the loop in the order: shared test (1608 here),
+// copy of one character (1217), '\r' (1801 here), empty line (965), leaked copy, one character (949), growth (65 here), other leaked copies.
+// The '\r' block falls through into the empty line, so that block can pull it there: its estimate must be below 965, but at least
+// 150 to stay in round 2, for example 881, which is the 28 percent of the comparison together with the 29 of a block that calls.
+// - append() with an early return, its condition as an inline predicate, and the comparison as a named bool give the same
+//   bytes as this form: append() is expanded before the estimates, and the other two are folded.
+// - A second strlen in the block does not count as a call, because it has no side effects, and gives 2,148 bytes.
+// - A branch hint on '\r' moves the block behind everything (round 4) and gives 2,140 bytes; with large-unit-insns from 1202
+//   to 1215 it is 2,184, from 1220 on 2,228 and more (14 values tried). The hint is not used here.
+// The growth has 6.7 percent of 965 in _M_insert_aux; retail needs at least 150 there.
 //
 // The inlining limits are fitted: they decide that the constructor and push_back() are expanded only inside the loop.
 // 1200 instead of 1210 since the library header keeps a copy of _M_dispose.

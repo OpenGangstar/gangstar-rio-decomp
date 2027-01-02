@@ -1,24 +1,24 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1840 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 23 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
+// Not matching: 7,440 bytes like retail, 13 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
 // Sections (offset in the function):
 //   0x0000 lean and propeller             exact
-//   0x03d0 hull ends, side friction       same shape, operands of two multiplications swapped (0x4d8, 0x4f0)
+//   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
 //   0x0520 drag                           same shape, operands of two multiplications swapped (0x5cc)
 //   0x05d8 contact normal                 exact
 //   0x06f0 kept engine                    exact
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
-//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged, one addition swapped (0xc28)
+//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged
 //   0x0d2c tilted hull                    exact
-//   0x0e60 wheel contacts                 same shape, operands of the loop test swapped (0xfec)
+//   0x0e60 wheel contacts                 exact
 //   0x1120 jump, trail, lights            exact
 //   0x1240 border push                    exact
-//   0x13d0 steering                       same shape, registers of the push and one addition swapped (0x15b0)
+//   0x13d0 steering                       exact
 //   0x1654 drive, force and catch-up      exact
-//   0x19b0 wall                           same shape, operands of one addition swapped (0x1a5c)
-//   0x1b80 cold blocks                    exact
+//   0x19b0 wall                           same shape, operands of one multiplication swapped (0x1a58)
+//   0x1b80 cold blocks                    same shape, operands of one multiplication swapped (0x1cc0)
 // The swapped operands follow the SSA name numbers of GCC: the lower number comes first. In retail the drag has a lower
 // number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
 // helpers for it (in one, setLength, the order is right until the jump threading pass renames the drag), the drag scaled
@@ -27,6 +27,11 @@
 // gives the wheel contacts retail's registers; it needs the inlining limit at 1,840 (1,830 leaves a call, 1,850 expands one
 // too many). Without effect: the drag scaled by operator*, by a local or with Set(), the push scaled in place, the
 // normal as the left vector of the spin, the new height as a local.
+// Round 10, six attempts (48, 32, 48, 48, 48 and 50 forms), 23 to 13 words: b2Vec2::operator*= takes its factor by value, and
+// the two hull velocities are declared first and then assigned. Without effect: other forms of the drag, the push away
+// from a slope, the wheel loop and the force at the wall. Lead: with the real body of b2Body::SetAwake(bool) in place of
+// the invented WakeUp(), GCC makes the clone for true that retail has at 0x51ce48. The inlining limit then needs about 1,860,
+// where one operator-() of the steering stays a call (7,424 bytes); at 1,868 another call is expanded (7,480 bytes).
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -100,10 +105,12 @@ void Boat::UpdatePhysic(float dt)
     }
     b2Vec2 frontImpulse = b2Mul(body->R, frontHeading);
     b2Vec2 rearImpulse = b2Mul(body->R, rearHeading);
-    const b2Vec2 frontVelocity = body->GetLinearVelocityFromWorldPoint(
+    b2Vec2 frontVelocity;
+    frontVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[0].wheelPosition.X + wheels[1].wheelPosition.X) * 0.5f / 100.0f,
                (wheels[0].wheelPosition.Y + wheels[1].wheelPosition.Y) * 0.5f / 100.0f));
-    const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
+    b2Vec2 rearVelocity;
+    rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
     if (getDriver() && !getDriver()->isCurrentPlayer()) {

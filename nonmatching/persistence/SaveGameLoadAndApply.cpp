@@ -20,6 +20,9 @@
 //   frame 24 bytes smaller than retail's, so they are three statements here. The tests of TWEP, TSAV, TCOV, TMOT,
 //   THEL and PCUS with continue, a named result, an early break or the read inside the condition (33 variants) leave the
 //   first different block where it is. An early break in all seven tutorial cases makes one more section exact (40).
+// Round 10, one attempt: 26 other orders with the level, collectible and mission blocks moved as in SampleAndSave and
+//   LoadValueFromFile. The level blocks before the weapons are further away (27 to 36 exact sections), the
+//   collectibles before RDON too (32). Other moves change nothing, so the order here stays.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.

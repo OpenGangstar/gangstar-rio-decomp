@@ -285,6 +285,10 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // a flag or a return instead of goto, a named start position, explicit instances of the vectors' members and of
 // spawnCarAhead(). All attempts for this function are used up.
 // Round 12: a scratch copy against the original libstdc++ 4.4.3 headers gives 1,492 bytes and 151 different words.
+// Round 13, three attempts: 25 and 36 forms of the loop counters and counts (signed, unsigned and with casts in the
+// comparison; 1,492 to 1,500 bytes) and 48 forms of the conditions in the loops (1,424 to 1,508 bytes). None is better.
+// The difference at +0x4 is only the register of `name` (sl in retail, r9 here). Retail spills the list start, the count
+// and half of the triangle; here the start and the count get registers and the global offset table is spilled.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

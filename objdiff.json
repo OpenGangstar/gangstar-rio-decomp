@@ -344,6 +344,11 @@
       "base_path": "build/android-arm/resolved/app-GSMain.o"
     },
     {
+      "name": "app-GSMainUpdate",
+      "target_path": "build/android-arm/target/app-GSMainUpdate.o",
+      "base_path": "build/android-arm/resolved/app-GSMainUpdate.o"
+    },
+    {
       "name": "app-GSMinisave",
       "target_path": "build/android-arm/target/app-GSMinisave.o",
       "base_path": "build/android-arm/resolved/app-GSMinisave.o"
@@ -957,6 +962,11 @@
       "name": "characters-CharacterScene",
       "target_path": "build/android-arm/target/characters-CharacterScene.o",
       "base_path": "build/android-arm/resolved/characters-CharacterScene.o"
+    },
+    {
+      "name": "characters-CharacterSetDestination",
+      "target_path": "build/android-arm/target/characters-CharacterSetDestination.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSetDestination.o"
     },
     {
       "name": "characters-CharacterSetDestinationFromAIDestination",
@@ -4017,6 +4027,11 @@
       "name": "rendering-PostEffects",
       "target_path": "build/android-arm/target/rendering-PostEffects.o",
       "base_path": "build/android-arm/resolved/rendering-PostEffects.o"
+    },
+    {
+      "name": "rendering-PostEffectsBloomHD",
+      "target_path": "build/android-arm/target/rendering-PostEffectsBloomHD.o",
+      "base_path": "build/android-arm/resolved/rendering-PostEffectsBloomHD.o"
     },
     {
       "name": "rendering-PostEffectsDraw",

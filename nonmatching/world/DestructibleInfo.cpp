@@ -7,6 +7,15 @@
 // Cause: the pseudo registers of this (r5 in retail) and of the byte offset of the level (r6) have nearly the same
 // reference frequency. The extra test of the count doubles the frequency of the outer blocks, which gives the
 // registers of retail, but it also moves the spill slot of the lock.
+// Round 12, six attempts (limit reached), none closer. Measured: the lock's slot is last only when its frequency is
+// below that of the three texts, so the block of the lock must stay below 20 (19 without the count test, 39 with it).
+// Without the count test `this` needs about a tenth more references than the byte offset to get r5.
+// A delayed helper with an early return for a mesh that is not loaded raises that block from 50 to 61 percent, which
+// closes most of the gap, but not all of it (25 words). Its level must be passed as group->levels[level] directly;
+// through a local reference GCC computes the address again (704 bytes).
+// Forms tried: group and count tests with four loop exits (36), helpers for the inner body (24), outer branches (32),
+// ways to pass the level (28, of which 13 did not compile), a second early return for a full list (10), and
+// combinations of these helpers (36).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

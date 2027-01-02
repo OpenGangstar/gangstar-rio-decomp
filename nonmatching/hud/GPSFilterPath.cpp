@@ -27,6 +27,12 @@
 // limit after the corner calls of _createGeometry(), it has 3,728 bytes.
 // Round 13: with the real headers of libstdc++ 4.4.3 in place of the vector below it has 4,524 bytes, because the fitted
 // limit then expands other calls. No section work was done on that form.
+// Round 14. Section 0x114-0x2d4, three attempts (searches of 30 to 44 forms): helpers with an early return for the merge
+// and for both ends, also expanded late and with the limit fitted again, and forms of "count > 2" and of the merge loop.
+// None changes the first difference (+0x40) without breaking other sections; without the "continue" the frame differs.
+// Section 0x7b8-0x84c, two attempts: with *(points.end() - 1) as the argument getDistanceFromSQ() stays a call and the
+// size is 3,604, but retail does compute size() - 1 and far fewer instructions agree, so this is not the source. Forms
+// with size() - 1 expand the call at every limit that also expands the erase() calls as retail does.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

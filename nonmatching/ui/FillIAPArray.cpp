@@ -45,6 +45,11 @@
 // calls. The copies of one character have 23.1% there, as with "used" on _M_copy, so the original layers do not explain
 // retail's 28% to 29% either. -fdump-ipa-inline-details lists the order of the expansions: _S_construct four times,
 // _S_create four times, then replace(). Retail stops after replace() and does not expand compare().
+// Round 14, section +0x04b0, 2 attempts, no gain: 1, the allocator without its own copy constructor and destructor, the
+// constructor from text with "text + npos", tagged layers of _S_construct, "extern template" for the string and explicit
+// instances of _M_copy and _M_dispose, each at four limits; "extern template" gives 7,320 bytes at 2350 and the instance
+// of _M_copy 7,764. 2, eleven forms of the tests in _S_construct at three limits: the same code or farther away. The
+// three copies of one character keep the frequencies 583, 582 and 582 against 568 for the calls of GetBonusAmount.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

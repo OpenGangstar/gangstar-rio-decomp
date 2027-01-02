@@ -94,72 +94,6 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: size 816, retail 812. With -fno-rerun-cse-after-loop the size is exact and 19 of 203 words
-// differ: retail keeps the zero of the three null arguments and of "unknown_af5 = false" in one
-// register (r8) across the call, here they are two. Without the flag, the second CSE pass reuses
-// toTriangle as the null pointer of the last argument, which costs the other 4 bytes.
-// Attempts in round 9: 6, so the limit is reached: a difference that copies its left side first, the
-// zero vectors through a reference and y before x, a ternary for the object (each of these fixed a
-// part), then forms of the path-finding test, of the result and of the two optional arguments.
-// Names inferred.
-inline Vector3 copiedDifference(const Vector3 &left, const Vector3 &right)
-{
-    Vector3 result(left);
-    result.X -= right.X;
-    result.Y -= right.Y;
-    result.Z -= right.Z;
-    return result;
-}
-
-inline void setZero(b2Vec2 &vector)
-{
-    vector.y = 0.0f;
-    vector.x = 0.0f;
-}
-
-void Character::setDestination(const Vector3 &position, int radius, bool findPath, bool toTriangle, bool unknown)
-{
-    if (g_disablePathFinding)
-        findPath = false;
-    b2Fixture *fixture = 0;
-    if (findPath
-        && (toTriangle
-            || (!TestRay(translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f)), copiedDifference(position, GetPosition()), false, false, true, true, 0, 0,
-                    &fixture, 0)
-                && fixture && fixture->body->type == 0))) {
-        PhysicAttributes *attributes = physicAttributes;
-        const bool driving = hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING);
-        if (attributes->ComputeShortestPath(0, driving, 0, driving ? static_cast<LevelObject *>(getVehicle()) : this, 0,
-                toTriangle ? 0 : &position, 0, toTriangle ? &destinationTriangle : 0, unknown, false, -1)) {
-            unknown_af5 = false;
-        } else {
-            destinationSet = false;
-            unknown_af5 = true;
-        }
-        destination = physicAttributes->pathDestination;
-    } else {
-        destination = position;
-        physicAttributes->pathDestination = position;
-        physicAttributes->unknown_85 = true;
-        physicAttributes->unknown_58 = 1;
-        if (!fixture) {
-            physicAttributes->unknown_30.clear();
-            physicAttributes->unknown_3c.clear();
-            physicAttributes->unknown_54 = -1;
-            physicAttributes->unknown_5c = 0;
-            physicAttributes->unknown_60 = 0.0f;
-            physicAttributes->unknown_64 = false;
-            physicAttributes->unknown_65 = false;
-            physicAttributes->unknown_66 = false;
-            setZero(physicAttributes->unknown_68);
-            setZero(physicAttributes->unknown_70);
-            physicAttributes->unknown_84 = false;
-        }
-    }
-    destinationRadius = radius;
-    hasDestination(true);
-}
-
 // Difference: size equal (540), 75 of 135 words, first at +0xc. In retail the frame has 8 bytes less,
 // the numbers of the segment and of the layer have their registers exchanged (r6, r5), and the return
 // follows the last store. The helper for the two state tests and the static GetRandomDestination that
@@ -286,39 +220,6 @@ void Character::updateAim()
     applyAim();
 }
 
-
-// Difference: 30 words here, 16 of 117 in a file of its own (first at +0x60): only the cold block that
-// selects animation 5 differs in position. Retail puts it before the creation of the animation manager.
-// Reason (bbro dump): both start a trace in round 4, by the frequency of the edge that leads to them:
-// 344 for the manager, 166 for the animation. Attempts in round 8: 6 ("used" on getInstance, a helper
-// for the first, the last or both state tests, the last two branches exchanged, one return at the end).
-// The helper for STATE_IDLE leaves 11 words, because it moves the block of animation 3 as well.
-int Character::getAimAnimation() const
-{
-    if (isInAVehicle()) {
-        if (isInTurret())
-            return 4;
-        if (hasState(STATE_IN_VEHICLE) && vehicleDoor == 0)
-            return 178;
-        return 205;
-    }
-    int animation;
-    if (!hasState(STATE_IDLE))
-        animation = 4;
-    else if (hasState(0x400000ULL))
-        animation = 2;
-    else if (hasState(0x200000ULL))
-        animation = 3;
-    else if (hasState(0x80000ULL))
-        animation = 6;
-    else if (!hasState(0x100000ULL))
-        return 1;
-    else
-        animation = 5;
-    if (AnimationManager::getInstance()->getAnimation(animations, animation) >= 0)
-        return animation;
-    return 1;
-}
 
 // Difference: size 888, retail 880.
 // By trial the size is 908. Retail has "lsl, sub, add" in every copy of the group lookup; here the rare

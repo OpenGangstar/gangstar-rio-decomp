@@ -53,6 +53,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
 // NONMATCHING: 696 bytes, retail 724. Retail computes the number of triangles again after each call; here GCC reuses
 // the difference. 48 variants of the loops and accessors were tried, and in round 8 one attempt with 24 more: "used"
 // accessors, unsigned indices, a helper for the flag test, single passes switched off (684 to 760 bytes).
+// Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
 void PhysicAttributes::CreateStaticCollisions()
 {
     const int bodyCount = s_world->GetBodyCount();

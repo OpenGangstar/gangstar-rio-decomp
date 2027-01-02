@@ -25,6 +25,16 @@
 //   save game, managers, sound, end ................. exact
 //
 // g_ColorMatrix is volatile because only that gives the retail copy through s15 alone.
+// Round 12, five attempts. All calls of _M_dispose() have the same priority in the inliner; which of them it takes first depends on the
+// shape of its heap, that is on the number of entries. The order can be read from one compile with a high limit
+// (large-unit-insns=7000); the limit only decides how many are taken. Retail expands the releases 3, 4 and 6, ours 2, 3 and 4.
+//   - An instance of ~basic_string() with limit 5637 makes Init exact, but the copy that this file then emits differs from
+//     retail's, which comes from the precompiled library, and three other functions of the file no longer match.
+//   - An instance of _M_dispose() with limit 5630 leaves 26 words, and its copy differs from retail's as well.
+//   - "used" on ~basic_string() with the extern template: 5,424 to 5,540 bytes.
+//   - Four more functions of the class in this file (48 variants): only UnRegisterForDrawingInScene changes the order (10, 1, 2).
+//   - Instances of vector::size, queue::size, map::operator[] and deque::_M_push_back_aux (12 and 64 variants; the latter count as two
+//     attempts): none has 3, 4 and 6 first.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

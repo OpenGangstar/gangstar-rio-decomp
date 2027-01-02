@@ -1,6 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// CarRentalShop::LoadStock, apart from CarRentalShop.cpp because it needs whole vector and string types. Partial
-// layouts; members without a name in the binary are named after their use.
+// CarRentalShop::LoadStock and CustomShop::LoadStock, apart from the other functions of the shops because they need
+// whole vector and string types. Partial layouts; members without a name in the binary are named after their use,
+// unknown_ members after their offset.
+// The two functions must share a file: in retail all shops stand next to each other, from one source file. GCC
+// inlines the three push_back calls of CustomShop::LoadStock in an order that is a tie in the inliner's heap,
+// and only the calls of CarRentalShop::LoadStock in the same heap put the legs list last, as in retail.
 #include <stddef.h>
 
 extern "C" {
@@ -87,6 +91,7 @@ public:
         ++current;
         return *this;
     }
+    Iterator operator++(int) { return Iterator(current++); }
     bool operator!=(const Iterator &other) const { return current != other.current; }
 
 private:
@@ -178,7 +183,9 @@ private:
         if (max_size() - size() < count)
             throwLengthError(message);
         const unsigned int length = size() + maximum(size(), count);
-        return length < size() || length > max_size() ? max_size() : length;
+        if (length < size() || length > max_size())
+            return max_size();
+        return length;
     }
     void _M_insert_aux(Iterator<T> position, const T &value)
     {
@@ -200,6 +207,16 @@ private:
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 typedef std::vector<int, GameAllocator<int> > IntVector;
+
+// Retail has this member as a function of its own.
+template int GameString::compare(const GameString &) const;
+
+namespace glf {
+class Console {
+public:
+    static void Println(const char *format, ...);
+};
+}
 
 class Stream {
 public:
@@ -236,13 +253,6 @@ private:
     int unknown_0c;
 };
 
-namespace glf {
-class Console {
-public:
-    static void Println(const char *format, ...);
-};
-}
-
 namespace Structs {
 struct ShopStock {
     void Read(DataStream &stream);
@@ -269,14 +279,27 @@ public:
     const char *getString(int id) const;
 };
 
+class CustomItem {
+public:
+    int getId() const { return id; }
+
+private:
+    int unknown_00;
+    int id;
+    unsigned char unknown_08[72];
+};
+
 class ShopItemManager {
 public:
+    typedef std::vector<CustomItem, GameAllocator<CustomItem> > CustomItemList;
     typedef std::vector<CarRentalItem, GameAllocator<CarRentalItem> > CarList;
 
     CarList &getCars() { return cars; }
 
-private:
-    unsigned char unknown_00[60];
+    unsigned char unknown_00[24];
+    CustomItemList headItems;
+    CustomItemList torsoItems;
+    CustomItemList legsItems;
     CarList cars;
 };
 
@@ -290,6 +313,8 @@ public:
     StringManager *stringManager;
     ShopItemManager *shopItemManager;
 };
+
+typedef std::vector<CustomItem *, GameAllocator<CustomItem *> > CustomStock;
 
 class CarRentalShop {
 public:
@@ -324,6 +349,52 @@ void CarRentalShop::LoadStock(const GameString &name)
                                               Application::GetInstance()->stringManager->getString((*car).id));
                         vehicles.push_back(&*car);
                     }
+                }
+            }
+        }
+    }
+}
+
+class CustomShop {
+public:
+    virtual ~CustomShop();
+    virtual void LoadStock(const GameString &name);
+
+private:
+    int itemType;
+    int shopId;
+    CustomStock unknown_0c;
+    CustomStock unknown_18;
+    CustomStock unknown_24;
+};
+
+void CustomShop::LoadStock(const GameString &name)
+{
+    ResStream resource("./ShopStock.gmap", 1);
+    DataStream data(resource, DataStream::LITTLE);
+    const int count = data.ReadInt();
+    ShopItemManager *const manager = Application::GetInstance()->shopItemManager;
+    for (int i = 0; i < count; ++i) {
+        data.Skip(4);
+        Structs::ShopStock stock;
+        stock.Read(data);
+        if (stock.name == name) {
+            for (std::Iterator<CustomItem> item = manager->headItems.begin(); item != manager->headItems.end(); ++item) {
+                for (std::Iterator<int> id = stock.unknown_10.begin(); id != stock.unknown_10.end();) {
+                    if (*id++ == (*item).getId())
+                        unknown_0c.push_back(&*item);
+                }
+            }
+            for (std::Iterator<CustomItem> item = manager->torsoItems.begin(); item != manager->torsoItems.end(); ++item) {
+                for (std::Iterator<int> id = stock.unknown_30.begin(); id != stock.unknown_30.end();) {
+                    if (*id++ == (*item).getId())
+                        unknown_18.push_back(&*item);
+                }
+            }
+            for (std::Iterator<CustomItem> item = manager->legsItems.begin(); item != manager->legsItems.end(); ++item) {
+                for (std::Iterator<int> id = stock.unknown_1c.begin(); id != stock.unknown_1c.end();) {
+                    if (*id++ == (*item).getId())
+                        unknown_24.push_back(&*item);
                 }
             }
         }

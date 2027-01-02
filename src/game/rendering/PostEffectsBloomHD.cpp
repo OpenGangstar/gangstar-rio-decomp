@@ -1,13 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-fre
-// Differs from retail: the size agrees and 22 words differ, first at +0x88. All of them follow from one exchange of two
-// cold blocks: retail puts the report of a null render target (first statement) at the end of the function and the report
-// of a null material before "texture0" third, and this file has them the other way round. All these blocks have the same
-// frequency (1013 of 10000), so -fdump-rtl-bbro shows that only the order inside the compiler's heap decides.
-// -fno-tree-fre is fitted: without it the size is 2904, because the two copies of blurMaterial in the setTechnique
-// statement share their registers in another way (retail: movne r8, r7 before the branch).
-// Round 11, 5 attempts: the description built by a constructor with arguments (39 words to 22; kept), operator-> with a
-// conditional expression (no change), operator-> marked used (no change), the assignment
-// marked used (no change), and the copy constructor and destructor as well (2924 bytes).
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -381,11 +372,11 @@ intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
 }
 
 // Other files instantiate these functions as well. The compiler has to know, because it expands functions with few
-// callers before it orders the blocks.
+// callers before it orders the blocks. Only this function uses the operator of IRenderTarget, so it is not listed:
+// GCC then expands it early, and its failure report moves to the end of the function as in retail.
 extern template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 extern template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 extern template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
-extern template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;
 
 using glitch::video::CMaterial;
 using glitch::video::ITexture;
@@ -425,8 +416,6 @@ struct ZonePostEffectsParam {
     Vector3 bloomFactor;
     Vector3 sceneFactor;
 };
-
-#define POST_EFFECTS_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources/Game/PostEffects/PostEffects.cpp"
 
 class PostEffects {
 public:
