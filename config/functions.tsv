@@ -1624,7 +1624,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d1e10	3336	arm	7	25861	world		game	pending	
 0x3d2b18	296	arm	7	19964	world		game	matched	src/game/world/ContactListener.cpp
 0x3d2c40	4044	arm	7	3374	world		game	matched	src/game/world/ContactListenerClimbing.cpp
-0x3d3c0c	2016	arm	7	9275	world		game	pending	
+0x3d3c0c	2016	arm	7	9275	world		game	matched	src/game/world/ContactListenerPersistContact.cpp
 0x3d43ec	596	arm	7	12358	world		game	matched	src/game/world/ContactListenerSolve.cpp
 0x3d4640	1080	arm	7	26642	world		game	matched	src/game/world/ContactListenerPreSolve.cpp
 0x3d4a78	376	arm	7	9065	world		game	matched	src/game/world/ContactListenerPostSolve.cpp
@@ -7425,7 +7425,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x560978	192	arm	7	24168	rendering		game	matched	src/game/rendering/GetMesh.cpp
 0x560a38	4108	arm	7	32627	world		game	matched	src/game/world/AllInOneInfoConstruct.cpp
 0x561a44	64	arm	7	12586	world		game	matched	src/game/world/DeinitAllInOnes.cpp
-0x561a84	2716	arm	7	16067	world		game	pending	
+0x561a84	2716	arm	7	16067	world		game	matched	src/game/world/AllInOneDefinitionInit.cpp
 0x562520	176	arm	7	27284	world		game	matched	src/game/world/AllInOneDefinition.cpp
 0x5625d0	140	arm	7	645	world		game	matched	src/game/world/InitAllInOnes.cpp
 0x56265c	320	arm	7	12490	world		game	matched	src/game/world/grabAnyOne.cpp

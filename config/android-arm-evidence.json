@@ -55963,6 +55963,14 @@
         "sha256": "563a9b3c2b1c66b64debb49d60cfb2ceec75a9ba7380405dcd0845ca37d49adb"
       }
     },
+    "world-AllInOneDefinitionInit": {
+      "_ZN18AllInOneDefinition4InitEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2716,
+        "sha256": "ed52519c9e64710db74a527b0b3ec5a678f8bb1e55be26db15bafb57f84c99e1"
+      }
+    },
     "world-AllInOneInfo": {
       "_ZN12AllInOneInfo4dropEv": {
         "origin": "game",
@@ -56261,6 +56269,14 @@
         "section": ".text",
         "size": 4044,
         "sha256": "2b410c2aedae8f15c5ae27e806532ab92e8fda2eb111226e082c91dc48a867a0"
+      }
+    },
+    "world-ContactListenerPersistContact": {
+      "_ZN15ContactListener14PersistContactEP9b2Contact": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2016,
+        "sha256": "3dd3868d25bdf9eaa6afc7ffca3edce590d81e72a5b47631b4b5e64c3d666d61"
       }
     },
     "world-ContactListenerPostSolve": {
@@ -181021,6 +181037,214 @@
         "address": "0x7b155c"
       }
     },
+    "world-AllInOneDefinitionInit": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2e4c4",
+        "size": 21,
+        "sha256": "780f140ff8e9ae153bf66f3b5e70027934289899eee1a6400f9cf5cce4539fd5"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd2e308",
+        "size": 42,
+        "sha256": "be324db6e6ac3a3f9b26f5ee32c5de7f44138dfe8b8537a0ba2338bd699a0a8d"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2e2e4",
+        "size": 24,
+        "sha256": "5fd9a10504f44ad22c73ea9439788b88d3d57b4ae1db50132c2720b76465bfb0"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd4e5f8",
+        "size": 65,
+        "sha256": "b75eaa1854816cc1ad4366347de4ec4183a3d9a21f30a4067185b62b39305893"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd3920c",
+        "size": 6,
+        "sha256": "7f0ad0eff7d5046c716762cc0f9c8b253c25f7a7b379f750394a2e9dcf7467bd"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd554d0",
+        "size": 5,
+        "sha256": "7f214b0d80179a69c0fe660d7a7bd2b4527a568b4e48e4ffd7f345eba86aa23a"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch7collada8CResFileEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd4fa90",
+        "size": 84,
+        "sha256": "344c2e87e5513b06188f3cbbf8bd6ba29a552959945274e6746dc9e48270f19c"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_Z14exchangeAndAddPVii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_Z7stristrPKcS0_": {
+        "kind": "function",
+        "address": "0x5295e0"
+      },
+      "_Z9atomicAddPVii": {
+        "kind": "declared",
+        "address": "0xc84004"
+      },
+      "_ZGVZN13CLightFactory11getInstanceEvE13sLightFactory": {
+        "kind": "object",
+        "address": "0x101e6e0",
+        "got": "0xe86400"
+      },
+      "_ZN12AllInOneInfo9ConstructER18AllInOneDefinition": {
+        "kind": "function",
+        "address": "0x560a38"
+      },
+      "_ZN12AnimatorTreeC1Ev": {
+        "kind": "function",
+        "address": "0x4ca2fc"
+      },
+      "_ZN13CLightFactoryC1Eb": {
+        "kind": "function",
+        "address": "0x46c7f4"
+      },
+      "_ZN13CLightFactoryD1Ev": {
+        "kind": "function",
+        "address": "0x38a950",
+        "got": "0xe89a90"
+      },
+      "_ZN17SceneAnimationSetC1Ev": {
+        "kind": "function",
+        "address": "0x4cefd4"
+      },
+      "_ZN3glf5MutexC1ENS_9MutexTypeE": {
+        "kind": "function",
+        "address": "0x8fb1b0"
+      },
+      "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
+        "kind": "object",
+        "address": "0x10322e4",
+        "got": "0xe89b10"
+      },
+      "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
+        "kind": "function",
+        "address": "0x7b1044"
+      },
+      "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
+        "kind": "function",
+        "address": "0x7b155c"
+      },
+      "_ZNK6glitch7collada16CColladaDatabase14getVisualSceneEi": {
+        "kind": "function",
+        "address": "0x7b332c"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep8_M_cloneERKS2_j": {
+        "kind": "function",
+        "address": "0x40a5c0"
+      },
+      "_ZNSt6vectorI8MeshInfo13GameAllocatorIS0_EE9push_backERKS0_": {
+        "kind": "function",
+        "address": "0x594058"
+      },
+      "_ZNSt6vectorIP12AllInOneInfo13GameAllocatorIS1_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS1_S4_EEjRKS1_": {
+        "kind": "function",
+        "address": "0x597624"
+      },
+      "_ZSt16throwLengthErrorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_ZSt19__throw_logic_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39794"
+      },
+      "_ZTV12AllInOneInfo": {
+        "kind": "object",
+        "address": "0xe44dc8",
+        "got": "0xe89934"
+      },
+      "_ZTVN17CharacterAnimator13AnimationInfoE": {
+        "kind": "object",
+        "address": "0xe44110",
+        "got": "0xe86238"
+      },
+      "_ZZN13CLightFactory11getInstanceEvE13sLightFactory": {
+        "kind": "object",
+        "address": "0x101f39c",
+        "got": "0xe8991c"
+      },
+      "__aeabi_atexit": {
+        "kind": "import",
+        "plt": "0x370a20"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "__cxa_guard_acquire": {
+        "kind": "import",
+        "plt": "0x370eb8"
+      },
+      "__cxa_guard_release": {
+        "kind": "import",
+        "plt": "0x371170"
+      },
+      "__dso_handle": {
+        "kind": "declared",
+        "address": "0xe8a024",
+        "got": "0xe86ce4"
+      },
+      "__sync_add_and_fetch_4": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "memmove": {
+        "kind": "import",
+        "plt": "0x370630"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
+      },
+      "strstr": {
+        "kind": "import",
+        "plt": "0x3712fc"
+      }
+    },
     "world-AllInOneInfo": {
       "_Z10CustomFreePvi": {
         "kind": "function",
@@ -181658,6 +181882,88 @@
       "sinf": {
         "kind": "import",
         "plt": "0x371248"
+      }
+    },
+    "world-ContactListenerPersistContact": {
+      "_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape": {
+        "kind": "function",
+        "address": "0x4e8378"
+      },
+      "_ZN13ScriptManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390c20"
+      },
+      "_ZN15ContactListener25checkForClimbingAndHurdleEP9b2ContactR6b2Vec2P9b2FixtureP13Box2DUserInfoS7_P11LevelObjectS9_": {
+        "kind": "function",
+        "address": "0x3d2c40"
+      },
+      "_ZN15b2WorldManifold10InitializeEPK10b2ManifoldRK11b2TransformfS5_f": {
+        "kind": "function",
+        "address": "0x965280"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN7Vehicle16persistCollisionEiPS_": {
+        "kind": "function",
+        "address": "0x627484"
+      },
+      "_ZN9Character5climbEfN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x5809f0"
+      },
+      "_ZN9Character8canClimbEf": {
+        "kind": "function",
+        "address": "0x58080c"
+      },
+      "_ZNK13CollisionMesh13intersectLineERKN6glitch4core6line3dIfEERfRNS1_8vector3dIfEEPS8_": {
+        "kind": "function",
+        "address": "0x3e4340"
+      },
+      "_ZNK13ScriptManager13isInCinematicEv": {
+        "kind": "function",
+        "address": "0x55690c"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNK6glitch4core8vector3dIfEmlEf": {
+        "kind": "function",
+        "address": "0x3f483c"
+      },
+      "_ZNK6glitch4core8vector3dIfEplERKS2_": {
+        "kind": "function",
+        "address": "0x3f4798"
+      },
+      "_ZNK7Vehicle9isInWaterEv": {
+        "kind": "function",
+        "address": "0x629274"
+      },
+      "g_collisionFrontDistance": {
+        "kind": "object",
+        "address": "0xe8a2a8",
+        "got": "0xe8920c"
+      },
+      "g_collisionUpperDistance": {
+        "kind": "object",
+        "address": "0xe8a2ac",
+        "got": "0xe86790"
+      },
+      "playerContactCount": {
+        "kind": "declared",
+        "address": "0xe9e20c"
       }
     },
     "world-ContactListenerPostSolve": {

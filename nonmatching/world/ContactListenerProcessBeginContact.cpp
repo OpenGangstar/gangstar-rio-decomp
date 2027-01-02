@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 402 words differ (763 before
-// round 23). See round 23 below for what is left.
+// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 115 words differ (402 before
+// round 24, 763 before round 23). See round 24 below for what is left.
 // Sections, with the percentage of retail's instructions that agreed without register numbers before round 23:
 //   +0x000 objects of both fixtures, rotor test     96   +0x5b4 explosion, collisionWithTrainCar      100
 //   +0x064 collisionWithVehicle                     97   +0x648 second setCollisionParams             100
@@ -24,10 +24,25 @@
 //   5. 30 forms (9 did not compile) of the test of two players and of the order of the arms in the sensor section:
 //      the arm for a character first gives retail's conditional store and retail's size.
 //   6. 48 forms of the projectile section: no gain.
-// Left: the object is in r5 and the GOT in r4, retail has them the other way round. The call of WakeUp() stands in
-// line, because GCC estimates it at 39%; retail has it out of line, so its estimate must be lower. The second
-// is<Player>() call stands before the destructible section instead of behind it, which also moves the constants.
-// The block that computes "info is valid" stands a little later than in retail.
+// Round 24. The attempts are counted for each difference; a search has at most 50 forms.
+//   WakeUp() out of line, 3 attempts: helpers, forms of the velocity, and a second test behind the bounce. GCC lowers
+//      the other edge of a branch whose block goes straight to the return, so the call had 39% instead of 29%.
+//   Object in r4 and GOT in r5, 5 attempts: the heavier value is coloured first. With the rotor test kept in a flag
+//      that is tested again, the rotor call has a higher estimate, and with nested tests of the owner the object
+//      weighs 51,550 against 51,360 for the fixture.
+//   Registers of the bounce, 2 attempts: the order of the factors has no effect. An early return for a static body
+//      gives that test 39%, and the whole section is then as in retail. SetLinearVelocity() makes the same test
+//      again and GCC removes it, so this return is a fitted form.
+//   Destructible, 2 attempts: the velocity copied as a whole gives retail's loads and registers.
+//   Second is<Player>() call, 7 attempts, one more than the limit; the text has nothing from the last five. With
+//      isHuman() instead of the conversion for the first human the call and the constants are in place.
+// Left: two blocks. The setCollisionParams() call without a second object (+0x98c) stands before the onBumped
+//   section instead of behind it: its estimate is 62, and it must lie between 46 (the release of the lock) and 55
+//   (onBumped). "info is valid" (+0xce8) stands behind the achievement block, which has the estimate 1.
+// Seen in the last five: with AcquireDestructible() and its test inside the threshold test the achievement block falls
+//   to 0 and "info is valid" is in place, but r8 and r9 of the destructible and the segment are exchanged (121 words).
+//   isVehicle() for the second vehicle puts the first block in place, but the normal loses fp (1,610 against 1,770).
+//   One "if (object)" around the vehicle section and the two humans gives that block 53, but the release of the lock 54.
 // The notes below, up to round 17, describe the older text.
 // Retail keeps the normal in a register and spills the vehicle flag of the first object, GCC here does the opposite.
 // Retail also computes "info is valid" as a value (subs, movne) after the test of two humans, also when there is no object.
@@ -244,19 +259,23 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
     Box2DUserInfo *otherInfo = other->GetBody()->GetUserData();
     LevelObject *otherObject = otherInfo ? otherInfo->object : 0;
 
-    if (isRotor(fixture, object)) {
-        if (!other->IsSensor())
-            static_cast<Helicopter *>(object)->handleRotorCollision(otherObject, point, other->GetShape());
+    const bool isRotorHit = isRotor(fixture, object);
+    if (isRotorHit && !other->IsSensor()) {
+        static_cast<Helicopter *>(object)->handleRotorCollision(otherObject, point, other->GetShape());
         return true;
     }
+    if (isRotorHit)
+        return true;
 
     if (object) {
         Projectile *projectile = asProjectile(object);
         if (projectile) {
             Character *owner = projectile->owner;
             if (otherObject) {
-                if (owner && (otherObject == owner || otherObject == owner->getVehicle()))
-                    return true;
+                if (owner) {
+                    if (otherObject == owner || otherObject == owner->getVehicle())
+                        return true;
+                }
                 if (other->IsSensor())
                     return true;
             }
@@ -269,17 +288,21 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                     const b2Vec2 along = projectileSpeed * normal;
                     const float ratio = speed / projectileSpeed;
                     const b2Vec2 after(before.x - along.x * ratio, before.y - along.y * ratio);
-                    projectile->getBody()->SetLinearVelocity(b2Vec2(after.x * restitution, after.y * restitution));
-                    return true;
-                }
-                if (projectile->isExplosive())
-                    projectile->explode(true, true);
-                else
-                    projectile->strikeObject(otherObject);
-                if (otherObject && otherObject->isVehicle() && otherObject->isDead()) {
-                    Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
-                    if (!vehicle->unknown_56d)
-                        vehicle->unknown_5ec = 6000;
+                    b2Body *const body = projectile->getBody();
+                    // Fitted: SetLinearVelocity() makes this test itself (round 24).
+                    if (body->type == 0)
+                        return true;
+                    body->SetLinearVelocity(b2Vec2(after.x * restitution, after.y * restitution));
+                } else {
+                    if (projectile->isExplosive())
+                        projectile->explode(true, true);
+                    else
+                        projectile->strikeObject(otherObject);
+                    if (otherObject && otherObject->isVehicle() && otherObject->isDead()) {
+                        Vehicle *vehicle = static_cast<Vehicle *>(otherObject);
+                        if (!vehicle->unknown_56d)
+                            vehicle->unknown_5ec = 6000;
+                    }
                 }
                 return true;
             }
@@ -356,7 +379,7 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
     }
 
-    if (object && asCharacter(object) && otherObject && otherObject->isHuman()
+    if (object && object->isHuman() && otherObject && otherObject->isHuman()
         && (!object->is<Player>() || !otherObject->is<Player>())) {
         Character *character = static_cast<Character *>(object);
         Character *otherCharacter = static_cast<Character *>(otherObject);
@@ -401,7 +424,7 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                 }
             }
             if (segment->type == DestructibleSegment::DESTRUCTIBLE) {
-                float threshold = 30.8642f;
+                float threshold = 30.864195f;
                 if (otherObject && otherObject->isVehicle()) {
                     Character *driver = static_cast<Vehicle *>(otherObject)->getDriver();
                     if (driver && driver != Player::s_player)
@@ -415,8 +438,8 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                     destructible->staticShape = fixture;
                     destructible->shape = other;
                     b2Vec2 offset = fixture->GetBody()->GetPosition() - other->GetBody()->GetPosition();
-                    destructible->velocity.x = other->GetBody()->GetLinearVelocity().x;
-                    destructible->velocity.y = other->GetBody()->GetLinearVelocity().y;
+                    const b2Vec2 speed = other->GetBody()->GetLinearVelocity();
+                    destructible->velocity = speed;
                     destructible->push = Vector3(offset.x * 100.0f, offset.y * 100.0f, 50.0f).normalize()
                         * destructible->velocity.Length();
                     destructible->segment = segment;

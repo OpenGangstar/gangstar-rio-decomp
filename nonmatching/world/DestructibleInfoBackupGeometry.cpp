@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2508 bytes, retail 2512. The operations agree. What differed up to round 31:
+// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 149 of 628 words differ. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -102,13 +102,28 @@
 //   end that is read again gets fp, and the copy becomes conditional as in retail. An early return in construct() that is
 //   expanded late lowers the capacity test to 60 percent and is worse (7 forms).
 // - The hint on GetSegmentInfo() is still needed: 117 missing lines without it, 107 to 117 with five helpers in its place.
+// Open after round 33: the share of "access > 2" in unmap(), growth registers, stack slots and the moves before unlockSegment().
+// Round 34, no match, but unmap() is solved and the code below replaces the older one. Without targets, pool offsets, call
+// names and stack offsets, about 28 lines of retail are missing in the comparison.
+// - unmap() expanded late, with setChanged() as a late call directly behind "access > 2": 29 percent for the call and 61 for the
+//   side that runs to the end give 39, as calculated. Its body then lies between unmapImpl() and the reports, as in retail.
+// - The count test as an early return in front ("> 1", count down, return) has 37 instead of 27 percent for the last mapping.
+//   Without it IRA finds memory 40 units cheaper for the buffer (3500 against 3540) and takes it out of ip. Worse or without
+//   effect: a switch, a late or plain bool helper, guards in helpers of their own. "changed | state" in one step gives the orr.
 // Still open:
-// - unmap(): the body behind "access > 2" needs about 39 percent and has 50. A late helper with an early return gives 61,
-//   because the skipped side reaches the end of the function; the test in the caller gives 29. An early return in front of a
-//   second late helper gives the 39 percent, but that helper then stays a call, or the buffer loses ip (six attempts).
-// - Growth: retail has the length in r0, the bytes in r2 and the storage in r3; here r3, r3 and r2. 15 forms of the copy loop
-//   and 12 of the length and the allocation do not change it, nor the operand order of three compares of pointers.
-// - The stack slots at sp+20 to sp+36, and the order of three moves in front of unlockSegment().
+// - Stack slots sp+20 to sp+36. Retail: index, segment, constant of the division, handle, buffer. Here: constant, index,
+//   segment, buffer, handle. GCC sorts them by frequency. The constant costs 181, so the outer loop needs a frequency of
+//   about 764 to 805 (here 496) while the loop over the ranges has 636. An "if (!GetSegmentInfo()) { unlock; return; }" in
+//   place of the hint gives 61 percent, 793 or 813 and exactly the slots of retail, so retail probably has no hint. But then
+//   the last release of the mesh is not duplicated. GCC decides that with twice the frequency of the release against the
+//   frequency of the edge around it. Both are equal before rounding, so only some frequencies give retail's order: 496 does,
+//   also 765, 772, 785, 788, 795 or 798; 793 and 813 do not. 42 pairs of forms for the two guards and 11 of the early exit
+//   have either the slots or the release, never both.
+// - push_back() gives the growth 15 percent, because finishPosition() is expanded in front of the call and hides it from the
+//   estimate. A visible call gives 6.7 percent and is worse (15 forms).
+// - Growth registers, two pointer compares (a third in reserve()) and three moves in front of unlockSegment(): independent of
+//   the above. 11 orders of the closing stores and the release have no effect or are worse.
+// - The exit of the function lies before the reports of the buffer, in retail behind them.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -625,24 +640,29 @@ public:
 
     const void *map(E_BUFFER_READ_MAP_ACCESS access) const;
 
-    // Ends one of up to 31 nested mappings. Adapted from src/game/rendering/ASprite.cpp.
-    void unmap() const
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void setChanged() const
     {
-        if (static_cast<unsigned int>(mapState & 31) <= 1) {
-            if (flags & 64) {
-                const_cast<IBuffer *>(this)->unmapImpl();
-            } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
-                unsigned int changed = flags & 16 ? 0 : 4;
-                unsigned int state = flags;
-                if (data)
-                    state |= 2;
-                changed |= state;
-                flags = changed;
-            }
-            mapState = 0;
-        } else {
+        if (usage == 4)
+            return;
+        const unsigned int changed = flags & 16 ? 0 : 4;
+        const unsigned int state = data ? flags | 2 : flags;
+        flags = changed | state;
+    }
+
+    // Ends one of up to 31 nested mappings. Adapted from src/game/rendering/ASprite.cpp.
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void unmap() const
+    {
+        if (static_cast<unsigned int>(mapState & 31) > 1) {
             mapState = ((mapState & 31) - 1) | (mapState & ~31);
+            return;
         }
+        if (flags & 64)
+            const_cast<IBuffer *>(this)->unmapImpl();
+        else if (static_cast<unsigned int>(mapState) >> 5 > 2)
+            setChanged();
+        mapState = 0;
     }
 
     char *data;

@@ -93,6 +93,41 @@
 // eleven of the test of the object, operands of the heights) do not move it. Also open: the order of the additions and divisions in
 // the loop (+0x29c to +0x338), and retail's second null test of the object at +0x594.
 // The limit for large units was fitted again: 704, and 709 gives the same code.
+// Round 33, 12 attempts, 150 builds: 2,840 bytes against 2,848. Without registers and stack slots 49 lines differ where 88 did, 210 with them where 288 did,
+// and 459 words where 491 did.
+// The call of getVehicle(): retail has one call behind one test of isCharacter() and no loop around it. With "if (!(isCharacter() && ...)) {...}" instead of
+// "continue" the block moves from +0x6b0 to +0x80c (67 lines); retail has +0x9d0. The reordering places a block in a later round when its frequency is
+// under 20% of the entry (187 of 936). The block has 321. One condition for the three tests of the kind with a positive body halves the whole path
+// (174), and then the block stands at +0x9d8, but these forms change the order of the tests of the kind and the registers (110 lines). So
+// retail's path has to be rarer by a factor of 0.58 or less before this call, by a test that is not found yet. The window of round 32 (34 to 142) belonged
+// to an older form. Without effect or worse: inline functions for the test of the own vehicle or for the whole condition (88), and a
+// bool or a pointer for the accepted object (59 to 102).
+// The loop: the end of the ray is computed before the divisions, then both heights are set, then both points (52 lines).
+// The last step is direction / length * rest, because retail multiplies by the inverse first (2 lines).
+// The assignment of vehicle inside the condition gives retail's code at +0x560 to +0x590 (1 line). The second null test of the object at +0x594 is still
+// missing: 22 forms, among them "p && !other", a cast to a derived class, a template, and a separate test of the object.
+// Also open: retail has the block of the last IntersectSegmentWithHeightMap() behind the loop over the fixtures. Its shared "return false" has 333 and is
+// over the same limit of 187. "if (!...) return false;" in the first of the two returns moves it (47 lines), but retail's first return has the form
+// of && and 30 more words differ, so it is not used. Retail also handles X before Y and Z in four places where this draft takes X last; other
+// constructors and sums of the vector do not change that.
+// Round 34, 9 attempts, 91 builds: 2,848 bytes as retail. Without registers and stack slots 31 lines differ where 49 did, 92 with them where 210 did,
+// and 177 of 712 words by tools.trial.
+// The two late blocks share nothing but the entry: retail has no return before "if (objects)", and the loop over the objects rejoins before the test for
+// a vertical direction. They have two causes.
+// The last IntersectSegmentWithHeightMap(): solved. A block that starts with a visible call makes its branch 29%. As operator*() the product in the
+// first return left that call visible; written by components it starts new blocks, so the call is hidden. The code behind the test then
+// has 50% instead of 71%, and the shared "return false" stands where retail has it (32 lines).
+// The second null test of the object at +0x594: solved with -fno-delete-null-pointer-checks, which is a fitted flag. Without it GCC concludes from
+// the earlier reads of the object that it is not null and removes the test; the code is then 8 bytes shorter and nothing else in it
+// changes. Retail has no such test for the vehicle, so castToVehicle() (name and form inferred) sets it without one. A cast to a class with a second base in
+// front also keeps the test, but it compares with 8 instead of 0. Conversions to integers are folded.
+// bottom and top as conditional expressions have retail's registers and comparisons, but the three moves at +0xbc still differ; "from" is taken from start and not from the line.
+// Still open: getVehicle() at +0x814 (retail +0x9d0). It has 34% of the entry and has to be under 20%. A loop over the objects that is tested at the end
+// lowers it to 20.6%, as calculated, but that is not enough and changes the registers (84 lines). An iterator class and a loop with break change nothing.
+// Also open: X is loaded or computed after Y and Z at +0xf8, +0x468, +0x6c8, +0x814 and +0x9ec, and the operands of four additions in the
+// loop are exchanged. At least the additions follow from the numbers of the SSA names: by build/shared/nd.py the pair at +0x31c turns
+// alone when five or twelve names fewer are taken before it. Sixteen neutral forms of the points did not give that.
+// toMeters() in more places makes the inliner expand other calls (126 lines).
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -417,7 +452,13 @@ public:
     bool isCharacter() const { return (metatypeInfo->kinds & 2) != 0; }
     bool isVehicle() const { return metatypeInfo->unknown_20; }
     bool isKind8() const { return (metatypeInfo->kinds & 8) != 0; }
-    LevelObject *asVehicle() { return isVehicle() ? this : 0; }
+    bool castToVehicle(LevelObject *&vehicle)
+    {
+        if (!isVehicle())
+            return false;
+        vehicle = this;
+        return true;
+    }
     LevelObject *asKind8() { return isKind8() ? this : 0; }
     LevelObject *GetNext() const { return next; }
 
@@ -450,47 +491,37 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         GS3DStuff::draw3DLineBuffered(start, start + direction, glitch::video::SColor(255, 0, 0, 255));
 
     glitch::core::line3d<float> line(start, start + direction);
-    const b2Vec2 from(line.start.X / 100.0f, line.start.Y / 100.0f);
+    const b2Vec2 from(start.X / 100.0f, start.Y / 100.0f);
     const b2Vec2 to(line.end.X / 100.0f, line.end.Y / 100.0f);
-    float top;
-    float bottom;
-    if (direction.Z > 0.0f) {
-        top = line.end.Z;
-        bottom = line.start.Z;
-    } else {
-        top = line.start.Z;
-        bottom = line.end.Z;
-    }
+    const float bottom = direction.Z <= 0.0f ? line.end.Z : line.start.Z;
+    const float top = direction.Z <= 0.0f ? line.start.Z : line.end.Z;
     float fraction = 1.0f;
     if (objects) {
         for (LevelObject *object = manager->GetFirst(0); object; object = object->GetNext()) {
             LevelObject *vehicle = 0;
-            if (!object->isCharacter()) {
-                vehicle = object->asVehicle();
-                if (!vehicle) {
-                    LevelObject *other = object->asKind8();
-                    if (!other)
-                        continue;
-                }
+            if (!object->isCharacter() && !object->castToVehicle(vehicle)) {
+                LevelObject *other = object->asKind8();
+                if (!other)
+                    continue;
             }
             if (object == this)
                 continue;
             if (vehicles && vehicle) {
                 if (!vehicle->meshData)
                     continue;
-                if (isCharacter() && vehicle == reinterpret_cast<LevelObject *>(getVehicle()))
-                    continue;
-                Vector3 point;
-                Vector3 normal;
-                float distance = 1.0f;
-                if (vehicle->mesh.intersectLine(line, distance, point, &normal) && distance < fraction) {
-                    fraction = distance;
-                    if (hitPoint)
-                        *hitPoint = point;
-                    if (hitNormal)
-                        *hitNormal = normal;
-                    if (hitFixture)
-                        *hitFixture = vehicle->getBody()->GetFixtureList();
+                if (!(isCharacter() && vehicle == reinterpret_cast<LevelObject *>(getVehicle()))) {
+                    Vector3 point;
+                    Vector3 normal;
+                    float distance = 1.0f;
+                    if (vehicle->mesh.intersectLine(line, distance, point, &normal) && distance < fraction) {
+                        fraction = distance;
+                        if (hitPoint)
+                            *hitPoint = point;
+                        if (hitNormal)
+                            *hitNormal = normal;
+                        if (hitFixture)
+                            *hitFixture = vehicle->getBody()->GetFixtureList();
+                    }
                 }
             } else if (object->getBody()) {
                 for (b2Fixture *fixture = object->getBody()->GetFixtureList(); fixture; fixture = fixture->GetNext()) {
@@ -558,7 +589,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     }
 
     if ((toMeters(direction.X) == 0.0f && toMeters(direction.Y) == 0.0f) || !objects)
-        return physics->IntersectSegmentWithHeightMap(start, direction * fraction, hitPoint, hitNormal, true)
+        return physics->IntersectSegmentWithHeightMap(start, Vector3(direction.X * fraction, direction.Y * fraction, direction.Z * fraction), hitPoint, hitNormal, true)
                && fraction == 1.0f;
     direction *= fraction;
     Vector3 step(direction);
@@ -578,14 +609,14 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         travelled += 2000.0f;
         ++count;
         position += step;
+        if (travelled >= length - 1.0f)
+            step = direction / length * (length - (travelled - 2000.0f));
+        callback.startHeight = position.Z / 100.0f;
+        callback.endHeight = (position.Z + step.Z) / 100.0f;
         segmentStart.x = position.X / 100.0f;
         segmentStart.y = position.Y / 100.0f;
-        callback.startHeight = position.Z / 100.0f;
-        if (travelled >= length - 1.0f)
-            step = direction * (length - (travelled - 2000.0f)) / length;
         segmentEnd.x = (position.X + step.X) / 100.0f;
         segmentEnd.y = (position.Y + step.Y) / 100.0f;
-        callback.endHeight = (position.Z + step.Z) / 100.0f;
         callback.reset(this, vehicles, kind);
         world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
                                            callback.endHeight);

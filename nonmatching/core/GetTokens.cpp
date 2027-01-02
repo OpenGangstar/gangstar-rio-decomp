@@ -1,9 +1,13 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=435
-// Not matched: 1,072 bytes, retail 1,076. The token length has to be an int and the last test "length > 0": GCC then
-// expects that block to run and places it as retail does. Two differences are left, both in the loop's token block:
-// - Retail keeps skipEmpty in fp and the address of token on the stack; here it is the reverse.
-// - In the growth of the vector, retail moves the block that takes the smaller of the new length and max_size() behind
-//   the function. Both fit a lower estimated frequency of that block than this source gives.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=480
+// Not matched: 1,076 bytes as in retail, and one of 269 words differs. In the growth of the vector, the first test of the second
+// loop that copies strings is "cmp r7, r2" (position, end) in retail and "cmp r2, r7" here.
+// Cause: GCC orders the two values of a comparison by their SSA numbers. The copy of the loop header (pass ch) gives the position
+// a new number from the list of numbers that earlier passes released. Here it gets 985 and the end has 143. The other
+// value in the same place, newFinish, gets 89. Retail's position has a lower number than the end, so one released number
+// more or less before that pass would be enough. In vrp1 the position after the first loop is replaced by the first loop's
+// counter. Fitted: the limit of 480 (465, 480 and 500 give the same code, 435 and 530 do not), "used" on addToken, its test of a
+// negative length and its allocator parameter. Each is explained at its place.
+// The notes below up to round 32 speak of an older draft with 1,072 bytes, which had the token block written out in the loop.
 // Tried: forms and orders of the skipEmpty test and of the separator comparison, a shared helper for the two blocks,
 // int and unsigned counters, both forms of the loop's end, an explicit allocator, __builtin_expect, and, on an earlier
 // draft, -O2 and every -fno- flag of -O3.
@@ -41,12 +45,12 @@
 // expands the first push_back and the first release and leaves the second ones, size() and _M_allocate as calls, like
 // retail. The size is 1,100 bytes, though, and both differences above stay. 46 combinations of the type of length, the
 // condition and the last test under these limits are not closer. The limits are therefore not the cause.
-// Round 24 (two attempts): 1: six forms of std::allocator and of new_allocator, with and without own constructors and destructor, each
-// with an explicit instance of size, max or _Destroy: this same code, or 960 bytes with _Destroy. The case of a text of length
-// zero does not occur here, because the constructor of the string is called. 2: the condition as a predicate with early returns,
-// four forms with limits of 435, 450 and 470: 964 to 1,120 bytes, none closer.
-// Round 18 (four attempts, w16): one of retail's 266 instructions is missing. "const bool drop = skipEmpty && length == 0; if (!drop)"
-// moves the clamp of the length behind the function as in retail, with the same size, but the constant 0 and the load of
+// Round 24 (two attempts): 1: six forms of std::allocator and of new_allocator, with and without own constructors and destructor,
+// each with an explicit instance of size, max or _Destroy: this same code, or 960 bytes with _Destroy. The case of a text of
+// length zero does not occur here, because the constructor of the string is called. 2: the condition as a predicate with early
+// returns, four forms with limits of 435, 450 and 470: 964 to 1,120 bytes, none closer.
+// Round 18 (four attempts, w16): one of retail's 266 instructions is missing. "const bool drop = skipEmpty && length == 0; if
+// (!drop)" moves the clamp of the length behind the function as in retail, with the same size, but the constant 0 and the load of
 // _S_empty_rep then take other registers (shape 34 instead of 25). The opposite bool, "keep", gives 1,048 bytes. A minimum or
 // a mutable bool in _M_check_len gives 1,076 bytes and 266 instructions, but not retail's: one block for max_size() serves both
 // tests. Limits from 430 to 500 and eleven forms of the loop with "drop" are not closer.
@@ -71,22 +75,34 @@
 // 4: a helper that builds the string, late or not, with six limits: this same code or another size.
 // 6: eight places of "continue" with three limits: this same code or more differences. GCC 4.4.3 gives "continue" 50 percent, so
 //    it does not change an estimate.
-// Round 32 (five attempts, none adopted). Estimates as token block / growth / clamp; this draft has 1,643 / 17 / 8. The clamp goes
-//    behind the function at 5 or less, and the load of _S_empty_rep comes as in retail with a growth of 11, but not with 9.
-// 1, 2: only the test of the length as a late predicate, five bodies, for the loop or both places, limits of 435 to 500: 637 / 7 /
-//    4, or 930 / 7 / 4 with "length > 0". The clamp is out of line, but the load is missing; 968 to 1,500 bytes.
+// Round 32 (five attempts, none adopted). Estimates as token block / growth / clamp; this draft has 1,643 / 17 / 8. The clamp
+//    goes behind the function at 5 or less, and the load of _S_empty_rep comes as in retail with a growth of 11, but not with 9.
+// 1, 2: only the test of the length as a late predicate, five bodies, for the loop or both places, limits of 435 to 500: 637 / 7
+//    / 4, or 930 / 7 / 4 with "length > 0". The clamp is out of line, but the load is missing; 968 to 1,500 bytes.
 // 3: _M_check_len as an explicit instance with six forms of early returns, limits of 435 to 570: 1,643 / 17 / 8 to 11, so the
 //    clamp stays in line; 1,088 bytes or more.
 // 4: the token block in a late helper with the guard "if (skipEmpty && length <= 0) return;". Calculated before the build: the
 //    signed test gives the return 27 percent in addition to 39, so 1,078 / 11 / 5. This is the first form with both the clamp and
-//    the load as in retail. For the loop alone, with a limit of 480, it has retail's 1,076 bytes, but 180 words differ: as in round
-//    31 the constant 0 and a copy of &tokens take registers.
+//    the load as in retail. For the loop alone, with a limit of 480, it has retail's 1,076 bytes, but 180 words differ: as in
+//    round 31 the constant 0 and a copy of &tokens take registers.
 //    With the helper in both places and skipEmpty false in the last call (not the right behaviour, the last test is then missing)
 //    the registers of the loop are right except for skipEmpty and the address of token, as in this draft.
 // 5: the same with the last test in front of the call, four forms and limits of 460 to 570: 1,004 or 1,124 bytes, and the wrong
 //    registers of 4. So the last test decides whether the constant 0 gets a register.
-// For the next worker: skipEmpty needs a higher estimate against the token block than here. That asks for a match block of 2,548
-//    (no call directly in it) and a token block of about 1,080, which is 42 percent. No form found gives both.
+// Round 33 (six attempts, decompiled again in Ghidra). Weights of IRA in the form of round 32 with 1,076 bytes, as cost
+//    (priority): skipEmpty 1,320 (47), address of token 1,870 (81), constant 0 1,880 (144, it gets fp). skipEmpty needs more than
+//    81, so a cost of about 2,270 or more: a match block of about 2,200 runs instead of 1,248, and a token block of at most half
+//    of it.
+// 1: the whole branch of the separator in a late helper, three conditions and nine limits: a match block of 3,442, but 984 to
+//    1,528 bytes.
+// 2: the test "!skipEmpty || length > 0" in the loop and the token block in a late helper, with and without an early return for a
+//    negative length. The call is no longer in the tested block, which keeps its 2,548 runs, and the token block has 1,304. All
+//    registers are right: 6 words differ. Without the early return the clamp of the length stays in line (1,080 bytes).
+// 3: the helper without skipEmpty: 3 words. The helper in both places: 996 or 1,124 bytes.
+// 4: the same with every limit from 481 to 499: nothing between these two sizes.
+// 5: the allocator of the string as a default argument, so that its temporary belongs to GetTokens: both stack slots are right, 1
+//    word differs. Six other forms of the last comparison: no effect, or 1,056 bytes.
+// 6: six forms of __uninitialized_copy, two of _Destroy and four of _M_insert_aux (47 builds): the same word, or 1,104 bytes.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);
@@ -289,6 +305,24 @@ private:
 // Retail holds this copy, which the last call of push_back in GetTokens uses.
 template void std::vector<std::string>::push_back(const std::string &);
 
+typedef std::vector<std::string> Tokens;
+
+// Adds the first characters of text as a token. Three stand-ins, all fitted: "used" makes GCC expand the call late, as it does
+// with a helper that other functions call. The test of a negative length is never true; it lowers the estimate of the block,
+// and GCC removes it. The allocator is a parameter so that its temporary belongs to the caller, as the stack slots show.
+inline __attribute__((used)) void addToken(Tokens &tokens, const char *text, int length,
+    const std::allocator<char> &allocator = std::allocator<char>())
+{
+    if (length < 0)
+        return;
+    char *copy = new char[length + 1];
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+    std::string token(copy, allocator);
+    delete[] copy;
+    tokens.push_back(token);
+}
+
 // Splits text at every character that separators holds. skipEmpty drops the tokens without characters.
 std::vector<std::string> GetTokens(const char *text, std::string separators, bool skipEmpty)
 {
@@ -299,14 +333,8 @@ std::vector<std::string> GetTokens(const char *text, std::string separators, boo
         bool found = false;
         for (int i = 0; i < separators.size(); ++i) {
             if (*current == separators[i]) {
-                if (!skipEmpty || length != 0) {
-                    char *copy = new char[length + 1];
-                    memcpy(copy, text, length);
-                    copy[length] = '\0';
-                    std::string token(copy);
-                    delete[] copy;
-                    tokens.push_back(token);
-                }
+                if (!skipEmpty || length > 0)
+                    addToken(tokens, text, length);
                 found = true;
                 ++current;
                 text = current;

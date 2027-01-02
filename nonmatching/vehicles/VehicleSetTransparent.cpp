@@ -115,6 +115,23 @@ template <class T> class ISharedMemoryBlockHeader;
 typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CMaterial, glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > MaterialParameters;
 
+// Round 29, six attempts, code unchanged. The assert block is solved in the form with one condition and one destructor:
+//     if (material && strcmp(..., "shadows") != 0 && strcmp(..., "shadows_alpha") != 0) {
+//         glitch::video::CMaterial *const changed = material.get();
+//         const unsigned char id = changed->getTechniqueID(technique);
+//         if (id != 255)
+//             material->technique = id;
+//     }
+// It has 2,812 bytes, and without register names it differs from retail only in the two missing moves. With register names
+// 480 words differ because the turret is in r6, so the draft keeps the form with 13 lines. One cause is left: the turret's register.
+//   1. Two named pointers in this function (32 builds): copyrename4 reports "2 different USER vars. No coalesce" when the second one is
+//      read after getTechniqueID(), and the turret is then in r5 with both moves. The code around it is wrong, at least 132 words.
+//   2. The same with the null assertions kept (15 builds), and 6. with the tested pointer set inside the condition (32 builds): the turret
+//      stays in r6. The release reads the pointer again in the destructor, so a named local never becomes the name of that value.
+//   3. -fno-tree-copyrename is not the answer: it changes code elsewhere that agrees with retail (the clamp of alpha and the technique numbers
+//      of the body and the interior), so retail was built with that pass.
+//   4. A helper that holds the name tests (28 builds): at best the form above without its solved assert block.
+//   5. 13 structures of the condition with the named pointer: "continue" gives r5 but loses the null test, all others give r6.
 // GCC expands these three later than the inline members around them, which decides the order of the blocks and
 // keeps the calls in the branch that looks for the second material name.
 template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFile>::operator->() const;

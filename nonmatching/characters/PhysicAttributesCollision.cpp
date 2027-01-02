@@ -27,6 +27,19 @@
 // read through the address of X gives such second addresses, but from the start of the array and not from retail's base
 // (2,932 to 3,056 bytes). Without effect: copies by member through a helper, the corner of the ratio by value, 28 of 48
 // compiler flags; the other flags are worse. The source of the second address is not found.
+// Round 32, six attempts (82 builds). The source of the second address is probably found: if vector3d keeps its components in an
+// array (T v[3]) and every member and this function index it, GCC forms the address of v[1] on its own, as retail does. The
+// function then has 2,964 bytes and the stack frame of retail, and the instructions without a partner fall from 873 to 523 (155
+// to 103 without register numbers). Two stores more and four copies fewer are still to be explained: retail has no second
+// address for the other corner in some walls. The text below is unchanged, because vector3d is declared in
+// PhysicAttributes.h, which files that match share; the change has to be tried on all of them.
+//   1. 6 forms of reading Y, of the loops over the corners and lengths, and of the indices: only Y read as the element behind X
+//      changes the number of instructions.
+//   2. 13 forms of the copies of vector3d, through an array beside the names, a pointer or a loop: as before or clearly worse.
+//   3. 29 orders of the four corners of a wall, with and without c = a: always 2,908 bytes, so the order is not the cause.
+//   4. 5 declarations of the components: v[3], or v[2] and Z, as above; the others as before or 2,940 bytes.
+//   5. 12 texts of this function with v[3]: none better in all counts. 6. 16 forms of the members with v[3], some of them naming the
+//      components through a union: worse as soon as names and indices are mixed, so the whole class must index.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.

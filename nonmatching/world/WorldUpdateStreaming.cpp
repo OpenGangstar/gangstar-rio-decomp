@@ -3,8 +3,8 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,764 of 2,756 bytes and 648 instructions instead of 646, 481 of them equal and 609 with the same shape. All calls
-// and assertions of retail are there since round 28. In round 27 it was 2,752 bytes with 479 equal and 605 of the same shape, and
+// Not matching: 2,760 of 2,756 bytes and 647 instructions instead of 646, 481 of them equal and 609 with the same shape. All calls
+// and assertions of retail are there since round 28, when it was 2,764 bytes and 648 instructions. In round 27 it was 2,752 bytes with 479 equal and 605 of the same shape, and
 // one call of __deque_buf_size() was missing. Before round 27 the size and the number of
 // instructions equalled retail, but only 471 were equal and 587 had the same shape.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
@@ -80,6 +80,18 @@
 // - `used` with the instance kept: this draft. Predicates for vertexBufferLost are worse, a helper for the test of the data is the same.
 // - Loop over the two parts, 24 forms: an index, a do-while loop or two plain calls give 2,748 or 2,752 bytes, but fewer equal instructions.
 // - Order and types of the speeds and the scale, 23 forms: reading the maximum before the scale gives one more instruction of the same shape.
+// Round 29, six attempts for the two instructions too many. Both were in the loop over the two parts. operator->() of gVertexBuffer was
+// already as in retail: the first call is expanded, the two others, in a block of a much lower frequency, stay calls.
+// - The reload of the second part from the array is gone: a loop that fills the array and an index in the second loop (this draft).
+//   GCC unrolls both loops, and the stored pointers stay in registers.
+// - One jump is left. In retail the block of the second assertion stands inline, behind a "bne"; here it stands at the end, with a
+//   jump back. Both copies of the loop body have a frequency of 261 here, and the assertion 27, so the second call follows the
+//   test directly. My reading of the block order is that retail's second copy has a frequency near 0, which GCC gives if it
+//   unrolls the loop late. No form below does that.
+// - Attempts: 20 forms of the loop (members, ranges, late helpers, counting down), 24 limits for the late helper over the
+//   array (2,744 or 2,752 bytes at best, fewer equal), 14 forms with references, a pair or an array class, 25 ways to fill the array,
+//   26 combinations of counters and named values (all as this draft), and 24 loops that GCC can only count by running them. A bool as
+//   index gives 486 equal instructions, but 2,708 bytes, and one assertion is missing.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -761,9 +773,11 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             gVertexBuffer->reset(size, data, true);
             gVertexBuffer->bind();
         }
-        WorldPart *both[2] = { &parts[0], &parts[1] };
-        for (WorldPart **part = both; part != both + 2; ++part)
-            (*part)->mesh->reinitVertexBuffer(gVertexBuffer);
+        WorldPart *both[2];
+        for (int i = 0; i < 2; ++i)
+            both[i] = &parts[i];
+        for (int i = 0; i < 2; ++i)
+            both[i]->mesh->reinitVertexBuffer(gVertexBuffer);
         vertexBufferLost = false;
         gReprocess = true;
     }

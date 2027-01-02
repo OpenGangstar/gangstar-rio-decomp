@@ -2,11 +2,16 @@
 //
 // Vehicle::Update follows its gangstar-mv-decomp version; the parts that only Rio has are new.
 //
-// Does not match yet: 5888 bytes as in retail, 297 of 1472 words differ, the first at +0x144. All instructions are
+// Does not match yet: 5888 bytes as in retail, 244 of 1472 words differ, the first at +0x294 (297 and +0x144 in round 11). All instructions are
 // there (+0x144 is the first jump into them); the differences are the order of cold blocks, the jumps and literal offsets that follow from it, and one
 // comparison with exchanged operands.
 //
-// Sections (offsets in retail):
+// Sections in round 29 (jump targets and literal offsets ignored): all 1,443 instructions are there, 1,395 of them in retail's order.
+//   +0x0c80 to +0x0e10  81 of 91 in order    +0x0fa0 to +0x1130  86 of 100    +0x1130 to +0x12c0  76 of 100    all others exact
+// By kind: no differing register, operand or missing instruction. 48 instructions stand in another place, in blocks that are equal
+// in themselves; every other difference is a jump target or a literal offset that follows from it.
+//
+// Sections in round 11 (offsets in retail):
 //   +0x000 to +0x464   exact apart from jump targets and the comparison at +0x464 (see below)
 //   +0x468 to +0xc10   exact apart from jump and literal offsets
 //   +0xc14 to +0x1010  the block that clears unknown_6c1 stands at +0xff4 in retail, here it comes at +0xcb4
@@ -61,6 +66,15 @@
 // 4873. Tried: hidden loops in the vector operators and in getRow (260 words at best, the tie stays), the test of the doors in
 // helpers, early returns and partial predicates (244 words at best), the actor test in a helper (448 words in the fade-in, 1,148
 // words or another size within fadeOut).
+// Round 29, six attempts (40, 8, 30, 8, 18 and 9 variants), nothing adopted. According to the replay one block alone can give
+// retail's order: the actor call of the fade-in (1414 to 1737), that of the fade-out (1331 to 1412) or the test of the doors (974 to 1282).
+// - Fade-in in a late helper that returns early: its actor call gets 1900, too much, and 5,928 or 5,932 bytes.
+// - A plain "else" in the fade-in, in a late helper or with the fading arm first: the crushed mesh stands right, but the clearing
+//   block moves forward: 1,398 instructions in order, but 318 words (counted for the inline form).
+// - The flag of setTransparent from a predicate on the time: 1,394 to 1,398 in order, or 5,920 bytes.
+// - The sound of the skid in a late helper: its block gets 1084 and moves to the hot code, 5,900 bytes. The same for the tag: 5,912.
+// - Nested tests for the fade-out: fadeOut stays a call, 5,772 bytes or less.
+// - The test of the doors behind one more test that GCC removes, to lower it: GCC removes it before the estimates, no change.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

@@ -1,97 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 2,716 bytes as in retail; 4 words differ since round 28. All blocks, calls, registers and stack slots agree.
-// One difference is left: at +0x2f8 and +0x434 the comparisons of strlen()'s result with the old capacity and with the position have
-// their operands in the other order. GCC puts the SSA name with the lower number first, and strlen() has the lower one here.
-// Round 28 (w16).
-//   Registers at +0x500 to +0x6fc: solved by a second test for the empty range in _S_construct(), a fitted one. The weight of the
-//     block with CustomAlloc() falls from 43 to 34. A second null test does the same; before the null test it moves cold blocks.
-//   The two comparisons, three attempts, none changes them:
-//     1. length(), operator=(text) and assign(text) as extern template, alone and together. length() is so small that it is still
-//        expanded early, and a caller that is expanded late makes strlen()'s name before it expands assign(): 260 against 296, 335.
-//     2. The length to assign() by reference, in five forms. The position is then compared in retail's order at first, with a
-//        name 341 for the length, until the copy propagation puts strlen()'s own name back and turns the operands.
-//     3. The target or the level through a conditional value in front of strlen(), so that jump threading copies its block: other blocks.
-// Round 26 (w16). The report "retail does not load a local GOT slot" at 0x562504 was only a consequence: the literal pool
-// follows the order of the cold blocks. What put these blocks in order, found with build/shared/blockheap.py:
-//   - getInstance() of the light factory marked as used, for its other callers. isLoaded() is a plain conversion again.
-//   - The test of the null text in _S_construct() through a helper, isNullPointer(), as the library has it. It puts the
-//     null text in its place. Until round 27 a fitted late helper for the end of the text did the same; it is gone.
-//   - __builtin_expect in _S_construct() had no effect and is gone.
-// Searches without gain for the order of the blocks: the infos loop, the loop body, the node loops, the level loop, the body of
-// the scene loop and resize() as late helpers; 21 late string and vector members; each explicit instance left out. Late helpers
-// for the opening or the clearing of the database give the right blocks too, but exchange the slots of the temporaries.
-// Searches without gain for the registers and the comparisons: placement new in _S_create(), copying by two ends, a named text,
-// both orders of the stores in _S_create() (21 combinations; the other order in setLengthAndSharable() is worse); used on 11
-// inline members and 19 more late members, none better. The other notes below belong to the earlier form.
-// Round 27 (w16). The code has the same 28 words without the fitted helper.
-//   Registers at +0x500, solved in round 28. Cause, from the allocator's dump: in the first node loop it hands out registers by
-//     cost over conflicts. The
-//     record has 250 over 13, the text 240 over 14, so the record gets r3 first; retail has the text first. The zero and the maximum
-//     are spilled constants, and their reload registers probably follow from that. By calculation the text comes first if the block with
-//     CustomAlloc() has a weight below 40 (it is 43) while the loop body keeps 72, or if the body has 60 to 66.
-//     Without effect on these weights or the code: the layers of the library (static terminal and maximum, assign by reference,
-//     distance(), _S_construct_aux(), placement new, both allocators compared in _M_grab()); seven forms of the two node loops each
-//     with nested tests or continue; seven late members. Forms with another weight have other blocks: __builtin_expect or a nested
-//     test for the empty range, a named bool in the first loop, both tests of the second loop in one condition.
-//   The two comparisons. In the dumps strlen()'s result is 124, the old capacity 297 and the position 336. The inlining does not
-//     reuse released names: up to 160 more of them move all three by the same number. The count of released names, which the note of
-//     round 25 asks for, is therefore not the cause. Expanded late, strlen()'s name is 260 and still the lowest, because it is made
-//     first. Retail needs a name for the length that is made after both others. Without effect: operator=, assign() and length() as
-//     in the library and late, and the position without const, as an int or without a name (the last is worse).
-// Notes up to round 13 describe a text of 2,728 bytes that was exact to +0x190.
-// Searches in round 8, none closer than 161 differing words: 32 sets of explicit instances with and without
-// -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
-// the conditions and of the temporary mesh; string functions with all the layers of libstdc++ (the same code as this
-// file); 43 single compiler flags; 18 sets of types for the indices.
-// Round 9, one search of 48 forms (the infos loop, the test of count, named conditions, order of the nodeCount test):
-// the test "count != 0" with the empty case in the else branch lowers the differing instructions from 139 to 126 and is
-// kept; the size stays 2,728. Reading infos[i] again gives 2,732 bytes, infos.size() as the limit 2,740. The order of the
-// nodeCount test and a name for isLoaded() changed nothing.
-// Round 12, one search of 32 forms: the two node loops and the scene loop as inline helpers, the body inside
-// "if (database.isLoaded())", and "j < nodeCount". The size is always 2,728 and no operand order changes.
-// Round 13, six attempts on +0x0fc to +0x4b8:
-//   1. 45 sets of one or two more explicit instances that retail shares (vector<MeshInfo>::size(), _M_dispose(), the
-//      destructor, _S_create(), _S_construct(), both operator=, the copy constructor, _M_mutate()): none is better.
-//   2. 16 units with ~AllInOneInfo(), AllInOneInfo::Construct() and AllInOneDefinition::Deinit() in the same file, with and
-//      without -fno-early-inlining: the code of this function does not change.
-//   3. and 4. 25 sets of instances with the original <string> and <vector> headers: the two tests of the page size stay
-//      apart there too, so the string functions here are not the cause.
-//   5. 32 combinations of int and unsigned indices: an int index needs one more multiplication in the node loops.
-//   6. 25 forms of isLoaded() and getVisualSceneCount(): the implicit conversion of the pointer to bool in isLoaded()
-//      lets the value range pass thread the first test, and the scene loop then compares as in retail. Kept.
-// Seen in the dumps: the node loops compare in retail's order (nodeCount, j) until the copy propagation after the partial
-// redundancy pass, which swaps them because the merged nodeCount has the newest SSA number. In retail that number must be
-// lower than that of j.
-// Round 14, five attempts:
-//   1. and 2. 49 and 27 forms of the two node loops. A signed nodeCount, compared with an unsigned index, gives retail's
-//      order in both loops. Kept.
-//   3. 29 forms of the string functions: the old capacity read once at the start of _M_mutate() lets GCC join the two
-//      tests of the page size, which gives retail's size. Kept.
-//   4. 38 sets of explicit instances and "used" members, and 5. 21 forms of the assignment: none changes the two
-//      comparisons that are left.
-// Round 16, three searches, none better than 168 / 128:
-//   1. 36 forms of the length on its way to assign(): by reference, as a local, through a pointer, through Traits::length(),
-//      as the end of a range, with other types. The two comparisons keep their order.
-//   2. 49 combinations of "used" members or an instance of operator=(const char *) with forms of the level test.
-//   3. 45 forms of the end of _S_create() and _S_construct(), for the registers at +0x500: the code does not change at all.
-// Round 19, three searches:
-//   1. 40 forms: the name of a level set by a member of MeshInfo in three ways or with a signed level, each with eight forms
-//      of the rest (nested test, helpers for the two halves, early return, local factory, named database). None is better.
-//   2. 48 forms: twelve of isLoaded() and four of the test of count. isLoaded() with two returns or as an int puts the
-//      light factory in retail's place, because the function runs on with a lower estimated frequency. Kept,
-//      although 231 words differ now (182 before), because more of the cold blocks have moved.
-//   3. 48 forms: four of the test in resize() on top of that. The code does not change for the better.
-//   The estimated frequencies of the blocks that are left are 0 to 3, so rounding decides their order.
-// Round 25, two searches, none better:
-//   1. 31 combinations of five forms that free more SSA names before the inlining: an iterator in vector::operator[], names
-//      and meshes read again, a named length. strlen()'s result moves from version 128 to 152 at most, and the old capacity
-//      moves with it (302 to 329). operator=(const char *) is expanded before assign(), so its name is always the lower one;
-//      about 170 more free names would be needed to turn the two comparisons round.
-//   2. 24 constant loops, as a test only, in the constructor of MeshInfo and before the level is set, to change the scale of
-//      all frequencies: up to eight passes in the constructor change nothing, all others give a wrong size.
-// What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
-// an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
-// three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.
 // AllInOneDefinition::Init, which loads a file with character scenes, collects its meshes and makes the shared scenes.
 // It is apart from AllInOneDefinition.cpp because it needs the layouts of the scene and string classes. Partial layouts;
 // most member names are inferred.
@@ -302,7 +209,14 @@ void throwLengthError(const char *message) __attribute__((noreturn));
 void __throw_logic_error(const char *message) __attribute__((noreturn));
 
 template <class T>
-struct char_traits;
+struct char_traits {
+    // Fitted, the only hint here that the library does not have: both results are the same call. It makes the function larger, so that
+    // GCC expands it only after the assignment around it. The length is then compared as in retail, behind the capacity and the position.
+    static unsigned int length(const T *text)
+    {
+        return __builtin_constant_p(strlen(text)) ? strlen(text) : strlen(text);
+    }
+};
 
 // The parts of the reference-counted libstdc++ string that this file uses.
 template <class T>
@@ -356,14 +270,14 @@ public:
 public:
     basic_string() : data(_Rep::empty().text()) {}
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + strlen(text) : text + static_cast<unsigned int>(-1), allocator))
+        : data(_S_construct(text, text ? text + Traits::length(text) : text + static_cast<unsigned int>(-1), allocator))
     {
     }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
     ~basic_string() { rep()->_M_dispose(Allocator()); }
 
     basic_string &operator=(const basic_string &other) { return assign(other); }
-    basic_string &operator=(const T *text) { return assign(text, strlen(text)); }
+    basic_string &operator=(const T *text) { return assign(text, Traits::length(text)); }
     basic_string &assign(const basic_string &other)
     {
         if (rep() != other.rep()) {
@@ -399,7 +313,7 @@ public:
         if (_Rep::MAX_SIZE - (size() - removed) < added)
             throwLengthError(message);
     }
-    // Name inferred. Expanded late (extern template below): the early return makes the report of a null text as rare as in retail.
+    // Name inferred.
     bool disjunct(const T *source) const { return source < data || data + size() < source; }
     static void copy(T *destination, const T *source, unsigned int count)
     {
@@ -813,7 +727,8 @@ void AllInOneDefinition::Init()
     }
 }
 
+// Stand-ins for the copies of these functions that retail shares between its files. With them GCC expands the functions late.
 template void GameString::copy(char *, const char *, unsigned int);
 template GameString::basic_string(const char *, const GameAllocator<char> &);
-template GameString &GameString::assign(const char *, unsigned int);
+template GameString &GameString::operator=(const char *);
 template char *GameString::_Rep::_M_grab(const GameAllocator<char> &, const GameAllocator<char> &);

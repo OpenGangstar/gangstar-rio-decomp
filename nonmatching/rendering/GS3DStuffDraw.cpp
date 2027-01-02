@@ -8,8 +8,8 @@
 // - A neighbor of the current triangle is drawn in two branches with three lines each, one for the neighbors in the
 //   triangle and one for the further neighbors. The arrows of the crossing edge are 60 units above the ground.
 // - The middle of a wrong way edge is computed before the center. The compiler hoists at most nine constants out of a
-//   loop, the first occurrence first, and only this order hoists the factor of the division by three. (Round 21: this
-//   holds for the red edge, which comes first. In the marked and the blue edge the center comes first.)
+//   loop, the first occurrence first, and only this order hoists the factor of the division by three. (Round 27: this
+//   holds for all three edges.)
 // - The color is a union of four bit fields and one word, filled in the body of the constructor.
 // - GCC scales the block frequencies to the hottest loop, here the corners of the heightmap. That makes the entry of
 //   the function about 1, and rounding decides the order of the sections. Retail runs the path loop warm and the loop
@@ -91,8 +91,8 @@
 // the layers is read through the segment reference too. Then GCC loads the segments again at the end of each edge, as in
 // retail, and not once at the head of the loop. These loads were the missing group of the crossing edge. (3) The branch
 // hint on hasIntersections is not needed any more; the plain test gives the block order and the better registers.
-// (4) In all three edges the sum for the middle starts with the corner "n % 3". In the marked and the blue edge the
-// center is calculated before the middle; in the red edge that lowers the frame to 1,468 bytes.
+// (4) Corrected in round 27: in all three edges the sum for the middle starts with the corner "n - 1", and the middle is
+// calculated before the center. The center first in the red edge lowers the frame to 1,468 bytes.
 // Still open in front: the address of the global offset table is at sp+48 (retail sp+44). "if (!a && !b) continue" for the
 // flags of the heightmap puts it at sp+44 and gives 15,992 bytes and 3,935 instructions, but about 220 fewer equal
 // words, most of them in the paths. That form is the next one to look at together with the paths.
@@ -195,6 +195,21 @@
 // the test in the caller; a function for each object (frame 1,564 or not expanded); size() >= 1, a named bool, empty() by
 // size() (all 7), empty() by the two ends (17, other instructions); a null test of the object or its attributes around the
 // lines of the path (8 at most); the corners of a middle the other way round.
+// Round 27 (11 runs, about 50 forms): still 15,960 bytes, 3,930 instructions, frame 1,476 and sp+44, with more equal words.
+// (1) The size test of a path is plain now and has retail's "lsrs". getPathIndex() starts with a null test, so the compiler
+// no longer sees that a call follows; the branch gets a share of 0.50 and the loop over the nodes a frequency of 12.
+// (2) Correction to note (4) of round 26: 0.50 is not enough for the layout. Within 10 percent the compiler lets the rarer
+// successor follow the test. So the share is about 0.40 to 0.47, or the lines are more frequent than the test for a human.
+// A call (0.29) with a constant result of a late helper (0.67) would give 0.45; no natural form of that is known.
+// (3) Wrong way edges: the middle is the sum of the corners "n - 1" and "n % 3" in this order, and it comes before the
+// center in all three. The blue edge has the shape of all 161 words now, and its calculations stand in retail's order.
+// (4) The red edge calculates the same values as retail in one block; only their order and the registers differ.
+// (5) The 17 missing instructions: 8 in the lines of the paths, 2 in the current triangle, and 7 in the flag tests, the
+// reloads of the flags and the short blocks behind the end. The boxes and the jump markers have retail's number.
+// (6) Tried without gain. Path: a second null test in the condition or around the lines (the loop falls to 10 and the lines
+// stay in place), a null test with "&&" (retail does not test the attributes again), the test for a human first. Edges:
+// named corners, "+=" and "*=" for the middle or the center, a named sum, the third corner first. Red edge: the field as
+// unsigned int or unsigned char, or read again at each use.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 72 equal)
@@ -204,9 +219,9 @@
 //   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 107 equal)
 //   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 102 equal)
 //   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 70 equal)
-//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 151 same shape, 114 equal)
-//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 150 same shape, 123 equal)
-//   3ae890-3aeb3c wrong way, red edge: different (171 words, 140 same shape, 110 equal)
+//   3ae368-3ae5f4 wrong way, blue edge: same shape, other registers (161 words, 161 same shape, 130 equal)
+//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 153 same shape, 121 equal)
+//   3ae890-3aeb3c wrong way, red edge: different (171 words, 137 same shape, 110 equal)
 //   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 177 same shape, 159 equal)
 //   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 50 equal)
 //   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 40 equal)
@@ -232,7 +247,7 @@
 //   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 84 same shape, 40 equal)
 //   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 97 same shape, 80 equal)
-// 35 sections, 1 exact, 8 same shape; 3947 words, 3459 same shape, 2729 equal
+// 35 sections, 1 exact, 9 same shape; 3947 words, 3469 same shape, 2743 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -762,6 +777,8 @@ public:
     virtual const BoundingBox &getBoundingBox();
 
     bool isVehicle() const { return info->isVehicle; }
+    // Fitted: the compiler removes this null test, because its caller has tested the attributes. See round 27 above.
+    int getPathIndex() const { return physicAttributes ? physicAttributes->pathIndex : 0; }
     bool isHuman() const { return (info->flags & 2) != 0; }
 
     unsigned char unknown_04[16];
@@ -984,9 +1001,9 @@ static inline void drawPaths(float height)
     for (LevelObject *object = GS3DStuff::gom->GetFirst(0); object; object = nextOrPlayer(object)) {
         if (!object->physicAttributes)
             continue;
-        // Open: retail tests the size against 0 ("lsrs", "bne"). The signed test gives the frequency that the loop needs.
-        if ((int)object->physicAttributes->path.size() > 0) {
-            int i = object->physicAttributes->pathIndex;
+        // Open: retail has the lines of the path behind the end of the function ("bne"); here they follow the test.
+        if (object->physicAttributes->path.size()) {
+            int i = object->getPathIndex();
             Vector3 last = object->GetPosition();
             for (; i < object->physicAttributes->pathLength; ++i) {
                 const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, height));
@@ -1190,7 +1207,7 @@ void GS3DStuff::draw()
                     const int blue = wrongWay.blue;
                     const int arrows = wrongWay.arrows;
                     if (red) {
-                        const Vector3 middle = scaled(translated(uid.getPosition(red % 3), uid.getPosition(red - 1)), 0.5f);
+                        const Vector3 middle = scaled(translated(uid.getPosition(red - 1), uid.getPosition(red % 3)), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
                         draw3DLineBuffered(
@@ -1198,9 +1215,9 @@ void GS3DStuff::draw()
                             SColor(255, 0, 0, 255));
                     }
                     if (marked) {
+                        const Vector3 middle = scaled(translated(uid.getPosition(marked - 1), uid.getPosition(marked % 3)), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
-                        const Vector3 middle = scaled(translated(uid.getPosition(marked % 3), uid.getPosition(marked - 1)), 0.5f);
                         draw3DLineBuffered(
                             translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
                             SColor(255, 0, 0, 255));
@@ -1216,10 +1233,10 @@ void GS3DStuff::draw()
                         }
                     }
                     if (blue) {
+                        const Vector3 middle = scaled(translated(translated(uid.getPosition(blue - 1), Vector3(0.0f, 0.0f, 5.0f)),
+                                                                 translated(uid.getPosition(blue % 3), Vector3(0.0f, 0.0f, 5.0f))), 0.5f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
-                        const Vector3 middle = scaled(translated(translated(uid.getPosition(blue % 3), Vector3(0.0f, 0.0f, 5.0f)),
-                                                                 translated(uid.getPosition(blue - 1), Vector3(0.0f, 0.0f, 5.0f))), 0.5f);
                         draw3DLineBuffered(
                             translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
                             SColor(0, 0, 255, 255));

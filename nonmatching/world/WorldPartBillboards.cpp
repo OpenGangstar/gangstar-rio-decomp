@@ -3,9 +3,10 @@
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2712 bytes, as in retail; 63 words differ. 94 instructions of both sides have no partner, 12 without register
-// numbers (102 / 16 in round 26). Since round 29 this is the text of round 27 again; the stepped offset of round 28 has 2716
-// bytes, with "add lr, r0, lr" at +0x3c4 too many (95 / 1).
+// NONMATCHING: 2712 bytes, as in retail; 18 words differ (63 up to round 31). All instructions agree when register numbers are
+// ignored; 34 of both sides differ in registers. The cause is one: maxDistance is in s25 here and in s30 in retail, and the
+// components of the new normal and two constants move with it. See round 32 at the end of this comment; the table of the
+// sections and the list of differences below it describe older texts.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
 //   +0x0000 tests at the start                     same 100%, shape 100%
@@ -130,6 +131,20 @@
 //   5. 24 declarations of isBehind(). As a pure function it no longer counts as an unlikely call, which was the aim, but then
 //      GCC expands calls of operator->() that retail keeps (743 instructions).
 //   6. 24 limits for that form: 577 or 743 instructions.
+// Round 32. What decided: vector3d and vector2d keep their components in an array, and every member indexes it. The address of
+// v[1] is then formed on its own, "4 - missing" gets lr in the loop over the corners, -12 is loaded inside the loop, and the
+// reloads behind it follow (63 to 20 words). The array in vector2d alone changes nothing. The side of the normal is the dot
+// product of a vector (-Y, X, 0) with the direction; written out as a sum it loads direction.X one place too early (18 words).
+// What is left is the order of the register allocation: maxDistance has weight 124, the components of the normal 118, 85 and 82;
+// retail takes maxDistance after all of them. Six attempts on it, 127 builds, none better:
+//   1. 7 forms: distance and side in one function, expanded early or late, and isBehind() without its stand-in: 741 or 775
+//      instructions.
+//   2. 15 sets of functions of the writer that are expanded late: the same code, or 468, 666 and 669 instructions.
+//   3. 33 forms with nested tests in place of "continue" and with other loops over the vertices: the same code or more.
+//   4. 18 forms of the test for normals and of the switch over their type: the same code or worse.
+//   5. 28 branch hints, as a test only: every one changes the number of instructions or the layout. The estimates of the draft are
+//      therefore probably right, and the weight of maxDistance itself is what differs.
+//   6. 26 ways to compute or to compare maxDistance: the same code, except f * f * 1.5 (644 instructions).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -267,49 +282,49 @@ namespace glitch {
 namespace core {
 template <class T> class vector3d {
 public:
-    vector3d() : X(0), Y(0), Z(0) {}
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d() { v[0] = 0; v[1] = 0; v[2] = 0; }
+    vector3d(T x, T y, T z) { v[0] = x; v[1] = y; v[2] = z; }
     vector3d(const vector3d &other) { *this = other; }
     vector3d &operator=(const vector3d &other)
     {
-        X = other.X;
-        Y = other.Y;
-        Z = other.Z;
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
         return *this;
     }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
+    vector3d operator+(const vector3d &other) const { return vector3d(v[0] + other.v[0], v[1] + other.v[1], v[2] + other.v[2]); }
     vector3d operator-(const vector3d &other) const;
     vector3d &operator-=(const vector3d &other)
     {
-        X -= other.X;
-        Y -= other.Y;
-        Z -= other.Z;
+        v[0] -= other.v[0];
+        v[1] -= other.v[1];
+        v[2] -= other.v[2];
         return *this;
     }
-    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+    vector3d operator*(T scale) const { return vector3d(v[0] * scale, v[1] * scale, v[2] * scale); }
     vector3d crossProduct(const vector3d &other) const;
-    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T dotProduct(const vector3d &other) const { return v[0] * other.v[0] + v[1] * other.v[1] + v[2] * other.v[2]; }
     vector3d &normalize();
 
-    T X, Y, Z;
+    T v[3];
 };
 
 template <class T> class vector2d {
 public:
-    vector2d(T x, T y) : X(x), Y(y) {}
-    vector2d(const vector3d<T> &other) : X(other.X), Y(other.Y) {}
-    vector2d operator-(const vector2d &other) const { return vector2d(X - other.X, Y - other.Y); }
-    T getLengthSQ() const { return X * X + Y * Y; }
-    T dotProduct(const vector2d &other) const { return X * other.X + Y * other.Y; }
+    vector2d(T x, T y) { v[0] = x; v[1] = y; }
+    vector2d(const vector3d<T> &other) { v[0] = other.v[0]; v[1] = other.v[1]; }
+    vector2d operator-(const vector2d &other) const { return vector2d(v[0] - other.v[0], v[1] - other.v[1]); }
+    T getLengthSQ() const { return v[0] * v[0] + v[1] * v[1]; }
+    T dotProduct(const vector2d &other) const { return v[0] * other.v[0] + v[1] * other.v[1]; }
 
-    T X, Y;
+    T v[2];
 };
 
 template <class T> class aabbox3d {
 public:
     vector3d<T> getCenter() const
     {
-        return vector3d<T>((MinEdge.X + MaxEdge.X) * 0.5f, (MinEdge.Y + MaxEdge.Y) * 0.5f, (MinEdge.Z + MaxEdge.Z) * 0.5f);
+        return vector3d<T>((MinEdge.v[0] + MaxEdge.v[0]) * 0.5f, (MinEdge.v[1] + MaxEdge.v[1]) * 0.5f, (MinEdge.v[2] + MaxEdge.v[2]) * 0.5f);
     }
 
     vector3d<T> MinEdge;
@@ -555,17 +570,17 @@ struct BillboardWriter {
     }
     template <class T> void setNormal(T *target, float low, float high) const
     {
-        target[0] = quantize<T>(normal.X, low, high);
-        target[1] = quantize<T>(normal.Y, low, high);
-        target[2] = quantize<T>(normal.Z, low, high);
+        target[0] = quantize<T>(normal.v[0], low, high);
+        target[1] = quantize<T>(normal.v[1], low, high);
+        target[2] = quantize<T>(normal.v[2], low, high);
     }
     void operator()(char *vertex) const
     {
         vector3df &point = *reinterpret_cast<vector3df *>(vertex);
-        const float x = point.X;
-        const float y = point.Y;
-        point.X = xx * x + xy * y + moveX;
-        point.Y = yx * x + yy * y + moveY;
+        const float x = point.v[0];
+        const float y = point.v[1];
+        point.v[0] = xx * x + xy * y + moveX;
+        point.v[1] = yx * x + yy * y + moveY;
         if (normalOffset != 0xffff) {
             char *const target = vertex + normalOffset;
             switch (normalType) {
@@ -576,7 +591,7 @@ struct BillboardWriter {
                 setNormal(reinterpret_cast<short *>(target), -32768.0f, 32767.0f);
                 break;
             default: {
-                *reinterpret_cast<vector3df *>(target) = vector3df(-normal.X, -normal.Y, -normal.Z);
+                *reinterpret_cast<vector3df *>(target) = vector3df(-normal.v[0], -normal.v[1], -normal.v[2]);
             }
             }
         }
@@ -655,7 +670,7 @@ static inline bool needsUpdate(SSegmentExt *segment, bool turned, glitch::scene:
 static inline __attribute__((used)) bool isBehind(const vector3df &center, const vector3df &position,
                                                   const vector3df &direction)
 {
-    return (center.X - position.X) * direction.X + (center.Y - position.Y) * direction.Y < 0.0f;
+    return (center.v[0] - position.v[0]) * direction.v[0] + (center.v[1] - position.v[1]) * direction.v[1] < 0.0f;
 }
 
 static inline float safeAcos(float value)
@@ -682,7 +697,7 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
     const vector3df &target = scene->getActiveCamera()->getTarget();
     const glitch::core::vector2d<float> flat =
         glitch::core::vector2d<float>(target) - glitch::core::vector2d<float>(position);
-    vector3df direction(flat.X, flat.Y, 0.0f);
+    vector3df direction(flat.v[0], flat.v[1], 0.0f);
     direction.normalize();
 
     static vector3df lastCamFront(1.0f, 0.0f, 0.0f);
@@ -702,7 +717,7 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         segment->flags &= ~SSegmentExt::FLAG_UNKNOWN_100;
 
         const vector3df center = info.box->getCenter();
-        const glitch::core::vector2d<float> offset(center.X - position.X, center.Y - position.Y);
+        const glitch::core::vector2d<float> offset(center.v[0] - position.v[0], center.v[1] - position.v[1]);
         if (offset.getLengthSQ() >= maxDistance)
             continue;
         if (isBehind(center, position, direction))
@@ -734,20 +749,20 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         const vector3df a = corners[1] - corners[0];
         const vector3df b = corners[2] - corners[0];
         vector3df normal = b.crossProduct(a);
-        normal.Z = 0.0f;
+        normal.v[2] = 0.0f;
         normal.normalize();
 
         float angle = safeAcos(direction.dotProduct(normal));
         if (__builtin_fabsf(angle) < 0.01f)
             continue;
-        if (-normal.Y * direction.X + normal.X * direction.Y + 0.0f * direction.Z < 0.0f)
+        if (vector3df(-normal.v[1], normal.v[0], 0.0f).dotProduct(direction) < 0.0f)
             angle = -angle;
 
         const float c = cosf(angle);
         const float s = sinf(angle);
         const float minusS = -s;
-        const float moveX = center.X - c * center.X + s * center.Y - 0.0f * center.Z;
-        const float moveY = center.Y - s * center.X - c * center.Y - 0.0f * center.Z;
+        const float moveX = center.v[0] - c * center.v[0] + s * center.v[1] - 0.0f * center.v[2];
+        const float moveY = center.v[1] - s * center.v[0] - c * center.v[1] - 0.0f * center.v[2];
 
         const glitch::video::SVertexStream &positions = streams->getPositionStream();
         unsigned short normalOffset = 0xffff;

@@ -86,7 +86,7 @@
 // Round 20. In the replay of the heap no single estimate, no added block and no moved edge corrects all three pairs without
 // moving other blocks. Order, six attempts (the limit) of 15 to 49 forms. None gives retail's order:
 // - pushFromSlope() as a member that is expanded late, as in Car and Boat (large-unit-insns=2190): the pair at 0x19d0 is
-//   right with unchanged estimates, and 334 words differ, not 488. But five groups of blocks with the estimate 225 between
+//   right, and 334 words differ, not 488 (round 21: because the block of the push gets 570, not 472). But five groups of blocks with the estimate 225 between
 //   0x1680 and 0x1990 change places, and the multiplications at 0x4d4, 0xf28 and 0x2024 turn round. The return for a count
 //   of 0 or less keeps the size, the test for 0 gives 8,468 bytes. restartAllTrails() expanded late adds 8 bytes more.
 // - the factor of the propeller as a member with a switch or with returns: the same code, or a longer one.
@@ -97,7 +97,27 @@
 //   below and gives the same order, but three compares turn round (0xc68, 0xfec, 0x140c).
 // - twelve other parts as members that are expanded late. The stop at 0x1bdc together with pushFromSlope() (2220) corrects
 //   the pair at 0x1c28 too (307 words), but Stop() then has the estimate 175 in place of 131, so it stays in front, and the
-//   groups of 225 stay exchanged. This is the nearest order so far. Not tried: a late stop that keeps 131.
+//   groups of 225 stay exchanged. The wrong estimate is what corrects 0x1c28, not the order of expansion.
+//
+// Round 21. The replay was extended: a changed branch now scales every block behind it. It repeats the dump with the late
+// pushFromSlope() exactly. Results of the replay, for the draft as it is:
+// - The late stop gets 39 % because its test is the last one of the helper: a call (29 %) combined with an early return
+//   (61 %). With the test in the caller it gets 29 % again, and then the pair at 0x1c28 is exchanged again.
+// - Blocks of exactly 112.5 and 130.5 are rounded up or down, depending on small errors of earlier sums. With 112 for the
+//   second test of the speed ratio and for the speed of a healthy airplane, and 130 for Stop(), two pairs are right (0x1bdc
+//   and 0x1c28). The pair at 0x19d0 then still needs 260 in place of 261 for the fall, or 262 for the edge.
+// - No pair of changed branches with usual probabilities gives retail's order, if one of them alone keeps at most three
+//   exchanges.
+// Order, six attempts (the limit) of 28 to 50 forms. None gives retail's order:
+// - the stop with its test in the caller: the calls in a late helper (8,456 bytes), or the test or its sum in one;
+// - the conditions of the fall, the speed ratio, the edge, the stop and the end of the turning in a named bool;
+// - the turn at the edge as one late helper or as one for each side: another frame and about 150 other instructions;
+// - the speed of a damaged airplane as a helper: expanded early the same code, expanded late other registers;
+// - the test of the driver before the side forces, the drift and the first branch, without the fitted test. hasDriver() in
+//   front of the side forces corrects the pair at 0x19d0 (425 words, one compare at 0xfec turns round), but moves the block
+//   of 0x14cc to 0x1970, because it gets 225 and needs 309 or more;
+// - combinations of the forms that keep size and registers. The least is 332 words, with pushFromSlope() as
+//   if (count > 0) { ... }, but with the exchanged groups of 225 and three turned multiplications.
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"

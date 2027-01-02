@@ -6629,6 +6629,11 @@
       "base_path": "build/android-arm/resolved/world-AllInOneDefinition.o"
     },
     {
+      "name": "world-AllInOneDefinitionInit",
+      "target_path": "build/android-arm/target/world-AllInOneDefinitionInit.o",
+      "base_path": "build/android-arm/resolved/world-AllInOneDefinitionInit.o"
+    },
+    {
       "name": "world-AllInOneInfo",
       "target_path": "build/android-arm/target/world-AllInOneInfo.o",
       "base_path": "build/android-arm/resolved/world-AllInOneInfo.o"
@@ -6717,6 +6722,11 @@
       "name": "world-ContactListenerClimbing",
       "target_path": "build/android-arm/target/world-ContactListenerClimbing.o",
       "base_path": "build/android-arm/resolved/world-ContactListenerClimbing.o"
+    },
+    {
+      "name": "world-ContactListenerPersistContact",
+      "target_path": "build/android-arm/target/world-ContactListenerPersistContact.o",
+      "base_path": "build/android-arm/resolved/world-ContactListenerPersistContact.o"
     },
     {
       "name": "world-ContactListenerPostSolve",

@@ -1,4 +1,4 @@
-// FLAGS: --param large-unit-insns=100 --param inline-unit-growth=5 -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: --param large-unit-insns=100 --param inline-unit-growth=8 -O3 -fno-strict-aliasing -fsigned-char
 #define PHYSIC_DISTANCE_INLINED
 #include "../../src/game/characters/PhysicAttributes.h"
 
@@ -49,6 +49,8 @@ inline void vector<TriangleUID, GameAllocator<TriangleUID> >::push_back(const Tr
 }
 template vector<TriangleUID, GameAllocator<TriangleUID> >::~vector();
 template unsigned int vector<Neighbor, GameAllocator<Neighbor> >::size() const;
+// Stand-in: keeps the number of segments a call until GCC has made its estimates (round 24).
+template unsigned int vector<HeightmapSegment, GameAllocator<HeightmapSegment> >::size() const;
 } // namespace std
 
 static inline TriangleUID randomTriangle(const int &segment, unsigned char layer)
@@ -90,8 +92,18 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //     limits of the world), 6 (48 forms, helper in one or both places): none better.
 //   - Over the limit, not used here: 7 (48 forms, push_back() and the constructor of the list kept as calls) and 8 (44
 //     limits of the inliner). inline-unit-growth=1 gives 296 but only 1836 bytes, as more calls stay.
-// Open: retail lays out the rest of the thorough search before the quick form. Here the quick form is estimated at
-// 50% of the entry, 31 of 63, and GCC places it earlier. Retail's estimate must be lower.
+// Round 24, six attempts. Retail lays out the rest of the thorough search before the quick form, so the quick form needs
+// an estimate below 50%. It gets 29% if its first block holds a call when GCC makes the estimates. The constructor of
+// the list ends that block, so the call must stand before the list.
+//   1. 6 forms with the number of segments read first: a helper that stays a call brings the blocks in order.
+//   2. 6 forms of a static helper, 3. 8 forms of a helper that returns the list: expanded too early, no effect.
+//   4. 39 limits of the inliner with the helper of 1: from inline-unit-growth=8 the helper is expanded.
+//   5. 48 forms (12 did not compile): an explicit instance of size() instead of the helper, with the limit 8, also keeps
+//      the last size() a call as in retail. Used here. Differences in kind of instruction: 150 instead of 370.
+//   6. 13 forms with vector3d as an array of three values, in a copy of the header: no effect.
+// Open: the thorough search puts the push_back() before the triangle outside the band, retail behind it. The
+// CustomAlloc() of the growing list stands in line, in retail among the rare blocks. The quick form sets the
+// closest triangle with conditional moves, where retail has a separate block for the values.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.
@@ -133,8 +145,8 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
             return GetTriCenter(triangle);
         }
     } else {
-        IntList segments;
         const int segmentCount = gPhysicMgr.segments.size();
+        IntList segments;
         int segment;
         for (segment = 0; segment < segmentCount; ++segment) {
             const unsigned char layer = gPhysicMgr.segments[segment].materials[material];

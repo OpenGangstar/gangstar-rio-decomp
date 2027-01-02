@@ -129,8 +129,8 @@
 // Expanded calls of reserve by append (o = text outside the string, i = text inside it):
 //   C1, retail  3i 4o 5o 7i 8i 9o 11o 12i 13i 14i 15i 16i 17i 18i 19i 20i
 //   C2, retail  2i 3i 4o 5o 6i 7i 8o 10i 11o 12o 14o 15o 17i 18i 19o 20o
-// All 40 candidates have the key 285 and the growth 45 while the 16 are chosen, so neither the keys nor the limit tell the retail sites
-// from the others. Only the state of the heap is left, which the other functions of retail's file decide.
+// All 40 candidates have the key 285 and the growth 45 while the 16 are chosen, so neither the keys nor the limit tell the retail
+// sites from the others. Only the state of the heap is left, which the other functions of retail's file decide.
 // Two attempts for forms that could change the candidates:
 // - Accessors declared in CharacterTab for the character, isCurrentPlayer() and the weapons, plain or "used" (14 builds):
 //   they are expanded early, and the code stays the same.
@@ -162,7 +162,8 @@
 // - The sign of a much fuller queue: retail expands 20 inner calls, the original headers 14 to 21, other states mostly 4 to 11.
 // - So the entries of all functions of the unit (about 380) are needed first, and a replay that also knows
 //   max-inline-insns-auto, the growth of the unit and clones. More searches over this file alone will not help.
-// Round 32, a diagnosis (C1 decompiled in Ghidra, only the first list read). The table of the sections was counted again with the same result.
+// Round 32, a diagnosis (C1 decompiled in Ghidra, only the first list read). The table of the sections was
+// counted again with the same result.
 // Instructions without literal pools, aligned without registers and stack offsets:
 //        retail/here   same    other stack slot   other register   only in retail / only here   calls
 //   C1   4,203/4,201   2,706   399                521              577 / 575                    491 / 493
@@ -173,6 +174,18 @@
 // One attempt, calculated without builds: other sizes of reserve, operator+=, ~basic_string, operator<< and getInstance, in any
 // order (127,000 random states of the queue, 115,000 different results): at best 20 wrong of 64, this source has 42. So another
 // form of these five functions alone most likely does not give retail's choice either.
+// Round 33 (six sets of explicit instances, one build each, none adopted). Retail's own file keeps one copy of a member of
+// GameString, operator+=(const char *) at 0x595e4c. Other members have copies that earlier files emitted, for example
+// ~basic_string() at 0x3f5104 and append(const char *) at 0x405644. Wrong sites of reserve in C1 + C2, of 64:
+//   this source                                          24 + 18 = 42
+//   GameString::~basic_string()                          25 + 23 = 48, 15 expansions in each copy
+//   GameString::append(const char *)                     no reserve is left in the constructors, unlike retail
+//   GlitchString::~basic_string()                        24 + 22 = 46
+//   operator<< for a text "used"                         42, the same sites
+//   both destructors                                     25 + 21 = 46, 15 expansions
+//   GameString::operator+= and ~GlitchString()           24 + 16 = 40
+// 16 sites chosen by chance from 40 give about 19 + 19 = 38 wrong ones, so none of these sets, nor this source, is closer to
+// retail than chance. Small changes of this number are therefore no progress.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

@@ -2198,3 +2198,76 @@ right form for a class with misplaced blocks, but it does not replace the other 
 ### GetTokens (w04, round 32, still open)
 
 - A signed `<= 0` test on an early return in a late helper lowers that return further: 27 percent together with the 39 of the return.
+
+### LevelObject::TestRay (w11, round 33, still open)
+
+- `if (!(a && call())) {...}` in place of `continue` moves the cold call back to its place. Inline helper functions lose this effect.
+
+### World::UpdateStreaming and Vehicle::Update (w01, round 29, both still open)
+
+- A late helper whose guard returns directly raises a guarded call from 29 to 39 percent.
+
+### AllInOneDefinition::Init (w16, round 29, still open)
+
+- If a compare inside an expanded library function is turned, look at retail's own shared copies of that function. Here the copy for the
+  game's allocator has the same order as the expanded code, and the engine's copy has the other one.
+- With `-Os` GCC does not sort the operands of compares.
+- Helpers that are expanded early leave no freed SSA names behind.
+
+### DestructibleInfo::BackupGeometry (w13, round 34, still open) and ContactListener::PersistContact (w15, round 29, matches)
+
+- GCC's predictor gives `<= 1` 27 percent. `> 1` together with an early return gives 37.
+- An inlined call in front of a real call hides the real one from the estimate of the branch.
+- Whether GCC duplicates a block can depend on rounding: it compares twice the frequency of the block with that of the edge.
+- PersistContact matched in plain source two rounds after its branch hint was taken out, although the words first got worse. If a hint
+  and another difference belong together, drop the hint and continue from the form without it.
+
+### PhysicAttributes::CreateCollisionForTri (w09, round 32, still open)
+
+- If retail has extra `add`, `mov` and `str` for the address of Y, `vector3d` may hold `T v[3]`, with every member indexing it. GCC then
+  forms the address of `v[1]` separately. Here the unmatched instructions fell from 873 to 523. Named members mixed with indices are
+  worse than either.
+
+### GS3DStuff::draw (w06, round 27, still open)
+
+- A getter that starts with a null test hides the call that follows it from the estimate of the branch.
+- If two successors of a block differ by less than about 10 percent, the rarer one can become the fallthrough.
+
+### ContactListener::ProcessBeginContact (w10, round 24, still open)
+
+- A block that goes straight to the return gives the other edge 61 percent. A test behind that block cancels this.
+- A call in front of a list's constructor gives its side 29 percent; behind the constructor it has no effect.
+- A flag that is tested again raises the estimate of the block between the two tests.
+
+### AIController::update and correspondTocl (w05, round 24, both still open)
+
+- In a loop that runs down a stack, the first pass of value range propagation can prove `top + 1` nonzero and thread the edge of the
+  `break`. The global elimination pass then moves a load. Testing `top != 0` at the bottom of the loop avoids the load's move.
+- GCC merges a flag and an iterator with the result variables. A compare of them survives only if it is still a condition when the
+  partial redundancy pass runs.
+
+### Airplane::UpdatePhysic (w12, round 21, still open)
+
+- Correction to round 20: the 39 percent of a late helper come from a call together with an early return, because the test ends the
+  helper. With the same test in the caller they are gone.
+- A block whose frequency is exactly x.5 is rounded up or down depending on the sums before it. Three blocks that are all one too high
+  point to one earlier block.
+- A form with fewer wrong words can be right only through another wrong estimate. Check the estimates, not only the words.
+
+### LevelObject::TestRay (w11, round 34, still open)
+
+- A visible call at the start of a block gives its branch 29 percent. A constructor whose arguments are calculated hides the call.
+- `-fno-delete-null-pointer-checks` is not one of retail's flags: with it `LevelObject::Release()` no longer matches (368 bytes, retail
+  360). Before a flag is taken over for one function, try it on the matching files of the same class.
+
+### ContactListener::PersistContact (w15, round 29, matches)
+
+- Two nested `if`s and one `&&` chain differ in the stack frame: the chain, even inside a helper that returns bool, gives 8 bytes less.
+- The order of the assignments in a choice sets the registers. The order of two declarations can set the place of one load.
+
+### AllInOneDefinition::Init (w16, round 30, matches)
+
+- The operands of a compare follow the age of the SSA names. In a string assignment from a literal, the length is compared last if the
+  result of `strlen()` gets its name later than the capacity and the position. This needs `operator=(const char *)` expanded late with
+  `assign()` expanded early inside it, and a `length()` of the character traits that is expanded late too.
+- To find such a cause, work on retail's smallest function that shows the same effect.

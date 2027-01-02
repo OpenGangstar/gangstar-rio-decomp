@@ -67906,6 +67906,46 @@
         }
       }
     },
+    "world-AllInOneDefinitionInit": {
+      "source": "src/game/world/AllInOneDefinitionInit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN18AllInOneDefinition4InitEv": {
+          "address": "0x561a84",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2e4c4",
+        ".LC1": "0xd2e308",
+        ".LC2": "0xd2e2e4",
+        ".LC3": "0xd4e5f8",
+        ".LC4": "0xd3920c",
+        ".LC5": "0xd554d0",
+        ".LC6": "0xd29d9c",
+        ".LC7": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch7collada8CResFileEEptEvE19__PRETTY_FUNCTION__": "0xd4fa90",
+        "_Z14exchangeAndAddPVii": "0xc83ee0",
+        "_Z9atomicAddPVii": "0xc84004",
+        "_ZSt16throwLengthErrorPKc": "0xc39530",
+        "_ZSt19__throw_logic_errorPKc": "0xc39794",
+        "__dso_handle": "0xe8a024",
+        "__sync_add_and_fetch_4": "0x386c40"
+      }
+    },
     "world-AllInOneInfo": {
       "source": "src/game/world/AllInOneInfo.cpp",
       "flags": [
@@ -68474,6 +68514,32 @@
           "address": "0x3d2c40",
           "kind": "code"
         }
+      }
+    },
+    "world-ContactListenerPersistContact": {
+      "source": "src/game/world/ContactListenerPersistContact.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN15ContactListener14PersistContactEP9b2Contact": {
+          "address": "0x3d3c0c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "playerContactCount": "0xe9e20c"
       }
     },
     "world-ContactListenerPostSolve": {

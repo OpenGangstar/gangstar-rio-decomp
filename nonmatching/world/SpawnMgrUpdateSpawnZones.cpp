@@ -45,6 +45,13 @@
 // - The same in one loop only, without a helper, with the zones read again or with the zone loops late: 460 or less, P stays above 840.
 //   H can rise to about 740 only, so P has to be a released name. PRE makes 39 to 52 new names before it in these forms.
 // - A search helper that takes the vector by reference: 2,300 bytes, 424. The search without a named result: 408.
+// Round 29, one attempt (w16) on the form of round 27 that reads the levels again; code unchanged, that form stays at 460.
+// - Its two turned comparisons are both the end test of the first zone loop. The redundancy pass makes the name of the list's end.
+//   It is a new name here (901, found is 278) and the released name 114 there (found is 380), so the order turns.
+// - 18 forms of the end tests of the zone loops: both operand orders, a negated test, the start, the end or the list named. A named
+//   end in front of the search gives 2,312 or 2,332 bytes and at most 426, all others the same 460.
+// - As a test only, 10 to 80 more layers of small inline functions, in both forms: P moves by 2. What GCC expands early leaves
+//   no released names, so only late expansion can supply the 40 that are missing.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.
