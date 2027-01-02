@@ -1,4 +1,6 @@
 // FLAGS: -fno-strict-aliasing
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 class CHudManager {
 public:
     static CHudManager *getInstance();
@@ -6,46 +8,59 @@ public:
     void useSpyBGInSpyGauge();
 };
 
+class LevelObject;
+class Rtti;
+class b2Body;
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T> class vector3d;
+}
+namespace scene {
+class ISceneNode;
+}
+}
+
 class Vehicle {
 public:
     // Slot names follow the exported Vehicle virtual table where it names them.
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
     virtual ~Vehicle();
-    virtual void unknownSlot08();
-    virtual void unknownSlot0c();
-    virtual void unknownSlot10();
-    virtual void unknownSlot14();
-    virtual void unknownSlot18();
-    virtual void unknownSlot1c();
-    virtual void unknownSlot20();
-    virtual void unknownSlot24();
-    virtual void unknownSlot28();
-    virtual void unknownSlot2c();
-    virtual void unknownSlot30();
-    virtual void unknownSlot34();
-    virtual void unknownSlot38();
-    virtual void unknownSlot3c();
-    virtual void unknownSlot40();
-    virtual void unknownSlot44();
-    virtual void unknownSlot48();
-    virtual void unknownSlot4c();
-    virtual void unknownSlot50();
-    virtual void unknownSlot54();
-    virtual void unknownSlot58();
-    virtual void unknownSlot5c();
-    virtual void unknownSlot60();
-    virtual void unknownSlot64();
-    virtual void unknownSlot68();
-    virtual void unknownSlot6c();
-    virtual void unknownSlot70();
-    virtual void unknownSlot74();
-    virtual void unknownSlot78();
-    virtual void unknownSlot7c();
-    virtual void unknownSlot80();
-    virtual void unknownSlot84();
-    virtual void unknownSlot88();
-    virtual void unknownSlot8c();
-    virtual void unknownSlot90();
-    virtual void unknownSlot94();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &position);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *target);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
     virtual bool isDead() const;
 
     unsigned char unknown_004[1385];

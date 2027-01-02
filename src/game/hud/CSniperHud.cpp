@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing --param large-unit-insns=100 --param inline-unit-growth=5
+// The inlining limits are fitted, a stand-in for the size of the original file: without the first CSniperHud::show has 988
+// bytes in place of 868.
 // The unit growth limit keeps MenuMgr::getInstance out of line in show, as in retail.
 
 class HudElement {

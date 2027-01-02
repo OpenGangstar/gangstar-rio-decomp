@@ -30,10 +30,16 @@ public:
 glitch::collada::CModularSkinnedMeshSceneNode *GetModularSkinMesh(glitch::scene::ISceneNode *node);
 void InitAllInOnes();
 
+namespace glitch {
+namespace collada {
+class CColladaDatabase;
+}
+}
+
 class SceneAnimationSet {
 public:
     SceneAnimationSet(int database);
-    static void *getColladaDatabase(int index, const char *file);
+    static glitch::collada::CColladaDatabase *getColladaDatabase(int index, const char *file);
 
 private:
     int unknown_00[17];
@@ -194,7 +200,7 @@ public:
     void cleanupWeapon();
     void cleanShootSound();
     bool hasSpecialHUD() const;
-    void reloadProjectile(WeaponInfos *infos);
+    bool reloadProjectile(WeaponInfos *infos);
     void playReloadSound(Character *owner);
     int getWeaponType() const;
     bool isGun() const;
@@ -450,7 +456,7 @@ void forceDespawn(LevelObject *object);
 class GameObjectManager {
 public:
     static bool isCritter(LevelObject *object);
-    void disable(LevelObject *object, bool unknown);
+    LevelObject *disable(LevelObject *object, bool unknown);
     void SetInteraction(LevelObject *object, int script, int unknown1, int unknown2, int unknown3, float radius);
     static bool isJetpack(int metatype);
     static bool isAirplane(int metatype);
@@ -462,8 +468,7 @@ public:
         unsigned char unknown_00[16];
         int kind; // Uncertain name.
         unsigned char unknown_14[16];
-        int *begin;
-        int *end;
+        int *range[2]; // Begin and end of a list. Retail forms one address for both in getClosestVehicleFrom().
         unsigned char unknown_2c[12];
     };
 
@@ -481,7 +486,7 @@ public:
     static bool isCop(int metatype)
     {
         const Group &group = sGom.groups[metatype];
-        return group.begin != group.end && *group.begin >= 0;
+        return group.range[0] != group.range[1] && *group.range[0] >= 0;
     }
 };
 

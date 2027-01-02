@@ -29,7 +29,7 @@ public:
     virtual int getHealth() const;    // slot 148
     virtual bool isDead() const;
     UNKNOWN_SLOT(39)
-    virtual float GetSpeed() const;   // slot 160
+    virtual float getSpeed() const;   // slot 160
 };
 
 class Vehicle : public LevelObject {
@@ -39,7 +39,7 @@ public:
     unsigned char unknown_004[248];
     unsigned char eventFlags;  // bit 1: a pedestrian was run over
     unsigned char unknown_0fd[3];
-    float skidAmount;
+    float driftAmount;
 };
 
 class Character : public LevelObject {
@@ -186,7 +186,7 @@ bool MissionConditionDriveWell::evaluate(int elapsed)
         destroyedObjects = AchievementManager::getInstance()->getDestroyedDestructiblesCount();
     }
 
-    if (vehicle->GetSpeed() > 75.0f) {
+    if (vehicle->getSpeed() > 75.0f) {
         const float penalty = (elapsed * 25) / 1000.0f;
         if (penalty > 0.0f) {
             speedPenalty += penalty;
@@ -208,7 +208,7 @@ bool MissionConditionDriveWell::evaluate(int elapsed)
         jumpPenalty = 0.0f;
     }
 
-    if (vehicle->skidAmount > 0.0f) {
+    if (vehicle->driftAmount > 0.0f) {
         const float penalty = (elapsed * 50) / 1000.0f;
         if (penalty > 0.0f) {
             driftPenalty += penalty;

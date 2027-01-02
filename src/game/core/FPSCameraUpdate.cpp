@@ -2,6 +2,8 @@
 // -fno-early-inlining is fitted, not recovered: nothing in the retail file shows which flags it was built with.
 // Adapted from gangstar-mv-decomp src/game/core/FPSCamera.cpp. Rio adds inertia, recoil,
 // a wobble and stick input to the camera.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 
 extern "C" float sqrtf(float value);
 extern "C" double sqrt(double value);
@@ -254,29 +256,34 @@ public:
 typedef std::list<long, GameAllocator<long> > TouchIDList;
 typedef std::list<glf::Point<short> *, GameAllocator<glf::Point<short> *> > PointList;
 
+namespace glitch {
+namespace core {
+template <class T> class rect;
+}
+}
+
 class TouchScreenBase {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
+    virtual ~TouchScreenBase();
+    virtual void update(double time);
+    virtual bool canUpdate() const;
+    virtual float getLeftBound() const;
+    virtual float getRightBound() const;
+    virtual float getTopBound() const;
+    virtual float getBottomBound() const;
+    virtual void touchBegan(const glf::Point<short> &point, long id, int type);
+    virtual void touchMoved(const glf::Point<short> &point, long id, int type);
+    virtual void touchEnded(const glf::Point<short> &point, long id, int type);
+    virtual void touchCancelled(const glf::Point<short> &, long id, int);
+    virtual bool isRegionPressed(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInitiatedInRegion(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInRegion(const glitch::core::rect<float> &region) const;
     virtual glf::Point<short> *getTouchPoint(long id);
-    virtual void slot_40();
+    virtual int getTouchType(long id);
     virtual glf::Point<short> *getFirstTouchPoint(long id);
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
+    virtual int getNumPoints(long id) const;
+    virtual glf::Point<short> getTouchDisplacement(long id) const;
+    virtual int getSwipeDirection(long id) const;
     virtual TouchIDList getTouchIDList() const;
 
     static TouchScreenBase *s_touchScreenBase;
@@ -294,10 +301,9 @@ public:
 
 class ITimer {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
+    virtual ~ITimer();
+    virtual void onDelete();
+    virtual unsigned int getRealTime() const;
     virtual unsigned int getTime() const;
 };
 
@@ -319,105 +325,126 @@ public:
 
 class Weapon;
 
+class Character;
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace core {
+template <class T> class aabbox3d;
+}
+}
+
+namespace Structs {
+class GameObjectBasic;
+}
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+}
+
+class Vehicle;
+
 class LevelObject {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual int getTargetingHeight() const; // name inferred
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const; // name inferred
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual CameraVector GetPosition() const;
     virtual const glitch::core::quaternion &GetRotation() const;
     virtual CameraVector GetRight() const;
     virtual CameraVector GetFront() const;
-    virtual void slot_7c();
-    virtual void slot_80();
+    virtual void SetPosition(const glitch::core::vector3d<float> &value);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
     virtual void SetRotation(const glitch::core::quaternion &rotation);
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-    virtual void slot_c0();
-    virtual void slot_c4();
-    virtual void slot_c8();
-    virtual void slot_cc();
-    virtual void slot_d0();
-    virtual void slot_d4();
-    virtual void slot_d8();
+    virtual void moveTo(LevelObject *target);
+    virtual const void *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int kind, LevelObject *source, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual int playSFX(int sound);
     virtual void show(bool visible); // both names inferred
     virtual void setAiming(bool aiming);
-    virtual void slot_e4();
-    virtual void slot_e8();
-    virtual void slot_ec();
-    virtual void slot_f0();
-    virtual void slot_f4();
-    virtual void slot_f8();
-    virtual void slot_fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
-    virtual void slot_114();
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
-    virtual void slot_128();
-    virtual void slot_12c();
-    virtual void slot_130();
-    virtual void slot_134();
-    virtual void slot_138();
-    virtual void slot_13c();
-    virtual void slot_140();
-    virtual void slot_144();
-    virtual void slot_148();
-    virtual void slot_14c();
-    virtual void slot_150();
-    virtual void slot_154();
-    virtual void slot_158();
-    virtual void slot_15c();
-    virtual void slot_160();
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float amount);
+    virtual void motionPitch(float pitch);
+    virtual void hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual void getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
+    virtual void getVehicle() const;
+    virtual void isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool unknown);
+    virtual void leaveCover(bool unknown);
+    virtual void debug() const;
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
     virtual Weapon *getWeapon() const;
-    virtual void slot_168();
-    virtual void slot_16c();
-    virtual void slot_170();
-    virtual void slot_174();
-    virtual void slot_178();
-    virtual void slot_17c();
-    virtual void slot_180();
+    virtual void debug();
+    virtual void damageArmor(int damage);
+    virtual void damageAbsorbtion(int damage);
+    virtual void notifyAttacked(LevelObject *attacker);
+    virtual void addHealth(int amount, bool raiseMaximum);
+    virtual void getAIController() const;
+    virtual void hasGun() const;
     virtual bool isAiming() const; // name inferred
 
     CameraVector GetUp() const;
@@ -453,23 +480,20 @@ public:
     struct LookAt;
 
     Camera(LookAt *lookAt);
-    ~Camera();
 
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
+    virtual ~Camera();
+    virtual const glitch::core::vector3d<float> &getPosition() const;
     virtual CameraVector getLookAt() const;
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
+    virtual bool isOnWater() const;
+    virtual void init(LevelObject *object, int unknown);
+    virtual void update(float elapsed);
+    virtual void enter();
+    virtual void exit();
+    virtual glitch::core::vector3d<float> getFacing() const;
+    virtual void updateAngles(int x, int y);
+    virtual void debug(glitch::video::IVideoDriver *driver);
     virtual void zoom(float fov);
 
-    void init(LevelObject *object, int unknown);
     void setPosition(const CameraVector &position);
     void setLookAt(const CameraVector &lookAt);
 

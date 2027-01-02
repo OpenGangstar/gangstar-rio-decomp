@@ -94,6 +94,7 @@ inline bool isNearFreeVehicle(T *character, int distance)
 {
     return !GameObjectManager::isCop(character->metatype) && GS3DStuff::checkVehicleProximity(character, distance);
 }
+// Stand-in for instances elsewhere in the retail code: without it 137 of the 1929 words of NPC::updateState differ.
 extern template bool isNearFreeVehicle<NPC>(NPC *, int);
 
 int unnamedRand(); // At 0x4a2ccc, a second import stub of lrand48, unnamed in retail.

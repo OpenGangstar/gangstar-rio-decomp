@@ -26,8 +26,12 @@ vector<float> &vector<float>::operator=(const vector &other);
 
 }
 
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first Structs::PerfProfile::operator= has 3308
+// bytes in place of 3412.
 template size_t std::vector<Structs::ATexInfo>::size() const;
 template size_t std::vector<Structs::ALodOverride>::size() const;
+// Stand-in for instances elsewhere in the retail code: without it 18 of the 853 words of Structs::PerfProfile::operator=
+// differ.
 extern template void GameAllocator<Structs::ATexInfo>::construct(Structs::ATexInfo *, const Structs::ATexInfo &);
 
 namespace Structs {

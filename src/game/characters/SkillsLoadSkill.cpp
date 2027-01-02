@@ -313,21 +313,43 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 
 class Stream {
 public:
-    Stream();
     virtual ~Stream() {}
     virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
 
-private:
+protected:
     bool isOpen;
 };
 
-class ResStream : public Stream {
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
 public:
     ResStream(const char *name, int mode);
     virtual ~ResStream();
-
-private:
-    unsigned char unknown_08[1048];
 };
 
 class DataStream : public Stream {
@@ -336,14 +358,17 @@ public:
 
     DataStream(Stream &stream, endian order);
     virtual ~DataStream() {}
-    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
     void ReadString(GameString &text);
     void Skip(int count);
 
 private:
     Stream *stream;
-    int unknown_0c;
+    bool swapBytes;
 };
 
 static const int MAX_SKILL_LEVEL = 15;
@@ -389,11 +414,11 @@ public:
 
 class HealthSkill : public Skill {
 public:
-    HealthSkill(const Skill &skill) : Skill(skill), unknown_24(0) {}
+    HealthSkill(const Skill &skill) : Skill(skill), baseHealth(0) {}
     virtual void ApplySkillParameters();
 
 private:
-    int unknown_24;
+    int baseHealth; // Name inferred.
 };
 
 class DrivingSkill : public Skill {

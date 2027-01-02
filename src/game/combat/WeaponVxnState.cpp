@@ -60,6 +60,8 @@ private:
         C* characters() { return reinterpret_cast<C*>(this + 1); }
         C* _M_clone(const Allocator& allocator, unsigned int extra = 0);
         // "used" keeps the original body out of line, which decides the operand order where the function is expanded.
+        // Stand-ins for callers elsewhere in the retail file, here and below: without used one word of Weapon::changeVxnState
+        // differs.
         __attribute__((used)) C* grab()
         {
             if (references < 0)

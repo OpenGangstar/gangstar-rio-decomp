@@ -164,6 +164,7 @@ inline void intrusive_ptr_add_ref(const CMaterial *material) { __sync_add_and_fe
 
 // The original file releases materials in several functions, so GCC inlines this one only after it has predicted the
 // branches. The attribute gives the same order with a single caller.
+// Stand-in for callers elsewhere in the retail file: without used GPSManager::GPSManager has 828 bytes in place of 844.
 __attribute__((used)) inline void intrusive_ptr_release(const CMaterial *material)
 {
     if (material->references == 2)

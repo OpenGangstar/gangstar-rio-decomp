@@ -274,7 +274,7 @@ public:
 namespace std {
 
 struct _List_node_base {
-    void unhook();
+    void unhook(); // Unnamed in retail.
 
     _List_node_base *next;
     _List_node_base *previous;
@@ -346,7 +346,11 @@ template <> inline void GlitchString::_Rep::_M_dispose(const GlitchAllocator &)
 }
 
 
-namespace glf { namespace Console {
+namespace glf {
+
+class Rtti;
+
+} namespace glf { namespace Console {
 
 void Println(const char *format, ...);
 
@@ -685,8 +689,8 @@ class LevelObject {
 public:
     enum { FLAG_TARGETABLE = 0x4, FLAG_UNKNOWN_80 = 0x80, FLAG_RELEASED = 0x800, FLAG_INDESTRUCTIBLE = 0x8000, FLAG_DOORS_LOCKED = 0x20000, FLAG_RELEASE_WHEN_DEAD = 0x80000, FLAG_UNKNOWN_100000 = 0x100000 };
     enum { ID_ENGINE_CAR = 214, ID_GHETTO_BLASTER = 266 };
-    virtual void GetRtti() const;
-    virtual void grabSceneNode(int, void***, bool);
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void***, bool);
     virtual void dropSceneNode();
     virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
     virtual void enable();
@@ -697,53 +701,53 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int, LevelObject*);
-    virtual void getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();
     virtual void OnDespawn();
     virtual void setSpawnType(int);
-    virtual void getSpawnType();
-    virtual void getReputationReward() const;
-    virtual void getHighlightOffset() const;
-    virtual void GetMeshID() const;
-    virtual void GetMatID() const;
-    virtual void GetTriID() const;
-    virtual void GetTriUID() const;
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
     virtual bool IsVisible() const;
     virtual vec3 GetPosition() const;
     virtual const glitch::core::quaternion &GetRotation() const;
-    virtual void GetRight() const;
-    virtual void GetFront() const;
+    virtual vec3 GetRight() const;
+    virtual vec3 GetFront() const;
     virtual void SetPosition(vec3 const&);
     virtual void SetRotation(vec3 const&);
     virtual void SetRotation(glitch::core::quaternion const&);
     virtual void moveTo(LevelObject*);
-    virtual void getBody() const;
-    virtual void getMaxHealth() const;
+    virtual const void *getBody() const;
+    virtual int getMaxHealth() const;
     virtual int getHealth() const;
     virtual bool isDead() const;
     virtual bool isAlive() const;
     virtual float getSpeed() const;
-    virtual void getLinearVelocity() const;
-    virtual void getHeight() const;
-    virtual void getLockScale() const;
-    virtual void getLockOffset() const;
+    virtual vec3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
     virtual void notifyTargeted(bool, Character*);
-    virtual void getSkinMesh();
+    virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual const BoundingBox &getBoundingBox();
     virtual void Update(int);
     virtual void Stop();
     virtual void init();
     virtual void clean();
-    virtual void applyDamage(int, int, LevelObject*, int);
+    virtual int applyDamage(int, int, LevelObject*, int);
     virtual void debug(glitch::video::IVideoDriver*);
-    virtual void playSFX(int);
+    virtual bool playSFX(int);
     virtual void hide(bool);
     virtual void show(bool);
     virtual void notifyDespawned(LevelObject*);
-    virtual void getSunOcclusion();
-    virtual void updateSunOcclusion();
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
     virtual void onSetLod(unsigned char);
     virtual bool hasLod() const;
     virtual bool canDelete() const;
@@ -785,7 +789,7 @@ public:
     virtual bool hasFinishedEnteringVehicle() const;
     virtual void die(bool, bool);
     virtual void setWeapon(int);
-    virtual Character *getAttacker() const;
+    virtual LevelObject *getAttacker() const;
     virtual void updatePhysic(int);
     virtual void updateSceneNode(int);
     virtual void updateVisibility();
@@ -803,8 +807,8 @@ public:
     virtual void land();
     virtual Weapon *getWeapon() const;
     virtual void debug();
-    virtual void damageArmor(int);
-    virtual void damageAbsorbtion(int);
+    virtual int damageArmor(int);
+    virtual int damageAbsorbtion(int);
     virtual void notifyAttacked(LevelObject*);
     virtual void addHealth(int, bool);
     virtual AIController *getAIController() const;
@@ -814,7 +818,7 @@ public:
     virtual void move(float, float);
     virtual bool isTargetable();
     virtual bool canDetect(LevelObject*);
-    virtual void getThreatFactor(LevelObject*);
+    virtual float getThreatFactor(LevelObject*);
     virtual void openVehicleDoor(Vehicle*);
     virtual void closeVehicleDoor(Vehicle*);
     virtual void forceVehicleDoor(Vehicle*, int);
@@ -908,7 +912,7 @@ public:
     void setGuard(float, bool);
     void setHealth(int);
     void setMass(float);
-    void setMoveAnimation(float, bool);
+    float setMoveAnimation(float, bool);
     void setNameStrID(int);
     void setNextAnimation(int, float, int, bool (*)(Character*, AnimationManager::Clip));
     void setPreviousWeapon(int);
@@ -916,7 +920,7 @@ public:
     void setRandomDestination();
     void setTurnTowardPoint(vec3 const&);
     void shoot(Weapon*);
-    void shout(int);
+    bool shout(int);
     void slowToStop(bool);
     void steerTowardDeepWater();
     void stopForObject();
@@ -1109,7 +1113,7 @@ public:
     enum eContext { CONTEXT_ANY = -1 };
     virtual void Load(Structs::Player const&, glitch::collada::CColladaFactory*);
     virtual void toggleInCover();
-    virtual void inCoverRange() const;
+    virtual bool inCoverRange() const;
     void addCash(int, int);
     void addWeapon(int, bool);
     void clearGoto();
@@ -1117,8 +1121,8 @@ public:
     void equipBestWeapon();
     PlayerCustoms *getCustoms() const;
     int getReputation();
-    LevelObject *getTargetInSniperScope();
-    bool isInInputs(bool);
+    Character *getTargetInSniperScope();
+    void isInInputs(bool);
     void MoveTo(int);
     void restorePosition();
     void storePosition();
@@ -1189,7 +1193,7 @@ public:
     const Prop *getProp(int) const;
     Script *getScript(int, Script::eType) const;
     int getVehicleReturnStringID(Vehicle*) const;
-    bool haveToSkipVarWait(bool);
+    void haveToSkipVarWait(bool);
     bool haveToSkipVarWait();
     void hideLoading();
     bool isFading() const;
@@ -1281,7 +1285,7 @@ public:
     virtual void setCollisionParams(vec3, vec3, int, Vehicle*);
     virtual void mustProcessCollision() const;
     virtual void collision(float);
-    virtual void getImpactSound(float, int, Vehicle*) const;
+    virtual const char *getImpactSound(float, int, Vehicle*) const;
     virtual void unnamedSlot46();
     virtual void getMaxSpeed() const;
     virtual bool isDoorClear(int, Character const*, b2Fixture**, bool) const;
@@ -1338,8 +1342,8 @@ public:
     bool isUseableInMelee() const;
     bool isVehicleMounted() const;
     void reload(WeaponInfos*);
-    void reloadProjectile(WeaponInfos*);
-    void shoot(Character*);
+    bool reloadProjectile(WeaponInfos*);
+    bool shoot(Character*);
 
     unsigned char unknown_054[0x48];
     int clip;
@@ -1368,7 +1372,7 @@ public:
 
 class Application {
 public:
-    bool getPowerAConnected();
+    int getPowerAConnected();
     void SetDrawAll(bool);
     static Application *s_application;
 
@@ -1385,7 +1389,7 @@ public:
 
 class BehaviorManager {
 public:
-    const Behavior *getBehavior(int) const;
+    Behavior *getBehavior(int) const;
     static BehaviorManager *getInstance();
     static const Behavior *DIE;
 };
@@ -1557,7 +1561,7 @@ public:
 class GameObjectManager {
 public:
     LevelObject *CreateGameObjectFromMetatype(int);
-    void disable(LevelObject*, bool);
+    LevelObject *disable(LevelObject*, bool);
     void enable(LevelObject*);
     const char *GetAlias(LevelObject const*) const;
     LevelObject *GetFirst(int) const;
@@ -1568,7 +1572,7 @@ public:
     static bool isJetpack(int);
     void MakeAlias(char const*, LevelObject*);
     void RemoveAlias(LevelObject const*);
-    void removeFromGame(LevelObject*);
+    LevelObject *removeFromGame(LevelObject*);
     void RequestOwnership(LevelObject*, LevelObjectOwner*);
     void SetInteraction(LevelObject*, int, int, int, int, float);
     LevelObject *SpawnGameObject(int);
@@ -1724,7 +1728,7 @@ public:
     ~SaveGame();
     void MiniSaveErase();
     bool MiniSaveExists() const;
-    void MiniSaveLoad();
+    bool MiniSaveLoad();
     void MiniSaveSave(Script*, Mission*);
 
     int unknown_00;
@@ -4721,7 +4725,7 @@ public:
     virtual void revert();
     virtual void suspend();
     virtual void resume();
-    // Retail calls this from the deleting destructor instead of expanding it there.
+    // Retail calls this from the deleting destructor instead of expanding it there. Stand-in: "noinline" forces that here.
     virtual __attribute__((noinline)) ~ActorDriveBad() {}
 
     void addPenalty(float &time, float penalty)
@@ -4799,7 +4803,7 @@ public:
     explicit ActorDriveWell(Script *owner);
     virtual void setup();
     virtual void revert();
-    // Retail calls this from the deleting destructor instead of expanding it there.
+    // Retail calls this from the deleting destructor instead of expanding it there. Stand-in: "noinline" forces that here.
     virtual __attribute__((noinline)) ~ActorDriveWell() {}
 };
 
@@ -6098,7 +6102,7 @@ public:
     explicit ScriptPlayRandom(Script *owner);
     virtual void setup();
     virtual void revert();
-    // Retail calls this from the deleting destructor instead of expanding it there.
+    // Retail calls this from the deleting destructor instead of expanding it there. Stand-in: "noinline" forces that here.
     virtual __attribute__((noinline)) ~ScriptPlayRandom() {}
 
     int played;

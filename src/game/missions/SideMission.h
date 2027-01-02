@@ -446,7 +446,7 @@ public:
     virtual void notify(int, LevelObject *);
 };
 
-// Virtual functions follow the retail table. Return types that this file does not use are void.
+// Virtual functions follow the retail table. Return types follow the matched definitions; void stands where none is known.
 class LevelObject : public LevelObjectInterface, public LevelObjectListener {
 public:
     virtual glitch::scene::ISceneNode * grabSceneNode(int, void***, bool);
@@ -456,63 +456,63 @@ public:
     virtual void disable();
     virtual ~LevelObject();
     virtual void Release();
-    virtual void getProperty(int) const;
+    virtual int getProperty(int) const;
     virtual void setProperty(int, int);
-    virtual void isTaggedForKill() const;
+    virtual bool isTaggedForKill() const;
     virtual void notify(int, LevelObject*);
-    virtual void getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();
     virtual void OnDespawn();
     virtual void setSpawnType(int);
-    virtual void getSpawnType();
-    virtual void getReputationReward() const;
-    virtual void getHighlightOffset() const;
-    virtual void GetMeshID() const;
-    virtual void GetMatID() const;
-    virtual void GetTriID() const;
-    virtual void GetTriUID() const;
-    virtual void IsVisible() const;
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual glitch::core::vector3d<float> GetPosition() const;
-    virtual void GetRotation() const;
-    virtual void GetRight() const;
-    virtual void GetFront() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
     virtual void SetPosition(glitch::core::vector3d<float> const&);
     virtual void SetRotation(glitch::core::vector3d<float> const&);
     virtual void SetRotation(glitch::core::quaternion const&);
     virtual void moveTo(LevelObject*);
     virtual b2Body * getBody() const;
-    virtual void getMaxHealth() const;
-    virtual void getHealth() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
     virtual bool isDead() const;
-    virtual void isAlive() const;
-    virtual void getSpeed() const;
-    virtual void getLinearVelocity() const;
-    virtual void getHeight() const;
-    virtual void getLockScale() const;
-    virtual void getLockOffset() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
     virtual void notifyTargeted(bool, Character*);
-    virtual void getSkinMesh();
+    virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual void getBoundingBox();
     virtual void Update(int);
     virtual void Stop();
     virtual void init();
     virtual void clean();
-    virtual void applyDamage(int, int, LevelObject*, int);
+    virtual int applyDamage(int, int, LevelObject*, int);
     virtual void debug(glitch::video::IVideoDriver*);
-    virtual void playSFX(int);
+    virtual bool playSFX(int);
     virtual void hide(bool);
     virtual void show(bool);
     virtual void notifyDespawned(LevelObject*);
-    virtual void getSunOcclusion();
-    virtual void updateSunOcclusion();
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
     virtual void onSetLod(unsigned char);
-    virtual void hasLod() const;
-    virtual void canDelete() const;
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
     virtual void addToDebugger();
     virtual void removeFromDebugger();
-    void *getMapIcon() const;
+    int getMapIcon() const;
     LevelObject *getNext() const { return next; }
     int getType() const { return info->type; }
     const int &GetMetatype() const { return metatype; }
@@ -558,10 +558,10 @@ public:
     virtual void brake(float) const;
     virtual void turn(bool, float);
     virtual void motionPitch(float);
-    virtual void hasFinishedEnteringVehicle() const;
+    virtual bool hasFinishedEnteringVehicle() const;
     virtual void die(bool, bool);
     virtual void setWeapon(int);
-    virtual void getAttacker() const;
+    virtual LevelObject *getAttacker() const;
     virtual void updatePhysic(int);
     virtual void updateSceneNode(int);
     virtual void updateVisibility();
@@ -569,7 +569,7 @@ public:
     virtual void updateState();
     virtual void setVehicle(Vehicle*);
     virtual Vehicle * getVehicle() const;
-    virtual void isCovered() const;
+    virtual bool isCovered() const;
     virtual void pollForCover();
     virtual void takeCover(bool);
     virtual void leaveCover(bool);
@@ -577,20 +577,20 @@ public:
     virtual void leaveCombat();
     virtual void fall();
     virtual void land();
-    virtual void getWeapon() const;
+    virtual class Weapon *getWeapon() const;
     virtual void debug();
-    virtual void damageArmor(int);
-    virtual void damageAbsorbtion(int);
+    virtual int damageArmor(int);
+    virtual int damageAbsorbtion(int);
     virtual void notifyAttacked(LevelObject*);
     virtual void addHealth(int, bool);
-    virtual void getAIController() const;
-    virtual void hasGun() const;
-    virtual void isInSnipingHUD() const;
+    virtual class AIController *getAIController() const;
+    virtual bool hasGun() const;
+    virtual bool isInSnipingHUD() const;
     virtual void rushTarget();
     virtual void move(float, float);
     virtual bool isTargetable();
-    virtual void canDetect(LevelObject*);
-    virtual void getThreatFactor(LevelObject*);
+    virtual bool canDetect(LevelObject*);
+    virtual float getThreatFactor(LevelObject*);
     virtual void openVehicleDoor(Vehicle*);
     virtual void closeVehicleDoor(Vehicle*);
     virtual void forceVehicleDoor(Vehicle*, int);
@@ -644,7 +644,7 @@ public:
     LevelObject *GetFirst(int layer) const;
     LevelObject *CreateGameObjectFromMetatype(int metatype);
     void enable(LevelObject *object);
-    void disable(LevelObject *object, bool destroy);
+    LevelObject *disable(LevelObject *object, bool destroy);
     NPC *spawnNPC(int type, int model, glitch::core::vector3d<float> position, TriangleUID triangle);
 };
 
@@ -757,10 +757,10 @@ public:
 };
 
 struct TrackingSpot {
-    TrackingSpot(LevelObject *object_, void *icon_, int id_) : object(object_), icon(icon_), id(id_), unknown_0c(0) {}
+    TrackingSpot(LevelObject *object_, int icon_, int id_) : object(object_), icon(icon_), id(id_), unknown_0c(0) {}
 
     LevelObject *object;
-    void *icon;
+    int icon;
     int id;
     int unknown_0c;
 };

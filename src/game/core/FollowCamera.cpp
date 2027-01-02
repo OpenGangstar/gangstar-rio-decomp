@@ -233,6 +233,7 @@ namespace video { class IVideoDriver; }
 
 // Other files instantiate operator-> as well. The compiler has to know, because it expands functions
 // with few callers before it orders the blocks.
+// Stand-in for instances elsewhere in the retail code: without it 44 of the 114 words of FollowCamera::setClimbingMode differ.
 extern template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 typedef glitch::core::vector3d<float> Vector3;

@@ -36,30 +36,33 @@ class ConsumableItem {
 public:
     ConsumableItem(Player *player, int type);
     virtual ~ConsumableItem();
-    virtual bool use() = 0;
+    virtual void use() = 0;
     bool isEmpty();
-    void subOne();
+    bool subOne();
 
 protected:
-    unsigned char unknown_04[8];
-    Character *owner;
+    int key;           // Name inferred.
+    int encodedAmount; // Name inferred.
+    Character *player;
+    int amount; // Name inferred.
+    int type;   // Name inferred.
 };
 
 class VoodooScrollConsumable : public ConsumableItem {
 public:
     VoodooScrollConsumable(Player *player);
     virtual ~VoodooScrollConsumable() {}
-    virtual bool use();
+    virtual void use();
 };
 
 VoodooScrollConsumable::VoodooScrollConsumable(Player *player) : ConsumableItem(player, 2) {}
 
-bool VoodooScrollConsumable::use()
+void VoodooScrollConsumable::use()
 {
     bool empty = isEmpty();
     if (!empty) {
         Player::s_followerTutorial = true;
-        SpawnMgr::Get()->spawnAlliedZombiesFor(owner);
+        SpawnMgr::Get()->spawnAlliedZombiesFor(player);
         playSound(SoundManager::getInstance(), "sfx_vodoo_scroll", 0, 0.0f);
         subOne();
     }

@@ -12,7 +12,7 @@ static inline LevelObject *getLastVehicle(const Character *character)
 static inline bool isCopKind(int metatype)
 {
     const GameObjectManager::Group &group = GameObjectManager::sGom.groups[metatype];
-    int *const *const range = &group.begin;
+    int *const *const range = group.range;
     const int value = range[0] == range[1] ? -1 : *range[0];
     return value >= 0;
 }

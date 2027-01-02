@@ -2,6 +2,7 @@
 #include "CharacterInternal.h"
 
 // Names inferred. "used" makes GCC expand isAtTheWheel only after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used Character::setDestination has 816 bytes in place of 812.
 __attribute__((used)) inline bool isAtTheWheel(const Character *character)
 {
     return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);

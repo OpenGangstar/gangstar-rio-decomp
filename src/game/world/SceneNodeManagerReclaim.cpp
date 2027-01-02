@@ -3,6 +3,7 @@
 // limit of the unit here. The two parameters are fitted: they set the limit at the same call (512 to 516 match).
 // Library templates are declared with the parts used here; the glitch and
 // LevelObject views are partial, with unknown slots after the retail vtables.
+// The slots of LevelObject have retail names; their return types are inferred.
 extern "C" unsigned int strlen(const char *text);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -390,11 +391,13 @@ public:
 
 typedef void (*RemoveCallback)(void *context, glitch::scene::ISceneNode *node, int flags, void **parameters);
 
+class Rtti;
+
 class LevelObject {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
     virtual RemoveCallback setupSceneNode(int poolID, glitch::scene::ISceneNode *node, int count,
                                           void **parameters);
 };

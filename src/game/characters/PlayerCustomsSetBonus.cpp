@@ -24,15 +24,13 @@ inline int *copy_backward(int *first, int *last, int *result)
 }
 }
 
-class Player;
-
 // Only the first members; names are inferred from their use.
 class PlayerCustoms {
 public:
     void SetBonus(const BonusList &bonus);
 
 private:
-    Player *m_player;
+    int unknown_00;
     BonusList m_bonus;
 };
 

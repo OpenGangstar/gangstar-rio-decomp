@@ -32,11 +32,11 @@ public:
     static MenuMgr *getInstance();
 
     unsigned char unknown_00[0x18];
-    MenuFlash *menuFlash;
+    MenuFlash *inGameMenu;
 };
 
 // Hides the message that asks the player to wait for a purchase.
 void dismissInAppPurchaseAlertView()
 {
-    MenuMgr::getInstance()->menuFlash->flash->getRootHandle().invokeMethod("hideTransactionWaitingDialog", 0, 0);
+    MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("hideTransactionWaitingDialog", 0, 0);
 }

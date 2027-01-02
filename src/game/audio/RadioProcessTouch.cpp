@@ -251,6 +251,7 @@ private:
 
     void animateSlide(double elapsed);
     // Name and existence inferred from code generation, see above.
+    // Stand-in for callers elsewhere in the retail file: without used 15 of the 104 words of Radio::processTouch differ.
     __attribute__((used)) void pressTab()
     {
         if (radioFlags & TAB_HOVERED) {

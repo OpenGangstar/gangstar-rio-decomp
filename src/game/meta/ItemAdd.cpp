@@ -155,7 +155,7 @@ public:
     class ObjectSector *sector;            // +0x34
     unsigned char unknown_38[24];
     int metatype;                          // +0x50
-    int unknown_54;
+    unsigned char lod;                     // +0x54; name inferred
 };
 
 class Transformation : public LevelObject {
@@ -232,7 +232,7 @@ public:
     virtual void unknown_114();
     virtual void unknown_118();
     virtual void unknown_11c();
-    virtual void selectWeapon(int weapon); // The slots from here on are named after their use.
+    virtual void setWeapon(int weapon); // The slots from here on are named after their use.
     virtual void unknown_124();
     virtual void unknown_128();
     virtual void unknown_12c();
@@ -249,7 +249,7 @@ public:
     virtual void unknown_158();
     virtual void unknown_15c();
     virtual void unknown_160();
-    virtual Weapon *getCurrentWeapon();
+    virtual Weapon *getWeapon() const;
     virtual void unknown_168();
     virtual void unknown_16c();
     virtual void unknown_170();
@@ -267,7 +267,7 @@ public:
     void decode();
 
     unsigned char unknown_058[1460];
-    int armor_type;               // +0x60c
+    int armorAbsorption;          // +0x60c
     unsigned char unknown_610[240];
     WeaponInfos *weapon_infos;    // +0x700
     unsigned char unknown_704[384];
@@ -326,7 +326,7 @@ public:
     static StoryManager *getInstance();
     bool isInMission() const;
 
-    int unknown_00;
+    int flags; // Name inferred.
     Mission *mission;
 };
 
@@ -397,7 +397,7 @@ void Item::add(bool unknown)
     case ARMOR_LIGHT + 1:
     case ARMOR_HEAVY:
         Player::s_player->setArmor(amount);
-        Player::s_player->armor_type = armor_type;
+        Player::s_player->armorAbsorption = armor_type;
         AchievementManager::getInstance()->recordArmor(*this);
         break;
     case DRINK:

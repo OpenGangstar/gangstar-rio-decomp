@@ -141,7 +141,7 @@ class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     explicit quaternion(const vector3df &euler) { set(euler.X, euler.Y, euler.Z); }
-    void set(float x, float y, float z);
+    quaternion &set(float x, float y, float z);
     void toEulerDegree(vector3df &euler) const;
     quaternion operator*(const quaternion &other) const;
     quaternion &set(float x, float y, float z, float w)
@@ -455,7 +455,7 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int, LevelObject *);
-    virtual float getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();
@@ -573,7 +573,7 @@ public:
     virtual int getProperty(int) const;
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
-    virtual float getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();

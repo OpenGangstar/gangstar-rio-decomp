@@ -5,6 +5,7 @@
 
 // Matches in Player.cpp and emits no code here. It is the second caller of WantedLevelManager::expandedInstance(), without
 // which GCC expands that call too early in switchContext.
+// Stand-in for the definition in the same retail file: without used Player::switchContext does not match.
 inline __attribute__((gnu_inline, used)) void Player::onObjectAttacked(LevelObject *object)
 {
     if (!WantedLevelManager::expandedInstance()->isAffected(*object))

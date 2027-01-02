@@ -213,7 +213,7 @@ public:
     vector3d<T> &normalize()
     {
         T length = X * X + Y * Y + Z * Z;
-        if (__builtin_expect(length != 0, true)) {
+        if (length != 0) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;
@@ -267,7 +267,7 @@ public:
     quaternion &normalize()
     {
         float length = X * X + Y * Y + Z * Z + W * W;
-        if (__builtin_expect(length != 0.0f, true)) {
+        if (length != 0.0f) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;

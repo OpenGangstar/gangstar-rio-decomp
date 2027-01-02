@@ -78,7 +78,7 @@ void ScriptManager::setState(State newState)
             s_bTutoCallContact = true;
             if (MenuMgr::getInstance()->getInGameTextLayout()) {
                 MenuMgr::getInstance()->getInGameTextLayout()->closeTutorial();
-                if (equals(Application::GetInstance()->getPowerAConnected(), true)) {
+                if (equals(Application::GetInstance()->getPowerAConnected() != 0, true)) {
                     MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12576, 12927, 0);
                 } else if (!isFlagPowerAOnScriptManager) {
                     if (glf::App::GetInstance()->isXperia())

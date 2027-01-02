@@ -245,22 +245,6 @@ public:
     virtual void slot62();
     virtual void slot63();
     virtual void slot64();
-    virtual void slot65();
-    virtual void slot66();
-    virtual void slot67();
-    virtual void slot68();
-    virtual void slot69();
-    virtual void slot70();
-    virtual void slot71();
-    virtual void setWeapon(int weapon);
-    virtual void slot73();
-    virtual void slot74();
-    virtual void slot75();
-    virtual void slot76();
-    virtual void slot77();
-    virtual void slot78();
-    virtual void slot79();
-    virtual Vehicle *getVehicle() const;
 
     unsigned char unknown_04[32];
     glitch::scene::ISceneNode *sceneNode;
@@ -268,10 +252,12 @@ public:
     int metatype;
 };
 
+class Weapon;
+
 class Vehicle : public LevelObject {
 public:
     unsigned char unknown_54[784];
-    int unknown_364;
+    Weapon *turretWeapon; // Name inferred.
 };
 
 class Weapon : public LevelObject {
@@ -309,7 +295,7 @@ public:
     void reloadProjectile(WeaponInfos *infos);
 
     unsigned char unknown_54[52];
-    int unknown_88;
+    int clipSize;
     int maxAmmo; // Name inferred.
     int ammoBonus;
     unsigned char unknown_94[8];
@@ -322,7 +308,7 @@ public:
     int meleeDamage; // Name inferred.
     int bonusMeleeDamage;
     unsigned char unknown_ec[20];
-    int unknown_100;
+    void *projectile; // Name inferred.
     unsigned char unknown_104[76];
     int doubleType; // The single weapon that a pair falls back to; inferred.
 };
@@ -352,18 +338,35 @@ public:
 
 class Character : public LevelObject {
 public:
+    virtual void slot65();
+    virtual void slot66();
+    virtual void slot67();
+    virtual void slot68();
+    virtual void slot69();
+    virtual void slot70();
+    virtual void slot71();
+    virtual void setWeapon(int weapon);
+    virtual void slot73();
+    virtual void slot74();
+    virtual void slot75();
+    virtual void slot76();
+    virtual void slot77();
+    virtual void slot78();
+    virtual void slot79();
+    virtual Vehicle *getVehicle() const;
+
     bool isCurrentPlayer() const;
     bool isInTurret() const;
-    bool hasFlags(unsigned long long mask) const { return (unknown_8b8 & mask) == mask; }
+    bool hasFlags(unsigned long long mask) const { return (stateFlags & mask) == mask; }
 
     unsigned char unknown_54[1483];
-    bool unknown_61f;
+    bool enterVehicleInstantly; // Name inferred.
     unsigned char unknown_620[224];
     WeaponInfos *weaponInfos;
     unsigned char unknown_704[384];
-    void *unknown_884;
+    Vehicle *vehicle;
     unsigned char unknown_888[48];
-    unsigned long long unknown_8b8;
+    unsigned long long stateFlags; // Name inferred.
     unsigned char unknown_8c0[724];
 };
 
@@ -375,13 +378,8 @@ public:
 };
 
 struct PlayerCustoms {
-    struct Entry {
-        int unknown_00;
-        int bonus;
-    };
-
     int unknown_00;
-    Entry *entries;
+    int *bonus; // Start of a vector; name inferred.
 };
 
 class Player : public Character {
@@ -634,7 +632,7 @@ void WeaponManager::setClipBonus(WeaponInfos &infos, float bonus)
     } else {
         for (int i = 0; i < WeaponInfos::WEAPON_COUNT; ++i) {
             Weapon *weapon = infos.weapons[i];
-            if (weapon && weapon->maxAmmo > 0 && weapon->unknown_88 > 0) {
+            if (weapon && weapon->maxAmmo > 0 && weapon->clipSize > 0) {
                 float limit = weapon->maxAmmo;
                 weapon->ammoBonus = static_cast<int>(bonus * limit / 100.0f);
             }
@@ -798,7 +796,7 @@ void WeaponManager::swapWeapon(Character &, WeaponInfos &infos)
         weapon = infos.carried[infos.current];
     if (weapon->getWeaponType() == 33 || weapon->getWeaponType() == 34 || weapon->getWeaponType() == 40
         || weapon->getWeaponType() == 41 || weapon->getWeaponType() == 42) {
-        if (weapon->clip > 0 && weapon->unknown_100 == 0)
+        if (weapon->clip > 0 && weapon->projectile == 0)
             weapon->reloadProjectile(&infos);
     }
 }
@@ -827,7 +825,7 @@ void WeaponManager::swapWeapon(Character &character, int type, WeaponInfos &info
     else
         infos.current = getWeaponInList(type, infos)->getWeaponClass();
     if (character.isCurrentPlayer()) {
-        if (character.unknown_884 && character.hasFlags(mask)) {
+        if (character.vehicle && character.hasFlags(mask)) {
             if (isWeaponUsable(character, getWeaponInList(type, infos)))
                 infos.altVehicleWeapon = getWeaponInList(type, infos);
         }
@@ -1275,7 +1273,7 @@ bool WeaponManager::isWeaponUsable(Character &character, Weapon *weapon)
         return false;
     if (character.isCurrentPlayer() && weapon->isNotUseableByPlayer())
         return false;
-    if (character.unknown_61f) {
+    if (character.enterVehicleInstantly) {
         if (character.isInTurret())
             return weapon->isUseableInVehicle() || weapon->isUseableInTurret();
         if (character.getVehicle()

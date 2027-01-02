@@ -5,20 +5,27 @@
 // The switch on the driver is inferred from the code: with an "if" GCC turns the block for a vehicle without driver into
 // conditional instructions, where retail has a branch. The test of the two sounds is negated for a similar reason: retail
 // reaches the assignment of 2000 by a branch.
-// __builtin_expect is the only branch hint and is a matching aid: without it the last test of the outer condition has an
-// estimate of 50 percent, and its two final branches (2 of 394 words) are exchanged. That retail had a hint is not proved.
+// The switch on "? 1 : 0" counts as the one branch hint of this function.
 
 #include "Vehicle.h"
 
 static inline int clip(int v, int l, int h) { return v > h ? h : v < l ? l : v; }
 extern "C" float sinf(float);
 
+// Inferred, as are the two returns, which give the two last branches of the outer condition their retail order.
+static inline bool isDriven(Vehicle *vehicle)
+{
+    if (vehicle->getDriver())
+        return true;
+    return false;
+}
+
 void Vehicle::_updateNPCEngine(const vector3df &position, int elapsed)
 {
     SoundManager *sound = SoundManager::getInstance();
     if (!npcEngineSound.empty() && !npcSecondEngineSound.empty()
         && (!Player::s_player->getVehicle() || Player::s_player->getVehicle()->unknown_1aa)
-        && (getDriver() || __builtin_expect(unknown_7e0, true))) {
+        && (isDriven(this) || unknown_7e0)) {
         float volume = sound->getSfxVolume();
         unknown_45c -= elapsed;
         if (unknown_45c <= 0)

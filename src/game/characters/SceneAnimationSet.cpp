@@ -156,10 +156,10 @@ public:
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
-    virtual void addDatabase(const CColladaDatabase& database);
+    virtual void addAnimationLibrary(const CColladaDatabase& database);
     virtual void slot8();
     virtual void slot9();
-    virtual void finalize();
+    virtual void compile();
 
 private:
     unsigned char unknown8[124];
@@ -271,6 +271,6 @@ template glitch::collada::CAnimationSet* intrusive_ptr<glitch::collada::CAnimati
 void SceneAnimationSet::setAnimDataBaseId(int database)
 {
     animationSet = SCENE_NEW(50) glitch::collada::CAnimationSet();
-    animationSet->addDatabase(s_colladaDatabase[database]);
-    animationSet->finalize();
+    animationSet->addAnimationLibrary(s_colladaDatabase[database]);
+    animationSet->compile();
 }

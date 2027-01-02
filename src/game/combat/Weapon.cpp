@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=13
+// The inlining limits are fitted, a stand-in for the size of the original file: without the first Weapon::reload has 316 bytes
+// in place of 244.
 // Adapted from gangstar-mv-decomp src/game/combat/Weapon.cpp (the class outline, the accessors and
 // the shape of most functions). Rio keeps one projectile pointer, names its sounds by text and
 // has more flags. Members named unknown have no known meaning. The names of the members without
@@ -1615,6 +1617,7 @@ void Weapon::cleanupWeapon()
 // The out-of-line copy keeps the original body here, which decides the operand order where the next function expands it.
 namespace glitch {
 namespace core {
+// Stand-in for uses elsewhere in the retail file: without it one word of Weapon::getTargetPointedByWeapon differs.
 template vector3d<float>& vector3d<float>::normalize();
 }
 }

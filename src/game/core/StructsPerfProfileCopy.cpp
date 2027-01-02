@@ -27,9 +27,12 @@ vector<float> &vector<float>::operator=(const vector &other);
 
 }
 
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first Structs::PerfProfile::PerfProfile has
+// 1388 bytes in place of 1332.
 template size_t std::vector<Structs::ALodOverride>::size() const;
 template void GameAllocator<Structs::ALodOverride>::construct(Structs::ALodOverride *, const Structs::ALodOverride &);
 template String::basic_string(const String &);
 
+// Retail has this instance as a separate function.
 template void std::vector<Structs::PerfProfile>::_M_fill_insert(iterator position, size_t count,
                                                                 const Structs::PerfProfile &value);

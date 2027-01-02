@@ -119,88 +119,119 @@ public:
     Node *node;
 };
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+template <typename T> class vector3d;
+}
+
+namespace collada {
+class CColladaFactory;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+namespace Structs {
+struct GameObjectBasic;
+}
+
+class Character;
+class LevelObject;
+class Rtti;
+class b2Body;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class Player {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
-    virtual void unknown_6c();
-    virtual void unknown_70();
-    virtual void unknown_74();
-    virtual void unknown_78();
-    virtual void unknown_7c();
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
-    virtual void unknown_8c();
-    virtual void unknown_90();
-    virtual void unknown_94();
-    virtual void unknown_98();
-    virtual void unknown_9c();
-    virtual void unknown_a0();
-    virtual void unknown_a4();
-    virtual void unknown_a8();
-    virtual void unknown_ac();
-    virtual void unknown_b0();
-    virtual void unknown_b4();
-    virtual void unknown_b8();
-    virtual void unknown_bc();
-    virtual void unknown_c0();
-    virtual void unknown_c4();
-    virtual void unknown_c8();
-    virtual void unknown_cc();
-    virtual void unknown_d0();
-    virtual void unknown_d4();
-    virtual void unknown_d8();
-    virtual void unknown_dc();
-    virtual void unknown_e0();
-    virtual void unknown_e4();
-    virtual void unknown_e8();
-    virtual void unknown_ec();
-    virtual void unknown_f0();
-    virtual void unknown_f4();
-    virtual void unknown_f8();
-    virtual void unknown_fc();
-    virtual void unknown_100();
-    virtual void unknown_104();
-    virtual void unknown_108();
-    virtual void unknown_10c();
-    virtual void unknown_110();
-    virtual void unknown_114();
-    virtual void unknown_118();
-    virtual void unknown_11c();
-    virtual void unknown_120();
-    virtual void unknown_124();
-    virtual void unknown_128();
-    virtual void unknown_12c();
-    virtual void unknown_130();
-    virtual void unknown_134();
-    virtual void unknown_138();
-    virtual void unknown_13c();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~Player();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
     virtual Vehicle *getVehicle() const;
 
     static Player *s_player;

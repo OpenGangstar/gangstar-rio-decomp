@@ -85,12 +85,20 @@ class WeakProxy {
 public:
     void dropRef()
     {
-        if (__builtin_expect(--references == 0, true))
+        if (isLastReference())
             free_internal(this, 0);
     }
     bool isAlive() const { return alive; }
 
 private:
+    // Inferred, as are the two returns.
+    bool isLastReference()
+    {
+        if (--references == 0)
+            return true;
+        return false;
+    }
+
     int references;
     bool alive;
 };

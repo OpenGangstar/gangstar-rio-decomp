@@ -13,12 +13,12 @@ struct ShopItem {
     int lockedDescriptionId;
     int unknown_30;
     int unknown_34;
-    int unknown_38;
+    int metatype; // Name inferred.
     int unknown_3c;
     int nameId;
     int unknown_44;
     int unknown_48;
-    int unknown_4c;
+    int type; // Name inferred.
     int unknown_50;
 };
 }
@@ -89,14 +89,14 @@ private:
     bool locked;
     bool equipped;
     bool isNewItem;
-    int unknown_14;
-    int unknown_18;
-    int unknown_1c;
+    int iconId; // Name inferred.
+    int trackingId; // Name inferred.
+    int metatype; // Name inferred.
     int descriptionId;
-    int unknown_24;
+    int previewScale; // Name inferred.
     bool hasLockedDescription;
-    int unknown_2c;
-    int unknown_30;
+    int lockedMetatype; // Name inferred.
+    int lockedPreviewScale; // Name inferred.
     int lockedDescriptionId;
 };
 
@@ -108,14 +108,14 @@ ShopItem::ShopItem(Structs::ShopItem *data, int index)
       locked(true),
       equipped(false),
       isNewItem(true),
-      unknown_14(data->unknown_20),
-      unknown_18(data->unknown_50),
-      unknown_1c(data->unknown_38),
+      iconId(data->unknown_20),
+      trackingId(data->unknown_50),
+      metatype(data->metatype),
       descriptionId(data->descriptionId),
-      unknown_24(data->unknown_48),
+      previewScale(data->unknown_48),
       hasLockedDescription(data->hasLockedDescription),
-      unknown_2c(data->unknown_30),
-      unknown_30(data->unknown_34),
+      lockedMetatype(data->unknown_30),
+      lockedPreviewScale(data->unknown_34),
       lockedDescriptionId(data->lockedDescriptionId)
 {
     if (price <= 0) {

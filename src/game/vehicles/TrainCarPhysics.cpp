@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
 // The placement of a train car after the physics step. It needs vector and quaternion functions that the shared
-// GameObject.h does not have, so this file has its own partial layouts. Virtual functions named slot_ have no confirmed use here.
+// GameObject.h does not have, so this file has its own partial layouts. Virtual functions named slot_ have no confirmed use here. Those of
+// TrainCar have retail names and parameters; their return types are inferred.
 
 extern "C" float sinf(float);
 extern "C" float cosf(float);
@@ -160,38 +161,41 @@ private:
     float angle;
 };
 
+class LevelObject;
+class Rtti;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
 // Partial layout; TrainCar.h has the whole class.
 class TrainCar {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~TrainCar();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
     virtual void updatePostPhysics(const glitch::core::line3d<float> &track, const vector3df &position);
 
 private:

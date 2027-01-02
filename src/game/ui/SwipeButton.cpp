@@ -79,6 +79,13 @@ public:
 
 protected:
     enum { ACTIVE = 1 };
+    // Inferred: with the two returns update() has its retail order of blocks.
+    bool isActive() const
+    {
+        if (flags & ACTIVE)
+            return true;
+        return false;
+    }
 
     unsigned char unknown_10[0x14];
     unsigned int flags;                      // +0x24
@@ -145,7 +152,7 @@ SwipeButton::SwipeButton(ASprite *sprite, int frame)
 
 void SwipeButton::processTouch(long touch)
 {
-    if (flags & ACTIVE) {
+    if (isActive()) {
         TouchScreenBase *touchScreen = TouchScreenBase::s_touchScreenBase;
         int direction = touchScreen->getSwipeDirection(touch);
         if (direction) {
@@ -166,8 +173,7 @@ void SwipeButton::update(double)
     float scaleX = 0.0f;
     float scaleY = 0.0f;
     Application::s_application->GetScreenScaleFactors(scaleX, scaleY);
-    // Fitted branch hint: without it SwipeButton::update does not match.
-    if (__builtin_expect(flags & ACTIVE, 1)) {
+    if (isActive()) {
         TouchScreenBase *touchScreen = TouchScreenBase::s_touchScreenBase;
         TouchRegion region;
         region.left = scaleX * touchRegion.getLeft();
@@ -182,6 +188,6 @@ void SwipeButton::update(double)
 
 void SwipeButton::draw2d() const
 {
-    if (flags & ACTIVE)
+    if (isActive())
         sprite->PaintFrame(frame, 0, 0, 0);
 }

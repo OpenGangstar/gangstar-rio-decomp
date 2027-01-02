@@ -2,6 +2,8 @@
 #include "CharacterInternal.h"
 
 // Name inferred. "used" makes GCC expand it only after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used 64 of the 135 words of Character::setRandomDestination
+// differ.
 __attribute__((used)) inline bool isDriver(const Character *character)
 {
     return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);

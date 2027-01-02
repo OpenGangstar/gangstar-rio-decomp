@@ -19,11 +19,11 @@ enum EmitterExternState {
 // Name inferred; retail's code for an empty EmitterHandle requires a polymorphic base.
 class HandleBase {
 public:
-    HandleBase() : unknown_08(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
+    HandleBase() : id(-1), unknown_10(0), unknown_14(0), unknown_18(0), unknown_1c(0), unknown_20(0) {}
     virtual ~HandleBase() {}
 
 private:
-    long long unknown_08;
+    long long id; // Name inferred.
     int unknown_10;
     int unknown_14;
     int unknown_18;
@@ -71,15 +71,15 @@ public:
     static SoundManager *s_soundManager;
 
     unsigned char unknown_000[316];
-    bool unknown_13c;
+    bool playingMenuSound; // Name inferred.
     unsigned char unknown_13d[27];
 };
 
 // Marks the manager while an interface sound starts. Name and purpose inferred.
 class SoundScope {
 public:
-    explicit SoundScope(SoundManager *manager) : manager(manager) { manager->unknown_13c = true; }
-    ~SoundScope() { manager->unknown_13c = false; }
+    explicit SoundScope(SoundManager *manager) : manager(manager) { manager->playingMenuSound = true; }
+    ~SoundScope() { manager->playingMenuSound = false; }
 
 private:
     SoundManager *manager;

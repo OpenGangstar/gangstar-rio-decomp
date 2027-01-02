@@ -1,6 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // GSInGameMenu::saveTouch: remembers the touches of the map, and for two touches their center and distance.
-// The __builtin_expect only shows the block order of retail; its cause is unknown.
 // Adapted from gangstar-mv-decomp src/game/ui/GSInGameMenu.cpp.
 
 extern "C" {
@@ -263,6 +262,14 @@ private:
     int mapSize;
 };
 
+// Inferred, as is the order of the operands.
+static inline bool hasTouches(const PointList &points, unsigned int count)
+{
+    if (count == points.size())
+        return true;
+    return false;
+}
+
 void GSInGameMenu::saveTouch(const PointList &points)
 {
     int index = 0;
@@ -270,7 +277,7 @@ void GSInGameMenu::saveTouch(const PointList &points)
         const glf::Point<short> point = **it;
         touches[index++] = point;
     }
-    if (__builtin_expect(points.size() == 2, 0)) {
+    if (hasTouches(points, 2)) {
         float height = static_cast<float>(touches[1].y - touches[0].y);
         float width = static_cast<float>(touches[1].x - touches[0].x);
         glf::Point<short> center(0, (touches[0].y + touches[1].y) / 2);

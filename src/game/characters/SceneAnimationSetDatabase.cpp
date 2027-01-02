@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-caller-saves
+// -fno-caller-saves is fitted, a stand-in for a source form that is not known.
 // SceneAnimationSet::getColladaDatabase is separate from the rest of the class: without -fno-caller-saves GCC exchanges
 // two registers in it. The flag is a matching aid; what differed in the original unit is unknown.
 //
@@ -6,6 +7,9 @@
 // three databases by value, keeps the animation set in a smart pointer and has five blending
 // buffers. The names of unnamed virtual functions and of the glitch base classes are
 // placeholders; only their number and the resulting layout are known.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// ISceneNodeAnimator also holds slots that retail adds in the derived classes.
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 void GlitchFree(void* pointer);
@@ -111,6 +115,30 @@ private:
 
 typedef std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > BlendingBuffer;
 
+namespace glf {
+class CoreEvent;
+}
+namespace glitch {
+namespace collada {
+class CAnimationTreeCookie;
+class CRootSceneNode;
+class SChannel;
+}
+namespace collada {
+namespace animation_track {
+class CApplicatorInfo;
+}
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class ISceneNode;
+class ITimelineController;
+}
+}
+
 namespace glitch {
 namespace collada {
 class CColladaFactory;
@@ -156,13 +184,13 @@ public:
     CAnimationSet();
     virtual ~CAnimationSet();
     virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void addDatabase(const CColladaDatabase& database);
-    virtual void slot8();
-    virtual void slot9();
-    virtual void finalize();
+    virtual void getAnimationTrack(int) const;
+    virtual void getAnimationTrackEx(int);
+    virtual void addAnimationLibrary(const char *);
+    virtual void addAnimationLibrary(const CColladaDatabase &);
+    virtual void remAnimationLibrary(CColladaDatabase &);
+    virtual void remAnimationLibrary(int);
+    virtual void compile();
 
 private:
     unsigned char unknown8[124];
@@ -170,18 +198,56 @@ private:
 
 class ISceneNodeAnimator : public virtual IReferenceCounted {
 public:
-    virtual void slot0(); virtual void slot1(); virtual ~ISceneNodeAnimator();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
-    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
-    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
-    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
-    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
-    virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
-    virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNodeAnimator();
+    virtual void animateNode(scene::ISceneNode *, float);
+    virtual void animateNode(scene::ISceneNode *, int);
+    virtual void updateTime(float);
+    virtual void updateTime(int);
+    virtual void clone() const;
+    virtual void isEventReceiverEnabled() const;
+    virtual bool OnEvent(const glf::CoreEvent &event);
+    virtual void onBind(scene::ISceneNode *);
+    virtual void onUnbind(scene::ISceneNode *);
+    virtual void setAnimationClip(int);
+    virtual void setAnimationClip(const char *);
+    virtual void getAnimationClipIndex(const char *);
+    virtual void setTimelineCtrl(const boost::intrusive_ptr<scene::ITimelineController> &);
+    virtual const boost::intrusive_ptr<scene::ITimelineController> &getTimelineCtrl() const;
+    virtual void getLength() const;
+    virtual void computeAnimationValues(unsigned int);
+    virtual void applyAnimationValues(unsigned int);
+    virtual void getAnimationSet();
+    virtual void onBindEx(scene::ISceneNode *, boost::intrusive_ptr<CAnimationTreeCookie> &);
+    virtual void onUnbindEx(CRootSceneNode *, boost::intrusive_ptr<CAnimationTreeCookie> &);
+    virtual void animateEx(float, boost::intrusive_ptr<CAnimationTreeCookie> &);
+    virtual void computeAnimationValues(float time, boost::intrusive_ptr<CAnimationTreeCookie> &cookie, void *output,
+                                        int first, int last);
+    virtual void getMaxStackedAnimator() const;
+    virtual void applyAnimationValues(float, boost::intrusive_ptr<CAnimationTreeCookie> &);
+    virtual void getTargetCount() const;
+    virtual void getTargetID(int) const;
+    virtual void getTrackType(int) const;
+    virtual void getAnimationValue(int, float, void *);
+    virtual void getAnimationTrackEx(int);
+    virtual void hasCompatibleTarget(const SChannel &);
+    virtual void setCompatibleTarget(const SChannel &, void *);
+    virtual void setTarget(const char *, void *);
+    virtual void setTarget(int, void *, const animation_track::CApplicatorInfo *);
+    virtual void getBindURI(int);
+    virtual void getTargetSize(int);
+    virtual void getTargetsSize();
+    virtual void getAnimationValue(int, int, void *);
+    virtual void isTrackEnabled(int);
+    virtual void onUnbindAll();
+    virtual void setCurrentAnimation(int index);
+    virtual void getAnimationCount() const;
+    virtual void getAnimationValues(float time, float unknown, boost::intrusive_ptr<CAnimationTreeCookie> &cookie,
+                                    void *output, int first, int last);
+    virtual void computeAnimationValues(unsigned int time, boost::intrusive_ptr<CAnimationTreeCookie> &cookie,
+                                        void *output, int first, int last);
+    virtual void applyAnimationValues(unsigned int, boost::intrusive_ptr<CAnimationTreeCookie> &);
 };
 
 class IAnimationCallbackOwner {

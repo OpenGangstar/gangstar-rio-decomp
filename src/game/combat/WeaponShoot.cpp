@@ -287,7 +287,13 @@ public:
 class ReferenceCounter {
 public:
     void grab() const { __sync_add_and_fetch(&referenceCount, 1); }
-    bool drop() const { return __sync_sub_and_fetch(&referenceCount, 1) == 0; }
+    // Inferred: with the two returns GCC keeps the release between the shots, as in retail.
+    bool drop() const
+    {
+        if (__sync_sub_and_fetch(&referenceCount, 1) == 0)
+            return true;
+        return false;
+    }
 
 private:
     mutable int referenceCount;
@@ -300,11 +306,9 @@ public:
 };
 
 inline void intrusive_ptr_add_ref(const ReferenceCounter* object) { object->grab(); }
-// The estimate has no known counterpart in the original source. Without it GCC moves the release out of line,
-// while retail keeps it between the shots.
 inline void intrusive_ptr_release(IReferenceCounted* object)
 {
-    if (__builtin_expect(object->drop(), true)) {
+    if (object->drop()) {
         object->onDelete();
         delete object;
     }

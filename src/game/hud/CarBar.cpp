@@ -199,6 +199,7 @@ void CarBar::draw2d() const
 void CarBar::update(double elapsed)
 {
     Player *player = Player::s_player;
+    // Fitted branch hint: without it 9 of the 85 words of CarBar::update differ.
     if (__builtin_expect(!player, false))
         return;
     if (player->isDriving()) {

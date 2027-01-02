@@ -244,6 +244,7 @@ inline Iterator find_if(Iterator first, Iterator last, Predicate matches)
 }
 
 // A second caller of _M_clone; without one GCC expands it before it counts the limit.
+// Stand-in for uses elsewhere in the retail file: without it isSkill::operator() has 396 bytes in place of 224.
 template void basic_string<char, char_traits<char>, GameAllocator<char> >::reserve(size_t count);
 
 }

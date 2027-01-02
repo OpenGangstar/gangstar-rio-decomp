@@ -138,24 +138,25 @@ public:
     bool unknown_1a8;
 };
 
-// Only the slot of getVehicle is used.
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class Player : public LevelObject {
 public:
-    virtual void unknown_slot_104();
-    virtual void unknown_slot_108();
-    virtual void unknown_slot_10c();
-    virtual void unknown_slot_110();
-    virtual void unknown_slot_114();
-    virtual void unknown_slot_118();
-    virtual void unknown_slot_11c();
-    virtual void unknown_slot_120();
-    virtual void unknown_slot_124();
-    virtual void unknown_slot_128();
-    virtual void unknown_slot_12c();
-    virtual void unknown_slot_130();
-    virtual void unknown_slot_134();
-    virtual void unknown_slot_138();
-    virtual void unknown_slot_13c();
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
     virtual Vehicle *getVehicle() const;
 
     bool hasState(unsigned long long mask) const { return (states & mask) == mask; }

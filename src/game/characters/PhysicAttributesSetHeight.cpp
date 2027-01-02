@@ -10,9 +10,9 @@ static inline const float &max_(const float &a, const float &b) { return a < b ?
 static inline vector3df difference(const vector3df a, const vector3df b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 
@@ -30,7 +30,7 @@ static inline bool isBlocked(const NeighborsFlag &flags) { return flags.unknown_
 
 static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
 {
-    return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
+    return minimumX > position.v[0] || position.v[0] > maximumX || minimumY > position.v[1] || position.v[1] > maximumY;
 }
 
 static inline const TriangleUID &cornerAt(const TriangleUID *corners, int index)
@@ -51,7 +51,7 @@ float PhysicAttributes::SetHeightAttributes(const vector3df &position, PhysicInf
     if (!triangle.isValid()) {
         triangle = GetTriangleFromPos(position, height);
         if (height == 999999.0f)
-            return position.Z;
+            return position.v[2];
         info.triangle = triangle;
         triangle.getHeightmapPositions(info.vertex0, info.vertex1, info.vertex2);
     } else {
@@ -62,50 +62,50 @@ float PhysicAttributes::SetHeightAttributes(const vector3df &position, PhysicInf
         const vector3df e0 = difference(info.vertex1, info.vertex0);
         const vector3df e1 = difference(info.vertex2, info.vertex1);
         const vector3df e2 = difference(info.vertex0, info.vertex2);
-        if (p0.Y * e0.X - p0.X * e0.Y < 0.0f) {
+        if (p0.v[1] * e0.v[0] - p0.v[0] * e0.v[1] < 0.0f) {
             TriangleUID next = triangle.getTriangle().neighbors[0];
             if (!next.isValid() || isBlocked(*next.getNeighborsFlag())
                 || next.getNeighborsFlag()->lastUsed == s_currentUsed) {
                 next = GetTriangleFromPos(position, height);
                 if (height == 999999.0f)
-                    return position.Z;
+                    return position.v[2];
             }
             info.triangle = next;
             next.getHeightmapPositions(info.vertex0, info.vertex1, info.vertex2);
             return SetHeightAttributes(position, info, offset, calls);
         }
-        if (p1.Y * e1.X - p1.X * e1.Y < 0.0f) {
+        if (p1.v[1] * e1.v[0] - p1.v[0] * e1.v[1] < 0.0f) {
             TriangleUID next = triangle.getTriangle().neighbors[1];
             if (!next.isValid() || isBlocked(*next.getNeighborsFlag())
                 || next.getNeighborsFlag()->lastUsed == s_currentUsed) {
                 next = GetTriangleFromPos(position, height);
                 if (height == 999999.0f)
-                    return position.Z;
+                    return position.v[2];
             }
             info.triangle = next;
             next.getHeightmapPositions(info.vertex0, info.vertex1, info.vertex2);
             return SetHeightAttributes(position, info, offset, calls);
         }
-        if (p2.Y * e2.X - p2.X * e2.Y < 0.0f) {
+        if (p2.v[1] * e2.v[0] - p2.v[0] * e2.v[1] < 0.0f) {
             TriangleUID next = triangle.getTriangle().neighbors[2];
             if (!next.isValid() || isBlocked(*next.getNeighborsFlag())
                 || next.getNeighborsFlag()->lastUsed == s_currentUsed) {
                 next = GetTriangleFromPos(position, height);
                 if (height == 999999.0f)
-                    return position.Z;
+                    return position.v[2];
             }
             info.triangle = next;
             next.getHeightmapPositions(info.vertex0, info.vertex1, info.vertex2);
             return SetHeightAttributes(position, info, offset, calls);
         }
-        const float inverse = 1.0f / ((info.vertex1.X - info.vertex0.X) * -(info.vertex0.Y - info.vertex2.Y)
-                                      + (info.vertex1.Y - info.vertex0.Y) * (info.vertex0.X - info.vertex2.X));
-        const float u = ((position.X - info.vertex1.X) * (info.vertex1.Y - info.vertex2.Y)
-                         - (info.vertex1.X - info.vertex2.X) * (position.Y - info.vertex1.Y)) * inverse;
-        const float v = ((position.X - info.vertex2.X) * (info.vertex2.Y - info.vertex0.Y)
-                         - (info.vertex2.X - info.vertex0.X) * (position.Y - info.vertex2.Y)) * inverse;
-        height = info.vertex0.Z + v * (info.vertex1.Z - info.vertex0.Z)
-                 - (1.0f - v - u) * (info.vertex0.Z - info.vertex2.Z);
+        const float inverse = 1.0f / ((info.vertex1.v[0] - info.vertex0.v[0]) * -(info.vertex0.v[1] - info.vertex2.v[1])
+                                      + (info.vertex1.v[1] - info.vertex0.v[1]) * (info.vertex0.v[0] - info.vertex2.v[0]));
+        const float u = ((position.v[0] - info.vertex1.v[0]) * (info.vertex1.v[1] - info.vertex2.v[1])
+                         - (info.vertex1.v[0] - info.vertex2.v[0]) * (position.v[1] - info.vertex1.v[1])) * inverse;
+        const float v = ((position.v[0] - info.vertex2.v[0]) * (info.vertex2.v[1] - info.vertex0.v[1])
+                         - (info.vertex2.v[0] - info.vertex0.v[0]) * (position.v[1] - info.vertex2.v[1])) * inverse;
+        height = info.vertex0.v[2] + v * (info.vertex1.v[2] - info.vertex0.v[2])
+                 - (1.0f - v - u) * (info.vertex0.v[2] - info.vertex2.v[2]);
     }
 
     // The plane of the lowest blocked triangle above the position.
@@ -130,10 +130,10 @@ float PhysicAttributes::SetHeightAttributes(const vector3df &position, PhysicInf
         }
         if (a == b || a == c || b == c)
             continue;
-        const float minimumX = min_(min_(c.X, b.X), a.X);
-        const float minimumY = min_(min_(c.Y, b.Y), a.Y);
-        const float maximumX = max_(a.X, max_(b.X, c.X));
-        const float maximumY = max_(a.Y, max_(b.Y, c.Y));
+        const float minimumX = min_(min_(c.v[0], b.v[0]), a.v[0]);
+        const float minimumY = min_(min_(c.v[1], b.v[1]), a.v[1]);
+        const float maximumX = max_(a.v[0], max_(b.v[0], c.v[0]));
+        const float maximumY = max_(a.v[1], max_(b.v[1], c.v[1]));
         if (isOutside(position, minimumX, minimumY, maximumX, maximumY))
             continue;
         const vector3df pa = copyOf(position - a);
@@ -142,18 +142,18 @@ float PhysicAttributes::SetHeightAttributes(const vector3df &position, PhysicInf
         const vector3df ab = copyOf(b - a);
         const vector3df bc = copyOf(c - b);
         const vector3df ca = copyOf(a - c);
-        if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+        if (pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] < 0.0f || pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] < 0.0f || pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] < 0.0f)
             continue;
-        const float area = ab.X * -ca.Y + ab.Y * ca.X;
+        const float area = ab.v[0] * -ca.v[1] + ab.v[1] * ca.v[0];
         if (area == 0.0f)
             continue;
         const float inverse = 1.0f / area;
-        const float u = ((position.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (position.Y - b.Y)) * inverse;
-        const float v = ((position.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (position.Y - c.Y)) * inverse;
-        const float nextHeight = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
-        const float distance = position.Z + offset - nextHeight;
+        const float u = ((position.v[0] - b.v[0]) * (b.v[1] - c.v[1]) - (b.v[0] - c.v[0]) * (position.v[1] - b.v[1])) * inverse;
+        const float v = ((position.v[0] - c.v[0]) * (c.v[1] - a.v[1]) - (c.v[0] - a.v[0]) * (position.v[1] - c.v[1])) * inverse;
+        const float nextHeight = a.v[2] + v * ab.v[2] - (1.0f - v - u) * ca.v[2];
+        const float distance = position.v[2] + offset - nextHeight;
         if (!isBlocked(*next.getNeighborsFlag())) {
-            const float best = position.Z + offset - height;
+            const float best = position.v[2] + offset - height;
             if (distance > 0.0f && (distance < best || best < 0.0f)) {
                 height = nextHeight;
                 info.active = true;
@@ -164,11 +164,11 @@ float PhysicAttributes::SetHeightAttributes(const vector3df &position, PhysicInf
                 info.position = position;
             }
         } else {
-            const float best = position.Z + offset - info.maxHeight;
+            const float best = position.v[2] + offset - info.maxHeight;
             if (offset * 0.5f > distance && (distance > best || best < 0.0f)) {
                 info.maxHeight = nextHeight;
                 const vector3df &normal = (c - b).crossProduct(a - b).normalize();
-                info.planeNormal.set(-normal.X, -normal.Y, -normal.Z);
+                info.planeNormal.set(-normal.v[0], -normal.v[1], -normal.v[2]);
             }
         }
     }

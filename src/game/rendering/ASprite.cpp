@@ -5,6 +5,9 @@
 // engine members and slots are inferred from use.
 // Section offsets of the ASpriteData blob: +32 modules, +36 rectangles,
 // +40 frames, +44 frame modules, +48 animations, +52 animation frames.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// An empty enum stands for one whose values this file does not need.
 
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memset(void* destination, int value, unsigned int size);
@@ -194,9 +197,9 @@ enum E_PRIMITIVE_TYPE { EPT_TRIANGLES = 6 };
 class IBuffer : public IReferenceCounted {
 public:
     virtual void reset(unsigned int size, void* data, bool own);
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
+    virtual void bindImpl(unsigned int, unsigned int);
+    virtual void unbindImpl(unsigned int, unsigned int);
+    virtual void mapImpl(unsigned int) const;
     virtual void unmapImpl();               // slot 7
     void* map(E_BUFFER_MAP_ACCESS access, unsigned int offset = 0, unsigned int size = 0xffffffff);
 
@@ -335,6 +338,29 @@ inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<T>& b)
 // Out of line here: retail calls this destructor for short-lived texture pointers.
 namespace boost {
 template<> intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr();
+}
+
+namespace glitch {
+namespace video {
+enum E_ANTIALIASING_SETTING {};
+enum E_BLEND_EQUATION {};
+enum E_BLEND_FACTOR {};
+enum E_COMPARE_FUNC {};
+enum E_FACE_SIDE {};
+enum E_FACE_WINDING {};
+enum E_PIXEL_FORMAT { EPF_12 = 12, EPF_43 = 43 };
+enum E_TEXTURE_CUBE_MAP_FACE {};
+}
+}
+namespace glitch {
+namespace core {
+template <class T> class aabbox3d;
+template <class T> class triangle3d;
+}
+namespace video {
+class IRenderBuffer;
+class IRenderTarget;
+}
 }
 
 namespace glitch {
@@ -575,32 +601,66 @@ struct CPrimitiveStream {
 // units (IVideoDriver::draw(...).clone.1, .2 and .5): it adds the null mesh buffer.
 class IVideoDriver {
 public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13();
+    virtual ~IVideoDriver();  virtual void onDelete(); virtual bool beginScene();
+    virtual bool endScene();
+    virtual void beginScene2D();
+    virtual void endScene2D();
+    virtual void draw3DLine(const core::vector3d<float> &, const core::vector3d<float> &, SColor);
+    virtual void draw3DLines(core::vector3d<float> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw3DTriangle(const core::triangle3d<float> &, SColor);
+    virtual void draw3DBox(const core::aabbox3d<float> &, SColor);
+    virtual void draw2DLine(const core::vector2d<int> &, const core::vector2d<int> &, SColor);
+    virtual void draw2DLines(core::vector2d<int> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw2DRectangle(const core::rect<int> &, const core::rect<int> &, const SColor *,
+                                 const core::rect<int> *);
     virtual void draw(const boost::intrusive_ptr<const CVertexStreams>& streams,
                       const CPrimitiveStream& primitives, CDriverBinding** binding,
                       const boost::intrusive_ptr<const scene::CMeshBuffer>& meshBuffer);   // slot 14
-    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
+    virtual unsigned int getDriverType() const;
+    virtual void getMaximalPrimitiveCount() const;
+    virtual void checkDriverReset();
+    virtual void getColorFormat() const;
     virtual void setTransform(E_TRANSFORMATION_STATE state,
                               const core::CMatrix4<float>& transform);              // slot 19
-    virtual void slot20(); virtual void slot21();
+    virtual void getTransform(E_TRANSFORMATION_STATE) const; virtual void restoreShadowState();
     virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
                                                        void* data, bool own);   // slot 22
-    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
-    virtual void slot31(); virtual void slot32();
+    virtual void setMaxTextureSize(const core::dimension2d<int> &);
+    virtual void createFrameBuffer(const core::dimension2d<int> &, void *);
+    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const core::dimension2d<int> &size,
+                                                                   E_PIXEL_FORMAT format);
+    virtual void createRenderTarget(const boost::intrusive_ptr<ITexture> &, unsigned int, E_ANTIALIASING_SETTING);
+    virtual void createMultipleRenderTarget(E_ANTIALIASING_SETTING);
+    virtual bool pushRenderTarget(const boost::intrusive_ptr<IRenderTarget> &target);
+    virtual boost::intrusive_ptr<IReferenceCounted> popRenderTarget();
+    virtual void onResize(const core::dimension2d<int> &);
+    virtual void createScreenShot();
+    virtual void captureFramebufferImpl(const boost::intrusive_ptr<ITexture> &, const core::vector2d<int> &,
+                                        const core::rect<int> &, unsigned char, E_TEXTURE_CUBE_MAP_FACE, bool);
     virtual void setOption(unsigned int option, bool enabled);                  // slot 33
-    virtual void slot34(); virtual void slot35(); virtual void slot36();
-    virtual void slot37(); virtual void slot38(); virtual void slot39(); virtual void slot40();
-    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
-    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
-    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
-    virtual void slot53(); virtual void slot54(); virtual void slot55();
+    virtual void swapBuffers(int); virtual void clearBuffers(int buffers); virtual void removeUnused();
+    virtual void getBlendEnable() const;
+    virtual void setBlendEnable(bool);
+    virtual void getBlendColor() const;
+    virtual void setBlendColor(SColor);
+    virtual void getBlendEquation() const;
+    virtual void setBlendEquation(E_BLEND_EQUATION);
+    virtual void getBlendFunc(E_BLEND_FACTOR &, E_BLEND_FACTOR &) const;
+    virtual void setBlendFunc(E_BLEND_FACTOR, E_BLEND_FACTOR);
+    virtual void getColorMask(bool &, bool &, bool &, bool &) const;
+    virtual void setColorMask(bool, bool, bool, bool);
+    virtual void getClearColor() const;
+    virtual unsigned int setClearColor(SColor color);
+    virtual void getCullFaceEnable() const;
+    virtual void setCullFaceEnable(bool);
+    virtual void getCullFace() const;
+    virtual void setCullFace(E_FACE_SIDE);
+    virtual void getFrontFace() const;
+    virtual void setFrontFace(E_FACE_WINDING);
+    virtual void getDepthTestEnable() const;
     virtual void setStateA(int value);                                          // slot 56
-    virtual void slot57(); virtual void slot58();
-    virtual void slot59();
+    virtual void getDepthFunc() const; virtual void setDepthFunc(E_COMPARE_FUNC);
+    virtual void getDepthMask() const;
     virtual void setStateB(int value);                                          // slot 60
 
     bool getOption(unsigned int option) const { return (options & option) != 0; }
@@ -755,10 +815,10 @@ class IFileStream {
 public:
     virtual ~IFileStream();
     virtual unsigned long long size();
-    virtual void slot3();
-    virtual void slot4();
+    virtual bool canRead() const;
+    virtual bool canWrite() const;
     virtual int read(void* buffer, unsigned long long count);
-    virtual void slot6();
+    virtual void write(const unsigned char *, unsigned long long);
     virtual void seek(unsigned long long position);
     virtual unsigned long long tell();
 };

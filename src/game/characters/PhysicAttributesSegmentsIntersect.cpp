@@ -5,12 +5,12 @@
 // are one condition, which decides the registers of the whole function.
 bool PhysicAttributes::SegmentsIntersect(const vector3df &a, const vector3df &b, const vector3df &c, const vector3df &d)
 {
-    const bool isPoint = (a.X == b.X && a.Y == b.Y) || (c.X == d.X && c.Y == d.Y);
+    const bool isPoint = (a.v[0] == b.v[0] && a.v[1] == b.v[1]) || (c.v[0] == d.v[0] && c.v[1] == d.v[1]);
     if (isPoint)
         return false;
-    const float denominator = (d.Y - c.Y) * (b.X - a.X) - (d.X - c.X) * (b.Y - a.Y);
-    const float numeratorA = (d.X - c.X) * (a.Y - c.Y) - (d.Y - c.Y) * (a.X - c.X);
-    const float numeratorB = (b.X - a.X) * (a.Y - c.Y) - (b.Y - a.Y) * (a.X - c.X);
+    const float denominator = (d.v[1] - c.v[1]) * (b.v[0] - a.v[0]) - (d.v[0] - c.v[0]) * (b.v[1] - a.v[1]);
+    const float numeratorA = (d.v[0] - c.v[0]) * (a.v[1] - c.v[1]) - (d.v[1] - c.v[1]) * (a.v[0] - c.v[0]);
+    const float numeratorB = (b.v[0] - a.v[0]) * (a.v[1] - c.v[1]) - (b.v[1] - a.v[1]) * (a.v[0] - c.v[0]);
     if (denominator != 0.0f) {
         const float u = numeratorA / denominator;
         const float v = numeratorB / denominator;

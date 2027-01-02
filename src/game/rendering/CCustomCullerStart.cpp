@@ -188,6 +188,15 @@ private:
     // The cells, block ranges and visited flags follow.
 };
 
+// Without a root of its own the culler takes the objects of the whole world. Inferred, as are the two returns, which give
+// the two failed assertions of start() their retail order.
+static inline bool cullsWholeWorld(const boost::intrusive_ptr<glitch::scene::ISceneNode> &root)
+{
+    if (root)
+        return false;
+    return true;
+}
+
 void CCustomCuller::start(glitch::scene::CSceneManager *manager,
                           const boost::intrusive_ptr<glitch::scene::ISceneNode> &root)
 {
@@ -200,8 +209,7 @@ void CCustomCuller::start(glitch::scene::CSceneManager *manager,
     unknown_08 += culler->unknown_28();
     unknown_0c += culler->unknown_2c();
     unknown_counter_10 += culler->unknown_30();
-    // The hint gives the two failed assertions their retail order.
-    if (__builtin_expect(!root, 1)) {
+    if (cullsWholeWorld(root)) {
         batch_node = getCurrentStreamedBatchSceneNode();
         if (batch_node && batch_node->unknown_d8)
             cullStart(manager);

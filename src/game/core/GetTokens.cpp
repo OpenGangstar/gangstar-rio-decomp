@@ -108,6 +108,7 @@ private:
 };
 
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+// Stand-in for the same declaration in the library's header: without it GetTokens has 1068 bytes in place of 1076.
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class T> inline void _Destroy(T *object) { object->~T(); }

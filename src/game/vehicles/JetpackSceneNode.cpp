@@ -4,6 +4,14 @@
 
 #include "Jetpack.h"
 
+// Whether the scene node is animated. Inferred, as are the two returns, which give the order of the last blocks.
+static inline bool hasAnimator(const glitch::scene::AnimatorList &animators)
+{
+    if (!(animators.begin() != animators.end()))
+        return false;
+    return true;
+}
+
 bool Jetpack::grabSceneNode(int parameterCount, void ***, bool unknown)
 {
     if (!parameterCount)
@@ -54,14 +62,8 @@ bool Jetpack::grabSceneNode(int parameterCount, void ***, bool unknown)
     glowNode = 0;
     if (sceneNode.get()) {
         const glitch::scene::AnimatorList &animators = sceneNode.get()->getAnimators();
-        const glitch::scene::AnimatorList::const_iterator first = animators.begin();
-        switch (first != animators.end()) {
-        case true:
-            glowNode = reinterpret_cast<AnimatedNode *>((*first).get()->getTimelineController().get());
-            break;
-        default:
-            break;
-        }
+        if (hasAnimator(animators))
+            glowNode = reinterpret_cast<AnimatedNode *>(animators.front().get()->getTimelineController().get());
     }
     return result;
 }

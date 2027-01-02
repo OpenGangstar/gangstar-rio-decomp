@@ -67,6 +67,7 @@ To __uninitialized_move_a(From first, From last, To result, Alloc &allocator)
     return current;
 }
 
+// Stand-in for an instance elsewhere in the retail code: without it GCC emits a copy here.
 extern template Data::AnimationDescriptor *__uninitialized_move_a(Data::AnimationDescriptor *, Data::AnimationDescriptor *, Data::AnimationDescriptor *, GameAllocator<Data::AnimationDescriptor> &);
 
 // The library of the game moves these elements; the vector of LibraryContainers.h calls the copying function.

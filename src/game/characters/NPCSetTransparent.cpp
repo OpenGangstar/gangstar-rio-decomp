@@ -46,6 +46,8 @@ inline T clamp(const T value, const T low, const T high)
 }
 }
 
+class EnvZone;
+
 class EnvZoneMgr {
 public:
     struct Lighting {
@@ -59,7 +61,7 @@ public:
 
     static EnvZoneMgr *Get();
 
-    int unknown_00;
+    EnvZone *previousZone; // Name inferred.
     Zone *zone;
 };
 
@@ -119,7 +121,7 @@ public:
 
 private:
     unsigned char unknown_b10[8];
-    int unknown_b18;
+    int sound; // Name inferred.
     unsigned char unknown_b1c[4];
     vox::EmitterHandle speech; // Name inferred.
 };

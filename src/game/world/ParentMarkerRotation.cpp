@@ -200,42 +200,52 @@ typedef glitch::core::vector3d<float> Vector3;
 typedef glitch::core::CMatrix4<float> Matrix4;
 typedef glitch::core::quaternion Quaternion;
 
-// Only the positions of the four accessors in the virtual table are used.
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+
+class LevelObject;
+class Rtti;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
-    virtual void unknown_slot_00();
-    virtual void unknown_slot_04();
-    virtual void unknown_slot_08();
-    virtual void unknown_slot_0c();
-    virtual void unknown_slot_10();
-    virtual void unknown_slot_14();
-    virtual void unknown_slot_18();
-    virtual void unknown_slot_1c();
-    virtual void unknown_slot_20();
-    virtual void unknown_slot_24();
-    virtual void unknown_slot_28();
-    virtual void unknown_slot_2c();
-    virtual void unknown_slot_30();
-    virtual void unknown_slot_34();
-    virtual void unknown_slot_38();
-    virtual void unknown_slot_3c();
-    virtual void unknown_slot_40();
-    virtual void unknown_slot_44();
-    virtual void unknown_slot_48();
-    virtual void unknown_slot_4c();
-    virtual void unknown_slot_50();
-    virtual void unknown_slot_54();
-    virtual void unknown_slot_58();
-    virtual void unknown_slot_5c();
-    virtual void unknown_slot_60();
-    virtual void unknown_slot_64();
-    virtual void unknown_slot_68();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual Vector3 GetPosition() const;
     virtual const Quaternion &GetRotation() const;
-    virtual void unknown_slot_74();
-    virtual void unknown_slot_78();
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
     virtual void SetPosition(const Vector3 &position);
-    virtual void unknown_slot_80();
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
     virtual void SetRotation(const Quaternion &rotation);
 };
 
@@ -249,6 +259,7 @@ private:
 
 class ParentMarker : public Transformation {
 public:
+    virtual ~ParentMarker();
     virtual void SetRotation(const Quaternion &rotation);
 
 private:

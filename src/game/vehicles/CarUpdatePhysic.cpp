@@ -177,7 +177,7 @@ void Car::UpdatePhysic(float dt)
                 : ratioBreaking * breaking + grip * ratio;
 
             // The car drifts when the side force of the rear axle exceeds the threshold.
-            const float threshold = getSkidThreshold();
+            const float threshold = GetTireGrip();
             const float inverse = 1000.0f / mass;
             const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
             const float measure = inverse * energy;

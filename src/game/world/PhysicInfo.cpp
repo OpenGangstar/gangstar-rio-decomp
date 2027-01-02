@@ -81,56 +81,70 @@ public:
     const glitch::core::aabbox3d<float> &getAABB() const;
 };
 
-// Partial views; the slots follow the retail LevelObject vtable.
+namespace glitch {
+namespace core {
+class quaternion;
+}
+
+namespace scene {
+class ISceneNode;
+}
+}
+
+class Rtti;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// Partial views.
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
-    virtual void unknown_70();
-    virtual void unknown_74();
-    virtual void unknown_78();
-    virtual void unknown_7c();
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
     virtual b2Body *getBody() const;
-    virtual void unknown_90();
-    virtual void unknown_94();
-    virtual void unknown_98();
-    virtual void unknown_9c();
-    virtual void unknown_a0();
-    virtual void unknown_a4();
-    virtual void unknown_a8();
-    virtual void unknown_ac();
-    virtual void unknown_b0();
-    virtual void unknown_b4();
-    virtual void unknown_b8();
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual const glitch::core::aabbox3d<float> *getBoundingBox();
 };
 

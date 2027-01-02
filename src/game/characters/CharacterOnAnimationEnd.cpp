@@ -6,6 +6,8 @@
 // Turns a rotation further by another one. The attribute is an inference: the
 // retail code has the product expanded at both calls, although the compiler
 // considers them too rare to expand on its own.
+// Stand-in for the inlining budget of the original file: without always_inline Character::onAnimationEnd has 5104 bytes in
+// place of 5296.
 static inline __attribute__((always_inline)) void turnBy(glitch::core::quaternion &rotation, const glitch::core::quaternion &other)
 {
     rotation = glitch::core::quaternion(other.W * rotation.X + other.X * rotation.W + other.Y * rotation.Z - other.Z * rotation.Y,

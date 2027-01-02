@@ -87,7 +87,7 @@ public:
     __gnu_cxx::__normal_iterator<T *, vector> end() { return __gnu_cxx::__normal_iterator<T *, vector>(finish); }
     void clear() { finish = start; }
 #ifdef PHYSIC_LIBRARY_LIST
-    void resize(unsigned int count, T value = T()) __attribute__((noinline));
+    void resize(unsigned int count, T value = T());
     void insert(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value)
     {
         if (finish != limit && position.base() == finish) {
@@ -338,9 +338,8 @@ public:
 
 namespace glitch {
 namespace core {
-#ifdef PHYSIC_VECTOR_ARRAY
-// The components in an array that every member indexes. This is probably the original declaration: every matching file that
-// includes this header also matches with it. The names below stay the default until the drafts that use them are changed.
+// The components stand in an array that every member indexes. This is probably the original declaration: retail forms the
+// address of Y and Z separately in CreateCollisionForTri, and every matching file that includes this header matches with it.
 template <class T> class vector3d {
 public:
     vector3d() { v[0] = 0; v[1] = 0; v[2] = 0; }
@@ -401,68 +400,6 @@ public:
 
     T v[3];
 };
-#else
-template <class T> class vector3d {
-public:
-    vector3d() : X(0), Y(0), Z(0) {}
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
-    vector3d &operator=(const vector3d &other)
-    {
-        X = other.X;
-        Y = other.Y;
-        Z = other.Z;
-        return *this;
-    }
-    vector3d &operator+=(const vector3d &other)
-    {
-        X += other.X;
-        Y += other.Y;
-        Z += other.Z;
-        return *this;
-    }
-#ifdef PHYSIC_VECTOR_OPERATORS_CALLED // Retail calls the shared copies in some functions.
-    vector3d operator+(const vector3d &other) const;
-    vector3d operator-(const vector3d &other) const;
-    vector3d operator*(T scale) const;
-#else
-    vector3d operator+(const vector3d &other) const 
-    {
-        vector3d result(*this);
-        result += other;
-        return result;
-    }
-    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
-    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
-#endif
-    vector3d operator/(T scale) const;
-#ifdef PHYSIC_CROSS_PRODUCT_CALLED
-    vector3d crossProduct(const vector3d &other) const;
-#else
-    vector3d crossProduct(const vector3d &other) const
-    {
-        return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
-    }
-#endif
-    void set(T x, T y, T z)
-    {
-        X = x;
-        Y = y;
-        Z = z;
-    }
-    bool operator==(const vector3d &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
-    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
-    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
-#ifdef PHYSIC_DISTANCE_INLINED
-    T getDistanceFromSQ(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ(); }
-#else
-    T getDistanceFromSQ(const vector3d &other) const;
-#endif
-    vector3d &normalize();
-
-    T X, Y, Z;
-};
-#endif
 
 template <class T> class plane3d {
 public:

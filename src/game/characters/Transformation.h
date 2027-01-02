@@ -187,7 +187,7 @@ public:
         W = other.W;
         return *this;
     }
-    void set(float x, float y, float z);
+    quaternion &set(float x, float y, float z);
     quaternion &rotationFromTo(const vector3d<float> &from, const vector3d<float> &to);
     vector3d<float> operator*(const vector3d<float> &vector) const;
 
@@ -394,7 +394,7 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int event, LevelObject *source);
-    virtual glitch::core::vector3d<float> getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();
@@ -402,7 +402,7 @@ public:
     virtual void setSpawnType(int);
     virtual int getSpawnType();
     virtual int getReputationReward() const;
-    virtual glitch::core::vector3d<float> getHighlightOffset() const;
+    virtual int getHighlightOffset() const;
     virtual unsigned short GetMeshID() const;
     virtual unsigned short GetMatID() const;
     virtual unsigned short GetTriID() const;
@@ -425,7 +425,7 @@ public:
     virtual glitch::core::vector3d<float> getLinearVelocity() const;
     virtual float getHeight() const;
     virtual float getLockScale() const;
-    virtual glitch::core::vector3d<float> getLockOffset() const;
+    virtual float getLockOffset() const;
     virtual void notifyTargeted(bool, Character*);
     virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual void *getBoundingBox();
@@ -435,12 +435,12 @@ public:
     virtual void clean();
     virtual int applyDamage(int, int, LevelObject*, int);
     virtual void debug(glitch::video::IVideoDriver*);
-    virtual void playSFX(int);
+    virtual bool playSFX(int);
     virtual void hide(bool);
     virtual void show(bool);
     virtual void notifyDespawned(LevelObject*);
-    virtual float getSunOcclusion();
-    virtual void updateSunOcclusion();
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
     virtual void onSetLod(unsigned char);
     virtual bool hasLod() const;
     virtual bool canDelete() const;

@@ -306,7 +306,7 @@ public:
     Character *getTargetPointedByWeapon(Character *owner);
     void stopShootSound(Vector3 position, Character *owner);
     void initializeGlobalConeVars();
-    void reloadProjectile(WeaponInfos *infos);
+    bool reloadProjectile(WeaponInfos *infos);
     int getRange() const;
     void playShootSound(Character *owner);
     void checkSound(Character *owner);
@@ -321,7 +321,7 @@ public:
     void changeVxnState(const GameString &state);
     const char *getClassName() const;
     const char *getTypeName() const;
-    void shoot(Character *owner);
+    bool shoot(Character *owner);
 
     unsigned char unknown_00[80];
     int metatype; // name inferred
@@ -345,7 +345,7 @@ public:
     void initCarryingList(WeaponInfos &infos);
     void unlimitedAmmo(WeaponInfos &infos, bool enabled);
     int nextWeaponIndex(Character &owner, WeaponInfos &infos, int direction, int from);
-    void addWeapon(WeaponInfos &infos, int type, bool unknown);
+    Weapon *addWeapon(WeaponInfos &infos, int type, bool unknown);
     int nextWeapon(Character &owner, WeaponInfos &infos, int direction);
     Weapon *removeWeapon(int type, WeaponInfos &infos);
     bool hasWeapon(int type, WeaponInfos &infos) const;
@@ -542,8 +542,8 @@ public:
     void SetInteraction(LevelObject *object, int script, int unknown1, int unknown2, int unknown3, float radius);
 
     void Add(LevelObject *object, int unknown);
-    int Remove(LevelObject *object);
-    void despawn(LevelObject *object);
+    LevelObject *Remove(LevelObject *object);
+    LevelObject *despawn(LevelObject *object);
     ObjectListHead *getObjectList(int type);
     LevelObject *GetGameObjectByName(const char *name, bool unknown) const;
     static bool isAirplane(int metatype);
@@ -698,8 +698,8 @@ class SaveGame {
 public:
     SaveGame();
     ~SaveGame();
-    static const char *GetDefaultFilename();
-    void SampleAndSave(const char *filename);
+    static char *GetDefaultFilename();
+    bool SampleAndSave(const char *filename);
 
 private:
     int unknown_00;
@@ -717,7 +717,7 @@ public:
 class BehaviorManager {
 public:
     static BehaviorManager *getInstance();
-    const Behavior *getBehavior(int id) const;
+    Behavior *getBehavior(int id) const;
 
     static const Behavior *CHARACTER;
     static const Behavior *PLAYER;
@@ -757,7 +757,7 @@ public:
         static Tracking instance;
         return &instance;
     }
-    void sampleAndSave();
+    bool sampleAndSave();
 
 private:
     int unknown_00;

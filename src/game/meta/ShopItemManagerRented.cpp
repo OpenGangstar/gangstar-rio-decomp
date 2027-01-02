@@ -241,43 +241,43 @@ public:
     virtual void unknown_v0fc(); virtual void unknown_v100(); virtual void unknown_v104();
     virtual void unknown_v108(); virtual void unknown_v10c(); virtual void unknown_v110();
     virtual void unknown_v114(); virtual void unknown_v118(); virtual void unknown_v11c();
-    virtual void UnequipWeapon(bool);
+    virtual void setWeapon(int type);
 
     unsigned char unknown_004[3080];
-    bool m_isShoppingFree;
+    bool m_isRichAsCroesus;
 };
 
 // The virtual functions follow ShopItem.cpp; member names are inferred.
 class ShopItem {
 public:
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
     virtual bool Buy(Player *player, bool pay);
     virtual void ThrowOut(Player *player);
-    virtual bool IsLocked(Player *player) const;
+    virtual bool isLocked(Player *player) const;
     virtual void Lock(Player *player);
     virtual void Unlock(Player *player);
-    virtual bool IsEquipped(Player *player) const;
+    virtual bool isEquipped(Player *player) const;
     virtual void Equip(Player *player);
     virtual void Unequip(Player *player);
-    virtual bool IsNew(Player *player) const;
+    virtual bool isNew(Player *player) const;
     virtual void New(Player *player);
     virtual void Old(Player *player);
     virtual void Preview(Player *player);
     virtual void ClearPreview(Player *player);
 
     int getNameId() const { return m_nameId; }
-    int getId() const { return m_id; }
+    int getIndex() const { return m_index; }
 
     int m_nameId;
     int m_price;
-    int m_id;
+    int m_index;
     unsigned char unknown_10[40];
 };
 
 class WeaponItem : public ShopItem {
 public:
     ~WeaponItem() {}
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
 private:
     unsigned char unknown_38[24];
@@ -287,7 +287,7 @@ class CustomItem : public ShopItem {
 public:
     ~CustomItem() {}
     int GetBodyPart();
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
 private:
     unsigned char unknown_38[24];
@@ -296,7 +296,7 @@ private:
 class CarRentalItem : public ShopItem {
 public:
     ~CarRentalItem() {}
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
     GameString getCategory() const { return m_category; }
 
@@ -462,7 +462,7 @@ CarRentalItem *ShopItemManager::GetRentedCar()
     for (CarRentalItemList::iterator it = m_vehicles.begin(); it != m_vehicles.end(); ++it) {
         CarRentalItem &vehicle = *it;
         if (vehicle.getCategory() == m_carCategory) {
-            if (vehicle.IsEquipped(Player::s_player))
+            if (vehicle.isEquipped(Player::s_player))
                 return &vehicle;
         }
     }
@@ -474,7 +474,7 @@ CarRentalItem *ShopItemManager::GetRentedBoat()
     for (CarRentalItemList::iterator it = m_vehicles.begin(); it != m_vehicles.end(); ++it) {
         CarRentalItem &vehicle = *it;
         if (vehicle.getCategory() == m_boatCategory) {
-            if (vehicle.IsEquipped(Player::s_player))
+            if (vehicle.isEquipped(Player::s_player))
                 return &vehicle;
         }
     }
@@ -486,7 +486,7 @@ CarRentalItem *ShopItemManager::GetRentedAir()
     for (CarRentalItemList::iterator it = m_vehicles.begin(); it != m_vehicles.end(); ++it) {
         CarRentalItem &vehicle = *it;
         if (vehicle.getCategory() == m_airCategory) {
-            if (vehicle.IsEquipped(Player::s_player))
+            if (vehicle.isEquipped(Player::s_player))
                 return &vehicle;
         }
     }

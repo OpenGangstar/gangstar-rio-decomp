@@ -548,6 +548,7 @@ extern bool gDebugSpritePlayerPosition;
 extern int gDrawTime;
 
 // Emitting the operator delays its expansion in _Draw, which decides where the assertions are placed.
+// Stand-in for uses elsewhere in the retail file: without it Application::_Draw does not match.
 template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;
 
 static const int g_viewportConfig[] = {640, 480, 768, 512, 800, 600, 1024, 768};

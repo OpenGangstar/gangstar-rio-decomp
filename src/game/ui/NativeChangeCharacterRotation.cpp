@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 
 extern "C" double sin(double value);
 extern "C" double cos(double value);
@@ -88,57 +90,71 @@ public:
 
 }
 
-// The object on display in a shop or a menu; only the slots used here have names, and the names are inferred.
+class Character;
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace core {
+template <class T> class aabbox3d;
+template <class T> class vector3d;
+}
+namespace scene {
+class ISceneNode;
+}
+}
+
+// The object on display in a shop or a menu.
 class LevelObject {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
     virtual const glitch::core::quaternion &GetRotation() const;
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &value);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
     virtual void SetRotation(const glitch::core::quaternion &value);
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
+    virtual void moveTo(LevelObject *target);
+    virtual const void *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
     virtual void Update(int elapsed);
 };
 

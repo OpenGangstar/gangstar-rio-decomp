@@ -94,13 +94,13 @@ struct GameObjectBasic {
     void Read(DataStream &stream);
 
     int unknown0;
-    GameString unknown4;
+    GameString name; // Name inferred.
     int unknown8;
     ListStorage unknown12;
     unsigned char unknown24[16];
     GameString unknown40;
     int unknown44;
-    GameString unknown48;
+    GameString sceneName; // Name inferred.
     GameString unknown52;
     unsigned char unknown56[44];
 };
@@ -114,15 +114,15 @@ struct Weapon : public GameObjectBasic {
     unsigned char unknown100[48];
     GameString unknown148;
     unsigned char unknown152[36];
-    GameString unknown188;
-    GameString unknown192;
-    GameString unknown196;
+    GameString npcReloadSound; // Name inferred.
+    GameString npcShootSound; // Name inferred.
+    GameString npcStopSound; // Name inferred.
     unsigned char unknown200[20];
-    GameString unknown220;
+    GameString reloadSound; // Name inferred.
     unsigned char unknown224[4];
-    GameString unknown228;
+    GameString shootSound; // Name inferred.
     unsigned char unknown232[8];
-    GameString unknown240;
+    GameString stopSound; // Name inferred.
     unsigned char unknown244[24];
 };
 }

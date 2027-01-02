@@ -25,9 +25,9 @@ typedef glitch::core::line3d<float> line3df;
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 
@@ -56,7 +56,7 @@ static inline bool getIntersectionWithLimitedLine(const glitch::core::triangle3d
 
 static inline float cross(const vector3df &a, const vector3df &b)
 {
-    return a.X * b.Y - a.Y * b.X;
+    return a.v[0] * b.v[1] - a.v[1] * b.v[0];
 }
 
 // One step of the segment walk: marks the current triangle as visited, tests it against the segment when the
@@ -82,7 +82,7 @@ bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo &info, const pla
 
     if (isBehind(plane, a) || isBehind(plane, b) || isBehind(plane, c)) {
         const glitch::core::triangle3d<float> triangle(a, b, c);
-        const line3df line(start.X, start.Y, start.Z, end.X, end.Y, end.Z);
+        const line3df line(start.v[0], start.v[1], start.v[2], end.v[0], end.v[1], end.v[2]);
         vector3df hit;
         if (getIntersectionWithLimitedLine(triangle, line, hit)) {
             if (normal)
@@ -93,21 +93,21 @@ bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo &info, const pla
         }
     }
 
-    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+    if (pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] < 0.0f
         && cross(direction, sa) * cross(direction, sb) < 0.0f) {
         const int result = IntersectSegmentWithTriEdge(info.triangle.getTriangle().neighbors[0], info, plane, start,
                                                        end, point, normal);
         if (result != 2)
             return result != 0;
     }
-    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+    if (pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] < 0.0f
         && cross(direction, sb) * cross(direction, sc) < 0.0f) {
         const int result = IntersectSegmentWithTriEdge(info.triangle.getTriangle().neighbors[1], info, plane, start,
                                                        end, point, normal);
         if (result != 2)
             return result != 0;
     }
-    if (pc.Y * ca.X - pc.X * ca.Y < 0.0f
+    if (pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] < 0.0f
         && cross(direction, sc) * cross(direction, sa) < 0.0f) {
         const int result = IntersectSegmentWithTriEdge(info.triangle.getTriangle().neighbors[2], info, plane, start,
                                                        end, point, normal);

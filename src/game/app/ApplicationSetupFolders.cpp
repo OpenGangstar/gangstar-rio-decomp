@@ -171,6 +171,7 @@ struct PhonePerf {
 };
 
 // Emitting this member on its own delays its inlining, which gives the block order of retail.
+// Stand-in for uses elsewhere in the retail file: without it Application::SetupFolders has 2864 bytes in place of 2912.
 template glitch::video::IRenderTarget *boost::intrusive_ptr<glitch::video::IRenderTarget>::operator->() const;
 extern int g_myScreenHeight;
 extern bool gIsIPad3;

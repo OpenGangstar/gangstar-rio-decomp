@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 
 namespace gameswf {
 struct PlayerContext;
@@ -62,40 +64,69 @@ public:
     void update(float seconds);
 };
 
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+}
+namespace boost {
+template <class T> class intrusive_ptr;
+}
+namespace glitch {
+namespace core {
+template <class T, glitch::memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class CMatrix4;
+template <class T> class aabbox3d;
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class ICullingDataConsumer;
+class ISceneNode;
+class SRenderTree;
+}
+}
+namespace std {
+template <class T, class Traits, class Allocator> class basic_string;
+template <class T> class char_traits;
+}
+
 // Scene that the layout shows behind the menu. Names inferred.
 class PreviewNode {
 public:
-    virtual void unknown_000();
-    virtual void unknown_004();
-    virtual void unknown_008();
-    virtual void unknown_00c();
-    virtual void unknown_010();
-    virtual void unknown_014();
-    virtual void unknown_018();
-    virtual void unknown_01c();
-    virtual void unknown_020();
-    virtual void unknown_024();
-    virtual void unknown_028();
-    virtual void unknown_02c();
-    virtual void unknown_030();
-    virtual void unknown_034();
-    virtual void unknown_038();
-    virtual void unknown_03c();
-    virtual void unknown_040();
-    virtual void unknown_044();
-    virtual void unknown_048();
-    virtual void unknown_04c();
-    virtual void unknown_050();
-    virtual void unknown_054();
-    virtual void unknown_058();
-    virtual void unknown_05c();
-    virtual void unknown_060();
-    virtual void unknown_064();
-    virtual void unknown_068();
-    virtual void unknown_06c();
-    virtual void unknown_070();
-    virtual void unknown_074();
-    virtual void unknown_078();
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *);
+    virtual ~PreviewNode();
+    virtual bool onRegisterSceneNode(const void *pass);
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void *pass);
+    virtual void renderCompile(void *pass);
+    virtual void getRenderTree(glitch::scene::SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
+    virtual const char *getName() const;
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > &);
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox() const;
+    virtual glitch::core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, glitch::core::aabbox3d<float> &) const;
+    virtual const glitch::core::CMatrix4<float> &getAbsoluteTransformation() const;
+    virtual void setVisible(bool visible);
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(glitch::scene::ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
+    virtual const char *getUID() const;
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<glitch::scene::ISceneNode> &child);
+    virtual bool removeChild(const boost::intrusive_ptr<glitch::scene::ISceneNode> &child);
+    virtual void removeAll();
     virtual void remove();
 };
 

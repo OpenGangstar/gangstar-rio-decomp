@@ -544,7 +544,7 @@ public:
     static Player *s_player;
 
     unsigned char unknown_000[1660];
-    int unknown_67c; // sent to the tracking service plus one
+    int level; // sent to the tracking service plus one
 };
 
 void uploadTrophy(int trophy);
@@ -554,7 +554,7 @@ public:
     struct Achievement {
         enum { FLAG_COMPLETED = 2 };
 
-        unsigned int tier; // the name is inferred
+        unsigned int category; // the name is inferred
         int unknown_04[6];
         int trackingId; // the name is inferred
         int trophy;
@@ -569,10 +569,10 @@ private:
     static Achievement *s_achievements;
 };
 
-// The number that the tracking service uses for the tier. The name is inferred.
-inline int getTierTrackingId(unsigned int tier)
+// The number that the tracking service uses for the category. The name is inferred.
+inline int getCategoryTrackingId(unsigned int category)
 {
-    switch (tier) {
+    switch (category) {
     case 0:
         return 9116;
     case 1:
@@ -590,9 +590,9 @@ void AchievementManager::checkAchievement(int id)
     if (evaluate(*achievement) && !(achievement->flags & Achievement::FLAG_COMPLETED)) {
         achievement->flags |= Achievement::FLAG_COMPLETED;
         addCompletedAchievement(achievement, true);
-        const int tier = getTierTrackingId(achievement->tier);
-        glot::TrackingManager::GetInstance()->AddEvent(9178, glot::eventPriorityNormal, tier, achievement->trackingId,
-            Player::s_player->unknown_67c + 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const int category = getCategoryTrackingId(achievement->category);
+        glot::TrackingManager::GetInstance()->AddEvent(9178, glot::eventPriorityNormal, category, achievement->trackingId,
+            Player::s_player->level + 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         uploadTrophy(achievement->trophy);
         SaveGame save;
         save.SampleAndSave(SaveGame::GetDefaultFilename());

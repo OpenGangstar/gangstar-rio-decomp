@@ -89,6 +89,7 @@ public:
 
 class GlobalTweaks : public glitch::debugger::CTweakable {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used, noinline)) virtual ~GlobalTweaks() {}
     // Defined in the class in retail, where the symbol is weak; GlobalTweaks.cpp holds the matching copy.
     virtual inline void onSetValue(const std::string &name);

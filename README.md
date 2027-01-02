@@ -32,10 +32,10 @@ repository's attribution rules.
 | persistence | 566 | 96,356 | 96,356 |
 | rendering | 559 | 233,720 | 230,620 |
 | scripting | 2,648 | 242,544 | 242,544 |
-| ui | 753 | 267,448 | 222,044 |
+| ui | 753 | 267,448 | 223,016 |
 | vehicles | 680 | 275,244 | 275,244 |
 | world | 887 | 307,384 | 307,384 |
-| **total** | **9,772** | **2,371,920** | **2,317,396** |
+| **total** | **9,772** | **2,371,920** | **2,318,368** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,784 bytes. 55,984 of them, mostly

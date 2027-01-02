@@ -251,7 +251,7 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int event, LevelObject *source);
-    virtual float getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();

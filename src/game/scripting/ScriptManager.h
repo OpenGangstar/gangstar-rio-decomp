@@ -147,9 +147,9 @@ public:
 template<class T> struct char_traits;
 
 #ifdef SCRIPT_MANAGER_LATE_HELPERS
-// For playCinematic: "used" delays the expansion of these helpers, as their other callers do in retail's larger file.
+// For playCinematic: the comparison of the library calls memcmp() through this specialization.
 template<> struct char_traits<char> {
-    static __attribute__((used)) int compare(const char *first, const char *second, unsigned int count)
+    static int compare(const char *first, const char *second, unsigned int count)
     {
         return __builtin_memcmp(first, second, count);
     }
@@ -652,6 +652,7 @@ public:
     virtual ~IReferenceCounted();
     virtual void onDelete(); // name inferred
 
+    // Stand-in: without "always_inline" GCC calls this in cleanCinematicNode() and playCinematic(), where retail expands it.
     __attribute__((always_inline)) void drop() const
     {
         if (__sync_sub_and_fetch(&references, 1) == 0) {
@@ -927,8 +928,8 @@ public:
 
     EventManager();
     ~EventManager();
-    void attach(int type, IEventReceiver *receiver);
-    void detach(int type, IEventReceiver *receiver);
+    bool attach(int type, IEventReceiver *receiver);
+    bool detach(int type, IEventReceiver *receiver);
 
 private:
     unsigned char unknown_00[4]; // the full size is unknown
@@ -1062,7 +1063,7 @@ public:
 class Application {
 public:
     static Application *GetInstance() { return s_application; }
-    bool getPowerAConnected();
+    int getPowerAConnected();
     static bool isGameLoaded();
     void SetDrawAll(bool drawAll);
     void GetScreenDimensions(int &width, int &height) const;
@@ -1307,7 +1308,7 @@ public:
     void rewind(int command, bool unknown);
     void rewindTo(int command);
     void freeze(int reason);
-    void nextCommand();
+    bool nextCommand();
     void update(int elapsed);
     IScriptCommand *peekCommand(int offset) const;
     int getMissionID() const;
@@ -1373,7 +1374,7 @@ public:
     void setFailurable(bool failurable);
     bool isFailurable();
     void setXtraMissionCurrent(Structs::Mission *mission);
-    const Structs::Mission *getXtraMissionCurrent();
+    Structs::Mission *getXtraMissionCurrent();
     bool protectFailed();
     bool isDetected() const;
     void clearProtectList();
@@ -1397,7 +1398,7 @@ public:
     }
 
     bool hasNewCompletedAchievements();
-    const Achievement *popCompletedAchievement();
+    Achievement *popCompletedAchievement();
 
 private:
     int unknown_00[1]; // the full size is unknown
@@ -1583,7 +1584,7 @@ public:
     static GameObjectManager sGom;
 
     void enable(LevelObject *object);
-    void disable(LevelObject *object, bool unknown);
+    LevelObject *disable(LevelObject *object, bool unknown);
     static bool isJetpack(int metatype);
     static bool isHelicopter(LevelObject *object)
     {
@@ -1674,7 +1675,7 @@ extern glitch::scene::ISceneNode *gCineScenePositionMarker;
 
 class DayTime {
 public:
-#ifdef SCRIPT_MANAGER_LATE_HELPERS
+#ifdef SCRIPT_MANAGER_LATE_HELPERS // Stand-in: "used" delays the expansion of this helper in playCinematic().
     __attribute__((used))
 #endif
     static DayTime *Get()
@@ -1716,6 +1717,7 @@ public:
 
     typedef std::vector<Script *, GameAllocator<Script *> > ScriptList;
 
+    // Stand-in: "used" keeps this copy in every file and delays its expansion, which cleanCinematic() and setup() need.
     __attribute__((used)) static ScriptManager *getInstance()
     {
         static ScriptManager s_scriptManager;
@@ -1798,6 +1800,7 @@ public:
     void delayedUpdateCinematic();
     void resetVariableString();
     void updateFading(int elapsed);
+    // The names of the next three are inferred; retail has no symbols for them.
     bool isVehicleReturned() const;
     bool isAwayFromLockedVehicle() const;
     bool isCinematicVisible() const;

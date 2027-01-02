@@ -54,36 +54,45 @@ private:
 };
 }
 
-// The names of unused virtual functions are left out.
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+
+class Rtti;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
-    virtual void unknownSlot000();
-    virtual void unknownSlot004();
-    virtual void unknownSlot008();
-    virtual void unknownSlot00c();
-    virtual void unknownSlot010();
-    virtual void unknownSlot014();
-    virtual void unknownSlot018();
-    virtual void unknownSlot01c();
-    virtual void unknownSlot020();
-    virtual void unknownSlot024();
-    virtual void unknownSlot028();
-    virtual void unknownSlot02c();
-    virtual void unknownSlot030();
-    virtual void unknownSlot034();
-    virtual void unknownSlot038();
-    virtual void unknownSlot03c();
-    virtual void unknownSlot040();
-    virtual void unknownSlot044();
-    virtual void unknownSlot048();
-    virtual void unknownSlot04c();
-    virtual void unknownSlot050();
-    virtual void unknownSlot054();
-    virtual void unknownSlot058();
-    virtual void unknownSlot05c();
-    virtual void unknownSlot060();
-    virtual void unknownSlot064();
-    virtual void unknownSlot068();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
 
     unsigned char unknown_04[104];

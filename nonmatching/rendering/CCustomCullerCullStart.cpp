@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing
-// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 46
+// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 47
 // (w08)"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -340,7 +340,8 @@
 //     loop). Calculated for all combinations of the null tests, the end test, the form of the segment test and
 //     a second test of the node, findState() included: with 10/11 for the loop over the levels there is none
 //     within 2 percent, the nearest is 4 percent off. With 91 percent there are 12.
-//   - Retail rules out the 91 percent. They need an access to the level without the array bound. An accessor
+//   - Refuted in round 47: "Retail rules out the 91 percent."
+//     They need an access to the level without the array bound. An accessor
 //     "*(&levels[0] + i)" does give the weights (lock 93, unlock 89, loop 602, sums 26 and 26), but GCC then
 //     computes the address of the level anew each time, and the stack frame is 8 bytes smaller (523 words).
 //     Retail walks a pointer with the offset 52 folded in. A pointer walked in the source costs 40 bytes. Four
@@ -354,6 +355,39 @@
 //     share the loops. This draft stays the base.
 //   - Open: these slots (7 words), and the code in front (34 words). No stand-in for the label counter was
 //     tried.
+// Round 47 (w08), code unchanged (41 words, 7 with the label counter of retail), six attempts, 27 variants:
+//   - The member as a whole stands nowhere else in retail. Parts: the walk over the levels with the offset 52 and the
+//     step 16 in clear() (0x415c3c) and segmentRemoved() (0x4161d8), both up to level_count - 1; the loop over one
+//     level's items four times in process() (0x41482c), for two levels; the locked lookup in lockBatch() (0x3fbc98)
+//     and lockSegment() (0x3fbe9c), which call Boost's find(). The sibling projects have none of these classes.
+//   - process() suggests a function for one level (inferred). Kept out of the early inliner it gives the loop over the
+//     levels 91 percent, and GCC still walks the pointer as retail does. So 91 percent is possible.
+//   - Problem: with two callers GCC expands that function early (eight forms), and the 10/11 come back. Only "used"
+//     kept it, as a diagnosis. In this draft it leaves the 7 slot words as they are.
+//   - The common member showGroup(id, node, timeout by value), with the unlock in both arms of the end test and "&&"
+//     in the segment test, has the weights calculated in round 46 (lock 95, unlock 89, loop 617). But it has 3,104
+//     bytes and 672 equal words, and the column stays at +32, the lock at +28: the sums tie at 26 and the lock loses.
+//     The second section has r6, r8 and sl in other places, and the block of line 895 moves because of the "&&".
+//   - The nested segment test needs one null test without a call behind it and without an early return. The timeout as
+//     a parameter removes the call, but a member of the culler with both null tests still gives 584 (needed: 604).
+//   - For the next worker: 1. a natural reason why the function for one level is expanded late (a third caller, or a
+//     larger body); 2. the lock's address under a higher register number than the column, which decides the tie (see
+//     round 46); 3. then the registers of the second section; 4. the label counter last (34 words).
+// Round 57 (w16), code unchanged (41 words, 7 with the label counter of retail), four attempts, one build each (and the draft again):
+//   - Correction to round 47: the sums of showGroup with two unlocks do not tie. They are 27 for the lock and 26 for the column, as a
+//     block with a weight below 10 counts 1, and the unlock behind "end of the table" has 6. A higher register number does not help there.
+//   - process() is no second caller of a function for one level: its loops call the mesh, not addVisibleSegment() of the node. In
+//     showGroup the function for one level has a single caller and 12 insns, so GCC always expands it early.
+//   - Two real callers can be enough: with both sections written out alike and the unlock in both arms, GCC keeps
+//     SLODState::addVisibleSegments() for the late inliner without "used". The column (38) is then above the lock (36, calculated), but
+//     the loop weighs 951, so the reader (75) is heavier than the end of the table (49): 3,112 bytes, 507 equal words.
+//   - In this draft the same call in the first section changes no weight (112, 106, 724) and gives 3,068 bytes, 694 equal words.
+//   - Calculated: if the end of the table weighs at least as much as the reader, two unlocks always lose at this scale (27 to 26, 31 to
+//     30). One unlock gives at best 30 to 30, with the loop at 704 or more and the lock below 110. So the shape of this draft stays,
+//     and it needs 2 to 3 percent less weight and a higher register number for the lock, as round 43 says.
+//   - Calculated, a cooler section could do as well (0.49 to 0.52, 0.33 or below 0.21 of showGroup's weights). Two diagnoses near that
+//     speak against it: 21 levels (0.48, just outside, sums 13 to 10) give 379 equal words, a one-pass inner loop (0.1) 248.
+//   - Open: these slots (7 words), and the code in front (34 words). Scratch: build/workers/w16/r57.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

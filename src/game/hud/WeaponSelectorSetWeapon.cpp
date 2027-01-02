@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp
+// -fno-tree-vrp is fitted, a stand-in for a source form that is not known.
 // WeaponSelector::setWeapon is separate from the rest of the class: without -fno-tree-vrp GCC exchanges the first two
 // comparisons. The flag is a matching aid; what differed in the original unit is unknown.
 //

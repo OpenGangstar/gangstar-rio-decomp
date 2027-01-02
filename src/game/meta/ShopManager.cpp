@@ -1,5 +1,7 @@
 void CustomFree(void *memory, int hint);
 
+class Shop;
+
 class ShopManager {
 public:
     ShopManager();
@@ -11,11 +13,11 @@ private:
     void *itemsEnd;
     void *itemsCapacity;
     int unknown_0c;
-    int unknown_10;
+    Shop *currentShop; // Name inferred.
 };
 
 ShopManager::ShopManager()
-    : items(0), itemsEnd(0), itemsCapacity(0), unknown_0c(0), unknown_10(0)
+    : items(0), itemsEnd(0), itemsCapacity(0), unknown_0c(0), currentShop(0)
 {
 }
 

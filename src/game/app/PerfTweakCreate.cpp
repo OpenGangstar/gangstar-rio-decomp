@@ -77,6 +77,7 @@ private:
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
 
 // Retail calls the library's copy where it does not expand the function in line.
+// Stand-in for the same declaration in the library's header: without it PerfTweak::Create does not match.
 extern template void basic_string<char, char_traits<char>, allocator<char> >::_Rep::_M_dispose(const allocator<char> &);
 
 template <class T, class Alloc = allocator<T> > class vector {

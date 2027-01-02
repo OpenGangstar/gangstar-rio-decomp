@@ -39,12 +39,10 @@ void CarSounds::Update(CSUpdateParameters *parameters)
         previousGear = parameters->gear;
         previousRpm = rpm;
     } else {
-        if (state != STATE_STOPPED) {
-            const bool pause = state == STATE_PAUSED && previousState == STATE_PLAYING;
-            if (pause)
-                PauseAllSounds();
-        } else if (__builtin_expect(previousState != STATE_STOPPED, false)) // the hint only reproduces retail's block order
+        if (state == STATE_STOPPED && previousState != STATE_STOPPED)
             StopAllSounds(false);
+        else if (state == STATE_PAUSED && previousState == STATE_PLAYING)
+            PauseAllSounds();
     }
     previousState = state;
 }

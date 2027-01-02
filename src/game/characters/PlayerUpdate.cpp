@@ -8,6 +8,7 @@
 #include "PlayerTypes.h"
 
 // The class uses this member in other functions too; one call alone is laid out differently.
+// Stand-in for uses elsewhere in the retail file: without it Player::Update does not match.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 inline float distanceBetween(const Vector3 &a, const Vector3 &b)

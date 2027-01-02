@@ -32,24 +32,41 @@ extern void resizeWithZeros(IntList &list, size_t count);
 class Stream {
 public:
     virtual ~Stream() {}
-    virtual void unknown_08();
-    void Close();
+    virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
 
-private:
+protected:
     bool isOpen;
 };
 
 class BufferStream : public Stream {
 public:
-    void Close();
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
 
 private:
-    char unknown_08[1048];
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
 };
 
 class ResStream : public BufferStream {
 public:
-    ResStream(const char *name, int flags);
+    ResStream(const char *name, int mode);
     virtual ~ResStream();
 };
 
@@ -59,7 +76,10 @@ public:
 
     DataStream(Stream &stream, endian order);
     virtual ~DataStream() {}
-    virtual void unknown_08();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
     void ReadString(String &text);
 
@@ -87,10 +107,10 @@ private:
     char unknown_00[36];
     IntList reputationLevels;      // +0x24
     IntListByLevel unlockedShops;  // +0x30, name inferred from the printed text
-    IntListByLevel unknown_3c;
-    IntListByLevel unknown_48;
-    IntListByLevel unknown_54;
-    StringListByLevel unknown_60;
+    IntListByLevel customItems; // Name inferred.
+    IntListByLevel weaponItems; // Name inferred.
+    IntListByLevel carRentalItems; // Name inferred.
+    StringListByLevel safeHouses; // Name inferred.
 };
 
 void StoryManager::loadReputationLevels(const char *name)
@@ -115,39 +135,39 @@ void StoryManager::loadReputationLevels(const char *name)
     }
 
     stream.ReadInt();
-    unknown_3c.resize(count);
+    customItems.resize(count);
     for (int i = 0; i < count; ++i) {
         const int length = stream.ReadInt();
-        resizeWithZeros(unknown_3c[i], length);
+        resizeWithZeros(customItems[i], length);
         for (int j = 0; j < length; ++j)
-            unknown_3c[i][j] = stream.ReadInt();
+            customItems[i][j] = stream.ReadInt();
     }
 
     stream.ReadInt();
-    unknown_48.resize(count);
+    weaponItems.resize(count);
     for (int i = 0; i < count; ++i) {
         const int length = stream.ReadInt();
-        resizeWithZeros(unknown_48[i], length);
+        resizeWithZeros(weaponItems[i], length);
         for (int j = 0; j < length; ++j)
-            unknown_48[i][j] = stream.ReadInt();
+            weaponItems[i][j] = stream.ReadInt();
     }
 
     stream.ReadInt();
-    unknown_54.resize(count);
+    carRentalItems.resize(count);
     for (int i = 0; i < count; ++i) {
         const int length = stream.ReadInt();
-        resizeWithZeros(unknown_54[i], length);
+        resizeWithZeros(carRentalItems[i], length);
         for (int j = 0; j < length; ++j)
-            unknown_54[i][j] = stream.ReadInt();
+            carRentalItems[i][j] = stream.ReadInt();
     }
 
     stream.ReadInt();
-    unknown_60.resize(count);
+    safeHouses.resize(count);
     for (int i = 0; i < count; ++i) {
         const int length = stream.ReadInt();
-        unknown_60[i].resize(length);
+        safeHouses[i].resize(length);
         for (int j = 0; j < length; ++j)
-            stream.ReadString(unknown_60[i][j]);
+            stream.ReadString(safeHouses[i][j]);
     }
     stream.Close();
     file.Close();

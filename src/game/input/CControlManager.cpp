@@ -3,6 +3,8 @@
 // jetpack handler and immediate vehicle changes, and drops the timed fallback
 // of the transition. The inlining limits stand for the size of the original
 // translation unit, which kept one getInstance() call out of line.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 #define CONTROL_MANAGER_FILE \
     "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/ControlHandlers/CControlManager.cpp"
 
@@ -18,9 +20,19 @@ struct ObjectType { // the name is inferred
     int subtype;
 };
 
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+
 class LevelObject {
 public:
-    virtual ~LevelObject();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
 
     unsigned char unknown_04[72];
     ObjectType *type;
@@ -32,87 +44,105 @@ class Character : public LevelObject {
 class Vehicle : public LevelObject {
 };
 
+class BoundingBox;
+class Vector3;
+class b2Body;
+namespace Structs {
+class GameObjectBasic;
+}
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+namespace core {
+class quaternion;
+template <class T> class vector3d;
+}
+namespace video {
+class IVideoDriver;
+}
+}
+
 // Only the positions of show() and getVehicle() in the virtual table are used.
 class Player : public Character {
 public:
-    virtual void unknownSlot008();
-    virtual void unknownSlot00c();
-    virtual void unknownSlot010();
-    virtual void unknownSlot014();
-    virtual void unknownSlot018();
-    virtual void unknownSlot01c();
-    virtual void unknownSlot020();
-    virtual void unknownSlot024();
-    virtual void unknownSlot028();
-    virtual void unknownSlot02c();
-    virtual void unknownSlot030();
-    virtual void unknownSlot034();
-    virtual void unknownSlot038();
-    virtual void unknownSlot03c();
-    virtual void unknownSlot040();
-    virtual void unknownSlot044();
-    virtual void unknownSlot048();
-    virtual void unknownSlot04c();
-    virtual void unknownSlot050();
-    virtual void unknownSlot054();
-    virtual void unknownSlot058();
-    virtual void unknownSlot05c();
-    virtual void unknownSlot060();
-    virtual void unknownSlot064();
-    virtual void unknownSlot068();
-    virtual void unknownSlot06c();
-    virtual void unknownSlot070();
-    virtual void unknownSlot074();
-    virtual void unknownSlot078();
-    virtual void unknownSlot07c();
-    virtual void unknownSlot080();
-    virtual void unknownSlot084();
-    virtual void unknownSlot088();
-    virtual void unknownSlot08c();
-    virtual void unknownSlot090();
-    virtual void unknownSlot094();
-    virtual void unknownSlot098();
-    virtual void unknownSlot09c();
-    virtual void unknownSlot0a0();
-    virtual void unknownSlot0a4();
-    virtual void unknownSlot0a8();
-    virtual void unknownSlot0ac();
-    virtual void unknownSlot0b0();
-    virtual void unknownSlot0b4();
-    virtual void unknownSlot0b8();
-    virtual void unknownSlot0bc();
-    virtual void unknownSlot0c0();
-    virtual void unknownSlot0c4();
-    virtual void unknownSlot0c8();
-    virtual void unknownSlot0cc();
-    virtual void unknownSlot0d0();
-    virtual void unknownSlot0d4();
-    virtual void unknownSlot0d8();
-    virtual void unknownSlot0dc();
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~Player();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool unknown);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual Vector3 GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *other);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const BoundingBox &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int type, LevelObject *attacker, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual bool playSFX(int sound);
+    virtual void hide(bool update);
     virtual void show(bool shown);
-    virtual void unknownSlot0e4();
-    virtual void unknownSlot0e8();
-    virtual void unknownSlot0ec();
-    virtual void unknownSlot0f0();
-    virtual void unknownSlot0f4();
-    virtual void unknownSlot0f8();
-    virtual void unknownSlot0fc();
-    virtual void unknownSlot100();
-    virtual void unknownSlot104();
-    virtual void unknownSlot108();
-    virtual void unknownSlot10c();
-    virtual void unknownSlot110();
-    virtual void unknownSlot114();
-    virtual void unknownSlot118();
-    virtual void unknownSlot11c();
-    virtual void unknownSlot120();
-    virtual void unknownSlot124();
-    virtual void unknownSlot128();
-    virtual void unknownSlot12c();
-    virtual void unknownSlot130();
-    virtual void unknownSlot134();
-    virtual void unknownSlot138();
-    virtual void unknownSlot13c();
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float intensity);
+    virtual void motionPitch(float pitch);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
     virtual Vehicle *getVehicle() const;
 
     static Player *s_player;
@@ -150,10 +180,13 @@ private:
     int unknown_00;
 };
 
+class EventManager;
+class IEvent;
+
 class IControlHandler {
 public:
     virtual ~IControlHandler();
-    virtual void unknownSlot08();
+    virtual void onEvent(const IEvent *event, const EventManager *manager);
     virtual void enter(float duration);
     virtual void deactivate();
     virtual bool isReady();

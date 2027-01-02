@@ -135,25 +135,105 @@ struct Metatype {
     bool needsDriver;
 };
 
-// The names of unused virtual functions are left out.
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+}
+
+namespace collada {
+class CColladaFactory;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+namespace Structs {
+struct GameObjectBasic;
+}
+
+class Character;
+class LevelObject;
+class Rtti;
+class Vehicle;
+class Weapon;
+class b2Body;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
-#define SLOT(offset) virtual void unknownSlot##offset();
-    SLOT(000) SLOT(004) SLOT(008) SLOT(00c) SLOT(010) SLOT(014) SLOT(018) SLOT(01c) SLOT(020) SLOT(024) SLOT(028)
-    SLOT(02c) SLOT(030) SLOT(034) SLOT(038) SLOT(03c) SLOT(040) SLOT(044) SLOT(048) SLOT(04c) SLOT(050) SLOT(054)
-    SLOT(058) SLOT(05c) SLOT(060) SLOT(064) SLOT(068)
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
-    SLOT(070) SLOT(074)
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual vector3df GetRight() const;
     virtual vector3df GetFront() const;
-    SLOT(07c) SLOT(080) SLOT(084) SLOT(088) SLOT(08c) SLOT(090) SLOT(094) SLOT(098) SLOT(09c) SLOT(0a0) SLOT(0a4)
-    SLOT(0a8) SLOT(0ac) SLOT(0b0) SLOT(0b4) SLOT(0b8) SLOT(0bc) SLOT(0c0) SLOT(0c4) SLOT(0c8) SLOT(0cc) SLOT(0d0)
-    SLOT(0d4) SLOT(0d8) SLOT(0dc) SLOT(0e0) SLOT(0e4) SLOT(0e8) SLOT(0ec) SLOT(0f0) SLOT(0f4) SLOT(0f8)
-    virtual void unknownSlot0fc();
-    SLOT(100) SLOT(104) SLOT(108) SLOT(10c) SLOT(110) SLOT(114) SLOT(118) SLOT(11c) SLOT(120) SLOT(124) SLOT(128)
-    SLOT(12c) SLOT(130) SLOT(134) SLOT(138) SLOT(13c) SLOT(140) SLOT(144) SLOT(148) SLOT(14c) SLOT(150) SLOT(154)
-    SLOT(158) SLOT(15c) SLOT(160) SLOT(164) SLOT(168) SLOT(16c) SLOT(170) SLOT(174) SLOT(178)
-    virtual AIController *getAIController();
-#undef SLOT
+    virtual void SetPosition(const vector3df &);
+    virtual void SetRotation(const vector3df &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual vector3df getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
 
     // The name is inferred.
     void setDespawnable(bool enabled)
@@ -181,7 +261,40 @@ public:
     static Player *s_player;
 };
 
-class Character : public LevelObject {};
+class Character : public LevelObject {
+public:
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
+    virtual Vehicle *getVehicle() const;
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool);
+    virtual void leaveCover(bool);
+    virtual void debug() const;
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
+    virtual Weapon *getWeapon() const;
+    virtual void debug();
+    virtual int damageArmor(int);
+    virtual int damageAbsorbtion(int);
+    virtual void notifyAttacked(LevelObject *);
+    virtual void addHealth(int, bool);
+    virtual AIController *getAIController() const;
+};
 
 class GameObjectManager {
 public:
@@ -355,11 +468,11 @@ void SpawnDebugs::onSetValue(const std::string &name)
             driver->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
             driver->setDespawnable(canDespawn);
             if (addTab)
-                driver->unknownSlot0fc();
+                driver->addToDebugger();
         }
         if (addTab)
-            object->unknownSlot0fc();
+            object->addToDebugger();
         if (shutdown && object->hasAIController())
-            object->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
+            static_cast<Character *>(object)->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
     }
 }

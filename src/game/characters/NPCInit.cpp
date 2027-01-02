@@ -203,7 +203,7 @@ public:
     virtual void unknown_3c();
     virtual void unknown_40();
     virtual void unknown_44();
-    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual const core::aabbox3d<float> &getTransformedBoundingBox() const;
     virtual void unknown_4c();
     virtual void unknown_50();
     virtual void unknown_54();
@@ -343,7 +343,7 @@ struct GameObjectBasic {
     ~GameObjectBasic();
 
     int unknown_00;
-    GameString unknown_04;
+    GameString name; // Name inferred.
     int unknown_08;
     int unknown_0c;
     int unknown_10;
@@ -351,7 +351,7 @@ struct GameObjectBasic {
     int unknown_18[4];
     GameString unknown_28;
     int unknown_2c;
-    GameString unknown_30;
+    GameString sceneName; // Name inferred.
     GameString unknown_34;
     int unknown_38[11];
 };
@@ -501,7 +501,7 @@ public:
 
     unsigned int flags;                    // +0x08
     class GameObjectManager *manager;      // +0x0c
-    int unknown_10;
+    LevelObject *previous;                 // +0x10; name inferred
     LevelObject *next;                     // +0x14
     unsigned char unknown_18[12];
     glitch::scene::ISceneNode *scene_node; // +0x24
@@ -510,7 +510,7 @@ public:
     unsigned char unknown_3c[16];
     Info *info;                            // +0x4c
     int metatype;                          // +0x50
-    int unknown_54;
+    unsigned char lod;                     // +0x54; name inferred
 };
 
 namespace Data {
@@ -539,18 +539,18 @@ class CharacterAnimator {
 public:
     class AnimationInfo {
     public:
-        AnimationInfo() : unknown_04(0), node(0), unknown_1c(0), unknown_20(0), unknown_24(-1) {}
+        AnimationInfo() : unknown_04(0), node(0), animations(0), animatorTree(0), animationDatabase(-1) {}
         virtual ~AnimationInfo() {}
 
         int unknown_04;
         glitch::scene::ISceneNode *unknown_08;
         glitch::scene::ISceneNode *node; // The node that returns to the character's root.
-        glitch::scene::ISceneNode *unknown_10;
-        glitch::scene::ISceneNode *unknown_14;
-        glitch::scene::ISceneNode *unknown_18;
-        int unknown_1c;
-        int unknown_20;
-        int unknown_24;
+        glitch::scene::ISceneNode *headNode; // Name inferred.
+        glitch::scene::ISceneNode *aimNode; // Name inferred.
+        glitch::scene::ISceneNode *lowerAimNode; // Name inferred.
+        class SceneAnimationSet *animations; // Name inferred.
+        class AnimatorTree *animatorTree; // Name inferred.
+        int animationDatabase; // Name inferred.
     };
 
     bool isCurrentMainAnimation(int animation) const;
@@ -558,7 +558,7 @@ public:
     int unknown_000;
     Data::AnimationSet animations;
     int animation_set;
-    int unknown_3bc;
+    class Character *owner; // Name inferred.
     AnimationInfo info; // +0x42c in the character
 };
 
@@ -785,38 +785,38 @@ public:
     unsigned char unknown_7e0[104];
     AIController *controller;                 // +0x848
     const Behavior *behavior;                 // +0x84c
-    LevelObject *protector;                   // +0x850
+    LevelObject *followTarget;                   // +0x850
     unsigned char unknown_854[48];
     Vehicle *vehicle;                         // +0x884
     Vehicle *squishing_vehicle;               // +0x888
     int unknown_88c;                          // +0x88c
     unsigned char unknown_890[4];
-    int maximum_health;                       // +0x894
-    int unknown_898;                          // +0x898
+    int maxHealth;                       // +0x894
+    int initialHealth;                        // +0x898; name inferred
     int health;                               // +0x89c
     unsigned char unknown_8a0[24];
     unsigned long long state;                 // +0x8b8
-    int unknown_8c0;                          // +0x8c0
+    int combatStance;                         // +0x8c0; name inferred
     unsigned char unknown_8c4[8];
     int unknown_8cc;                          // +0x8cc
     int faction;                              // +0x8d0
     unsigned char unknown_8d4[10];
-    bool unknown_8de;                         // +0x8de
+    bool isMeleeFlinching;                    // +0x8de; name inferred
     unsigned char unknown_8df[3];
     bool unknown_8e2;                         // +0x8e2
     bool unknown_8e3;                         // +0x8e3
     unsigned char unknown_8e4[8];
-    int unknown_8ec;                          // +0x8ec
+    int nameStringId;                          // +0x8ec
     unsigned char unknown_8f0[12];
-    int unknown_8fc;                          // +0x8fc
+    int soundSet;                             // +0x8fc; name inferred
     unsigned char unknown_900[8];
-    int unknown_908;                          // +0x908
+    int getUpProgress;                        // +0x908; name inferred
     unsigned char unknown_90c[64];
-    float unknown_94c;                        // +0x94c
-    float unknown_950;                        // +0x950
-    float unknown_954;                        // +0x954
-    float unknown_958;                        // +0x958
-    bool unknown_95c;                         // +0x95c
+    float initialGuardRadius;                 // +0x94c; name inferred
+    float maxGuardRadius;                     // +0x950; name inferred
+    float initialNearDetectionRadius;         // +0x954; name inferred
+    float initialViewAngle;                   // +0x958; name inferred
+    bool attackPlayerOnSight;                 // +0x95c; name inferred
     unsigned char unknown_95d[3];
     LevelObject *target;                      // +0x960
     unsigned char unknown_964[168];
@@ -825,17 +825,17 @@ public:
     unsigned char unknown_a20[4];
     int unknown_a24;                          // +0xa24
     float unknown_a28;                        // +0xa28
-    float unknown_a2c;                        // +0xa2c
+    float spread;                             // +0xa2c; name inferred
     unsigned char unknown_a30[4];
-    float unknown_a34;                        // +0xa34
-    float unknown_a38;                        // +0xa38
-    float unknown_a3c;                        // +0xa3c
-    float unknown_a40;                        // +0xa40
+    float crouchedSpread;                     // +0xa34; name inferred
+    float reloadSpeed;                        // +0xa38; name inferred
+    float minSweetSpot;                       // +0xa3c; name inferred
+    float maxSweetSpot;                       // +0xa40; name inferred
     int unknown_a44;                          // +0xa44
     unsigned char unknown_a48[12];
     bool unknown_a54;                         // +0xa54
     unsigned char unknown_a55[3];
-    int unknown_a58;                          // +0xa58
+    int meleeRange;                           // +0xa58; name inferred
     glitch::scene::ISceneNode *left_hand;     // +0xa5c
     glitch::scene::ISceneNode *right_hand;    // +0xa60
     unsigned char unknown_a64[168];
@@ -847,21 +847,19 @@ public:
     void removeOccupant(Character *character);
 };
 
-struct Customs {
-    struct Values {
-        int unknown_00;
-        int cash_bonus; // The name is inferred.
-    };
+// Partial layout.
+struct PlayerCustoms {
+    enum { BONUS_CASH = 1 }; // The name is inferred.
 
     int unknown_00;
-    Values *values;
+    int *bonus; // start of a vector; the name is inferred
 };
 
 class Player : public Character {
 public:
     static Player *s_player;
 
-    const Customs *getCustoms() const;
+    const PlayerCustoms *getCustoms() const;
     void onObjectAimed(LevelObject *object);
     void onObjectAttacked(LevelObject *object);
     void onObjectKilled(LevelObject *object, int reward);
@@ -940,12 +938,13 @@ public:
 };
 
 class InGameTextLayout;
+class Script;
 
 struct TrackingSpot {
     LevelObject *object;
     int icon;
     int id;
-    int unknown_0c;
+    Script *script; // Name inferred.
 };
 
 class MenuMgr {
@@ -1021,7 +1020,7 @@ private:
 struct Mission {
     unsigned char unknown_00[184];
     int kills;         // +0xb8
-    int unknown_bc;
+    float collected_cash; // Name inferred.
     float kill_reward; // +0xc0
 };
 
@@ -1031,13 +1030,15 @@ public:
     bool isInMission() const;
     bool isProtected(LevelObject *object);
 
-    int unknown_00;
+    int flags; // Name inferred.
     Mission *mission;
 };
 
-struct GameSettings {
+// Partial layout.
+class ShopItemManager {
+public:
     unsigned char unknown_00[120];
-    int cash_factor; // +0x78; the name is inferred.
+    int ammoBonus; // +0x78, a percentage for ammunition and for dropped cash; the name is inferred.
 };
 
 class Application {
@@ -1045,7 +1046,7 @@ public:
     static Application *s_application;
 
     unsigned char unknown_00000[0x17aec];
-    GameSettings *settings;
+    ShopItemManager *shopItemManager;
 };
 
 class Item {
@@ -1094,8 +1095,8 @@ public:
 private:
     int getDroppedCash() const
     {
-        const Customs *customs = Player::s_player->getCustoms();
-        return cash + cash * Application::s_application->settings->cash_factor * customs->values->cash_bonus / 100;
+        const PlayerCustoms *customs = Player::s_player->getCustoms();
+        return cash + cash * Application::s_application->shopItemManager->ammoBonus * customs->bonus[PlayerCustoms::BONUS_CASH] / 100;
     }
 
     enum { TAGGED_FOR_KILL = 0x200000 };

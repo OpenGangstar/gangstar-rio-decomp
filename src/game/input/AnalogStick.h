@@ -38,9 +38,9 @@ public:
     virtual bool isRegionPressed(const Region &region) const;
     virtual long getTouchIDInitiatedInRegion(const Region &region) const;
     virtual long getTouchIDInRegion(const Region &region) const;
-    virtual const glf::Point<short> *getTouchPoint(long id);
+    virtual glf::Point<short> *getTouchPoint(long id);
     virtual int getTouchType(long id);
-    virtual const glf::Point<short> *getFirstTouchPoint(long id);
+    virtual glf::Point<short> *getFirstTouchPoint(long id);
 
     static TouchScreenBase *s_touchScreenBase;
 };

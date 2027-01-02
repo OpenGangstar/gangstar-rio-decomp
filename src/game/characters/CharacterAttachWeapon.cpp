@@ -4,6 +4,8 @@
 #define RELEASE_INLINED
 #include "CharacterInternal.h"
 
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first Character::attachWeaponToHand has 400
+// bytes in place of 384.
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::intrusive_ptr(glitch::scene::ISceneNode *);
 template boost::intrusive_ptr<glitch::scene::ISceneNode>::~intrusive_ptr();
 

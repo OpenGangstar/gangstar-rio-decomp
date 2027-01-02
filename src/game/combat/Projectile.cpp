@@ -688,7 +688,7 @@ public:
     static Projectile* New(bool unknown);
     static LevelObject* NewAndLoad(const Structs::Projectile& data, bool unknown);
     virtual const glf::Rtti* GetRtti() const;
-    __attribute__((used)) virtual ~Projectile() {}
+    virtual ~Projectile() {}
     virtual void Release();
     virtual const void* getBody() const;
     virtual void Update(int elapsed);

@@ -12,6 +12,12 @@
 // GetLowResFarPlane, ComputeFadeParameters, CLowResCitySceneManager::drawAllLowRes and CLightFactory::createGeometry.
 // Retail has more functions between them; this selection fits the window but does not show what retail's file counted.
 // -fstack-protector is for Preferences::Exist.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// An empty enum stands for one whose values this file does not need.
+
+#include "../rendering/ColladaFactory.h"
+
 extern "C" {
 float sqrtf(float value);
 long lrand48();
@@ -150,9 +156,6 @@ private:
 
 namespace glitch {
 
-namespace memory {
-enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
-}
 
 namespace core {
 
@@ -160,6 +163,42 @@ template<class T, memory::E_MEMORY_HINT Hint> class SAllocator;
 template<class T> void heapsort(T *array, int count);
 
 }
+}
+
+namespace glitch {
+namespace scene {
+enum E_SCENE_NODE_RENDER_PASS { ESNRP_UNKNOWN = 0 };
+enum E_SCENE_NODE_TYPE {};
+}
+namespace video {
+enum E_ANTIALIASING_SETTING {};
+enum E_PIXEL_FORMAT { EPF_12 = 12, EPF_43 = 43 };
+enum E_TEXTURE_CUBE_MAP_FACE {};
+enum E_TRANSFORMATION_STATE { ETS_WORLD = 0 };
+}
+}
+namespace glitch {
+namespace core {
+template <class T> class dimension2d;
+template <class T> class rect;
+template <class T> class triangle3d;
+}
+namespace scene {
+class CMeshBuffer;
+class dummy_to_cause_error;
+}
+namespace video {
+class CDriverBinding;
+class CPrimitiveStream;
+class IRenderBuffer;
+class IRenderTarget;
+class ITexture;
+class SColor;
+}
+}
+
+namespace glf {
+class CoreEvent;
 }
 
 namespace glitch {
@@ -462,40 +501,43 @@ public:
 
 class IVideoDriver {
 public:
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
-    virtual void slot_044();
-    virtual void slot_048();
-    virtual void slot_04c();
-    virtual void slot_050();
-    virtual void slot_054();
+    virtual ~IVideoDriver();
+    virtual void onDelete();
+    virtual bool beginScene();
+    virtual bool endScene();
+    virtual void beginScene2D();
+    virtual void endScene2D();
+    virtual void draw3DLine(const core::vector3d<float> &, const core::vector3d<float> &, SColor);
+    virtual void draw3DLines(core::vector3d<float> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw3DTriangle(const core::triangle3d<float> &, SColor);
+    virtual void draw3DBox(const core::aabbox3d<float> &, SColor);
+    virtual void draw2DLine(const core::vector2d<int> &, const core::vector2d<int> &, SColor);
+    virtual void draw2DLines(core::vector2d<int> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw2DRectangle(const core::rect<int> &, const core::rect<int> &, const SColor *,
+                                 const core::rect<int> *);
+    virtual void draw(const boost::intrusive_ptr<const CVertexStreams> &streams, const CPrimitiveStream &primitives,
+                      CDriverBinding **binding, const boost::intrusive_ptr<const scene::CMeshBuffer> &meshBuffer);
+    virtual unsigned int getDriverType() const;
+    virtual void getMaximalPrimitiveCount() const;
+    virtual void checkDriverReset();
+    virtual void getColorFormat() const;
+    virtual void setTransform(E_TRANSFORMATION_STATE state, const core::CMatrix4<float> &matrix);
+    virtual void getTransform(E_TRANSFORMATION_STATE) const;
+    virtual void restoreShadowState();
     // The name and the parameter meanings are inferred from the caller.
     virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size, void *data, bool ownsData);
-    virtual void slot_05c();
-    virtual void slot_060();
-    virtual void slot_064();
-    virtual void slot_068();
-    virtual void slot_06c();
-    virtual void slot_070();
-    virtual void slot_074();
-    virtual void slot_078();
-    virtual void slot_07c();
-    virtual void slot_080();
+    virtual void setMaxTextureSize(const core::dimension2d<int> &);
+    virtual void createFrameBuffer(const core::dimension2d<int> &, void *);
+    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const core::dimension2d<int> &size,
+                                                                   E_PIXEL_FORMAT format);
+    virtual void createRenderTarget(const boost::intrusive_ptr<ITexture> &, unsigned int, E_ANTIALIASING_SETTING);
+    virtual void createMultipleRenderTarget(E_ANTIALIASING_SETTING);
+    virtual bool pushRenderTarget(const boost::intrusive_ptr<IRenderTarget> &target);
+    virtual boost::intrusive_ptr<IReferenceCounted> popRenderTarget();
+    virtual void onResize(const core::dimension2d<int> &);
+    virtual void createScreenShot();
+    virtual void captureFramebufferImpl(const boost::intrusive_ptr<ITexture> &, const core::vector2d<int> &,
+                                        const core::rect<int> &, unsigned char, E_TEXTURE_CUBE_MAP_FACE, bool);
     virtual void setOption(int option, bool enabled); // name inferred
 
     bool isOptionEnabled(unsigned int option) const { return (options & option) != 0; }
@@ -525,23 +567,22 @@ class ITimelineController {
 public:
     typedef void (*Callback)(ITimelineController *controller, void *data);
 
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void setTime(int time);
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
+    virtual void update(float);
+    virtual void willReachClipEnd(float);
+    virtual ~ITimelineController();
+    virtual void jumpTo(float);
+    virtual void setClip(int clip);
+    virtual void setClip(const char *name);
+    virtual void getClipIndex(const char *) const;
+    virtual void getClipCount() const;
+    virtual void getClipStart(int) const;
+    virtual void getClipEnd(int) const;
+    virtual void getClipLength(int) const;
+    virtual void getCurrentClipStart() const;
+    virtual void getCurrentClipEnd() const;
+    virtual void getCurrentClipLength() const;
+    virtual void getCurrentClipIndex() const;
+    virtual void getClipName(int) const;
     virtual void setLoop(bool loop);
 
     void setCallback(Callback function, void *data)
@@ -559,19 +600,19 @@ public:
 class ISceneNodeAnimator : public IReferenceCounted {
 public:
     virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
+    virtual void animateNode(ISceneNode *, float);
+    virtual void animateNode(ISceneNode *, int);
+    virtual void updateTime(float);
+    virtual void updateTime(int);
+    virtual void clone() const;
+    virtual void isEventReceiverEnabled() const;
+    virtual void OnEvent(const glf::CoreEvent &event);
+    virtual void onBind(ISceneNode *);
+    virtual void onUnbind(ISceneNode *);
+    virtual void setAnimationClip(int);
+    virtual void setAnimationClip(const char *);
+    virtual void getAnimationClipIndex(const char *);
+    virtual void setTimelineCtrl(const boost::intrusive_ptr<ITimelineController> &);
     virtual boost::intrusive_ptr<ITimelineController> &getTimelineCtrl();
 };
 
@@ -668,19 +709,19 @@ protected:
 
 class ICameraSceneNode : public ISceneNode {
 public:
-    virtual void slot_0f4();
+    virtual void setProjectionMatrix(const core::CMatrix4<float> &projection, bool orthogonal);
     virtual const core::CMatrix4<float> &getProjectionMatrix() const;
-    virtual void slot_0fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
+    virtual const core::CMatrix4<float> &getViewMatrix() const;
+    virtual void setTarget(const core::vector3d<float> &target);
+    virtual const core::vector3d<float> &getTarget() const;
+    virtual void getTargetNode() const;
+    virtual void setUpVector(const core::vector3d<float> &up);
+    virtual void getUpVector() const;
     virtual float getNearValue() const;
     virtual float getFarValue() const;
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
+    virtual float getAspectRatio() const;
+    virtual float getFOV() const;
+    virtual void getFarToInifinity();
     virtual void setNearValue(float value);
     virtual void setFarValue(float value);
 };
@@ -708,17 +749,24 @@ public:
     };
     typedef std::vector<SDefaultNodeEntry, core::SAllocator<SDefaultNodeEntry, memory::EMH_DEFAULT> > DefaultNodeList;
 
-    virtual void slot_0();
-    virtual void slot_4();
-    virtual void slot_8();
-    virtual void slot_c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
+    virtual ~CSceneManager();
+    virtual void registerNode(ISceneNode *node, const void *data,
+                              const boost::intrusive_ptr<video::CMaterial> &material, void *renderData,
+                              E_SCENE_NODE_RENDER_PASS pass, const core::vector3d<float> *position, int layer);
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual void getSceneNodeFromId(int id, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromUID(const char *uid, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromName(const char *name, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromType(E_SCENE_NODE_TYPE type, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodesFromType(
+        E_SCENE_NODE_TYPE type,
+        std::vector<boost::intrusive_ptr<ISceneNode>, core::SAllocator<boost::intrusive_ptr<ISceneNode>, memory::EMH_DEFAULT> > &nodes,
+        const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void registerNodeForRendering(dummy_to_cause_error *unused, ISceneNode *node,
+                                          const boost::intrusive_ptr<video::CMaterial> &material, void *renderData,
+                                          E_SCENE_NODE_RENDER_PASS pass, const core::vector3d<float> *position,
+                                          int layer);
     virtual void registerSceneNodes(const boost::intrusive_ptr<ISceneNode> &root); // name from Miami Vindication
 
     void setActiveCamera(const boost::intrusive_ptr<ICameraSceneNode> &camera);
@@ -739,7 +787,6 @@ protected:
     unsigned char unknown_dc[160];
 
 public:
-    ~CSceneManager();
 };
 
 inline void intrusive_ptr_release(ISceneNode *node)
@@ -777,16 +824,9 @@ struct SGeometry {
 
 class CMesh : public IReferenceCounted {
 public:
-    virtual void unknown_slot_0c();
-    virtual void unknown_slot_10();
+    virtual void clone() const;
+    virtual unsigned int getMeshBufferCount() const;
     virtual boost::intrusive_ptr<scene::CMeshBuffer> getMeshBuffer(unsigned int index) const;
-};
-
-class CColladaFactory {
-public:
-    virtual ~CColladaFactory();
-    virtual boost::intrusive_ptr<CMesh> createGeometry(const CColladaDatabase &database, video::IVideoDriver *driver,
-                                                       SGeometry *geometry);
 };
 
 }
@@ -936,89 +976,100 @@ void InitEncryptionKey()
     s_keyInitialized = true;
 }
 
-// Only the virtual slots used below are identified.
+class Character;
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+
+namespace Structs {
+class GameObjectBasic;
+}
+
+class Vehicle;
+
+// Only a few virtual slots are used below.
 class LevelObject {
 public:
-    virtual void unknown_000();
-    virtual void unknown_004();
-    virtual void unknown_008();
-    virtual void unknown_00c();
-    virtual void unknown_010();
-    virtual void unknown_014();
-    virtual void unknown_018();
-    virtual void unknown_01c();
-    virtual void unknown_020();
-    virtual void unknown_024();
-    virtual void unknown_028();
-    virtual void unknown_02c();
-    virtual void unknown_030();
-    virtual void unknown_034();
-    virtual void unknown_038();
-    virtual void unknown_03c();
-    virtual void unknown_040();
-    virtual void unknown_044();
-    virtual void unknown_048();
-    virtual void unknown_04c();
-    virtual void unknown_050();
-    virtual void unknown_054();
-    virtual void unknown_058();
-    virtual void unknown_05c();
-    virtual void unknown_060();
-    virtual void unknown_064();
-    virtual void unknown_068();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
-    virtual void unknown_070();
-    virtual void unknown_074();
-    virtual void unknown_078();
-    virtual void unknown_07c();
-    virtual void unknown_080();
-    virtual void unknown_084();
-    virtual void unknown_088();
-    virtual void unknown_08c();
-    virtual void unknown_090();
-    virtual void unknown_094();
-    virtual void unknown_098();
-    virtual void unknown_09c();
-    virtual void unknown_0a0();
-    virtual void unknown_0a4();
-    virtual void unknown_0a8();
-    virtual void unknown_0ac();
-    virtual void unknown_0b0();
-    virtual void unknown_0b4();
-    virtual void unknown_0b8();
-    virtual void unknown_0bc();
-    virtual void unknown_0c0();
-    virtual void unknown_0c4();
-    virtual void unknown_0c8();
-    virtual void unknown_0cc();
-    virtual void unknown_0d0();
-    virtual void unknown_0d4();
-    virtual void unknown_0d8();
-    virtual void unknown_0dc();
-    virtual void unknown_0e0();
-    virtual void unknown_0e4();
-    virtual void unknown_0e8();
-    virtual void unknown_0ec();
-    virtual void unknown_0f0();
-    virtual void unknown_0f4();
-    virtual void unknown_0f8();
-    virtual void unknown_0fc();
-    virtual void unknown_100();
-    virtual void unknown_104();
-    virtual void unknown_108();
-    virtual void unknown_10c();
-    virtual void unknown_110();
-    virtual void unknown_114();
-    virtual void unknown_118();
-    virtual void unknown_11c();
-    virtual void unknown_120();
-    virtual void unknown_124();
-    virtual void unknown_128();
-    virtual void unknown_12c();
-    virtual void unknown_130();
-    virtual void unknown_134();
-    virtual void unknown_138();
-    virtual void unknown_13c();
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &value);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *target);
+    virtual const void *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int kind, LevelObject *source, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual int playSFX(int sound);
+    virtual void hide(bool update);
+    virtual void show(bool update);
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float amount);
+    virtual void motionPitch(float pitch);
+    virtual void hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual void getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
     virtual LevelObject *GetVehicle(); // name inferred
 };
 

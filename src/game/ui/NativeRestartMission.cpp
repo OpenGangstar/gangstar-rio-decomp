@@ -175,6 +175,14 @@ public:
     static Player *s_player;
 };
 
+// Inferred: both tests below use it, and GCC keeps them apart only through the two returns.
+static inline bool isCheckpoint(ScriptCommand *command)
+{
+    if (command->getType() == ScriptCommands::StoryWaitCheckpoint::TYPE)
+        return true;
+    return false;
+}
+
 void NativeRestartMission(const gameswf::FunctionCall &)
 {
     GSInGameMenu *menu = glf::DynamicCast<GSInGameMenu>(StateMachine::getInstance()->getTopState());
@@ -192,8 +200,7 @@ void NativeRestartMission(const gameswf::FunctionCall &)
         int index = 0;
         ScriptCommand *command;
         while ((command = g_missionHistory->peekCommand(index++))) {
-            // Fitted branch hint: without it NativeRestartMission does not match.
-            if (__builtin_expect(command->getType() == ScriptCommands::StoryWaitCheckpoint::TYPE, false)) {
+            if (isCheckpoint(command)) {
                 LevelObject *checkpoint = ScriptManager::findObject(
                     static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName());
                 if (checkpoint) {
@@ -205,7 +212,7 @@ void NativeRestartMission(const gameswf::FunctionCall &)
                     break;
                 }
             }
-            if (command->getType() == ScriptCommands::StoryWaitCheckpoint::TYPE)
+            if (isCheckpoint(command))
                 break;
         }
     } else if (SideMissionManager::s_currentMission && SideMissionManager::s_currentMission->inProgress()) {

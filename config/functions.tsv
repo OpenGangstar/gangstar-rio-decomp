@@ -7821,7 +7821,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x59bb10	3812	arm	7	686	core		game	matched	src/game/core/FillArray.cpp
 0x59c9f4	3120	arm	7	34080	core		game	matched	src/game/core/FillArray.cpp
 0x59d624	3096	arm	7	3822	core		game	matched	src/game/core/FillArray.cpp
-0x59e23c	972	arm	7	35089	ui		game	pending	
+0x59e23c	972	arm	7	35089	ui		game	matched	src/game/ui/NativeGetString.cpp
 0x59e608	100	arm	7	16018	ui		game	matched	src/game/ui/NativeMenuSelected.cpp
 0x59e66c	100	arm	7	2399	ui		game	matched	src/game/ui/NativePopupReviewShowed.cpp
 0x59e6d0	100	arm	7	32888	ui		game	matched	src/game/ui/NaviteItemSelected.cpp

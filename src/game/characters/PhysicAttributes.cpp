@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp -fno-unit-at-a-time
+// -fno-tree-vrp is fitted, a stand-in for a source form that is not known.
+// -fno-unit-at-a-time is fitted, a stand-in for a source form that is not known.
 // Without -fno-tree-vrp the constructor and UpdateCurrentLane compare in another operand order; every other function
 // here matches with or without it. That retail used this flag is not proved.
 // -fno-unit-at-a-time compiles the functions in source order. CreateStaticCollisions needs it, because a new expression
@@ -109,7 +111,7 @@ float PhysicAttributes::GetHeightFrom(int source, float height, const vector3df 
 float PhysicAttributes::GetWaterHeight(const vector3df &position)
 {
     return sinf(fmodf((float)((unsigned int)(s_waterDt * 1000.0f) % 6000) / 6000.0f * 2500.0f
-                   + __builtin_fabsf(position.X), 2500.0f)
+                   + __builtin_fabsf(position.v[0]), 2500.0f)
                / 2500.0f * 6.28318548f)
         * 15.0f
         + m_waterLevel;
@@ -169,8 +171,8 @@ AStarNode PhysicAttributes::FindLowerCostNode(std::list<AStarNode, GameAllocator
 // Octile distance in the ground plane.
 float PhysicAttributes::AStarHeuristic(vector3df from, vector3df to)
 {
-    const float x = __builtin_fabsf(from.X - to.X);
-    const float y = __builtin_fabsf(from.Y - to.Y);
+    const float x = __builtin_fabsf(from.v[0] - to.v[0]);
+    const float y = __builtin_fabsf(from.v[1] - to.v[1]);
     if (x > y)
         return y * 1.4f + (x - y);
     return x * 1.4f + (y - x);
@@ -243,9 +245,9 @@ bool PhysicAttributes::UpdateCurrentLane()
 b2Body *PhysicAttributes::CreateFixtureForTri(vector3df &a, vector3df &b, vector3df &c, vector3df &d)
 {
     b2BodyDef definition;
-    definition.position.Set(a.X / 100.0f, a.Y / 100.0f);
-    const float minimumHeight = d.Z < c.Z ? d.Z : c.Z;
-    const float maximumHeight = a.Z < b.Z ? b.Z : a.Z;
+    definition.position.Set(a.v[0] / 100.0f, a.v[1] / 100.0f);
+    const float minimumHeight = d.v[2] < c.v[2] ? d.v[2] : c.v[2];
+    const float maximumHeight = a.v[2] < b.v[2] ? b.v[2] : a.v[2];
     Box2DUserInfo *info = new (PHYSIC_ATTRIBUTES_FILE, 5325, 1) Box2DUserInfo;
     info->minimumHeight = minimumHeight;
     info->maximumHeight = maximumHeight;
@@ -255,13 +257,13 @@ b2Body *PhysicAttributes::CreateFixtureForTri(vector3df &a, vector3df &b, vector
     b2PolygonShape shape;
     b2Vec2 vertices[2];
     vertices[0].Set(0.0f, 0.0f);
-    vertices[1].x = (b.X - a.X) / 100.0f;
-    vertices[1].y = (b.Y - a.Y) / 100.0f;
+    vertices[1].x = (b.v[0] - a.v[0]) / 100.0f;
+    vertices[1].y = (b.v[1] - a.v[1]) / 100.0f;
     float heights[4];
-    heights[0] = a.Z / 100.0f;
-    heights[1] = b.Z / 100.0f;
-    heights[2] = c.Z / 100.0f;
-    heights[3] = d.Z / 100.0f;
+    heights[0] = a.v[2] / 100.0f;
+    heights[1] = b.v[2] / 100.0f;
+    heights[2] = c.v[2] / 100.0f;
+    heights[3] = d.v[2] / 100.0f;
     shape.Set(vertices, 2, heights);
     fixture.density = 1.0f;
     fixture.restitution = 0.0f;
@@ -351,9 +353,9 @@ extern bool s_doHeightmapCollisionTest;
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 

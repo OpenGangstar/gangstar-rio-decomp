@@ -219,43 +219,43 @@ public:
     virtual void unknown_v0fc(); virtual void unknown_v100(); virtual void unknown_v104();
     virtual void unknown_v108(); virtual void unknown_v10c(); virtual void unknown_v110();
     virtual void unknown_v114(); virtual void unknown_v118(); virtual void unknown_v11c();
-    virtual void UnequipWeapon(bool);
+    virtual void setWeapon(int type);
 
     unsigned char unknown_004[3080];
-    bool m_isShoppingFree;
+    bool m_isRichAsCroesus;
 };
 
 // The virtual functions follow ShopItem.cpp; member names are inferred.
 class ShopItem {
 public:
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
     virtual bool Buy(Player *player, bool pay);
     virtual void ThrowOut(Player *player);
-    virtual bool IsLocked(Player *player) const;
+    virtual bool isLocked(Player *player) const;
     virtual void Lock(Player *player);
     virtual void Unlock(Player *player);
-    virtual bool IsEquipped(Player *player) const;
+    virtual bool isEquipped(Player *player) const;
     virtual void Equip(Player *player);
     virtual void Unequip(Player *player);
-    virtual bool IsNew(Player *player) const;
+    virtual bool isNew(Player *player) const;
     virtual void New(Player *player);
     virtual void Old(Player *player);
     virtual void Preview(Player *player);
     virtual void ClearPreview(Player *player);
 
     int getNameId() const { return m_nameId; }
-    int getId() const { return m_id; }
+    int getIndex() const { return m_index; }
 
     int m_nameId;
     int m_price;
-    int m_id;
+    int m_index;
     unsigned char unknown_10[40];
 };
 
 class WeaponItem : public ShopItem {
 public:
     ~WeaponItem() {}
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
 private:
     unsigned char unknown_38[24];
@@ -265,7 +265,7 @@ class CustomItem : public ShopItem {
 public:
     ~CustomItem() {}
     int GetBodyPart();
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
 private:
     unsigned char unknown_38[24];
@@ -274,7 +274,7 @@ private:
 class CarRentalItem : public ShopItem {
 public:
     ~CarRentalItem() {}
-    virtual bool IsBought(Player *player) const;
+    virtual bool isBought(Player *player) const;
 
     GameString getCategory() const { return m_category; }
 
@@ -475,12 +475,12 @@ WeaponItem *ShopItemManager::getWeaponItem(int item)
 {
     WeaponItemList::iterator it = m_weapons.begin();
     for (; it != m_weapons.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     it = m_ammunitions.begin();
     for (; it != m_ammunitions.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     return 0;
@@ -521,17 +521,17 @@ CustomItem *ShopItemManager::getCustomItem(int item)
 {
     CustomItemList::iterator it = m_customs1.begin();
     for (; it != m_customs1.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     it = m_customs2.begin();
     for (; it != m_customs2.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     it = m_customs3.begin();
     for (; it != m_customs3.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     return 0;
@@ -582,7 +582,7 @@ CarRentalItem *ShopItemManager::getCarRentalItem(int item)
 {
     CarRentalItemList::iterator it = m_vehicles.begin();
     for (; it != m_vehicles.end(); ++it) {
-        if (it->getId() == item)
+        if (it->getIndex() == item)
             return &*it;
     }
     return 0;
@@ -629,7 +629,7 @@ bool ShopItemManager::Buy(int item, Player *player)
     if (!player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
-    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isShoppingFree || shopItem->IsBought(player)))
+    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isRichAsCroesus || shopItem->isBought(player)))
         return shopItem->Buy(player, true);
     return false;
 }
@@ -639,7 +639,7 @@ bool ShopItemManager::Buy(const GameString &item, Player *player)
     if (!player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
-    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isShoppingFree || SaveGame::s_isLoadingSaveGame))
+    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isRichAsCroesus || SaveGame::s_isLoadingSaveGame))
         return shopItem->Buy(player, true);
     return false;
 }
@@ -649,7 +649,7 @@ bool ShopItemManager::BuyByName(int item, Player *player)
     if (!player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItemByName(item);
-    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isShoppingFree || SaveGame::s_isLoadingSaveGame))
+    if (shopItem && (player->getCash() >= shopItem->m_price || player->m_isRichAsCroesus || SaveGame::s_isLoadingSaveGame))
         return shopItem->Buy(player, true);
     return false;
 }
@@ -660,7 +660,7 @@ bool ShopItemManager::IsBought(int item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
     if (shopItem)
-        return shopItem->IsBought(player);
+        return shopItem->isBought(player);
     glf::Console::Println("ShopItemManager::IsBought(), the item %d does not exist.\n", item);
     return false;
 }
@@ -671,7 +671,7 @@ bool ShopItemManager::IsBought(const GameString &item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
     if (shopItem)
-        return shopItem->IsBought(player);
+        return shopItem->isBought(player);
     glf::Console::Println("ShopItemManager::IsBought(), the item %s does not exist.\n", item.c_str());
     return false;
 }
@@ -682,7 +682,7 @@ bool ShopItemManager::IsBoughtByName(int item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItemByName(item);
     if (shopItem)
-        return shopItem->IsBought(player);
+        return shopItem->isBought(player);
     glf::Console::Println("ShopItemManager::IsBoughtByName(), the item %d does not exist.\n", item);
     return false;
 }
@@ -868,7 +868,7 @@ bool ShopItemManager::IsLocked(int item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
     if (shopItem)
-        return shopItem->IsLocked(player);
+        return shopItem->isLocked(player);
     glf::Console::Println("ShopItemManager::IsLocked(), the item %d does not exist.\n", item);
     return false;
 }
@@ -879,7 +879,7 @@ bool ShopItemManager::IsLocked(const GameString &item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItem(item);
     if (shopItem)
-        return shopItem->IsLocked(player);
+        return shopItem->isLocked(player);
     glf::Console::Println("ShopItemManager::IsLocked(), the item %s does not exist.\n", item.c_str());
     return false;
 }
@@ -890,7 +890,7 @@ bool ShopItemManager::IsLockedByName(int item, Player *player)
         player = Player::s_player;
     ShopItem *shopItem = getShopItemByName(item);
     if (shopItem)
-        return shopItem->IsLocked(player);
+        return shopItem->isLocked(player);
     glf::Console::Println("ShopItemManager::IsLocked(), the item %d does not exist.\n", item);
     return false;
 }
@@ -916,7 +916,7 @@ void ShopItemManager::Unequip(CarRentalItemList &items, Player *player)
 void ShopItemManager::Unequip(BodyPart part)
 {
     if (part == BODY_PART_WEAPON)
-        Player::s_player->UnequipWeapon(true);
+        Player::s_player->setWeapon(1);
 }
 
 void ShopItemManager::UnequipAllShopItems()
@@ -1016,7 +1016,7 @@ void ShopItemManager::GetVehicleWithCategory(std::vector<CarRentalItem *, GameAl
 void ShopItemManager::GetAllOwnedVehicles(std::vector<CarRentalItem *, GameAllocator<CarRentalItem *> > &items)
 {
     for (CarRentalItemList::iterator it = m_vehicles.begin(); it != m_vehicles.end(); ++it) {
-        if (it->IsBought(Player::s_player))
+        if (it->isBought(Player::s_player))
             items.push_back(&*it);
     }
 }
@@ -1024,8 +1024,8 @@ void ShopItemManager::GetAllOwnedVehicles(std::vector<CarRentalItem *, GameAlloc
 bool ShopItemManager::GetCurrentlyEquippedVehicle(int *id)
 {
     for (CarRentalItemList::iterator it = m_vehicles.begin(); it != m_vehicles.end(); ++it) {
-        if (it->IsEquipped(Player::s_player)) {
-            *id = it->m_id;
+        if (it->isEquipped(Player::s_player)) {
+            *id = it->m_index;
             return true;
         }
     }
@@ -1035,15 +1035,15 @@ bool ShopItemManager::GetCurrentlyEquippedVehicle(int *id)
 void ShopItemManager::GetAllOwnedClothes(std::vector<CustomItem *, GameAllocator<CustomItem *> > &items)
 {
     for (CustomItemList::iterator it = m_customs1.begin(); it != m_customs1.end(); ++it) {
-        if (it->IsBought(Player::s_player))
+        if (it->isBought(Player::s_player))
             items.push_back(&*it);
     }
     for (CustomItemList::iterator it = m_customs2.begin(); it != m_customs2.end(); ++it) {
-        if (it->IsBought(Player::s_player))
+        if (it->isBought(Player::s_player))
             items.push_back(&*it);
     }
     for (CustomItemList::iterator it = m_customs3.begin(); it != m_customs3.end(); ++it) {
-        if (it->IsBought(Player::s_player))
+        if (it->isBought(Player::s_player))
             items.push_back(&*it);
     }
 }

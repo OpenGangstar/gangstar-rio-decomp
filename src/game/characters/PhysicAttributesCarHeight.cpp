@@ -14,16 +14,16 @@ float PhysicAttributes::getCarHeight(const vector3df &position, float height, Ve
     if (vehicle->collision) {
         aabbox3df box;
         box = vehicle->collisionMesh.getAABB();
-        const bool outsideX = position.X > box.MaxEdge.X || position.X < box.MinEdge.X;
+        const bool outsideX = position.v[0] > box.MaxEdge.v[0] || position.v[0] < box.MinEdge.v[0];
         if (!outsideX) {
-            const bool outsideY = position.Y > box.MaxEdge.Y || position.Y < box.MinEdge.Y;
+            const bool outsideY = position.v[1] > box.MaxEdge.v[1] || position.v[1] < box.MinEdge.v[1];
             if (!outsideY) {
-                const glitch::core::line3d<float> line(vector3df(position.X, position.Y, height),
-                                                       vector3df(position.X, position.Y, maxHeight - 100.0f));
+                const glitch::core::line3d<float> line(vector3df(position.v[0], position.v[1], height),
+                                                       vector3df(position.v[0], position.v[1], maxHeight - 100.0f));
                 float distance;
                 vector3df point(0.0f, 0.0f, 0.0f);
                 if (vehicle->collisionMesh.intersectLine(line, distance, point, 0))
-                    return highest(point.Z, -999999.0f);
+                    return highest(point.v[2], -999999.0f);
             }
         }
     }

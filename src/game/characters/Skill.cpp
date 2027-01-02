@@ -109,7 +109,7 @@ struct SkillData {
     int level;
     std::vector<int, GameAllocator<int> > unknown_08;
     std::vector<int, GameAllocator<int> > unknown_14;
-    GameString unknown_20;
+    GameString name; // Name inferred.
 };
 
 class Skill : public SkillData {

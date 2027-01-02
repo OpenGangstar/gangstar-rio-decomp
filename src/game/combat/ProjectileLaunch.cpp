@@ -77,8 +77,8 @@ public:
 
     virtual ~b2Shape() {}
     virtual void *Clone(void *allocator) const = 0;
-    virtual int GetType() const = 0; // Uncertain name.
     virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const = 0;
+    virtual b2Vec2 GetZSpanFromPoint(const b2Transform &transform, const b2Vec2 &point) const = 0;
     virtual bool RayCast(b2RayCastOutput *output, const b2RayCastInput &input, const b2Transform &transform) const = 0;
 
     int type;
@@ -95,8 +95,8 @@ public:
         center.y = 0.0f;
     }
     virtual void *Clone(void *allocator) const;
-    virtual int GetType() const; // Uncertain name.
     virtual bool TestPoint(const b2Transform &transform, const b2Vec2 &point) const;
+    virtual b2Vec2 GetZSpanFromPoint(const b2Transform &transform, const b2Vec2 &point) const;
     virtual bool RayCast(b2RayCastOutput *output, const b2RayCastInput &input, const b2Transform &transform) const;
     void SetZMax(float height);
 
@@ -589,9 +589,9 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void setTime(int time);
+    virtual void jumpTo(float time);
     virtual void slot5();
-    virtual int findClip(const char* name);
+    virtual int setClip(const char* name);
     virtual void slot7();
     virtual void slot8();
     virtual void slot9();
@@ -602,12 +602,12 @@ public:
     virtual void slot14();
     virtual void slot15();
     virtual void slot16();
-    virtual void setClip(int clip);
+    virtual void setLoop(bool loop);
     virtual void slot18();
-    virtual void setSpeed(float speed);
+    virtual void setScale(float scale);
 
-    int getStart() const { return start; }
-    int getEnd() const { return end; }
+    float getStart() const { return start; }
+    float getEnd() const { return end; }
     void setCallback(Callback newCallback, void* data)
     {
         callbackData = data;
@@ -615,11 +615,11 @@ public:
     }
 
 private:
-    int unknown4;
+    float time; // Name inferred.
     Callback callback;   // +8
     void* callbackData;  // +12
-    int start;           // +16
-    int end;             // +20
+    float start;         // +16
+    float end;           // +20
 };
 
 class ISceneNodeAnimator {
@@ -938,7 +938,7 @@ public:
 class Character : public LevelObject {
 public:
     unsigned char unknown108[1256];
-    bool isRaised;               // +1364; the name is a guess
+    bool isInCover;              // +1364, set by Character::takeCover
     unsigned char unknown1365[915];
     void limitLockDistance(float distance)
     {
@@ -1027,8 +1027,8 @@ private:
     unsigned int fuseStart;     // +152
     GameString explosionSound;  // +156
     bool exploded;              // +160
-    bool unknown161;
-    float unknown164;
+    bool isFirstBounce; // Name inferred.
+    float bounceSpeed; // Name inferred.
     Vector3 direction;          // +168
     Vector3 startPosition;      // +180
     Vector3 lastPosition;       // +192
@@ -1037,7 +1037,7 @@ private:
     float fallSpeed;            // +220
     float height;               // +224
     float fallDuration;         // +228
-    int unknown232;
+    int rotationTimer; // Name inferred.
 };
 
 
@@ -1046,10 +1046,10 @@ void Projectile::launch(Vector3 newDirection, Vector3 position, float distance)
     direction = newDirection;
     physics->SetPhysicInfo(*launcher->physics, 0, 0);
     physics->setInfo(0.0f, 0.0f, 999999.0f);
-    if (launcher->isRaised)
+    if (launcher->isInCover)
         position.Z += 30.0f;
     startPosition = lastPosition = position;
-    unknown161 = true;
+    isFirstBounce = true;
     const glitch::core::CMatrix4<float> transformation = sceneNode->getAbsoluteTransformation();
     World::sWorld.GetObjectRoot()->addChild(sceneNode);
     sceneNode->setRelativeTransformation(transformation);

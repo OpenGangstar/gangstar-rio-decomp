@@ -63,9 +63,10 @@
 // reserve. Each changes the pattern; none gives retail's (at best 12 of the 40 places differ).
 //
 // Round 8: which reserve calls each constructor expands in retail. These are the only calls whose number or kind
-// differs between C1 and C2. Each append of the five lists contains two calls of reserve, one for a text outside the
-// string (in line) and one for a text inside it (out of line). The out-of-line calls were assigned by the address
-// they jump back to. First letter: outside, second letter: inside; R = call, C = expanded; four appends per list.
+// differs between C1 and C2. Each append of the five lists contains two calls of reserve, one for a text inside the
+// string (in line) and one for a text outside it (out of line). The out-of-line calls were assigned by the address
+// they jump back to. First letter: in line, second letter: out of line; R = call, C = expanded; four appends per list.
+// In these notes "outer call" is the one in line (o) and "inner call" is the one out of line (i).
 //   list          C1            C2
 //   Action        RR RR RC CR   RR RC RC CR
 //   Next action   CR RR RC RC   CR RC RC CR
@@ -143,7 +144,7 @@
 //   1 operator<<                      +17    4,178                       4,180
 // Retail also expands 16 calls in each copy. With a size S before inlining, 16 fit and 17 do not if S is 2,071 to 2,115, and the
 // last operator<< needs 2,088. The limit was therefore 4,176 to 4,230 at every step, in both copies. This source fits.
-// Expanded calls of reserve by append (o = text outside the string, i = text inside it):
+// Expanded calls of reserve by append (o = text inside the string, i = text outside it):
 //   C1, retail  3i 4o 5o 7i 8i 9o 11o 12i 13i 14i 15i 16i 17i 18i 19i 20i
 //   C2, retail  2i 3i 4o 5o 6i 7i 8o 10i 11o 12o 14o 15o 17i 18i 19o 20o
 // All 40 candidates have the key 285 and the growth 45 while the 16 are chosen, so neither the keys nor the limit tell the retail

@@ -66,6 +66,8 @@ struct char_traits<char> {
     static void assign(char &a, const char &b) { a = b; }
     static char *copy(char *a, const char *b, size_t n) { return static_cast<char *>(__builtin_memcpy(a, b, n)); }
     static char *move(char *a, const char *b, size_t n) { return static_cast<char *>(__builtin_memmove(a, b, n)); }
+    // Stand-ins for callers elsewhere in the retail file, here and below: without used
+    // RadioStationController::RadioStationController has 1744 bytes in place of 2068.
     __attribute__((used)) static size_t length(const char *text) { return __builtin_strlen(text); }
 };
 
@@ -352,6 +354,8 @@ public:
 inline void resize(std::vector<int> &items, size_t count) { reinterpret_cast<Vector<int> &>(items).resize(count); }
 
 template String &String::operator=(const char *);
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first
+// RadioStationController::RadioStationController has 1800 bytes in place of 2068.
 template void std::vector<String>::resize(size_t, String);
 template void String::_Rep::_M_dispose(const GameAllocator<char> &);
 template std::vector<int>::~vector();

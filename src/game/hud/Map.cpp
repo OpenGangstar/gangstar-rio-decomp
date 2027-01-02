@@ -429,6 +429,7 @@ public:
 void intrusive_ptr_release(const CMaterialRenderer *renderer);
 
 // "used" keeps the original body out of line, which decides the block order where the function is expanded.
+// Stand-in for callers elsewhere in the retail file: without used Map::Map has 648 bytes in place of 664.
 __attribute__((used)) inline void intrusive_ptr_release(const CMaterial *material)
 {
     if (material->referenceCount == 2)

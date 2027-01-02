@@ -253,6 +253,7 @@ public:
     bool definitelyIdentityMatrix;
 };
 
+// Stand-ins for callers elsewhere in the retail file, here and below: without used 3 of the 184 words of Map::draw differ.
 __attribute__((used)) inline void sinCos(float angle, float &sine, float &cosine)
 {
     cosine = cosf(angle);

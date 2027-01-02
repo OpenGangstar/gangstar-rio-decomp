@@ -141,6 +141,7 @@ void ChoosePerfProfile(int)
 }
 
 // Retail inlines the only call, after the loops of the function itself, and keeps no copy here.
+// Stand-in for instances elsewhere in the retail code: without it LoadPerfProfiles has 2460 bytes in place of 2508.
 extern template void std::vector<Structs::PerfProfile>::_M_fill_insert(iterator position, size_t count,
                                                                        const Structs::PerfProfile &value);
 

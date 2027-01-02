@@ -1,6 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Update2Debugs::onSetValue, apart from Update2Debugs.cpp because the class there marks its destructor "used".
 // Names of slots and of flags are inferred from use; unknown_ members are named after their offset.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// LevelObject also holds slots that retail adds in the derived classes.
 #include <stddef.h>
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int category);
@@ -110,6 +113,25 @@ public:
     bool hasDriver;
 };
 
+class Character;
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T> class aabbox3d;
+template <class T> class vector3d;
+}
+namespace scene {
+class ISceneNode;
+}
+namespace video {
+class IVideoDriver;
+}
+}
+
 class LevelObject {
 public:
     enum { FLAG_KEEP = 0x80 }; // name inferred
@@ -123,71 +145,70 @@ public:
             flags &= ~FLAG_KEEP;
     }
 
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
-    virtual void slot_044();
-    virtual void slot_048();
-    virtual void slot_04c();
-    virtual void slot_050();
-    virtual void slot_054();
-    virtual void slot_058();
-    virtual void slot_05c();
-    virtual void slot_060();
-    virtual void slot_064();
-    virtual void slot_068();
-    virtual void slot_06c();
-    virtual void slot_070();
-    virtual void slot_074();
-    virtual void slot_078();
-    virtual void slot_07c();
-    virtual void slot_080();
-    virtual void slot_084();
-    virtual void slot_088();
-    virtual void slot_08c();
-    virtual void slot_090();
-    virtual void slot_094();
-    virtual void slot_098();
-    virtual void slot_09c();
-    virtual void slot_0a0();
-    virtual void slot_0a4();
-    virtual void slot_0a8();
-    virtual void slot_0ac();
-    virtual void slot_0b0();
-    virtual void slot_0b4();
-    virtual void slot_0b8();
-    virtual void slot_0bc();
-    virtual void slot_0c0();
-    virtual void slot_0c4();
-    virtual void slot_0c8();
-    virtual void slot_0cc();
-    virtual void slot_0d0();
-    virtual void slot_0d4();
-    virtual void slot_0d8();
-    virtual void slot_0dc();
-    virtual void slot_0e0();
-    virtual void slot_0e4();
-    virtual void slot_0e8();
-    virtual void slot_0ec();
-    virtual void slot_0f0();
-    virtual void slot_0f4();
-    virtual void slot_0f8();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &value);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *target);
+    virtual const void *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int kind, LevelObject *source, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual int playSFX(int sound);
+    virtual void hide(bool update);
+    virtual void show(bool update);
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
     virtual void addToDebugger();
-    virtual void slot_100();
+    virtual void removeFromDebugger();
     virtual void slot_104();
     virtual void slot_108();
     virtual void slot_10c();

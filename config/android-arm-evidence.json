@@ -68271,6 +68271,14 @@
         "sha256": "801557ee45bbe45890d8ed6ecf96f19af0a5d6f4baef4fd8f7f120a01cf661b8"
       }
     },
+    "ui-NativeGetString": {
+      "_Z15NativeGetStringRKN7gameswf12FunctionCallE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 972,
+        "sha256": "845577a9cc5a792f84be60933b7eac3ca65ab1659d723f13a3c0a29860153560"
+      }
+    },
     "ui-NativeGetVehicletypeName": {
       "_Z24NativeGetVehicletypeNameRKN7gameswf12FunctionCallE": {
         "origin": "game",
@@ -209457,6 +209465,58 @@
       "__stack_chk_guard": {
         "kind": "import",
         "got": "0xe894e4"
+      }
+    },
+    "ui-NativeGetString": {
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN7gameswf7ASValue8dropRefsEv": {
+        "kind": "function",
+        "address": "0xa188c8"
+      },
+      "_ZN7gameswf7ASValue9setStringEPKc": {
+        "kind": "function",
+        "address": "0xa192ac"
+      },
+      "_ZN7gameswf7ASValueaSERKS0_": {
+        "kind": "function",
+        "address": "0xa1855c"
+      },
+      "_ZNK13StringManager9getStringEPKcS1_": {
+        "kind": "function",
+        "address": "0x523778"
+      },
+      "_ZNK7gameswf7ASValue6toCStrEv": {
+        "kind": "function",
+        "address": "0xa17d14"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE12_S_constructIPKcEEPcT_S8_RKS2_": {
+        "kind": "function",
+        "address": "0x4918dc"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE9_M_mutateEjjj": {
+        "kind": "function",
+        "address": "0x453f80"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
+      },
+      "tolower": {
+        "kind": "import",
+        "plt": "0x370b94"
       }
     },
     "ui-NativeGetVehicletypeName": {

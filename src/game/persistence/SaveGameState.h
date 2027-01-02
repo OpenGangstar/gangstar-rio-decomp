@@ -119,7 +119,7 @@ public:
     int Size();
     int Read(void *destination, int size);
     int Write(const void *source, int size);
-    static void Delete(const char *name, int flags);
+    static bool Delete(const char *name, int flags);
 
 private:
     unsigned int unknown_08[8];
@@ -294,8 +294,8 @@ struct Skill {
 
 class Skills {
 public:
-    int GetAvailableSkillPoints();
-    const Skill &GetSkill(const GameString &name) const;
+    unsigned short GetAvailableSkillPoints();
+    Skill *GetSkill(const GameString &name) const;
 
     unsigned char unknown_00[44];
 };

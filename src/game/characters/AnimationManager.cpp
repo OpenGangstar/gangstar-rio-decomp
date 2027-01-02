@@ -72,7 +72,7 @@ public:
     int primaryAnimationSet;
     int secondaryAnimationSet;
     int unknown_74; // animation set for some character types, or -1
-    int unknown_78; // animation set used when Character::unknown_554 is set
+    int unknown_78; // animation set used when Character::isInCover is set
 };
 
 class Vehicle {
@@ -175,17 +175,17 @@ public:
     virtual Weapon *getWeapon() const;
 
     unsigned char unknown_004[76];
-    int typeIndex;
+    int metatype;
     unsigned char unknown_054[28];
     Data::AnimationSet animationSet;
     int combatAnimationSet;
     unsigned char unknown_428[300];
-    bool unknown_554;
+    bool isInCover; // set by Character::takeCover
     unsigned char unknown_555[867];
     unsigned long long stateFlags;
     int combatStance;
     unsigned char unknown_8c4[12];
-    int unknown_8d0;
+    int faction; // Name inferred.
 };
 
 class GameObjectManager {
@@ -315,7 +315,7 @@ void AnimationManager::switchAnimation(Data::AnimationSet &set, int animation, c
 
 void AnimationManager::resetCombatAnimList(Character &character) const
 {
-    if (character.unknown_8d0 == 6)
+    if (character.faction == 6)
         return;
     switchAnimations(character, character.animationSet, s_animationSet[character.combatAnimationSet]);
     switchAnimations(character, character.animationSet, s_animationSet[DEFAULT_COMBAT_ANIMATION_SET]);

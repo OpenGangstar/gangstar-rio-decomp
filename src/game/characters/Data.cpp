@@ -4,6 +4,8 @@
 // set holds 236 animations, one per action, and the meaning of each one is unknown.
 
 // Keeps the readers independent of the inliner's budget for this file.
+// Stand-in for the inlining budget of the original file: without always_inline Data::AnimationSet::read has 7748 bytes in
+// place of 9824.
 #define ALWAYS_INLINE inline __attribute__((always_inline))
 
 class IStreamBase {

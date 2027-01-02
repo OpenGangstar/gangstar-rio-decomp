@@ -85,14 +85,14 @@ struct EnvZone {
     };
 
     unsigned char unknown_00[228];
-    const Lighting *lighting;
+    const Lighting *lightZone;
 };
 
 class EnvZoneMgr {
 public:
     static EnvZoneMgr *Get();
 
-    int unknown_00;
+    EnvZone *previousZone; // Name inferred.
     const EnvZone *zone;
 };
 
@@ -259,7 +259,7 @@ void Character::clean()
             const unsigned char technique = material->renderer->getTechniqueID("L1_----_Al_----_----_----_Dm");
             if (technique != 0xff && material->technique == technique) {
                 material->technique = material->renderer->getTechniqueID("L1_----_----_----_----_----_----");
-                updateShaderTechnique(EnvZoneMgr::Get()->zone->lighting->unknown_08);
+                updateShaderTechnique(EnvZoneMgr::Get()->zone->lightZone->unknown_08);
             }
         }
     }

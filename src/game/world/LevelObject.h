@@ -272,7 +272,7 @@ public:
         W = other.W;
         return *this;
     }
-    void set(float x, float y, float z);
+    quaternion &set(float x, float y, float z);
     vector3d<float> operator*(const vector3d<float> &vector) const;
 
     float X;
@@ -577,7 +577,7 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int event, LevelObject *source);
-    virtual float getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();

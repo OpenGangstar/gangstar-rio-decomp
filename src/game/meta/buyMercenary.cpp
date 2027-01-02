@@ -30,7 +30,7 @@ class StoryManager {
 public:
     static StoryManager *getInstance();
 
-    int unknown_00;
+    int flags; // Name inferred.
     Mission *mission;
 };
 

@@ -84,18 +84,25 @@ public:
     MiniMap *miniMap;
 };
 
+namespace glitch {
+namespace scene {
+class ICameraSceneNode : public ISceneNode {
+};
+}
+}
+
 class CameraManager {
 public:
     static CameraManager *getInstance();
-    glitch::scene::ISceneNode *getCamera() const;
+    glitch::scene::ICameraSceneNode *getCamera() const;
 };
 
 class GameObjectManager {
 public:
     void Add(LevelObject *object, int layer);
-    void Remove(LevelObject *object);
+    LevelObject *Remove(LevelObject *object);
     void enable(LevelObject *object);
-    void disable(LevelObject *object, bool unknown);
+    LevelObject *disable(LevelObject *object, bool unknown);
 
     static GameObjectManager sGom;
 };

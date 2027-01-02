@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp
+// -fno-tree-vrp is fitted, a stand-in for a source form that is not known.
 // Separate from CarSounds.cpp: value range propagation swaps the operands of two loop comparisons that retail keeps
 // in source order. That retail used this flag is not proved; the other CarSounds functions match without it.
 #include "CarSounds.h"

@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Retail reached the unit growth limit here: it expands vector::size() and the string destructor
-// in the loops only. The limit reproduces that.
+// Retail expands vector::size() and the string destructor in the loops only.
 //
 // What the exact code depends on:
 // - isDead() has its own if. Inside the || it makes a join with an estimate of 50 percent, and the blocks behind become

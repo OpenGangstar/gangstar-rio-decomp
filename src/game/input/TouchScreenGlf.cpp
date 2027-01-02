@@ -23,6 +23,7 @@ public:
     virtual bool canUpdate() const;
 };
 
+// Names and parameters of the virtual functions come from retail's vtables; their return types are inferred.
 class TouchScreenBase : public IUpdatable {
 public:
     TouchScreenBase();

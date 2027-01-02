@@ -2090,6 +2090,8 @@ public:
     bool isCurrentMainAnimation(int animation) const;
 };
 
+class AIController;
+
 class Character : public LevelObject {
 public:
     typedef bool (*AnimationCallback)(Character *, AnimationManager::Clip);
@@ -2105,62 +2107,63 @@ public:
     }
 
     bool isCurrentPlayer() const;
-    // Virtual functions of Character that follow those of LevelObject.
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
-    virtual void slot_114();
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
-    virtual void slot_128();
-    virtual void slot_12c();
-    virtual void slot_130();
-    virtual void slot_134();
-    virtual void slot_138();
+    // Virtual functions of Character that follow those of LevelObject, with the names and the parameters of the retail virtual
+    // table. Their return types are inferred.
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
     virtual void setVehicle(Vehicle *vehicle);  // name inferred
     virtual Vehicle *getVehicle() const;
-    virtual bool slot_144();
-    virtual void slot_148();
-    virtual void slot_14c();
-    virtual void slot_150();
-    virtual void slot_154();
-    virtual void slot_158();
-    virtual void slot_15c();
-    virtual void slot_160();
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool);
+    virtual void leaveCover(bool);
+    virtual void debug() const;
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
     virtual Weapon *getWeapon() const;
-    virtual void slot_168();
-    virtual void slot_16c();
-    virtual void slot_170();
-    virtual void slot_174();
-    virtual void slot_178();
-    virtual void slot_17c();
-    virtual void slot_180();
-    virtual void slot_184();
-    virtual void slot_188();
-    virtual void slot_18c();
-    virtual void slot_190();
-    virtual void slot_194();
-    virtual void slot_198();
-    virtual void slot_19c();
-    virtual void slot_1a0();
-    virtual void slot_1a4();
-    virtual void slot_1a8();
-    virtual void slot_1ac();
-    virtual void slot_1b0();
-    virtual void slot_1b4();
-    virtual void slot_1b8();
-    virtual void slot_1bc();
-    virtual void slot_1c0();
-    virtual void slot_1c4();
-    virtual void slot_1c8();
-    virtual void slot_1cc();
-    virtual void slot_1d0();
-    virtual void slot_1d4();
+    virtual void debug();
+    virtual int damageArmor(int);
+    virtual int damageAbsorbtion(int);
+    virtual void notifyAttacked(LevelObject *);
+    virtual void addHealth(int, bool);
+    virtual AIController *getAIController() const;
+    virtual bool hasGun() const;
+    virtual bool isInSnipingHUD() const;
+    virtual void rushTarget();
+    virtual void move(float, float);
+    virtual bool isTargetable();
+    virtual bool canDetect(LevelObject *);
+    virtual int getThreatFactor(LevelObject *);
+    virtual void openVehicleDoor(Vehicle *);
+    virtual void closeVehicleDoor(Vehicle *);
+    virtual void forceVehicleDoor(Vehicle *, int);
+    virtual void startEnterVehicle(Vehicle *, int);
+    virtual void endEnterVehicle(Vehicle *, int);
+    virtual void startExitVehicle(Vehicle *);
+    virtual void endExitVehicle();
+    virtual void startEjectVehicle(Vehicle *);
+    virtual void endEjectVehicle();
+    virtual void startThrownOutVehicle(Vehicle *);
+    virtual void endThrownOutVehicle();
+    virtual void startThrowOutOfVehicle(Vehicle *, int);
+    virtual void endThrowOutOfVehicle(Vehicle *, int);
+    virtual void startPushOutOfVehicle(Vehicle *, int);
+    virtual void endPushOutOfVehicle(Vehicle *, int);
     virtual void onVehicleDespawn();
-    virtual void slot_1dc();
+    virtual void moveToVehicle(Vehicle *, bool);
     virtual void moveOutOfVehicle();
 
     void setInSeat();

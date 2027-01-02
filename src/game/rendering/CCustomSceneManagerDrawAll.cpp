@@ -27,6 +27,9 @@
 // 2. Altered source versions must be plainly marked as such, and must not be
 // misrepresented as being the original software.
 // 3. This notice may not be removed or altered from any source distribution.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// An empty enum stands for one whose values this file does not need.
 
 typedef unsigned int size_t;
 
@@ -388,6 +391,68 @@ private:
 }
 
 namespace glitch {
+namespace scene {
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+enum E_SCENE_NODE_RENDER_PASS { ESNRP_UNKNOWN = 0 };
+enum E_SCENE_NODE_TYPE {};
+}
+namespace video {
+enum E_ANTIALIASING_SETTING {};
+enum E_BLEND_EQUATION {};
+enum E_BLEND_FACTOR {};
+enum E_BUFFER_TYPE {};
+enum E_BUFFER_USAGE {};
+enum E_COMPARE_FUNC {};
+enum E_FACE_SIDE {};
+enum E_FACE_WINDING {};
+enum E_PIXEL_FORMAT { EPF_12 = 12, EPF_43 = 43 };
+enum E_TEXTURE_CUBE_MAP_FACE {};
+enum E_TRANSFORMATION_STATE { ETS_WORLD = 0 };
+}
+}
+namespace glitch {
+class IReferenceCounted;
+}
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T> class CMatrix4;
+template <class T> class aabbox3d;
+template <class T> class dimension2d;
+template <class T> class rect;
+template <class T> class triangle3d;
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class CMeshBuffer;
+class CSceneManager;
+class ICullingDataConsumer;
+class ISceneNode;
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class SRenderTree;
+class dummy_to_cause_error;
+}
+namespace video {
+class CDriverBinding;
+class CMaterial;
+class CPrimitiveStream;
+class CVertexStreams;
+class IRenderBuffer;
+class IRenderTarget;
+class ITexture;
+class SColor;
+}
+}
+namespace std {
+template <class T, class Traits, class Allocator> class basic_string;
+template <class T> class char_traits;
+}
+
+namespace glitch {
 
 namespace core {
 
@@ -472,70 +537,73 @@ class CGlobalMaterialParameterManager
 // Slot names are inferred from the calls.
 class IVideoDriver {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
+    virtual ~IVideoDriver();
+    virtual void onDelete();
+    virtual bool beginScene();
+    virtual bool endScene();
+    virtual void beginScene2D();
+    virtual void endScene2D();
+    virtual void draw3DLine(const core::vector3d<float> &, const core::vector3d<float> &, SColor);
+    virtual void draw3DLines(core::vector3d<float> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw3DTriangle(const core::triangle3d<float> &, SColor);
+    virtual void draw3DBox(const core::aabbox3d<float> &, SColor);
+    virtual void draw2DLine(const core::vector2d<int> &, const core::vector2d<int> &, SColor);
+    virtual void draw2DLines(core::vector2d<int> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw2DRectangle(const core::rect<int> &, const core::rect<int> &, const SColor *,
+                                 const core::rect<int> *);
+    virtual void draw(const boost::intrusive_ptr<const CVertexStreams> &streams, const CPrimitiveStream &primitives,
+                      CDriverBinding **binding, const boost::intrusive_ptr<const scene::CMeshBuffer> &meshBuffer);
+    virtual unsigned int getDriverType() const;
+    virtual void getMaximalPrimitiveCount() const;
+    virtual void checkDriverReset();
+    virtual void getColorFormat() const;
+    virtual void setTransform(E_TRANSFORMATION_STATE state, const core::CMatrix4<float> &matrix);
+    virtual void getTransform(E_TRANSFORMATION_STATE) const;
+    virtual void restoreShadowState();
+    virtual void createBuffer(E_BUFFER_TYPE, E_BUFFER_USAGE, unsigned int, void *, bool);
+    virtual void setMaxTextureSize(const core::dimension2d<int> &);
+    virtual void createFrameBuffer(const core::dimension2d<int> &, void *);
+    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const core::dimension2d<int> &size,
+                                                                   E_PIXEL_FORMAT format);
+    virtual void createRenderTarget(const boost::intrusive_ptr<ITexture> &, unsigned int, E_ANTIALIASING_SETTING);
+    virtual void createMultipleRenderTarget(E_ANTIALIASING_SETTING);
+    virtual bool pushRenderTarget(const boost::intrusive_ptr<IRenderTarget> &target);
+    virtual boost::intrusive_ptr<IReferenceCounted> popRenderTarget();
+    virtual void onResize(const core::dimension2d<int> &);
+    virtual void createScreenShot();
+    virtual void captureFramebufferImpl(const boost::intrusive_ptr<ITexture> &, const core::vector2d<int> &,
+                                        const core::rect<int> &, unsigned char, E_TEXTURE_CUBE_MAP_FACE, bool);
+    virtual void setOption(unsigned int, bool);
+    virtual void swapBuffers(int);
     virtual void clearBuffers(int buffers);
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-    virtual void slot_c0();
-    virtual void slot_c4();
-    virtual void slot_c8();
-    virtual void slot_cc();
-    virtual void slot_d0();
-    virtual void slot_d4();
-    virtual void slot_d8();
-    virtual void slot_dc();
-    virtual void slot_e0();
-    virtual void slot_e4();
-    virtual void slot_e8();
-    virtual void slot_ec();
-    virtual void slot_f0();
-    virtual void slot_f4();
-    virtual void slot_f8();
-    virtual void slot_fc();
+    virtual void removeUnused();
+    virtual void getBlendEnable() const;
+    virtual void setBlendEnable(bool);
+    virtual void getBlendColor() const;
+    virtual void setBlendColor(SColor);
+    virtual void getBlendEquation() const;
+    virtual void setBlendEquation(E_BLEND_EQUATION);
+    virtual void getBlendFunc(E_BLEND_FACTOR &, E_BLEND_FACTOR &) const;
+    virtual void setBlendFunc(E_BLEND_FACTOR, E_BLEND_FACTOR);
+    virtual void getColorMask(bool &, bool &, bool &, bool &) const;
+    virtual void setColorMask(bool, bool, bool, bool);
+    virtual void getClearColor() const;
+    virtual unsigned int setClearColor(SColor color);
+    virtual void getCullFaceEnable() const;
+    virtual void setCullFaceEnable(bool);
+    virtual void getCullFace() const;
+    virtual void setCullFace(E_FACE_SIDE);
+    virtual void getFrontFace() const;
+    virtual void setFrontFace(E_FACE_WINDING);
+    virtual void getDepthTestEnable() const;
+    virtual void setDepthTestEnable(bool);
+    virtual void getDepthFunc() const;
+    virtual void setDepthFunc(E_COMPARE_FUNC);
+    virtual void getDepthMask() const;
+    virtual void setDepthMask(bool);
+    virtual void getClearDepth() const;
+    virtual void setClearDepth(float);
+    virtual void getDepthRange(float &, float &) const;
     virtual void setDepthRange(float nearValue, float farValue);
 
     void deleteAllDynamicLights();
@@ -554,60 +622,60 @@ namespace scene {
 
 class ISceneNode {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNode();
     virtual bool onRegisterSceneNode(const void *data);
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
     virtual void render(void *data);
     virtual void renderCompile(void *data);
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
+    virtual const char *getName() const;
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > &);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, core::aabbox3d<float> &) const;
+    virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
     virtual void setVisible(bool visible);
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-    virtual void slot_c0();
-    virtual void slot_c4();
-    virtual void slot_c8();
-    virtual void slot_cc();
-    virtual void slot_d0();
-    virtual void slot_d4();
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
+    virtual const char *getUID() const;
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual bool removeChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimators();
+    virtual void getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void getScale() const;
+    virtual void setScale(const core::vector3d<float> &scale);
+    virtual const core::quaternion &getRotation() const;
+    virtual void setRotation(const core::quaternion &rotation);
+    virtual const core::vector3d<float> &getPosition() const;
+    virtual void setPosition(const core::vector3d<float> &position);
+    virtual void setAutomaticCulling(const void *, E_CULLING_TYPE);
+    virtual E_CULLING_TYPE getAutomaticCulling(const void *pass) const;
+    virtual void *getUserProperty() const;
+    virtual const char *getUserPropertyStr() const;
+    virtual void setTriangleSelector(const boost::intrusive_ptr<ITriangleSelector> &);
+    virtual void updateAbsolutePositionInternal();
+    virtual int getType() const;
+    virtual void clone() const;
+    virtual void setCameraOffset(float offset);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int layer);
     virtual int getRenderingLayer() const;
 
     core::vector3d<float> getAbsolutePosition() const;
@@ -615,25 +683,25 @@ public:
 
 class ICameraSceneNode : public ISceneNode {
 public:
-    virtual void slot_dc();
-    virtual void slot_e0();
-    virtual void slot_e4();
-    virtual void slot_e8();
-    virtual void slot_ec();
-    virtual void slot_f0();
-    virtual void slot_f4();
-    virtual void slot_f8();
-    virtual void slot_fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
+    virtual void resetTransform(bool);
+    virtual void setAsShadowCaster(bool);
+    virtual void onDelete();
+    virtual void setSceneManager(CSceneManager *);
+    virtual void onVisibilityChange(bool);
+    virtual void onChangedSceneManager();
+    virtual void setProjectionMatrix(const core::CMatrix4<float> &projection, bool orthogonal);
+    virtual const core::CMatrix4<float> &getProjectionMatrix() const;
+    virtual const core::CMatrix4<float> &getViewMatrix() const;
+    virtual void setTarget(const core::vector3d<float> &target);
+    virtual const core::vector3d<float> &getTarget() const;
+    virtual void getTargetNode() const;
+    virtual void setUpVector(const core::vector3d<float> &up);
+    virtual void getUpVector() const;
     virtual float getNearValue() const;
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
+    virtual float getFarValue() const;
+    virtual float getAspectRatio() const;
+    virtual float getFOV() const;
+    virtual void getFarToInifinity();
     virtual void setNearValue(float value);
     virtual void setFarValue(float value);
 };
@@ -705,17 +773,24 @@ public:
     typedef std::vector<STransparentNodeEntry, core::SAllocator<STransparentNodeEntry, memory::EMH_DEFAULT> >
         TransparentNodes;
 
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
+    virtual ~CSceneManager();
+    virtual void registerNode(ISceneNode *node, const void *data,
+                              const boost::intrusive_ptr<video::CMaterial> &material, void *renderData,
+                              E_SCENE_NODE_RENDER_PASS pass, const core::vector3d<float> *position, int layer);
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual void getSceneNodeFromId(int id, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromUID(const char *uid, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromName(const char *name, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodeFromType(E_SCENE_NODE_TYPE type, const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void getSceneNodesFromType(
+        E_SCENE_NODE_TYPE type,
+        std::vector<boost::intrusive_ptr<ISceneNode>, core::SAllocator<boost::intrusive_ptr<ISceneNode>, memory::EMH_DEFAULT> > &nodes,
+        const boost::intrusive_ptr<ISceneNode> &start);
+    virtual void registerNodeForRendering(dummy_to_cause_error *unused, ISceneNode *node,
+                                          const boost::intrusive_ptr<video::CMaterial> &material, void *renderData,
+                                          E_SCENE_NODE_RENDER_PASS pass, const core::vector3d<float> *position,
+                                          int layer);
     virtual void registerSceneNodes(const boost::intrusive_ptr<ISceneNode> &root);
 
     void clearDeletionList();

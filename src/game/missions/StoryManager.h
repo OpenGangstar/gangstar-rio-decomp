@@ -315,7 +315,7 @@ public:
     virtual void unknown_18();
     virtual void unknown_1c();
     virtual void unknown_20();
-    virtual bool isInState(int state) const;
+    virtual bool isInState(int state) const; // Name inferred.
     virtual void unknown_28();
     virtual void unknown_2c();
     virtual void unknown_30();
@@ -412,7 +412,7 @@ public:
 
 class Vehicle : public LevelObject {
 public:
-    bool isWrecked() const;
+    bool isWrecked() const; // Name inferred.
 
     char unknown_054[0x4f4 - 0x54];
     bool unknown_4f4; // +0x4f4
@@ -489,7 +489,7 @@ public:
     LevelObject *GetGameObjectByName(const char *name, bool unknown) const;
     LevelObject *GetFirst(int unknown) const;
     void enable(LevelObject *object);
-    void disable(LevelObject *object, bool unknown);
+    LevelObject *disable(LevelObject *object, bool unknown);
     int getState(const LevelObject *object) const { return entries[object->managerIndex].state; }
 
     static GameObjectManager sGom;
@@ -791,10 +791,10 @@ class SaveGame {
 public:
     SaveGame();
     ~SaveGame();
-    static const char *GetDefaultFilename();
-    static const char *GetDefaultScriptsFilename();
-    void SampleAndSave(const char *filename);
-    bool LoadAndApply(const char *filename);
+    static char *GetDefaultFilename();
+    static char *GetDefaultScriptsFilename();
+    bool SampleAndSave(const char *filename);
+    int LoadAndApply(const char *filename);
     bool LoadAndApplyScripts(const char *filename);
     void MiniSaveErase();
 

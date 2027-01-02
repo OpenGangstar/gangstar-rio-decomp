@@ -33,7 +33,7 @@ public:
     virtual void wakeup(const StateMachine *);
     virtual bool isDrawable();
 
-    bool isKindOf(const RttiInfo& wanted) const;
+    bool isKindOf(const RttiInfo& wanted) const; // Name inferred; inline in retail.
 
     static RttiInfo sRtti;
 };
@@ -88,6 +88,7 @@ public:
     template <class State> bool isState();
     template <class State> State* pushState();
 
+    // Stand-in: "used" makes GCC keep this copy in every file that includes the header. Retail has one copy of it.
     __attribute__((used)) static StateMachine* getInstance()
     {
         static StateMachine sm;

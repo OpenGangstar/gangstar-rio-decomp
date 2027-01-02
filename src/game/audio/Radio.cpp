@@ -292,6 +292,7 @@ void Radio::showRadio()
 void Radio::processTouchRelease()
 {
     if (radioFlags & POWER_PRESSED) {
+        // Fitted branch hint: without it Radio::processTouchRelease has 280 bytes in place of 276.
         if (__builtin_expect((radioFlags & POWER_HOVERED) != 0, true)) {
             if (radioFlags & RADIO_OFF) {
                 radioFlags &= ~RADIO_OFF;

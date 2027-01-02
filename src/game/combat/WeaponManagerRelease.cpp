@@ -196,8 +196,9 @@ public:
 extern unsigned int gMaxWeaponInfoPoolSize;
 extern unsigned int gInitialWeaponInfoPoolSize;
 
-// These declarations delay the inlining of the functions, as in the original source file.
-extern template WeaponInfos **const &__gnu_cxx::__normal_iterator<WeaponInfos **, std::vector<WeaponInfos *, GameAllocator<WeaponInfos *> > >::base() const;
+// This declaration delays the inlining of the function, as in the original source file.
+// Stand-in for instances elsewhere in the retail code: without it 4 of the 52 words of WeaponManager::releaseWeaponInfos
+// differ.
 extern template unsigned int std::vector<WeaponInfos *, GameAllocator<WeaponInfos *> >::count() const;
 
 class WeaponManager {

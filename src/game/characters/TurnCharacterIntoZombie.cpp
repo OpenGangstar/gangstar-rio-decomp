@@ -25,7 +25,7 @@ public:
     virtual void unknown_v048(); virtual void unknown_v04c(); virtual void unknown_v050();
     virtual void unknown_v054(); virtual void unknown_v058(); virtual void unknown_v05c();
     virtual void unknown_v060(); virtual void unknown_v064(); virtual void unknown_v068();
-    virtual glitch::core::vector3d<float> getPosition();
+    virtual glitch::core::vector3d<float> GetPosition() const;
     virtual void unknown_v070(); virtual void unknown_v074(); virtual void unknown_v078();
     virtual void unknown_v07c(); virtual void unknown_v080(); virtual void unknown_v084();
     virtual void unknown_v088(); virtual void unknown_v08c(); virtual void unknown_v090();
@@ -40,7 +40,7 @@ public:
     void setHealth(int health);
 
     unsigned char unknown_004[2236];
-    int unknown_8c0;
+    int combatStance; // Name inferred.
 };
 
 class SpawnMgr {
@@ -62,7 +62,7 @@ private:
 
 void TurnCharacterIntoZombie::execute()
 {
-    SpawnMgr::Get()->spawnSingleAlliedZombieFor(m_owner, m_character->getPosition(), m_character->unknown_8c0);
+    SpawnMgr::Get()->spawnSingleAlliedZombieFor(m_owner, m_character->GetPosition(), m_character->combatStance);
     m_character->setHealth(0);
     m_character->unknown_v0dc(0);
 }

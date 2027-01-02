@@ -101,12 +101,12 @@ void SpawnMgr::UpdateGarbageCollector(int)
     }
 }
 
-LevelObject *SpawnMgr::GetClosestSafehouseSpawnCar(const Vector3 &position)
+SpawnPoint *SpawnMgr::GetClosestSafehouseSpawnCar(const Vector3 &position)
 {
     const int count = safehouseCars.size();
     if (!count)
         return 0;
-    LevelObject *closest = safehouseCars[0];
+    SpawnPoint *closest = safehouseCars[0];
     Vector3 best = closest->GetPosition() - position;
     int i = 0;
     do {
@@ -120,12 +120,12 @@ LevelObject *SpawnMgr::GetClosestSafehouseSpawnCar(const Vector3 &position)
     return closest;
 }
 
-LevelObject *SpawnMgr::GetClosestSafehouseSpawnBoat(const Vector3 &position)
+SpawnPoint *SpawnMgr::GetClosestSafehouseSpawnBoat(const Vector3 &position)
 {
     const int count = safehouseBoats.size();
     if (!count)
         return 0;
-    LevelObject *closest = safehouseBoats[0];
+    SpawnPoint *closest = safehouseBoats[0];
     Vector3 best = closest->GetPosition() - position;
     int i = 0;
     do {
@@ -139,12 +139,12 @@ LevelObject *SpawnMgr::GetClosestSafehouseSpawnBoat(const Vector3 &position)
     return closest;
 }
 
-LevelObject *SpawnMgr::GetClosestSafehouseSpawnAir(const Vector3 &position)
+SpawnPoint *SpawnMgr::GetClosestSafehouseSpawnAir(const Vector3 &position)
 {
     const int count = safehouseAircraft.size();
     if (!count)
         return 0;
-    LevelObject *closest = safehouseAircraft[0];
+    SpawnPoint *closest = safehouseAircraft[0];
     Vector3 best = closest->GetPosition() - position;
     int i = 0;
     do {
@@ -202,12 +202,12 @@ inline float squared(const Vector3 &vector)
     return vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
 }
 
-LevelObject *SpawnMgr::GetClosestSpawnPoint(const Vector3 &position, int type, int variant)
+SpawnPoint *SpawnMgr::GetClosestSpawnPoint(const Vector3 &position, int type, int variant)
 {
     const unsigned int count = points.size();
     if (!count)
         return 0;
-    LevelObject *closest = 0;
+    SpawnPoint *closest = 0;
     Vector3 best;
     for (unsigned int i = 0; i < count; ++i) {
         if (points[i]->spawnType == type && (variant == -1 || points[i]->unknown_8c == variant)) {

@@ -90,23 +90,23 @@ float PhysicAttributes::GetHeight(const vector3df &position, float height, int i
             margin = 1000.0f;
     }
     if (ground != 999999.0f
-        && (ground < m_infos[index].lastPosition.Z + margin
+        && (ground < m_infos[index].lastPosition.v[2] + margin
             || (info && *info
                 && (GameObjectManager::isAirplane((*info)->metatype)
                     || GameObjectManager::sGom.metatypes[(*info)->metatype].category == ObjectMetatype::HELICOPTER
                     || ((*info)->isCharacter() && (*info)->unknown_669))))) {
         m_infos[index].position = position;
-        if (ground > position.Z - 10.0f && height + position.Z + 20.0f > m_infos[index].maxHeight)
+        if (ground > position.v[2] - 10.0f && height + position.v[2] + 20.0f > m_infos[index].maxHeight)
             unknown_2c = true;
         m_infos[index].unknown_264 = -999999.0f;
         if (isStandingOnCar(info))
             m_infos[index].FindHeightWithCar(*info);
         ground = larger(ground, m_infos[index].unknown_264);
-        m_infos[index].position.Z = ground;
+        m_infos[index].position.v[2] = ground;
         m_infos[index].lastPosition = position;
-        m_infos[index].lastPosition.Z = ground;
+        m_infos[index].lastPosition.v[2] = ground;
         return ground;
     }
     m_infos[index].lastPosition = position;
-    return position.Z;
+    return position.v[2];
 }

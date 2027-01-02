@@ -3,7 +3,8 @@
 // The parameters stand for the size of the retail unit, which leaves the destructor of the scene node pointer out of
 // line after its first use. The source follows the Miami Vindication function of the same name.
 //
-// Partial layouts: virtual functions named slot_ and members named unknown_ have no confirmed use here. ISceneNode is
+// Partial layouts: virtual functions named slot_ and members named unknown_ have no confirmed use here. The virtual
+// functions of LevelObject have retail names and parameters, with inferred return types. ISceneNode is
 // declared here because removeChild returns bool; Transformation.h has it as void, and the compiler then joins the
 // tails of two calls that retail keeps apart.
 
@@ -117,56 +118,67 @@ public:
 }
 }
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+}
+}
+
+class Character;
+class Rtti;
+class b2Body;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
 class LevelObject {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual glitch::core::vector3d<float> GetPosition() const;
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
     virtual void Update(int elapsed);
     virtual void Stop();
 
@@ -282,6 +294,7 @@ extern unsigned int s_teleportTime;
 // A checkpoint that runs a script and moves the player to its partner.
 class Teleport : public Checkpoint {
 public:
+    virtual ~Teleport();
     virtual void Update(int elapsed);
 
 private:
@@ -297,6 +310,15 @@ private:
     bool armed;
     Teleport *partner;
 };
+
+// Whether the camera, at this squared distance, is too far away to show the marker. Inferred; the two returns keep the
+// removal of the marker in line.
+static inline bool isFarAway(float distance)
+{
+    if (distance > 25000000.0f)
+        return true;
+    return false;
+}
 
 // Shows the marker when the camera comes within 5,000 units and starts the script when the player steps on it.
 void Teleport::Update(int elapsed)
@@ -327,8 +349,7 @@ void Teleport::Update(int elapsed)
     } else {
         const float cameraDistance = x * x + y * y + z * z;
         if (flags & FLAG_VISIBLE) {
-            // The hint keeps this block in line, as in the Miami Vindication source.
-            if (__builtin_expect(cameraDistance > 25000000.0f, 1)) {
+            if (isFarAway(cameraDistance)) {
                 flags &= ~FLAG_VISIBLE;
                 World::sWorld.GetObjectRoot()->removeChild(sceneNode);
             }

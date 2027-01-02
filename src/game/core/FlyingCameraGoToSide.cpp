@@ -4,6 +4,8 @@
 // It then frees enough SSA names for the three coordinates to get numbers above and below that of the scale, which
 // decides the operand order of the three products.
 // Adapted from gangstar-mv-decomp src/game/camera/FlyingCamera.cpp.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 
 extern "C" double sqrt(double value);
 
@@ -32,6 +34,30 @@ public:
 private:
     T *px;
 };
+}
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+}
+namespace glitch {
+namespace core {
+template <class T, glitch::memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class aabbox3d;
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class ICullingDataConsumer;
+class SRenderTree;
+}
+}
+namespace std {
+template <class T, class Traits, class Allocator> class basic_string;
+template <class T> class char_traits;
 }
 
 namespace glitch {
@@ -75,34 +101,34 @@ private:
 namespace scene {
 class ISceneNode : virtual public IReferenceCounted {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNode();
+    virtual bool onRegisterSceneNode(const void *pass);
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void *pass);
+    virtual void renderCompile(void *pass);
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
+    virtual const char *getName() const;
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > &);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, core::aabbox3d<float> &) const;
+    virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
+    virtual void setVisible(bool visible);
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
+    virtual const char *getUID() const;
+    virtual unsigned int getScopeID() const;
     virtual void addChild(boost::intrusive_ptr<ISceneNode> child);
 
     void setRelativeTransformation(const core::CMatrix4<float> &transformation);
@@ -115,41 +141,51 @@ class IVideoDriver;
 }
 
 namespace glitch { namespace core {
+// Stand-in for uses elsewhere in the retail file: without it one word of FlyingCamera::goToSide differs.
 template vector3d<float> vector3d<float>::operator*(float) const;
 } }
 typedef glitch::core::vector3d<float> vector3df;
 
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace core {
+class quaternion;
+}
+}
+
 class LevelObject {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df getPosition() const;
-    virtual void slot_70();
+    virtual const glitch::core::quaternion &GetRotation() const;
     virtual vector3df getUp() const;
 
     unsigned char unknown_04[32];

@@ -25,9 +25,9 @@ public:
     virtual void slot_08();
     virtual void slot_0c();
     virtual void slot_10();
-    virtual void close(IStreamBase **stream);
+    virtual void closeFile(IStreamBase *&stream);
     virtual void slot_18();
-    virtual IStreamBase *open(const char *file);
+    virtual IStreamBase *openResource(const char *file);
 
     static FileSystemBase *s_fileSystemBase;
 };
@@ -69,11 +69,11 @@ public:
 
 void AnimationManager::loadAnimationSets(const char *file)
 {
-    IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(file);
+    IStreamBase *stream = FileSystemBase::s_fileSystemBase->openResource(file);
     unsigned int count = 0;
     stream->read(reinterpret_cast<unsigned char *>(&count), sizeof(count));
     s_animationSet.resize(count);
     for (int i = 0; i < static_cast<int>(count); ++i)
         s_animationSet[i].read(stream);
-    FileSystemBase::s_fileSystemBase->close(&stream);
+    FileSystemBase::s_fileSystemBase->closeFile(stream);
 }

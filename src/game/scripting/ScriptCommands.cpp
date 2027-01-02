@@ -3077,7 +3077,7 @@ void ObjectPlaySFXWithWeaponCondition::setup()
     Character *object = script->findCharacter(objectName);
     int type;
     if (unknown_08)
-        type = object->getAttacker()->getWeapon()->getWeaponType();
+        type = static_cast<Character *>(object->getAttacker())->getWeapon()->getWeaponType();
     else
         type = object->getWeapon()->getWeaponType();
     if (weaponType == type)

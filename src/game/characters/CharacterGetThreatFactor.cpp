@@ -3,6 +3,7 @@
 
 // The marked type of the character is a police officer's; name inferred. "used" makes GCC expand it only
 // after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used Character::getThreatFactor has 632 bytes in place of 636.
 __attribute__((used)) inline bool isPolice(const Character *character)
 {
     return GameObjectManager::isCop(character->metatype);

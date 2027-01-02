@@ -317,6 +317,8 @@ public:
         other.px = object;
     }
     T *get() const { return px; }
+    // Stand-in for callers elsewhere in the retail file: without used 52 of the 68 words of Map::getWorldPointInMapCoords
+    // differ.
     __attribute__((used)) T *operator->() const
     {
         if (!(px != 0))

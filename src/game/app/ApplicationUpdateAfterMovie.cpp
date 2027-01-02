@@ -192,6 +192,7 @@ private:
 };
 
 // Retail has this operator as a separate function too, so GCC inlined it late.
+// Stand-in for instances elsewhere in the retail code: without it Application::UpdateAfterMovie does not match.
 extern template glitch::IDevice *boost::intrusive_ptr<glitch::IDevice>::operator->() const;
 
 // Runs one frame once no movie is playing: advertisement and online pages first, then the

@@ -5,7 +5,7 @@ public:
     static MenuMgr *getInstance();
 
     unsigned char unknown_00[0xde];
-    bool reviewPopupShown;     // Name inferred.
+    bool reviewPopupPending;   // Name inferred.
     bool reviewPopupRequested; // Name inferred.
 };
 
@@ -13,5 +13,5 @@ public:
 void reviewPopup(bool)
 {
     MenuMgr::getInstance()->reviewPopupRequested = true;
-    MenuMgr::getInstance()->reviewPopupShown = true;
+    MenuMgr::getInstance()->reviewPopupPending = true;
 }

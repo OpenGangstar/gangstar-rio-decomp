@@ -55,7 +55,7 @@ void ContactListener::PersistContact(b2Contact *contact)
             character = static_cast<Character *>(second);
             fixture = firstFixture;
         }
-        if (fixture && fixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collision && !vehicle->getDriver()
+        if (fixture && fixture->GetShape()->GetType() == b2Shape::e_circle && vehicle->collisionSource && !vehicle->getDriver()
             && !vehicle->isInWater()) {
             if (!character->isHurdling && !character->isClimbing && !character->isCovered() && !character->unknown_66a
                 && character->climbState == 0 && character->hasState(Character::STATE_IDLE)) {

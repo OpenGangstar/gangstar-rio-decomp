@@ -62,8 +62,7 @@ public:
 
 class SceneCamera {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
+    virtual ~SceneCamera();
     virtual const glitch::core::vector3d<float> &getPosition() const;
 };
 

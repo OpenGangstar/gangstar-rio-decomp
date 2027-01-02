@@ -517,3 +517,54 @@ Attempts:
 6. Helpers and a class for the test of the flags, expanded early and late.
 
 The scripts are in `build/workers/w03/r52/`.
+
+### Round 56 of w09: 19 words, a plainer draft
+
+Six attempts (1 diagnostic build, then 15, 28, 12, 17 and 10 forms). No difference is solved.
+
+The slots (15 words):
+
+- IRA walks the instructions backwards and the operands of a set from last to first. In `and result, flags, mask` the mask therefore gets the lower
+  allocno number. With equal frequency and cost (40) the flags are pushed first, get their register last and are spilled. Retail needs the reverse.
+- The load of the flags is substituted into the `and` at expand, and the constant stands second there whichever way the source writes it.
+- The way through loop2_invariant is closed. In a diagnostic build with the three ranges as members (1,624 bytes), 2232 and 256 both leave the loop, and the address is then
+  `[r1, r4]`. Retail has `[r4, r3]`, so 2232 stays in the loop, and 256 waits behind it with the same cost.
+- Left are a mask that is the first operand of the `and`, or one more value that lives across the tests. No source for either is known.
+
+The flag at +0xb6f (3 words):
+
+- The pass ce3 (IF-CASE-1) makes the store conditional: its block has one predecessor and one successor, ends in a jump to the join and is short.
+- The two edges without a store both carry `visible = 1`. The conversion out of SSA makes one common block for them, directly in front of the join, and so the
+  store has to end in a jump. The calculation that a block for each edge would keep the branch is refuted in round 57.
+
+Plainer forms that cost nothing are in the draft now: `!covered` with one assignment, `visible` declared at its use, `isHuman()` instead of `isPerson()`, `isInAVehicle()` in `isPassenger()`,
+no extra block, `return false` at the early exits, two `used` fewer. These still cost words: vectors with the default constructor and `difference()` (21), no local `person` (21), no local `seen` (22),
+no local `aimed` (25), `isNpc()` in one return (84), `isOut()` in one return (305), and the helper `isDriver()` without `used` (113).
+
+Attempts:
+
+1. The three ranges as members (diagnosis). 1,624 bytes.
+2. The order and the nesting of the store and `visible`. 19 words at best.
+3. Each unusual part in its plain form, alone. 19 words at best.
+4. Nested tests of `hit` and the cover. 21 words at best.
+5. The loop, the distance and the body of `getViewRange()`. 19 words at best.
+6. The type and the place of `visible`, and a local for the player. 19 words at best.
+
+The scripts and the calculations are in `build/workers/w09/r56/`.
+
+### Round 57 of w09: what a later worker has to know (19 words, the function rests)
+
+- No difference is solved. Counted again: 16 words are stack slots and 3 the flag at +0xb6f. There is no other difference; the "1 more" of earlier rounds is a slot too.
+- Flag, retail's edges: every edge into the join brings a plain constant (+0x18c `movne r5, #0`, +0x50c and +0x544 `mov r5, #1`). No result of a call or a compare arrives there, and the result
+  of `TestRay()` is not used.
+- Flag, refuted: neither the values on the edges nor the order of the blocks keeps the branch. In a diagnostic build (`d6_dead.cpp`, a second variable that dies in combine, `-fno-tree-pre`)
+  the store falls into the join before ce3, and ce3 converts it all the same, as IF-CASE-2. With the jump it is IF-CASE-1. So both layouts are closed.
+- Flag, open: a block of the store that ce3 cannot make conditional. A volatile store does not stop it, and neither do 12 forms with a computed `visible`.
+- Slots, needed: in the region of the loop IRA has to give the flags r0 and spill the masks. Flags and mask have the same cost (40), and the lower allocno number, the mask's, wins.
+- Slots, closed: the order of the operands in the source. With `mask & stateFlags` in a helper, the RTL at expand still has the flags first (dump of `b2_06.cpp`). The helper for all three
+  tests by value, by reference, as a template or with `used`, with the mask as `int`, or with the vehicle in it gives 19 or 21 words. A test without a bool helper gives 1,600 bytes.
+- Slots, closed: moving 2232 or 256 out of the loop (round 56).
+- Slots, open: one more value that lives across the two tests and can be built again without a slot. No source for it is known.
+
+Attempts: 12 forms of `visible`; 25 forms of the mask; 4 diagnostic builds with a second variable; 3 with volatile; 3 and 2 diagnostic builds for the order of the blocks.
+The scripts and the calculations are in `build/workers/w09/r57/`.

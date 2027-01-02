@@ -43,6 +43,8 @@ public:
     basic_string(const T *text, const Allocator &allocator = Allocator());
     basic_string(const basic_string &other);
     // Retail expands the destructor everywhere, but _M_dispose only in the loop of clear().
+    // Stand-in for the inlining budget of the original file: without always_inline getMacAddressList has 404 bytes in place of
+    // 412.
     __attribute__((always_inline)) ~basic_string() { rep()->_M_dispose(Allocator()); }
 
     basic_string &operator=(const basic_string &other) { return assign(other); }

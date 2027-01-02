@@ -21,7 +21,7 @@ public:
     virtual void Seek(int offset, int origin) = 0;
     virtual int Tell() const = 0;
     virtual void Write(Stream &source, int size);
-    virtual void Peek(void *buffer, int size);
+    virtual int Peek(void *buffer, int size);
 
     bool isOpen; // Name inferred.
 };

@@ -10,14 +10,16 @@ static inline vector3df toPosition(const HeightmapVertex &vertex)
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 
 // Whether the current search has already visited a triangle. The attribute delays the expansion, as in
 // PhysicAttributesGetHeightForTriangleUID.cpp.
+// Stand-in for callers elsewhere in the retail file: without used 156 of the 349 words of
+// PhysicAttributes::IntersectSegmentWithTriEdge differ.
 __attribute__((used)) static inline bool isUsed(const TriangleUID &triangle)
 {
     if (s_currentUsed == triangle.getFlags()->lastUsed)
@@ -82,8 +84,8 @@ int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicIn
                                          getCorner(info, &PhysicInfo::vertex2))
                     || SegmentsIntersect(start, end, getCorner(info, &PhysicInfo::vertex2), info.vertex0))
                     return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
-                const bool inside = pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
-                    && pc.Y * ca.X - pc.X * ca.Y >= 0.0f;
+                const bool inside = pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] >= 0.0f && pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] >= 0.0f
+                    && pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] >= 0.0f;
                 if (inside)
                     return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
             }

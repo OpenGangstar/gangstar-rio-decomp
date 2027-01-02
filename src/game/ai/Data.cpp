@@ -2,9 +2,6 @@
 // Behavior records of the script data. Adapted from gangstar-mv-decomp src/game/ai/BehaviorManager.cpp;
 // Rio keeps the name in a GameString and reads the arrays without a range check.
 
-// Keeps the readers independent of the inliner's budget for this file.
-#define ALWAYS_INLINE inline __attribute__((always_inline))
-
 class IStreamBase {
 public:
     virtual ~IStreamBase();
@@ -159,7 +156,7 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 
 namespace Endian {
 
-template <class T> ALWAYS_INLINE void swapInline(T* value)
+template <class T> inline void swapInline(T* value)
 {
     int one = 1;
     if (*reinterpret_cast<char*>(&one) == 0) {
@@ -177,18 +174,18 @@ template <class T> ALWAYS_INLINE void swapInline(T* value)
 
 }
 
-template <class T> ALWAYS_INLINE void readRaw(IStreamBase* stream, T& value)
+template <class T> inline void readRaw(IStreamBase* stream, T& value)
 {
     stream->read(reinterpret_cast<unsigned char*>(&value), sizeof(value));
 }
 
-template <class T> ALWAYS_INLINE void readValue(IStreamBase* stream, T& value)
+template <class T> inline void readValue(IStreamBase* stream, T& value)
 {
     readRaw(stream, value);
     Endian::swapInline(&value);
 }
 
-ALWAYS_INLINE void readString(IStreamBase* stream, GameString& value, unsigned int& length)
+inline void readString(IStreamBase* stream, GameString& value, unsigned int& length)
 {
     readValue(stream, length);
     value.resize(length);

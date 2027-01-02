@@ -274,4 +274,5 @@ void AnimatorTreeNodeTrackBlender<First, Second>::compile()
     this->animator->setTrackWeights(weights);
 }
 
+// Retail has this instance as a separate function.
 template void AnimatorTreeNodeTrackBlender<SetBlender, NestedSetBlender>::compile();

@@ -151,6 +151,7 @@ protected:
 
 class DP_Bike : public DebugProfile {
 public:
+    // Stand-ins for users elsewhere in the retail file, here and below: without used GCC does not emit these functions.
     virtual __attribute__((used)) void showHelp()
     {
         DebugProfile::showHelp();

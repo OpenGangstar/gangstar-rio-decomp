@@ -215,7 +215,7 @@ public:
 class Application {
 public:
     static Application *GetInstance() { return s_application; }
-    bool getPowerAConnected();
+    int getPowerAConnected();
 
 private:
     static Application *s_application;

@@ -1,6 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // GPSManager::drawGPS alone, because its material views differ from those of GPSManager.cpp.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// An empty enum stands for one whose values this file does not need.
 extern "C" float cosf(float x);
 extern "C" float sinf(float x);
 extern "C" void __assert2(const char *file, int line, const char *function, const char *condition);
@@ -106,6 +109,44 @@ private:
 }
 
 namespace glitch {
+namespace video {
+enum E_ANTIALIASING_SETTING {};
+enum E_BLEND_EQUATION {};
+enum E_BLEND_FACTOR {};
+enum E_BUFFER_TYPE {};
+enum E_BUFFER_USAGE {};
+enum E_COMPARE_FUNC {};
+enum E_FACE_SIDE {};
+enum E_FACE_WINDING {};
+enum E_PIXEL_FORMAT { EPF_12 = 12, EPF_43 = 43 };
+enum E_POLYGON_MODE {};
+enum E_TEXTURE_CUBE_MAP_FACE {};
+enum E_TRANSFORMATION_STATE { ETS_WORLD = 0 };
+}
+}
+namespace glitch {
+class IReferenceCounted;
+}
+namespace glitch {
+namespace core {
+template <class T> class aabbox3d;
+template <class T> class triangle3d;
+}
+namespace scene {
+class CMeshBuffer;
+}
+namespace video {
+class CDriverBinding;
+class CPrimitiveStream;
+class CVertexStreams;
+class IRenderBuffer;
+class IRenderTarget;
+class ITexture;
+class SColor;
+}
+}
+
+namespace glitch {
 
 namespace video {
 
@@ -114,99 +155,102 @@ public:
     void setMaterial(const boost::intrusive_ptr<CMaterial> &material, unsigned char technique,
                      const boost::intrusive_ptr<CVertexAttributeMap> *attributes);
 
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
+    virtual ~IVideoDriver();
+    virtual void onDelete();
+    virtual bool beginScene();
+    virtual bool endScene();
+    virtual void beginScene2D();
+    virtual void endScene2D();
+    virtual void draw3DLine(const core::vector3d<float> &, const core::vector3d<float> &, SColor);
+    virtual void draw3DLines(core::vector3d<float> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw3DTriangle(const core::triangle3d<float> &, SColor);
+    virtual void draw3DBox(const core::aabbox3d<float> &, SColor);
+    virtual void draw2DLine(const core::vector2d<int> &, const core::vector2d<int> &, SColor);
+    virtual void draw2DLines(core::vector2d<int> *, unsigned short *, SColor *, unsigned int, unsigned int);
+    virtual void draw2DRectangle(const core::rect<int> &, const core::rect<int> &, const SColor *,
+                                 const core::rect<int> *);
+    virtual void draw(const boost::intrusive_ptr<const CVertexStreams> &streams, const CPrimitiveStream &primitives,
+                      CDriverBinding **binding, const boost::intrusive_ptr<const scene::CMeshBuffer> &meshBuffer);
+    virtual unsigned int getDriverType() const;
+    virtual void getMaximalPrimitiveCount() const;
+    virtual void checkDriverReset();
+    virtual void getColorFormat() const;
     virtual void setTransform(int state, const core::CMatrix4<float> &matrix);
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-    virtual void slot_c0();
-    virtual void slot_c4();
-    virtual void slot_c8();
-    virtual void slot_cc();
-    virtual void slot_d0();
-    virtual void slot_d4();
-    virtual void slot_d8();
-    virtual void slot_dc();
-    virtual void slot_e0();
-    virtual void slot_e4();
-    virtual void slot_e8();
-    virtual void slot_ec();
-    virtual void slot_f0();
-    virtual void slot_f4();
-    virtual void slot_f8();
-    virtual void slot_fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
-    virtual void slot_114();
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
-    virtual void slot_128();
-    virtual void slot_12c();
-    virtual void slot_130();
-    virtual void slot_134();
-    virtual void slot_138();
-    virtual void slot_13c();
-    virtual void slot_140();
-    virtual void slot_144();
-    virtual void slot_148();
-    virtual void slot_14c();
-    virtual void slot_150();
-    virtual void slot_154();
-    virtual void slot_158();
-    virtual void slot_15c();
-    virtual void slot_160();
-    virtual void slot_164();
-    virtual void slot_168();
+    virtual void getTransform(E_TRANSFORMATION_STATE) const;
+    virtual void restoreShadowState();
+    virtual void createBuffer(E_BUFFER_TYPE, E_BUFFER_USAGE, unsigned int, void *, bool);
+    virtual void setMaxTextureSize(const core::dimension2d<int> &);
+    virtual void createFrameBuffer(const core::dimension2d<int> &, void *);
+    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const core::dimension2d<int> &size,
+                                                                   E_PIXEL_FORMAT format);
+    virtual void createRenderTarget(const boost::intrusive_ptr<ITexture> &, unsigned int, E_ANTIALIASING_SETTING);
+    virtual void createMultipleRenderTarget(E_ANTIALIASING_SETTING);
+    virtual bool pushRenderTarget(const boost::intrusive_ptr<IRenderTarget> &target);
+    virtual boost::intrusive_ptr<IReferenceCounted> popRenderTarget();
+    virtual void onResize(const core::dimension2d<int> &);
+    virtual void createScreenShot();
+    virtual void captureFramebufferImpl(const boost::intrusive_ptr<ITexture> &, const core::vector2d<int> &,
+                                        const core::rect<int> &, unsigned char, E_TEXTURE_CUBE_MAP_FACE, bool);
+    virtual void setOption(unsigned int, bool);
+    virtual void swapBuffers(int);
+    virtual void clearBuffers(int buffers);
+    virtual void removeUnused();
+    virtual void getBlendEnable() const;
+    virtual void setBlendEnable(bool);
+    virtual void getBlendColor() const;
+    virtual void setBlendColor(SColor);
+    virtual void getBlendEquation() const;
+    virtual void setBlendEquation(E_BLEND_EQUATION);
+    virtual void getBlendFunc(E_BLEND_FACTOR &, E_BLEND_FACTOR &) const;
+    virtual void setBlendFunc(E_BLEND_FACTOR, E_BLEND_FACTOR);
+    virtual void getColorMask(bool &, bool &, bool &, bool &) const;
+    virtual void setColorMask(bool, bool, bool, bool);
+    virtual void getClearColor() const;
+    virtual unsigned int setClearColor(SColor color);
+    virtual void getCullFaceEnable() const;
+    virtual void setCullFaceEnable(bool);
+    virtual void getCullFace() const;
+    virtual void setCullFace(E_FACE_SIDE);
+    virtual void getFrontFace() const;
+    virtual void setFrontFace(E_FACE_WINDING);
+    virtual void getDepthTestEnable() const;
+    virtual void setDepthTestEnable(bool);
+    virtual void getDepthFunc() const;
+    virtual void setDepthFunc(E_COMPARE_FUNC);
+    virtual void getDepthMask() const;
+    virtual void setDepthMask(bool);
+    virtual void getClearDepth() const;
+    virtual void setClearDepth(float);
+    virtual void getDepthRange(float &, float &) const;
+    virtual void setDepthRange(float nearValue, float farValue);
+    virtual void getDitherEnable() const;
+    virtual void setDitherEnable(bool);
+    virtual void getLineWidth() const;
+    virtual void setLineWidth(float);
+    virtual void getPointSize() const;
+    virtual void setPointSize(float);
+    virtual void getPolygonModeFront() const;
+    virtual void setPolygonModeFront(E_POLYGON_MODE);
+    virtual void getPolygonModeBack() const;
+    virtual void setPolygonModeBack(E_POLYGON_MODE);
+    virtual void getPolygonOffsetFillEnable() const;
+    virtual void setPolygonOffsetFillEnable(bool);
+    virtual void getPolygonOffsetLineEnable() const;
+    virtual void setPolygonOffsetLineEnable(bool);
+    virtual void getPolygonOffsetPointEnable() const;
+    virtual void setPolygonOffsetPointEnable(bool);
+    virtual void getPolygonOffset(float &, float &) const;
+    virtual void setPolygonOffset(float, float);
+    virtual void getSampleAlphaToCoverageEnable() const;
+    virtual void setSampleAlphaToCoverageEnable(bool);
+    virtual void getSampleCoverageEnable() const;
+    virtual void setSampleCoverageEnable(bool);
+    virtual void getSampleCoverageInvert() const;
+    virtual void setSampleCoverageInvert(bool);
+    virtual void getSampleCoverageValue() const;
+    virtual void setSampleCoverageValue(float);
     virtual bool getScissorEnable() const;
-    virtual void slot_170();
+    virtual void setScissorEnable(bool);
     virtual const core::rect<int> &getScissor() const;
 };
 
@@ -298,88 +342,107 @@ private:
     MetatypeInfo *metatypes;
 };
 
+class BoundingBox;
+class Character;
+class Rtti;
+class Vehicle;
+class b2Body;
+namespace Structs {
+class GameObjectBasic;
+}
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+namespace core {
+class quaternion;
+}
+namespace scene {
+class ISceneNode;
+}
+}
+
 class Player {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual void slot_0c();
-    virtual void slot_10();
-    virtual void slot_14();
-    virtual void slot_18();
-    virtual void slot_1c();
-    virtual void slot_20();
-    virtual void slot_24();
-    virtual void slot_28();
-    virtual void slot_2c();
-    virtual void slot_30();
-    virtual void slot_34();
-    virtual void slot_38();
-    virtual void slot_3c();
-    virtual void slot_40();
-    virtual void slot_44();
-    virtual void slot_48();
-    virtual void slot_4c();
-    virtual void slot_50();
-    virtual void slot_54();
-    virtual void slot_58();
-    virtual void slot_5c();
-    virtual void slot_60();
-    virtual void slot_64();
-    virtual void slot_68();
-    virtual void slot_6c();
-    virtual void slot_70();
-    virtual void slot_74();
-    virtual void slot_78();
-    virtual void slot_7c();
-    virtual void slot_80();
-    virtual void slot_84();
-    virtual void slot_88();
-    virtual void slot_8c();
-    virtual void slot_90();
-    virtual void slot_94();
-    virtual void slot_98();
-    virtual void slot_9c();
-    virtual void slot_a0();
-    virtual void slot_a4();
-    virtual void slot_a8();
-    virtual void slot_ac();
-    virtual void slot_b0();
-    virtual void slot_b4();
-    virtual void slot_b8();
-    virtual void slot_bc();
-    virtual void slot_c0();
-    virtual void slot_c4();
-    virtual void slot_c8();
-    virtual void slot_cc();
-    virtual void slot_d0();
-    virtual void slot_d4();
-    virtual void slot_d8();
-    virtual void slot_dc();
-    virtual void slot_e0();
-    virtual void slot_e4();
-    virtual void slot_e8();
-    virtual void slot_ec();
-    virtual void slot_f0();
-    virtual void slot_f4();
-    virtual void slot_f8();
-    virtual void slot_fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
-    virtual void slot_114();
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
-    virtual void slot_128();
-    virtual void slot_12c();
-    virtual void slot_130();
-    virtual void slot_134();
-    virtual void slot_138();
-    virtual void slot_13c();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~Player();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool unknown);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual Vector3 GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *other);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const BoundingBox &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int type, LevelObject *attacker, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual bool playSFX(int sound);
+    virtual void hide(bool update);
+    virtual void show(bool update);
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float intensity);
+    virtual void motionPitch(float pitch);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
     virtual LevelObject *getVehicle();
 
     static Player *s_player;

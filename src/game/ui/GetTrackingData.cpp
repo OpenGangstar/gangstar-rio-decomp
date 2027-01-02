@@ -10,6 +10,8 @@
 // - Three members are expanded late, because the other functions of retail's unit use them too: both find() of the string and
 //   the copy of its characters ("used"). That they have other callers there is inferred from the order of the code.
 // Partial layouts; members named unknown_ and most other member names are inferred.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 #include <stddef.h>
 
 extern "C" {
@@ -493,13 +495,12 @@ public:
 class ASObject : public RefCounted {
 public:
     ASObject(Player *player);
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
+    virtual ~ASObject();
+    virtual void is(int) const;
+    virtual void toString();
+    virtual void toNumber();
+    virtual void toBool();
+    virtual void _typeof();
     virtual bool setMember(const StringI &name, const ASValue &value);
 
 private:
@@ -602,36 +603,45 @@ public:
     static Map *s_map;
 };
 
-// Only the slots used below are known.
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+
+// Only a few slots are used below.
 class LevelObject {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual glitch::core::vector3d<float> getPosition() const;
 
     unsigned char member_04[4];
@@ -651,14 +661,14 @@ class Script;
 
 class ScriptCommand {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
+    virtual void setup();
+    virtual void skip();
+    virtual void skipInGame();
+    virtual bool update(int elapsed);
+    virtual void exit();
+    virtual void revert();
+    virtual void suspend();
+    virtual void resume();
     virtual int getType() const; // Name inferred.
 };
 

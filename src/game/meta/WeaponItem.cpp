@@ -15,7 +15,7 @@ public:
     SLOT(60); SLOT(61); SLOT(62); SLOT(63); SLOT(64); SLOT(65); SLOT(66); SLOT(67); SLOT(68); SLOT(69);
     SLOT(70); SLOT(71);
 #undef SLOT
-    virtual void swapWeapon(int type); // The name is a guess.
+    virtual void setWeapon(int type);
 
     int getNextWeaponType(int type);
     int getPrevWeaponType(int type);
@@ -79,14 +79,14 @@ protected:
     bool locked;
     bool equipped;
     bool isNewItem;
-    int unknown_14;
-    int unknown_18;
-    int unknown_1c;
+    int iconId; // Name inferred.
+    int trackingId; // Name inferred.
+    int metatype; // Name inferred.
     int descriptionId;
-    int unknown_24;
+    int previewScale; // Name inferred.
     bool hasLockedDescription;
-    int unknown_2c;
-    int unknown_30;
+    int lockedMetatype; // Name inferred.
+    int lockedPreviewScale; // Name inferred.
     int lockedDescriptionId;
 };
 
@@ -111,16 +111,16 @@ private:
     enum { NO_WEAPON = -1 };
 
     int ammoType;
-    int unknown_3c;
-    int unknown_40;
+    int armorPercentage; // Name inferred.
+    int amount; // Name inferred.
     bool full;
     int metatype;
-    int unknown_4c;
+    int requiredItem; // Name inferred.
 };
 
 WeaponItem::WeaponItem(Structs::ShopItem *data, int index)
-    : ShopItem(data, index), ammoType(data->ammoType), unknown_3c(data->unknown_18), unknown_40(data->unknown_44),
-      full(false), metatype(data->metatype), unknown_4c(data->unknown_28)
+    : ShopItem(data, index), ammoType(data->ammoType), armorPercentage(data->unknown_18), amount(data->unknown_44),
+      full(false), metatype(data->metatype), requiredItem(data->unknown_28)
 {
 }
 
@@ -139,7 +139,7 @@ void WeaponItem::Equip(Player *player)
     if (type == NO_WEAPON || !manager->getWeaponInList(type, *player->weaponInfos))
         return;
     if (!manager->getWeaponInList(type, *player->weaponInfos)->isGrenade())
-        player->swapWeapon(type);
+        player->setWeapon(type);
 }
 
 void WeaponItem::Lock(Player *)
@@ -155,7 +155,7 @@ void WeaponItem::Unlock(Player *)
 void WeaponItem::Unequip(Player *player)
 {
     equipped = false;
-    player->swapWeapon(1);
+    player->setWeapon(1);
 }
 
 void WeaponItem::ThrowOut(Player *player)

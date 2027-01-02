@@ -295,6 +295,21 @@
 // 6: 14 orders and spellings of statements near the discount and the texts: the same words or another size.
 // Cold blocks: nothing new is calculated. Retail has the releases in the order +0x111c, +0x112c, +0x1154, +0x964, +0x844, __stack_chk_fail,
 // +0x1140 (named by the place they return to), this draft +0x112c, +0x1140, +0x964, +0x111c, +0x844, __stack_chk_fail, +0x1154.
+// Round 55 (w01): 1 attempt, 14 builds, and 2 single builds; code unchanged, 35 words (38 with relocations). The rest of the round is calculation.
+// Cold blocks. The replay of bbro, traces and their joining, gives this draft's order exactly. Blocks by number, with the frequency of the test in front:
+// priceText 210 (1957), regularPriceText 213 (1957), separator 216 (1957), title 219 (1957), "promo_amount" 85 (1959), "regular_amount" 72
+// (1959), __stack_chk_fail 250 (1343). Each has one predecessor, an edge of 0.04 percent and frequency 1, the throws 0; the entry has 674. So 15 pairs
+// are ties that the heap orders. Retail: 210, 213, 219, 85, 72, 250, 216 and then 22, 48, 46, 126, 145, 62.
+// In reverse, with everything else in retail's order: no exchange of the edges of one or two tests, no set of up to three kinds of tests and no exchange
+// among all tests of the releases leaves fewer than 5 pairs. Nor do one unit more or less anywhere, other estimates (random, up to eight
+// changes), another entry or scale, or up to four added blocks. 5 pairs need __stack_chk_fail at 0 and one unit more at block 125 (the throw
+// for a null regular price), or 237 near 278. What is left there is 210 behind 213 and 219, and 216 and 22 in front of 250.
+// Only other frequencies of the releases themselves come closer: 3, 3, 0, 2 for 210, 213, 216 and 219 leave 2 pairs. A test run 1957 times cannot
+// give 2 or 3 at 0.04 percent. Crossjumping runs before bbro and might add up the frequencies of merged copies, so this could be the second
+// copy of the destructors that +0x118c also asks for (a guess, not proved).
+// +0x118c cannot follow from the cold order: reload (pass 182) runs before the block order (197), on the blocks in the order of their creation.
+// 1: 14 forms of the loop and of the test that skips an item: the same cold order in the five with retail's size, two did not compile.
+// One read of items[i] for both prices has 7,704 bytes; retail computes the item for each use. The first compare stored in a bool gives the same code.
 #include <stddef.h>
 
 extern "C" {

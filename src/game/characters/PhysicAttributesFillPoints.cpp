@@ -163,9 +163,9 @@ static inline void readPositions(const TriangleUID &triangle, vector3df &a, vect
 static inline vector3df getAverage(const vector3df &a, const vector3df &b, const vector3df &c)
 {
     vector3df center;
-    center.X = (a.X + b.X + c.X) * (1.0f / 3.0f);
-    center.Y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
-    center.Z = (a.Z + b.Z + c.Z) * (1.0f / 3.0f);
+    center.v[0] = (a.v[0] + b.v[0] + c.v[0]) * (1.0f / 3.0f);
+    center.v[1] = (a.v[1] + b.v[1] + c.v[1]) * (1.0f / 3.0f);
+    center.v[2] = (a.v[2] + b.v[2] + c.v[2]) * (1.0f / 3.0f);
     return center;
 }
 
@@ -212,11 +212,11 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
                 vector3df cornerA, cornerB, cornerC;
                 GetPos(triangle, cornerA, cornerB, cornerC); // Retail ignores the result.
                 const vector3df center = getAverage(a, b, c);
-                const float height = clampToRange(center.Z, zone.MinEdge.Z, zone.MaxEdge.Z);
-                bool isInside = zone.MinEdge.X <= center.X && zone.MaxEdge.X >= center.X;
-                if (!(zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y))
+                const float height = clampToRange(center.v[2], zone.MinEdge.v[2], zone.MaxEdge.v[2]);
+                bool isInside = zone.MinEdge.v[0] <= center.v[0] && zone.MaxEdge.v[0] >= center.v[0];
+                if (!(zone.MinEdge.v[1] <= center.v[1] && zone.MaxEdge.v[1] >= center.v[1]))
                     isInside = false;
-                if (!(zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height))
+                if (!(zone.MinEdge.v[2] <= height && zone.MaxEdge.v[2] >= height))
                     isInside = false;
                 if (isInside) {
                     glitch::core::quaternion rotation(0.0f, 0.0f, 0.0f, 0.0f);

@@ -570,7 +570,7 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void setTime(int time);
+    virtual void jumpTo(float time);
     virtual void slot5();
     virtual void setClip(const char* name);
     virtual void slot7();
@@ -585,10 +585,10 @@ public:
     virtual void slot16();
     virtual void setLoop(bool loop);
     virtual void slot18();
-    virtual void setSpeed(float speed);
+    virtual void setScale(float scale);
 
-    int getStart() const { return start; }
-    int getEnd() const { return end; }
+    float getStart() const { return start; }
+    float getEnd() const { return end; }
     void setCallback(Callback newCallback, void* data)
     {
         callbackData = data;
@@ -596,11 +596,11 @@ public:
     }
 
 private:
-    int unknown4;
+    float time; // Name inferred.
     Callback callback;   // +8
     void* callbackData;  // +12
-    int start;           // +16
-    int end;             // +20
+    float start;         // +16
+    float end;           // +20
 };
 
 class ISceneNodeAnimator {
@@ -773,15 +773,15 @@ private:
     // Sets a flag of the manager while a sound starts.
     class StartingSound {
     public:
-        explicit StartingSound(SoundManager* manager) : manager(manager) { manager->unknown316 = true; }
-        ~StartingSound() { manager->unknown316 = false; }
+        explicit StartingSound(SoundManager* manager) : manager(manager) { manager->playingMenuSound = true; }
+        ~StartingSound() { manager->playingMenuSound = false; }
 
     private:
         SoundManager* manager;
     };
 
     unsigned char unknown0[316];
-    bool unknown316;
+    bool playingMenuSound; // Name inferred.
     unsigned char unknown317[27];
 };
 
@@ -1049,10 +1049,10 @@ public:
     virtual void slot75(); virtual void slot76(); virtual void slot77(); virtual void slot78(); virtual void slot79();
     virtual Vehicle* getVehicle() const;
 
-    virtual bool isCrouching() const;
+    virtual bool isCovered() const;
     virtual void slot82(); virtual void slot83(); virtual void slot84(); virtual void slot85();
     virtual void slot86(); virtual void slot87(); virtual void slot88();
-    virtual Weapon* getCurrentWeapon() const;
+    virtual Weapon* getWeapon() const;
     virtual void slot90();
     virtual void slot91();
     virtual void slot92();
@@ -1063,7 +1063,7 @@ public:
     virtual bool isInSnipingHUD() const;
 
     bool isCurrentPlayer() const;
-    bool isInAVehicle() const { return unknown2180 && hasState(STATE_IN_VEHICLE); }
+    bool isInAVehicle() const { return vehicle && hasState(STATE_IN_VEHICLE); }
     WeaponInfos* getWeaponInfos() const { return weaponInfos; }
     vox::EmitterHandle& getShootEmitter() { return shootEmitter; }
 
@@ -1081,13 +1081,13 @@ public:
     unsigned char unknown1088[4];
     ISceneNode* bodyNode;           // +1092
     unsigned char unknown1096[268];
-    bool crouched;                  // +1364
+    bool isInCover;                 // +1364
     unsigned char unknown1365[427];
     WeaponInfos* weaponInfos;     // +1792
     unsigned char unknown1796[54];
     bool debugWeapons;            // +1850
     unsigned char unknown1851[329];
-    void* unknown2180;
+    Vehicle *vehicle;
     unsigned char unknown2184[48];
     unsigned long long states;    // +2232
     unsigned char unknown2240[160];
@@ -1128,7 +1128,7 @@ public:
 
     unsigned char unknown0[8];
     LevelObject* source;  // +8
-    int unknown12;
+    LevelObject *attacker; // Name inferred.
     float radius;         // +16
     int damage;           // +20
     unsigned char unknown24[8];
@@ -1334,12 +1334,12 @@ private:
     int damageType;                // +216
     int bonusDamage;               // +220
     int unknown224[2];
-    int unknown232;
-    int unknown236;
+    int bonusMeleeDamage; // Name inferred.
+    int meleeRange; // Name inferred.
     int meleeSnapDistance;         // +240
     unsigned int lastShotTime;     // +244
     int unknown248;
-    int unknown252;
+    unsigned int lastThrowTime; // Name inferred.
     Projectile* projectile;        // +256
     int unknown260;
     GameString shootSound;         // +264
@@ -1354,9 +1354,9 @@ private:
     unsigned char unknown333[11];
     bool shootSoundStopped;        // +344
     bool vxnPlaying;               // +345
-    int unknown348;
+    glitch::scene::ITimelineController *flashController; // Name inferred.
     SceneNodePointer secondNode;        // +352
-    int unknown356;
+    glitch::scene::ITimelineController *secondFlashController; // Name inferred.
     SceneNodePointer flashNode;         // +360
     SceneNodePointer secondFlashNode;   // +364
     SceneNodePointer unknown368;
@@ -1402,7 +1402,7 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                         aim = static_cast<Character*>(shooter->target)->getVehicle()->GetPosition();
                         direction.Z += 100.0f;
                         aim.Z += 100.0f;
-                    } else if (static_cast<Character*>(shooter->target)->crouched) {
+                    } else if (static_cast<Character*>(shooter->target)->isInCover) {
                         direction = static_cast<Character*>(shooter->target)->headNode->getAbsolutePosition();
                         aim = static_cast<Character*>(shooter->target)->headNode->getAbsolutePosition();
                     } else {
@@ -1459,7 +1459,7 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
                 shot = direction;
             } else {
                 const float spread =
-                    (shooter->isCrouching() ? shooter->crouchedSpread : shooter->spread) * shooter->spreadFactor;
+                    (shooter->isCovered() ? shooter->crouchedSpread : shooter->spread) * shooter->spreadFactor;
                 cone = (minimum + (maximum - minimum) * coneFactor) * spread;
                 const float horizontal = RANDOM_SPREAD(cone * 0.5f * 0.017453292f);
                 const float vertical = RANDOM_SPREAD(3.1415927f);
@@ -1484,8 +1484,8 @@ void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction)
             if (shooter->debugWeapons)
                 shooter->debugWeaponAdd(getWeaponShootStart(), getWeaponShootStart() + shot * 5000.0f, 0);
         } else if (weaponType == 32) {
-            AOEDamage(shooter, shooter->GetPosition(), shooter->GetFront(), shooter->getCurrentWeapon()->getRange(),
-                      shooter->getCurrentWeapon()->getAngle(), shooter->getCurrentWeapon()->getDamage());
+            AOEDamage(shooter, shooter->GetPosition(), shooter->GetFront(), shooter->getWeapon()->getRange(),
+                      shooter->getWeapon()->getAngle(), shooter->getWeapon()->getDamage());
         } else {
             Vector3 hitPosition(0.0f, 0.0f, 0.0f);
             Vector3 hitNormal(0.0f, 0.0f, 0.0f);

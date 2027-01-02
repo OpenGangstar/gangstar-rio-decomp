@@ -13,6 +13,8 @@ extern bool g_oldCalculateRotation;
 // The form with two vectors is also in Character.cpp. This copy emits no code; it
 // is a second caller of quaternion::normalize, which retail expands after the
 // other functions and not before them.
+// Stand-in for the definition in the same retail file: without used Character::calculateRotation has 1268 bytes in place of
+// 1136.
 extern inline __attribute__((gnu_inline, used)) void Character::setGuardZone(Vector3 position, Vector3 direction)
 {
     glitch::core::quaternion rotation;

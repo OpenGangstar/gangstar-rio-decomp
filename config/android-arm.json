@@ -62956,6 +62956,29 @@
         "_Z10TrackEventPN4glot15TrackingManagerEii": "0x5b4dbc"
       }
     },
+    "ui-NativeGetString": {
+      "source": "src/game/ui/NativeGetString.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z15NativeGetStringRKN7gameswf12FunctionCallE": {
+          "address": "0x59e23c",
+          "kind": "code"
+        }
+      }
+    },
     "ui-NativeGetVehicletypeName": {
       "source": "src/game/ui/NativeGetVehicletypeName.cpp",
       "flags": [

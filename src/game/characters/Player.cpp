@@ -510,11 +510,11 @@ void Player::toggleInCover()
         vehicleFlags |= GOTO_COVER;
 }
 
-bool Player::takeCover(bool unknown)
+void Player::takeCover(bool unknown)
 {
     if (unknown)
         setCollisionMask(0xfffb);
-    return Character::takeCover(unknown);
+    Character::takeCover(unknown);
 }
 
 void Player::leaveCover(bool unknown)

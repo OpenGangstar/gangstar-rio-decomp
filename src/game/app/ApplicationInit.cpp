@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-forward-propagate
+// -fno-forward-propagate is fitted, a stand-in for a source form that is not known.
 //
 // Application::Init, apart from Application.cpp because of its last flag. The flag is empirical:
 // with forward propagation GCC keeps the address of the title in one more register than retail.

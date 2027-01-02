@@ -53,12 +53,12 @@ public:
     virtual void read(IStreamBase* stream);
 
 private:
-    int unknown_04;
-    int unknown_08;
-    int unknown_0c;
-    int unknown_10;
-    int unknown_14;
-    int unknown_18;
+    int cars; // Name inferred.
+    int others; // Name inferred.
+    int people; // Name inferred.
+    int parentMarker; // Name inferred.
+    int spot; // Name inferred.
+    int script; // Name inferred.
 };
 
 void RandomEncounter::finalize()
@@ -67,12 +67,12 @@ void RandomEncounter::finalize()
 
 void RandomEncounter::read(IStreamBase* stream)
 {
-    readValue(stream, unknown_04);
-    readValue(stream, unknown_08);
-    readValue(stream, unknown_0c);
-    readValue(stream, unknown_10);
-    readValue(stream, unknown_14);
-    readValue(stream, unknown_18);
+    readValue(stream, cars);
+    readValue(stream, others);
+    readValue(stream, people);
+    readValue(stream, parentMarker);
+    readValue(stream, spot);
+    readValue(stream, script);
 }
 
 }

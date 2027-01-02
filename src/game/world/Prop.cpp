@@ -42,7 +42,7 @@ class ISceneNode : public virtual IReferenceCounted {
 
 inline void intrusive_ptr_release(IReferenceCounted *object)
 {
-    if (__builtin_expect(!atomicSubtract(&object->references, 1), false)) {
+    if (!atomicSubtract(&object->references, 1)) {
         object->onDelete();
         delete object;
     }

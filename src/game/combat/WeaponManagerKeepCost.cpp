@@ -60,7 +60,7 @@ public:
 
 class ShopItem {
 public:
-    virtual bool IsBought(class Player *player) const;
+    virtual bool isBought(class Player *player) const;
 
     int nameId;
     int price;

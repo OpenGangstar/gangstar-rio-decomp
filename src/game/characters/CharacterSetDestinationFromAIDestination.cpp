@@ -2,6 +2,8 @@
 #include "CharacterInternal.h"
 
 // Names inferred. "used" makes GCC expand the two helpers only after it has estimated the branches.
+// Stand-ins for callers elsewhere in the retail file, here and below: without used Character::setDestinationFromAIDestination
+// has 364 bytes in place of 368.
 __attribute__((used)) inline bool isNoPresentVehicle(LevelObject *object)
 {
     return !object->isVehicle() || !object->getSceneNode();

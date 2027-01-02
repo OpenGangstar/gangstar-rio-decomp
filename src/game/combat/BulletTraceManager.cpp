@@ -429,11 +429,18 @@ protected:
 class ICameraSceneNode : public ISceneNode {
 };
 
+// Releases one reference and tells whether it was the last one. Name inferred.
+inline bool isLastReference(IReferenceCounted *object)
+{
+    if (!atomicSubtract(reinterpret_cast<int *>(object) + 1, 1))
+        return true;
+    return false;
+}
+
 inline void intrusive_ptr_release(ISceneNode *node)
 {
     IReferenceCounted *const object = node;
-    // Fitted branch hint: without it BulletTraceManager::onAnimate does not match.
-    if (__builtin_expect(!atomicSubtract(reinterpret_cast<int *>(object) + 1, 1), true)) {
+    if (isLastReference(object)) {
         object->onDelete();
         delete object;
     }

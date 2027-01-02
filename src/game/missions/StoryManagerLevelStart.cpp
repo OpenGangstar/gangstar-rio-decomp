@@ -4,34 +4,62 @@
 
 class Stream {
 public:
-    virtual void streamKeyFunction();
     virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
+
+protected:
+    bool isOpen;
 };
 
-class ResStream : public Stream {
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
 public:
     ResStream(const char *file, int mode);
     virtual ~ResStream();
-
-private:
-    char buffer[1024];
-    int unknown_404[7];
 };
 
 class DataStream : public Stream {
 public:
-    enum endian { ENDIAN_0 };
+    enum endian { LittleEndian, BigEndian };
+
     DataStream(Stream &stream, endian order);
-    virtual void dataStreamKeyFunction();
     virtual ~DataStream() {}
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     void Skip(int count);
     int ReadInt();
     void ReadString(GameString &text);
 
 private:
     Stream *stream;
-    int order;
-    int unknown_0c;
+    bool swapBytes;
 };
 
 // What a level gives the player at its start.
@@ -46,7 +74,7 @@ struct LevelStart {
 void StoryManager::UnlockSpecialLevelFeatures()
 {
     ResStream file("Level.gmap", 1);
-    DataStream stream(file, DataStream::ENDIAN_0);
+    DataStream stream(file, DataStream::LittleEndian);
     LevelStart start;
     stream.Skip(8);
     start.level = stream.ReadInt();

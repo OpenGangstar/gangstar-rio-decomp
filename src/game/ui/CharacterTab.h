@@ -930,8 +930,8 @@ private:
 
 class ConsumableItem {
 public:
-    void addOne();
-    void subOne();
+    bool addOne();
+    bool subOne();
 };
 
 class Player : public Character {
@@ -968,10 +968,10 @@ private:
 class GameObjectManager {
 public:
     void Add(LevelObject *object, int pool);
-    void Remove(LevelObject *object);
+    LevelObject *Remove(LevelObject *object);
     void MakeAlias(const char *alias, LevelObject *object);
     void RemoveAlias(const LevelObject *object);
-    void disable(LevelObject *object, bool unknown_2);
+    LevelObject *disable(LevelObject *object, bool unknown_2);
 
     struct ObjectDefinition {
         const char *name;

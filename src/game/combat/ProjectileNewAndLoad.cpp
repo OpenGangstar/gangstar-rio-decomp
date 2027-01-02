@@ -74,13 +74,13 @@ struct GameObjectBasic {
     void Read(DataStream &stream);
 
     int unknown0;
-    GameString unknown4;
+    GameString name; // Name inferred.
     int unknown8;
     ListStorage unknown12;
     unsigned char unknown24[16];
     GameString unknown40;
     int unknown44;
-    GameString unknown48;
+    GameString sceneName; // Name inferred.
     GameString unknown52;
     unsigned char unknown56[44];
 };

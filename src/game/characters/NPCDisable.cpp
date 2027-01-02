@@ -62,7 +62,6 @@ public:
     unsigned char unknown_7e0[384];
     LevelObject *target; // +0x960
     unsigned char unknown_964[424];
-    unsigned int npc_flags; // +0xb0c, a member of NPC
 };
 
 class Player : public Character {
@@ -85,6 +84,8 @@ public:
 
 private:
     enum { TAGGED_FOR_KILL = 0x200000 };
+
+    unsigned int npc_flags; // +0xb0c
 };
 
 // Also makes every other object forget this one.

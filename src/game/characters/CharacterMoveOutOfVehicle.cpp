@@ -2,6 +2,7 @@
 #include "CharacterInternal.h"
 
 // Name inferred. "used" makes GCC expand it only after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used 43 of the 146 words of Character::moveOutOfVehicle differ.
 __attribute__((used)) inline bool isAtDoorOfVehicle(const Character *character)
 {
     return character->vehicleDoor >= 0 && character->vehicleDoor < character->vehicle->doorCount;

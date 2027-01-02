@@ -32,14 +32,10 @@ private:
 
 inline void intrusive_ptr_release(const CVertexStreams *streams)
 {
-    // The switch and the explicit destructor call are inferred; they give retail's order of blocks.
-    switch (streams->drop()) {
-    case true:
+    // The explicit destructor call is inferred; it gives the retail order of blocks.
+    if (streams->drop()) {
         streams->~CVertexStreams();
         operator delete(const_cast<CVertexStreams *>(streams));
-        break;
-    default:
-        break;
     }
 }
 }

@@ -617,32 +617,56 @@ inline bool isLoaded(const MetatypeInfo &info)
     return !isEmpty(variants) && variants[0] >= 0;
 }
 
-class StreamedVehicle : public Player {
+namespace Structs {
+struct Vehicle;
+}
+
+class Box2DUserInfo;
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
+class Vehicle : public LevelObject {
 public:
-    virtual void unknown_144();
-    virtual void unknown_148();
-    virtual void unknown_14c();
-    virtual void unknown_150();
-    virtual void unknown_154();
-    virtual void unknown_158();
-    virtual void unknown_15c();
-    virtual void unknown_160();
-    virtual void unknown_164();
-    virtual void unknown_168();
-    virtual void unknown_16c();
-    virtual void unknown_170();
-    virtual void unknown_174();
-    virtual void unknown_178();
-    virtual void unknown_17c();
-    virtual void unknown_180();
-    virtual void unknown_184();
-    virtual void unknown_188();
-    virtual void unknown_18c();
-    virtual void unknown_190();
-    virtual void unknown_194();
-    virtual void unknown_198();
-    virtual void unknown_19c();
-    virtual void PostLoad(bool isStreamed); // Slot 0x1a0.
+    virtual void UpdateCarSounds();
+    virtual void menuCleanup();
+    virtual void crush(Vehicle *);
+    virtual void Load(const Structs::Vehicle &);
+    virtual void loadExtraNodeElements();
+    virtual void startDriving();
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual void spinWheels(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateBody();
+    virtual void CreateWheels(Box2DUserInfo *);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual float GetTireGrip() const;
+    virtual void setTransparent(bool, float);
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;
+    virtual float getTurnIntensity() const;
+    virtual float turningRight() const;
+    virtual float GetBraking();
+    virtual void _processAccel(int);
+    virtual void _processBrake(int);
+    virtual void _processReverse(int);
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void _cleanupSounds(bool);
+    virtual void loadExplosion();
+    virtual void loadExplosion(char const *);
+    virtual bool isStopped() const;
+    virtual void explode(bool, bool);
+    virtual void postExplosion();
+    virtual void UpdatePhysic(float);
+    virtual void UpdateCarTireTrails(int, int);
+    virtual void PostLoad(bool isStreamed);
 };
 
 typedef __gnu_cxx::__normal_iterator<LevelObject **, std::vector<LevelObject *, GameAllocator<LevelObject *> > >
@@ -730,7 +754,7 @@ void SpawnMgr::CheckDelayed()
                 LevelObject *object = gDelayedSpawnResult;
                 World::sWorld.GetObjectRoot()->addChild(SpawnPoint::view(object)->sceneNode.get());
                 if (SpawnPoint::view(object)->metatypeInfo->isVehicle)
-                    static_cast<StreamedVehicle *>(object)->PostLoad(true);
+                    static_cast<Vehicle *>(object)->PostLoad(true);
                 const int type = gCurrentDelayedSpawn.type;
                 if (gSpawnMgr.spawns[type].type == 10)
                     glf::Console::Println("");

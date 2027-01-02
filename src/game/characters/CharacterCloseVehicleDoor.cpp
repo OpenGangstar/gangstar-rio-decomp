@@ -3,6 +3,7 @@
 
 // Name inferred. "used" makes GCC expand it only after it has estimated the branches, so the arm of
 // closeVehicleDoor that calls it counts as the less likely one, as in retail.
+// Stand-in for callers elsewhere in the retail file: without used Character::closeVehicleDoor has 528 bytes in place of 532.
 __attribute__((used)) inline void selectDrivingAnimations(Character *character, Vehicle *vehicle)
 {
     AnimationManager::getInstance()->getDrivingAnimList(*character, *vehicle);

@@ -77,6 +77,8 @@ template void vector<TriangleUID, GameAllocator<TriangleUID> >::_M_insert_aux(
 // Stand-in, as above. Retail has this symbol too.
 namespace glitch {
 namespace core {
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first PhysicAttributes::GetRandomDestination
+// has 2188 bytes in place of 2180.
 template float vector3d<float>::getDistanceFromSQ(const vector3d<float> &) const;
 } // namespace core
 } // namespace glitch
@@ -110,7 +112,7 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 
 static inline bool isInsideWorld(const vector3df &center)
 {
-    return fabsf(center.X) < 98000.0f && fabsf(center.Y) < 98000.0f;
+    return fabsf(center.v[0]) < 98000.0f && fabsf(center.v[1]) < 98000.0f;
 }
 
 static inline bool isCloser(float distance, float middle, float best)
@@ -160,7 +162,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
                     const float difference = fabsf(distance - middle);
                     if (bestDistance > difference) {
                         triangle = candidate;
-                        best.set(center.X, center.Y, center.Z);
+                        best.set(center.v[0], center.v[1], center.v[2]);
                         bestDistance = difference;
                     }
                 }
@@ -200,7 +202,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
             }
             if (isCloser(distance, middle, bestDistance)) {
                 triangle = TriangleUID(segment, layer, index);
-                best.set(center.X, center.Y, center.Z);
+                best.set(center.v[0], center.v[1], center.v[2]);
                 bestDistance = fabsf(distance - middle);
             }
         }

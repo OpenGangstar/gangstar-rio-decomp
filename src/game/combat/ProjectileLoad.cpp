@@ -334,9 +334,9 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void setTime(int time);
+    virtual void jumpTo(float time);
     virtual void slot5();
-    virtual int findClip(const char* name);
+    virtual int setClip(const char* name);
     virtual void slot7();
     virtual void slot8();
     virtual void slot9();
@@ -347,12 +347,12 @@ public:
     virtual void slot14();
     virtual void slot15();
     virtual void slot16();
-    virtual void setClip(int clip);
+    virtual void setLoop(bool loop);
     virtual void slot18();
-    virtual void setSpeed(float speed);
+    virtual void setScale(float scale);
 
-    int getStart() const { return start; }
-    int getEnd() const { return end; }
+    float getStart() const { return start; }
+    float getEnd() const { return end; }
     void setCallback(Callback newCallback, void* data)
     {
         callbackData = data;
@@ -360,11 +360,11 @@ public:
     }
 
 private:
-    int unknown4;
+    float time; // Name inferred.
     Callback callback;   // +8
     void* callbackData;  // +12
-    int start;           // +16
-    int end;             // +20
+    float start;         // +16
+    float end;           // +20
 };
 
 class ISceneNodeAnimator {
@@ -707,22 +707,24 @@ private:
     unsigned int flags;         // +120
     int damage;                 // +124
     int explosionRadius;        // +128
-    int unknown132;
-    int unknown136;
+    int speed; // Name inferred.
+    int radius; // Name inferred.
     int explosionSize;          // +140
     int explosionType;          // +144
     int fuseTime;               // +148
     unsigned int fuseStart;     // +152
     GameString explosionSound;  // +156
     bool exploded;              // +160
-    int unknown164;
-    Vector3 unknown168;
-    Vector3 unknown180;
-    Vector3 unknown192;
+    float bounceSpeed; // Name inferred.
+    Vector3 direction; // Name inferred.
+    Vector3 startPosition; // Name inferred.
+    Vector3 lastPosition; // Name inferred.
     Vector3 unknown204;
-    Vector3 unknown216;
-    float unknown228;
-    int unknown232;
+    float unknown216;
+    float fallSpeed; // Name inferred.
+    float height;    // Name inferred.
+    float fallDuration; // Name inferred.
+    int rotationTimer; // Name inferred.
 };
 
 template GameString& GameString::operator=(const GameString&);
@@ -735,9 +737,9 @@ void Projectile::Load(const Structs::Projectile& data)
     explosionType = data.explosionType;
     damage = data.damage;
     explosionRadius = data.explosionRadius;
-    unknown228 = data.unknown140;
-    unknown132 = data.unknown136;
-    unknown136 = data.unknown132;
+    fallDuration = data.unknown140;
+    speed = data.unknown136;
+    radius = data.unknown132;
     explosionSize = data.explosionSize;
     fuseTime = data.fuseTime;
     explosionSound = data.explosionSound;
@@ -747,9 +749,9 @@ void Projectile::Load(const Structs::Projectile& data)
     if (!animators.empty()) {
         ITimelineController* const controller = (*animators.begin()).get()->getTimelineCtrl().get();
         if (controller) {
-            if (controller->findClip("idle") < 0) {
-                controller->setClip(0);
-                controller->setTime(controller->getEnd());
+            if (controller->setClip("idle") < 0) {
+                controller->setLoop(false);
+                controller->jumpTo(controller->getEnd());
             }
         }
     }

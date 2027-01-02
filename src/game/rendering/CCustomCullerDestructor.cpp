@@ -216,6 +216,8 @@ struct SBlockRange {
 
 typedef std::vector<boost::intrusive_ptr<ISceneNode>, core::SAllocator<boost::intrusive_ptr<ISceneNode> > > NodeList;
 
+// Names and parameters of the virtual functions come from retail's vtables; their return types are inferred, also int for
+// the four counters.
 class ICuller : public IReferenceCounted {
 public:
     virtual void update(CSceneManager *manager, bool unknown) = 0;

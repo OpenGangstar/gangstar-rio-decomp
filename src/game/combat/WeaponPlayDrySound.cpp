@@ -450,6 +450,7 @@ class Handle {
 public:
     // The attributes on this function and on SoundManager::play keep a copy of each, so that GCC inlines them into
     // their callers late, as retail does.
+    // Stand-in for callers elsewhere in the retail file: without used Weapon::playDrySound does not match.
     explicit __attribute__((used)) Handle(long long id) : id(id), unknown16(0), unknown20(0), unknown24(0), unknown28(0), unknown32(0) {}
     virtual ~Handle();
 

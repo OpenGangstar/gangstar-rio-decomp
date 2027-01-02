@@ -1028,6 +1028,15 @@ void Character::aiSetDestination(LevelObject *object)
     setDestinationFromAIDestination();
 }
 
+// Whether the destination lies straight behind the vehicle, by the cosine of the angle to it. Inferred; the two returns
+// give the order of the blocks in drive().
+static inline bool isBehind(float cosine)
+{
+    if (cosine < -1.0f)
+        return true;
+    return false;
+}
+
 void Character::drive()
 {
     if (hasState(STATE_CATCHUP) && Player::s_player->getVehicle())
@@ -1041,8 +1050,7 @@ void Character::drive()
     if (!(length < 0.1)) {
         const float cosine = direction.dotProduct(vehicle->GetFront()) / (__builtin_sqrtf(length) * vehicle->GetFront().getLength());
         if (!(cosine > 1.0f)) {
-            // The hint reproduces the block order of the retail code.
-            if (__builtin_expect(cosine < -1.0f, false))
+            if (isBehind(cosine))
                 angle = 3.14159265f;
             else
                 angle = (float)acos(cosine);

@@ -8,15 +8,17 @@ class ConsumableItem {
 public:
     ConsumableItem(Player *player, int type);
     virtual ~ConsumableItem();
-    virtual void use();
+    virtual void use() = 0;
 
 protected:
     bool isEmpty();
-    void subOne();
+    bool subOne();
 
-    int unknown_04;
-    int unknown_08;
+    int key; // Name inferred.
+    int encodedAmount; // Name inferred.
     Player *player;
+    int amount; // Name inferred.
+    int type;   // Name inferred.
 };
 
 class BloodlustConsumable : public ConsumableItem {

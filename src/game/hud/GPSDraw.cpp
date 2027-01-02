@@ -315,6 +315,7 @@ glitch::video::IVideoDriver *GetVideoDriver();
 namespace boost {
 
 // This places the assertion of the streams in front of those of the buffers, as in retail.
+// Stand-in for uses elsewhere in the retail file: without it GPS::drawGPS does not match.
 template glitch::video::CVertexStreams *intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 
 }

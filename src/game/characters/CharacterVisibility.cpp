@@ -4,6 +4,7 @@
 // instantiation keeps the null check of the node pointer as in the retail code.
 #include "CharacterInternal.h"
 
+// Stand-in for uses elsewhere in the retail file: without it Character::updateVisibility has 480 bytes in place of 484.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 void Character::updateVisibility()

@@ -31,7 +31,7 @@ public:
     virtual ~ITimelineController();
     virtual void slot2();
     virtual void slot3();
-    virtual void setTime(float time);
+    virtual void jumpTo(float time);
     virtual void setClip(int clip);
     virtual void slot6();
     virtual void slot7();
@@ -39,10 +39,10 @@ public:
     virtual void slot9();
     virtual void slot10();
     virtual void slot11();
-    virtual float getClipStart() const;
+    virtual float getCurrentClipStart() const;
     virtual void slot13();
-    virtual float getClipLength() const;
-    virtual int getClip() const;
+    virtual float getCurrentClipLength() const;
+    virtual int getCurrentClipIndex() const;
     virtual void slot16();
     virtual void setLoop(bool loop);
     virtual void slot18();
@@ -149,7 +149,7 @@ public:
     struct Clip {
         bool loop;            // +0
         bool started;         // +1
-        bool unknown2;
+        bool finished; // Name inferred.
         int unknown4;
         int clip;             // +8
         int animation;        // +12
@@ -299,7 +299,7 @@ CustomSceneNodeAnimatorBlender *AnimatorTree::getBlender(int index) const
 
 glitch::collada::CSceneNodeAnimatorSnapShot *AnimatorTree::getSnapShot() const { return root->second.get(); }
 
-int AnimatorTree::getAnimatorClip(int animator) const { return getAnimator(animator)->getTimelineCtrl()->getClip(); }
+int AnimatorTree::getAnimatorClip(int animator) const { return getAnimator(animator)->getTimelineCtrl()->getCurrentClipIndex(); }
 
 void AnimatorTree::setAnimatorClip(int animator, int clip) { getAnimator(animator)->getTimelineCtrl()->setClip(clip); }
 
@@ -315,7 +315,7 @@ void AnimatorTree::setAnimatorScale(int animator, float scale)
 
 int AnimatorTree::getAnimatorClipLength(int animator)
 {
-    return static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getClipLength());
+    return static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getCurrentClipLength());
 }
 
 float AnimatorTree::getAnimatorClipWeight(int animator)
@@ -351,18 +351,18 @@ void AnimatorTree::enableInterpolation(bool enable)
 void AnimatorTree::synchronizeAnimators(int from, int to)
 {
     const float time = getAnimator(from)->getTimelineCtrl()->getTime();
-    const int offset = static_cast<int>(time - getAnimator(from)->getTimelineCtrl()->getClipStart());
-    const int start = static_cast<int>(getAnimator(to)->getTimelineCtrl()->getClipStart());
-    getAnimator(to)->getTimelineCtrl()->setTime(start + offset);
+    const int offset = static_cast<int>(time - getAnimator(from)->getTimelineCtrl()->getCurrentClipStart());
+    const int start = static_cast<int>(getAnimator(to)->getTimelineCtrl()->getCurrentClipStart());
+    getAnimator(to)->getTimelineCtrl()->jumpTo(start + offset);
 }
 
 void AnimatorTree::setAnimatorFrame(int animator, float position)
 {
-    const int offset = static_cast<int>(static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getClipLength()) * position);
+    const int offset = static_cast<int>(static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getCurrentClipLength()) * position);
     const int start = static_cast<int>(getAnimator(animator)->getTimelineCtrl()->getStart());
     const float end = getAnimator(animator)->getTimelineCtrl()->getEnd(); // not used
-    const float clipStart = getAnimator(animator)->getTimelineCtrl()->getClipStart(); // not used
-    getAnimator(animator)->getTimelineCtrl()->setTime(offset + start);
+    const float clipStart = getAnimator(animator)->getTimelineCtrl()->getCurrentClipStart(); // not used
+    getAnimator(animator)->getTimelineCtrl()->jumpTo(offset + start);
 }
 
 void AnimatorTree::setBlend2Weights(int idle, int left, int right, int back, int front, float x, float y)
@@ -540,7 +540,7 @@ void AnimatorTree::setAnimators(int filterFirst, int filterSecond, AnimationMana
         getBlender(BLENDER_1)->getWeights().setWeight(1, 1.0f);
         sub->unknown36 = true;
         sub->started = true;
-    } else if (AnimationManager::isFullAnimation(main->animation) && (!sub || !sub->started || sub->unknown2)) {
+    } else if (AnimationManager::isFullAnimation(main->animation) && (!sub || !sub->started || sub->finished)) {
         getTrackBlender()->getWeights().setWeight(0, 0.0f);
         getTrackBlender()->getWeights().setWeight(1, 1.0f);
     }
@@ -557,21 +557,21 @@ void AnimatorTree::setAnimators(int filterFirst, int filterSecond, AnimationMana
         glf::Console::Println("  % f [ROOT]\n", getBlender(BLENDER_SNAPSHOT)->getWeights().getWeight(0));
         glf::Console::Println("    % f [MAIN]\n", getTrackBlender()->getWeights().getWeight(0));
         glf::Console::Println("      % f (MAIN_0 %i %i)\n", getBlender(BLENDER_3)->getWeights().getWeight(0),
-                              getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getClip(),
+                              getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getCurrentClipIndex(),
                               getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getTime()
-                                  - getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getClipStart());
+                                  - getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getCurrentClipStart());
         glf::Console::Println("      % f (MAIN_1 %i %i)\n", getBlender(BLENDER_3)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_4)->getTimelineCtrl()->getClip(),
+                              getAnimator(ANIMATOR_4)->getTimelineCtrl()->getCurrentClipIndex(),
                               getAnimator(ANIMATOR_4)->getTimelineCtrl()->getTime()
-                                  - getAnimator(ANIMATOR_4)->getTimelineCtrl()->getClipStart());
+                                  - getAnimator(ANIMATOR_4)->getTimelineCtrl()->getCurrentClipStart());
         glf::Console::Println("    % f [SUB]\n", getTrackBlender()->getWeights().getWeight(1));
         glf::Console::Println("      % f [SUB_AIM]\n", getBlender(BLENDER_1)->getWeights().getWeight(0));
         glf::Console::Println("        % f (SUB_1 %i)\n", getBlender(BLENDER_2)->getWeights().getWeight(0),
-                              getAnimator(ANIMATOR_2)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_2)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("        % f (SUB_2 %i)\n", getBlender(BLENDER_2)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_3)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_3)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("      % f (SUB_0 %i)\n", getBlender(BLENDER_1)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_1)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_1)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("  % f <SNAPSHOT>\n", getBlender(BLENDER_SNAPSHOT)->getWeights().getWeight(1));
     }
 }
@@ -599,17 +599,17 @@ bool AnimatorTree::updateAnimators(int elapsed)
         glf::Console::Println("  % f [ROOT]\n", getBlender(BLENDER_SNAPSHOT)->getWeights().getWeight(0));
         glf::Console::Println("    % f [MAIN]\n", getTrackBlender()->getWeights().getWeight(0));
         glf::Console::Println("      % f (MAIN_0 %i)\n", getBlender(BLENDER_3)->getWeights().getWeight(0),
-                              getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_BASE)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("      % f (MAIN_1 %i)\n", getBlender(BLENDER_3)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_4)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_4)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("    % f [SUB]\n", getTrackBlender()->getWeights().getWeight(1));
         glf::Console::Println("      % f [SUB_AIM]\n", getBlender(BLENDER_1)->getWeights().getWeight(0));
         glf::Console::Println("        % f (SUB_1 %i)\n", getBlender(BLENDER_2)->getWeights().getWeight(0),
-                              getAnimator(ANIMATOR_2)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_2)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("        % f (SUB_2 %i)\n", getBlender(BLENDER_2)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_3)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_3)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("      % f (SUB_0 %i)\n", getBlender(BLENDER_1)->getWeights().getWeight(1),
-                              getAnimator(ANIMATOR_1)->getTimelineCtrl()->getClip());
+                              getAnimator(ANIMATOR_1)->getTimelineCtrl()->getCurrentClipIndex());
         glf::Console::Println("  % f <SNAPSHOT>\n", getBlender(BLENDER_SNAPSHOT)->getWeights().getWeight(1));
     }
     return changed;

@@ -36,20 +36,17 @@ private:
     T *object;
 };
 
-namespace collada {
-class ISceneNodeAnimator : public virtual IReferenceCounted {
-};
-}
-
 namespace scene {
 
-struct Animation {
+class ISceneNode;
+
+struct UserData { // Name inferred.
     unsigned char unknown_00[12];
-    collada::ISceneNodeAnimator *animator; // Kind of object inferred.
+    ISceneNode *child; // Retail hands it to ISceneNode::addChild; name inferred.
 };
 
 // Only the slot used below is known.
-class ISceneNode {
+class ISceneNode : public virtual IReferenceCounted {
 public:
     virtual void unknown_00();
     virtual void unknown_04();
@@ -79,10 +76,10 @@ public:
     virtual void unknown_64();
     virtual void unknown_68();
     virtual void unknown_6c();
-    virtual void removeAnimator(const intrusive_ptr<collada::ISceneNodeAnimator> &animator);
+    virtual void addChild(const intrusive_ptr<ISceneNode> &child);
 
     unsigned char unknown_member_04[0xfc - 4];
-    Animation *animation;
+    UserData *userData; // Name inferred.
 };
 
 }
@@ -97,8 +94,8 @@ void NpcUnsetupSceneNode(int, glitch::scene::ISceneNode *node, int, void **param
 {
     AnimationObject *first = static_cast<AnimationObject *>(parameters[6]);
     AnimationObject *second = static_cast<AnimationObject *>(parameters[7]);
-    if (node->animation) {
-        node->removeAnimator(node->animation->animator);
+    if (node->userData) {
+        node->addChild(node->userData->child);
     } else {
         delete second;
         delete first;

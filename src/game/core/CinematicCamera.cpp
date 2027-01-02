@@ -6,7 +6,7 @@
 
 typedef glitch::core::vector3d<float> Vector3;
 
-__attribute__((always_inline)) inline CLightFactory *CLightFactory::getInstance()
+inline CLightFactory *CLightFactory::getInstance()
 {
     static CLightFactory sLightFactory(false);
     return &sLightFactory;

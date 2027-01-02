@@ -25,6 +25,7 @@ public:
     virtual void onDelete();
 };
 
+// Stand-in for callers elsewhere in the retail file: without used AnimatorTree::createTree has 2816 bytes in place of 2808.
 __attribute__((used)) inline void intrusive_ptr_add_ref(const IReferenceCountedBase *object) { object->grab(); }
 void intrusive_ptr_release(const IReferenceCounted *object);
 

@@ -82,6 +82,7 @@ struct FontInfos {
 
 struct TextureInfos;
 
+// Names and parameters of the virtual functions come from retail's vtables; their return types are inferred.
 class HostInterface {
 public:
     virtual ~HostInterface() {}
@@ -95,10 +96,9 @@ public:
 
 class FileSystemBase {
 public:
-    virtual void slot_00();
-    virtual void slot_04();
-    virtual void slot_08();
-    virtual const char *getRoot() const; // name inferred
+    virtual ~FileSystemBase();
+    virtual const char *getRootPath() const; // return type inferred
+    virtual const char *getResourcesPath() const; // return type inferred
 
     static FileSystemBase *s_fileSystemBase;
 };
@@ -146,7 +146,7 @@ bool MyHostInterface::getFont(const gameswf::FontDescriptor &descriptor, gameswf
     char name[256];
     char path[256];
     strcpy(name, descriptor.name.c_str());
-    const char *root = FileSystemBase::s_fileSystemBase->getRoot();
+    const char *root = FileSystemBase::s_fileSystemBase->getResourcesPath();
     sprintf(path, "%s%s.ttf", root, StrToLower(name));
     infos.found = true;
 

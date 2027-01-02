@@ -18,9 +18,9 @@ public:
     unsigned char unknown_000[0x700];
     WeaponInfos *weapon;
     unsigned char unknown_704[0x2ad];
-    bool unknown_9b1;
+    bool invincible; // Name inferred.
     unsigned char unknown_9b2[0x25a];
-    bool unknown_c0c;
+    bool isRichAsCroesus; // Name inferred.
 };
 
 // A debug command that the player could buy; the names of the types are inferred.
@@ -39,11 +39,11 @@ bool DevPayToCheat::isOn() const
 {
     switch (type) {
     case GOD_MODE:
-        return Player::s_player->unknown_9b1;
+        return Player::s_player->invincible;
     case INFINITE_AMMO:
         return WeaponManager::getInstance()->areAmmoUnlimited(*Player::s_player->weapon);
     case TYPE_2:
-        return Player::s_player->unknown_c0c;
+        return Player::s_player->isRichAsCroesus;
     default:
         return false;
     case SHOW_FPS:

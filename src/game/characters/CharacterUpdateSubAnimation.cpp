@@ -18,6 +18,7 @@ static bool isSubAnimationBusy(Character *character)
 }
 
 // Name inferred. "used" makes GCC expand it only after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used 60 of the 80 words of Character::updateSubAnimation differ.
 __attribute__((used)) inline AnimationManager *getAnimationManager()
 {
     return AnimationManager::getInstance();

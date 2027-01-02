@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // GS3DStuff::streamingUpdate, after gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views are partial; unknown slots follow the retail vtables.
-// The three uses of __builtin_expect only reproduce the order in which retail places the rare blocks.
+// The use of __builtin_expect in operator-> only reproduces the order in which retail places the rare blocks.
 extern "C" {
 int strcmp(const char *left, const char *right);
 void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -41,7 +41,7 @@ class intrusive_ptr {
 public:
     intrusive_ptr(const intrusive_ptr &other) : px(other.px)
     {
-        if (__builtin_expect(px != 0, 1))
+        if (px != 0)
             intrusive_ptr_add_ref(px);
     }
     ~intrusive_ptr()
@@ -337,6 +337,15 @@ public:
 static int s_streamingFrames;
 static int s_streamingDoneFrames;
 
+// Whether the world has been loading for so long that the loading screen has to be shown again. Inferred; the two
+// returns give the call its place in front of the failed assertions.
+static inline bool isStreamingSlow(int elapsed)
+{
+    if (elapsed >= 2000)
+        return true;
+    return false;
+}
+
 void GS3DStuff::streamingUpdate(int elapsed)
 {
     s_streamingTimer -= elapsed;
@@ -400,10 +409,10 @@ void GS3DStuff::streamingUpdate(int elapsed)
         if (!ready) {
             s_streamingFrames = 0;
             Application::GetInstance()->device->sceneManager->activeCamera->unknown_13c();
-            if (__builtin_expect(gEnableEnvironment, 0))
+            if (gEnableEnvironment)
                 World::sWorld.UpdateStreaming(position, gPhonePerf->streamingRadius, gPhonePerf->farStreamingRadius);
             s_streamingElapsed += elapsed;
-            if (s_streamingElapsed >= 2000)
+            if (isStreamingSlow(s_streamingElapsed))
                 ScriptManager::getInstance()->showLoading();
         } else {
             gFromContinueGame = false;

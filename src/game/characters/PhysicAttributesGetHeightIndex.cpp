@@ -13,15 +13,15 @@ public:
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 
 static inline vector3df getCenter(const vector3df &a, const vector3df &b, const vector3df &c)
 {
-    vector3df sum(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    vector3df sum(a.v[0] + b.v[0], a.v[1] + b.v[1], a.v[2] + b.v[2]);
     sum += c;
     return sum / 3.0f;
 }
@@ -49,30 +49,30 @@ float PhysicAttributes::GetHeight(int index, const vector3df &position, bool cro
     info->triangle.getFlags()->lastUsed = s_currentUsed;
 
     float height;
-    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f &&
+    if (pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] < 0.0f &&
         (!crossing || SegmentsIntersect(info->position, position, info->vertex0, info->vertex1))) {
         height = GetHeightForTriangleUID(index, info->triangle.getTriangle().neighbors[0], info, position, crossing);
         if (height != 999999.0f)
             return height;
     }
-    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f &&
+    if (pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] < 0.0f &&
         (!crossing || SegmentsIntersect(info->position, position, info->vertex1, info->vertex2))) {
         height = GetHeightForTriangleUID(index, info->triangle.getTriangle().neighbors[1], info, position, crossing);
         if (height != 999999.0f)
             return height;
     }
-    if (pc.Y * ca.X - pc.X * ca.Y < 0.0f &&
+    if (pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] < 0.0f &&
         (!crossing || SegmentsIntersect(info->position, position, info->vertex2, info->vertex0))) {
         height = GetHeightForTriangleUID(index, info->triangle.getTriangle().neighbors[2], info, position, crossing);
         if (height != 999999.0f)
             return height;
     }
 
-    const float inverse = 1.0f / (ab.X * -ca.Y + ab.Y * ca.X);
-    const float u = ((position.X - info->vertex1.X) * (info->vertex1.Y - info->vertex2.Y) -
-                     (info->vertex1.X - info->vertex2.X) * (position.Y - info->vertex1.Y)) * inverse;
-    const float v = ((position.X - info->vertex2.X) * (info->vertex2.Y - info->vertex0.Y) -
-                     (info->vertex2.X - info->vertex0.X) * (position.Y - info->vertex2.Y)) * inverse;
+    const float inverse = 1.0f / (ab.v[0] * -ca.v[1] + ab.v[1] * ca.v[0]);
+    const float u = ((position.v[0] - info->vertex1.v[0]) * (info->vertex1.v[1] - info->vertex2.v[1]) -
+                     (info->vertex1.v[0] - info->vertex2.v[0]) * (position.v[1] - info->vertex1.v[1])) * inverse;
+    const float v = ((position.v[0] - info->vertex2.v[0]) * (info->vertex2.v[1] - info->vertex0.v[1]) -
+                     (info->vertex2.v[0] - info->vertex0.v[0]) * (position.v[1] - info->vertex2.v[1])) * inverse;
     const float w = 1.0f - v - u;
     if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
         // Fitted: GCC removes the null test, since the record was read before. It only lowers the estimate for
@@ -81,11 +81,11 @@ float PhysicAttributes::GetHeight(int index, const vector3df &position, bool cro
             const vector3df center = getCenter(info);
             glf::Console::Println("ERROR: barycentric coord found is outside current triangle. "
                                   "Current triangle center pos is: %f %f %f\n",
-                                  center.X, center.Y, center.Z);
+                                  center.v[0], center.v[1], center.v[2]);
             int material = 0;
             SetHeightAttributes(position, *info, 0.0f, material);
         }
         return 999999.0f;
     }
-    return ab.Z * v + info->vertex0.Z - w * ca.Z;
+    return ab.v[2] * v + info->vertex0.v[2] - w * ca.v[2];
 }

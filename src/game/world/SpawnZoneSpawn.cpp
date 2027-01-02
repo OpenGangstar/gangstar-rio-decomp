@@ -438,73 +438,89 @@ public:
     virtual void notify(int event, LevelObject *source) = 0;
 };
 
-// The names of unused virtual functions are left out.
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+class Character;
+class Vehicle;
+class b2Body;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject : public LevelObjectPrimaryBase, public LevelObjectNotifier {
 public:
     virtual const Rtti *GetRtti() const;
-    virtual void unknownSlot004();
-    virtual void unknownSlot008();
-    virtual void unknownSlot00c();
-    virtual void unknownSlot010();
-    virtual void unknownSlot014();
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
     virtual ~LevelObject();
     virtual void Release();
-    virtual void unknownSlot024();
-    virtual void unknownSlot028();
-    virtual void unknownSlot02c();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
     virtual void notify(int event, LevelObject *source);
-    virtual void unknownSlot034();
-    virtual void unknownSlot038();
-    virtual void PostLoad();
-    virtual void unknownSlot040();
-    virtual void unknownSlot044();
-    virtual void unknownSlot048();
-    virtual void unknownSlot04c();
-    virtual void unknownSlot050();
-    virtual void unknownSlot054();
-    virtual void unknownSlot058();
-    virtual void unknownSlot05c();
-    virtual void unknownSlot060();
-    virtual void unknownSlot064();
-    virtual void unknownSlot068();
-    virtual void unknownSlot06c();
-    virtual void unknownSlot070();
-    virtual void unknownSlot074();
-    virtual void unknownSlot078();
-    virtual void unknownSlot07c();
-    virtual void unknownSlot080();
-    virtual void unknownSlot084();
-    virtual void unknownSlot088();
-    virtual void unknownSlot08c();
-    virtual void unknownSlot090();
-    virtual void unknownSlot094();
-    virtual void unknownSlot098();
-    virtual void unknownSlot09c();
-    virtual void unknownSlot0a0();
-    virtual void unknownSlot0a4();
-    virtual void unknownSlot0a8();
-    virtual void unknownSlot0ac();
-    virtual void unknownSlot0b0();
-    virtual void unknownSlot0b4();
-    virtual void unknownSlot0b8();
-    virtual void unknownSlot0bc();
-    virtual void unknownSlot0c0();
-    virtual void unknownSlot0c4();
-    virtual void unknownSlot0c8();
-    virtual void unknownSlot0cc();
-    virtual void unknownSlot0d0();
-    virtual void unknownSlot0d4();
-    virtual void unknownSlot0d8();
-    virtual void unknownSlot0dc();
-    virtual void unknownSlot0e0();
-    virtual void unknownSlot0e4();
-    virtual void unknownSlot0e8();
-    virtual void unknownSlot0ec();
-    virtual void unknownSlot0f0();
-    virtual void unknownSlot0f4();
-    virtual void unknownSlot0f8();
-    virtual void unknownSlot0fc();
-    virtual void unknownSlot100();
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
     virtual void notifyInRange();
     virtual void notifyOutOfRange();
 
@@ -645,23 +661,22 @@ public:
     MetatypeInfo *metatypes;
 };
 
-// Only the position of the function at +320 in the virtual table is known.
 class Player : public LevelObject {
 public:
-    virtual void unknownSlot10c();
-    virtual void unknownSlot110();
-    virtual void unknownSlot114();
-    virtual void unknownSlot118();
-    virtual void unknownSlot11c();
-    virtual void unknownSlot120();
-    virtual void unknownSlot124();
-    virtual void unknownSlot128();
-    virtual void unknownSlot12c();
-    virtual void unknownSlot130();
-    virtual void unknownSlot134();
-    virtual void unknownSlot138();
-    virtual void unknownSlot13c();
-    virtual LevelObject *unknownSlot140();
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
+    virtual Vehicle *getVehicle() const;
 
     static Player *s_player;
 };
@@ -687,7 +702,6 @@ public:
 
     int Spawn(const SpawnPointInfo &info, const vector3df &position, int unknown_1, int unknown_2, bool cop);
     void PostLoad(LevelObject *object, const SpawnPointInfo &info, const vector3df &position, int unknown_1, int unknown_2, NPC *leader);
-    using LevelObject::PostLoad;
     bool IsVisible() const;
     bool IsPointVisible(const vector3df &position) const;
     static bool IsPointVisible(int kind, const vector3df &position);
@@ -730,7 +744,7 @@ int SpawnZone::Spawn(const SpawnPointInfo &info, const vector3df &position, int 
     if (!cop) {
         std::vector<int> &variants = gSpawnMgr.metatypes[type].variants;
         std::random_shuffle(variants.begin(), variants.end());
-        Player::s_player->unknownSlot140();
+        Player::s_player->getVehicle();
         object = 0;
         for (int i = 0; i < variants.size(); ++i) {
             const int variant = gSpawnMgr.metatypes[type].variants[i];

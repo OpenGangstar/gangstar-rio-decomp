@@ -161,7 +161,7 @@ public:
 
     LevelObject *GetFirst(int list) const;
     void Add(LevelObject *object, int actions);
-    int Remove(LevelObject *object);
+    LevelObject *Remove(LevelObject *object);
     int getType(int metatype) const { return metatypes[metatype].type; }
 
 private:

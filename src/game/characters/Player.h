@@ -519,9 +519,9 @@ public:
 
     CharacterAnimator();
     ~CharacterAnimator();
-    void updateAnimation(int elapsed);
+    bool updateAnimation(int elapsed);
     bool isCurrentMainAnimation(int animation) const;
-    void setAnimationClip(const AnimationManager::Clip &clip, int transition);
+    bool setAnimationClip(const AnimationManager::Clip &clip, int transition);
 };
 
 class CharacterTab {
@@ -583,7 +583,7 @@ public:
 
     LevelObject(bool unknown);
     virtual const Rtti *GetRtti() const;
-    virtual bool grabSceneNode(int pool, void ***nodes, bool unknown);
+    virtual glitch::scene::ISceneNode *grabSceneNode(int pool, void ***nodes, bool unknown);
     virtual void dropSceneNode();
     virtual void setupSceneNode(int pool, glitch::scene::ISceneNode *node, int unknown, void **data);
     virtual void enable();
@@ -603,13 +603,13 @@ public:
     virtual int getSpawnType();
     virtual int getReputationReward() const;
     virtual int getHighlightOffset() const;
-    virtual int GetMeshID() const;
-    virtual int GetMatID() const;
-    virtual int GetTriID() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
     virtual int GetTriUID() const;
     virtual bool IsVisible() const;
     virtual Vector3 GetPosition() const;
-    virtual Vector3 GetRotation() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
     virtual Vector3 GetRight() const;
     virtual Vector3 GetFront() const;
     virtual void SetPosition(const Vector3 &position);
@@ -625,7 +625,7 @@ public:
     virtual Vector3 getLinearVelocity() const;
     virtual float getHeight() const;
     virtual float getLockScale() const;
-    virtual Vector3 getLockOffset() const;
+    virtual float getLockOffset() const;
     virtual void notifyTargeted(bool targeted, class Character *source);
     virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual const BoundingBox &getBoundingBox();
@@ -640,8 +640,8 @@ public:
     virtual void show(bool update);
     virtual void notifyDespawned(LevelObject *object);
     virtual void *getSunOcclusion();
-    virtual void updateSunOcclusion();
-    virtual void onSetLod(unsigned char lod);
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char lod);
     virtual bool hasLod() const;
     virtual bool canDelete() const;
     virtual void addToDebugger();
@@ -727,13 +727,13 @@ public:
     virtual void setCollisionParams(Vector3 unknown1, Vector3 unknown2, int unknown3, Vehicle *other);
     virtual bool mustProcessCollision() const;
     virtual void collision(float unknown);
-    virtual int getImpactSound(float unknown1, int unknown2, Vehicle *other) const;
+    virtual const char *getImpactSound(float unknown1, int unknown2, Vehicle *other) const;
     virtual void unknown_1bc() = 0;
     virtual float getMaxSpeed() const;
 
     void accelerate(float amount);
     void brake(float amount);
-    LevelObject *getDoorUser(int door) const;
+    Character *getDoorUser(int door) const;
     bool isDoorUsable(const Character *user, int door) const;
     void grabDoor(Character *user, int door);
     glitch::scene::ISceneNode *getDoorDummy(int door) const;
@@ -811,7 +811,7 @@ public:
     // Sprint stamina, updated from the game clock.
     class SprintManagement {
     public:
-        int getCurrentStamina(bool sprinting);
+        float getCurrentStamina(bool sprinting);
         void Update(bool &sprinting, Character *owner);
 
         int unknown_00;
@@ -873,8 +873,8 @@ public:
     virtual void show(bool);
     virtual void notifyDespawned(LevelObject *);
     virtual void *getSunOcclusion();
-    virtual void updateSunOcclusion();
-    virtual void onSetLod(unsigned char);
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
     virtual void addToDebugger();
     virtual void removeFromDebugger();
 
@@ -896,7 +896,7 @@ public:
     virtual Vehicle *getVehicle() const;
     virtual bool isCovered() const;
     virtual void pollForCover();
-    virtual bool takeCover(bool);
+    virtual void takeCover(bool);
     virtual void leaveCover(bool);
     virtual void debug() const;
     virtual void leaveCombat();
@@ -996,7 +996,7 @@ public:
     Vector3 getCoverFacing() const;
     void updateCoverFacing();
     void updateCoverMovementDirection(float);
-    void getCoverPoint(b2Fixture *, float &, b2Vec2 &, b2Segment &, bool, bool);
+    int getCoverPoint(b2Fixture *, float &, b2Vec2 &, b2Segment &, bool, bool);
     bool canMoveInCover(bool) const;
     void elevate(float);
     void setBlastVelocity(const b2Vec2 &);
@@ -1022,7 +1022,7 @@ public:
     void turnToward(Vector3);
     void setTurnDirection(Vector3);
     void startTurn(float);
-    void turnToward(Vector3, float);
+    bool turnToward(Vector3, float);
     void resetTurning(bool);
     bool isFacingTarget(LevelObject *) const;
     void followWall(const Vector3 &);
@@ -1063,8 +1063,8 @@ public:
     void setAnimationSet(int, int, float, float);
     bool setAnimation(int, float, int, AnimationCallback, bool);
     void setNextAnimation(int, float, int, AnimationCallback);
-    void removeMainAnimation(int);
-    void removeSubAnimation(int);
+    bool removeMainAnimation(int);
+    bool removeSubAnimation(int);
     void computeAim();
     void applyAim();
     void updateAim();
@@ -1092,12 +1092,12 @@ public:
     void reloadWeaponImmediately();
     bool isWeaponClipFull() const;
     int getCoverIdleAnim() const;
-    void calculateRotation(float, float);
+    glitch::core::quaternion calculateRotation(float, float);
     float calculateScale(float);
-    void setMoveAnimation(float, bool);
+    float setMoveAnimation(float, bool);
     void rotate(float, bool);
     void updateSubAnimation();
-    float canRotate(float, float, float);
+    bool canRotate(float, float, float);
     bool isLockedToTarget() const;
     void moveCovered(float, float);
     int getOverTimeDamage(int, int, bool);
@@ -1142,7 +1142,7 @@ public:
     void setOnFire();
     void stopSprinting();
     void startSprinting();
-    int getCurrentStamina();
+    float getCurrentStamina();
     void setIsSprinting(bool);
     bool canClimb(float);
     void hurdle(float, float, Vector3);
@@ -1186,13 +1186,13 @@ public:
     void animationPlayerClear();
     void animationPlayerStart();
     void animationPlayerMelee();
-    void heardGunshot(LevelObject *);
+    bool heardGunshot(LevelObject *);
     void setScared(LevelObject *);
     void setAimingTimer();
     void setReloadingTimer();
     bool isAggressive() const;
     void initCatchUp(LevelObject *, int, int, int);
-    void updateCatchUp(float);
+    float updateCatchUp(float);
     void setAssignedVehicleDoor(int, Vehicle *);
     bool hasAssignedVehicleDoor(Vehicle *) const;
     bool hasReachedDestination() const;
@@ -1505,6 +1505,7 @@ public:
     };
 
     Player(bool unknown);
+    // Stand-in: "used" makes GCC keep this copy in every file that includes the header. Retail has one copy of it.
     __attribute__((used)) virtual const Rtti *GetRtti() const { return &sRtti; }
     virtual void enable();
     virtual void disable();
@@ -1528,7 +1529,7 @@ public:
     virtual Vehicle *getVehicle() const;
     virtual bool isCovered() const;
     virtual void pollForCover();
-    virtual bool takeCover(bool unknown);
+    virtual void takeCover(bool unknown);
     virtual void leaveCover(bool unknown);
     virtual void leaveCombat();
     virtual void debug();
@@ -1539,6 +1540,7 @@ public:
     virtual bool isInSnipingHUD() const;
     virtual void rushTarget();
     virtual void move(float x, float y);
+    // Stand-in: "used" makes GCC keep this copy in every file that includes the header. Retail has one copy of it.
     __attribute__((used)) virtual bool isTargetable() { return true; }
     virtual bool canDetect(LevelObject *object);
     virtual float getThreatFactor(LevelObject *object);

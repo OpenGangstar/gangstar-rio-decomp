@@ -3,6 +3,8 @@
 
 // Names inferred. Both read the type through LevelObject, not through Vehicle, so that GCC loads it
 // again in the function. "used" makes GCC expand isMotorbike only after it has estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used 6 of the 245 words of Character::startThrownOutVehicle
+// differ.
 __attribute__((used)) inline bool isMotorbike(const LevelObject *object)
 {
     return GameObjectManager::sGom.groups[object->metatype].kind == 5 || object->metatype == 5;

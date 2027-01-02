@@ -140,7 +140,7 @@ public:
 class quaternion {
 public:
     quaternion(const vector3d<float> &angles) { set(angles.X, angles.Y, angles.Z); }
-    void set(float x, float y, float z);
+    quaternion &set(float x, float y, float z);
     void toEulerDegree(vector3d<float> &angles) const;
 
 private:
@@ -347,7 +347,7 @@ public:
     virtual void setProperty(int, int);
     virtual bool isTaggedForKill() const;
     virtual void notify(int, LevelObject *);
-    virtual float getTargetingOffset() const;
+    virtual int getTargetingOffset() const;
     virtual void loadSceneNode(bool);
     virtual void WarmUp();
     virtual void OnSpawn();

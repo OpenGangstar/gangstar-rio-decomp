@@ -47,6 +47,7 @@ public:
     T X, Y, Z;
 };
 
+// Stand-in for uses elsewhere in the retail file: without it one word of VehicleCamera::goToSide differs.
 template vector3d<float> vector3d<float>::operator*(float) const;
 
 }

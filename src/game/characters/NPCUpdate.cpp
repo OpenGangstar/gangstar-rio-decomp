@@ -103,7 +103,7 @@ private:
     }
 
     unsigned char unknown_b10[8];
-    int unknown_b18;
+    int sound; // Name inferred.
     unsigned char unknown_b1c[4];
     vox::EmitterHandle speech; // Name inferred.
 };
@@ -151,11 +151,11 @@ void NPC::Update(int elapsed)
         updateState();
     }
     Character::Update(elapsed);
-    if (unknown_b18 >= 0) {
+    if (sound >= 0) {
         if (SoundManager::getInstance()->isSoundPlaying(speech))
             SoundManager::getInstance()->setSourcePos(speech, GetPosition());
         else
-            unknown_b18 = -1;
+            sound = -1;
     }
     if (unknown_6e8) {
         if (!isActor()) {

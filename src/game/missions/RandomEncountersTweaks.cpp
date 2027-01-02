@@ -172,7 +172,7 @@ public:
     RandomEncounter *encounters;
     unsigned char unknown_18[8];
     LevelObject *activeSpot;
-    int unknown_24;
+    LevelObject *parentMarker; // Name inferred.
     RandomEncounter *activeEncounter;
 };
 

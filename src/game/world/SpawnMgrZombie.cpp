@@ -4,9 +4,9 @@
 
 extern "C" long lrand48();
 
-// The health of a character. Partial layout, named after its use.
-struct CharacterHealth {
-    // Sets the health to a fraction of the maximum.
+// The weapon of a character. Partial layout; the names of the members and of the function are inferred from their use.
+struct Weapon {
+    // Sets the current value to the maximum.
     void fill()
     {
         if (maximum > 0)
@@ -19,33 +19,35 @@ struct CharacterHealth {
 };
 
 // Partial layout.
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class Character : public LevelObject {
 public:
-    virtual void unknown_104();
-    virtual void unknown_108();
-    virtual void unknown_10c();
-    virtual void unknown_110();
-    virtual void unknown_114();
-    virtual void unknown_118();
-    virtual void unknown_11c();
-    virtual void unknown_120();
-    virtual void unknown_124();
-    virtual void unknown_128();
-    virtual void unknown_12c();
-    virtual void unknown_130();
-    virtual void unknown_134();
-    virtual void unknown_138();
-    virtual void unknown_13c();
-    virtual void unknown_140();
-    virtual void unknown_144();
-    virtual void unknown_148();
-    virtual void unknown_14c();
-    virtual void unknown_150();
-    virtual void unknown_154();
-    virtual void unknown_158();
-    virtual void unknown_15c();
-    virtual void unknown_160();
-    virtual CharacterHealth *getHealthInfo(); // Name inferred.
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
+    virtual Vehicle *getVehicle() const;
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool);
+    virtual void leaveCover(bool);
+    virtual void debug() const;
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
+    virtual Weapon *getWeapon() const;
 
     void setFollowTarget(LevelObject *target);
     void triggerVoodooParticles();
@@ -99,6 +101,6 @@ void SpawnMgr::spawnSingleAlliedZombieFor(Character *owner, const Vector3 &posit
         Character *const zombie = static_cast<Character *>(object);
         zombie->setAllied(owner);
         zombie->playSFX(85);
-        zombie->getHealthInfo()->fill();
+        zombie->getWeapon()->fill();
     }
 }

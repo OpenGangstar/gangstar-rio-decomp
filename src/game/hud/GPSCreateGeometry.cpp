@@ -818,6 +818,7 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
 // Matches in GPSAttachToPath.cpp and emits no code here. It is the second caller of the vector's destructor and of the
 // iterator's operator-(), without which GCC expands both too early in _createGeometry(). hasPath() and getLastIndex()
 // are inferred names, as in that file.
+// Stand-in for the definition in the same retail file: without used GPS::_createGeometry has 10024 bytes in place of 9944.
 inline __attribute__((gnu_inline, used)) void GPS::_attachToPath(const Vector3 &position)
 {
     if (!hasPath()) {

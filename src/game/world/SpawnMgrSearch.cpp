@@ -38,13 +38,13 @@ public:
 
 // Returns the nearest point of a type without an object nearby. Objects that are
 // not actors are removed when removesActors is set. A variant of -1 fits all.
-LevelObject *SpawnMgr::GetClosestFreeSpawnPoint(const Vector3 &position, int type, int variant,
+SpawnPoint *SpawnMgr::GetClosestFreeSpawnPoint(const Vector3 &position, int type, int variant,
     bool removesActors) const
 {
     const int count = points.size();
     if (!count)
         return 0;
-    LevelObject *closest = 0;
+    SpawnPoint *closest = 0;
     Vector3 best;
     for (int i = 0; i != count; ++i) {
         if (points[i]->spawnType == type && (variant == -1 || points[i]->unknown_8c == variant)) {

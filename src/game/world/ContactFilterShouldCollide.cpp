@@ -52,31 +52,107 @@ struct ObjectTypeInfo {
     bool unknown32;
 };
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+template <typename T> class vector3d;
+}
+
+namespace collada {
+class CColladaFactory;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+namespace Structs {
+struct GameObjectBasic;
+}
+
+class Character;
+class LevelObject;
+class Rtti;
+class Vehicle;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
     enum { TYPE_OWNED = 20 };
     enum { FLAG_CARRIER = 2 };
 
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
-    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
-    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
-    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
-    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
-    virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
-    virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
-    virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
-    virtual void slot52(); virtual void slot53(); virtual void slot54(); virtual void slot55();
-    virtual void slot56(); virtual void slot57(); virtual void slot58(); virtual void slot59();
-    virtual void slot60(); virtual void slot61(); virtual void slot62(); virtual void slot63();
-    virtual void slot64(); virtual void slot65(); virtual void slot66(); virtual void slot67();
-    virtual void slot68(); virtual void slot69(); virtual void slot70(); virtual void slot71();
-    virtual void slot72(); virtual void slot73(); virtual void slot74(); virtual void slot75();
-    virtual void slot76(); virtual void slot77(); virtual void slot78(); virtual void slot79();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
 
     int getType() const { return info->type; }
     bool isCarrier() const { return (info->flags & FLAG_CARRIER) != 0; }
@@ -96,7 +172,7 @@ private:
     const LevelObject* owner;  // +116
 };
 
-class CarriedObject : public LevelObject {
+class Vehicle : public LevelObject {
 public:
     bool isUnknown156() const { return unknown156 != 0; }
     bool hasUnknown2012() const
@@ -115,9 +191,24 @@ private:
     const int* unknown2012;
 };
 
-class CarrierObject : public LevelObject {
+class Character : public LevelObject {
 public:
-    virtual LevelObject* getCarriedObject();  // slot 80
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
+    virtual Vehicle* getVehicle() const;
 
     bool hasState(uint64 mask) const { return (states & mask) == mask; }
     bool isUnknown2735() const { return unknown2735; }
@@ -145,17 +236,17 @@ public:
 __attribute__((used)) inline bool shouldObjectsCollide(const PhysicsBodyData* info1, const PhysicsBodyData* info2)
 {
     if (info1->owner && info2->owner) {
-        CarrierObject* carrier = 0;
-        CarriedObject* carried = 0;
+        Character* carrier = 0;
+        Vehicle* carried = 0;
         if (info1->owner->isCarrier() && info2->owner->canBeCarried()) {
-            carried = static_cast<CarriedObject*>(info2->owner);
-            carrier = static_cast<CarrierObject*>(info1->owner);
+            carried = static_cast<Vehicle*>(info2->owner);
+            carrier = static_cast<Character*>(info1->owner);
         } else if (info2->owner->isCarrier() && info1->owner->canBeCarried()) {
-            carried = static_cast<CarriedObject*>(info1->owner);
-            carrier = static_cast<CarrierObject*>(info2->owner);
+            carried = static_cast<Vehicle*>(info1->owner);
+            carrier = static_cast<Character*>(info2->owner);
         }
         if (carrier) {
-            if (carried == carrier->getCarriedObject() && carrier->hasState(2ULL << 32))
+            if (carried == carrier->getVehicle() && carrier->hasState(2ULL << 32))
                 return false;
             if (carried->isUnknown156() && !carried->hasUnknown2012() && carrier->isUnknown2735())
                 return false;

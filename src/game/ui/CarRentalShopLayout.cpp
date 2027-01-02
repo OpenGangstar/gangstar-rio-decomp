@@ -1,3 +1,46 @@
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+
+// ISceneNode also holds slots that retail adds in the derived classes.
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+namespace scene {
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+}
+}
+namespace boost {
+template <class T> class intrusive_ptr;
+}
+namespace glf {
+class CoreEvent;
+}
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T, glitch::memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class aabbox3d;
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class CSceneManager;
+class ICullingDataConsumer;
+class ISceneNode;
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class SRenderTree;
+class SViewFrustum;
+}
+}
+namespace std {
+template <class T, class Traits, class Allocator> class basic_string;
+template <class T> class char_traits;
+}
+
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 namespace glitch {
 namespace core {
@@ -25,96 +68,96 @@ namespace scene {
 // does not call are left unnamed.
 class ISceneNode {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNode();
+    virtual bool onRegisterSceneNode(const void *pass);
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void *pass);
+    virtual void renderCompile(void *pass);
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
+    virtual const char *getName() const;
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > &);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, core::aabbox3d<float> &) const;
     virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
-    virtual void unknown_6c();
-    virtual void unknown_70();
-    virtual void unknown_74();
-    virtual void unknown_78();
-    virtual void unknown_7c();
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
-    virtual void unknown_8c();
-    virtual void unknown_90();
-    virtual void unknown_94();
-    virtual void unknown_98();
-    virtual void unknown_9c();
-    virtual void unknown_a0();
-    virtual void unknown_a4();
+    virtual void setVisible(bool visible);
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
+    virtual const char *getUID() const;
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual bool removeChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimators();
+    virtual void getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void getScale() const;
+    virtual void setScale(const core::vector3d<float> &scale);
+    virtual const core::quaternion &getRotation() const;
+    virtual void setRotation(const core::quaternion &rotation);
+    virtual const core::vector3d<float> &getPosition() const;
     virtual void setPosition(const core::vector3d<float> &position);
-    virtual void unknown_ac();
-    virtual void unknown_b0();
-    virtual void unknown_b4();
-    virtual void unknown_b8();
-    virtual void unknown_bc();
-    virtual void unknown_c0();
-    virtual void unknown_c4();
-    virtual void unknown_c8();
-    virtual void unknown_cc();
-    virtual void unknown_d0();
-    virtual void unknown_d4();
-    virtual void unknown_d8();
-    virtual void unknown_dc();
-    virtual void unknown_e0();
-    virtual void unknown_e4();
-    virtual void unknown_e8();
-    virtual void unknown_ec();
-    virtual void unknown_f0();
-    virtual void unknown_f4();
-    virtual void unknown_f8();
-    virtual void unknown_fc();
+    virtual void setAutomaticCulling(const void *, E_CULLING_TYPE);
+    virtual E_CULLING_TYPE getAutomaticCulling(const void *pass) const;
+    virtual void *getUserProperty() const;
+    virtual const char *getUserPropertyStr() const;
+    virtual void setTriangleSelector(const boost::intrusive_ptr<ITriangleSelector> &);
+    virtual void updateAbsolutePositionInternal();
+    virtual int getType() const;
+    virtual void clone() const;
+    virtual void setCameraOffset(float offset);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int layer);
+    virtual int getRenderingLayer() const;
+    virtual void resetTransform(bool);
+    virtual void setAsShadowCaster(bool);
+    virtual void onDelete();
+    virtual void setSceneManager(CSceneManager *);
+    virtual void onVisibilityChange(bool);
+    virtual void onChangedSceneManager();
+    virtual void setProjectionMatrix(const core::CMatrix4<float> &projection, bool orthogonal);
+    virtual const core::CMatrix4<float> &getProjectionMatrix() const;
+    virtual const core::CMatrix4<float> &getViewMatrix() const;
     void setAbsoluteTransformation(const core::CMatrix4<float> &matrix);
 };
 
 class CCameraSceneNode : public ISceneNode {
 public:
     virtual void setTarget(const core::vector3d<float> &target);
-    virtual void unknown_104();
-    virtual void unknown_108();
+    virtual const core::vector3d<float> &getTarget() const;
+    virtual void getTargetNode() const;
     virtual void setUpVector(const core::vector3d<float> &up);
-    virtual void unknown_110();
+    virtual void getUpVector() const;
     virtual float getNearValue() const;
     virtual float getFarValue() const;
     virtual float getFOV() const;
     virtual float getAspectRatio() const;
-    virtual void unknown_124();
+    virtual void getFarToInifinity();
     virtual void setNearValue(float value);
     virtual void setFarValue(float value);
     virtual void setFOV(float value);
     virtual void setAspectRatio(float value);
-    virtual void unknown_138();
-    virtual void unknown_13c();
-    virtual void unknown_140();
-    virtual void unknown_144();
-    virtual void unknown_148();
-    virtual void unknown_14c();
-    virtual int unknown_150() const;
+    virtual void setFarToInifinity(bool);
+    virtual const SViewFrustum *getViewFrustum() const;
+    virtual void setInputReceiverEnabled(bool);
+    virtual void isInputReceiverEnabled() const;
+    virtual bool isOrthogonal() const;
+    virtual void OnEvent(const glf::CoreEvent &);
+    virtual int getMAG() const;
     virtual void unknown_154(int value);
     void recalculateMatrices();
 };
@@ -227,7 +270,7 @@ CarRentalShopLayout::CarRentalShopLayout() : SpecialFlashLayout(MenuMgr::getInst
     script->update(0);
 
     glitch::scene::CCameraSceneNode *camera = CameraManager::getInstance()->getCamera();
-    Application::s_sceneManagerMenuCamera->unknown_154(camera->unknown_150());
+    Application::s_sceneManagerMenuCamera->unknown_154(camera->getMAG());
     Application::s_sceneManagerMenuCamera->setAspectRatio(camera->getAspectRatio());
     Application::s_sceneManagerMenuCamera->setFarValue(camera->getFarValue());
     Application::s_sceneManagerMenuCamera->setNearValue(camera->getNearValue());

@@ -15,7 +15,7 @@ class Character {
 public:
     enum { STATE_100 = 0x100, STATE_800000 = 0x800000 };
 
-    // The form with the switch was chosen because it gives retail's estimate for this branch (50 percent); it is not
+    // This is the one branch hint of GetPathPos(). The form with the switch was chosen because it gives retail's estimate for this branch (50 percent); it is not
     // proven. The names of the states are not known.
     bool hasState100() const
     {
@@ -71,10 +71,7 @@ vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
                 } else if (edge == current.getWrongWay().direction % 3) {
                     laneCount = current.getWrongWay().secondLaneCount;
                 } else {
-                    switch (next.getLayer().hasIntersections) {
-                    case false:
-                        break;
-                    default:
+                    if (next.getLayer().hasIntersections) {
                         const HeightmapTriangle &triangle = current.getTriangle();
                         if (!hasNoNeighborInLayer(triangle, current.getSegment().materials[0]))
                             laneCount = next.getWrongWay().firstLaneCount;

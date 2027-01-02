@@ -3,6 +3,7 @@
 
 // The animation for the current pose and turn, or 0; name inferred. "used" makes GCC expand it only after it has
 // estimated the branches.
+// Stand-in for callers elsewhere in the retail file: without used Character::getAimAnimation does not match.
 __attribute__((used)) inline int getTurnAnimation(const Character *character)
 {
     if (!character->hasState(Character::STATE_IDLE))

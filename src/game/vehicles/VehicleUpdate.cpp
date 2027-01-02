@@ -159,7 +159,7 @@ void Vehicle::Update(int elapsed)
                     Character *const character = static_cast<Character *>(target);
                     if (character->isInVehicle())
                         position = character->getVehicle()->GetPosition();
-                    else if (character->slot_144())
+                    else if (character->isCovered())
                         position = character->unknown_43c->getAbsolutePosition();
                     else
                         position = character->unknown_430->getAbsolutePosition();

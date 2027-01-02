@@ -177,18 +177,17 @@ void BufferStream::Open(int flags, int length, void* buffer)
     position = 0;
     size = 0;
 
-    // Retail lays this branch out as the expected one.
-    if (__builtin_expect(buffer != 0, 1)) {
-        capacity = length;
-        data = static_cast<char*>(buffer);
-        size = length;
-        ownsBuffer = false;
-    } else {
+    if (!buffer) {
         ownsBuffer = true;
         data = localBuffer;
         capacity = 1024;
         ReserveBuffer(length);
         size = length;
+    } else {
+        capacity = length;
+        data = static_cast<char*>(buffer);
+        size = length;
+        ownsBuffer = false;
     }
 
     isOpen = true;

@@ -96,22 +96,24 @@ public:
     virtual void unknown_16c();
     virtual void unknown_170();
     virtual void unknown_174();
-    virtual void heal(int amount, bool unknown); // name inferred
+    virtual void addHealth(int amount, bool unknown);
 };
 
 class ConsumableItem {
 public:
     ConsumableItem(Player *player, int type);
     virtual ~ConsumableItem();
-    virtual void use();
+    virtual void use() = 0;
 
     bool isEmpty();
-    void subOne();
+    bool subOne();
 
 protected:
-    int unknown_04;
-    int unknown_08;
+    int m_key; // Name inferred.
+    int m_encodedAmount; // Name inferred.
     Player *m_player;
+    int m_amount; // Name inferred.
+    int m_type;   // Name inferred.
 };
 
 class MedkitConsumable : public ConsumableItem {
@@ -131,6 +133,6 @@ void MedkitConsumable::use()
         return;
     if (m_player->getHealth() >= m_player->getMaxHealth())
         return;
-    m_player->heal(300, false);
+    m_player->addHealth(300, false);
     subOne();
 }

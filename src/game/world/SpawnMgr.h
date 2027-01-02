@@ -463,23 +463,25 @@ private:
     std::vector<MetatypeInfo, GameAllocator<MetatypeInfo> > metatypes;
 };
 
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class Player : public LevelObject {
 public:
-    virtual void unknown_104();
-    virtual void unknown_108();
-    virtual void unknown_10c();
-    virtual void unknown_110();
-    virtual void unknown_114();
-    virtual void unknown_118();
-    virtual void unknown_11c();
-    virtual void unknown_120();
-    virtual void unknown_124();
-    virtual void unknown_128();
-    virtual void unknown_12c();
-    virtual void unknown_130();
-    virtual void unknown_134();
-    virtual void unknown_138();
-    virtual void unknown_13c();
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
     virtual LevelObject *getVehicle() const;
 
     static Player *s_player;
@@ -585,11 +587,11 @@ public:
     void UpdateSpawnCenters(int elapsed);
     void CreateAllSpawnInstances();
     void ClearAllSpawnInstances();
-    LevelObject *GetClosestSafehouseSpawnCar(const Vector3 &position);
-    LevelObject *GetClosestSafehouseSpawnBoat(const Vector3 &position);
-    LevelObject *GetClosestSafehouseSpawnAir(const Vector3 &position);
-    LevelObject *GetClosestFreeSpawnPoint(const Vector3 &position, int type, int variant, bool removesActors) const;
-    LevelObject *GetClosestSpawnPoint(const Vector3 &position, int type, int variant);
+    SpawnPoint *GetClosestSafehouseSpawnCar(const Vector3 &position);
+    SpawnPoint *GetClosestSafehouseSpawnBoat(const Vector3 &position);
+    SpawnPoint *GetClosestSafehouseSpawnAir(const Vector3 &position);
+    SpawnPoint *GetClosestFreeSpawnPoint(const Vector3 &position, int type, int variant, bool removesActors) const;
+    SpawnPoint *GetClosestSpawnPoint(const Vector3 &position, int type, int variant);
     void debugSpawnPoint(int type, int variant) const;
     void spawnAlliedZombiesFor(Character *owner);
     void spawnSingleAlliedZombieFor(Character *owner, const Vector3 &position, int unknown);

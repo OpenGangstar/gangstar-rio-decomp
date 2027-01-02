@@ -1,8 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "CharacterInternal.h"
 
-// Names inferred. "used" makes GCC expand the two helpers only after it has estimated the branches.
-__attribute__((used)) inline bool isProtectedFromFlinching(Character *character)
+// Names inferred. "used" makes GCC expand isKnockedDown only after it has estimated the branches.
+inline bool isProtectedFromFlinching(Character *character)
 {
     if (character->isCurrentPlayer()) {
         if ((character->stateFlags & Character::STATE_IDLE) != 0)
@@ -13,6 +13,7 @@ __attribute__((used)) inline bool isProtectedFromFlinching(Character *character)
     return false;
 }
 
+// Stand-in for callers elsewhere in the retail file: without used 31 of the 119 words of Character::meleeFlinch differ.
 __attribute__((used)) inline bool isKnockedDown(Character *character)
 {
     return character->flinchVariant == 2 || character->fallHealth > character->getHealth();

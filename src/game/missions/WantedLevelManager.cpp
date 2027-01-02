@@ -94,39 +94,60 @@ private:
 
 class Stream {
 public:
-    virtual void streamKeyFunction();
     virtual ~Stream() {}
-    void Close();
+    virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
+
+protected:
+    bool isOpen;
 };
 
 class BufferStream : public Stream {
 public:
-    virtual void bufferStreamKeyFunction();
-    void Close();
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
 };
 
 class ResStream : public BufferStream {
 public:
     ResStream(const char *file, int mode);
-    virtual void resStreamKeyFunction();
     virtual ~ResStream();
-
-private:
-    unsigned char unknown_004[0x41c];
 };
 
 class DataStream : public Stream {
 public:
-    enum endian {};
+    enum endian { LittleEndian, BigEndian };
+
     DataStream(Stream &stream, endian order);
-    virtual void dataStreamKeyFunction();
     virtual ~DataStream() {}
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
 
 private:
     Stream *stream;
-    int order;
-    int unknown_0c;
+    bool swapBytes;
 };
 
 namespace Structs {
@@ -153,7 +174,7 @@ public:
 
     unsigned char unknown_00[108];
     int level;
-    int unknown_70;
+    int starWidth; // Name inferred.
     float intensity; // falls from one to zero while the player escapes
 };
 
@@ -226,11 +247,13 @@ struct ObjectType { // the name is inferred
     unsigned long long flags;
 };
 
+class Vehicle;
+
 class Character : public LevelObject {
 public:
     bool canSeeTarget(LevelObject *target);
 
-    bool hasState(unsigned long long mask) const { return (unknown_8b8 & mask) == mask; }
+    bool hasState(unsigned long long mask) const { return (stateFlags & mask) == mask; }
 
     static bool s_hasCopsTargetLastKnowPosition;
     static glitch::core::vector3d<float> s_copsTargetLastKnowPosition;
@@ -239,11 +262,11 @@ public:
     Character *next;
     unsigned char unknown_018[52];
     ObjectType *type;
-    int typeIndex;
+    int metatype;
     unsigned char unknown_054[2096];
-    int unknown_884;
+    Vehicle *vehicle;
     unsigned char unknown_888[48];
-    unsigned long long unknown_8b8;
+    unsigned long long stateFlags; // Name inferred.
     unsigned char unknown_8c0[120];
     float sightRange;
 };
@@ -277,7 +300,7 @@ inline bool LevelObject::isCharacter() const
 
 inline int LevelObject::getFirstTypeValue() const
 {
-    const ObjectTypeInfo &info = GameObjectManager::sGom.types[static_cast<const Character *>(this)->typeIndex];
+    const ObjectTypeInfo &info = GameObjectManager::sGom.types[static_cast<const Character *>(this)->metatype];
     return !info.unknown_24.empty() ? info.unknown_24[0] : -1;
 }
 
@@ -290,7 +313,7 @@ class EnvZoneMgr {
 public:
     static EnvZoneMgr *Get();
 
-    int unknown_00;
+    EnvZone *previousZone; // Name inferred.
     EnvZone *currentZone;
 };
 
@@ -396,7 +419,7 @@ private:
     bool escaping;
     bool locked;
     bool levelChanged;
-    bool unknown_6c; // set when even actors are affected
+    bool enabledForActors; // set when even actors are affected; name inferred
     int pointsBonus; // in percent
     int lowestLevel;
     int highestLevel;
@@ -405,7 +428,7 @@ private:
 WantedLevelManager::WantedLevelManager()
     : wantedLevel(0), lockedLevel(0), wantedPoints(0), storedPoints(0), minimumLevel(0), wantedTime(0),
       timerModifier(1.0f), decayTimer(0.0), escapeTimer(0.0), unknown_68(false), escaping(false),
-      locked(false), unknown_6c(false)
+      locked(false), enabledForActors(false)
 {
     levelDurations[0] = 30000.0;
     lowestLevel = 0;
@@ -414,7 +437,7 @@ WantedLevelManager::WantedLevelManager()
         levelDurations[i + 1] = (i * 8 + 13) * 1000.0;
 
     ResStream stream("./Mayhem.gmap", 1);
-    DataStream data(stream, static_cast<DataStream::endian>(0));
+    DataStream data(stream, DataStream::LittleEndian);
     actionCount = data.ReadInt();
     actions = new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/AI/WantedLevelManager.cpp", 79, 2)
         Structs::MayhemAction *[actionCount];
@@ -526,7 +549,7 @@ void WantedLevelManager::setWantedLevelTimerMod(float modifier)
 
 bool WantedLevelManager::isAffected(const LevelObject &object) const
 {
-    return unknown_6c || !object.isActor();
+    return enabledForActors || !object.isActor();
 }
 
 void WantedLevelManager::setWantedLevelRange(int lowest, int highest)
@@ -561,7 +584,7 @@ bool WantedLevelManager::isSpottedWhileCommitingCrime(int) const
             continue;
         float distance = object->GetPosition().getDistanceSQ(Player::s_player->GetPosition());
         if (object->sightRange * object->sightRange >= distance) {
-            if ((object->unknown_884 && object->hasState(256)) || object->canSeeTarget(Player::s_player))
+            if ((object->vehicle && object->hasState(256)) || object->canSeeTarget(Player::s_player))
                 return true;
         }
     }

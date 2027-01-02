@@ -10,33 +10,63 @@ typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > Ga
 
 class Stream {
 public:
-    virtual void streamKeyFunction();
     virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
+
+protected:
+    bool isOpen;
 };
 
-class ResStream : public Stream {
+class BufferStream : public Stream {
 public:
-    ResStream(const char *file, int mode);
-    virtual void resStreamKeyFunction();
-    virtual ~ResStream();
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
 
 private:
-    unsigned char unknown_004[0x41c];
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char *file, int mode);
+    virtual ~ResStream();
 };
 
 class DataStream : public Stream {
 public:
-    enum endian {};
+    enum endian { LittleEndian, BigEndian };
+
     DataStream(Stream &stream, endian order);
-    virtual void dataStreamKeyFunction();
     virtual ~DataStream() {}
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     void Skip(int size);
     int ReadInt();
     bool ReadBoolean();
     void ReadString(GameString &text);
 
 private:
-    int unknown_04[3];
+    Stream *stream;
+    bool swapBytes;
 };
 
 // Retail's compiler split off a local copy of vector<int>::resize() with the zero value folded in (0x419dec). It has
@@ -49,7 +79,7 @@ namespace Structs {
 struct ShopItem {
     void Read(DataStream &stream);
 
-    int id;
+    int ammoType; // Name inferred.
     std::vector<int, GameAllocator<int> > unknown_04;
     GameString category;
     int price;
@@ -61,8 +91,8 @@ struct ShopItem {
     int lockedDescriptionId;
     int unknown_30;
     int unknown_34;
-    int unknown_38;
-    GameString unknown_3c;
+    int metatype; // Name inferred.
+    GameString skin; // Name inferred.
     int nameId;
     int unknown_44;
     int unknown_48;
@@ -73,7 +103,7 @@ struct ShopItem {
 inline void ShopItem::Read(DataStream &stream)
 {
     stream.Skip(4);
-    id = stream.ReadInt();
+    ammoType = stream.ReadInt();
     resizeZeroed(unknown_04, stream.ReadInt());
     for (int i = 0; static_cast<size_t>(i) < unknown_04.size(); ++i)
         unknown_04[i] = stream.ReadInt();
@@ -87,8 +117,8 @@ inline void ShopItem::Read(DataStream &stream)
     lockedDescriptionId = stream.ReadInt();
     unknown_30 = stream.ReadInt();
     unknown_34 = stream.ReadInt();
-    unknown_38 = stream.ReadInt();
-    stream.ReadString(unknown_3c);
+    metatype = stream.ReadInt();
+    stream.ReadString(skin);
     nameId = stream.ReadInt();
     unknown_44 = stream.ReadInt();
     unknown_48 = stream.ReadInt();
@@ -113,14 +143,14 @@ private:
     bool locked;
     bool equipped;
     bool isNewItem;
-    int unknown_14;
-    int unknown_18;
-    int unknown_1c;
+    int iconId; // Name inferred.
+    int trackingId; // Name inferred.
+    int metatype; // Name inferred.
     int descriptionId;
-    int unknown_24;
+    int previewScale; // Name inferred.
     bool hasLockedDescription;
-    int unknown_2c;
-    int unknown_30;
+    int lockedMetatype; // Name inferred.
+    int lockedPreviewScale; // Name inferred.
     int lockedDescriptionId;
 };
 
@@ -131,11 +161,11 @@ public:
 
 private:
     int ammoType;
-    int unknown_3c;
-    int unknown_40;
+    int armorPercentage; // Name inferred.
+    int amount; // Name inferred.
     bool full;
     int metatype;
-    int unknown_4c;
+    int requiredItem; // Name inferred.
 };
 
 class CustomItem : public ShopItem {
@@ -173,7 +203,7 @@ public:
 private:
     // Role of an entry in the shop item table; the names are inferred from the classes made for them.
     enum { TYPE_CAR_RENTAL, TYPE_CUSTOM, TYPE_WEAPON };
-    enum { NO_ID = -1 };
+    enum { NO_AMMO_TYPE = -1 };
 
     std::vector<WeaponItem> m_weapons;
     std::vector<WeaponItem> m_ammunitions;
@@ -187,13 +217,13 @@ private:
     GameString m_string54;
     GameString m_string58;
     GameString m_string5c;
-    int unknown_60;
+    int clipBonusFactor; // Name inferred.
     int unknown_64;
-    int unknown_68;
+    int playerBonusFactor; // Name inferred.
     int unknown_6c;
-    int unknown_70;
+    int wantedBonusFactor; // Name inferred.
     int unknown_74;
-    int unknown_78;
+    int ammoBonus; // Name inferred.
     int unknown_7c;
 };
 
@@ -205,16 +235,16 @@ template void GameAllocator<CarRentalItem>::construct(CarRentalItem *, const Car
 void ShopItemManager::Load(const GameString &file)
 {
     ResStream resource(file.data(), 1);
-    DataStream stream(resource, DataStream::endian(0));
+    DataStream stream(resource, DataStream::LittleEndian);
 
     stream.Skip(4);
-    unknown_60 = stream.ReadInt();
+    clipBonusFactor = stream.ReadInt();
     unknown_64 = stream.ReadInt();
-    unknown_68 = stream.ReadInt();
+    playerBonusFactor = stream.ReadInt();
     unknown_6c = stream.ReadInt();
-    unknown_70 = stream.ReadInt();
+    wantedBonusFactor = stream.ReadInt();
     unknown_74 = stream.ReadInt();
-    unknown_78 = stream.ReadInt();
+    ammoBonus = stream.ReadInt();
     unknown_7c = stream.ReadInt();
     stream.Skip(4);
     stream.ReadString(m_string54);
@@ -239,7 +269,7 @@ void ShopItemManager::Load(const GameString &file)
                     m_customs3.push_back(CustomItem(&data, i));
                 break;
             case TYPE_WEAPON:
-                if (data.id != NO_ID)
+                if (data.ammoType != NO_AMMO_TYPE)
                     m_ammunitions.push_back(WeaponItem(&data, i));
                 else
                     m_weapons.push_back(WeaponItem(&data, i));

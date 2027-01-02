@@ -2,7 +2,8 @@
 
 // PostSolve of ContactListener, which needs the vehicle layouts instead of the Box2D vector types that
 // ContactListener.cpp declares. Partial layouts: only the members used here have names, and the names of the members of
-// the game classes are inferred.
+// the game classes are inferred. The virtual functions have the names and the parameters of the retail virtual table;
+// their return types are inferred.
 
 class b2Contact;
 class Vehicle;
@@ -26,118 +27,145 @@ struct VehicleSlot {
     Vehicle *vehicle;
 };
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+template <typename T> class vector3d;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+namespace Structs {
+struct Vehicle;
+}
+
+class Box2DUserInfo;
+class Character;
+class Rtti;
+class TireSmoke;
+class Trail;
+class b2Body;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
 class Vehicle {
 public:
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
-    virtual void slot_044();
-    virtual void slot_048();
-    virtual void slot_04c();
-    virtual void slot_050();
-    virtual void slot_054();
-    virtual void slot_058();
-    virtual void slot_05c();
-    virtual void slot_060();
-    virtual void slot_064();
-    virtual void slot_068();
-    virtual void slot_06c();
-    virtual void slot_070();
-    virtual void slot_074();
-    virtual void slot_078();
-    virtual void slot_07c();
-    virtual void slot_080();
-    virtual void slot_084();
-    virtual void slot_088();
-    virtual void slot_08c();
-    virtual void slot_090();
-    virtual void slot_094();
-    virtual void slot_098();
-    virtual void slot_09c();
-    virtual void slot_0a0();
-    virtual void slot_0a4();
-    virtual void slot_0a8();
-    virtual void slot_0ac();
-    virtual void slot_0b0();
-    virtual void slot_0b4();
-    virtual void slot_0b8();
-    virtual void slot_0bc();
-    virtual void slot_0c0();
-    virtual void slot_0c4();
-    virtual void slot_0c8();
-    virtual void slot_0cc();
-    virtual void slot_0d0();
-    virtual void slot_0d4();
-    virtual void slot_0d8();
-    virtual void slot_0dc();
-    virtual void slot_0e0();
-    virtual void slot_0e4();
-    virtual void slot_0e8();
-    virtual void slot_0ec();
-    virtual void slot_0f0();
-    virtual void slot_0f4();
-    virtual void slot_0f8();
-    virtual void slot_0fc();
-    virtual void slot_100();
-    virtual void slot_104();
-    virtual void slot_108();
-    virtual void slot_10c();
-    virtual void slot_110();
-    virtual void slot_114();
-    virtual void slot_118();
-    virtual void slot_11c();
-    virtual void slot_120();
-    virtual void slot_124();
-    virtual void slot_128();
-    virtual void slot_12c();
-    virtual void slot_130();
-    virtual void slot_134();
-    virtual void slot_138();
-    virtual void slot_13c();
-    virtual void slot_140();
-    virtual void slot_144();
-    virtual void slot_148();
-    virtual void slot_14c();
-    virtual void slot_150();
-    virtual void slot_154();
-    virtual void slot_158();
-    virtual void slot_15c();
-    virtual void slot_160();
-    virtual void slot_164();
-    virtual void slot_168();
-    virtual void slot_16c();
-    virtual void slot_170();
-    virtual void slot_174();
-    virtual void slot_178();
-    virtual void slot_17c();
-    virtual void slot_180();
-    virtual void slot_184();
-    virtual void slot_188();
-    virtual void slot_18c();
-    virtual void slot_190();
-    virtual void slot_194();
-    virtual void slot_198();
-    virtual void slot_19c();
-    virtual void slot_1a0();
-    virtual void slot_1a4();
-    virtual void slot_1a8();
-    virtual void slot_1ac();
-    virtual bool canTakeImpulse();
-    virtual void takeImpulse(float impulse);
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~Vehicle();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void UpdateCarSounds();
+    virtual void menuCleanup();
+    virtual void crush(Vehicle *);
+    virtual void Load(const Structs::Vehicle &);
+    virtual void loadExtraNodeElements();
+    virtual void startDriving();
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual void spinWheels(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateBody();
+    virtual void CreateWheels(Box2DUserInfo *);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual float GetTireGrip() const;
+    virtual void setTransparent(bool, float);
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;
+    virtual float getTurnIntensity() const;
+    virtual float turningRight() const;
+    virtual float GetBraking();
+    virtual void _processAccel(int);
+    virtual void _processBrake(int);
+    virtual void _processReverse(int);
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void _cleanupSounds(bool);
+    virtual void loadExplosion();
+    virtual void loadExplosion(char const *);
+    virtual bool isStopped() const;
+    virtual void explode(bool, bool);
+    virtual void postExplosion();
+    virtual void UpdatePhysic(float);
+    virtual void UpdateCarTireTrails(int, int);
+    virtual void PostLoad(bool);
+    virtual Trail **getTrails() const;
+    virtual TireSmoke **getTireSmoke() const;
+    virtual void setCollisionParams(glitch::core::vector3d<float>, glitch::core::vector3d<float>, int, Vehicle *);
+    virtual bool mustProcessCollision() const;
+    virtual void collision(float);
     Vehicle *getDriver() const { return passengerCount > 0 ? passengers->vehicle : 0; }
 
     void setCrashed();
@@ -226,8 +254,8 @@ void ContactListener::PostSolve(b2Contact *contact, const b2ContactImpulse *)
     LevelObject *objectB = contact->GetFixtureB()->GetBody()->GetUserData()->object;
     if (isVehicle(objectA)) {
         Vehicle *vehicle = reinterpret_cast<Vehicle *>(objectA);
-        if (vehicle->canTakeImpulse())
-            vehicle->takeImpulse(contact->GetNormalImpulse());
+        if (vehicle->mustProcessCollision())
+            vehicle->collision(contact->GetNormalImpulse());
         if (contact->GetFixtureB()->GetBody()->IsStatic()) {
             vehicle->setCrashed();
         } else if (vehicle->getDriver() && isVehicle(objectB)) {
@@ -236,8 +264,8 @@ void ContactListener::PostSolve(b2Contact *contact, const b2ContactImpulse *)
     }
     if (isVehicle(objectB)) {
         Vehicle *vehicle = reinterpret_cast<Vehicle *>(objectB);
-        if (vehicle->canTakeImpulse())
-            vehicle->takeImpulse(contact->GetNormalImpulse());
+        if (vehicle->mustProcessCollision())
+            vehicle->collision(contact->GetNormalImpulse());
         if (contact->GetFixtureA()->GetBody()->IsStatic()) {
             vehicle->setCrashed();
         } else if (vehicle->getDriver() && isVehicle(objectA)) {

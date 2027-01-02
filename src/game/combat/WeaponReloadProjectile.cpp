@@ -8,6 +8,9 @@
 // has more flags. Members named unknown have no known meaning. The names of the members without
 // an accessor are inferred from their use.
 // The scene node interface follows CustomBillboardSceneNode.cpp of this project.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
+// An empty enum stands for one whose values this file does not need.
 
 extern "C" long lrand48();
 extern "C" float sqrtf(float value);
@@ -207,6 +210,10 @@ private:
 };
 } // namespace boost
 
+namespace glf {
+class CoreEvent;
+}
+
 namespace glitch {
 namespace memory {
 enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
@@ -316,26 +323,25 @@ class ITimelineController {
 public:
     typedef void (*Callback)(ITimelineController* controller, void* data);
 
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void setTime(int time);
-    virtual void slot5();
+    virtual void update(float);
+    virtual void willReachClipEnd(float);
+    virtual ~ITimelineController();
+    virtual void jumpTo(float);
+    virtual void setClip(int clip);
     virtual void setClip(const char* name);
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
+    virtual void getClipIndex(const char *) const;
+    virtual void getClipCount() const;
+    virtual void getClipStart(int) const;
+    virtual void getClipEnd(int) const;
+    virtual void getClipLength(int) const;
+    virtual void getCurrentClipStart() const;
+    virtual void getCurrentClipEnd() const;
+    virtual void getCurrentClipLength() const;
+    virtual void getCurrentClipIndex() const;
+    virtual void getClipName(int) const;
     virtual void setLoop(bool loop);
-    virtual void slot18();
-    virtual void setSpeed(float speed);
+    virtual bool getLoop() const;
+    virtual void setScale(float scale);
 
     int getStart() const { return start; }
     int getEnd() const { return end; }
@@ -355,11 +361,22 @@ private:
 
 class ISceneNodeAnimator {
 public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNodeAnimator(); 
+    virtual void animateNode(ISceneNode *, float);
+    virtual void animateNode(ISceneNode *, int);
+    virtual void updateTime(float);
+    virtual void updateTime(int);
+    virtual void clone() const;
+    virtual void isEventReceiverEnabled() const;
+    virtual bool OnEvent(const glf::CoreEvent &event);
+    virtual void onBind(ISceneNode *);
+    virtual void onUnbind(ISceneNode *);
+    virtual void setAnimationClip(int);
+    virtual void setAnimationClip(const char *);
+    virtual void getAnimationClipIndex(const char *);
+    virtual void setTimelineCtrl(const boost::intrusive_ptr<ITimelineController> &);
     virtual const boost::intrusive_ptr<ITimelineController>& getTimelineCtrl() const;
 };
 
@@ -546,7 +563,7 @@ public:
 
 class ITimer {
 public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual ~ITimer();  virtual void onDelete(); virtual unsigned int getRealTime() const;
     virtual unsigned int getTime() const;
 };
 
@@ -670,16 +687,41 @@ protected:
 class Vehicle : public LevelObject {
 };
 
+namespace Structs {
+class GameObjectBasic;
+}
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+}
+
 class Character : public LevelObject {
 public:
-    virtual void slot65(); virtual void slot66(); virtual void slot67(); virtual void slot68(); virtual void slot69();
-    virtual void slot70(); virtual void slot71(); virtual void slot72(); virtual void slot73(); virtual void slot74();
-    virtual void slot75(); virtual void slot76(); virtual void slot77(); virtual void slot78(); virtual void slot79();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float intensity);
+    virtual void motionPitch(float pitch);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
     virtual Vehicle* getVehicle() const;
 
-    virtual void slot81(); virtual void slot82(); virtual void slot83(); virtual void slot84(); virtual void slot85();
-    virtual void slot86(); virtual void slot87(); virtual void slot88();
-    virtual bool slot89();
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool unknown);
+    virtual void leaveCover(bool unknown);
+    virtual void debug() const;
+    virtual void leaveCombat(); virtual void fall(); virtual void land();
+    virtual bool getWeapon() const;
 
     bool isCurrentPlayer() const;
     bool isInAVehicle() const { return unknown2180 && hasState(STATE_IN_VEHICLE); }

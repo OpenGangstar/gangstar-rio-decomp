@@ -2810,3 +2810,73 @@ The orchestrator adds new entries here. They are sorted into the sections above 
   emit the vtable and no copy of f(). The matching copy stays in the file of the class.
 - (orchestrator, Jetpack::UpdateSoundsAndParticles) Including a header that only holds an enum can move one SSA name and so
   turn a compare. A static member of such a type can be defined in a small file of its own.
+- (w08, round 46, CCustomCuller::cullStart, open) A pointer that walks with a folded offset points to an access to a
+  member array with a known bound. GCC then estimates 10/11 for its loop, and 91 percent without the bound.
+- (w11, round 60, Character::pollForCover, open) Only a block copy forms the address of a stack object before the other
+  arguments of a call, and it leaves an `stm`. Of 30 places in retail that read r0 to r3 through a stack address, no
+  other one has the address ahead of another argument's value.
+- (w15, round 49, branch hints) Natural forms that replaced `__builtin_expect`: "is last reference" with two returns keeps
+  a release in line; one shared type predicate with two returns keeps two equal tests apart; `count == size()` in a
+  helper fixes the order of the operands; `if (!buffer)` with the other arm behind it.
+- (w06, round 47, CreateCollisionForTri, open) Two registers for one address can come from a tie of block weights (10
+  against 5 and 5): with odd weights such as 11 and 5 or 9 and 4 there is one. A value moves from s6 to s12 when the
+  blocks behind the loop are colder; it needs no further use.
+- (w02, round 35, CCustomCuller::cullStart, open) Words that depend on GCC's counter for the PIC labels need no padding:
+  the real functions that stand in front of the function in retail supply the number. For cullStart the first label has
+  to be 250 + 4n and at most 1,006; the functions of its unit from CGameFactory on give 558, which is right.
+- (w16, round 55, NativeGetString, open) A cold block that only sets a header to the shared empty string and jumps to the
+  next comparison is a jump that vrp2 threaded and dom2 did not. Count the threaded jumps of each pass in the dumps with
+  details; they tell more than the size of the function.
+- (w09, round 56, Character::canSeeTarget, open) IRA numbers the operands of an `and` from the last to the first, and at
+  equal cost the lower number keeps its register. ce3 makes a short store block conditional if it ends in a jump; if all
+  edges without the store carry the same value, GCC puts one common block in front of the join.
+- (w07, round 55, NativeGetString, open) The number of jumps that dom2 threads is not enough to judge a form: one form has
+  4 in vrp2 and 0 in dom2 without the cold block. What counts is which join gets the empty header in its PHI node.
+- (w01, round 55, FillIAPArray, open) If a replay of the block order gives the draft's order exactly and no change of the
+  estimates gives retail's, the graph itself differs. Equal cold blocks with unequal weights suggest copies of a cleanup
+  that a pass joined before the blocks were ordered.
+- (w08, round 47, CCustomCuller::cullStart, open) A member for one level of a table that is expanded late gives the loop
+  over the levels 91 percent, while GCC still walks a pointer through the array. So a walked pointer alone does not
+  prove 10/11 (this corrects the entry of round 46).
+- (w06, round 48, CreateCollisionForTri, open) Two tests joined in one bool that is tested once give a block a weight that
+  nested tests cannot give (29 percent here). The weight of a block also decides whether GCC copies the block behind it:
+  here from 180 of 900 on.
+- (w04, round 55, CharacterTab::CharacterTab, open) GCC expands only every second of many equal reserve() calls when
+  _M_clone() has a second caller, _M_grab(), that is still a call at that time: the keys of reserve() and _M_clone() then
+  alternate. This gives retail's 16 of 32. Which 16 they are depends on the whole queue of the original file: in 7,009
+  samples of a model with other orders and neighbours the best had 26 wrong sites, and 38 is chance.
+- (w09, round 57, Character::canSeeTarget, open) Corrects round 56: ce3 also makes a store conditional that falls into the
+  join (IF-CASE-2), so different values on the edges do not keep a branch there. The order of the operands of `&` in the
+  source does not change their order in the RTL when one of them is a mask constant.
+- (w11, round 61, CharacterTab::CharacterTab, open) The constructors stand in the middle of Character.cpp (0x560388 to
+  0x599128), and _M_clone() has real second callers there: the vectors of ModuleInfo and MeshInfo and
+  AllInOneDefinition::Init. 1,116,262 states of the inliner's queue gave neither list of expanded calls. The binary does
+  not determine which neighbours caused them.
+- (w07, round 56, NativeGetString and a model of VoxUtils, open) The library defines basic_string's _S_empty_rep_storage
+  in the template. A short class that only declares it gives other code: with the definition the storage is weak, and
+  vrp2 does not pass on a header that was loaded through its address. Declare and define it when strings are empty on a
+  known path. Whether the alias pass partitions memory (max-aliased-vops) decides which copies survive behind it.
+- (w15, round 50, branch hints) A hint inside a small inline helper may act only because it stops early inlining: the
+  branch then gets 50 percent in place of 29. Look for that before looking for a likely branch.
+- (w06, rounds 49 and 50, CreateCollisionForTri, open) GCC scales all weights of a function to its hottest block: the entry
+  gets 10000 divided by the visits of the busiest block per call (900 for one loop with 91 percent). A diagnosis with
+  an empty loop can look right only because small weights are cut off; check that real loops can give the scale. Round 50
+  shows that none can here, so the weights of single blocks are wrong and not the scale.
+- (w07, round 57, NativeGetString) Corrects round 56: memory partitions do not matter. An inlined operator new that
+  receives the place sets the no-tbaa mark, and the mark spreads to all pointers that come straight from a call or a
+  global. The names that PRE makes lack it, so copies between the two survive. With the library's bodies, the storage of
+  the empty string defined and one such mark, the whole function has retail's bytes; the real origin is not known.
+- (w16, round 57, CCustomCuller::cullStart, open) In the sums that order the stack slots a block weight below 10 counts
+  as 1, so cold uses add up differently from what their frequency suggests. Calculate with the rounded weights.
+- (w02, round 36, AchievementManager to CCustomCuller::cullStart in one file) 215 neighbouring functions of retail compile
+  as one file with one set of types and flags, and 208 match. This gives cullStart its label numbers without padding. An
+  instance of intrusive_ptr<ISceneNode>::operator-> replaces -fno-early-inlining for CCustomCuller::start there.
+- (w02, round 36) Placeholder arrays of `char` in a class that stands on the stack switch the stack protector on; give
+  unknown members the type `int`. [seen: AchievementManager::checkAchievement]
+- (w07, round 58, NativeGetString) [matched with a stand-in] To find where an unknown no-tbaa mark can have stood, put it at
+  the same place in functions that match already: where it breaks them, retail did not have it.
+- (w09, round 59, FillIAPArray, open) Registers of reloads follow a round robin. A difference at the end of a function
+  comes from the number of reloads since the last point where only one register was free, so look only behind that point.
+- (w04, round 56, CharacterTab::CharacterTab, open) A mark that fixes one decision of the inliner changes the other
+  decisions behind it. So a smaller set of marks that gives the right bytes is right by chance; a complete table is the
+  more honest stand-in.

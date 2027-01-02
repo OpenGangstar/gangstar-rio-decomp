@@ -150,3 +150,29 @@ Round 62 (w13), 2 attempts, no gain; the code is unchanged, and the function res
 - 2: the vectors. The five slots lie exactly 12 bytes apart (188 to 236) up to the end of the frame, so none of them can hold a segment of
   16 bytes. Three belong to the drawing block (`drawPoint()` and `drawLine()`), two to `GetPosition()`. A helper that builds the segment from
   two points and returns it by value copies four single floats: 1,412 bytes.
+
+Round 60 (w11), 1 attempt (a single probe), no gain; the code is unchanged. Scratch: `build/workers/w11/r60/`. The premises were checked.
+
+- The call is right. The retail symbol is `drawSegment(b2Segment, float, glitch::video::SColor)`, and the three callers in retail are this function,
+  `canMoveInCover()` and `AABBQueryCallback::ReportFixture()`. A colour with its own copy constructor would arrive as an address, but
+  retail passes the value 0xff0000ff. The name leaves no room for a further argument.
+- gangstar-mv-decomp writes the same call: a `b2Segment` by value, the height, and a colour that is a temporary or a local. There the
+  segment is always a local. No caller was found in gangstar-wch.
+- The segment as a member at +52 was settled in round 44 and was not measured again.
+- All of retail was scanned for `add rN, sp, #k` with an `ldm` of r0 to r3 through that register behind it and no branch between: 30
+  places, this function among them, 21 with other instructions in between. Read from the scan, and five of them in the code: the others are
+  copies or reads of a local, and none is an argument whose address stands in front of another argument's value. The closest is the copy
+  of the key in `SaveGame::LoadValueFromFile()` (0x459c98): call, address, another load, `ldm`. It is matched, and its source is a plain
+  assignment of 16 bytes to a global. That fits round 62 (w13): a copy forms the address first and in one step. But it leaves an
+  `stm`, which retail does not have here.
+- Expand, by instruction number in the draft: 361 to 366 build the colour in a block of their own (42). The call is in the next
+  block: 369 and 370 store the height and the colour, 371 forms the address in one step (-184 from the frame), 372 is the `ldm`. The
+  address belongs to no statement, so a spelling of the argument that folds to the member cannot move it.
+- Probe: the segment through a pointer to member (`callback.*segment`). It folds to the plain member: the same 2 words.
+
+Round 58 of w09, no attempt: an explanation was written down before this list was read, and then compared with it. Scratch: `build/workers/w09/r58/`.
+
+- The order comes from expand. The colour is a statement in front of the call (insns 361 to 366), the address is made inside the call (371) for the `ldm` (372).
+  No pass in front of sched1 moves them, sched1 issues them in the order of creation, and IRA, sched2 and the later passes keep that order.
+- Three explanations: a pointer that GCC cannot fold (rounds 20, 30, 38, 46, 51, 61), a colour that is expanded inside the call (rounds 29, 42, 61), and another object, as a copy,
+  a local or a result slot (rounds 44, 61, 62). All three are measured above, so nothing was built. The function rests.

@@ -9,13 +9,6 @@
 //   frequency of the ray tests, and with it the registers of the heights. As one joined condition 14 words differ.
 extern "C" double cos(double angle);
 
-#define UNKNOWN_SLOTS_4(n) \
-    virtual void unknown_##n##_0(); \
-    virtual void unknown_##n##_4(); \
-    virtual void unknown_##n##_8(); \
-    virtual void unknown_##n##_c();
-#define UNKNOWN_SLOTS_16(n) UNKNOWN_SLOTS_4(n##0) UNKNOWN_SLOTS_4(n##1) UNKNOWN_SLOTS_4(n##2) UNKNOWN_SLOTS_4(n##3)
-
 namespace glitch {
 namespace core {
 template <class T> class vector3d {
@@ -244,31 +237,107 @@ struct MetatypeInfo {
     bool isVehicle;
 };
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+}
+
+namespace collada {
+class CColladaFactory;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+namespace Structs {
+struct GameObjectBasic;
+struct Vehicle;
+}
+
+class Character;
+class Rtti;
+class TireSmoke;
+class Trail;
+class Vehicle;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
+// The names and the parameters of the virtual functions are those of the retail virtual table; their return types are
+// inferred.
 class LevelObject {
 public:
     enum { FLAG_CHARACTER = 2, FLAG_COVER = 0x2000 }; // names inferred
 
-    UNKNOWN_SLOTS_16(0)
-    UNKNOWN_SLOTS_4(04) UNKNOWN_SLOTS_4(05)
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
-    UNKNOWN_SLOTS_4(07)
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual vector3df GetRight() const;
+    virtual vector3df GetFront() const;
+    virtual void SetPosition(const vector3df &);
+    virtual void SetRotation(const vector3df &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
     virtual b2Body *getBody() const;
-    virtual void unknown_90();
-    virtual void unknown_94();
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
     virtual bool isDead() const;
-    virtual void unknown_9c();
+    virtual bool isAlive() const;
     virtual float getSpeed() const;
-    virtual void unknown_a4();
-    virtual void unknown_a8();
-    virtual void unknown_ac();
-    UNKNOWN_SLOTS_4(0b) UNKNOWN_SLOTS_4(0c)
+    virtual vector3df getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
     virtual int applyDamage(int damage, int type, LevelObject *attacker, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
 
     bool isEnabled() const;
     bool isUsableAsCover() const { return (objectFlags & FLAG_COVER) != 0; } // name inferred
@@ -286,15 +355,48 @@ public:
 
 class Vehicle : public LevelObject {
 public:
-    virtual void unknown_d4();
-    virtual void unknown_d8();
-    virtual void unknown_dc();
-    UNKNOWN_SLOTS_4(0e) UNKNOWN_SLOTS_4(0f)
-    UNKNOWN_SLOTS_16(1) UNKNOWN_SLOTS_4(14) UNKNOWN_SLOTS_4(15) UNKNOWN_SLOTS_4(16) UNKNOWN_SLOTS_4(17)
-    UNKNOWN_SLOTS_4(18) UNKNOWN_SLOTS_4(19)
-    virtual void unknown_1a0();
-    virtual void unknown_1a4();
-    virtual void unknown_1a8();
+    virtual void UpdateCarSounds();
+    virtual void menuCleanup();
+    virtual void crush(Vehicle *);
+    virtual void Load(const Structs::Vehicle &);
+    virtual void loadExtraNodeElements();
+    virtual void startDriving();
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual void spinWheels(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateBody();
+    virtual void CreateWheels(Box2DUserInfo *);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual float GetTireGrip() const;
+    virtual void setTransparent(bool, float);
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;
+    virtual float getTurnIntensity() const;
+    virtual float turningRight() const;
+    virtual float GetBraking();
+    virtual void _processAccel(int);
+    virtual void _processBrake(int);
+    virtual void _processReverse(int);
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void _cleanupSounds(bool);
+    virtual void loadExplosion();
+    virtual void loadExplosion(char const *);
+    virtual bool isStopped() const;
+    virtual void explode(bool, bool);
+    virtual void postExplosion();
+    virtual void UpdatePhysic(float);
+    virtual void UpdateCarTireTrails(int, int);
+    virtual void PostLoad(bool);
+    virtual Trail **getTrails() const;
+    virtual TireSmoke **getTireSmoke() const;
     virtual void setCollisionParams(vector3df impulse, vector3df normal, int unknown, vector3df *point);
     virtual bool mustProcessCollision() const;
     virtual void collision(float speed);
@@ -305,10 +407,21 @@ public:
 
 class Character : public LevelObject {
 public:
-    virtual void unknown_d4();
-    virtual void unknown_d8();
-    virtual void unknown_dc();
-    UNKNOWN_SLOTS_4(0e) UNKNOWN_SLOTS_4(0f) UNKNOWN_SLOTS_16(1)
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
     virtual Vehicle *getVehicle() const;
     virtual bool isCovered() const;
 

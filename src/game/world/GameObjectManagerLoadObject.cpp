@@ -2,7 +2,8 @@
 // Creates a game object from its record. Adapted from gangstar-mv-decomp
 // src/game/world/GameObjectManager.cpp; Rio adds the airplane, jetpack, train and marker kinds.
 // Partial layouts: only the size, the base classes and the called virtual functions of an
-// object are given. unknown_ members and slots have no proven meaning.
+// object are given. unknown_ members and slots have no proven meaning. The virtual functions of
+// LevelObject, Player and Vehicle have retail names and parameters; their return types are inferred.
 
 #define GAME_LIBRARY_CONTAINERS
 #include "../core/StructsRecords.h"
@@ -300,32 +301,101 @@ struct JumpParentMarker : ParentMarker {
 
 }
 
+namespace glitch {
+namespace core {
+template <typename T> class aabbox3d;
+class quaternion;
+template <typename T> class vector3d;
+}
+
+namespace scene {
+class ISceneNode;
+}
+
+namespace video {
+class IVideoDriver;
+}
+}
+
+class AIController;
+class Box2DUserInfo;
+class Character;
+class Vehicle;
+class LevelObject;
+class Rtti;
+class TireSmoke;
+class Trail;
+class b2Body;
+struct b2Fixture;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
 class LevelObject {
 public:
     LevelObject(bool unknown);
-    virtual void unknown_slot_0(); virtual void unknown_slot_4(); virtual void unknown_slot_8();
-    virtual void unknown_slot_c(); virtual void unknown_slot_10(); virtual void unknown_slot_14();
-    virtual void unknown_slot_18(); virtual void unknown_slot_1c(); virtual void unknown_slot_20();
-    virtual void unknown_slot_24(); virtual void unknown_slot_28(); virtual void unknown_slot_2c();
-    virtual void unknown_slot_30(); virtual void unknown_slot_34(); virtual void unknown_slot_38();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
     virtual void WarmUp();
-    virtual void unknown_slot_40(); virtual void unknown_slot_44(); virtual void unknown_slot_48();
-    virtual void unknown_slot_4c(); virtual void unknown_slot_50(); virtual void unknown_slot_54();
-    virtual void unknown_slot_58(); virtual void unknown_slot_5c(); virtual void unknown_slot_60();
-    virtual void unknown_slot_64(); virtual void unknown_slot_68(); virtual void unknown_slot_6c();
-    virtual void unknown_slot_70(); virtual void unknown_slot_74(); virtual void unknown_slot_78();
-    virtual void unknown_slot_7c(); virtual void unknown_slot_80(); virtual void unknown_slot_84();
-    virtual void unknown_slot_88(); virtual void unknown_slot_8c(); virtual void unknown_slot_90();
-    virtual void unknown_slot_94(); virtual void unknown_slot_98(); virtual void unknown_slot_9c();
-    virtual void unknown_slot_a0(); virtual void unknown_slot_a4(); virtual void unknown_slot_a8();
-    virtual void unknown_slot_ac(); virtual void unknown_slot_b0(); virtual void unknown_slot_b4();
-    virtual void unknown_slot_b8(); virtual void unknown_slot_bc(); virtual void unknown_slot_c0();
-    virtual void unknown_slot_c4(); virtual void unknown_slot_c8(); virtual void unknown_slot_cc();
-    virtual void unknown_slot_d0(); virtual void unknown_slot_d4(); virtual void unknown_slot_d8();
-    virtual void unknown_slot_dc(); virtual void unknown_slot_e0(); virtual void unknown_slot_e4();
-    virtual void unknown_slot_e8(); virtual void unknown_slot_ec(); virtual void unknown_slot_f0();
-    virtual void unknown_slot_f4(); virtual void unknown_slot_f8(); virtual void unknown_slot_fc();
-    virtual void unknown_slot_100();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject *, int);
+    virtual void debug(glitch::video::IVideoDriver *);
+    virtual int playSFX(int);
+    virtual void hide(bool);
+    virtual void show(bool);
+    virtual void notifyDespawned(LevelObject *);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual unsigned char onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
 
     void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
     static LevelObject *NewAndLoad(DataStream &stream, bool unknown);
@@ -339,7 +409,7 @@ public:
 class GameObject : public LevelObject {
 public:
     GameObject(bool unknown);
-    virtual void unknown_slot_104();
+    virtual void CreateBody();
     virtual void Load(const Structs::GameObject &data, glitch::collada::CColladaFactory *factory);
 
     unsigned char unknown_6c[156];
@@ -532,7 +602,7 @@ public:
 class JumpParentMarker : public LevelObject {
 public:
     JumpParentMarker(bool unknown);
-    virtual void unknown_slot_104();
+    virtual void Load(const Structs::ParentMarker &, glitch::collada::CColladaFactory *);
     virtual void Load(const Structs::JumpParentMarker &data, glitch::collada::CColladaFactory *factory);
 
     unsigned char unknown_6c[76];
@@ -541,7 +611,8 @@ public:
 class SpawnZone : public LevelObject {
 public:
     SpawnZone(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108();
+    virtual void notifyInRange();
+    virtual void notifyOutOfRange();
     virtual void Load(const Structs::SpawnZone &data);
 
     unsigned char unknown_6c[124];
@@ -550,162 +621,174 @@ public:
 class Player : public LevelObject {
 public:
     Player(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
-    virtual void unknown_slot_1d0(); virtual void unknown_slot_1d4(); virtual void unknown_slot_1d8();
-    virtual void unknown_slot_1dc(); virtual void unknown_slot_1e0(); virtual void unknown_slot_1e4();
-    virtual void unknown_slot_1e8(); virtual void unknown_slot_1ec(); virtual void unknown_slot_1f0();
-    virtual void unknown_slot_1f4(); virtual void unknown_slot_1f8(); virtual void unknown_slot_1fc();
-    virtual void unknown_slot_200(); virtual void unknown_slot_204();
+    virtual void Load(const Structs::GameObjectBasic &, glitch::collada::CColladaFactory *);
+    virtual void accelerate(float);
+    virtual void brake(float) const;
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *);
+    virtual Vehicle *getVehicle() const;
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover(bool);
+    virtual void leaveCover(bool);
+    virtual void debug() const;
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
+    virtual Weapon *getWeapon() const;
+    virtual void debug();
+    virtual int damageArmor(int);
+    virtual int damageAbsorbtion(int);
+    virtual void notifyAttacked(LevelObject *);
+    virtual void addHealth(int, bool);
+    virtual AIController *getAIController() const;
+    virtual bool hasGun() const;
+    virtual bool isInSnipingHUD() const;
+    virtual void rushTarget();
+    virtual void move(float, float);
+    virtual bool isTargetable();
+    virtual bool canDetect(LevelObject *);
+    virtual int getThreatFactor(LevelObject *);
+    virtual void openVehicleDoor(Vehicle *);
+    virtual void closeVehicleDoor(Vehicle *);
+    virtual void forceVehicleDoor(Vehicle *, int);
+    virtual void startEnterVehicle(Vehicle *, int);
+    virtual void endEnterVehicle(Vehicle *, int);
+    virtual void startExitVehicle(Vehicle *);
+    virtual void endExitVehicle();
+    virtual void startEjectVehicle(Vehicle *);
+    virtual void endEjectVehicle();
+    virtual void startThrownOutVehicle(Vehicle *);
+    virtual void endThrownOutVehicle();
+    virtual void startThrowOutOfVehicle(Vehicle *, int);
+    virtual void endThrowOutOfVehicle(Vehicle *, int);
+    virtual void startPushOutOfVehicle(Vehicle *, int);
+    virtual void endPushOutOfVehicle(Vehicle *, int);
+    virtual void onVehicleDespawn();
+    virtual void moveToVehicle(Vehicle *, bool);
+    virtual void moveOutOfVehicle();
+    virtual void triggerEnterVehicle(bool, Vehicle *, bool);
+    virtual void triggerExitVehicle(bool, bool);
+    virtual void initializeEnterVehicle(bool);
+    virtual void finalizeEnterVehicle(bool);
+    virtual void initializeExitVehicle(bool);
+    virtual void finalizeExitVehicle(bool);
+    virtual void restoreWeapon();
+    virtual void removeWeapon();
+    virtual void setBusted(bool);
     virtual void Load(const Structs::Player &data, glitch::collada::CColladaFactory *factory);
 
     unsigned char unknown_6c[3236];
 };
 
-class Car : public LevelObject {
+class Vehicle : public LevelObject {
+public:
+    Vehicle(bool unknown);
+    virtual void UpdateCarSounds();
+    virtual void menuCleanup();
+    virtual void crush(Vehicle *);
+    virtual void Load(const Structs::Vehicle &);
+    virtual void loadExtraNodeElements();
+    virtual void startDriving();
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual void spinWheels(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateBody();
+    virtual void CreateWheels(Box2DUserInfo *);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual float GetTireGrip() const;
+    virtual void setTransparent(bool, float);
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;
+    virtual float getTurnIntensity() const;
+    virtual float turningRight() const;
+    virtual float GetBraking();
+    virtual void _processAccel(int);
+    virtual void _processBrake(int);
+    virtual void _processReverse(int);
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void _cleanupSounds(bool);
+    virtual void loadExplosion();
+    virtual void loadExplosion(char const *);
+    virtual bool isStopped() const;
+    virtual void explode(bool, bool);
+    virtual void postExplosion();
+    virtual void UpdatePhysic(float);
+    virtual void UpdateCarTireTrails(int, int);
+    virtual void PostLoad(bool);
+    virtual Trail **getTrails() const;
+    virtual TireSmoke **getTireSmoke() const;
+    virtual void setCollisionParams(glitch::core::vector3d<float>, glitch::core::vector3d<float>, int, Vehicle *);
+    virtual int mustProcessCollision() const;
+    virtual void collision(float);
+    virtual const char *getImpactSound(float, int, Vehicle *) const;
+    virtual void respondToCollision(const glitch::core::vector3d<float> &, float);
+    virtual float getMaxSpeed() const;
+    virtual bool isDoorClear(int, Character const *, b2Fixture **, bool) const;
+    virtual bool isAnyDoorClear(Character const *);
+    virtual void removeGlow();
+};
+
+class Car : public Vehicle {
 public:
     Car(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void Load(const Structs::Car &data);
 
     unsigned char unknown_6c[2036];
 };
 
-class Moto : public LevelObject {
+class Moto : public Vehicle {
 public:
     Moto(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
     virtual void Load(const Structs::Moto &data);
 
     unsigned char unknown_6c[2004];
 };
 
-class Boat : public LevelObject {
+class Boat : public Vehicle {
 public:
     Boat(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
     virtual void Load(const Structs::Boat &data);
 
     unsigned char unknown_6c[2068];
 };
 
-class Helicopter : public LevelObject {
+class Helicopter : public Vehicle {
 public:
     Helicopter(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
     virtual void Load(const Structs::Helicopter &data);
 
     unsigned char unknown_6c[2148];
 };
 
-class Airplane : public LevelObject {
+class Airplane : public Vehicle {
 public:
     Airplane(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
     virtual void Load(const Structs::Airplane &data);
 
     unsigned char unknown_6c[2308];
 };
 
-class Jetpack : public LevelObject {
+class Jetpack : public Vehicle {
 public:
     Jetpack(bool unknown);
-    virtual void unknown_slot_104(); virtual void unknown_slot_108(); virtual void unknown_slot_10c();
-    virtual void unknown_slot_110(); virtual void unknown_slot_114(); virtual void unknown_slot_118();
-    virtual void unknown_slot_11c(); virtual void unknown_slot_120(); virtual void unknown_slot_124();
-    virtual void unknown_slot_128(); virtual void unknown_slot_12c(); virtual void unknown_slot_130();
-    virtual void unknown_slot_134(); virtual void unknown_slot_138(); virtual void unknown_slot_13c();
-    virtual void unknown_slot_140(); virtual void unknown_slot_144(); virtual void unknown_slot_148();
-    virtual void unknown_slot_14c(); virtual void unknown_slot_150(); virtual void unknown_slot_154();
-    virtual void unknown_slot_158(); virtual void unknown_slot_15c(); virtual void unknown_slot_160();
-    virtual void unknown_slot_164(); virtual void unknown_slot_168(); virtual void unknown_slot_16c();
-    virtual void unknown_slot_170(); virtual void unknown_slot_174(); virtual void unknown_slot_178();
-    virtual void unknown_slot_17c(); virtual void unknown_slot_180(); virtual void unknown_slot_184();
-    virtual void unknown_slot_188(); virtual void unknown_slot_18c(); virtual void unknown_slot_190();
-    virtual void unknown_slot_194(); virtual void unknown_slot_198(); virtual void unknown_slot_19c();
-    virtual void unknown_slot_1a0(); virtual void unknown_slot_1a4(); virtual void unknown_slot_1a8();
-    virtual void unknown_slot_1ac(); virtual void unknown_slot_1b0(); virtual void unknown_slot_1b4();
-    virtual void unknown_slot_1b8(); virtual void unknown_slot_1bc(); virtual void unknown_slot_1c0();
-    virtual void unknown_slot_1c4(); virtual void unknown_slot_1c8(); virtual void unknown_slot_1cc();
     virtual void Load(const Structs::Jetpack &data);
 
     unsigned char unknown_6c[2228];

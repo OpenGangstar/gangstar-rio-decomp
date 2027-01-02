@@ -544,6 +544,8 @@ public:
     public:
         AnimationInfo() : unknown_04(0), node(0), unknown_1c(0), unknown_20(0), unknown_24(-1) {}
         virtual ~AnimationInfo() {}
+        virtual void grab() {}
+        virtual void drop() {}
 
         int unknown_04;
         glitch::scene::ISceneNode *unknown_08;

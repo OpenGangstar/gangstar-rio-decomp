@@ -30,7 +30,6 @@ template <class T> struct vector3d {
 
     T X, Y, Z;
 };
-template vector3d<float> vector3d<float>::operator-(const vector3d<float> &) const;
 } // namespace core
 } // namespace glitch
 typedef glitch::core::vector3d<float> vector3df;

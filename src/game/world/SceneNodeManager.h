@@ -2,7 +2,7 @@
 #define RIO_WORLD_SCENE_NODE_MANAGER_H
 
 // The declarations for SceneNodeManager::grab and SceneNodeManager::findOrCreatePool. The class views are partial;
-// unknown slots follow the retail vtables. The tree follows libstdc++ 4.4.3, whose hinted insertion GCC inlines.
+// unknown slots follow the retail vtables, and those of LevelObject have retail names with inferred return types. The tree follows libstdc++ 4.4.3, whose hinted insertion GCC inlines.
 // Define GAME_INLINE_STRING_RELEASE before including this file.
 #include "../core/LibraryContainers.h"
 
@@ -406,11 +406,13 @@ glitch::collada::CColladaFactory *GetFactoryFromName(const char *name);
 
 typedef void (*RemoveCallback)(void *context, glitch::scene::ISceneNode *node, int flags, void **parameters);
 
+class Rtti;
+
 class LevelObject {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
     virtual RemoveCallback setupSceneNode(int poolID, glitch::scene::ISceneNode *node, int count,
                                           void **parameters);
 };

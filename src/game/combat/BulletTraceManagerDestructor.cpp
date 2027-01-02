@@ -321,7 +321,7 @@ public:
     virtual void slot_004();
     virtual void slot_008();
     virtual void slot_00c();
-    virtual void setTime(int time);
+    virtual void jumpTo(float time);
     virtual void slot_014();
     virtual void slot_018();
     virtual void slot_01c();
@@ -342,10 +342,10 @@ public:
         callbackData = data;
     }
 
-    int unknown_04;
+    float time; // Name inferred.
     Callback callback;
     void *callbackData;
-    int startTime;
+    float startTime;
 };
 
 class ISceneNodeAnimator : public IReferenceCounted {

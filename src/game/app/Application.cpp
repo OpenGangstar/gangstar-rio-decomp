@@ -637,6 +637,7 @@ public:
     virtual ~Application();
 
     // Inlined into Update and also emitted out of line in retail.
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) static int getTime() { return s_application->m_device.get()->m_timer->getTime(); }
     static bool isGameLoaded();
     static void setGameLoaded(bool loaded);

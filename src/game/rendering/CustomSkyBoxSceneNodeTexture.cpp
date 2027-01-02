@@ -1,7 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // UpdateSkyboxLighting, setTex and clone have a file of their own because GCC
 // inlines more in them than in the rest of the class.
-// __builtin_expect gives the block order of normalize().
 // Adapted from gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp. Only consumed members are declared;
 // the order of the virtual functions follows the retail vtables, and most return types are uncertain.
 
@@ -216,7 +215,7 @@ public:
     vector3d<T> &normalize()
     {
         T length = X * X + Y * Y + Z * Z;
-        if (__builtin_expect(length != 0, true)) {
+        if (length != 0) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;
@@ -270,7 +269,7 @@ public:
     quaternion &normalize()
     {
         float length = X * X + Y * Y + Z * Z + W * W;
-        if (__builtin_expect(length != 0.0f, true)) {
+        if (length != 0.0f) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;

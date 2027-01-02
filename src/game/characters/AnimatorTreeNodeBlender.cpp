@@ -148,5 +148,7 @@ typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet> SetBle
 typedef AnimatorTreeNodeBlender<SetBlender, AnimatorTreeNodeSet> NestedSetBlender;
 typedef AnimatorTreeNodeTrackBlender<SetBlender, NestedSetBlender> SetTrackBlender;
 
+// Stand-ins for uses elsewhere in the retail file, here and below: without the first
+// AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet>::~AnimatorTreeNodeBlender has 228 bytes in place of 28.
 template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet>;
 template class AnimatorTreeNodeBlender<SetTrackBlender, AnimatorTreeNodeSnapShot>;

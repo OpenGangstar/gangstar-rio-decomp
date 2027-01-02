@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -122,6 +124,35 @@ class intrusive_ptr;
 }
 
 namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+namespace scene {
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+}
+}
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T, glitch::memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class CMatrix4;
+template <class T> class aabbox3d;
+template <class T> class vector3d;
+}
+namespace io {
+class IAttributes;
+class SAttributeReadWriteOptions;
+}
+namespace scene {
+class ICullingDataConsumer;
+class ISceneNode;
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class SRenderTree;
+}
+}
+
+namespace glitch {
 
 class IUserData {
 public:
@@ -141,58 +172,58 @@ namespace scene {
 class CSceneManager;
 class CAppendMeshBuffer;
 
-// Partial interface; only the slots that are called have names, all inferred.
+// Partial interface.
 class ISceneNode {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
+    virtual void serializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *) const;
+    virtual void deserializeAttributes(io::IAttributes *, io::SAttributeReadWriteOptions *);
+    virtual ~ISceneNode();
+    virtual bool onRegisterSceneNode(const void *pass);
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void *pass);
+    virtual void renderCompile(void *pass);
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
     virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > &);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, core::aabbox3d<float> &) const;
+    virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
     virtual void setVisible(bool visible);
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
     virtual const char *getName();
-    virtual void unknown_6c();
-    virtual void unknown_70();
-    virtual void unknown_74();
-    virtual void unknown_78();
-    virtual void unknown_7c();
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
-    virtual void unknown_8c();
-    virtual void unknown_90();
-    virtual void unknown_94();
-    virtual void unknown_98();
-    virtual void unknown_9c();
-    virtual void unknown_a0();
-    virtual void unknown_a4();
-    virtual void unknown_a8();
-    virtual void unknown_ac();
-    virtual void unknown_b0();
-    virtual void unknown_b4();
-    virtual void unknown_b8();
-    virtual void unknown_bc();
-    virtual void unknown_c0();
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual bool removeChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimators();
+    virtual void getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void getScale() const;
+    virtual void setScale(const core::vector3d<float> &scale);
+    virtual const core::quaternion &getRotation() const;
+    virtual void setRotation(const core::quaternion &rotation);
+    virtual const core::vector3d<float> &getPosition() const;
+    virtual void setPosition(const core::vector3d<float> &position);
+    virtual void setAutomaticCulling(const void *, E_CULLING_TYPE);
+    virtual E_CULLING_TYPE getAutomaticCulling(const void *pass) const;
+    virtual void *getUserProperty() const;
+    virtual const char *getUserPropertyStr() const;
+    virtual void setTriangleSelector(const boost::intrusive_ptr<ITriangleSelector> &);
+    virtual void updateAbsolutePositionInternal();
     virtual unsigned int getType();
 
     void setUserData(IUserData *data);

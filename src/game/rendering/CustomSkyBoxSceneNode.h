@@ -211,10 +211,17 @@ public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d<T> operator-(const vector3d<T> &other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
+    // Whether the vector points somewhere. Inferred; render() needs the two returns for the order of its blocks.
+    bool hasDirection() const
+    {
+        if (X * X + Y * Y + Z * Z != 0)
+            return true;
+        return false;
+    }
     vector3d<T> &normalize()
     {
         T length = X * X + Y * Y + Z * Z;
-        if (__builtin_expect(length != 0, true)) {
+        if (hasDirection()) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;
@@ -265,10 +272,17 @@ public:
         W = static_cast<float>(cr * cpcy + sr * spsy);
         normalize();
     }
+    // Whether the quaternion can stand for a rotation. Inferred, with two returns as in hasDirection().
+    bool isRotation() const
+    {
+        if (X * X + Y * Y + Z * Z + W * W != 0)
+            return true;
+        return false;
+    }
     quaternion &normalize()
     {
         float length = X * X + Y * Y + Z * Z + W * W;
-        if (__builtin_expect(length != 0.0f, true)) {
+        if (isRotation()) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;

@@ -24,29 +24,29 @@ static inline const float &maximum(const float &a, const float &b)
 static inline vector3df toPosition(const HeightmapVertex &vertex)
 {
     vector3df result;
-    result.X = vertex.x * 4;
-    result.Y = vertex.y * 4;
-    result.Z = vertex.z;
+    result.v[0] = vertex.x * 4;
+    result.v[1] = vertex.y * 4;
+    result.v[2] = vertex.z;
     return result;
 }
 
 static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
 {
-    return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
+    return minimumX > position.v[0] || position.v[0] > maximumX || minimumY > position.v[1] || position.v[1] > maximumY;
 }
 
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result;
-    result.X = a.X - b.X;
-    result.Y = a.Y - b.Y;
-    result.Z = a.Z - b.Z;
+    result.v[0] = a.v[0] - b.v[0];
+    result.v[1] = a.v[1] - b.v[1];
+    result.v[2] = a.v[2] - b.v[2];
     return result;
 }
 
 static inline float cross(const vector3df &a, const vector3df &b)
 {
-    return a.Y * b.X - a.X * b.Y;
+    return a.v[1] * b.v[0] - a.v[0] * b.v[1];
 }
 
 // Whether p lies on the inner side of all three edges, seen from above. The loop tests the first two edges and the third
@@ -97,7 +97,7 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
 {
     const KDTreeNode *node = s_KDTree;
     for (bool inner = node->isInner; inner; inner = node->isInner)
-        node = (&position.X)[node->axis] > node->split ? node->right : node->left;
+        node = position.v[node->axis] > node->split ? node->right : node->left;
     const unsigned int count = node->triangleCount;
     TriangleUID found;
     vector3df a, b, c;
@@ -113,23 +113,23 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         a = toPosition(segment.vertices[vertices[0]]);
         b = toPosition(segment.vertices[vertices[1]]);
         c = toPosition(segment.vertices[vertices[2]]);
-        const float minimumX = minimum(minimum(c.X, b.X), a.X);
-        const float minimumY = minimum(minimum(c.Y, b.Y), a.Y);
-        const float maximumX = maximum(a.X, maximum(b.X, c.X));
-        const float maximumY = maximum(a.Y, maximum(b.Y, c.Y));
+        const float minimumX = minimum(minimum(c.v[0], b.v[0]), a.v[0]);
+        const float minimumY = minimum(minimum(c.v[1], b.v[1]), a.v[1]);
+        const float maximumX = maximum(a.v[0], maximum(b.v[0], c.v[0]));
+        const float maximumY = maximum(a.v[1], maximum(b.v[1], c.v[1]));
         if (isOutside(position, minimumX, minimumY, maximumX, maximumY))
             continue;
-        const float positionZ = position.Z;
+        const float positionZ = position.v[2];
         if (!isInTriangle(position, a, b, c))
             continue;
-        const vector3df ab = difference(b, a);
-        const float area = ab.X * -(a.Y - c.Y) + ab.Y * (a.X - c.X);
+        const vector3df ab = b - a;
+        const float area = ab.v[0] * -(a.v[1] - c.v[1]) + ab.v[1] * (a.v[0] - c.v[0]);
         if (area == 0.0f)
             continue;
         const float scale = 1.0f / area;
-        const float u = ((c.Y - a.Y) * (position.X - c.X) - (c.X - a.X) * (position.Y - c.Y)) * scale;
-        const float v = ((b.Y - c.Y) * (position.X - b.X) - (b.X - c.X) * (position.Y - b.Y)) * scale;
-        const float ground = a.Z + u * (b.Z - a.Z) - (1.0f - u - v) * (a.Z - c.Z);
+        const float u = ((c.v[1] - a.v[1]) * (position.v[0] - c.v[0]) - (c.v[0] - a.v[0]) * (position.v[1] - c.v[1])) * scale;
+        const float v = ((b.v[1] - c.v[1]) * (position.v[0] - b.v[0]) - (b.v[0] - c.v[0]) * (position.v[1] - b.v[1])) * scale;
+        const float ground = a.v[2] + u * (b.v[2] - a.v[2]) - (1.0f - u - v) * (a.v[2] - c.v[2]);
         // -999999 means that no height has been found yet; see SetHeightAttributes().
         if (isNearer(positionZ, ground, height) || height == -999999.0f) {
             height = ground;
@@ -139,7 +139,7 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
     if (found.isValid())
         return found;
     if (gPhysicWarnings)
-        glf::Console::Println("WARNING: NO FLOOR DETECTED FOR POSITION: %f %f %f\n", position.X, position.Y, position.Z);
+        glf::Console::Println("WARNING: NO FLOOR DETECTED FOR POSITION: %f %f %f\n", position.v[0], position.v[1], position.v[2]);
     height = 999999.0f;
     return TriangleUID();
 }

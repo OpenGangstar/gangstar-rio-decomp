@@ -46,7 +46,7 @@ public:
     static MenuMgr *getInstance();
 
     unsigned char unknown_00[0x18];
-    MenuFlash *menuFlash;
+    MenuFlash *inGameMenu;
 };
 
 class StringManager {
@@ -70,7 +70,7 @@ void showInAppPurchaseAlertView(bool started)
 {
     if (started) {
         gameswf::ASValue message(Application::s_application->stringManager->getString("menu", "waiting_for_server"));
-        MenuMgr::getInstance()->menuFlash->flash->getRootHandle().invokeMethod("showTransactionWaitingDialog", &message, 1);
+        MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("showTransactionWaitingDialog", &message, 1);
     } else {
         showTransactionResultDialog("shop_purchase_failed");
     }

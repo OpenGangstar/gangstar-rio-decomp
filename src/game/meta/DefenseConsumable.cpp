@@ -4,13 +4,13 @@ void operator delete(void *memory);
 class Player {
 public:
     void setAbsorbtion(int value);
-    // Both names inferred.
-    bool canAbsorbMore() const { return absorbtion == 0 || absorbtion > maximumAbsorbtion; }
+    // Name inferred.
+    bool canAbsorbMore() const { return maxShield == 0 || maxShield > shield; }
 
 private:
     unsigned char unknown_000[2216];
-    int maximumAbsorbtion;
-    int absorbtion;
+    int shield;    // What is left; name inferred.
+    int maxShield; // Name inferred.
 };
 
 namespace vox {
@@ -35,26 +35,29 @@ class ConsumableItem {
 public:
     ConsumableItem(Player *player, int type);
     virtual ~ConsumableItem();
-    virtual bool use() = 0;
+    virtual void use() = 0;
     bool isEmpty();
-    void subOne();
+    bool subOne();
 
 protected:
-    unsigned char unknown_04[8];
+    int key;           // Name inferred.
+    int encodedAmount; // Name inferred.
     Player *player;
+    int amount; // Name inferred.
+    int type;   // Name inferred.
 };
 
 class DefenseConsumable : public ConsumableItem {
 public:
     DefenseConsumable(Player *player);
     virtual ~DefenseConsumable() {}
-    virtual bool use();
+    virtual void use();
 };
 
 DefenseConsumable::DefenseConsumable(Player *player) : ConsumableItem(player, 3) {}
 
 // Retail never sets a return value here.
-bool DefenseConsumable::use()
+void DefenseConsumable::use()
 {
     bool empty = isEmpty();
     if (!empty) {

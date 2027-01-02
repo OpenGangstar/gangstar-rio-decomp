@@ -4,6 +4,8 @@
 // The names of the small inline helpers in front of draw2d are inferred; their form is fixed by the order of the cold
 // blocks, which follows the estimated frequencies.
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 extern "C" float sqrtf(float);
 extern "C" double sqrt(double);
 extern "C" double acos(double);
@@ -585,81 +587,91 @@ class Vehicle;
 class Player : public LevelObject {
 public:
     // Virtual functions that this file does not name.
-    virtual void unknown_65();
-    virtual void unknown_66();
-    virtual void unknown_67();
-    virtual void unknown_68();
-    virtual void unknown_69();
-    virtual void unknown_70();
-    virtual void unknown_71();
-    virtual void unknown_72();
-    virtual void unknown_73();
-    virtual void unknown_74();
-    virtual void unknown_75();
-    virtual void unknown_76();
-    virtual void unknown_77();
-    virtual void unknown_78();
-    virtual void unknown_79();
+    virtual void Load(const Structs::GameObjectBasic &data, glitch::collada::CColladaFactory *factory);
+    virtual void accelerate(float amount);
+    virtual void brake(float amount) const;
+    virtual void turn(bool right, float intensity);
+    virtual void motionPitch(float pitch);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool unknown1, bool unknown2);
+    virtual void setWeapon(int type);
+    virtual LevelObject *getAttacker() const;
+    virtual void updatePhysic(int elapsed);
+    virtual void updateSceneNode(int);
+    virtual void updateVisibility();
+    virtual void render();
+    virtual void updateState();
+    virtual void setVehicle(Vehicle *newVehicle);
     virtual LevelObject *getVehicle() const;
     static Player *s_player;
 };
 
+class Box2DUserInfo;
+class TireSmoke;
+class Trail;
+class b2Fixture;
+namespace Structs {
+class Jetpack;
+class Vehicle;
+}
+
 // The function at +0x1d8 of the virtual table; only the entry matters here.
 class Jetpack : public LevelObject {
 public:
-    virtual void unknown_65();
-    virtual void unknown_66();
-    virtual void unknown_67();
-    virtual void unknown_68();
-    virtual void unknown_69();
-    virtual void unknown_70();
-    virtual void unknown_71();
-    virtual void unknown_72();
-    virtual void unknown_73();
-    virtual void unknown_74();
-    virtual void unknown_75();
-    virtual void unknown_76();
-    virtual void unknown_77();
-    virtual void unknown_78();
-    virtual void unknown_79();
-    virtual void unknown_80();
-    virtual void unknown_81();
-    virtual void unknown_82();
-    virtual void unknown_83();
-    virtual void unknown_84();
-    virtual void unknown_85();
-    virtual void unknown_86();
-    virtual void unknown_87();
-    virtual void unknown_88();
-    virtual void unknown_89();
-    virtual void unknown_90();
-    virtual void unknown_91();
-    virtual void unknown_92();
-    virtual void unknown_93();
-    virtual void unknown_94();
-    virtual void unknown_95();
-    virtual void unknown_96();
-    virtual void unknown_97();
-    virtual void unknown_98();
-    virtual void unknown_99();
-    virtual void unknown_100();
-    virtual void unknown_101();
-    virtual void unknown_102();
-    virtual void unknown_103();
-    virtual void unknown_104();
-    virtual void unknown_105();
-    virtual void unknown_106();
-    virtual void unknown_107();
-    virtual void unknown_108();
-    virtual void unknown_109();
-    virtual void unknown_110();
-    virtual void unknown_111();
-    virtual void unknown_112();
-    virtual void unknown_113();
-    virtual void unknown_114();
-    virtual void unknown_115();
-    virtual void unknown_116();
-    virtual void unknown_117();
+    virtual void UpdateCarSounds();
+    virtual void menuCleanup();
+    virtual void crush(Vehicle *attacker);
+    virtual void Load(const Structs::Vehicle &data);
+    virtual void loadExtraNodeElements();
+    virtual void startDriving();
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual void spinWheels(float time);
+    virtual void turn(bool right, float amount);
+    virtual void motionPitch(float pitch);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateBody();
+    virtual void CreateWheels(Box2DUserInfo *info);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual float GetTireGrip() const;
+    virtual void setTransparent(bool transparent, float alpha);
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;
+    virtual float getTurnIntensity() const;
+    virtual float turningRight() const;
+    virtual float GetBraking();
+    virtual void _processAccel(int time);
+    virtual void _processBrake(int elapsed);
+    virtual void _processReverse(int elapsed);
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int elapsed);
+    virtual void _setFire(int unknown);
+    virtual void _cleanupSounds(bool all);
+    virtual void loadExplosion();
+    virtual void loadExplosion(const char *animation);
+    virtual bool isStopped() const;
+    virtual void explode(bool playSound, bool visible);
+    virtual void postExplosion();
+    virtual void UpdatePhysic(float elapsed);
+    virtual void UpdateCarTireTrails(int unknown1, int unknown2);
+    virtual void PostLoad(bool unknown);
+    virtual Trail **getTrails() const;
+    virtual TireSmoke **getTireSmoke() const;
+    virtual void setCollisionParams(glitch::core::vector3d<float> position, glitch::core::vector3d<float> normal,
+                                    int material, Vehicle *other);
+    virtual int mustProcessCollision() const;
+    virtual void collision(float force);
+    virtual const char *getImpactSound(float unknown1, int unknown2, Vehicle *other) const;
+    virtual void respondToCollision(const glitch::core::vector3d<float> &normal, float force);
+    virtual float getMaxSpeed() const;
+    virtual bool isDoorClear(int door, const Character *character, b2Fixture **fixture, bool fromCharacter) const;
+    virtual bool isAnyDoorClear(const Character *character);
+    virtual void removeGlow();
+    virtual void Load(const Structs::Jetpack &data);
+    virtual void UpdateSoundsAndParticles(float);
     virtual glitch::core::vector3d<float> Get2DFront() const;
 };
 

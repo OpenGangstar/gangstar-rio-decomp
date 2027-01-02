@@ -21,6 +21,8 @@ struct RadioStation {
     String iconAnim;
     int unknown_1c;
 
+    // Stand-in for callers elsewhere in the retail file: without used RadioStationController::~RadioStationController has 1276
+    // bytes in place of 1176.
     __attribute__((used)) ~RadioStation() {}
 };
 }

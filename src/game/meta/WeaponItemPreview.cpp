@@ -43,9 +43,9 @@ public:
 class LevelObject {
 public:
     SLOT(00); SLOT(01); SLOT(02); SLOT(03); SLOT(04); SLOT(05); SLOT(06); SLOT(07); SLOT(08); SLOT(09); SLOT(10); SLOT(11); SLOT(12); SLOT(13); SLOT(14); SLOT(15); SLOT(16); SLOT(17); SLOT(18); SLOT(19); SLOT(20); SLOT(21); SLOT(22); SLOT(23); SLOT(24); SLOT(25); SLOT(26);
-    virtual Vector3 getPosition() const;
+    virtual Vector3 GetPosition() const;
     SLOT(27); SLOT(28); SLOT(29);
-    virtual void setPosition(const Vector3 &position);
+    virtual void SetPosition(const Vector3 &position);
 
     int unknown_04;
     unsigned int flags;
@@ -71,7 +71,7 @@ public:
 };
 
 struct Rtti {
-    int unknown_00;
+    const char *name; // Name inferred.
     const Rtti *parent;
 };
 
@@ -133,7 +133,7 @@ public:
     SLOT(60); SLOT(61); SLOT(62); SLOT(63); SLOT(64); SLOT(65); SLOT(66); SLOT(67); SLOT(68); SLOT(69);
     SLOT(70); SLOT(71);
 #undef SLOT
-    virtual void swapWeapon(int type); // The name is a guess.
+    virtual void setWeapon(int type);
 
     int getNextWeaponType(int type);
     int getPrevWeaponType(int type);
@@ -198,14 +198,14 @@ protected:
     bool locked;
     bool equipped;
     bool isNewItem;
-    int unknown_14;
-    int unknown_18;
-    int unknown_1c;
+    int iconId; // Name inferred.
+    int trackingId; // Name inferred.
+    int metatype; // Name inferred.
     int descriptionId;
-    int unknown_24;
+    int previewScale; // Name inferred.
     bool hasLockedDescription;
-    int unknown_2c;
-    int unknown_30;
+    int lockedMetatype; // Name inferred.
+    int lockedPreviewScale; // Name inferred.
     int lockedDescriptionId;
 };
 
@@ -230,11 +230,11 @@ private:
     enum { NO_WEAPON = -1 };
 
     int ammoType;
-    int unknown_3c;
-    int unknown_40;
+    int armorPercentage; // Name inferred.
+    int amount; // Name inferred.
     bool full;
     int metatype;
-    int unknown_4c;
+    int requiredItem; // Name inferred.
 };
 
 // The model that stands for a weapon type in the shop, or -1.
@@ -386,19 +386,19 @@ void WeaponItem::Preview(Player *)
     if (menu->getSelectedItem() && menu->getSelectedItem()->metatype == model)
         return;
     int shown = model;
-    if (hasLockedDescription && locked && unknown_2c != -1)
-        shown = unknown_2c;
+    if (hasLockedDescription && locked && lockedMetatype != -1)
+        shown = lockedMetatype;
     Item *item = GameObjectManager::sGom.CreateGameObjectFromMetatype(shown);
     item->flags = (item->flags & ~137) | 128;
     GameObjectManager::sGom.Add(item, 1);
-    Vector3 position = GameObjectManager::sGom.GetGameObjectByName("Angel_copy", false)->getPosition()
+    Vector3 position = GameObjectManager::sGom.GetGameObjectByName("Angel_copy", false)->GetPosition()
         + getShopModelOffsetForUpdate3(shown);
     position.Z += 100.0f;
-    item->setPosition(position);
+    item->SetPosition(position);
     item->show();
     item->removeGlow();
     if (item->node) {
-        const float scale = unknown_24 / 100.0f;
+        const float scale = previewScale / 100.0f;
         item->node->setScale(Vector3(scale, scale, scale));
     }
     menu->clearSelectedItem();

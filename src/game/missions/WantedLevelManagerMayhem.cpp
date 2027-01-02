@@ -102,39 +102,60 @@ private:
 
 class Stream {
 public:
-    virtual void streamKeyFunction();
     virtual ~Stream() {}
-    void Close();
+    virtual void Close();
+    virtual int Read(void *destination, int size) = 0;
+    virtual int Write(const void *source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream &source, int size);
+    virtual int Peek(void *destination, int size);
+
+protected:
+    bool isOpen;
 };
 
 class BufferStream : public Stream {
 public:
-    virtual void bufferStreamKeyFunction();
-    void Close();
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream &source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char *data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
 };
 
 class ResStream : public BufferStream {
 public:
     ResStream(const char *file, int mode);
-    virtual void resStreamKeyFunction();
     virtual ~ResStream();
-
-private:
-    unsigned char unknown_004[0x41c];
 };
 
 class DataStream : public Stream {
 public:
-    enum endian {};
+    enum endian { LittleEndian, BigEndian };
+
     DataStream(Stream &stream, endian order);
-    virtual void dataStreamKeyFunction();
     virtual ~DataStream() {}
+    virtual int Read(void *destination, int size);
+    virtual int Write(const void *source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
 
 private:
     Stream *stream;
-    int order;
-    int unknown_0c;
+    bool swapBytes;
 };
 
 namespace Structs {
@@ -161,7 +182,7 @@ public:
 
     unsigned char unknown_00[108];
     int level;
-    int unknown_70;
+    int starWidth; // Name inferred.
     float intensity; // falls from one to zero while the player escapes
 };
 
@@ -228,11 +249,13 @@ struct ObjectType { // the name is inferred
     unsigned long long flags;
 };
 
+class Vehicle;
+
 class Character : public LevelObject {
 public:
     bool canSeeTarget(LevelObject *target);
 
-    bool hasState(unsigned long long mask) const { return (unknown_8b8 & mask) == mask; }
+    bool hasState(unsigned long long mask) const { return (stateFlags & mask) == mask; }
 
     static bool s_hasCopsTargetLastKnowPosition;
     static glitch::core::vector3d<float> s_copsTargetLastKnowPosition;
@@ -241,11 +264,11 @@ public:
     Character *next;
     unsigned char unknown_018[52];
     ObjectType *type;
-    int typeIndex;
+    int metatype;
     unsigned char unknown_054[2096];
-    int unknown_884;
+    Vehicle *vehicle;
     unsigned char unknown_888[48];
-    unsigned long long unknown_8b8;
+    unsigned long long stateFlags; // Name inferred.
     unsigned char unknown_8c0[120];
     float sightRange;
 };
@@ -280,7 +303,7 @@ class EnvZoneMgr {
 public:
     static EnvZoneMgr *Get();
 
-    int unknown_00;
+    EnvZone *previousZone; // Name inferred.
     EnvZone *currentZone;
 };
 
@@ -387,7 +410,7 @@ private:
     bool escaping;
     bool locked;
     bool levelChanged;
-    bool unknown_6c; // set when even actors are affected
+    bool enabledForActors; // set when even actors are affected; name inferred
     int pointsBonus; // in percent
     int lowestLevel;
     int highestLevel;

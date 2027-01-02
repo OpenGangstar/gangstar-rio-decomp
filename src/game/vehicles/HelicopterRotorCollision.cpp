@@ -1,7 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from gangstar-mv-decomp src/game/vehicles/Helicopter.cpp. Rio has other member offsets, passes a fourth
 // argument to applyDamage and keeps the kind of an object in a shared record. Members and virtual functions called
-// unknown have no known meaning. The names of the other members are inferred from their use.
+// unknown have no known meaning. The names of the other members are inferred from their use. The virtual functions of
+// LevelObject have retail names and parameters; their return types are inferred.
 extern "C" float sqrtf(float value);
 
 namespace glitch {
@@ -140,60 +141,69 @@ struct ObjectKind {
     bool isVehicle;
 };
 
+namespace glitch {
+namespace core {
+class quaternion;
+}
+}
+
+class Character;
+class Rtti;
+typedef void (*SceneNodeCleanup)(int, glitch::scene::ISceneNode *, int, void **);
+
 class LevelObject {
 public:
-    virtual void unknownSlot000();
-    virtual void unknownSlot004();
-    virtual void unknownSlot008();
-    virtual void unknownSlot00c();
-    virtual void unknownSlot010();
-    virtual void unknownSlot014();
-    virtual void unknownSlot018();
-    virtual void unknownSlot01c();
-    virtual void unknownSlot020();
-    virtual void unknownSlot024();
-    virtual void unknownSlot028();
-    virtual void unknownSlot02c();
-    virtual void unknownSlot030();
-    virtual void unknownSlot034();
-    virtual void unknownSlot038();
-    virtual void unknownSlot03c();
-    virtual void unknownSlot040();
-    virtual void unknownSlot044();
-    virtual void unknownSlot048();
-    virtual void unknownSlot04c();
-    virtual void unknownSlot050();
-    virtual void unknownSlot054();
-    virtual void unknownSlot058();
-    virtual void unknownSlot05c();
-    virtual void unknownSlot060();
-    virtual void unknownSlot064();
-    virtual void unknownSlot068();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode *, int, void **);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int, LevelObject *);
+    virtual int getTargetingOffset() const;
+    virtual void loadSceneNode(bool);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual glitch::core::vector3d<float> GetPosition() const;
-    virtual void unknownSlot070();
-    virtual void unknownSlot074();
-    virtual void unknownSlot078();
-    virtual void unknownSlot07c();
-    virtual void unknownSlot080();
-    virtual void unknownSlot084();
-    virtual void unknownSlot088();
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::vector3d<float> &);
+    virtual void SetRotation(const glitch::core::quaternion &);
+    virtual void moveTo(LevelObject *);
     virtual b2Body* getBody() const;
-    virtual void unknownSlot090();
-    virtual void unknownSlot094();
-    virtual void unknownSlot098();
-    virtual void unknownSlot09c();
-    virtual void unknownSlot0a0();
-    virtual void unknownSlot0a4();
-    virtual void unknownSlot0a8();
-    virtual void unknownSlot0ac();
-    virtual void unknownSlot0b0();
-    virtual void unknownSlot0b4();
-    virtual void unknownSlot0b8();
-    virtual const glitch::core::aabbox3d<float>& getBoundingBox() const;
-    virtual void unknownSlot0c0();
-    virtual void unknownSlot0c4();
-    virtual void unknownSlot0c8();
-    virtual void unknownSlot0cc();
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool, Character *);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
     virtual void applyDamage(int damage, int reason, LevelObject* attacker, int unknown);
 
     Vector3 GetUp() const;

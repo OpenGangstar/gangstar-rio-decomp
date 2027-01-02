@@ -816,16 +816,16 @@ public:
     double GetDoubleProperty(const char *name) const;
 };
 
-// Partial interface; the names of the virtual functions are inferred.
+// Partial interface; the names of the virtual functions come from the virtual function table of the library.
 class StoreTransactionInfo {
 public:
     virtual void unknown_00();
     virtual void unknown_04();
-    virtual const char *getItemUid();
+    virtual const char *GetItemId() const;
     virtual void unknown_0c();
-    virtual int getError();
-    virtual const char *getString(const char *name);
-    virtual int getInt(const char *name);
+    virtual int GetState() const;
+    virtual const char *GetProperty(const char *name) const;
+    virtual int GetIntProperty(const char *name) const;
 };
 
 class InAppStore {
@@ -953,7 +953,7 @@ void InGameAppStore::Update(int elapsed)
         iap::StoreTransactionInfo *const transaction = store->GetCurrentTransaction();
         const bool ready = transaction && Player::s_player && s_SaveLoadDoneIAP;
         if (ready) {
-            const int error = transaction->getError();
+            const int error = transaction->GetState();
             if (error < 0) {
                 if (error < -9999) {
                     if (error == -11040) {
@@ -982,9 +982,9 @@ void InGameAppStore::Update(int elapsed)
             }
             if (error > 3) {
                 state = STATE_PURCHASED;
-                const char *const type = transaction->getString("virtual_cash_type");
-                const int bundle = strcmp(transaction->getItemUid(), kBundleId);
-                const int amount = transaction->getInt("amount");
+                const char *const type = transaction->GetProperty("virtual_cash_type");
+                const int bundle = strcmp(transaction->GetItemId(), kBundleId);
+                const int amount = transaction->GetIntProperty("amount");
                 if (type) {
                 int cash;
                 int levels;
@@ -1004,20 +1004,20 @@ void InGameAppStore::Update(int elapsed)
                 SaveGame save;
                 save.SampleAndSave(SaveGame::GetDefaultFilename());
                 iap::StoreItem *const item =
-                    iap::InAppStore::GetStoreInstance()->GetItemInfo(transaction->getItemUid());
+                    iap::InAppStore::GetStoreInstance()->GetItemInfo(transaction->GetItemId());
                 const char *currency = item->GetCurrency();
                 const char *const prefix = strstr(currency, "currency=");
                 if (prefix)
                     currency = prefix + 9;
                 const double price = item->GetDoubleProperty("price");
                 glwt::ObjectArrayRef<iap::StoreItem *> items = Application::s_application->appStore->GetAllItems();
-                const char *const uid = transaction->getItemUid();
+                const char *const uid = transaction->GetItemId();
                 glf::Console::Println("transaction uid: %s", uid);
                 for (int i = 0; i < items.Size(); ++i) {
                     if (strcmp(items[i]->GetUid(), uid) != 0)
                         continue;
                     glot::TrackingManager::GetInstance()->AddEvent(9176, glot::eventPriorityHigh,
-                        atoi(transaction->getItemUid()), price, currency, Player::s_player->getLevel(), cash,
+                        atoi(transaction->GetItemId()), price, currency, Player::s_player->getLevel(), cash,
                         levels, Player::s_player->getCash(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
                     break;
                 }

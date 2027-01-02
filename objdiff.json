@@ -5599,6 +5599,11 @@
       "base_path": "build/android-arm/resolved/ui-NativeGetStats.o"
     },
     {
+      "name": "ui-NativeGetString",
+      "target_path": "build/android-arm/target/ui-NativeGetString.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetString.o"
+    },
+    {
       "name": "ui-NativeGetVehicletypeName",
       "target_path": "build/android-arm/target/ui-NativeGetVehicletypeName.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetVehicletypeName.o"

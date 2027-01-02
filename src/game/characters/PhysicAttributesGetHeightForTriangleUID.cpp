@@ -20,9 +20,9 @@ static inline vector3df toPosition(const HeightmapVertex &vertex)
 static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
     vector3df result(a);
-    result.X -= b.X;
-    result.Y -= b.Y;
-    result.Z -= b.Z;
+    result.v[0] -= b.v[0];
+    result.v[1] -= b.v[1];
+    result.v[2] -= b.v[2];
     return result;
 }
 
@@ -97,8 +97,8 @@ float PhysicAttributes::GetHeightForTriangleUID(int index, TriangleUID triangle,
                 || crosses(info->vertex1, info->vertex2, info->position, position)
                 || crosses(info->vertex2, info->vertex0, info->position, position))
                 return GetHeight(index, position, true, false);
-            const bool inside = pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
-                && pc.Y * ca.X - pc.X * ca.Y >= 0.0f;
+            const bool inside = pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] >= 0.0f && pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] >= 0.0f
+                && pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] >= 0.0f;
             if (inside)
                 return GetHeight(index, position, false, false);
         }
@@ -109,7 +109,7 @@ float PhysicAttributes::GetHeightForTriangleUID(int index, TriangleUID triangle,
         glf::Console::Println("WARNING: FOUND NO MATCHING NEIGHBORS OR OVERLAPPING TRI FOR TRI: %d, %d, %d. "
                               "Current triangle center pos is: %f %f %f\n",
                               triangle.getSegmentIndex(), triangle.getLayerIndex(), triangle.getTriangleIndex(),
-                              center.X, center.Y, center.Z);
+                              center.v[0], center.v[1], center.v[2]);
         int material = 0;
         SetHeightAttributes(position, *info, 0.0f, material);
     }

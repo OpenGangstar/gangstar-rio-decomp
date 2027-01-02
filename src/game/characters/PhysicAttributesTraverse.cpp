@@ -40,8 +40,8 @@ static inline bool isTested(const TriangleUID &triangle)
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {
     if (node->isInner) {
-        const float origin = (&s_start.X)[node->axis];
-        const float slope = (&s_dir.X)[node->axis];
+        const float origin = s_start.v[node->axis];
+        const float slope = s_dir.v[node->axis];
         if (origin + slope * from > node->split) {
             if (node->split < origin + slope * to)
                 return TraverseKDTree(node->right, from, to);

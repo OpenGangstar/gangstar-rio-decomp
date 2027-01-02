@@ -7,6 +7,8 @@
 // it in the WEPN loop.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio writes into a buffer first, encrypts it
 // with the key of the header, and adds the device identifier, the outfit, the skills, the vehicles and the jumps.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 #include "SaveGameState.h"
 
 class CustomItem;
@@ -149,80 +151,103 @@ public:
     unsigned long long flags;
 };
 
+class Character;
+class LevelObject;
+class Rtti;
+class b2Body;
+namespace Structs {
+class GameObject;
+}
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+namespace core {
+class quaternion;
+template <class T> class aabbox3d;
+template <class T> class vector3d;
+}
+namespace scene {
+class ISceneNode;
+}
+namespace video {
+class IVideoDriver;
+}
+}
+
 class GameObject {
 public:
-    virtual void unknown_slot_00();
-    virtual void unknown_slot_04();
-    virtual void unknown_slot_08();
-    virtual void unknown_slot_0c();
-    virtual void unknown_slot_10();
-    virtual void unknown_slot_14();
-    virtual void unknown_slot_18();
-    virtual void unknown_slot_1c();
-    virtual void unknown_slot_20();
-    virtual void unknown_slot_24();
-    virtual void unknown_slot_28();
-    virtual void unknown_slot_2c();
-    virtual void unknown_slot_30();
-    virtual void unknown_slot_34();
-    virtual void unknown_slot_38();
-    virtual void unknown_slot_3c();
-    virtual void unknown_slot_40();
-    virtual void unknown_slot_44();
-    virtual void unknown_slot_48();
-    virtual void unknown_slot_4c();
-    virtual void unknown_slot_50();
-    virtual void unknown_slot_54();
-    virtual void unknown_slot_58();
-    virtual void unknown_slot_5c();
-    virtual void unknown_slot_60();
-    virtual void unknown_slot_64();
-    virtual void unknown_slot_68();
-    virtual void unknown_slot_6c();
-    virtual void unknown_slot_70();
-    virtual void unknown_slot_74();
-    virtual void unknown_slot_78();
-    virtual void unknown_slot_7c();
-    virtual void unknown_slot_80();
-    virtual void unknown_slot_84();
-    virtual void unknown_slot_88();
-    virtual void unknown_slot_8c();
-    virtual void unknown_slot_90();
-    virtual void unknown_slot_94();
-    virtual void unknown_slot_98();
-    virtual void unknown_slot_9c();
-    virtual void unknown_slot_a0();
-    virtual void unknown_slot_a4();
-    virtual void unknown_slot_a8();
-    virtual void unknown_slot_ac();
-    virtual void unknown_slot_b0();
-    virtual void unknown_slot_b4();
-    virtual void unknown_slot_b8();
-    virtual void unknown_slot_bc();
-    virtual void unknown_slot_c0();
-    virtual void unknown_slot_c4();
-    virtual void unknown_slot_c8();
-    virtual void unknown_slot_cc();
-    virtual void unknown_slot_d0();
-    virtual void unknown_slot_d4();
-    virtual void unknown_slot_d8();
-    virtual void unknown_slot_dc();
-    virtual void unknown_slot_e0();
-    virtual void unknown_slot_e4();
-    virtual void unknown_slot_e8();
-    virtual void unknown_slot_ec();
-    virtual void unknown_slot_f0();
-    virtual void unknown_slot_f4();
-    virtual void unknown_slot_f8();
-    virtual void unknown_slot_fc();
-    virtual void unknown_slot_100();
-    virtual void unknown_slot_104();
-    virtual void unknown_slot_108();
-    virtual void unknown_slot_10c();
-    virtual void unknown_slot_110();
-    virtual void unknown_slot_114();
-    virtual float unknown_slot_118();
-    virtual float unknown_slot_11c();
+    virtual const Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~GameObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion &GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float> &position);
+    virtual void SetRotation(const glitch::core::vector3d<float> &direction);
+    virtual void SetRotation(const glitch::core::quaternion &rotation);
+    virtual void moveTo(LevelObject *target);
+    virtual b2Body *getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual bool isAlive() const;
+    virtual float getSpeed() const;
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual float getLockScale() const;
+    virtual float getLockOffset() const;
+    virtual void notifyTargeted(bool targeted, Character *character);
+    virtual glitch::scene::ISceneNode *getSkinMesh();
+    virtual const glitch::core::aabbox3d<float> &getBoundingBox();
+    virtual void Update(int elapsed);
+    virtual void Stop();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int damage, int kind, LevelObject *source, int unknown);
+    virtual void debug(glitch::video::IVideoDriver *driver);
+    virtual int playSFX(int sound);
+    virtual void hide(bool update);
+    virtual void show(bool update);
+    virtual void notifyDespawned(LevelObject *object);
+    virtual void *getSunOcclusion();
+    virtual float updateSunOcclusion();
+    virtual void onSetLod(unsigned char);
+    virtual bool hasLod() const;
+    virtual bool canDelete() const;
+    virtual void addToDebugger();
+    virtual void removeFromDebugger();
+    virtual void CreateBody();
+    virtual void Load(const Structs::GameObject &data, glitch::collada::CColladaFactory *factory);
+    virtual void setMaxHealth(int amount);
+    virtual void setHealth(int value);
+    virtual void addHealth(int amount, bool raiseMaximum);
+    virtual float isDestroyed() const;
+    virtual float isPersistent() const;
 
     unsigned char unknown_04[16];
     GameObject *next;
@@ -348,10 +373,10 @@ bool SaveGame::SampleAndSave(const char *name)
     skills.id = 0x50534b49; // PSKI
     skills.unknown_20 = Player::s_player->getReputation();
     skills.unknown_1c = Player::s_player->skills.GetAvailableSkillPoints();
-    skills.unknown_0c = Player::s_player->skills.GetSkill("health").level;
-    skills.unknown_10 = Player::s_player->skills.GetSkill("strength").level;
-    skills.unknown_14 = Player::s_player->skills.GetSkill("driving").level;
-    skills.unknown_18 = Player::s_player->skills.GetSkill("shooting").level;
+    skills.unknown_0c = Player::s_player->skills.GetSkill("health")->level;
+    skills.unknown_10 = Player::s_player->skills.GetSkill("strength")->level;
+    skills.unknown_14 = Player::s_player->skills.GetSkill("driving")->level;
+    skills.unknown_18 = Player::s_player->skills.GetSkill("shooting")->level;
     WriteBlock(skills);
 
     std::vector<CustomItem *, GameAllocator<CustomItem *> > clothes;
@@ -426,19 +451,19 @@ bool SaveGame::SampleAndSave(const char *name)
     BlockString object;
     object.id = UnknownTag_5045474f;
     for (GameObject *it = GameObjectManager::sGom.GetFirst(0); it; it = it->next) {
-        if ((it->attributes->flags & 8) && it->unknown_slot_11c() != 0.0f && it->unknown_slot_118() != 0.0f) {
+        if ((it->attributes->flags & 8) && it->isPersistent() != 0.0f && it->isDestroyed() != 0.0f) {
             object.value = GameString(it->name);
             WriteBlock(object);
         }
     }
     for (GameObject *it = GameObjectManager::sGom.GetFirst(1); it; it = it->next) {
-        if ((it->attributes->flags & 8) && it->unknown_slot_11c() != 0.0f && it->unknown_slot_118() != 0.0f) {
+        if ((it->attributes->flags & 8) && it->isPersistent() != 0.0f && it->isDestroyed() != 0.0f) {
             object.value = GameString(it->name);
             WriteBlock(object);
         }
     }
     for (GameObject *it = GameObjectManager::sGom.GetFirst(2); it; it = it->next) {
-        if ((it->attributes->flags & 8) && it->unknown_slot_11c() != 0.0f && it->unknown_slot_118() != 0.0f) {
+        if ((it->attributes->flags & 8) && it->isPersistent() != 0.0f && it->isDestroyed() != 0.0f) {
             object.value = GameString(it->name);
             WriteBlock(object);
         }

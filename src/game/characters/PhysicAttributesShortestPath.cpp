@@ -91,7 +91,7 @@ static inline const float &max_(const float &a, const float &b) { return a < b ?
 static inline bool isOutside(const vector3df &position, const float &minimumX, const float &minimumY,
                              const float &maximumX, const float &maximumY)
 {
-    return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
+    return minimumX > position.v[0] || position.v[0] > maximumX || minimumY > position.v[1] || position.v[1] > maximumY;
 }
 
 // Whether a triangle's height is nearer below the position than the best one so far.
@@ -312,7 +312,7 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
         from = *start;
         first = GetTriangleFromPos(from, height);
         if (!first.isValid()) {
-            glf::Console::Println("WARNING: start point for A* outside graph (POS: %f %f)\n", from.X, from.Y);
+            glf::Console::Println("WARNING: start point for A* outside graph (POS: %f %f)\n", from.v[0], from.v[1]);
             return false;
         }
         vector3df a(0.0f, 0.0f, 0.0f);
@@ -324,10 +324,10 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
                 triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
             const TriangleUID &next = corners[i];
             next.getHeightmapPositions(a, b, c);
-            const float minimumX = min_(min_(c.X, b.X), a.X);
-            const float minimumY = min_(min_(c.Y, b.Y), a.Y);
-            const float maximumX = max_(a.X, max_(b.X, c.X));
-            const float maximumY = max_(a.Y, max_(b.Y, c.Y));
+            const float minimumX = min_(min_(c.v[0], b.v[0]), a.v[0]);
+            const float minimumY = min_(min_(c.v[1], b.v[1]), a.v[1]);
+            const float maximumX = max_(a.v[0], max_(b.v[0], c.v[0]));
+            const float maximumY = max_(a.v[1], max_(b.v[1], c.v[1]));
             if (isOutside(from, minimumX, minimumY, maximumX, maximumY))
                 continue;
             const vector3df pa = copyOf(from - a);
@@ -336,15 +336,15 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
             const vector3df ab = copyOf(b - a);
             const vector3df bc = copyOf(c - b);
             const vector3df ca = copyOf(a - c);
-            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
-                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+            if (pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] < 0.0f || pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] < 0.0f
+                || pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] < 0.0f)
                 continue;
-            const float area = ab.X * -ca.Y + ab.Y * ca.X;
+            const float area = ab.v[0] * -ca.v[1] + ab.v[1] * ca.v[0];
             const float inverse = 1.0f / area;
-            const float u = ((from.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (from.Y - b.Y)) * inverse;
-            const float v = ((from.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (from.Y - c.Y)) * inverse;
-            const float nextHeight = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
-            if (isNearer(from.Z, nextHeight, height)) {
+            const float u = ((from.v[0] - b.v[0]) * (b.v[1] - c.v[1]) - (b.v[0] - c.v[0]) * (from.v[1] - b.v[1])) * inverse;
+            const float v = ((from.v[0] - c.v[0]) * (c.v[1] - a.v[1]) - (c.v[0] - a.v[0]) * (from.v[1] - c.v[1])) * inverse;
+            const float nextHeight = a.v[2] + v * ab.v[2] - (1.0f - v - u) * ca.v[2];
+            if (isNearer(from.v[2], nextHeight, height)) {
                 height = nextHeight;
                 first = next;
             }
@@ -374,7 +374,7 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
         to = *goal;
         last = GetTriangleFromPos(to, height);
         if (!last.isValid()) {
-            glf::Console::Println("WARNING: destination point for A* outside graph (POS: %f %f)\n", to.X, to.Y);
+            glf::Console::Println("WARNING: destination point for A* outside graph (POS: %f %f)\n", to.v[0], to.v[1]);
             return false;
         }
         vector3df a(0.0f, 0.0f, 0.0f);
@@ -386,10 +386,10 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
                 triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
             const TriangleUID next = corners[i];
             next.getHeightmapPositions(a, b, c);
-            const float minimumX = min_(min_(c.X, b.X), a.X);
-            const float minimumY = min_(min_(c.Y, b.Y), a.Y);
-            const float maximumX = max_(a.X, max_(b.X, c.X));
-            const float maximumY = max_(a.Y, max_(b.Y, c.Y));
+            const float minimumX = min_(min_(c.v[0], b.v[0]), a.v[0]);
+            const float minimumY = min_(min_(c.v[1], b.v[1]), a.v[1]);
+            const float maximumX = max_(a.v[0], max_(b.v[0], c.v[0]));
+            const float maximumY = max_(a.v[1], max_(b.v[1], c.v[1]));
             if (isOutside(to, minimumX, minimumY, maximumX, maximumY))
                 continue;
             const vector3df pa = copyOf(to - a);
@@ -398,17 +398,17 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
             const vector3df ab = copyOf(b - a);
             const vector3df bc = copyOf(c - b);
             const vector3df ca = copyOf(a - c);
-            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
-                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+            if (pa.v[1] * ab.v[0] - pa.v[0] * ab.v[1] < 0.0f || pb.v[1] * bc.v[0] - pb.v[0] * bc.v[1] < 0.0f
+                || pc.v[1] * ca.v[0] - pc.v[0] * ca.v[1] < 0.0f)
                 continue;
-            const float area = ab.X * -ca.Y + ab.Y * ca.X;
+            const float area = ab.v[0] * -ca.v[1] + ab.v[1] * ca.v[0];
             if (area == 0.0f)
                 continue;
             const float inverse = 1.0f / area;
-            const float u = ((to.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (to.Y - b.Y)) * inverse;
-            const float v = ((to.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (to.Y - c.Y)) * inverse;
-            const float nextHeight = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
-            if (isNearer(to.Z, nextHeight, height)) {
+            const float u = ((to.v[0] - b.v[0]) * (b.v[1] - c.v[1]) - (b.v[0] - c.v[0]) * (to.v[1] - b.v[1])) * inverse;
+            const float v = ((to.v[0] - c.v[0]) * (c.v[1] - a.v[1]) - (c.v[0] - a.v[0]) * (to.v[1] - c.v[1])) * inverse;
+            const float nextHeight = a.v[2] + v * ab.v[2] - (1.0f - v - u) * ca.v[2];
+            if (isNearer(to.v[2], nextHeight, height)) {
                 last = next;
                 height = nextHeight;
             }
@@ -439,7 +439,7 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
     unknown_66 = false;
     unknown_84 = false;
     nextSearch();
-    open.push_back(AStarNode(first, 0, 0.0f, fabsf(from.X - to.X) + fabsf(from.Y - to.Y), 0, 0, 0));
+    open.push_back(AStarNode(first, 0, 0.0f, fabsf(from.v[0] - to.v[0]) + fabsf(from.v[1] - to.v[1]), 0, 0, 0));
 
     AStarList::reverse_iterator reverseResult = reverseClosed.rend();
     bool leavesRoad = false;

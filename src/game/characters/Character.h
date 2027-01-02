@@ -1091,7 +1091,7 @@ public:
     void SetPhysicInfo(const PhysicAttributes &other, int unknown, int unknown2);
     void ResetPlaneGrounds();
     void ResetPhysicInfo();
-    int ComputeShortestPath(int unknown1, int unknown2, const Vector3 *start, LevelObject *object, TriangleUID *startTriangle,
+    bool ComputeShortestPath(int unknown1, int unknown2, const Vector3 *start, LevelObject *object, TriangleUID *startTriangle,
         const Vector3 *end, LevelObject *target, TriangleUID *endTriangle, bool unknown3, bool unknown4, int unknown5);
     float GetHeight(const Vector3 &position, float height, int unknown, float unknown2);
     void Update(int elapsed, glitch::core::aabbox3d<float> box);
@@ -1230,7 +1230,7 @@ public:
     bool isCurrentAnimation(int animation, bool main) const;
     bool isCurrentSubAnimation(int animation) const;
     bool isAnimationEnded(bool main) const;
-    void updateAnimation(int elapsed);
+    bool updateAnimation(int elapsed);
     bool setAnimationClip(const AnimationManager::Clip &clip, int transition);
     void setMainAnimationClips(int first, int second);
     void setMainAnimationScale(float first, float second);
@@ -1385,9 +1385,9 @@ public:
     virtual int getSpawnType();
     virtual int getReputationReward() const;
     virtual int getHighlightOffset() const;
-    virtual int GetMeshID() const;
-    virtual int GetMatID() const;
-    virtual int GetTriID() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
     virtual int GetTriUID() const;
     virtual bool IsVisible() const;
     virtual Vector3 GetPosition() const;
@@ -1407,7 +1407,7 @@ public:
     virtual Vector3 getLinearVelocity() const;
     virtual float getHeight() const;
     virtual float getLockScale() const;
-    virtual Vector3 getLockOffset() const;
+    virtual float getLockOffset() const;
     virtual void notifyTargeted(bool targeted, class Character *source);
     virtual glitch::scene::ISceneNode *getSkinMesh();
     virtual const BoundingBox &getBoundingBox();
@@ -1529,7 +1529,7 @@ public:
     void accelerate(float amount);
     void brake(float amount);
     void reverse(float amount);
-    LevelObject *getDoorUser(int door) const;
+    Character *getDoorUser(int door) const;
     bool isDoorUsable(const Character *user, int door) const;
     void grabDoor(Character *user, int door);
     glitch::scene::ISceneNode *getDoorDummy(int door) const;
@@ -1566,7 +1566,7 @@ public:
         driveFlags |= 0x1000;
     }
     void clearChase();
-    void removeOccupant(Character *character);
+    bool removeOccupant(Character *character);
     void closeDoor(int door);
     void immobilize();
     int getExitAnimation(int door) const;
@@ -1581,7 +1581,7 @@ public:
     bool isDoorOpening(int door) const;
     void openDoor(int door);
     void closeAllDoors();
-    void swapSeats(int door);
+    bool swapSeats(int door);
     int getPushedOutAnimation(int door) const;
     int getThrownOutAnimation(int door) const;
     int getEjectAnimation(int door) const;

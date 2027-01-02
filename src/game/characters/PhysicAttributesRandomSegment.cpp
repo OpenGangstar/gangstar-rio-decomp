@@ -36,7 +36,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
         if (layer != -1) {
             triangle = randomTriangle(i, layer);
             position = GetTriCenter(triangle);
-            const bool inside = fabsf(position.X) < 98000.0f && fabsf(position.Y) < 98000.0f;
+            const bool inside = fabsf(position.v[0]) < 98000.0f && fabsf(position.v[1]) < 98000.0f;
             if (inside)
                 segments.push_back(i);
         }

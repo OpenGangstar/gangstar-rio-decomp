@@ -1,6 +1,8 @@
 // FLAGS: -fno-strict-aliasing
 // Adapted from gangstar-mv-decomp src/game/core/DebugCamera.cpp; the
 // layout, constants and logic below follow Rio.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 extern "C" double sqrt(double);
 extern "C" double pow(double, double);
 inline int abs(int value) { return __builtin_abs(value); }
@@ -122,29 +124,34 @@ private:
 typedef std::list<glf::Point<short> *, GameAllocator<glf::Point<short> *> > PointList;
 typedef std::list<long, GameAllocator<long> > TouchIDList;
 
+namespace glitch {
+namespace core {
+template <class T> class rect;
+}
+}
+
 class TouchScreenBase {
 public:
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
+    virtual ~TouchScreenBase();
+    virtual void update(double time);
+    virtual bool canUpdate() const;
+    virtual float getLeftBound() const;
+    virtual float getRightBound() const;
+    virtual float getTopBound() const;
+    virtual float getBottomBound() const;
+    virtual void touchBegan(const glf::Point<short> &point, long id, int type);
+    virtual void touchMoved(const glf::Point<short> &point, long id, int type);
+    virtual void touchEnded(const glf::Point<short> &point, long id, int type);
+    virtual void touchCancelled(const glf::Point<short> &, long id, int);
+    virtual bool isRegionPressed(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInitiatedInRegion(const glitch::core::rect<float> &region) const;
+    virtual long getTouchIDInRegion(const glitch::core::rect<float> &region) const;
     virtual glf::Point<short> *getTouchPoint(long touch);
-    virtual void slot_040();
+    virtual int getTouchType(long id);
     virtual glf::Point<short> *getFirstTouchPoint(long touch);
-    virtual void slot_048();
-    virtual void slot_04c();
-    virtual void slot_050();
+    virtual int getNumPoints(long id) const;
+    virtual glf::Point<short> getTouchDisplacement(long id) const;
+    virtual int getSwipeDirection(long id) const;
     virtual TouchIDList getTouchIDList();
 
     static TouchScreenBase *s_touchScreenBase;
@@ -155,35 +162,39 @@ struct ObjectAttributes {
     unsigned long long flags;  // bit 1 selects the scene node position
 };
 
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+
 class LevelObject {
 public:
-    virtual void slot_000();
-    virtual void slot_004();
-    virtual void slot_008();
-    virtual void slot_00c();
-    virtual void slot_010();
-    virtual void slot_014();
-    virtual void slot_018();
-    virtual void slot_01c();
-    virtual void slot_020();
-    virtual void slot_024();
-    virtual void slot_028();
-    virtual void slot_02c();
-    virtual void slot_030();
-    virtual void slot_034();
-    virtual void slot_038();
-    virtual void slot_03c();
-    virtual void slot_040();
-    virtual void slot_044();
-    virtual void slot_048();
-    virtual void slot_04c();
-    virtual void slot_050();
-    virtual void slot_054();
-    virtual void slot_058();
-    virtual void slot_05c();
-    virtual void slot_060();
-    virtual void slot_064();
-    virtual void slot_068();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual vector3df GetPosition() const;
     virtual vector3df GetRotation() const;
     virtual vector3df GetRight() const;

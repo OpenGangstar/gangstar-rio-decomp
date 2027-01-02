@@ -57,7 +57,7 @@ public:
     static MenuMgr *getInstance();
 
     unsigned char unknown_00[0x18];
-    MenuFlash *menuFlash;
+    MenuFlash *inGameMenu;
 };
 
 void dismissInAppPurchaseAlertView();
@@ -68,5 +68,5 @@ void showTransactionResultDialog(const char *message)
     dismissInAppPurchaseAlertView();
     StringManager *strings = Application::s_application->strings;
     gameswf::ASValue arguments[] = {strings->getString("menu", message), strings->getString("menu", "sk_ok")};
-    MenuMgr::getInstance()->menuFlash->flash->getRootHandle().invokeMethod("showTransactionResultDialog", arguments, 2);
+    MenuMgr::getInstance()->inGameMenu->flash->getRootHandle().invokeMethod("showTransactionResultDialog", arguments, 2);
 }

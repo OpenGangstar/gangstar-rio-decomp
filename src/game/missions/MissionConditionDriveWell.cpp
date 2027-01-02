@@ -33,7 +33,7 @@ public:
     virtual int getHealth() const;    // slot 148
     virtual bool isDead() const;
     UNKNOWN_SLOT(39)
-    virtual float GetSpeed() const;   // slot 160
+    virtual float getSpeed() const;   // slot 160
 };
 
 class Vehicle : public LevelObject {
@@ -43,7 +43,7 @@ public:
     unsigned char unknown_004[248];
     unsigned char eventFlags;  // bit 1: a pedestrian was run over
     unsigned char unknown_0fd[3];
-    float skidAmount;
+    float driftAmount;
 };
 
 class Character : public LevelObject {

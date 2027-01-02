@@ -19,6 +19,8 @@
 // 2. Altered source versions must be plainly marked as such, and must not be
 // misrepresented as being the original software.
 // 3. This notice may not be removed or altered from any source distribution.
+// Virtual functions carry the names and parameters of retail's vtables. Return types are not part of those names: they
+// are inferred, and void may also stand for an unknown one.
 extern "C" {
 char *strstr(const char *text, const char *part);
 char *strchr(const char *text, int character);
@@ -288,6 +290,29 @@ template <> glitch::video::CMaterial *intrusive_ptr<glitch::video::CMaterial>::o
 }
 
 namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+namespace scene {
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+}
+}
+namespace glitch {
+namespace core {
+class quaternion;
+template <class T, glitch::memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> class CMatrix4;
+}
+namespace scene {
+class ICullingDataConsumer;
+class ISceneNode;
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class SRenderTree;
+}
+}
+
+namespace glitch {
 namespace video {
 class CVertexAttributeMap;
 }
@@ -329,14 +354,13 @@ public:
     void setMaterial(const boost::intrusive_ptr<CMaterial> &material, unsigned char technique,
                      const boost::intrusive_ptr<CVertexAttributeMap> *attributes);
 
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
+    virtual ~IVideoDriver();
+    virtual void onDelete();
+    virtual bool beginScene();
+    virtual bool endScene();
+    virtual void beginScene2D();
+    virtual void endScene2D();
+    virtual void draw3DLine(const core::vector3d<float> &, const core::vector3d<float> &, SColor);
     virtual void drawLines(const core::vector3d<float> *positions, const unsigned short *indexes,
                            const SColor *colors, unsigned int indexCount, unsigned int lineCount);
 
@@ -368,53 +392,53 @@ class ISceneNodeBase {
 public:
     virtual void unknown_00();
     virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
+    virtual ~ISceneNodeBase();
+    virtual bool onRegisterSceneNode(const void *pass);
+    virtual void onRegisterSceneNodeCompile(const void *pass);
+    virtual void onAnimate(float time);
     virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
+    virtual void onUpdateTime(float time);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void *pass);
+    virtual void renderCompile(void *pass);
+    virtual void getRenderTree(SRenderTree *tree);
+    virtual unsigned int getRenderVertexCount(void *pass) const;
     virtual const char *getDebugName() const;
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
+    virtual void setName(const char *name);
+    virtual void setName(
+        const std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > &);
+    virtual const core::aabbox3d<float> &getBoundingBox() const;
+    virtual core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void getTransformedBoundingBox(const void *, core::aabbox3d<float> &) const;
+    virtual const core::CMatrix4<float> &getAbsoluteTransformation() const;
     virtual void setVisible(bool visible);
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
+    virtual bool isVisible(const void *pass) const;
+    virtual void getCullingData(ICullingDataConsumer &consumer);
+    virtual int getID() const;
+    virtual void setID(int id);
     virtual const char *getName() const;
-    virtual void unknown_6c();
-    virtual void unknown_70();
-    virtual void unknown_74();
-    virtual void unknown_78();
+    virtual unsigned int getScopeID() const;
+    virtual void addChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual bool removeChild(const boost::intrusive_ptr<ISceneNode> &child);
+    virtual void removeAll();
     virtual void remove();
-    virtual void unknown_80();
-    virtual void unknown_84();
-    virtual void unknown_88();
-    virtual void unknown_8c();
-    virtual void unknown_90();
-    virtual void unknown_94();
-    virtual void unknown_98();
-    virtual void unknown_9c();
-    virtual void unknown_a0();
-    virtual void unknown_a4();
-    virtual void unknown_a8();
-    virtual void unknown_ac();
-    virtual void unknown_b0();
-    virtual void unknown_b4();
-    virtual void unknown_b8();
-    virtual void unknown_bc();
-    virtual void unknown_c0();
+    virtual void addAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimator(const boost::intrusive_ptr<ISceneNodeAnimator> &animator);
+    virtual void removeAnimators();
+    virtual void getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void getScale() const;
+    virtual void setScale(const core::vector3d<float> &scale);
+    virtual const core::quaternion &getRotation() const;
+    virtual void setRotation(const core::quaternion &rotation);
+    virtual const core::vector3d<float> &getPosition() const;
+    virtual void setPosition(const core::vector3d<float> &position);
+    virtual void setAutomaticCulling(const void *, E_CULLING_TYPE);
+    virtual E_CULLING_TYPE getAutomaticCulling(const void *pass) const;
+    virtual void *getUserProperty() const;
+    virtual const char *getUserPropertyStr() const;
+    virtual void setTriangleSelector(const boost::intrusive_ptr<ITriangleSelector> &);
+    virtual void updateAbsolutePositionInternal();
     virtual E_SCENE_NODE_TYPE getType() const;
 };
 
@@ -534,8 +558,7 @@ class Map;
 
 class IEvent {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
+    virtual ~IEvent();
     virtual int getEventID() const;
 };
 
@@ -574,35 +597,39 @@ struct ObjectType {
     int id;
 };
 
+class LevelObject;
+namespace glf {
+class Rtti;
+}
+
 class LevelObject {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
-    virtual void unknown_0c();
-    virtual void unknown_10();
-    virtual void unknown_14();
-    virtual void unknown_18();
-    virtual void unknown_1c();
-    virtual void unknown_20();
-    virtual void unknown_24();
-    virtual void unknown_28();
-    virtual void unknown_2c();
-    virtual void unknown_30();
-    virtual void unknown_34();
-    virtual void unknown_38();
-    virtual void unknown_3c();
-    virtual void unknown_40();
-    virtual void unknown_44();
-    virtual void unknown_48();
-    virtual void unknown_4c();
-    virtual void unknown_50();
-    virtual void unknown_54();
-    virtual void unknown_58();
-    virtual void unknown_5c();
-    virtual void unknown_60();
-    virtual void unknown_64();
-    virtual void unknown_68();
+    virtual const glf::Rtti *GetRtti() const;
+    virtual glitch::scene::ISceneNode *grabSceneNode(int id, void ***parameters, bool unknown);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode *node, int unknown, void **parameters);
+    virtual void enable();
+    virtual void disable();
+    virtual ~LevelObject();
+    virtual void Release();
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual bool isTaggedForKill() const;
+    virtual void notify(int event, LevelObject *source);
+    virtual float getTargetingOffset() const;
+    virtual void loadSceneNode(bool forced);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType();
+    virtual int getReputationReward() const;
+    virtual int getHighlightOffset() const;
+    virtual unsigned short GetMeshID() const;
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual int GetTriUID() const;
+    virtual bool IsVisible() const;
     virtual glitch::core::vector3d<float> getPosition() const;
 
     bool isActor() const;
@@ -755,9 +782,8 @@ public:
 
 class InGameTextLayout {
 public:
-    virtual void unknown_00();
-    virtual void unknown_04();
-    virtual void unknown_08();
+    virtual ~InGameTextLayout();
+    virtual void Update(int elapsed);
     virtual void render();
     void setInGameTextDialog(int text);
 };

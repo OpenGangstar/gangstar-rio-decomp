@@ -289,7 +289,7 @@ int Jetpack::applyDamage(int damage, int kind, LevelObject *source, int unknown)
         return 0;
     int result = getDriver()->applyDamage(damage, kind, source, unknown);
     if (getDriver()->getHealth() <= 0) {
-        getDriver()->unknownSlot1e0();
+        getDriver()->moveOutOfVehicle();
         body->SetActive(false);
         flags |= 0x1000;
         hide(true);

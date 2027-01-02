@@ -80,7 +80,7 @@ public:
     virtual void slot18(); virtual void slot19(); virtual void slot20();
     virtual void slot21(); virtual void slot22(); virtual void slot23();
     virtual void slot24(); virtual void slot25(); virtual void slot26();
-    virtual vector3d<float> getPosition() const;                // +108
+    virtual vector3d<float> GetPosition() const;                // +108
 };
 
 class Checkpoint : public LevelObject {
@@ -99,7 +99,7 @@ typedef std::vector<Checkpoint*, GameAllocator<Checkpoint*> > CheckpointList;
 class SideMission {
 public:
     SideMission()
-        : unknown4(0), level(0), unknown12(0), timer(0.0f), unknown20(0), npc(0), active(false), unknown32(0)
+        : state(0), level(0), timer(0), reward(0.0f), result(0), npc(0), active(false), unknown32(0)
     {
     }
     virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money) = 0;
@@ -130,11 +130,11 @@ public:
     static bool isInCheckpointRange(vector3d<float> position, Checkpoint* checkpoint);
 
 protected:
-    int unknown4;
+    int state;
     int level;                      // +8
-    int unknown12;
-    float timer;                    // +16
-    int unknown20;
+    int timer;                      // +12
+    float reward;                   // +16
+    int result;
     LevelObject* npc;               // +24
     bool active;                    // +28
     int unknown32;
@@ -220,8 +220,8 @@ bool DeliverySideMission::pickUp(vector3d<float> position, int& time, float& mon
     getRange(minDistance, maxDistance, level, 300, 400, 600, 700);
     TriangleUID triangle;
     checkpoint = addCheckpoint(100, position, minDistance, maxDistance, 1, triangle);
-    int travelTime = calculateTime(position, checkpoint->getPosition(), 80, level);
-    float reward = calculateMoney(position, checkpoint->getPosition(), 50, level);
+    int travelTime = calculateTime(position, checkpoint->GetPosition(), 80, level);
+    float reward = calculateMoney(position, checkpoint->GetPosition(), 50, level);
     time = travelTime;
     money += reward;
     return true;
