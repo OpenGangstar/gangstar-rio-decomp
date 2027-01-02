@@ -443,7 +443,8 @@ void Airplane::UpdatePhysic(float elapsed)
     const float rollRatio = fabsf(roll) / (0.5f * PI);
     const float rollForce = rollRatio * g_planeZRollForce;
 
-    b2Vec2 drag(0.0f, 0.0f);
+    b2Vec2 drag;
+    drag.Set(0.0f, 0.0f);
     if (unknown_54e && speed > 0.5f) {
         const b2Vec2 current = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
@@ -544,8 +545,10 @@ void Airplane::UpdatePhysic(float elapsed)
                 if (-wall.Z > physicAttributes->ground->normal.Z)
                     wall = physicAttributes->ground->normal;
                 const vector3df force(driveForce.x, driveForce.y, 0.0f);
-                const b2Vec2 &velocity = body->GetLinearVelocity();
-                const vector3df motion(velocity.x, velocity.y, 0.0f);
+                const b2Vec2 velocity = body->GetLinearVelocity();
+                vector3df motion(0.0f, 0.0f, 0.0f);
+                motion.Y = velocity.y;
+                motion.X = velocity.x;
                 wall.Z = 0.0f;
                 wall.normalize();
                 const float forceIntoWall = force.dotProduct(wall);

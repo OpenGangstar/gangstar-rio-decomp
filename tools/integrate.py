@@ -4,7 +4,8 @@ Usage: python -m tools.integrate [--check]
 
 Only the coordinator runs this. Each source file is one unit. A function is
 credited to the source leased to its owner (config/leases.tsv); copies that other
-sources emit from inline code are ignored.
+sources emit from inline code are ignored. Data is credited to the first unit
+that defines the object with retail's contents, a strong definition first.
 """
 
 import csv
@@ -18,7 +19,7 @@ from .project import BUILD, ROOT, address, load_retail, relocation_sites, symbol
 from .relocate import Extent, Retail, relocated, resolve
 from .build import checked_elf
 from .elf import ET_REL
-from .trial import source_flags, trial
+from .trial import source_flags, trial, trial_data
 
 LEASES = ROOT / "config/leases.tsv"
 
@@ -53,6 +54,43 @@ def together(retail, compiled, extents):
             return extents, used, split
         split += sorted(wrong)
         extents = [e for e in extents if e.label not in wrong]
+
+
+def add_data(units, retail):
+    """Add each game object to one unit whose source defines it as in retail; return how many were added."""
+    def objects(unit):
+        return unit, trial_data(retail, BUILD / "integrate" / f"{unit}.o")
+
+    with ThreadPoolExecutor(12) as pool:
+        found = [(symbol.st_bind == 2, unit, name, symbol) for unit, results in pool.map(objects, units)
+                 for name, (equal, _, symbol) in results.items() if equal]
+    chosen, places = {}, set()
+    for _, unit, name, symbol in sorted(found, key=lambda row: row[:3]):
+        named = retail.defined[name]
+        place = (named.st_value, named.st_size)
+        if place not in places:
+            places.add(place)
+            chosen.setdefault(unit, []).append((name, symbol))
+    count = 0
+    for unit, rows in chosen.items():
+        compiled = checked_elf(BUILD / "integrate" / f"{unit}.o", ET_REL)
+        symbols = {symbol.name: symbol for symbol in symbol_table(compiled) if not symbol.is_undefined}
+        names = [*units[unit]["symbols"], *(name for name, _ in rows)]
+        extents = [Extent(name, symbols[name].st_shndx, address(symbols[name]), symbols[name].st_size,
+                          address(retail.defined[name])) for name in names]
+        # An object that does not fit the unit's shared bindings stays out; it is no fault of the source.
+        kept, used, split = together(retail, compiled, extents)
+        lost = set(split) & set(units[unit]["symbols"])
+        if lost:
+            raise ValueError(f"{unit}: data removes matched functions: {', '.join(sorted(lost))}")
+        for extent in kept:
+            if extent.label not in units[unit]["symbols"]:
+                units[unit]["symbols"][extent.label] = {
+                    "address": hex(retail.defined[extent.label].st_value), "kind": "data"}
+                count += 1
+        if used:
+            units[unit]["locals"] = used
+    return count
 
 
 def link_check(units, retail):
@@ -134,14 +172,16 @@ def main():
         if used:
             unit["locals"] = used
         units[unit_name(source)] = unit
+    add_data(units, retail)
     probes = {name: spec for name, spec in config["units"].items() if spec["source"].startswith("tests/")}
     for name, error in link_check(units, retail).items():
-        problems.append(f"{units[name]['source']}: {len(units[name]['symbols'])} functions fail the link check: {error}")
+        problems.append(f"{units[name]['source']}: {len(units[name]['symbols'])} symbols fail the link check: {error}")
         del units[name]
     config["units"] = {**probes, **units}
-    count = sum(len(unit["symbols"]) for unit in units.values())
+    count, objects = (sum(entry["kind"] == kind for unit in units.values() for entry in unit["symbols"].values())
+                      for kind in ("code", "data"))
     print("\n".join(problems))
-    print(f"{count} game functions in {len(units)} units, {len(problems)} problems")
+    print(f"{count} game functions and {objects} game objects in {len(units)} units, {len(problems)} problems")
     if "--check" not in sys.argv:
         write_json(config_path, config)
         objdiff = json.loads(objdiff_path.read_text(encoding="utf-8"))

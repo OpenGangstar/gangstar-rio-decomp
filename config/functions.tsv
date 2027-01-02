@@ -1616,7 +1616,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d01e0	216	arm	7	12052	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3d02b8	24	arm	7	17496	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3d02d0	496	arm	7	4137	world		game	matched	src/game/world/DestructibleInfo.cpp
-0x3d04c0	2512	arm	7	30199	world		game	pending	
+0x3d04c0	2512	arm	7	30199	world		game	matched	src/game/world/DestructibleInfoBackupGeometry.cpp
 0x3d0e90	1420	arm	7	16175	world		game	matched	src/game/world/DestructibleInfo.cpp
 0x3d141c	672	arm	7	31197	world		game	matched	src/game/world/DestructibleInfoHit.cpp
 0x3d16bc	1848	arm	7	28013	world		game	matched	src/game/world/DestructibleInfoUpdate.cpp

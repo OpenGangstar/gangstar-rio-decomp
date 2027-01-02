@@ -15,6 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .build import SYMBOL_NAME, checked_elf, tool
+from .bytematch import game_objects
 from .elf import ET_REL
 from .project import BUILD, CONFIG, ROOT, address, load_retail, relocation_sites, run_piped, symbol_bytes, symbol_table
 from .relocate import Extent, Retail, relocated, resolve
@@ -36,6 +37,13 @@ def game_symbols():
     names = {row["index"]: row["name"] for row in rows("symbols.tsv")}
     return {names[index]: row for row in rows("functions.tsv") if row["origin"] == "game"
             for index in row["symbol_indices"].split(",")}
+
+
+@lru_cache(maxsize=1)
+def game_data():
+    """Name the stored game objects that count as data."""
+    with (ROOT / "config/symbols.tsv").open(encoding="utf-8", newline="") as stream:
+        return {row["name"] for row in game_objects(list(csv.DictReader(stream, delimiter="\t")))}
 
 
 def listing(path, start, size, extra=()):
@@ -109,6 +117,34 @@ def trial(source, retail, flags, out):
     return results
 
 
+def compare_data(retail, compiled, symbol):
+    """Raise ValueError unless an object has retail's contents and dynamic relocations."""
+    named = retail.defined[symbol.name]
+    if compiled.sections[symbol.st_shndx].is_nobits:
+        raise ValueError("zero here, stored in retail")
+    if symbol.st_size != named.st_size:
+        raise ValueError(f"size {symbol.st_size}, retail {named.st_size}")
+    extent = Extent(symbol.name, symbol.st_shndx, address(symbol), symbol.st_size, address(named))
+    bindings, _ = resolve(retail, compiled, [extent], {}, suggest=True)
+    data, dynamic = relocated(compiled, symbol_table(compiled), relocation_sites(compiled), extent, bindings, retail.got)
+    if data != symbol_bytes(retail.elf, named) or dynamic != retail.dynamic_words(address(named), named.st_size):
+        raise ValueError("other contents")
+
+
+def trial_data(retail, out):
+    """Return {name: (matched, detail, symbol)} for the game objects that a compiled source defines."""
+    compiled, results = checked_elf(out, ET_REL), {}
+    for symbol in symbol_table(compiled):
+        if (symbol.is_object and not symbol.is_undefined and symbol.st_bind
+                and symbol.name in game_data() and symbol.name in retail.defined):
+            try:
+                compare_data(retail, compiled, symbol)
+                results[symbol.name] = (True, "", symbol)
+            except ValueError as error:
+                results[symbol.name] = (False, str(error), symbol)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", type=Path)
@@ -137,6 +173,9 @@ def main():
     for symbol in symbol_table(checked_elf(out, ET_REL)):
         if symbol.is_func and symbol.st_bind == 1 and not symbol.is_undefined and symbol.name not in retail.defined:
             print(f"WARN  {symbol.name} is not in retail: check its name and signature")
+    if not args.symbol:
+        for name, (equal, detail, symbol) in sorted(trial_data(retail, out).items()):
+            print(f"DATA  {name} {symbol.st_size} bytes" + (" match" if equal else f" differ: {detail}"))
     matched = sum(row[0] for row in selected.values())
     print(f"{matched}/{len(selected)} game functions match")
     return 0 if matched == len(selected) else 1

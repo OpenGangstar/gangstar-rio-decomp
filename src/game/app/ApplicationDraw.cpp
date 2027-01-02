@@ -600,7 +600,7 @@ private:
 template <class T>
 inline void displayNumberWithHUDSprite(T value, int x, int y, const char *format)
 {
-    static const int frames[] = {66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76};
+    static const int frames[] = {65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75};
     char text[12];
     ASprite *sprite = CHudManager::getInstance()->m_sprite;
     if (!sprite)

@@ -7014,6 +7014,11 @@
       "base_path": "build/android-arm/resolved/world-DestructibleInfo.o"
     },
     {
+      "name": "world-DestructibleInfoBackupGeometry",
+      "target_path": "build/android-arm/target/world-DestructibleInfoBackupGeometry.o",
+      "base_path": "build/android-arm/resolved/world-DestructibleInfoBackupGeometry.o"
+    },
+    {
       "name": "world-DestructibleInfoHit",
       "target_path": "build/android-arm/target/world-DestructibleInfoHit.o",
       "base_path": "build/android-arm/resolved/world-DestructibleInfoHit.o"

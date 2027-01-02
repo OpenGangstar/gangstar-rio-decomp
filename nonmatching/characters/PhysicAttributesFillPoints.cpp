@@ -10,10 +10,9 @@ public:
     quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
     quaternion &operator=(const quaternion &other)
     {
-        X = other.X;
-        Y = other.Y;
-        Z = other.Z;
-        W = other.W;
+        // Inferred: no copy by this operator is left in retail. In a loop it explains the estimates of the loops, see round 58.
+        for (int i = 0; i < 4; ++i)
+            (&X)[i] = (&other.X)[i];
         return *this;
     }
 
@@ -26,15 +25,11 @@ void GetPos(TriangleUID triangle, vector3df &a, vector3df &b, vector3df &c);
 glitch::core::quaternion GetRotationFromTri(TriangleUID triangle);
 float AreaFromTri(TriangleUID &triangle);
 
-struct Rotation {
-    float values[4];
-};
-
 // A place where something may appear.
 struct SpawnPointInfo {
     char type; // Name inferred: 3 for roads, 2 and 1 for other materials.
     vector3df position;
-    Rotation rotation;
+    glitch::core::quaternion rotation;
     int unknown_20;
     TriangleUID triangle;
     float area;
@@ -50,6 +45,9 @@ template <class T> inline const T &max(const T &a, const T &b)
 void __throw_length_error(const char *) __attribute__((noreturn));
 void __throw_bad_alloc() __attribute__((noreturn));
 template <class T> struct VectorAllocator {
+    // max_size() of the vector asks a copy of the allocator, as in the library.
+    VectorAllocator() {}
+    VectorAllocator(const VectorAllocator &) {}
     size_t max_size() const { return size_t(-1) / sizeof(T); }
     T *allocate(size_t count)
     {
@@ -65,6 +63,7 @@ template <> class vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > : priva
 
 public:
     size_t size() const { return finish - start; }
+    size_t maxSize() const { return VectorAllocator<SpawnPointInfo>(*this).max_size(); }
     // Fitted: as a function of its own, this step leaves the growth in one piece in front of the steps of the materials.
     inline void fillFree(const T &value)
     {
@@ -95,6 +94,14 @@ private:
             this->construct(result, *first);
         return result;
     }
+    // _M_check_len() of the library. As a function of its own it ends the block in front of the lengths, see rounds 57 and 58.
+    size_t checkLength(size_t added, const char *message) const
+    {
+        if (maxSize() - size() < added)
+            __throw_length_error(message);
+        const size_t length = size() + max(size(), added);
+        return (length < size() || length > maxSize()) ? maxSize() : length;
+    }
     inline void insertAtEnd(iterator position, const T &value)
     {
         // The library's first half inserts when there is room. push_back() never uses it, but GCC weighs it in its estimates.
@@ -107,11 +114,7 @@ private:
             *position.base() = copied;
             return;
         }
-        const size_t maximum = size_t(-1) / sizeof(T);
-        if (maximum - size() < size_t(1))
-            __throw_length_error("vector::_M_insert_aux");
-        const size_t length = size() + max(size(), size_t(1));
-        const size_t count = (length < size() || length > maximum) ? maximum : length;
+        const size_t count = checkLength(size_t(1), "vector::_M_insert_aux");
         const size_t before = position - begin();
         T *newStart = count != 0 ? this->allocate(count) : 0;
         T *newFinish = newStart;
@@ -162,7 +165,7 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
     return center;
 }
 
-// Not matching: retail's size (2,128 bytes), but by chance; 170 instructions differ when registers are ignored.
+// Not matching, see round 58 for the present state. The counts and sections that follow describe an older text.
 // Sections, by retail offset:
 //   0x000 lists of materials                        same shape, other registers; retail has types 5 and 1 at the end
 //   0x040 test of the outer loop, first segment     different: retail steps the outer index at the bottom
@@ -348,6 +351,25 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // 5. Without effect or farther, 31 forms of the growth and 13 of the length: a function for the allocation, the place of `before`, the larger
 //    of two values written out (406 / 470).
 // Next: on the text of 3, the source of that factor: a loop of 4 to 8 passes, or a skip of the segments below 28 percent. Then the registers.
+// Round 58 (w13), six attempts. 2,132 bytes and 525 instructions (retail 2,128 and 524): 451 / 503 equal instructions with / without registers
+// (478 / 491 before, same script). All blocks stand in retail's order; the older text has the better count with registers only.
+// The notes above on the section table and on Rotation, memcpy and the value initialization belong to the older texts.
+// 1. Solved: the factor that round 57 asked for. It is the assignment of a quaternion written as a loop over its four components. The first
+//    half of _M_insert_aux() assigns whole records in a loop of its own, so that loop stood inside it while GCC estimated. Later
+//    GCC removes this half completely, so nothing of the loop is left in retail's code. The body of the triangle loop goes from 2,500 to
+//    1,878 and the segment step from 107 to 81, and the seven instructions too many of the _M_check_len() form are gone.
+// 2. Solved: the record is an aggregate with an initializer, { type, position, rotation, 0, triangle, area }. GCC clears it and then
+//    constructs its members. That replaces three fitted forms: the structure Rotation, the memcpy of the rotation and the value
+//    initialization. A constructor for the record (248 / 318) or a default constructor (261 / 335) is farther.
+// 3. The zone test as a loop over three axes leaves a copy of the point on the stack (211 / 320), so it is not that.
+// 4. Taken out alone: fillFree() 446 / 489, the library's checks 443 / 486 (allocator) and 431 / 484 (length). The hint in the allocator
+//    has no effect.
+// 5. 31 forms of the growth (30 compiled): the larger of two lengths written out gives 462 / 476 with 522 instructions, the rest is equal or farther.
+// 6. 45 types and places of the loops' variables: an unsigned counter of the segments gives retail's size and 524 instructions, but
+//    435 / 492. The others are equal or farther.
+// Left: one register copy too many behind the step of the triangles (the address of the global
+// table is loaded into another register than the one at the head of the loop), stack slots 80 and 84 exchanged (segment index and new
+// list), the registers of the identifier and the limit exchanged (sl and r9), and the order of the instructions in front of the triangle loop.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -408,12 +430,7 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
                     } else {
                         surface = 1;
                     }
-                    SpawnPointInfo info = SpawnPointInfo();
-                    info.type = surface;
-                    info.position = center;
-                    __builtin_memcpy(&info.rotation, &rotation, sizeof(info.rotation));
-                    info.triangle = triangle;
-                    info.area = AreaFromTri(triangle);
+                    SpawnPointInfo info = { surface, center, rotation, 0, triangle, AreaFromTri(triangle) };
                     points.push_back(info);
                 }
             }

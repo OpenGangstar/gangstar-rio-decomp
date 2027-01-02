@@ -603,6 +603,14 @@
         "_ZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventE": {
           "address": "0x524b60",
           "kind": "code"
+        },
+        "_ZZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventEE4zoom": {
+          "address": "0xe8b670",
+          "kind": "data"
+        },
+        "_ZZN10DP_Default15onKeyboardInputERKN3glf13KeyboardEventEE9moveSpeed": {
+          "address": "0xe8b66c",
+          "kind": "data"
         }
       },
       "locals": {
@@ -736,6 +744,10 @@
         "_ZN13DP_Jetpacking8showHelpEv": {
           "address": "0x5282ac",
           "kind": "code"
+        },
+        "_ZTV13DP_Jetpacking": {
+          "address": "0xe44b50",
+          "kind": "data"
         }
       },
       "locals": {
@@ -779,6 +791,10 @@
         "_ZN8DP_Melee8showHelpEv": {
           "address": "0x5281b0",
           "kind": "code"
+        },
+        "_ZTV8DP_Melee": {
+          "address": "0xe44b70",
+          "kind": "data"
         }
       }
     },
@@ -813,6 +829,10 @@
         "_ZN12DP_Targeting8showHelpEv": {
           "address": "0x526b40",
           "kind": "code"
+        },
+        "_ZTV12DP_Targeting": {
+          "address": "0xe44be8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -968,6 +988,10 @@
         "_ZNK9StateBase7GetRttiEv": {
           "address": "0x38a5a4",
           "kind": "code"
+        },
+        "_ZTV9StateBase": {
+          "address": "0xe3c480",
+          "kind": "data"
         }
       }
     },
@@ -1100,6 +1124,18 @@
         "_ZThn4_NK12StateMachine6draw2dEv": {
           "address": "0x3a6650",
           "kind": "code"
+        },
+        "_ZTV12StateMachine": {
+          "address": "0xe3b2e8",
+          "kind": "data"
+        },
+        "_ZTV10ISleepable": {
+          "address": "0xe3c158",
+          "kind": "data"
+        },
+        "_ZTV10IUpdatable": {
+          "address": "0xe3c528",
+          "kind": "data"
         }
       },
       "locals": {
@@ -1951,6 +1987,10 @@
         "_ZN11Application5_DrawEv": {
           "address": "0x39653c",
           "kind": "code"
+        },
+        "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames": {
+          "address": "0xd364ec",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3319,6 +3359,10 @@
         "_ZNK21GSBlockingReviewPopup7GetRttiEv": {
           "address": "0x390de4",
           "kind": "code"
+        },
+        "_ZTV21GSBlockingReviewPopup": {
+          "address": "0xe3b410",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3381,6 +3425,10 @@
         "_ZNK12GSDisclaimer7GetRttiEv": {
           "address": "0x390dc4",
           "kind": "code"
+        },
+        "_ZTV12GSDisclaimer": {
+          "address": "0xe3b490",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3448,6 +3496,10 @@
         "_ZNK9GSFailure7GetRttiEv": {
           "address": "0x390ca8",
           "kind": "code"
+        },
+        "_ZTV9GSFailure": {
+          "address": "0xe3b740",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3513,6 +3565,10 @@
         "_ZNK14GSGameloftLogo7GetRttiEv": {
           "address": "0x390cb8",
           "kind": "code"
+        },
+        "_ZTV14GSGameloftLogo": {
+          "address": "0xe3b700",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3644,6 +3700,22 @@
         "_ZNK6GSMain7GetRttiEv": {
           "address": "0x390cc8",
           "kind": "code"
+        },
+        "_ZTV6GSMain": {
+          "address": "0xe3b690",
+          "kind": "data"
+        },
+        "_ZTVN6GSMain11LoadingMenuE": {
+          "address": "0xe3b6e8",
+          "kind": "data"
+        },
+        "_ZTVN6GSMain8MainMenuE": {
+          "address": "0xe3b6d0",
+          "kind": "data"
+        },
+        "_ZTVN6GSMain10IntraStateE": {
+          "address": "0xe3c170",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3772,6 +3844,10 @@
         "_ZNK10GSMinisave7GetRttiEv": {
           "address": "0x3c3334",
           "kind": "code"
+        },
+        "_ZTV10GSMinisave": {
+          "address": "0xe3b190",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3842,6 +3918,10 @@
         "_ZNK13GSMoviePlayer7GetRttiEv": {
           "address": "0x5d86dc",
           "kind": "code"
+        },
+        "_ZTV13GSMoviePlayer": {
+          "address": "0xe452e0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3911,6 +3991,10 @@
         "_ZNK21GSSpaceCheckAtStartup7GetRttiEv": {
           "address": "0x390db4",
           "kind": "code"
+        },
+        "_ZTV21GSSpaceCheckAtStartup": {
+          "address": "0xe3b4d0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -3977,6 +4061,10 @@
         "_ZNK9GSTestSwf7GetRttiEv": {
           "address": "0x390cf0",
           "kind": "code"
+        },
+        "_ZTV9GSTestSwf": {
+          "address": "0xe3b650",
+          "kind": "data"
         }
       },
       "locals": {
@@ -4488,6 +4576,10 @@
         "_ZN9PerfTweakD1Ev": {
           "address": "0x413714",
           "kind": "code"
+        },
+        "_ZTV9PerfTweak": {
+          "address": "0xe3be98",
+          "kind": "data"
         }
       },
       "locals": {
@@ -5506,6 +5598,10 @@
         "_ZThn4_N5RadioD1Ev": {
           "address": "0x41f278",
           "kind": "code"
+        },
+        "_ZTV5Radio": {
+          "address": "0xe3d548",
+          "kind": "data"
         }
       },
       "locals": {
@@ -6176,6 +6272,10 @@
         "_ZNK12SoundManager7isValidERN3vox13EmitterHandleE": {
           "address": "0x540f64",
           "kind": "code"
+        },
+        "_ZTV12SoundManager": {
+          "address": "0xe44800",
+          "kind": "data"
         }
       },
       "locals": {
@@ -6641,6 +6741,10 @@
         "_ZNK12AnimatorTree16getAnimatorScaleEi": {
           "address": "0x4cb108",
           "kind": "code"
+        },
+        "_ZTV12AnimatorTree": {
+          "address": "0xe43f88",
+          "kind": "data"
         }
       },
       "locals": {
@@ -6700,6 +6804,30 @@
         "_ZN12AnimatorTree16setBlenderWeightEiif": {
           "address": "0x4cb1f8",
           "kind": "code"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE": {
+          "address": "0xe44188",
+          "kind": "data"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI35CustomSceneNodeAnimatorTrackBlenderE": {
+          "address": "0xe441a0",
+          "kind": "data"
+        },
+        "_ZTV21TypedAnimatorTreeNodeIN6glitch7collada26CSceneNodeAnimatorSnapShotEE": {
+          "address": "0xe441d0",
+          "kind": "data"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI28AnimatorTreeNodeTrackBlenderIS_I19AnimatorTreeNodeSetS1_ES_IS2_S1_EE24AnimatorTreeNodeSnapShotE": {
+          "address": "0xe44128",
+          "kind": "data"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E": {
+          "address": "0xe44158",
+          "kind": "data"
+        },
+        "_ZTV28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EE": {
+          "address": "0xe44140",
+          "kind": "data"
         }
       },
       "locals": {
@@ -6733,6 +6861,10 @@
         "_ZN16AnimatorTreeNodeD1Ev": {
           "address": "0x4a3bd8",
           "kind": "code"
+        },
+        "_ZTV16AnimatorTreeNode": {
+          "address": "0xe44218",
+          "kind": "data"
         }
       }
     },
@@ -6800,6 +6932,22 @@
         "_ZN28AnimatorTreeNodeTrackBlenderI23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS1_ES0_IS2_S1_EED1Ev": {
           "address": "0x516fd0",
           "kind": "code"
+        },
+        "_ZTV19AnimatorTreeNodeSet": {
+          "address": "0xe441e8",
+          "kind": "data"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE": {
+          "address": "0xe44200",
+          "kind": "data"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E": {
+          "address": "0xe44170",
+          "kind": "data"
+        },
+        "_ZTV24AnimatorTreeNodeSnapShot": {
+          "address": "0xe441b8",
+          "kind": "data"
         }
       }
     },
@@ -7022,6 +7170,10 @@
         "_ZN10AnimObjectD2Ev": {
           "address": "0x5e7364",
           "kind": "code"
+        },
+        "_ZTV10AnimObject": {
+          "address": "0xe45358",
+          "kind": "data"
         }
       }
     },
@@ -8037,6 +8189,10 @@
         "_ZNK9Character9isStoppedEv": {
           "address": "0x57e668",
           "kind": "code"
+        },
+        "_ZTV9Character": {
+          "address": "0xe44e08",
+          "kind": "data"
         }
       },
       "locals": {
@@ -8238,6 +8394,10 @@
         "_ZNK17CharacterAnimator29getCurrentMainAnimationLengthEv": {
           "address": "0x4cd4b0",
           "kind": "code"
+        },
+        "_ZTVN17CharacterAnimator13AnimationInfoE": {
+          "address": "0xe44110",
+          "kind": "data"
         }
       },
       "locals": {
@@ -12127,6 +12287,10 @@
         "_ZNK6Player9isCoveredEv": {
           "address": "0x4b5e7c",
           "kind": "code"
+        },
+        "_ZTV6Player": {
+          "address": "0xe43250",
+          "kind": "data"
         }
       },
       "locals": {
@@ -12825,6 +12989,10 @@
         "_ZNK12RenderObject6RenderEv": {
           "address": "0x4b9bb0",
           "kind": "code"
+        },
+        "_ZTV12RenderObject": {
+          "address": "0xe42928",
+          "kind": "data"
         }
       }
     },
@@ -12888,6 +13056,10 @@
         "_ZN17SceneAnimationSetD2Ev": {
           "address": "0x4cf164",
           "kind": "code"
+        },
+        "_ZTV17SceneAnimationSet": {
+          "address": "0xe43f98",
+          "kind": "data"
         }
       },
       "locals": {
@@ -13004,6 +13176,10 @@
         "_ZN5SkillC2Ev": {
           "address": "0x4c8a28",
           "kind": "code"
+        },
+        "_ZTV5Skill": {
+          "address": "0xe440f8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -13339,6 +13515,10 @@
         "_ZNK14Transformation8GetRightEv": {
           "address": "0x4c89ec",
           "kind": "code"
+        },
+        "_ZTV14Transformation": {
+          "address": "0xe43fa8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -13366,6 +13546,10 @@
         "_ZN23TurnCharacterIntoZombie7executeEv": {
           "address": "0x593ef4",
           "kind": "code"
+        },
+        "_ZTV23TurnCharacterIntoZombie": {
+          "address": "0xe44db8",
+          "kind": "data"
         }
       }
     },
@@ -13650,6 +13834,10 @@
         "_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE": {
           "address": "0x469b34",
           "kind": "code"
+        },
+        "_ZTV11Preferences": {
+          "address": "0xe3ff10",
+          "kind": "data"
         }
       },
       "locals": {
@@ -13921,6 +14109,10 @@
         "_ZNK10Projectile9isMissileEv": {
           "address": "0x4450c4",
           "kind": "code"
+        },
+        "_ZTV10Projectile": {
+          "address": "0xe3c930",
+          "kind": "data"
         }
       },
       "locals": {
@@ -14441,6 +14633,10 @@
         "_ZNK6Weapon9isGrenadeEv": {
           "address": "0x449f18",
           "kind": "code"
+        },
+        "_ZTV6Weapon": {
+          "address": "0xe3cd70",
+          "kind": "data"
         }
       },
       "locals": {
@@ -15491,6 +15687,10 @@
         "_ZNK6Camera9isOnWaterEv": {
           "address": "0x501140",
           "kind": "code"
+        },
+        "_ZTV6Camera": {
+          "address": "0xe42fe0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -15844,6 +16044,10 @@
         "_ZThn72_NK15CinematicCamera7GetRttiEv": {
           "address": "0x5014b4",
           "kind": "code"
+        },
+        "_ZTV15CinematicCamera": {
+          "address": "0xe410f8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -16043,6 +16247,10 @@
         "_ZN11DebugCameraD2Ev": {
           "address": "0x50455c",
           "kind": "code"
+        },
+        "_ZTV11DebugCamera": {
+          "address": "0xe41260",
+          "kind": "data"
         }
       }
     },
@@ -16242,6 +16450,10 @@
         "_ZN12DebugProfile8showHelpEv": {
           "address": "0x5295c0",
           "kind": "code"
+        },
+        "_ZTV12DebugProfile": {
+          "address": "0xe44910",
+          "kind": "data"
         }
       },
       "locals": {
@@ -16511,6 +16723,10 @@
         "_ZNK12FlyingCamera9getLookAtEv": {
           "address": "0x5053f0",
           "kind": "code"
+        },
+        "_ZTV12FlyingCamera": {
+          "address": "0xe41350",
+          "kind": "data"
         }
       }
     },
@@ -16654,6 +16870,10 @@
         "_ZNK12FollowCamera9getLookAtEv": {
           "address": "0x50623c",
           "kind": "code"
+        },
+        "_ZTV12FollowCamera": {
+          "address": "0xe42e28",
+          "kind": "data"
         }
       },
       "locals": {
@@ -17478,6 +17698,10 @@
         "_ZNK16JetpackingCamera9getLookAtEv": {
           "address": "0x5086d8",
           "kind": "code"
+        },
+        "_ZTV16JetpackingCamera": {
+          "address": "0xe41300",
+          "kind": "data"
         }
       }
     },
@@ -18128,6 +18352,10 @@
         "_ZN11OptimTweaksD1Ev": {
           "address": "0x413b14",
           "kind": "code"
+        },
+        "_ZTV11OptimTweaks": {
+          "address": "0xe3bfd8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -18493,6 +18721,10 @@
         "_ZThn72_NK11SceneCamera7GetRttiEv": {
           "address": "0x4a6c78",
           "kind": "code"
+        },
+        "_ZTV11SceneCamera": {
+          "address": "0xe42e78",
+          "kind": "data"
         }
       },
       "locals": {
@@ -19397,6 +19629,10 @@
         "_ZN13Update2Debugs10onSetValueERKSs": {
           "address": "0x3a34c8",
           "kind": "code"
+        },
+        "_ZTV13Update2Debugs": {
+          "address": "0xe3c028",
+          "kind": "data"
         }
       },
       "locals": {
@@ -19476,6 +19712,10 @@
         "_ZNK13VehicleCamera9getLookAtEv": {
           "address": "0x509d80",
           "kind": "code"
+        },
+        "_ZTV13VehicleCamera": {
+          "address": "0xe413a0",
+          "kind": "data"
         }
       }
     },
@@ -19699,6 +19939,10 @@
         "_ZThn4_NK13AbsorbtionBar6draw2dEv": {
           "address": "0x427344",
           "kind": "code"
+        },
+        "_ZTV13AbsorbtionBar": {
+          "address": "0xe3d678",
+          "kind": "data"
         }
       }
     },
@@ -19777,6 +20021,10 @@
         "_ZThn4_NK8ArmorBar6draw2dEv": {
           "address": "0x4283a0",
           "kind": "code"
+        },
+        "_ZTV8ArmorBar": {
+          "address": "0xe3d8b8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -19839,6 +20087,10 @@
         "_ZThn4_NK6CarBar6draw2dEv": {
           "address": "0x428898",
           "kind": "code"
+        },
+        "_ZTV6CarBar": {
+          "address": "0xe3d170",
+          "kind": "data"
         }
       }
     },
@@ -19882,6 +20134,10 @@
         "_ZN10CCameraHudD2Ev": {
           "address": "0x3f178c",
           "kind": "code"
+        },
+        "_ZTV10CCameraHud": {
+          "address": "0xe3b130",
+          "kind": "data"
         }
       }
     },
@@ -20027,6 +20283,10 @@
         "_ZNK10CFlyingHud11isFlyingHudEv": {
           "address": "0x3f2ffc",
           "kind": "code"
+        },
+        "_ZTV10CFlyingHud": {
+          "address": "0xe3b110",
+          "kind": "data"
         }
       }
     },
@@ -20624,6 +20884,10 @@
         "_ZN14CJetpackingHudD2Ev": {
           "address": "0x4253d4",
           "kind": "code"
+        },
+        "_ZTV14CJetpackingHud": {
+          "address": "0xe3d4d0",
+          "kind": "data"
         }
       }
     },
@@ -20723,6 +20987,10 @@
         "_ZThn4_NK18ConsumableSelector6draw2dEv": {
           "address": "0x4298e4",
           "kind": "code"
+        },
+        "_ZTV18ConsumableSelector": {
+          "address": "0xe3ce90",
+          "kind": "data"
         }
       },
       "locals": {
@@ -20925,6 +21193,10 @@
         "_ZNK11CWalkingHud9isNearCarEv": {
           "address": "0x426478",
           "kind": "code"
+        },
+        "_ZTV11CWalkingHud": {
+          "address": "0xe3d510",
+          "kind": "data"
         }
       }
     },
@@ -21031,6 +21303,10 @@
         "_ZThn4_NK5Gauge6draw2dEv": {
           "address": "0x42a3dc",
           "kind": "code"
+        },
+        "_ZTV5Gauge": {
+          "address": "0xe3da68",
+          "kind": "data"
         }
       }
     },
@@ -21604,6 +21880,10 @@
         "_ZThn4_NK9HealthBar6draw2dEv": {
           "address": "0x431dd0",
           "kind": "code"
+        },
+        "_ZTV9HealthBar": {
+          "address": "0xe3d948",
+          "kind": "data"
         }
       },
       "locals": {
@@ -21666,6 +21946,10 @@
         "_ZThn4_NK10HitWarning6draw2dEv": {
           "address": "0x431fe8",
           "kind": "code"
+        },
+        "_ZTV10HitWarning": {
+          "address": "0xe3d828",
+          "kind": "data"
         }
       }
     },
@@ -21905,6 +22189,10 @@
         "_ZThn4_NK10HudElement7canDrawEv": {
           "address": "0x41f138",
           "kind": "code"
+        },
+        "_ZTV10HudElement": {
+          "address": "0xe3dca8",
+          "kind": "data"
         }
       }
     },
@@ -22046,6 +22334,10 @@
         "_ZThn4_N9HudScreenD1Ev": {
           "address": "0x437aa8",
           "kind": "code"
+        },
+        "_ZTV9HudScreen": {
+          "address": "0xe3cfc0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -22188,6 +22480,10 @@
         "_ZNK4IHud9isVisibleEv": {
           "address": "0x38a6f0",
           "kind": "code"
+        },
+        "_ZTV4IHud": {
+          "address": "0xe3c370",
+          "kind": "data"
         }
       }
     },
@@ -22636,6 +22932,10 @@
         "_ZThn4_N13SlideSelectorD1Ev": {
           "address": "0x43a5d0",
           "kind": "code"
+        },
+        "_ZTV13SlideSelector": {
+          "address": "0xe3d5e0",
+          "kind": "data"
         }
       }
     },
@@ -22738,6 +23038,10 @@
         "_ZThn4_NK12SprintButton6draw2dEv": {
           "address": "0x43b348",
           "kind": "code"
+        },
+        "_ZTV12SprintButton": {
+          "address": "0xe3d320",
+          "kind": "data"
         }
       }
     },
@@ -22810,6 +23114,10 @@
         "_ZThn4_NK8SpyGauge6draw2dEv": {
           "address": "0x43b680",
           "kind": "code"
+        },
+        "_ZTV8SpyGauge": {
+          "address": "0xe3d9d8",
+          "kind": "data"
         }
       }
     },
@@ -22915,6 +23223,10 @@
         "_ZThn4_NK8ThrowBar6draw2dEv": {
           "address": "0x43bf64",
           "kind": "code"
+        },
+        "_ZTV8ThrowBar": {
+          "address": "0xe3d0e0",
+          "kind": "data"
         }
       }
     },
@@ -23001,6 +23313,10 @@
         "_ZThn4_NK11WantedMeter6draw2dEv": {
           "address": "0x43c870",
           "kind": "code"
+        },
+        "_ZTV11WantedMeter": {
+          "address": "0xe3daf8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -23095,6 +23411,10 @@
         "_ZThn4_NK14WeaponSelector6draw2dEv": {
           "address": "0x43cd34",
           "kind": "code"
+        },
+        "_ZTV14WeaponSelector": {
+          "address": "0xe3cf28",
+          "kind": "data"
         }
       },
       "locals": {
@@ -23218,6 +23538,14 @@
         "_ZNK17AccelerometerBase6_traceEPKc": {
           "address": "0x52e68c",
           "kind": "code"
+        },
+        "_ZTV17AccelerometerBase": {
+          "address": "0xe448f0",
+          "kind": "data"
+        },
+        "_ZTV14EvAcceleration": {
+          "address": "0xe44bb0",
+          "kind": "data"
         }
       }
     },
@@ -23354,6 +23682,22 @@
         "_ZThn4_NK11AnalogStick6draw2dEv": {
           "address": "0x427d50",
           "kind": "code"
+        },
+        "_ZTV11AnalogStick": {
+          "address": "0xe3d440",
+          "kind": "data"
+        },
+        "_ZTV11EvStickMove": {
+          "address": "0xe3dde0",
+          "kind": "data"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "address": "0xe3dd80",
+          "kind": "data"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "address": "0xe3ddb0",
+          "kind": "data"
         }
       }
     },
@@ -23381,6 +23725,18 @@
         "_ZThn12_N11AnalogStick19processTouchReleaseEv": {
           "address": "0x427ae4",
           "kind": "code"
+        },
+        "_ZTV15EvStickReleased": {
+          "address": "0xe3ddc8",
+          "kind": "data"
+        },
+        "_ZTV21EvUpDownStickReleased": {
+          "address": "0xe3dd68",
+          "kind": "data"
+        },
+        "_ZTV24EvLeftRightStickReleased": {
+          "address": "0xe3dd98",
+          "kind": "data"
         }
       }
     },
@@ -23637,6 +23993,10 @@
         "_ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager": {
           "address": "0x43ed80",
           "kind": "code"
+        },
+        "_ZTV21DrivingControlHandler": {
+          "address": "0xe3cd40",
+          "kind": "data"
         }
       }
     },
@@ -23944,6 +24304,10 @@
         "_ZN15EvVirtualButtonD1Ev": {
           "address": "0x38a504",
           "kind": "code"
+        },
+        "_ZTV15EvVirtualButton": {
+          "address": "0xe3c4f8",
+          "kind": "data"
         }
       }
     },
@@ -24114,6 +24478,10 @@
         "_ZN20FlyingControlHandlerD2Ev": {
           "address": "0x43f894",
           "kind": "code"
+        },
+        "_ZTV20FlyingControlHandler": {
+          "address": "0xe3cd10",
+          "kind": "data"
         }
       },
       "locals": {
@@ -24286,6 +24654,10 @@
         "_ZN15IControlHandlerD1Ev": {
           "address": "0x43e948",
           "kind": "code"
+        },
+        "_ZTV15IControlHandler": {
+          "address": "0xe3ddf8",
+          "kind": "data"
         }
       }
     },
@@ -24451,6 +24823,10 @@
         "_ZN21JetpackControlHandlerD2Ev": {
           "address": "0x440678",
           "kind": "code"
+        },
+        "_ZTV21JetpackControlHandler": {
+          "address": "0xe3cbd8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -24615,6 +24991,10 @@
         "_ZN20OnFootControlHandlerD2Ev": {
           "address": "0x4413e0",
           "kind": "code"
+        },
+        "_ZTV20OnFootControlHandler": {
+          "address": "0xe3cc38",
+          "kind": "data"
         }
       },
       "locals": {
@@ -24785,6 +25165,10 @@
         "_ZN20SniperControlHandlerD2Ev": {
           "address": "0x4421c0",
           "kind": "code"
+        },
+        "_ZTV20SniperControlHandler": {
+          "address": "0xe3cc08",
+          "kind": "data"
         }
       },
       "locals": {
@@ -25735,6 +26119,10 @@
         "_ZN19BloodlustConsumableD1Ev": {
           "address": "0x4af588",
           "kind": "code"
+        },
+        "_ZTV19BloodlustConsumable": {
+          "address": "0xe42970",
+          "kind": "data"
         }
       }
     },
@@ -25919,6 +26307,10 @@
         "_ZN13CarRentalItemC2EPN7Structs8ShopItemEi": {
           "address": "0x4b9e70",
           "kind": "code"
+        },
+        "_ZTV13CarRentalItem": {
+          "address": "0xe43510",
+          "kind": "data"
         }
       },
       "locals": {
@@ -26070,6 +26462,10 @@
         "_ZN10CustomItemD1Ev": {
           "address": "0x3e76d4",
           "kind": "code"
+        },
+        "_ZTV10CustomItem": {
+          "address": "0xe434c8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -26200,6 +26596,10 @@
         "_ZN17DefenseConsumableD1Ev": {
           "address": "0x4af668",
           "kind": "code"
+        },
+        "_ZTV17DefenseConsumable": {
+          "address": "0xe42940",
+          "kind": "data"
         }
       },
       "locals": {
@@ -27013,6 +27413,10 @@
         "_ZN16MedkitConsumableD1Ev": {
           "address": "0x4af518",
           "kind": "code"
+        },
+        "_ZTV16MedkitConsumable": {
+          "address": "0xe42988",
+          "kind": "data"
         }
       }
     },
@@ -27165,6 +27569,10 @@
         "_ZNK4Race8getStateEv": {
           "address": "0x480950",
           "kind": "code"
+        },
+        "_ZTV4Race": {
+          "address": "0xe3e8c0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -27336,6 +27744,10 @@
         "_ZNK8ShopItem8isLockedEP6Player": {
           "address": "0x39054c",
           "kind": "code"
+        },
+        "_ZTV8ShopItem": {
+          "address": "0xe3c200",
+          "kind": "data"
         }
       }
     },
@@ -28067,6 +28479,10 @@
         "_ZN22VoodooScrollConsumableD1Ev": {
           "address": "0x4af5f8",
           "kind": "code"
+        },
+        "_ZTV22VoodooScrollConsumable": {
+          "address": "0xe42958",
+          "kind": "data"
         }
       },
       "locals": {
@@ -28138,6 +28554,10 @@
         "_ZNK10WeaponItem6isFullEP6Player": {
           "address": "0x4a4834",
           "kind": "code"
+        },
+        "_ZTV10WeaponItem": {
+          "address": "0xe43478",
+          "kind": "data"
         }
       }
     },
@@ -28242,6 +28662,14 @@
         "_ZN20AmbulanceSideMissionD2Ev": {
           "address": "0x47ad3c",
           "kind": "code"
+        },
+        "_ZTV20AmbulanceSideMission": {
+          "address": "0xe3e240",
+          "kind": "data"
+        },
+        "_ZTV11SideMission": {
+          "address": "0xe3ff68",
+          "kind": "data"
         }
       }
     },
@@ -28324,6 +28752,10 @@
         "_ZNK10Checkpoint7GetRttiEv": {
           "address": "0x457358",
           "kind": "code"
+        },
+        "_ZTV10Checkpoint": {
+          "address": "0xe3e8d0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -28436,6 +28868,10 @@
         "_ZN19DeliverySideMissionD2Ev": {
           "address": "0x47b304",
           "kind": "code"
+        },
+        "_ZTV19DeliverySideMission": {
+          "address": "0xe3e208",
+          "kind": "data"
         }
       }
     },
@@ -28464,6 +28900,10 @@
         "_ZNK17IMissionCondition5causeEv": {
           "address": "0x47d930",
           "kind": "code"
+        },
+        "_ZTV17IMissionCondition": {
+          "address": "0xe3ff48",
+          "kind": "data"
         }
       }
     },
@@ -28485,6 +28925,10 @@
         "_ZNK22IterationConditionName11IsRespectedER11LevelObjecti": {
           "address": "0x3ca4a4",
           "kind": "code"
+        },
+        "_ZTV22IterationConditionName": {
+          "address": "0xe3b780",
+          "kind": "data"
         }
       }
     },
@@ -28661,6 +29105,10 @@
         "_ZNK7Mission8getStateEv": {
           "address": "0x5cce98",
           "kind": "code"
+        },
+        "_ZTV7Mission": {
+          "address": "0xe452b8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -28728,6 +29176,10 @@
         "_ZNK23MissionConditionBeQuick5causeEv": {
           "address": "0x47dbc8",
           "kind": "code"
+        },
+        "_ZTV23MissionConditionBeQuick": {
+          "address": "0xe3e1b0",
+          "kind": "data"
         }
       }
     },
@@ -28771,6 +29223,10 @@
         "_ZN25MissionConditionDriveWellD2Ev": {
           "address": "0x47ddb8",
           "kind": "code"
+        },
+        "_ZTV25MissionConditionDriveWell": {
+          "address": "0xe3e190",
+          "kind": "data"
         }
       },
       "locals": {
@@ -28857,6 +29313,10 @@
         "_ZN33MissionConditionPhotographQuicklyD2Ev": {
           "address": "0x47e558",
           "kind": "code"
+        },
+        "_ZTV33MissionConditionPhotographQuickly": {
+          "address": "0xe3e170",
+          "kind": "data"
         }
       }
     },
@@ -28906,6 +29366,10 @@
         "_ZNK26MissionConditionProtectCar5causeEv": {
           "address": "0x47e820",
           "kind": "code"
+        },
+        "_ZTV26MissionConditionProtectCar": {
+          "address": "0xe3e150",
+          "kind": "data"
         }
       }
     },
@@ -28955,6 +29419,10 @@
         "_ZNK26MissionConditionProtectNPC5causeEv": {
           "address": "0x47e8d4",
           "kind": "code"
+        },
+        "_ZTV26MissionConditionProtectNPC": {
+          "address": "0xe3e130",
+          "kind": "data"
         }
       }
     },
@@ -29052,6 +29520,10 @@
         "_ZNK25MissionConditionSneakFrom5causeEv": {
           "address": "0x47eddc",
           "kind": "code"
+        },
+        "_ZTV25MissionConditionSneakFrom": {
+          "address": "0xe3e0f0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -29122,6 +29594,14 @@
         "_ZThn4_N27MissionConditionStayBetweenD1Ev": {
           "address": "0x47efe0",
           "kind": "code"
+        },
+        "_ZTV27MissionConditionStayBetween": {
+          "address": "0xe3e0b8",
+          "kind": "data"
+        },
+        "_ZTV14IEventReceiver": {
+          "address": "0xe3c468",
+          "kind": "data"
         }
       },
       "locals": {
@@ -29176,6 +29656,10 @@
         "_ZNK26MissionConditionStayWithin5causeEv": {
           "address": "0x47fba4",
           "kind": "code"
+        },
+        "_ZTV26MissionConditionStayWithin": {
+          "address": "0xe3e098",
+          "kind": "data"
         }
       },
       "locals": {
@@ -29292,6 +29776,10 @@
         "_ZNK22RandomEncounterManager8canSpawnEN6glitch4core8vector3dIfEE": {
           "address": "0x4827ac",
           "kind": "code"
+        },
+        "_ZTV22RandomEncounterManager": {
+          "address": "0xe3e888",
+          "kind": "data"
         }
       },
       "locals": {
@@ -29444,6 +29932,10 @@
         "_ZNK21RandomEncounterMarker7GetRttiEv": {
           "address": "0x4a39cc",
           "kind": "code"
+        },
+        "_ZTV21RandomEncounterMarker": {
+          "address": "0xe446a0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -29479,6 +29971,10 @@
         "_ZN22RandomEncountersTweaksD1Ev": {
           "address": "0x490f84",
           "kind": "code"
+        },
+        "_ZTV22RandomEncountersTweaks": {
+          "address": "0xe3ff20",
+          "kind": "data"
         }
       },
       "locals": {
@@ -30370,6 +30866,10 @@
         "_ZN15TaxiSideMissionD2Ev": {
           "address": "0x47d310",
           "kind": "code"
+        },
+        "_ZTV15TaxiSideMission": {
+          "address": "0xe3e1d0",
+          "kind": "data"
         }
       }
     },
@@ -30485,6 +30985,10 @@
         "_ZNK18WantedLevelManager28isSpottedWhileCommitingCrimeEi": {
           "address": "0x451a30",
           "kind": "code"
+        },
+        "_ZTV18WantedLevelManager": {
+          "address": "0xe3ccf8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -30664,6 +31168,10 @@
         "_ZNK12BufferStream6GetPtrEv": {
           "address": "0x532964",
           "kind": "code"
+        },
+        "_ZTV12BufferStream": {
+          "address": "0xe44a20",
+          "kind": "data"
         }
       },
       "locals": {
@@ -31135,6 +31643,10 @@
         "_ZNK16CCustomPakReader11getFileInfoEi": {
           "address": "0x469260",
           "kind": "code"
+        },
+        "_ZTV16CCustomPakReader": {
+          "address": "0xe3f290",
+          "kind": "data"
         }
       },
       "locals": {
@@ -31433,6 +31945,10 @@
         "_ZNK10DataStream4TellEv": {
           "address": "0x535320",
           "kind": "code"
+        },
+        "_ZTV10DataStream": {
+          "address": "0xe44a50",
+          "kind": "data"
         }
       },
       "locals": {
@@ -31692,6 +32208,10 @@
         "_ZNK10FileStream7IsValidEv": {
           "address": "0x535ea4",
           "kind": "code"
+        },
+        "_ZTV10FileStream": {
+          "address": "0xe44870",
+          "kind": "data"
         }
       },
       "locals": {
@@ -31813,6 +32333,10 @@
         "_ZNK13FileSystemGlf16getSaveFilesPathEv": {
           "address": "0x52f250",
           "kind": "code"
+        },
+        "_ZTV13FileSystemGlf": {
+          "address": "0xe44ab0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -31914,6 +32438,10 @@
         "_ZN16GameDataFilesMgrD2Ev": {
           "address": "0x38a0a0",
           "kind": "code"
+        },
+        "_ZTV16GameDataFilesMgr": {
+          "address": "0xe3b988",
+          "kind": "data"
         }
       },
       "locals": {
@@ -32152,6 +32680,14 @@
         "_ZNK14IFileStreamGlf8canWriteEv": {
           "address": "0x52efd8",
           "kind": "code"
+        },
+        "_ZTV14IFileStreamGlf": {
+          "address": "0xe44b20",
+          "kind": "data"
+        },
+        "_ZTV11IFileStream": {
+          "address": "0xe44d08",
+          "kind": "data"
         }
       },
       "locals": {
@@ -32184,6 +32720,10 @@
         "_ZN11IStreamBaseD1Ev": {
           "address": "0x521d88",
           "kind": "code"
+        },
+        "_ZTV11IStreamBase": {
+          "address": "0xe44d38",
+          "kind": "data"
         }
       }
     },
@@ -32395,6 +32935,10 @@
         "_ZNK10MyIoStream8CanWriteEv": {
           "address": "0x5b7918",
           "kind": "code"
+        },
+        "_ZTV10MyIoStream": {
+          "address": "0xe45250",
+          "kind": "data"
         }
       },
       "locals": {
@@ -32736,6 +33280,58 @@
         "_ZNK11Persistence9BlockTime5WriteEP10DataStream": {
           "address": "0x451fe8",
           "kind": "code"
+        },
+        "_ZTV11Persistence": {
+          "address": "0xe3ca48",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence10BlockBool1E": {
+          "address": "0xe3caf8",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence10BlockFloatE": {
+          "address": "0xe3cad8",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence10BlockInt64E": {
+          "address": "0xe3cb78",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence11BlockDoubleE": {
+          "address": "0xe3cb58",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence11BlockHeaderE": {
+          "address": "0xe3ca98",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence11BlockStringE": {
+          "address": "0xe3ca58",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence12BlockHeader3E": {
+          "address": "0xe3ca78",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence12BlockIntPairE": {
+          "address": "0xe3cab8",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence5BlockE": {
+          "address": "0xe3cbb8",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence8BlockIntE": {
+          "address": "0xe3cb98",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence9BlockBoolE": {
+          "address": "0xe3cb18",
+          "kind": "data"
+        },
+        "_ZTVN11Persistence9BlockTimeE": {
+          "address": "0xe3cb38",
+          "kind": "data"
         }
       },
       "locals": {
@@ -32906,6 +33502,10 @@
         "_ZN16ReadBufferStream4readEPvj": {
           "address": "0x521e1c",
           "kind": "code"
+        },
+        "_ZTV16ReadBufferStream": {
+          "address": "0xe44cd8",
+          "kind": "data"
         }
       }
     },
@@ -33086,6 +33686,10 @@
         "_ZN9ResStreamD2Ev": {
           "address": "0x5362b8",
           "kind": "code"
+        },
+        "_ZTV9ResStream": {
+          "address": "0xe449f0",
+          "kind": "data"
         }
       }
     },
@@ -33330,6 +33934,38 @@
         "_ZNK8SaveGame9BlockJump5WriteEP10DataStream": {
           "address": "0x45cbb8",
           "kind": "code"
+        },
+        "_ZTV8SaveGame": {
+          "address": "0xe3e9f0",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame11BlockSkillsE": {
+          "address": "0xe3ea20",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame11BlockWeaponE": {
+          "address": "0xe3eac0",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame12BlockCustomsE": {
+          "address": "0xe3ea40",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame16BlockWeaponEquipE": {
+          "address": "0xe3eaa0",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame8BlockV3DE": {
+          "address": "0xe3ea60",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame9BlockAmmoE": {
+          "address": "0xe3ea80",
+          "kind": "data"
+        },
+        "_ZTVN8SaveGame9BlockJumpE": {
+          "address": "0xe3ea00",
+          "kind": "data"
         }
       },
       "locals": {
@@ -33608,6 +34244,10 @@
         "_ZN6StreamD1Ev": {
           "address": "0x521db8",
           "kind": "code"
+        },
+        "_ZTV6Stream": {
+          "address": "0xe44a80",
+          "kind": "data"
         }
       }
     },
@@ -33764,6 +34404,10 @@
         "_ZNK13StringManager9getStringEi": {
           "address": "0x524548",
           "kind": "code"
+        },
+        "_ZTV13StringManager": {
+          "address": "0xe44b10",
+          "kind": "data"
         }
       },
       "locals": {
@@ -34099,6 +34743,10 @@
         "_ZN8TrackingD2Ev": {
           "address": "0x45d1c0",
           "kind": "code"
+        },
+        "_ZTV8Tracking": {
+          "address": "0xe3e898",
+          "kind": "data"
         }
       },
       "locals": {
@@ -34720,6 +35368,18 @@
         "_ZNK7ASprite9GetModuleEi": {
           "address": "0x5eb22c",
           "kind": "code"
+        },
+        "_ZN7ASprite14s_global_scaleE": {
+          "address": "0xe8d464",
+          "kind": "data"
+        },
+        "_ZTV7ASprite": {
+          "address": "0xe45368",
+          "kind": "data"
+        },
+        "_ZTVN7ASprite8RendererE": {
+          "address": "0xe45378",
+          "kind": "data"
         }
       },
       "locals": {
@@ -35072,6 +35732,10 @@
         "_ZN13BatchUserDataD1Ev": {
           "address": "0x54e31c",
           "kind": "code"
+        },
+        "_ZTV13BatchUserData": {
+          "address": "0xe44ca0",
+          "kind": "data"
         }
       }
     },
@@ -37695,6 +38359,10 @@
         "_ZN27CustomTexturePolicySelectorD1Ev": {
           "address": "0x468148",
           "kind": "code"
+        },
+        "_ZTV27CustomTexturePolicySelector": {
+          "address": "0xe3e530",
+          "kind": "data"
         }
       },
       "locals": {
@@ -38425,6 +39093,10 @@
         "_ZThn4_N9GS3DStuffD1Ev": {
           "address": "0x3a7de0",
           "kind": "code"
+        },
+        "_ZTV9GS3DStuff": {
+          "address": "0xe3b930",
+          "kind": "data"
         }
       },
       "locals": {
@@ -38983,6 +39655,18 @@
         "_ZN9GS3DStuff18UpdateWaterShadersEv": {
           "address": "0x3b84c4",
           "kind": "code"
+        },
+        "_ZTV12CameraDebugs": {
+          "address": "0xe3bfb0",
+          "kind": "data"
+        },
+        "_ZTV13CubeMapTweaks": {
+          "address": "0xe3bee8",
+          "kind": "data"
+        },
+        "_ZTV16RoundRobinTweaks": {
+          "address": "0xe3bec0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -39104,6 +39788,10 @@
         "_ZNK9IDrawable7canDrawEv": {
           "address": "0x38a56c",
           "kind": "code"
+        },
+        "_ZTV9IDrawable": {
+          "address": "0xe3c4d8",
+          "kind": "data"
         }
       }
     },
@@ -39958,6 +40646,10 @@
         "_ZTv0_n24_N11MyBillboardD1Ev": {
           "address": "0x495698",
           "kind": "code"
+        },
+        "_ZTV11MyBillboard": {
+          "address": "0xe40400",
+          "kind": "data"
         }
       },
       "locals": {
@@ -40184,6 +40876,18 @@
         "_ZN11PostEffectsD2Ev": {
           "address": "0x50c228",
           "kind": "code"
+        },
+        "_ZTV11PostEffects": {
+          "address": "0xe410b8",
+          "kind": "data"
+        },
+        "_ZTVN11PostEffects11EffectParamE": {
+          "address": "0xe410e8",
+          "kind": "data"
+        },
+        "_ZTVN11PostEffects16EffectParamBloomE": {
+          "address": "0xe410d8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -40219,6 +40923,10 @@
         "_ZN11PostEffects18EffectParamBloomHD4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE": {
           "address": "0x50adf4",
           "kind": "code"
+        },
+        "_ZTVN11PostEffects18EffectParamBloomHDE": {
+          "address": "0xe410c8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -40478,6 +41186,10 @@
         "_ZThn8_N29SCustomSegmentCompileCallbackclERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE": {
           "address": "0x52a3d8",
           "kind": "code"
+        },
+        "_ZTV29SCustomSegmentCompileCallback": {
+          "address": "0xe44990",
+          "kind": "data"
         }
       },
       "locals": {
@@ -41129,6 +41841,10 @@
         "_ZN11WaterTweaksD1Ev": {
           "address": "0x413864",
           "kind": "code"
+        },
+        "_ZTV11WaterTweaks": {
+          "address": "0xe3bf10",
+          "kind": "data"
         }
       }
     },
@@ -41209,6 +41925,10 @@
         "_ZN9CinematicD1Ev": {
           "address": "0x413b84",
           "kind": "code"
+        },
+        "_ZTV9Cinematic": {
+          "address": "0xe3c000",
+          "kind": "data"
         }
       },
       "locals": {
@@ -43533,6 +44253,10 @@
         "_ZNK12EventManager6_traceEPKc": {
           "address": "0x5c892c",
           "kind": "code"
+        },
+        "_ZTV12EventManager": {
+          "address": "0xe452a0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -43620,6 +44344,14 @@
         "_ZN12EventManager12updateEventsERN3glf12InputManagerE": {
           "address": "0x5c90b0",
           "kind": "code"
+        },
+        "_ZTV12EvMouseWheel": {
+          "address": "0xe3c188",
+          "kind": "data"
+        },
+        "_ZTV13EvMouseButton": {
+          "address": "0xe3c1a0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -43693,6 +44425,10 @@
         "_ZNK6IEvent10getEventIDEv": {
           "address": "0x38a4fc",
           "kind": "code"
+        },
+        "_ZTV6IEvent": {
+          "address": "0xe3c510",
+          "kind": "data"
         }
       }
     },
@@ -43772,6 +44508,10 @@
         "_ZNK14IScriptCommand5printEib": {
           "address": "0x616090",
           "kind": "code"
+        },
+        "_ZTV14IScriptCommand": {
+          "address": "0xe49d38",
+          "kind": "data"
         }
       },
       "locals": {
@@ -46099,6 +46839,30 @@
         "_ZThn8_N13ScriptCommandIN4Data19ObjectSpawnFromListEED1Ev": {
           "address": "0x609af8",
           "kind": "code"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorDriveBadEE": {
+          "address": "0xe4e2d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorDriveWellEE": {
+          "address": "0xe4e0c8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryWaitKilledEE": {
+          "address": "0xe4abc8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ScriptPlayRandomEE": {
+          "address": "0xe4b168",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18StoryWaitConditionEE": {
+          "address": "0xe4ac10",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19ObjectSpawnFromListEE": {
+          "address": "0xe4bd90",
+          "kind": "data"
         }
       }
     },
@@ -51626,6 +52390,2054 @@
         "_ZThn8_N14ScriptCommands19ObjectSpawnFromListD1Ev": {
           "address": "0x61649c",
           "kind": "code"
+        },
+        "_ZTVN14ScriptCommands10ActorDriveE": {
+          "address": "0xe49af8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ActorGetInE": {
+          "address": "0xe49990",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ActorGuardE": {
+          "address": "0xe48920",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ActorRunToE": {
+          "address": "0xe49388",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ActorShootE": {
+          "address": "0xe48d58",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10CamDefaultE": {
+          "address": "0xe47f90",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10CineFadeInE": {
+          "address": "0xe47d50",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ObjectStopE": {
+          "address": "0xe47408",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10PlayerLockE": {
+          "address": "0xe46c18",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10PropAttachE": {
+          "address": "0xe46990",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ScriptLockE": {
+          "address": "0xe46828",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10ScriptPlayE": {
+          "address": "0xe467e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands10StoryTimerE": {
+          "address": "0xe46428",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorAttackE": {
+          "address": "0xe49cf0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorCombatE": {
+          "address": "0xe48b60",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorFollowE": {
+          "address": "0xe49460",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorGetOutE": {
+          "address": "0xe49948",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorReloadE": {
+          "address": "0xe48cc8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ActorWalkToE": {
+          "address": "0xe48fe0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11CineFadeOutE": {
+          "address": "0xe47d08",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11MissionStopE": {
+          "address": "0xe479f0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11ObjectAliasE": {
+          "address": "0xe47888",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11PlayerEquipE": {
+          "address": "0xe46d80",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11PlayerUnbuyE": {
+          "address": "0xe46ca8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11SystemDebugE": {
+          "address": "0xe45bf8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands11TutorialPopE": {
+          "address": "0xe455c8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorCopStopE": {
+          "address": "0xe494a8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorDriveToE": {
+          "address": "0xe49860",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorSetAnimE": {
+          "address": "0xe49340",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorSetMoodE": {
+          "address": "0xe492b0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorSetPathE": {
+          "address": "0xe48530",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ActorStunnedE": {
+          "address": "0xe48f50",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12HudHighlightE": {
+          "address": "0xe47be8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12MissionStartE": {
+          "address": "0xe47a38",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ObjectAssignE": {
+          "address": "0xe46ea0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ObjectEnableE": {
+          "address": "0xe477b0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ObjectMoveToE": {
+          "address": "0xe475b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12PlayerSwitchE": {
+          "address": "0xe46a68",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12PlayerUnlockE": {
+          "address": "0xe46c60",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12RaceAddRivalE": {
+          "address": "0xe45970",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ScriptAssignE": {
+          "address": "0xe46870",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12ScriptUnlockE": {
+          "address": "0xe466f8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12SystemRandomE": {
+          "address": "0xe45da8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12TutorialHideE": {
+          "address": "0xe45610",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands12TutorialShowE": {
+          "address": "0xe45580",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorCanFightE": {
+          "address": "0xe48728",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorMeleeHitE": {
+          "address": "0xe48e30",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorSetAnim2E": {
+          "address": "0xe492f8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorSetGuardE": {
+          "address": "0xe484a0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorShutdownE": {
+          "address": "0xe49220",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ActorWaitStopE": {
+          "address": "0xe48848",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13BehaviorDebugE": {
+          "address": "0xe45460",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13CineExplosionE": {
+          "address": "0xe47cc0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13FactionStatusE": {
+          "address": "0xe47a80",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13IngameTextSetE": {
+          "address": "0xe47ba0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ItemRemoveAllE": {
+          "address": "0xe47ac8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13MissionRewardE": {
+          "address": "0xe479a8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectCatchUpE": {
+          "address": "0xe47840",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectDisableE": {
+          "address": "0xe477f8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectPlaySFXE": {
+          "address": "0xe47050",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectPlayVFXE": {
+          "address": "0xe46fc0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectReleaseE": {
+          "address": "0xe47570",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13ObjectSetPathE": {
+          "address": "0xe47098",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13PlayerSetNameE": {
+          "address": "0xe46ab0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13PlayerUnequipE": {
+          "address": "0xe46d38",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13PropStopShootE": {
+          "address": "0xe468b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13RaceWaitEndedE": {
+          "address": "0xe45928",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13SystemPlaySfxE": {
+          "address": "0xe45f10",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13SystemStopSfxE": {
+          "address": "0xe45df0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13TrainSetSpeedE": {
+          "address": "0xe456a0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands13VehicleBounceE": {
+          "address": "0xe48068",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorAimTargetE": {
+          "address": "0xe489b0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorCanGetOutE": {
+          "address": "0xe48608",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorExitClimbE": {
+          "address": "0xe49b40",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorMeleeKickE": {
+          "address": "0xe48de8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorSetBustedE": {
+          "address": "0xe49100",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorSetWeaponE": {
+          "address": "0xe49268",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorSneakFromE": {
+          "address": "0xe48770",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorSpyTargetE": {
+          "address": "0xe491d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorTakeCoverE": {
+          "address": "0xe48800",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ActorWaitGetInE": {
+          "address": "0xe488d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14MissionStoreIDE": {
+          "address": "0xe478d0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14ObjectToEscapeE": {
+          "address": "0xe472d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14PlayerGiveCashE": {
+          "address": "0xe46a20",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14PlayerSetLevelE": {
+          "address": "0xe46bd0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14StorySetWantedE": {
+          "address": "0xe46620",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14StoryWaitLevelE": {
+          "address": "0xe46198",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14StoryWaitPhotoE": {
+          "address": "0xe460c0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14SystemOpenMenuE": {
+          "address": "0xe45ad8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14SystemOpenShopE": {
+          "address": "0xe45e80",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14SystemPushMenuE": {
+          "address": "0xe45ec8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14TrainEnableAllE": {
+          "address": "0xe456e8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14VehicleDestroyE": {
+          "address": "0xe48188",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands14VehicleSetLockE": {
+          "address": "0xe480b0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorFaceTargetE": {
+          "address": "0xe489f8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorFollowPathE": {
+          "address": "0xe49418",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorGetInCoverE": {
+          "address": "0xe48260",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorLeaveCoverE": {
+          "address": "0xe487b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorMeleeResetE": {
+          "address": "0xe48e78",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorSetFactionE": {
+          "address": "0xe482f0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorStartClimbE": {
+          "address": "0xe49b88",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorStayWithinE": {
+          "address": "0xe49190",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorTurnTowardE": {
+          "address": "0xe48410",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorWaitAndSetE": {
+          "address": "0xe49070",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ActorWaitGetOutE": {
+          "address": "0xe48890",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ControlsSetLockE": {
+          "address": "0xe47eb8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ObjectHighlightE": {
+          "address": "0xe470e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15ObjectToProtectE": {
+          "address": "0xe47290",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryDropWantedE": {
+          "address": "0xe46590",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryRemAllFailE": {
+          "address": "0xe46470",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryWaitBeatenE": {
+          "address": "0xe46350",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryWaitEscapeE": {
+          "address": "0xe463e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryWaitKilledE": {
+          "address": "0xe461e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryWaitScriptE": {
+          "address": "0xe46078",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15StoryWaitStolenE": {
+          "address": "0xe46030",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15SystemCloseMenuE": {
+          "address": "0xe45a90",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15SystemCloseShopE": {
+          "address": "0xe45e38",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15SystemPlayMusicE": {
+          "address": "0xe45fa0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15SystemStopMusicE": {
+          "address": "0xe45f58",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15TrainDisableAllE": {
+          "address": "0xe45730",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands15VehicleSetSpeedE": {
+          "address": "0xe48140",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorEquipWeaponE": {
+          "address": "0xe48c38",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorLowerWeaponE": {
+          "address": "0xe48ec0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorMeleeAttackE": {
+          "address": "0xe48da0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorMoveCoveredE": {
+          "address": "0xe48a40",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorPitManeuverE": {
+          "address": "0xe49580",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorRaiseWeaponE": {
+          "address": "0xe48f08",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorSetInTurretE": {
+          "address": "0xe483c8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorStartHurdleE": {
+          "address": "0xe49c18",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ActorStopDrivingE": {
+          "address": "0xe49a68",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16IngameTextSetVarE": {
+          "address": "0xe47b58",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16MissionObjectiveE": {
+          "address": "0xe47960",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ObjectFindRandomE": {
+          "address": "0xe47600",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ObjectGiveHealthE": {
+          "address": "0xe47128",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ObjectSetVisibleE": {
+          "address": "0xe46ee8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16ScriptRewindStopE": {
+          "address": "0xe46740",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16StoryRaiseWantedE": {
+          "address": "0xe465d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16TrainSetPositionE": {
+          "address": "0xe45658",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands16VehicleLockDoorsE": {
+          "address": "0xe48020",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorAllowCatchupE": {
+          "address": "0xe49740",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorArrestTargetE": {
+          "address": "0xe49148",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorBumpManeuverE": {
+          "address": "0xe494f0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorCorrectCrashE": {
+          "address": "0xe49658",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorFollowTargetE": {
+          "address": "0xe493d0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorReloadWeaponE": {
+          "address": "0xe48c80",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorRequestTokenE": {
+          "address": "0xe48380",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorSetThrowableE": {
+          "address": "0xe499d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorStartDrivingE": {
+          "address": "0xe49ab0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorStopShootingE": {
+          "address": "0xe48d10",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ActorUpdateHurdleE": {
+          "address": "0xe49bd0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ObjectApplyDamageE": {
+          "address": "0xe471b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ObjectRemoveAliasE": {
+          "address": "0xe47648",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ObjectSetBehaviorE": {
+          "address": "0xe474e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ObjectSetPropertyE": {
+          "address": "0xe47450",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17PlayerSetInInputsE": {
+          "address": "0xe46b40",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17ScriptUnlockIfVarE": {
+          "address": "0xe466b0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17StoryWaitDetectedE": {
+          "address": "0xe462b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17SystemActivateHudE": {
+          "address": "0xe45a00",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands17SystemSpawnEnableE": {
+          "address": "0xe45d18",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18ActorCanCombatMoveE": {
+          "address": "0xe486e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18ActorSetHijackableE": {
+          "address": "0xe49a20",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18ActorStopForObjectE": {
+          "address": "0xe49610",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18ActorUnequipWeaponE": {
+          "address": "0xe48ba8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18StoryWaitConditionE": {
+          "address": "0xe46228",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18SystemRepeatRandomE": {
+          "address": "0xe45d60",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18SystemSetLightZoneE": {
+          "address": "0xe45a48",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18VehicleChasePlayerE": {
+          "address": "0xe480f8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18VehicleEnableRadioE": {
+          "address": "0xe481d0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands18VehicleUnlockDoorsE": {
+          "address": "0xe47fd8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands19ActorCutoffManeuverE": {
+          "address": "0xe49538",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands19ObjectSetTargetableE": {
+          "address": "0xe47768",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands19PlayerStorePositionE": {
+          "address": "0xe46e10",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands19StoryWaitCheckpointE": {
+          "address": "0xe46308",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands19SystemActivateSpawnE": {
+          "address": "0xe45b20",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ActorDriveRecklesslyE": {
+          "address": "0xe498a8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ActorRelinquishTokenE": {
+          "address": "0xe48338",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ActorSearchForWantedE": {
+          "address": "0xe48968",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ActorSetMinimumRangeE": {
+          "address": "0xe48218",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20CamToggleSniperScopeE": {
+          "address": "0xe47f00",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ObjectPlayParticleFXE": {
+          "address": "0xe46f78",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ObjectSetImmobilizedE": {
+          "address": "0xe46e58",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20ObjectSetInteractionE": {
+          "address": "0xe47498",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20StoryLockWantedLevelE": {
+          "address": "0xe46500",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20StoryWaitWantedLevelE": {
+          "address": "0xe46548",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20SystemSwitchLocationE": {
+          "address": "0xe45c88",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands20WaitForPlayerLandingE": {
+          "address": "0xe46108",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21ActorEquipMeleeWeaponE": {
+          "address": "0xe48bf0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21ActorOvertakeManeuverE": {
+          "address": "0xe495c8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21ActorSetMoveAnimationE": {
+          "address": "0xe482a8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21GhettoBlasterLockTuneE": {
+          "address": "0xe457c0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21ObjectReleaseWhenDeadE": {
+          "address": "0xe47528",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands21PlayerRestorePositionE": {
+          "address": "0xe46dc8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands22BehaviorUpdateTriggersE": {
+          "address": "0xe453d0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands22ObjectEnableCollisionsE": {
+          "address": "0xe47248",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands22PlayerSetUnlimitedAmmoE": {
+          "address": "0xe46af8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands22StoryWaitObjectReleaseE": {
+          "address": "0xe46150",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands22SystemWaitForStreamingE": {
+          "address": "0xe45c40",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23ActorSetDetectionRadiusE": {
+          "address": "0xe48458",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23ActorSetPathDestinationE": {
+          "address": "0xe484e8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23GhettoBlasterUnlockTuneE": {
+          "address": "0xe45778",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23ObjectDisableCollisionsE": {
+          "address": "0xe47200",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23ObjectFindClosestByNameE": {
+          "address": "0xe476d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23ObjectSetIndestructibleE": {
+          "address": "0xe47720",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands23SystemActivateStreamingE": {
+          "address": "0xe45b68",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands24ActorInteractWithVehicleE": {
+          "address": "0xe490b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands24ActorSetScriptedBehaviorE": {
+          "address": "0xe485c0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands24PlayerRecordFakePositionE": {
+          "address": "0xe46b88",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands24StorySetWantedLevelRangeE": {
+          "address": "0xe464b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands24SystemSkipCurrentMissionE": {
+          "address": "0xe45bb0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands25ActorApproachIntersectionE": {
+          "address": "0xe496a0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands25ActorCanUseCoversInCombatE": {
+          "address": "0xe48650",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands25ActorSteerTowardDeepWaterE": {
+          "address": "0xe49788",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands26ActorWaitCurrentAnimAndSetE": {
+          "address": "0xe49028",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands26ObjectSetRandomDestinationE": {
+          "address": "0xe47368",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands26StoryEnableWantedForActorsE": {
+          "address": "0xe46668",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands26StoryWaitCheckpointVehicleE": {
+          "address": "0xe46270",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands27ActorCanUseVehiclesInCombatE": {
+          "address": "0xe48698",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands27ObjectFindClosestCheckpointE": {
+          "address": "0xe47690",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands28MissionChapterEndAchievementE": {
+          "address": "0xe47918",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands31BehaviorMonitorAnimationForExitE": {
+          "address": "0xe45418",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands32ObjectPlaySFXWithWeaponConditionE": {
+          "address": "0xe47008",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands32PlayerWaitForTargetInSniperSightE": {
+          "address": "0xe469d8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands34ObjectPlayProjectileExplosionSoundE": {
+          "address": "0xe46f30",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands34SystemPreventSpawnInFrontOfVehicleE": {
+          "address": "0xe45cd0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands35ActorActivateScriptedBehaviorScriptE": {
+          "address": "0xe48578",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands36ObjectSetNearestWaterEdgeDestinationE": {
+          "address": "0xe47320",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands3BerE": {
+          "address": "0xe45388",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands6CamSetE": {
+          "address": "0xe47f48",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands6DialogE": {
+          "address": "0xe47c78",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands6VarIncE": {
+          "address": "0xe45538",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands6VarSetE": {
+          "address": "0xe454f0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands7CineEndE": {
+          "address": "0xe47d98",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands7TimeSetE": {
+          "address": "0xe458e0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands7VarWaitE": {
+          "address": "0xe454a8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8ActorDieE": {
+          "address": "0xe49ca8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8ActorRunE": {
+          "address": "0xe48b18",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8CinePlayE": {
+          "address": "0xe47de0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8CineStopE": {
+          "address": "0xe47e28",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8GameSaveE": {
+          "address": "0xe47c30",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8TimeStopE": {
+          "address": "0xe45898",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands8TimeWaitE": {
+          "address": "0xe45808",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorDownE": {
+          "address": "0xe48f98",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorFleeE": {
+          "address": "0xe49818",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorMoveE": {
+          "address": "0xe49c60",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorSailE": {
+          "address": "0xe497d0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorStopE": {
+          "address": "0xe48a88",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ActorWalkE": {
+          "address": "0xe48ad0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9CineStartE": {
+          "address": "0xe47e70",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ItemPlaceE": {
+          "address": "0xe47b10",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9ObjectUseE": {
+          "address": "0xe47170",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9PlayerBuyE": {
+          "address": "0xe46cf0",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9PropShootE": {
+          "address": "0xe46948",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9PropThrowE": {
+          "address": "0xe46900",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9RaceStartE": {
+          "address": "0xe459b8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9StoryFailE": {
+          "address": "0xe45fe8",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9StoryWaitE": {
+          "address": "0xe46398",
+          "kind": "data"
+        },
+        "_ZTVN14ScriptCommands9TimeSleepE": {
+          "address": "0xe45850",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ActorDriveEE": {
+          "address": "0xe4e4d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ActorGetInEE": {
+          "address": "0xe4e370",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ActorGuardEE": {
+          "address": "0xe4d300",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ActorRunToEE": {
+          "address": "0xe4dd68",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ActorShootEE": {
+          "address": "0xe4d738",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10CamDefaultEE": {
+          "address": "0xe4c970",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10CineFadeInEE": {
+          "address": "0xe4c730",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ObjectStopEE": {
+          "address": "0xe4bde8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10PlayerLockEE": {
+          "address": "0xe4b5f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10PropAttachEE": {
+          "address": "0xe4b370",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ScriptLockEE": {
+          "address": "0xe4b208",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10ScriptPlayEE": {
+          "address": "0xe4b1c0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data10StoryTimerEE": {
+          "address": "0xe4ae08",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorAttackEE": {
+          "address": "0xe4e6d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorCombatEE": {
+          "address": "0xe4d540",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorFollowEE": {
+          "address": "0xe4de40",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorGetOutEE": {
+          "address": "0xe4e328",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorReloadEE": {
+          "address": "0xe4d6a8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ActorWalkToEE": {
+          "address": "0xe4d9c0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11CineFadeOutEE": {
+          "address": "0xe4c6e8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11MissionStopEE": {
+          "address": "0xe4c3d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11ObjectAliasEE": {
+          "address": "0xe4c268",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11PlayerEquipEE": {
+          "address": "0xe4b760",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11PlayerUnbuyEE": {
+          "address": "0xe4b688",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11SystemDebugEE": {
+          "address": "0xe4a5e0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data11TutorialPopEE": {
+          "address": "0xe49fb0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorCopStopEE": {
+          "address": "0xe4de88",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorDriveToEE": {
+          "address": "0xe4e240",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorSetAnimEE": {
+          "address": "0xe4dd20",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorSetMoodEE": {
+          "address": "0xe4dc90",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorSetPathEE": {
+          "address": "0xe4cf10",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ActorStunnedEE": {
+          "address": "0xe4d930",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12HudHighlightEE": {
+          "address": "0xe4c5c8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12MissionStartEE": {
+          "address": "0xe4c418",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ObjectAssignEE": {
+          "address": "0xe4b880",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ObjectEnableEE": {
+          "address": "0xe4c190",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ObjectMoveToEE": {
+          "address": "0xe4bf98",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12PlayerSwitchEE": {
+          "address": "0xe4b448",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12PlayerUnlockEE": {
+          "address": "0xe4b640",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12RaceAddRivalEE": {
+          "address": "0xe4a358",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ScriptAssignEE": {
+          "address": "0xe4b250",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12ScriptUnlockEE": {
+          "address": "0xe4b0d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12SystemRandomEE": {
+          "address": "0xe4a790",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12TutorialHideEE": {
+          "address": "0xe49ff8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data12TutorialShowEE": {
+          "address": "0xe49f68",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorCanFightEE": {
+          "address": "0xe4d108",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorMeleeHitEE": {
+          "address": "0xe4d810",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorSetAnim2EE": {
+          "address": "0xe4dcd8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorSetGuardEE": {
+          "address": "0xe4ce80",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorShutdownEE": {
+          "address": "0xe4dc00",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ActorWaitStopEE": {
+          "address": "0xe4d228",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13BehaviorDebugEE": {
+          "address": "0xe49e48",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13CineExplosionEE": {
+          "address": "0xe4c6a0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13FactionStatusEE": {
+          "address": "0xe4c460",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13IngameTextSetEE": {
+          "address": "0xe4c580",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ItemRemoveAllEE": {
+          "address": "0xe4c4a8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13MissionRewardEE": {
+          "address": "0xe4c388",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectCatchUpEE": {
+          "address": "0xe4c220",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectDisableEE": {
+          "address": "0xe4c1d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectPlaySFXEE": {
+          "address": "0xe4ba30",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectPlayVFXEE": {
+          "address": "0xe4b9a0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectReleaseEE": {
+          "address": "0xe4bf50",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13ObjectSetPathEE": {
+          "address": "0xe4ba78",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13PlayerSetNameEE": {
+          "address": "0xe4b490",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13PlayerUnequipEE": {
+          "address": "0xe4b718",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13PropStopShootEE": {
+          "address": "0xe4b298",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13RaceWaitEndedEE": {
+          "address": "0xe4a310",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13SystemPlaySfxEE": {
+          "address": "0xe4a8f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13SystemStopSfxEE": {
+          "address": "0xe4a7d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13TrainSetSpeedEE": {
+          "address": "0xe4a088",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data13VehicleBounceEE": {
+          "address": "0xe4ca48",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorAimTargetEE": {
+          "address": "0xe4d390",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorCanGetOutEE": {
+          "address": "0xe4cfe8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorExitClimbEE": {
+          "address": "0xe4e520",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorMeleeKickEE": {
+          "address": "0xe4d7c8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorSetBustedEE": {
+          "address": "0xe4dae0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorSetWeaponEE": {
+          "address": "0xe4dc48",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorSneakFromEE": {
+          "address": "0xe4d150",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorSpyTargetEE": {
+          "address": "0xe4dbb8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorTakeCoverEE": {
+          "address": "0xe4d1e0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ActorWaitGetInEE": {
+          "address": "0xe4d2b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14MissionStoreIDEE": {
+          "address": "0xe4c2b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14ObjectToEscapeEE": {
+          "address": "0xe4bcb8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14PlayerGiveCashEE": {
+          "address": "0xe4b400",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14PlayerSetLevelEE": {
+          "address": "0xe4b5b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14StorySetWantedEE": {
+          "address": "0xe4b000",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14StoryWaitLevelEE": {
+          "address": "0xe4ab80",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14StoryWaitPhotoEE": {
+          "address": "0xe4aaa8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14SystemOpenMenuEE": {
+          "address": "0xe4a4c0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14SystemOpenShopEE": {
+          "address": "0xe4a868",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14SystemPushMenuEE": {
+          "address": "0xe4a8b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14TrainEnableAllEE": {
+          "address": "0xe4a0d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14VehicleDestroyEE": {
+          "address": "0xe4cb68",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data14VehicleSetLockEE": {
+          "address": "0xe4ca90",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorFaceTargetEE": {
+          "address": "0xe4d3d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorFollowPathEE": {
+          "address": "0xe4ddf8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorGetInCoverEE": {
+          "address": "0xe4cc40",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorLeaveCoverEE": {
+          "address": "0xe4d198",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorMeleeResetEE": {
+          "address": "0xe4d858",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorSetFactionEE": {
+          "address": "0xe4ccd0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorStartClimbEE": {
+          "address": "0xe4e568",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorStayWithinEE": {
+          "address": "0xe4db70",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorTurnTowardEE": {
+          "address": "0xe4cdf0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorWaitAndSetEE": {
+          "address": "0xe4da50",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ActorWaitGetOutEE": {
+          "address": "0xe4d270",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ControlsSetLockEE": {
+          "address": "0xe4c898",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ObjectHighlightEE": {
+          "address": "0xe4bac0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15ObjectToProtectEE": {
+          "address": "0xe4bc70",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryDropWantedEE": {
+          "address": "0xe4af70",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryRemAllFailEE": {
+          "address": "0xe4ae50",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryWaitBeatenEE": {
+          "address": "0xe4ad30",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryWaitEscapeEE": {
+          "address": "0xe4adc0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryWaitScriptEE": {
+          "address": "0xe4aa60",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15StoryWaitStolenEE": {
+          "address": "0xe4aa18",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15SystemCloseMenuEE": {
+          "address": "0xe4a478",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15SystemCloseShopEE": {
+          "address": "0xe4a820",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15SystemPlayMusicEE": {
+          "address": "0xe4a988",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15SystemStopMusicEE": {
+          "address": "0xe4a940",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15TrainDisableAllEE": {
+          "address": "0xe4a118",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data15VehicleSetSpeedEE": {
+          "address": "0xe4cb20",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorEquipWeaponEE": {
+          "address": "0xe4d618",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorLowerWeaponEE": {
+          "address": "0xe4d8a0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorMeleeAttackEE": {
+          "address": "0xe4d780",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorMoveCoveredEE": {
+          "address": "0xe4d420",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorPitManeuverEE": {
+          "address": "0xe4df60",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorRaiseWeaponEE": {
+          "address": "0xe4d8e8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorSetInTurretEE": {
+          "address": "0xe4cda8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorStartHurdleEE": {
+          "address": "0xe4e5f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ActorStopDrivingEE": {
+          "address": "0xe4e448",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16IngameTextSetVarEE": {
+          "address": "0xe4c538",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16MissionObjectiveEE": {
+          "address": "0xe4c340",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ObjectFindRandomEE": {
+          "address": "0xe4bfe0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ObjectGiveHealthEE": {
+          "address": "0xe4bb08",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ObjectSetVisibleEE": {
+          "address": "0xe4b8c8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16ScriptRewindStopEE": {
+          "address": "0xe4b120",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16StoryRaiseWantedEE": {
+          "address": "0xe4afb8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16TrainSetPositionEE": {
+          "address": "0xe4a040",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data16VehicleLockDoorsEE": {
+          "address": "0xe4ca00",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorAllowCatchupEE": {
+          "address": "0xe4e120",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorArrestTargetEE": {
+          "address": "0xe4db28",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorBumpManeuverEE": {
+          "address": "0xe4ded0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorCorrectCrashEE": {
+          "address": "0xe4e038",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorFollowTargetEE": {
+          "address": "0xe4ddb0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorReloadWeaponEE": {
+          "address": "0xe4d660",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorRequestTokenEE": {
+          "address": "0xe4cd60",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorSetThrowableEE": {
+          "address": "0xe4e3b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorStartDrivingEE": {
+          "address": "0xe4e490",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorStopShootingEE": {
+          "address": "0xe4d6f0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ActorUpdateHurdleEE": {
+          "address": "0xe4e5b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ObjectApplyDamageEE": {
+          "address": "0xe4bb98",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ObjectRemoveAliasEE": {
+          "address": "0xe4c028",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ObjectSetBehaviorEE": {
+          "address": "0xe4bec0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ObjectSetPropertyEE": {
+          "address": "0xe4be30",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17PlayerSetInInputsEE": {
+          "address": "0xe4b520",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17ScriptUnlockIfVarEE": {
+          "address": "0xe4b090",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17StoryWaitDetectedEE": {
+          "address": "0xe4aca0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17SystemActivateHudEE": {
+          "address": "0xe4a3e8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data17SystemSpawnEnableEE": {
+          "address": "0xe4a700",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18ActorCanCombatMoveEE": {
+          "address": "0xe4d0c0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18ActorSetHijackableEE": {
+          "address": "0xe4e400",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18ActorStopForObjectEE": {
+          "address": "0xe4dff0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18ActorUnequipWeaponEE": {
+          "address": "0xe4d588",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18SystemRepeatRandomEE": {
+          "address": "0xe4a748",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18SystemSetLightZoneEE": {
+          "address": "0xe4a430",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18VehicleChasePlayerEE": {
+          "address": "0xe4cad8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18VehicleEnableRadioEE": {
+          "address": "0xe4cbb0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data18VehicleUnlockDoorsEE": {
+          "address": "0xe4c9b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19ActorCutoffManeuverEE": {
+          "address": "0xe4df18",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19ObjectSetTargetableEE": {
+          "address": "0xe4c148",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19PlayerStorePositionEE": {
+          "address": "0xe4b7f0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19StoryWaitCheckpointEE": {
+          "address": "0xe4ace8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data19SystemActivateSpawnEE": {
+          "address": "0xe4a508",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ActorDriveRecklesslyEE": {
+          "address": "0xe4e288",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ActorRelinquishTokenEE": {
+          "address": "0xe4cd18",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ActorSearchForWantedEE": {
+          "address": "0xe4d348",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ActorSetMinimumRangeEE": {
+          "address": "0xe4cbf8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20CamToggleSniperScopeEE": {
+          "address": "0xe4c8e0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ObjectPlayParticleFXEE": {
+          "address": "0xe4b958",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ObjectSetImmobilizedEE": {
+          "address": "0xe4b838",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20ObjectSetInteractionEE": {
+          "address": "0xe4be78",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20StoryLockWantedLevelEE": {
+          "address": "0xe4aee0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20StoryWaitWantedLevelEE": {
+          "address": "0xe4af28",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20SystemSwitchLocationEE": {
+          "address": "0xe4a670",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data20WaitForPlayerLandingEE": {
+          "address": "0xe4aaf0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21ActorEquipMeleeWeaponEE": {
+          "address": "0xe4d5d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21ActorOvertakeManeuverEE": {
+          "address": "0xe4dfa8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21ActorSetMoveAnimationEE": {
+          "address": "0xe4cc88",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21GhettoBlasterLockTuneEE": {
+          "address": "0xe4a1a8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21ObjectReleaseWhenDeadEE": {
+          "address": "0xe4bf08",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data21PlayerRestorePositionEE": {
+          "address": "0xe4b7a8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data22BehaviorUpdateTriggersEE": {
+          "address": "0xe49db8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data22ObjectEnableCollisionsEE": {
+          "address": "0xe4bc28",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data22PlayerSetUnlimitedAmmoEE": {
+          "address": "0xe4b4d8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data22StoryWaitObjectReleaseEE": {
+          "address": "0xe4ab38",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data22SystemWaitForStreamingEE": {
+          "address": "0xe4a628",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23ActorSetDetectionRadiusEE": {
+          "address": "0xe4ce38",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23ActorSetPathDestinationEE": {
+          "address": "0xe4cec8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23GhettoBlasterUnlockTuneEE": {
+          "address": "0xe4a160",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23ObjectDisableCollisionsEE": {
+          "address": "0xe4bbe0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23ObjectFindClosestByNameEE": {
+          "address": "0xe4c0b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23ObjectSetIndestructibleEE": {
+          "address": "0xe4c100",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data23SystemActivateStreamingEE": {
+          "address": "0xe4a550",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data24ActorInteractWithVehicleEE": {
+          "address": "0xe4da98",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data24ActorSetScriptedBehaviorEE": {
+          "address": "0xe4cfa0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data24PlayerRecordFakePositionEE": {
+          "address": "0xe4b568",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data24StorySetWantedLevelRangeEE": {
+          "address": "0xe4ae98",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data24SystemSkipCurrentMissionEE": {
+          "address": "0xe4a598",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data25ActorApproachIntersectionEE": {
+          "address": "0xe4e080",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data25ActorCanUseCoversInCombatEE": {
+          "address": "0xe4d030",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data25ActorSteerTowardDeepWaterEE": {
+          "address": "0xe4e168",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data26ActorWaitCurrentAnimAndSetEE": {
+          "address": "0xe4da08",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data26ObjectSetRandomDestinationEE": {
+          "address": "0xe4bd48",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data26StoryEnableWantedForActorsEE": {
+          "address": "0xe4b048",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data26StoryWaitCheckpointVehicleEE": {
+          "address": "0xe4ac58",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data27ActorCanUseVehiclesInCombatEE": {
+          "address": "0xe4d078",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data27ObjectFindClosestCheckpointEE": {
+          "address": "0xe4c070",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data28MissionChapterEndAchievementEE": {
+          "address": "0xe4c2f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data31BehaviorMonitorAnimationForExitEE": {
+          "address": "0xe49e00",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data32ObjectPlaySFXWithWeaponConditionEE": {
+          "address": "0xe4b9e8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data32PlayerWaitForTargetInSniperSightEE": {
+          "address": "0xe4b3b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data34ObjectPlayProjectileExplosionSoundEE": {
+          "address": "0xe4b910",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data34SystemPreventSpawnInFrontOfVehicleEE": {
+          "address": "0xe4a6b8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data35ActorActivateScriptedBehaviorScriptEE": {
+          "address": "0xe4cf58",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data36ObjectSetNearestWaterEdgeDestinationEE": {
+          "address": "0xe4bd00",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data3BerEE": {
+          "address": "0xe49d70",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data6CamSetEE": {
+          "address": "0xe4c928",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data6DialogEE": {
+          "address": "0xe4c658",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data6VarIncEE": {
+          "address": "0xe49f20",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data6VarSetEE": {
+          "address": "0xe49ed8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data7CineEndEE": {
+          "address": "0xe4c778",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data7TimeSetEE": {
+          "address": "0xe4a2c8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data7VarWaitEE": {
+          "address": "0xe49e90",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8ActorDieEE": {
+          "address": "0xe4e688",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8ActorRunEE": {
+          "address": "0xe4d4f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8CinePlayEE": {
+          "address": "0xe4c7c0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8CineStopEE": {
+          "address": "0xe4c808",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8GameSaveEE": {
+          "address": "0xe4c610",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8TimeStopEE": {
+          "address": "0xe4a280",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data8TimeWaitEE": {
+          "address": "0xe4a1f0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorDownEE": {
+          "address": "0xe4d978",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorFleeEE": {
+          "address": "0xe4e1f8",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorMoveEE": {
+          "address": "0xe4e640",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorSailEE": {
+          "address": "0xe4e1b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorStopEE": {
+          "address": "0xe4d468",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ActorWalkEE": {
+          "address": "0xe4d4b0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9CineStartEE": {
+          "address": "0xe4c850",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ItemPlaceEE": {
+          "address": "0xe4c4f0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9ObjectUseEE": {
+          "address": "0xe4bb50",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9PlayerBuyEE": {
+          "address": "0xe4b6d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9PropShootEE": {
+          "address": "0xe4b328",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9PropThrowEE": {
+          "address": "0xe4b2e0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9RaceStartEE": {
+          "address": "0xe4a3a0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9StoryFailEE": {
+          "address": "0xe4a9d0",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9StoryWaitEE": {
+          "address": "0xe4ad78",
+          "kind": "data"
+        },
+        "_ZTV13ScriptCommandIN4Data9TimeSleepEE": {
+          "address": "0xe4a238",
+          "kind": "data"
         }
       },
       "locals": {
@@ -52788,6 +55600,10 @@
         "_ZN13ScriptManagerD2Ev": {
           "address": "0x552c10",
           "kind": "code"
+        },
+        "_ZTV13ScriptManager": {
+          "address": "0xe44d70",
+          "kind": "data"
         }
       },
       "locals": {
@@ -53338,6 +56154,10 @@
         "_ZN12ScriptTweaksD1Ev": {
           "address": "0x4138d4",
           "kind": "code"
+        },
+        "_ZTV12ScriptTweaks": {
+          "address": "0xe3bf38",
+          "kind": "data"
         }
       },
       "locals": {
@@ -53456,6 +56276,10 @@
         "_ZThn4_NK14AnimatedButton6draw2dEv": {
           "address": "0x427fc4",
           "kind": "code"
+        },
+        "_ZTV14AnimatedButton": {
+          "address": "0xe3d290",
+          "kind": "data"
         }
       },
       "locals": {
@@ -53519,6 +56343,10 @@
         "_ZThn4_NK10Background6draw2dEv": {
           "address": "0x428540",
           "kind": "code"
+        },
+        "_ZTV10Background": {
+          "address": "0xe3d798",
+          "kind": "data"
         }
       }
     },
@@ -53585,6 +56413,10 @@
         "_ZN13CarRentalShopD2Ev": {
           "address": "0x6303b0",
           "kind": "code"
+        },
+        "_ZTV13CarRentalShop": {
+          "address": "0xe4f9e8",
+          "kind": "data"
         }
       }
     },
@@ -53637,6 +56469,10 @@
         "_ZN19CarRentalShopLayoutD2Ev": {
           "address": "0x5c1898",
           "kind": "code"
+        },
+        "_ZTV19CarRentalShopLayout": {
+          "address": "0xe450b0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -53781,6 +56617,10 @@
         "_ZThn4_NK4Cash6draw2dEv": {
           "address": "0x428e68",
           "kind": "code"
+        },
+        "_ZTV4Cash": {
+          "address": "0xe3d050",
+          "kind": "data"
         }
       },
       "locals": {
@@ -53836,6 +56676,10 @@
         "_ZN14CashShopLayoutD2Ev": {
           "address": "0x5c4774",
           "kind": "code"
+        },
+        "_ZTV14CashShopLayout": {
+          "address": "0xe45068",
+          "kind": "data"
         }
       },
       "locals": {
@@ -54150,6 +56994,10 @@
         "_ZN15CinematicLayoutD2Ev": {
           "address": "0x5bf3d0",
           "kind": "code"
+        },
+        "_ZTV15CinematicLayout": {
+          "address": "0xe45140",
+          "kind": "data"
         }
       },
       "locals": {
@@ -54247,6 +57095,10 @@
         "_ZN10CommonShopD2Ev": {
           "address": "0x6302e4",
           "kind": "code"
+        },
+        "_ZTV10CommonShop": {
+          "address": "0xe4fa08",
+          "kind": "data"
         }
       }
     },
@@ -54294,6 +57146,10 @@
         "_ZN10CustomShopD2Ev": {
           "address": "0x631338",
           "kind": "code"
+        },
+        "_ZTV10CustomShop": {
+          "address": "0xe4f9c8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -54343,6 +57199,10 @@
         "_ZN16CustomShopLayoutD2Ev": {
           "address": "0x5c11b4",
           "kind": "code"
+        },
+        "_ZTV16CustomShopLayout": {
+          "address": "0xe450e0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -54431,6 +57291,10 @@
         "_ZN17DeathScreenLayoutD2Ev": {
           "address": "0x5c4354",
           "kind": "code"
+        },
+        "_ZTV17DeathScreenLayout": {
+          "address": "0xe45098",
+          "kind": "data"
         }
       },
       "locals": {
@@ -54737,6 +57601,10 @@
         "_ZNK18GSBlockingTutorial7GetRttiEv": {
           "address": "0x390dd4",
           "kind": "code"
+        },
+        "_ZTV18GSBlockingTutorial": {
+          "address": "0xe3b450",
+          "kind": "data"
         }
       }
     },
@@ -54883,6 +57751,10 @@
         "_ZNK15GSCarRentalMenu7GetRttiEv": {
           "address": "0x390d20",
           "kind": "code"
+        },
+        "_ZTV15GSCarRentalMenu": {
+          "address": "0xe3b590",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55091,6 +57963,10 @@
         "_ZNK16GSCustomShopMenu7GetRttiEv": {
           "address": "0x390d10",
           "kind": "code"
+        },
+        "_ZTV16GSCustomShopMenu": {
+          "address": "0xe3b5d0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55177,6 +58053,10 @@
         "_ZNK14GSFailSkipMenu7GetRttiEv": {
           "address": "0x3ba854",
           "kind": "code"
+        },
+        "_ZTV14GSFailSkipMenu": {
+          "address": "0xe3b1d0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55324,6 +58204,10 @@
         "_ZNK12GSInGameMenu7GetRttiEv": {
           "address": "0x390d90",
           "kind": "code"
+        },
+        "_ZTV12GSInGameMenu": {
+          "address": "0xe3b550",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55540,6 +58424,10 @@
         "_ZNK10GSMainMenu7GetRttiEv": {
           "address": "0x390da4",
           "kind": "code"
+        },
+        "_ZTV10GSMainMenu": {
+          "address": "0xe3b510",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55614,6 +58502,10 @@
         "_ZNK14GSMissionIntro7GetRttiEv": {
           "address": "0x390e14",
           "kind": "code"
+        },
+        "_ZTV14GSMissionIntro": {
+          "address": "0xe3b350",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55686,6 +58578,10 @@
         "_ZNK17GSRespectShopMenu7GetRttiEv": {
           "address": "0x3c38f4",
           "kind": "code"
+        },
+        "_ZTV17GSRespectShopMenu": {
+          "address": "0xe3b150",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55755,6 +58651,10 @@
         "_ZNK17GSSideMissionMenu7GetRttiEv": {
           "address": "0x390e04",
           "kind": "code"
+        },
+        "_ZTV17GSSideMissionMenu": {
+          "address": "0xe3b390",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55855,6 +58755,10 @@
         "_ZNK16GSWeaponShopMenu7GetRttiEv": {
           "address": "0x390d00",
           "kind": "code"
+        },
+        "_ZTV16GSWeaponShopMenu": {
+          "address": "0xe3b610",
+          "kind": "data"
         }
       },
       "locals": {
@@ -55997,6 +58901,10 @@
         "_ZN16InGameMenuLayoutD2Ev": {
           "address": "0x5c28ec",
           "kind": "code"
+        },
+        "_ZTV16InGameMenuLayout": {
+          "address": "0xe45110",
+          "kind": "data"
         }
       },
       "locals": {
@@ -56282,6 +59190,10 @@
         "_ZN16InGameTextLayoutD2Ev": {
           "address": "0x5bc188",
           "kind": "code"
+        },
+        "_ZTV16InGameTextLayout": {
+          "address": "0xe45158",
+          "kind": "data"
         }
       },
       "locals": {
@@ -56484,6 +59396,10 @@
         "_ZN14MainMenuLayoutD2Ev": {
           "address": "0x5c0084",
           "kind": "code"
+        },
+        "_ZTV14MainMenuLayout": {
+          "address": "0xe450f8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -56695,6 +59611,10 @@
         "_ZThn236_N9MenuFlashD1Ev": {
           "address": "0x5b9700",
           "kind": "code"
+        },
+        "_ZTV9MenuFlash": {
+          "address": "0xe45188",
+          "kind": "data"
         }
       },
       "locals": {
@@ -57218,6 +60138,10 @@
         "_ZN9MenuTweakD1Ev": {
           "address": "0x5c797c",
           "kind": "code"
+        },
+        "_ZTV9MenuTweak": {
+          "address": "0xe45028",
+          "kind": "data"
         }
       },
       "locals": {
@@ -57275,6 +60199,10 @@
         "_ZN18MissionIntroLayoutD2Ev": {
           "address": "0x5c45f8",
           "kind": "code"
+        },
+        "_ZTV18MissionIntroLayout": {
+          "address": "0xe45080",
+          "kind": "data"
         }
       },
       "locals": {
@@ -61991,6 +64919,10 @@
         "_ZN17RespectShopLayoutD2Ev": {
           "address": "0x5c4b48",
           "kind": "code"
+        },
+        "_ZTV17RespectShopLayout": {
+          "address": "0xe45050",
+          "kind": "data"
         }
       },
       "locals": {
@@ -62148,6 +65080,10 @@
         "_ZNK4Shop9triggeredEv": {
           "address": "0x630010",
           "kind": "code"
+        },
+        "_ZTV4Shop": {
+          "address": "0xe4fa28",
+          "kind": "data"
         }
       },
       "locals": {
@@ -62256,6 +65192,10 @@
         "_ZThn4_NK12SlideControl6draw2dEv": {
           "address": "0x43a384",
           "kind": "code"
+        },
+        "_ZTV12SlideControl": {
+          "address": "0xe3d3b0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -62398,6 +65338,10 @@
         "_ZThn4_NK11SwipeButton6draw2dEv": {
           "address": "0x43b9a8",
           "kind": "code"
+        },
+        "_ZTV11SwipeButton": {
+          "address": "0xe3cc68",
+          "kind": "data"
         }
       }
     },
@@ -62465,6 +65409,10 @@
         "_ZThn4_NK12ToggleButton6draw2dEv": {
           "address": "0x43c0bc",
           "kind": "code"
+        },
+        "_ZTV12ToggleButton": {
+          "address": "0xe3d708",
+          "kind": "data"
         }
       }
     },
@@ -62521,6 +65469,10 @@
         "_ZN14UnderlayLayoutD2Ev": {
           "address": "0x5bf9a4",
           "kind": "code"
+        },
+        "_ZTV14UnderlayLayout": {
+          "address": "0xe45128",
+          "kind": "data"
         }
       },
       "locals": {
@@ -62570,6 +65522,10 @@
         "_ZN10VehicleTabD1Ev": {
           "address": "0x62e33c",
           "kind": "code"
+        },
+        "_ZTV10VehicleTab": {
+          "address": "0xe4f798",
+          "kind": "data"
         }
       },
       "locals": {
@@ -62699,6 +65655,10 @@
         "_ZThn4_NK13VirtualButton6draw2dEv": {
           "address": "0x43c5d8",
           "kind": "code"
+        },
+        "_ZTV13VirtualButton": {
+          "address": "0xe3dc18",
+          "kind": "data"
         }
       }
     },
@@ -62905,6 +65865,10 @@
         "_ZN16WeaponShopLayoutD2Ev": {
           "address": "0x5c3ca8",
           "kind": "code"
+        },
+        "_ZTV16WeaponShopLayout": {
+          "address": "0xe450c8",
+          "kind": "data"
         }
       }
     },
@@ -66072,6 +69036,10 @@
         "_ZNK8TrainCar9canDeleteEv": {
           "address": "0x4a43cc",
           "kind": "code"
+        },
+        "_ZTV8TrainCar": {
+          "address": "0xe43b30",
+          "kind": "data"
         }
       },
       "locals": {
@@ -68974,6 +71942,18 @@
         "_ZThn4_NK5Wheel6draw2dEv": {
           "address": "0x43dac4",
           "kind": "code"
+        },
+        "_ZTV5Wheel": {
+          "address": "0xe3d200",
+          "kind": "data"
+        },
+        "_ZTV11EvWheelTurn": {
+          "address": "0xe3dd50",
+          "kind": "data"
+        },
+        "_ZTV15EvWheelReleased": {
+          "address": "0xe3dd38",
+          "kind": "data"
         }
       },
       "locals": {
@@ -69165,6 +72145,10 @@
         "_ZN12AllInOneInfoD1Ev": {
           "address": "0x560698",
           "kind": "code"
+        },
+        "_ZTV12AllInOneInfo": {
+          "address": "0xe44dc8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -69445,6 +72429,22 @@
         "_ZNK16CollisionHelpers9Segment2D8classifyERK6b2Vec2": {
           "address": "0x3c9208",
           "kind": "code"
+        },
+        "_ZTVN16CollisionHelpers6Base2DE": {
+          "address": "0xe3be88",
+          "kind": "data"
+        },
+        "_ZTVN16CollisionHelpers8Circle2DE": {
+          "address": "0xe3be78",
+          "kind": "data"
+        },
+        "_ZTVN16CollisionHelpers9Capsule2DE": {
+          "address": "0xe3be58",
+          "kind": "data"
+        },
+        "_ZTVN16CollisionHelpers9Segment2DE": {
+          "address": "0xe3be68",
+          "kind": "data"
         }
       }
     },
@@ -69677,6 +72677,10 @@
         "_ZN15ContactListenerD1Ev": {
           "address": "0x413e30",
           "kind": "code"
+        },
+        "_ZTV15ContactListener": {
+          "address": "0xe3b2b0",
+          "kind": "data"
         }
       }
     },
@@ -69878,6 +72882,10 @@
         "_ZNK11CoverObject7GetRttiEv": {
           "address": "0x486ed0",
           "kind": "code"
+        },
+        "_ZTV11CoverObject": {
+          "address": "0xe3df80",
+          "kind": "data"
         }
       },
       "locals": {
@@ -70180,6 +73188,10 @@
         "_ZN7DayTimeD2Ev": {
           "address": "0x5d19b8",
           "kind": "code"
+        },
+        "_ZTV7DayTime": {
+          "address": "0xe452c8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -70503,6 +73515,49 @@
         "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
+    "world-DestructibleInfoBackupGeometry": {
+      "source": "src/game/world/DestructibleInfoBackupGeometry.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "max-jump-thread-duplication-stmts=2"
+      ],
+      "symbols": {
+        "_ZN16DestructibleInfo14BackupGeometryEv": {
+          "address": "0x3d04c0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        ".LC1": "0xd29d9c",
+        ".LC2": "0xd32bbc",
+        ".LC3": "0xd29dd8",
+        ".LC4": "0xd2dad4",
+        ".LC5": "0xd2dae4",
+        ".LC6": "0xd907ac",
+        ".rodata._ZZN5boost16unordered_detail27hash_table_data_unique_keysIN6glitch4core10SAllocatorISt4pairIKjPNS2_5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS7_25SProactiveMemoryAllocatorEE6SBatchEELNS2_6memory13E_MEMORY_HINTE0EEEE8get_nodeEPNSJ_6bucketEE19__PRETTY_FUNCTION__": "0xd2fe20",
+        ".rodata._ZZN5boost16unordered_detail27hash_table_data_unique_keysIN6glitch4core10SAllocatorISt4pairIKjPNS2_5scene27SStreamBatchSegmentInternalI14SSegmentExtPtrEEELNS2_6memory13E_MEMORY_HINTE0EEEE8get_nodeEPNSG_6bucketEE19__PRETTY_FUNCTION__": "0xd2f33c",
+        ".rodata._ZZNK5boost13intrusive_ptrIKN6glitch5video7IBufferEEptEvE19__PRETTY_FUNCTION__": "0xd35fa4",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene11CMeshBufferEEptEvE19__PRETTY_FUNCTION__": "0xd2efc8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video14CVertexStreamsEEptEvE19__PRETTY_FUNCTION__": "0xd2f074",
+        "_ZN6b2Body6WakeUpEv": "0x41a180",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "__sync_add_and_fetch_4": "0x386c40",
+        "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
     "world-DestructibleInfoHit": {
       "source": "src/game/world/DestructibleInfoHit.cpp",
       "flags": [
@@ -70604,6 +73659,10 @@
         "_ZN19DestructionListenerD1Ev": {
           "address": "0x413de8",
           "kind": "code"
+        },
+        "_ZTV19DestructionListener": {
+          "address": "0xe3b250",
+          "kind": "data"
         }
       }
     },
@@ -70714,6 +73773,10 @@
         "_ZNK7EnvZoneeqERKS_": {
           "address": "0x48907c",
           "kind": "code"
+        },
+        "_ZTV7EnvZone": {
+          "address": "0xe3de68",
+          "kind": "data"
         }
       },
       "locals": {
@@ -70910,6 +73973,10 @@
         "_ZN12EnvZoneTweakD1Ev": {
           "address": "0x4910d0",
           "kind": "code"
+        },
+        "_ZTV12EnvZoneTweak": {
+          "address": "0xe3de40",
+          "kind": "data"
         }
       },
       "locals": {
@@ -71133,6 +74200,10 @@
         "_ZNK10GameObject9getHealthEv": {
           "address": "0x4a4030",
           "kind": "code"
+        },
+        "_ZTV10GameObject": {
+          "address": "0xe43dc0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -71296,6 +74367,10 @@
         "_ZNK14GameObjectList9ForEachIfER15ForEachFunctionRK18IterationConditionb": {
           "address": "0x3ca2d0",
           "kind": "code"
+        },
+        "_ZTV14GameObjectList": {
+          "address": "0xe3b790",
+          "kind": "data"
         }
       },
       "locals": {
@@ -71576,6 +74651,10 @@
         "_ZN17GameObjectManagerD2Ev": {
           "address": "0x5da0a0",
           "kind": "code"
+        },
+        "_ZTV17GameObjectManager": {
+          "address": "0xe45320",
+          "kind": "data"
         }
       },
       "locals": {
@@ -72457,6 +75536,10 @@
         "_ZNK13GhettoBlaster7GetRttiEv": {
           "address": "0x4f7ea8",
           "kind": "code"
+        },
+        "_ZTV13GhettoBlaster": {
+          "address": "0xe41990",
+          "kind": "data"
         }
       },
       "locals": {
@@ -72617,6 +75700,10 @@
         "_ZNK12ILevelObject7GetRttiEv": {
           "address": "0x38a718",
           "kind": "code"
+        },
+        "_ZTV12ILevelObject": {
+          "address": "0xe3c350",
+          "kind": "data"
         }
       }
     },
@@ -72919,6 +76006,10 @@
         "_ZNK16JumpParentMarker9IsVisibleEv": {
           "address": "0x4ae7e8",
           "kind": "code"
+        },
+        "_ZTV16JumpParentMarker": {
+          "address": "0xe42be8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -73398,6 +76489,10 @@
         "_ZThn4_N11LevelObject6notifyEiPS_": {
           "address": "0x38a740",
           "kind": "code"
+        },
+        "_ZTV11LevelObject": {
+          "address": "0xe3b7f8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -73988,6 +77083,10 @@
         "_ZNK12ParentMarker7GetRttiEv": {
           "address": "0x4aba60",
           "kind": "code"
+        },
+        "_ZTV12ParentMarker": {
+          "address": "0xe42d08",
+          "kind": "data"
         }
       },
       "locals": {
@@ -74185,6 +77284,10 @@
         "_ZNK6Parrot7GetRttiEv": {
           "address": "0x4f90bc",
           "kind": "code"
+        },
+        "_ZTV6Parrot": {
+          "address": "0xe41558",
+          "kind": "data"
         }
       },
       "locals": {
@@ -74323,6 +77426,10 @@
         "_ZNK4Path7getSizeEv": {
           "address": "0x455830",
           "kind": "code"
+        },
+        "_ZTV4Path": {
+          "address": "0xe43ca8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -74589,6 +77696,10 @@
         "_ZN12PhysicTweaksD1Ev": {
           "address": "0x413944",
           "kind": "code"
+        },
+        "_ZTV12PhysicTweaks": {
+          "address": "0xe3bf60",
+          "kind": "data"
         }
       },
       "locals": {
@@ -75984,6 +79095,10 @@
         "_ZNK10SpawnPoint8GetFrontEv": {
           "address": "0x4af478",
           "kind": "code"
+        },
+        "_ZTV10SpawnPoint": {
+          "address": "0xe42ac8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -76481,6 +79596,10 @@
         "_ZN16SpawnZoneTweakerD1Ev": {
           "address": "0x5142c4",
           "kind": "code"
+        },
+        "_ZTV16SpawnZoneTweaker": {
+          "address": "0xe42348",
+          "kind": "data"
         }
       },
       "locals": {
@@ -76752,6 +79871,10 @@
         "_ZNK8Teleport9triggeredEv": {
           "address": "0x4c7fb4",
           "kind": "code"
+        },
+        "_ZTV8Teleport": {
+          "address": "0xe42228",
+          "kind": "data"
         }
       },
       "locals": {
@@ -76976,6 +80099,10 @@
         "_ZN5TrailD2Ev": {
           "address": "0x464328",
           "kind": "code"
+        },
+        "_ZTV5Trail": {
+          "address": "0xe3e878",
+          "kind": "data"
         }
       },
       "locals": {
@@ -77098,6 +80225,10 @@
         "_ZN8TrailMgrD2Ev": {
           "address": "0x465b90",
           "kind": "code"
+        },
+        "_ZTV8TrailMgr": {
+          "address": "0xe3e868",
+          "kind": "data"
         }
       }
     },
@@ -77288,6 +80419,10 @@
         "_ZNK14VendingMachine7GetRttiEv": {
           "address": "0x500358",
           "kind": "code"
+        },
+        "_ZTV14VendingMachine": {
+          "address": "0xe413f0",
+          "kind": "data"
         }
       },
       "locals": {
@@ -77398,6 +80533,10 @@
         "_ZNK5World19AreCollisionsLoadedEv": {
           "address": "0x3efac4",
           "kind": "code"
+        },
+        "_ZTV5World": {
+          "address": "0xe3b2d8",
+          "kind": "data"
         }
       },
       "locals": {
@@ -77580,6 +80719,10 @@
         "_ZN9WorldPartclEjjj": {
           "address": "0x3eab4c",
           "kind": "code"
+        },
+        "_ZTV9WorldPart": {
+          "address": "0xe3b998",
+          "kind": "data"
         }
       },
       "locals": {

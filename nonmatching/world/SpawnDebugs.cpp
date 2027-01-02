@@ -261,7 +261,8 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
         SpawnZone *zone = zones[i];
         const bool road = zone->kind == 1 && zone->unknown_8c == 1; // The name is inferred.
         if (road) {
-            for (size_t j = 0; j < zone->points.size(); ++j) {
+            const size_t pointCount = zone->points.size();
+            for (size_t j = 0; j < pointCount; ++j) {
                 const SpawnPointInfo &info = zone->points[j];
                 if (triangle == info.triangle) {
                     const int laneCount = zone->ComputeLaneCount(info.triangle);
@@ -278,7 +279,7 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
 }
 
 
-// NONMATCHING: 1,492 bytes as in retail, 93 words differ; see round 44 of w15 at the end for the present state.
+// NONMATCHING: 1,492 bytes as in retail, 1 word differs; see round 45 of w15 at the end for the present state.
 // The first version had 1,492 bytes and 126 words differed, the first at +0x4, all of them registers and
 // spill slots that follow from the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills
 // the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
@@ -464,9 +465,9 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
 // 5. Fifteen ways to leave the loops. 6. Thirteen zone tests on the best of them.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
-    LevelObject *object = 0;
-    bool canDespawn = true;
     bool addTab = false;
+    bool canDespawn = true;
+    LevelObject *object = 0;
     if (name == "Spawn NPC") {
         object = SpawnPoint::spawn(npc);
         addTab = addNpc;
@@ -530,3 +531,19 @@ void SpawnDebugs::onSetValue(const std::string &name)
             object->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
     }
 }
+// Round 45 of w15, six attempts (21, 10, 20, 1, 25 and 1 builds); one word of 373 differs (trial): `cmp r4, r1` at +0x3e4 where retail has
+// `cmp r1, r4`, the test of the inner loop against the number of points. All other instructions and registers are those of retail.
+// 1. Twenty-one bodies of the late operator== on the base of round 44. None is better than one &&.
+// 2. Ten ways to leave the loops with an early return for the room. None is better (46 without a partner with goto, at least 17 with the others).
+// 3. The comparison in two or three helpers, one for each part (20 builds). 5 without a partner at best.
+// 4. The zone tests with a hint and an early return in operator== (diagnosis, one build): 17 without a partner. The other 26 forms were not built.
+// 5. The number of points in a variable of its own in front of the inner loop. With one && in operator== this puts the lower half of `triangle`
+//    in front of the inner loop as in retail: 93 words fall to 28. A reference to the vector gives the code of round 44. The place of the variable
+//    (in front of the loop or in its header) and the form of the test (<, > or !=) make no difference.
+// 6. The order of the three locals of onSetValue(): `addTab`, `canDespawn`, `object` gives retail's order of their first values and the registers
+//    r8 and r7 for the two flags: 28 words fall to 1. Only this order was built.
+// From the dumps of the base of round 44: nothing in the loops writes to `triangle`. Loop invariant motion on trees puts all three loads in front
+// of the outer loop, and the load in the inner loop comes only from the register allocator, which leaves the value in memory.
+// Next, not built: the operands of the last difference. GCC seems to put the value with the lower SSA version first, and the count is defined before
+// the counter is first used. With the count read in the loop's condition the operands were those of retail, but not the loads. A count of another
+// type than the counter (int against size_t) would be converted in the condition and so get a later version.

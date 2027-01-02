@@ -183,6 +183,27 @@
 //    text returned by _M_leak() in three forms, three forms of end(), two of the count, with and without the hint (36 forms): 928 to 1,012
 //    bytes, at best 23.
 // Open: a use of the returned header in begin() that lasts until PRE and leaves no second text pointer. Scratch: build/workers/w11/r56.
+//
+// Round 42 of w14, five attempts, 106 builds, code unchanged. "Plain" are the library's bodies, "hint" the same with the hint of round 19.
+// - Retail has the second copy of the header in four more functions: CGUITTFont::draw() and drawInTexture(), and two of VoxUtils
+//   (LoadDataSourceFromFileAutoDetectDecoder() and ...Ex()). StringManager::init() has the same begin(), end(), begin() on a string by
+//   reference, matches with the plain bodies, and has no copy.
+// 1. Loops with operator[] as in those functions, and the jumps of the first string written out by hand as a test (22 builds, a few with
+//    flags). A loop like that of VoxUtils gives the copy with the plain bodies: the PHI for the store of the count and the PHI for the next
+//    header are alive together. The jumps written out with one name for the header give no copy. So retail has two names here.
+// 2. --param hot-bb-frequency-fraction as a test, 38 values from 20 to 400 on the plain bodies: from 122 to 133 the code is that of the
+//    hint. So the hint only makes the path of the empty string too cold for PRE. From 100 to 120 960 bytes. Both joins have the same
+//    frequency, so no value makes only one of them cold.
+// 3. begin() and end() with a leak function each, one with the hint (2 forms): 916 bytes, the empty address is loaded anew each time.
+// 4. Single flags (24 builds). Without the loop passes (-fno-tree-loop-optimize) the copies that PRE leaves are still there in vrp2, and the
+//    second comparison then has a PHI of its own for the header, as in retail. But dom2 still passes the comparison, and the final code has
+//    one register (940 and 964 bytes). Strict aliasing gives 608 bytes.
+// 5. The library's steps one by one (void * in _S_empty_rep(), the index of _M_rep(), the length in end()), and other forms of transform(),
+//    of the iterator and of the destructor (20 builds): 908 and 948 bytes as before, except for a named allocator in the destructor
+//    (912 and 952). So names released by the loop or the destructor do not matter here.
+// Read from the operands: the third comparison is "header, empty" in retail, which the plain bodies give only without a PHI of PRE at the
+// second join. So the second join is that of the hint form. At the first join a second name for the header has to reach dom2.
+// Scratch: build/workers/w14/ng*.py.
 
 typedef __SIZE_TYPE__ size_t;
 

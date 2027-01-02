@@ -34,11 +34,12 @@ repository's attribution rules.
 | scripting | 2,648 | 242,544 | 242,544 |
 | ui | 753 | 267,448 | 222,044 |
 | vehicles | 680 | 275,244 | 266,772 |
-| world | 887 | 307,384 | 293,824 |
-| **total** | **9,772** | **2,371,920** | **2,290,872** |
+| world | 887 | 307,384 | 296,336 |
+| **total** | **9,772** | **2,371,920** | **2,293,384** |
 <!-- progress:end -->
 
-Classified file-backed game data covers 69,784 bytes, with none matched.
+Classified file-backed game data covers 69,784 bytes. 55,984 of them, mostly
+vtables, are verified the same way, as units of config/android-arm.json.
 Another 1,444,931 stored bytes lie outside all named object extents in the
 selected data sections, and their ownership is unresolved.
 

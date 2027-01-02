@@ -1,4 +1,4 @@
-// FLAGS: -O2 -ftree-vectorize -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=644
+// FLAGS: -O2 -ftree-vectorize -fgcse-after-reload -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=656
 #define GAME_VECTOR_FILL
 // Not matching: 1,772 bytes, retail 1,824, with 40 calls like retail (up to round 33 the base was -O2, 1,764 bytes; rounds 9 and 10 had 1,788 bytes with
 // another structure: 638 instructions differed in those, 346 lines now).
@@ -13,7 +13,7 @@
 // which also counts up (as with -O3 here), so the other registers and the spills move; the test of unknown_36 is behind the
 // loop; and the frame is 8 bytes larger.
 // Round 13, 4 attempts, no better form found, so the code is unchanged. 1: each of the optimisations that -O3 adds, alone with
-// -O2: none was seen to give the loop that counts up (wrong: -ftree-vectorize alone gives it, round 34). 2 and 3: twelve forms of the constructors of tuple3 and
+// -O2: none was seen to give the loop that counts up (wrong: -ftree-vectorize -fgcse-after-reload alone gives it, round 34). 2 and 3: twelve forms of the constructors of tuple3 and
 // a base class for its first two members. Default arguments give retail's frame of 68 bytes (1,792 bytes, 351 lines), an
 // assignment in the copy constructor 1,800 bytes (334 lines), but with other calls or temporaries; no form reads the
 // temporary of resize() through a register. 4: five forms of isBound() with two forms of the condition: the test of
@@ -60,7 +60,7 @@
 // So the open question at -O3 is only why retail reads the two ends of the list again in the loop test. Seven forms of isBound(),
 // with volatile flags and early returns, do not change that.
 // Round 34 (w15), ten attempts for two differences, the base is now -O3: eight matched functions that probably stand in the same
-// source file need it. -O2 with -ftree-vectorize gives the loop that counts up and the reread list (1,768 bytes), but those do not match with it.
+// source file need it. -O2 with -ftree-vectorize -fgcse-after-reload gives the loop that counts up and the reread list (1,768 bytes), but those do not match with it.
 //   - Calls, five attempts. Only one differs: retail expands the copy constructor in the loop that releases the old storage
 //     (+0x650), here it is a call. The inliner takes calls by growth divided by frequency. Here that constructor has 383, while the
 //     constructor of the copied value (+0x30c) and the four size() have 302 and come first, so no limit can give retail's choice.
@@ -85,7 +85,7 @@
 //     the path that deletes nothing keeps them. Only a store or a call on that path would end this, and nothing on it writes.
 //     No change with the list as a static member, a member of an object, an array, a local reference or behind getInstance(); hidden 1,860 bytes, behind a
 //     pointer 2,188. No change in the loop test either with the deletion or the step in a function that takes the index by reference (1,764 bytes).
-// Round 47 (w11), on the base -O2 -ftree-vectorize (1,768 bytes, 71 retail lines without a partner, 74 at -O3), code unchanged: nothing was solved.
+// Round 47 (w11), on the base -O2 -ftree-vectorize -fgcse-after-reload (1,768 bytes, 71 retail lines without a partner, 74 at -O3), code unchanged: nothing was solved.
 //   - What differs there: the constructor in the release loop; the test of unknown_36 behind the loop; CustomAlloc() behind the function; the
 //     temporary read through r8 with the frame of 68 bytes (here 60). The other passes of -O3 change nothing.
 //   - Release loop, four attempts. Its frequency is 0.91 / 0.09 = 10.1 times that of the path that allocates. No form of its exits gives 12.8: two exits give
@@ -115,7 +115,7 @@
 //     ldm (154 lines), with a written assignment 138, with a written copy constructor as well 225, because that is expanded early: the label at its end parts the call from the
 //     first block of the path with enough room, which then gets 71 percent, and the constructor of the copied value is expanded. So the copy constructor
 //     of tuple3 has to be expanded late; "used" does that here (fitted, a stand-in). The name tuple2 is inferred.
-//   - The base is -O2 -ftree-vectorize, which reads the list again in the loop test. At -O3 1,812 bytes and 99 lines. The neighbours need -O3, so this is open.
+//   - The base is -O2 -ftree-vectorize -fgcse-after-reload, which reads the list again in the loop test. At -O3 1,812 bytes and 99 lines. The neighbours need -O3, so this is open.
 //   - Still open: the copy constructor in the release loop (+0x67c, three instructions more in retail), the test of unknown_36 behind the loop (+0x528), the order
 //     of the release blocks (+0x4fc), and the allocation (+0x574 and +0x6ec), where retail has CustomAlloc() behind the function and the limit in line.
 //   - The inliner now stops at priority 302 again: the four size() in the growing path and the constructor of the copied value, and the one in the release at 383.
@@ -164,7 +164,7 @@
 //     release in the fill loop then has 471 and comes after size() (371). No cause for such a weight was found.
 // Round 49 (w07), six attempts (146 builds) after a probe of six builds with other flags. The code changed: 1,820 bytes, 450 of 451 instructions in front of the
 // pool, 15 lines without a partner (a comparison without registers and stack offsets, as in round 51; the code before: 60).
-//   - Level: -O2 -ftree-vectorize again. It reads the list again in the loop test, -O3 does not (27 lines). The neighbours need -O3, so this is open.
+//   - Level: -O2 -ftree-vectorize -fgcse-after-reload again. It reads the list again in the loop test, -O3 does not (27 lines). The neighbours need -O3, so this is open.
 //   - Solved: the constructor in the release loop, and all 40 calls are retail's. isLast() gives the last test 39 percent instead of 19.9; the count is tested
 //     with "!= 0" and the deletion stands in the else branch (w11's form of round 46, now on the code of round 52). Limit 636 to 652. Still against it: the
 //     shared copy of ~intrusive_ptr() at 0x3f49ac has the deletion in front of the return.
@@ -180,6 +180,16 @@
 //     without calls in it the deletion weighs 36 percent and the growing path is right as well, but the null test then falls from 30.2 to 15 percent and the
 //     loop is rotated at another place (20 lines); hints on bit 3 (43 lines) and on the loop test (the loop is then compiled for size) are worse.
 // The library moves the elements with this function; without rvalue references it only copies.
+// Round 50 (w07), seven searches (58 builds, the last three groups on the form below) after one probe. Now 1,824 bytes, 451 of 451 instructions in
+// order, 40 of 40 calls, 15 words different. Still open: r8 and sl are exchanged (14 words), and +0x3d0 is "cmp r5, r0", here "cmp r0, r5".
+// What helped: -fgcse-after-reload (a part of -O3; named in the note of round 49, but missing in its flags) turns the three reloads at +0x20c, +0x348 and +0x58c into retail's copies. The null test that
+// reads the pointer as an integer together with the order of isBound() and a second test of bit 3 puts the block of +0x528 in its place.
+// Fitted forms, without evidence in retail's instructions: the integer read, the second test of bit 3 in getState() (isBound() tests it too and
+// the compiler merges the two), the enum result, "used" and the limit 656 (648 to 672 give the same code). They only steer GCC's estimates.
+// Diagnosis, not used: with the removal as a function of its own that is expanded late (kept late by a dead second call) the block at +0x528
+// stands right without the second test, at 1,812 bytes. No honest source form that delays it was found.
+// No change in the 15 words: a reference to the list, a variable for the last index, and inlineSize() for the element; inlineSize() in resize()
+// corrects +0x3d0 but turns three other comparisons round (17 words). The removal as a helper in this form: 26 words.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -260,7 +270,7 @@ class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
     // Name inferred; see round 52 for the comparison.
     bool hasFlags(unsigned int mask) const { return (unknown_38 & mask) == mask; }
-    __attribute__((used)) bool isBound() const { return hasFlags(8) && !(unknown_36 & 2); }
+    __attribute__((used)) bool isBound() const { return !(unknown_36 & 2) && hasFlags(8); }
     // Name inferred. Fitted form: the flag that it returns weighs 39 percent where "referenceCount == 1" weighs 19.9 (round 49).
     bool isLast() const
     {
@@ -342,9 +352,10 @@ extern glf::Mutex gTexturesToCheckMutex __attribute__((visibility("hidden"))); /
 // the growing path behind the end of the function. What stands for it in the original is not known (round 49).
 enum TextureState { TEXTURE_WAITING, TEXTURE_DONE };
 
-inline TextureState getState(const glitch::video::ITexture *texture)
+inline TextureState getState(const glitch::video::ITexture *texture, unsigned int address)
 {
-    return !texture || texture->isBound() ? TEXTURE_DONE : TEXTURE_WAITING;
+    // Fitted: isBound() tests bit 3 again, and the compiler merges the two tests.
+    return !address || (texture->hasFlags(8) && texture->isBound()) ? TEXTURE_DONE : TEXTURE_WAITING;
 }
 
 // Closes the source files of the textures that have been bound, and forgets those textures.
@@ -354,7 +365,7 @@ void updateWaitingToBeBoundTextures()
     for (int i = 0; i < gTexturesToCheckIfBinded.size(); ++i) {
         WaitingTexture &waiting = gTexturesToCheckIfBinded[i];
         const glitch::video::ITexture *texture = waiting.third.get();
-        if (getState(texture) == TEXTURE_DONE) {
+        if (getState(texture, *reinterpret_cast<const unsigned int *>(&waiting.third)) == TEXTURE_DONE) {
             if (waiting.second)
                 waiting.second->close();
             waiting.third = 0;

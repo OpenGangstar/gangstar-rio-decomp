@@ -1,0 +1,1125 @@
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
+// Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
+// meshes per destructible instead of one block of saved points.
+//
+// The last flag is a stand-in, as in the matched DestructibleInfoUpdate.cpp and DestructibleInfoHit.cpp: retail does not thread the null test
+// of the lock.
+//
+// "__attribute__((used))" and "extern template" in this file are stand-ins for copies and callers in other files of retail.
+// They delay the expansion of a member until GCC has estimated the branches, and each of them is needed for the match.
+//
+// Two tests are fitted, and the compiler removes both: the second test of the count in readPoints(), and the loop of _M_destroy() in reserve().
+// The type of the stride, the local count in unmap() and the way setChanged() builds its state only decide the order of two operands.
+
+extern "C" float sinf(float angle);
+extern "C" float cosf(float angle);
+extern "C" float sqrtf(float value);
+extern "C" float fabsf(float value);
+
+void CustomFree(void *memory, int type);
+
+namespace glitch {
+
+namespace core {
+
+template<class T> class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d &operator=(const vector3d &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+
+    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d &operator+=(const vector3d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        Z += other.Z;
+        return *this;
+    }
+    vector3d operator+(const vector3d &other) const
+    {
+        vector3d result(*this);
+        result += other;
+        return result;
+    }
+
+    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d operator*(T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
+    vector3d &operator*=(T factor)
+    {
+        X *= factor;
+        Y *= factor;
+        Z *= factor;
+        return *this;
+    }
+    vector3d crossProduct(const vector3d &other) const
+    {
+        return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
+    }
+    vector3d &normalize()
+    {
+        const T square = X * X + Y * Y + Z * Z;
+        if (square != 0)
+            *this *= 1.0f / sqrtf(square);
+        return *this;
+    }
+
+    T X;
+    T Y;
+    T Z;
+};
+
+class quaternion {
+public:
+    quaternion(float angle, const vector3d<float> &axis)
+    {
+        const float half = 0.5f * angle;
+        const float sine = sinf(half);
+        X = sine * axis.X;
+        Y = sine * axis.Y;
+        Z = sine * axis.Z;
+        W = cosf(half);
+    }
+    vector3d<float> operator*(const vector3d<float> &point) const
+    {
+        const vector3d<float> axis(X, Y, Z);
+        vector3d<float> first = axis.crossProduct(point);
+        vector3d<float> second = axis.crossProduct(first);
+        first *= 2.0f * W;
+        second *= 2.0f;
+        return point + first + second;
+    }
+
+    float X;
+    float Y;
+    float Z;
+    float W;
+};
+
+template<class T> class aabbox3d {
+public:
+    aabbox3d()
+        : MinEdge(BIG, BIG, BIG), MaxEdge(-BIG, -BIG, -BIG)
+    {
+    }
+
+    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
+    void move(const vector3d<T> &offset)
+    {
+        MinEdge += offset;
+        MaxEdge += offset;
+    }
+
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+
+private:
+    static const T BIG = 3.4028234663852886e+38f;
+};
+
+}
+
+}
+
+struct b2Vec2 {
+    b2Vec2() {}
+
+    float x;
+    float y;
+};
+
+void *CustomAlloc(unsigned int size);
+
+template<class T> class GameAllocator {
+public:
+    T *allocate(unsigned int count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory) { CustomFree(memory, 0); }
+    void construct(T *memory, const T &value) { new (static_cast<void *>(memory)) T(value); }
+    void destroy(T *memory) { memory->~T(); }
+};
+
+inline void *operator new(__SIZE_TYPE__, void *memory) throw() { return memory; }
+
+namespace std {
+
+void __throw_length_error(const char *message) __attribute__((noreturn));
+
+template<class T, class Allocator> class vector : private Allocator {
+public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~vector() { _M_deallocate(_M_start); }
+
+    // A position in the vector, as __gnu_cxx::__normal_iterator.
+    class iterator {
+    public:
+        explicit iterator(T *const &pointer) : current(pointer) {}
+        T *const &base() const { return current; }
+
+    private:
+        T *current;
+    };
+
+    iterator finishPosition() { return iterator(_M_finish); }
+    iterator startPosition() { return iterator(_M_start); }
+
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) unsigned int size() const;
+    T *begin() const { return _M_start; }
+    T *end() const { return _M_finish; }
+    T &operator[](unsigned int index) const { return _M_start[index]; }
+    void reserve(unsigned int count)
+    {
+        if (count > max_size())
+            __throw_length_error("vector::reserve");
+        if (capacity() < count) {
+            const unsigned int length = size();
+            T *start = _M_allocate_and_copy(count, _M_start, _M_finish);
+            _M_destroy(_M_start, _M_finish);
+            _M_deallocate(_M_start);
+            _M_start = start;
+            _M_finish = start + length;
+            _M_end_of_storage = _M_start + count;
+        }
+    }
+    unsigned int capacity() const { return _M_end_of_storage - _M_start; }
+    void clear() { _M_erase_at_end(_M_start); }
+
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void push_back(const T &value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            this->construct(_M_finish, value);
+            ++_M_finish;
+        } else {
+            _M_insert_aux(finishPosition(), value);
+        }
+    }
+
+    void release()
+    {
+        T *old = _M_start;
+        _M_start = 0;
+        _M_finish = 0;
+        _M_end_of_storage = 0;
+        _M_deallocate(old);
+    }
+
+private:
+    T *_M_allocate_and_copy(unsigned int count, T *first, T *last)
+    {
+        T *result = _M_allocate(count);
+        _M_move(first, last, result);
+        return result;
+    }
+    unsigned int max_size() const { return 0xffffffffu / sizeof(T); }
+    unsigned int _M_check_len(unsigned int count, const char *message) const;
+
+    T *_M_allocate(unsigned int count) { return count != 0 ? this->allocate(count) : 0; }
+    void _M_deallocate(T *pointer)
+    {
+        if (pointer)
+            this->deallocate(pointer);
+    }
+    void _M_erase_at_end(T *position) { _M_finish = position; }
+
+    // As std::_Destroy() for an allocator of its own. The loop leaves no code. Fitted: the library also has it in _M_insert_aux(), but with both
+    // loops two operands of a compare in the growth are exchanged.
+    void _M_destroy(T *first, T *last)
+    {
+        for (; first != last; ++first)
+            this->destroy(first);
+    }
+
+    T *_M_move(T *first, T *last, T *result)
+    {
+        for (; first != last; ++first, ++result)
+            this->construct(result, *first);
+        return result;
+    }
+
+    void _M_insert_aux(iterator position, const T &value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            this->construct(_M_finish, *(_M_finish - 1));
+            ++_M_finish;
+            T copy = value;
+            for (T *last = _M_finish - 2; last != position.base(); --last)
+                *last = *(last - 1);
+            *position.base() = copy;
+        } else {
+            T *const oldFinish = _M_finish;
+            const unsigned int length = _M_check_len(1, "vector::_M_insert_aux");
+            const unsigned int before = position.base() - startPosition().base();
+            T *start = _M_allocate(length);
+            this->construct(start + before, value);
+            T *finish = _M_move(_M_start, position.base(), start);
+            ++finish;
+            finish = _M_move(oldFinish, _M_finish, finish);
+            _M_deallocate(_M_start);
+            _M_start = start;
+            _M_finish = finish;
+            _M_end_of_storage = start + length;
+        }
+    }
+
+    T *_M_start;
+    T *_M_finish;
+    T *_M_end_of_storage;
+};
+
+template<class T, class Allocator>
+inline unsigned int vector<T, Allocator>::size() const
+{
+    return _M_finish - _M_start;
+}
+
+}
+
+extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
+
+namespace std {
+
+template<class T> struct equal_to;
+
+template<class First, class Second> struct pair {
+    First first;
+    Second second;
+};
+
+}
+
+class SSegmentExtPtr;
+class ExtraDataHandlingPolicy;
+struct GroupExtraDataHandlingPolicy;
+struct LodExtraDataHandlingPolicy;
+
+namespace boost {
+
+template<class T> class intrusive_ptr {
+public:
+    intrusive_ptr(T *object) : px(object)
+    {
+        if (px)
+            __sync_add_and_fetch(&px->referenceCount, 1);
+    }
+
+    template<class Other> intrusive_ptr(const intrusive_ptr<Other> &other) : px(other.get())
+    {
+        if (px)
+            __sync_add_and_fetch(&px->referenceCount, 1);
+    }
+
+    intrusive_ptr(const intrusive_ptr &other) : px(other.px)
+    {
+        if (px)
+            __sync_add_and_fetch(&px->referenceCount, 1);
+    }
+
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+
+    T *operator->() const
+    {
+        if (!px)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+                      __PRETTY_FUNCTION__, "px != 0");
+        return px;
+    }
+
+    T *get() const { return px; }
+
+private:
+    T *px;
+};
+
+}
+
+namespace glf {
+
+class SpinLock {
+public:
+    void Lock();
+    void Unlock();
+
+private:
+    int state;
+};
+
+}
+
+namespace std {
+
+template<class T> class allocator;
+
+template<class T, class Allocator = allocator<T> > class deque {
+public:
+    void push_back(const T &value);
+
+private:
+    unsigned char unknown_00[40];
+};
+
+}
+
+namespace glitch {
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+    virtual void destroy(); // name inferred
+
+    void drop() const
+    {
+        if (__sync_sub_and_fetch(&referenceCount, 1) == 0) {
+            const_cast<IReferenceCounted *>(this)->destroy();
+            delete this;
+        }
+    }
+
+    mutable int referenceCount;
+};
+
+void intrusive_ptr_release(const IReferenceCounted *object);
+
+namespace memory {
+
+enum E_MEMORY_HINT { MEMORY_HINT_NONE };
+
+}
+
+namespace core {
+
+template<class T, memory::E_MEMORY_HINT Hint> class SAllocator {
+public:
+    typedef T value_type;
+    typedef T *pointer;
+
+    template<class Other> struct rebind {
+        typedef SAllocator<Other, Hint> other;
+    };
+};
+
+}
+
+}
+
+namespace boost {
+
+template<class T> struct hash;
+
+namespace unordered_detail {
+
+template<class Alloc> struct allocator_pointer {
+    typedef typename Alloc::pointer type;
+};
+
+template<class Alloc, class T> struct rebind_wrap {
+    typedef typename Alloc::template rebind<T>::other type;
+};
+
+template<class Alloc> class hash_table_data_unique_keys {
+public:
+    typedef typename Alloc::value_type value_type;
+
+    struct bucket {
+        bucket *next;
+    };
+
+    struct value_base {
+        value_type value;
+    };
+
+    struct node : value_base, bucket {
+    };
+
+    typedef typename allocator_pointer<typename rebind_wrap<Alloc, bucket>::type>::type link_ptr;
+
+    static node &get_node(typename allocator_pointer<typename rebind_wrap<Alloc, bucket>::type>::type p)
+    {
+        if (!p)
+            __assert2("../../lib/glitch/include/boost/unordered/detail/hash_table_impl.hpp", 321,
+                      __PRETTY_FUNCTION__, "p");
+        return *static_cast<node *>(p);
+    }
+
+    static const unsigned int &get_key(link_ptr p) { return static_cast<node *>(p)->value.first; }
+    static value_type &get_value(link_ptr p);
+};
+
+}
+
+namespace unordered_detail {
+
+// The part of the table that the meshes use directly.
+template<class Value, class Key, class Hash, class Equal, class Allocator> class hash_table_unique_keys {
+    typedef hash_table_data_unique_keys<Allocator> Data;
+    typedef typename Data::bucket bucket;
+
+public:
+    class iterator {
+    public:
+        iterator(bucket *node) : buckets(0), node(node) {}
+        Value *operator->() const { return &Data::get_node(node).value; }
+        bool operator==(const iterator &other) const { return node == other.node; }
+        bool operator!=(const iterator &other) const { return node != other.node; }
+
+    private:
+        bucket *buckets;
+        bucket *node;
+    };
+
+    iterator find(const Key &key) const;
+    iterator end() const { return iterator(buckets[bucketCount].next); }
+
+private:
+    unsigned char unknown_00[20];
+    bucket *buckets;
+    unsigned int bucketCount;
+    unsigned char unknown_1c[8];
+};
+
+}
+
+template<class Key, class Value, class Hash, class Equal, class Allocator> class unordered_map {
+    typedef unordered_detail::hash_table_data_unique_keys<Allocator> Data;
+    typedef typename Data::bucket bucket;
+
+public:
+    class iterator {
+    public:
+        iterator(bucket *node) : buckets(0), node(node) {}
+        iterator(bucket *buckets, bucket *node) : buckets(buckets), node(node) {}
+        std::pair<const Key, Value> *operator->() const { return &Data::get_value(node); }
+        std::pair<const Key, Value> *get() const { return &Data::get_node(node).value; }
+        bool operator==(const iterator &other) const { return node == other.node; }
+        bool operator!=(const iterator &other) const { return node != other.node; }
+
+    private:
+        bucket *buckets;
+        bucket *node;
+    };
+
+    iterator find(const Key &key);
+    iterator end() { return iterator(buckets[bucketCount].next); }
+
+private:
+    unsigned char unknown_00[20];
+    bucket *buckets;
+    unsigned int bucketCount;
+    unsigned char unknown_1c[20];
+};
+
+}
+
+namespace glitch {
+
+namespace video {
+
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unmapImpl();
+
+    const void *map(E_BUFFER_READ_MAP_ACCESS access) const;
+
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void setChanged() const
+    {
+        if (usage == 4)
+            return;
+        const unsigned int changed = flags & 16 ? 0 : 4;
+        unsigned int state = flags;
+        if (data)
+            state |= 2;
+        flags = changed | state;
+    }
+
+    // Ends one of up to 31 nested mappings. Adapted from src/game/rendering/ASprite.cpp.
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void unmap() const
+    {
+        const unsigned int count = mapState & 31;
+        if (count > 1) {
+            mapState = (count - 1) | (mapState & ~31);
+            return;
+        }
+        if (flags & 64)
+            const_cast<IBuffer *>(this)->unmapImpl();
+        else if (static_cast<unsigned int>(mapState) >> 5 > 2)
+            setChanged();
+        mapState = 0;
+    }
+
+    char *data;
+
+private:
+    unsigned char unknown_0c_data[13];
+    unsigned char usage;
+    mutable unsigned char flags;
+    mutable unsigned char mapState; // the count is in the low 5 bits, the access in the others
+};
+
+class CVertexStreams : public IReferenceCounted {
+public:
+    unsigned short getStride() const { return stride; }
+
+private:
+    unsigned char unknown_08[26];
+    unsigned short stride;
+};
+
+}
+
+namespace scene {
+
+class CMeshBuffer : public IReferenceCounted {
+public:
+    boost::intrusive_ptr<video::CVertexStreams> vertexStreams;
+};
+
+struct SProactiveMemoryAllocator;
+
+struct SSegmentInfo {
+    SSegmentInfo() : unknown_00(0), box(0) {}
+
+    int unknown_00;
+    core::aabbox3d<float> *box;
+    int unknown_08[4];
+    int first; // the kind of these two is not known; they are equal when there is no geometry
+    int last;
+    int unknown_20[2];
+};
+
+// One continuous range of vertices.
+struct SVertexRange { // name inferred
+    int offset;
+    int size;
+    unsigned short before; // skipped bytes at both ends
+    unsigned short after;
+    SVertexRange *next;
+
+    unsigned int skipped() const { return before + after; }
+};
+
+template<class Segment> struct SStreamBatchSegmentInternal {
+    unsigned char unknown_00[24];
+    SVertexRange *ranges;
+    unsigned char unknown_1c[16];
+    unsigned short batch;
+};
+
+template<class Segment, class Policy, class Allocator> class CStreamedBatchMesh : public IReferenceCounted {
+public:
+    struct SBatch {
+        int getVertexStride() const;
+        // The same value; retail expands this in update and BackupGeometry.
+        int getInlinedVertexStride() const { return meshBuffer->vertexStreams->getStride(); }
+
+        unsigned char unknown_00[24];
+        boost::intrusive_ptr<CMeshBuffer> meshBuffer;
+    };
+
+    struct SSubDataJob {
+        unsigned int segment;
+        int offset;
+        int size;
+        char *data;
+    };
+
+    typedef SStreamBatchSegmentInternal<Segment> SegmentData;
+    typedef boost::unordered_detail::hash_table_unique_keys<
+        std::pair<const unsigned int, SegmentData *>, unsigned int, boost::hash<unsigned int>,
+        std::equal_to<unsigned int>,
+        core::SAllocator<std::pair<const unsigned int, SegmentData *>, memory::MEMORY_HINT_NONE> > SegmentMap;
+    typedef boost::unordered_detail::hash_table_unique_keys<
+        std::pair<const unsigned int, SBatch *>, unsigned int, boost::hash<unsigned int>,
+        std::equal_to<unsigned int>,
+        core::SAllocator<std::pair<const unsigned int, SBatch *>, memory::MEMORY_HINT_NONE> > BatchMap;
+
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unknown_1c();
+    virtual void unknown_20();
+    virtual void unknown_24();
+    virtual void unknown_28();
+    virtual void unknown_2c();
+    virtual void unknown_30();
+    virtual void unknown_34();
+    virtual void unknown_38();
+    virtual void unknown_3c();
+    virtual void unknown_40();
+    virtual int getSegmentInfo(unsigned int segment, SSegmentInfo &info); // these names are inferred
+    virtual int isLoaded(unsigned int segment);
+    virtual void unknown_4c();
+    virtual void unknown_50();
+    virtual void setSegmentVisible(unsigned int segment, bool visible);
+    virtual void unknown_58();
+    virtual void unknown_5c();
+    virtual void unknown_60();
+    virtual void unknown_64();
+    virtual int lockSegment(unsigned int segment, bool wait, bool unknown);
+    // The type of the result is inferred from the order of the arguments in retail.
+    virtual int unlockSegment(unsigned int segment, bool changed);
+
+    typename SegmentMap::iterator findSegment(unsigned int id) const { return segments.find(id); }
+    typename BatchMap::iterator findBatch(unsigned int id) const { return batches.find(id); }
+
+    void addJob(const SSubDataJob &job)
+    {
+        jobLock.Lock();
+        jobs.push_back(job);
+        jobLock.Unlock();
+    }
+
+    unsigned char unknown_08[56];
+    BatchMap batches;
+    SegmentMap segments;
+    unsigned char unknown_88[376];
+    boost::intrusive_ptr<video::IBuffer> vertexBuffer;
+    unsigned char unknown_204[92];
+    std::deque<SSubDataJob> jobs;
+    glf::SpinLock jobLock;
+};
+
+class ISceneNodeAnimator {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual int getType() const;
+};
+
+template<class Mesh, class Segment, class Group, class GroupPolicy, class LodPolicy>
+class CLODStreaming : public ISceneNodeAnimator {
+public:
+    struct SSubSegment {
+        unsigned int id;
+        unsigned char unknown_04[48];
+    };
+
+    struct SLevel {
+        unsigned int size() const { return last - first; }
+
+        SSubSegment *first;
+        SSubSegment *last;
+        SSubSegment *limit;
+        int unknown_0c;
+    };
+
+    struct SLevels { // name inferred
+        SLevel &operator[](unsigned int index) { return data[index]; }
+
+        int unknown_00;
+        unsigned int count;
+        int unknown_08;
+        SLevel data[1]; // the real length is not known
+    };
+
+    struct SGroup {
+        unsigned char unknown_00[28];
+        SLevels levels;
+    };
+
+    struct SLODState {
+        int level;
+        int unknown_04;
+        int unknown_08;
+        SGroup group;
+        unsigned char unknown_44[140];
+        signed char forcedLevel;
+        bool changed;
+        bool loaded;
+    };
+
+    typedef boost::unordered_map<unsigned int, SLODState *, boost::hash<unsigned int>, std::equal_to<unsigned int>,
+                                 core::SAllocator<std::pair<const unsigned int, SLODState *>,
+                                                  memory::MEMORY_HINT_NONE> > StateMap;
+
+    SGroup *findGroup(unsigned int id)
+    {
+        typename StateMap::iterator state = states.find(id);
+        if (state != states.end())
+            return &state->second->group;
+        return 0;
+    }
+
+    typename StateMap::iterator findState(unsigned int id) { return states.find(id); }
+
+    void forceLevel(unsigned int id, int level)
+    {
+        typename StateMap::iterator state = states.find(id);
+        if (state != states.end())
+            state.get()->second->forcedLevel = level;
+    }
+
+    unsigned char unknown_04[40];
+    StateMap states;
+    Mesh *mesh;
+    unsigned char unknown_60[28];
+    glf::SpinLock lock;
+};
+
+class ISceneNode {
+public:
+    struct Animator {
+        Animator *next;
+        Animator *previous;
+        ISceneNodeAnimator *value;
+    };
+
+    class iterator {
+    public:
+        explicit iterator(Animator *link) : link(link) {}
+        ISceneNodeAnimator *operator*() const { return link->value; }
+        iterator &operator++()
+        {
+            link = link->next;
+            return *this;
+        }
+        bool operator!=(const iterator &other) const { return link != other.link; }
+
+    private:
+        Animator *link;
+    };
+
+    iterator begin() { return iterator(animators.next); }
+    iterator end() { return iterator(&animators); }
+
+    unsigned char unknown_00[188];
+    Animator animators;
+};
+
+}
+
+}
+
+namespace glitch {
+
+namespace scene {
+
+// Retail expands this release for the mesh, but not for the vertex buffer.
+inline void intrusive_ptr_release(const CMeshBuffer *buffer)
+{
+    buffer->drop();
+}
+
+template<class Segment, class Policy, class Allocator>
+inline void intrusive_ptr_release(const CStreamedBatchMesh<Segment, Policy, Allocator> *mesh)
+{
+    mesh->drop();
+}
+
+}
+
+}
+
+typedef glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy,
+                                          glitch::scene::SProactiveMemoryAllocator> SegmentBatchMesh;
+typedef glitch::scene::CLODStreaming<SegmentBatchMesh, SSegmentExtPtr, SSegmentExtPtr, GroupExtraDataHandlingPolicy,
+                                     LodExtraDataHandlingPolicy> SegmentLODStreaming;
+
+SegmentLODStreaming *getCurrentLodStreamingAlgo();
+
+class GameWorld { // name inferred
+public:
+    unsigned char unknown_00[40];
+    bool destroyed; // name inferred
+};
+
+class SceneOwner { // name inferred
+public:
+    unsigned char unknown_00[40];
+    GameWorld *world;
+};
+
+class Device {
+public:
+    unsigned char unknown_00[24];
+    SceneOwner *owner;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00[96956];
+    Device *device;
+};
+
+class AutoLockSegment {
+public:
+    AutoLockSegment(SegmentBatchMesh *mesh);
+    ~AutoLockSegment();
+
+private:
+    SegmentBatchMesh *mesh;
+};
+
+class SegmentHandle {
+public:
+    SegmentHandle(SegmentBatchMesh *mesh, unsigned int segment);
+    const glitch::scene::SSegmentInfo * GetSegmentInfo(glitch::scene::SSegmentInfo &info);
+    boost::intrusive_ptr<const glitch::scene::CMeshBuffer> GetMeshBuffer() const;
+    bool IsLoaded() const;
+
+private:
+    SegmentBatchMesh *mesh;
+    unsigned int segment;
+};
+
+// The failed check of boost::intrusive_ptr::operator->. Retail makes a single test for the check and
+// for the new reference, which a call of that operator does not reproduce.
+static inline void reportNullMesh()
+{
+    __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+              "T* boost::intrusive_ptr<T>::operator->() const [with T = "
+              "glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, "
+              "glitch::scene::SProactiveMemoryAllocator>]",
+              "px != 0");
+}
+
+// Keeps a segment in memory while its vertices are read or changed.
+class SegmentLock { // name inferred
+public:
+    SegmentLock(const boost::intrusive_ptr<SegmentBatchMesh> &reference, unsigned int segment, bool write)
+        : mesh(reference.get()), segment(segment), write(write)
+    {
+        if (mesh)
+            __sync_add_and_fetch(&mesh->referenceCount, 1);
+        else
+            reportNullMesh();
+        locked = mesh->lockSegment(segment, write, false);
+    }
+    ~SegmentLock()
+    {
+        if (mesh)
+            mesh->drop();
+    }
+    void unlock() { mesh->unlockSegment(segment, write); }
+    bool isLocked() const { return locked != 0; }
+
+private:
+    SegmentBatchMesh *mesh;
+    unsigned int segment;
+    bool write;
+    int locked;
+};
+
+class DestructibleInfo;
+
+struct SSegmentExt {
+    enum { STREAMED = 0x20 };
+
+    void Hit();
+    bool hasFlag(int flag) const { return (flags & flag) != 0; }
+
+    short type;
+    short flags;
+    unsigned char unknown_04[12];
+    union { // the kind of mesh depends on the flags
+        glitch::scene::ISceneNode *node;
+        SegmentBatchMesh *mesh;
+    };
+    unsigned int segmentId;
+    void *body;
+    void *definition;
+    DestructibleInfo *destructible;
+    unsigned int state;
+    unsigned int magic;
+};
+
+void ReleaseDestructible(DestructibleInfo *info);
+
+struct b2Filter {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+class b2Fixture {
+public:
+    void SetFilterData(const b2Filter &filter);
+    b2Fixture *GetNext() { return next; }
+
+private:
+    unsigned char unknown_00[28];
+    b2Fixture *next;
+};
+
+inline float b2Dot(const b2Vec2 &a, const b2Vec2 &b)
+{
+    return a.x * b.x + a.y * b.y;
+}
+
+class b2Body {
+public:
+    void SetAwake(bool awake);
+    void WakeUp();
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void SetLinearVelocity(const b2Vec2 &velocity)
+    {
+        if (type != 0) {
+            if (b2Dot(velocity, velocity) > 0.0f)
+                WakeUp();
+            linearVelocity = velocity;
+        }
+    }
+    b2Fixture *GetFixtureList() { return fixtures; }
+
+private:
+    int type;
+    unsigned char unknown_04[80];
+    b2Vec2 linearVelocity;
+    unsigned char unknown_5c[28];
+    b2Fixture *fixtures;
+};
+
+struct PhysicShape { // name inferred
+    unsigned char unknown_00[32];
+    b2Body *body;
+};
+
+class DestructibleInfo {
+public:
+    DestructibleInfo();
+    ~DestructibleInfo();
+
+    void Init();
+    void Deinit();
+    bool Hit();
+    void BackupGeometry();
+    void RestoreGeometry();
+    void update(unsigned int elapsed);
+
+    struct Mesh {
+        int segment; // name inferred
+        glitch::core::aabbox3d<float> bounds;
+        std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > > points;
+    };
+
+    PhysicShape *staticShape; // both shape names follow the sibling project
+    PhysicShape *shape;
+    b2Vec2 velocity;
+    glitch::core::vector3d<float> push;
+    SSegmentExt *segment;
+    SegmentBatchMesh *streamedMesh;
+    void backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info);
+
+    unsigned int meshCount;
+    Mesh meshes[8];
+    int count;
+};
+
+struct InlinedStride {
+    static int get(const SegmentBatchMesh::SBatch *batch) { return batch->getInlinedVertexStride(); }
+};
+
+template<class Stride, class Visitor>
+static inline void readVertices(const SegmentBatchMesh *mesh, unsigned int id, Visitor visitor)
+{
+    SegmentBatchMesh::SegmentMap::iterator found = mesh->findSegment(id);
+    const SegmentBatchMesh::SegmentData *segment = found != mesh->segments.end() ? found->second : 0;
+    if (!segment)
+        return;
+    SegmentBatchMesh::BatchMap::iterator batch = mesh->findBatch(segment->batch);
+    const unsigned int stride = Stride::get(batch != mesh->batches.end() ? batch->second : 0);
+    const glitch::scene::SVertexRange *range = segment->ranges;
+    boost::intrusive_ptr<const glitch::video::IBuffer> buffer(mesh->vertexBuffer);
+    for (; range; range = range->next) {
+        const int offset = range->before + range->offset;
+        unsigned int size = range->size - range->skipped();
+        const char *vertex = static_cast<const char *>(buffer->map(glitch::video::EBRMA_READ)) + offset;
+        for (; size != 0; size -= stride) {
+            visitor(vertex);
+            vertex += stride;
+        }
+        buffer->unmap();
+    }
+}
+
+// Saves the position of every vertex.
+struct PointReader {
+    typedef std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > > Points;
+
+    PointReader(Points &points) : points(points) {}
+    void operator()(const char *vertex)
+    {
+        points.push_back(*reinterpret_cast<const glitch::core::vector3d<float> *>(vertex));
+    }
+
+    Points &points;
+};
+
+// Name inferred.
+static inline void readPoints(const DestructibleInfo &info, DestructibleInfo::Mesh &mesh, unsigned int id, unsigned int count)
+{
+    if (!count) // fitted: repeats the test of the caller, and the compiler removes it
+        return;
+    readVertices<InlinedStride>(info.streamedMesh, id, PointReader(mesh.points));
+}
+
+// Stand-ins for the copies that retail keeps in this unit at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams).
+// GCC then expands both members only after the branch estimates, and the cold reports of the last section get the order of retail.
+extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
+extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
+
+// Name inferred.
+inline void DestructibleInfo::backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info)
+{
+    if (!access.isLocked())
+        return;
+    if (handle.GetSegmentInfo(info)) {
+        boost::intrusive_ptr<const glitch::scene::CMeshBuffer> buffer = handle.GetMeshBuffer();
+        mesh.bounds = *info.box;
+        handle.IsLoaded();
+        if (buffer.get()) {
+            const int count = info.last - info.first;
+            int id = 0; // never used when the count is 0
+            if (count) {
+                mesh.points.reserve(count);
+                id = mesh.segment;
+            }
+            readPoints(*this, mesh, id, count);
+        }
+    }
+    access.unlock();
+}
+
+void DestructibleInfo::BackupGeometry()
+{
+    if (staticShape) {
+        b2Filter filter;
+        filter.maskBits = 0;
+        filter.categoryBits = 0;
+        filter.groupIndex = 0;
+        for (b2Fixture *fixture = staticShape->body->GetFixtureList(); fixture; fixture = fixture->GetNext())
+            fixture->SetFilterData(filter);
+        shape->body->SetLinearVelocity(velocity);
+        staticShape = 0;
+    }
+    AutoLockSegment lock(streamedMesh);
+    for (unsigned int i = 0; i < meshCount; ++i) {
+        glitch::scene::SSegmentInfo info;
+        SegmentHandle handle(streamedMesh, meshes[i].segment);
+        SegmentLock access(streamedMesh, meshes[i].segment, false);
+        backupPoints(meshes[i], handle, access, info);
+    }
+}

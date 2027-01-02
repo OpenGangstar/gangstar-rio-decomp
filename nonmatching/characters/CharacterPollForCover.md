@@ -88,3 +88,22 @@ Orchestrator's reading after round 29. GCC 4.4 expands the address of a member a
 in one step only if the offset is zero or if the sum is part of a memory reference. In the second case no instruction stands in front of the
 colour. So a pointer in the source gives retail's order only if gcse1 does not share `&callback`; combine then joins the two steps. Still not known:
 a source form in which the first `&callback`, which retail keeps in r5, is not available to gcse1. Search there and not at the segment.
+
+Round 42 (w05), 1 attempt (one probe and 16 forms), no gain; the code is unchanged. Scratch: `build/workers/w05/r42/`.
+
+- Who makes the address: the last step of the call, where the register arguments are loaded. The ARM expander for a load of several
+  registers needs the address in a register (insn 371, load 372). The colour and the height are stack arguments and are stored before that.
+- Why the colour cannot come later: an aggregate argument is a variable in the tree form, so its value is set by statements in front of the
+  call in every spelling. Retail's `mov`, `bfc`, `bfc`, `orr` are the four field stores of these statements. An expression inside the call
+  would have to be a scalar, and that gives `movw`, `movt`.
+- The matched callers say nothing about the order. `canMoveInCover()` has the address in r5 and no new colour there. The other calls with this colour here pass
+  a `Vector3` by reference, whose address has a lower priority.
+- `height += 1.0f` and `drawShape()` do not fix the place of the colour; its first instruction comes from its own statement behind that call.
+- The comparison in sched1 in numbers: both have priority 63, weight 1 and two dependents. The rule in front of the number of dependents, the
+  relation to the last scheduled instruction, is a tie only because both have the same link to the call of `drawShape()`. From the rules of
+  the scheduler, not tested, two things would turn it and leave no trace in the code: an address that is set in front of `drawShape()`,
+  which sched1 then moves behind the call, or a clobber of the colour's register, which vanishes later.
+- The first needs the address in one step in front of `drawShape()`. The pointers tried in the earlier rounds do not give that (see above).
+- For the second, GCC clobbers the register only for an aggregate constant that lives until expand. Eight initialisations of `SColor` as an
+  aggregate (literal, local, named parts, first member only, empty, assigned, copied, bound to a reference), each with bit fields and with
+  bytes: no clobber. Bit fields give the 2 words again or another colour sequence, bytes put the colour in memory.

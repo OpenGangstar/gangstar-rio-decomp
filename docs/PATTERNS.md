@@ -3520,3 +3520,23 @@ right form for a class with misplaced blocks, but it does not replace the other 
   limit (1000 is the default); it is a stand-in and needs a comment.
 - (w02, round 31, SpawnMgr::GetValidPosition, matched, 1,340 bytes) GCC puts the older SSA name first in a comparison. A local that only copies an expanded
   size() takes the younger name of its result; computed in the function itself (end().base() - begin().base()) it keeps its own older name.
+- (w10, round 41, DestructibleInfo::BackupGeometry, 1 word open) When a test is threaded, the target of the first incoming edge keeps the original block
+  and its weight. A value that is set behind a call in one arm keeps that arm as a block of its own, so vrp2 threads it as one edge.
+- (w01, round 50, World::UpdateStreaming, 12 words open) GCC 4.4 finds a static function to be pure, but not an inline member, so two calls of the same
+  getLength() both stay.
+- (w05, round 42, Character::pollForCover, resting with 2 words) An aggregate argument is always set by statements in front of its call. Before the number
+  of dependents, sched1 compares the relation to the last scheduled instruction, here the call in front.
+- (w13, round 58, FillPointsFromZone, 451 of 524 instructions equal) A loop inside code that GCC removes later still scales the estimates around it. Here it is
+  the assignment of a quaternion, a loop over four components, in the part of _M_insert_aux() that moves elements.
+- (w15, round 45, SpawnDebugs::onSetValue, 1 word open) The order in which locals are declared sets the order of their first values and their registers. A
+  load that seems to stand in the wrong loop can be a spill of the register allocator: a variable of its own for a loop's count cured it here.
+- (w08, round 42, CCustomCuller::cullStart, 41 words open) The numbers of the PIC labels count through the whole file and enter the cost of an address in
+  GCC 4.4 for ARM. From 256 to 1,023 only multiples of 4 are cheap, and the loop pass moves the dearer addresses out of a loop first. Texts that retail
+  keeps or reloads in an odd order therefore say how many addresses stand in front of the function in its original file.
+- (w14, round 42, NativeGetString, 948 of 972 bytes) Retail's second copy of a string's header address also stands in CGUITTFont::draw(), drawInTexture() and two
+  functions of VoxUtils. GCC makes it from plain library bodies when they stand in a loop.
+- (w10, round 42, DestructibleInfo::BackupGeometry, matched) Where a comparison has two reads of the same member, PRE puts the older of its names first, and a local
+  in the source does not change that. Small bodies that GCC expands late move these names; one neutral change alone may move them too little, so calculate the distance
+  and combine the changes.
+- (w01, round 51, World::UpdateStreaming, 9 words open) A pointer that is tested once before a call and once behind a speed test needs only one fitted test, if
+  both read the same local: vrp1 removes the second one, and the block order follows.

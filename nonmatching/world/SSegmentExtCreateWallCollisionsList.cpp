@@ -417,7 +417,7 @@ public:
     {
         const unsigned int count = mapState & 31;
         if (count > 1)
-            mapState = ((mapState & 31) - 1) | (mapState & ~31);
+            mapState = (count - 1) | (mapState & ~31);
         // Fitted: the second test of count, which the compiler removes, makes the inliner expand the release first.
         if (count <= 1) {
             const unsigned int current = flags;
@@ -936,7 +936,8 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                     getCorner(b, vertices, indexB, transformation);
                     getCorner(c, vertices, indexC, transformation);
                     // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
-                    for (int other = 0; other < bufferCount; ++other) {
+                    bool found = false;
+                    for (int other = 0; other < bufferCount && !found; ++other) {
                         const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
                         const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(other);
                         const IndexMap otherIndices(otherBuffer);
@@ -955,6 +956,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(d, e, f, a, b, c, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -962,6 +964,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(d, e, f, b, c, a, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -969,6 +972,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(d, e, f, c, a, b, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -976,6 +980,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(e, f, d, a, b, c, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -983,6 +988,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(e, f, d, b, c, a, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -990,6 +996,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(e, f, d, c, a, b, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -997,6 +1004,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(f, d, e, a, b, c, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -1004,6 +1012,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(f, d, e, b, c, a, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }
@@ -1011,6 +1020,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                                 if (FindWallOrder(f, d, e, c, a, b, node)) {
                                     combined.push_back(j);
                                     combined.push_back(i);
+                                    found = true;
                                     break;
                                 }
                             }

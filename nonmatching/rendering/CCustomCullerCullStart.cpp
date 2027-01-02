@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 41
-// of w08"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
+// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 42
+// (w08)"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
 //   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name
@@ -243,6 +243,34 @@
 //     column. An equal sum alone, as round 51 expected, is not enough.
 //   - A reference to the level or to its vector changes nothing. The 10 levels are proven by the layout and stay.
 //   - Open: these slots (7 words) and the choice of the texts.
+// Round 42 (w08), 3,100 bytes, 41 words differ here, 7 with the label counter of retail, six attempts, 23 variants:
+//   - Explained: the 34 words of the texts do not depend on this function. Each address of a text contains the number
+//     of its label (pic_add_dot_plus_eight), and GCC counts these labels through the whole file. The cost of the
+//     address includes the cost of that number: on ARM a constant above 255 is cheap only if it can be encoded, so
+//     from 256 to 1,023 only a multiple of 4. The loop pass moves dearer addresses first. Here the numbers are 14 to
+//     26 and all cost the same, so it takes the texts in their order.
+//   - Retail leaves the texts 14, 18, 22 and 26 behind, every fourth one. So its file had expanded 242 + 4 * n
+//     addresses before cullStart, at most 998. Proof, as a diagnosis only: an invented function with 242, 246, 250,
+//     994 or 998 addresses in front gives all 34 words and all pool words, and 7 of 775 words are left. With 238, 244
+//     and 1,002 it is 9, 18 and 42 words. The function is not in this draft. Real functions of the original file must
+//     take its place; the members of the class in front of cullStart are far too few, so most were library templates.
+//   - Why retail's own twins CStreamedBatchMesh::clear() (0x40010c) and clearFlush() (0x4009c0) keep different texts
+//     at the same place fits this as well (not tested).
+//   - The assertion in "reference": retail's Boost has it as the member "int reference::local_assert(bool)" (name at
+//     0xd3a2b8, in another file). In that form it is folded away as well, but turns the compares at +0x250, +0x5f8,
+//     +0x61c and +0x9d8 (16 words of 775). So it stays out; no text in cullStart shows it.
+//   - The older forms, each taken out alone with the right label counter: only the order in operator!= is needed (9
+//     words without it). Removed: base() in both tests of the end of the table, and "bounds". The assertion at line
+//     700 and the copy in fill() are as in the libraries and -fsigned-char is the flag of the project, so they stay,
+//     without effect.
+//   - The slots at +28 and +32, calculated: retail needs the column at least equal to the lock. An equal sum of 30
+//     needs a weight below 110 for the block of the lock and at least 704 for the loop over the cell, and the end of
+//     the table must not become lighter than the reader (so at least about 108 for the lock). Only a scale of 0.973 to
+//     0.982 for the whole section gives that, and the lock must have a higher number than the column as well. A
+//     reference to the level gives 0.989. The other way is a second register value for the unlock, which makes the sum
+//     21. Small tests with a guard, a guard with a null pointer, a wrapper, an array and a base class all give one
+//     value.
+//   - Open: these slots (7 words), and the real functions in front.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -697,8 +725,6 @@ public:
         bool operator==(const iterator &other) const { return node_ == other.node_; }
         bool operator!=(const iterator &other) const { return node_ != other.node_; }
 
-        const link_ptr &base() const { return node_; }
-
     private:
         link_ptr node_;
     };
@@ -781,10 +807,9 @@ public:
     core::E_INTERSECTION intersectsExWithoutBoxTest3(const core::aabbox3d<float> &box) const
     {
         static const int planes[3] = {0, 2, 3};
-        const core::aabbox3d<float> &bounds = box;
         bool clipped = false;
         for (int i = 0; i < 3; ++i) {
-            const core::EIntersectionRelation3D relation = bounds.classifyPlaneRelation(this->planes[planes[i]]);
+            const core::EIntersectionRelation3D relation = box.classifyPlaneRelation(this->planes[planes[i]]);
             if (relation == core::ISREL3D_FRONT)
                 return core::EI_NONE;
             clipped |= relation == core::ISREL3D_CLIPPED;
@@ -1028,7 +1053,7 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
                             LodStreaming::Table::iterator found(0);
                             glitch::scene::CStreamedBatchSceneNode *const node = findState(lod, id, found);
                             if (node) {
-                                if (found.base() != lod->states.end().base()) {
+                                if (found != lod->states.end()) {
                                     const LodStreaming::SLODState *const state = found->second;
                                     for (unsigned int i = 0; i < state->level_count; ++i) {
                                         std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
@@ -1067,7 +1092,7 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
                             const unsigned int group = lod->groups[id];
                             lod->lock.readLock();
                             const LodStreaming::Table::iterator found = lod->states.find(group);
-                            if (found.base() != lod->states.end().base())
+                            if (found != lod->states.end())
                                 found->second->addVisibleSegments(node);
                             lod->lock.readUnlock();
                         }

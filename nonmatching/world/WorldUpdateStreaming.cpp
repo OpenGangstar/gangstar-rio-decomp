@@ -3,8 +3,8 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 12 of 689 words differ. 634 instructions equal and 646 with the same
-// shape since round 30 of w12 (629 and 643 in round 44, 571 and 643 in round 43, 515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
+// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 9 of 689 words differ since round 51 of w01. 634 instructions equal and 646 with the same
+// shape (12 words) since round 30 of w12 (629 and 643 in round 44, 571 and 643 in round 43, 515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
 // Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Round 42: limits from 724 to 730.
 // Since round 43: 738, calculated from the sizes in the inliner dump and not searched.
@@ -28,7 +28,8 @@
 //   Solved in round 42: the second mesh test has its assertion inline. Solved in round 43: the place of the block that marks a
 //   changed part (+0x0864), the order of the late assertions and the loads for the camera direction (+0x04cc).
 // - The selection of the part, 5 words (+0x01a4, +0x01a8, +0x01c8, +0x01e8, +0x041c), see round 43. Solved in round 30 of w12.
-// - r6, r7 and sl are permuted in the block for the scale, 12 words (+0x0708..+0x07e0 and +0x0960), see round 44 and round 30 of w12.
+// - r6 and r7 are exchanged in the block for the scale, 9 words (+0x0708..+0x07e0 and +0x0960), see round 51 of w01. Before it r6, r7 and sl
+//   were permuted, 12 words, see round 44 and round 30 of w12.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -234,6 +235,46 @@
 // - The arm in a late helper, 49 builds: the call of operator-() for `view` is then hot and expanded, and retail calls it
 //   (+0x07a0). So the code stands in this function. `switch` on the speed test keeps 50 percent.
 // - The matched functions of World do not read the vehicle. WorldPartBillboards.cpp tests the camera by get() as well.
+// Round 50 (w01), five attempts (43 builds, one of them repeats w10's diagnosis). The code is unchanged, 12 words.
+// - Calculated with build/shared/tracesim.py. It repeats the traces of this draft and of three other builds exactly. Frequencies were
+//   then changed by hand, with 162 for the changed part. This corrects the numbers of rounds 30 and 40:
+//   - The speed test itself must keep about 50 percent. With 29 percent no arm from 60 to 329 gives retail's order, because the block
+//     for the scale of 1 is then the better successor. So a call that is visible in the arm is not the reason (the lead of this round).
+//   - The arm must stay below 180. From 180 on it starts in the second round, and its trace ends at the speed test.
+//   - The camera's block needs 53 or more, and the call of getAbsolutePosition() must have fewer than 45 behind it, or the trace
+//     ends in front of the scale of 1, which then comes first. The plain test of the camera gives that (72 percent), get() does not.
+//   - Share of the camera's block in the arm, and the arms that give the order: 0.30 175 to 179, 0.33 160 to 179, 0.349 151 to 176, 0.361 146
+//     to 170, 0.425 124 to 144, 0.5 105 to 122 (this draft: 113). Below 0.30 there is none. A share below 0.5 with a
+//     test of 50 percent means a second test behind the speed test that GCC removes after the estimate. Retail shows no such test.
+//   - The registers should need an arm of about 170 or more with such a share (maximumSpeed in front of the scene manager). Estimated
+//     from the references only, not built.
+// - Accessor for the scene manager, 1 build: no larger than a call, expanded before the estimate, same code.
+// - The arm in a late helper with early returns, 1 build: null test 89.9, state 37.8 percent, so the arm gets 190, which is too much.
+//   The limit 760 does not expand the helper, and operator-() has the better priority.
+// - getLength() with its body and called twice, 3 builds: the speed test gets 29 percent, but both calls stay (2,652 bytes). GCC finds only
+//   static functions to be pure, not inline members.
+// - The formula for the scale in a late helper, called in front of the camera's test, 36 builds (five tests of the vehicle, limits 745
+//   to 772): 29 percent, and the scale of 1 follows the speed test directly, as calculated (2,736 to 2,760 bytes).
+// - A test of the vehicle behind the speed test, 1 build, a diagnosis and not allowed: getLength() lies between, so the test stays (2,780
+//   bytes). Repeating the speed test gives 0.25, which is too little. So no value is known that a removed test could read.
+// Round 51 (w01), four attempts, 25 builds. 9 words instead of 12: sl is right, r6 and r7 are still exchanged.
+// - The vehicle in a local pointer, tested once in front of hasState() and once behind the speed test (1 build). GCC removes the second
+//   test, since no call can change the pointer, but after the estimate: the arm has 133 and the camera's block 57 (0.425). It takes the
+//   place of the doubled null test of round 30, so two fitted comparisons remain in this function.
+// - r6 and r7, read from the .ira dump. The cost is divided by the number of conflicts left, and the lowest quotient gets its register last.
+//   maximumSpeed has 130 / 18 = 7, the scene manager 150 / 15 = 10, the address of view 120 / 13 = 9. Retail needs maximumSpeed first.
+//   By calculation that takes an arm of 170 to 179 (170 / 18 = 9) and a camera's block of 53 or 54, whose call then has 38 or 39
+//   (140 / 15 = 9, and for equal quotients the higher cost goes first). So the share is 0.30 to 0.32.
+//   As long as the test of the state has 28 percent, no arm gets above 157 (559 * 0.28). Other known forms give 195, 202 or 238.
+//   A test with 69.8 percent does not help: with its share of 0.349 the arm for a camera's block of 53 is only about 153.
+// - Diagnosis, not allowed: isInVehicle() behind three null tests (arm 172) and two or three behind the speed test, limits 748 to 768, 17
+//   builds, 2,748 to 2,764 bytes. hasState() inside isInVehicle() leaves only 82 on the path into the arm, less than the 90 that
+//   its first test needs to reach 45, so the trace breaks there. The arm must get its weight without such a bool.
+// - Smaller changes of the new form, 6 builds. && behind the speed test, or the camera by get(): 129 words. && in front of hasState():
+//   245 words. Both, or the vehicle tested together with the camera: 2,760 bytes.
+// - Diagnosis with an invented smart pointer for the vehicle and the state in a bool, 1 build, 2,760 bytes: the state keeps 28 percent,
+//   and the smart pointer gives 72 percent in all, not 0.85 * 0.72. The arm has 113.
+// - A helper that returns the scale was not built: the slots of the view's vectors contradict it (round 44).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -991,9 +1032,9 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         direction.normalize();
         vector3d<float> streamed(center);
         float radius = radiusAdd;
-        // Nested tests: with isInVehicle() the arm gets 50 percent, and && in one test gives 2,760 bytes.
-        if (Player::s_player->vehicle)
-        if (Player::s_player->vehicle) // fitted: GCC removes this second test, but it lowers the weight of the arm, see round 30 of w12
+        // Nested tests: with isInVehicle() the arm gets 50 percent, and && in one test moves the slots on the stack.
+        Vehicle *const vehicle = Player::s_player->vehicle;
+        if (vehicle)
         if (Player::s_player->hasState(Player::STATE_IN_VEHICLE)) {
             if (gPhonePerf->hasVelocityLead())
                 streamed += velocity * gPhonePerf->velocityLead;
@@ -1002,7 +1043,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             const float minimumScale = gPhonePerf->minimumRadiusScale;
             const float speed = velocity.getLength();
             float scale = 1.0f;
-            if (minimumSpeed < speed) {
+            if (minimumSpeed < speed)
+            if (vehicle) { // fitted: always true here, GCC removes the test, but it lowers the weight of this block, see round 51 of w01
                 glitch::scene::CSceneManager *sceneManager = Application::s_application->device->sceneManager;
                 if (sceneManager->activeCamera) {
                     const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
