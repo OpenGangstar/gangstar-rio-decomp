@@ -1,28 +1,38 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3112 bytes, retail has 3100. Apart from registers and spill slots 727 of the 775 words agree, and the
-// first 204 instructions agree. No fitted flag is left.
+// Not matching yet: 3116 bytes, retail has 3100. Without the literal pools and apart from registers and spill slots 732
+// instructions agree (727 before round 18), among them the first 204. No fitted flag is left.
 // What is known about retail (round 12):
-//   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name of
-//     the inlined function. Retail also has SViewFrustum::intersectsEx() (0x6b09f0) and aabbox3d::intersectsWithBoxEx()
-//     (0x6e2b3c) as functions of their own; the bodies here follow them.
+//   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name
+//     of the inlined function. Retail also has SViewFrustum::intersectsEx() (0x6b09f0) and
+//     aabbox3d::intersectsWithBoxEx() (0x6e2b3c) as functions of their own; the bodies here follow them.
 //   - A group has 10 levels: they start at 0x30 and DestructibleInfo.cpp shows that the next member is at 0xd0. With an
 //     array of one GCC expects the loop over the levels to end at once, and the outer loops become too cold.
-//   - Retail's file also holds the destructor of the bit set. It calls m_highest_block() a second time, so that GCC does not
-//     inline it early, and the block that clears the unused bits moves to the end as in retail.
+//   - Retail's file also holds the destructor of the bit set. It calls m_highest_block() a second time, so that GCC
+//     does not inline it early, and the block that clears the unused bits moves to the end as in retail.
 //   These replace -fno-early-inlining, which rounds 10 and 11 needed.
 // Open:
-//   - Three instructions, one for each plane: retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 * index",
-//     ours adds 8 first. The cause is the first if-conversion: it turns the choice of nearest.X into a conditional move,
-//     which puts both reads into one block, and the second CSE pass then shares "+ 8". With -fno-if-conversion two of the
-//     three additions go away, but the function grows to 3156 bytes. In retail the two arms cannot have been single moves at that time.
-//   - In the second loop ours keeps the counter of the levels on the stack; retail has it in a register.
+//   - Three instructions, one for each plane: retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 *
+//     index", ours adds 8 first. The cause is the first if-conversion: it turns the choice of nearest.X into a
+//     conditional move, which puts both reads into one block, and the second CSE pass then shares "+ 8". With -fno-if-
+//     conversion two of the three additions go away, but the function grows to 3156 bytes. In retail the two arms
+//     cannot have been single moves at that time. Round 18, what the dumps show: the three choices are alike in the
+//     source, but at the first if-conversion each arm of Y and Z is a copy made by GCSE. MinEdge.X is read on every way
+//     to the planes, and partial-partial PRE then merges MaxEdge.X in front of the first plane, so both arms of X are
+//     plain copies already. Retail's address form also appears in our standalone intersectsEx(), where "farthest" is
+//     still used. So "farthest" was probably alive in retail until after that pass: the test of the result was not
+//     folded on the trees. Which form of the test does that is not known.
 //   - The order of three pairs of cold blocks.
-// Attempts in round 12: 12 (two sections of 2,000 bytes). Index types, result forms of the three-plane test, lengths of the
-// levels, 13 + 10 + 48 small tests of the plane address, the vector of the real headers, the block count, the
+// Attempts in round 12: 12 (two sections of 2,000 bytes). Index types, result forms of the three-plane test, lengths of
+// the levels, 13 + 10 + 48 small tests of the plane address, the vector of the real headers, the block count, the
 // members of the bit set, its destructor, a shared member for the levels (worse: 711 words), forms of the corners.
-// Round 15, three attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 48 further forms of the result, and 36
-// of the access to the plane and of the corners. The additions go away only when "result & 3" or the like tests a counted
-// result (3,132 bytes, 726 words); then each plane has one shift more, and the address of the table is loaded again.
+// Round 15, three attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 48 further forms of the
+// result, and 36 of the access to the plane and of the corners. The additions go away only when "result & 3" or the
+// like tests a counted result (3,132 bytes, 726 words); then each plane has one shift more, and the address of the
+// table is loaded again. Round 18, seven attempts: the call of intersectsEx() with "> EI_NONE" and a bool for the
+// clipped planes give retail's register for the counter of the levels and one pair of cold blocks. No effect on the
+// additions: the constructor form X = Y = Z = 0, 39 sets of explicit instances or "used" on the box and vector members,
+// arguments by value, 32 forms of the loop over the planes, 36 and 45 forms of the result and its test, 24 forms of the
+// first loop and the bit set.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -563,15 +573,14 @@ public:
     core::E_INTERSECTION intersectsExWithoutBoxTest3(const core::aabbox3d<float> &box) const
     {
         static const int planes[3] = {0, 2, 3};
-        core::E_INTERSECTION result = core::EI_INSIDE;
+        bool clipped = false;
         for (int i = 0; i < 3; ++i) {
             const core::EIntersectionRelation3D relation = box.classifyPlaneRelation(this->planes[planes[i]]);
             if (relation == core::ISREL3D_FRONT)
                 return core::EI_NONE;
-            if (relation == core::ISREL3D_CLIPPED)
-                result = core::EI_PARTIAL;
+            clipped |= relation == core::ISREL3D_CLIPPED;
         }
-        return result;
+        return clipped ? core::EI_PARTIAL : core::EI_INSIDE;
     }
 
 public:
@@ -812,9 +821,7 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
             if (!visited.test(id)) {
                 const glitch::scene::SSegment *const segment = batch_mesh->getSegment(id);
                 if (segment) {
-                    if (
-segment->box->intersectsWithBoxEx(frustum->boundingBox) && frustum->intersectsExWithoutBoxTest3(*segment->box)
-) {
+                    if (frustum->intersectsEx(glitch::scene::ECT_BOX_AND_THREE_PLANES, *segment->box) > glitch::core::EI_NONE) {
                         ++unknown_0c;
                         ++visible_segments;
                         batch_node->addVisibleSegment(id);

@@ -42,6 +42,20 @@
 // make +0x0c80 to +0x1130 exact (1810 instructions instead of 1754), but their node loop is not retail's. Needed is a form
 // that raises the version of the header copy to about 1900 and keeps the node loop. &*begin() at the end is
 // slightly closer than &[0].
+// Round 22, two sections with six attempts each (563 forms; all were sorted by SSA version, and those that fulfil the
+// condition were scored, in most attempts with others). 8,532 bytes, 1869 of 2007 instructions equal instead of 1757. The triangle lists (+0x0c80
+// to +0x112f) are now exact and the node loop keeps its shape. What did it, always together:
+// - PRE's version falls to about 910 when a few more names are freed: triangleCount and parent are unsigned and
+//   node.split is read by readValue<float>(). The last one costs four instructions that retail does not have, so another source
+//   of freed names is still to be found.
+// - The version of the header copy rises to about 1950 when the loop over neighborsFlags is a function that is called once
+//   and takes the counter by reference. Its name is inferred. By value with a result, the version stays at 230.
+// "if (nodeCount != 0)" in front of the node loop, as do-while or for, raises it too (1899 to 2147), but changes the code of the node
+// loop (56 instead of 80 instructions of 98 equal). Helpers for the parts of the node loop and conversions in its test do not.
+// Sections: exact up to +0x04af and +0x0640 to +0x112f, apart from one compare after +0x07d0; +0x04b0 to +0x063f (head of the loop over
+// meshes) 64 of 84, registers and the order of some stores; from +0x12c0 the registers of the node list's resize() and node loop, then cold blocks.
+// The compares with exchanged operands (one each after +0x07d0, +0x1130 and +0x12c0) have the same cause: for two SSA names GCC puts the smaller
+// version first. Writing size() > i, or a counter that is unsigned, does not change them or changes more.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -277,6 +291,14 @@ static inline void readArray(ReadFilePtr &file, T *items, unsigned int count)
     file->read(items, count * sizeof(T));
 }
 
+static void readNeighborFlags(ReadFilePtr &file, MaterialMesh &material, unsigned int &triangleCount, std::vector<NeighborsFlag> &neighborsFlags)
+{
+    for (int k = 0; k < material.neighbors.size(); ++k) {
+        material.neighbors[k].flagIndex = triangleCount;
+        readData(file, &neighborsFlags[triangleCount++], sizeof(NeighborsFlag));
+    }
+}
+
 void PhysicMgr::load2(ReadFilePtr &file)
 {
     meshes.resize(readValue<unsigned int>(file));
@@ -287,7 +309,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
         intersections[i].position = readValue<vector3df>(file);
     for (int i = 0; i < intersections.size(); ++i)
         intersections[i].radius = readValue<float>(file);
-    int triangleCount = 0;
+    unsigned int triangleCount = 0;
     for (int i = 0; i < meshes.size(); ++i) {
         PhysicMesh &mesh = meshes[i];
         mesh.materials.resize(readValue<unsigned int>(file));
@@ -300,10 +322,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
             MaterialMesh &material = mesh.materials[j];
             for (int k = 0; k < material.neighbors.size(); ++k)
                 readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
-            for (int k = 0; k < material.neighbors.size(); ++k) {
-                material.neighbors[k].flagIndex = triangleCount;
-                readData(file, &neighborsFlags[triangleCount++], sizeof(NeighborsFlag));
-            }
+            readNeighborFlags(file, material, triangleCount, neighborsFlags);
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
@@ -361,9 +380,9 @@ void PhysicMgr::load2(ReadFilePtr &file)
         node.left = 0;
         node.right = 0;
         node.axis = readValue<unsigned char>(file);
-        readData(file, &node.split, sizeof(node.split));
+        node.split = readValue<float>(file);
         const unsigned char isLeft = readValue<unsigned char>(file);
-        const int parent = readValue<int>(file);
+        const unsigned int parent = readValue<unsigned int>(file);
         const unsigned short count = readValue<unsigned short>(file);
         node.firstTriangle = -1;
         if (count != 0) {

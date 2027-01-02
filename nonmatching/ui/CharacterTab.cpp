@@ -114,6 +114,28 @@
 // - Separate guards and nested tests in reserve, append, _M_disjunct and _M_check_length (48): at best 12 and 22, or 13
 //   and 15.
 // No form gives the list of either constructor, so none was adopted: a better count for one copy is chance here.
+// Round 26, a calculation from -fdump-ipa-inline-details. Sizes are GCC's own estimates. Each constructor has 2,090 before
+// inlining, so large-function-growth allows 2 * 2,090 = 4,180.
+//   step                                     size after it (C1 and C2)   limit
+//   1 getInstance                     +29    2,119                       4,180
+//   6 operator<<                      +17    2,221                       4,180
+//   20 operator+= of the lists        +61    3,441                       4,180
+//   reserve, expansions 1 to 16       +45    3,486, 3,531, 3,576, 3,621, 3,666, 3,711, 3,756, 3,801,
+//                                            3,846, 3,891, 3,936, 3,981, 4,026, 4,071, 4,116, 4,161
+//   reserve, 17th                     +45    4,206, refused              4,180
+//   1 operator<<                      +17    4,178                       4,180
+// Retail also expands 16 calls in each copy. With a size S before inlining, 16 fit and 17 do not if S is 2,071 to 2,115, and the
+// last operator<< needs 2,088. The limit was therefore 4,176 to 4,230 at every step, in both copies. This source fits.
+// Expanded calls of reserve by append (o = text outside the string, i = text inside it):
+//   C1, retail  3i 4o 5o 7i 8i 9o 11o 12i 13i 14i 15i 16i 17i 18i 19i 20i
+//   C2, retail  2i 3i 4o 5o 6i 7i 8o 10i 11o 12o 14o 15o 17i 18i 19o 20o
+// All 40 candidates have the key 285 and the growth 45 while the 16 are chosen, so neither the keys nor the limit tell the retail sites
+// from the others. Only the state of the heap is left, which the other functions of retail's file decide.
+// Two attempts for forms that could change the candidates:
+// - Accessors declared in CharacterTab for the character, isCurrentPlayer() and the weapons, plain or "used" (14 builds):
+//   they are expanded early, and the code stays the same.
+// - A helper for one entry of a list or for one text and its separator (24): 12 to 19 expansions in place of 16. So
+//   retail calls operator+= directly in the loops.
 // Neighbours in retail by address: Character::setRandomAnimation, onSetLod, updateShader and updateSpecValues before
 // the constructors; onSetValue, Character::addToDebugger, removeFromDebugger, setCollisionMask, addHealth,
 // updateState and debug after them. This draft contains none of these functions.

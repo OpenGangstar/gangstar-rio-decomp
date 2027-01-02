@@ -101,10 +101,24 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // order of the compare at the merge (retail: end, begin). Attempts in round 9: 3. Round 11: 6, so the limit is
 // reached: the driver test as two nested tests, the filter as nested blocks with one "continue", seven forms of
 // isCop, late helpers for every condition. Next: what gives the two iterators their SSA numbers.
+// Rounds 21 and 22 (22: 3 attempts, 140 forms): 181 instead of 159 of 216 instructions equal, all with the shape of
+// retail. The result of the first two tests is a named flag, occupied, and the group test first takes the first member or -1.
+// Left: two registers are exchanged (retail r2 for doorCount and r1 for begin) and the compare at the merge. Its operands
+// are two PHI nodes of PRE, and GCC puts the smaller SSA version first; retail's end has the smaller one. Tried
+// without gain: helpers for the flag, the driver, the kind of vehicle and the view test, one condition for both
+// "continue", and 48 combinations of other spellings; separate tests of field_184 and isDead() change the block order.
 // Name inferred.
 static LevelObject *getLastVehicle(const Character *character)
 {
     return character->lastVehicle;
+}
+
+// GameObjectManager::isCop() in another form, which is closer to retail in this function. Name inferred.
+static inline bool isCopKind(int metatype)
+{
+    const GameObjectManager::Group &group = GameObjectManager::sGom.groups[metatype];
+    const int value = group.begin == group.end ? -1 : *group.begin;
+    return value >= 0;
 }
 
 Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
@@ -119,11 +133,11 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
                 continue;
             if (!(candidate->isActor() && candidate != getLastVehicle(this)) && candidate->info->type != 7
                 && candidate->info->type != 6) {
-                if (((candidate->doorCount > 0 && candidate->doors[0].user)
-                        || (candidate->taggedBy && GameObjectManager::isCop(candidate->taggedBy->metatype)))
-                    && (GameObjectManager::isCop(metatype) || unoccupied || candidate->getDriver() == Player::s_player))
+                const bool occupied = (candidate->doorCount > 0 && candidate->doors[0].user)
+                    || (candidate->taggedBy && isCopKind(candidate->taggedBy->metatype));
+                if (occupied && (isCopKind(metatype) || unoccupied || candidate->getDriver() == Player::s_player))
                     continue;
-                if (GameObjectManager::isCop(metatype) && !GameObjectManager::isCop(candidate->metatype))
+                if (isCopKind(metatype) && !isCopKind(candidate->metatype))
                     continue;
                 const float distance = candidate->GetPosition().getDistanceFromSQ(position);
                 if (!closest || distance < closestDistance) {

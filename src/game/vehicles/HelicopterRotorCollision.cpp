@@ -1,26 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished: Helicopter::handleRotorCollision, 1364 bytes as in retail. Only the numbers of three float registers
-// differ (21 words): retail holds position.X, position.Y and blade.end.Z in s13, s12 and s11, this version in s11, s13
-// and s12.
 // Adapted from gangstar-mv-decomp src/game/vehicles/Helicopter.cpp. Rio has other member offsets, passes a fourth
 // argument to applyDamage and keeps the kind of an object in a shared record. Members and virtual functions called
 // unknown have no known meaning. The names of the other members are inferred from their use.
-// Attempts in round 6: 2, searches of 35 and 10 forms of the sums, comparisons, references and planes, none better.
-// The register allocator takes position.X before position.Y; retail must have taken them in the other order.
-// Attempts in round 7: 2, searches of 41 forms (vectors by value, helpers for the sums, the constructor of the plane)
-// and 48 forms (the sums, the dot product, the order of edges and planes). None changes the order. Here two products of
-// the plane distances get s13 and s12 before position.X is allocated; retail must allocate X and Y before them, so X and
-// Y probably had more conflicts there.
-// Attempts in round 10: 2 and the usual flags, none better. 47 forms of the edges (operator+=, separate heights, a moved
-// box) with "used" on the vector and plane helpers, and 45 of the plane constructor, the position and operator+.
-// Attempts in round 12: 2, searches of 35 and 16 forms, none better. Planes built empty and then set, a shared normal, the
-// two orders of the dot product and edges filled field by field; an inline helper for the whole test gives 39 words.
-// Attempts in round 14: 2, none better. The ira dump shows that a product of the plane distance and blade.end.Z are
-// coloured before position.X and position.Y. Loops that scale the block frequencies (10 forms, diagnosis only) and 33
-// forms of the height tests, the box, the references and the plane do not change that.
-// Round 16, 2 searches, none better: explicit instances of operator-, operator*, unary minus and getLength(), which
-// change no word, and of operator+, which changes the size; a default constructor with "X = Y = Z = 0" (23 words); an
-// explicit operator=; and three forms of the constructors of the plane and of the vector.
 extern "C" float sqrtf(float value);
 
 namespace glitch {
@@ -223,7 +204,7 @@ public:
 
 class Vehicle : public LevelObject {
 public:
-    glitch::scene::ISceneNode* getMesh() const;
+    glitch::scene::ISceneNode* getMesh();
 
 protected:
     // The first passenger drives.
@@ -252,6 +233,8 @@ private:
 
 // Tests the rotor disc along the direction of a contact reported by the rotor sensor. The height of the contact comes
 // from the plane of the up axis.
+// The test above or below the box is stored in a bool first. That makes the arm with the planes rarer, which decides the
+// order in which the float registers are given out.
 void Helicopter::handleRotorCollision(LevelObject* object, b2Vec2 point, b2Shape* shape)
 {
     if (engineState == 0)
@@ -281,9 +264,12 @@ void Helicopter::handleRotorCollision(LevelObject* object, b2Vec2 point, b2Shape
             const Vector3 position = object->GetPosition();
             const Vector3 maxEdge = box.MaxEdge + position;
             const Vector3 minEdge = box.MinEdge + position;
-            bool hit;
+            bool outside = false;
             if ((blade.start.Z > maxEdge.Z && blade.end.Z > maxEdge.Z)
-                || (blade.start.Z < minEdge.Z && blade.end.Z < minEdge.Z)) {
+                    || (blade.start.Z < minEdge.Z && blade.end.Z < minEdge.Z))
+                outside = true;
+            bool hit;
+            if (outside) {
                 hit = false;
             } else if (blade.start.Z < maxEdge.Z && blade.end.Z < maxEdge.Z
                 && blade.start.Z > minEdge.Z && blade.end.Z > minEdge.Z) {

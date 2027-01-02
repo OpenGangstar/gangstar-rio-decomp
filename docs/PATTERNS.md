@@ -1442,3 +1442,70 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - Copying a vector by its components fixed two stack slots, and declaring the loop's index before the best score exchanged two
   registers as in retail.
+
+### WorldPart::LoadGraphicalMap (w09, round 24)
+
+- Reads that GCC removes later free SSA names for PRE, whose version numbers order the operands of a comparison. A member read again
+  in place of a local, sizes read again in a string's compare(), and operator[] of a vector through begin() gave retail's order.
+- GCC gives stack slots to variables of one size in the order of their declaration numbers, and the copies of an inline function have
+  later numbers than the variables of the caller. So a search moved into a function of its own changes the slots.
+
+### DayTime::UpdateInfo (w15, round 18)
+
+- The guarded do-while in place of the for loop in the two setScale loops releases fewer names, which decides the operand order of a later
+  product.
+
+### GS3DStuff::draw (w06, round 19, still open)
+
+- The slot of the GOT pointer follows small changes in the hot loops: an int counter, a live reference used again, a field read later.
+
+### A hidden loop that sets the scale (w11, round 22, JumpParentMarker::setupChildren, still open)
+
+- If many cold blocks stand in the wrong order, suspect one factor on all frequencies. A nested loop with a constant number of passes
+  that GCC unrolls completely leaves no code, but sets that factor. Here it is the copy constructor of the quaternion, which copies
+  its four parts in a loop. This one cause also fixed a clamp, two registers and the stack slots.
+- `build/shared/blockheap.py` (local, by w11) replays the order of the blocks from the bbro dump and answers which frequencies give a
+  wanted order.
+
+### Helicopter::handleRotorCollision (w13, round 23)
+
+- The result of the test above or below the box, stored in a bool first, makes the arm with the planes rarer. That decides the order
+  in which the float registers are given out.
+- If the float registers differ only by a rotation, a block that is slightly too frequent can be the cause.
+
+### Jetpack::UpdateSoundsAndParticles (w08, round 21, still open)
+
+- Names released by copyprop4 and dceloop1 feed ivopts and decide the operands of a loop's comparison. The names of inlined
+  functions have higher numbers.
+
+### Vehicle::getNearestDoor (w13, round 23, still open)
+
+- getInstance() marked as used, together with the whole test stored in one bool, moves the test out of line.
+- Reading `seats[0].occupant` directly in the tests, with getDriver() only in the argument, keeps the pointer in a register.
+
+### PVRTCDecompress and the CharacterTab constructors (w04, round 26, all still open)
+
+- An early return that GCC can remove should not read the bound of the loop behind it, or the operands of the loop's test are exchanged.
+- An unsigned column index fixed the stack slots of an unrelated helper.
+- CharacterTab: 40 calls have the same priority, and the growth limit allows 16 expansions. Which ones GCC takes follows only from the
+  state of its heap, and so from the other functions of the unit.
+
+### More from WorldPart::LoadGraphicalMap (w09, round 24)
+
+- The name that PRE takes can also be too low. An explicit instance that frees fewer names corrects that.
+- Each VRP pass can exchange two names that it knows to be equal, so an argument of a call can depend on the number of exchanges.
+- A called address inside a named retail symbol can be a static member of a template base, as `SIDedCollection<...>::Invalid`.
+- One more level of inline functions changed the order in which two registers were given out.
+
+### loadMap and LoadValueFromFile (w15, round 18, both still open)
+
+- The SSA names of inlined code follow the inliner that takes it: `end() - begin()` goes in early, size() late. This decides the order
+  of operands in comparisons.
+- In cross-jumping a case takes a whole shared body only if it stands before the case whose tail cuts that body.
+
+### requestCombatToken, load2 and getClosestVehicleFrom (w01, round 22, all still open)
+
+- uncprop replaces a constant in a PHI node only with a name of the same variable. So `ldrb ip; cmp; moveq` means that the flag itself
+  received the tested value.
+- In a comparison of two SSA names the one with the smaller version goes first.
+- A helper that is called once and takes a counter by reference raises the version of the PHI node in the loop's header.

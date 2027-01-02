@@ -37,6 +37,10 @@
 // loop over the zones 33, 23, 23, 5; loop over the points 38, 38, 33, 25; result 31, 36, 27, 20; other kinds
 // 63, 60, 57, 46; the rest 19, 19, 19, 15 and 74, 77, 66, 56. The first cause is still the loop over the points:
 // retail keeps the counters' steps in its last block and its constants in registers that are set before the loops.
+// Round 21, 2 attempts (41 compiles), none nearer. No effect: bools for the test of 5.0, for the nearest point and for
+// isFree(), and two separate guards for the zone. Farther: one bool for the guard of the zone (1324 bytes), and breaks
+// with a second test in the outer loop in place of goto (1332 to 1416). One of these has 1340 bytes, but by chance: it
+// tests 5.0 only for a nearer point, and retail tests it for each free point.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 

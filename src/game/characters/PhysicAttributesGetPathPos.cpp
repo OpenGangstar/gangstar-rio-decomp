@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions on the current path.
 #define PHYSIC_VECTOR_OPERATORS_CALLED
-#include "../../src/game/characters/PhysicAttributes.h"
+#include "PhysicAttributes.h"
 
 // Partial views. The names of the flags are not known.
 struct CharacterType {
@@ -15,14 +15,15 @@ class Character {
 public:
     enum { STATE_100 = 0x100, STATE_800000 = 0x800000 };
 
-    // The switch keeps the second test out of line, as in retail.
-    bool isDriving() const
+    // The form with the switch was chosen because it gives retail's estimate for this branch (50 percent); it is not
+    // proven. The names of the states are not known.
+    bool hasState100() const
     {
         switch (hasState(STATE_100)) {
         case false:
             return false;
         default:
-            return hasState(STATE_800000);
+            return true;
         }
     }
     bool hasState(unsigned long long state) const { return (m_state & state) == state; }
@@ -48,19 +49,6 @@ static inline bool isRoadLayer(const TriangleUID &triangle)
     return layer == segment.materials[1] || layer == segment.materials[2] || layer == segment.materials[3];
 }
 
-// Not matching: retail loads the segment array into r0 before the last layer test, this into r2; 2 of 330 words.
-// The allocator joins the array's start with the pointer to the segment, which is in r2, because a copy links them and
-// they do not conflict. In retail the start conflicts with r2. Tried: 11 forms of the layer test with accessors, a
-// pointer to the materials, a loop, exchanged operands and a helper per material.
-// Round 11, three attempts (117 forms), no effect: a local for the array's start, the manager, the element or the materials;
-// "used" helpers for them; named conditions for the lane test, whole and in parts.
-// Round 12, two attempts (24 and 48 forms) with -fno-unit-at-a-time, no effect: other bodies of vector::operator[] and of
-// getSegment(), other layer tests, the triangle by value. In one file with the other functions of the class it is no closer.
-// Round 14, one attempt (48 forms), no effect or more differences: the layer test with several returns, a local flag or in
-// steps; the whole condition as a flag, inverted or nested; extern template for vector::operator[].
-// Round 16, one attempt (48 forms), no effect or more differences: other forms of the three returns, which come last in the
-// function, with other forms of the layer test. The allocator gives the pointer r2 first; the array's start then takes r2
-// as the cheapest register, because nothing keeps the two apart. What makes them conflict in retail is not known.
 // The point where the path crosses into the next triangle: in the middle of the shared edge, or in the current lane.
 vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
 {
@@ -102,7 +90,9 @@ vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
             laneCount = crossing == current.getLayerIndex() ? 2 : 1;
         }
         if (!m_body || !m_body->GetUserData() || !m_body->GetUserData()->object ||
-            !m_body->GetUserData()->object->isDriver() || m_body->GetUserData()->object->isDriving() ||
+            !m_body->GetUserData()->object->isDriver() ||
+            (m_body->GetUserData()->object->hasState100() &&
+             m_body->GetUserData()->object->hasState(Character::STATE_800000)) ||
             isRoadLayer(current))
             return a + (b - a) * (m_infos->lane * 2.0f - 1.0f) / (laneCount * 2.0f) + vector3df(0.0f, 0.0f, 3.0f);
         return a + (b - a) * 1.0f / (laneCount * 2.0f * 8.33333f) + vector3df(0.0f, 0.0f, 3.0f);

@@ -1,78 +1,20 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: GS3DStuff::update(StateMachine *), 0x3ab070, 8732 bytes (ours 8732). 2 of 2183 words differ.
-// Round 13 also tried 48 sets of instances, 48 forms of the pointer members, 43 repeated or named expressions and 36
-// other forms (loops, lists, matrices). None gives the missing instructions in the right place. Fetching the body list
-// of the world again gives retail's hash table size and 18 words, all in the block of that expression. With only the
-// instances that retail proves (operator+, - and * of the vector) and the parameter of type ReferenceCounter, 324 words
-// differ; with the three instances below and that parameter, 25.
-// Round 14 (2 attempts): the flags -finline-limit=300 -fno-unit-at-a-time change nothing, here or with the parameter of type
-// ReferenceCounter (25 words). In one file with the other functions of the class the size is right, but about 300 words
-// differ: the order of cold blocks and the operands of compares. There the parameter of type ReferenceCounter gives 8736.
-// What is left is the order of two additions at +0xf40, the address of the reference counter of the camera. Retail adds
-// 4 to the offset of the virtual base and then the node; ours adds the node first.
-// Cause: retail's order needs intrusive_ptr_add_ref(const ReferenceCounter *), where the conversion folds both offsets.
-// That form matches here, but it has two instructions less before the first gcse pass (2143 against 2145). The size of
-// the hash table of that pass is count / 4 | 1, so it falls from 537 to 535, the pseudo registers get another order and
-// four stack slots (80, 84, 88, 92) and r5/r6 of the matrix test change places (25 words). Some other expression of
-// retail must have one to eight instructions more there; about 150 equivalent forms were counted without finding it.
-// Round 10 (3 attempts, 69 variants) measured the count with -fdump-rtl-fwprop1. Explicit instances of the members that
-// retail shares (operator+, - and * of the vector, operator-> of the camera pointer, _M_dispose) and a delayed expansion
-// of each of 40 inline members never change it: it stays at 2143. The two instructions that only the draft has are the
-// copy prephitmp = (const IReferenceCounted *)camera and its constant 0 on the path of the assertion. PRE makes them when
-// both intrusive_ptr_add_ref and intrusive_ptr_release cast to the same type; a parameter of type ReferenceCounter ends
-// that. A cast inside the function (static_cast<const ReferenceCounter *>(object)) gives 2148 but leaves a null test.
-// Round 12 (6 attempts, 257 scripted forms) did not find it, but proved the cause. With the parameter of type
-// ReferenceCounter, two forms that add one or two instructions elsewhere remove all 25 differences outside their own
-// block: Player::s_player->subCash() in the branch after an arrest (2144) and gTimeAccumulator = gTimeAccumulator < 0.0f
-// ? 0.0f : gTimeAccumulator (2145). Retail has neither: it keeps the player in r7 and stores the time conditionally. The
-// missing instructions are therefore in some other expression. The position in the unit has no influence: 1 to 200
-// literals in front of the function leave the result unchanged. No effect on the count: minimum and maximum forms of the
-// elapsed time, return types of callees, forms of the flag tests and the camera, functions for the timers and sections.
-// Round 16 (3 attempts, 65 scripted forms) did not improve it. With the parameter of type ReferenceCounter, 22 forms of
-// the last blocks (calls as inline members or functions, base class casts, separate locals) and 20 forms of the
-// pointer's members leave the count at 2143 or lower. With the parameter of type IReferenceCounted, 23 forms of the call
-// of grab() (references, templates, own members) either leave the 2 words or have retail's fold in none of them: a cast
-// inside the function keeps a null test (2148, 4 words), and a parameter of the camera's own type gives 2143 again.
-// Round 18 (2 attempts, 38 forms, all with the parameter of type ReferenceCounter) did not improve it. The count stays at
-// 2143 with explicit instances of operator+, - and * (again), both orders of the corners of the camera box, constructors
-// that assign in their body, accessors declared in Character and Vehicle instead of LevelObject, unsigned copies of an
-// index, other forms of the despawn turn, the flags, the elapsed time, the reputation and the queue. One form gives 2144
-// and retail's table size, the wanted time compared through a difference, but it has 12 bytes too many.
-// Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
-// matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
-// the cold blocks; setRotationDegrees() returns the matrix.
-// Solved before: the attribute "used" on the release of a string delays its expansion until the branches have their
-// probabilities. The releases of the two messages of the queue loop then share one place, as in retail.
-// Sections (words of code):
-//   3ab070-3ab238 flush of the caches, frame time, day time and HUD zones: exact (114 words)
-//   3ab238-3ab2a8 cinematic tests, scene nodes, rebalance of the physics tree: exact (28 words)
-//   3ab2a8-3ab358 environment zone, round robin, clearing the object lists: exact (44 words)
-//   3ab358-3ab4bc sorting of the active objects into the three lists: exact (50 words)
-//   3ab4bc-3ab5ec purge, time accumulator and step count: exact (76 words)
-//   3ab5ec-3ab6a0 physics box around the camera, static collisions: exact (45 words)
-//   3ab6a0-3ab8c0 queues of the intersections: exact (136 words)
-//   3ab8c0-3aba48 camera without physics, scene nodes of the characters: exact (98 words)
-//   3aba48-3abbb8 scene nodes of the players: exact (79 words)
-//   3abbb8-3abca0 scene node of the main player, plane grounds of the vehicles: exact (58 words)
-//   3abca0-3abd90 proximity checks, scripts, camera, wanted level: exact (60 words)
-//   3abd90-3abe90 reputation gained by an escape: exact (64 words)
-//   3abe90-3abfa0 trails, spawning, locks, destructibles, event receiver: exact (68 words)
-//   3abfa0-3ac068 scene update, end of the frame: different (50 words, 48 equal)
-//   3ac068-3ac140 cold: cache flush, message and box of a crossing vehicle: exact (54 words)
-//   3ac140-3ac304 cold: kinds of object, second message, flag reads: exact (113 words)
-//   3ac304-3ac428 cold: matrix benchmark: exact (73 words)
-//   3ac428-3ac5e4 cold: encounters, streaming, trains, side missions: exact (80 words)
-//   3ac5e4-3ac7ec cold: physics report, cash messages, busted timer: exact (130 words)
-//   3ac7ec-3aca18 cold: physics steps, objects updated every fourth frame: exact (139 words)
-//   3aca18-3accd4 cold: updates by list, assertions, wanted level allocation: exact (175 words)
-//   3accd4-3ace28 cold: cash after death, busted menu, controls and player: exact (85 words)
-//   3ace28-3acf80 cold: growth of the vehicle list: exact (86 words)
-//   3acf80-3ad0d0 cold: cash after arrest, growth of the player list: exact (84 words)
-//   3ad0d0-3ad28c cold: growth of the character list, length errors, string release: exact (111 words)
-// 25 sections, 24 exact.
 // GS3DStuff::update, which advances the 3D world by one frame: managers, objects by kind, physics in fixed steps,
 // then streaming. The outline follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
+// What the exact code depends on:
+// - The reference counter of the camera (+0xf40): the count is taken through ISceneNode and ReferenceCounter, so GCC folds
+//   the offset of the virtual base and that of the counter into one addition. The release goes through ISceneNode too:
+//   the common cast to ISceneNode makes the partial redundancy elimination keep a copy of the pointer. That gives 2145
+//   instructions before the first gcse pass, whose hash table size depends on the count and orders the registers.
+//   The two functions for ISceneNode are inferred; retail shows only the function for IReferenceCounted.
+// - The cast to ReferenceCounter tests the pointer again. Without it the call stands directly behind the first test, the
+//   assertion gets a frequency of 19 in place of 9, and the cold blocks change their order.
+// - isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other matched files have it)
+//   set the branch frequencies of the three scene node tests; the explicit instances below set the cold blocks;
+//   setRotationDegrees() returns the matrix.
+// - The attribute "used" on the release of a string delays its expansion until the branches have their probabilities.
+//   The releases of the two messages of the queue loop then share one place, as in retail.
 #define GAME_VECTOR_GROWTH
 
 #include <stddef.h>
@@ -86,7 +28,7 @@ template <class T> inline void _Destroy(T **first, T **last, GameAllocator<T *> 
         allocator.destroy(first);
 }
 }
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 namespace std {
 template <class Char, class Traits, class Alloc>
 // The attribute delays the expansion, see above.
@@ -315,6 +257,9 @@ class ICameraSceneNode : public ISceneNode {
 public:
     virtual const SViewFrustum *getViewFrustum() const;
 };
+// See the notes at the top: both functions are inferred.
+inline void intrusive_ptr_add_ref(const ISceneNode *object) { static_cast<const ReferenceCounter *>(object)->grab(); }
+inline void intrusive_ptr_release(const ISceneNode *object) { intrusive_ptr_release(static_cast<const IReferenceCounted *>(object)); }
 
 class CSceneManager {
 public:

@@ -9663,6 +9663,36 @@
         }
       }
     },
+    "characters-CharacterSlowToStop": {
+      "source": "src/game/characters/CharacterSlowToStop.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character10slowToStopEb": {
+          "address": "0x5762d8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd4e7e0",
+        ".LC1": "0xd4e7fc",
+        ".LC2": "0xd4e81c",
+        ".LC3": "0xd4e840",
+        "_ZNSt15_List_node_base4hookEPS_": "0xc3b420"
+      }
+    },
     "characters-CharacterSprintManagementUpdate": {
       "source": "src/game/characters/CharacterSprintManagementUpdate.cpp",
       "flags": [
@@ -10633,6 +10663,29 @@
       },
       "locals": {
         ".LC0": "0xd2db7c"
+      }
+    },
+    "characters-PhysicAttributesGetPathPos": {
+      "source": "src/game/characters/PhysicAttributesGetPathPos.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes10GetPathPosEiN6glitch4core8vector3dIfEEb": {
+          "address": "0x3de838",
+          "kind": "code"
+        }
       }
     },
     "characters-PhysicAttributesIntersectRay": {
@@ -37434,6 +37487,54 @@
         "_ZN6glitch15raiseReferencesEPKNS_21IReferenceCountedBaseEi": "0x386c40"
       }
     },
+    "rendering-GS3DStuffUpdate": {
+      "source": "src/game/rendering/GS3DStuffUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN9GS3DStuff6updateEP12StateMachine": {
+          "address": "0x3ab070",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd2a458",
+        ".LC3": "0xd2ccc0",
+        ".LC4": "0xd2ccd4",
+        ".LC5": "0xd29ea4",
+        ".LC6": "0xd2ccec",
+        ".LC7": "0xd2cd30",
+        ".LC8": "0xd2cd68",
+        ".LC9": "0xd29f6c",
+        ".bss._ZZN9GS3DStuff6updateEP12StateMachineE14despawnCounter": "0xe9e1f8",
+        ".bss._ZZN9GS3DStuff6updateEP12StateMachineE19staticUpdateCounter": "0xe9e1f4",
+        ".data._ZL12isFirstFrame": "0xe8a37d",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd32cac",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video13IRenderTargetEEptEvE19__PRETTY_FUNCTION__": "0xd361d0",
+        "_ZN6glitch9atomicAddEPii": "0x386c40",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNKSt6vectorIP3NPC13GameAllocatorIS1_EE4sizeEv.clone.1": "0x41b310",
+        "_ZNKSt6vectorIP6Player13GameAllocatorIS1_EE4sizeEv.clone.2": "0x41b330",
+        "_ZNKSt6vectorIP7Vehicle13GameAllocatorIS1_EE4sizeEv.clone.0": "0x41b25c",
+        "_ZNSt15_List_node_base6unhookEv": "0xc3b438",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
+      }
+    },
     "rendering-GS3DStuffWaterShaders": {
       "source": "src/game/rendering/GS3DStuffWaterShaders.cpp",
       "flags": [
@@ -62988,6 +63089,29 @@
         }
       }
     },
+    "vehicles-HelicopterRotorCollision": {
+      "source": "src/game/vehicles/HelicopterRotorCollision.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape": {
+          "address": "0x4e8378",
+          "kind": "code"
+        }
+      }
+    },
     "vehicles-HelicopterStartDriving": {
       "source": "src/game/vehicles/HelicopterStartDriving.cpp",
       "flags": [
@@ -63470,6 +63594,36 @@
         "_Z14exchangeAndAddPVii": "0xc83ee0",
         "__sync_add_and_fetch_4": "0x386c40",
         "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
+    "vehicles-JetpackSounds": {
+      "source": "src/game/vehicles/JetpackSounds.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Jetpack24UpdateSoundsAndParticlesEf": {
+          "address": "0x4ed660",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29f40",
+        ".LC1": "0xd43b28",
+        ".LC2": "0xd3af1c",
+        ".LC3": "0xd438ac",
+        "_ZN12SoundManager6playAtEPKcRKN6glitch4core8vector3dIfEEiif": "0x51d268"
       }
     },
     "vehicles-JetpackStep": {
@@ -74304,6 +74458,29 @@
         },
         "_ZNK11TriangleUID21getHeightmapPositionsERN6glitch4core8vector3dIfEES4_S4_": {
           "address": "0x39ffb8",
+          "kind": "code"
+        }
+      }
+    },
+    "world-triBoxOverlap": {
+      "source": "src/game/world/triBoxOverlap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z13triBoxOverlapRKN6glitch4core8vector3dIfEES4_PS3_": {
+          "address": "0x3e4c34",
           "kind": "code"
         }
       }

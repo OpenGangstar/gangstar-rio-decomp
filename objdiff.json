@@ -1014,6 +1014,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterSingletons.o"
     },
     {
+      "name": "characters-CharacterSlowToStop",
+      "target_path": "build/android-arm/target/characters-CharacterSlowToStop.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSlowToStop.o"
+    },
+    {
       "name": "characters-CharacterSprintManagementUpdate",
       "target_path": "build/android-arm/target/characters-CharacterSprintManagementUpdate.o",
       "base_path": "build/android-arm/resolved/characters-CharacterSprintManagementUpdate.o"
@@ -1152,6 +1157,11 @@
       "name": "characters-PhysicAttributesGetHeightForTriangleUID",
       "target_path": "build/android-arm/target/characters-PhysicAttributesGetHeightForTriangleUID.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetHeightForTriangleUID.o"
+    },
+    {
+      "name": "characters-PhysicAttributesGetPathPos",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesGetPathPos.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetPathPos.o"
     },
     {
       "name": "characters-PhysicAttributesIntersectRay",
@@ -3979,6 +3989,11 @@
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffStreaming.o"
     },
     {
+      "name": "rendering-GS3DStuffUpdate",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffUpdate.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffUpdate.o"
+    },
+    {
       "name": "rendering-GS3DStuffWaterShaders",
       "target_path": "build/android-arm/target/rendering-GS3DStuffWaterShaders.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffWaterShaders.o"
@@ -6069,6 +6084,11 @@
       "base_path": "build/android-arm/resolved/vehicles-HelicopterIsStopped.o"
     },
     {
+      "name": "vehicles-HelicopterRotorCollision",
+      "target_path": "build/android-arm/target/vehicles-HelicopterRotorCollision.o",
+      "base_path": "build/android-arm/resolved/vehicles-HelicopterRotorCollision.o"
+    },
+    {
       "name": "vehicles-HelicopterStartDriving",
       "target_path": "build/android-arm/target/vehicles-HelicopterStartDriving.o",
       "base_path": "build/android-arm/resolved/vehicles-HelicopterStartDriving.o"
@@ -6112,6 +6132,11 @@
       "name": "vehicles-JetpackSceneNode",
       "target_path": "build/android-arm/target/vehicles-JetpackSceneNode.o",
       "base_path": "build/android-arm/resolved/vehicles-JetpackSceneNode.o"
+    },
+    {
+      "name": "vehicles-JetpackSounds",
+      "target_path": "build/android-arm/target/vehicles-JetpackSounds.o",
+      "base_path": "build/android-arm/resolved/vehicles-JetpackSounds.o"
     },
     {
       "name": "vehicles-JetpackStep",
@@ -7362,6 +7387,11 @@
       "name": "world-TriangleUID",
       "target_path": "build/android-arm/target/world-TriangleUID.o",
       "base_path": "build/android-arm/resolved/world-TriangleUID.o"
+    },
+    {
+      "name": "world-triBoxOverlap",
+      "target_path": "build/android-arm/target/world-triBoxOverlap.o",
+      "base_path": "build/android-arm/resolved/world-triBoxOverlap.o"
     },
     {
       "name": "world-trimAllInOnes",

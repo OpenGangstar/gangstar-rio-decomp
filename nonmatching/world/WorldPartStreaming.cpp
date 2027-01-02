@@ -1,8 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=548
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=551
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1604 bytes, retail has 1636; 124 instructions have no partner, 98 without
+// NONMATCHING: 1604 bytes, retail has 1636; 116 instructions have no partner, 98 without
 // register numbers. All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
 // pop() early; both copies of the node insertion are then expanded where retail has them.
 // Differences left:
@@ -10,8 +10,7 @@
 //   stack, and GCC joins the ends of the copies.
 // - Retail tests the distance with the branch to the other tests out of line (__builtin_expect gives that order, but
 //   then the call of unknown_7c() moves too far back).
-// - r8 and sl are exchanged, and the operands of the pointer comparisons are reversed. -fno-tree-ccp repairs those but
-//   exchanges other registers.
+// - r8 and sl are exchanged.
 // Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
 // in the set, second callers of insert, front, empty, push, operator== and operator->, and limits from 200 to 460.
 // Latest round, 5 attempts, none better: a set with the full _M_insert_unique and _M_insert_ of libstdc++ (1720 bytes, or
@@ -44,8 +43,19 @@
 //   5. The instances of WorldPartRemove.cpp in that unit do not keep the calls of _M_set_node() either.
 //   6. _M_set_node() and __deque_buf_size() only declared, with and without the two neighbours: both give this result, so
 //      the neighbours are not in this file and the instance of std::find() stands for them.
+// Round 24, six attempts (6, 19, 13, 10, 24 and 21 forms). The operands of the two pointer comparisons are settled, which
+// makes the older notes on them out of date. What the dumps show:
+//   1. and 2. GCC orders the operands by the version numbers of the SSA names, and the name that the partial redundancy
+//      elimination makes for the position took the last free low number. An instance of the iterator's operator--() frees
+//      fewer names, and both comparisons are retail's. Late expansion of insert() or _M_insert_unique() gives 1372 bytes.
+//   3. Insertion: in retail's first copy the position is passed as the leftmost node, which equals it there. Here the first
+//      value range pass puts the leftmost node in, and the second one puts the position back. The flag then gets the same
+//      stack slot in both copies and GCC joins them. 13 forms of the arguments, iterators and comparisons change nothing.
+//   4. to 6. Distance test: both sides are estimated at 50%. In this text the restart block has a lower estimated frequency
+//      (84) than the other tests (167) after the jump threading. Forms that start with a flag raise it to 168, but the
+//      tests still come first. Helper functions, a named distance and the reversed test give 1604, 1616 or 1676 bytes.
 // Left: the branch of the distance test (retail has the restart directly behind it), the two copies of the node insertion,
-// whose ends GCC joins here, r8 and sl exchanged, and the operands of two pointer comparisons.
+// whose ends GCC joins here, and r8 and sl exchanged.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -573,6 +583,11 @@ private:
         segments.pop();
         return segment;
     }
+    // Inferred: the three comparisons as a function of their own fit the registers better.
+    bool settingsChanged(float radiusAdd, float radiusSafe, float distance) const
+    {
+        return streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance;
+    }
     float distanceToStreamed(const vector3df &position) const
     {
         return vector3df(streamedPosition.X - position.X, streamedPosition.Y - position.Y, 0).getLength();
@@ -598,6 +613,8 @@ private:
 };
 
 template void std::queue<SSegmentExt *>::pop();
+// Stand-in (round 24): no shared copy is known in retail, but the later expansion gives the comparisons retail's operands.
+template std::_Rb_tree_iterator<SSegmentExt *> &std::_Rb_tree_iterator<SSegmentExt *>::operator--();
 // Stand-ins for other users of these members in retail's unit (round 23). updateBillboards() and LoadGraphicalMap() use
 // operator->() of the mesh too, and retail has a shared copy of std::find() (0x4046b8), which Remove() uses. Without the
 // first two, GCC expands the last two uses of operator->() before the node insertion; the third one takes up the room
@@ -648,10 +665,7 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
         return;
 
     lastPosition = position;
-    if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength()
-            >= gMinDistanceToRestartStreaming
-        || streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance
-        || unknown_138 || gReprocess) {
+    if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength() >= gMinDistanceToRestartStreaming || settingsChanged(radiusAdd, radiusSafe, distance) || unknown_138 || gReprocess) {
         grid->setRadiusAdd(radiusAdd);
         grid->setRadiusSafe(radiusSafe);
         grid->setPos(position);

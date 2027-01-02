@@ -1,20 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Triangle/box overlap test of the Akenine-Moller algorithm.
-// 4 of 302 words differ, all in the last AXISTEST_Z12: two pairs of conditional moves stand in the other order. All
-// other tests match, AXISTEST_Y1 included, with the plain order() helper. AXISTEST_Z12 keeps the inverted comparison:
-// with order(p2, p1) the compiler turns "p2 < p1" into "p1 > p2", because p1 is calculated first (10 words).
-// Round 13, one attempt with 15 forms, each also with -fno-unit-at-a-time, which changes nothing: calculating p2 before
-// p1 in AXISTEST_Z12 exchanges the registers of the two products (26 words with order(), 30 with the inverted form).
-// Before round 12 the choice stood in the macros as "if (!(p0 < p1))"; that gives 6 words, in Y1 and the last Z12.
-// The order of the two conditional results there follows from the order of the blocks, and the registers from the order
-// in which the edges meet; only an inline function with the plain comparison gives both.
-// Round 14, five attempts: 32 forms of a helper for AXISTEST_Z12 alone, 27 helpers, projections and operand orders, 16
-// combinations of the order of p1 and p2 with the comparison, 25 positions of rad, names and declarations, and 32 forms of
-// the comparison in the macro. order(p2, p1) gives the order of the conditional moves, but the operands of the compare are
-// then exchanged, in both uses of the macro. None is better than 4 words.
-// Round 12, six attempts: the plain comparison in the macros (91 words), 24 flags with both forms, 48 uniform forms of
-// comparison, body and declarations, 26 forms with defaults assigned first (1204 bytes), 32 helpers, switches and split
-// tests, and order(p1, p2) in AXISTEST_Z12 (26 words).
 
 namespace glitch {
 
@@ -69,6 +54,13 @@ inline void order(float a, float b, float &min, float &max)
     }
 }
 
+// Name inferred. AXISTEST_Z12 uses it for p1 only: the name of a value from an inline function gets a higher number than
+// that of p2, and GCC puts the lower number first. This gives retail's operands for "p2 < p1", although p1 comes first.
+inline float project(float a, float b, float x, float y)
+{
+    return a * x - b * y;
+}
+
 #define AXISTEST_X01(a, b, fa, fb)                                \
     p0 = a * v0.Y - b * v0.Z;                                   \
     p2 = a * v2.Y - b * v2.Z;                                   \
@@ -98,9 +90,9 @@ inline void order(float a, float b, float &min, float &max)
     if (min > rad || max < -rad) return false;
 
 #define AXISTEST_Z12(a, b, fa, fb)                                \
-    p1 = a * v1.X - b * v1.Y;                                   \
+    p1 = project(a, b, v1.X, v1.Y);                             \
     p2 = a * v2.X - b * v2.Y;                                   \
-    if (!(p2 < p1)) { min = p1; max = p2; } else { min = p2; max = p1; }                                    \
+    order(p2, p1, min, max);                                    \
     rad = fa * boxhalfsize.X + fb * boxhalfsize.Y;              \
     if (min > rad || max < -rad) return false;
 

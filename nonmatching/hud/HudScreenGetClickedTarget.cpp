@@ -1,32 +1,32 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,500 bytes, retail 3,472. The set of calls is the same.
-//
-// Sections (offset in retail), none exact:
-//   0x000 loop head, player and visibility tests   same shape, other registers
-//   0x1a4 bounding box, distance and its limits    different: retail tests 300 before 1; written in that order, GCC
-//                                                  moves the block of 300 instead of making conditional moves
-//   0x240 centre, enlarged box, debug lists        same shape, other registers
-//   0x2e0 segment against the X planes             same shape; retail keeps 0.0 in s24, ours keeps 300.0 in a register
-//   0x36c segment against the Y and Z planes       same shape, other registers
-//   0x464 ray test and distances                   different: other order of the stores and loads
-//   0x5b8 cold halves of the plane tests           same shape, other registers
-//   0x8b0 growth of the two lists                  same shape, one more value on the stack
+// Not matching: 3,456 bytes, retail 3,472. All blocks have retail's order; without the literal pools and apart from
+// registers 849 of 860 instructions agree. 57 lines of the trial differ, and every offset behind the first growth
+// follows from it. Open:
+//   - After the first copy loop of both vector growths retail continues with the pointer that the loop advanced, so it
+//     computes "count * 24" once and adds it to both pointers. Ours continues with the insert position (two
+//     instructions less each time). The first range pass could replace the position by that pointer, because both are
+//     equal at the end of the loop; here it knows the position also as the end of the storage, from the test in
+//     push_back(). The original library headers (local diagnosis) give our form too, so the cause lies outside the
+//     vector.
+//   - s12 and s13 are exchanged in the segment test (length of the X axis and lower limit).
+//   - The Z component of "upper * padding" has its operands in the other order.
+// Round 18, twelve attempts (two sections):
+//   - From gangstar-mv-decomp (src/game/hud/Screen.cpp): the two corners as named constants, "upper" times the padding
+//     in front.
+//   - TestRay() takes the direction by value, as its retail name says. This gives the stack order of the three vectors.
+//   - getVector() works on a copy of "start". Without it GCC reads the ray again after it has stored the direction (+24
+//     instructions). The form of the copy is inferred; an operator- with its argument by value does the same, but
+//     retail's name of that operator has a reference.
+//   - clamp() tests the upper limit first. Before the other changes this moved the block of 300; now it is right.
+//   - isCharacter() as a member, or a bool for the whole condition, gives the head of the loop.
+//   - "return !(outStart > outEnd)" corrected s11 and s14.
+//   - No effect on the growths: 46 forms of the copy loop, the capacity test, the iterators and explicit library
+//     instances in a scratch copy of the header, and 25 compiler flags as a diagnosis. An explicit instance of the
+//     iterators' operator- stays a call here. 23 forms of the one-axis test leave s12 and s13 as they are.
 // intersectsWithLine_impl_1d is a retail function (0x40e28c). Alone, this body differs from it in the final comparison.
-// Tried: the three axes written out, a loop over the axes, nine bodies of the helper, nine ways to build the enlarged
-// box, five ways to copy the first box, fourteen forms of the limits, and 13 flags (none reaches 3,472).
-// Nearest in size: -fno-early-inlining -fno-gcse with 3,476 bytes, but fewer instructions agree.
-// Round 11: "used" on operator+ delays its expansion, so that the edges of the box get their names after the ends of the
-// segment; that gives the comparisons the order of operands that retail has. Computing the direction before "hit" and
-// "normal" lets GCC reuse the three differences of the plane tests, as retail does (16 bytes less); but retail has the
-// direction below those two on the stack, so its source declares it after them.
-// Tried in round 11: 11 sets of delayed members, 9 forms of the limits, 5 of the enlarged box, 2 orders of the locals.
-// Later in round 11, with the vector of the real libstdc++ 4.4.3 headers: also 3,500 bytes, so the partial vector is not the cause.
-// Attempts there: limits 4 (20 forms here and 46 in a small test), order of the locals 2, enlarged box 1 (6 more forms, 3,508 to
-// 3,528 bytes), without GCSE 1. In the small test only -fno-gcse gives the conditional moves with 300 tested first: GCC's constant
-// propagation puts 300 into the assignment, and a load from the constant pool is too expensive for the move. In this
-// function that flag does not give them.
-// Round 12, one attempt: explicit instances of eight geometry members, 20 sets with and without "used". The instance of operator+
-// gives the same code as "used" and replaces it. An instance of intersectsWithSegment undoes that; the others change nothing.
+// Earlier rounds (11 and 12): the explicit instance of operator+ below delays its expansion, so that the edges of the
+// box get their names after the ends of the segment; that gives the comparisons retail's order of operands. Flags were
+// tried without success.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 
@@ -74,7 +74,11 @@ class line3d {
 public:
     line3d() {}
     line3d(const line3d<T> &other) : start(other.start), end(other.end) {}
-    vector3d<T> getVector() const { return end - start; }
+    vector3d<T> getVector() const
+    {
+        // The copy makes GCC read all of "start" before it stores the result.
+        return end - vector3d<T>(start);
+    }
 
     vector3d<T> start;
     vector3d<T> end;
@@ -84,7 +88,7 @@ template <class T> inline const T &max_(const T &a, const T &b) { return a < b ?
 template <class T> inline const T &min_(const T &a, const T &b) { return b < a ? b : a; }
 template <class T> inline T clamp(const T &value, const T &low, const T &high)
 {
-    return value < low ? low : value > high ? high : value;
+    return value > high ? high : value < low ? low : value;
 }
 
 template <typename T>
@@ -114,9 +118,7 @@ public:
             outStart = first;
         if (last < outEnd)
             outEnd = last;
-        if (outStart > outEnd)
-            return false;
-        return true;
+        return !(outStart > outEnd);
     }
     bool intersectsWithSegment(const line3d<T> &segment) const
     {
@@ -245,9 +247,10 @@ public:
     virtual void unknown_slot_0fc();
     virtual void unknown_slot_100();
 
+    bool isCharacter() const { return type->category == ObjectType::CATEGORY_CHARACTER; }
     bool isEnabled() const;
     bool isVisibleOnScreen();
-    bool TestRay(const vector3df &start, const vector3df &direction, bool unknown1, bool unknown2, bool unknown3,
+    bool TestRay(const vector3df &start, vector3df direction, bool unknown1, bool unknown2, bool unknown3,
                  bool unknown4, vector3df *hit, vector3df *normal, b2Fixture **fixture, int *unknown5);
 
     int unknown_04;
@@ -322,7 +325,7 @@ extern BoxList tboxes;
 LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool charactersOnly) const
 {
     for (LevelObject *object = GameObjectManager::sGom.GetFirst(0); object; object = object->next) {
-        if (charactersOnly && object->type->category != ObjectType::CATEGORY_CHARACTER)
+        if (charactersOnly && !object->isCharacter())
             continue;
         // The results of these calls are not used.
         object->isEnabled();
@@ -349,12 +352,10 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             boxes.push_back(box);
         const vector3df center = box.getCenter();
         vector3df lower = box.MinEdge - center;
-        lower.normalize();
+        const vector3df minimum = box.MinEdge + lower.normalize() * padding;
         vector3df upper = box.MaxEdge - center;
-        upper.normalize();
-        Box padded(box);
-        padded.MinEdge = box.MinEdge + lower * padding;
-        padded.MaxEdge = box.MaxEdge + upper * padding;
+        const vector3df maximum = upper.normalize() * padding + box.MaxEdge;
+        const Box padded(minimum, maximum);
         if (gDebugScreenTargeting)
             tboxes.push_back(padded);
         if (!padded.intersectsWithSegment(ray))

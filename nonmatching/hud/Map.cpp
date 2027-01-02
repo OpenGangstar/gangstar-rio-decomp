@@ -1,8 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=7
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=6
 // Unfinished. The other functions of the class match in src/game/hud/Map.cpp, MapDraw.cpp and
 // MapWorldPoint.cpp.
-// loadMap: 1256 bytes, retail 1244. The code agrees up to vector::_M_fill_insert. There retail moves the pointer at the
-// end of the first loop instead of jumping into it, and computes the size in bytes before it tests the length for zero.
+// loadMap: 1252 bytes, retail 1244; 299 instructions, retail 297, and 8 of them differ. All of these are in the minimum
+// of _M_check_len and in _M_allocate: retail keeps the length in sl, moves it there only when it is below the limit, and
+// uses r0 for the size in bytes. Here the length stays in r0, so a second move to sl and a load from the stack follow.
+// (Notes up to round 17 are about older forms of this file.)
 // The literal 0x3fffffff in _M_check_len makes GCC take a minimum, as in retail; max_size() does not.
 // Round 6, 5 attempts. The real vector of libstdc++ 4.4.3 gives the same calls and blocks as this one and the same
 // first loop, so the container is not the cause: 15 inlining limits, 19 forms of the code around s_maps, the file with
@@ -26,7 +28,13 @@
 // - Both pointer compares have the lower SSA name first. The position takes the name of the _M_finish that the inlined
 //   size() of loadMap loads (228); retail needs a name below that of _M_start (166, a reused name). `used` on
 //   _M_check_len does that, but keeps it a call. _M_finish - _M_start in place of size() in loadMap inlines other calls.
-// Joining the first two causes (48 forms with _M_move, limit, position) leaves 29 differing instructions; below are 24.
+// Joining the first two causes (48 forms with _M_move, limit, position) leaves 29 differing instructions; then 24.
+// Round 18, 3 attempts (23, 48 and 48 forms). Forms of loadMap outside the test of the size do not move the name of the
+//   position. The early inliner takes resize and _M_fill_insert, but size() only comes in with the later inliner and gets a
+//   higher name. end() - begin() in the second test is inlined early, so the position has a name below that of _M_start:
+//   both compares are then as in retail. It needs inline-unit-growth from 4 to 6; with 7 or more, 106 instructions differ.
+//   Together with the first fill over an Iterator this also gives retail's registers and first loop, with the same two
+//   stack slots as retail. The three ways to write the limit give the same code. Open: only the minimum and _M_allocate.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {
@@ -140,10 +148,10 @@ private:
         return result;
     }
 
-    void _M_fill(T *first, unsigned int count, const T &value)
+    template<class Pointer> void _M_fill(Pointer first, unsigned int count, const T &value)
     {
         for (; count > 0; --count, ++first)
-            this->construct(first, value);
+            this->construct(&*first, value);
     }
 
     void _M_insert_aux(T *position, const T &value)
@@ -177,7 +185,7 @@ private:
         if (static_cast<unsigned int>(_M_end_of_storage - _M_finish) >= count) {
             // Only insertion at the end is needed here.
             T copy = value;
-            _M_fill(_M_finish, count, copy);
+            _M_fill(Iterator<T>(_M_finish), count, copy);
             _M_finish += count;
         } else {
             const unsigned int length = _M_check_len(count, "vector::_M_fill_insert");
@@ -716,7 +724,7 @@ void Map::loadMap(const Structs::Location &location, int index)
     const float width = map->texture->getSize().Width;
     map->pixelsPerUnit = width / map->worldCoords.getWidth();
     map->unitsPerPixel = map->worldCoords.getWidth() / width;
-    if (index >= s_maps.size()) {
+    if (index >= static_cast<unsigned int>(s_maps.end() - s_maps.begin())) {
         int i = s_maps.size();
         s_maps.resize(index + 1);
         for (; i < s_maps.size(); ++i)

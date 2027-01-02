@@ -44,6 +44,13 @@
 // pointers, which settles all stack slots. No effect: either order of the end() compares, a named Group or Mapping, a
 // base class for _Rep, the bounds checks in _S_compare, -fno-toplevel-reorder, the constructor of Update2Debugs in front.
 //
+// Round 23 (w13), four attempts (searches of 42, 42, 42 and 36 forms), none below 3 words. Explicit instances of min(),
+// less, operator<, find(), end(), the iterator's == and vector<string>::size(): only operator< and _M_lower_bound() have an
+// effect. Instances of find() and _M_lower_bound() together give the minimum at +0x3a4 right, but exchange seven compares
+// of a string's _Rep with the empty one. The same set comes from a do loop with an integer limit in front of it. Both
+// with other limits of the distances, "used" on or off for the three helpers, and other forms of _M_dispose(), the lower
+// bound, find() and compare(): 6 words or more.
+//
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
 // Round 15, six attempts (searches of 47 or 48 forms), still three words. The compares depend only on the values that

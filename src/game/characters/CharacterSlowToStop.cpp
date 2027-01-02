@@ -1,21 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #define VECTOR_SUM_OUT_OF_LINE
-#include "../../src/game/characters/CharacterInternal.h"
+#include "CharacterInternal.h"
 
-// Difference (slowToStop): one block of two instructions. Retail puts "found = begin"
-// (the copy for an empty queue or a hit on the first node) at the end of the function,
-// here it stands before the copy "found = end"; all other instructions, registers and
-// stack slots agree. Round 11: 6 (limit). What helped: begin() and end() called at each
-// use keep the test that retail does not thread, push_back() as insert(end(), driver)
-// keeps the search result in r3, and the order "pass, wait, add" gives the stack slots.
-// Round 12: 3 searches (the tests in front of the search, the condition on speed and distance, a helper that
-// finds the intersection), none better. Cause, from -fdump-rtl-bbro-details: the block that compares the
-// first node has the estimated frequency 466. From 500 on it would join the trace of the block before it;
-// that block would no longer end a trace, and "found = begin" would lose its bonus and come last.
-// Round 13: 3 attempts. std::list and std::find from the original library headers give exactly the code below, so
-// the list and the search are right. findDriver with "used" stays a call, and with more callers nothing changes.
-// Of eleven forms of the search loop, those with an explicit break raise the block to 524 and move "found = begin"
-// behind the other blocks, but GCC then turns the loop round (200 words).
 extern bool gDebugIntersectionQueue;
 
 namespace GS3DStuff {
@@ -104,6 +90,18 @@ inline DriverIterator findDriver(DriverIterator first, DriverIterator last, Char
     return first;
 }
 
+// Name inferred. The queue of an edge, or -1. The test of the result for a negative value decides the estimates of the
+// blocks behind it: with two returns in slowToStop() itself one block stands at another place.
+inline int getQueueIndex(const IntersectionMgr &manager, const IntersectionLayer &layer, int edge)
+{
+    if (layer.intersections == layer.intersectionsEnd)
+        return -1;
+    const unsigned int index = layer.intersections[edge];
+    if (index >= manager.getQueueCount())
+        return -1;
+    return index;
+}
+
 void Character::slowToStop(bool approaching)
 {
     PhysicAttributes::Ground *ground = physicAttributes->ground;
@@ -148,10 +146,8 @@ void Character::slowToStop(bool approaching)
         IntersectionMgr &manager = reinterpret_cast<IntersectionMgr &>(gPhysicMgr);
         IntersectionLayer &layer = reinterpret_cast<IntersectionLayer *>(gPhysicMgr.segments[triangle.segment].layers)[triangle.layer];
         const int edge = triangle.triangle;
-        if (layer.intersections == layer.intersectionsEnd)
-            return;
-        const unsigned int index = layer.intersections[edge];
-        if (index >= manager.getQueueCount())
+        const int index = getQueueIndex(manager, layer, edge);
+        if (index < 0)
             return;
         IntersectionQueue &queue = manager.queues[index];
         DriverIterator found = findDriver(queue.begin(), queue.end(), this);

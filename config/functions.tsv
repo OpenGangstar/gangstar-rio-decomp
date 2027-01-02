@@ -1114,7 +1114,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ab00c	4	arm	7	22785	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3ab010	8	arm	7	10932	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3ab018	88	arm	7	12325	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x3ab070	8732	arm	7	8815	rendering		game	pending	
+0x3ab070	8732	arm	7	8815	rendering		game	matched	src/game/rendering/GS3DStuffUpdate.cpp
 0x3ad28c	16	arm	7	33814	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3ad29c	144	arm	7	33262	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3ad32c	96	arm	7	5556	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -1671,7 +1671,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3de568	88	arm	7	11788	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3de5c0	36	arm	7	2119	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3de5e4	596	arm	7	12137	characters		game	matched	src/game/characters/PhysicAttributes.cpp
-0x3de838	1320	arm	7	791	characters		game	pending	
+0x3de838	1320	arm	7	791	characters		game	matched	src/game/characters/PhysicAttributesGetPathPos.cpp
 0x3ded60	2180	arm	7	30724	characters		game	pending	
 0x3df5e4	680	arm	7	26351	characters		game	matched	src/game/characters/PhysicAttributesRandomSegment.cpp
 0x3df88c	568	arm	7	32754	characters		game	matched	src/game/characters/PhysicAttributes.cpp
@@ -1709,7 +1709,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e470c	628	arm	7	28728	world		game	matched	src/game/world/CollisionMeshRay.cpp
 0x3e4980	444	arm	7	34788	world		game	matched	src/game/world/intersectRayTriangle.cpp
 0x3e4b3c	248	arm	7	30604	world		game	matched	src/game/world/planeBoxOverlap.cpp
-0x3e4c34	1208	arm	7	15308	world		game	pending	
+0x3e4c34	1208	arm	7	15308	world		game	matched	src/game/world/triBoxOverlap.cpp
 0x3e50ec	68	arm	7	5378	persistence		game	matched	src/game/persistence/crcReflect.cpp
 0x3e5130	92	arm	7	31213	core		game	matched	src/game/core/Node.cpp
 0x3e518c	1028	arm	7	12780	core		game	matched	src/game/core/Pool.cpp
@@ -5659,7 +5659,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4e6898	6300	arm	7	34139	vehicles		game	matched	src/game/vehicles/HelicopterCreateBody.cpp
 0x4e8134	568	arm	7	24640	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4e836c	12	arm	7	5463	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
-0x4e8378	1364	arm	7	16165	vehicles		game	pending	
+0x4e8378	1364	arm	7	16165	vehicles		game	matched	src/game/vehicles/HelicopterRotorCollision.cpp
 0x4e88cc	312	arm	7	19200	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4e8a04	4	arm	7	32287	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x4e8a08	332	arm	7	7038	vehicles		game	matched	src/game/vehicles/HelicopterUpdate.cpp
@@ -5712,7 +5712,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4ed29c	340	arm	7	30731	vehicles		game	matched	src/game/vehicles/Jetpack.cpp
 0x4ed3f0	312	arm	7	23668	vehicles		game	matched	src/game/vehicles/Jetpack.cpp
 0x4ed528	312	arm	7	34062	vehicles		game	matched	src/game/vehicles/Jetpack.cpp
-0x4ed660	1344	arm	7	6369	vehicles		game	pending	
+0x4ed660	1344	arm	7	6369	vehicles		game	matched	src/game/vehicles/JetpackSounds.cpp
 0x4edba0	1180	arm	7	16108	vehicles		game	matched	src/game/vehicles/JetpackUpdate.cpp
 0x4ee03c	60	arm	7	24688	vehicles		game	matched	src/game/vehicles/Jetpack.cpp
 0x4ee078	3744	arm	7	20999	vehicles		game	matched	src/game/vehicles/JetpackUpdatePhysic.cpp
@@ -7578,7 +7578,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x575b94	368	arm	7	30325	characters		game	matched	src/game/characters/CharacterSetDestinationFromAIDestination.cpp
 0x575d04	800	arm	7	29983	characters		game	matched	src/game/characters/CharacterMoveTo.cpp
 0x576028	688	arm	7	456	characters		game	matched	src/game/characters/Character.cpp
-0x5762d8	1976	arm	7	15490	characters		game	pending	
+0x5762d8	1976	arm	7	15490	characters		game	matched	src/game/characters/CharacterSlowToStop.cpp
 0x576a90	24	arm	7	8893	characters		game	matched	src/game/characters/Character.cpp
 0x576aa8	1212	arm	7	33302	characters		game	matched	src/game/characters/CharacterCrash.cpp
 0x576f68	84	arm	7	7663	characters		game	matched	src/game/characters/Character.cpp

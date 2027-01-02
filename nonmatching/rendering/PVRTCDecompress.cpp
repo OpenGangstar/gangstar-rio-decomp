@@ -1,30 +1,40 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 7,900 of 7,900 bytes; 36 of 1,975 words differ.
+// Not matching yet: 7,900 of 7,900 bytes; 61 of 1,975 words differ. Every instruction of retail is here with its operation;
+// what differs is two pairs that the scheduler exchanges before the loops, one register there, and stack slots.
 // The assertion on ModulationBits emits no code, because GCC proves it, but retail still holds its text
 // and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
 // The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
 //
-// Remaining differences:
-// - The loop test of TwiddleUV, four times: retail has cmp sourceBit, smallerSize and bcc; here the operands are
-//   exchanged, with bhi. In the second copy two conditional moves are exchanged as well.
-// - The stack slots of nine hoisted addresses and sizes (+288 to +328), and of two more (+136 and +144).
+// Remaining difference: nine stack slots from +288 to +328, and the pairs +140/+144 and +360/+364. Slots of values that are used
+// equally often follow the register numbers, and these follow the SSA versions that PRE gives to the hoisted values. The slots
+// of retail suggest versions that mostly fall in the order in which PRE needs them (width - 1, columns - 1, then the colour
+// addresses), as they do when PRE takes them from the list of freed names. Here only the first three names are freed ones.
+// So retail probably had more free names before PRE; the statements that would leave them are unknown.
 //
-// Round 25. TwiddleUV returns early when no bits alternate. That lowers the frequency of the block after the loop, so
-// the YPos assertion blocks of the last three calls stay in line and all assertion blocks get retail's order (7,912
-// bytes). With the rest of the function in a helper that is expanded late, sizes and registers agree too.
-// The helper and its name interleave() are inferred. Retail has no function of its own for it: "used" is this draft's
-// one hint. It only delays the expansion, and the unused copy would have been removed by the linker.
-// Six attempts for TwiddleUV: helpers inside it (40 builds), a bool helper for each assertion test (30), ways out of the
-// loop (40; the early return came from here), forms of the early return (36, all the same code), loop and
-// increment forms with the late helper (40; 68 words) and what the helper returns (40; 36 words when it returns the
-// index, 60 to 76 otherwise, 7,912 bytes with the early return inside it).
-// Two attempts for the colour blend and the hoisted addresses: order of the terms (48) and copy order, WRAP as a function,
-// signed rows, the memcmp test and a bool for transparent (48). None is better than the present source.
+// The early return of TwiddleUV is inferred. Both sizes are at least 2, so VRP removes the test, but it lowers the frequency
+// of the block after the loop. That keeps the YPos assertion blocks of the last three calls in line and puts all assertion
+// blocks into retail's order. The test has to read YSize and XSize: with smallerSize the operands of the loop test are
+// exchanged, because smallerSize then gets a lower SSA version than sourceBit. This form needs no helper and no hint.
 //
-// Earlier rounds, all with 7,904 to 7,948 bytes or the same code: loop forms, the size selection, argument types, linkage
-// of TwiddleUV, the decoder of the PowerVR SDK as the sibling project gangstar-wch has it with the assertions added
-// (7,916), BlkXp1, BlkYp1 and ShiftCount unsigned, types of the locals, order of the definitions, named bools,
-// do-while in TwiddleUV and a bool for twoBitMode.
+// Round 26, operands of the loop test, five attempts: seven tests for the early return, each without a helper, with an inline
+// one and with a "used" one (21 builds; || of both sizes after the selection is the best); its spelling, place and
+// value (42; the same code after the selection, 7,904 bytes before the assertions); a file-local switch that is never
+// set (48; 7,888 to 7,904 bytes); the sibling project's decoder with the assertions and the early return (18; 7,892 to
+// 7,920 bytes, or 7,900 with 1,273 words); 16 shapes of the test on the present form (48; none better).
+// Stack slots, five attempts: wrapPosition() as a function, which corrects the code before the loops, a conditional
+// expression for blockWidth, a maximum helper, a pixel pointer (32); forms of blockColumn(), declaration order, place of the
+// locals (48); selection, last expression and declarations in TwiddleUV (36); signedness of the block positions and the shift
+// (48; an unsigned column removes the differences in UnpackModulations); small inline helpers (48; none better).
+// Without wrapPosition() and with an unsigned shift 57 words differ, but then also the order of the code before the loops.
+//
+// Round 25 had 36 differing words with the rest of TwiddleUV in an inferred helper marked "used" and a test of smallerSize. That
+// form is given up: it needs the hint, and the loop test has the wrong operand order in all four copies.
+// Tried there as well: a bool helper for each assertion test, other ways out of the loop, forms of the early return on
+// smallerSize, loop and increment forms, results of the helper, the order of the terms in the colour blend, copy order, signed
+// rows, the memcmp test and a bool for transparent.
+// Earlier rounds: loop forms, the size selection, argument types, linkage of TwiddleUV, the decoder of the PowerVR SDK as the
+// sibling project gangstar-wch has it, BlkXp1, BlkYp1 and ShiftCount unsigned, types of the locals, order of the definitions,
+// named bools, do-while in TwiddleUV and a bool for twoBitMode.
 // With -fPIC the call of util_number_is_power_2() stays a call even if the function is defined in this file.
 //
 // Decoder for PowerVR textures with 2 or 4 bits per pixel. Every block of 8 bytes stores two
@@ -232,25 +242,6 @@ static void getModulation(int x, int y, int twoBitMode, const int values[8][16],
 }
 
 // Alternates the bits of both coordinates and puts the remaining bits of the longer one above them.
-static __attribute__((used)) inline U32 interleave(U32 YPos, U32 XPos, U32 smallerSize, U32 remaining)
-{
-    U32 sourceBit = 1;
-    U32 targetBit = 1;
-    U32 twiddled = 0;
-    int shift = 0;
-    while (sourceBit < smallerSize) {
-        if (YPos & sourceBit)
-            twiddled |= targetBit;
-        if (XPos & sourceBit)
-            twiddled |= targetBit << 1;
-        sourceBit <<= 1;
-        targetBit <<= 2;
-        shift++;
-    }
-    remaining >>= shift;
-    return twiddled | (remaining << (2 * shift));
-}
-
 // Index of a block in the twiddled order.
 static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 {
@@ -268,13 +259,37 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
         remaining = YPos;
     }
 
-    if (smallerSize <= 1)
+    // Nothing to alternate in a texture that is one block wide or high.
+    if (YSize <= 1 || XSize <= 1)
         return remaining;
-    return interleave(YPos, XPos, smallerSize, remaining);
+    U32 sourceBit = 1;
+    U32 targetBit = 1;
+    U32 twiddled = 0;
+    int shift = 0;
+    while (sourceBit < smallerSize) {
+        if (YPos & sourceBit)
+            twiddled |= targetBit;
+        if (XPos & sourceBit)
+            twiddled |= targetBit << 1;
+        sourceBit <<= 1;
+        targetBit <<= 2;
+        shift++;
+    }
+    remaining >>= shift;
+    return twiddled | (remaining << (2 * shift));
 }
 
-// Coordinates wrap around because textures are assumed to tile; sizes are powers of two.
-#define WRAP(position, size) (tile ? (position) & ((size) - 1) : (position) < 0 ? 0 : (position) > (size) - 1 ? (size) - 1 : (position))
+// Coordinates wrap around in textures that tile and stop at the edge in others; sizes are powers of two.
+static inline int wrapPosition(int position, int size, int tile)
+{
+    if (tile)
+        return position & (size - 1);
+    if (position < 0)
+        return 0;
+    if (position > size - 1)
+        return size - 1;
+    return position;
+}
 
 static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
 {
@@ -297,10 +312,10 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
 
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            int column = WRAP(x - blockWidth / 2, width) / blockWidth;
-            U32 row = WRAP(y - BlockHeight / 2, height) / BlockHeight;
-            int nextColumn = WRAP(column + 1, columns);
-            U32 nextRow = WRAP(row + 1, rows);
+            U32 column = wrapPosition(x - blockWidth / 2, width, tile) / blockWidth;
+            U32 row = wrapPosition(y - BlockHeight / 2, height, tile) / BlockHeight;
+            int nextColumn = wrapPosition(column + 1, columns, tile);
+            U32 nextRow = wrapPosition(row + 1, rows, tile);
 
             current[0][0] = blocks + TwiddleUV(rows, columns, row, column);
             current[0][1] = blocks + TwiddleUV(rows, columns, row, nextColumn);

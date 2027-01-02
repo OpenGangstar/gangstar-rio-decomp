@@ -41,6 +41,13 @@
 //     loop must stay within about 5% of this form.
 //   - One helper for both copies of the waves block is not expanded: both calls count as cold.
 //   - No other function in src/game tests s_isInInGameMenu and the text layout together, so the helper has no owner.
+//   Round 21, 4 searches (about 110 compiles), all with the layout helper of round 15, none nearer than the draft:
+//   - The step and chapter test as a bool or a predicate puts the best waves into retail's place (1896 bytes), but
+//     gives both tests 28%, so the chapter test moves behind the function instead (65 words).
+//   - No effect on the weights: bools or predicates for the type, the best waves and a single test, and eight forms of
+//     isReadyToSave(). Early returns in it, with "return true" at the end, move the whole block that saves.
+//   - "continue" in the loop, or "failed" set first and one fail() at the end, raises the weight of the best waves to
+//     about 9.4. STATE_ENDED is then right, but the waves block of the loop moves out of line (421 of 474 words equal).
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,
