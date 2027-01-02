@@ -101,6 +101,13 @@
 //   - CustomAlloc(), one attempt: an explicit instance of _M_check_len() is called and not expanded (1,744 bytes, 97 lines). The block moves to
 //     retail's place only where the calls of size() are not merged (71 lines, 1,832 bytes, but four calls and not one).
 //   - The temporary in r8 and the frame were not tried.
+// Round 51 (w11), two attempts for the release loop, 35 builds, code unchanged. Scratch copies of the library header only.
+//   - Four forms of resize() (else, early return, both with the test reversed): written as now or with an early return the code is the same, reversed
+//     120 retail lines have no partner instead of 74. resize() is expanded early, so its exits get no estimate for an early return. Expanded
+//     late ("used") it stays a call (752 bytes). The body of resize() written out in the loop gives the same code as well.
+//   - Calculated: the release loop and the calls of size() stand in the growing path, the constructor of the copied value in the other. A weight of 56
+//     percent for the growing path would put the release loop before that constructor, but size() grows with it. So two causes are
+//     needed: that weight, and a size() that costs the inliner more than here.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

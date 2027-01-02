@@ -1,27 +1,39 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Parked. 1,928 instructions instead of 1,929; 1,905 agree in order with their registers, 1,913 by opcode. Without regard to
-// order, 10 instructions of retail have no partner. All calls and all registers of long life agree.
+// Parked. 1,928 instructions instead of 1,929; 1,906 agree in order with their registers, 1,915 by opcode. Without regard to
+// order, 11 instructions of retail have no partner. All calls and all registers of long life agree.
 //
 // The flag -fno-early-inlining of round 25 is not needed. "used" on isAtTheWheel() and getTurn() does the same where it
 // matters; without the first 1,409 instructions agree, without the second 1,885.
 //
 // Open:
 // - 0x6b4: retail continues with the test of the path, here that block stands at 0x1044. The count is tested in a block of
-//   232 here (616 / 2, less 77 lost when GCC threads the goal test), so the edge block weighs 139 and not 177.
-// - 0xe20: retail sets both arguments of nextWaypoint() one block earlier.
-// - 0x1ae0 stands behind the warning (0x1b2c) here: the blocks count 16 and 18.
-// - 0x1388: the last branch is turned. 0xf14 and 0x19f4: the two stores of Z are exchanged.
-// - 0x1c88: the factors of one product of the cosine are exchanged. Their order follows the numbers of the SSA names, and
-//   changes elsewhere in the function turn it.
-// Another form solves 0x6b4, 0xe20 and 0x1388 and has 1,929 instructions, but two blocks stand elsewhere and only 1,814 agree
-// in order: in isAtGoal() "if (fixture && goal && isPursued(goal, isChasing)) return isBodyOf(fixture, goal); return false;",
-// and "(isChasing || !goal->isVehicle())" written out in the second goal test. There the blocks 0x135c and 0xc90 count 108 and
-// 110; with 105 or less (a twentieth of the entry is 106) the replay puts both where retail has them.
+//   232 here (616 / 2, less 77 lost when GCC threads the goal test), so the edge block weighs 139 and not 177. Six attempts
+//   in round 27; they are used up.
+// - 0x1388: the last branch is turned, with the same cause.
+// - 0x1ae0 stands behind the warning (0x1b2c) here: the blocks count 16 and 18. Two attempts in round 27.
+// - 0x1c7c and 0x1c88: the factors of two products of the cosine are exchanged. Their order follows the numbers of the SSA
+//   names, which the PHIs of "direction" take from the names released before the second scalar replacement. Six attempts
+//   in round 27; they are used up.
+// Another form solves 0x6b4 and 0x1388 and has 1,929 instructions, but two blocks stand elsewhere and only 1,857 agree in
+// order: in isAtGoal() "if (fixture && goal && isPursued(goal, isChasing)) { if (isBodyOf(fixture, goal)) return true; }
+// return false;", and "(isChasing || !goal->isVehicle())" written out in the second goal test. There the block 0x135c counts
+// 108; with 105 or less (a twentieth of the entry is 106) the replay puts it and 0xc90 where retail has them.
+//
+// Round 27, kept:
+// - Loops over waypoints: delta is the new point minus the old end, before both are moved. This orders the stores of Z at
+//   0xf14 and 0x19f4, because the scheduler prefers the store whose register dies.
+// - First loop over waypoints: the count is compared in hasNext(), which GCC expands after the branch estimates. The call then
+//   gives the loop flag 71 percent, and the scheduler moves both arguments of nextWaypoint() up one block (0xe20), for which
+//   the block needs 40 percent.
+// Not kept: isAtGoal() in 45 forms, isBodyOf() and the outer condition in other forms, the goal test in the caller (11), a
+// nested helper for it (30), "used" on isAtGoal() (12); tests as helpers with two returns, alone and in pairs, and delta by
+// field (about 200 forms for the cosine, names only); the edge test of getSideCenter() in 12 forms and the lane block in 15.
+// The lane conditions as nested "if" solve 0x1ae0, but then the blocks of the lane speed stand elsewhere (1,846).
 //
 // Sections (instructions of retail / here, blocks paired by likeness), attempts of round 26 in brackets:
 //   start 67/64 (3), first points 107/109 (1), lane speed 157/160 (2), crossing 102/103 (1), waypoints 68/69 (1),
-//   first step 132/132 (2), loop over points 72/72 (1), loop over waypoints 71/71 (5), corner 180/180 (4), ray 147/147 (8),
+//   first step 132/132 (2), loop over points 72/72 (1), loop over waypoints 71/71 (5; 3 in round 27), corner 180/180 (4), ray 147/147 (8),
 //   detour 130/128 (6), side 365/365 (5), second step 99/99 (2), second loops 72/72 and 101/102 (1), end 52/55 (2).
 //   An attempt is one search of at most 50 variants; most differences of count are words of the constant pool.
 //
@@ -203,6 +215,9 @@ static inline bool isAtGoal(const b2Fixture *fixture, LevelObject *goal, bool is
     return fixture && goal && isPursued(goal, isChasing) && isBodyOf(fixture, goal);
 }
 
+// Whether the path goes on behind the current waypoint. Name inferred. "used" is a stand-in, as for isAtTheWheel.
+__attribute__((used)) static inline bool hasNext(const Character *character) { return character->physicAttributes->unknown_5c < character->path->getWaypointCount() - 1; }
+
 // Moves the driven point along the path and steers it around obstacles.
 void Character::checkDestination()
 {
@@ -306,15 +321,15 @@ void Character::checkDestination()
             if (physicAttributes->unknown_60 >= 1.0f)
                 physicAttributes->unknown_60 = 1.0f;
         } else if (path) {
-            while (physicAttributes->unknown_60 >= 1.0f && (loopPath || physicAttributes->unknown_5c < path->getWaypointCount() - 1)) {
+            while (physicAttributes->unknown_60 >= 1.0f && (loopPath || hasNext(this))) {
                 Vector3 next(0.0f, 0.0f, 0.0f);
                 nextWaypoint(next);
                 physicAttributes->unknown_5c = waypoint;
-                start = end;
-                end = translated(next, Vector3(0.0f, 0.0f, 50.0f));
-                next = end;
-                delta = copiedDifference(end, start);
+                next = translated(next, Vector3(0.0f, 0.0f, 50.0f));
+                delta = copiedDifference(next, end);
                 delta.Z = 0.0f;
+                start = end;
+                end = next;
                 const float nextLength = delta.getLength();
                 if (nextLength != 0.0f) {
                     physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;
@@ -464,11 +479,11 @@ void Character::checkDestination()
                             Vector3 next(0.0f, 0.0f, 0.0f);
                             nextWaypoint(next);
                             physicAttributes->unknown_5c = waypoint;
-                            start = end;
-                            end = translated(next, Vector3(0.0f, 0.0f, 50.0f));
-                            next = end;
-                            delta = copiedDifference(end, start);
+                            next = translated(next, Vector3(0.0f, 0.0f, 50.0f));
+                            delta = copiedDifference(next, end);
                             delta.Z = 0.0f;
+                            start = end;
+                            end = next;
                             const float nextLength = delta.getLength();
                             if (nextLength != 0.0f) {
                                 physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;

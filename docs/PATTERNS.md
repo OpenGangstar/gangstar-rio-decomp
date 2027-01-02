@@ -3253,3 +3253,32 @@ right form for a class with misplaced blocks, but it does not replace the other 
   early returns stand inside. Two exits of a loop share the 9 percent, one exit has all of it.
 - (w06, round 37, ScriptManager::loadScriptFile) Postreload copies a constant from another register only if no label stands between. A second
   condition of a loop joined by `&&` makes such a label, but threading then turns the loop and lowers the weight of its first block.
+
+### Character::checkDestination (w02, round 27, still open)
+
+- A late helper still counts as a call while the branches are estimated: the other side of its test gets 71 percent. sched1 moves code from a
+  block into the one in front only from 40 percent on.
+- sched1 prefers the store whose register dies.
+- If threading empties a join, the original block stays for the target of the first predecessor, and the copies serve the others.
+- The PHIs of locals that were split into scalars take the names released last.
+- (w10, round 34, WorldPart::UpdateStreaming) A visible call behind a null test changes its estimate from 85 to 69.8 percent, also if the call
+  stands in an inline helper such as `intrusive_ptr_add_ref()`. Let the helper call the member, not write the count itself.
+- (w10) `blockheap.py` replays bb-reorder with the traces of the dump. Its answer is wrong if a changed block crosses the limit of a round, since
+  the traces then change as well. Use the full model of the trace search (`build/shared/tracesim.py`) for such questions.
+- (w07, round 44, World::UpdateStreaming) A temporary that is bound to a reference parameter of an inlined function belongs to no block, so it
+  never shares its stack slot with another. If retail has two slots where the scopes of our locals do not overlap, the values went through such
+  a helper, for example an `add(T &)` around `push_back(&value)`.
+- (w07) Spill slots are given from the smallest weight up.
+- (w01, round 46, Character::pollForCover) The tree sink pass moves the declaration of a pointer back to its only use, so an early declaration
+  has no effect on the order in which expand creates the address.
+
+### WorldPart::UpdateStreaming (w10, rounds 34 and 35, matched)
+
+- If only one of several similar calls has the moves of its arguments in another order, its callee returns a value that our declaration hides.
+  Read the end of the callee's body: a constant in r0 is enough. `bool` in place of `void` for setPos() gave the last two words. Return
+  types are not in the symbol, so check each `void` that was only assumed.
+- A null test that belongs to a conversion to a virtual base hides the call behind it from the estimate: 85 percent in place of 69.8.
+- (w11, round 51, CCustomCuller::cullStart) A helper that is expanded late and whose return value depends on its null test gives that test 89.9
+  percent; expanded early it gives 85.
+- (w13, round 50, FillIAPArray) A bool helper with two returns also changes the names that are freed, so it can turn the operands of comparisons
+  elsewhere. Look at the whole function after such a change, not only at the place it was meant for.

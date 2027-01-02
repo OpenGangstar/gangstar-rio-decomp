@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 136 words differ. The notes are in CharacterCanSeeTarget.md.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 118 words differ. The notes are in CharacterCanSeeTarget.md.
 // isPassenger(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
 // removes the second test.
 #define SINGLETONS_OUT_OF_LINE
@@ -69,7 +69,15 @@ __attribute__((used)) inline bool isDriver(LevelObject *object)
 // Name inferred. "used" is a stand-in for other callers in the retail file.
 __attribute__((used)) inline bool isOut(const LevelObject *object)
 {
-    if (object->isHuman() && static_cast<const Character *>(object)->unknown_6df)
+    if (!object->isHuman())
+        return false;
+    return static_cast<const Character *>(object)->unknown_6df;
+}
+
+// Name inferred. "used" is a stand-in for other callers in the retail file.
+__attribute__((used)) inline bool isNpc(const Character *c)
+{
+    if (!c->isCurrentPlayer())
         return true;
     return false;
 }
@@ -77,11 +85,11 @@ __attribute__((used)) inline bool isOut(const LevelObject *object)
 bool Character::canSeeTarget(LevelObject *object)
 {
     bool visible = false;
-    if (!object)
-        return visible;
-    if (!isOut(object)) {
+    if (object) {
+        if (isOut(object))
+            return visible;
 
-        if (!isCurrentPlayer()) {
+        if (isNpc(this)) {
             if (FactionsManager::getInstance()->isActive(faction)) {
                 for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
                     if (other == this || !isPerson(other))

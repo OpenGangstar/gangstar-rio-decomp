@@ -3,8 +3,8 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 79 of 689 words differ. 571 instructions equal and 643 with the same
-// shape since round 43 (515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
+// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 17 of 689 words differ. 629 instructions equal and 643 with the same
+// shape since round 44 (571 and 643 in round 43, 515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
 // Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Round 42: limits from 724 to 730.
 // Since round 43: 738, calculated from the sizes in the inliner dump and not searched.
@@ -17,8 +17,8 @@
 // - The word at +8 of the buffer is a pointer: its test then gets 7 percent and the block moves to the end, as in retail.
 // - Nested tests of the vehicle and its state give the arm 24 percent, so that the scale of 1 and the block that applies
 //   the scale form a trace of their own (+0x0880) and radiusAdd stays on the stack.
-// - StreamingGuard is a stand-in: without a block behind `if (active->node)` that returns, GCC drops its early return
-//   estimate (61 percent), and the order of the late blocks comes closer. Its real form is unknown.
+// - Until round 43 a class StreamingGuard stood here for the two statements at the end. Since round 44 it is gone: as plain
+//   statements they give `if (active->node)` 62 percent instead of 51, which retail's stack slots need.
 // Open differences:
 // - The second pop_front() calls __deque_buf_size() in retail; here the limit that expands the first gVertexBuffer->
 //   also expands this call. The instances of deque<SSegmentExt *, GameAllocator> with the original library give it
@@ -27,7 +27,8 @@
 //   Corrected in round 27 by hasVelocityLead() with two returns.
 //   Solved in round 42: the second mesh test has its assertion inline. Solved in round 43: the place of the block that marks a
 //   changed part (+0x0864), the order of the late assertions and the loads for the camera direction (+0x04cc).
-// - The selection of the part (+0x01a4 and +0x0410) and the stack slots, see round 43.
+// - The selection of the part, 5 words (+0x01a4, +0x01a8, +0x01c8, +0x01e8, +0x041c), see round 43.
+// - r6, r7 and sl are permuted in the block for the scale, 12 words (+0x0708..+0x07e0 and +0x0960), see round 44.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -164,6 +165,26 @@
 //   share a slot in retail, as if their scopes overlapped. The slots of radiusAdd
 //   (sp+20) and of the offset of gReprocess (sp+24) are also exchanged, and r6, r7 and sl are
 //   permuted in the block for velocityLead (+0x0708..+0x07ac). No attempt was made on this.
+// Round 44 (w07), six attempts, 35 builds (4 did not compile). The class StreamingGuard is gone, one new stand-in (the vehicle).
+// - Slots of the two segments, 5 builds. Two locals in one block change nothing, because the objects in memory are the copies of
+//   the parameter of add() and remove(). A temporary whose scope is no block of the source conflicts with all others: with a reference
+//   as parameter, push_back(&segment) makes such a temporary, and both get slots of their own, as in retail.
+// - Slots of radiusAdd and the offset of gReprocess. GCC gives the slots in the order of the weights, the smaller one first. radiusAdd
+//   had 147 and needs 155. Plain statements at the end instead of StreamingGuard, 1 build, give 158.
+// - The block that applies the scale then came in front of the changed part, because the test of the camera has 48 and the limit of the
+//   third round is 45. With 72 percent for the null test of the vehicle instead of 85 it has 40. A smart pointer gives that (8 builds
+//   for the tests of the vehicle). Other functions have a plain pointer there, so this is a stand-in and the real form is unknown.
+//   isInVehicle() in four forms, and the same through getVehicle(): 48 calls or other stack slots.
+// - The scale in a helper of its own, 1 build: the view's vectors get lower slots than in retail, so that code stands in this function.
+// - Tests of the speed and the camera, 11 builds: get(), a reference to the camera, an else branch, the test the other way round, an
+//   explicit instance of operator->() for the camera (the loops over the queues change), a delayed getter.
+// - r6, r7 and sl: GCC colours the value with the highest cost per conflict first. maximumSpeed has 5, the scene manager 10, and retail
+//   needs them the other way round. The speed test would need less than about 30 percent for that, but then GCC lays out
+//   the other branch first. Open.
+// - Selection of the part, 9 builds. `switch (inside)` with the first part as `case true` gives retail's registers and arms, but
+//   the test is then inverted and "mov r3, #1" goes, as r2 already holds 1 (2,752 bytes). A helper that also tests the box: GCC threads
+//   the test away, which retail does not (2,720 bytes). The nearest helper is still that of round 43 with an early return for the first
+//   part: right registers, but 50 percent when it is expanded early, and 39 when late, which moves the arm behind the box test.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -640,6 +661,8 @@ public:
     Device *device;
 };
 
+class Vehicle;
+
 class Player {
 public:
     virtual void slot_000();
@@ -749,7 +772,7 @@ public:
     static Player *s_player;
 
     unsigned char unknown_004[2176];
-    void *vehicle;
+    boost::intrusive_ptr<Vehicle> vehicle; // stand-in, see round 44; a plain pointer in the other functions
     unsigned char unknown_888[48];
     unsigned long long state;
 };
@@ -825,22 +848,11 @@ inline bool isOutside(const vector3d<float> &position) // name inferred
         || !(position.Y <= 100963.078125f) || !(position.Z >= -100000.0f) || !(position.Z <= 100000.0f);
 }
 
-// Stand-in for an unknown form, see the top of this file.
-class StreamingGuard { // name inferred
-public:
-    ~StreamingGuard()
-    {
-        gReprocess = false;
-        CStreamTextureManager::Get()->Update();
-    }
-};
-
 // The differences are listed at the top of this file.
 // Tried: ten forms of the position test, inliner limits from 300 to 900, early inlining on and off, other
 // explicit instantiations, four forms of the queue loops.
 void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe)
 {
-    StreamingGuard guard;
     if (vertexBufferLost) {
         ScriptManager::getInstance()->WaitForStreaming(true);
         if (!gVertexBuffer->data) {
@@ -934,7 +946,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         direction.normalize();
         vector3d<float> streamed(center);
         float radius = radiusAdd;
-        // Two nested tests: with isInVehicle() the arm gets 50 percent.
+        // Two nested tests: with isInVehicle() the arm gets 50 percent, and && in one test gives 2,760 bytes.
         if (Player::s_player->vehicle)
         if (Player::s_player->hasState(Player::STATE_IN_VEHICLE)) {
             if (gPhonePerf->hasVelocityLead())
@@ -944,22 +956,21 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             const float minimumScale = gPhonePerf->minimumRadiusScale;
             const float speed = velocity.getLength();
             float scale = 1.0f;
-            glitch::scene::CSceneManager *sceneManager;
             if (minimumSpeed < speed) {
-            sceneManager = Application::s_application->device->sceneManager;
-            if (sceneManager->activeCamera) {
-                const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
-                const vector3d<float> target = sceneManager->activeCamera->getTarget();
-                vector3d<float> view = target - eye;
-                view.normalize();
-                if (direction.dotProduct(view) > -0.75f) {
-                    if (speed > maximumSpeed)
-                        scale = minimumScale;
-                    else
-                        scale = 1.0f
-                            - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
+                glitch::scene::CSceneManager *sceneManager = Application::s_application->device->sceneManager;
+                if (sceneManager->activeCamera) {
+                    const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
+                    const vector3d<float> target = sceneManager->activeCamera->getTarget();
+                    vector3d<float> view = target - eye;
+                    view.normalize();
+                    if (direction.dotProduct(view) > -0.75f) {
+                        if (speed > maximumSpeed)
+                            scale = minimumScale;
+                        else
+                            scale = 1.0f
+                                - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
+                    }
                 }
-            }
             }
             radius = scale * radiusAdd;
             streamed += direction * (1.0f - scale) * radiusAdd;
@@ -973,4 +984,6 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         active->UpdateStreaming(streamed, radius, radiusSafe,
                                 (gLowestLODRangeFactor < 1.0f ? gLowestLODRangeFactor : 1.0f) * radius);
     }
+    gReprocess = false;
+    CStreamTextureManager::Get()->Update();
 }

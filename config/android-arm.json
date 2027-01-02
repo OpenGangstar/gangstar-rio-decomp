@@ -77366,6 +77366,42 @@
         "_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_": "0xc3f55c"
       }
     },
+    "world-WorldPartUpdateStreaming": {
+      "source": "src/game/world/WorldPartUpdateStreaming.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=617"
+      ],
+      "symbols": {
+        "_ZN9WorldPart15UpdateStreamingERN6glitch4core8vector3dIfEEfff": {
+          "address": "0x3ed8dc",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEptEvE19__PRETTY_FUNCTION__": "0xd32bbc",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene23CStreamedBatchSceneNodeINS2_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEEEptEvE19__PRETTY_FUNCTION__": "0xd32d0c",
+        "_Z13yieldToLoaderv": "0x3873f4",
+        "_ZSt18_Rb_tree_decrementPSt18_Rb_tree_node_base": "0xc3f2c8",
+        "_ZSt29_Rb_tree_insert_and_rebalancebPSt18_Rb_tree_node_baseS0_RS_": "0xc3f3dc",
+        "__sync_add_and_fetch_4": "0x386c40"
+      }
+    },
     "world-WorldRemove": {
       "source": "src/game/world/WorldRemove.cpp",
       "flags": [

@@ -1817,7 +1817,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ec410	2712	arm	7	14929	world		game	matched	src/game/world/WorldPartBillboards.cpp
 0x3ecea8	180	arm	7	10553	world		game	matched	src/game/world/WorldPart.cpp
 0x3ecf5c	2432	arm	7	17538	world		game	matched	src/game/world/WorldPartRemove.cpp
-0x3ed8dc	1636	arm	7	8813	world		game	pending	
+0x3ed8dc	1636	arm	7	8813	world		game	matched	src/game/world/WorldPartUpdateStreaming.cpp
 0x3edf40	48	arm	7	3147	world		game	matched	src/game/world/getCurrentStreamingAlgo.cpp
 0x3edf70	28	arm	7	5176	world		game	matched	src/game/world/getCurrentLodStreamingAlgo.cpp
 0x3edf8c	28	arm	7	30819	world		game	matched	src/game/world/getCurrentStreamedBatchSceneNode.cpp

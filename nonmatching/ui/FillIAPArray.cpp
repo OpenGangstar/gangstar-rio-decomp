@@ -208,6 +208,19 @@
 // 1: 47 builds of such functions, 2: 39 of named locals, which change nothing unless the code changes, 3: 48 of places where results are kept.
 // +0x118c: 1: 25 forms with two ends of the iteration, 7,820 bytes at best. 2: 44 forms of find(), the registers of their bases in the three that were
 // compared. 3: 42 forms with the last promotion test in a function: r7 and sl, not ip and r0, and the block at +0x1bac changes.
+// Round 50 (w13): 6 attempts, 197 builds, no new code, still 37 words.
+// The two blocks "if (newLength)" at 50 percent, which round 39 only calculated, were built, and they are not the answer.
+// 1: a helper for that test with two returns, 24 limits. 2: six ways to write it, expanded early or late, four limits each. With two returns
+// the dumps show 50 percent for both blocks, as wanted. At 2400 the version that returns true first has retail's size and 204 other words:
+// GCC then places both calls of _M_copy() near their tests (+0x1aac, +0x1b1c), while retail has them among the cold blocks (+0x1ce8, +0x1d00),
+// and the releases are not in retail's order either. So retail keeps less than 50 percent there. The operands at +0x584 are right in
+// that version, but four comparisons of the releases (+0x83c, +0x95c, +0x1138 and +0x114c) and the one at +0x18bc turn.
+// 3: isShared(), _M_disjunct(), isOnHeap(), isNullPointer(), eq() and a new empty() with two returns, alone and in pairs: 70 words at best.
+// 4: 21 changes of a declaration or type in find(), replace() and the search for the line break. 17 give the same words. A const int for
+// "start" puts +0x584 right and turns +0x604 and the four comparisons of the releases (43 words, relocations included, against 40). The length
+// in find() read after the test of an empty text gives 49, one expression for the offset in replace() 70, a name as a temporary for "|" 7,916 bytes.
+// 5: combinations of those that keep the size: 52 words at best, relocations included. 6: nine forms of _M_dispose(), four limits each:
+// those that keep the size give the same words. _M_destroy() in place of CustomFree(), as in libstdc++, changes nothing.
 #include <stddef.h>
 
 extern "C" {

@@ -7799,6 +7799,11 @@
       "base_path": "build/android-arm/resolved/world-WorldPartRemove.o"
     },
     {
+      "name": "world-WorldPartUpdateStreaming",
+      "target_path": "build/android-arm/target/world-WorldPartUpdateStreaming.o",
+      "base_path": "build/android-arm/resolved/world-WorldPartUpdateStreaming.o"
+    },
+    {
       "name": "world-WorldRemove",
       "target_path": "build/android-arm/target/world-WorldRemove.o",
       "base_path": "build/android-arm/resolved/world-WorldRemove.o"

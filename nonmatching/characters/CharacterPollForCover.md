@@ -42,3 +42,16 @@ instructions have weight 1, the same relation and two dependents, so the order o
 - 2: the unfolded pointer without a setting and with 17 compiler settings (one was rejected). None matches; the plain form and seven settings have 36 words.
 - 3: the same pointer with the drawing block marked as unlikely, as a diagnosis only. The cheaper constants of a cold block do not make
   cse1 fold the sum (1,380 bytes).
+
+Round 46 (w01), 2 attempts (two single forms and one search of 42), no gain; the code is unchanged. Scratch: `build/workers/w01/r46/`.
+
+- Passes: expand creates the address while it loads the register arguments, behind the whole colour. Combine leaves both alone, and sched1
+  issues both at once in the order of creation. So the address has to be created by a statement in front of the colour.
+- A pointer sum (`&callback` as bytes, plus 52) in a scratch class without a `b2Segment` member at that place stays unfolded in the tree
+  passes, but expand still splits it into `&callback` and `+ 52`. cse1 does not join the two, and gcse1 takes `&callback` from the first
+  block. Combine would join them, but then `&callback` is no longer set in the same block (36 words).
+- Six ways to write that pointer (sum of bytes, floats or integers, from the first point, behind the fixture, in front of the cover
+  point) at seven places, from the constructor to the call: 36 words each, 51 in front of `height`. Declared at the constructor, the
+  address is moved back into the drawing block by the tree sink pass, and then stands inside the call, behind the colour.
+- So the place and the type of the expression do not keep gcse1 from sharing. Not built: a call between them (`&callback` is a sum
+  on the frame register, which no call changes) and a condition tested twice.

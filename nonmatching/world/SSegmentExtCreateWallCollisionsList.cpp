@@ -357,7 +357,9 @@ public:
     // Ends one of up to 31 nested mappings; the last one marks the data as changed.
     void unmap() const
     {
-        if (static_cast<unsigned int>(mapState & 31) <= 1) {
+        if (static_cast<unsigned int>(mapState & 31) > 1) {
+            mapState = ((mapState & 31) - 1) | (mapState & ~31);
+        } else {
             if (flags & 64) {
                 const_cast<IBuffer *>(this)->unmapImpl();
             } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
@@ -366,8 +368,6 @@ public:
                 flags = changed | state;
             }
             mapState = 0;
-        } else {
-            mapState = ((mapState & 31) - 1) | (mapState & ~31);
         }
     }
 

@@ -4186,7 +4186,7 @@ _ZN9GS3DStuff7drawBoxERKN6glitch4core8aabbox3dIfEERKNS0_5video6SColorE	0x3ad38c	
 _ZN9GS3DStuff7drawBoxEN6glitch4core8vector3dIfEERKNS0_5video6SColorE	0x3ad500	88	rendering	GS3DStuff	w06
 _ZN9GS3DStuff7drawBoxERKN6glitch4core8aabbox3dIfEE	0x3ad558	556	rendering	GS3DStuff	w06
 _ZN9GS3DStuff4drawEPK12StateMachine	0x3ad784	4	rendering	GS3DStuff	w06
-_ZN9GS3DStuff4drawEv	0x3ad788	16024	rendering	GS3DStuff	w06
+_ZN9GS3DStuff4drawEv	0x3ad788	16024	rendering	GS3DStuff	w01
 _ZN9GS3DStuff6draw2dEPK12StateMachine	0x3b1620	28	rendering	GS3DStuff	w06
 _ZN9GS3DStuff17getClosestVehicleEP11LevelObjectRf	0x3b163c	268	rendering	GS3DStuff	w06
 _ZN9GS3DStuff21checkVehicleProximityEP9Characteri	0x3b1748	460	rendering	GS3DStuff	w06
@@ -4717,7 +4717,7 @@ _ZN13ScriptManager6unloadEv	0x553684	236	scripting	ScriptManager	w07
 _ZN13ScriptManager8tearDownEv	0x553770	328	scripting	ScriptManager	w07
 _ZN13ScriptManager13reinitScriptsEv	0x5538b8	308	scripting	ScriptManager	w07
 _ZN13ScriptManager6reinitEv	0x5539ec	12	scripting	ScriptManager	w07
-_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE	0x5539f8	944	scripting	ScriptManager	w06
+_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE	0x5539f8	944	scripting	ScriptManager	w11
 _ZN13ScriptManager11loadScriptsEv	0x553da8	1060	scripting	ScriptManager	w07
 _ZN13ScriptManager13unloadScriptsEv	0x5541cc	176	scripting	ScriptManager	w07
 _ZN13ScriptManager15loadScriptNamesEv	0x55427c	1020	scripting	ScriptManager	w07
@@ -5347,7 +5347,7 @@ _ZN8SpawnMgr22GetOuterSpawnCenterCarEv	0x4c08c8	32	world	SpawnMgr	w08
 _ZN8SpawnMgr23IgnoreIgnoreSpawnRadiusEf	0x4c08e8	28	world	SpawnMgr	w08
 _ZN8SpawnMgr12EnableSpawnsEb	0x4c24f4	8	world	SpawnMgr	w08
 _ZN8SpawnMgr5PauseEb	0x4c24fc	8	world	SpawnMgr	w08
-_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb	0x4c494c	1340	world	SpawnMgr	w08
+_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb	0x4c494c	1340	world	SpawnMgr	w10
 _ZNK8SpawnMgr15debugSpawnPointEii	0x4c4e88	548	world	SpawnMgr	w08
 _ZNK8SpawnMgr24GetClosestFreeSpawnPointERKN6glitch4core8vector3dIfEEiib	0x4c50ac	504	world	SpawnMgr	w08
 _ZN8SpawnMgr20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEii	0x4c52a4	552	world	SpawnMgr	w08
@@ -7376,7 +7376,7 @@ _Z27showTransactionResultDialogPKc	0x543b54	272	meta	showTransactionResultDialog
 _Z22showTransactionSuccessb	0x543c64	128	meta	showTransactionSuccess	w11
 _Z7stristrPKcS0_	0x5295e0	180	core	stristr	w11
 _Z8twoLevelb	0x3bafc0	36	meta	twoLevel	w11
-_Z30updateWaitingToBeBoundTexturesv	0x474ad0	1824	rendering	updateWaitingToBeBoundTextures	w11
+_Z30updateWaitingToBeBoundTexturesv	0x474ad0	1824	rendering	updateWaitingToBeBoundTextures	w13
 _ZN12AIController8DecisionC2Ev	0x44dfd4	48	ai	AIController	w12
 _ZN12AIController8DecisionC1Ev	0x44e004	48	ai	AIController	w12
 _ZNK12AIController8Decision3topEv	0x44e034	24	ai	AIController	w12
@@ -7781,7 +7781,7 @@ _ZN9Predicate8evaluateERPiPK11LevelObjectb	0x45065c	1312	ai	Predicate	w12
 _ZN11SpawnDebugs6CreateEPN6glitch7IDeviceE	0x3a13a0	56	world	SpawnDebugs	w12
 _ZN11SpawnDebugsC1EPN6glitch7IDeviceE	0x3a13d8	5268	world	SpawnDebugs	w12
 _ZN11SpawnDebugs17activateSpawnTypeEi	0x3a286c	312	world	SpawnDebugs	w12
-_ZN11SpawnDebugs10onSetValueERKSs	0x3a29a4	1492	world	SpawnDebugs	w13
+_ZN11SpawnDebugs10onSetValueERKSs	0x3a29a4	1492	world	SpawnDebugs	w11
 _ZN11SpawnDebugsD1Ev	0x413c64	52	world	SpawnDebugs	w12
 _ZN11SpawnDebugsD0Ev	0x413c98	60	world	SpawnDebugs	w12
 _ZNK9SpawnZone7GetRttiEv	0x4af4b4	16	world	SpawnZone	w12
