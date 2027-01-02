@@ -153,6 +153,12 @@
 // With its two tests in _S_construct() as they are, the blocks have 5,551 and 5,547, which is 1,735 too many, and 66 words differ. That does not
 // change with "if (count == 1)", with the allocator's real limit, or with the library's constant for the final character (1,400 bytes).
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
+// Round 39, 4 attempts, 125 builds, code unchanged: it matches, but still needs three fitted tests. 1: each pair of the three tests, with and without
+// -fno-ipa-cp, which changes nothing: 26 or 27 words differ. 2: tests of the length or the distance, alone and with one of the tests: 5 words at
+// best, else 26 words or more, or another size. 3: joined and nested forms around the creation: 5 words at best. 4: the inner test in an inline function
+// of its own, eight bodies in six places: 26 words at best. Frequencies of the block of the check, of 9,100: 4,089 with one plain test of the two pointers,
+// 3,674 with two of them, 3,849 and 4,026 with one and a nested one, 3,791 with all three. So two plain tests are too many and one with a
+// nested one too few; the gap between 3,674 and 3,849 was not reached with two tests.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
 

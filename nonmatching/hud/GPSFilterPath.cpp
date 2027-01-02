@@ -104,11 +104,11 @@
 // - Explicit instances of crosses(), dot(), operator==(), operator*=(), size(), getClosestPoint() and the constructors
 //   of Line2 and line3d, each with six limits: none nearer, crosses() with 1620 gives 900 instructions and 700 exact
 //   ones.
-// - An idea that is not proven: the calls that retail leaves are those with the lowest frequencies, and GCC never
-//   expands a call that runs less than about a tenth as often as the function's start. If the body of the function had
-//   five to six times less weight than here, that rule alone would leave them without the fitted limit. An extra test
-//   in front, compiled only to check this, gives 13 of the 14 calls with the plain flags, but 936 instructions. No form
-//   with such a weight is known.
+// - An idea that is not proven: GCC does not expand a call that it takes to be rare next to the function's start, so a
+//   body with less weight could leave retail's calls without the fitted limit. An extra test in front, compiled only to
+//   check this, lowers the weight of the body from 63% to 16%. With the plain flags it then leaves 13 calls, retail's
+//   14 without one erase(), but in 936 instructions, 489 of them exact. Two other tests gave 26 calls and a third 12.
+//   No natural form with such a weight is known.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

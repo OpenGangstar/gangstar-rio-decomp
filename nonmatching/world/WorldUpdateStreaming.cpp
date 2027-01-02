@@ -105,6 +105,9 @@
 // Round 31, no build: does the second copy belong to the path behind an assertion? No. In retail the first assertion (+0x0a9c) jumps back in front
 // of the first call (+0x0630), and the second test (+0x0638) follows that call on both paths. Only the block of the second assertion itself
 // (+0x0644) is entered by a failed test. The question about the edge into the second loop stays open.
+// Round 32, one attempt (13 forms), code unchanged: two exit tests in the second loop (the count and 2, the count and a null test, a null
+// pointer at the end of the array, a break behind the call). The calls get 116 to 522, never 0. At best 490 equal instructions, but
+// only 598 of the same shape (the "i == 1" form of round 30), or this draft's order with 481 equal.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

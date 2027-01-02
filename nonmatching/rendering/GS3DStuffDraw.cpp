@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 16,012 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// NONMATCHING: GS3DStuff::draw, 16,020 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
 // calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
@@ -271,11 +271,12 @@
 // center written in the call (same code), a named offset of 30 units (3,924 instructions).
 // (6) Tried without gain. Current triangle: a do loop with the new step (3,953), a named offset for the further neighbors
 // (3,942), copies of the identifier (3,872 to 3,975), the attributes read again (3,995).
+// Round 31: see the end of this block for the numbers.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
-//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 72 equal)
+//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
 //   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 42 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 133 same shape, 104 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 137 same shape, 115 equal)
 //   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 157 equal)
 //   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 104 equal)
 //   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 101 equal)
@@ -283,32 +284,32 @@
 //   3ae368-3ae5f4 wrong way, blue edge: same shape, other registers (161 words, 161 same shape, 130 equal)
 //   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 153 same shape, 121 equal)
 //   3ae890-3aeb3c wrong way, red edge: different (171 words, 137 same shape, 110 equal)
-//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 177 same shape, 159 equal)
+//   3aeb3c-3aee30 wrong way, arrows of the marked edge: same shape, other registers (189 words, 189 same shape, 169 equal)
 //   3aee30-3aef20 intersection queue: exact (60 words, 60 same shape, 60 equal)
 //   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 40 equal)
 //   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 109 equal)
 //   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 64 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 32 same shape, 30 equal)
+//   3af394-3af44c end and flag tests: exact (46 words, 46 same shape, 46 equal)
 //   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
 //   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 104 equal)
 //   3af7c0-3af980 path, lines between nodes: same shape, other registers (112 words, 112 same shape, 96 equal)
 //   3af980-3afb20 path, destination: same shape, other registers (104 words, 104 same shape, 96 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 87 equal)
+//   3afb20-3afce0 path, waypoints: same shape, other registers (112 words, 112 same shape, 89 equal)
 //   3afce0-3afeb0 path, drive destination: same shape, other registers (116 words, 116 same shape, 115 equal)
 //   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 106 equal)
-//   3b0080-3b0244 camera target: different (113 words, 111 same shape, 105 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 57 same shape, 54 equal)
-//   3b0344-3b0430 jump markers: same shape, other registers (50 words, 50 same shape, 47 equal)
+//   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
+//   3b0244-3b0344 police cars, flag tests: same shape, other registers (64 words, 64 same shape, 63 equal)
+//   3b0344-3b0430 jump markers: exact (50 words, 50 same shape, 50 equal)
 //   3b0430-3b0620 current triangle, neighbor count and first corner: same shape, other registers (124 words, 124 same shape, 113 equal)
 //   3b0620-3b0810 current triangle, further corners: same shape, other registers (124 words, 124 same shape, 111 equal)
 //   3b0810-3b0a00 current triangle, more neighbors: same shape, other registers (124 words, 124 same shape, 119 equal)
 //   3b0a00-3b0c00 current triangle, positions: exact (128 words, 128 same shape, 128 equal)
-//   3b0c00-3b0efc current triangle, lines: different (185 words, 182 same shape, 177 equal)
-//   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 92 same shape, 39 equal)
-//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 84 same shape, 41 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
-//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 97 same shape, 80 equal)
-// 35 sections, 3 exact, 16 same shape; 3947 words, 3736 same shape, 3219 equal
+//   3b0c00-3b0efc current triangle, lines: same shape, other registers (185 words, 185 same shape, 181 equal)
+//   3b0efc-3b10c0 bounding boxes, first player boxes: same shape, other registers (113 words, 113 same shape, 112 equal)
+//   3b10c0-3b1280 bounding boxes, other player boxes: exact (112 words, 112 same shape, 112 equal)
+//   3b1280-3b1440 bounding boxes, object loop: same shape, other registers (112 words, 112 same shape, 110 equal)
+//   3b1440-3b1620 bounding boxes, vehicles: exact (115 words, 115 same shape, 115 equal)
+// 35 sections, 7 exact, 22 same shape; 3947 words, 3874 same shape, 3544 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -1135,12 +1136,17 @@ static inline void drawPaths()
     }
 }
 
+static inline bool needsDriver()
+{
+    return gDebugCollisionShape || gDebugCollisionAABB || gDebugCollisionFatAABB || gDebugCollisionContactPair
+        || gDebugBoundingBoxes || g_debugLookAt;
+}
+
 // Draws everything that the debug menu has switched on.
 void GS3DStuff::draw()
 {
     glitch::video::IVideoDriver *driver = 0;
-    if (gDebugCollisionShape || gDebugCollisionAABB || gDebugCollisionFatAABB || gDebugCollisionContactPair
-        || gDebugBoundingBoxes || g_debugLookAt) {
+    if (needsDriver()) {
         driver = GetVideoDriver();
         driver->setMaterial(driver->materials->getSolidMaterial(true));
         driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
@@ -1150,7 +1156,7 @@ void GS3DStuff::draw()
     gSpawnMgr.DbgDrawCircles();
 
     if (gDebugBoundingBoxes) {
-        LevelObject *first = GameObjectManager::sGom.GetFirst(0);
+        LevelObject *object = GameObjectManager::sGom.GetFirst(0);
         if (Player::s_player->IsVisible()) {
             Vector3 position = Player::s_player->GetPosition()
                 + Player::s_player->GetFront() * g_collisionFrontDistance + Vector3(0.0f, 0.0f, g_collisionUpperDistance);
@@ -1176,7 +1182,7 @@ void GS3DStuff::draw()
             }
             drawBox(Player::s_player->getBoundingBox());
         }
-        for (LevelObject *object = first; object; object = object->next) {
+        for (; object; object = object->next) {
             BoundingBox box;
             if (object->isVehicle()) {
                 Vehicle *vehicle = static_cast<Vehicle *>(object);
@@ -1231,19 +1237,17 @@ void GS3DStuff::draw()
     for (int material = 0; material < 9; ++material) {
         if (gDebugAllHeightmap || gDebugHeightmap[material]) {
             for (int i = 0; i < gPhysicMgr.segments.size(); ++i) {
+                const HeightmapSegment &segment = gPhysicMgr.segments[i];
                 bool hasMaterial = false;
                 for (int j = 0; j < 8; ++j) {
-                    if (gPhysicMgr.segments[i].materials[j] < 8) {
+                    if (segment.materials[j] < 8) {
                         hasMaterial = true;
                         break;
                     }
                 }
-                const HeightmapSegment &segment = gPhysicMgr.segments[i];
                 for (int j = 0; j < segment.layers.size(); ++j) {
                     // The last color shows the segments without any material.
-                    const bool shown = (material == 8 && !hasMaterial) || gPhysicMgr.segments[i].materials[material] == j;
-                    if (!shown)
-                        continue;
+                    if ((material == 8 && !hasMaterial) || gPhysicMgr.segments[i].materials[material] == j)
                     {
                         const HeightmapLayer &layer = segment.layers[j];
                         for (int k = 0; k < layer.triangles.size(); ++k) {
@@ -1281,18 +1285,20 @@ void GS3DStuff::draw()
                     const int arrows = wrongWay.arrows;
                     if (red) {
                         const Vector3 middle = scaled(translated(uid.getPosition(red - 1), uid.getPosition(red % 3)), 0.5f);
+                        const Vector3 up(0.0f, 0.0f, 30.0f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
                         draw3DLineBuffered(
-                            translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
+                            translated(center, up), translated(middle, up),
                             SColor(255, 0, 0, 255));
                     }
                     if (marked) {
                         const Vector3 middle = scaled(translated(uid.getPosition(marked - 1), uid.getPosition(marked % 3)), 0.5f);
+                        const Vector3 up(0.0f, 0.0f, 30.0f);
                         const Vector3 center =
                             scaled(translated(translated(uid.getPosition(0), uid.getPosition(1)), uid.getPosition(2)), 0.333333343f);
                         draw3DLineBuffered(
-                            translated(center, Vector3(0.0f, 0.0f, 30.0f)), translated(middle, Vector3(0.0f, 0.0f, 30.0f)),
+                            translated(center, up), translated(middle, up),
                             SColor(255, 0, 0, 255));
                         if (arrows) {
                             const Vector3 start = uid.getPosition(marked % 3);

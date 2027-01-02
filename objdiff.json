@@ -2889,6 +2889,11 @@
       "base_path": "build/android-arm/resolved/meta-InGameAppStoreItems.o"
     },
     {
+      "name": "meta-InGameAppStoreUpdate",
+      "target_path": "build/android-arm/target/meta-InGameAppStoreUpdate.o",
+      "base_path": "build/android-arm/resolved/meta-InGameAppStoreUpdate.o"
+    },
+    {
       "name": "meta-Item",
       "target_path": "build/android-arm/target/meta-Item.o",
       "base_path": "build/android-arm/resolved/meta-Item.o"

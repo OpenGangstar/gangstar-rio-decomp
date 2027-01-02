@@ -56,6 +56,10 @@
 //   addresses. So no register, string or SSA name is open, only the order of blocks. 1: the cases that drop their value read through
 //   an inline member template, for the integers, the strings, all types, or all but the integers: the same code. 2: LVL and CASH
 //   through an inline member with the value as an output: the same code, or 2,084 bytes with separate returns.
+// Round 37 (w04, two attempts, read in Ghidra), no gain. 1: members that are expanded late for -2 and -3, with an early return, and
+//   for DFV. DFV gives the same code, -2 gives 2,080 bytes, -3 gives 133 words. 2: the whole switch in one member, with "valid" or with
+//   returns: GCC does not expand it, and with raised limits (a diagnosis) it gives 2,096 and 2,100 bytes. A replay over all blocks, hot
+//   and cold, leaves one wrong pair for -2 in front of PNID with one or two changed frequencies; three, and PSKI, were not finished.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

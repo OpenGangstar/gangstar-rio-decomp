@@ -161,6 +161,9 @@
 // block order wants 501, so its trace ends there, and the assertion behind a finished trace comes first. From 558 on the trace would
 // go on. The test of interrupt() has 39% because both sides begin with a call. Another pointer test in front would show in retail's
 // code, and there is none.
+// Round 37, on paper only. The exits of the loop do not help: the entry is 900 / 0.899 and the second isLoaded() is 900 * 0.61, so the
+// frequency behind the loop cancels. The edge has 0.61 * 0.899 * 0.899 = 49.3% of the entry and needs 50%. A second exit that returns would
+// lower it. Only the null test of the node (0.899), the test of interrupt() (0.61) and the assertion (0.899) count.
 // Left: the order of the assertions and the load of the grid for setPos().
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;

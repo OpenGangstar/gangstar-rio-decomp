@@ -91,6 +91,18 @@
 // for the short edge with 51 (72 * 0.71) for the walls. A replay gives retail's order if the short edge has one less. Wanted: 2% more
 // for the walls, or 2% less for the short edge.
 // A late helper for the flat tests was only calculated: 1422 * 0.29 = 412, because the test of its result has the call behind it.
+// Round 37, four attempts of one build each for the block order; the text is unchanged. Shares of the entry here:
+// short edge 0.875 * 3.084 * 0.75 * 0.045 = 10.4%, its wall 0.29 of that, 3.02%; walls 0.801 * 0.71 * 0.29 * 0.5 = 8.2%, half of that * 0.71,
+// 2.93%. Rounding makes the last two equal only for an entry of 1205 or less (1742 here).
+//   1. A single exit behind, with point declared behind the first flat test and direction assigned behind the second: calculated and
+//      measured 250, but direction then has a vector of its own (frame 388).
+//   2. to 4. Branch hints, one at a time, only to find the cause; none is kept. On "!hasWalls": both halves of the walls pass 5% of
+//      the entry and move (448 / 164). On the edge test of the first wall: +0x61c is retail's, but the short edge stands too early (381 / 249).
+//      On the test for 25: the short edge gets 2 and is built for size (3004 bytes, 403 / 239).
+// What follows: retail has the code of the short edge behind the insertion and the second point, so it has less than 5% of the entry. It
+// stands in front of the walls below the point (72 here) and is not built for size. So it has about 73 to 82 in place of 181, that is
+// 1.8% to 2.1% for each pass in place of 4.5%. GCC gives 9% divided by the number of exits of the loop; five exits would fit.
+// The float registers and the two constants were not tried, because they depend on this block.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.

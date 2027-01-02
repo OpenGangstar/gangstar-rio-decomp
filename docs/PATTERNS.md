@@ -2573,3 +2573,45 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A null test that is repeated inside an inline helper, which guards its own pointer, leaves no instruction, but the blocks behind it
   keep its 85 percent. 24 * 0.85 * 0.29 gave the frequency of 6 that the order of the cold blocks needed. It is a fitted test and needs
   its comment.
+
+### SpawnMgr::GetValidPosition (w08, round 29, still open)
+
+- An `int` guard that is compared with 1 gives 28 percent. It is a disguised branch hint and counts as the function's one hint.
+- If the frequencies of the edges into a PHI do not add up to the block's, GCC gives the missing part to the first argument.
+- A trace ends in front of a loop if its block has only 5 percent of the entry's frequency.
+
+### The order of spill slots (w11, round 39, from NativeGetMissionInfo)
+
+- Values that are spilled get their slots in the order of the same sum: over all references the block's frequency divided by 10. The
+  order in which they were spilled does not matter. So two exchanged slots can be calculated in the same way as two exchanged registers.
+
+### SSegmentExt::CreateWallCollisionsList (w04, round 37, still open)
+
+- GCC divides the 9 percent of a loop's exit among all exits, with at least 2 percent for each. So many exits lower the frequency inside
+  the loop: nine nested tests that leave it gave ten exits and brought the inner loop from 13 to 9, below the limit of 10.
+
+### InGameAppStore::Update (w01, round 32, still open)
+
+- If two cases of a `switch` end in the same real test, a helper that holds this test and is called by both divides the frequency between
+  them. The arm that is removed later has to end inside the helper; otherwise equal ends are merged in another order.
+- In `a && call()` the result goes through a bool. The call then does not count for the estimate of the test, also not in an `else` arm.
+
+### CCustomCuller::cullStart (w05, round 28, still open)
+
+- A surplus copy of a pointer can come from the colouring of registers alone; the weight of an earlier loop decides it.
+- A constant that is chosen through a reference parameter with a default value is folded only after inlining. This changes what is
+  expanded elsewhere.
+- The declared bound of an array sets the turns that GCC assumes for a loop over it, so several bounds can be compared with retail.
+
+### PhysicAttributes::GetRandomDestination (w10, round 27, ten words open)
+
+- A distance that is stored in a local and compared twice in nested tests gave the growth of the vector the frequency that retail's
+  order needs.
+- `vector3df best; best = vector3df(0, 0, 0);` and an initialisation in one step give the vector other registers.
+- `.base()` in the test for an empty vector changes the order in which constants are copied.
+
+### A switch with one case (w01, round 33, from InGameAppStore::Update, matched)
+
+- An `if (value == 5)` combines GCC's estimate for a comparison with a constant (28 percent) with that of a call behind it (29), which
+  gave 13.7 percent. A `switch` with one case has no estimate for its constant, so only the call counts. On a real value this is a
+  fitted form and no hint. Read the percentage from the dump before you calculate; do not assume 29.

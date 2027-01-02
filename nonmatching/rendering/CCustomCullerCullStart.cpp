@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3104 bytes, retail has 3100. The state and the open differences are under "Round 27"; the notes of
+// Not matching yet: 3100 bytes as in retail, 196 words differ. The state and the open differences are under "Round 28"; the notes of
 // the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -79,6 +79,30 @@
 //   - No effect or worse: the result of the three-plane test as E_INTERSECTION that starts with EI_INSIDE, which the
 //     stand-alone intersectsEx() (0x6b09f0) has (two instructions less here); forms of the key, the hash and the access to
 //     "groups"; the loop over the levels again.
+// Round 28, 3,100 bytes and 755 instructions as in retail, 552 of 755 words equal, 37 differences apart from registers,
+// slots and pools (19 before, but with one instruction too many; the 37 are mostly blocks that moved as a whole):
+//   - Solved: the surplus copy of the pointer to the state, the compare of the level counter, and retail's registers for
+//     the node and the state in the second section. The loop of find() must weigh less for the register allocator, so that
+//     the position in the cell comes first. That follows from a loop that goes on with "key != get_key(it)", where
+//     get_key() has no assertion.
+//   - The timeout of readLock() as a parameter with 0 for "no limit" (inferred from lockBatch()) delays the constant until
+//     after the inlining. With it the two tests of a segment in the first section must be nested, as in the second
+//     section, or the size() calls of resize() are no longer inlined.
+//   - Ten levels are right: 9 or 11 entries give fewer equal words.
+//   - Retail has copies of Boost's find() (0x40c898, 0x40e418; 28 instructions each) as functions of their own. Boost's
+//     source with an iterator of two members gives all 28 with r4 and r5 exchanged, but here GCC then removes the test for
+//     an empty bucket (2,940 bytes), which retail keeps. So the iterator has one member here.
+//   - Open: the register of "group" in the second section (retail: group in sl, the bucket count on the stack; ours the
+//     reverse); the block that reads the end of the table in the first section, and the block of the assertion at line 321.
+//     Retail's loop of find() probably weighs between ours and the "==" form, which gives 20 and 54 for the end block.
+//   - Open at the lock: "mvn r1, #0" comes before "mov r0, r2" if it has one dependent instruction more. The rest of the
+//     order there then follows from the rules of the scheduler.
+//   - Open: retail keeps the addresses of the file and function of line 895 and of the file and "p" of line 321 in the
+//     stack; ours keeps all three texts of line 895 and the file of line 321.
+//   - No effect or worse: 36 forms of the null tests and of the loop, 30 of the access to the key, 24 of the compare with
+//     end() and of the levels, the guards for camera and grid, 40 of the guards in the second section, 18 inverted loops,
+//     11 further loops, 44 forms of the key, the bucket index and end(), the assertion as a conditional expression. A member of CLODStreaming for the levels in the second
+//     section alone gives 563 equal words; it is not used, as the first section would need the same one.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -193,7 +217,8 @@ public:
 
 class ReadWriteSpinLock {
 public:
-    void readLock() { readLockImpl(0xffffffffu); }
+    // A timeout of 0 means no limit, as in lockBatch().
+    void readLock(const unsigned int &timeout = 0) { readLockImpl(timeout ? timeout : 0xffffffffu); }
     void readLockImpl(unsigned int spins);
     void readUnlock();
 };
@@ -513,6 +538,8 @@ public:
         return *static_cast<node *>(p);
     }
 
+    static const key_type &get_key(link_ptr p) { return static_cast<node *>(p)->value.first; }
+
     class iterator {
     public:
         explicit iterator(link_ptr position) : node_(position) {}
@@ -532,8 +559,9 @@ public:
     iterator find(const key_type &key) const
     {
         for (link_ptr it = get_bucket(key)->next; it; it = it->next) {
-            if (key == get_node(it).value.first)
-                return iterator(it);
+            if (key != get_key(it))
+                continue;
+            return iterator(it);
         }
         return end();
     }
@@ -816,29 +844,31 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
             grid->getIteratorsForGridCell(position, first, last);
             for (StreamingGrid::iterator it = first; it != last; ++it) {
                 const unsigned int id = *it;
-                if (!visited.test(id) && batch_mesh->getSegment(id)) {
-                    batch_node->addVisibleSegment(id);
-                    ++visible_segments;
-                    LodStreaming *const lod = lod_streaming;
-                    if (lod) {
-                        glitch::scene::CStreamedBatchSceneNode *const node = batch_node;
-                        if (node) {
-                            const unsigned int group = lod->groups[id];
-                            lod->lock.readLock();
-                            const LodStreaming::Table::iterator found = lod->states.find(group);
-                            if (found.base() != lod->states.end().base()) {
-                                const LodStreaming::SLODState *const state = found->second;
-                                for (unsigned int i = 0; i < state->level_count; ++i) {
-                                    std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
-                                    const std::vector<LodStreaming::Item>::const_iterator end = state->levels[i].items.end();
-                                    for (; item != end; ++item)
-                                        node->addVisibleSegment(item->segment);
+                if (!visited.test(id)) {
+                    if (batch_mesh->getSegment(id)) {
+                        batch_node->addVisibleSegment(id);
+                        ++visible_segments;
+                        LodStreaming *const lod = lod_streaming;
+                        if (lod) {
+                            glitch::scene::CStreamedBatchSceneNode *const node = batch_node;
+                            if (node) {
+                                const unsigned int group = lod->groups[id];
+                                lod->lock.readLock();
+                                const LodStreaming::Table::iterator found = lod->states.find(group);
+                                if (found.base() != lod->states.end().base()) {
+                                    const LodStreaming::SLODState *const state = found->second;
+                                    for (unsigned int i = 0; i < state->level_count; ++i) {
+                                        std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
+                                        const std::vector<LodStreaming::Item>::const_iterator end = state->levels[i].items.end();
+                                        for (; item != end; ++item)
+                                            node->addVisibleSegment(item->segment);
+                                    }
                                 }
+                                lod->lock.readUnlock();
                             }
-                            lod->lock.readUnlock();
                         }
+                        visited.set(id);
                     }
-                    visited.set(id);
                 }
             }
         }

@@ -68,7 +68,16 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // Only the result then goes through a VFP register (1,388 bytes, 5 instructions of another kind): the allocator gives
 // it a cost of 2400 in a core register and 2392 in a VFP register. 5: other forms of the result and of the nested
 // tests, no effect. 6: the crossing test left by `break` raises the cost in a core register to 5810 and more.
-// Next: on the nested text, lower the estimate of the last block (115) to 109 or less, without a change of the calls.
+// Round 27, six attempts on the nested text and one on the order of `index` and `crossing`; the text is unchanged.
+// 1: 24 forms of the last result. 2: 42 forms with the recursive height in a helper. 3: 28 forms that did not compile.
+// 4: the same 28, corrected: the crossing test in a helper that is expanded late, much worse. 5: 36 forms with a second
+// variable for some of the heights: the result is then in a core register, but the test of `exact` moves out of line.
+// 6: one branch hint on `w > 1.0f`, not kept: the same. So the blocks of the nested text are only right while the
+// result is in a VFP register, and the nested text is no way to retail. 7: 48 forms with a plain outside test and
+// `(height = ...) != 999999.0f` in the condition of some edges, to bring the test of `index` between 4000 and 4999, as
+// round 18 asks: 11 instructions of another kind at best.
+// Open: a form with the plain outside test whose test of `index` has a frequency of 4000 to 4999; it has 5135 now.
+
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

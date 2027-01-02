@@ -1,11 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::update does not match: the size (1848 bytes) is equal, 439 of 462 words are in place; most words that
-// trial counts are branch distances. Three real differences are left:
-// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, behind the report for the buffer. Here its
-//    frequency is 133; it has to be between that of the code after the loop (55) and that of the buffer's report (60).
-// 2. The centre of the box adds MinEdge to MaxEdge in retail, here the operands are exchanged and with them s27 and s28.
-//    The operands follow the numbers of the SSA names that partial redundancy elimination creates after normalize().
-// 3. The cold reports at the end stand in another order.
+// DestructibleInfo::update does not match: the size (1848 bytes) is equal, 451 of 462 words are in place. One difference is left:
+// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, behind the report for the buffer. Here it stands in
+//    front of it, with the frequency 133. Round 35 says which frequencies both need.
+// Older notes name a difference 2 (operands of the centre, s27 and s28; solved in round 35) and 3 (order of the cold reports; round 17).
 // The flag is fitted; RestoreGeometry() is kept with the value 1, but also matches with 2. Here the limit has to be 2: the second test of `locked`
 // has one statement before it and is threaded in retail. The null test in SegmentLock must not be threaded from the one
 // in the temporary intrusive_ptr. The number of the segment is therefore signed in Mesh: its conversion to unsigned is the
@@ -91,6 +88,22 @@
 // 95 (55 to 60 is needed), but the second null test then stays (1852 or 1856 bytes). Together with operator-> in that helper, or with a
 // late operator->: same code. Other limits than 2 for the duplicated statements (1, 3, 4, 6 and the default) give 1860 to 1892 bytes with
 // all these forms.
+// Round 35 (w16): new base. Difference 2 is gone; only the 15 words of difference 1 are left, and 451 of 462 words are equal by position.
+// What changed, each found from the dumps of the compiler:
+// - quaternion::operator= written out and getCenter() expanded late release enough SSA names for retail's three sums (see round 34).
+// - The constructor of quaternion calls fromAngleAxis(), as Irrlicht does. Two values with equal weight get their registers in the order
+//   of their pseudo registers, and that order turns round with each level of inlining. The products need one level more: s16 and s18.
+// - The offset is push * strength with its own Z set afterwards. X and Y then come from an inlined operator and stand before the value
+//   of Z: s23 and s25.
+// Difference 1, four attempts (limit reached), none kept. New facts:
+// - The report of the mesh may have any frequency from 55 to 127, if the report of the buffer in the loop is hotter (replay of the heap).
+// - With two returns in operator->, expanded late, the buffer's report rises from 60 to 91 (1848 bytes, but the sums change again).
+// - The report of the mesh at 45 and 95 (late helper with a second condition) or at 66 (if/else with the report in the else part): 1856
+//   bytes. The block of the second reference then rises from 307 to 340 or more, so the address of the counter weighs 1950 to 1980 and
+//   takes the register of the mesh pointer (1920). It may reach 1910, or 1920 if the tie goes the right way.
+// - Both conditions together leave nearly one answer: the check stands before the reference and has 29 percent, the call heuristic
+//   without the pointer heuristic. That gives 127 for the mesh and 261 for the buffer, which the replay accepts. Not compiled yet: a
+//   check whose condition is no longer a pointer test when GCC estimates the branches, for instance a late predicate.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -170,14 +183,17 @@ class quaternion {
 public:
     __attribute__((used)) quaternion(float angle, const vector3d<float> &axis)
     {
-        const float half = 0.5f * angle;
-        const float sine = sinf(half);
-        X = sine * axis.X;
-        Y = sine * axis.Y;
-        Z = sine * axis.Z;
-        W = cosf(half);
+        fromAngleAxis(angle, axis);
     }
     quaternion() {}
+    quaternion &operator=(const quaternion &other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        W = other.W;
+        return *this;
+    }
     vector3d<float> getAxis() const { return vector3d<float>(X, Y, Z); }
     quaternion &set(float x, float y, float z, float w)
     {
@@ -191,7 +207,11 @@ public:
     {
         const float half = 0.5f * angle;
         const float sine = sinf(half);
-        return set(sine * axis.X, sine * axis.Y, sine * axis.Z, cosf(half));
+        X = sine * axis.X;
+        Y = sine * axis.Y;
+        Z = sine * axis.Z;
+        W = cosf(half);
+        return *this;
     }
     vector3d<float> operator*(const vector3d<float> &point) const
     {
@@ -216,7 +236,8 @@ public:
     {
     }
 
-    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
+    // The attribute is a stand-in: GCC then expands the member only after the first passes, and retail's sums need that.
+    __attribute__((used)) vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
     void move(const vector3d<T> &offset)
     {
         MinEdge += offset;
@@ -978,7 +999,8 @@ void DestructibleInfo::update(unsigned int elapsed)
             const float time = elapsed;
             const float fall = (segment->type == 1 ? 0.08f : 0.04f) * time * (fabsf(velocity.y) + fabsf(velocity.x));
             const float strength = segment->type == 1 ? 3.0f : 1.0f;
-            const glitch::core::vector3d<float> offset(strength * push.X, strength * push.Y, fall);
+            glitch::core::vector3d<float> offset = push * strength;
+            offset.Z = fall;
             glitch::core::aabbox3d<float> &box = *info.box;
             box.move(offset);
             const glitch::core::vector3d<float> axis = glitch::core::vector3d<float>(-velocity.y, velocity.x, 0.0f).normalize();

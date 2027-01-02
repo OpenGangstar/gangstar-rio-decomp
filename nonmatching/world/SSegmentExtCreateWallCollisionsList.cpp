@@ -1,8 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1570 -fno-gcse-lm
-// Not matched: every call, string and branch of retail is there, but the registers and the block order differ.
-// - Retail keeps this, node and mesh in registers up to the loop over the triangles and only then stores them on the
-//   stack; here they are on the stack from the start. GCC allocates by the guessed block frequencies.
-// - The two push_back calls follow the first FindWallOrder here. Retail puts them after the loop.
+// Not matched: 6,804 bytes, retail 6,800. What is left stands under round 37; the older rounds describe older sources.
 // Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
 // buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
 // early return or an else branch for the warning; the comparison of vectors through operator!=; a class or a function
@@ -105,6 +102,25 @@
 // - Without effect: T v[3] in place of X, Y and Z, with or without a copy constructor; nested conditions for i and j; the size
 //   read in the loop of contains(). A "while" over i with an increment on the continue path is worse.
 // - The limit 1,530 replaces 1,480 and is fitted to the number of calls of unmap and intrusive_ptr_release (1,520 to 1,540 fit).
+//
+// Round 37 (decompiled in Ghidra). Aligned instructions as in round 36: 1,541 / 25 / 9 / 31 / 37.
+// First difference, the success of FindWallOrder and the frequency of i: solved with six attempts.
+// - GCC shares the 9 percent for leaving a loop among all exits, with at least 2 percent for each. With the calls of FindWallOrder as
+//   conditions of their own, nested in the comparison of the edges, the loop over j has ten exits. Each success gets 2 percent,
+//   the push_back calls move behind the loop, and i falls from 13 to 9. One condition, or nine with "&&", go through a temporary
+//   and keep 50 percent. A goto to one shared pair of push_back calls is further away.
+// - An outer loop over the mesh buffers inside "if (bufferCount > 0)" gives the order of the cold blocks. Without the guard GCC keeps
+//   the loop; with "== 1" or "!= 0", or with the guard alone, more differs. The guard is inferred from the folded loop.
+// - The limit 1,570 is fitted to the number of calls of unmap and intrusive_ptr_release (1,570 and 1,580 fit).
+// Second difference, the circle shape (one attempt): the position is read before the radius is stored, as retail's second store
+//   of the radius shows. A member that sets all four values gives the same code.
+// Third difference, the load of i at the top of its loop. Retail loads it again; GCC's gcse pass replaces it.
+// - -fno-gcse-lm is a fitted stand-in for the unknown cause: 1,541 with it, 1,492 and 6,800 bytes without. It does not
+//   give the matched MakeWallCollision, which needs -fno-gcse, and -fno-gcse is worse here.
+// - One attempt without the flag: contains() with a const reference, j set before its loop, "while" over i. None keeps the load.
+// Fourth difference, the mask 0xffff: retail keeps it in one register across the allocations, as in MakeWallCollision. Two
+//   attempts on a copy of that function without -fno-gcse: 42 single compiler flags, and nine ways to write the mask. None matches.
+// Also open: the order of a few cold blocks of equal frequency, two stack slots, and the order of the three divisions for the circle.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

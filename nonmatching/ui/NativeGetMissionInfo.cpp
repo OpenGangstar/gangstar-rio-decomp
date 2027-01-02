@@ -108,6 +108,12 @@
 // at the top of the loop, a local for missions in front of the loop, and the end of the list in a local. The locals for missions and the object, the
 // function and the postfix increment in the header leave no trace (the same six words, or 3,148 bytes with the icon test); the others change
 // the size (3,136 to 3,192 bytes). A counter with the size of the list was not tested.
+// Round 39, no attempt, a calculation from the dumps. The slots follow the sum over the references, each with a tenth of its block's frequency,
+// from high to low, and not the order of the spills: 1013, 1005, 600, 574, 274. result has five references: 253 for its two assignments, 73,
+// 90 and 184 for the pushes. missions has two in the loop's part: 89 for the store in front of the loop and 485 for the call. So missions needs one more
+// reference with 27 or more, in a block of 270 or more. But in the loop each unit also adds 10 to its spill cost (6,660), and above 17 units missions
+// is cheaper to keep than the function pointer (262 for each conflict) and gets a register. Result cannot lose 27 without changing the pushes.
+// Only a 27th conflict of missions allows both, so more references alone are no way.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

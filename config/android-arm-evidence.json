@@ -20177,6 +20177,14 @@
         "sha256": "6a60112cd91a111bfc4a73fdb59bf5d6bdb9c8bcbbf945d86b1e5f302a2206e6"
       }
     },
+    "meta-InGameAppStoreUpdate": {
+      "_ZN14InGameAppStore6UpdateEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6428,
+        "sha256": "9c3ec925a4a9ebad4e6c03863a60356b0d14ae1b105179ff4c1182294b791375"
+      }
+    },
     "meta-Item": {
       "_ZN4Item10NewAndLoadER10DataStreamb": {
         "origin": "game",
@@ -108653,6 +108661,491 @@
         "kind": "object",
         "address": "0xe447f0",
         "got": "0xe89be4"
+      }
+    },
+    "meta-InGameAppStoreUpdate": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd46aac",
+        "size": 18,
+        "sha256": "8b27effc99fe5e507865fcc90a1a01f6a352fb12f0cc39319957b5e93344004d"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd99520",
+        "size": 7,
+        "sha256": "a827a7e19155564e6fbef6e9f585ab37540ea6d0afcacd46b0c8bc6c85a8350e"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd2a34c",
+        "size": 18,
+        "sha256": "702b9db5b2f7f6e27e3d906b4116108edc4f2d38d12a9cd212b18d202fa028a7"
+      },
+      ".LC11": {
+        "kind": "local",
+        "address": "0xd90748",
+        "size": 4,
+        "sha256": "3a23961c74ae2a7bf3e31a87f3690687b9484c7916786d357cf5b44b2682914d"
+      },
+      ".LC12": {
+        "kind": "local",
+        "address": "0xd9dfc0",
+        "size": 5,
+        "sha256": "0e8703afc36aec11160a11e1f9de65a07f4622274ff5197c273fb7ec7c75fcf8"
+      },
+      ".LC13": {
+        "kind": "local",
+        "address": "0xd2a360",
+        "size": 10,
+        "sha256": "ee612976c1e0d61a3d7f94b885e16c7ef605c37962c0a9112c72af578ed507de"
+      },
+      ".LC14": {
+        "kind": "local",
+        "address": "0xd90bac",
+        "size": 5,
+        "sha256": "debc2f07db78d52d2def07b7bc620d7042367501d9439a62ba09b559a98e0957"
+      },
+      ".LC15": {
+        "kind": "local",
+        "address": "0xd2a36c",
+        "size": 5,
+        "sha256": "5de7a893e93df4bcd4b5640bf2b35ac9518615ded6e37beaae19c338cd781d67"
+      },
+      ".LC16": {
+        "kind": "local",
+        "address": "0xd2a374",
+        "size": 6,
+        "sha256": "37f058c4e1c3a7c4f556f8b7fb59738c3970882a379e16dc1dee1924ac3b67e9"
+      },
+      ".LC17": {
+        "kind": "local",
+        "address": "0xd744ec",
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      ".LC18": {
+        "kind": "local",
+        "address": "0xd2a37c",
+        "size": 10,
+        "sha256": "b59372e6a17e76a97a63930bb348c7c7fb6caead0df2b59f64961f479b16b0e8"
+      },
+      ".LC19": {
+        "kind": "local",
+        "address": "0xdaec38",
+        "size": 5,
+        "sha256": "1c6199627b900419777ad831c18e7230bff0d4e388aef41301e00e8d2e8dbf17"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd4ed90",
+        "size": 5,
+        "sha256": "b401f0640cc8203a52a1c5e14b15bab6844eb63f6d97305ee9db597c27ecfec9"
+      },
+      ".LC20": {
+        "kind": "local",
+        "address": "0xd2a388",
+        "size": 10,
+        "sha256": "241408ec0071902f1a53b2efcbcc21615635f341d6f49c33efd6e5b6993214f4"
+      },
+      ".LC21": {
+        "kind": "local",
+        "address": "0xd2a394",
+        "size": 14,
+        "sha256": "054f7f3e2728c01e50770bb3e8bcff6bc23598001d4ba7398ab43b459d4043a8"
+      },
+      ".LC22": {
+        "kind": "local",
+        "address": "0xd2a3a4",
+        "size": 24,
+        "sha256": "1413eb01107a5a82edec5436b5f89aef0278ac66ebb80b1d7612042732ff60ee"
+      },
+      ".LC23": {
+        "kind": "local",
+        "address": "0xd2a3bc",
+        "size": 28,
+        "sha256": "8777c7abb90e74a44a20377eda99531ab31ddebd99b0862e7ca0ea3b9f7b5adf"
+      },
+      ".LC24": {
+        "kind": "local",
+        "address": "0xd2a3d8",
+        "size": 19,
+        "sha256": "5c34d71465aa2175fa628f2b18a960d492023f99ce161d132a090346cd108630"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd46ac0",
+        "size": 10,
+        "sha256": "3a28aa21c3d7aeb69fff91af06d9432517797c8425644d9e9f3a800517d70704"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd950e8",
+        "size": 6,
+        "sha256": "7e26d8da7cabac9a9b64b467f4568775e123de47fbdbe8f359b4baff73610b98"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd46acc",
+        "size": 20,
+        "sha256": "e23eabd05ba359fa8523a0e4826fffd2f0f4b0980efcf662f70a046bef165ad8"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xdb3000",
+        "size": 5,
+        "sha256": "04f69a0edb2f94586d5c7530adf4e471a14739d72addd4f09b2ba21019596682"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd64e7c",
+        "size": 3,
+        "sha256": "36a89a10f7d406efb1d8f1d8b51bae05f37c453dec92ded6265c3a2eb2e75b83"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd2a334",
+        "size": 15,
+        "sha256": "84620ba8c546d2dfb2bdab07319ffa6d49616b8469cd7c6ca7d49faf62635706"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd2a344",
+        "size": 6,
+        "sha256": "a085e7733c6322cccb1c83e0c012544c2527a85225e023df4964138f6fcceea4"
+      },
+      "_Z22showTransactionSuccessb": {
+        "kind": "function",
+        "address": "0x543c64"
+      },
+      "_Z26showInAppPurchaseAlertViewb": {
+        "kind": "function",
+        "address": "0x543ce4"
+      },
+      "_Z29dismissInAppPurchaseAlertViewv": {
+        "kind": "function",
+        "address": "0x543ae0"
+      },
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN14InGameAppStore11GetAllItemsEv": {
+        "kind": "function",
+        "address": "0x54594c"
+      },
+      "_ZN14InGameAppStore15RequestAllItemsEv": {
+        "kind": "function",
+        "address": "0x54591c"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZN3iap10InAppStore11GetItemInfoEPKc": {
+        "kind": "function",
+        "address": "0xa62170"
+      },
+      "_ZN3iap10InAppStore16GetStoreInstanceEv": {
+        "kind": "function",
+        "address": "0xa60f58"
+      },
+      "_ZN3iap10InAppStore17GetLastServerDateEv": {
+        "kind": "function",
+        "address": "0xa639f8"
+      },
+      "_ZN3iap10InAppStore19CompleteTransactionEPNS_20StoreTransactionInfoEb": {
+        "kind": "function",
+        "address": "0xa638a8"
+      },
+      "_ZN3iap10InAppStore20ReprocessTransactionEPNS_20StoreTransactionInfoE": {
+        "kind": "function",
+        "address": "0xa63924"
+      },
+      "_ZN3iap10InAppStore21GetCurrentTransactionEv": {
+        "kind": "function",
+        "address": "0xa63508"
+      },
+      "_ZN3iap10InAppStore5ResetEv": {
+        "kind": "function",
+        "address": "0xa6392c"
+      },
+      "_ZN3iap10InAppStore6UpdateEj": {
+        "kind": "function",
+        "address": "0xa61c30"
+      },
+      "_ZN4Json5ValueC1ENS_9ValueTypeE": {
+        "kind": "function",
+        "address": "0xa9dc40"
+      },
+      "_ZN4Json5ValueC1EPKc": {
+        "kind": "function",
+        "address": "0xa9de60"
+      },
+      "_ZN4Json5ValueC1ERKSs": {
+        "kind": "function",
+        "address": "0xa9e1c8"
+      },
+      "_ZN4Json5ValueC1Ed": {
+        "kind": "function",
+        "address": "0xa9dd70"
+      },
+      "_ZN4Json5ValueC1Ei": {
+        "kind": "function",
+        "address": "0xa9dd10"
+      },
+      "_ZN4Json5ValueD1Ev": {
+        "kind": "function",
+        "address": "0xa9ea44"
+      },
+      "_ZN4Json5ValueaSERKS0_": {
+        "kind": "function",
+        "address": "0xa9ed08"
+      },
+      "_ZN4Json5ValueixEPKc": {
+        "kind": "function",
+        "address": "0xa9feb4"
+      },
+      "_ZN4JsonlsERSoRKNS_5ValueE": {
+        "kind": "function",
+        "address": "0xaa6a64"
+      },
+      "_ZN4glot15TrackingManager11GetInstanceEv": {
+        "kind": "function",
+        "address": "0xc30c20"
+      },
+      "_ZN4glot15TrackingManager7GlotLogERN4Json5ValueEi": {
+        "kind": "function",
+        "address": "0xc30c7c"
+      },
+      "_ZN4glot15TrackingManager7m_stateE": {
+        "kind": "object",
+        "address": "0x107ff24",
+        "got": "0xe86774"
+      },
+      "_ZN4glwt12ReferencableD2Ev": {
+        "kind": "function",
+        "address": "0x8f3bcc"
+      },
+      "_ZN4glwt14ObjectArrayRefIPN3iap9StoreItemEE4SizeEv": {
+        "kind": "function",
+        "address": "0x548df4"
+      },
+      "_ZN4glwt5Mutex4LockEv": {
+        "kind": "function",
+        "address": "0x8f698c"
+      },
+      "_ZN4glwt5Mutex6UnlockEv": {
+        "kind": "function",
+        "address": "0x8f699c"
+      },
+      "_ZN6Player12ForceLevelUpEi": {
+        "kind": "function",
+        "address": "0x4b7460"
+      },
+      "_ZN6Player7addCashEii": {
+        "kind": "function",
+        "address": "0x4b5088"
+      },
+      "_ZN6Player7getCashEv": {
+        "kind": "function",
+        "address": "0x4b5334"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch2os5Timer11getRealTimeEv": {
+        "kind": "function",
+        "address": "0x81b4b8"
+      },
+      "_ZN8SaveGame13SampleAndSaveEPKc": {
+        "kind": "function",
+        "address": "0x457668"
+      },
+      "_ZN8SaveGame18GetDefaultFilenameEv": {
+        "kind": "function",
+        "address": "0x45c3cc"
+      },
+      "_ZN8SaveGameC1Ev": {
+        "kind": "function",
+        "address": "0x457500"
+      },
+      "_ZN8SaveGameD1Ev": {
+        "kind": "function",
+        "address": "0x45756c"
+      },
+      "_ZNK3iap10InAppStore12GetItemCountEPKcS2_": {
+        "kind": "function",
+        "address": "0xa61dd4"
+      },
+      "_ZNK3iap10InAppStore14CanMakePaymentEv": {
+        "kind": "function",
+        "address": "0xa61dcc"
+      },
+      "_ZNK3iap10InAppStore8GetStateEv": {
+        "kind": "function",
+        "address": "0xa61cc0"
+      },
+      "_ZNK3iap9StoreItem11GetCurrencyEv": {
+        "kind": "function",
+        "address": "0xa5e500"
+      },
+      "_ZNK3iap9StoreItem17GetDoublePropertyEPKc": {
+        "kind": "function",
+        "address": "0xa5e9e0"
+      },
+      "_ZNK3iap9StoreItem6GetUidEv": {
+        "kind": "function",
+        "address": "0xa5e070"
+      },
+      "_ZNK4slim7XmlNode13findAttributeEPKc": {
+        "kind": "function",
+        "address": "0xa6eb30"
+      },
+      "_ZNKSbIcSt11char_traitsIcE13GameAllocatorIcEE7compareEPKc": {
+        "kind": "function",
+        "address": "0x3f80a4"
+      },
+      "_ZNKSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strEv": {
+        "kind": "declared",
+        "address": "0xc6b118"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEaSEPKc": {
+        "kind": "function",
+        "address": "0x3f6078"
+      },
+      "_ZNSs4_Rep10_M_disposeERKSaIcE": {
+        "kind": "declared",
+        "address": "0xc6df78"
+      },
+      "_ZNSs4_Rep20_S_empty_rep_storageE": {
+        "kind": "declared",
+        "address": "0x1080d9c",
+        "got": "0xe89ff8"
+      },
+      "_ZNSs6assignEPKcj": {
+        "kind": "declared",
+        "address": "0xc6fd88"
+      },
+      "_ZNSsC1EPKcRKSaIcE": {
+        "kind": "declared",
+        "address": "0xc6e91c"
+      },
+      "_ZNSsD1Ev": {
+        "kind": "declared",
+        "address": "0xc6ec74"
+      },
+      "_ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strERKSs": {
+        "kind": "declared",
+        "address": "0xc6711c"
+      },
+      "_ZNSt18basic_stringstreamIcSt11char_traitsIcESaIcEED1Ev": {
+        "kind": "declared",
+        "address": "0xc69860"
+      },
+      "_ZNSt5dequeIPN4glot14CollectedEventESaIS2_EE16_M_push_back_auxERKS2_": {
+        "kind": "function",
+        "address": "0x40ff0c"
+      },
+      "_ZNSt6localeC1Ev": {
+        "kind": "declared",
+        "address": "0xc3d8bc"
+      },
+      "_ZNSt8_Rb_treeIiSt4pairIKiPN4slim7XmlNodeEESt10_Select1stIS5_ESt4lessIiESaIS5_EE10_M_insert_EPKSt18_Rb_tree_node_baseSE_RKS5_": {
+        "kind": "function",
+        "address": "0x411a68"
+      },
+      "_ZNSt8_Rb_treeIiSt4pairIKiPN4slim7XmlNodeEESt10_Select1stIS5_ESt4lessIiESaIS5_EE16_M_insert_uniqueERKS5_": {
+        "kind": "function",
+        "address": "0x411aec"
+      },
+      "_ZNSt8ios_baseC2Ev": {
+        "kind": "declared",
+        "address": "0xc39ec8"
+      },
+      "_ZNSt9basic_iosIcSt11char_traitsIcEE4initEPSt15basic_streambufIcS1_E": {
+        "kind": "declared",
+        "address": "0xc48868"
+      },
+      "_ZNSt9basic_iosIcSt11char_traitsIcEE5clearESt12_Ios_Iostate": {
+        "kind": "declared",
+        "address": "0xc48794"
+      },
+      "_ZSt18_Rb_tree_decrementPKSt18_Rb_tree_node_base": {
+        "kind": "declared",
+        "address": "0xc3f340"
+      },
+      "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base": {
+        "kind": "declared",
+        "address": "0xc3f2c4"
+      },
+      "_ZTTSt18basic_stringstreamIcSt11char_traitsIcESaIcEE": {
+        "kind": "declared",
+        "address": "0xe84550",
+        "got": "0xe88d50"
+      },
+      "_ZTVN4glwt14ObjectArrayRefIPN3iap9StoreItemEEE": {
+        "kind": "object",
+        "address": "0xe447d0",
+        "got": "0xe8997c"
+      },
+      "_ZTVSt15basic_streambufIcSt11char_traitsIcEE": {
+        "kind": "declared",
+        "address": "0xe847a8",
+        "got": "0xe85c28"
+      },
+      "_ZTVSt15basic_stringbufIcSt11char_traitsIcESaIcEE": {
+        "kind": "declared",
+        "address": "0xe846c8",
+        "got": "0xe89e1c"
+      },
+      "_ZTVSt18basic_stringstreamIcSt11char_traitsIcESaIcEE": {
+        "kind": "declared",
+        "address": "0xe84510",
+        "got": "0xe862e4"
+      },
+      "_ZTVSt9basic_iosIcSt11char_traitsIcEE": {
+        "kind": "declared",
+        "address": "0xe83a08",
+        "got": "0xe88bac"
+      },
+      "_Znwj": {
+        "kind": "function",
+        "address": "0x38c65c"
+      },
+      "atoi": {
+        "kind": "import",
+        "plt": "0x370798"
+      },
+      "g_shopShouldBeRefreshed": {
+        "kind": "object",
+        "address": "0x10305b0",
+        "got": "0xe8924c"
+      },
+      "kBundleId": {
+        "kind": "object",
+        "address": "0xe8ce30",
+        "got": "0xe85b20"
+      },
+      "s_SaveLoadDoneIAP": {
+        "kind": "object",
+        "address": "0xe9c943",
+        "got": "0xe8687c"
+      },
+      "strcmp": {
+        "kind": "import",
+        "plt": "0x370a38"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
+      },
+      "strstr": {
+        "kind": "import",
+        "plt": "0x3712fc"
       }
     },
     "meta-Item": {

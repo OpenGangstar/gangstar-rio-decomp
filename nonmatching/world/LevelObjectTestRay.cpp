@@ -186,8 +186,15 @@
 // combinations. 6: five forms of operator/ and operator*. Measured with the length taken from direction (as in round 37), where the names of both X and Y
 // come from places 76 and 77 of the free names. Those are the dead copies of bottom and top, lower than the sums. Names that are freed less often
 // in front of them move both places along, and names that are added behind them move neither, so the distance to the next
-// fitting pair (4 places on) stays. With two or more of the locals in the loop a second word differs. The order of the statements for the two
-// heights and the ends of the segment was not tried.
+// fitting pair (4 places on) stays. With two or more of the locals in the loop a second word differs.
+// Round 39, 4 attempts, 116 builds, code unchanged, still the one word at +0x31c. The function rests.
+// 1: 40 orders of the six statements for the heights and the ends of the segment. Three keep the one word: the order below, the start of the segment before both
+// heights, and the start between them. All others differ in 3 to 44 words, and none turns the sum at +0x31c alone.
+// 2: the end of the step as a vector. "Vector3 end(position); end += step;", a line3d whose end is moved, and a default vector with three assignments give the
+// same code as below; a vector made from three sums differs in 35 words, and operator+ gives 2,872 bytes. 3: position advanced at the bottom of
+// the loop (2,868 bytes) or held in a second variable (2,824). 4: the forms of 2 with the forms of operator* and the length, with six orders of the
+// assignments and with eight neutral changes elsewhere, 55 builds. With "end += step" and operator* through operator*= the sum at +0x31c is right, as the
+// name for step.X comes from place 79, but step.Y gets place 80 and the sum at +0x320 is then wrong. None has both.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {

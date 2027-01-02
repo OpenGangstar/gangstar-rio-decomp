@@ -114,17 +114,15 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
-// Not matching: 2164 bytes, retail has 2180. The frame has retail's size (148 bytes). By shape (operation and operand
-// kinds, in order) 25 instructions differ.
+// Not matching: 2180 bytes as in retail, 10 words differ. Every instruction has retail's kind and place.
 // Sections, by retail offset:
-//   0x000 set-up of the band and the thorough search      same shape, some other registers
-//   0x160 address of the candidate                        retail holds it in sl, this on the stack
-//   0x170 triangle outside the band, walk of a layer      same shape
-//   0x304 shuffle and first return                        same shape
-//   0x3ac growth of the list                              same order, other registers
-//   0x4ac quick form, choice of the segment               same shape
-//   0x610 quick form, walk of the triangles               same shape
-//   0x840 rare blocks                                     CustomAlloc() stands one place too early
+//   0x000 set-up of the band and the thorough search      one stack slot, at 0x020
+//   0x170 triangle outside the band, walk of a layer      exact
+//   0x304 shuffle and first return                        one stack slot
+//   0x3ac growth of the list                              one stack slot
+//   0x4ac quick form, choice of the segment               exact
+//   0x610 quick form, walk of the triangles               exact
+//   0x840 rare blocks                                     one stack slot, two copies of a zero at 0x868 exchanged
 // Attempts of round 10: 6 on the whole function (searches of 24, 24, 32, 22, 48 and 44 forms).
 // The limits of the inliner are fitted: retail's file is larger and has reached its limit here, so that one size() and one
 // destructor of the list stay calls. The explicit instances, which retail has too, are needed for the same reason.
@@ -172,9 +170,19 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //   size() of the chosen layer, two attempts (44 forms, 48 orders of the explicit instances): solved by the order.
 //   Loops over segments and layers, four attempts (32, 36, 25 and 48 forms): the number of segments from
 //      a template helper instead of an instance of size() gives retail's compare of the segment index.
-// Open: the estimate for the growth. In this text its CustomAlloc() has a frequency of 8, and with nested band tests 2.
-// Retail needs a value between them, since there CustomAlloc() stands between blocks of 4 and 3. A lower estimate would
-// probably also give the address of the candidate the register sl, which the end of the list holds here.
+// Round 27. Each difference had its own count of attempts.
+//   Growth of the list, three attempts (30, 40 and 8 forms): the stored distance compared twice in nested tests,
+//      without a second call of getDistanceFromSQ(), gives CustomAlloc() a frequency of 4 and retail's block order.
+//      A fourth attempt (20 forms with a copy of the candidate for push_back()) was worse.
+//   Registers of `best`, one attempt (44 forms): declared first and assigned afterwards.
+//   Order of the zeros of `best` at 0x868, six attempts (44, 31, 48, 31, 35 and 46 forms; the first is the one above):
+//      base() in the test for an empty list puts one of the three right. The order follows the numbers of the SSA names
+//      that the compiler frees before it splits `best`.
+//   Two stack slots, five attempts (47 forms of the returns, of which 12 did not compile, 20 of the shuffle, 32 of the
+//      allocation, 35 of the loops, 49 of the byte count), no effect or worse.
+// Open: retail keeps the return pointer at [sp, #56] and the byte count of the growth at [sp, #60], this the reverse.
+// Slots go by the sum of block frequencies per reference, each at least 1: 17 for the byte count, 16 for the pointer. A
+// tie is enough. At 0x868 retail copies the zero to Z and then to X, this to X and then to Z.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.
@@ -184,7 +192,8 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
     minimum *= minimum;
     maximum *= maximum;
     const float middle = (minimum + maximum) * 0.5f;
-    vector3df best(0.0f, 0.0f, 0.0f);
+    vector3df best;
+    best = vector3df(0.0f, 0.0f, 0.0f);
     float bestDistance = 3.40282347e+38f;
     if (!quick) {
         TriangleList found;
@@ -197,20 +206,22 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
                     vector3df center;
                     center = GetTriCenter(candidate);
                     const float distance = center.getDistanceFromSQ(origin);
-                    if (minimum <= distance && maximum >= center.getDistanceFromSQ(origin)) {
-                        found.push_back(candidate);
-                    } else {
-                        const float difference = fabsf(distance - middle);
-                        if (bestDistance > difference) {
-                            triangle = candidate;
-                            best = center;
-                            bestDistance = difference;
+                    if (minimum <= distance) {
+                        if (maximum >= distance) {
+                            found.push_back(candidate);
+                            continue;
                         }
+                    }
+                    const float difference = fabsf(distance - middle);
+                    if (bestDistance > difference) {
+                        triangle = candidate;
+                        best = center;
+                        bestDistance = difference;
                     }
                 }
             }
         }
-        if (found.begin() != found.end()) {
+        if (found.begin().base() != found.end().base()) {
             shuffle(found.begin().base(), found.end().base());
             triangle = found[0];
             return GetTriCenter(triangle);

@@ -7086,7 +7086,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x543ed8	96	arm	7	14347	meta		game	matched	src/game/meta/InGameAppStore.cpp
 0x543f38	100	arm	7	32576	meta		game	matched	src/game/meta/InGameAppStore.cpp
 0x543f9c	100	arm	7	26683	meta		game	matched	src/game/meta/InGameAppStore.cpp
-0x544000	6428	arm	7	7259	meta		game	pending	
+0x544000	6428	arm	7	7259	meta		game	matched	src/game/meta/InGameAppStoreUpdate.cpp
 0x54591c	48	arm	7	17959	meta		game	matched	src/game/meta/InGameAppStore.cpp
 0x54594c	356	arm	7	34769	meta		game	matched	src/game/meta/InGameAppStoreItems.cpp
 0x545ab0	268	arm	7	33528	meta		game	matched	src/game/meta/InGameAppStore.cpp

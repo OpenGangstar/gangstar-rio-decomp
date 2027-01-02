@@ -26309,6 +26309,75 @@
         }
       }
     },
+    "meta-InGameAppStoreUpdate": {
+      "source": "src/game/meta/InGameAppStoreUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN14InGameAppStore6UpdateEi": {
+          "address": "0x544000",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd46aac",
+        ".LC1": "0xd99520",
+        ".LC10": "0xd2a34c",
+        ".LC11": "0xd90748",
+        ".LC12": "0xd9dfc0",
+        ".LC13": "0xd2a360",
+        ".LC14": "0xd90bac",
+        ".LC15": "0xd2a36c",
+        ".LC16": "0xd2a374",
+        ".LC17": "0xd744ec",
+        ".LC18": "0xd2a37c",
+        ".LC19": "0xdaec38",
+        ".LC2": "0xd4ed90",
+        ".LC20": "0xd2a388",
+        ".LC21": "0xd2a394",
+        ".LC22": "0xd2a3a4",
+        ".LC23": "0xd2a3bc",
+        ".LC24": "0xd2a3d8",
+        ".LC3": "0xd46ac0",
+        ".LC4": "0xd950e8",
+        ".LC5": "0xd46acc",
+        ".LC6": "0xdb3000",
+        ".LC7": "0xd64e7c",
+        ".LC8": "0xd2a334",
+        ".LC9": "0xd2a344",
+        "_ZNKSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strEv": "0xc6b118",
+        "_ZNSs4_Rep10_M_disposeERKSaIcE": "0xc6df78",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignEPKcj": "0xc6fd88",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c",
+        "_ZNSsD1Ev": "0xc6ec74",
+        "_ZNSt15basic_stringbufIcSt11char_traitsIcESaIcEE3strERKSs": "0xc6711c",
+        "_ZNSt18basic_stringstreamIcSt11char_traitsIcESaIcEED1Ev": "0xc69860",
+        "_ZNSt6localeC1Ev": "0xc3d8bc",
+        "_ZNSt8ios_baseC2Ev": "0xc39ec8",
+        "_ZNSt9basic_iosIcSt11char_traitsIcEE4initEPSt15basic_streambufIcS1_E": "0xc48868",
+        "_ZNSt9basic_iosIcSt11char_traitsIcEE5clearESt12_Ios_Iostate": "0xc48794",
+        "_ZSt18_Rb_tree_decrementPKSt18_Rb_tree_node_base": "0xc3f340",
+        "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base": "0xc3f2c4",
+        "_ZTTSt18basic_stringstreamIcSt11char_traitsIcESaIcEE": "0xe84550",
+        "_ZTVSt15basic_streambufIcSt11char_traitsIcEE": "0xe847a8",
+        "_ZTVSt15basic_stringbufIcSt11char_traitsIcESaIcEE": "0xe846c8",
+        "_ZTVSt18basic_stringstreamIcSt11char_traitsIcESaIcEE": "0xe84510",
+        "_ZTVSt9basic_iosIcSt11char_traitsIcEE": "0xe83a08"
+      }
+    },
     "meta-Item": {
       "source": "src/game/meta/Item.cpp",
       "flags": [
