@@ -2369,6 +2369,11 @@
       "base_path": "build/android-arm/resolved/hud-GPSDraw.o"
     },
     {
+      "name": "hud-GPSFilterPath",
+      "target_path": "build/android-arm/target/hud-GPSFilterPath.o",
+      "base_path": "build/android-arm/resolved/hud-GPSFilterPath.o"
+    },
+    {
       "name": "hud-GPSManager",
       "target_path": "build/android-arm/target/hud-GPSManager.o",
       "base_path": "build/android-arm/resolved/hud-GPSManager.o"

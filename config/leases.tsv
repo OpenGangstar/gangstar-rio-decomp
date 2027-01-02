@@ -1562,7 +1562,7 @@ _ZN5World13GetObjectRootEv	0x3ee1f8	8	world	World	w01
 _ZN5World4LoadEPKc	0x3ee200	2452	world	World	w01
 _ZN5World3AddER11SSegmentExt	0x3eeb94	196	world	World	w01
 _ZN5World6RemoveER11SSegmentExt	0x3eec58	720	world	World	w01
-_ZN5World15UpdateStreamingERN6glitch4core8vector3dIfEEff	0x3eef28	2756	world	World	w10
+_ZN5World15UpdateStreamingERN6glitch4core8vector3dIfEEff	0x3eef28	2756	world	World	w01
 _ZN5World16UpdateBillboardsEv	0x3ef9ec	16	world	World	w01
 _ZNK5World16IsAllLoadingDoneEv	0x3ef9fc	200	world	World	w01
 _ZNK5World19AreCollisionsLoadedEv	0x3efac4	256	world	World	w01
@@ -3883,7 +3883,7 @@ _ZN16WeaponShopLayout6RenderEv	0x5c3ea8	4	ui	WeaponShopLayout	w05
 _ZN15WriteFileStream5writeEPKvj	0x521e54	44	persistence	WriteFileStream	w05
 _Z16buyUnlockWeaponsb	0x3ba984	68	meta	buyUnlockWeapons	w05
 _Z9cloudCompPN6glitch7collada14CMeshSceneNodeES2_	0x46efe4	128	rendering	cloudComp	w05
-_ZN12correspondToclEP14CStreamTexture	0x4681e8	364	rendering	correspondTo	w05
+_ZN12correspondToclEP14CStreamTexture	0x4681e8	364	rendering	correspondTo	w12
 _Z23getCurrentStreamingAlgov	0x3edf40	48	world	getCurrentStreamingAlgo	w05
 _Z7getMeshPN6glitch5scene10ISceneNodeE	0x4f6960	172	rendering	getMesh	w05
 _Z28getShopModelOffsetForUpdate3i	0x4bb9e0	248	meta	getShopModelOffsetForUpdate3	w05
@@ -9574,7 +9574,7 @@ _ZN30MissionConditionSetUsUpTheBomb4drawEv	0x47ea1c	4	missions	MissionConditionS
 _Z23NativeBuyMoneyWithMoneyRKN7gameswf12FunctionCallE	0x5b029c	492	ui	NativeBuyMoneyWithMoney	w16
 _Z15NativeGangstar4RKN7gameswf12FunctionCallE	0x5af704	28	ui	NativeGangstar4	w16
 _Z20NativeGetPlayerLevelRKN7gameswf12FunctionCallE	0x5b107c	108	ui	NativeGetPlayerLevel	w16
-_Z15NativeGetStringRKN7gameswf12FunctionCallE	0x59e23c	972	ui	NativeGetString	w11
+_Z15NativeGetStringRKN7gameswf12FunctionCallE	0x59e23c	972	ui	NativeGetString	w14
 _Z23NativeGetViewportHeightRKN7gameswf12FunctionCallE	0x5a27b8	92	ui	NativeGetViewportHeight	w16
 _Z30NativeIsGangster4ButtonEnabledRKN7gameswf12FunctionCallE	0x59f0a4	84	ui	NativeIsGangster4ButtonEnabled	w16
 _Z18NativeMissionFocusRKN7gameswf12FunctionCallE	0x5a5a08	140	ui	NativeMissionFocus	w16

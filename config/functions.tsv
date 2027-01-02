@@ -2778,7 +2778,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x42b978	452	arm	7	8882	hud		game	matched	src/game/hud/GPS.cpp
 0x42bb3c	300	arm	7	4539	hud		game	matched	src/game/hud/GPS.cpp
 0x42bc68	1156	arm	7	31789	hud		game	matched	src/game/hud/GPSRetrievePath.cpp
-0x42c0ec	3604	arm	7	13100	hud		game	pending	
+0x42c0ec	3604	arm	7	13100	hud		game	matched	src/game/hud/GPSFilterPath.cpp
 0x42cf00	9944	arm	7	5355	hud		game	matched	src/game/hud/GPSCreateGeometry.cpp
 0x42f5d8	84	arm	7	3982	hud		game	matched	src/game/hud/GPS.cpp
 0x42f62c	1528	arm	7	34441	hud		game	matched	src/game/hud/GPSAttachToPath.cpp

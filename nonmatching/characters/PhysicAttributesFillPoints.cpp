@@ -302,6 +302,20 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // Open: which array of 100 or more elements retail indexes with the triangle. Retail's code shows none: the triangle is read through the
 // pointer of the layer's vector (0x1d8, 0x1e0), the segment through that of the manager. So it stands in code that GCC removed. The
 // only such array known in the class is s_PoolID[100], which has nothing to do with triangles. Then the registers.
+// Round 34 (w12), five attempts. The same 415 / 478; the copy of the count is out, it has no effect.
+// 1. The guess also appears for a fixed array behind a pointer, with the code of a plain pointer, if the counter itself is the index and the
+//    element is read in the loop's own body. It does not appear if only the address is taken, if the read stands in an inner loop, or if
+//    the index comes from a bit field, a mask or an unsigned short.
+// 2. So the triangles of the layer are not that array. Retail indexes them with the 15 bits of the identifier (r4 at 0x1e0), which gives no
+//    guess. Indexed by the counter they give it, but then the address is built in another way: 20 forms, at most 257 / 473.
+// 3. The matched users of the header (15 files, with a scratch copy) say the same. With TriangleUID::getTriangle() reading a fixed array
+//    13 functions in 9 files stop matching; with layers as one 3, with segments as one 5. With the vertices as one all still match,
+//    but their index is not the counter. Retail has the plain vectors.
+// 4. With the diagnosis of round 33, 27 forms of the counter and the identifier: none gives retail's step of the segment (0x74c to 0x788)
+//    together with its offset (0x0d4). An unsigned counter has 482 / 515, the signed one 469 / 517.
+// 5. With the diagnosis, each older fitted form taken out (12): fillFree() is needed (288 / 491 without), also the first half, the assignment of
+//    the quaternion and the value initialization of the record. Without the diagnosis the parameter is needed (334 / 459).
+// The sixth attempt was not used: no other array with the counter as its index is known.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -330,8 +344,7 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
     } else {
         return;
     }
-    const unsigned int count = materialCount;
-    for (unsigned int m = 0; m < count; ++m) {
+    for (unsigned int m = 0; m < materialCount; ++m) {
         const int material = materials[m];
         for (int i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const int layer = gPhysicMgr.segments[i].materials[material];

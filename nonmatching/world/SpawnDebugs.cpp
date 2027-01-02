@@ -86,18 +86,23 @@ template bool isTrue<bool>(bool);
 
 struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
-    // The names of these three are inferred.
-    bool sameRoom(const TriangleUID &other) const { return room == other.room; }
-    bool sameMesh(const TriangleUID &other) const { return mesh == other.mesh; }
-    bool sameTriangle(const TriangleUID &other) const { return triangle == other.triangle; }
+    // The early returns are fitted: the matched classes write one expression with &&.
+    bool operator==(const TriangleUID &other) const
+    {
+        if (room != other.room)
+            return false;
+        if (mesh != other.mesh)
+            return false;
+        return triangle == other.triangle;
+    }
 
     union {
         unsigned int value;
         struct {
-            unsigned int unknown : 1;
-            unsigned int triangle : 15;
-            unsigned int mesh : 3;
-            unsigned int room : 13;
+            unsigned short unknown : 1;
+            unsigned short triangle : 15;
+            unsigned short mesh : 3;
+            unsigned short room : 13;
         };
     };
 };
@@ -260,11 +265,7 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
         if (zone->kind == 1 && __builtin_expect(zone->unknown_8c == 1, 1)) {
             for (size_t j = 0; j < zone->points.size(); ++j) {
                 const SpawnPointInfo &info = zone->points[j];
-                if (!triangle.sameRoom(info.triangle))
-                    continue;
-                if (!triangle.sameMesh(info.triangle))
-                    continue;
-                if (triangle.sameTriangle(info.triangle)) {
+                if (triangle == info.triangle) {
                     const int laneCount = zone->ComputeLaneCount(info.triangle);
                     const int lane = glitch::os::Randomizer::rand() % laneCount + 1;
                     zone->Spawn(info, zone->GetMovingCarPos(info, lane), lane, laneCount, false);
@@ -277,7 +278,7 @@ done:;
 }
 
 
-// NONMATCHING: 1,496 bytes, see round 47 below for the present state.
+// NONMATCHING: 1,496 bytes, see round 43 of w15 at the end for the present state.
 // The first version had 1,492 bytes and 126 words differed, the first at +0x4, all of them registers and
 // spill slots that follow from the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills
 // the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
@@ -421,6 +422,26 @@ done:;
 //   400 as round 48 asks. But the spawn stays inside the outer loop (jump back to its counter), because the following ++i makes zoneCount + 1, which GCC
 //   cannot fold, and with zoneCount - 1 it does not thread the jump through the loop's test either. 46 without a partner at best (1,484 bytes; 50 forms).
 // So the exit must leave the loop in the source, as "goto" does now, and the 9 % cannot come from the loop's own condition.
+// Round 43 of w15, six attempts (1, 31, 12, 17, 15 and 17 builds); the code still has 1,496 bytes, but 9 instructions have no partner when registers
+// and stack offsets are left out (13 before). The comparison is now an operator== with three early returns, which GCC expands early, in place
+// of a `continue` for each part, and the bit-fields are unsigned short as in the matched classes (that type alone gives the same code).
+// The global offset table now stays in r6 and the values in memory are those of retail. `name` moved from sl to r9, which is a step back:
+// with registers 163 instructions have no partner, 111 before. The former code is build/workers/w15/r43/S.cpp.
+// Still different, apart from registers:
+// - The lower half of `triangle` is loaded at its use (+0x430) and not in front of the inner loop (+0x3d8).
+// - `mov r0, sl` at +0x36c is one instruction too many: the counter of the outer loop has a register of its own.
+// - The end of the outer loop stands one name test too late. It counts 28 and retail's place needs 45 to 91.
+// Calculation: with both loop exits at 4.5 %, the zone tests at 28 % together and this comparison, the spilled values are right and the end is
+// 25 % of the entry. So the entry of spawnCarAhead() (111) would have to count 183 or more, or the test of "Spawn Car" 82 % and not 71 %.
+// - 30 other forms of the comparison. With two returns or nested tests the code is the same; one && gives 1,488 bytes; `!=` with `continue` 1,476 to
+//   1,484; compared directly in the loop 1,416 to 1,464, also with unsigned short.
+// - The point of one zone found by a function of its own (six results, expanded early and late): the end moves to retail's place, because it counts
+//   88, but the start and the count stay in registers (1,468 to 1,512 bytes, 19 without a partner at best).
+// - 17 zone tests without the hint: 1,492 to 1,520 bytes, 23 at best. isTrue() inside && makes the two tests 50 % together, not 14 %.
+// - 15 forms of the choice between spawn(car) and spawnCarAhead(): isTrue() around activeSpawn was not needed and is gone. The entry never got more
+//   than 111. A late helper with both calls is not expanded (900 bytes).
+// - `continue` at the end of a loop's body (17 builds): at the end of the outer body it switches off the estimate of the inner loop, not of the
+//   outer one (1,484 bytes, 92).
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;
@@ -452,7 +473,7 @@ void SpawnDebugs::onSetValue(const std::string &name)
         addTab = addVehicle;
         canDespawn = canDespawnVehicle;
     } else if (name == "Spawn Car") {
-        if (!isTrue(activeSpawn))
+        if (!activeSpawn)
             object = SpawnPoint::spawn(car);
         else
             spawnCarAhead<SpawnPointInfo>();

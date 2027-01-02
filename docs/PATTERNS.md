@@ -3481,3 +3481,10 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - (w10, round 40, World::UpdateStreaming, resting with 12 words) Within one round of the block order the heavier start of a trace comes first.
 - (w06, round 42, Airplane::UpdatePhysic) If two tied blocks stand the wrong way round, search the replay for a change elsewhere: the order of earlier
   traces decides ties, and one change can turn several pairs.
+- (w01, round 49, CreateCollisionForTri, resting) The estimate for a loop's exit overrides the estimate for a call in one of the arms.
+- (w12, round 34, FillPointsFromZone, resting) The guess of a loop's passes from a fixed array needs a read in the loop's own body that the counter itself
+  indexes. An array behind a pointer counts and gives the same code; an index taken from a bit field does not count.
+- (w15, round 43, SpawnDebugs::onSetValue) A helper with two returns inside `&&` makes the whole condition 50 percent. A trailing `continue` in an outer loop
+  disables the estimate for the inner loop's exit.
+- (w14, round 41, GPS::_filterPath, matched, 3,604 bytes) An empty loop that destroys plain elements leaves no code but releases SSA names, and this can
+  exchange the operands of a later product. An empty destructor of the vector cured it; libstdc++ has the loop, so this form is fitted.

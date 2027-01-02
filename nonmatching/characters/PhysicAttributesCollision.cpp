@@ -149,6 +149,22 @@
 //   4. 16 orders and loops for the corners and lengths: only the loop over the lengths is better.
 //   5. 11 spellings of the comparisons that choose the middle corner: the same code, one is worse.
 //   6. 15 ways to write the loop over the lengths: the same code or worse. The turned comparison stays in each.
+// Round 49 (w01), five attempts, none better; the text is unchanged (2980 bytes, 397 words, 530 / 597 of 745 equal instructions).
+//   1. The corners through the helper of TriangleUID.h (an array of three pointers and a loop), 4 forms, each with both declarations of
+//      vector3d: 236 / 481 as in the header, 234 / 514 at best. The array of pointers stays on the stack (frame 388 in place of 380), and
+//      retail stores no such pointers. Retail also loads the layers and the vertices again for each corner, as cornerPosition() does.
+//      Without PHYSIC_VECTOR_ARRAY this text has 308 / 571, so the array form stays.
+//   2. The choice of the wall for a short edge in a function, 3 forms: 531 / 599 at best, but of another size. The estimate of the test for 25
+//      does not change: GCC's rule for the exits of a loop goes before the one for calls.
+//   3. Diagnosis only, an unused array set in nested loops: does one hot loop explain both the short edge and the two blocks at +0xa6c and +0xad4?
+//      Calculated with tracesim.py on this text, without further exits: an entry of 19 leaves 5 wrong pairs of 173. Built, it is wrong:
+//      546 to 563 without registers, because blocks below 10 are built for size, which retail's walls are not. So that is no cause.
+//   4. The lengths in 7 layouts with 6 bodies of flatDistanceSQ(), 42 builds: the body changes nothing. Three statements, an initializer or a helper
+//      with three references give retail's comparison at +0x274 and retail's registers at +0x14c, but there the subtraction stands one load too
+//      late; the loop is the reverse. A helper with a loop is worse (270 / 502), one with three pointers as well (226 / 492).
+//   5. The first length between the corners, 5 forms: 515 / 588 at best.
+// Checked and not the cause of the blocks at +0xa6c and +0xad4: moves of a register to itself, which GCC would delete after the block order.
+// None is left at that point in this function.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.

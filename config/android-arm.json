@@ -21262,6 +21262,32 @@
         "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
+    "hud-GPSFilterPath": {
+      "source": "src/game/hud/GPSFilterPath.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=1559"
+      ],
+      "symbols": {
+        "_ZN3GPS11_filterPathERKN6glitch4core8vector3dIfEERSt6vectorIS3_13GameAllocatorIS3_EE": {
+          "address": "0x42c0ec",
+          "kind": "code"
+        }
+      }
+    },
     "hud-GPSManager": {
       "source": "src/game/hud/GPSManager.cpp",
       "flags": [

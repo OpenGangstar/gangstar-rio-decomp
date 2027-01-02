@@ -15763,6 +15763,14 @@
         "sha256": "9f97f78377eb41016f2bb65a09f318e132e58398a0ddef9bd2b88547df073a35"
       }
     },
+    "hud-GPSFilterPath": {
+      "_ZN3GPS11_filterPathERKN6glitch4core8vector3dIfEERSt6vectorIS3_13GameAllocatorIS3_EE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 3604,
+        "sha256": "2f886b722617296bdd2b6752339def45499c1d62137fd33dd6cd6e91549a3620"
+      }
+    },
     "hud-GPSManager": {
       "_ZN10GPSManager11getInstanceEv": {
         "origin": "game",
@@ -102583,6 +102591,40 @@
       "__sync_sub_and_fetch_4": {
         "kind": "declared",
         "address": "0x386c78"
+      }
+    },
+    "hud-GPSFilterPath": {
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_ZN3GPS20_getClosestPointFromERKN6glitch4core8vector3dIfEERKSt6vectorIS3_13GameAllocatorIS3_EERS3_Rj": {
+        "kind": "function",
+        "address": "0x430758"
+      },
+      "_ZNK6glitch4core8vector3dIfE17getDistanceFromSQERKS2_": {
+        "kind": "function",
+        "address": "0x3f4dd0"
+      },
+      "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S6_EE": {
+        "kind": "function",
+        "address": "0x452a78"
+      },
+      "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE5eraseEN9__gnu_cxx17__normal_iteratorIPS3_S6_EESA_": {
+        "kind": "function",
+        "address": "0x452af0"
+      },
+      "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE9push_backERKS3_": {
+        "kind": "function",
+        "address": "0x3f6804"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
       }
     },
     "hud-GPSManager": {
