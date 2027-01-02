@@ -1221,3 +1221,46 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A signed and an unsigned read of the same count keep VRP from threading the second test.
 - When a hint is needed at all, try it on the whole joined condition as well as on each test: in AABBQueryCallback::ReportFixture
   only the joined one gave retail's blocks (w16, round 15, still open).
+
+### WorldPart::LoadGraphicalMap (w09, round 22, still open)
+
+- `std::min()` takes its arguments by reference, which keeps PRE out of the loop that follows.
+- A constructor of a base class keeps the address of a table in a register. A reference count that lies in a base at offset 4 gives
+  retail's order of the addition.
+- A second user of `operator->` moves the block of its assertion.
+
+### ComputeShortestPath and its neighbours (w10, round 16)
+
+- GCC expands a small inline function early only if the file does not grow by that. With a second real user it is still a call when
+  the frequencies are estimated. ComputeShortestPath matches (7,000 bytes) as soon as RunAStar, which uses the comparison of two
+  triangles three times, stands in the same file; `used` on the operator does not replace it (6,932 bytes).
+- A test of a flag in front of a call gets 29 percent, a comparison with a constant other than zero, such as a helper that returns
+  -1, gets 51 percent. Blocks with a frequency below 10 are optimised for size.
+- Limits of a test passed by `const float &` exchange floating-point registers.
+
+### FillIAPArray, equipWeapon and UpdateInfo (w11, round 19; w02, round 13; w15, round 15)
+
+- An allocator without a copy constructor or destructor of its own lets GCC copy the allocation block for a text of length zero.
+- A late expanded getInstance() that is marked as used stays a call where it runs less than once in ten calls of its caller. In
+  Character::equipWeapon this replaced two fitted limits.
+- An explicit instance of a small inline operator can change the order in which the scalar replacement numbers the components of a
+  vector, without a change of size. Look for a shared copy in config/symbols.tsv first.
+- A value that retail reads before a call and uses again after it suggests a named local.
+
+### movePointOnPath and UpdateSpawnZones (w06, round 16; w08, round 18; both still open)
+
+- `if (object == player->x) return object;` lets GCC return the loaded pointer. A comparison through a variable of another type
+  (`vehicle == player->x`) returns `object` itself, which corrected registers and the block order.
+- The declaration order of two locals decides the operand order of their sum.
+- When GCC leaves the SSA form it joins only the names of one variable, so named results of a search decide whether two stepped
+  pointers stay separate. A comparison of enumerations adds a conversion that moves the load; with int there is none.
+- A local reference keeps an address alive across a test.
+
+### MiniMap::draw2d (w13, round 20)
+
+- `vector3d() { X = Y = Z = 0; }` in place of an initialiser list reverses the order in which the scalar replacement numbers the
+  components, and with it the operands of fused multiplications.
+- `a || (b && c)` in front of one `continue`, or nested `if`s in place of `&&`, move cold blocks and registers. A predicate that
+  returns an expression and one with `if (x) return true; return false;` give different frequencies: try both.
+- `-fdump-rtl-bbro-details` prints the keys that order the cold blocks.
+- `blt` or `bge` after a comparison of a float with zero means that the source tests the accepted range (`a >= 0`).

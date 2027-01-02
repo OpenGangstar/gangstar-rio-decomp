@@ -44,6 +44,9 @@
 // 1: collectTrackingSpots() as a member of MenuMgr that NativeStartMission and GetTrackingData share; its three copies here
 // are then expanded as in retail. 2: 28 forms with the branches in helpers: 360 words or more. The early return heuristic
 // (39%) could give an estimate in the range that is needed, but it needs a branch that is a single block.
+// Round 19, no attempt, the six words by cause. All come from one decision of the register allocator, the order of the two spill
+// slots: two words store result (strne and streq, sp+20 in retail), two load it for the pushes of the first two branches, one
+// stores missions (sp+16 in retail) and one loads it in the loop. The side mission test decides the frequencies behind it.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

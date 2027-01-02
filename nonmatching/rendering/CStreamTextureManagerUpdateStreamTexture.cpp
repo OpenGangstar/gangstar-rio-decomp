@@ -44,6 +44,11 @@
 // from 39 to 124, but the code has 36 bytes more.
 // Open: the exit has to stand between the searches (214) and the empty string (188). GCC divides its 9% for a loop exit by
 // three exits, of which two are the throws. Retail also spills the offset of the empty string, which is in fp here.
+// Round 23, 2 attempts, code unchanged. 1: the constructor, _S_construct, _S_create and the setting of the length expanded late, in all
+// sets and with -fno-unit-at-a-time and -fno-toplevel-reorder: a late constructor or _S_construct gives the exit 124, but it
+// still stands after the empty string (188), and the entry asserts rise from 4 to 13. GCC copies blocks of 10 or more: these
+// are the 36 bytes more. So in retail the entry, and with it the exit, has less than about 93, and frequency alone does not put the
+// exit before the empty string unless that block is colder too. 2: -fno-early-inlining with eight limits: 1,512 or 1,444 bytes.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

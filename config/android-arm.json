@@ -61932,6 +61932,34 @@
         "_Z14exchangeAndAddPVii": "0xc83ee0"
       }
     },
+    "vehicles-CarStep": {
+      "source": "src/game/vehicles/CarStep.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN3Car4stepEv": {
+          "address": "0x4e33b0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88"
+      }
+    },
     "vehicles-CarStepPhysic": {
       "source": "src/game/vehicles/CarStepPhysic.cpp",
       "flags": [
@@ -66406,6 +66434,32 @@
           "address": "0x413e00",
           "kind": "code"
         }
+      }
+    },
+    "world-AABBQueryCallbackReportFixture": {
+      "source": "src/game/world/AABBQueryCallbackReportFixture.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN17AABBQueryCallback13ReportFixtureEP9b2Fixture": {
+          "address": "0x3d5488",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZN6b2Body6WakeUpEv": "0x41a180"
       }
     },
     "world-AcquireDestructible": {

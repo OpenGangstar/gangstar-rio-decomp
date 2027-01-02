@@ -1,19 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 3,840 bytes like retail; one instruction differs. At +0xcc8 retail has ble, here it is beq.
-// Retail tests passengerCount again after the lean of the driver (branches to +0x80). When both tests read the signed
-// count, VRP knows the result of the second and threads the jump past it (+0x8c). With the unsigned count in the first
-// test it does not, and everything else is retail's code. What keeps VRP from it in retail, with a signed test, is open.
-// Round 12: six attempts for 0x000-0x1ff and three for 0xca8-0xd43, two of them shared (helpers for the condition,
-// the mass and the driver, early and late, with and without a hint; ten forms of getDriver(); forms of both driver
-// tests), no gain. One attempt
-// for 0x600-0x7ff solved it: operator* of vector3d is a copy and a multiplication in place.
-// Round 13, one attempt: 40 forms with the lean of the driver, the player test and the mass in functions of their own, no gain.
-// Round 15, four attempts (42, 43, 34 and 45 variants): accessors of other types for each of the three driver tests, which
-// gave the unsigned count; then the mass assigned first and replaced for the player, which puts that block in retail's
-// place without the hint that stood here before. Conversions between signed types are folded and change nothing.
 // Car::step, apart from Car.cpp because it uses the complete vehicle layout. Adapted from
 // src/game/vehicles/Moto.cpp and from gangstar-mv-decomp, src/game/vehicles/Car.cpp.
-#include "../../src/game/vehicles/CarPhysics.h"
+#include "CarPhysics.h"
 
 // Moves the parts of the car for one simulation step: the load transfer presses the springs, the
 // springs tilt the body, and the wheels and the shadow follow.
@@ -24,11 +12,9 @@ void Car::step()
     float mass = this->mass;
     if (g_overrideCarSpecs && getDriver() && getDriver()->isCurrentPlayer())
         mass = g_mass;
-    if (!shouldOverrideCharacterTurn() && !shouldOverrideCharacterLean()) {
-        Character *driver = static_cast<unsigned int>(passengerCount) > 0 ? passengers[0] : 0;
-        if (driver && driver->unknown_884 && driver->hasState(0x100) && !driver->unknown_9c0)
-            driver->lean(turnRight ? turnIntensity : -turnIntensity, driver->leanSpeed);
-    }
+    if (!shouldOverrideCharacterTurn() && !shouldOverrideCharacterLean() && getDriver()
+        && getDriver()->unknown_884 && getDriver()->hasState(0x100) && !getDriver()->unknown_9c0)
+        getDriver()->lean(turnRight ? turnIntensity : -turnIntensity, getDriver()->leanSpeed);
     if (getDriver() && getDriver()->isCurrentPlayer())
         UpdateCarTireTrails(1, 192);
     flags &= ~15u;

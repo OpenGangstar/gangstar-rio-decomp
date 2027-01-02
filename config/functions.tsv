@@ -1638,7 +1638,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d52cc	144	arm	7	25700	world		game	matched	src/game/world/AABBQueryCallback.cpp
 0x3d535c	148	arm	7	30165	world		game	matched	src/game/world/AABBQueryCallback.cpp
 0x3d53f0	148	arm	7	24026	world		game	matched	src/game/world/AABBQueryCallback.cpp
-0x3d5488	4956	arm	7	32294	world		game	pending	
+0x3d5488	4956	arm	7	32294	world		game	matched	src/game/world/AABBQueryCallbackReportFixture.cpp
 0x3d67e8	4	arm	7	11193	world		game	matched	src/game/world/DestructionListener.cpp
 0x3d67ec	372	arm	7	15316	world		game	matched	src/game/world/DestructionListener.cpp
 0x3d6960	484	arm	7	36381	characters		game	matched	src/game/characters/PhysicAttributes.cpp
@@ -5636,7 +5636,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4e0024	588	arm	7	7564	vehicles		game	matched	src/game/vehicles/CarUpdate.cpp
 0x4e0270	9940	arm	7	15858	vehicles		game	pending	
 0x4e2948	2664	arm	7	24899	vehicles		game	matched	src/game/vehicles/CarStepPhysic.cpp
-0x4e33b0	3840	arm	7	558	vehicles		game	pending	
+0x4e33b0	3840	arm	7	558	vehicles		game	matched	src/game/vehicles/CarStep.cpp
 0x4e42b0	1272	arm	7	32345	vehicles		game	matched	src/game/vehicles/CarDriveSounds.cpp
 0x4e47a8	1316	arm	7	4731	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4e4ccc	512	arm	7	30215	vehicles		game	matched	src/game/vehicles/Car.cpp

@@ -1,34 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2350
-// Not matching: 7,864 bytes and 1,910 instructions as in retail; 143 instructions differ or stand elsewhere. All 195 calls and their targets, the frame and all stack slots
-// agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
-// Open: the order of the cold blocks. Retail places the copies of one character behind the two calls of
-// GetBonusAmount and frees the names on the heap in another order; the last sections follow from that.
-// GCC gives the copies of one character a frequency of 583 (61% for a text that is not empty, 48.8% for one character);
-// in retail they stand behind blocks of 568 and before blocks of 549, so one of the two estimates differs there.
-// Without ReplaceAll as a neighbour all calls agree at large-unit-insns=2175, but the loops of find() change registers.
-// Proved: IsNull() and isOnHeap() with two returns, find() that returns the position of an empty text without a
-// check, the clamp of the capacity as a conditional expression, and the discount set to zero in an else branch.
-// Sections of 400 bytes from the start of the function:
-//   +0x0000  exact
-//   +0x0190  exact
-//   +0x0320  exact
-//   +0x04b0  same shape, other registers (97% of the instructions agree)
-//   +0x0640  exact
-//   +0x07d0  exact
-//   +0x0960  exact
-//   +0x0af0  same shape, other registers (97% of the instructions agree)
-//   +0x0c80  same shape, other registers (97% of the instructions agree)
-//   +0x0e10  exact
-//   +0x0fa0  same shape, other registers (96% of the instructions agree)
-//   +0x1130  same shape, other registers (96% of the instructions agree)
-//   +0x12c0  exact
-//   +0x1450  same shape, other registers (98% of the instructions agree)
-//   +0x15e0  exact
-//   +0x1770  different (79% of the instructions agree)
-//   +0x1900  exact
-//   +0x1a90  same shape, other registers (93% of the instructions agree)
-//   +0x1c20  different (82% of the instructions agree)
-//   +0x1db0  different (72% of the instructions agree)
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2360
+// Not matching: 7,864 bytes as in retail; 138 words without relocations differ, first at +0x314. All 195 calls, the frame and
+// all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
+// Up to +0x1740 only 20 instructions differ, in registers or in the order of two operands, and the cold blocks with the copies of
+// one character are in place. Open, by cause:
+// 1. +0x604: retail compares "position > size" with the position first, here the operands are exchanged. GCC orders them by the
+//    number of the variable, which depends on the order in which the inliner expands the functions.
+// 2. +0xbf8, +0xd10: the end of both price texts is in r0 instead of r9. In the merged file with the real headers it is right.
+// 3. +0x110c to +0x1460: a few spilled values are reloaded into other registers.
+// 4. +0x1794 and from +0x1b20 on: cold blocks of equal frequency stand in another order, which also changes the branches to them.
+// Proved: IsNull() with two returns, find() that returns the position of an empty text without a check, and the discount
+// set to zero in an else branch. Notes of earlier rounds on 583 against 568 and on isOnHeap() are superseded by round 19.
 // Round 9 (six more attempts on the cold blocks): retail's copies of one character stand among the blocks of frequency
 // 549 to 568, so their share is 28.0% to 29.0% of the entry; here it is 29.8% (61% times 48.8%). Tried without gain:
 // the string parts of the matching ReplaceAll.cpp ("used" on _M_copy, _M_dispose and find(), which gives the copies
@@ -70,6 +51,14 @@
 // "array() == 0" all 23 accesses are expanded as in retail, and GetMinPriceItem matches in the same file. 3: 23 more forms.
 // 4 and 5: 24 forms of the two price texts. 6: 36 combinations; the test with == "" and "found == -1" is closest.
 // Still missing there: the two blocks that handle a null price text whose end is null too (+0x1d2c and +0x1d54).
+// Round 19, 8 attempts, and 6 merged builds: 339 words became 138. 1: with an allocator that has no copy constructor or destructor of
+// its own, the merged file gets both missing blocks for a null price text and the clamp of the capacity as in retail (7,856
+// bytes), and operator>> for strings matches there too. So the test belongs to the string constructor and not to an accessor
+// of the text. 2: "found < 0" and "size() == 0" are right. 3: in that file the copies of one character have 23.1% and the
+// blocks that free a name 19.9%, because isOnHeap() is one comparison; with that and one _M_copy() for all copies the cold
+// blocks fall into retail's order here. 4 and 5: forms of the price, of the assignment and of the search. 6 to 8: 40 forms of
+// operator[], IsNull() and Size(), seven with the other constructor, and 32 combinations, each with several unit limits,
+// of the constructor, Size() and operator[]. Size() asks IsNull() first, and the constructor chooses between two pointers.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -88,8 +77,6 @@ template <class T>
 class GameAllocator {
 public:
     GameAllocator() throw() {}
-    GameAllocator(const GameAllocator &) throw() {}
-    ~GameAllocator() throw() {}
 };
 
 template <class T>
@@ -171,7 +158,7 @@ public:
 
 public:
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text + (text ? __builtin_strlen(text) : npos), allocator))
+        : data(_S_construct(text, text ? text + __builtin_strlen(text) : text + npos, allocator))
     {
     }
     ~basic_string() { rep()->_M_dispose(Allocator()); }
@@ -234,7 +221,7 @@ public:
             if (!isLeft)
                 offset += length - count;
             _M_mutate(position, count, length);
-            copy(data + position, data + offset, length);
+            _M_copy(data + position, data + offset, length);
             return *this;
         } else {
             const basic_string temporary(text, length);
@@ -266,7 +253,13 @@ public:
         return *this;
     }
     void _M_mutate(size_t position, size_t oldLength, size_t newLength);
-    static void _M_copy(T *destination, const T *source, size_t count);
+    __attribute__((used)) static void _M_copy(T *destination, const T *source, size_t count)
+    {
+        if (count == 1)
+            *destination = *source;
+        else
+            __builtin_memcpy(destination, source, count);
+    }
     basic_string(const T *text, size_t length, const Allocator &allocator = Allocator())
         : data(_S_construct(text, text + length, allocator))
     {
@@ -280,21 +273,15 @@ private:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (isNullPointer(first) && first != last)
+        if (__builtin_expect(isNullPointer(first) && first != last, 0))
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
-        copy(rep->text(), first, length);
+        _M_copy(rep->text(), first, length);
         rep->setLengthAndSharable(length);
         return rep->text();
     }
-    static void copy(T *destination, const T *source, size_t count)
-    {
-        if (count != 1)
-            __builtin_memcpy(destination, source, count);
-        else
-            *destination = *source;
-    }
+
     _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
 
     T *data;
@@ -351,9 +338,7 @@ public:
 private:
     bool isOnHeap() const
     {
-        if (local.length == -1)
-            return true;
-        return false;
+        return local.length == -1;
     }
     char *data() { return isOnHeap() ? heap.text : local.text; }
 
@@ -466,7 +451,12 @@ template <class T>
 class ObjectArrayRef : public Referencable {
 public:
     virtual ~ObjectArrayRef() {}
-    unsigned int Size() const { return array() ? array()->Size() : 0; }
+    unsigned int Size() const
+    {
+        if (IsNull())
+            return 0;
+        return array()->Size();
+    }
     bool IsNull() const
     {
         if (array())

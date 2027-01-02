@@ -1,28 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: AABBQueryCallback::ReportFixture, 4956 bytes like retail, with the same instructions in the same order
-// but for one. What remains is in the two ray tests: s13 and s14 are exchanged in the first, and in the second the height
-// is divided into s14 before the span is loaded.
-// Round 11, six attempts on the cover section, one on the explosion and two on the rays. What corrected the code:
-// - b2RayCastOutput has one trailing word, not two (stack slots)
-// - SColor as a union of four channels and a word (the white colour is loaded anew for each call)
-// - two separate "return object->isUsableAsCover()" in canCoverBehind() (the flag is extracted and then compared)
-// - two if statements with returns in getBottomOf(), and the end point of the line made from a copy of its start
-// - one joined condition for the height and the cover test: as separate returns they make everything behind them too
-//   unlikely, which moved the far blocks and exchanged r7 and r8
-// - isProtectedFrom() as an inline predicate, for the damage of the explosion
-// Round 12, four attempts without a gain: each helper expanded late (shorter code, more differences), one helper for both
-// ray tests and other forms of the height, break instead of return in the cover section (no effect), and other forms
-// of the choice of the first point and of getTopOf(). -finline-limit=300 and -fno-unit-at-a-time change nothing.
-// Round 14, four attempts on the cover section and one on the rays without a gain: pointer tests through a member pointer
-// (the function has no intrusive_ptr), forms of getTopOf(), canCoverBehind(), the first point and the conditions of
-// the section, and 36 forms of the height in the ray tests. Vehicle::getMass() is not const, as its symbol shows.
-// Round 15, six attempts. What corrected the code: a hint on the test of the height and the cover, which places all far
-// blocks and removes the conditional load in getTopOf(); pi as 3.14159265; Player::s_player in isProtectedFrom(). Inline
-// predicates, named bools, nested tests and switches in place of the hint do not raise the frequency. In the second ray
-// the height written out in both comparisons leaves two words instead of five; 18 other forms of the rays are no better.
-//
 // AABBQueryCallback::ReportFixture, called for each collision shape in the area of a query. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
+//
+// Forms that the code depends on:
+// - getBottomOf() has two if statements and no return after them; getTopOf() is a switch.
+// - canCoverBehind() has two separate calls of isUsableAsCover().
+// - The filter, sensor and surface tests before the two rays are separate if statements. They set the estimated
+//   frequency of the ray tests, and with it the registers of the heights. As one joined condition 14 words differ.
 extern "C" double cos(double angle);
 
 #define UNKNOWN_SLOTS_4(n) \
@@ -637,37 +621,43 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
     }
     case AABB_QUERY_RAYS: {
         Box2DUserInfo *const info = fixture->GetBody()->GetUserData();
-        if ((fixture->GetFilterData().categoryBits || fixture->GetFilterData().maskBits)
-            && (!fixture->IsSensor() || !info->object) && (!info || !info->object)
-            && !info->hasSurface(1) && !info->hasSurface(2)) {
-            b2RayCastInput input;
-            b2RayCastOutput output;
-            input.p1 = b2Vec2(start1.X / PHYSICS_SCALE, start1.Y / PHYSICS_SCALE);
-            input.p2 = b2Vec2(end1.X / PHYSICS_SCALE, end1.Y / PHYSICS_SCALE);
-            input.z1 = start1.Z / PHYSICS_SCALE;
-            input.z2 = end1.Z / PHYSICS_SCALE;
-            input.maxFraction = fraction1;
-            if (fixture->GetShape()->RayCast(&output, input, fixture->GetBody()->GetTransform())
-                && fraction1 > output.fraction && output.fraction >= 0.0f) {
-                const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(
-                    fixture->GetShape(), input.p1 + output.fraction * (input.p2 - input.p1));
-                const float height = (start1.Z + (end1.Z - start1.Z) * output.fraction) / PHYSICS_SCALE;
-                if (span.x <= height && span.y >= height)
-                    fraction1 = output.fraction;
-            }
-            input.p1 = b2Vec2(start2.X / PHYSICS_SCALE, start2.Y / PHYSICS_SCALE);
-            input.p2 = b2Vec2(end2.X / PHYSICS_SCALE, end2.Y / PHYSICS_SCALE);
-            input.z1 = start2.Z / PHYSICS_SCALE;
-            input.z2 = end2.Z / PHYSICS_SCALE;
-            input.maxFraction = fraction2;
-            if (fixture->GetShape()->RayCast(&output, input, fixture->GetBody()->GetTransform())
-                && fraction2 > output.fraction && output.fraction >= 0.0f) {
-                const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(
-                    fixture->GetShape(), input.p1 + output.fraction * (input.p2 - input.p1));
-                const float height = (start2.Z + (end2.Z - start2.Z) * output.fraction) / PHYSICS_SCALE;
-                if (span.x <= height && span.y >= height)
-                    fraction2 = output.fraction;
-            }
+        if (!fixture->GetFilterData().categoryBits && !fixture->GetFilterData().maskBits)
+            break;
+        if (fixture->IsSensor()) {
+            if (info->object)
+                break;
+        }
+        if ((info && info->object) || info->hasSurface(1))
+            break;
+        if (info->hasSurface(2))
+            break;
+        b2RayCastInput input;
+        b2RayCastOutput output;
+        input.p1 = b2Vec2(start1.X / PHYSICS_SCALE, start1.Y / PHYSICS_SCALE);
+        input.p2 = b2Vec2(end1.X / PHYSICS_SCALE, end1.Y / PHYSICS_SCALE);
+        input.z1 = start1.Z / PHYSICS_SCALE;
+        input.z2 = end1.Z / PHYSICS_SCALE;
+        input.maxFraction = fraction1;
+        if (fixture->GetShape()->RayCast(&output, input, fixture->GetBody()->GetTransform())
+            && fraction1 > output.fraction && output.fraction >= 0.0f) {
+            const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(
+                fixture->GetShape(), input.p1 + output.fraction * (input.p2 - input.p1));
+            const float height = (start1.Z + (end1.Z - start1.Z) * output.fraction) / PHYSICS_SCALE;
+            if (span.x <= height && span.y >= height)
+                fraction1 = output.fraction;
+        }
+        input.p1 = b2Vec2(start2.X / PHYSICS_SCALE, start2.Y / PHYSICS_SCALE);
+        input.p2 = b2Vec2(end2.X / PHYSICS_SCALE, end2.Y / PHYSICS_SCALE);
+        input.z1 = start2.Z / PHYSICS_SCALE;
+        input.z2 = end2.Z / PHYSICS_SCALE;
+        input.maxFraction = fraction2;
+        if (fixture->GetShape()->RayCast(&output, input, fixture->GetBody()->GetTransform())
+            && fraction2 > output.fraction && output.fraction >= 0.0f) {
+            const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(
+                fixture->GetShape(), input.p1 + output.fraction * (input.p2 - input.p1));
+            const float height = (start2.Z + (end2.Z - start2.Z) * output.fraction) / PHYSICS_SCALE;
+            if (span.x <= height && span.y >= height)
+                fraction2 = output.fraction;
         }
         break;
     }

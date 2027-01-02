@@ -28,6 +28,11 @@
 // missing instructions are therefore in some other expression. The position in the unit has no influence: 1 to 200
 // literals in front of the function leave the result unchanged. No effect on the count: minimum and maximum forms of the
 // elapsed time, return types of callees, forms of the flag tests and the camera, functions for the timers and sections.
+// Round 16 (3 attempts, 65 scripted forms) did not improve it. With the parameter of type ReferenceCounter, 22 forms of
+// the last blocks (calls as inline members or functions, base class casts, separate locals) and 20 forms of the
+// pointer's members leave the count at 2143 or lower. With the parameter of type IReferenceCounted, 23 forms of the call
+// of grab() (references, templates, own members) either leave the 2 words or have retail's fold in none of them: a cast
+// inside the function keeps a null test (2148, 4 words), and a parameter of the camera's own type gives 2143 again.
 // Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
 // matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
 // the cold blocks; setRotationDegrees() returns the matrix.

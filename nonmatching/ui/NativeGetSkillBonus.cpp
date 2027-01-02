@@ -54,6 +54,11 @@
 // 1: plain loops instead of isAtEnd() exchange r9 and r11 again. 2: other predicates, and 3: the text and the value in
 // variables. Inside the loop GCC colours names (one read per test, frequency 1000) before skill (one read per pass, 910),
 // so skill loses r6 to the temporaries. Without a separate allocation for the loop, skill would get r6 as in retail.
+// Round 19, 1 attempt of nine forms, chosen after reading the allocator's dump: no gain. Outside the loop skill already gets r6
+// and the three temporaries r7, r8 and r10, as in retail. In the allocation of the loop, skill (cost 38220, priority 3185) is
+// set aside as a possible spill before them and so is coloured after them: r6, r7 and r8 are gone and it gets r10. The test at
+// the head of an endless loop, a variable for the string id, a second pointer or a reference to the level, and the other
+// order of the iterators give the same 124 lines; the level in a variable gives 1,380 bytes, increments at the end 1,376.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

@@ -17,6 +17,10 @@
 // swapped blocks, so they have one cause. Early returns in the keys 12, 13 and 38 (47 forms) give this same code. A
 // switch over the event type in key 38 moves its block too far up (133 words). Key 13 before key 12 with five forms of
 // key 37 and five of key 13 gives this same code at best ("if (!helicopter) pitch = 0" and then turn = 1).
+// Round 23, one attempt (28 forms): the pair "pitch = 0, turn = value" and the whole of key 13 as a member of Vehicle, "used" or not,
+// also for the keys 10, 37 and 39: 3,740 to 3,792 bytes, and "used" makes no difference because GCC expands these members early.
+// The order of released SSA names, which decides the operands in Boat::UpdatePhysic, is not the cause here: no operand
+// differs, and the two blocks are ordered by their frequencies (94 and 88).
 // Class views are partial; the key numbers and several field names are uncertain.
 // Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
 // this same code.

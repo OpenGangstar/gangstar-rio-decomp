@@ -12,7 +12,7 @@
 // finds the intersection), none better. Cause, from -fdump-rtl-bbro-details: the block that compares the
 // first node has the estimated frequency 466. From 500 on it would join the trace of the block before it;
 // that block would no longer end a trace, and "found = begin" would lose its bonus and come last.
-// Round 13: 2 attempts. std::list and std::find from the original library headers give exactly the code below, so
+// Round 13: 3 attempts. std::list and std::find from the original library headers give exactly the code below, so
 // the list and the search are right. findDriver with "used" stays a call, and with more callers nothing changes.
 // Of eleven forms of the search loop, those with an explicit break raise the block to 524 and move "found = begin"
 // behind the other blocks, but GCC then turns the loop round (200 words).

@@ -5959,6 +5959,11 @@
       "base_path": "build/android-arm/resolved/vehicles-CarNewAndLoad.o"
     },
     {
+      "name": "vehicles-CarStep",
+      "target_path": "build/android-arm/target/vehicles-CarStep.o",
+      "base_path": "build/android-arm/resolved/vehicles-CarStep.o"
+    },
+    {
       "name": "vehicles-CarStepPhysic",
       "target_path": "build/android-arm/target/vehicles-CarStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-CarStepPhysic.o"
@@ -6402,6 +6407,11 @@
       "name": "world-AABBQueryCallback",
       "target_path": "build/android-arm/target/world-AABBQueryCallback.o",
       "base_path": "build/android-arm/resolved/world-AABBQueryCallback.o"
+    },
+    {
+      "name": "world-AABBQueryCallbackReportFixture",
+      "target_path": "build/android-arm/target/world-AABBQueryCallbackReportFixture.o",
+      "base_path": "build/android-arm/resolved/world-AABBQueryCallbackReportFixture.o"
     },
     {
       "name": "world-AcquireDestructible",

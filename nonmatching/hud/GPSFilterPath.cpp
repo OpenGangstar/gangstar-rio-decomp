@@ -2,16 +2,16 @@
 // The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set (any value
 // from 1547 to 1571 gives the same code). With the plain flags GCC inlines every call and the function has 4,452 bytes.
 //
-// GPS::_filterPath does not match yet: 3,600 bytes, retail 3,604. 664 of the 901 instructions are exact, 121 more differ
-// in registers, offsets or targets only. Sections of 512 bytes by retail offset, as exact / other registers, offsets or
-// targets / different:
+// GPS::_filterPath does not match yet, but the size is that of retail: 3,604 bytes. 692 of the 901 instructions are
+// exact, 102 more differ in registers, offsets or targets only. Sections of 512 bytes by retail offset, as exact / other
+// registers, offsets or targets / different:
 //   0x0000 115/  8/  5
-//   0x0200  77/ 13/ 38
+//   0x0200  79/ 11/ 38
 //   0x0400 128/  0/  0
 //   0x0600 125/  2/  1
-//   0x0800 114/ 13/  1
-//   0x0a00  48/ 66/ 14
-//   0x0c00  57/ 19/ 52
+//   0x0800 120/  8/  0
+//   0x0a00  60/ 60/  8
+//   0x0c00  65/ 13/ 50
 //   0x0e00   0/  0/  5
 // The first difference is still the branch at +0x40, which shows the order of two blocks in the first loop.
 //
@@ -20,6 +20,17 @@
 // constructor of line3d as before; the earlier form had 3,640 bytes and 624 exact instructions. Without the other
 // instances, or with the operators on top of += and -=, fewer instructions agree at every limit. An unsigned count, which
 // settled the loops of _createGeometry(), makes this function worse, so the count is signed here.
+//
+// Round 20. Crossing test, one attempt (48 forms): retail branches with "blt" and "bge" after the comparisons with zero,
+// so crosses() asks for the accepted range in nested tests. This adds the missing instruction and 28 exact ones.
+// Sharp turn, one attempt (48 forms): with both differences taken before the two normalize() calls the operands of the
+// dot product agree, but the size is 3,580 and 105 fewer instructions are exact. The dot product written out, and other
+// orders of the stores in the constructors, do not change them.
+// First loop, four attempts (46, 42, 36 and 45 forms). GCC gives "count > 2" and "i < count - 1" 29% each, because a call
+// follows both tests. A helper that returns true or false for "count > 2" makes that 50%, and GCC then does not rotate
+// the loop, although the blocks of both erase() calls come into retail's order. Also without success: a helper for the
+// distance test, for the limit of the merge loop and for both ends, expanded early or late, and the last one with 15
+// other limits.
 //
 // Notes on the earlier form with its own copy of the vector:
 // The block order in the first loop depends on branch probabilities. GCC rotates the outer loop as in retail only if
@@ -1155,12 +1166,12 @@ struct Line2 {
         if (denominator == 0)
             return true;
         const T a = ((o.endX - o.startX) * (startY - o.startY) - (o.endY - o.startY) * (startX - o.startX)) / denominator;
-        if (!(a <= 1) || a < 0)
-            return false;
-        const T b = ((endX - startX) * (startY - o.startY) - (endY - startY) * (startX - o.startX)) / denominator;
-        if (!(b <= 1) || b < 0)
-            return false;
-        return true;
+        if (a <= 1 && a >= 0) {
+            const T b = ((endX - startX) * (startY - o.startY) - (endY - startY) * (startX - o.startX)) / denominator;
+            if (b <= 1 && b >= 0)
+                return true;
+        }
+        return false;
     }
 
     T startX, startY, endX, endY;

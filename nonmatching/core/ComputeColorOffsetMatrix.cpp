@@ -31,6 +31,10 @@
 // Round 16, two attempts (40 and 47 forms). The two matrices of the scale and the saturation give nearly the same code in
 // any order, with exchanged operands, and filled by element or by constructor, so they are not the cause. Worse: matrix
 // operators that take an argument by value (4,840 bytes and more), and the products assigned to color (4,436).
+// Round 20, three attempts (48, 50 and 37 forms). Filling the two matrices in another order changes only the size (4,304
+// with the diagonal of the saturations last, 4,308 in reverse), not the exchanged operands; a fill in the order of the
+// columns, an identity matrix that is then changed, and sums computed inside helper functions have no effect. Worse: an
+// inner loop in operator*, helpers that take a Vect3D by value, and scaling the color before the saturations are computed.
 
 namespace MyMath {
 

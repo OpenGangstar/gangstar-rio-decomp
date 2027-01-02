@@ -1008,10 +1008,16 @@ inline bool isInRange(long long time, int start, int duration)
 // view.dotProduct(direction) are the other way round: fmacs s15, s17, s20 in retail, s15, s20, s17 here. GCC puts the
 // operand with the lower SSA number first. The scalar replacement takes the numbers of its joins from the released
 // names, one component after the other, in the order in which the components are first read or written. Those names
-// come from the loops over the nodes (0x2f8c), whose headers the ch pass copies. By calculation the operands agree if Z of
-// direction comes before its X and Y; here it is X, Y, Z, because the default constructor and operator= write X first. Without operator= and with
-// an empty default constructor the order is Z, Y, X and the dump shows numbers in the required order, but the zeros of
-// ZonePostEffectsParam (0x04d0) are then missing. They need a constructor of their own. That form is not tried yet.
+// come from the loops over the nodes (0x2f8c), whose headers the ch pass copies. The operands agree if Z of direction
+// comes before its X and Y; here it is X, Y, Z, because the default constructor and operator= write X first.
+// Round 15 tried a vector3d with an empty default constructor and without operator=. The zeros that are then missing
+// are the three vectors of ZonePostEffectsParam (0x04d0) and "position"; written explicitly they restore the size.
+// - Only one of the two changes: the order stays X, Y, Z and the same word differs.
+// - Both: the order is Z, Y, X. The word at 0x0b98 agrees, but X and Y exchange s19 and s20 (26 words differ).
+// - Both, and an explicit instance of vector3d<float>::operator-, of which retail has a shared copy at 0x3f4870: the
+//   order is Z, X, Y and 0x0b98 agrees. Two words differ instead, the factors of flat_direction.X at 0x168c and
+//   0x2128. This is the best lead, although this draft has one word fewer. Six orders of the flat vectors, the
+//   places of both declarations and an instance of operator* did not cure the two words.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.
@@ -1033,7 +1039,7 @@ inline bool isInRange(long long time, int start, int duration)
 // explicit instances, the vector operators and the cosine. Round 13: 8 searches for the order of the failed checks, and
 // 6 for the factors at 0x0b98: the forms of the two loops, of the dot product, of the flat vectors and of the values
 // around them.
-// Round 14: 6 searches, for the cause described above.
+// Round 14: 6 searches, for the cause described above. Round 15: 6 searches, for the classes described above.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.

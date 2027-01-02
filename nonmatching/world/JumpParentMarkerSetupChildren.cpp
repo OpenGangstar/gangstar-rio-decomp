@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1248 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1300 --param inline-unit-growth=0
 // JumpParentMarker::setupChildren, apart from JumpParentMarker.cpp because it needs the editing members of
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
 // inferred. The two inlining limits stand for the size of the original source file.
 //
-// Unfinished: 865 of 867 instructions, first difference at +0x70 (the register of a global offset). The code before the "End" loop, the loop and the
+// Unfinished: 3,552 of 3,556 bytes since round 23 (865 of 867 instructions before), first difference at +0x70 (the register of a global offset). The code before the "End" loop, the loop and the
 // code after it have the retail instructions, except for
 // - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
 // - the cold block of number.append, which retail places after the cold blocks of the loop: GCC estimates that
@@ -36,6 +36,16 @@
 // Round 15, section +0x000, 3 attempts, not adopted: single "extern template" declarations for ten larger string members at four
 // limits (1) and for fourteen small ones at three limits (2), and that of _M_copy, alone and with _M_limit, at twelve (3).
 // Most change nothing at 1248. The one of _M_copy lowers the differing instructions from 276 to 256, but the size to 3,528.
+// Round 23, 6 attempts. Adopted: append(string, position, count) is marked "used", so GCC expands it late with its own branch
+// estimates. Its cold block is then entered with one jump as in retail, and only the movcc of the clamp in the loop is missing. The
+// limit is fitted again: 1285 to 1325 give the same code (one more call is left at 1275, one more is expanded at 1350).
+// 1: -fno-unit-at-a-time, -fno-toplevel-reorder and -fno-early-inlining with 16 limits: the first two change nothing. 2: four
+// forms of that append, early and late. 3: nine forms of the clamp; std::min's form with references gives retail's 3,556 bytes, but
+// by another compare and not by the movcc, so it is not used. 4: twelve small members marked "used": no change, because GCC still
+// expands them early. 5: the guard at the start as a helper, early and late: the block falls only to 528. 6: a call inside
+// the block (3,344 to 3,828 bytes).
+// Open: the cold block of number.append has the frequency 549 of 1421 (900 after the guard, 61% for the early return) and stands before
+// the cold blocks of the loop; for retail's place it must be below 284. A block of 900 with GCC's 29% for a call would have 261.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -247,7 +257,8 @@ public:
 
     void reserve(size_t capacity);
     basic_string &append(const basic_string &other);
-    basic_string &append(const basic_string &other, size_t position, size_t count);
+    // Fitted: "used" makes GCC expand it late; see round 23 above.
+    __attribute__((used)) basic_string &append(const basic_string &other, size_t position, size_t count);
     basic_string &append(const Char *text, size_t count);
     basic_string &append(const Char *text) { return this->append(text, Traits::length(text)); }
 

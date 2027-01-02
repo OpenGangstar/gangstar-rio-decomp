@@ -65,6 +65,11 @@
 // The first difference is at 0x8: retail keeps this in a register and moves the first assert behind the function.
 // Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
 // this same code.
+// Round 23 (measured, no attempts): without registers, stack offsets, branch targets and literals 1,320 of the 1,700 instructions
+// agree in order, and 39 on each side have no partner. Retail has 17 more "str rX, [sp]" and 13 more moves between
+// registers, this draft 20 more "ldr rX, [sp]" and 9 "stm sp": so retail holds more values in registers. Instructions of each section
+// that agree: 0x0 87, 0x190 76, 0x320 95, 0x4b0 87, 0x640 100, 0x7d0 88, 0x960 90, 0xaf0 82, 0xc80 47, 0xe10 49, 0xfa0 76, 0x1130 46,
+// 0x12c0 92, 0x1450 100, 0x15e0 83, 0x1770 90, 0x1900 32. The sections at 0xc80, 0xe10, 0x1130 and 0x1900 hold cold blocks in another order.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

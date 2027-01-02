@@ -15,6 +15,15 @@
 // dom2 thread the first failure past the test of the file. Tried: 36 forms of the scope of the file and of the
 // failure test, which give a second copy of the release (540 to 572 bytes); 12 switched-off passes and limits
 // on four forms, as a diagnosis only (none gives the shared block).
+// Round 18, 4 attempts (181 compiles), none nearer. Without registers and in order 129 of 135 instructions agree.
+// Diagnosis: with -fno-tree-dominator-opts the first 37 instructions are equal, registers included, -1 is set in a block
+// that both failures share, and the limit serves as the end of the first copy, as in retail. The growth and the load of
+// the file in the clean-up are then wrong (572 bytes), so it is not retail's flag. Likely cause: the jump threading of
+// dom2 sends the first failure past the test of the file in the clean-up, because PRE has put the known null pointer
+// into the PHI node there. Retail's source seems to hide that from dom2; how is open.
+// No effect or farther: ten forms of the two failures, with iterators or pointers in the growth; the test of the file
+// through a member pointer, a member function pointer (568 bytes), a bool or a plain pointer; a helper that returns -1;
+// switching off PRE, VRP, FRE, copy propagation, copy renaming, sinking, DSE or CCP; limits on the threaded statements.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //

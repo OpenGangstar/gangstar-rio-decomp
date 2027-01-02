@@ -47,7 +47,7 @@
 // in retail, "lsl" and "sub" in front of the "add" here. One search on case 115 (33 forms of the driver test,
 // the nesting and helpers), none better. None of -fno-unit-at-a-time, -fno-toplevel-reorder and
 // -fno-early-inlining helps.
-// Round 13: 2 attempts, on the version with the seven real callers (9268 bytes, "mla" present). It has all 49
+// Round 13: 3 attempts, on the version with the seven real callers (9268 bytes, "mla" present). It has all 49
 // out-of-line blocks with retail's contents; 11 of them stand at other places among blocks of equal frequency.
 // The whole Character file as one unit gives the same order, so the neighbours are not the cause. 64 other forms
 // of single cases and of isInAVehicle, hasState, isHuman and getDriver change the code or keep that order; the
