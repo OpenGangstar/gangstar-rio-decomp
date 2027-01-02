@@ -98,6 +98,17 @@
 // block for one character before the empty string, which needs more than 1,365: 1,341 with "if (count == 1)", 2,163 with a switch.
 // 1: seven forms of the two tests. 2: eight layers between constructor and _S_construct. 3: ten forms of isEmpty(). 4: a function for
 // the creation (1,408 bytes if expanded late). 5: seven places for a call in the first block. 6: 26 forms of checkRange() and _M_copy().
+// Round 27, 6 attempts, 55 builds: 1,368 bytes and 8 words instead of 30 (without relocations). All registers and the copied tail are as in retail.
+// The size check of allocate() and the check function of _S_construct gave it, see the comments there, with a switch in _M_copy().
+// Three causes are left. Two are numbers of SSA versions. +0x12c: the address of the empty string gets a reused version (196) that is
+// lower than the record's (241), so GCC exchanges the operands of the comparison in the vector's destructor. +0x200: the load of the
+// names' start waits for the store that spills the bonuses' start. Retail sets the start of the names first, and GCC orders these two
+// pointers of the loop by version as well. +0x51c: the call of __stack_chk_fail and the throw for the length both have the
+// frequency 1, and retail has the throw first, so 2 for it or 0 for the call. Not tried: one of the two iterators as a plain pointer, which gets its version earlier.
+// 1: five forms with checkRange(), among them "extern template" in place of "used" (the same code). 2: isNullPointer() as such a template is
+// still expanded early. 3: the null test as a late function that returns bool: early again, or 1,304 bytes. 4: the size check, five forms.
+// 5: six forms of the vector's destructor; the layers of libstdc++ give 1,276 bytes. 6: 28 forms of the loop's declarations and values: none
+// changes these causes.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -119,10 +130,19 @@ void atomicAdd(volatile int *value, int amount);
 // Also unnamed: report a string that would be too long and a null text.
 void throwLengthError(const char *message) __attribute__((noreturn));
 void throwLogicError(const char *message) __attribute__((noreturn));
+void throwBadAlloc() __attribute__((noreturn));
 
 template <class T> class GameAllocator {
 public:
-    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    size_t max_size() const { return static_cast<size_t>(-1) / 2 / sizeof(T); }
+    T *allocate(size_t count)
+    {
+        // Follows libstdc++, but with half its limit, which is fitted. _S_create() has already limited the size, so GCC removes the
+        // test, but only after it has estimated the frequencies. These then give the order of the cold blocks.
+        if (__builtin_expect(count > max_size(), false))
+            throwBadAlloc();
+        return static_cast<T *>(CustomAlloc(count * sizeof(T)));
+    }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
 
@@ -299,10 +319,15 @@ private:
     // the two branches.
     __attribute__((used)) static void _M_copy(C *to, const C *from, size_t count)
     {
-        if (count == 1)
+        // A switch in place of "if (count == 1)" makes this block frequent enough to stand before that of the empty string.
+        switch (count) {
+        case 1:
             Traits::assign(*to, *from);
-        else
+            break;
+        default:
             Traits::copy(to, from, count);
+            break;
+        }
     }
     static void _S_copy_chars(C *to, const C *first, const C *last) { _M_copy(to, first, last - first); }
 
@@ -323,13 +348,20 @@ private:
             return true;
         return false;
     }
+    // Inferred. "used" stands for the out-of-line copy that the other string functions of the unit would share: GCC expands the
+    // check after it has estimated the branches, and the call makes the creation of the string the rarer side.
+    template <class Iterator>
+    __attribute__((used)) static void checkRange(Iterator first, Iterator last)
+    {
+        if (__builtin_expect(isNullPointer(first) && first != last, 0))
+            throwLogicError("basic_string::_S_construct NULL not valid");
+    }
     template <class Iterator>
     static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
     {
         if (isEmpty(first, last, allocator))
             return _S_empty_rep().characters();
-        if (__builtin_expect(isNullPointer(first) && first != last, 0))
-            throwLogicError("basic_string::_S_construct NULL not valid");
+        checkRange(first, last);
         const size_t length = static_cast<size_t>(distance(first, last));
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
         _S_copy_chars(rep->characters(), first, last);

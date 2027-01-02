@@ -1,8 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,472 bytes as in retail, 26 of 868 words differ. All of them are registers or the order of operands.
+// Not matching: 3,472 bytes as in retail, 6 of 868 words differ. All of them are registers or the order of operands.
 // Open:
-//   - s12 and s13 are exchanged in the segment test (length of the X axis and lower limit), and twice the difference
-//     "maximum - start" or "minimum - start" uses the register of "start" instead of the one of the edge.
+//   - In the last branch of the Y axis the difference "minimum - start" uses the register of "start" instead of the one of
+//     the edge (two words).
+//   - The operands of two comparisons of pointers in front of and in the last copy loop (two words, and two calls of the
+//     library that differ in name only). That is a question of SSA numbers; moving "padded" corrected it in round 20.
+// Round 21, six attempts (24 words became 6):
+//   - Solved: all float registers but one. IRA takes the values in the order of their use frequencies, so what counts is
+//     the sum of the block frequencies: limit "first" above the X length, and Y "start" above Y length above Y "end".
+//     The plain test misses the first by 2 percent. isInside() as an inline function adds to the blocks behind it, because
+//     GCC threads the jump without correcting the frequencies. Its two returns matter: with one "&&" the order of
+//     Y "start" and Y length is lost. The function is inferred from these frequencies.
+//   - The same helper for the other direction too corrects the difference above, but exchanges two cold blocks (52 words).
+//     20 other forms of that second test give 6 to 58 words.
+//   - The instance of getVector() of round 20 worked only through the frequency of the blocks behind the test (4241 for 4855).
+//   - No effect: by-reference and combined helpers for the two limits (by-value ones are worse); nested conditions; "return" at the end of
+//     the loop. Worse: the visibility test in a helper, one variable for the result.
 // Round 20, six attempts (26 words became 24):
 //   - Solved: the order of the operands in "padding * Z". One vector serves for both offsets from the centre, and the
 //     padding comes from an inline function (by value). Either change alone is not enough. The padded box is declared
@@ -98,6 +111,13 @@ public:
     vector3d<T> end;
 };
 
+// Whether the part from "low" to "high" touches the one between the limits.
+template <class T> inline bool isInside(T low, T high, T minimum, T maximum)
+{
+    if (low > maximum)
+        return false;
+    return !(high < minimum);
+}
 template <class T> inline const T &max_(const T &a, const T &b) { return a < b ? b : a; }
 template <class T> inline const T &min_(const T &a, const T &b) { return b < a ? b : a; }
 template <class T> inline T clamp(const T &value, const T &low, const T &high)
@@ -118,7 +138,7 @@ public:
         T last;
         const T length = end - start;
         if (start < end) {
-            if (start > maximum || end < minimum)
+            if (!isInside(start, end, minimum, maximum))
                 return false;
             first = start < minimum ? (minimum - start) / length : 0;
             last = end > maximum ? (maximum - start) / length : 1;

@@ -234,3 +234,15 @@ nothing until it has verified the work itself:
 3. The unit tests, `python -m tools.check_repository` and
    `python -m tools progress --check` pass.
 4. The new sources follow the source rules above.
+
+## Fitted source forms
+
+These rules apply to every file in `src/game`. A function that needs more than they allow stays a draft, even if it matches.
+
+- No invented functions, classes or calls without real code. That includes empty ones and checks whose only purpose is a change of the
+  branch estimates.
+- No new tests of `this` as a fitted form. Write a null test of the pointer at the place of the call, where the source may have had one.
+- At most two fitted tests that the compiler removes, each at a place where the source would have one, each with a comment that calls it
+  fitted.
+- At most one branch hint for each function, with a comment that says what it does.
+- `used`, explicit instances, `extern template` on inferred helpers and fitted compiler flags need a comment that calls them stand-ins.

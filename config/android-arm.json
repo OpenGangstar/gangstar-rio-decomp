@@ -35435,6 +35435,39 @@
         "_Z15atomicIncrementPVii": "0x386c40"
       }
     },
+    "rendering-CStreamTextureFromStream": {
+      "source": "src/game/rendering/CStreamTextureFromStream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib": {
+          "address": "0x47815c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd38698",
+        ".LC1": "0xd29d9c",
+        ".LC2": "0xd29dd8",
+        ".rodata._ZL11headerSizes": "0xd392d0",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd39808",
+        "_Z15atomicIncrementPVii": "0x386c40",
+        "_ZNSt6vectorI14TextureToCheck13GameAllocatorIS0_EE4sizeEv": "0x4a19c0",
+        "texturesToCheckMutex": "0x101f99c"
+      }
+    },
     "rendering-CStreamTextureHighRes": {
       "source": "src/game/rendering/CStreamTextureHighRes.cpp",
       "flags": [
@@ -39840,6 +39873,29 @@
       },
       "locals": {
         "_ZSt17__throw_bad_allocv": "0xc38ec0"
+      }
+    },
+    "rendering-UpdateFarPlaneDistance": {
+      "source": "src/game/rendering/UpdateFarPlaneDistance.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z22UpdateFarPlaneDistancev": {
+          "address": "0x3a7a5c",
+          "kind": "code"
+        }
       }
     },
     "rendering-util_number_is_power_2": {
@@ -62185,6 +62241,40 @@
         ".LC0": "0xd29d9c",
         ".LC1": "0xd29dd8",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88"
+      }
+    },
+    "vehicles-BoatUpdatePhysic": {
+      "source": "src/game/vehicles/BoatUpdatePhysic.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-unit-at-a-time",
+        "--param",
+        "large-unit-insns=1882",
+        "--param",
+        "inline-unit-growth=0"
+      ],
+      "symbols": {
+        "_ZN4Boat12UpdatePhysicEf": {
+          "address": "0x4d9988",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88",
+        "_ZN6b2Body8SetAwakeEb.clone.0": "0x51ce48"
       }
     },
     "vehicles-Car": {

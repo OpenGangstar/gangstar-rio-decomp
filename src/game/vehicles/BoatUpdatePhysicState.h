@@ -1,10 +1,11 @@
-// Extended view of the declarations in src/game/vehicles/CarPhysics.h for the Car::UpdatePhysic candidate.
-// The used attributes keep separate copies of inline functions that retail calls out of line. They
-// raise the inliner's cost estimate and are part of the unfinished fit, not a statement about the original.
+// Extended view of the declarations in BoatPhysics.h, used by BoatUpdatePhysic.cpp only.
+// The used attributes keep separate copies of inline functions. For those of b2Body, GetLinearVelocityFromWorldPoint(),
+// SetLinearVelocity() and SetAngularVelocity(), and for the vector operator these stand for the copies that retail calls
+// out of line. Where there is another reason, a comment at the function gives it.
 #ifndef GAME_VEHICLES_BOAT_UPDATE_PHYSIC_STATE_H
 #define GAME_VEHICLES_BOAT_UPDATE_PHYSIC_STATE_H
 
-// Declarations used by the physics functions of Car, reduced from those of the Moto sources.
+// Declarations used by the physics functions of the vehicles, reduced from those of the Moto sources.
 
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" float acosf(float value);
@@ -916,9 +917,12 @@ public:
 class Boat : public Vehicle {
 public:
     void UpdatePhysic(float elapsed);
+    // That isEngineKept(), getDriver() and hasDriver() belong to this class and not to Vehicle is inferred from the operand
+    // order, as in Car.
     bool isEngineKept() const { return unknown_fc & 1; }
-    // The name is inferred. The original expands this late, which GCC does only for a function with more than one caller; "used" stands for the others,
-    // which are not identified. The early return and the test for 0 decide the order of blocks.
+    // This member is inferred, with its name: the original expands it late, which GCC does for functions that have other
+    // users. The used attribute stands for those unknown users; retail has no separate copy. The early return and the
+    // test for 0 decide the order of blocks.
     __attribute__((used)) void pushFromSlope(const b2Vec2 &push, int count)
     {
         if (count == 0)

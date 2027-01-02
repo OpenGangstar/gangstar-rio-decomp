@@ -27999,6 +27999,14 @@
         "sha256": "807c113758bb8f4379359e423b796c22adf62c580f6ca6d6832a6ff38a734ff0"
       }
     },
+    "rendering-CStreamTextureFromStream": {
+      "_ZN14CStreamTexture20getTextureFromStreamER20MemoryMappedFileReadRKSbIcSt11char_traitsIcE13GameAllocatorIcEES8_ib": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1344,
+        "sha256": "80bf555ff048d935c4ef06e163d2752571b7a37cdd818ec896bfe4c183755de9"
+      }
+    },
     "rendering-CStreamTextureHighRes": {
       "_ZN14CStreamTexture28loadHighResTextureFromStreamEv": {
         "origin": "game",
@@ -30467,6 +30475,14 @@
         "section": ".text",
         "size": 872,
         "sha256": "fd5986c0db0848e37e9794a471a7f13ac8edf970c0eff992fe0e17c8693e988a"
+      }
+    },
+    "rendering-UpdateFarPlaneDistance": {
+      "_Z22UpdateFarPlaneDistancev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 560,
+        "sha256": "ba4055172fa530177b557cf221fb1a994591d7cf271e5510e833b8a5ef63083b"
       }
     },
     "rendering-util_number_is_power_2": {
@@ -51965,6 +51981,14 @@
         "section": ".text",
         "size": 2684,
         "sha256": "4e732f93b25586594eb7f864326453f471e14a54a8216f88579a92c21a8a2c69"
+      }
+    },
+    "vehicles-BoatUpdatePhysic": {
+      "_ZN4Boat12UpdatePhysicEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 7440,
+        "sha256": "fa23b50dd266ce5911b0ce8a600ed13b5d0b18be2dc16c61fb4d109826928971"
       }
     },
     "vehicles-Car": {
@@ -123334,6 +123358,149 @@
         "address": "0x38c664"
       }
     },
+    "rendering-CStreamTextureFromStream": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd38698",
+        "size": 91,
+        "sha256": "9d77cd77985d48e0ededab6990b0154a255b594f676f5511e27f4c174f9b8fff"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".rodata._ZL11headerSizes": {
+        "kind": "local",
+        "address": "0xd392d0",
+        "size": 20,
+        "sha256": "14737aaa9a8071bb995918d28b58d361a942b64f5b84cb270a545b7a22b9523d"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd39808",
+        "size": 84,
+        "sha256": "deebb14181dc0b85229b53dddc0d8303d9c60bdd164dfe7c5c900ce37a2f4818"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_Z15atomicIncrementPVii": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "_ZN20MemoryMappedFileRead5closeEv": {
+        "kind": "function",
+        "address": "0x38cbbc"
+      },
+      "_ZN3glf5Mutex4LockEv": {
+        "kind": "function",
+        "address": "0x8fb244"
+      },
+      "_ZN3glf5Mutex6UnlockEv": {
+        "kind": "function",
+        "address": "0x8fb264"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+        "kind": "function",
+        "address": "0x3f49ac"
+      },
+      "_ZN6glitch5video12pixel_format24computeMipmapSizeInBytesENS0_14E_PIXEL_FORMATEjjhb": {
+        "kind": "function",
+        "address": "0x640d14"
+      },
+      "_ZN6glitch5video15CTextureManager10addTextureEPKcRKNS0_12STextureDescEb": {
+        "kind": "function",
+        "address": "0x75b688"
+      },
+      "_ZN6glitch5video15CTextureManager18setTextureFileNameEtPKc": {
+        "kind": "function",
+        "address": "0x75a4a0"
+      },
+      "_ZN6glitch5video8ITexture10setLODBiasEf": {
+        "kind": "function",
+        "address": "0x75ec48"
+      },
+      "_ZN6glitch5video8ITexture12setMagFilterENS0_21E_TEXTURE_FILTER_TYPEE": {
+        "kind": "function",
+        "address": "0x75eab8"
+      },
+      "_ZN6glitch5video8ITexture12setMinFilterENS0_21E_TEXTURE_FILTER_TYPEE": {
+        "kind": "function",
+        "address": "0x75ea70"
+      },
+      "_ZN6glitch5video8ITexture13setAnisotropyEf": {
+        "kind": "function",
+        "address": "0x75ec14"
+      },
+      "_ZN6glitch5video8ITexture4bindEjj": {
+        "kind": "function",
+        "address": "0x75e51c"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep7_M_grabERKS2_S6_": {
+        "kind": "function",
+        "address": "0x4050a0"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE6appendERKS3_": {
+        "kind": "function",
+        "address": "0x49238c"
+      },
+      "_ZNSt6vectorI14TextureToCheck13GameAllocatorIS0_EE4sizeEv": {
+        "kind": "declared",
+        "address": "0x4a19c0"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "gCreateImageMutex": {
+        "kind": "object",
+        "address": "0x101f728",
+        "got": "0xe87704"
+      },
+      "gTexturesToCheckIfBinded": {
+        "kind": "object",
+        "address": "0x101f7e8",
+        "got": "0xe89c80"
+      },
+      "g_texLODBias": {
+        "kind": "object",
+        "address": "0xe8a074",
+        "got": "0xe86470"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "texturesToCheckMutex": {
+        "kind": "declared",
+        "address": "0x101f99c"
+      }
+    },
     "rendering-CStreamTextureHighRes": {
       ".LC0": {
         "kind": "local",
@@ -132691,6 +132858,46 @@
       "_Znwj": {
         "kind": "function",
         "address": "0x38c65c"
+      }
+    },
+    "rendering-UpdateFarPlaneDistance": {
+      "_ZN17GameObjectManager10isAirplaneEi": {
+        "kind": "function",
+        "address": "0x5da9d4"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "gHiResFarDistance": {
+        "kind": "object",
+        "address": "0xe9cde8",
+        "got": "0xe869f8"
+      },
+      "gLoResFarDistance": {
+        "kind": "object",
+        "address": "0xe9cdec",
+        "got": "0xe8643c"
+      },
+      "gPhonePerf": {
+        "kind": "object",
+        "address": "0xe9cd8c",
+        "got": "0xe86ea4"
+      },
+      "gZBufferOffsetFactor": {
+        "kind": "object",
+        "address": "0xe9cdf0",
+        "got": "0xe8886c"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
       }
     },
     "rendering-util_number_is_power_2": {},
@@ -167768,6 +167975,158 @@
       "sqrtf": {
         "kind": "import",
         "plt": "0x370828"
+      }
+    },
+    "vehicles-BoatUpdatePhysic": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd44a88",
+        "size": 84,
+        "sha256": "f598a60aa7ef2a9ced265a7bfb03ec0031d158cc6c4cde442706e067bcc16465"
+      },
+      "_ZN10PhysicInfo19IsCurrentMaterialIDEi": {
+        "kind": "function",
+        "address": "0x3cfc98"
+      },
+      "_ZN16JumpParentMarker16s_isInSlowMotionE": {
+        "kind": "object",
+        "address": "0x101fb1c",
+        "got": "0xe86bec"
+      },
+      "_ZN16PhysicAttributes13GetHeightFromEifRKN6glitch4core8vector3dIfEEi": {
+        "kind": "function",
+        "address": "0x3d7418"
+      },
+      "_ZN16PhysicAttributes14GetWaterHeightERKN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x3d74d4"
+      },
+      "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfif": {
+        "kind": "function",
+        "address": "0x3d7020"
+      },
+      "_ZN6Player12jumpFinishedEv": {
+        "kind": "function",
+        "address": "0x4b599c"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6b2Body10ApplyForceERK6b2Vec2S2_": {
+        "kind": "function",
+        "address": "0x4a377c"
+      },
+      "_ZN6b2Body17SetLinearVelocityERK6b2Vec2": {
+        "kind": "function",
+        "address": "0x41ef7c"
+      },
+      "_ZN6b2Body18ApplyLinearImpulseERK6b2Vec2S2_": {
+        "kind": "function",
+        "address": "0x4a3818"
+      },
+      "_ZN6b2Body18SetAngularVelocityEf": {
+        "kind": "function",
+        "address": "0x4a3704"
+      },
+      "_ZN6b2Body8SetAwakeEb.clone.0": {
+        "kind": "local",
+        "address": "0x51ce48",
+        "size": 32,
+        "sha256": "498a21ae0251f509f5028c929fcf44b181c0bac7c85bc72b796d842e06cb9474"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN6glitch4core8vector3dIfEdVEf": {
+        "kind": "function",
+        "address": "0x514d00"
+      },
+      "_ZN7Vehicle12HandleLightsEf": {
+        "kind": "function",
+        "address": "0x61c548"
+      },
+      "_ZN7Vehicle14setTargetSpeedEfb": {
+        "kind": "function",
+        "address": "0x62d21c"
+      },
+      "_ZN7Vehicle17_handleDriverLeanEv": {
+        "kind": "function",
+        "address": "0x620cd8"
+      },
+      "_ZN9Character13updateCatchUpEf": {
+        "kind": "function",
+        "address": "0x59337c"
+      },
+      "_ZNK6b2Body31GetLinearVelocityFromWorldPointERK6b2Vec2": {
+        "kind": "function",
+        "address": "0x4a3744"
+      },
+      "_ZNK6glitch4core8vector3dIfEmiERKS2_": {
+        "kind": "function",
+        "address": "0x3f4870"
+      },
+      "_ZNK7Vehicle10isAirborneEv": {
+        "kind": "function",
+        "address": "0x629170"
+      },
+      "_ZNK7Vehicle13hasAWheelDownEv": {
+        "kind": "function",
+        "address": "0x62920c"
+      },
+      "_ZNK7Vehicle14getTargetSpeedEv": {
+        "kind": "function",
+        "address": "0x62d238"
+      },
+      "_ZNK7Vehicle19_accelerateVelocityEffff": {
+        "kind": "function",
+        "address": "0x62a7f0"
+      },
+      "_ZNK7Vehicle21shouldLeaveWheelTrailEv": {
+        "kind": "function",
+        "address": "0x62e2c8"
+      },
+      "_ZNK7Vehicle9isInWaterEv": {
+        "kind": "function",
+        "address": "0x629274"
+      },
+      "_ZNK9Character15isCurrentPlayerEv": {
+        "kind": "function",
+        "address": "0x56ad04"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "acos": {
+        "kind": "import",
+        "plt": "0x370f54"
+      },
+      "cosf": {
+        "kind": "import",
+        "plt": "0x370e94"
+      },
+      "pow": {
+        "kind": "import",
+        "plt": "0x3710e0"
+      },
+      "sinf": {
+        "kind": "import",
+        "plt": "0x371248"
       }
     },
     "vehicles-Car": {

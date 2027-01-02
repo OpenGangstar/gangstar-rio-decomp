@@ -1,36 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING after six attempts: 1,340 bytes; retail has 1,344. All instructions agree except for two places:
-// - inside reserve(), retail reuses the register of the loop start for the released memory and stores the three
-//   pointers one by one; here a second register is used and two stores are combined;
-// - retail puts the assertion of setData after the six other assertions, here it comes first.
-// An inline helper around addTexture gives the retail stack slots of the string allocators.
-// Tried later without gain: 60 forms of reserve(), its three stores, its loop and size(), and the conversion of the
-// pointer to bool. Storing limit, last and first in this order gives 1,344 bytes, but not retail's registers.
-// Round 11, one attempt: an explicit instance of operator->, which gives the same code. The cause of the first place: on
-// the path without a destroy loop first and last are equal, and the second value range pass (vrp2) then replaces first
-// by last as the released memory. Retail keeps first there.
-// Round 14, five attempts, code unchanged. The original <vector> gives the same two places. A written constructor of
-// GameAllocator, which the other functions of this class need, changes nothing as long as the vector does not construct
-// an allocator; if it does, the block of reserve() loses its call prediction and moves (1,336 bytes). The assertion of
-// setData stands in retail's place if it is written out in this function: its block then has a lower estimated frequency
-// than the other six, which are expanded later. No natural form was found for that.
-// Round 15, three attempts, code unchanged: 28 and 48 forms with setData() in a helper of its own (with constant flags,
-// explicit instances and extern template) and 48 forms of the three stores, each with flags that switch off one pass.
-// The helpers leave the assertion first. -fno-tree-vrp corrects the register of the released memory. With limit, last
-// and first stored in this order the size is right, but then first is stored before the other two, and retail computes
-// the new last in a register of its own.
-// Round 21, six attempts (about 110 forms), 1,340 bytes. 1, 2: the released memory keeps its register when the destroy loop
-// compares pointers of another type, because vrp2 then does not replace first by last. Adopted below; the type is fitted.
-// 3, 6: as a diagnosis, a loop that GCC unrolls completely inside "while (size < 16)" (from two rounds on) lowers all estimates,
-// and the new limit and last then get r1 and r2 as in retail, without the combined store. So retail's estimate of reserve() is
-// lower than 182 of 10,000, against 204 here; 75 is low enough. Then only the three stores stand in another order (first
-// before the sum for last) and the assertion of setData is still first. Not adopted, as no natural loop was found.
-// 4: the length check of the library's reserve(), and reserve() expanded late: the assertion of setData moves from the first to the
-// fourth place. 5: lock objects for the two mutexes: other rotations of the seven assertions, which all have the same estimate.
-// A common factor on all frequencies does not change the order of the assertions in a replay of the heap.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
+//
+// Two null tests of "source" are fitted. The file has been read through before, so GCC removes them, but only after it has
+// estimated the branches. They make the code behind them rarer, which decides the order of the cold assertions and the
+// registers in reserve(). Their form and their places in the original are not known.
 #include <stddef.h>
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -177,7 +152,8 @@ private:
     }
     static void destroy(T *from, T *to)
     {
-        // Fitted: see round 21 above.
+        // Fitted hint: without the casts GCC replaces the first element by the last one as the released memory, where the
+        // loop did not run.
         for (; reinterpret_cast<char *>(from) != reinterpret_cast<char *>(to); ++from)
             from->~T();
     }
@@ -200,7 +176,7 @@ enum E_TEXTURE_FILTER_TYPE { ETFT_LINEAR = 1, ETFT_LINEAR_MIPMAP_LINEAR = 5 };
 
 namespace pixel_format {
 unsigned int computeMipmapSizeInBytes(E_PIXEL_FORMAT format, unsigned int width, unsigned int height,
-                                      unsigned char level, unsigned int unknown);
+                                      unsigned char level, bool unknown);
 }
 
 struct STextureDesc {
@@ -310,6 +286,16 @@ private:
     bool hasLowResTextures;
 };
 
+// Holds a lock until the end of the scope.
+class MutexLock {
+public:
+    explicit MutexLock(glf::Mutex &mutex) : mutex(mutex) { mutex.Lock(); }
+    ~MutexLock() { mutex.Unlock(); }
+
+private:
+    glf::Mutex &mutex;
+};
+
 static inline TexturePointer addNamed(glitch::video::CTextureManager *manager, const String &name, const String &suffix,
                                       const glitch::video::STextureDesc &description)
 {
@@ -319,7 +305,7 @@ static inline TexturePointer addNamed(glitch::video::CTextureManager *manager, c
 TexturePointer CStreamTexture::getTextureFromStream(MemoryMappedFileRead &file, const String &name,
                                                     const String &suffix, int level, bool)
 {
-    gCreateImageMutex.Lock();
+    MutexLock lock(gCreateImageMutex);
     // At least sixteen pixels remain.
     int levels = mipMapCount - level;
     int size = 1 << levels;
@@ -329,10 +315,11 @@ TexturePointer CStreamTexture::getTextureFromStream(MemoryMappedFileRead &file, 
         size = 1 << levels;
     }
 
-    const unsigned char *const data = file.getData();
+    MemoryMappedFileRead *const source = &file;
+    const unsigned char *const data = source->getData();
     int offset = headerSizes[format];
     for (int i = 0; i <= mipMapCount && i < level; ++i)
-        offset += glitch::video::pixel_format::computeMipmapSizeInBytes(pixelFormat, width, height, i, 0);
+        offset += glitch::video::pixel_format::computeMipmapSizeInBytes(pixelFormat, width, height, i, false);
     levels = mipMapCount - level;
     size = 1 << levels;
 
@@ -346,11 +333,14 @@ TexturePointer CStreamTexture::getTextureFromStream(MemoryMappedFileRead &file, 
     glitch::video::CTextureManager *const manager = GetVideoDriver()->textureManager;
     TexturePointer texture = addNamed(manager, name, suffix, description);
     if (texture.get()) {
-        const unsigned int length = file.getSize() - offset;
+        const unsigned int length = source->getSize() - offset;
         void *const copy = CustomAlloc(length, SOURCE_FILE, 1289, 2);
         memcpy(copy, data + offset, length);
-        file.close();
-        texture->setData(copy, true, false);
+        if (!source) // Fitted, see the head of this file.
+            return texture;
+        source->close();
+        if (source) // Fitted, see the head of this file.
+            texture->setData(copy, true, false);
         texture->bind(5, 0);
         manager->setTextureFileName(texture->getId(), suffix.c_str());
         texture->setLODBias(g_texLODBias);
@@ -361,7 +351,7 @@ TexturePointer CStreamTexture::getTextureFromStream(MemoryMappedFileRead &file, 
         texturesToCheckMutex.Lock();
         gTexturesToCheckIfBinded.reserve(32);
         texturesToCheckMutex.Unlock();
+        return texture;
     }
-    gCreateImageMutex.Unlock();
     return texture;
 }

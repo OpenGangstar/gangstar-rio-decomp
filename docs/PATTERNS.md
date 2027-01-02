@@ -1775,3 +1775,30 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A `switch` with one case in place of an `if` kept a block from being turned into conditional instructions and corrected two exchanged
   float registers.
 - `!a && !b` with exchanged arms in place of `a || b` gave a real branch for an arm that only sets a constant.
+
+### Character::Update and CharacterProperties::getProperty (w02, round 17, both still open)
+
+- A plain inline function with two real callers in the file counts as a call in the estimates, yet GCC expands it later even in rare
+  blocks. So look for the real second caller first; the other means are stand-ins for it.
+- Blocks with a frequency below 10 are expanded for size, for example with `mla`.
+
+### WorldPart::UpdateStreaming and updateBillboards (w09, round 28, both still open)
+
+- `if (a && b) return ...; if (a) ...` in place of nested tests keeps two inlined copies apart that cross-jumping otherwise joins.
+- Numbers that pass by reference through late helpers give retail's compare operands.
+- GCC moves a constant out of a loop, but reload rebuilds it at its use if it takes the register. The reload registers behind it follow
+  in turn, so the order of a distant load can depend on it.
+
+### NPC::setTransparent and CStreamTexture::getTextureFromStream (w15, round 22; the second still open)
+
+- A predicate with a null test, `return p && p->references == 2;`, changes the estimate of one rare call; a plain predicate does not.
+- A lock object together with a return inside a branch makes that branch rarer.
+- A null test around one call puts the assertion of that call last.
+- A comparison that hides branch targets does not show exchanged blocks of equal content. Compare the raw words as well.
+
+### Boat::UpdatePhysic (w14, round 21)
+
+- The partial redundancy elimination takes freed names from one stack. Its dump shows how far each operand is from a valid name. Values
+  that later code reads again shift all operands; values read again in between shift only the deeper ones.
+- The match needed five spellings together, each of them harmless alone: a helper for the two velocities, a local for the driver, a
+  `const b2Vec2` declared with its value, a normal that is read again in its test, and an indexed wheel in place of a pointer.

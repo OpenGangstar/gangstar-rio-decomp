@@ -1,22 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
-// 576 bytes, retail 560. The blend arithmetic agrees.
-// Round 8, two attempts:
-// 1. The clamp stands inside the player test but after the vehicle test: the zero of the paths without a vehicle merges
-//    with the clamped height before the comparison, as in retail.
-// 2. The clamp is std::min by reference. The height is then addressable, so VRP1 does not know its value and PRE moves the
-//    comparison with 5000 in front of the two stores (retail's movlt/movge into r3).
-// What is left: DOM1 threads the path without a player through the last test, because it sees the store of 0 to the
-// height. That path gets its own two stores. In retail it joins the others with a known false comparison and the value of
-// m_hiResFarDistance that is still in r6 ("mov r1, r6"), so there the zero was not known before PRE. After PRE the retail
-// code also keeps that edge, while it threads the one above 20000. No written form that does both was found.
-// Earlier rounds, without success: the clamp by value, as conditional expression and after the merge; a flag for the
-// comparison; the targets and the blend computed first; the height and the vehicle test as inline functions.
-// Round 9, two attempts, the same 576 bytes: a separate altitude inside the player test that is clamped into the height,
-// with the zero of the height before the test or in an else branch.
-// Round 13, three attempts of 48 variants: the vehicle test and the height as inline functions, also with "used"; a flag that is
-// false without a player; the flag together with the targets computed before the test. The best are still the 576 bytes here.
-// In retail the path without a player uses the null pointer itself, still in r3, as the false result of the comparison.
+// What the exact code depends on:
+// - The blend and both targets are computed in front of the test of the height. GCC moves them into the branch later, but until
+//   then the block has more than 15 statements, so its first jump threading pass does not copy it for the path without a player.
+// - The clamp is std::min() by reference behind the test of the player, with the maximum as a named constant. Then the
+//   comparison with 5000 moves in front of the two stores, and the path without a player joins behind it.
+// - Both blended distances are computed before they are stored, which decides the registers of the two addresses.
 
 extern "C" float sqrtf(float value);
 
@@ -117,6 +106,7 @@ extern float gZBufferOffsetFactor;
 // resolution and 1.8 times the low resolution distance, reached at 20000.
 void UpdateFarPlaneDistance()
 {
+    const float maximum = 20000.0f;
     int hiRes = gPhonePerf->m_hiResFarDistance;
     int loRes = gPhonePerf->m_loResFarDistance;
     float height = 0.0f;
@@ -126,16 +116,18 @@ void UpdateFarPlaneDistance()
             && (GameObjectManager::isAirplane(vehicle->m_type)
                 || GameObjectManager::sGom.getTypeInfo(vehicle->m_type).m_category == 7))
             height = Player::s_player->getPosition().Z;
-        height = std::min(height, 20000.0f);
     }
+    height = std::min(height, maximum);
     gHiResFarDistance = gPhonePerf->m_hiResFarDistance;
     gLoResFarDistance = gPhonePerf->m_loResFarDistance;
+    float blend = (height - 5000.0f) / 15000.0f;
+    float hiResTarget = hiRes * 0.4f;
+    float loResTarget = loRes * 1.8f;
     if (height >= 5000.0f) {
-        float blend = (height - 5000.0f) / 15000.0f;
-        float hiResTarget = hiRes * 0.4f;
-        float loResTarget = loRes * 1.8f;
-        gLoResFarDistance = sqrtf(blend) * (loResTarget - gLoResFarDistance) + gLoResFarDistance;
-        gHiResFarDistance = (gHiResFarDistance - hiResTarget) * (1.0f - blend * blend) + hiResTarget;
+        const float loResDistance = sqrtf(blend) * (loResTarget - gLoResFarDistance) + gLoResFarDistance;
+        const float hiResDistance = (gHiResFarDistance - hiResTarget) * (1.0f - blend * blend) + hiResTarget;
+        gLoResFarDistance = loResDistance;
+        gHiResFarDistance = hiResDistance;
         gZBufferOffsetFactor = blend * 12.0f + 3.0f;
     }
 }

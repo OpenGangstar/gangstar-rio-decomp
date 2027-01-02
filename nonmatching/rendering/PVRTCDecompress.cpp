@@ -5,12 +5,27 @@
 // and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
 // The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
 //
-// Remaining difference: nine stack slots from +288 to +328, and the pairs +140/+144 and +360/+364. Slots of values that are used
-// equally often follow the SSA versions that PRE gives to the hoisted values. PRE takes them from the list of freed names first,
-// the last freed one first. The slots of retail suggest that the versions of width - 1, columns - 1 and the colour addresses +32,
-// +64, +16, +96, +80, +112 and +48 fall in this order. That is nearly the reverse of the order in which PRE needs them, so all nine
-// were probably freed names, which takes at least 23 free names before PRE. Here 19 are free, so most addresses get fresh names. The dump of
-// -fdump-tree-pre-details shows the names ("Inserted ...").
+// Remaining difference: nine stack slots from +288 to +328, and the pairs +140/+144 and +360/+364. They hold spilled pseudo
+// registers, not variables (IRA dump): all of this group have the summed frequency 29, and ties go by register number, so the
+// value with the highest SSA version gets the lowest offset. PRE gives these versions when it hoists the values. It takes them
+// from the list of freed names, the last freed one first. Retail's slots need descending versions in this order: width - 1,
+// columns - 1, then the colour addresses +32, +64, +16, +96, +80, +112, and last +48. PRE inserts them as width - 1,
+// columns - 1, +0, +32, +64, +96, +16, +48, +80, +112, so all need freed names, at least 23. Here 19 are free.
+// The list is predictable: the names that disappear between the dumps of fre and copyprop2, in the order of the blocks and within a
+// block from the last statement to the first; PRE starts at the end of that list. Each copy of TwiddleUV gives five: the two
+// tests of the early return, their "||" and two copies of "remaining".
+//
+// Round 28, six attempts, judged by the order of these versions (pairs of 36 in the wrong order; 25 here):
+// - The early return of TwiddleUV as separate tests, before, inside and after the selection (39): 0 or 7 free names, 32.
+// - unpackColours with the packed word or the colour in a local, a pixel loop, an unsigned counter and blockColumn() split in
+//   getModulation (50): these three forms together give 24 free names and 8 pairs, but 48 words.
+// - UnpackModulations with other selections, unsigned positions and an unsigned mode (49): an unsigned mode frees 32 names more and
+//   gives 7 pairs, but the code has one more load (7,904 bytes) and bhi for two bcc. A conditional value gives 3 or 4 pairs.
+// - The unsigned mode with the forms above (48): 2 pairs at best.
+// - The same with the packed word in a local (48): 1 pair; only +32 and +64 are exchanged, still 7,904 bytes.
+// - int, U32 and bool for the mode with int and U32 for the elements of both arrays (40): 1 pair, 7,876 to 7,920 bytes.
+// So about 41 free names, nearly all from the unrolled loops of UnpackModulations, fit retail's order best. What is missing is
+// a form of that function that frees them without the additional load.
 //
 // Round 27, six attempts on the number of free names (words that differ / free names; 61 / 5 before):
 // - 31 forms one by one. Only dead branches add names: u from blockColumn(x, 1) or blockColumn(x, 0), 61 / 13. A conditional
@@ -18,7 +33,7 @@
 // - Combinations (31): loop variables at the start of UnpackModulations, 52 / 5; with blockColumn() split in getModulation as well and
 //   a loop for the pixels, 44 / 16, but with the wrong operands in the loop test.
 // - Other locals at the start of their functions (48): no effect.
-// - The coordinate limit as the macro of the PowerVR SDK (45): nine more names, 55 / 14. As a function it adds none.
+// - The coordinate limit as a macro (45): nine more names, 55 / 14. As a function it adds none.
 // - That macro in a statement of its own, before the division (48): 36 / 13. This puts all code before the loops into retail's order.
 // - Types and variables of the block positions (48): the form below, 36 / 19. The best with more names is 36 / 24 (unsigned column and
 //   row, signed next ones): all addresses get freed names there, but not in retail's order.
@@ -33,11 +48,11 @@
 // value (42; the same code after the selection, 7,904 bytes before the assertions); a file-local switch that is never
 // set (48; 7,888 to 7,904 bytes); the sibling project's decoder with the assertions and the early return (18; 7,892 to
 // 7,920 bytes, or 7,900 with 1,273 words); 16 shapes of the test on the present form (48; none better).
-// Stack slots, five attempts: LIMIT_COORD() as a function, which corrects the code before the loops, a conditional
+// Stack slots, five attempts: KEEP_INSIDE() as a function, which corrects the code before the loops, a conditional
 // expression for blockWidth, a maximum helper, a pixel pointer (32); forms of blockColumn(), declaration order, place of the
 // locals (48); selection, last expression and declarations in TwiddleUV (36); signedness of the block positions and the shift
 // (48; an unsigned column removes the differences in UnpackModulations); small inline helpers (48; none better).
-// Without LIMIT_COORD() and with an unsigned shift 57 words differ, but then also the order of the code before the loops.
+// Without KEEP_INSIDE() and with an unsigned shift 57 words differ, but then also the order of the code before the loops.
 //
 // Round 25 had 36 differing words with the rest of TwiddleUV in an inferred helper marked "used" and a test of smallerSize. That
 // form is given up: it needs the hint, and the loop test has the wrong operand order in all four copies.
@@ -292,11 +307,10 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 }
 
 // Coordinates wrap around in textures that tile and stop at the edge in others; sizes are powers of two.
-#define PVRT_MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define PVRT_MAX(a, b) (((a) > (b)) ? (a) : (b))
-#define PVRT_CLAMP(x, low, high) (PVRT_MIN(PVRT_MAX((x), (low)), (high)))
-#define WRAP_COORD(Val, Size) ((Val) & ((Size) - 1))
-#define LIMIT_COORD(Val, Size, Tiles) ((Tiles) ? WRAP_COORD((Val), (Size)) : PVRT_CLAMP((Val), 0, (Size) - 1))
+#define FROM_ZERO(position) ((position) > 0 ? (position) : 0)
+#define KEEP_INSIDE(position, size, repeats)                                                       \
+    ((repeats) ? ((position) & ((size) - 1))                                                       \
+               : (FROM_ZERO(position) < ((size) - 1) ? FROM_ZERO(position) : ((size) - 1)))
 
 static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
 {
@@ -321,12 +335,12 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
         for (int x = 0; x < width; x++) {
             int column = x - blockWidth / 2;
             int row = y - BlockHeight / 2;
-            column = LIMIT_COORD(column, width, tile);
-            row = LIMIT_COORD(row, height, tile);
+            column = KEEP_INSIDE(column, width, tile);
+            row = KEEP_INSIDE(row, height, tile);
             column /= blockWidth;
             row /= BlockHeight;
-            int nextColumn = LIMIT_COORD(column + 1, columns, tile);
-            U32 nextRow = LIMIT_COORD(row + 1, rows, tile);
+            int nextColumn = KEEP_INSIDE(column + 1, columns, tile);
+            U32 nextRow = KEEP_INSIDE(row + 1, rows, tile);
 
             current[0][0] = blocks + TwiddleUV(rows, columns, row, column);
             current[0][1] = blocks + TwiddleUV(rows, columns, row, nextColumn);

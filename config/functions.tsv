@@ -1074,7 +1074,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a7820	468	arm	7	19895	core		game	matched	src/game/core/multMatrixNoIndexScoped.cpp
 0x3a79f4	52	arm	7	33486	app		game	matched	src/game/app/IsAndroid.cpp
 0x3a7a28	52	arm	7	5640	app		game	matched	src/game/app/IsIos.cpp
-0x3a7a5c	560	arm	7	36411	rendering		game	pending	
+0x3a7a5c	560	arm	7	36411	rendering		game	matched	src/game/rendering/UpdateFarPlaneDistance.cpp
 0x3a7c8c	20	arm	7	9245	rendering		game	matched	src/game/rendering/GetHiResFarPlaneDistance.cpp
 0x3a7ca0	20	arm	7	14043	rendering		game	matched	src/game/rendering/GetLowResFarPlaneDistance.cpp
 0x3a7cb4	20	arm	7	13360	rendering		game	matched	src/game/rendering/GetZBufferOffsetFactor.cpp
@@ -4145,7 +4145,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x477c20	44	arm	7	29469	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c4c	44	arm	7	21121	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c78	1252	arm	7	10151	rendering		game	matched	src/game/rendering/CStreamTextureHighRes.cpp
-0x47815c	1344	arm	7	26086	rendering		game	pending	
+0x47815c	1344	arm	7	26086	rendering		game	matched	src/game/rendering/CStreamTextureFromStream.cpp
 0x47869c	276	arm	7	16383	rendering		game	matched	src/game/rendering/CStreamTextureUpdateLowRes.cpp
 0x4787b0	164	arm	7	11276	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x478854	224	arm	7	7756	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
@@ -5599,7 +5599,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4d95fc	24	arm	7	28372	vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x4d9614	264	arm	7	7671	vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x4d971c	620	arm	7	26468	vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x4d9988	7440	arm	7	36173	vehicles		game	pending	
+0x4d9988	7440	arm	7	36173	vehicles		game	matched	src/game/vehicles/BoatUpdatePhysic.cpp
 0x4db698	2684	arm	7	23821	vehicles		game	matched	src/game/vehicles/BoatStepPhysic.cpp
 0x4dc118	2028	arm	7	27105	vehicles		game	matched	src/game/vehicles/BoatStep.cpp
 0x4dc908	244	arm	7	29488	vehicles		game	matched	src/game/vehicles/Boat.cpp

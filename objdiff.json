@@ -3739,6 +3739,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureDestructor.o"
     },
     {
+      "name": "rendering-CStreamTextureFromStream",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureFromStream.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureFromStream.o"
+    },
+    {
       "name": "rendering-CStreamTextureHighRes",
       "target_path": "build/android-arm/target/rendering-CStreamTextureHighRes.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureHighRes.o"
@@ -4302,6 +4307,11 @@
       "name": "rendering-TimedValuesCopy",
       "target_path": "build/android-arm/target/rendering-TimedValuesCopy.o",
       "base_path": "build/android-arm/resolved/rendering-TimedValuesCopy.o"
+    },
+    {
+      "name": "rendering-UpdateFarPlaneDistance",
+      "target_path": "build/android-arm/target/rendering-UpdateFarPlaneDistance.o",
+      "base_path": "build/android-arm/resolved/rendering-UpdateFarPlaneDistance.o"
     },
     {
       "name": "rendering-util_number_is_power_2",
@@ -6012,6 +6022,11 @@
       "name": "vehicles-BoatStepPhysic",
       "target_path": "build/android-arm/target/vehicles-BoatStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-BoatStepPhysic.o"
+    },
+    {
+      "name": "vehicles-BoatUpdatePhysic",
+      "target_path": "build/android-arm/target/vehicles-BoatUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-BoatUpdatePhysic.o"
     },
     {
       "name": "vehicles-Car",

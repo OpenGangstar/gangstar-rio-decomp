@@ -1,99 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param large-unit-insns=1882 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 1 of 1,860 words differs, with swapped operands. The two inlining limits in FLAGS are fitted to the
-// set of calls that retail keeps out of line; only the matching bytes support them.
+// Boat::UpdatePhysic, apart from Boat.cpp because of its flags and its larger view of the vehicle.
+// The inlining limits are fitted: they mark the point where the original stops expanding b2Body functions, and only the
+// matching bytes support them.
 //
-// Sections (offset in the function):
-//   0x0000 lean and propeller             exact
-//   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
-//   0x0520 drag                           exact
-//   0x05d8 contact normal                 exact
-//   0x06f0 kept engine                    exact
-//   0x0850 steep slope                    exact
-//   0x0a50 border tests                   exact
-//   0x0b88 wheel spin                     exact
-//   0x0d2c tilted hull                    exact
-//   0x0e60 wheel contacts                 exact
-//   0x1120 jump, trail, lights            exact
-//   0x1240 border push                    exact
-//   0x13d0 steering                       exact
-//   0x1654 drive, force and catch-up      exact
-//   0x19b0 wall                           exact
-//   0x1b80 cold blocks                    exact
-// The swapped operands follow the SSA name numbers of GCC: the lower number comes first. In retail the drag has a lower
-// number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
-// helpers for it (in one, setLength, the order is right until the jump threading pass renames the drag), the drag scaled
-// inside the engine test (moves the block), 50 combinations of equal forms of the vector operators.
-// Round 9, five attempts on the whole function: the explicit instance of operator-() below, as in HelicopterUpdatePhysic.cpp,
-// gives the wheel contacts retail's registers; it needs the inlining limit at 1,840 (1,830 leaves a call, 1,850 expands one
-// too many). Without effect: the drag scaled by operator*, by a local or with Set(), the push scaled in place, the
-// normal as the left vector of the spin, the new height as a local.
-// Round 10, six attempts (48, 32, 48, 48, 48 and 50 forms), 23 to 13 words: b2Vec2::operator*= takes its factor by value, and
-// the two hull velocities are declared first and then assigned. Without effect: other forms of the drag, the push away
-// from a slope, the wheel loop and the force at the wall.
-// Round 11, three attempts (144 forms), still 13 words: b2Body::SetAwake(bool) now has its real body, from which GCC makes the
-// clone for true that retail has at 0x51ce48; the fitted limit is 1,864 with it. Without effect or with more differences:
-// GetLinearVelocity by reference, operators with one argument by value, other forms of the change of velocity, of the drag
-// and of the push. Some of these swap single operands at other places, so the order follows small changes of the numbering.
-// Round 12, six attempts (48, 39, 48, 48, 50 and 45 forms), 13 to 5 words. -fno-unit-at-a-time, as in the rest of retail, gives
-// the change of velocity retail's registers. The velocity for the drag goes through a local of its own, which gives the
-// scaled drag a higher number, and the motion at the wall is filled with set(). The five words have two causes:
-// - 0x4d8, 0xa44, 0xa48 stayed in every form of the same size. At 0xa44 the scale needs a lower number than the sum: here
-//   the early replacement of aggregates gives the sum a freed number (469 against 632 for the scale).
-// - 0x1a58 and 0x1cc0 change with nearly every edit elsewhere (b2Dot with a vector by value, for instance).
-// Round 13, three attempts (48, 48 and 36 forms), no gain: the vector operators that fill a local vector or use the
-// constructor, in all combinations (the forms below are the only ones with five words), forms of the push, of the friction
-// and of GetLinearVelocityFromWorldPoint. 0x4d8, 0xa44 and 0xa48 differ in every one.
-// The fitted limit cannot be replaced by the other functions of Boat: together they have 5,460 units in GCC's estimate, and
-// the limit for a file works only from 10,000. Without the limit GCC expands three more calls of b2Body::SetLinearVelocity
-// and SetAngularVelocity (7,460 bytes). Retail's file holds at least the airplane, the boat and the cars, more than 14,000.
-// Round 22, five attempts (45, 49, 49, 47 and 50 forms), no form kept. Where the numbers come from (-fdump-tree-all): forwprop1
-// frees the names of negated conditions and of "&this->Vehicle", the conversion for a call of an inline Vehicle member.
-// The early scalar replacement then reuses the freed numbers, the last freed first. It takes 107; here 23 of the 71 that
-// forwprop1 frees are above 632, the number of the scale of the slope, and push gets 469 and 505. About ten more freed names
-// after the slope put push above the scale.
-// - The tail as inline members (jump, trail, rotation, wheel stops) and tests in WheelInfo: 0x4d8 and 0xa44 stay.
-// - Inline getters of Vehicle from the slope to the end: a getter for physics corrects 0xa44 and 0xa48 and leaves 4 words
-//   (0x4d8, one multiplication of the engine, one multiply-add of the steering and 0x1cc0). A getter for body corrects
-//   0x4d8 instead (11 words). Both together correct both, but 16 words differ at other places. 97 further combinations
-//   with getters for the speeds, the turning angle and side, the floating height, the velocity and the wheel count have
-//   4 to 28 words.
-// The form with 4 words is not used: a getter for only half of the function fits by chance and shows nothing about retail.
-// 0x4d8 depends on a later pass: its operand is a name of the partial redundancy elimination (562 here, 1845 with the getter for
-// body).
-// Retail's symbols have no witness for such getters: LevelObject::getBody() const (0x38a780) and GameObject::getBody() const
-// (0x4a40ac) are virtual overrides, and Vehicle has only getMass(), getMesh() and getSpeed().
-// Round 17 of the worker for Car, six attempts (48, 39, 48, 48, 40 and 48 variants), still 5 words. The accessors isEngineKept(),
-// getDriver() and hasDriver() are now in Boat, as in the draft of Car::UpdatePhysic; the class is inferred from the operand
-// order only. With them the drag at the wall no longer needs a local of its own. 0x1cc0 is exact, 0x7c8 is not, and
-// the multiply-add at the wall (0x1a5c) has the same swapped operands as the one in Car, so one cause may explain both.
-// Constant hull velocities correct 0x4d8 but exchange three other pairs. 0xa44 and 0xa48 differ in every form of the right
-// size. Getters for physics and body in the whole function, in all combinations with the three accessors, give 6 words or more.
-// Round 18 of the worker for Car, six attempts (42, 32, 48, 49, 43 and 49 variants), 5 words to 1. 0xa44 and 0xa48 multiply the
-// reciprocal of the number of steep wheels with the push. This last step as a member that is expanded late, with an
-// early return, corrects 0x7c8, 0xa44, 0xa48 and 0x1a5c together. The limit fits from 1,874 to 1,890 with it. The components of
-// the velocity are read first, as in Car, and the motion at the wall uses the constructor again. Left: 0x4d8, the
-// dot product of the friction at one hull end. Without effect there: the order of the headings; worse: constant
-// hull velocities, operator*= by reference, separately assigned impulses and headings.
-// Round 19 of the worker for Car, six attempts (36, 24, 23, 32, 31 and 48 variants), still 1 word; no form kept. The operand
-// at 0x4d8 is the name that the partial redundancy elimination gives to frontImpulse.y (495); the original needs one above the
-// number of frontVelocity.y (1710), and for frontImpulse.x one below that of frontVelocity.x. The names come from a stack
-// of freed ones. Forms of the dot product, at one end or both, do not change that. The direction at the border declared first
-// and then assigned, with a local for the velocity in the speed limit, keeps 1 word and frees 1805 to 1809 near the needed
-// place. With initialised hull velocities on top, 0x4d8 is exact, but x gets a high number too: 4 words (0x4f0,
-// 0xc28, 0xfec and a branch). The stack is then off by about one or two names.
-// Round 20 of the worker for Car, six attempts (24, 12, 9, 12, 18 and 46 variants), still 1 word. Constant hull velocities and
-// the local for the velocity in the speed limit, both as in gangstar-mv-decomp, are now in the code: 1 word without any
-// change at the border. Of the three changes of round 19 none is enough by itself: 0x4d8 takes the direction
-// that is assigned after its declaration together with the constant hull velocities; the local in the speed limit does not
-// matter for it, but it keeps 0xc28, 0xc34 and a branch right when the hull velocities are constant.
-// The count: copyprop2 frees names in source order and PRE takes them from the end (825 500 675 1397 1400 1404 1405
-// 535-538 550 551 1415 1793 1794 1796 1797 562 1038 ...). frontImpulse.y gets 500 and needs one above 1707, that is the double
-// reads of SetLinearVelocity() in the grip block (1793 to 1797), so 10 to 13 more names have to be freed behind that block.
-// wheels[i] in place of wheel in the two conditions of the ground height frees 8 and leaves 1 word. The normal of the
-// slope read again in its test, on top of that, makes 0x4d8 exact and leaves 0xc28, 0xfec and the branch behind it. Without the
-// two changes of the ground height that form has 4 words.
-// Untried here: the locals that match Car::UpdatePhysic (away, current, back assigned after their declaration, motion
-// before force, and the late member for the trails with its limit, all of them together).
+// The operand order of commutative instructions follows GCC's numbering of its temporary values, and the elimination of
+// partial redundancies reuses the numbers of repeated reads that earlier passes removed. So it matters, at a distance, how
+// often a value is read again. These spellings are inferred from that order: getHullPoint() for the velocities at the
+// ends of the hull, the local for the driver in the speed limit, the local for the velocity of the kept engine, the
+// slope's normal read again in its test, and wheels[i] in place of wheel for the ground height. Equivalent spellings
+// swap operands in the side friction (0x4d8), the spin of the wheels (0xc28) or a loop condition (0xfec).
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -115,6 +30,13 @@ static inline float steeringCurve(float amount)
     if (amount == 1.0f)
         return 1.0f;
     return pow(amount, 1.618034f);
+}
+
+// Middle between two contact points, in physics units. The name is inferred.
+static inline b2Vec2 getHullPoint(const WheelInfo &left, const WheelInfo &right)
+{
+    return b2Vec2((left.wheelPosition.X + right.wheelPosition.X) * 0.5f / 100.0f,
+        (left.wheelPosition.Y + right.wheelPosition.Y) * 0.5f / 100.0f);
 }
 
 // Moves the boat for one physics step: side friction at both ends of the hull, the driving force, steering, and one
@@ -143,13 +65,13 @@ void Boat::UpdatePhysic(float dt)
         _handleDriverLean();
     }
     if (propellerNode) {
-     const int state = propellerState;
-     if (state == 1 || state == 3) {
-        const float ratio = getPropellerRatio();
-        turnIntensity *= ratio;
-        accelerationAmount *= ratio;
+        const int state = propellerState;
+        if (state == 1 || state == 3) {
+            const float ratio = getPropellerRatio();
+            turnIntensity *= ratio;
+            accelerationAmount *= ratio;
+        }
     }
- }
 
     // The player steers with both ends of the hull, the other drivers with the front only.
     b2Vec2 frontHeading;
@@ -168,11 +90,9 @@ void Boat::UpdatePhysic(float dt)
     b2Vec2 frontImpulse = b2Mul(body->R, frontHeading);
     b2Vec2 rearImpulse = b2Mul(body->R, rearHeading);
     const b2Vec2 frontVelocity = body->GetLinearVelocityFromWorldPoint(
-        b2Vec2((wheels[0].wheelPosition.X + wheels[1].wheelPosition.X) * 0.5f / 100.0f,
-               (wheels[0].wheelPosition.Y + wheels[1].wheelPosition.Y) * 0.5f / 100.0f));
+        getHullPoint(wheels[0], wheels[1]));
     const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
-        b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
-               (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
+        getHullPoint(wheels[2], wheels[3]));
     if (getDriver() && !getDriver()->isCurrentPlayer()) {
         frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
@@ -239,8 +159,9 @@ void Boat::UpdatePhysic(float dt)
                 }
                 {
                     if (physics && !physics->isBlocked()) {
-                        if (getDriver() && getDriver()->catchUpTarget) {
-                            const float target = getDriver()->updateCatchUp(catchUpSpeed);
+                        Character *driver = getDriver();
+                        if (driver && driver->catchUpTarget) {
+                            const float target = driver->updateCatchUp(catchUpSpeed);
                             if (target >= 0.0f)
                                 setTargetSpeed(target, true);
                         }
@@ -296,7 +217,8 @@ void Boat::UpdatePhysic(float dt)
         const float grip = contacts * 0.25f;
         const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
         const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
-        body->SetLinearVelocity(linearFactor * body->GetLinearVelocity());
+        const b2Vec2 current = body->GetLinearVelocity();
+        body->SetLinearVelocity(linearFactor * current);
         body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
         if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
             Stop();
@@ -309,7 +231,7 @@ void Boat::UpdatePhysic(float dt)
     int steepWheels = 0;
     for (int i = 0; i < wheelCount; ++i) {
         const float slope = physics->getMaterial(i + 1).normal.Z;
-        if (slope < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
+        if (physics->getMaterial(i + 1).normal.Z < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
             && !physics->getMaterial(i + 1).IsCurrentMaterialID(0)) {
             const float amount = (0.766f - slope) / (0.766f - 0.342f);
             push.x += amount * physics->getMaterial(i + 1).normal.X;
@@ -425,8 +347,8 @@ void Boat::UpdatePhysic(float dt)
             break;
         }
         WheelInfo &wheel = wheels[i];
-        wheel.groundHeight = wheel.skidding && physics->getMaterial(i + 1).triangle != -1
-            ? physics->GetHeight(wheel.wheelPosition, getBoundingBox().getExtent().Z, i + 1, 0.0f)
+        wheel.groundHeight = wheels[i].skidding && physics->getMaterial(i + 1).triangle != -1
+            ? physics->GetHeight(wheels[i].wheelPosition, getBoundingBox().getExtent().Z, i + 1, 0.0f)
             : physics->GetHeightFrom(0, getBoundingBox().getExtent().Z, wheel.wheelPosition, i + 1);
         wheel.height = (wheel.groundHeight - wheel.wheelPosition.Z) * physics->getMaterial(i + 1).normal.Z;
         wheel.height = glitch::core::clamp(wheel.height, -low, extra + springLengthOverWheel);

@@ -3,15 +3,92 @@
 // its declarations are those of NativeResetGameInfo.cpp, with the library members that retail inlines
 // here as well (std::stringstream, std::map::operator[] and the size functions).
 //
-// What the exact code depends on:
-// - PURCHASED and FAILED have separate, equal bodies. GCC merges them, and the merged block counts twice.
-// - ObjectArrayRef::operator[] tests for an invalid index first and takes the index by reference. The loop over the items
-//   has a signed index.
-// - std::map has lower_bound(), insert() and key_comp() as members, and std::map::find is not instantiated explicitly.
-// - The three tests before getError() are one bool, "error > 3" is a test of its own, and getBool() is one
-//   "return a || b". These set the estimated frequency of the event and of the failed transactions.
-// - The cases of the switch share its weight evenly (1,111 of 10,000), and blocks of equal weight are placed in the order of
-//   GCC's heap. Retail's order appears if REFRESHING and NONE weigh 1,110 and READY 1,109. See AssertState().
+// NONMATCHING: 6428 of 6428 bytes and retail's 1,567 instructions since round 18. All calls and the size of the stack frame agree. Apart from branch
+// targets and the numbers of spill slots, the code agrees up to +0x2e4.
+// What remains:
+// - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
+//   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
+// - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
+// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 0, 1, -1, 3 since round 21. The blocks
+//   have the same estimated frequency and leave GCC's Fibonacci heap in an order that depends on their number and on
+//   the order of the edges of the switch.
+//
+// Round 11, four attempts on the beginning and four on the end. What corrected the code:
+// - PURCHASED and FAILED have separate, equal bodies. GCC merges them, and the merged block counts twice, which puts it
+//   before the block that reads the time.
+// - ObjectArrayRef::operator[] tests for an invalid index first and takes the index by reference.
+// - std::map has lower_bound(), insert() and key_comp() as members, and std::map::find is not instantiated
+//   explicitly.
+// Round 12, one attempt: each member of the map, the deque and the XML node expanded late instead of early gives the
+// same code or more differences; -finline-limit=300 and -fno-unit-at-a-time change nothing.
+// Round 13, four attempts: the cases in the order of their values with -1 last, CanMakePayment() tested without "!" and
+// operator[] with the valid index first leave 373 differing lines in the trial listing instead of 473 (branch targets
+// not counted). By section, this source has 12 bytes more than retail at getBool() and 36 fewer after +0x11c4.
+// 48 combinations of the bodies of the cases and 25 orders of the cases do not give retail's order of the end blocks.
+// Without effect: the short overload of AddEvent (this event has no std::string argument). The event as an inline
+// function changes only the code that the reference parameter also corrects. The finished or failed transaction, or
+// the whole case, as an inline function moves many more blocks away from their place in retail.
+// Round 14, six attempts: getBool() with the negative test first gives retail's two jumps to one later block, and 365
+// differing lines. Without a gain: branch hints on each condition, other forms of the purchase, of the loop over the
+// items, of the error cases and of the stream, pointer tests through a member pointer, and 12 more orders of the cases.
+// Round 17, six attempts on the purchase section. In the block for a batched event retail addresses the stream members
+// through the saved address of the stream, here through sp. The block has the estimated frequency 5 of 10,000 here; below 10
+// GCC counts it as cold and the first common subexpression pass prefers the shorter form. Retail must have at least 10.
+// A bool for the three tests before getError() gives 7, a predicate for the event type with two returns gives 11, and both
+// give 15, but each changes other parts (6,384 to 6,436 bytes). An allocator without its own copy constructor and
+// destructor, the case as a helper, and other forms of the error, type and identifier tests do not help.
+// Round 18, four attempts on the purchase and six on the end. Three changes give retail's size, its number of instructions and the
+// block for a batched event: the three tests before getError() in a bool, "if (error > 3)" as a test of its own instead of an
+// "else if", and the missing cash type in the "else" behind the finished purchase. Each raises the estimated frequency of the event
+// (40 to 75 of 10,000), so that the batched block gets 10 and is no longer cold. 99 instructions differ in shape, nearly all
+// through the order of blocks: the cases at the end are 5/6, 2, 3, 0, 1, -1 here, and the blocks for failed transactions
+// are in another order. The order of the cases does not depend on their bodies, on the purchase or on the error blocks. It
+// changes only with the first "if" (nested tests or a bool give -1, 0, 1, 2, 3, but also 28 bytes less) and with the place of the
+// cases 4, 5 and 6 (33 orders). "index < Size()" gives the same comparison.
+// Round 19. GCC's heap of traces was replayed with build/shared/blockheap.py. The block that sets the batched type must weigh at
+// most half of what it did: getBool() with one "return a || b" gives that and corrects all blocks of the failed transaction. A
+// signed index in the loop over the items corrects the bounds test, and getLevel() the two stack slots. About 60 words differ.
+// Open is only the order of the end cases (now 5/6, 2, 3, 0, 1, -1). The edges of the switch are always inserted by value, so
+// no order of the cases in the source can help. In the replay retail's order appears when the blocks of the cases -1 and 3 weigh
+// slightly less than the others (1,110 against 1,111 is enough) and the test of serverDateTime weighs at most 1,950 (here
+// 3,491) or the block that stores the new date 2,225 to 3,475 (here 2,025). No source form with such weights is known.
+// Four attempts on the end cases, without effect on the weights: the bodies of the cases -1 and 3 as helpers that are expanded
+// early, ClearTransactionStatus() and CheckStoreState() in the cases, the date test as a helper, and 45 combinations of the
+// bodies of the cases -1, 0 and 3. Helpers that keep a copy are not expanded.
+// Round 20, three attempts, no better form. In the replay retail's order also appears with the date test as it is here, if the
+// cases 0 and 1 weigh 1,111, 2 and -1 1,110 and 3 1,109. Retail's order does not appear if all weights are multiplied by one
+// factor (0.3 to 20), nor with other numbers of case labels together with other probabilities of the date test. All compiled
+// forms leave the blocks of the cases at exactly 1,111: seven forms of the date test, helpers for the refresh, the state and the
+// test of the store, ClearTransactionStatus(), a case or default without a body, a constant loop in case -1 or 3 (diagnosis), and
+// seven compiler options. The edges of a switch share its weight evenly, so a later pass must lower some of the blocks in retail.
+// Round 21, four attempts (7, 6, 24 and 14 variants). GCC removes a second test of the state inside its own case only after the
+// estimate of the frequencies, so the test leaves no code but lowers the weight of the case: to 542 from 1,111 in front of
+// refreshRequested, and to 152 around a body with calls. Repeated in STATE_READY it moves this case to the end as in retail
+// and leaves 37 instead of 60 different words in the code. Open: STATE_REFRESHING must follow STATE_IDLE. In the replay that
+// needs a lower weight for STATE_REFRESHING, at least that of STATE_NONE; 152 for both and for STATE_READY would do. The
+// tests around the three bodies give 6,436 bytes and another order, because they change other blocks as well. Tests
+// of the state in front of the switch either stay in the code or change nothing.
+// Round 22, six attempts. STATE_NONE sets refreshRequested before the state, which leaves 35 different words. In the replay no weight of
+// STATE_REFRESHING alone gives retail's order: STATE_NONE must be lower as well and not above it, for example 1,110 for both
+// with 542 for STATE_READY, or 733, 542 and 311. Forms of a repeated test give 152, 311 or 542; a helper with written-out
+// results, an abort() or __builtin_expect() leaves 1,111. A weight of 152 for STATE_REFRESHING also splits the stores of
+// STATE_INITIALIZED and moves the part of the date test (6,436 bytes), in all forms of these two cases that were tried.
+// The form of the date test decides the order without any change of the weights. With the whole test in a function that is called,
+// the order is that of retail (5/6, 4, 0, 1, 2, -1, 3), but the call is wrong. Expanded late, a helper with a bool gives
+// 5/6, 4, -1, 0, 1, 2, 3 (6,424 bytes), one with "return true" 5/6, -1, 0, 1, 2, 4, 3 (6,428 bytes, 79 words), one with a plain
+// expression the order of this draft. Not tried: only the part behind "||" or the two assignments in such a helper.
+// Round 23, five attempts. All bytes agreed with an invented, empty check of the state ("if (state < expected) abort; if (state >
+// expected) abort;") at the start of REFRESHING and NONE and twice at the start of READY. It was rejected, because nothing in
+// retail points to such checks. It proves that only the weights are wrong: with REFRESHING and NONE at 1,110 and READY at 1,109
+// or less the order is retail's, and CanMakePayment() is tested with "!" (now in this source).
+// The weight that counts is that of the first block of a case. Only a test that GCC folds after the estimate lowers it. Real
+// branches in the case do not: an early break, a switch over GetState(), accessors with their own branches for GetState(),
+// Reset() and GetItemCount(), and a test of the store leave 1,111. In all replays that gave retail's order with the date test as
+// it is here, all three cases weighed less than 1,111 (7 weights for each case, 14 sets for the date test). So three folded tests
+// of the state seem to be necessary.
+// With the date test in an inline template that is expanded late, two repeated tests (NONE and READY) give retail's order, but
+// the block that stores the date moves and its strings exchange their stack slots (84 words). A part of the date test in
+// such a template gives 6,396 to 6,444 bytes.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -858,17 +935,6 @@ class InGameAppStore {
 public:
     void Update(int elapsed);
     void RequestAllItems();
-    // Hint: fitted. The state is known where this is called, so it leaves no code. But GCC removes the tests only
-    // after it has estimated the frequencies, and each call takes one point off the weight of the case. READY needs
-    // two calls. The name is inferred; it may stand for checks of the state in the original source, which are not known.
-    void AssertState(int expected) const
-    {
-        if (state < expected)
-            __builtin_abort();
-        if (state > expected)
-            __builtin_abort();
-    }
-
     glwt::ObjectArrayRef<iap::StoreItem *> GetAllItems();
 
 private:
@@ -935,7 +1001,6 @@ void InGameAppStore::Update(int elapsed)
             RequestAllItems();
         break;
     case STATE_REFRESHING:
-        AssertState(STATE_REFRESHING);
         if (store->GetState() == 5) {
             refreshRequested = false;
             state = STATE_READY;
@@ -947,9 +1012,8 @@ void InGameAppStore::Update(int elapsed)
         }
         break;
     case STATE_READY:
-        AssertState(STATE_READY);
-        AssertState(STATE_READY);
-        if (refreshRequested) {
+        // Hint: the state is known here. The second test has no code of its own, but lowers the weight of this case.
+        if (state == STATE_READY && refreshRequested) {
             RequestAllItems();
         } else if (store->GetItemCount(0, 0) > 0 && store->GetCurrentTransaction()) {
             dismissInAppPurchaseAlertView();
@@ -1049,7 +1113,6 @@ void InGameAppStore::Update(int elapsed)
             state = STATE_READY;
         break;
     case STATE_NONE:
-        AssertState(STATE_NONE);
         if (store->Reset()) {
             refreshRequested = true;
             state = STATE_IDLE;
