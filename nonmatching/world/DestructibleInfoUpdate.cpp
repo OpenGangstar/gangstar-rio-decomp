@@ -33,6 +33,16 @@
 // real operator-> in place of a written report, with the same code. Differences 1 and 2 are left. No effect or worse:
 // extern templates of nine vector and box members, alone and in pairs (45 variants); five forms of getCenter() with them
 // (45 variants with the pointer members); five forms of the lock with nine sets (45 variants).
+// Round 18, five attempts, no gain; 20 words are left and the code is unchanged.
+// Difference 2: GCC gives the operands of the sums in the order of the SSA names that hold the corners behind normalize().
+// It creates those names in the order in which getCenter() reads the corners, and the same numbers decide s27 and s28.
+// Reading MaxEdge first turns the sums round, but also loads the corners in another order. Operator+ as a member, as a free
+// function, with the constructor and with a local result, five forms of getCenter() and two of operator* (50 variants), 48
+// forms of the centre alone, and 40 larger sets of extern templates never repair it without new differences.
+// Difference 1: the frequency is 440 (one pass of the loop) times 0.302. With a pointer as the result of lockSegment() the
+// pass should fall to about 182 and the report to about 55, but the locked side then becomes the likely one and the whole
+// loop changes its order (298 instead of 426 equal instructions). Four forms of the null test in the lock, six of the
+// segment test in changeVertices() and two predicates (48 variants) give 426 at best.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

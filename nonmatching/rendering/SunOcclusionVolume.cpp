@@ -98,6 +98,10 @@ static inline float lerp(float from, float to, float t)
 // which gives the near value and the result two registers, because no copy and no PHI joins them.
 // Round 11, one attempt of 37 variants: five forms of the fast mode, three of the slow mode, interpolation in place, by
 // value, by reference and in single steps, and an array for the two lines. All have 800 bytes and the same differences.
+// Round 13, four attempts: other exits and branch orders, the result in a structure, a union or an array, other tests of
+// the cell size, and lerp() expanded late change nothing useful. In the allocator's dump the near and the far value of
+// the fast mode have the same priority; the far value is assigned first and takes s22. Retail's registers would follow
+// if the result were one register variable in the whole function, which would put the far value into s16.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

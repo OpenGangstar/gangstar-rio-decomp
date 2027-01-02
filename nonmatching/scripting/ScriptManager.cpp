@@ -76,6 +76,11 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Round 13, in a merged file of the unit with the original libstdc++ headers and -finline-limit=300 -fno-unit-at-a-time
 // (no fitted limit): 20 words, and 18 with the byte order test in a function that returns "first byte == 1". The registers of
 // this and of the command type stay exchanged. Three attempts, 88 forms.
+// Round 14, four attempts: with a redundant test of this around the memset and the loop, and the result as a conditional,
+// 11 instructions differ when branch targets are ignored: the slots sp+20 and sp+24 are exchanged, and the result is built
+// in r0 instead of r3. With char as the return type only the slots and the final extension (sxtb instead of mov) are left,
+// but then loadScripts() no longer matches, so the type is bool. The function has no string code that the layers of the
+// library's string could change.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

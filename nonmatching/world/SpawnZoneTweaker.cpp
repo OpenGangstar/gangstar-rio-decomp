@@ -25,6 +25,12 @@
 // bytes. A named key string gives 860. As a diagnosis, -fno-tree-copyrename gives 892, -fno-tree-pre 856, -fno-gcse 864 and
 // -fno-if-conversion2 896 bytes. The two instructions that retail does not have are the second load of the header address
 // from [sp, #20] behind the loop and, on the path for an empty tree, the store of this address to [sp, #20].
+//
+// Round 17, three attempts, none adopted. The first compared four sets of flags (also -finline-limit=300 with
+// -fno-unit-at-a-time), which change nothing with -O3. With the library's own headers, "extern template" on map::find() gives the
+// same 880 bytes as "used" gives here; that is a stand-in for other callers in retail's file. The second added instances of eleven
+// other members: operator< gives 876 bytes, the search in the tree 688 and its lower bound 828. The third changed
+// setRangeDesc() in ten forms (early return, constant iterator, named end, named string), always with the same bytes.
 
 typedef unsigned int size_t;
 

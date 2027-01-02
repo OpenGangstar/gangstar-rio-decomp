@@ -37731,6 +37731,39 @@
         "_Z9atomicAddPii": "0xc84004"
       }
     },
+    "rendering-LightZoneInfoAddLight": {
+      "source": "src/game/rendering/LightZoneInfoAddLight.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=505"
+      ],
+      "symbols": {
+        "_ZN13LightZoneInfo8addLightESs": {
+          "address": "0x50ebe0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd44164",
+        ".LC1": "0xd441cc",
+        ".LC2": "0xd29ea4",
+        "_Z14exchangeAndAddPii": "0xc83ee0"
+      }
+    },
     "rendering-LightZoneInfoAddTime": {
       "source": "src/game/rendering/LightZoneInfoAddTime.cpp",
       "flags": [
@@ -74213,6 +74246,38 @@
       },
       "locals": {
         "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0"
+      }
+    },
+    "world-WorldPartRemove": {
+      "source": "src/game/world/WorldPartRemove.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-unit-at-a-time",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=1060"
+      ],
+      "symbols": {
+        "_ZN9WorldPart6RemoveEv": {
+          "address": "0x3ecf5c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZSt18_Rb_tree_incrementPSt18_Rb_tree_node_base": "0xc3f260",
+        "_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_": "0xc3f55c"
       }
     },
     "world-WorldRemove": {

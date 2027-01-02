@@ -8,6 +8,10 @@
 // Before round 12 the choice stood in the macros as "if (!(p0 < p1))"; that gives 6 words, in Y1 and the last Z12.
 // The order of the two conditional results there follows from the order of the blocks, and the registers from the order
 // in which the edges meet; only an inline function with the plain comparison gives both.
+// Round 14, five attempts: 32 forms of a helper for AXISTEST_Z12 alone, 27 helpers, projections and operand orders, 16
+// combinations of the order of p1 and p2 with the comparison, 25 positions of rad, names and declarations, and 32 forms of
+// the comparison in the macro. order(p2, p1) gives the order of the conditional moves, but the operands of the compare are
+// then exchanged, in both uses of the macro. None is better than 4 words.
 // Round 12, six attempts: the plain comparison in the macros (91 words), 24 flags with both forms, 48 uniform forms of
 // comparison, body and declarations, 26 forms with defaults assigned first (1204 bytes), 32 helpers, switches and split
 // tests, and order(p1, p2) in AXISTEST_Z12 (26 words).

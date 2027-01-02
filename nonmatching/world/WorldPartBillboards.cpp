@@ -68,6 +68,9 @@
 //      file. Retail keeps no separate copy there: the linker's copies are at 0x48c7b8 and 0x6a476c, in later files.
 //   2. 36 forms of isBehind() with the members of vector2d: all are expanded early and give 425 / 247.
 //   3. 48 forms of the store into corners[] and of the types of its counters: none keeps -12 inside the loop.
+// Round 20, one search on the jobs section (48 forms): six ways to build and pass the job, four loops over the vertices, and
+// the visitor by value or by reference. Thirty of them give exactly this code, a loop against an end pointer gives 2732 bytes,
+// and a member that returns the changed data gives 2728. The copy of the range pointer stays.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

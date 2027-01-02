@@ -43,6 +43,10 @@
 // which one or two cases or groups of similar cases change their keys, never gives the retail order; the
 // best result leaves 6 wrong pairs. One attempt on the source: "used" helpers around isCop, 269 words
 // or another size.
+// Round 12: the instruction too many is the multiplication by 56 in isCop, case 115 (retail +0x2400): "mla"
+// in retail, "lsl" and "sub" in front of the "add" here. One search on case 115 (33 forms of the driver test,
+// the nesting and helpers), none better. None of -fno-unit-at-a-time, -fno-toplevel-reorder and
+// -fno-early-inlining helps.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

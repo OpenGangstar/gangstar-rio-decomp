@@ -5,7 +5,7 @@
 // The vector and the string are written here with the parts that AddEntry needs. Their calls are nested as deeply as
 // in the library of the compiler, because GCC counts the callers and the size of each layer before it expands it.
 // Four details decided the match: allocate() ends in __throw_bad_alloc(), operator new has its exception
-// specification (a call that cannot throw otherwise counts as four instructions more), _S_create() allocates through
+// specification (without it GCC counts the allocation as four instructions larger), _S_create() allocates through
 // the rebound allocator and constructs the block in place, and the counters are in the base class _Rep_base.
 // -finline-limit=300 is the value that the build scripts of the NDK pass for ARM code.
 typedef __SIZE_TYPE__ size_t;
@@ -617,7 +617,8 @@ public:
 };
 
 // The copy constructor is a function of its own in retail (0x55dd4c), and its source is TrackingLogEntry.cpp. Its
-// body is visible here because push_back() expands it once and calls it once; gnu_inline emits no second copy.
+// body is visible here because push_back() expands it in one place and calls it in the others; gnu_inline emits no
+// second copy.
 extern inline __attribute__((gnu_inline, used)) TrackingLogEntry::TrackingLogEntry(const TrackingLogEntry &other)
     : event(other.event), timestamp(other.timestamp), time(other.time), parameters(other.parameters), source(other.source),
       unknown_2c(other.unknown_2c), text(other.text)

@@ -29485,6 +29485,14 @@
         "sha256": "eac385f755fb782b779066b427b96bc0f78d68a6a6ee689e1c0027ed7165c706"
       }
     },
+    "rendering-LightZoneInfoAddLight": {
+      "_ZN13LightZoneInfo8addLightESs": {
+        "origin": "game",
+        "section": ".text",
+        "size": 772,
+        "sha256": "45f8b92278ee8e1e1313a7433190e44fa76387f1f11e5bf56462d6ed240498ac"
+      }
+    },
     "rendering-LightZoneInfoAddTime": {
       "_ZN13LightZoneInfo7addTimeEi": {
         "origin": "game",
@@ -60993,6 +61001,14 @@
         "section": ".text",
         "size": 4,
         "sha256": "379bec29dccd0a93c94826144d7ef6e42fab64ef195a3b8313a16926f66f388f"
+      }
+    },
+    "world-WorldPartRemove": {
+      "_ZN9WorldPart6RemoveEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2432,
+        "sha256": "f5fb69e3f683ea17e1e1c8fd0d6830eebdd4e402259a08b94e108484b1cdf617"
       }
     },
     "world-WorldRemove": {
@@ -126525,6 +126541,79 @@
         "plt": "0x370d14"
       }
     },
+    "rendering-LightZoneInfoAddLight": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd44164",
+        "size": 101,
+        "sha256": "e202a21f69d473c2b417b27087926dcfc14b9e6e63d26b1673d39c65c088c268"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd441cc",
+        "size": 47,
+        "sha256": "54cbfc3e24aba0460cacdfd16fdc7cb43fdbea5f8c3fa7b26bc2d47fd06476dc"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z14exchangeAndAddPii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_ZN11LightValuesC1Ev": {
+        "kind": "function",
+        "address": "0x50d4c8"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZNKSt6vectorI11LightValuesSaIS0_EE12_M_check_lenEjPKc": {
+        "kind": "function",
+        "address": "0x519e34"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEC1EPKcRKS2_": {
+        "kind": "function",
+        "address": "0x3f5048"
+      },
+      "_ZNSt12_Vector_baseI11LightValuesSaIS0_EE11_M_allocateEj": {
+        "kind": "function",
+        "address": "0x519d04"
+      },
+      "_ZNSt6vectorISbIcSt11char_traitsIcE13GameAllocatorIcEESaIS4_EE9push_backERKS4_": {
+        "kind": "function",
+        "address": "0x5152fc"
+      },
+      "_ZSt22__uninitialized_move_aIP11LightValuesS1_SaIS0_EET0_T_S4_S3_RT1_": {
+        "kind": "function",
+        "address": "0x519e90"
+      },
+      "_ZdlPv": {
+        "kind": "function",
+        "address": "0x38c664"
+      },
+      "memcmp": {
+        "kind": "import",
+        "plt": "0x370d14"
+      }
+    },
     "rendering-LightZoneInfoAddTime": {
       ".LC0": {
         "kind": "local",
@@ -186267,6 +186356,32 @@
         "kind": "object",
         "address": "0xe3c618",
         "got": "0xe88d78"
+      },
+      "_ZdlPv": {
+        "kind": "function",
+        "address": "0x38c664"
+      }
+    },
+    "world-WorldPartRemove": {
+      "_ZN11SSegmentExtD1Ev": {
+        "kind": "function",
+        "address": "0x52bd74"
+      },
+      "_ZNSt15_Deque_iteratorIP11SSegmentExtRS1_PS1_E11_M_set_nodeEPS3_": {
+        "kind": "function",
+        "address": "0x40f600"
+      },
+      "_ZNSt8_Rb_treeIP11SSegmentExtS1_St9_IdentityIS1_ESt4lessIS1_ESaIS1_EE8_M_eraseEPSt13_Rb_tree_nodeIS1_E": {
+        "kind": "function",
+        "address": "0x409b3c"
+      },
+      "_ZSt18_Rb_tree_incrementPSt18_Rb_tree_node_base": {
+        "kind": "declared",
+        "address": "0xc3f260"
+      },
+      "_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_": {
+        "kind": "declared",
+        "address": "0xc3f55c"
       },
       "_ZdlPv": {
         "kind": "function",

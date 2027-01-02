@@ -316,6 +316,9 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
 // Difference: 2 of 344 words. Retail forms the address of the cover segment one
 // instruction before the colour for drawSegment; here they are exchanged. Tried:
 // named and shared colours, a copy of the segment, inline helpers and references.
+// Round 12: 1 attempt (44 forms of the colour, the segment, the height and helpers for the call), none better.
+// The scheduler gives both instructions the same priority (63) and keeps their order of creation, so retail
+// must create the address first. -fno-unit-at-a-time changes nothing.
 // Round 10: 2 attempts. Late helpers for the segment, the colour, the single call and the whole drawing
 // block (2 or 10 words); a helper that takes the colour by value exchanges more of its instructions (5).
 // Round 11: 1 attempt. The height repeated as an expression (13 words), one named point (8 bytes shorter), other fixture names.

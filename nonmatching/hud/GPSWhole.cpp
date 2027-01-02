@@ -15,7 +15,7 @@
 // priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices (retail has
 // it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
 // stand below; either one alone does not.
-// Round 18, nine searches of 38 to 48 forms. What settled a difference:
+// Round 18, eleven searches of 38 to 48 forms. What settled a difference:
 //   the corner loop ("ble" in front, "bne" at the end): count and last are unsigned, and the signed index is compared
 //     with last cast to int; the last row has its own signed index;
 //   the map's bounds: a rect of two corner vectors with a copy constructor, the corner copied before getSize();
@@ -23,7 +23,8 @@
 // Without effect or worse: other operators of the vector class, other orders and forms of the references, the miter and
 // the dot product, a variable for the first vertex of a row, the places of edge, inner and outer, a count in front of the
 // first test, and -fno-unit-at-a-time, which changes nothing here and is kept because retail was probably built with it.
-// A copy of the sum "before + after" makes one more word equal. Six searches touched the fmacs and six the other operands.
+// A copy of the sum "before + after" makes one more word equal. Six searches were aimed at the fmacs
+// and six at the other operands.
 //
 // _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
 // that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:

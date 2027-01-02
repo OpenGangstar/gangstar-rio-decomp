@@ -33,6 +33,9 @@
 //   are expanded. With the limit of the inliner that gives the calls of retail again, the code is the same as before.
 // - Bodies with explicit instances instead of the four declared specializations also give the same code. The clamp
 //   of _M_check_len() leaves the line only if size() is expanded, but retail calls size().
+// Round 13, three attempts: -O3 -finline-limit=300 without the parameters expands one _M_dispose() too many (2356
+// bytes); all other calls agree. Second users of 21 inline members, instances of six string members, and the limit
+// of the unit from 560 to 1000 together with them give no better form. A copy_backward() with memmove changes nothing with these flags.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

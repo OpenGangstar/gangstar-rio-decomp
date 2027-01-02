@@ -28,6 +28,11 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 // no effect or more differences.
 // Round 12, two attempts (24 and 48 forms) with -fno-unit-at-a-time, no effect: other bodies of vector::operator[] and of the
 // segment access, other forms of randomTriangle() and of the test. In one file with the whole class the same 4 words remain.
+// Round 14, four attempts (searches, 148 forms). The registers of the loop index are right when the layer test sets a flag
+// (bool isUsed = false; if (layer != 254) isUsed = true; if (isUsed)) and the position test is done in two steps
+// (bool inside = X; if (inside) inside = Y;). But then three stack slots change places and 7 words differ: retail ranks
+// the addresses for push_back() above the GOT offset of gPhysicMgr, here the offset comes first. Other forms of the
+// two tests, of the loop's end test and of the test for an empty list do not repair the slots.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;
@@ -97,6 +102,8 @@ b2Body *PhysicAttributes::CreateFixtureForTri(vector3df &a, vector3df &b, vector
 // attempt with the inlining limits and the index. Round 13, six attempts: explicit instances, CreateFixtureForTri in
 // the same file, references to the segment and the layer, forms of size(), helpers for the flag test, forms of the
 // loops. The test of the layers inside the loop body puts the step of the segments in retail's order.
+// Round 14, one attempt (48 forms), nothing better: helpers, flags and steps for the flag test, each loop with its test in
+// the body. A "used" helper for the flag test gives 720 bytes, but 71 other instructions.
 void PhysicAttributes::CreateStaticCollisions()
 {
     const int bodyCount = s_world->GetBodyCount();

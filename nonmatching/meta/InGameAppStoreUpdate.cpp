@@ -8,12 +8,13 @@
 // What remains:
 // - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
 //   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
+// - Both comparisons of XmlAttribute::getBool() jump to one later block in retail; here the second is conditional code.
 // - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
 // - In the part of AddEvent for a batched event, retail adds the offsets of the stream's members to the
 //   address in a stack slot; here the compiler uses the stack pointer.
-// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. In the
-//   orders tried, the order in the source changes this only through the place of 5/6 and PURCHASING, because the blocks have the same estimated frequency and leave
-//   GCC's Fibonacci heap in an order that depends only on the number and order of the edges of the switch.
+// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. The blocks
+//   have the same estimated frequency and leave GCC's Fibonacci heap in an order that depends on their number and on
+//   the order of the edges of the switch.
 //
 // Round 11, four attempts on the beginning and four on the end. What corrected the code:
 // - PURCHASED and FAILED have separate, equal bodies. GCC merges them, and the merged block counts twice, which puts it
@@ -23,6 +24,10 @@
 //   explicitly.
 // Round 12, one attempt: each member of the map, the deque and the XML node expanded late instead of early gives the
 // same code or more differences; -finline-limit=300 and -fno-unit-at-a-time change nothing.
+// Round 13, four attempts: the cases in the order of their values with -1 last, CanMakePayment() tested without "!" and
+// operator[] with the valid index first leave 373 differing lines in the trial listing instead of 473 (branch targets
+// not counted). By section, this source has 12 bytes more than retail at getBool() and 36 fewer after +0x11c4.
+// 48 combinations of the bodies of the cases and 25 orders of the cases do not give retail's order of the end blocks.
 // Without effect: the short overload of AddEvent (this event has no std::string argument). The event as an inline
 // function changes only the code that the reference parameter also corrects. The finished or failed transaction, or
 // the whole case, as an inline function moves many more blocks away from their place in retail.
@@ -818,9 +823,9 @@ public:
     unsigned int Size();
     T &operator[](const unsigned int &index)
     {
-        if (!array || index >= Size())
-            return none;
-        return array->first[index];
+        if (array && Size() > index)
+            return array->first[index];
+        return none;
     }
 
     ObjectArray<T> *array;
@@ -921,26 +926,12 @@ void InGameAppStore::Update(int elapsed)
         }
     }
     switch (state) {
-    case STATE_PURCHASED:
-        if (store->GetState() == 5)
-            state = STATE_READY;
-        break;
-    case STATE_FAILED:
-        if (store->GetState() == 5)
-            state = STATE_READY;
-        break;
-    case STATE_NONE:
-        if (store->Reset()) {
-            state = STATE_IDLE;
-            refreshRequested = true;
-        }
-        break;
     case STATE_INITIALIZED:
-        if (!store->CanMakePayment()) {
+        if (store->CanMakePayment()) {
+            state = STATE_IDLE;
+        } else {
             refreshRequested = false;
             state = STATE_UNAVAILABLE;
-        } else {
-            state = STATE_IDLE;
         }
         break;
     case STATE_IDLE:
@@ -1048,6 +1039,20 @@ void InGameAppStore::Update(int elapsed)
         }
         break;
     }
+    case STATE_PURCHASED:
+        if (store->GetState() == 5)
+            state = STATE_READY;
+        break;
+    case STATE_FAILED:
+        if (store->GetState() == 5)
+            state = STATE_READY;
+        break;
+    case STATE_NONE:
+        if (store->Reset()) {
+            state = STATE_IDLE;
+            refreshRequested = true;
+        }
+        break;
     }
     if (timeout > 0) {
         if (purchasing) {

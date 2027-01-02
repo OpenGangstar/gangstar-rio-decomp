@@ -78,6 +78,14 @@ static ThreadPointer s_reloadThread;
 // with the "used" length check only the two ways of the branch at 0xc4 are exchanged (15 words, 0xb8 to 0x1dc).
 // Without "used" on the copy constructor and with isDisjunct() as "if (...) return true; return false;" the block order is
 // retail's, but the frame has 4 bytes more and the registers differ (41 words). The form between these two is missing.
+// Round 15, six attempts (searches over scratch copies of the header); the header is unchanged. The cause of the last
+// difference is known now: with isDisjunct() as "if (...) return true; return false;" both ways of the branch at 0xc4 are
+// retail's, and only the cold block at 0x1c0 follows later (39 words, all from moved code). GCC places that block by its
+// estimated frequency. It needs at least the frequency of the block at 0x1e0, and "if (count)" in append() gives it 39 %
+// (61 % for the early return, 29 % for the call of the length check). With 61 % alone the block would reach it. Without the
+// test of count the order is retail's, but r5 to r8 are assigned otherwise and the frame grows by 4 bytes (37 words).
+// Forms of the test of count, of the capacity test, of the length check (extern template, empty objects before it), of the
+// first test of this function and single hints on each branch did not give the value between.
 bool CStreamTexture::loadHighResMipmaps(bool)
 {
     if (materials.size() == 0)

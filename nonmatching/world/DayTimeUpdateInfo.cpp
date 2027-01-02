@@ -1416,7 +1416,7 @@ void DayTime::UpdateInfo()
         const vector3df factor(GS3DStuff::s_LightMapFactor.X, GS3DStuff::s_LightMapFactor.Y,
                                GS3DStuff::s_LightMapFactor.Z);
         static const char *const names[2] = {"lmpercentage0", "lmpercentage1"};
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0, next = 1; i < 2; i = next, ++next)
             SET_GLOBAL_PARAMETER(names[i], factor * GS3DStuff::s_LightMapPercentage[i]);
     }
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);

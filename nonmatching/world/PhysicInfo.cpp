@@ -10,6 +10,9 @@
 // for the two stores), also with -O2, give the same five words. -fno-if-conversion2 keeps a real branch (284 bytes).
 // Round 12, one attempt: -finline-limit=300 and -fno-unit-at-a-time, and helpers that are expanded early or late for the
 // end of the function and for the constants, change nothing.
+// Round 13, two attempts: with the store of lowSentinel as the first branch, -fno-if-conversion2 and -fno-reorder-blocks
+// leave one different word (+0xf4, "strne r0" instead of "fstsne s15"). So retail still had a real branch during the
+// second scheduling pass. Twelve forms with goto, loops, flags and a switch did not give it without these flags.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

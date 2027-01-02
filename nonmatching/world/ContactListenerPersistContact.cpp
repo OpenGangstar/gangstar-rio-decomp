@@ -67,7 +67,7 @@
 //   5. 50 places for the hint: only the one at the counter keeps retail's block order.
 //   6. 39 orders of the declarations, assignments and tests: testing isVehicle() first gives 2012 bytes and 95 / 45.
 // The next step is a text that has the registers of form 2 and the block order of form 4.
-// Round 20, four searches (145 builds), none closer than this text. What they explain:
+// Round 20, four searches (149 builds), none closer than this text. What they explain:
 //   - The hint at the counter hides the null test of infoA from the value range pass. Without it GCC joins the paths with a
 //     valid infoA as retail does and loads infoA->object ahead: "mov r3, sl" in the choice and the load of the second
 //     object's attributes at +0x2cc appear, which this text lacks.

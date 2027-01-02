@@ -135,6 +135,11 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // there, but remove() keeps the address of the slot instead of the address of its value, and 0x368 stays exchanged.
 // Tried on top of that: forms of the last loop and of the slot's operator==, explicit instances of the vector's and the
 // iterators' members, limits for inlining, helpers around the last loop, and attachMaterial() in the same file.
+// Round 15, four attempts (searches on top of this code): iterators without an initial value and "for" loops over them, the
+// order of the locals, ten parts of the list and the vector, "used" on single members, and twelve forms of the last loop.
+// None is better than the test for an empty list in clear() (3 words), which is not taken over without other evidence.
+// The dump shows that retail's later comparisons need a low number for "node" and a lower one for "extra" in remove(), so
+// there the free names go to remove() and not to the vector's "finish".
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

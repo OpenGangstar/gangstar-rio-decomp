@@ -6,12 +6,14 @@
 #define GAME_VECTOR_GROWTH
 #define GAME_VECTOR_FILL
 #include "SceneNodeManager.h"
+// Stands for the other functions of the retail unit that use the vector of pools; here grab only reads it.
 template class std::vector<Pool *, GameAllocator<Pool *> >;
 
 // Retail has this function on its own; here one call is inlined and one is not.
 extern template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 namespace std {
+// Stands for the shared copy of this member: retail calls it here instead of expanding it.
 template <>
 size_t vector<Node *, GameAllocator<Node *> >::_M_check_len(size_t count, const char *message) const;
 }

@@ -12,6 +12,8 @@
 // pointer members, the plain release of the material, wider technique types, -fno-early-inlining.
 // Round 11, three attempts: 6 forms of the technique helper with 4 sets of instances; 5 forms of the test for the shadow
 // with 8 of the technique; 4 destructors of the pointer with 5 forms of the null test. None is closer.
+// Round 14, two attempts: extern template on operator-> and get() of the pointers, which changes nothing here, also with
+// -finline-limit=300 -fno-unit-at-a-time; 17 forms with helpers for the alpha value, the shadow test and the technique.
 #include "../../src/game/characters/Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);

@@ -23,6 +23,8 @@
 // that keeps the reference to the element.
 // Attempts in round 9: 1, not better. 24 forms of the first two insertions, of both zone loops as "while" or with a
 // reference to the element, all with the unsigned size: the operands of "first != last" stay swapped.
+// Attempts in round 12: 2, searches of 44 and 36 forms, none better. Eleven forms of the cine loop with both forms of
+// _M_check_len, and three forms of push_back with two of the last loop. The best unsigned form differs in 58 words.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

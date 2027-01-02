@@ -13,6 +13,8 @@
 // Y probably had more conflicts there.
 // Attempts in round 10: 2 and the usual flags, none better. 47 forms of the edges (operator+=, separate heights, a moved
 // box) with "used" on the vector and plane helpers, and 45 of the plane constructor, the position and operator+.
+// Attempts in round 12: 2, searches of 35 and 16 forms, none better. Planes built empty and then set, a shared normal, the
+// two orders of the dot product and edges filled field by field; an inline helper for the whole test gives 39 words.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

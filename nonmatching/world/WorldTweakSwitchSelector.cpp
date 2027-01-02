@@ -27,6 +27,11 @@
 // loop with "const float limit = farPlane / 100" in front of it has the minimum at +0x3a4 right, but four other words
 // differ from +0x610 on.
 //
+// Round 18, two attempts (48 forms each), none below 3 words: the do loop with and without a limit in front of it, each
+// with a conditional or std::min() on either distance, and with an unsigned index, a reference to the ranges, a reference
+// to the distance or a local for the limited distance. These names have no effect. An "if" that stores only the larger
+// distances is 4 to 12 bytes shorter. -fno-unit-at-a-time exchanges other compares, but leaves the best forms at 3 and 4.
+//
 // Round 13: with the real headers of libstdc++ 4.4.3 the registers of the sizes in all four finds agree, and 9 words
 // are left instead of 16. The cause is one line of the library, "extern template class basic_string<char>", together
 // with compare() as it is in the library, own size first. The same line made the constructor of PhysicTweaks match.

@@ -1,21 +1,27 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1140
-// The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set. With the
-// plain flags GCC inlines every call and the function is about 500 bytes too long.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param inline-unit-growth=0 --param large-unit-insns=1559
+// The two parameters are fitted: retail inlines only some of the calls, and this limit gives the closest set (any value
+// from 1547 to 1571 gives the same code). With the plain flags GCC inlines every call and the function has 4,452 bytes.
 //
-// GPS::_filterPath does not match yet: 3,640 bytes, retail 3,604. 797 of the 901 instructions agree when registers are
-// ignored, 616 are exact. Sections by retail offset:
-//   0x000-0x114 copy of the path                        exact
-//   0x114-0x2d4 merge points, both ends                 exact except the order of two blocks at 0x118 and 0x14c
-//   0x2d4-0x36c release of the copy, merge loop         same code, retail has the release first
-//   0x36c-0x5cc sharp turns, detour at the start        exact except registers r7-r10 and s19 at the top
-//   0x5cc-0x7b8 detour at the end                       exact except branch targets
-//   0x7b8-0x84c end of the detour                       different: getDistanceFromSQ() is a call in retail
-//   0x84c-0x988 equal neighbours, closest point         exact
-//   0x988-0xb3c loops (cuts)                            same shape, other registers
-//   0xb3c-0xc7c sharp turn, body                        same shape, other registers
-//   0xc7c-0xd24 crossing test                           same shape, 0xf0 bytes later
-//   0xd24-0xe14 cold parts                              same shape, other registers
+// GPS::_filterPath does not match yet: 3,600 bytes, retail 3,604. 664 of the 901 instructions are exact, 121 more differ
+// in registers, offsets or targets only. Sections of 512 bytes by retail offset, as exact / other registers, offsets or
+// targets / different:
+//   0x0000 115/  8/  5
+//   0x0200  77/ 13/ 38
+//   0x0400 128/  0/  0
+//   0x0600 125/  2/  1
+//   0x0800 114/ 13/  1
+//   0x0a00  48/ 66/ 14
+//   0x0c00  57/ 19/ 52
+//   0x0e00   0/  0/  5
+// The first difference is still the branch at +0x40, which shows the order of two blocks in the first loop.
 //
+// Round 18, four attempts (searches of 40 to 50 forms). The form above uses the container code and the explicit instances
+// of GPSWhole.cpp, among them both push_back() instances, with vector operators that build their result directly and the
+// constructor of line3d as before; the earlier form had 3,640 bytes and 624 exact instructions. Without the other
+// instances, or with the operators on top of += and -=, fewer instructions agree at every limit. An unsigned count, which
+// settled the loops of _createGeometry(), makes this function worse, so the count is signed here.
+//
+// Notes on the earlier form with its own copy of the vector:
 // The block order in the first loop depends on branch probabilities. GCC rotates the outer loop as in retail only if
 // "count > 2" is more frequent than the body of the merge loop. Here the probabilities are 29% for both; retail needs
 // about 34-47% for "count > 2", or less than 22% for the body. With points.front() in the first test it is 50%, and
@@ -41,15 +47,21 @@
 // expands: 3,412 to 3,672 bytes near the limit, and more instructions differ than without them (771 lines of the
 // comparison against 565). The merge step as a late helper with an early return, and four other forms of the merge
 // loop's limit, each with the limit fitted again, do not settle the first section either.
+typedef __SIZE_TYPE__ size_t;
+typedef __PTRDIFF_TYPE__ ptrdiff_t;
+
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
+extern "C" double atan2(double y, double x);
 
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 
-inline void *operator new(__SIZE_TYPE__, void *place) throw() { return place; }
+// Unnamed in the retail symbol table: the first adds to a counter, the second takes from it and returns the rest.
+extern int atomicAdd(volatile int *value, int amount);
+extern int atomicSubtract(volatile int *value, int amount);
 
-typedef __SIZE_TYPE__ size_t;
+inline void *operator new(size_t, void *place) throw() { return place; }
 
 template <class T>
 class GameAllocator {
@@ -65,10 +77,11 @@ public:
     void destroy(T *object) { object->~T(); }
 };
 
-// The parts of the libstdc++ vector that this file uses.
+// The parts of libstdc++ 4.4.3 that this file uses, with the same division into inline and other functions:
+// GCC's choice of the calls that it expands depends on it.
 namespace __gnu_cxx {
 
-template <typename Pointer, typename Container>
+template <class Pointer, class Container>
 class __normal_iterator {
 public:
     explicit __normal_iterator(const Pointer &pointer) : current(pointer) {}
@@ -78,22 +91,33 @@ public:
         ++current;
         return *this;
     }
-    __normal_iterator operator+(const int &count) const { return __normal_iterator(current + count); }
-    __normal_iterator operator-(const int &count) const { return __normal_iterator(current - count); }
+    __normal_iterator &operator+=(const ptrdiff_t &count)
+    {
+        current += count;
+        return *this;
+    }
+    __normal_iterator operator+(const ptrdiff_t &count) const { return __normal_iterator(current + count); }
+    __normal_iterator operator-(const ptrdiff_t &count) const { return __normal_iterator(current - count); }
     const Pointer &base() const { return current; }
 
 private:
     Pointer current;
 };
 
-template <typename Pointer, typename Container>
+template <class Pointer, class Container>
+inline bool operator==(const __normal_iterator<Pointer, Container> &a, const __normal_iterator<Pointer, Container> &b)
+{
+    return a.base() == b.base();
+}
+
+template <class Pointer, class Container>
 inline bool operator!=(const __normal_iterator<Pointer, Container> &a, const __normal_iterator<Pointer, Container> &b)
 {
     return a.base() != b.base();
 }
 
-template <typename Pointer, typename Container>
-inline int operator-(const __normal_iterator<Pointer, Container> &a, const __normal_iterator<Pointer, Container> &b)
+template <class Pointer, class Container>
+inline ptrdiff_t operator-(const __normal_iterator<Pointer, Container> &a, const __normal_iterator<Pointer, Container> &b)
 {
     return a.base() - b.base();
 }
@@ -102,7 +126,9 @@ inline int operator-(const __normal_iterator<Pointer, Container> &a, const __nor
 
 namespace std {
 
-template <typename T>
+void __throw_length_error(const char *message) __attribute__((noreturn));
+
+template <class T>
 inline void swap(T &a, T &b)
 {
     T old = a;
@@ -110,54 +136,114 @@ inline void swap(T &a, T &b)
     b = old;
 }
 
-template <typename T>
-inline T *__copy_m(T *first, T *last, T *result)
+template <class T>
+inline const T &max(const T &a, const T &b)
 {
-    for (int count = last - first; count > 0; --count) {
-        *result = *first;
-        ++first;
-        ++result;
+    if (a < b)
+        return b;
+    return a;
+}
+
+template <class T>
+inline T *__niter_base(T *iterator)
+{
+    return iterator;
+}
+
+template <class Pointer, class Container>
+inline Pointer __niter_base(__gnu_cxx::__normal_iterator<Pointer, Container> iterator)
+{
+    return iterator.base();
+}
+
+struct __copy_move {
+    template <class From, class To>
+    static To *__copy_m(From *first, From *last, To *result)
+    {
+        for (ptrdiff_t count = last - first; count > 0; --count) {
+            *result = *first;
+            ++first;
+            ++result;
+        }
+        return result;
     }
+};
+
+template <class From, class To>
+inline To *__copy_move_a(From *first, From *last, To *result)
+{
+    return __copy_move::__copy_m(first, last, result);
+}
+
+template <class InputIterator, class OutputIterator>
+inline OutputIterator __copy_move_a2(InputIterator first, InputIterator last, OutputIterator result)
+{
+    return OutputIterator(std::__copy_move_a(std::__niter_base(first), std::__niter_base(last), std::__niter_base(result)));
+}
+
+template <class InputIterator, class OutputIterator>
+inline OutputIterator copy(InputIterator first, InputIterator last, OutputIterator result)
+{
+    return std::__copy_move_a2(first, last, result);
+}
+
+template <class T>
+inline T *copy_backward(T *first, T *last, T *result)
+{
+    for (ptrdiff_t count = last - first; count > 0; --count)
+        *--result = *--last;
     return result;
 }
 
-template <typename Pointer, typename Container>
-inline __gnu_cxx::__normal_iterator<Pointer, Container> copy(__gnu_cxx::__normal_iterator<Pointer, Container> first,
-                                                             __gnu_cxx::__normal_iterator<Pointer, Container> last,
-                                                             __gnu_cxx::__normal_iterator<Pointer, Container> result)
+template <class InputIterator, class ForwardIterator, class Alloc>
+ForwardIterator __uninitialized_copy_a(InputIterator first, InputIterator last, ForwardIterator result, Alloc &allocator)
 {
-    return __gnu_cxx::__normal_iterator<Pointer, Container>(std::__copy_m(first.base(), last.base(), result.base()));
-}
-
-template <class InputIterator, class T, class Alloc>
-inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
-{
-    T *current = result;
+    ForwardIterator current = result;
     for (; first != last; ++first, ++current)
         allocator.construct(&*current, *first);
     return current;
 }
 
-template <class Iterator, class Alloc>
-inline void _Destroy(Iterator first, Iterator last, Alloc &allocator)
+template <class InputIterator, class ForwardIterator, class Alloc>
+inline ForwardIterator __uninitialized_move_a(InputIterator first, InputIterator last, ForwardIterator result, Alloc &allocator)
+{
+    return std::__uninitialized_copy_a(first, last, result, allocator);
+}
+
+template <class ForwardIterator, class Alloc>
+void _Destroy(ForwardIterator first, ForwardIterator last, Alloc &allocator)
 {
     for (; first != last; ++first)
         allocator.destroy(&*first);
 }
 
+template <class Iterator>
+inline ptrdiff_t distance(Iterator first, Iterator last)
+{
+    return last - first;
+}
+
+template <class Iterator, class Distance>
+inline void advance(Iterator &iterator, Distance count)
+{
+    iterator += count;
+}
+
 template <class T, class Alloc>
 struct _Vector_base {
-    struct _Vector_impl : Alloc {
+    struct _Vector_impl : public Alloc {
         T *_M_start;
         T *_M_finish;
         T *_M_end_of_storage;
 
+        _Vector_impl() : Alloc(), _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
         _Vector_impl(const Alloc &allocator) : Alloc(allocator), _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
     };
 
     Alloc &_M_get_Tp_allocator() { return *static_cast<Alloc *>(&this->_M_impl); }
     const Alloc &_M_get_Tp_allocator() const { return *static_cast<const Alloc *>(&this->_M_impl); }
 
+    _Vector_base() : _M_impl() {}
     _Vector_base(size_t count, const Alloc &allocator) : _M_impl(allocator)
     {
         this->_M_impl._M_start = this->_M_allocate(count);
@@ -187,6 +273,7 @@ public:
     typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
     typedef __gnu_cxx::__normal_iterator<const T *, vector> const_iterator;
 
+    vector() : _Base() {}
     vector(const vector &other) : _Base(other.size(), other._M_get_Tp_allocator())
     {
         this->_M_impl._M_finish = std::__uninitialized_copy_a(other.begin(), other.end(), this->_M_impl._M_start,
@@ -199,30 +286,26 @@ public:
     const_iterator begin() const { return const_iterator(this->_M_impl._M_start); }
     const_iterator end() const { return const_iterator(this->_M_impl._M_finish); }
     size_t size() const { return size_t(this->_M_impl._M_finish - this->_M_impl._M_start); }
-    T &front() { return *begin(); }
-    T &back() { return *(end() - 1); }
+    size_t max_size() const { return this->_M_get_Tp_allocator().max_size(); }
+    bool empty() const { return begin() == end(); }
     T &operator[](size_t index) { return *(this->_M_impl._M_start + index); }
     const T &operator[](size_t index) const { return *(this->_M_impl._M_start + index); }
-    void push_back(const T &value);
-    iterator erase(iterator position)
+    void clear() { _M_erase_at_end(this->_M_impl._M_start); }
+    void push_back(const T &value)
     {
-        if (position + 1 != end())
-            std::copy(position + 1, end(), position);
-        --this->_M_impl._M_finish;
-        this->_M_impl.destroy(this->_M_impl._M_finish);
-        return position;
+        if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+            this->_M_impl.construct(this->_M_impl._M_finish, value);
+            ++this->_M_impl._M_finish;
+        } else {
+            _M_insert_aux(end(), value);
+        }
     }
-    iterator erase(iterator from, iterator to)
+    iterator erase(iterator position);
+    iterator erase(iterator from, iterator to);
+    template <class InputIterator>
+    void insert(iterator position, InputIterator from, InputIterator to)
     {
-        if (to != end())
-            std::copy(to, end(), from);
-        _M_erase_at_end(from.base() + (end() - to));
-        return from;
-    }
-    void _M_erase_at_end(T *position)
-    {
-        std::_Destroy(position, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-        this->_M_impl._M_finish = position;
+        _M_insert_dispatch(position, from, to);
     }
     void swap(vector &other)
     {
@@ -230,36 +313,150 @@ public:
         std::swap(this->_M_impl._M_finish, other._M_impl._M_finish);
         std::swap(this->_M_impl._M_end_of_storage, other._M_impl._M_end_of_storage);
     }
+
+protected:
+    template <class InputIterator>
+    void _M_insert_dispatch(iterator position, InputIterator from, InputIterator to)
+    {
+        _M_range_insert(position, from, to);
+    }
+    template <class ForwardIterator>
+    void _M_range_insert(iterator position, ForwardIterator from, ForwardIterator to);
+    void _M_insert_aux(iterator position, const T &value);
+    size_t _M_check_len(size_t count, const char *message) const
+    {
+        if (max_size() - size() < count)
+            __throw_length_error(message);
+        const size_t length = size() + std::max(size(), count);
+        return (length < size() || length > max_size()) ? max_size() : length;
+    }
+    void _M_erase_at_end(T *position)
+    {
+        std::_Destroy(position, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+        this->_M_impl._M_finish = position;
+    }
 };
+
+template <class T, class Alloc>
+typename vector<T, Alloc>::iterator vector<T, Alloc>::erase(iterator position)
+{
+    if (position + 1 != end())
+        std::copy(position + 1, end(), position);
+    --this->_M_impl._M_finish;
+    this->_M_impl.destroy(this->_M_impl._M_finish);
+    return position;
+}
+
+template <class T, class Alloc>
+typename vector<T, Alloc>::iterator vector<T, Alloc>::erase(iterator from, iterator to)
+{
+    if (to != end())
+        std::copy(to, end(), from);
+    _M_erase_at_end(from.base() + (end() - to));
+    return from;
+}
+
+template <class T, class Alloc>
+void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
+{
+    if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage) {
+        this->_M_impl.construct(this->_M_impl._M_finish, *(this->_M_impl._M_finish - 1));
+        ++this->_M_impl._M_finish;
+        T copy = value;
+        std::copy_backward(position.base(), this->_M_impl._M_finish - 2, this->_M_impl._M_finish - 1);
+        *position = copy;
+    } else {
+        const size_t length = _M_check_len(size_t(1), "vector::_M_insert_aux");
+        const size_t before = position - begin();
+        T *new_start(this->_M_allocate(length));
+        T *new_finish(new_start);
+        this->_M_impl.construct(new_start + before, value);
+        new_finish = 0;
+        new_finish = std::__uninitialized_move_a(this->_M_impl._M_start, position.base(), new_start,
+                                                 this->_M_get_Tp_allocator());
+        ++new_finish;
+        new_finish = std::__uninitialized_move_a(position.base(), this->_M_impl._M_finish, new_finish,
+                                                 this->_M_get_Tp_allocator());
+        std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+        this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+        this->_M_impl._M_start = new_start;
+        this->_M_impl._M_finish = new_finish;
+        this->_M_impl._M_end_of_storage = new_start + length;
+    }
+}
+
+template <class T, class Alloc>
+template <class ForwardIterator>
+void vector<T, Alloc>::_M_range_insert(iterator position, ForwardIterator from, ForwardIterator to)
+{
+    if (from != to) {
+        const size_t count = std::distance(from, to);
+        if (size_t(this->_M_impl._M_end_of_storage - this->_M_impl._M_finish) >= count) {
+            const size_t elems_after = end() - position;
+            T *old_finish(this->_M_impl._M_finish);
+            if (elems_after > count) {
+                std::__uninitialized_move_a(this->_M_impl._M_finish - count, this->_M_impl._M_finish,
+                                            this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+                this->_M_impl._M_finish += count;
+                std::copy_backward(position.base(), old_finish - count, old_finish);
+                std::copy(from, to, position);
+            } else {
+                ForwardIterator middle = from;
+                std::advance(middle, elems_after);
+                std::__uninitialized_copy_a(middle, to, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+                this->_M_impl._M_finish += count - elems_after;
+                std::__uninitialized_move_a(position.base(), old_finish, this->_M_impl._M_finish,
+                                            this->_M_get_Tp_allocator());
+                this->_M_impl._M_finish += elems_after;
+                std::copy(from, middle, position);
+            }
+        } else {
+            const size_t length = _M_check_len(count, "vector::_M_range_insert");
+            T *new_start(this->_M_allocate(length));
+            T *new_finish(new_start);
+            new_finish = std::__uninitialized_move_a(this->_M_impl._M_start, position.base(), new_start,
+                                                     this->_M_get_Tp_allocator());
+            new_finish = std::__uninitialized_copy_a(from, to, new_finish, this->_M_get_Tp_allocator());
+            new_finish = std::__uninitialized_move_a(position.base(), this->_M_impl._M_finish, new_finish,
+                                                     this->_M_get_Tp_allocator());
+            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
+            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
+            this->_M_impl._M_start = new_start;
+            this->_M_impl._M_finish = new_finish;
+            this->_M_impl._M_end_of_storage = new_start + length;
+        }
+    }
+}
 
 }
 
 namespace glitch {
 
-class IReferenceCounted {
+class ReferenceCounter {
+public:
+    ReferenceCounter() : references(0) {}
+    mutable int references;
+};
+
+class IReferenceCounted : public ReferenceCounter {
 public:
     virtual ~IReferenceCounted();
     virtual void onDelete();
-
-    void grab() const { __sync_add_and_fetch(&references, 1); }
     void drop() const
     {
-        if (__sync_sub_and_fetch(&references, 1) == 0) {
+        if (atomicSubtract(&references, 1) == 0) {
             const_cast<IReferenceCounted *>(this)->onDelete();
             delete this;
         }
     }
-
-private:
-    mutable int references;
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCounted *object) { object->grab(); }
+inline void intrusive_ptr_add_ref(const ReferenceCounter *object) { atomicAdd(&object->references, 1); }
 inline void intrusive_ptr_release(const IReferenceCounted *object) { object->drop(); }
 
 namespace core {
 
-template <typename T>
+template <class T>
 class vector3d {
 public:
     vector3d() : X(0), Y(0), Z(0) {}
@@ -273,17 +470,30 @@ public:
         return *this;
     }
     bool operator==(const vector3d &other) const { return X == other.X && Y == other.Y && Z == other.Z; }
-    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     bool operator!=(const vector3d &other) const { return X != other.X || Y != other.Y || Z != other.Z; }
-    vector3d operator+(const vector3d &other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
-    vector3d operator*(T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
-    vector3d &operator*=(T factor)
+    vector3d operator-(const vector3d &other) const
     {
-        X *= factor;
-        Y *= factor;
-        Z *= factor;
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d operator+(const vector3d &other) const
+    {
+        return vector3d(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d &operator+=(const vector3d &other)
+    {
+        X += other.X;
+        Y += other.Y;
+        Z += other.Z;
         return *this;
     }
+    vector3d &operator-=(const vector3d &other)
+    {
+        X -= other.X;
+        Y -= other.Y;
+        Z -= other.Z;
+        return *this;
+    }
+    vector3d operator*(T factor) const { return vector3d(X * factor, Y * factor, Z * factor); }
     vector3d &operator/=(T divisor)
     {
         const T factor = 1 / divisor;
@@ -292,9 +502,17 @@ public:
         Z *= factor;
         return *this;
     }
+    vector3d &operator*=(T factor)
+    {
+        X *= factor;
+        Y *= factor;
+        Z *= factor;
+        return *this;
+    }
     T dot(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getLength() const { return sqrtf(getLengthSQ()); }
+    T getDistanceFrom(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength(); }
     T getDistanceFromSQ(const vector3d &other) const
     {
         return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
@@ -306,12 +524,11 @@ public:
             *this *= 1 / sqrtf(length);
         return *this;
     }
-    T getDistanceFrom(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength(); }
 
     T X, Y, Z;
 };
 
-template <typename T>
+template <class T>
 class line3d {
 public:
     line3d(const vector3d<T> &a, const vector3d<T> &b) : start(a), end(b) {}
@@ -336,56 +553,31 @@ public:
     vector3d<T> start, end;
 };
 
-template <typename T>
+template <class T>
 struct dimension2d {
     T Width, Height;
 };
 
-template <typename T>
-struct rect {
-    T getWidth() const { return right - left; }
-    T getHeight() const { return bottom - top; }
-
-    T left, top, right, bottom;
-};
-
-}
-
-namespace video {
-
-struct SColor {
-    unsigned int color;
-};
-
-class IBuffer : public IReferenceCounted {
-};
-
-class ITexture : public IReferenceCounted {
+template <class T>
+class vector2d {
 public:
-    unsigned char unknown_08[16];
-    core::dimension2d<int> size;
+    vector2d() : X(0), Y(0) {}
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d &other) : X(other.X), Y(other.Y) {}
+
+    T X, Y;
 };
 
-class CVertexStreams {
+template <class T>
+class rect {
 public:
-    ~CVertexStreams();
-    void drop() const
-    {
-        if (!__sync_sub_and_fetch(&references, 1)) {
-            this->~CVertexStreams();
-            operator delete(const_cast<CVertexStreams *>(this));
-        }
-    }
+    T getWidth() const { return LowerRightCorner.X - UpperLeftCorner.X; }
+    T getHeight() const { return LowerRightCorner.Y - UpperLeftCorner.Y; }
+    vector2d<T> getSize() const { return vector2d<T>(getWidth(), getHeight()); }
 
-private:
-    mutable int references;
+    vector2d<T> UpperLeftCorner;
+    vector2d<T> LowerRightCorner;
 };
-
-inline void intrusive_ptr_add_ref(const CVertexStreams *streams);
-inline void intrusive_ptr_release(const CVertexStreams *streams)
-{
-    streams->drop();
-}
 
 }
 
@@ -393,11 +585,17 @@ inline void intrusive_ptr_release(const CVertexStreams *streams)
 
 namespace boost {
 
-template <typename T>
+template <class T>
 class intrusive_ptr {
 public:
     intrusive_ptr() : px(0) {}
     intrusive_ptr(T *pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U>
+    intrusive_ptr(const intrusive_ptr<U> &other) : px(other.get())
     {
         if (px)
             intrusive_ptr_add_ref(px);
@@ -415,11 +613,6 @@ public:
     intrusive_ptr &operator=(const intrusive_ptr &other)
     {
         intrusive_ptr(other).swap(*this);
-        return *this;
-    }
-    intrusive_ptr &operator=(T *pointer)
-    {
-        intrusive_ptr(pointer).swap(*this);
         return *this;
     }
     T *operator->() const
@@ -443,15 +636,433 @@ private:
 
 }
 
+namespace glitch {
+namespace video {
+
+class SColor {
+public:
+    SColor() {}
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
+
+    union {
+        struct {
+            unsigned char r, g, b, a;
+        };
+        unsigned int value;
+    };
+};
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void setData(unsigned int size, const void *data, bool ownsData);
+
+    // The names of the flags are inferred.
+    void setChanged()
+    {
+        if (usage != 4) {
+            const unsigned char changed = (flags & 0x10) ? 0 : 4;
+            if (data)
+                flags |= changed | 2;
+            else
+                flags |= changed;
+        }
+    }
+
+private:
+    void *data;
+    unsigned char unknown_0c[13];
+    unsigned char usage;
+    unsigned char flags;
+};
+
+class ITexture : public IReferenceCounted {
+public:
+    unsigned char unknown_08[16];
+    core::dimension2d<int> size;
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer> &buffer, unsigned int offset, unsigned short type,
+                      unsigned short count, unsigned short stride)
+        : buffer(buffer), offset(offset), type(type), count(count), stride(stride)
+    {
+    }
+
+    boost::intrusive_ptr<IBuffer> buffer;
+    unsigned int offset;
+    unsigned short type;
+    unsigned short count;
+    unsigned short stride;
+};
+
+// The names follow SVertexStreamData.
+struct SVertexStream {
+    boost::intrusive_ptr<IBuffer> buffer; // +0x0
+    unsigned int offset;                  // +0x4
+    unsigned short unknown_08;
+    unsigned short type;   // +0xa
+    unsigned short count;  // +0xc
+    unsigned short stride; // +0xe
+};
+
+class CVertexStreams {
+public:
+    static boost::intrusive_ptr<CVertexStreams> allocate(unsigned char unknown, unsigned int attributes);
+    ~CVertexStreams();
+    void setStream(unsigned int index, const SVertexStreamData &data)
+    {
+        SVertexStream &stream = getStreams()[index];
+        stream.buffer = data.buffer;
+        stream.offset = data.offset;
+        stream.type = data.type;
+        stream.count = data.count;
+        stream.stride = data.stride;
+        updateHomogeneityInternal(false);
+    }
+    void setVertexCount(unsigned int count) { vertex_count = count; }
+    void grab() const { atomicAdd(&references, 1); }
+    void drop() const
+    {
+        if (atomicSubtract(&references, 1) == 0) {
+            this->~CVertexStreams();
+            operator delete(const_cast<CVertexStreams *>(this));
+        }
+    }
+
+private:
+    void updateHomogeneityInternal(bool force);
+    SVertexStream *getStreams() { return reinterpret_cast<SVertexStream *>(this + 1); }
+
+    mutable int references;
+    unsigned int unknown_04;
+    unsigned int vertex_count;
+    unsigned char unknown_0c[8];
+};
+
+class CMaterialRenderer {
+public:
+    ~CMaterialRenderer();
+    void drop() const
+    {
+        if (atomicSubtract(&references, 1) == 0) {
+            this->~CMaterialRenderer();
+            operator delete(const_cast<CMaterialRenderer *>(this));
+        }
+    }
+
+private:
+    mutable int references;
+};
+
+inline void intrusive_ptr_add_ref(const CVertexStreams *streams) { streams->grab(); }
+inline void intrusive_ptr_release(const CVertexStreams *streams) { streams->drop(); }
+void intrusive_ptr_add_ref(const CMaterialRenderer *renderer);
+inline void intrusive_ptr_release(const CMaterialRenderer *renderer) { renderer->drop(); }
+
+class IDriverBinding : public IReferenceCounted {
+};
+
+// The index range that a call draws.
+struct SPrimitiveStream {
+    SPrimitiveStream(const boost::intrusive_ptr<IBuffer> &indices, unsigned int offset, unsigned int count,
+                     unsigned int minimum, unsigned int vertices, unsigned short index_type, unsigned short type)
+        : indices(indices), offset(offset), count(count), minimum(minimum), vertices(vertices), index_type(index_type), type(type)
+    {
+    }
+
+    boost::intrusive_ptr<IBuffer> indices;
+    unsigned int offset;
+    unsigned int count;
+    unsigned int minimum;
+    unsigned int vertices;
+    unsigned short index_type;
+    unsigned short type;
+};
+
+class IVideoDriver {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unknown_1c();
+    virtual void unknown_20();
+    virtual void unknown_24();
+    virtual void unknown_28();
+    virtual void unknown_2c();
+    virtual void unknown_30();
+    virtual void unknown_34();
+    virtual void draw(const boost::intrusive_ptr<const CVertexStreams> &streams, const SPrimitiveStream &primitives,
+                      unsigned int unknown, const boost::intrusive_ptr<IDriverBinding> &binding = boost::intrusive_ptr<IDriverBinding>());
+    virtual void unknown_3c();
+    virtual void unknown_40();
+    virtual void unknown_44();
+    virtual void unknown_48();
+    virtual void unknown_4c();
+    virtual void unknown_50();
+    virtual void unknown_54();
+    // The names of the parameters are uncertain.
+    virtual boost::intrusive_ptr<IBuffer> createBuffer(int kind, int usage, unsigned int size, void *data, bool owns_data);
+};
+
+}
+
+namespace scene {
+
+class ISceneNode : public virtual IReferenceCounted {
+public:
+    virtual void unknown_00();
+};
+
+}
+
+namespace collada {
+
+class CColladaFactory;
+class CRootSceneNode : public scene::ISceneNode {
+};
+
+class CColladaDatabase {
+public:
+    CColladaDatabase(const char *path, CColladaFactory *factory);
+    ~CColladaDatabase();
+    boost::intrusive_ptr<video::CMaterialRenderer> constructEffect(video::IVideoDriver *driver, const char *name,
+                                                                   const boost::intrusive_ptr<CRootSceneNode> &root) const;
+
+private:
+    void *unknown_00[5];
+};
+
+}
+
+}
+
+glitch::video::IVideoDriver *GetVideoDriver();
+
 typedef glitch::core::vector3d<float> Vector3;
 typedef std::vector<Vector3, GameAllocator<Vector3> > PointList;
 typedef std::vector<glitch::video::SColor, GameAllocator<glitch::video::SColor> > ColorList;
 typedef std::vector<unsigned short, GameAllocator<unsigned short> > IndexList;
 
+class TriangleUID {
+public:
+    TriangleUID() : value(0xffffffff) {}
+    TriangleUID(const TriangleUID &other);
+    bool operator==(const TriangleUID &other) const
+    {
+        return triangle == other.triangle && group == other.group && mesh == other.mesh;
+    }
+    bool operator!=(const TriangleUID &other) const { return !(*this == other); }
+
+    union {
+        unsigned int value;
+        struct {
+            unsigned short unknown_0 : 1;
+            unsigned short mesh : 15;
+            unsigned short group : 3;
+            unsigned short triangle : 13;
+        };
+    };
+};
+
+class LevelObject;
+
 class PhysicAttributes {
 public:
-    unsigned char unknown_00[0x58];
-    int unknown_58;
+    bool ComputeShortestPath(int unknown1, int unknown2, const Vector3 *start, LevelObject *start_object,
+                             TriangleUID *start_triangle, const Vector3 *end, LevelObject *end_object,
+                             TriangleUID *end_triangle, bool unknown9, bool unknown10, int unknown11);
+    Vector3 GetPathPos(int index, Vector3 fallback, bool unknown);
+    bool GetPathPosTriangle(int index, TriangleUID &triangle);
+    static TriangleUID GetTriangleFromPos(const Vector3 &position, float &height);
+
+    unsigned char unknown_00[0x54];
+    int unknown_54;
+    int path_size;
+};
+
+class PhysicMgr {
+public:
+    struct Triangle {
+        unsigned char groups[2];
+        unsigned char unknown_02[2];
+        unsigned char more_groups[2];
+        unsigned char group;
+        unsigned char unknown_07[29];
+    };
+
+    unsigned char unknown_00[12];
+    Triangle *triangles;
+};
+
+extern PhysicMgr gPhysicMgr;
+
+inline Vector3 flatten(const Vector3 &point) { return Vector3(point.X, point.Y, 0); }
+inline bool isEndTriangle(const TriangleUID &uid)
+{
+    const PhysicMgr::Triangle &triangle = gPhysicMgr.triangles[uid.triangle];
+    return uid.group == triangle.groups[0] || uid.group == triangle.more_groups[0] || uid.group == triangle.more_groups[1]
+        || uid.group == triangle.groups[1];
+}
+
+class LevelObject {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual void unknown_10();
+    virtual void unknown_14();
+    virtual void unknown_18();
+    virtual void unknown_1c();
+    virtual void unknown_20();
+    virtual void unknown_24();
+    virtual void unknown_28();
+    virtual void unknown_2c();
+    virtual void unknown_30();
+    virtual void unknown_34();
+    virtual void unknown_38();
+    virtual void unknown_3c();
+    virtual void unknown_40();
+    virtual void unknown_44();
+    virtual void unknown_48();
+    virtual void unknown_4c();
+    virtual void unknown_50();
+    virtual void unknown_54();
+    virtual void unknown_58();
+    virtual void unknown_5c();
+    virtual void unknown_60();
+    virtual void unknown_64();
+    virtual void unknown_68();
+    virtual Vector3 GetPosition();
+    virtual void unknown_70();
+    virtual void unknown_74();
+    virtual void unknown_78();
+    virtual void unknown_7c();
+    virtual void unknown_80();
+    virtual void unknown_84();
+    virtual void unknown_88();
+    virtual void unknown_8c();
+    virtual void unknown_90();
+    virtual void unknown_94();
+    virtual void unknown_98();
+    virtual void unknown_9c();
+    virtual void unknown_a0();
+    virtual void unknown_a4();
+    virtual void unknown_a8();
+    virtual void unknown_ac();
+    virtual void unknown_b0();
+    virtual void unknown_b4();
+    virtual void unknown_b8();
+    virtual void unknown_bc();
+    virtual void unknown_c0();
+    virtual void unknown_c4();
+    virtual void unknown_c8();
+    virtual void unknown_cc();
+    virtual void unknown_d0();
+    virtual void unknown_d4();
+    virtual void unknown_d8();
+    virtual void unknown_dc();
+    virtual void unknown_e0();
+    virtual void unknown_e4();
+    virtual void unknown_e8();
+    virtual void unknown_ec();
+    virtual void unknown_f0();
+    virtual void unknown_f4();
+    virtual void unknown_f8();
+    virtual void unknown_fc();
+    virtual void unknown_100();
+    virtual void unknown_104();
+    virtual void unknown_108();
+    virtual void unknown_10c();
+    virtual void unknown_110();
+    virtual void unknown_114();
+    virtual void unknown_118();
+    virtual void unknown_11c();
+    virtual void unknown_120();
+    virtual void unknown_124();
+    virtual void unknown_128();
+    virtual void unknown_12c();
+    virtual void unknown_130();
+    virtual void unknown_134();
+    virtual void unknown_138();
+    virtual void unknown_13c();
+    virtual LevelObject *getVehicle();
+    virtual void unknown_144();
+    virtual void unknown_148();
+    virtual void unknown_14c();
+    virtual bool unknown_150();
+
+    unsigned char unknown_004[0x28];
+    PhysicAttributes *physics;
+};
+
+class Player : public LevelObject {
+public:
+    static Player *s_player;
+
+    bool hasState(unsigned long long mask) const { return (state & mask) == mask; }
+    bool isInVehicle() const { return hasState(0x100) && hasState(0x800000); }
+
+    unsigned char unknown_030[0x8b8 - 0x30];
+    unsigned long long state;
+};
+
+class Timer {
+public:
+    virtual void unknown_00();
+    virtual void unknown_04();
+    virtual void unknown_08();
+    virtual void unknown_0c();
+    virtual unsigned int getTime();
+};
+
+class Device {
+public:
+    unsigned char unknown_00[0x1c];
+    Timer *timer;
+};
+
+class Application {
+public:
+    static Application *s_application;
+
+    unsigned char unknown_00000[0x17abc];
+    Device *device;
+};
+
+class MiniMap {
+public:
+    void deregisterForMapTracking(int id);
+};
+
+class CHudManager {
+public:
+    static CHudManager *getInstance()
+    {
+        static CHudManager s_hudManager;
+        return &s_hudManager;
+    }
+
+    CHudManager();
+    ~CHudManager();
+    void deregisterForMapTracking(int id)
+    {
+        if (mini_map != 0)
+            mini_map->deregisterForMapTracking(id);
+    }
+
+    unsigned char unknown_00[200];
+    MiniMap *mini_map;
 };
 
 // Partial layout of the map that the GPS draws on.
@@ -464,6 +1075,7 @@ public:
 
 class GPS {
 public:
+    GPS();
     ~GPS();
     bool setDestination(const Vector3 &position, Map *map);
     void update(bool forced);
@@ -475,6 +1087,7 @@ public:
     void show(bool forced);
     void hide(bool forced);
     float getPathLength();
+    void drawGPS();
 
 private:
     void _retrievePath(const Vector3 &position, PointList &path, bool unknown);
@@ -485,6 +1098,13 @@ private:
     void _updatePath(const Vector3 &position, bool &changed);
     Vector3 _getMapCoordinates(const Vector3 &position);
     void _getClosestPointFrom(const Vector3 &position, const PointList &path, Vector3 &closest, unsigned int &index);
+    // The name is inferred. The two returns keep the arrival block of update in line.
+    bool hasArrived(const Vector3 &position) const
+    {
+        if (position.getDistanceFromSQ(destination) < arrival_distance_squared)
+            return true;
+        return false;
+    }
     void _updatePhysicAttributes();
 
     PhysicAttributes *physics;
@@ -498,7 +1118,7 @@ private:
     bool visible;
     bool force_visible;
     float width;
-    int unknown_40;
+    int first_quad;
     int unknown_44;
     glitch::video::SColor color;
     PointList path;
@@ -521,12 +1141,6 @@ private:
     int attach_attempts;
     float arrival_distance_squared;
 };
-
-template float Vector3::getDistanceFromSQ(const Vector3 &) const;
-template float Vector3::getLength() const;
-template Vector3 Vector3::operator+(const Vector3 &) const;
-template Vector3 Vector3::operator-(const Vector3 &) const;
-template Vector3 Vector3::operator*(float) const;
 
 namespace lines {
 
@@ -551,14 +1165,33 @@ struct Line2 {
 
     T startX, startY, endX, endY;
 };
-template bool Line2<float>::crosses(const Line2<float> &) const;
 
 }
 
 typedef lines::Line2<float> Line;
 
-// Simplifies a path: merges points that are close together, removes sharp turns, cuts the detours at both ends and
-// the loops, and starts the path at the point closest to the position.
+// Many files of the game use these members, so GCC does not inline them before the other optimizations. The instances
+// have the same effect here.
+
+namespace {
+
+const float PI = 3.14159265359f;
+
+}
+
+template size_t PointList::_M_check_len(size_t count, const char *message) const;
+template void ColorList::push_back(const glitch::video::SColor &value);
+template float Vector3::getDistanceFromSQ(const Vector3 &) const;
+template float Vector3::getLengthSQ() const;
+template void IndexList::push_back(const unsigned short &value);
+template void PointList::push_back(const Vector3 &value);
+template float Vector3::getLength() const;
+template Vector3 Vector3::operator+(const Vector3 &) const;
+template Vector3 Vector3::operator-(const Vector3 &) const;
+template Vector3 Vector3::operator*(float) const;
+template Vector3 &Vector3::operator/=(float);
+template Vector3 &Vector3::normalize();
+
 void GPS::_filterPath(const Vector3 &position, PointList &path)
 {
     int count = path.size();

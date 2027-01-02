@@ -61,7 +61,12 @@ static inline bool isInside(const vector3df p, const vector3df a, const vector3d
         && (p.Y - c.Y) * (a.X - c.X) - (p.X - c.X) * (a.Y - c.Y) >= 0.0f;
 }
 
-// Not matching: 12 of 349 words. Only the setup of the loop differs (+0x1cc): the address of the first corner is
+static inline const vector3df &getCorner(const PhysicInfo &info, vector3df PhysicInfo::*corner)
+{
+    return info.*corner;
+}
+
+// Not matching: 10 of 349 words, registers only. Only the setup of the loop differs (+0x1cc): the address of the first corner is
 // computed one instruction too early and so gets another register. The tree optimiser hoists the three addresses ahead
 // of the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted them. Attempts: 6
 // (loop forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers, -O2, and the forms
@@ -70,6 +75,9 @@ static inline bool isInside(const vector3df p, const vector3df a, const vector3d
 // address taken through a reference as a memory access (cost 21, limit 20). Corners 1 and 2 reached through pointers to
 // members are plain sums and stay for the RTL pass; then 10 words differ, all registers of this setup. With corner 0
 // reached in the same way the function has 1,400 bytes, because GCC computes corner 1 before corner 0.
+// Round 14, three attempts (112 forms): corners 1 and 2 are now reached through getCorner() in the calls, which puts all
+// instructions in retail's order; 10 words of the setup still name other registers. No effect: a helper or a flag for the
+// edge tests, an array of the corners, the order in which the corners are named, a test inside the loop, toPosition() by field.
 // Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,
@@ -91,9 +99,9 @@ int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicIn
             const vector3df ab = difference(info.vertex1, info.vertex0);
             const vector3df bc = difference(info.vertex2, info.vertex1);
             const vector3df ca = difference(info.vertex0, info.vertex2);
-            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
-                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
-                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+            if (SegmentsIntersect(start, end, info.vertex0, getCorner(info, &PhysicInfo::vertex1))
+                || SegmentsIntersect(start, end, getCorner(info, &PhysicInfo::vertex1), getCorner(info, &PhysicInfo::vertex2))
+                || SegmentsIntersect(start, end, getCorner(info, &PhysicInfo::vertex2), info.vertex0))
                 return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
             const bool inside = pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
                 && pc.Y * ca.X - pc.X * ca.Y >= 0.0f;

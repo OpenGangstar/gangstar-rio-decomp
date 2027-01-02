@@ -27,6 +27,10 @@
 // SSA version number seems to win, so statements elsewhere shift the choice. One form shows it: with the triangle count
 // read by readValue() and the resize inside the test of the count, the head of the loop is retail's, but GCC inlines
 // more and the listing has 40 instructions too many. 17 other spellings, alone and combined, leave this loop as it is.
+// Round 14, four attempts, no gain: extern template on size() and operator[] of each vector (37 forms) and on resize(),
+// _M_fill_insert() and operator-> (45); the test at the head of each loop and of several (48); whole loops in helpers,
+// expanded early or late (48, of which 16 did not compile: the flags are a vector, not a pointer, so a helper for the
+// loop over neighborsFlags is still untried). Nearly all give the same code.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"

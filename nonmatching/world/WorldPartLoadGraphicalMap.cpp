@@ -3,7 +3,7 @@
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6328 bytes, retail has 6332. 147 calls, retail has 147. 443 instructions of both sides have no partner, 209 without
+// NONMATCHING: 6336 bytes, retail has 6332. 147 calls, retail has 147. 443 instructions of both sides have no partner, 209 without
 // register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
 // register numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
@@ -50,6 +50,15 @@
 // order of the small temporaries decide. Tried: the order of texture and original, a named material pointer, assign()
 // without its local allocator (6312 bytes, 437 / 207), a name for the result of substr(), scales before count, and
 // names for the strings of the first section. None gives retail's slots.
+// Round 20, three attempts on the materials. The text of round 14 lacked one instruction that the source decides:
+// "uxth r4, r4" at +0xd88. GS3DStuff::CreateMaterialRenderer() returns an unsigned int, as in the matching
+// GS3DStuffMaterialRenderer.cpp, and the cast to the 16-bit identifier gives the instruction. It is in this text.
+//   1. 36 forms of that type and of the cast: any 32-bit result gives retail's instruction at retail's place.
+//   2. 24 forms with the materials or the scales in inline functions, to change the order of the small variables: the loop
+//      body as a function gives 437 / 207, a getter for the texture 631 / 239. The slots stay as they are.
+//   3. 24 limits from 1480 to 1568: 1512 to 1519 stay the best.
+// Retail also saves the global offset table at [sp, #32] over the loop (+0xc3c, +0xda8, +0xf64, +0xff0) and keeps the address of
+// the texture name in fp. That follows from the stack slots and the registers, not from a missing statement.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -916,7 +925,7 @@ enum E_CUSTOM_MATERIAL_TYPE { MATERIAL_TYPE_BATCH = 25 };
 
 class GS3DStuff {
 public:
-    static unsigned short CreateMaterialRenderer(const char *technique, E_CUSTOM_MATERIAL_TYPE type);
+    static unsigned int CreateMaterialRenderer(const char *technique, E_CUSTOM_MATERIAL_TYPE type);
 };
 
 class PhonePerf {

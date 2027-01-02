@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2460 --param inline-unit-growth=0
-// Not matching: 9,940 bytes like retail, 147 of 2,485 words differ. Frame size, stack slots compared so far and the set of calls are right.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2456 --param inline-unit-growth=0
+// Not matching: 9,940 bytes like retail, 144 of 2,485 words differ. Frame size, stack slots compared so far and the set of calls are right.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
 //
@@ -7,7 +7,7 @@
 //   +0x0000 mass, wheels in the air, burnout trigger         exact
 //   +0x0404 axle impulses, rear grip, drift                  exact
 //   +0x0754 drift timer, wheel smoke, steep slopes, input    exact
-//   +0x0d84 change of velocity, load of each wheel           same shape; s21 and s23 swapped
+//   +0x0d84 change of velocity, load of each wheel           exact but the operands of one addition
 //   +0x0e50 lift in water, ground height, wheelie, springs   exact
 //   +0x1294 lights, trail, landing                           exact
 //   +0x15c0 length of the drag                               operands of two multiplications swapped
@@ -34,6 +34,11 @@
 // returns the velocity by value gives that: it is too big for the early inliner, so the estimate sees a call. 103
 // instead of 343 lines of the listing differ. In the replay no single probability moves the skid limits, and other
 // forms of that test and of the scaling of the drag change nothing or are further away.
+// Round 14. Change of velocity, three attempts: a vector filled field by field gives retail's registers. Scaling of the
+// drag, six attempts (16, 12, 17, 24, 11 and 30 variants, shared with the other sections): operator*=, Set(), a scale() member,
+// components read first and the quotient inside each product do not exchange the operands. Skid limits, three
+// attempts (24, 30 and 38 variants): with the test in a helper that is expanded late, that block and the first scaled drag are
+// exact, but the block of the wheelie test moves and the inlining limit has no value that keeps the other calls.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -472,7 +477,10 @@ void Car::UpdatePhysic(float dt)
         steeringAngle = -angle;
     }
 
-    const glitch::core::vector3df delta = velocity - previousVelocity;
+    glitch::core::vector3df delta;
+    delta.X = velocity.X - previousVelocity.X;
+    delta.Y = velocity.Y - previousVelocity.Y;
+    delta.Z = velocity.Z - previousVelocity.Z;
     float slope = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         if (physics)

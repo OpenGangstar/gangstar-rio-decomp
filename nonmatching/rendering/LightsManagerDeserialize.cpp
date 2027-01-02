@@ -17,6 +17,8 @@
 // - A branch hint on '\r' moves the block behind everything (round 4) and gives 2,140 bytes; with large-unit-insns from 1202
 //   to 1215 it is 2,184, from 1220 on 2,228 and more (14 values tried). The hint is not used here.
 // The growth has 6.7 percent of 965 in _M_insert_aux; retail needs at least 150 there.
+// Round 17, two attempts, in LightsManagerMergedDeserialize.cpp: with the neighbours of retail's file and the library's own headers the
+// blocks and their order agree with retail, and only stack slots and two comparisons differ. Continue there.
 //
 // The inlining limits are fitted: they decide that the constructor and push_back() are expanded only inside the loop.
 // 1200 instead of 1210 since the library header keeps a copy of _M_dispose.

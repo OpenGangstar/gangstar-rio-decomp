@@ -25,6 +25,10 @@
 //
 // Round 16: in a merged file of the whole unit (0x617bb8 to 0x62e46c, -fno-unit-at-a-time, -finline-limit=300) the function
 // has the same 7 words. The calls that are expanded agree with retail, so the neighbours are not the cause.
+//
+// Round 17, two attempts, none adopted. 49 compiler flags, one at a time as a diagnosis, give the same 7 words or more. Named
+// pointers and references for the ratios and the body, and the high ratio as an assignment behind the low one, keep the 7 words
+// or give 15.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

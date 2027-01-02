@@ -8,6 +8,10 @@
 // stack slots agree. Round 11: 6 (limit). What helped: begin() and end() called at each
 // use keep the test that retail does not thread, push_back() as insert(end(), driver)
 // keeps the search result in r3, and the order "pass, wait, add" gives the stack slots.
+// Round 12: 3 searches (the tests in front of the search, the condition on speed and distance, a helper that
+// finds the intersection), none better. Cause, from -fdump-rtl-bbro-details: the block that compares the
+// first node has the estimated frequency 466. From 500 on it would join the trace of the block before it;
+// that block would no longer end a trace, and "found = begin" would lose its bonus and come last.
 extern bool gDebugIntersectionQueue;
 
 namespace GS3DStuff {

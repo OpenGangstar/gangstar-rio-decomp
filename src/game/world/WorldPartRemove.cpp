@@ -1,66 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param inline-unit-growth=0 --param large-unit-insns=1060
 // WorldPart::Remove. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use.
 //
-// Not matching: the size is exact (2432 bytes) and 601 of 608 words agree. Only two adjacent cold blocks at the end of the
-// function are exchanged: "the root of the set is null" (retail first) and "found in case 3 of std::find" (retail
-// second), with the seven branches that lead to them.
-//
-// What fixed the rest:
-// - _M_deallocate_node calls __deque_buf_size as the library does. That second caller keeps GCC from expanding
-//   __deque_buf_size early, so _M_set_node stays a call in the three unlikely cases of std::find.
-// - "segment = 0" after the delete. Without it the null test of delete gives the loop two latches, GCC sees two nested
-//   loops and estimates twice the frequency.
-// - The explicit instances below, as other functions of the original file use the same members.
-// The order of the two blocks depends on frequencies: GCC gives the null root 12 and needs 19 (a fifth of the entry) to
-// place it one round earlier. A 50 percent state test overshoots. Tried without effect: forms of the loop, of the state
-// test and of the comparison with end(), and instances of the members of set, deque and queue.
-// Read from the block order dump: the block for "found" must stay at 47 or less while the null root needs 19, so the
-// probability of a null root must lie between 6.8 and 17 percent; GCC estimates 4.5 percent here. The state test cannot
-// be the cause. Latest round, 2 attempts: 9 forms of the state test and of the helpers, and 36 single or paired explicit
-// instances of the set and tree members. None is better than 7 words.
-// Round 11, one attempt: with the original headers of libstdc++ 4.4.3 the function has 2444 to 2468 bytes, and the null
-// root gets the same 4.5 percent (a loop exit, shared by two exits). A loop with one exit would get 9 percent, which
-// fits, but no source form for it is known.
-// Round 12, two attempts (45 and 18 forms), none better than 7 words. The destructor call with operator delete in place
-// of delete gives the same code. A test "segment &&" in the state condition changes the frequencies: with delete the size
-// is 2536, with the destructor call it stays 2432 but 124 instructions differ. Nested tests give the same as "&&".
-// isLoaded() with an early return gives 2456 bytes; a helper with the erase gives the same code as this file. The state
-// test has 28 percent here; the null root needs about 44 to 50 percent if the state test were the cause.
-// Round 13, three attempts, none better than 7 words.
-//   1. 23 forms of the end of the loop: "continue" in the state test, the delete in both branches, helpers for the delete
-//      and for the whole step, kept and not kept. Two deletes lengthen the prologue, and the two blocks stay exchanged.
-//   2. 12 sets of instances with the original headers of libstdc++ 4.4.3. With an explicit instance of
-//      _Rb_tree::_M_erase(), which retail shares at 0x409b3c, the size is 2432 and only the same two blocks and one
-//      comparison differ. The library declarations of this file are therefore right, and the cause is outside the library.
-//   3. 22 further sets on top of that (operator-, _M_set_node(), ++, +=, push_back(), copy_backward()). Without the instance
-//      of the whole iterator class the size falls to 2176 or 2216.
-// Round 15, one search (41 forms), none better than 7 words: a switch for the state test (2456 bytes), a local flag, size()
-// in the loop test (2524), "while (true)" with a break or return, a do loop, other forms of the loop of equal_range(), and
-// equal_range() kept or as an explicit instance (2428 bytes, other registers).
-// Replay of the block reordering heap: changing the key of any other waiting block does not bring the null root in front
-// of "found in case 3". Only its own frequency does, and it must be 19 to 26 (7.1 to 9.7 percent).
-// Round 16, one search (29 forms of the state test, of the erase and of the delete, in place and as inline helpers, kept and
-// not kept): the two blocks stay exchanged in every form.
-// Round 18, five searches (170 builds), with -fno-unit-at-a-time, which retail's file was very likely built with.
-// - With that flag 29 words were wrong. The iterators that copy() and copy_backward() take by value stood in exchanged stack
-//   slots. GCC now compiles Remove before the separate copies of the library functions, and the explicit instances of
-//   __copy_move_a2() and __copy_move_backward_a2() had made up for the other order. Instances of copy() and
-//   copy_backward() themselves are right with the flag. deque<SSegmentExt *, GameAllocator>::_M_insert_aux(), which retail
-//   has at 0x410cc4, calls both for the same iterators.
-// - Of the members of the iterator only operator--() is needed. It is one more caller of _M_set_node().
-// - A merged file of the five functions from LoadGraphicalMap() to UpdateStreaming() does not replace these instances.
-// - The 7 words of the null root stay.
-// Round 20, three attempts (42, 40 and 24 builds), none better than 7 words.
-//   1. "extern template" on each member of the set, the tree, the deque, the queue and their iterators, and on eight groups.
-//      Most change nothing. equal_range() and erase() give 2424 to 2440 bytes with other registers.
-//   2. Five forms of the delete with eight of these sets. Without "segment = 0" the two blocks stand in retail's order, for a
-//      reason now known: the entry has 45 instead of 95, so the block after the test of case 3 (39) passes the limit of the
-//      first round (half of the entry). The test is then not the end of a trace, "found in case 3" gets no bonus, and the null
-//      root (12) comes before it (11). But the same estimate raises the calls of _M_set_node() in cases 3 and 2 above 0.1 per
-//      call of Remove(), and GCC expands them (2436 bytes). Retail keeps all three as calls. So the loop must count as 10
-//      rounds when GCC expands functions and as more than 12 when it orders the blocks, or that test itself differs.
-//   3. Limits for the growth of the unit do not stop the expansion of these calls.
+// The --param options stand for the size of retail's unit. GCC expands small functions in the order of their priority until
+// the unit has reached its limit. In retail the last expansion in Remove() is the difference of the iterators in std::find();
+// the calls of _M_set_node() in its three unlikely cases come after it and stay calls. The limit is calculated from
+// -fdump-ipa-inline-details and not recovered: before the instance of pop_back() was added, every value from 1042 to 1076 fitted.
+// _M_deallocate_node calls __deque_buf_size as the library does; that second caller decides when it is expanded.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -530,12 +476,17 @@ void WorldPart::Remove()
         if (segment->state == SSegmentExt::STATE_LOADED)
             loadedSegments.erase(segment);
         delete segment;
-        segment = 0;
     }
 }
 
-// Stand-ins for other callers in the original file. Retail keeps its copies behind the last game function too.
-template struct std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>;
+// Stand-ins for other users of these members in retail's unit. Retail has shared copies of _M_set_node() (0x40f600) and
+// std::find() (0x4046b8); for the other members no copy is known, so those instances are fitted. GCC does not scale the estimates inside the last copy of a
+// function, so another user must exist for the calls inside pop_front() and std::find() to get their place in the order. The
+// instance of pop_back() decides only the order of the operands of one comparison.
+template void std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::_M_set_node(SSegmentExt ***);
+template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> &std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::operator--();
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
+template void std::deque<SSegmentExt *>::pop_front();
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::copy(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::copy_backward(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>);
+template void std::deque<SSegmentExt *>::pop_back();

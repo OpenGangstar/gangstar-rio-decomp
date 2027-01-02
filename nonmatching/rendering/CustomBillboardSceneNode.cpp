@@ -11,6 +11,9 @@
 // Round 10: 4 searches and the usual flags, none better: "used" on the vector, matrix and quaternion helpers, an explicit
 // instance of normalize, target by value with operator-, forms of the matrix and of the turn, and two-step forms of the
 // vectors.
+// Round 12: 3 attempts, searches of 45, 45 and 48 forms, none better: vectors filled field by field, a direction vector
+// of its own, the order of the declarations, getTarget() with a pointer as its result, setRotation() with bool or int as
+// its result, forms of the cross product, and forms of the code after the turn.
 // The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
 // Other matching functions: src/game/rendering/CustomBillboardSceneNode.cpp.
 //

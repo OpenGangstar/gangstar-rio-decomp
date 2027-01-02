@@ -28,6 +28,9 @@
 // of two blocks of the vehicle section, would exchange them. 24 forms of the exchange, 22 of single conditions, 24 near
 // the two blocks, 45 helpers and 35 pairs of these did not do it. Without the stand-in caller (large-unit-insns 2005 to
 // 2018 and no growth) the size is right too, but 137 words differ, in every one of six forms of the vehicle search.
+// Round 14, four attempts: -finline-limit=300 with -fno-unit-at-a-time in place of the two growth limits gives 7816 bytes;
+// 32 ways to nest the first exchange of seats (only the present one fits), 32 forms of the second with a local for the
+// driver (14 words at best), and 8 forms of FactionsManager::getInstance() and its use on top of the nested conditions.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two

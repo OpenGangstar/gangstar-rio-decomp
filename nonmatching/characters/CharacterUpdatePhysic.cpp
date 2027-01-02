@@ -17,6 +17,13 @@
 // take one or both sides by value or in the other order, addVelocity there too (X right, Y wrong), nine
 // forms of the velocity and the push.
 // Round 11: 1, a search over the locals of the push, the new velocity and the sum (no form fixes the word).
+// Round 12: 6 searches (limit), best still 1 word: how the velocity is read, locals and helpers in the rest of
+// the function, a Vector3 for the new velocity, the order of the push locals, transformation.M[14], and the
+// negated conditions. -fno-unit-at-a-time changes nothing. With the new velocity as a Vector3 in the slope
+// section this word is right, and the one at +0x17c (the scalar product of the first section) is wrong
+// instead. The released names come from the last uses of transformation[14] (used in the first section), from
+// operator[] and from the other temporaries in between, so the list must be shorter by about three names
+// between the two sections.
 // Sections: walking with the ground exact, slope 1 word, edges exact, height and fall exact,
 // transformation exact.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE

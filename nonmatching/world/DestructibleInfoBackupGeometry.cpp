@@ -50,6 +50,11 @@
 // at most one instruction (48 variants), so it does not stand for the missing difference. An early "continue" for the
 // lock gives 2504 bytes, but 493 instead of 530 instructions with the same shape. Five forms of push_back() and three of
 // unmap() change nothing, apart from a local copy of the end in push_back(), which gives 2552 bytes (45 variants).
+// Round 18, two attempts, no gain; the code is unchanged. Other comparisons in the second capacity test, which repair the
+// growth in LightZoneInfo::addLight, give 343 to 387 equal instructions instead of 408. With "less than" there are 427 and
+// 2536 bytes, but only because GCC then keeps the branch that retail drops. Three forms of the copy loop change nothing, a
+// pointer as the result of lockSegment() is worse (24 variants). Other comparisons in the first test, with and without a
+// local copy of the end, give 2480 to 2664 bytes (32 variants).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

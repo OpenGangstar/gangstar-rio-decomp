@@ -1,21 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail, 107 of 519 words differ, first at +0x1f0. All 503
-//   instructions agree, registers included, but some branches have another target and two blocks stand in another
-//   place. Retail has two shared copies of the call: the second one (+0x430) serves -1, TMOT, THEL, SKIP, TCOV and, at
-//   +0x434, REVE. Here only TCOV uses it and the others go to the first one (+0x2b0). The moved blocks are the body of
-//   PNID (+0x574 in retail, here in front of that of -2) and the tests of PEGO and PSKI (+0x688 in retail, here behind
-//   those of REVE and STAT).
+// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail, 104 of 519 words differ, first at +0x1f0; 38 lines of
+//   the listing. All 503 instructions agree, registers included. Two things are left. REVE joins the second shared copy of
+//   the call (+0x434) in retail and the first one (+0x2b4) here, which also moves the body of PNID (+0x574 in retail).
+//   And the tests of PEGO and PSKI stand at +0x688 in retail, here behind those of REVE and STAT, a tie of equal frequency
+//   in GCC's block reordering.
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
 //   expensive address out of the loop first, as retail does.
 // The order of the cases follows from three facts of retail:
 //   Reload gives r1 and r2 by turns in source order, and r1 directly after -3. Retail has DFV r1, LVL r2, PSKI r1,
 //   WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2, CASH r1 and r2 at the return. So CASH stands behind REVE.
-//   The group of -1 (TMOT, THEL, SKIP, TCOV) keeps its own copy of the call when TCOV stands behind PNID.
+//   -1, TMOT, THEL, SKIP and TCOV share one body in retail, so they are labels of one case (round 14).
 //   PSKI joins the large group at retail's instruction when FAOG stands behind PPOS or USHP.
 // Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders). Round 13 seven: the
 //   entry and the return (45 forms, no change), then the order of the cases (49, 50, 50, 50, 44 and 48 orders). Eleven
 //   other orders give the same code as this one. PNID in front of REVE and the group of -1 is further away.
+// Round 14, three attempts (42, 48 and 48 variants): one body for the five tags at all likely places; then the orders of REVE, CASH,
+//   PNID, PEGO and this body; then PNID at twelve places further up. None moves REVE to the second copy.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -767,31 +768,15 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                     cash = block.value;
                 break;
             }
-            case -1: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x544d4f54 /* TMOT */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5448454c /* THEL */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x534b4950 /* SKIP */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
             case 0x504e4944 /* PNID */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
             }
+            case -1:
+            case 0x544d4f54 /* TMOT */:
+            case 0x5448454c /* THEL */:
+            case 0x534b4950 /* SKIP */:
             case 0x54434f56 /* TCOV */: {
                 BlockInt block;
                 valid = ReadBlock(block);

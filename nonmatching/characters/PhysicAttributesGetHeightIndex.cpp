@@ -34,6 +34,9 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // Round 11, six attempts: with only the tests of u and v (or of u, v and the first of w) named and the rest in the `if`, both
 // registers are right, but the constant is then returned through a VFP register (1,388 bytes). Without effect: named
 // edge tests, forms of the result, a height per edge, forms of the message test.
+// Round 14, three attempts (146 forms): a helper with returns for the outside test and a named message test put `index` into sl,
+// but then `this` is in fp and `crossing` in r9, again 12 words. Retail needs index, this, crossing; no form gives it.
+// Without effect: other forms of the edge tests, a helper for the message test.
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

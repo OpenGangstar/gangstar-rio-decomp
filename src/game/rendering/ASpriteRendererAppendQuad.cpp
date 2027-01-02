@@ -220,8 +220,8 @@ public:
 };
 
 // These two declarations stand for the constructors of Renderer, the other callers of both operators in retail's file:
-// GCC then expands the operators late. Beside the constructors, in nonmatching/rendering/ASprite.cpp, the function also
-// matches without them. No copy of these two operators was found in retail.
+// GCC then expands the operators late. Beside the constructors, in nonmatching/rendering/ASpriteUnit.cpp, the function
+// also matches without them. Retail has shared copies of both operators (0x3f48b0 and 0x3f4b54).
 extern template glitch::video::IBuffer* boost::intrusive_ptr<glitch::video::IBuffer>::operator->() const;
 extern template glitch::video::CVertexStreams* boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 

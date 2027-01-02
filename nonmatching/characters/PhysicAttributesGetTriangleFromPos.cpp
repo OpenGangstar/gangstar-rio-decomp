@@ -33,17 +33,31 @@ static inline bool isOutside(const vector3df &position, float minimumX, float mi
     return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
 }
 
-__attribute__((used)) static inline float side(const vector3df &p, const vector3df &a, const vector3df &b)
+static inline vector3df difference(const vector3df &a, const vector3df &b)
 {
-    return (p.Y - a.Y) * (b.X - a.X) - (p.X - a.X) * (b.Y - a.Y);
+    vector3df result;
+    result.X = a.X - b.X;
+    result.Y = a.Y - b.Y;
+    result.Z = a.Z - b.Z;
+    return result;
+}
+static inline float cross(const vector3df &a, const vector3df &b)
+{
+    return a.Y * b.X - a.X * b.Y;
 }
 static inline bool isInTriangle(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
 {
-    if (side(p, a, b) < 0.0f)
+    const vector3df pa = difference(p, a);
+    const vector3df ab = difference(b, a);
+    if (cross(pa, ab) < 0.0f)
         return false;
-    if (side(p, b, c) < 0.0f)
+    const vector3df pb = difference(p, b);
+    const vector3df bc = difference(c, b);
+    if (cross(pb, bc) < 0.0f)
         return false;
-    return !(side(p, c, a) < 0.0f);
+    const vector3df pc = difference(p, c);
+    const vector3df ca = difference(a, c);
+    return !(cross(pc, ca) < 0.0f);
 }
 static inline bool isNearer(float distance, float previous)
 {
@@ -54,18 +68,21 @@ static inline bool isNearer(float distance, float previous)
     return previous < 0.0f;
 }
 
-// Not matching: retail's size (1,288 bytes) and retail's instructions in retail's order, but 53 words name other
+// Not matching: retail's size (1,288 bytes) and retail's instructions in retail's order, but 38 words name other
 // registers. Sections, by retail offset:
-//   0x000 walk of the tree, set-up               equal
-//   0x0ac corners of the triangle, box           a.X is in s11 and a.Y in s10, the reverse of retail
-//   0x374 edge tests, height, comparison         other registers. Retail computes position.X - a.X before b.Y - a.Y,
-//                                                we compute it after; the other registers seem to follow from that
+//   0x000 walk of the tree, corners, box         equal
+//   0x378 edge tests, height, comparison         other registers. The first difference is the height of the position: s20
+//                                                in retail, s17 here. Retail gives the differences that the area uses
+//                                                again registers from s16 upwards, here two of them get s0 and s3
 //   0x490 warning                                equal
 // Round 9, one attempt. Round 10, six attempts. Round 13, six attempts (searches), which found what was missing:
 // toPosition() fills a local vector, so that the numbers of its values are above those of the box; the walk tests a local
 // copy of the leaf bit; count is read before the vectors are cleared and the address of the triangles after; the
-// comparison is a helper with three returns whose result goes through a local flag. side() is "used" because it is still
-// a call in retail when GCC estimates the profile.
+// comparison is a helper with three returns whose result goes through a local flag.
+// Round 14, six attempts (searches, 285 forms): 53 to 38 words. Each edge test first makes the vectors from the corner to
+// the position and along the edge, and difference() fills its result field by field; that gives retail's order of the
+// subtractions and the registers of the corners. The "used" helper is not needed any more. No further effect: other forms
+// of the area, the weights, the heights and the comparison; the tests in the loop itself; all six vectors first.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
@@ -93,7 +110,6 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         const float maximumY = maximum(a.Y, maximum(b.Y, c.Y));
         if (isOutside(position, minimumX, minimumY, maximumX, maximumY))
             continue;
-        const float top = position.Z;
         if (!isInTriangle(position, a, b, c))
             continue;
         const float area = (b.X - a.X) * -(a.Y - c.Y) + (b.Y - a.Y) * (a.X - c.X);
@@ -103,8 +119,8 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         const float u = ((c.Y - a.Y) * (position.X - c.X) - (c.X - a.X) * (position.Y - c.Y)) * scale;
         const float v = ((b.Y - c.Y) * (position.X - b.X) - (b.X - c.X) * (position.Y - b.Y)) * scale;
         const float ground = a.Z + u * (b.Z - a.Z) - (1.0f - u - v) * (a.Z - c.Z);
-        const float distance = top + 150.0f - ground;
-        const float previous = top + 150.0f - height;
+        const float distance = position.Z + 150.0f - ground;
+        const float previous = position.Z + 150.0f - height;
         bool isBetter = false;
         if (isNearer(distance, previous))
             isBetter = true;

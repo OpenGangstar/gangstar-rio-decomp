@@ -24,6 +24,10 @@
 // (no fitted limit): 4480 bytes, 72 words, only the order of the tutorials and of the blocks behind them. The loop of the finished
 // missions is then right with the two tests written out in the loop (||) instead of isDone(). The isXperia block has the
 // frequency 31 there, because the tutorial helper is expanded before branch prediction. Five attempts, 100 forms.
+// Round 14, four attempts: equals() as an extern template, by reference (66 words at best) and by value (no change); 27
+// tutorial helpers with other returns or with more of the code around them; 15 that hold the test of the layout or the
+// whole block; 16 pairs of nested helpers. With the layout test and a return for the flag inside the helper, the isXperia
+// block reaches the frequency 46 and the Power A tutorial 49, but the reset of the flag is then skipped (4472 bytes).
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

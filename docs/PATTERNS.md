@@ -1050,3 +1050,65 @@ caller, or wrote their text in place. The test does not prove the flag, but it d
   while another user exists. One commented explicit instance of `~basic_string` stands for the other users.
 - GCC stops expanding only after the growth limit has been exceeded. So `inline-unit-growth` can be calculated from
   `-fdump-ipa-inline-details` and need not be searched: find the last expansion that retail shows, and take the limit it reaches.
+
+### Renderer constructors (w15, round 12)
+
+- `used` on a shared release function, together with an explicit instance of the pointer's constructor, replaces a neighbour that
+  builds an empty pointer. Look up retail's shared `intrusive_ptr` copies in `config/symbols.tsv` before choosing stand-ins.
+
+### WorldPart and contacts (w09, round 20)
+
+- `__builtin_expect` on a null test stops GCC from joining the paths that are already known not to be null.
+- In the block reordering a block gets its bonus only if its predecessor ends a trace.
+- `uxth` on the result of a call is a hint that the function returns `unsigned int` and the variable is shorter:
+  CreateMaterialRenderer in WorldPart::LoadGraphicalMap.
+
+### boost's conversion of intrusive_ptr (w16, round 13)
+
+- boost's `intrusive_ptr` converts to a member pointer, `px == 0 ? 0 : &intrusive_ptr::px`, and not to `bool`. For `if (!ptr)` GCC
+  then has no pointer heuristic, so the frequencies and the order of the blocks change. This matched SceneNodeManager::grab.
+  Check drafts with an `operator bool` on an intrusive_ptr and misplaced blocks.
+
+### TrackingLog, LightsManager, GPS geometry (w03, round 17; w13, round 18)
+
+- `operator new` needs its exception specification, `throw(std::bad_alloc)`; a call that may throw otherwise counts four
+  instructions more in the inliner. TrackingLog::AddEntry matched with that and with two commented explicit instances.
+- LightsManager's retail file was probably one combined source, so that the growth limit was used up: the NDK's flags with
+  `inline-unit-growth=0` and a fitted `large-unit-insns=5750` give 12 of 23, LightZoneInfo::addLight among them.
+- An unsigned count with a signed index and `i < static_cast<int>(last)` gives `ble` in front of a loop and `bne` at its end.
+- A `rect` made of two `vector2d` corners with a copy constructor, the corner copied before getSize(), gives retail's registers
+  for the bounds in GPS::_createGeometry. Its loop over the normals starts at 0 and uses `points[i + 1] - points[i]`.
+
+### PhysicAttributes, registers (w10, round 14; not yet proved by a match)
+
+- Difference vectors filled field by field, directly in front of each edge test, give retail's order of the subtractions.
+- An address through a pointer to member (`info.*corner`) stays a plain sum and is moved out of the loop later.
+- A flag set by one test together with a bool test in two steps can turn round the coalescing of a loop index.
+
+### Trail, createFilter, Car (w14, round 14)
+
+- In a helper that is expanded late, a loop test at the head (`for (;;) { if (i >= n) break; ...`) turns round the operands of the
+  compare. This matched Trail::Update.
+- `extern template` on the conversion of `intrusive_ptr` to a condition removes the pointer estimate from an early return. This
+  matched CustomSceneNodeAnimatorTrackBlender::createFilter.
+- Cases that share one block in retail can be several labels of one `case`.
+- Replay of GCC's block reordering, for contributors: `build/shared/dump.sh ABS_SRC ABS_DIR -fdump-rtl-all-blocks-details`, then
+  `python stc2.py DIR SOURCE_STEM MANGLED_NAME`. Trust it only on `LOG EQUAL`; with a `switch` the last sequence can differ.
+
+### boost's conversion, tested on all drafts (orchestrator)
+
+Put into the 41 drafts that have an intrusive_ptr without it, boost's member pointer conversion alone matches nothing. It is the
+right form for a class with misplaced blocks, but it does not replace the other causes.
+
+### addLight (w01, round 18)
+
+- A test that GCC removes later still sets the frequencies of the blocks, and through them the registers. A comparison of two
+  sizes avoids the 85/15 estimate that GCC has for the comparison of two pointers. LightZoneInfo::addLight matched with such a
+  second capacity test in its copy of the vector's growth; it is a labelled stand-in, the library compares the pointers.
+
+### Character::clean (w02, round 12)
+
+- Late helpers for the calls on singletons, for `operator->` and for the reset of the cover (each with a commented `used`)
+  replaced the fitted `-fno-early-inlining` and matched the function.
+- Replaying the heap of the block reordering with one start block removed names the block whose frequency is wrong
+  (`build/shared/bbro_sim.py`, for contributors).

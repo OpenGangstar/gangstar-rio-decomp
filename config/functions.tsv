@@ -1816,7 +1816,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3eab50	6332	arm	7	34482	world		game	pending	
 0x3ec410	2712	arm	7	14929	world		game	pending	
 0x3ecea8	180	arm	7	10553	world		game	matched	src/game/world/WorldPart.cpp
-0x3ecf5c	2432	arm	7	17538	world		game	pending	
+0x3ecf5c	2432	arm	7	17538	world		game	matched	src/game/world/WorldPartRemove.cpp
 0x3ed8dc	1636	arm	7	8813	world		game	pending	
 0x3edf40	48	arm	7	3147	world		game	matched	src/game/world/getCurrentStreamingAlgo.cpp
 0x3edf70	28	arm	7	5176	world		game	matched	src/game/world/getCurrentLodStreamingAlgo.cpp
@@ -6227,7 +6227,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x50dfc8	1768	arm	7	11844	rendering		game	matched	src/game/rendering/LightZoneInfoSerialize.cpp
 0x50e6b0	528	arm	7	29704	rendering		game	matched	src/game/rendering/TimedValuesCopy.cpp
 0x50e8c0	800	arm	7	30377	rendering		game	matched	src/game/rendering/LightZoneInfoDeserialize.cpp
-0x50ebe0	772	arm	7	1783	rendering		game	pending	
+0x50ebe0	772	arm	7	1783	rendering		game	matched	src/game/rendering/LightZoneInfoAddLight.cpp
 0x50eee4	336	arm	7	31423	rendering		game	matched	src/game/rendering/LightZoneInfoRename.cpp
 0x50f034	24	arm	7	9044	rendering		game	matched	src/game/rendering/LightZoneInfo.cpp
 0x50f04c	1464	arm	7	16406	rendering		game	matched	src/game/rendering/LightZoneInfoAddTime.cpp
