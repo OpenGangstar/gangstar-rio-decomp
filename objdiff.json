@@ -934,6 +934,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterMoveTo.o"
     },
     {
+      "name": "characters-CharacterMoveToVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterMoveToVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterMoveToVehicle.o"
+    },
+    {
       "name": "characters-CharacterNotifyAttacked",
       "target_path": "build/android-arm/target/characters-CharacterNotifyAttacked.o",
       "base_path": "build/android-arm/resolved/characters-CharacterNotifyAttacked.o"
@@ -1222,6 +1227,11 @@
       "name": "characters-PhysicAttributesShortestPath",
       "target_path": "build/android-arm/target/characters-PhysicAttributesShortestPath.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesShortestPath.o"
+    },
+    {
+      "name": "characters-PhysicAttributesTriEdge",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesTriEdge.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesTriEdge.o"
     },
     {
       "name": "characters-Player",
@@ -2264,6 +2274,11 @@
       "base_path": "build/android-arm/resolved/hud-GPS.o"
     },
     {
+      "name": "hud-GPSAttachToPath",
+      "target_path": "build/android-arm/target/hud-GPSAttachToPath.o",
+      "base_path": "build/android-arm/resolved/hud-GPSAttachToPath.o"
+    },
+    {
       "name": "hud-GPSClean",
       "target_path": "build/android-arm/target/hud-GPSClean.o",
       "base_path": "build/android-arm/resolved/hud-GPSClean.o"
@@ -2382,6 +2397,11 @@
       "name": "hud-MiniMap",
       "target_path": "build/android-arm/target/hud-MiniMap.o",
       "base_path": "build/android-arm/resolved/hud-MiniMap.o"
+    },
+    {
+      "name": "hud-MiniMapCalculateXYOffset",
+      "target_path": "build/android-arm/target/hud-MiniMapCalculateXYOffset.o",
+      "base_path": "build/android-arm/resolved/hud-MiniMapCalculateXYOffset.o"
     },
     {
       "name": "hud-MiniMapDraw2d",
@@ -3789,6 +3809,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerUpdate.o"
     },
     {
+      "name": "rendering-CStreamTextureMipmaps",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureMipmaps.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureMipmaps.o"
+    },
+    {
       "name": "rendering-CStreamTextureUpdate",
       "target_path": "build/android-arm/target/rendering-CStreamTextureUpdate.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureUpdate.o"
@@ -4502,6 +4527,11 @@
       "name": "scripting-ScriptManagerNames",
       "target_path": "build/android-arm/target/scripting-ScriptManagerNames.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerNames.o"
+    },
+    {
+      "name": "scripting-ScriptManagerPlayCinematic",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerPlayCinematic.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerPlayCinematic.o"
     },
     {
       "name": "scripting-ScriptManagerProps",
@@ -6372,6 +6402,11 @@
       "name": "vehicles-VehicleGetCrushedDebrisNode",
       "target_path": "build/android-arm/target/vehicles-VehicleGetCrushedDebrisNode.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleGetCrushedDebrisNode.o"
+    },
+    {
+      "name": "vehicles-VehicleGetNearestDoor",
+      "target_path": "build/android-arm/target/vehicles-VehicleGetNearestDoor.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleGetNearestDoor.o"
     },
     {
       "name": "vehicles-VehicleGetProperty",

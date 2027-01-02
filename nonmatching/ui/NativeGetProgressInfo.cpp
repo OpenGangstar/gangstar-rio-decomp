@@ -33,6 +33,20 @@
 // the finished sum changes nothing. 16 forms of the three loops and 30 settings for append(" ") have 6 words or more. The
 // merged file of the Native functions with the original headers has the same 6 words at this place, so neither the string
 // class nor the inliner's limit is the cause.
+// Round 28, 5 attempts, about 60 forms, still the same six words, all of them one register. 1 and 2: the destination as a
+// void, unsigned char or __restrict__ pointer, the sum of the test as a variable, and the size by reference. 3: one variable
+// for the sum and the destination. 4: 20 optimization flags. 5: -fno-tree-copyrename with 13 growth limits and 6 forms.
+// The dumps confirm the cause above. The register allocator links the old size (r2) to the destination only if the two do not
+// overlap. Here copyrename4 gives the sum of the test the name of the destination, so they overlap and the link is missing.
+// With -fno-tree-copyrename the sum is separate and the link is there, but the text pointer is then in r3 and linked too, and
+// the function has 7456 bytes. copyrename refuses to join two names only for incompatible types, different memory tags, two
+// user variables that are not from inline functions, two default definitions, or abnormal edges. With incompatible types PRE
+// makes no common value for the sum and the destination (7264 to 7312 bytes). The other cases have not been reached.
+// Round 29, 2 attempts (11 and 5 forms), none better. Same six words: the sum compared as a void pointer, the text stored as a
+// void pointer, the destination as a reference or through a small iterator class. Twelve words, with exchanged operands of the
+// comparison: the finished sum compared as an unsigned integer, or the test through the iterator class. Other sizes: the test
+// on a difference (7260 and 7384 bytes), all of the test or the destination on integers (7308), the end of the text as a
+// parameter or a reference (7312), and the copy repeated in the branch (6952).
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

@@ -2,18 +2,16 @@
 // All functions of GPS in retail order, built as one file, to study which calls GCC 4.4 inlines. The separate files in
 // src/game/hud remain the matching sources.
 //
-// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 107 of 2,486 words differ. Apart from the
-// branch targets and the order of the cold blocks, these causes are left:
-//   0x1228         operands of the capacity test before the push_back() of "point + miter * outer" in the left turn; the
-//                  registers of its slow path at 0x1b28-0x1c70 follow from it
-//   0x1a2c         operands of the end test of a copy loop in the slow path of "point - before * outer"
-// Both follow from the numbers of freed SSA names. At 0x1228 the partial redundancy pass gives its PHI for the end
-// pointer a freed number; retail's is lower than the number of the capacity. At 0x1a2c the second value range pass
-// gives the end pointer a temporary number. No fitted parameter is needed: the limit
-// for the growth of one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls.
-// Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the same
-// priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices (retail has
-// it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
+// This file holds the best form of _createGeometry(): retail's 9,944 bytes, 68 of 2,486 words differ. Two causes are
+// left:
+//   0x25a8-0x26b8  47 words: the eleven cold blocks that allocate for a corner have retail's order rotated by three.
+//                  The other words that differ are branches to these blocks.
+//   0x1bac         operands of the end test of a copy loop in a slow path of push_back()
+// The operands follow from the numbers of freed SSA names. No fitted parameter is needed: the limit for the growth of
+// one large function (large-function-growth) stops GCC after 13 of the 22 push_back() calls.
+// Round 17: one push_back() of the corners stays a call, in retail the fifth of the left turn. All of them have the
+// same priority, so the position in the inliner's heap decides. Explicit instances of push_back() for the indices
+// (retail has it at 0x452d34) and for the points (at 0x3f6804) together give retail's choice, in the place where they
 // stand below; either one alone does not.
 // Round 18, eleven searches of 38 to 48 forms. What settled a difference:
 //   the corner loop ("ble" in front, "bne" at the end): count and last are unsigned, and the signed index is compared
@@ -21,19 +19,22 @@
 //   the map's bounds: a rect of two corner vectors with a copy constructor, the corner copied before getSize();
 //   the missing 8 bytes at 0x1800-0x1e00: the normals loop runs from 0 and reads points[i + 1] and points[i].
 // Without effect or worse: other operators of the vector class, other orders and forms of the references, the miter and
-// the dot product, a variable for the first vertex of a row, the places of edge, inner and outer, a count in front of the
-// first test, and -fno-unit-at-a-time, which changes nothing here and is kept because retail was probably built with it.
-// Round 19, six searches of 44 to 48 forms. The dot product written out in place of dot() settles both fmacs, and the copy
-// of the sum "before + after" settles the end test at 0x1724. No form moves the test at 0x1228. The end test at 0x1a2c also
-// agrees with a copy of the difference in the normals loop, a dimension2d with a copy constructor as the result of
-// getSize() and a named local for each point on the map, all together, but then the bounds have other registers (109
-// words). Named offsets or sums for the arguments of push_back() change nothing; vectors filled field by field, named
-// references for the first and last row, and operators with a local result are equal or worse. The real headers of
-// libstdc++ give the same code once the instance of ColorList::push_back() is removed, so the cause is in the text here.
+// the dot product, a variable for the first vertex of a row, the places of edge, inner and outer, a count in front of
+// the first test, and -fno-unit-at-a-time, which changes nothing here and is kept because retail was probably built
+// with it.
+// Round 19, six searches of 44 to 48 forms. The dot product written out in place of dot() settles both fmacs,
+// and the copy of the sum "before + after" settles the end test at 0x1724. No form moves the test at 0x1228. The end
+// test at 0x1a2c also agrees with a copy of the difference in the normals loop, a dimension2d with a copy constructor
+// as the result of getSize() and a named local for each point on the map, all together, but then the bounds have other
+// registers (109 words). Named offsets or sums for the arguments of push_back() change nothing; vectors filled field by
+// field, named references for the first and last row, and operators with a local result are equal or worse. The real
+// headers of libstdc++ give the same code once the instance of ColorList::push_back() is removed, so the cause is in
+// the text here.
 //
-// _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in retail:
-// that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
-// _createGeometry() stays the same, _filterPath() gets 3,864 bytes (retail 3,604), update() 768 (retail 744).
+// _filterPath(), update(), drawGPS() and _updatePath() are longer or shorter here because more is inlined than in
+// retail: that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500"
+// imitates it: _createGeometry() stays the same, _filterPath() gets 3,864 bytes (retail 3,604), update() 768 (retail
+// 744).
 //   _retrievePath    1,184 against 1,156: retail reuses the end pointer of the first copy loop of _M_insert_aux()
 //   _attachToPath    1,512 against 1,528: with the two parameters 1,528, and 10 of 382 words differ in insert()
 // Round 13: the real headers of libstdc++ 4.4.3 in place of the copy below give the same sizes and the same 12 matches.
@@ -44,9 +45,21 @@
 // Round 21, five searches of 48 forms, none better. Without effect: "X = Y = Z = 0", constructors that assign in their
 // body, helpers for the angle, the order of each product in the projection, and exchanged operands of the outer corner.
 // The instance of getLengthSQ() is needed: without it the function gets 9,948 bytes. Retail has no such symbol, so its
-// source probably differs there. The form of round 19 that settles 0x1a2c (copy of the difference, dimension2d with a copy
-// constructor, a named point filled field by field) keeps 109 words: it exchanges the two loads of the corner at 0xa4 and
-// the operands of another end test at 0x201c. No form moves the test at 0x1228.
+// source probably differs there. The form of round 19 that settles 0x1a2c (copy of the difference, dimension2d with a
+// copy constructor, a named point filled field by field) keeps 109 words: it exchanges the two loads of the corner at
+// 0xa4 and the operands of another end test at 0x201c. No form moves the test at 0x1228.
+// Round 24: the instances of vector3d() and rect::getSize() settle 0x1228 and 0x1a2c. Other sets and orders of the
+// instances give another size, another call or more differing names.
+// Round 25: the product of Z written in front of the two others in dot() settles the product of Y at 0x574. The copy of
+// "before" settles the end tests at 0x1738 and 0x1e98 and exchanges the one at 0x1bac. The names changed mainly with
+// the number and the place of such vector copies: with the sum copied instead 0x1738 and 0x1e98 stay, with one more
+// 0x1a2c, 0x1bac and 0x201c differ. No effect or another size: named offsets, normals and points,
+// copies in the first loop, other index expressions, other forms of the vector library, and further instances.
+// The eleven cold blocks have equal keys in the heap of the block reordering pass, so the state of the heap decides. A
+// replay of the heap gives retail's order with the other blocks in place if one more block of frequency 1 enters while
+// the allocation block of the normals loop is placed, or one more beside each of the 13 allocation blocks. No block of
+// the source fits: the block on the edge "nothing to copy" gives another order in its natural place. One more key
+// change does not help.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -513,7 +526,7 @@ public:
         Z *= factor;
         return *this;
     }
-    T dot(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T dot(const vector3d &other) const { return Z * other.Z + (X * other.X + Y * other.Y); }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getLength() const { return sqrtf(getLengthSQ()); }
     T getDistanceFrom(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength(); }
@@ -1176,8 +1189,11 @@ typedef lines::Line2<float> Line;
 
 // Many files of the game use these members, so GCC does not inline them before the other optimizations. The instances
 // have the same effect here.
+// The constructor vector3d() and rect::getSize() are a hint: retail has no symbol for either, and they are here because
+// they give the SSA names of _createGeometry() that settle 0x1228 and 0x1a2c.
 template size_t PointList::_M_check_len(size_t count, const char *message) const;
 template void ColorList::push_back(const glitch::video::SColor &value);
+template Vector3::vector3d();
 template float Vector3::getDistanceFromSQ(const Vector3 &) const;
 template float Vector3::getLengthSQ() const;
 template void IndexList::push_back(const unsigned short &value);
@@ -1185,6 +1201,7 @@ template void PointList::push_back(const Vector3 &value);
 template float Vector3::getLength() const;
 template Vector3 Vector3::operator+(const Vector3 &) const;
 template Vector3 Vector3::operator-(const Vector3 &) const;
+template glitch::core::vector2d<float> glitch::core::rect<float>::getSize() const;
 template Vector3 Vector3::operator*(float) const;
 template Vector3 &Vector3::operator/=(float);
 template Vector3 &Vector3::normalize();
@@ -1453,10 +1470,10 @@ void GPS::_createGeometry(const PointList &path, PointList &positions, ColorList
         const Vector3 &point = points[i];
         const Vector3 &before = normals[i - 1];
         const Vector3 &after = normals[i];
-        const Vector3 sum = before + after;
-        Vector3 miter = sum;
+        const Vector3 first = before;
+        Vector3 miter = first + after;
         miter.normalize();
-        const float projection = before.X * miter.X + before.Y * miter.Y + before.Z * miter.Z;
+        const float projection = before.dot(miter);
         if (projection != 0)
             miter *= 1.0f / projection;
         float angle = atan2(after.Y, after.X) - atan2(before.Y, before.X);

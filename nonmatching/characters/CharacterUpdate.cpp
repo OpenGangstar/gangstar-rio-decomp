@@ -29,6 +29,13 @@
 //   give 4488, 4500 or 4528 bytes. With an int result and "limit > height" after a failed "height < limit" the tree
 //   passes do not see that both are equal. This gives retail's "bmi +0xdb4" and 4540 bytes; only "mov r2, #0" is
 //   missing, because GCC shares the conditional moves of the other branch. A stored first test changes nothing.
+// Round 18: 6 attempts on the height test, none better (126 forms). A switch on the test or on the type, helpers with
+// "return", written-out results or a variable that an "if" sets, and "!a && !b" with exchanged arms give 4488, 4496, 4500,
+// 4528 or 4540 bytes. The same helpers as templates with "extern template" and an int result give this size and 9 words, in
+// no better form. The whole test in a function with an int result gives 4540 bytes with "limit > height" behind the
+// failed test: everything is retail's but "mov r2, #0" and the register. A test for type 5 in front of a second test for
+// all types gives 4488 to 4536 bytes. In all of them the value 0 is known to the tree passes, which then skip the
+// common test, or it is not known at all. In retail only the RTL passes can have found it.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {

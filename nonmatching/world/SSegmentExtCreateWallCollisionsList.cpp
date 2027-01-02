@@ -70,6 +70,19 @@
 // registers, this draft 20 more "ldr rX, [sp]" and 9 "stm sp": so retail holds more values in registers. Instructions of each section
 // that agree: 0x0 87, 0x190 76, 0x320 95, 0x4b0 87, 0x640 100, 0x7d0 88, 0x960 90, 0xaf0 82, 0xc80 47, 0xe10 49, 0xfa0 76, 0x1130 46,
 // 0x12c0 92, 0x1450 100, 0x15e0 83, 0x1770 90, 0x1900 32. The sections at 0xc80, 0xe10, 0x1130 and 0x1900 hold cold blocks in another order.
+// Round 28, first section (frame, registers, loop over i), five attempts; the second section was read only. "Without partner" counts
+// instructions of retail / of the draft as in round 23; this source has 39 / 39.
+// - Ten forms of contains() or of the search written out in the body, "for" and "while", with and without the limits (37): the size
+//   read once before the search together with a "for" loop over i gives 22 / 25, but 6,812 bytes. Retail has 13 more moves between
+//   registers there and the draft 16 more loads from the stack, so nearly only the allocation of registers is left. This is the
+//   best form to go on with; the size of 6,800 bytes of the present one is no proof of its structure.
+// - A limit for early expansion: this GCC does not know the parameter, no result.
+// - Seven more forms with the size read once (32): none better. -fno-early-inlining (diagnosis) gives 5,540 to 5,724 bytes.
+// - Diagnosis with a heavier contains() (32): GCC then expands it after the first estimate of the block frequencies, but
+//   the frequencies end up the same (3 before the loops, 12 in the loop over the buffers, 61 in the loop over i), so the time of
+//   its expansion explains neither the registers nor the asserts.
+// - push_back after the loop with a flag or an index test, a flag in the loop condition, the loop over the buffers with "!=" or
+//   an unsigned index, a nested condition for j (48): flag and nesting give the same code, the others are worse.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

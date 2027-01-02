@@ -153,6 +153,15 @@
 //   that retail's queue held many more entries while the lists were expanded, as the original headers bring them.
 // The replay holds for this file only: of 78 matched files of the retail unit it gives 44 exactly, because it does not know all
 // limits for functions that are not declared inline. So the queue of the whole unit cannot be put together from them yet.
+// Round 28, what the next worker needs:
+// - The best state found has 18 wrong sites. Seed 1 (10 wrong in C1, 8 in C2): keys of foreign entries before the candidates
+//   300, 285, 20, 150, 57, 1000, 300, between them 150, 80, 150, 300, 57, 285, 150, 80, after them 80, 300, 1000, 80, 50, 285.
+//   Seed 2 (8 and 10): before 1000, 284, between 300, 300, after 285, 1000. C2 comes first in both. The order of the
+//   candidates reserve (0), operator+= (1), ~string (2), operator<< (3) and getInstance (4) is 1, 0, 4, 3, 2 and 0, 4, 3, 1, 2.
+//   These numbers are fitted and name no functions; they only show what kind of queue comes close.
+// - The sign of a much fuller queue: retail expands 20 inner calls, the original headers 14 to 21, other states mostly 4 to 11.
+// - So the entries of all functions of the unit (about 380) are needed first, and a replay that also knows
+//   max-inline-insns-auto, the growth of the unit and clones. More searches over this file alone will not help.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

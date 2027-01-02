@@ -365,7 +365,10 @@ private:
     glf::Mutex &mutex;
 };
 
-template <class T> class GameAllocator {};
+template <class T> class GameAllocator {
+public:
+    ~GameAllocator() throw() {} // written, as in the library; it shapes the blocks of CStreamTexture::loadHighResMipmaps
+};
 
 void throwLengthError(const char *message) __asm__("_ZSt20__throw_length_errorPKc") __attribute__((noreturn));
 
@@ -380,7 +383,6 @@ template <class T, class Traits, class Allocator> class basic_string {
         static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
         T *_M_grab(const Allocator &first, const Allocator &second);
         void _M_dispose(const Allocator &allocator);
-        bool isShared() const { return references > 0; }
         void setLengthAndSharable(size_t newLength)
         {
             references = 0;
@@ -396,6 +398,7 @@ template <class T, class Traits, class Allocator> class basic_string {
 
 public:
     basic_string() : data(reinterpret_cast<T *>(&_Rep::_S_empty_rep() + 1)) {}
+    explicit basic_string(const Allocator &) : data(reinterpret_cast<T *>(&_Rep::_S_empty_rep() + 1)) {}
     basic_string(const T *text, const Allocator &allocator = Allocator());
     // Retail has a separate copy of this constructor. "used" keeps one, which decides the stack slots of the allocators.
     __attribute__((used)) basic_string(const basic_string &other) : data(other.copy(Allocator())) {}
@@ -412,7 +415,8 @@ public:
             if (0x3ffffffc - size() < count)
                 throwLengthError("basic_string::append");
             const size_t newLength = count + size();
-            if (newLength > rep()->capacity || rep()->isShared()) {
+            const _Rep *const own = rep();
+            if (newLength > own->capacity || own->references > 0) {
                 if (isDisjunct(text)) {
                     reserve(newLength);
                 } else {
@@ -429,7 +433,12 @@ public:
 
 private:
     static void _M_copy(T *target, const T *source, size_t count);
-    bool isDisjunct(const T *text) const { return text < data || data + size() < text; }
+    bool isDisjunct(const T *text) const
+    {
+        if (text < data || data + size() < text)
+            return true;
+        return false;
+    }
     _Rep *rep() const { return reinterpret_cast<_Rep *>(data) - 1; }
 
     T *data;
@@ -439,7 +448,8 @@ template <class T, class Traits, class Allocator>
 __attribute__((used)) inline basic_string<T, Traits, Allocator> operator+(const T *left, const basic_string<T, Traits, Allocator> &right)
 {
     const size_t length = Traits::length(left);
-    basic_string<T, Traits, Allocator> result;
+    Allocator allocator;
+    basic_string<T, Traits, Allocator> result(allocator);
     result.reserve(length + right.size());
     result.append(left, length);
     result.append(right);

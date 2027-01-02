@@ -92,6 +92,11 @@
 // Round 26, no attempt. The three changed estimates that explain most of the block order in the replay, by block number there: 249, the call
 // of __stack_chk_fail, 0 instead of 1; 142, line 126 of the scratch copy, 183 instead of 294; 165, the second "regularPriceText = priceText",
 // 87 instead of 58. The best single change leaves 10 of the 18 wrong pairs, the best two leave 8 and these three leave 5.
+// Round 27, 3 attempts, 25 builds: still 93 words. The exit has 1,343 because GCC adds the entry (674) and the return (669) when it makes the
+// instructions, so 0 for the call of __stack_chk_fail needs an entry of about 626 or less. None of the forms lowers it below 671.
+// 1: IsNull(), both Size() and assign() as "extern template", Size() in such a template with a constant, and a size check before the
+// allocation. 2: what helped NativeGetSkillBonus, with three limits each: a check function in _S_construct gives the same code, isEmpty() with
+// two returns and a switch in _M_copy() are worse. 3: six forms of assign(), operator= and the second "regularPriceText = priceText".
 #include <stddef.h>
 
 extern "C" {

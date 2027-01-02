@@ -33,6 +33,14 @@
 // size. 1: explicit instances of tuple3, swap() and operator=(), no change; intrusive_ptr_release() expanded late, 1,288 to
 // 1,684 bytes. 2, in a scratch copy of the library header: six forms of the loop in std::_Destroy(). With the iterator copied
 // in the head of the loop 1,772 bytes, a do loop 1,296 to 1,668 bytes, the others 1,756 or 1,764 bytes.
+// Round 28, 6 attempts, 124 builds, code unchanged. getTextureFromStream(), probably from the same source file, matches with -O3, so these
+// are at -O3 unless noted. Retail's loop that counts up speaks for -O3 too; its loop test, which reads the list again, is so far only seen at -O2.
+// 1: both levels with three limits, and -O3 without single optimisations: 1,772 bytes (-O2: 1,764). 2: eight forms of tuple3 with five limits.
+// Default arguments with the limit 650 give 1,852 bytes, retail's 40 calls and its frame of 68 bytes, but the size is multiplied by a constant
+// from the stack, which retail does not do. 3: a lower max-partial-antic-length, no change. 4: -O3 without other single optimisations:
+// without -ftree-pre 1,788 bytes and 41 calls. 5: the original <vector> with seven limits gives the same sizes as the partial layouts.
+// 6: eleven forms of the loop with both forms of tuple3: 1,368 to 1,864 bytes, none with retail's order of the tests.
+// Still open: the temporary read through r8, the constructor in the release loop, and the test of unknown_36 behind the loop.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

@@ -81,6 +81,10 @@
 // index and its conversion; read at the call it gives 3,140 bytes. 5: the side mission in a function, with and without "used", and
 // with returns. 6: the other branches the same way. The side mission and the last branch in functions marked "used" give result 508 and
 // 3,144 bytes, and the slots of result and missions as in retail, but the guard's address falls from 1013 to 832 (148 words, relocations included).
+// Round 27, 1 attempt, 5 builds, no gain: the side mission and the last branch as templates with "extern template", with and without a constant
+// argument, give the same frequencies as "used" in round 26, so the guard's address stays at 832. A lower estimate for the side mission cannot be the
+// answer alone. Between the two known states (result 600, guard 1013, strings 1005 and result 508, guard 832, strings 937) the guard
+// falls below strings as soon as result is under about 594, and result has to be under 574.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

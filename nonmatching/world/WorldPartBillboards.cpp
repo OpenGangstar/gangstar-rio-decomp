@@ -3,8 +3,9 @@
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2716 bytes, retail has 2712. One instruction too many, "add lr, r0, lr" at +0x3c4; 95 instructions of both sides
-// have no partner, 1 without register numbers (94 / 12 in round 27, 102 / 16 in round 26).
+// NONMATCHING: 2712 bytes, as in retail; 63 words differ. 94 instructions of both sides have no partner, 12 without register
+// numbers (102 / 16 in round 26). Since round 29 this is the text of round 27 again; the stepped offset of round 28 has 2716
+// bytes, with "add lr, r0, lr" at +0x3c4 too many (95 / 1).
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
 //   +0x0000 tests at the start                     same 100%, shape 100%
@@ -114,6 +115,21 @@
 //      then the offset) give 649 instructions as well, 115 / 11, with -12 inside.
 // The text of round 27 has 2712 bytes and 63 different words: a pointer "vertex" that starts at vertices + offset, and
 // "vertex += stride".
+// Round 29, six attempts (192 builds), no form better than the text of round 27, which is back in place. Causes from the dumps:
+// - The extra "add" of round 28 comes from ivopts: it starts the stepped address at vertices + (stride + offset). Retail steps the
+//   address itself, so the corner is read through a pointer.
+// - With the pointer, the offset and "4 - missing" have the same weight in the register allocation (2520). The offset comes first
+//   and gets lr, lr is free again at "sp + 256", and reload takes it in place of fp. In retail "4 - missing" has lr. As fp is then
+//   never a reload register here, the later reloads (+0x1d4, +0x2d8, +0x6bc, +0x700) differ too.
+// - maxDistance has more weight (124) than the new normal and the two constants (118 to 82) and gets s25; in retail it comes last
+//   and gets s30. So everything behind the distance test is estimated to run more often in retail, by about half or more.
+//   1. 48 forms that read the corner into a value or a reference first: 634 or 647 instructions.
+//   2. 40 forms of the start address (member functions, a typed pointer, operand order): the same code, or 647 instructions.
+//   3. 32 forms of the tests in front of the buffer: the present ones are the best.
+//   4. 24 loops over the three components of the normal: GCC unrolls them before its estimates; for the float normals 2740 bytes.
+//   5. 24 declarations of isBehind(). As a pure function it no longer counts as an unlikely call, which was the aim, but then
+//      GCC expands calls of operator->() that retail keeps (743 instructions).
+//   6. 24 limits for that form: 577 or 743 instructions.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -705,12 +721,12 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         vector3df corners[4];
         int missing = 4;
         for (; range && missing > 0; range = range->next) {
-            int offset = range->before + range->offset;
+            const char *vertex = vertices + (range->before + range->offset);
             for (unsigned int size = range->size - range->skipped(); size != 0; size -= stride) {
-                corners[4 - missing] = *reinterpret_cast<const vector3df *>(vertices + offset);
+                corners[4 - missing] = *reinterpret_cast<const vector3df *>(vertex);
                 if (--missing == 0)
                     break;
-                offset += stride;
+                vertex += stride;
             }
         }
         vertexBuffer->unmap();

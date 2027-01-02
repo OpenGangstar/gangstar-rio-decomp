@@ -167,15 +167,15 @@ struct vector3d {
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLength() const { return sqrtf(X * X + Y * Y + Z * Z); }
-    __attribute__((used)) vector3d &normalize()
+    vector3d &normalize()
     {
         const T length = X * X + Y * Y + Z * Z;
         if (length == 0)
             return *this;
         const T inverse = 1.0f / sqrtf(length);
-        // Inferred: this loop is chosen for its effect on the estimates of GCC, which unrolls it completely.
-        for (int i = 0; i < 3; ++i)
-            (&X)[i] *= inverse;
+        X *= inverse;
+        Y *= inverse;
+        Z *= inverse;
         return *this;
     }
     void rotateXYBy(double degrees, const vector3d &center)
@@ -733,44 +733,7 @@ inline float clampCosine(float value)
     return value;
 }
 
-// Not matching: 2,076 bytes in both, 42 of 519 words differ. Sections of retail:
-//   +0x000..0x130 size of the frame, camera direction: exact but for r7 (north) and r8 (width), which are swapped
-//   +0x130..0x27c centred case, angle of an absolute position: same shape, other registers
-//   +0x27c..0x2ac two cold blocks, the call of sqrtf and the lower limit of the cosine: exact since round 24
-//   +0x2ac..0x818 angle of an object, point inside the map, point on the border: same shape, other registers
-// Why: IRA gives the first register to the value with the higher frequency. "north" counts 2000 and "width" 2363
-// here, so retail's width has fewer or colder uses. The two cold blocks tie at 2500.
-// "used" on normalize() delays its expansion, which set the place of its call of sqrtf (201 words before that).
-// Tried: 13 forms of the clamp and the angle helper, 8 of the centred case, 14 of the declarations (attempts 1 to 5 of
-// round 11), and before that six orders of the four sizes and seven sets of flags.
-// Round 12: "used" on clampCosine() leaves the two cold blocks in the wrong order.
-// Round 16, four attempts (16 to 30 forms): both arms of "if (!north)" count 5000, so the call of sqrtf in the first arm
-// and the lower limit of the cosine in the second tie at 2500. If the first arm were a little likelier, the two blocks
-// would take retail's order and "width" would be used less often. Without effect or worse: the arms exchanged or apart,
-// helpers for the second arm, five places for the centred case, five forms of the clamp, the removed test on "north"
-// itself, and one __builtin_expect on any of fourteen tests (99% is too strong on "north").
-// Round 14, 3 attempts, none better: 32 combinations of the forms of gangstar-mv-decomp, loops that scale the block
-// frequencies (20 forms, diagnosis only), and a loop over the two axes of the offset, which changes the size. In the
-// profile dump the two arms of "if (!north)" are even because both start with a call, and the two predictions cancel.
-// Round 15, 3 attempts, none better: explicit instances of getLength(), rotateXYBy(), rotateBy() and normalize();
-// forms of the clamp with statements without a call in front of either arm; and the calls of acos() behind the tests of
-// the clamp. Each form left the same words different or changed the size.
-// Round 24, 4 attempts (10, 39, 9 and 39 forms). A loop over the three parts in normalize(), which GCC unrolls
-// completely, scales all frequencies. The two cold blocks then count 1604 and 1603 and take retail's order. Left are the
-// exchanged registers of "north" and "width". The form of that loop matters: counting down or a do loop is worse. Loops in
-// the constructors, copies, sums and lengths change the size or nothing. Same code: bools for the tests of the borders,
-// of the distance and of the clamp. A bool for "north" moves the second arm in front of the first.
-// Round 25, 5 attempts (15, 33, 34, 12 and 18 forms), none better. IRA's memory costs are 12,820 for "north" and 15,170 for
-// "width", so width needs about a sixth less weight, or north more. As a diagnosis, __builtin_expect on each of 17 tests in
-// either direction never exchanged r7 and r8. An unlikely first border case, an unlikely "special" or an unlikely point
-// inside the map lower the cost of width to 14,040, 14,150 and 13,660. Same code: accessors for the size, width as a
-// reference, bools and ints for "north", and the border cases left by break, continue or goto. Worse: every other order
-// of the four sizes, sizes of type short, a second test of "north", and another number of passes of the loop in normalize().
 // Places a position of the world on the map, or on the border of the map when it is too far away.
-// Round 21, 4 attempts (searches of 25 to 48 forms), none better. Same code: "X = Y = Z = 0" in the constructors, a helper
-// for the test of the borders, a helper for the angle of the second arm, a pure GetPosition(), an explicit instance of
-// normalize(), and this function placed in the file of draw2d() with large-unit-insns=1700 or more. Worse: other forms of
-// the centered case and of the second test of "centered", and lower limits for the growth of the unit.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const
 {
@@ -806,9 +769,7 @@ glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vect
         length = offset.getLength();
         centered = length == 0.0f;
         if (centered) {
-        show_center:
-            result.X = origin_x + (width >> 1);
-            result.Y = origin_y + (height >> 1);
+            result = glitch::core::vector2d<int>(origin_x + (width >> 1), origin_y + (height >> 1));
             return result;
         }
         angle = acos(clampCosine(offset.dotProduct(direction) / (direction.getLength() * offset.getLength())));
@@ -843,47 +804,45 @@ glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vect
         if (direction.X > 0.0f)
             angle = -angle;
     }
-    // Inferred, as in gangstar-mv-decomp: the test is always false here and GCC removes it, but retail's block
-    // order only fits with it.
-    if (centered)
-        goto show_center;
-
-    if (angle == 0.0f) {
-        result = glitch::core::vector2d<int>(width / 2, icon_size);
-    } else if (angle == quarter_pi) {
-        result = glitch::core::vector2d<int>(width - icon_size, icon_size);
-    } else if (angle == half_pi) {
-        result = glitch::core::vector2d<int>(width - icon_size, height / 2);
-    } else if (angle == three_quarter_pi) {
-        result = glitch::core::vector2d<int>(width - icon_size, height - icon_size);
-    } else if (angle == pi || angle == -pi) {
-        result = glitch::core::vector2d<int>(width / 2, height - icon_size);
-    } else if (angle == -three_quarter_pi) {
-        result = glitch::core::vector2d<int>(icon_size, height - icon_size);
-    } else if (angle == -half_pi) {
-        result = glitch::core::vector2d<int>(icon_size, height / 2);
-    } else if (angle == -quarter_pi) {
-        result.X = icon_size;
-        result.Y = result.X;
-    } else if (angle > -quarter_pi && angle < quarter_pi) {
-        result = glitch::core::vector2d<int>(
-            static_cast<int>((width - icon_size * 2) * ((angle + quarter_pi) / half_pi) + icon_size), icon_size);
-    } else if (angle > quarter_pi && angle < three_quarter_pi) {
-        result = glitch::core::vector2d<int>(width - icon_size,
-            static_cast<int>((height - icon_size * 2) * ((angle - quarter_pi) / half_pi) + icon_size));
-    } else if (angle > three_quarter_pi || angle < -three_quarter_pi) {
-        if (angle < 0.0f) {
-            angle = -angle;
-            angle -= three_quarter_pi;
+    // Fitted: the centred case has returned above, so GCC removes this test, but retail's block order only fits with it.
+    if (!centered) {
+        if (angle == 0.0f) {
+            result = glitch::core::vector2d<int>(width / 2, icon_size);
+        } else if (angle == quarter_pi) {
+            result = glitch::core::vector2d<int>(width - icon_size, icon_size);
+        } else if (angle == half_pi) {
+            result = glitch::core::vector2d<int>(width - icon_size, height / 2);
+        } else if (angle == three_quarter_pi) {
+            result = glitch::core::vector2d<int>(width - icon_size, height - icon_size);
+        } else if (angle == pi || angle == -pi) {
+            result = glitch::core::vector2d<int>(width / 2, height - icon_size);
+        } else if (angle == -three_quarter_pi) {
+            result = glitch::core::vector2d<int>(icon_size, height - icon_size);
+        } else if (angle == -half_pi) {
+            result = glitch::core::vector2d<int>(icon_size, height / 2);
+        } else if (angle == -quarter_pi) {
+            result.X = icon_size;
+            result.Y = result.X;
+        } else if (angle > -quarter_pi && angle < quarter_pi) {
+            result = glitch::core::vector2d<int>(
+                static_cast<int>((width - icon_size * 2) * ((angle + quarter_pi) / half_pi) + icon_size), icon_size);
+        } else if (angle > quarter_pi && angle < three_quarter_pi) {
+            result = glitch::core::vector2d<int>(width - icon_size,
+                static_cast<int>((height - icon_size * 2) * ((angle - quarter_pi) / half_pi) + icon_size));
+        } else if (angle > three_quarter_pi || angle < -three_quarter_pi) {
+            if (angle < 0.0f) {
+                angle = -angle;
+                angle -= three_quarter_pi;
+            } else {
+                angle = -(angle - pi - quarter_pi);
+            }
+            result = glitch::core::vector2d<int>(
+                static_cast<int>((width - icon_size * 2) * (angle / half_pi) + icon_size), height - icon_size);
         } else {
-            angle = -(angle - pi - quarter_pi);
+            angle = -angle;
+            result = glitch::core::vector2d<int>(icon_size,
+                static_cast<int>((height - icon_size * 2) * ((angle - quarter_pi) / half_pi) + icon_size));
         }
-        result = glitch::core::vector2d<int>(
-            static_cast<int>((width - icon_size * 2) * (angle / half_pi) + icon_size), height - icon_size);
-    } else {
-        angle = -angle;
-        result = glitch::core::vector2d<int>(icon_size,
-            static_cast<int>((height - icon_size * 2) * ((angle - quarter_pi) / half_pi) + icon_size));
     }
     result.X += origin_x;
     result.Y += origin_y;

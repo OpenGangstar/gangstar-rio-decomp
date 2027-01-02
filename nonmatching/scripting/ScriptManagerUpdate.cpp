@@ -48,6 +48,10 @@
 // Round 24, one attempt, 18 forms, none better: the flag, the whole tutorial, the two keyboard texts or the text call as an extern
 // template with a constant argument, which GCC expands after the estimates, and the flag tested twice (the same order, or
 // 4472 and 4476 bytes).
+// Round 25, three attempts, none better. 11 do-while and while forms of the two loops over the story scripts: 19 or 21 words, or
+// 4468 bytes with a do-while for the loop that fills the lists. 18 forms of the tutorial with the flag, the keyboard texts, the
+// layout or one of the two predicates in a helper, expanded late or not: 19 or 89 words, 4384 or 4476 bytes. 11 forms of the
+// compare with end() and of isDone() as helpers: the same code.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

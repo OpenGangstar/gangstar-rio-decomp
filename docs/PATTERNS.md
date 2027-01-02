@@ -1802,3 +1802,62 @@ right form for a class with misplaced blocks, but it does not replace the other 
   that later code reads again shift all operands; values read again in between shift only the deeper ones.
 - The match needed five spellings together, each of them harmless alone: a helper for the two velocities, a local for the driver, a
   `const b2Vec2` declared with its value, a normal that is read again in its test, and an indexed wheel in place of a pointer.
+
+### UpdateFarPlaneDistance (w16, round 23), InGameAppStore::Update (open)
+
+- The first dominator pass does not thread a jump through a block of more than 15 statements. Computations written in front of the test
+  count, although GCC sinks them later.
+- `std::min` by reference with a named constant, behind the join of two branches, lets the partial redundancy elimination hoist the
+  comparison.
+- Computing both results before storing them exchanged two address registers.
+- Only a test that folds after the estimates lowers the weight of the first block of a case; real branches inside it do not.
+
+### NativeGetSkillBonus (w11, round 27, still open)
+
+- The size check in `allocate()`, with a limit that GCC can only disprove later, costs one unit of frequency and leaves no code.
+- `extern template` does not stop the early expansion of a helper that holds a single comparison.
+
+### Character::getProperty (w02, round 18) and PhysicMgr::load2 (w01, round 25), both still open
+
+- Whether GCC expands an inline function early depends on the number of its callers in the file. For isCop() five more callers are too
+  few and six are enough. Adding the real neighbours of a function to its file can therefore give the exact size.
+- The value range pass gives each loop variable two names, so one counter in place of two keeps the names of other values apart.
+- A counter that is passed by reference gets its phi after the index. A count that is read as `int` stays a name of its own.
+- `&[0]` in place of `&*begin()` corrected the place of one block.
+
+### ScriptManager::playCinematic (w07, round 25) and the stream textures (w15, round 23)
+
+- Testing `pointer.get()` in place of `pointer` itself raised the frequency of a loop body and moved another value to its stack slot.
+- In the dump of the block order, a side block that weighs less than half of the entry block falls to a later round.
+- An early return earlier in a branch changes the order of cold assertions with equal estimates.
+- `used` and `extern template` do not delay a trivial helper; a larger body does.
+
+### PVRTCDecompress (w04, round 28, still open)
+
+- Spilled values of equal frequency get their stack slots by SSA version: the highest version has the lowest offset.
+- The names that the partial redundancy elimination can reuse are those that vanish between the dumps of fre and copyprop2, in the order
+  of the blocks and with the last statement first within a block.
+
+### GPS::_attachToPath and GS3DStuff::draw (w06, round 22, both still open)
+
+- A test that is always true, `end() - position >= 0`, lowered the block behind it from 190 to 138. It is fitted.
+- Blocks outside deep loops round to a frequency of 0, 1 or 2, so the probabilities inside a loop can move distant blocks.
+
+### NativeGetProgressInfo and NativeGetOutfitTooltips (w13, round 28, both still open)
+
+- The pass copyrename can give a temporary sum the name of a destination. Both then share a register, and the allocator makes no copy.
+  `-fdump-tree-copyrename-details` prints why names are joined or stay apart.
+- A late or explicit `construct()` exchanges the two allocator slots of a string copy. Each further helper between it and placement new
+  turns the order round again.
+- If a pointer passes through `void *` in placement new, fre and copyprop2 leave a copy of it.
+
+### GPS::_createGeometry (w08, round 25, still open)
+
+- Each copy of a vector that disappears later shifts the freed SSA names, and with them the operand order of later computations.
+- Writing the product of the Z components first in an inline `dot()` corrected one operand.
+
+### WorldPart::UpdateStreaming (w09, round 29, still open)
+
+- The frequency of one block can decide both the register order and the order of the cold blocks. Check both before a search.
+- Equal code is no proof of equal types: the called instance of `push_back` showed that retail's deque has its own allocator argument,
+  and an assertion text showed the type of the scene node.

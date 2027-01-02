@@ -13,6 +13,12 @@
 // and smart pointers as elements or as member do not change that.
 // Round 15, two attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 48 sets of return forms and instances of
 // std::find(), operator!= and end() give 340 to 400 bytes, at most 78 of 91 words. The instances have no effect.
+// Round 23, six attempts, 340 to 408 bytes, none of 364. Without the fitted flag there are two groups. A nested test of the flag or a named
+// result gives 384 bytes and retail's "moveq r0, r3" for the flag (65 words differ), but the comparison is simplified. One condition
+// "has && find() != end()" in front of "return true" gives 340 bytes and keeps the comparison, but the flag and the result of find()
+// share r0 with the return value. Retail has both properties. Tried in both groups: contains(), find(), __find(), end() and operator!=
+// as templates that are expanded late, operator!= with a bool, named iterators and a named flag, a reference to the result, the
+// comparison reversed or as !(a == b), an iterator with its own copy operations, and char or int for the flag and the return type.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

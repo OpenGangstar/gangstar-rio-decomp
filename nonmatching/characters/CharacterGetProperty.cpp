@@ -2,7 +2,8 @@
 //
 // Character::getProperty: the property numbers that the AI scripts read.
 //
-// Difference: size 9272, retail 9268.
+// Difference: size 9268 as in retail, 269 of 2317 words, first at +0x3b8 (since round 18; the text below
+// describes the version without the six callers, 9272 bytes).
 //   Jump table, range check and return     exact
 //   Main blocks of all 146 cases           exact, in retail order
 //   Out-of-line blocks of the cases        same code, about 12 of 50 at other
@@ -84,9 +85,101 @@
 // isCop is still a call at the time of the estimate. 1 attempt on the source (8 forms of case 115 with nested
 // tests, returns, a flag and a variable for the driver): all change the main block (9240 to 9264 bytes). So isCop needs
 // its other callers in the same file, and only the order of the out-of-line blocks is open.
+// Round 18: 3 attempts. The six functions in front of getProperty are copies of matching functions of src/game/characters
+// and match here too. They are real callers of isCop: with six of the seven known callers GCC no longer takes isCop
+// early, with five it still does (14 combinations). The size is now 9268, with 269 of 2317 words and only the order of
+// the out-of-line blocks open. When getProperty matches, these six have to leave their files.
+// No gain: isInAVehicle(), hasState() and isHuman() as templates with an "extern template" declaration (13 forms; the
+// first then stays a call, 8804 to 9040 bytes, the others change nothing), and one shared function for the equal
+// conditions of cases 30/31, 93/127, 132/133 and 24/25 (10 forms, 269 words or another size).
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);
+
+void Character::onCombat()
+{
+    getWeapon();
+    if (!target)
+        return;
+    const unsigned int now = Application::s_application->device->timer->getTime();
+    if (now < attackedShoutTimer + 10000)
+        return;
+    if (GameObjectManager::isCop(target->metatype))
+        shout(38);
+    else if (GameObjectManager::isCritter(target))
+        shout(39);
+    else if (target->isHuman())
+        shout(12);
+    attackedShoutTimer = now;
+}
+
+void Character::setScared(LevelObject *)
+{
+    if (!isHuman())
+        return;
+    if (GameObjectManager::isCop(metatype))
+        s_shooter->isCurrentPlayer(); // The result is not used.
+    else if (!isAggressive())
+        isFleeing = true;
+}
+
+Vector3 Character::getTargetLastKnowPosition() const
+{
+    if (knowsTargetLastPosition || !GameObjectManager::isCop(metatype) || !s_hasCopsTargetLastKnowPosition)
+        return targetLastKnownPosition;
+    return s_copsTargetLastKnowPosition;
+}
+
+void Character::meleeAttack()
+{
+    if (kickState == 2)
+        return;
+    if (isCovered() || (isCurrentPlayer() && Application::s_application->controls->isLocked())) {
+        meleeReset();
+        return;
+    }
+    const unsigned int now = currentTime();
+    const int elapsed = now - attackTimer;
+    if (!isCurrentPlayer()) {
+        const int roll = lrand48() % 100;
+        int chance;
+        if (GameObjectManager::isCop(metatype))
+            chance = kickState > 0 ? 16 : 4;
+        else
+            chance = kickState > 0 ? 8 : 2;
+        bool attacks = false;
+        if (chance > roll)
+            attacks = elapsed <= 300;
+        if (!attacks && elapsed < 1000)
+            return;
+    }
+    if (kickState == 0 || kickState == 1) {
+        if (target && !target->isHuman())
+            isMeleeing = false;
+        else
+            isMeleeing = elapsed <= 300;
+    }
+    attackTimer = now;
+    if (kicksLeft <= 0)
+        ++kicksLeft;
+    onCombat();
+}
+
+bool Character::isAggressive() const
+{
+    if (unknown_66d)
+        return true;
+    if (GameObjectManager::isCop(metatype))
+        return true;
+    return hasState(STATE_IN_VEHICLE) && vehicleDoor == 0 && path && unknown_920 == 1;
+}
+
+bool Character::hasTargetLastKnowPosition() const
+{
+    if (!knowsTargetLastPosition && GameObjectManager::isCop(metatype))
+        return s_hasCopsTargetLastKnowPosition;
+    return knowsTargetLastPosition;
+}
 
 int Character::getProperty(int property) const
 {

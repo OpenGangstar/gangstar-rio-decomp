@@ -78,6 +78,29 @@
 // +0x1450 has 99 of 100, but loop header copying then finds two released names more, its PHI gets version 195
 // instead of 1954, and the triangle lists are lost (1795). No choice of other names brought that back in 96 forms.
 // Needed: that loop, and two names fewer released before loop header copying.
+// Round 25: 8,516 of 8,516 bytes, 1973 of 2007 instructions equal. All instructions are there; 34 have exchanged operands or stand in
+// another place. Differing instructions for each section of 0x190 bytes (100 instructions, the last one 48):
+//   +0x0000 0   +0x0190 0   +0x0320 0   +0x04b0 0   +0x0640 0   +0x07d0 2   +0x0960 0   +0x0af0 0   +0x0c80 0   +0x0e10 0   +0x0fa0 1
+//   +0x1130 2   +0x12c0 2   +0x1450 0   +0x15e0 0   +0x1770 1   +0x1900 3   +0x1a90 13  +0x1c20 0   +0x1db0 0   +0x1f40 10
+// +0x1450, one attempt (16 forms), exact now. The value range pass gives each variable of a loop two more names. Counter and index
+// together are two variables, and the two names shift the list before loop header copying, hence version 195. With the counter
+// alone (room + (number - left)) the loop still counts down and the version stays at 1955.
+// +0x04b0, one attempt (40 forms), exact now, and with it the size. The index comes before the triangle counter only if the
+// counter has no address, so the loop over neighborsFlags stands in load2() itself, not in a function that takes it by reference.
+// Elements looked up by elementAt() with an unsigned index release the names that PRE needs.
+// The other sections as one group, six attempts (269 forms):
+// - The counts are read as int. That puts nodeCount before the index in the compare at the end of the node loop (+0x15bc),
+//   because the conversion keeps nodeCount as a name of its own.
+// - &[0] in place of &*begin() at the end gives the registers of the last block.
+// - A signed triangleCount makes the compare at +0x0850 equal, but loses the triangle lists in all forms tried.
+// Left are five compares with exchanged operands (+0x0850, +0x0fe4, +0x1250, +0x13bc, +0x18b8). At +0x0850, +0x1250 and +0x13bc the
+// name of the converted index comes from the induction variable pass; at +0x0fe4 and +0x18b8 the PHI comes from loop header copying.
+// Also left is the order of nine assert blocks. All have frequency 2, so the heap of the block order pass decides: retail has those
+// of the node loop (branches at +0x1674, +0x1648, +0x1624, +0x15ec) before those of the mesh loop (+0x08c8, +0x0a3c, +0x0cc8, +0x0ca4).
+// build/shared/blockheap.py replays our order exactly and finds no single changed frequency (of those below 400) that gives retail's; two do, for
+// example 3 in place of 2 for the block before the node loop and 15 in place of 18 for an assert of the positions loop.
+// Inert: get() in operator->, elementAt() for positions, types of isLeft and count. Worse: the other branches of
+// _M_fill_insert() left out, an early return in _M_check_len(), readArray() through readData().
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -287,8 +310,8 @@ inline void vector<KDTreeNode>::_M_fill_insert(iterator position, size_t count, 
             } else {
                 KDTreeNode *const room = this->_M_impl._M_finish;
                 const size_t number = count - after;
-                for (size_t i = 0; i < number; ++i)
-                    this->_M_impl.construct(room + i, copy);
+                for (size_t left = number; left > 0; --left)
+                    this->_M_impl.construct(room + (number - left), copy);
                 this->_M_impl._M_finish += count - after;
                 std::__uninitialized_copy_a(position.base(), oldFinish, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
                 this->_M_impl._M_finish += after;
@@ -333,6 +356,9 @@ extern template void vector<PhysicMesh>::_M_fill_insert(iterator, size_t, const 
 extern template void vector<Intersection>::_M_fill_insert(iterator, size_t, const Intersection &);
 extern template void vector<MaterialMesh>::_M_fill_insert(iterator, size_t, const MaterialMesh &);
 extern template void vector<Neighbor>::_M_fill_insert(iterator, size_t, const Neighbor &);
+// Stand-in on an inferred helper: retail expanded this insert() late, after the block frequencies were set. Its body is the
+// one that the library gives every vector, and it is expanded here, so no shared copy is called.
+extern template void vector<KDTreeNode>::insert(iterator, size_t, const KDTreeNode &);
 extern template void vector<PackedPosition>::_M_fill_insert(iterator, size_t, const PackedPosition &);
 } // namespace std
 
@@ -361,23 +387,10 @@ static inline T &elementAt(std::vector<T> &items, int index)
     return *(items.begin() + index);
 }
 
-static void readNeighborFlags(ReadFilePtr &file, PhysicMesh &mesh, unsigned int &triangleCount, std::vector<NeighborsFlag> &neighborsFlags)
-{
-    for (int j = 0; j < mesh.materials.size(); ++j) {
-        MaterialMesh &material = mesh.materials[j];
-        for (int k = 0; k < material.neighbors.size(); ++k)
-            readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
-        for (int k = 0; k < material.neighbors.size(); ++k) {
-            material.neighbors[k].flagIndex = triangleCount;
-            readData(file, &elementAt(neighborsFlags, triangleCount++), sizeof(NeighborsFlag));
-        }
-    }
-}
-
 void PhysicMgr::load2(ReadFilePtr &file)
 {
-    meshes.resize(readValue<unsigned int>(file));
-    const unsigned int triangleTotal = readValue<unsigned int>(file);
+    meshes.resize(readValue<int>(file));
+    const unsigned int triangleTotal = readValue<int>(file);
     triangles.reserve(triangleTotal);
     intersections.resize(readValue<unsigned short>(file));
     for (int i = 0; i < intersections.size(); ++i)
@@ -387,13 +400,21 @@ void PhysicMgr::load2(ReadFilePtr &file)
     unsigned int triangleCount = 0;
     for (int i = 0; i < meshes.size(); ++i) {
         PhysicMesh &mesh = meshes[i];
-        mesh.materials.resize(readValue<unsigned int>(file));
+        mesh.materials.resize(readValue<int>(file));
         for (int j = 0; j < mesh.materials.size(); ++j) {
             MaterialMesh &material = mesh.materials[j];
             material.neighbors.resize(readValue<unsigned short>(file));
         }
         readValue<unsigned int>(file);
-        readNeighborFlags(file, mesh, triangleCount, neighborsFlags);
+        for (int j = 0; j < mesh.materials.size(); ++j) {
+            MaterialMesh &material = mesh.materials[j];
+            for (int k = 0; k < material.neighbors.size(); ++k)
+                readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
+            for (int k = 0; k < material.neighbors.size(); ++k) {
+                material.neighbors[k].flagIndex = triangleCount;
+                readData(file, &elementAt(neighborsFlags, triangleCount++), sizeof(NeighborsFlag));
+            }
+        }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
             MaterialMesh &material = mesh.materials[j];
@@ -442,9 +463,9 @@ void PhysicMgr::load2(ReadFilePtr &file)
     }
     printf("numTri %d\n", triangleCount);
 
-    const unsigned int nodeCount = readValue<unsigned int>(file);
+    const unsigned int nodeCount = readValue<int>(file);
     s_serialisedKDTree.resize(nodeCount);
-    PhysicAttributes::s_kdTreeTriangles.reserve(readValue<unsigned int>(file));
+    PhysicAttributes::s_kdTreeTriangles.reserve(readValue<int>(file));
     for (unsigned int i = 0; i < nodeCount; ++i) {
         KDTreeNode &node = elementAt(s_serialisedKDTree, i);
         node.left = 0;
@@ -460,7 +481,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
             node.triangleCount = count;
             PhysicAttributes::s_kdTreeTriangles.resize(PhysicAttributes::s_kdTreeTriangles.size() + count);
             if (node.triangleCount != 0)
-                readArray(file, &PhysicAttributes::s_kdTreeTriangles[node.firstTriangle], count);
+                readArray(file, &elementAt(PhysicAttributes::s_kdTreeTriangles, node.firstTriangle), count);
         }
         if (parent != -1) {
             KDTreeNode &parentNode = elementAt(s_serialisedKDTree, parent);
@@ -471,5 +492,5 @@ void PhysicMgr::load2(ReadFilePtr &file)
                 parentNode.right = &node;
         }
     }
-    PhysicAttributes::s_KDTree = &*s_serialisedKDTree.begin();
+    PhysicAttributes::s_KDTree = &s_serialisedKDTree[0];
 }

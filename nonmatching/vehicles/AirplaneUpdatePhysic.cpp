@@ -1,10 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,472 bytes as in retail, with the same 2,052 instructions and the same literals (76 lines differ after
-// alignment, 243 before round 17). What is left:
-// - one block out of order: retail's 0x19d0 stands at 0x1a14 here, and the jumps and literal offsets follow from that.
-// - the operands of fmacs at 0x9a8 and 0x9ac (push), of fmuls at 0xad0 (steering angle) and of the compares at 0xfec and 0x140c.
-//   With a clamp() that takes its values by copy and getDriver() declared in Airplane itself, only 0xad0 remains. Both
-//   are changes of the shared header Airplane.h and were only tried in a copy.
+// NONMATCHING: 8,472 bytes as in retail. Two things are left. The order of two pairs of cold blocks is exchanged: the turn
+// at the edge of the world in X (retail 0x19d0) must come before the block that asks isAirborne() while the airplane
+// dives, and likewise the blocks behind these two. Jumps and the offsets of literals follow from that. And three
+// multiplications have exchanged operands, the scaling of the drag at 0x1700, 0x1704 and 0x1fbc.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -56,6 +54,17 @@
 // - side forces: the block of isCurrentPlayer() needs the frequency 629 to 656, that is 900 with two pointer tests of 85 %.
 //   The second test of the pointer below is fitted to give that; it leaves no instruction, and retail's real form of it is
 //   unknown. getDriver() && !(getDriver() && getDriver()->isCurrentPlayer()) gives the same code.
+// Round 18: getDriver() in Airplane itself and a clamp() that takes its values by copy. Operands, six attempts (the limit):
+// the forms of the matched Car::UpdatePhysic, of which degToRad() corrects the factor at 0xad0; the nested test of the
+// fall with a named speed in the wheel loop (0xc68, 0xfec, 0x140c); the car's forms again for the cold blocks, without
+// effect; the steering limit as a plain product (0x1b00); a named velocity before "motion" (0x2024, with the nesting of
+// the fall as it is now). The scaling of the drag stays exchanged in all of them: its factor has a low number from the
+// gimplifier, while the parts of the vector get high ones from the scalar replacement (esra).
+// Order, six attempts (the limit) of 35 to 50 forms: speed ratio, drag, fall and edge of the world; 15 other parts of the
+// function; the engine and the first driver test; clamp and speed ratio again; helpers with early returns; the same as
+// static functions. None moves the two blocks. The replay of GCC's heap is exact for this draft. It gives retail's order
+// if one of three estimates changes: the fall to 260 or a little less in place of 261, the edge to 262 or a little more
+// in place of 261, or the block that reads the velocity for the drag to 217 to 224 in place of 225 (the entry has 900).
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -128,6 +137,8 @@ template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator*(
 static inline int getType(const Airplane *airplane) { return airplane->vehicleType; }
 // Takes its values by copy, as the clamp in Boat.cpp does; the name is inferred.
 static inline float limitSpeed(float value, float low, float high) { return value > high ? high : (value < low ? low : value); }
+
+static inline float degToRad(float degrees) { return degrees * DEGTORAD; }
 
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
@@ -254,9 +265,11 @@ void Airplane::UpdatePhysic(float elapsed)
     const bool diving = pitch > 0.0f;
     float forwardFall = 0.0f;
     float verticalFall = 0.0f;
-    if (diving && isAirborne() && !inWater) {
-        forwardFall = pitchRatio * g_planeXYFallForce;
-        verticalFall = pitchRatio * -g_planeZFallForce;
+    if (diving) {
+        if (isAirborne() && !inWater) {
+            forwardFall = pitchRatio * g_planeXYFallForce;
+            verticalFall = pitchRatio * -g_planeZFallForce;
+        }
     }
     driveForce = -body->GetRotation().col2;
     driveForce *= forwardFall + (1.0f - pitchRatio) * thrust;
@@ -333,7 +346,8 @@ void Airplane::UpdatePhysic(float elapsed)
                 if (-wall.Z > physicAttributes->ground->normal.Z)
                     wall = physicAttributes->ground->normal;
                 const vector3df force(driveForce.x, driveForce.y, 0.0f);
-                const vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                const b2Vec2 velocity = body->GetLinearVelocity();
+                const vector3df motion(velocity.x, velocity.y, 0.0f);
                 wall.Z = 0.0f;
                 wall.normalize();
                 const float forceIntoWall = force.dotProduct(wall);
@@ -409,7 +423,7 @@ void Airplane::UpdatePhysic(float elapsed)
         const float steer = unknown_510;
         float angle;
         if (getDriver() && (getDriver()->isCurrentPlayer() || getDriver()->controlMode != 2)) {
-            angle = steeringCurve(unknown_510) * (steeringLimit * DEGTORAD) * (unknown_50c ? 1.0f : -1.0f)
+            angle = steeringCurve(unknown_510) * degToRad(steeringLimit) * (unknown_50c ? 1.0f : -1.0f)
                 * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
         } else {
             const float limit = steeringLimit * DEGTORAD;
@@ -432,7 +446,8 @@ void Airplane::UpdatePhysic(float elapsed)
         cap = glitch::core::clamp(cap, 0.0f, 1.0f);
         const float slowest = g_planeMaxNegZVelocity * cap * KMH * 100.0f;
         const float fastest = pitchRatio * g_planeMaxPosZVelocity * KMH * 100.0f;
-        wheels[i].speed = limitSpeed(acceleration + wheels[i].speed + lift, slowest, fastest);
+        const float speed = acceleration + wheels[i].speed + lift;
+        wheels[i].speed = limitSpeed(speed, slowest, fastest);
     }
     if ((wheels[0].unknown_24.Y < 0.0f && wheels[3].unknown_24.Y < 0.0f && wheels[1].unknown_24.Y > 0.0f && wheels[2].unknown_24.Y > 0.0f)
         || (wheels[1].unknown_24.Y < 0.0f && wheels[2].unknown_24.Y < 0.0f && wheels[0].unknown_24.Y > 0.0f && wheels[3].unknown_24.Y > 0.0f)) {

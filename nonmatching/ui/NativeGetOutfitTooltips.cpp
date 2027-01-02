@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=13
 // Tooltip of a kind of clothes for the menu.
 // Does not match yet: 1156 bytes instead of 1152, with retail's calls, stack frame and order of the blocks.
-// Two differences are left:
+// Two differences were left before round 28, which removed the first:
 //   5a8bec-5a8bf0  the two temporary allocators for _M_grab() are at sp+44 and sp+48 in retail, exchanged in ours;
 //   5a8c20-5a8c94  after the loop, retail uses the iterator as the end of the destruction, ours keeps the loaded end in
 //                  a register of its own. The dump of the SSA passes gives the load of end() a lower number than the
@@ -26,6 +26,19 @@
 // the vector and a block around it, with three growth limits (10 forms): none is better.
 // Round 17, two attempts: an allocator without some or all of its special members (no change), and the strings in variables
 // of their own. With the last one named the size is 1152, because it lives to the end, but more lines differ.
+// Round 28, 6 attempts, about 190 forms, 1156 bytes. The explicit instance of construct() below puts the two allocators at
+// retail's places, so only the loop is left; the instance is fitted and not checked against a copy in retail.
+// The extra instruction is "mov r4, r0": the end of the destruction has a register of its own, so the start is loaded into r0.
+// Cause, from the dumps: in retail VRP1 replaces the loaded end by the iterator, because both are equal after the loop. Here
+// VRP1 finds the same equal ranges but does not substitute them. It does when the last push_back() has no placement new: with a
+// plain store, a call, or a test and a store in construct(), or with push_back() or ~basic_string() left as a call. With the
+// placement new, a copy of the end of the vector (made through void *) is still there when VRP1 runs; copyprop2 leaves it.
+// Why that copy stops the substitution is not known.
+// 1: "used" on 36 small functions, alone or in pairs. 2: const iterators, exchanged tests, an index, a second read of the
+// argument, a helper for the array, explicit instances of the vector's base. 3: 35 forms of push_back(), construct() and the
+// copy constructor; with the ends compared the other way round, or the end in a variable, the size is 1152, but 38 or 40 words
+// differ and the loop is unchanged. 4: 30 diagnostic bodies of construct() and forms of operator new. 5: up to four functions
+// between construct() and the placement new, and one or two below push_back(). 6: 36 settings of optimization flags.
 #define GAME_INLINE_STRING_EDITING
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"
@@ -35,6 +48,8 @@ extern "C" int sprintf(char *buffer, const char *format, ...);
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 
 template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);
+// A stand-in: this explicit instance delays the expansion of construct(), which puts the allocators into retail's stack slots.
+template void GameAllocator<GameString>::construct(GameString *, const GameString &);
 
 namespace gameswf {
 

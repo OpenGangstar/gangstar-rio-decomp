@@ -1,4 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// GPS::_attachToPath: leads from the given position back to the best point of the path. The vector follows libstdc++ of
+// GCC 4.4 and holds only what this file uses. hasPath() and getLastIndex() are inferred names.
+//
+// What the exact code depends on:
+// - Two registers of the inlined range insert follow the frequency that GCC estimates for the test of the free room. It
+//   must be 130 of 10,000 here. That comes from three stand-ins that only the matching bytes support: the test of the
+//   position in _M_range_insert(), which leaves no code; the explicit instance of insert(), which delays its expansion
+//   until the branches have their probabilities; and no explicit instance of the iterator's operator-().
+// - The order of the operands in two compares and the registers of the first copy follow the numbers that GCC gives to
+//   the values. For that the count is path.end() - path.begin(), the elements behind the position come from
+//   std::distance(), and the insert calls std::_Destroy(), whose loop is empty for this type and leaves no code.
+// - The explicit instances of getLength() and operator/= are needed for the order of the blocks and the late divisions.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 
@@ -126,12 +138,12 @@ private:
     T *_M_allocate(unsigned int count) { return count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0; }
     void _M_range_insert(iterator position, iterator from, iterator to)
     {
-        // Fitted: this test is always true and leaves no code, but GCC expects the insertion less often with it.
-        if (end() - position >= 0) {
+        // Fitted: the position is always inside the vector. The test leaves no code; see the head of the file.
+        if ((unsigned int)(position - begin()) <= size()) {
             if (from != to) {
                 const unsigned int count = std::distance(from, to);
                 if ((unsigned int)(storage_end - last) >= count) {
-                    const unsigned int elems_after = end() - position;
+                    const unsigned int elems_after = std::distance(position, end());
                     iterator old_finish(last);
                     if (elems_after > count) {
                         std::__uninitialized_copy_a(last - count, last, last);
@@ -389,6 +401,8 @@ public:
     glitch::core::rect<float> bounds;
 };
 
+// Stand-ins; see the head of the file.
+template void PointList::insert(PointList::iterator, PointList::iterator, PointList::iterator);
 template float Vector3::getLength() const;
 template Vector3 &Vector3::operator/=(float);
 
@@ -459,63 +473,6 @@ private:
     float arrival_distance_squared;
 };
 
-// Not matching yet: 1528 bytes in both, 4 of 382 words differ, all in the inlined range insert (+0x544): retail
-// calculates the new end in r5, here the first three steps use r3. The notes up to round 21 describe the form before.
-// 1. +0x384: retail keeps the size of the inserted range in r0 and the free room in r1; here the two are swapped.
-// GCC orders them by the numbers that it gives to the values, so other declarations and accessors move them.
-// Proved: hasPath() and getLastIndex() (both names inferred) and the explicit instances of getLength and /= are
-// needed for the block order and the late divisions. Tried on the insert: 29 combinations of named room, end(),
-// a finish accessor, std::distance, reference parameters and a dispatch helper.
-// Tried in round 11 (attempt 6): 22 combinations of "used" on the vector helpers and a copy loop with the test inside.
-// "used" on insert() moves the destination of the first copy from r2 to r0; none reaches retail.
-// Round 13: the two weights of the cost were exchanged (0.7 belongs to the distance, 0.3 to the way along the path), which
-// settles the order of the literals. With the real headers of libstdc++ 4.4.3 the second difference goes away in a file
-// with all GPS functions, built with "--param inline-unit-growth=0 --param large-unit-insns=7500": 1528 bytes, 10 words,
-// all of them the two registers of the first difference. Alone, the real headers give 1604 bytes, because GCC expands
-// more; explicit instances of copy, copy_backward, size, _M_check_len and erase give 1552, also with operator- 1804.
-// Attempts in round 13: six.
-// Round 14, four attempts (searches of 32 to 48 forms): std::distance() for the number of elements, the library's two
-// layers under __uninitialized_copy_a() and an explicit instance of the iterator's operator-() together settle the compare
-// of "last" with the position at +0x540. An instance of size() gives 1552 bytes. No effect on the two registers: eleven
-// forms of the room test, four of the counts, and the order, names and nesting of the statements around the insert.
-// Round 15, four attempts (searches of 24 to 47 forms), still ten words. From the log of the register allocator: the count
-// wants r1, because it is the argument of _M_check_len(), and this keeps the calculation of the room out of r1. Retail's
-// registers follow if the count has no such wish, for example if the argument is a value of its own. Conversions, copies,
-// a helper around the slow path and hints on the outer tests do not give that.
-// Round 16, one attempt (35 forms): the argument of _M_check_len() calculated on its own stays ten words or repeats the
-// division (1,544 to 1,576 bytes); nine forms of a helper for the room test, early or late, do not help either.
-// Round 19, four attempts (32 to 48 forms), still ten words: -fno-unit-at-a-time, a do loop with a test in front, iterators
-// assigned after their declaration, the order of the declarations, nested tests and early returns around the insert, one
-// hint on each of six tests, and other names for the values around the erase. In the file with all GPS functions, the real
-// headers of libstdc++ and the copy there give the same ten words with two limits and four sets of instances, so neither
-// the library's text nor its instances cause them. Early returns make the function 12 to 24 bytes longer. Hints that make
-// the insert rare leave the two registers as they are, so the estimated frequency is not the cause either.
-// Round 22, one attempt (48 forms), still ten words: explicit instances of operator+, operator- and operator* in every
-// combination, and the point declared before the segment or initialized directly, change nothing. The connection declared
-// before the target gives 1,524 bytes. The two registers belong to integers, so the vectors do not decide them.
-// Round 21 of w06, six attempts (10 to 50 forms each), still ten words, but the cause in the allocator's log is known.
-// The argument of _M_check_len() is not it: with a constant argument the two registers stay as they are. It is the
-// product count * 3 after the first copy. The allocator gives it r1 before the chains, and the wish for r1 goes on over
-// the copies from the product to the count and from there to the count's last partial value. So the free room avoids r1.
-// The second step weighs frequency / 8 * 2 / 4, rounded down. It vanishes if the block of the room test has a frequency
-// below 160 (of 10,000). It has 190 here: 272 for the block before "from != to", times 69.8 percent.
-// Proof: with explicit instances of Vector3's operator==() and of std::distance(), and without the one of operator-(), the
-// block gets 156 and the two registers are retail's. But then 22 other words differ: the expanded call of operator==()
-// lowers all blocks after connection.empty(), and the block for "index <= 0" falls from 172 to 142, behind the block
-// that calls _computeNewPath() (170). Retail needs 172 there and less than 160 at the room test.
-// So look for a form that lowers only the insert (59 percent or less for "from != to"). No effect: integers or a named
-// bool in this test, the test repeated around insert(), seven forms of the first test, begin() != end() for the connection,
-// a while loop. Worse: size() != 0 for the connection (1,812 bytes), a longer operator!=() (1,780, or 36 words).
-// Round 22 of w06, six attempts (at most 50 forms each): ten words became four. Retail has a shared copy of the iterator's
-// operator-() (0x40c34c), but without an explicit instance here GCC expands all its calls and keeps the size. The fitted
-// test end() - position >= 0 in _M_range_insert() lowers the block of the room test from 190 to 138, which gives the
-// count r0 and the room r1. The empty loop of _Destroy() settles the compare of "last" with the position at +0x53c.
-// The last four words probably need the block after the last copy at 40 or more, as its wish for r5 counts frequency / 8;
-// it has 37. That would be a frequency of 149 to 159 at the room test, 0.55 to 0.58 of the block before the insert (272).
-// Frequencies at the room test of other forms: no test 231, a named int elems_after 169, "== 0" or a comparison with
-// size() 95 (CustomAlloc()'s block falls below 10 and GCC optimizes it for size), position - end() <= 0 51. A test on the
-// count instead of "from != to" gives 1,544 bytes or more. Ten forms of the tests around the insert (early returns,
-// shared calls at the end, the equal case last) leave 272 or change the size (1,504 to 1,572 bytes).
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)
@@ -524,7 +481,7 @@ void GPS::_attachToPath(const Vector3 &position)
         _computeNewPath(destination);
         return;
     }
-    const int count = path.size();
+    const int count = path.end() - path.begin();
     Vector3 target = path[0];
     const int last = getLastIndex(count);
     float best = 3.40282347e+38f;

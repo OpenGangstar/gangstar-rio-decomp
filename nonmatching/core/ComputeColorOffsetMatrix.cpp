@@ -47,6 +47,10 @@
 // marked as used, exchanged factors in operator*, a local sum there, and a named matrix for the first product. Worse: adding
 // to the element in place, other loop orders, the products in two statements, and parameters changed in place (the
 // contrast added to scale at the start gives 4,312 bytes, but fewer equal instructions).
+// Round 29, two attempts (10 and 15 forms), none better. Same code: operator* as a member or with a local sum, the two matrices
+// not const, initialized by copies or computed in the other order, a named first product, and weights as constants. Worse:
+// other groupings of the product (4,168 to 4,844 bytes), the offsets as a fourth matrix (4,676) or added in place (4,500), a
+// copy constructor with loops (4,416), a constructor with a loop (5,536), and parameters changed in place (4,180 to 4,240).
 
 namespace MyMath {
 

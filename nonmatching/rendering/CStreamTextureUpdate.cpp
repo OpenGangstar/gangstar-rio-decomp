@@ -140,6 +140,9 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // None is better than the test for an empty list in clear() (3 words), which is not taken over without other evidence.
 // The dump shows that retail's later comparisons need a low number for "node" and a lower one for "extra" in remove(), so
 // there the free names go to remove() and not to the vector's "finish".
+// Round 18, two attempts of 50 forms: the parts of this function crossed with each other (start of the iterator, loop,
+// copy, comparison of the sizes, last loop), and small members of the vector (constructor, size, index, destructor,
+// push_back) with updateSlot(). None corrects one of the four comparisons.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

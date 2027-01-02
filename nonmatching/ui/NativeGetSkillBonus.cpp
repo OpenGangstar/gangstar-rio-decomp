@@ -103,12 +103,25 @@
 // Three causes are left. Two are numbers of SSA versions. +0x12c: the address of the empty string gets a reused version (196) that is
 // lower than the record's (241), so GCC exchanges the operands of the comparison in the vector's destructor. +0x200: the load of the
 // names' start waits for the store that spills the bonuses' start. Retail sets the start of the names first, and GCC orders these two
-// pointers of the loop by version as well. +0x51c: the call of __stack_chk_fail and the throw for the length both have the
-// frequency 1, and retail has the throw first, so 2 for it or 0 for the call. Not tried: one of the two iterators as a plain pointer, which gets its version earlier.
+// pointers of the loop by version as well. (Wrong, see round 28.) +0x51c: the call of __stack_chk_fail and the throw for the length both have the
+// frequency 1, and retail has the throw first, so 2 for it or 0 for the call.
+// Not tried: one of the two iterators as a plain pointer, which gets its version earlier. (Tried in round 28.)
 // 1: five forms with checkRange(), among them "extern template" in place of "used" (the same code). 2: isNullPointer() as such a template is
 // still expanded early. 3: the null test as a late function that returns bool: early again, or 1,304 bytes. 4: the size check, five forms.
 // 5: six forms of the vector's destructor; the layers of libstdc++ give 1,276 bytes. 6: 28 forms of the loop's declarations and values: none
 // changes these causes.
+// Round 28, 6 attempts, 54 builds: 5 words, and +0x200 is solved. The iterator's operator++(int) leaves a label behind, which kept the reads of the name
+// and of the bonus in two blocks, and GCC then sets up the pointer of the later block first. "++bonus" as a statement of its own joins them.
+// +0x12c: the partial redundancy elimination takes freed names from a stack, and the address of the empty string gets the 27th one. That is
+// 193, the value of "&&" in checkRange(), and it has to be above the record's 238. The next four (247, 980, 983 and 981) would do, so one to
+// four more names have to be taken before it, or as many fewer freed after it.
+// +0x51c: the throw for the length needs the frequency 2. It is 0.04% of its block, so that block needs about 3,750 where it has 3,547.
+// The registers allow it: record and text now have 12 conflicts each (costs 23,400 and 26,630), so the limit is estimated at about 4,400 (not built)
+// and not 3,706 as round 26 has it. The creation of the string thus needs 41.2% to 48.4% of the loop where it has 39%.
+// 1: five forms with plain pointers; they give 1,372 bytes or leave +0x200. 2: six forms of the two iterators. 3: ten single changes in other places.
+// 4: four forms of the null check in checkRange(). 5: three with fewer repeated values in the string's functions, and an early return for
+// a skill that is not found. 6: 24 forms of the conversions, locals and declarations. Nearly all keep the distance. _M_rep() straight from
+// the pointer to void takes nine names fewer: 228 against 231, where the name before (244) would do. Not tried: this with one more read less.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -563,7 +576,8 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         NumberList::iterator name = names->begin();
         while (name != names->end()) {
             char text[128];
-            sprintf(text, "%s: %i%%", strings->getString(*name++), *bonus++ * skill->level);
+            sprintf(text, "%s: %i%%", strings->getString(*name++), *bonus * skill->level);
+            ++bonus;
             lines.push_back(text);
         }
         EraseArray(result);

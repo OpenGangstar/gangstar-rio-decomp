@@ -63,6 +63,16 @@
 // less than 39. A loop that GCC unrolls completely inside the inner loop, with a late _S_construct, puts the exit before the
 // NULL error, but still after the empty string (337 instructions as in retail, but more lines differ).
 // 6: the release of the texture, reset() and operator-> expanded late, and "continue" in the inner loop: none is closer.
+// Round 23, second worker, 6 attempts (about 200 forms). As a diagnosis only: when the operator== of the allocator is expanded late
+// and tests the addresses of its arguments, which folds late, the block of the empty string has 84. The entry, the spilled offset
+// and nearly all registers are then as in retail: 27 lines of a comparison differ instead of 75, and the size is 1,456 bytes.
+// Such tests are not accepted, so the code below has the plain operator. A natural cause is still to be found.
+// Left in that form: 1. The exit of the function must stand before the empty string and the NULL error, so it needs more than 84, or those
+// two less than 39. At about 99 the assertions of the entry would be copied, so 85 to 98 is the window. It has 39 here, 59
+// with a late _S_create and 124 with a late _S_construct. 2. The text "tlas" gets r11 inside the first search, where retail
+// loads it from the stack each time: one instruction more here. 3. The slots of the mutex and of two assertion texts.
+// Tried: completely unrolled loops, the condition of the inner loop as a predicate, null tests around the work on a name (the
+// code is far away), fifteen forms of find(), other bodies for the operator, and isNullPointer() expanded late.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

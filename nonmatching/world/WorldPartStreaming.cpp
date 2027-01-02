@@ -5,10 +5,10 @@
 // NONMATCHING: 1636 bytes, as in retail; 36 instructions have no partner, 6 without
 // register numbers (85 / 65 in round 27, 116 / 98 before). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
 // pop() early; both copies of the node insertion are then expanded where retail has them.
-// Differences left (round 28):
+// Differences left (rounds 28 and 29):
 // - The assertions of four uses of operator->() stand in another order: retail has the node's, isLoaded(), the unlock and the lock,
-//   here the unlock and the lock come first. All four blocks have the same estimated frequency (91). A replay of GCC's heap
-//   gives retail's order if the node's block has 92 or more.
+//   here the unlock and the lock come first. All four blocks have the same estimated frequency (91). In a replay of GCC's heap
+//   92 for the node's block alone still leaves one pair in the wrong order; round 29 below names the likely cause.
 // - The load of the grid for setPos() stands in front of the move of its argument, in retail behind it.
 // - r8 and sl are exchanged.
 // Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
@@ -91,6 +91,21 @@
 //   4. 42 forms of the front element and of the queue: none exchanges r8 and sl.
 //   5. 40 forms of the tests and uses of the node: the order of the assertions stays.
 //   6. 30 forms of the insertion: the same code, or worse.
+// Round 29, six attempts (156 builds). All called functions and the strings of the assertions are now retail's:
+//   1. Retail calls push_back() of std::deque<SSegmentExt *, std::allocator<SSegmentExt *> > at 0x40354c. The deque here had no
+//      parameter for the allocator, so its name was another one. Same code.
+//   2. The string of the node's assertion (0xd32d0c) names CStreamedBatchSceneNode<CStreamedBatchMesh<...> >, not ISceneNode. Same code.
+//   3. 32 forms of the test in front of interrupt(). A helper "if (mesh->isLoaded()) return false; return away > ...;" gives
+//      32 / 6, but the assertion of the second isLoaded() then comes first. Not kept.
+//   4. 32 forms of that helper marked as used: the same, or calls that are expanded in another order.
+//   5. 48 forms of both isLoaded() tests (early return, else, one block): only the helper of 3 changes the code.
+//   6. 42 forms of a test in _M_pop_front_aux() that GCC removes late (test only), such as "if (start._M_cur == start._M_last - 1)".
+//      r8 and sl and the order of the five assertions are then retail's. So one cause explains both: here the block of
+//      _M_pop_front_aux() has an estimated frequency of 922, and the head of the queue is therefore assigned before &segment (its
+//      weight is 3620 over 10 points, that of &segment 3300 over 11). With the test it has about 92, and GCC puts the block behind
+//      all others, where retail has it in front of the second isLoaded(): 107 words differ. Not kept.
+// Wanted: a form of pop() with 200 to 590 for this block. A replay of GCC's heap (no build) says that the assertions then also
+// need another block to change, for example that of interrupt() (351 here) or of the distance test (214 here).
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -324,8 +339,8 @@ inline Iterator find(Iterator first, Iterator last, const T &value)
     return std::__find(first, last, value, std::__iterator_category(first));
 }
 
-template <typename T>
-class deque : private allocator<T> {
+template <typename T, typename Alloc = allocator<T> >
+class deque : private Alloc {
 public:
     typedef _Deque_iterator<T, T &, T *> iterator;
 
@@ -533,6 +548,11 @@ public:
     bool geometryLoaded;
 };
 
+// Only the base that setVisible() comes from is described.
+template <typename Mesh>
+class CStreamedBatchSceneNode : public ISceneNode {
+};
+
 template <typename T>
 class CRegularGridStreaming {
 public:
@@ -637,7 +657,7 @@ private:
 
     unsigned char unknown_00[32];
     boost::intrusive_ptr<Mesh> mesh;
-    boost::intrusive_ptr<glitch::scene::ISceneNode> node;
+    boost::intrusive_ptr<glitch::scene::CStreamedBatchSceneNode<Mesh> > node;
     glitch::scene::CRegularGridStreaming<unsigned short> *grid;
     PartVisibility *visibility;
     unsigned char unknown_30[44];
@@ -662,7 +682,7 @@ template std::_Rb_tree_iterator<SSegmentExt *> &std::_Rb_tree_iterator<SSegmentE
 // first two, GCC expands the last two uses of operator->() before the node insertion; the third one takes up the room
 // between the node insertion and these two uses, so that both stay calls as in retail.
 template glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> *boost::intrusive_ptr<glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> >::operator->() const;
-template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::scene::CStreamedBatchSceneNode<glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> > *boost::intrusive_ptr<glitch::scene::CStreamedBatchSceneNode<glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, glitch::scene::SProactiveMemoryAllocator> > >::operator->() const;
 template std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **> std::find(std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>, SSegmentExt *const &);
 
 // Hands over the segments that the loader has changed, then streams the surroundings of a new position unless the
