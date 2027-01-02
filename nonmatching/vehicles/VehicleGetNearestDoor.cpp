@@ -28,6 +28,15 @@
 // instead of reading it again. The differences of the coordinates as locals settle the order of two loads.
 // The order of the compare follows if the two door tests are separate or the seat test is nested, but then the function is
 // 32 bytes longer or other blocks move.
+//
+// Round 24 (w13), six attempts (searches of 13 to 50 forms, some after up to 18 probes, most with the same code), none below 10 words. The
+// compare follows the SSA numbers: the index needs a number above that of the count that PRE reads (the temporary
+// "prephitmp.119", 197 to 223 here). The loop header copying gives the index the third or fourth name that dce1 released.
+// These are 1 to 4, the values of the four joined tests, so it gets 1. With the whole state test in an inline helper the
+// index gets 70 to 105, still too low. Seats written out in the test, or nested, turn the compare, but the code is 32
+// bytes longer. Same code: helpers for each of the four tests, locals for the seat, the door, the dummy and the offset,
+// the order of the declarations, and a while or for loop. Worse: a guarded do-while, the loop in an inline function of
+// its own, and the update of the nearest door behind a bool.
 
 #define VEHICLE_CALLS_FACTIONS_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

@@ -1,10 +1,11 @@
-// FLAGS: -O2 -finline-functions -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=610
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=632
 // Reads the names of the train paths and creates the trains.
 // The library containers are written out here as in libstdc++ 4.4.3, because retail inlines the
 // editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
 // for the size of the original file: with them retail's choice of inlined members is reproduced.
 //
-// Not matching: 2312 bytes like retail, 325 words differ, with the same calls. (2316 bytes with -O3.) The differences that are left:
+// Not matching: 2308 bytes instead of 2312, 561 of 562 instructions, 220 words differ, with the same calls (round 19, see the
+// last note; the list and the older notes describe the earlier form with 353 words):
 // - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
 //   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
 //   GCC inlined the two;
@@ -53,6 +54,13 @@
 // it is 1,248 and 6; if the test is forced to true as a diagnosis, 899 and 5, and then the length stays in fp and the compare with
 // size() is that of retail (301 instead of 369 words differ). Retail's estimate must be lower still, so its byte swap weighs more
 // than here. Nine other forms of the swap loop and ten of _M_insert_aux() do not give that.
+// Round 19, six attempts. Retail holds instances of the byte swap as functions. With explicit instances GCC expands the swap later,
+// which puts the locals of read() below the iterators as in retail. "== 1" as the test of the byte order then gives the loop over
+// the paths 1,122 and the clamp 6: the length stays in fp and its compare with size() is that of retail. An extern template of
+// _M_dispose() and the limit 632 for the unit give retail's calls. Open: retail keeps the second half of the clamp out of line
+// (+0x708, +0x7ec), the block that throws the logic error comes later, and r5 and r6 (the table of addresses and the stream) are
+// exchanged. Five other forms of the clamp and seven of the swap do not correct that; out-of-class or instantiated _M_dispose()
+// is not expanded at all.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different
@@ -460,6 +468,8 @@ void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
+// Retail calls the shared copy of this member once and expands the other calls.
+extern template void String::_Rep::_M_dispose(const GameAllocator<char> &);
 
 namespace glitch {
 namespace core {
@@ -570,18 +580,22 @@ template <class T>
 inline void swapInline(T *value)
 {
     int one = 1;
-    if (*reinterpret_cast<char *>(&one) == 0) {
-        unsigned char *first = reinterpret_cast<unsigned char *>(value);
-        unsigned char *last = first + sizeof(T) - 1;
-        while (first < last) {
-            *first ^= *last;
-            *last ^= *first;
-            *first ^= *last;
-            ++first;
-            --last;
-        }
+    if (!(*reinterpret_cast<char *>(&one) == 1)) {
+    unsigned char *first = reinterpret_cast<unsigned char *>(value);
+    unsigned char *last = first + sizeof(T) - 1;
+    while (first < last) {
+        *first ^= *last;
+        *last ^= *first;
+        *first ^= *last;
+        ++first;
+        --last;
+    }
     }
 }
+
+// Retail holds both instances as SwapFromLittleToSystem; the name here is inferred.
+template void swapInline<int>(int *value);
+template void swapInline<unsigned int>(unsigned int *value);
 }
 
 template <class T>

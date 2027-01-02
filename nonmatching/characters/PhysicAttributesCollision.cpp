@@ -18,6 +18,9 @@
 // then given another Z takes nine differences away. Without effect: CreateFixtureForTri or a new expression in front,
 // references to the corners. Worse: helpers for the length tests or for a wall, the corners through a pointer, a named
 // height, the longest edge as an index, the ratio kept in a variable.
+// Round 19, no search: retail has 745 instructions, this has 728. By kind the 17 missing ones are 5 add, 5 mov, 4 str,
+// 2 fcpys and 1 ldmib, which fits addresses that are formed and stored twice. -fno-tree-vrp gives 2,848 bytes; -fno-
+// unit-at-a-time changes nothing.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.

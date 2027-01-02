@@ -68,9 +68,9 @@
 // Second product of the wall, six attempts (44, 41, 38, 48, 32 and 48 variants): the order in the source, other
 // declarations of the two vectors and a default constructor that writes zeros change nothing. A member that adds a velocity
 // to the body, used for the steep slope, gives the original's operands, but shifts the limit of X again.
-// Round 18. Second product of the wall, four attempts (23, 46, 47 and 31 variants): solved. The three components of the velocity
+// Round 18. Second product of the wall, four attempts (23, 46, 48 and 33 variants): solved. The three components of the velocity
 // are read into locals before the change of velocity is calculated, in place of a copied vector.
-// Cold SetAwake() calls, six attempts (30, 18, 22, 25, 15 and 30 variants), still 4 words (+0xb60, +0xc5c and the branches back).
+// Cold SetAwake() calls, six attempts (36, 18, 22, 28, 15 and 30 variants), still 4 words (+0xb60, +0xc5c and the branches back).
 // The original needs estimates steep slope > linear > angular velocity, and the slope at most 97. A test with written out
 // results leaves the slope at 80. A member with an early return that is expanded late gives 97 and the original's order of the
 // three calls, but moves other blocks (95 lines). In the replay of that form one more estimate puts them right: the

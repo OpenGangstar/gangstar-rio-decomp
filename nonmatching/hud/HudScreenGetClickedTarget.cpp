@@ -1,15 +1,23 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,456 bytes, retail 3,472. All blocks have retail's order; without the literal pools and apart from
-// registers 849 of 860 instructions agree. 57 lines of the trial differ, and every offset behind the first growth
-// follows from it. Open:
-//   - After the first copy loop of both vector growths retail continues with the pointer that the loop advanced, so it
-//     computes "count * 24" once and adds it to both pointers. Ours continues with the insert position (two
-//     instructions less each time). The first range pass could replace the position by that pointer, because both are
-//     equal at the end of the loop; here it knows the position also as the end of the storage, from the test in
-//     push_back(). The original library headers (local diagnosis) give our form too, so the cause lies outside the
-//     vector.
-//   - s12 and s13 are exchanged in the segment test (length of the X axis and lower limit).
-//   - The Z component of "upper * padding" has its operands in the other order.
+// Not matching: 3,472 bytes as in retail, 26 of 868 words differ. All of them are registers or the order of operands.
+// Open:
+//   - s12 and s13 are exchanged in the segment test (length of the X axis and lower limit), and twice the difference
+//     "maximum - start" or "minimum - start" uses the register of "start" instead of the one of the edge.
+//   - The Z component of "upper * padding" has its operands in the other order (one product, two copies). The name with
+//     the lower SSA number goes first. Here the padding is the PHI padding_1, the lowest number that exists, so it always
+//     goes first. In retail the padding must have another name: lower than those of upper.X and upper.Y, higher than
+//     that of upper.Z. Next to try: the doubled padding as a second variable or from an inline function.
+// Round 19, section a (vector growth), two attempts, solved:
+//   - The declared specialisation of BoxList::size() was wrong. Retail only calls its shared copy because GCC does not
+//     expand it there; with the ordinary member the copy loops of both growths continue as in retail (+16 bytes).
+//   - 13 forms of push_back(), _M_check_len(), _M_allocate() and the copy helpers in a scratch header change nothing.
+// Round 19, section b (registers and operands), six attempts:
+//   - "lower" and "upper" declared first and assigned later: the comparison in front of the copy loops is right.
+//   - intersectsWithLine_impl_1d() now equals retail's own copy (0x40e28c) when it is compiled alone: the last test is
+//     "!(outEnd < outStart)". It changes nothing in this function.
+//   - No effect: 16 further forms of the one-axis test, 13 of the segment test and the vector operators, 23 of
+//     normalize(), the padding and the products, 22 sets of instances that retail holds. An explicit instance of
+//     operator- makes GCC read the ray again (+24 instructions).
 // Round 18, twelve attempts (two sections):
 //   - From gangstar-mv-decomp (src/game/hud/Screen.cpp): the two corners as named constants, "upper" times the padding
 //     in front.
@@ -23,7 +31,6 @@
 //   - No effect on the growths: 46 forms of the copy loop, the capacity test, the iterators and explicit library
 //     instances in a scratch copy of the header, and 25 compiler flags as a diagnosis. An explicit instance of the
 //     iterators' operator- stays a call here. 23 forms of the one-axis test leave s12 and s13 as they are.
-// intersectsWithLine_impl_1d is a retail function (0x40e28c). Alone, this body differs from it in the final comparison.
 // Earlier rounds (11 and 12): the explicit instance of operator+ below delays its expansion, so that the edges of the
 // box get their names after the ends of the segment; that gives the comparisons retail's order of operands. Flags were
 // tried without success.
@@ -118,7 +125,7 @@ public:
             outStart = first;
         if (last < outEnd)
             outEnd = last;
-        return !(outStart > outEnd);
+        return !(outEnd < outStart);
     }
     bool intersectsWithSegment(const line3d<T> &segment) const
     {
@@ -311,10 +318,6 @@ public:
 typedef glitch::core::aabbox3d<float> Box;
 typedef std::vector<Box, GameAllocator<Box> > BoxList;
 
-namespace std {
-// Retail calls the shared copy.
-template <> size_t BoxList::size() const;
-}
 
 extern bool gDebugScreenTargeting;
 extern BoxList boxes;
@@ -350,10 +353,12 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
             padding *= 2.0f;
         if (gDebugScreenTargeting)
             boxes.push_back(box);
+        vector3df lower;
+        vector3df upper;
         const vector3df center = box.getCenter();
-        vector3df lower = box.MinEdge - center;
+        lower = box.MinEdge - center;
         const vector3df minimum = box.MinEdge + lower.normalize() * padding;
-        vector3df upper = box.MaxEdge - center;
+        upper = box.MaxEdge - center;
         const vector3df maximum = upper.normalize() * padding + box.MaxEdge;
         const Box padded(minimum, maximum);
         if (gDebugScreenTargeting)

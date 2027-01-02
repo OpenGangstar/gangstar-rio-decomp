@@ -71,6 +71,13 @@
 // condition is folded early, and 126 if it is folded late ("&& !changed"). A test of a pointer as the second condition
 // gives 107, but the test stays in the code. Second conditions in the merge loop leave its body at 103. A late helper for
 // both ends gives 98, also with the last index as a variable of its own.
+// Round 24, four attempts (11, 50, 43 and 12 forms), none better. Loops over the three parts in members of the vector, or
+// over the corners in the constructors of line3d and Line2, do scale all frequencies, but the two ways keep their ratio
+// (24 and 33 of 81). They also change which calls the fitted limit expands: 530 exact instructions at best, with the copy
+// constructor and a limit of 1650 to 1670. Only the assignment with limits of 1620 to 1689 gives the branch at +0x40
+// retail's target, with at most 289 exact. Loops in operator== and operator*= change nothing else. A helper that returns
+// a constant other than 0 and 1 gives the 98 of the other late helpers. A loop over the two ends, or one pass of a loop
+// around them, gives 126.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

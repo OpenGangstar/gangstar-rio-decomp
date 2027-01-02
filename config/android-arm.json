@@ -10438,7 +10438,8 @@
         "-O3",
         "-fno-strict-aliasing",
         "-fsigned-char",
-        "-fno-tree-vrp"
+        "-fno-tree-vrp",
+        "-fno-unit-at-a-time"
       ],
       "symbols": {
         "_ZN16PhysicAttributes10CleanWorldEv": {
@@ -10517,6 +10518,10 @@
           "address": "0x3e2770",
           "kind": "code"
         },
+        "_ZN16PhysicAttributes22CreateStaticCollisionsEv": {
+          "address": "0x3e081c",
+          "kind": "code"
+        },
         "_ZN16PhysicAttributes22StartIntersectionTimerEv": {
           "address": "0x3e0d44",
           "kind": "code"
@@ -10563,7 +10568,9 @@
         }
       },
       "locals": {
-        ".LC0": "0xd2db28"
+        ".LC0": "0xd2db28",
+        ".LC1": "0xd2df34",
+        ".LC2": "0xd2df58"
       }
     },
     "characters-PhysicAttributesCarHeight": {
@@ -66264,6 +66271,30 @@
         }
       }
     },
+    "vehicles-VehiclePersistCollision": {
+      "source": "src/game/vehicles/VehiclePersistCollision.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-tree-vrp"
+      ],
+      "symbols": {
+        "_ZN7Vehicle16persistCollisionEiPS_": {
+          "address": "0x627484",
+          "kind": "code"
+        }
+      }
+    },
     "vehicles-VehiclePlaySiren": {
       "source": "src/game/vehicles/VehiclePlaySiren.cpp",
       "flags": [
@@ -67902,6 +67933,34 @@
       },
       "locals": {
         "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
+    "world-DayTimeRegisterLights": {
+      "source": "src/game/world/DayTimeRegisterLights.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7DayTime14RegisterLightsEPN6glitch5scene13CSceneManagerE": {
+          "address": "0x5d6f10",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        "_Z16subtractAndFetchPVii": "0x386c78",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "world-DayTimeSetLightInfo": {
@@ -70541,6 +70600,49 @@
         ".LC1": "0xd3ad34",
         "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
         "__dso_handle": "0xe8a024"
+      }
+    },
+    "world-JumpParentMarkerSetupChildren": {
+      "source": "src/game/world/JumpParentMarkerSetupChildren.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=1300",
+        "--param",
+        "inline-unit-growth=0"
+      ],
+      "symbols": {
+        "_ZN16JumpParentMarker13setupChildrenEv": {
+          "address": "0x4ad3d0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2e2e4",
+        ".LC1": "0xd2cdb8",
+        ".LC2": "0xd3ad34",
+        ".LC3": "0xd2e308",
+        ".LC4": "0xd3ad80",
+        ".LC5": "0xd3ad94",
+        ".LC6": "0xd73a88",
+        ".LC7": "0xd3adac",
+        ".LC8": "0xd38718",
+        "_Z9atomicAddPVii": "0xc84004",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZSt19__throw_logic_errorPKc": "0xc39794",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "_ZSt20__throw_out_of_rangePKc": "0xc39860"
       }
     },
     "world-JumpParentMarkerUpdate": {

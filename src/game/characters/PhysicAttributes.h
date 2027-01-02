@@ -538,12 +538,13 @@ class TriangleUID {
 public:
     TriangleUID() : m_value(-1) {}
     TriangleUID(const TriangleUID &other) : m_value(other.m_value) {}
+    // CreateStaticCollisions needs the triangle before the segment.
     TriangleUID(int segment, int layer, int triangle)
     {
         m_unknown_00 = 1;
         m_layer = layer;
-        m_segment = segment;
         m_triangle = triangle;
+        m_segment = segment;
     }
     TriangleUID &operator=(const TriangleUID &other)
     {

@@ -32,6 +32,15 @@
 //   stand between PSKI and LVL (239 words). Most orders of the plain integer cases give the
 //   same code; the others change two tests (189 words). Of 49 single moves from this order, ten keep the
 //   tails and none moves the last two groups of blocks.
+// Round 19, four attempts (18, 8, 24 and 36 forms), none better. All instructions and registers agree here, so the
+//   frequencies must be those of retail already:
+//   - separate exits of the loop, or a guard after IsValid() that is forced to be rare, change 30 to 550 instructions;
+//   - the 21 plain integer cases cannot share labels in large groups: the registers hold with 37 to 41 cases of the switch,
+//     not with fewer. Small groups (TCON, TWAN, OCLT, RCAR, ECAR, or TCAM, TSNI) give the same code as below;
+//   - other forms and places of the default and EndTag cases give the same code or lose the shared tails.
+//   Wanted order of the start blocks, in the numbers of the bbro dump of this file: 12 (body of -2) in front of 29 (body of
+//   PNID), and 84 (tests of PSKI) in front of 65, all others as they are. A replay of the heap does not reach it with up to four
+//   changed frequencies, nor with two insertions moved, added or left out. So the graph of blocks differs somewhere.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

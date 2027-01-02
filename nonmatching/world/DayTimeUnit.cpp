@@ -8,8 +8,8 @@
 //   UpdateInfo, 7 words: operand orders in the products of vectors. It matches in src/game/world/DayTimeUpdateInfo.cpp. With
 //     that file's vector3d (empty default constructor, no assignment operator) 2 words are left here, but UpdateSkyEntity
 //     then loses its match.
-//   RegisterLights: 1,812 bytes here with LibraryContainers.h. With the library's own vector it has the retail size and
-//     differs in the 4 words of DayTimeRegisterLights.cpp, the signed "<" of the loop over cine_lights.
+//   RegisterLights: 1,812 bytes here with LibraryContainers.h. It matches in src/game/world/DayTimeRegisterLights.cpp,
+//     with the library's own vector, whose _M_insert_aux() holds only the insertion at the end.
 // The unknown parts of local objects are arrays of int: -fstack-protector guards a function with a local char array,
 // and retail calls __stack_chk_fail in no function of this unit.
 #define GAME_VECTOR_GROWTH

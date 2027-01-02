@@ -143,6 +143,11 @@ static inline vector3df getCenter(const TriangleUID &triangle)
 // CreateFixtureForTri in the same file.
 // Round 15, two attempts (36 and 48 forms), no gain: the identifier declared outside the loops or copied, the skip of a
 // segment as a nested condition, other heads of the outer loop, the centre by value, the segment kept as a reference.
+// Round 19, three attempts (48, 48 and 48 forms): the function is not one instruction short, the near size is chance. A
+// material index that is stepped before the test from -1 gives 139 differing instructions but 2,112 bytes. With -fno-
+// tree-vrp GCC keeps the test of the new length for zero, which retail has, but 190 or more instructions differ.
+// Without effect: matching functions of the class in front, types and operators of the material loop, the limit of the
+// new length written out.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

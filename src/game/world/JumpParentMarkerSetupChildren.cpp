@@ -3,65 +3,9 @@
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
 // inferred. The two inlining limits stand for the size of the original source file.
 //
-// Unfinished: 3,556 of 3,556 bytes, 2 of 867 instructions differ (see round 23 of w11 below; the older notes describe earlier states).
-// Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
-// of newArray, of the clamp and of the append call; five forms of the clamp with two orders of the comparison; the
-// limit, the length and the early return of append(position, count).
-// Round 9: the size. Retail has one more instruction in the clamp of the capacity in the loop (+0x3a4: movcc and movcs
-// into a third register, here one movcs), two more in the cold block of number.append, which it enters with one jump
-// instead of repeating the test, and 4 bytes of padding. Tried: explicit instances or "used" for the vector and
-// quaternion helpers, newArray, clear() and the constructors, three spellings of "i != count", and each of the four
-// that change the budget with 12 limits from 1265 to 1500. All other spellings leave these places as they are.
-// Round 10: an unsigned index in newArray gives retail's "cmp count, i": with a signed index the induction variable pass
-// replaces the test and writes the index first. The block of number.append: GCC gives it 450 of 1421 (half of the 900
-// that pass the early return, because "limit > 2" has no estimate), so the block layout places it in round 2, before the
-// cold blocks of the loop. Retail places it in round 3, which needs less than 284. The registers of the clamp and the
-// two exchanged stack slots follow from the same frequencies. Tried: "used" on 14 string members ("_M_copy" makes the
-// rest closer, but 3,528 bytes), extern template for the class and for the append members (2,576 to 3,676 bytes), and
-// a switch or a helper for the early return as a diagnosis (they raise the frequency instead).
-// Round 11, five attempts, none adopted: "used" on size() (no change), no early inlining with the limit (2,312 bytes) and
-// without limits (7,912), "used" on eight larger members (3,616), on _M_check and _M_limit (3,548, one exact section
-// less) and on _M_copy (3,528). A frequency of 39% instead of 50% for the append block would put it where retail has it.
-// Round 12, 1 attempt, not adopted: a scratch copy with the original <string> and <vector> headers and no limits has 8,936
-// bytes. No single limit separates retail's calls there, because reserve() and _M_clone() are expanded into operator+ before
-// operator+ itself is considered.
-// Round 15, section +0x000, 3 attempts, not adopted: single "extern template" declarations for ten larger string members at four
-// limits (1) and for fourteen small ones at three limits (2), and that of _M_copy, alone and with _M_limit, at twelve (3).
-// Most change nothing at 1248. The one of _M_copy lowers the differing instructions from 276 to 256, but the size to 3,528.
-// Round 23, 6 attempts. Adopted: append(string, position, count) is marked "used", so GCC expands it late with its own branch
-// estimates. Its cold block is then entered with one jump as in retail, and only the movcc of the clamp in the loop is missing. The
-// limit is fitted again: 1285 to 1325 give the same code (one more call is left at 1275, one more is expanded at 1350).
-// 1: -fno-unit-at-a-time, -fno-toplevel-reorder and -fno-early-inlining with 16 limits: the first two change nothing. 2: four
-// forms of that append, early and late. 3: nine forms of the clamp; std::min's form with references gives retail's 3,556 bytes, but
-// by another compare and not by the movcc, so it is not used. 4: twelve small members marked "used": no change, because GCC still
-// expands them early. 5: the guard at the start as a helper, early and late: the block falls only to 528. 6: a call inside
-// the block (3,344 to 3,828 bytes).
-// Round 21 of w11 (after round 23), 4 attempts, 139 builds: still 3,552 bytes, but 45 instead of 223 instructions differ when registers
-// are ignored, and the "used" mark on append(string, position, count) is gone. char_traits::length() is expanded late instead, as in
-// other files. With that and the clamp as an "if", the cold block of number.append stands where retail has it. 1: fourteen forms of the
-// clamp and of the allocators, each with and without the late length(). std::min() with references gives 3,556 bytes here too, but by
-// another compare. 2: "used" on 27 string members, no gain. 3: 29 forms of the inverse rotation and of the loop; an argument by
-// value loads the rotation in retail's order. 4: 35 forms of the constructor, vector and quaternion helpers, no gain.
-// Round 22 of w11, 6 attempts, 158 builds: 3,556 of 3,556 bytes, and every instruction has the retail operation; 6 differ in their
-// registers or operand order. The cold blocks, the clamp in the loop, r7 and sl, and the two stack slots had one common cause:
-// their order follows from block frequencies, and a replay of the block layout gives retail's order only if all frequencies are
-// about a fifth of the earlier ones. So the hottest block is a loop inside a loop that is no longer in the code. An empty loop of four
-// passes (diagnosis in a scratch copy only) confirmed it. Its source is the copy constructor of the quaternion, which copies
-// the four parts in a loop; GCC unrolls it completely after the frequencies are set. 1: 36 forms of the strings, no gain.
-// 2: the diagnosis. 3: 38 forms of the quaternion's copies. 4 to 6: 74 forms of the inverse, the capacity and the calls.
-// Assigning the rotation to a default quaternion and negating Z, Y and X in this order gives the last orders but these:
-// - +0x154: retail loads the name into r9 and its length over it, here the name goes through r0;
-// - +0x928: the four products with the W of the inverse have their operands exchanged. The order in the source does not matter,
-//   GCC sorts them by the age of the values; without the separate assignment they are right, but then three other places differ.
-// Round 23 of w11, 10 attempts: 2 instructions differ. Four attempts (74 builds) for the products at +0x928, which are solved: the
-// quaternion's copy constructor counts down and reads through a pointer, and the rotation is copied by it instead of assigned.
-// The W of the inverse is then a younger value than the W of the object, and GCC sorts the operands as in retail.
-// Six attempts (109 builds) for +0x154, no gain. Retail loads the name's text into r9, where its address was before the temporary
-// string was made, and then the length over it. Here the second load goes through r0. The cause is the path for an empty text: there
-// begin == end holds, and the second value range pass replaces begin by end, which is in r0, so the joined value gets r0 too. Retail
-// keeps begin. 1: forms of the constructor's end expression and of _S_construct(). 2: getters and other reads of the name. 3: forms of
-// the allocators and of the temporary. 4: c_str(), length() and the count of the append. 5: forms of strlen(). 6: "used" on 17
-// string members with two limits. -fno-tree-vrp, as a diagnosis, changes most of the function.
+// The cold blocks stand in the order of retail because of the copy constructor of the quaternion: it copies the four parts in a
+// loop, which GCC unrolls after it has estimated the block frequencies. char_traits::length() is marked "used" so that GCC
+// expands it late, as in other files; the clamp of the capacity is an "if". getInverse() takes its argument by value.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -373,7 +317,7 @@ Char *basic_string<Char, Traits, Alloc>::_S_construct(Iterator first, Iterator l
     if (first == last && allocator == Alloc())
         return _Rep::_S_empty_rep()._M_refdata();
     if (__is_null_pointer(first) && first != last)
-        __throw_logic_error("basic_string::_S_construct null not valid");
+        __throw_logic_error("basic_string::_S_construct NULL not valid");
 
     const size_t length = static_cast<size_t>(std::distance(first, last));
     _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
@@ -565,6 +509,24 @@ public:
 }
 
 // Only the position of the two getters in the virtual table is used.
+// The name of an object, a shared libstdc++ string in front of whose text its length is stored. The object code shows that the
+// name is read through another pointer type than the characters of the copy made from it, so this partial class stands for
+// GameString here; the class and its members are inferred.
+class ObjectName {
+public:
+    const char *c_str() const { return static_cast<const char *>(text); }
+    unsigned int length() const { return (static_cast<const Header *>(text) - 1)->length; }
+
+private:
+    struct Header {
+        unsigned int length;
+        unsigned int capacity;
+        int references;
+    };
+
+    const void *text;
+};
+
 class LevelObject {
 public:
     virtual void unknown_slot_00();
@@ -599,7 +561,7 @@ public:
 
 protected:
     unsigned char unknown_04[44];
-    GameString name;
+    ObjectName name;
     unsigned char unknown_34[84];
 };
 

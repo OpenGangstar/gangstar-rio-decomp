@@ -1,42 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// 4 of 448 words differ: the loop over "cine_lights" compares unsigned in retail (lsrs/beq at +0x31c, bcs at +0x35c,
-// bcc at +0x48c), here signed. Everything else, all registers included, agrees.
-// With the unsigned "<" the size is right, but GCC swaps the operands of "first != last" in the copies made for the
-// two zone loops. The cause is in the second value range pass: it replaces the old end by the end of the storage,
-// under the name of an ASSERT_EXPR, and folding puts the lower SSA name number first. That number comes from the
-// list of released names, so it depends on small details of the code before it.
-// The empty loop of _Destroy is needed: GCC removes it, but it counts for the names and the block frequencies.
-// push_back must test "!=" with the growth in the else part. With "==" and the unsigned "<" all registers agree too,
-// but the growth then ends in a jump, and GCC orders the stores and loads after it differently (14 words).
-// Attempts in round 5: 5 (shared container header, library details, forms of the loops, of push_back and of the last
-// loop; about 150 variants in all).
-// Attempts in round 6: 3, none better, so 8 in all. An explicit instance of vector<CLightSceneNode *>::size(), which
-// retail has at 0x5d8670, changes nothing, because that member is a call here already. AddCineLight and RemoveCineLights
-// as neighbours change nothing either. 32 forms of the loops, one helper for both loops among them, are worse.
-// Attempts in round 8: 3, none better. Combinations of index and iterator forms of the three loops, int indexes against
-// the unsigned size, other loop conditions, and an explicit instance of the destructor of intrusive_ptr<CMaterial>.
-// Attempts in round 10: 6 and the usual flags, limit reached, none better. With unsigned loops two changes each correct
-// the operands in part. (1) An early return in _M_check_len, with zone_lights[i]: the zone loop is then exact and only
-// the cine loop has them swapped. (2) A "return" after the insertion in push_back instead of the else part, with the
-// conditional expression in _M_check_len, a local copy of the element in the cine loop and "*(active.begin() + i)" in the
-// last loop: all operands are right, but the copy of the element makes the code 8 bytes shorter. Not found: a form of (2)
-// that keeps the reference to the element.
-// Attempts in round 9: 1, not better. 24 forms of the first two insertions, of both zone loops as "while" or with a
-// reference to the element, all with the unsigned size: the operands of "first != last" stay swapped.
-// Attempts in round 12: 2, searches of 44 and 36 forms, none better. Eleven forms of the cine loop with both forms of
-// _M_check_len, and three forms of push_back with two of the last loop. The best unsigned form differs in 58 words.
-// Attempts in round 17: 4, none better (searches of 36, 48, 46 and 48 forms). The cause is now known for the cine loop.
-// PRE numbers the old end ("prephitmp", its 23rd temporary) from the released names. With the unsigned "<" it gets a low
-// number (232), below that of the end of the storage (363), and the operands swap. The names before it come in a run,
-// one for each variable in memory that the loops merge (active, material, count four times, size() twice, one
-// partition). The run is two names too short: the alias pass puts the size() temporaries of the first two insertions
-// into the partition, because its estimate of the virtual operands is above 1000 until then (945 afterwards). The signed
-// "<" releases more names elsewhere, which is why it fits. So look for a library form with about six calls or stores
-// fewer before the alias pass; -fdump-tree-alias-all shows the count. copy_backward written out with
-// __builtin_memmove, as in the library, makes the zone loop right with the unsigned "<", but not the cine loop (94
-// words). Without effect on the partition: max_size() of the allocator, begin() + index, other forms of _M_check_len,
-// a conversion operator, int or unsigned long indexes, the forms of the element in each loop.
-// Round 18: the matching UpdateInfo as its neighbour, in front or behind, changes nothing here.
+// DayTime::RegisterLights: collects the two zone lights, the lights of the zone and those of the cinematics, and
+// registers them with the render list. The library parts follow libstdc++ of GCC 4.4 and hold only what this file uses.
+//
+// What the exact code depends on:
+// - Order of the operands in "first != last": folding puts the lower SSA name first, and the names of the old end come
+//   from the list of released names. The branch of _M_insert_aux() for a vector with free room leaves no code, because
+//   push_back() has tested that already, but its stores and calls count in the alias pass and change that list. Here it
+//   holds only the insertion at the end, the one case that push_back() needs.
+// - For the same reason the zone loop uses operator[] and the loop over the cinematic lights begin() + i, and
+//   _M_check_len() returns early.
+// - The empty loop of _Destroy() is needed: GCC removes it, but it counts for the names and the block frequencies.
+// - push_back() tests "!=" and has the growth in the else part.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 
@@ -274,7 +248,9 @@ private:
         if (max_size() - size() < count)
             __throw_length_error(caller);
         const size_type length = size() + std::max(size(), count);
-        return length < size() || length > max_size() ? max_size() : length;
+        if (length < size() || length > max_size())
+            return max_size();
+        return length;
     }
 
     template <typename Iterator>
@@ -294,11 +270,9 @@ private:
     void _M_insert_aux(iterator position, const T &value)
     {
         if (_M_impl._M_finish != _M_impl._M_end_of_storage) {
-            _M_impl.construct(_M_impl._M_finish, *(_M_impl._M_finish - 1));
+            // Only insertion at the end is needed here.
+            _M_impl.construct(_M_impl._M_finish, value);
             ++_M_impl._M_finish;
-            T copied = value;
-            std::copy_backward(position.base(), _M_impl._M_finish - 2, _M_impl._M_finish - 1);
-            *position = copied;
         } else {
             const size_type length = _M_check_len(size_type(1), "vector::_M_insert_aux");
             const size_type elements_before = position - begin();
@@ -468,9 +442,9 @@ void DayTime::RegisterLights(glitch::scene::CSceneManager *manager)
     if (light_parents[1])
         active.push_back(lights[1].get());
     for (unsigned int i = 0; i < zone_lights.size(); ++i)
-        active.push_back(*(zone_lights.begin() + i));
-    for (int i = 0; i < (int)cine_lights.size(); ++i)
-        active.push_back(cine_lights[i]);
+        active.push_back(zone_lights[i]);
+    for (unsigned int i = 0; i < cine_lights.size(); ++i)
+        active.push_back(*(cine_lights.begin() + i));
     for (unsigned int i = 0; i < active.size(); ++i) {
         glitch::scene::CLightSceneNode *light = active[i];
         boost::intrusive_ptr<glitch::video::CMaterial> material;

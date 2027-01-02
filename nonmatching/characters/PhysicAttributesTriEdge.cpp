@@ -90,6 +90,10 @@ static inline const vector3df &getCorner(const PhysicInfo &info, vector3df Physi
 // the first condition as an expression, a helper with returns or a switch, nested, inverted or as a flag. In the chain
 // of blocks the setup, the test of the count and the load in front of it stand last, already before the loop passes of
 // the trees.
+// Round 19, two attempts (34 and 17 forms that compiled), no gain: one operand of the two use-counter tests through an
+// inline helper changes nothing, the count of the loop through a helper gives 12 words, -fno-tree-vrp 11. Ten matching
+// files of this class in front of the function change nothing either, so the turn of the reload registers does not
+// depend on the functions compiled before.
 // Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,

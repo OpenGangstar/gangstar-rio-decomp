@@ -1,10 +1,18 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-vrp -fno-unit-at-a-time
 // Without -fno-tree-vrp the constructor and UpdateCurrentLane compare in another operand order; every other function
 // here matches with or without it. That retail used this flag is not proved.
+// -fno-unit-at-a-time compiles the functions in source order. CreateStaticCollisions needs it, because a new expression
+// in front of it changes how GCC partitions the memory; it is not proved either.
 // Partly adapted from the Miami Vindication and West Coast Hustle reconstructions of the same class.
 #include "PhysicAttributes.h"
 
 #define PHYSIC_ATTRIBUTES_FILE "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/World/PhysicAttributes.cpp"
+
+namespace glf {
+namespace Console {
+void Println(const char *format, ...);
+}
+} // namespace glf
 
 PhysicAttributes::PhysicAttributes(int count, b2Body *body, bool pooled) : m_poolId(-1), m_waterLevel(0.0f)
 {
@@ -283,6 +291,28 @@ static inline void advanceUseCounter()
     s_currentUsed = next;
     if (next >= 1024)
         s_currentUsed = 0;
+}
+
+// Makes the collision shapes of all triangles whose flags name them as solid.
+void PhysicAttributes::CreateStaticCollisions()
+{
+    const int bodyCount = s_world->GetBodyCount();
+    int count = 0;
+    for (int i = 0; i < gPhysicMgr.segments.size(); i++) {
+        for (int j = 0; j < gPhysicMgr.segments[i].layers.size(); j++) {
+            for (int k = 0; k < gPhysicMgr.segments[i].layers[j].triangles.size(); k++) {
+                const TriangleUID triangle(i, j, k);
+                const HeightmapTriangle &data = triangle.getTriangle();
+                const NeighborsFlag &flags = gPhysicMgr.neighborsFlags[data.neighborsFlag];
+                if (flags.unknown_1 && !flags.unknown_2) {
+                    CreateCollisionForTri(triangle);
+                    ++count;
+                }
+            }
+        }
+    }
+    glf::Console::Println("CreateCollisionForTri called: %d\n", count);
+    glf::Console::Println("collisions created: %d\n", s_world->GetBodyCount() - bodyCount);
 }
 
 // Creates the bodies of the triangles that came into range and deletes those of the triangles that left it.

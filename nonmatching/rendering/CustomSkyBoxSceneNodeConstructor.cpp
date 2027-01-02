@@ -69,6 +69,16 @@
 // table before the constructors (test only) C1 stays exact and C2 keeps the same 14 words. A test function before them only
 // uses up the inlining limit. -fno-unit-at-a-time with 24 limits gives the same code. So 13 words come from the allocator
 // (the slots) and one from the SSA numbers (the cmp), none from the inliner.
+// Round 25, five attempts (55 builds), none better. The two slots hold no variables with declaration numbers, but pseudo
+// registers that the allocator spills, so the order of declarations cannot decide them.
+//   Calculated from the block frequencies: no common factor on all frequencies (entry 20 to 1500, 89 here) brings the sum of
+//   the pointer's group below that of the strings. A hidden loop that changes only the scale is therefore not the cause.
+//   1. g_drawSkyBoxTexture as an unsigned char that is compared with 1 changes the two sums to 44 and 43 (which group has 43 was not read), but
+//      the budget then goes to other calls: 7040 and 6908 bytes. 2. 24 limits from 3000 to 3600 with it: never both sizes.
+//   3. The far city nodes in an inline member function, with a nested test or an early return: 6808 and 6492 bytes.
+//      4. 24 limits from 2950 to 4200 with it: never both sizes.
+//   5. The same function with always_inline: both sizes are right, but the sums stay 44 and 44, and 98 words of C2 and 84 of
+//      C1 differ. With -fno-early-inlining both constructors are more than 2000 bytes too small.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

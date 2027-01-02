@@ -1550,3 +1550,47 @@ right form for a class with misplaced blocks, but it does not replace the other 
   and the minimum of _M_check_len() then stays in the register of the new storage.
 - Repeating a loop's own test of the count around it, or a guarded do-while, folds late and raises the weight of the registers used
   inside.
+
+### Vehicle::persistCollision and Vehicle::Update (w03, round 21, both still open)
+
+- Nested tests in place of `&&` in the last case of a late helper keep the joined value.
+- Two separate blocks that clear the same members, together with a late helper for fading out, gave retail's size.
+
+### Boat::UpdatePhysic and Car::UpdatePhysic (w14, round 18, both still open)
+
+- Reading the three components of the velocity into floats before the difference is taken gave retail's registers in the car's wall
+  section.
+- Boat: a late member for the push from a slope, which takes a const reference and a count and returns at once for a count of 0, fixed
+  four words. Its name is inferred.
+- Car: a helper with written-out results leaves the steep block at a frequency of 80; a late member with an early return gives 97 and
+  retail's order of the three calls, but moves other blocks.
+
+### InGameAppStore::Update and TrainManager::init (w16, round 19, both still open)
+
+- `return a || b` in an accessor halves the weight of the block behind its test.
+- Explicit instances of helpers can correct the order of variables in the frame.
+- The edges of a switch enter GCC's heap of blocks by case value, so the order of the cases in the source has no effect there.
+
+### MiniMap::_calculateXYOffset and Vehicle::getNearestDoor (w13, round 24, both still open)
+
+- A hidden constant loop can break a tie between two equal blocks by rounding (1604 against 1603). The form of the loop matters.
+- Moving whole conditions into inline helpers leaves the code as it is, but raises the SSA number that the loop's index gets when the
+  loop header is copied.
+
+### CustomSkyBoxSceneNode and b2PolyAndCircleContact's PersistContact (w09, round 25, both still open)
+
+- Slots of spilled pseudo registers are not ordered by declaration numbers: IRA sorts them by their summed frequency.
+- The size of PersistContact's frame follows the scale of the frequencies. The empty constructor loop of `b2WorldManifold::points` sets
+  the entry to 3333; without it the frame has 324 bytes, with it 340 as in retail.
+
+### GS3DStuff::update and checkForDespawn (w06, round 20)
+
+- A null test in front of a call keeps the call from lowering the estimate of the branch before it. The test disappears later.
+- The same pointer cast in the functions that take and release a reference makes the partial redundancy elimination keep a copy of the
+  pointer.
+
+### PhysicAttributes::CreateStaticCollisions (w10, round 19)
+
+- The order in which a constructor sets bit fields can decide what is spilled. TriangleUID sets the triangle before the segment.
+- A `new` expression earlier in the file can change a later function, because it changes how GCC partitions the memory.
+  `-fno-unit-at-a-time` avoided that here.

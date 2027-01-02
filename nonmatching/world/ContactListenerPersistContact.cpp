@@ -85,6 +85,16 @@
 // test of the infos), with the hint and three plain forms of the counter. Without the hint the sizes are 1988 to 2040 bytes
 // and at least 302 instructions have no partner; with the hint and the test in the helper it is 2012 bytes and 527 / 179.
 
+// Round 25, three searches (82 builds), none closer. They explain the size of the frame: it follows the scale of the block
+// frequencies. GCC keeps the constructor loop of b2WorldManifold::points while it estimates them, so the function is entered
+// with 3333 instead of 10000. Without that loop the frame is 324 bytes, with slightly longer loops 332, and with this text
+// 340 as in retail. The loop is therefore very probably in retail too.
+//   1. 32 builds: loops over the coordinates in the copy constructor, assignment and default constructor of vector3d and in
+//      line3d, with and without the hint. Assignment and default constructor change nothing, the others give 1964 or 1984 bytes.
+//   2. 14 builds: without the loop of the points, with the order of the fixtures exchanged, and six longer loops (test only).
+//   3. 36 builds: four forms of the choice in place with nine scales. Their frame is 332 or 324 bytes at every scale, so the
+//      choice is in a helper in retail, or the climbing code has another form.
+
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
 

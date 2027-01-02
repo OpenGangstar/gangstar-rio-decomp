@@ -173,9 +173,8 @@ struct vector3d {
         if (length == 0)
             return *this;
         const T inverse = 1.0f / sqrtf(length);
-        X *= inverse;
-        Y *= inverse;
-        Z *= inverse;
+        for (int i = 0; i < 3; ++i)
+            (&X)[i] *= inverse;
         return *this;
     }
     void rotateXYBy(double degrees, const vector3d &center)
@@ -733,10 +732,10 @@ inline float clampCosine(float value)
     return value;
 }
 
-// Not matching: 2,076 bytes in both, 55 of 519 words differ. Sections of retail:
+// Not matching: 2,076 bytes in both, 42 of 519 words differ. Sections of retail:
 //   +0x000..0x130 size of the frame, camera direction: exact but for r7 (north) and r8 (width), which are swapped
 //   +0x130..0x27c centred case, angle of an absolute position: same shape, other registers
-//   +0x27c..0x2ac two cold blocks, the call of sqrtf and the lower limit of the cosine: here in the other order
+//   +0x27c..0x2ac two cold blocks, the call of sqrtf and the lower limit of the cosine: exact since round 24
 //   +0x2ac..0x818 angle of an object, point inside the map, point on the border: same shape, other registers
 // Why: IRA gives the first register to the value with the higher frequency. "north" counts 2000 and "width" 2363
 // here, so retail's width has fewer or colder uses. The two cold blocks tie at 2500.
@@ -755,6 +754,11 @@ inline float clampCosine(float value)
 // Round 15, 3 attempts, none better: explicit instances of getLength(), rotateXYBy(), rotateBy() and normalize();
 // forms of the clamp with statements without a call in front of either arm; and the calls of acos() behind the tests of
 // the clamp. Each form left the same words different or changed the size.
+// Round 24, 4 attempts (10, 39, 9 and 39 forms). A loop over the three parts in normalize(), which GCC unrolls
+// completely, scales all frequencies. The two cold blocks then count 1604 and 1603 and take retail's order. Left are the
+// exchanged registers of "north" and "width". The form of that loop matters: counting down or a do loop is worse. Loops in
+// the constructors, copies, sums and lengths change the size or nothing. Same code: bools for the tests of the borders,
+// of the distance and of the clamp. A bool for "north" moves the second arm in front of the first.
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 // Round 21, 4 attempts (searches of 25 to 48 forms), none better. Same code: "X = Y = Z = 0" in the constructors, a helper
 // for the test of the borders, a helper for the angle of the second arm, a pure GetPosition(), an explicit instance of

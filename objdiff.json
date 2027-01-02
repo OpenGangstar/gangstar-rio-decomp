@@ -6384,6 +6384,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehicleOnSetLod.o"
     },
     {
+      "name": "vehicles-VehiclePersistCollision",
+      "target_path": "build/android-arm/target/vehicles-VehiclePersistCollision.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehiclePersistCollision.o"
+    },
+    {
       "name": "vehicles-VehiclePlaySiren",
       "target_path": "build/android-arm/target/vehicles-VehiclePlaySiren.o",
       "base_path": "build/android-arm/resolved/vehicles-VehiclePlaySiren.o"
@@ -6627,6 +6632,11 @@
       "name": "world-DayTimeDestructor",
       "target_path": "build/android-arm/target/world-DayTimeDestructor.o",
       "base_path": "build/android-arm/resolved/world-DayTimeDestructor.o"
+    },
+    {
+      "name": "world-DayTimeRegisterLights",
+      "target_path": "build/android-arm/target/world-DayTimeRegisterLights.o",
+      "base_path": "build/android-arm/resolved/world-DayTimeRegisterLights.o"
     },
     {
       "name": "world-DayTimeSetLightInfo",
@@ -6952,6 +6962,11 @@
       "name": "world-JumpParentMarker",
       "target_path": "build/android-arm/target/world-JumpParentMarker.o",
       "base_path": "build/android-arm/resolved/world-JumpParentMarker.o"
+    },
+    {
+      "name": "world-JumpParentMarkerSetupChildren",
+      "target_path": "build/android-arm/target/world-JumpParentMarkerSetupChildren.o",
+      "base_path": "build/android-arm/resolved/world-JumpParentMarkerSetupChildren.o"
     },
     {
       "name": "world-JumpParentMarkerUpdate",

@@ -2,21 +2,45 @@
 //
 // Character::Update: advances everything that a character does in one frame.
 //
-// Difference: size 4544 as in retail; 425 words without relocations differ,
-// first at +0x58. Sections (retail offsets):
-//   +0x000..+0x52c  main path up to updatePhysic   exact but branch targets
-//   +0x54c..+0x710  turning, sprint, animations    exact
-//   +0x710..+0xc00  shooting, driving, isCovered   same code, other block order
-//   +0xc00..+0xd80  aiming in a vehicle            exact
+// Difference: size 4544 as in retail; 51 words without relocations differ,
+// first at +0x598. Sections (retail offsets):
+//   +0x000..+0xd80  main path, arms, aiming        exact but branch targets
 //   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here
-//   +0xdb4..+0xf50  exits, boats                   same code, other block order
-//   +0xf50..+0x11c0 sniping, states                same code, other block order
-// Retail tests the height for type 5 with a branch (+0xfd8), and this file
-// with a conditional move. The condition is written as !(height >= 200) because
-// the compiler merges two equal comparisons.
+//   +0xdb4..+0xfd4  exits, boats, sniping          exact but branch targets
+//   +0xfd4..+0xfec  height test for type 5         branch in retail, conditional move here
+//   +0xfec..+0x1080 states                         exact
+//   +0x1080..+0x116c turning, states               same code, two blocks in another place
+//   +0x116c..+0x11c0 states                        exact
+// The call at +0x1f4 takes glitch::core::aabbox3d<float> in retail; Character.h declares BoundingBox.
+//
+// Round 16:
+// - The animation conditions have to go through an inline function (isMainAnimationEnded, isSubAnimationEnded).
+//   The second setAnimation() then has a frequency of 3650 instead of 2624, and this alone puts all blocks of
+//   +0x710..+0xfd4 into place (425 words before).
+// - Turning: the tests behind isDead() need 29 percent of its frequency, here they have 39. All blocks fit with 29
+//   to 33. canTurn() written as !isDead() && !isDeathOver() gives 29, but then isDeathOver() stays a call, because it is
+//   expanded late at less than a tenth of the entry frequency. 4 attempts: nested conditions, the condition of
+//   NPCUpdate.cpp as one function, the whole body in a function, two functions inside each other.
+// - Height: retail gives the value 0 to type 5 after a failed test and does not skip the common test. Two equal
+//   comparisons are merged (4488 bytes), so the condition is written as !(height >= 200). 5 attempts: the forms of
+//   the two branches, functions with written-out results, a second test behind the first, and a search of 42 variants.
 #include "../../src/game/characters/CharacterInternal.h"
 
 extern bool gEnableAi;
+
+// Names inferred. "used" keeps both functions out of the early expansion, which decides the order of the blocks.
+__attribute__((used)) inline bool isDeathOver(const Character *character)
+{
+    return character->hasState(Character::STATE_DEAD) && !character->hasState(Character::STATE_DYING)
+        && !character->isInSnipingHUD();
+}
+
+__attribute__((used)) inline bool canTurn(const Character *character)
+{
+    if (character->isDead())
+        return false;
+    return !isDeathOver(character);
+}
 
 void Character::Update(int elapsed)
 {
@@ -143,14 +167,14 @@ void Character::Update(int elapsed)
     }
     if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING))
         unknown_76c = 0;
-    if (mainAnimation.clip.unknown_02 && nextMainAnimation.clip.fallback >= 0)
+    if (isMainAnimationEnded() && nextMainAnimation.clip.fallback >= 0)
         setAnimation(nextMainAnimation.clip.action, nextMainAnimation.clip.speed, nextMainAnimation.clip.blend, onAnimationEnd, false);
-    if (subAnimation.clip.unknown_02 && nextSubAnimation.clip.fallback >= 0) {
+    if (isSubAnimationEnded() && nextSubAnimation.clip.fallback >= 0) {
         setAnimation(nextSubAnimation.clip.action, nextSubAnimation.clip.speed, nextSubAnimation.clip.blend, onAnimationEnd, false);
         if (nextSubAnimation.clip.action == 89)
             updateSubAnimation();
     }
-    if (isTurning && !isDead() && (!hasState(STATE_DEAD) || hasState(STATE_DYING) || isInSnipingHUD())) {
+    if (isTurning && canTurn(this)) {
         if (isInAVehicle()) {
             resetTurning(false);
         } else if (turnToward(turnDirection, turnIntensity)) {

@@ -55,6 +55,13 @@
 //      although 231 words differ now (182 before), because more of the cold blocks have moved.
 //   3. 48 forms: four of the test in resize() on top of that. The code does not change for the better.
 //   The estimated frequencies of the blocks that are left are 0 to 3, so rounding decides their order.
+// Round 25, two searches, none better:
+//   1. 31 combinations of five forms that free more SSA names before the inlining: an iterator in vector::operator[], names
+//      and meshes read again, a named length. strlen()'s result moves from version 128 to 152 at most, and the old capacity
+//      moves with it (302 to 329). operator=(const char *) is expanded before assign(), so its name is always the lower one;
+//      about 170 more free names would be needed to turn the two comparisons round.
+//   2. 24 constant loops, as a test only, in the constructor of MeshInfo and before the level is set, to change the scale of
+//      all frequencies: up to eight passes in the constructor change nothing, all others give a wrong size.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.
