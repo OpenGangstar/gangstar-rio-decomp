@@ -81,6 +81,13 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // in r0 instead of r3. With char as the return type only the slots and the final extension (sxtb instead of mov) are left,
 // but then loadScripts() no longer matches, so the type is bool. The function has no string code that the layers of the
 // library's string could change.
+// Round 20, six attempts. A natural test that GCC folds late was found: "if (scriptCapacities[type] > 0)" around the loop over
+// the scripts, or that loop as a guarded do-while. Both put this in r7 and the command type in r8 as in retail. With the test
+// and a bool result, 11 instructions differ when branch targets are ignored: the slots sp+20 and sp+24 are exchanged, and
+// the result is built in r0, with a moveq before the first read, instead of r3. That instruction shifts the code behind it,
+// so the draft keeps the plain loop. Tried on top of it: 12 forms of the result, int as the return type, the command
+// count declared outside the loop, given a first value, or read without readValue(), other forms of the swap loop and
+// of the test for the command creator. None builds the result in r3 with these registers.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

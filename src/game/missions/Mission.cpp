@@ -216,8 +216,7 @@ class MenuMgr {
 public:
     MenuMgr();
     ~MenuMgr();
-    // Mission::update, still unmatched, also calls this; a single caller would change the inlining in end.
-    static __attribute__((used)) MenuMgr *getInstance()
+    static MenuMgr *getInstance()
     {
         static MenuMgr mgr;
         return &mgr;
@@ -545,6 +544,16 @@ public:
     void registerCondition(IMissionCondition *condition);
     void removeCondition(IMissionCondition *condition);
     void clearConditions();
+    bool isMessageOver() const { return currentMessage >= 0 && (textDuration <= 0 || textTimer <= 0); }
+    // Waits for the streaming before the progress is saved.
+    bool isReadyToSave()
+    {
+        if (!savePending)
+            return false;
+        if (!streamingRequested)
+            streamingRequested = true;
+        return GS3DStuff::IsAllStreamingDone();
+    }
     void update(int elapsed);
     void draw();
     void setState(eState newState);
@@ -950,6 +959,151 @@ void Mission::clearConditions()
         conditions[i] = 0;
     }
     conditionCount = 0;
+}
+
+void Mission::update(int elapsed)
+{
+    if (textTimer > 0)
+        textTimer -= elapsed;
+    GSFailSkipMenu::update();
+
+    bool failed = false;
+    switch (state) {
+    case STATE_FADE:
+        if (textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            textTimer = 100;
+            textDuration = 100;
+            state = STATE_INTRO;
+        }
+        break;
+    case STATE_INTRO:
+        if (ScriptManager::getInstance()->checkScreenPress()
+            || ScriptManager::getInstance()->areBlockingCommandsSkipped() || textDuration <= 0 || textTimer <= 0) {
+            textTimer = 100;
+            textDuration = 100;
+            state = STATE_FADE_IN;
+            unknown_20 = 0;
+            if (!StateMachine::s_isMissionIntro || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+                textTimer = 0;
+                textDuration = 0;
+                state = STATE_START;
+                chapterStartup = ScriptManager::getInstance()->isChapterStartup(
+                    ScriptManager::getInstance()->currentScript);
+            }
+            CHudManager::getInstance();
+        }
+        break;
+    case STATE_FADE_IN:
+        if (textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            textTimer = 0;
+            textDuration = 0;
+            if (ScriptManager::getInstance()->areBlockingCommandsSkipped() || !StateMachine::s_isMissionIntro) {
+                state = STATE_START;
+                chapterStartup = ScriptManager::getInstance()->isChapterStartup(
+                    ScriptManager::getInstance()->currentScript);
+                CHudManager::getInstance();
+                SoundManager::getInstance()->setSfxVolume(savedSfxVolume);
+            } else if (MenuMgr::getInstance()->unknown_70) {
+                if (StateMachine::s_isMissionIntro) {
+                    StateMachine::getInstance()->popState();
+                    state = STATE_START;
+                }
+                textTimer = 500;
+                textDuration = 500;
+            }
+        }
+        break;
+    case STATE_START:
+        CHudManager::getInstance()->activateScreen();
+        if (hudWasVisible && !ScriptManager::getInstance()->isInCinematic())
+            CHudManager::getInstance()->show();
+        CHudManager::getInstance()->unlock();
+        state = STATE_RUNNING;
+        StoryManager::getInstance()->setFailurable(true);
+        break;
+    case STATE_RUNNING:
+        // A hint, and the only one here: without it GCC takes a failure for 14 percent likely. All blocks of STATE_ENDED
+        // are then a little too warm, and the one that saves the best waves moves behind the function.
+        if (__builtin_expect(getState() == STATE_FAILED, 0)) {
+            fail();
+            failed = true;
+            break;
+        }
+        for (int i = 0; i < conditionCount; ++i) {
+            if (!conditions[i]->evaluate(elapsed)) {
+                Structs::Mission *data = missions[currentMissionId];
+                if (data->step == 10 && data->chapter == 7) {
+                    StoryManager::getInstance()->setFailurable(false);
+                    int waves = ScriptManager::getInstance()->wave - 1;
+                    StoryManager::getInstance()->setMaxWavesSucceeded(waves);
+                    if (waves > StoryManager::getInstance()->getBestWavesSurvived()) {
+                        StoryManager::getInstance()->setBestWavesSurvived(waves);
+                        SaveGame save;
+                        save.SampleAndSave(SaveGame::GetDefaultFilename());
+                    }
+                    MenuMgr::getInstance()->textLayout->showXtraMissionComplete(false, data);
+                } else {
+                    StoryManager::getInstance()->setFailurable(true);
+                    cause = conditions[i]->failureCause();
+                    StoryManager::getInstance()->setFailureStringID(cause);
+                }
+                fail();
+                failed = true;
+                break;
+            }
+        }
+        break;
+    case STATE_ENDED:
+        if (isReadyToSave()) {
+            SaveGame save;
+            save.SampleAndSave(SaveGame::GetDefaultFilename());
+            save.SampleAndSaveScripts(SaveGame::GetDefaultScriptsFilename());
+            savePending = false;
+            streamingRequested = false;
+            SoundManager *sound = SoundManager::getInstance();
+            sound->stop("mission_start", 0.0f);
+            sound->stop("mission_end", 0.0f);
+            sound->playPriorityAudio("mission_end", false);
+            InGameTextLayout *const layout = StateMachine::s_isInInGameMenu ? 0 : MenuMgr::getInstance()->textLayout;
+            if (layout) {
+                Structs::Mission *data = mission(currentMissionId);
+                if (data->type != 4) {
+                    MenuMgr::getInstance()->textLayout->setMissionComplete(data->text, 3000);
+                    setTextToPrint(missions[currentMissionId]->text);
+                    CHudManager::getInstance()->setMessage(currentMessage, textDuration);
+                } else {
+                    if (data->step == 10 && data->chapter == 7) {
+                        StoryManager::getInstance()->setFailurable(false);
+                        int waves = ScriptManager::getInstance()->wave - 1;
+                        StoryManager::getInstance()->setMaxWavesSucceeded(waves);
+                        if (waves > StoryManager::getInstance()->getBestWavesSurvived()) {
+                            StoryManager::getInstance()->setBestWavesSurvived(waves);
+                            SaveGame waveSave;
+                            waveSave.SampleAndSave(SaveGame::GetDefaultFilename());
+                        }
+                        MenuMgr::getInstance()->textLayout->showXtraMissionComplete(true, data);
+                    } else {
+                        MenuMgr::getInstance()->textLayout->setXtraMissionComplete(
+                            12869, missions[currentMissionId]->text, 3000);
+                    }
+                }
+            }
+        }
+        if (savePending)
+            break;
+        if (textDuration <= 0 || textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            state = STATE_IDLE;
+            SoundManager::getInstance()->resetVolumeSlidersToOptionDefault();
+            currentMissionId = -1;
+            setTextToPrint(-1);
+            if (MenuMgr::getInstance()->textLayout)
+                MenuMgr::getInstance()->textLayout->setMissionComplete(-1, 3000);
+        }
+        break;
+    }
+
+    if (failed || isMessageOver())
+        setTextToPrint(-1);
 }
 
 void Mission::draw()

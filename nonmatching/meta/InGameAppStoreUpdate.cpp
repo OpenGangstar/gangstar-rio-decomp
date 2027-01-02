@@ -45,6 +45,16 @@
 // are in another order. The order of the cases does not depend on their bodies, on the purchase or on the error blocks. It
 // changes only with the first "if" (nested tests or a bool give -1, 0, 1, 2, 3, but also 28 bytes less) and with the place of the
 // cases 4, 5 and 6 (33 orders). "index < Size()" gives the same comparison.
+// Round 19. GCC's heap of traces was replayed with build/shared/blockheap.py. The block that sets the batched type must weigh at
+// most half of what it did: getBool() with one "return a || b" gives that and corrects all blocks of the failed transaction. A
+// signed index in the loop over the items corrects the bounds test, and getLevel() the two stack slots. About 60 words differ.
+// Open is only the order of the end cases (now 5/6, 2, 3, 0, 1, -1). The edges of the switch are always inserted by value, so
+// no order of the cases in the source can help. In the replay retail's order appears when the blocks of the cases -1 and 3 weigh
+// slightly less than the others (1,110 against 1,111 is enough) and the test of serverDateTime weighs at most 1,950 (here
+// 3,491) or the block that stores the new date 2,225 to 3,475 (here 2,025). No source form with such weights is known.
+// Four attempts on the end cases, without effect on the weights: the bodies of the cases -1 and 3 as helpers that are expanded
+// early, ClearTransactionStatus() and CheckStoreState() in the cases, the date test as a helper, and 45 combinations of the
+// bodies of the cases -1, 0 and 3. Helpers that keep a copy are not expanded.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -563,9 +573,7 @@ public:
     const char *getString() const { return value; }
     bool getBool() const
     {
-        if (strcmp(value, "true") != 0 && strcmp(value, "TRUE") != 0)
-            return false;
-        return true;
+        return strcmp(value, "true") == 0 || strcmp(value, "TRUE") == 0;
     }
 
 private:
@@ -801,6 +809,7 @@ public:
 
     void addCash(int amount, int delay);
     void ForceLevelUp(int levels);
+    int getLevel() const { return level + 1; }
     int getCash();
 
     unsigned char unknown_000[1660];
@@ -1041,11 +1050,11 @@ void InGameAppStore::Update(int elapsed)
                 glwt::ObjectArrayRef<iap::StoreItem *> items = Application::s_application->appStore->GetAllItems();
                 const char *const uid = transaction->getItemUid();
                 glf::Console::Println("transaction uid: %s", uid);
-                for (unsigned int i = 0; i < items.Size(); ++i) {
+                for (int i = 0; i < items.Size(); ++i) {
                     if (strcmp(items[i]->GetUid(), uid) != 0)
                         continue;
                     glot::TrackingManager::GetInstance()->AddEvent(9176, glot::eventPriorityHigh,
-                        atoi(transaction->getItemUid()), price, currency, Player::s_player->level + 1, cash,
+                        atoi(transaction->getItemUid()), price, currency, Player::s_player->getLevel(), cash,
                         levels, Player::s_player->getCash(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
                     break;
                 }

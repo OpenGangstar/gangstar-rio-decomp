@@ -1509,3 +1509,44 @@ right form for a class with misplaced blocks, but it does not replace the other 
   received the tested value.
 - In a comparison of two SSA names the one with the smaller version goes first.
 - A helper that is called once and takes a counter by reference raises the version of the PHI node in the loop's header.
+
+### cullStart, getClickedTarget and setDefaultMaterialTechnique (w05, round 18, all still open)
+
+- A `static_cast` to a derived class gives GCC 4.4 a new name for the pointer, so VRP1 keeps a second null test.
+- `&& object` behind the test of the counter folds after the branches are estimated and orders the blocks of the release.
+- Copying an operand (`end - vector3d(start)`) prevents reads after stores. Parameters by value, as the mangled name says, fix the
+  order on the stack.
+
+### setupChildren (w11, round 23, still open) and triBoxOverlap (w08, round 22)
+
+- The direction of a copy loop, and a pointer to its source, decide the age of the values and so the operand order. The quaternion's
+  copy constructor counts down and reads through a pointer.
+- On a path where two pointers are known to be equal, vrp2 can replace one by the other.
+- The name of a value from an inline function gets a higher number than that of a plain expression, and the lower number goes first in
+  a comparison.
+
+### Jetpack::UpdateSoundsAndParticles and Mission::update (w08, round 22)
+
+- Predicates with reference parameters, and getDriver() in place of hasDriver() as the last test, change the released names that ivopts
+  uses for the comparison of a loop.
+- An estimate early in one case of a hot loop scales all other cases.
+- Using an inline helper for one operand only exchanges the operands of a comparison (triBoxOverlap).
+
+### PhysicAttributes::GetPathPos (w10, round 18)
+
+- One wrong register in a cold block can come from its low frequency: small costs of copies seem to round to zero. Test with a
+  temporary `__builtin_expect` in scratch, then find a natural form.
+- `switch (test) { case false: return false; default: return true; }` in an accessor, with the second test directly in the condition,
+  gives estimates of 50 and 28 percent.
+- A helper that is still a call when the estimates are made changes the branch in front of it.
+
+### GS3DStuff::checkForDespawn (w06, round 20), Map::loadMap (w15, round 19) and the ScriptManager drafts (w07, round 20)
+
+- GCC estimates the branches between two rounds of inlining. A call that is still there makes its block rare (29 percent), and a block
+  with a frequency below 10 computes a table index with mla in place of shifts.
+- A late helper with the same constant argument in every call is copied for it if one caller is hot. Nothing else needs the copy, so
+  the unit does not grow when GCC expands it, and GCC then expands the rare calls too.
+- A branch to a block with a call counts as unlikely. In the growth of a vector, size() read once leaves no second call in the block,
+  and the minimum of _M_check_len() then stays in the register of the new storage.
+- Repeating a loop's own test of the count around it, or a guarded do-while, folds late and raises the weight of the registers used
+  inside.

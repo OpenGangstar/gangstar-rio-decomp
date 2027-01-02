@@ -1,42 +1,19 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=6
-// Unfinished. The other functions of the class match in src/game/hud/Map.cpp, MapDraw.cpp and
-// MapWorldPoint.cpp.
-// loadMap: 1252 bytes, retail 1244; 299 instructions, retail 297, and 8 of them differ. All of these are in the minimum
-// of _M_check_len and in _M_allocate: retail keeps the length in sl, moves it there only when it is below the limit, and
-// uses r0 for the size in bytes. Here the length stays in r0, so a second move to sl and a load from the stack follow.
-// (Notes up to round 17 are about older forms of this file.)
-// The literal 0x3fffffff in _M_check_len makes GCC take a minimum, as in retail; max_size() does not.
-// Round 6, 5 attempts. The real vector of libstdc++ 4.4.3 gives the same calls and blocks as this one and the same
-// first loop, so the container is not the cause: 15 inlining limits, 19 forms of the code around s_maps, the file with
-// all other functions of the class, and 35 forms of the code before it. None moves the pointer at the end of the loop.
-// The pass that sinks statements moves the pointer step of both fill loops behind the exit test; retail has that in the
-// second loop only. Retail also has the operands of the maximum and of two pointer compares the other way round.
-// Attempt 5: explicit instances of the vector destructor and of size() change nothing or make the code larger.
-// Round 9, 1 attempt: 45 combinations of forms of std::max, of the fill loop and of the limit in _M_check_len. None is
-// better; only an explicit test at the end of the fill loop changes the code, and that makes it larger.
-// Round 10, 2 attempts. A size in bytes that _M_allocate computes before its test gives retail's order there. With the
-// plain _M_check_len ("length < size() || length > max_size() ? max_size() : length") the size is then 1244 as in retail,
-// but this is chance: the minimum is missing and the first fill loop is still entered by a jump. 30 forms of the
-// loops and of the maximum change nothing more.
-// Round 13, 2 attempts, 50 forms of the first fill loop, of the maximum and of the size in bytes: the first fill loop is
-// entered by a jump in all forms that keep the rest of the code. None reaches the size of retail.
-// Round 17, 6 attempts, about 220 forms; 300 instructions, retail 297. Three separate causes are known now:
-// - std::max by value gives retail's operands of the maximum (used below). By reference, count lives in memory, the second
-//   size() call is joined too late, and the reassociation pass sorts the operands the other way.
-// - The first fill over an Iterator made from _M_finish (a template _M_fill) gives both fill loops of retail, because the
-//   scheduler then moves the pointer step of the first loop only. It costs other instructions: 303, and two stack slots swap.
-// - Both pointer compares have the lower SSA name first. The position takes the name of the _M_finish that the inlined
-//   size() of loadMap loads (228); retail needs a name below that of _M_start (166, a reused name). `used` on
-//   _M_check_len does that, but keeps it a call. _M_finish - _M_start in place of size() in loadMap inlines other calls.
-// Joining the first two causes (48 forms with _M_move, limit, position) leaves 29 differing instructions; then 24.
-// Round 18, 3 attempts (23, 48 and 48 forms). Forms of loadMap outside the test of the size do not move the name of the
-//   position. The early inliner takes resize and _M_fill_insert, but size() only comes in with the later inliner and gets a
-//   higher name. end() - begin() in the second test is inlined early, so the position has a name below that of _M_start:
-//   both compares are then as in retail. It needs inline-unit-growth from 4 to 6; with 7 or more, 106 instructions differ.
-//   Together with the first fill over an Iterator this also gives retail's registers and first loop, with the same two
-//   stack slots as retail. The three ways to write the limit give the same code. Open: only the minimum and _M_allocate.
-//
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=4
+// Map::loadMap. The other functions of the class are in Map.cpp, MapDraw.cpp and MapWorldPoint.cpp.
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
+//
+// The --param options stand for the size of retail's unit, which limits the expansion of inline functions. The value is
+// fitted, not recovered: 3, 4 and 5 give the same code. The other files of the class need 40 and 60.
+//
+// What the exact code depends on:
+// - Order of the operands in the compares of pointers: GCC puts the lower SSA name first. loadMap tests the size with
+//   end() - begin(), which is expanded early; size() is expanded late and would give the end a higher name.
+// - Frequencies of the blocks: GCC takes a branch to a block with a call as unlikely. resize() and _M_check_len() read
+//   size() once, so the block that grows the vector has no second call. Its minimum then stays in the register of the new
+//   storage. The test "after > count" in _M_fill_insert() leaves no code, as the insertion is always at the end, but it
+//   halves the frequency of the fill and so decides the registers behind it.
+// - The first fill goes over an Iterator, the second one over a pointer. The scheduler moves the step of the first only.
+// - std::max() takes its operands by value, and _M_allocate() computes the size in bytes before its test.
 extern "C" {
 float cosf(float value);
 float sinf(float value);
@@ -111,20 +88,22 @@ public:
 
     void resize(unsigned int count, T value = T())
     {
-        if (count < size())
+        const unsigned int current = size();
+        if (count < current)
             _M_erase_at_end(_M_start + count);
         else
-            _M_fill_insert(_M_finish, count - size(), value);
+            _M_fill_insert(_M_finish, count - current, value);
     }
 
 private:
     unsigned int max_size() const { return 0xffffffffu / sizeof(T); }
     unsigned int _M_check_len(unsigned int count, const char *message) const
     {
-        if (max_size() - size() < count)
+        const unsigned int current = size();
+        if (max_size() - current < count)
             __throw_length_error(message);
-        const unsigned int length = size() + std::max(size(), count);
-        if (length < size())
+        const unsigned int length = current + std::max(current, count);
+        if (length < current)
             return max_size();
         return length < 0x3fffffffu ? length : 0x3fffffffu;
     }
@@ -178,15 +157,36 @@ private:
         }
     }
 
+    void _M_move_backward(T *first, T *last, T *result)
+    {
+        while (first != last)
+            *--result = *--last;
+    }
+
+    void _M_assign(T *first, T *last, const T &value)
+    {
+        for (; first != last; ++first)
+            *first = value;
+    }
+
     void _M_fill_insert(T *position, unsigned int count, const T &value)
     {
         if (count == 0)
             return;
         if (static_cast<unsigned int>(_M_end_of_storage - _M_finish) >= count) {
-            // Only insertion at the end is needed here.
             T copy = value;
-            _M_fill(Iterator<T>(_M_finish), count, copy);
-            _M_finish += count;
+            const unsigned int after = _M_finish - position;
+            T *const old = _M_finish;
+            if (after > count) {
+                _M_move(_M_finish - count, _M_finish, _M_finish);
+                _M_finish += count;
+                _M_move_backward(position, old - count, old);
+                _M_assign(position, position + count, copy);
+            } else {
+                // Insertion behind the last element, the only case here.
+                _M_fill(Iterator<T>(_M_finish), count, copy);
+                _M_finish += count;
+            }
         } else {
             const unsigned int length = _M_check_len(count, "vector::_M_fill_insert");
             const unsigned int before = position - _M_start;

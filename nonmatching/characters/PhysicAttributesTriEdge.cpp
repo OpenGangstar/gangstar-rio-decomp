@@ -66,23 +66,30 @@ static inline const vector3df &getCorner(const PhysicInfo &info, vector3df Physi
     return info.*corner;
 }
 
-// Not matching: 10 of 349 words, registers only. Only the setup of the loop differs (+0x1cc): the address of the first corner is
-// computed one instruction too early and so gets another register. The tree optimiser hoists the three addresses ahead
-// of the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted them. Attempts: 6
-// (loop forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers, -O2, and the forms
-// that matched GetHeightForTriangleUID: isUnused, crosses, setTriangle with references, a separate assignment of
-// `previous`). Round 11, six attempts: the pass that hoists them is the loop-invariant motion of the trees, which counts an
-// address taken through a reference as a memory access (cost 21, limit 20). Corners 1 and 2 reached through pointers to
-// members are plain sums and stay for the RTL pass; then 10 words differ, all registers of this setup. With corner 0
-// reached in the same way the function has 1,400 bytes, because GCC computes corner 1 before corner 0.
-// Round 14, three attempts (112 forms): corners 1 and 2 are now reached through getCorner() in the calls, which puts all
-// instructions in retail's order; 10 words of the setup still name other registers. No effect: a helper or a flag for the
-// edge tests, an array of the corners, the order in which the corners are named, a test inside the loop, toPosition() by field.
-// Round 16, three attempts (44, 48 and 43 forms). The registers are those of the reload pass, which takes r0, ip and lr in turn:
-// retail is one step further in that turn. The setup stands behind the loop when the pass runs, and in front of it in
-// the finished code; placed directly behind the test of the count it would start at retail's step. Forms that
-// name the count first (a test around the loop, do and while loops, a helper for the loop) change the size. No
-// effect: which corners go through getCorner(), and the order and the form of the first test.
+// Not matching: 10 of 349 words, registers only. Only the setup of the loop differs (+0x1cc): the address of the first
+// corner is computed one instruction too early and so gets another register. The tree optimiser hoists the three
+// addresses ahead of the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted
+// them. Attempts: 6 (loop forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers,
+// -O2, and the forms that matched GetHeightForTriangleUID: isUnused, crosses, setTriangle with references, a separate
+// assignment of `previous`). Round 11, six attempts: the pass that hoists them is the loop-invariant motion of the
+// trees, which counts an address taken through a reference as a memory access (cost 21, limit 20). Corners 1 and 2
+// reached through pointers to members are plain sums and stay for the RTL pass; then 10 words differ, all registers of
+// this setup. With corner 0 reached in the same way the function has 1,400 bytes, because GCC computes corner 1 before
+// corner 0.
+// Round 14, three attempts (112 forms): corners 1 and 2 are now reached through getCorner() in the calls, which puts
+// all instructions in retail's order; 10 words of the setup still name other registers. No effect: a helper or a flag
+// for the edge tests, an array of the corners, the order in which the corners are named, a test inside the loop,
+// toPosition() by field.
+// Round 16, three attempts (44, 48 and 43 forms). The registers are those of the reload pass, which takes r0, ip and lr
+// in turn: retail is one step further in that turn. The setup stands behind the loop when the pass runs, and in front
+// of it in the finished code; placed directly behind the test of the count it would start at retail's step. Forms that
+// name the count first (a test around the loop, do and while loops, a helper for the loop) change the size. No effect:
+// which corners go through getCorner(), and the order and the form of the first test.
+// Round 18, three attempts (42, 42 and 48 forms), no effect or more differences: the edge tests as a helper with
+// returns, a switch, separate `continue`s or expanded late; the segment tests one by one or as a flag; both parts of
+// the first condition as an expression, a helper with returns or a switch, nested, inverted or as a flag. In the chain
+// of blocks the setup, the test of the count and the load in front of it stand last, already before the loop passes of
+// the trees.
 // Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,

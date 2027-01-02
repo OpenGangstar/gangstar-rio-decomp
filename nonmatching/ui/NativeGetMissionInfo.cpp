@@ -48,6 +48,9 @@
 // Round 19, no attempt, the six words by cause. All come from one decision of the register allocator, the order of the two spill
 // slots: two words store result (strne and streq, sp+20 in retail), two load it for the pushes of the first two branches, one
 // stores missions (sp+16 in retail) and one loads it in the loop. The side mission test decides the frequencies behind it.
+// Round 23, 1 attempt, 13 builds: an empty loop of two or four passes at six places, as a diagnosis in scratch copies, to scale all
+// block frequencies. Eleven of the twelve forms give the same six words, and four passes in the loop over the spots give 72. Scaling
+// keeps the ratio of result to missions, so it cannot exchange their slots.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

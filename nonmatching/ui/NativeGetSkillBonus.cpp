@@ -63,6 +63,9 @@
 // instead of 124, and the loop needs no predicate any more. skill still loses r6 in the loop, for the same reason. Late expansion
 // of 19 helpers, 16 forms of the loop and its values: no better. Reading the string table in every pass gives 1,368 bytes, but
 // retail reads it once, before the loop.
+// Round 23, 2 attempts, 65 builds: a loop of constant length that GCC unrolls, and that would scale all block frequencies, was put at
+// five places as a diagnosis in scratch copies. 1: in the loop over the skills the size falls to 1,356 or 1,360 bytes, and before
+// it nothing improves. 2: the same with eight unit limits: 91 registers or more differ instead of 90. So this is not the cause.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

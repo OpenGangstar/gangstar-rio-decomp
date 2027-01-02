@@ -917,6 +917,14 @@ class Boat : public Vehicle {
 public:
     void UpdatePhysic(float elapsed);
     bool isEngineKept() const { return unknown_fc & 1; }
+    // The name is inferred. The original expands this late, so GCC has more than one caller; "used" stands for the others,
+    // which are not identified. The early return and the test for 0 decide the order of blocks.
+    __attribute__((used)) void pushFromSlope(const b2Vec2 &push, int count)
+    {
+        if (count == 0)
+            return;
+        body->SetLinearVelocity(body->GetLinearVelocity() + (1.0f / count) * push);
+    }
     Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
     bool hasDriver() const { return passengerCount > 0; }
 

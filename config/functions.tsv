@@ -1144,7 +1144,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3b36dc	460	arm	7	19690	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b38a8	8	arm	7	21297	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b38b0	148	arm	7	33888	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x3b3944	1664	arm	7	28267	rendering		game	pending	
+0x3b3944	1664	arm	7	28267	rendering		game	matched	src/game/rendering/GS3DStuffDespawn.cpp
 0x3b3fc4	28	arm	7	7248	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b3fe0	224	arm	7	11671	rendering		game	matched	src/game/rendering/GS3DStuffForceDespawn.cpp
 0x3b40c0	40	arm	7	2335	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -2872,7 +2872,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x433d88	272	arm	7	28974	hud		game	matched	src/game/hud/MapWorldPoint.cpp
 0x433e98	280	arm	7	20928	hud		game	matched	src/game/hud/MapWorldPoint.cpp
 0x433fb0	24	arm	7	12962	hud		game	matched	src/game/hud/Map.cpp
-0x433fc8	1244	arm	7	14801	hud		game	pending	
+0x433fc8	1244	arm	7	14801	hud		game	matched	src/game/hud/MapLoadMap.cpp
 0x4344a4	392	arm	7	4783	hud		game	matched	src/game/hud/MiniMap.cpp
 0x43462c	392	arm	7	8567	hud		game	matched	src/game/hud/MiniMap.cpp
 0x4347b4	204	arm	7	19764	hud		game	matched	src/game/hud/MiniMapTracking.cpp
@@ -8322,7 +8322,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5cc448	28	arm	7	12391	missions		game	matched	src/game/missions/Mission.cpp
 0x5cc464	220	arm	7	32495	missions		game	matched	src/game/missions/Mission.cpp
 0x5cc540	88	arm	7	33059	missions		game	matched	src/game/missions/Mission.cpp
-0x5cc598	1896	arm	7	28329	missions		game	pending	
+0x5cc598	1896	arm	7	28329	missions		game	matched	src/game/missions/Mission.cpp
 0x5ccd00	392	arm	7	19372	missions		game	matched	src/game/missions/Mission.cpp
 0x5cce88	8	arm	7	3754	missions		game	matched	src/game/missions/Mission.cpp
 0x5cce90	8	arm	7	14467	missions		game	matched	src/game/missions/Mission.cpp

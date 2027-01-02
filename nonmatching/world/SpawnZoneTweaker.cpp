@@ -37,6 +37,11 @@
 // instructions the function has the same 884 bytes as without them, otherwise 524 to 8,396. With an instance of map::find() it
 // has again 880 bytes; instances of operator<, operator[] and lower_bound() are not better. The function has no smart pointer and no
 // new expression, so the conversion to a member pointer and the exception specification of operator new do not apply.
+//
+// Round 21, two attempts, none adopted. 22 compiler flags, one at a time as a diagnosis, give 880 bytes or other differences. The dump of
+// the register allocator shows why one variable cannot do: it lives through the search loop, where no register is free,
+// so it is spilled as a whole. 30 forms that read the length and release the string through different pointer types keep the
+// 880 bytes, or give another order with a base class read directly (192 or 197 instructions, retail 196, here 198).
 
 typedef unsigned int size_t;
 

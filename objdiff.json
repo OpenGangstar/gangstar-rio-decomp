@@ -2339,6 +2339,11 @@
       "base_path": "build/android-arm/resolved/hud-MapDraw.o"
     },
     {
+      "name": "hud-MapLoadMap",
+      "target_path": "build/android-arm/target/hud-MapLoadMap.o",
+      "base_path": "build/android-arm/resolved/hud-MapLoadMap.o"
+    },
+    {
       "name": "hud-MapWorldPoint",
       "target_path": "build/android-arm/target/hud-MapWorldPoint.o",
       "base_path": "build/android-arm/resolved/hud-MapWorldPoint.o"
@@ -3937,6 +3942,11 @@
       "name": "rendering-GS3DStuff",
       "target_path": "build/android-arm/target/rendering-GS3DStuff.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuff.o"
+    },
+    {
+      "name": "rendering-GS3DStuffDespawn",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffDespawn.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffDespawn.o"
     },
     {
       "name": "rendering-GS3DStuffForceDespawn",

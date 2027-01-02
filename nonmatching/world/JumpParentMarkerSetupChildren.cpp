@@ -3,7 +3,7 @@
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
 // inferred. The two inlining limits stand for the size of the original source file.
 //
-// Unfinished: 3,556 of 3,556 bytes, 6 of 867 instructions differ (see round 22 below; the older notes describe earlier states).
+// Unfinished: 3,556 of 3,556 bytes, 2 of 867 instructions differ (see round 23 of w11 below; the older notes describe earlier states).
 // Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
 // of newArray, of the clamp and of the append call; five forms of the clamp with two orders of the comparison; the
 // limit, the length and the early return of append(position, count).
@@ -53,6 +53,15 @@
 // - +0x154: retail loads the name into r9 and its length over it, here the name goes through r0;
 // - +0x928: the four products with the W of the inverse have their operands exchanged. The order in the source does not matter,
 //   GCC sorts them by the age of the values; without the separate assignment they are right, but then three other places differ.
+// Round 23 of w11, 10 attempts: 2 instructions differ. Four attempts (74 builds) for the products at +0x928, which are solved: the
+// quaternion's copy constructor counts down and reads through a pointer, and the rotation is copied by it instead of assigned.
+// The W of the inverse is then a younger value than the W of the object, and GCC sorts the operands as in retail.
+// Six attempts (109 builds) for +0x154, no gain. Retail loads the name's text into r9, where its address was before the temporary
+// string was made, and then the length over it. Here the second load goes through r0. The cause is the path for an empty text: there
+// begin == end holds, and the second value range pass replaces begin by end, which is in r0, so the joined value gets r0 too. Retail
+// keeps begin. 1: forms of the constructor's end expression and of _S_construct(). 2: getters and other reads of the name. 3: forms of
+// the allocators and of the temporary. 4: c_str(), length() and the count of the append. 5: forms of strlen(). 6: "used" on 17
+// string members with two limits. -fno-tree-vrp, as a diagnosis, changes most of the function.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -533,8 +542,9 @@ public:
     quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
     quaternion(const quaternion &other)
     {
-        for (int i = 0; i < 4; ++i)
-            (&X)[i] = (&other.X)[i];
+        const float *source = &other.X;
+        for (int i = 3; i >= 0; --i)
+            (&X)[i] = source[i];
     }
     quaternion &operator=(const quaternion &other)
     {
@@ -690,8 +700,7 @@ void JumpParentMarker::setupChildren()
         ChildrenInfo &child = children[i + FIRST_LANDING_CHILD];
         LevelObject *object = GameObjectManager::sGom.GetGameObjectByName(childName.c_str(), false);
         const glitch::core::vector3d<float> offset = object->GetPosition() - GetPosition();
-        glitch::core::quaternion own;
-        own = GetRotation();
+        const glitch::core::quaternion own = GetRotation();
         const glitch::core::quaternion inverse = getInverse(own);
         const glitch::core::quaternion rotation = object->GetRotation() * inverse;
         child.object = object;

@@ -21454,6 +21454,42 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd37158"
       }
     },
+    "hud-MapLoadMap": {
+      "source": "src/game/hud/MapLoadMap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=0",
+        "--param",
+        "inline-unit-growth=4"
+      ],
+      "symbols": {
+        "_ZN3Map7loadMapERKN7Structs8LocationEi": {
+          "address": "0x433fc8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xc8f7b0",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd370ac",
+        "_ZNKSt6vectorIP3Map13GameAllocatorIS1_EE4sizeEv.clone.0": "0x4548bc",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "__sync_add_and_fetch_4": "0x386c40"
+      }
+    },
     "hud-MapWorldPoint": {
       "source": "src/game/hud/MapWorldPoint.cpp",
       "flags": [
@@ -27627,6 +27663,10 @@
           "address": "0x5cc438",
           "kind": "code"
         },
+        "_ZN7Mission6updateEi": {
+          "address": "0x5cc598",
+          "kind": "code"
+        },
         "_ZN7Mission7messageEi": {
           "address": "0x5cba20",
           "kind": "code"
@@ -27704,11 +27744,13 @@
         ".LC0": "0xd52190",
         ".LC1": "0xd29f40",
         ".LC2": "0xd521d0",
-        ".LC3": "0xd2a458",
-        ".LC4": "0xd29f6c",
-        ".rodata.CSWTCH.57": "0xd522e4",
+        ".LC3": "0xd29f6c",
+        ".LC4": "0xd2a458",
+        ".LC5": "0xd2d7e8",
+        ".LC6": "0xd2d7dc",
+        ".rodata.CSWTCH.87": "0xd522e4",
         ".rodata._ZZN4Race6encodeEvE4C.16": "0xd522c8",
-        ".rodata._ZZN7Mission6encodeEvE4C.17": "0xd522ac",
+        ".rodata._ZZN7Mission6encodeEvE4C.18": "0xd522ac",
         "_ZN4glot15TrackingManager12trackMissionEiiijiiii": "0x5cd09c",
         "_ZN4glot15TrackingManager19trackMissionDrivingEiiijiffi": "0x5ce2b8",
         "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
@@ -37143,6 +37185,29 @@
         "_Z12addLineIndexRKt": "0x41b4d8",
         "_Z12clearIndexesRSt6vectorIt13GameAllocatorItEEt": "0x41b6b4",
         "_Z14clearPositionsRSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EERKS3_": "0x41b664"
+      }
+    },
+    "rendering-GS3DStuffDespawn": {
+      "source": "src/game/rendering/GS3DStuffDespawn.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9GS3DStuff15checkForDespawnEP11LevelObject": {
+          "address": "0x3b3944",
+          "kind": "code"
+        }
       }
     },
     "rendering-GS3DStuffForceDespawn": {

@@ -36,6 +36,13 @@
 // nested ifs (34 words or more, the creation of the FactionsManager never at +0x1144). The 48 ways to split the second
 // exchange mostly repeat earlier rounds. The dump of the block reordering confirms the tie: both blocks have the key -1013 in
 // the third round, and both forms insert 61 blocks, but in another order (232, 294 and 296 earlier, 237 missing).
+// Round 20, six attempts on top of the form with 34 words. A replay of the block order says that one frequency is enough:
+// 861 to 1012 in place of 1013 for the creation of the FactionsManager, or 1014 to 1025 for the block at +0x10f0. None of the
+// forms tried changes either number without changing other code: 16 forms before the two blocks, separate guards or a named
+// bool for each of the 34 if/else pairs, and 16 forms of the tests near the two blocks. Separate guards for the test of the
+// policeman ("const bool involved = ...; if (involved) ...; if (!involved && HOSTILE && hasGun()) ...") do put the creation in
+// its place, but give 7708 bytes: the store of SHOOTING_FROM_AFAR at +0x3e0 is then merged with another copy, and a
+// second copy of the test at +0x1334 is missing. 19 forms of that guard and of the store, and 24 of the value, keep this.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two

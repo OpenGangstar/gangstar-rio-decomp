@@ -79,6 +79,11 @@
 // loop in ten places as a diagnosis, as in JumpParentMarker::setupChildren: it uses up the inlining limit, so it shows nothing.
 // 4: 20 forms of the test before replace(), of assign() and of the end of the loop. No form changes one of the two estimates alone.
 // Partial layouts; members named unknown_ and most other member names are inferred.
+// Round 23, 2 attempts, 65 builds: a hidden loop of constant length, the cause in JumpParentMarker::setupChildren, does not explain the
+// cold blocks here. In a replay of the block layout all frequencies were scaled by 24 factors from 0.05 to 3, together with the blocks
+// that round to 0 or 1: at least 8 pairs of blocks stay in the wrong order. 1: the number in ASValue copied as two
+// words, in four forms with six unit limits: 98 registers or more differ instead of 74. 2: an empty loop at four places with five
+// limits (diagnosis in scratch copies only): 155 or more, because the loop also counts for the inliner and other calls are expanded.
 #include <stddef.h>
 
 extern "C" {

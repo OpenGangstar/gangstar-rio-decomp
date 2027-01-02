@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param large-unit-insns=1864 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 5 of 1,860 words differ, all with swapped operands. The two inlining limits in FLAGS are fitted to the
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time --param large-unit-insns=1882 --param inline-unit-growth=0
+// Not matching: 7,440 bytes like retail, 1 of 1,860 words differs, with swapped operands. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
 // Sections (offset in the function):
@@ -7,7 +7,7 @@
 //   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
 //   0x0520 drag                           exact
 //   0x05d8 contact normal                 exact
-//   0x06f0 kept engine                    operands of one multiplication swapped (0x7c8)
+//   0x06f0 kept engine                    exact
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
 //   0x0b88 wheel spin                     exact
@@ -17,7 +17,7 @@
 //   0x1240 border push                    exact
 //   0x13d0 steering                       exact
 //   0x1654 drive, force and catch-up      exact
-//   0x19b0 wall                           same shape, operands of one multiply-add swapped (0x1a5c, as in Car)
+//   0x19b0 wall                           same shape, exact
 //   0x1b80 cold blocks                    exact
 // The swapped operands follow the SSA name numbers of GCC: the lower number comes first. In retail the drag has a lower
 // number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
@@ -68,6 +68,12 @@
 // the multiply-add at the wall (0x1a5c) has the same swapped operands as the one in Car, so one cause may explain both.
 // Constant hull velocities correct 0x4d8 but exchange three other pairs. 0xa44 and 0xa48 differ in every form of the right
 // size. Getters for physics and body in the whole function, in all combinations with the three accessors, give 6 words or more.
+// Round 18 of the worker for Car, six attempts (21, 32, 48, 49, 43 and 49 variants), 5 words to 1. 0xa44 and 0xa48 multiply the
+// reciprocal of the number of steep wheels with the push. This last step as a member that is expanded late, with an
+// early return, corrects 0x7c8, 0xa44, 0xa48 and 0x1a5c together. The limit fits from 1,874 to 1,890 with it. The components of
+// the velocity are read first, as in Car, and the motion at the wall uses the constructor again. Left: 0x4d8, the
+// dot product of the friction at the rear. Without effect there: the order of the headings; worse: constant
+// hull velocities, operator*= by reference, separately assigned impulses and headings.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -240,8 +246,7 @@ void Boat::UpdatePhysic(float dt)
                         if (-wall.Z > physics->ground->normal.Z)
                             wall = physics->ground->normal;
                         const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
-                        glitch::core::vector3df motion;
-                        motion.set(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                        const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
                         wall.Z = 0.0f;
                         wall.normalize();
                         const float push = force.dotProduct(wall);
@@ -293,8 +298,7 @@ void Boat::UpdatePhysic(float dt)
             ++steepWheels;
         }
     }
-    if (steepWheels > 0)
-        body->SetLinearVelocity(body->GetLinearVelocity() + (1.0f / steepWheels) * push);
+    pushFromSlope(push, steepWheels);
 
     // The border of the world pushes the boat back.
     const float overX = fabsf(GetPosition().X) - 94000.0f;
@@ -336,7 +340,14 @@ void Boat::UpdatePhysic(float dt)
         steeringAngle = -angle;
     }
 
-    const glitch::core::vector3df delta = velocity - previousVelocity;
+    // All three components are read first. That decides the operand order here.
+    const float currentX = velocity.X;
+    const float currentY = velocity.Y;
+    const float currentZ = velocity.Z;
+    glitch::core::vector3df delta;
+    delta.X = currentX - previousVelocity.X;
+    delta.Y = currentY - previousVelocity.Y;
+    delta.Z = currentZ - previousVelocity.Z;
     float slope = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         if (physics)

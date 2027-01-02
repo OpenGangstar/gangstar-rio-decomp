@@ -38,6 +38,14 @@
 //   blocks before the fade-out then fall from 5110 to 4723, which moves the limit of round 2 from 1022 to 945: 5940 bytes, together
 //   with two clearing blocks 5896.
 // So retail has both the 5110 at the entry and a fade-out below the clearing block.
+//
+// Round 21, five attempts for the two fades (48, 24, 48, 8 and 36 variants). The form below has 5,888 bytes and 318 words differ, more
+// than the 297 before, but the first now comes at +0x294 in place of +0x144, and the comparison at +0x464 is right. Two clearing
+// blocks give retail's size if the fade-out is a helper that is expanded late. What is left is the order of the cold blocks only.
+// The replay of the block order (build/shared/blockheap.py) gives retail's order behind +0xe50 if two things change: the edge from
+// the test of the remaining time to the clearing block falls from 27 percent to about 13, and one of two blocks with a frequency
+// of 707 (the test of the doors, the limit of the fade-out) differs by 1. 13 percent is what GCC gives if only the clearing
+// block, and not the other one, begins with a call. A branch hint (10 percent) is too strong: 5,892 bytes.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER
@@ -59,6 +67,18 @@ static inline vector3df difference(const vector3df &left, const vector3df &right
     result.Y -= right.Y;
     result.Z -= right.Z;
     return result;
+}
+
+// Fades the vehicle out after its destruction and tells whether it has vanished. The helper and its name are inferred; it holds only
+// code that retail has in Vehicle::Update. "used" delays its expansion, which gives its branches estimates of their own.
+__attribute__((used)) static inline bool fadeOut(Vehicle *vehicle, int elapsed)
+{
+    vehicle->unknown_6b8 += elapsed;
+    const float alpha = clamp(static_cast<float>(vehicle->unknown_6b8) / -3000.0f + 1.0f, 0.0f, 1.0f);
+    vehicle->setTransparent(true, alpha);
+    if (alpha == 0.0f)
+        return true;
+    return false;
 }
 
 static inline bool hasType(const Vehicle *vehicle, int type) { return vehicle->metaType == type; }
@@ -83,25 +103,22 @@ void Vehicle::Update(int elapsed)
 
     // The vehicle fades in after it appears and fades out after its destruction.
     if (unknown_6c1) {
-        bool finished = true;
         if (!isActor()) {
             unknown_6bc -= elapsed;
             const float alpha = clamp(static_cast<float>(unknown_6bc) / -1000.0f + 1.0f, 0.0f, 1.0f);
             if (unknown_6bc > 0) {
                 setTransparent(true, alpha);
-                finished = false;
+            } else {
+                unknown_6c1 = false;
+                setTransparent(false, 1.0f);
             }
-        }
-        if (finished) {
+        } else {
             unknown_6c1 = false;
             setTransparent(false, 1.0f);
         }
     }
     if (unknown_6c0 && !isActor()) {
-        unknown_6b8 += elapsed;
-        const float alpha = clamp(static_cast<float>(unknown_6b8) / -3000.0f + 1.0f, 0.0f, 1.0f);
-        setTransparent(true, alpha);
-        if (alpha == 0.0f) {
+        if (fadeOut(this, elapsed)) {
             _cleanupSounds(true);
             objectFlags8 |= 0x1000;
             return;

@@ -30,10 +30,17 @@
 // line the value is computed, but at -O3 the constant 0 from the older notes replaces it (744 bytes). The same form at -O2 has
 // 760 bytes and every block of retail, with crusher and crushed in r4 and r5 exchanged; no order of declarations, parameters or
 // operands corrects that. -O2 is a diagnosis only, because many matching functions of this class break with it.
+//
+// Round 21, three attempts (49, 50 and 33 variants): 8 of 190 words differ now. Two nested tests in the last case of the helper, in
+// place of &&, leave the joined value in place. What is left: retail computes the value of the last case with cmp, cmpne, moveq and
+// movne, here a branch skips the second test, and two stack slots ([sp, #4] and [sp, #8]) are exchanged. The limit of PRE
+// for partly anticipated values (--param max-partial-antic-length, 2 to 1,000, as a diagnosis) changes nothing. Without
+// the value range pass the form with & keeps its test at -O3 too.
 
 #include "../../src/game/vehicles/Vehicle.h"
 
 // Enters a vehicle as the one that crushes or the one that is crushed, and tells whether both are known.
+// The helper and its name are inferred; it holds only code that retail has in this function.
 __attribute__((used)) static inline bool addVehicle(Vehicle *vehicle, Vehicle *&crusher, Vehicle *&crushed)
 {
     if (vehicle->unknown_368) {
@@ -44,7 +51,9 @@ __attribute__((used)) static inline bool addVehicle(Vehicle *vehicle, Vehicle *&
         crushed = vehicle;
         return crusher != 0;
     }
-    return crushed && crusher;
+    if (!crushed)
+        return false;
+    return crusher != 0;
 }
 
 void Vehicle::persistCollision(int flags, Vehicle *other)

@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-inline-insns-single=24
-// Not matching, but the size is right (4480 bytes) and only 20 of 1120 words differ, all of them in one place:
+// Not matching, but the size is right (4480 bytes) and only 19 of 1120 words differ, in two places:
 //   +0xea8..+0xee8  the isXperia and Power A tutorials lie in the other order (estimated frequencies 41 and 43)
+//   +0xd68          the compare of the iterator with end() has its operands the other way round
 // GCC orders these blocks by estimated frequency. Retail needs 43..54 for the isXperia test and 36..53 for the Power A
 // tutorial. The test of the flag gives the isXperia block 39% here; with 50% (a static predicate with two returns) it is
 // expanded in line and the function has 4476 bytes, so retail lies between the two.
@@ -31,6 +32,14 @@
 // Round 16, three attempts, 74 forms of the tutorial helper: with the layout test inside it and "return" after the Power A
 // tutorial, each path with its own reset of the flag, the tutorials lie in retail's order, but the Power A path keeps its
 // own store (4484 bytes). With one reset in the caller the order is wrong again. A returned bool changes nothing.
+// Round 20, six attempts. The whole tutorial block has the frequency 149; the Power A branch takes 29% of it (43) and the
+// isXperia block 71% x 39% (41). Retail needs 41% to 49% for the test of the flag. A call with an early return gives 39% and two
+// early returns give 50%; only a call with a returned constant gives 45%, and no natural source for that was found.
+// Separate guards and named bools for the two tests, goto past the isXperia block, a helper that returns the control scheme
+// as a number, and redundant tests and one-pass loops around the texts all leave the order as it is or change the size.
+// isDone() with written-out results gives the branches at +0xda0 (19 words in place of 20). With "if (!mission) return false;
+// return state > 5;" the compare at +0xd68 is right as well, but then the one at +0x78c, in the loop over the running
+// scripts, changes its operands. A guarded do-while for the finished missions gives other sizes.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 
@@ -146,7 +155,9 @@ template <class T>
 static bool isDone(T *mission, Script *script)
 {
     const int id = script->getMissionID();
-    return mission->mission(id) && mission->mission(id)->state > 5;
+    if (!mission->mission(id) || mission->mission(id)->state <= 5)
+        return false;
+    return true;
 }
 
 void ScriptManager::update(int elapsed)

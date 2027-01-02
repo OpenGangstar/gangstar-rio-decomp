@@ -2,72 +2,22 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: 397 of 416 instructions have retail's shape and order, but the size is 1668 bytes against 1664. 52 words
-// differ. The draft has no branch hint.
-// Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
-// are small functions with early returns. The early returns make the way to the centre for people rarer than the
-// vehicle's part, so GCC continues with it, as retail does.
-// Round 11 (6 attempts, 215 scripted forms): the value "hidden" joins both ways of the first test again, so GCC holds
-// the call of isActor for rarer and moves it back, as retail does. The tests for the driver and for a police officer
-// in a chase are small functions, for the same reason.
-// Left before round 16: (1) the second test of the driver at +0x538 stands further back in retail, so its frequency is
-// lower
-// there; (2) the first type index of the parking test is computed with mla in retail and with shifts here; (3) stack
-// slots of the positions; (4) the operands of the compares with stealVehicle and lastUsedVehicle and of the limit are
-// swapped (GCC orders them by SSA version).
-// Round 12 (3 attempts, 124 scripted forms) did not improve it: the story test of the driver, the range of the parking
-// place, the whole parking test and the test for a rented vehicle as functions, other forms of getDriver, early and
-// late
-// expansion. Swapping the operands of the compares with stealVehicle and lastUsedVehicle has no effect.
-// Round 13 (6 attempts, 258 scripted forms) did not improve the number of equal words. Explicit instances of the vector
-// members that retail keeps do not change the code. The stack slots show that the test is no function of its own: GCC
-// gives slots by declaration number, an inlined body numbers its named locals first, and retail has plain source order.
-// With the test written directly in checkForDespawn, "return object" for an object that stays and a named offset also
-// for the attached object, the size, all stack slots and the operands of the compares in (4) and of the limit are
-// retail's. That form has 326 different words, because the block of the last distance test stands too early and the
-// object of the compares is loaded to r0 instead of r3, so the draft kept the form with a function of its own until
-// round 16.
-// In the form before round 16, the test was a function of its own, inlined, so that checkForDespawn has one return; the
-// offset of a
-// police officer is a named local. The attribute "used" on isDespawnable delays its expansion; without it the code is
-// further from retail.
-// Tried: -O2, "used" on every helper, getDriver, isActor tests, the rented vehicles, the centre, the limit and the list
-// as functions with and without early returns, goto, nested and joined conditions, explicit vector instances.
-// Round 16 (6 attempts, 268 scripted forms): the test now stands directly in checkForDespawn. The cause of the early
-// last
-// block and of r0 was the type in the compares with stealVehicle and lastUsedVehicle. "object == player->stealVehicle"
-// in
-// front of "return object" lets GCC return the loaded pointer itself; with "vehicle == ..." it returns object. All
-// stack
-// slots now match.
-// Round 17 (6 attempts, 282 scripted forms) gives 97 words. The dump of the block reordering shows the cause: the branch
-// on isActor() of the driver had no prediction (50 percent, both ways a frequency of 156), and then GCC goes on with the
-// next block. Retail goes on with the other way, so the branch was less likely there. A hint stood for that until
-// round 18.
-// What was left then: (1) the block of the hint stood at the end, in retail behind the chase (+0x538); (2) the index of
-// isHelicopter uses mla in retail, as in code that GCC holds for cold (frequency below 10; here 21); (3) the operands of
-// two pointer compares and of the distance limit are exchanged.
-// The flag -fno-early-inlining gives the place of (1) and the mla of (2), but breaks other blocks. So some helpers, such
-// as getDriver(), were probably expanded late in retail: a call in the block behind a test gives 29 percent. No effect:
-// "used" on these helpers, other forms of getDriver(), named values and functions for both tests of the driver.
-// Round 18 (7 runs, about 190 scripted forms) gives 52 words and solves (1) without the hint. "used" alone has no effect
-// on a helper whose body is not larger than a call. getPassenger(index) tests both ends of the range. The first test
-// falls away for index 0, but it makes the body large enough, so GCC expands the function after it has estimated the
-// branches. The call in the block behind isActor() then gives that block 29 percent. Only the tests inside
-// isDriverNeeded() use it: the first test there and the one of the chase must be expanded early.
-// Left: (2) and (3) above, and the order of the block at +0x650. The estimate for the block of (2) is 21, and it must be
-// below 10. "used" on larger forms of isHelicopter() makes (3) right in one form and lowers the estimate to 12, but then
-// it stays a call, because GCC does not expand a rare call that lets the file grow. The same forms of isCar(), isBike()
-// and isBoat(), the parameter LevelObject *, members of sGom, a function for both kinds of aircraft, and explicit or
-// extern templates for the two arrays do not help.
-// Round 19 (6 attempts, about 115 scripted forms) did not improve it. The two differences in the blocks have one cause.
-// GCC takes mla for the index of isHelicopter if its block has a frequency below 10; here it has 21, half of the block
-// before it (42). The replay of the block order says that the block at +0x650 comes into retail's place if the block of
-// the boat has a frequency of at most 20; here it has 24. Both hold if isBoat() and isHelicopter() are expanded after
-// the early inliner. With both as late calls the frequency is 9 and GCC takes the mla, and isBoat() as a late call alone
-// puts +0x650 in place. But then they stay calls, and retail has both expanded. No form was found that expands them late.
-// Tried: the category tests as functions marked "used" with an object or a number and a category, shared by two, three
-// or four of the tests; explicit vector instances for single helpers; the rented test and the aircraft as functions.
+//
+// What the exact code depends on. The names and the split into small functions are inferred; "used" and the repeated null
+// tests are fitted, and stand for a larger unit whose other callers delay the expansions in the same way.
+// - GCC estimates the branches between two rounds of inlining. A call that is still there makes its block rare
+//   (29 percent), and a block with a frequency below 10 computes a table index with mla instead of shifts.
+// - getType() and getPassenger() are expanded in the second round. Their bodies are slightly larger than a call, so the
+//   first round leaves them. Both have a constant argument in every call (&sGom, the index 0), so GCC makes a copy for
+//   it if one caller is hot. Nothing else needs the copy, so the unit does not grow when GCC expands it, and GCC then
+//   expands rare calls too. Without the hot caller in isCop() the calls for boats and helicopters would stay calls.
+// - A null test in front of getType() in isCop() and isOfCategory() stands between the branch and the call. So the
+//   branch in front keeps its own estimate. The tests themselves disappear later.
+// - GCC puts the operand with the lower SSA number first in a compare. Values of inlined functions get higher numbers
+//   than those of this function: hence isExploded() for the compares with stealVehicle and lastUsedVehicle (+0x32c,
+//   +0x338), and getDespawnDistanceSQ() for the compare at +0x49c.
+// - "object == player->stealVehicle" in front of "return object" would let GCC return the loaded pointer, so the
+//   compares use the vehicle.
 namespace glitch {
 namespace core {
 template <class T>
@@ -102,6 +52,7 @@ private:
 }
 
 // The kinds of objects that this file tells apart; the names are inferred.
+enum ObjectCategory { CATEGORY_CAR = 4, CATEGORY_BIKE = 5, CATEGORY_BOAT = 6, CATEGORY_HELICOPTER = 7 };
 enum ObjectKind { OBJECT_KIND_CHARACTER = 10, OBJECT_KIND_ALWAYS_DISABLED = 20 };
 
 struct ObjectType {
@@ -211,8 +162,7 @@ public:
 class Vehicle : public LevelObject {
 public:
     Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
-    // The name is inferred. "used" stands for other callers in retail's file, which delay the expansion. It is fitted:
-    // see round 18 above.
+    // The name is inferred, and "used" is fitted: see above.
     __attribute__((used)) Character *getPassenger(int index) const
     {
         return index >= 0 && index < passengerCount ? passengers[index] : 0;
@@ -235,25 +185,24 @@ class GameObjectManager {
 public:
     LevelObject *disable(LevelObject *object, bool unknown);
     static bool isAirplane(int metatype);
-    static bool isCar(int metatype) { return sGom.types[metatype].category == 4; }
+    static bool isCar(int metatype) { return sGom.types[metatype].category == CATEGORY_CAR; }
     static bool isBike(int metatype)
     {
-        if (sGom.types[metatype].category == 5)
+        if (sGom.types[metatype].category == CATEGORY_BIKE)
             return true;
         return metatype == 5;
     }
-    static bool isBoat(int metatype) { return sGom.types[metatype].category == 6; }
-    static bool isHelicopter(int metatype) { return sGom.types[metatype].category == 7; }
     // Whether objects of this metatype share the police force's knowledge.
-    static bool isCop(int metatype)
+    static bool isCop(const LevelObject *object)
     {
-        const Type &type = sGom.types[metatype];
+        if (!object)
+            return false;
+        const Type &type = *sGom.getType(object);
         return type.groups != type.groupsEnd && *type.groups >= 0;
     }
 
     static GameObjectManager sGom;
 
-private:
     struct Type {
         unsigned char unknown_00[16];
         int category;
@@ -266,6 +215,14 @@ private:
 
     unsigned char unknown_00[16];
     Type *types;
+
+    // The name is inferred. "used" and the second test are fitted: see above.
+    __attribute__((used)) const Type *getType(const LevelObject *object) const
+    {
+        if (!object)
+            return 0;
+        return &types[object ? object->metatype : 0];
+    }
 };
 
 class SpawnMgr {
@@ -292,6 +249,27 @@ public:
     static GameObjectManager *gom;
 };
 
+// Whether an object is of a category of the object manager.
+static inline bool isOfCategory(const LevelObject *object, int category)
+{
+    if (!object)
+        return false;
+    if (GameObjectManager::sGom.getType(object)->category == category)
+        return true;
+    return false;
+}
+
+static inline bool isExploded(const LevelObject *object)
+{
+    return static_cast<const Vehicle *>(object)->isExploded();
+}
+
+// The squared distance from which objects are disabled.
+static inline float getDespawnDistanceSQ(const LevelObject *object)
+{
+    return object->type->isVehicle ? 36000000.0f : 9000000.0f;
+}
+
 // Whether the driver keeps a vehicle in the world. The name is inferred.
 static inline bool isDriverNeeded(const Vehicle *vehicle)
 {
@@ -311,7 +289,7 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
     if (!(hidden || (object->objectFlags & 0x810)))
         return object;
     Player *player = Player::s_player;
-    const bool cop = GameObjectManager::isCop(object->metatype);
+    const bool cop = GameObjectManager::isCop(object);
     if (object->type->kind == OBJECT_KIND_CHARACTER && !object->isDead()) {
         const Character *character = static_cast<const Character *>(object);
         if (character->vehicle && character->hasFlag(0x100))
@@ -322,7 +300,7 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
             if (offset.getLength() < 15000.0f)
                 return object;
         }
-    } else if (object->type->isVehicle && !static_cast<Vehicle *>(object)->isExploded()) {
+    } else if (object->type->isVehicle && !isExploded(object)) {
         const Vehicle *vehicle = static_cast<const Vehicle *>(object);
         player = Player::s_player;
         if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {
@@ -332,10 +310,9 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
             if ((GameObjectManager::isCar(object->metatype) || GameObjectManager::isBike(object->metatype))
                 && player->safehouseCarPlace)
                 limit = static_cast<int>(player->safehouseCarPlace->GetOuterRadiusSQSpawn());
-            else if (GameObjectManager::isBoat(object->metatype) && player->safehouseCarPlace)
+            else if (GameObjectManager::sGom.getType(object)->category == CATEGORY_BOAT && player->safehouseCarPlace)
                 limit = static_cast<int>(player->safehouseBoatPlace->GetOuterRadiusSQSpawn());
-            else if ((GameObjectManager::isAirplane(object->metatype)
-                      || GameObjectManager::isHelicopter(object->metatype))
+            else if ((GameObjectManager::isAirplane(object->metatype) || isOfCategory(object, CATEGORY_HELICOPTER))
                      && player->safehouseAirPlace)
                 limit = static_cast<int>(player->safehouseAirPlace->GetOuterRadiusSQSpawn());
             else
@@ -364,7 +341,7 @@ LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
 
     const vector3df &center =
         object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCar() : gSpawnMgr.GetOuterSpawnCenterCiv();
-    const float limit = object->type->isVehicle ? 36000000.0f : 9000000.0f;
+    const float limit = getDespawnDistanceSQ(object);
     bool unlisted = true;
     for (int i = 0; i < s_loH.size(); ++i) {
         if (object == s_loH[i])

@@ -31,14 +31,23 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // crossing. A plain `if` for the outside test gives that order, but moves the test of `exact` out of line (1400 bytes);
 // a helper with returns gives index, crossing, this. Attempts: 6 (forms of the outside test, of the message test and of
 // the return order, 70 variants in all).
-// Round 11, six attempts: with only the tests of u and v (or of u, v and the first of w) named and the rest in the `if`, both
-// registers are right, but the constant is then returned through a VFP register (1,388 bytes). Without effect: named
-// edge tests, forms of the result, a height per edge, forms of the message test.
-// Round 14, three attempts (146 forms): a helper with returns for the outside test and a named message test put `index` into sl,
-// but then `this` is in fp and `crossing` in r9, again 12 words. Retail needs index, this, crossing; no form gives it.
-// Without effect: other forms of the edge tests, a helper for the message test.
-// Round 16, three attempts (40, 40 and 48 forms), no effect or more differences: the outside test split into a flag and a
-// condition at every place, the message test as a flag, the results in one variable, other forms of the three edge tests.
+// Round 11, six attempts: with only the tests of u and v (or of u, v and the first of w) named and the rest in the
+// `if`, both registers are right, but the constant is then returned through a VFP register (1,388 bytes). Without
+// effect: named edge tests, forms of the result, a height per edge, forms of the message test.
+// Round 14, three attempts (146 forms): a helper with returns for the outside test and a named message test put `index`
+// into sl, but then `this` is in fp and `crossing` in r9, again 12 words. Retail needs index, this, crossing; no form
+// gives it. Without effect: other forms of the edge tests, a helper for the message test.
+// Round 16, three attempts (40, 40 and 48 forms), no effect or more differences: the outside test split into a flag and
+// a condition at every place, the message test as a flag, the results in one variable, other forms of the three edge
+// tests.
+// Round 18, six attempts (48, 45, 35, 40, 40 and 46 forms), none better. Three conditions are now known, all on
+// estimated frequencies: the test of `index` needs more than about 2300, so that `index` comes before `crossing`; the
+// block order needs that test below 2000 or from 4000 to 4999; the last block needs less than about 148, or the height
+// goes to a VFP register. A plain `if` gives 5135 and 82. With the weights u and v from a helper that is expanded late
+// ("used", as in SetHeightAttributes) it is 4613 and 73 and the three registers are right, but then the block of the
+// area (4686) falls through into the test of u > 1, because 2343 is above the limit of 2000 (1,396 bytes, 101 words).
+// Without effect: groups of the six tests in helpers, one result variable for the edges, one file with
+// GetTriangleFromPos that shares the helper.
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

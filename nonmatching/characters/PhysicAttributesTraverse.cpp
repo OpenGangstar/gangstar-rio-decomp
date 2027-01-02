@@ -31,14 +31,17 @@ static inline bool isBetween(float distance, float from, float to)
 // flags. Attempts in round 8: 3 (type and place of `previous`, helpers with and without "used", a hint on the last
 // test). An `isBetween` helper marked "used" gives 1100 bytes, but 217 of 275 words differ: retail moves the block that
 // restores the use counter behind the recursive calls, there it stays in the loop.
-// Round 11, six attempts: with one `if` per hit test (intersects, distance > 0, distance < s_currentT) that block moves behind
-// the recursive calls as in retail, but its frequency is 202 and GCC copies the end of the loop into it (1,124 bytes). The
-// copy is not made below about 137, a tenth of the entry. Named conditions, early `continue`s and helpers with and without
-// "used" did not get there; a helper for the whole leaf gives 88, but then the last recursive calls become jumps.
-// Round 13, three attempts (48, 45 and 49 forms): the result of isBetween goes through a local flag, which puts the block that
-// restores the use counter behind the recursive calls without a copy of the end of the loop. With the hit tests joined by
-// && the size is 1,104, but then the last test of the flags jumps the other way. Without effect: forms of the solid test,
-// of the use counter's test, of the count and of the loop.
+// Round 11, six attempts: with one `if` per hit test (intersects, distance > 0, distance < s_currentT) that block moves
+// behind the recursive calls as in retail, but its frequency is 202 and GCC copies the end of the loop into it (1,124
+// bytes). The copy is not made below about 137, a tenth of the entry. Named conditions, early `continue`s and helpers
+// with and without "used" did not get there; a helper for the whole leaf gives 88, but then the last recursive calls
+// become jumps.
+// Round 13, three attempts (48, 45 and 49 forms): the result of isBetween goes through a local flag, which puts the
+// block that restores the use counter behind the recursive calls without a copy of the end of the loop. With the hit
+// tests joined by && the size is 1,104, but then the last test of the flags jumps the other way. Without effect: forms
+// of the solid test, of the use counter's test, of the count and of the loop.
+// Round 18, one attempt (48 forms), nothing better: each hit test through a helper with a switch, in all combinations,
+// with six forms of isBetween.
 // Finds the nearest triangle that the current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {

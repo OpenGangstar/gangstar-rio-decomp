@@ -3,18 +3,29 @@
 // matched files of the unit, give the same 368 bytes (retail 388). Retail tests the node again after the release of its
 // temporary reference, so the compiler did not know there that both tests are of the same value.
 //
-// setDefaultMaterialTechnique does not match: 368 bytes, retail 388. Retail tests the node
+// setDefaultMaterialTechnique does not match: 376 bytes, retail 388 (368 before round 18). Retail tests the node
 // again after its temporary reference is released, and orders the release blocks differently.
 // A second null test in the release of the node (reference count zero && object) gives the block order of retail, but
 // leaves that test in the code; the last two assertion blocks stay exchanged. Tried without effect: the declaration and
 // condition forms here, casts of the node, explicit instantiation of the intrusive_ptr members, and other null tests.
-// Round 9, two attempts, 372 bytes each: the counter of IReferenceCounted as a base class with external functions for the
-// decrement, and in addition the assertion of intrusive_ptr as a conditional expression. VRP1 still knows after the
+// Round 9, two attempts, 372 bytes each: the counter of IReferenceCounted as a base class with external functions for
+// the decrement, and in addition the assertion of intrusive_ptr as a conditional expression. VRP1 still knows after the
 // release that the node is not null.
-// Round 13, two attempts: "used" on the destructor, get(), operator-> and both release functions in 24 sets, and the null test in
-// intrusive_ptr_release() instead of the destructor or in both (364 to 372 bytes). In retail the cold path of the release also
-// returns to the second test, so nothing before the register allocation knew that both values are the same.
+// Round 13, two attempts: "used" on the destructor, get(), operator-> and both release functions in 24 sets, and the
+// null test in intrusive_ptr_release() instead of the destructor or in both (364 to 372 bytes). In retail the cold path
+// of the release also returns to the second test, so nothing before the register allocation knew that both values are
+// the same.
 // Member names are inferred from use; unknown_ members are padding.
+// Round 18, six attempts: 376 bytes, 85 instead of 78 of retail's 90 instructions agree.
+//   - Vehicle::setupSceneNode is the only other retail function that tests a node again after the release of its
+//     temporary reference. What gives the test here is a pointer of another class: the static_cast to a derived node is
+//     a new name for GCC 4.4, so VRP1 does not connect it with the pointer of the temporary. The class is inferred;
+//     only its type matters.
+//   - The release tests "object" again behind the counter. The test folds after the branches are estimated and gives
+//     retail's order of the release blocks.
+//   - Open: retail has the test of "renderer" a second time behind "delete material" (three instructions), and the
+//     assertion of "renderer" stands in front of that of "root". A derived material, about 50 forms of its release, of
+//     operator->, and of the technique as a setter, and -fno-early-inlining do not change that.
 // Round 15, two attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 32 sets of release forms in the
 // destructor and of instances of intrusive_ptr members give 364 to 384 bytes, at most 78 of 97 words.
 
@@ -119,6 +130,10 @@ inline void intrusive_ptr_release(const CMaterial *material)
 
 namespace scene {
 
+class ISceneNode;
+
+inline void intrusive_ptr_release(const ISceneNode *object);
+
 class ISceneNode : public virtual IReferenceCounted {
 public:
     virtual void unknown_v000(); virtual void unknown_v004(); virtual void unknown_v008();
@@ -138,6 +153,18 @@ public:
     boost::intrusive_ptr<ISceneNode> getSceneNodeFromUID(const char *uid);
 };
 
+class CMeshSceneNode : public ISceneNode {
+};
+
+inline void intrusive_ptr_release(const ISceneNode *object)
+{
+    const IReferenceCounted *const counted = object;
+    if (__sync_sub_and_fetch(&counted->references, 1) == 0 && object) {
+        const_cast<IReferenceCounted *>(counted)->onDelete();
+        delete counted;
+    }
+}
+
 }
 
 }
@@ -150,7 +177,8 @@ public:
 void Application::setDefaultMaterialTechnique(boost::intrusive_ptr<glitch::scene::ISceneNode> root,
                                               std::string nodeUid)
 {
-    glitch::scene::ISceneNode *node = root->getSceneNodeFromUID(nodeUid.c_str()).get();
+    glitch::scene::CMeshSceneNode *node =
+        static_cast<glitch::scene::CMeshSceneNode *>(root->getSceneNodeFromUID(nodeUid.c_str()).get());
     if (!node)
         return;
     glitch::video::CMaterial *material = node->getMaterial(0).get();

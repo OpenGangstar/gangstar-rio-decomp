@@ -71,18 +71,21 @@ static inline bool isNearer(float distance, float previous)
 // Not matching: retail's size (1,288 bytes) and retail's instructions in retail's order, but 38 words name other
 // registers. Sections, by retail offset:
 //   0x000 walk of the tree, corners, box         equal
-//   0x378 edge tests, height, comparison         other registers. The first difference is the height of the position: s20
-//                                                in retail, s17 here. Retail gives the differences that the area uses
-//                                                again registers from s16 upwards, here two of them get s0 and s3
+//   0x378 edge tests, height, comparison         other registers. The first difference is the height of the position:
+//                                                s20 in retail, s17 here. Retail gives the differences that the area
+//                                                uses again registers from s16 upwards, here two get s0 and s3
 //   0x490 warning                                equal
 // Round 9, one attempt. Round 10, six attempts. Round 13, six attempts (searches), which found what was missing:
-// toPosition() fills a local vector, so that the numbers of its values are above those of the box; the walk tests a local
-// copy of the leaf bit; count is read before the vectors are cleared and the address of the triangles after; the
+// toPosition() fills a local vector, so that the numbers of its values are above those of the box; the walk tests a
+// local copy of the leaf bit; count is read before the vectors are cleared and the address of the triangles after; the
 // comparison is a helper with three returns whose result goes through a local flag.
-// Round 14, six attempts (searches, 285 forms): 53 to 38 words. Each edge test first makes the vectors from the corner to
-// the position and along the edge, and difference() fills its result field by field; that gives retail's order of the
-// subtractions and the registers of the corners. The "used" helper is not needed any more. No further effect: other forms
-// of the area, the weights, the heights and the comparison; the tests in the loop itself; all six vectors first.
+// Round 14, six attempts (searches, 285 forms): 53 to 38 words. Each edge test first makes the vectors from the corner
+// to the position and along the edge, and difference() fills its result field by field; that gives retail's order of
+// the subtractions and the registers of the corners. The "used" helper is not needed any more. No further effect: other
+// forms of the area, the weights, the heights and the comparison; the tests in the loop itself; all six vectors first.
+// Round 18, three attempts (6, 48 and 45 forms), nothing better: one file with GetHeight and a shared helper for the
+// weights; isOutside() and isInTriangle() with other returns or expanded late; late expansion of every combination of
+// the small helpers.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

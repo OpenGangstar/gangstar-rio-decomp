@@ -28,6 +28,11 @@
 // Round 18, two attempts, none adopted. Nested conditions in place of the early returns, a return at the end, a copied velocity, the
 // exchanged product, -fstack-protector and the NDK's inlining flags keep the 25 words (28 forms). The end of the function
 // repeated in the branches of the lift gives 31 or 61 words or 716 bytes, a product computed before them 732 bytes (24 forms).
+//
+// Round 21, two attempts (45 and 36 variants), none adopted. Helpers for the lift, the limit of the change and the rate keep the 25
+// words if they are expanded early and stay calls if they are marked as used. Vector helpers that assign the components or change
+// a copy, a front built again from its components and a named product keep the 25 words as well. As a diagnosis, ten
+// compiler flags give 25 words or more.
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

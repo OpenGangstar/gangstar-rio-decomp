@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2472 --param inline-unit-growth=0
-// Not matching: 9,940 bytes like retail, 5 of 2,485 words differ.
+// Not matching: 9,940 bytes like retail, 4 of 2,485 words differ.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
 //
@@ -17,7 +17,7 @@
 //   +0x1d98 wheelie and stoppie records                      exact
 //   +0x2140 burnout                                          exact
 //   +0x22ac health ratio, wheelie distance, steering curve   exact
-//   +0x2328 floating, catching up, wall                      operands of one multiplication swapped
+//   +0x2328 floating, catching up, wall                      exact
 //   +0x25c8 no drag, stop at the wall, speed limit           exact
 // The compiler orders cold blocks by estimated frequency. Nested ifs around isCurrentPlayer(), instead
 // of &&, give the player's part the original's frequency.
@@ -68,6 +68,14 @@
 // Second product of the wall, six attempts (44, 41, 38, 48, 32 and 48 variants): the order in the source, other
 // declarations of the two vectors and a default constructor that writes zeros change nothing. A member that adds a velocity
 // to the body, used for the steep slope, gives the original's operands, but shifts the limit of X again.
+// Round 18. Second product of the wall, four attempts (23, 46, 47 and 31 variants): solved. The three components of the velocity
+// are read into locals before the change of velocity is calculated, in place of a copied vector.
+// Cold SetAwake() calls, six attempts (30, 18, 22, 25, 15 and 30 variants), still 4 words (+0xb60, +0xc5c and the branches back).
+// The original needs estimates steep slope > linear > angular velocity, and the slope at most 97. A test with written out
+// results leaves the slope at 80. A member with an early return that is expanded late gives 97 and the original's order of the
+// three calls, but moves other blocks (95 lines). In the replay of that form one more estimate puts them right: the
+// loop over the wheel trails, or one of the tests of the wheel heights. Members for those do not give it. The same
+// kind of member corrects three places in Boat::UpdatePhysic (const b2Vec2 &, test for 0); that exact form is untried here.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -508,11 +516,14 @@ void Car::UpdatePhysic(float dt)
         steeringAngle = -angle;
     }
 
-    const glitch::core::vector3df current = getVelocity();
+    // All three components are read first. That decides the operand order here, and at the wall.
+    const float currentX = velocity.X;
+    const float currentY = velocity.Y;
+    const float currentZ = velocity.Z;
     glitch::core::vector3df delta;
-    delta.X = current.X - previousVelocity.X;
-    delta.Y = current.Y - previousVelocity.Y;
-    delta.Z = current.Z - previousVelocity.Z;
+    delta.X = currentX - previousVelocity.X;
+    delta.Y = currentY - previousVelocity.Y;
+    delta.Z = currentZ - previousVelocity.Z;
     float slope = 0.0f;
     for (int i = 0; i < wheelCount; ++i) {
         if (physics)
