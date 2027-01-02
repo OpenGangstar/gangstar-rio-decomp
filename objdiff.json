@@ -1344,6 +1344,11 @@
       "base_path": "build/android-arm/resolved/combat-BulletTraceManager.o"
     },
     {
+      "name": "combat-BulletTraceManagerConstructor",
+      "target_path": "build/android-arm/target/combat-BulletTraceManagerConstructor.o",
+      "base_path": "build/android-arm/resolved/combat-BulletTraceManagerConstructor.o"
+    },
+    {
       "name": "combat-BulletTraceManagerDestructor",
       "target_path": "build/android-arm/target/combat-BulletTraceManagerDestructor.o",
       "base_path": "build/android-arm/resolved/combat-BulletTraceManagerDestructor.o"
@@ -3244,11 +3249,6 @@
       "base_path": "build/android-arm/resolved/persistence-IFileStreamGlf.o"
     },
     {
-      "name": "persistence-InitEncryptionKey",
-      "target_path": "build/android-arm/target/persistence-InitEncryptionKey.o",
-      "base_path": "build/android-arm/resolved/persistence-InitEncryptionKey.o"
-    },
-    {
       "name": "persistence-IStreamBase",
       "target_path": "build/android-arm/target/persistence-IStreamBase.o",
       "base_path": "build/android-arm/resolved/persistence-IStreamBase.o"
@@ -3287,11 +3287,6 @@
       "name": "persistence-PersistenceBlockStringRead",
       "target_path": "build/android-arm/target/persistence-PersistenceBlockStringRead.o",
       "base_path": "build/android-arm/resolved/persistence-PersistenceBlockStringRead.o"
-    },
-    {
-      "name": "persistence-Preferences",
-      "target_path": "build/android-arm/target/persistence-Preferences.o",
-      "base_path": "build/android-arm/resolved/persistence-Preferences.o"
     },
     {
       "name": "persistence-PreferencesLoad",
@@ -3609,11 +3604,6 @@
       "base_path": "build/android-arm/resolved/rendering-CLightFactory.o"
     },
     {
-      "name": "rendering-CLightFactoryGeometry",
-      "target_path": "build/android-arm/target/rendering-CLightFactoryGeometry.o",
-      "base_path": "build/android-arm/resolved/rendering-CLightFactoryGeometry.o"
-    },
-    {
       "name": "rendering-CLightFactoryVBO",
       "target_path": "build/android-arm/target/rendering-CLightFactoryVBO.o",
       "base_path": "build/android-arm/resolved/rendering-CLightFactoryVBO.o"
@@ -3627,16 +3617,6 @@
       "name": "rendering-CLowResCitySceneManager",
       "target_path": "build/android-arm/target/rendering-CLowResCitySceneManager.o",
       "base_path": "build/android-arm/resolved/rendering-CLowResCitySceneManager.o"
-    },
-    {
-      "name": "rendering-CLowResCitySceneManagerDraw",
-      "target_path": "build/android-arm/target/rendering-CLowResCitySceneManagerDraw.o",
-      "base_path": "build/android-arm/resolved/rendering-CLowResCitySceneManagerDraw.o"
-    },
-    {
-      "name": "rendering-ComputeFadeParameters",
-      "target_path": "build/android-arm/target/rendering-ComputeFadeParameters.o",
-      "base_path": "build/android-arm/resolved/rendering-ComputeFadeParameters.o"
     },
     {
       "name": "rendering-ConstructNode",
@@ -3852,11 +3832,6 @@
       "name": "rendering-GetLodSceneNode",
       "target_path": "build/android-arm/target/rendering-GetLodSceneNode.o",
       "base_path": "build/android-arm/resolved/rendering-GetLodSceneNode.o"
-    },
-    {
-      "name": "rendering-GetLowResFarPlane",
-      "target_path": "build/android-arm/target/rendering-GetLowResFarPlane.o",
-      "base_path": "build/android-arm/resolved/rendering-GetLowResFarPlane.o"
     },
     {
       "name": "rendering-GetLowResFarPlaneDistance",

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
 #include "../../src/game/characters/PhysicAttributes.h"
 
 namespace glf {
@@ -21,7 +21,11 @@ static inline const float &maximum(const float &a, const float &b)
 
 static inline vector3df toPosition(const HeightmapVertex &vertex)
 {
-    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
+    vector3df result;
+    result.X = vertex.x * 4;
+    result.Y = vertex.y * 4;
+    result.Z = vertex.z;
+    return result;
 }
 
 static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
@@ -29,10 +33,6 @@ static inline bool isOutside(const vector3df &position, float minimumX, float mi
     return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
 }
 
-static inline bool isInside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
-{
-    return minimumX <= position.X && maximumX >= position.X && minimumY <= position.Y && maximumY >= position.Y;
-}
 __attribute__((used)) static inline float side(const vector3df &p, const vector3df &a, const vector3df &b)
 {
     return (p.Y - a.Y) * (b.X - a.X) - (p.X - a.X) * (b.Y - a.Y);
@@ -45,33 +45,37 @@ static inline bool isInTriangle(const vector3df &p, const vector3df &a, const ve
         return false;
     return !(side(p, c, a) < 0.0f);
 }
-__attribute__((used)) static inline bool isBetter(float distance, float previous, float height)
+static inline bool isNearer(float distance, float previous)
 {
-    return (distance > 0.0f && (distance < previous || previous < 0.0f)) || height == -999999.0f;
+    if (!(distance > 0.0f))
+        return false;
+    if (distance < previous)
+        return true;
+    return previous < 0.0f;
 }
-// Not matching: 1,284 bytes, retail 1,288; 47 instructions differ when registers are ignored. Sections, by retail offset:
-//   0x000 walk of the tree, set-up               different: retail shifts the axis out in the loop body and sets the
-//                                                index apart from the leaf bit; its count stays in a register
-//   0x0ac corners of the triangle                same shape, other registers
-//   0x1c8 box                                    operands of the outer minimum and maximum comparisons exchanged
-//   0x31c step and return                        in place, count loaded from the stack
-//   0x374 edge tests                             same shape, other registers
-//   0x3f0 height                                 same shape, other registers
-//   0x478 comparison with the best, warning      place of the test for an unset height
-// Round 9, one attempt. Round 10, six attempts (48 forms each): forms of the box and edge tests; the box test, or the edge
-// tests and the height, in a plain helper; the edges as vectors as in SetHeightAttributes; "used" helpers; forms of the walk
-// and of the comparison. Needed: side() is still a call when GCC estimates the profile, so the way into the edge tests is
-// unlikely and the step of the loop comes before them, as in retail. "used" on the two helpers stands in for that.
+
+// Not matching: retail's size (1,288 bytes) and retail's instructions in retail's order, but 53 words name other
+// registers. Sections, by retail offset:
+//   0x000 walk of the tree, set-up               equal
+//   0x0ac corners of the triangle, box           a.X is in s11 and a.Y in s10, the reverse of retail
+//   0x374 edge tests, height, comparison         other registers. Retail computes position.X - a.X before b.Y - a.Y,
+//                                                we compute it after; the other registers seem to follow from that
+//   0x490 warning                                equal
+// Round 9, one attempt. Round 10, six attempts. Round 13, six attempts (searches), which found what was missing:
+// toPosition() fills a local vector, so that the numbers of its values are above those of the box; the walk tests a local
+// copy of the leaf bit; count is read before the vectors are cleared and the address of the triangles after; the
+// comparison is a helper with three returns whose result goes through a local flag. side() is "used" because it is still
+// a call in retail when GCC estimates the profile.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
     const KDTreeNode *node = s_KDTree;
-    while (node->isInner)
+    for (bool inner = node->isInner; inner; inner = node->isInner)
         node = (&position.X)[node->axis] > node->split ? node->right : node->left;
     const unsigned int count = node->triangleCount;
-    const TriangleUID *const triangles = &s_kdTreeTriangles[node->firstTriangle];
     TriangleUID found;
     vector3df a, b, c;
+    const TriangleUID *const triangles = &s_kdTreeTriangles[node->firstTriangle];
     for (unsigned int i = 0; i < count; ++i) {
         const TriangleUID &leafTriangle = triangles[i];
         const HeightmapSegment &segment = leafTriangle.getSegment();
@@ -101,7 +105,12 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         const float ground = a.Z + u * (b.Z - a.Z) - (1.0f - u - v) * (a.Z - c.Z);
         const float distance = top + 150.0f - ground;
         const float previous = top + 150.0f - height;
-        if (isBetter(distance, previous, height)) {
+        bool isBetter = false;
+        if (isNearer(distance, previous))
+            isBetter = true;
+        else if (height == -999999.0f)
+            isBetter = true;
+        if (isBetter) {
             height = ground;
             found = leafTriangle;
         }

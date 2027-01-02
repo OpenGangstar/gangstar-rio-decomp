@@ -422,6 +422,9 @@ private:
 // they stay in line, and then the material keeps the higher total. Joining the two GPS tests by a predicate, early
 // returns or a member for the drawing (33 forms) repairs the frequency of the matrix block (2138 to 2995 instead of
 // 508); the totals are then 804 and 639 up to 890 and 811, still in the wrong order.
+// Round 15, two attempts, no gain: the tests of the vehicle and of both GPS objects as nested tests, predicates and early
+// returns with delayed getters (36 forms); real members of intrusive_ptr with and without marks and -fno-unit-at-a-time
+// (32 forms). All forms of 896 bytes keep the exchange of r6 and r7.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

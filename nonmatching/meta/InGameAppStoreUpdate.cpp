@@ -21,6 +21,8 @@
 // - ObjectArrayRef::operator[] tests for an invalid index first and takes the index by reference.
 // - std::map has lower_bound(), insert() and key_comp() as members, and std::map::find is not instantiated
 //   explicitly.
+// Round 12, one attempt: each member of the map, the deque and the XML node expanded late instead of early gives the
+// same code or more differences; -finline-limit=300 and -fno-unit-at-a-time change nothing.
 // Without effect: the short overload of AddEvent (this event has no std::string argument). The event as an inline
 // function changes only the code that the reference parameter also corrects. The finished or failed transaction, or
 // the whole case, as an inline function moves many more blocks away from their place in retail.

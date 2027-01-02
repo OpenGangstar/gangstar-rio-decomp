@@ -25,6 +25,12 @@
 // bytes, 16 words differ (the same swapped compares, and the spill slots sp+8 and sp+12).
 // Round 9: a second caller of push_back() and max-inline-insns-auto=110 expand _M_insert_aux() late with the original
 // headers, but leave both differences.
+// Round 15, two attempts, no gain. The instruction too many is in the growth part. Retail keeps the address of the vector
+// (r9) and the new storage (fp) in registers that survive calls. Here both are spilled, and the storage in ip has to be
+// saved once and loaded twice around the calls. Retail pays less for spilling the message and the factor of the division.
+// With an explicit instance of _M_insert_aux() the registers of the growth agree, but the compares and the last release
+// differ (780 bytes) for every limit from 620 to 700. Further instances with eight limits and -fno-unit-at-a-time
+// (48 variants) give 780 bytes at best.
 #include "../../src/game/rendering/LightZoneInfoLibrary.h"
 
 namespace std {

@@ -662,7 +662,8 @@ bool Character::canSeeTarget(LevelObject *object)
 // that hold the second half of a 64-bit state test differs: retail puts the block of
 // state 0x80000 last. Tried: helpers for each subset of the four states, nested
 // tests, and the preamble of every other Character file.
-// Round 11: 3. 140 forms of the four tests (helpers early and late, local bools, nested tests) keep the order.
+// Round 11: 4. 140 forms of the four tests (helpers early and late, local bools, nested tests) keep the order.
+// With default flags, separate returns in place of the long conditions do not keep the second getInstance() a call.
 // The block of 0x80000 would need the lowest estimate of the four, below 6 percent.
 // Names inferred.
 inline bool isChangingVehicleState(const Character *character)

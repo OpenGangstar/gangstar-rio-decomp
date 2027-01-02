@@ -28,6 +28,19 @@
 //   - An early return for STATE_FAILED gives 6 and puts the block right, but repeats the failure's end (1920 bytes).
 //   - No effect on the weight: forms of the type, step and chapter tests, goto, the display as a member that is
 //     expanded late. The loop over the conditions as a member gives other stack slots than retail.
+//   Round 16, 6 searches (157 forms): the order and returns of isReadyToSave, savePending in the caller, the type, step
+//   and chapter tests, the failure flag, shared and single helpers.
+//   - Best: 10 words, with the layout helper and the whole STATE_RUNNING case in a member checkConditions() that returns
+//     false for each failure. Its early returns lower the weight of STATE_ENDED by 5%, so the best waves weigh 6.4 and
+//     all of STATE_ENDED and the order of all blocks are right. What is left comes from the member: its SaveGame gets the
+//     stack slot sp+0 (retail sp+8, shared with the save of STATE_ENDED) and the loop test is "cmp r5, r3" for
+//     "cmp r3, r5". It also needs "used" as a diagnostic, because GCC otherwise expands it before it estimates. So
+//     retail has these weights with the loop written in update itself.
+//   - The number of cases has no effect: the weights are scaled by the loop in STATE_RUNNING, which has the same share.
+//   - A test of a flag for STATE_FAILED (weight 8.2) moves the waves block of the loop out of line, so the weight of the
+//     loop must stay within about 5% of this form.
+//   - One helper for both copies of the waves block is not expanded: both calls count as cold.
+//   - No other function in src/game tests s_isInInGameMenu and the text layout together, so the helper has no owner.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

@@ -41,6 +41,8 @@
 // without the marks, 24 variants, no effect or worse; forms of a smart pointer member in the lock, 36 variants. The member
 // initialised from operator->() leaves the null check in its place and lowers the last release to 35 percent (236 of 677,
 // before 47). The code grows by 28 bytes, but the release is still not duplicated as in retail.
+// Round 15: a merged scratch file with all ten functions of the class in the order of retail, -fno-unit-at-a-time and no
+// marks gives 2464 bytes with the lock class below and 2432 or 2436 with those of the other two files.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

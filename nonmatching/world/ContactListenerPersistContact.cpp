@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PersistContact: 2024 of 2016 bytes, with retail's stack frame of 340 bytes. All calculations and calls agree.
-// The counts are unmatched instructions of both sides, with registers / without them: 94 / 30 here, 113 / 15 for the text
+// NOT MATCHING PersistContact: 2016 bytes, retail's size, but other registers, with retail's stack frame of 340 bytes. All calculations and calls agree.
+// The counts are unmatched instructions of both sides, with registers / without them: 90 / 30 here, 113 / 15 for the text
 // of round 17 (1996 bytes).
 // Sections:
 //   +0x000 rotor tests, checkForClimbingAndHurdle   exact
@@ -57,6 +57,15 @@
 //   3. 48 forms of the counter and of the hints for that text: none moves the climbing code out of line.
 //   4. 48 helpers that test both infos themselves: this text. The form of the second test and local names for the objects
 //      change nothing.
+// Round 19, six searches (236 forms). The two instructions too many were the spill of the fixture that is read first; with
+// the second fixture read before the first one the size is retail's, 2016 bytes. What is left is one choice of the register
+// allocator: retail keeps the second object in fp, GCC here spills it at [sp, #52] and moves the other slots.
+//   1. 24 helpers with the vehicle test inside, 2. 48 places of the tests of both infos and three forms of the counter,
+//   3. 18 pairs of nested helpers: none below 94 / 30.
+//   4. 48 forms of the names, the order of the fixtures and the types of the results: this text. Typed results (Character
+//      and Vehicle) give 26 instructions of another shape, but 1992 bytes and a frame of 332.
+//   5. 50 places for the hint: only the one at the counter keeps retail's block order.
+//   6. 39 orders of the declarations, assignments and tests: testing isVehicle() first gives 2012 bytes and 95 / 45.
 // The next step is a text that has the registers of form 2 and the block order of form 4.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
@@ -69,24 +78,24 @@ extern float g_collisionFrontDistance;
 // Counts the contacts of the player; without a symbol in retail, the name is inferred.
 extern int playerContactCount __attribute__((visibility("hidden")));
 
-// Finds the character that touches a vehicle, and the fixture of the vehicle. The name is inferred.
 inline bool findClimbers(b2Contact *contact, b2WorldManifold &worldManifold, Box2DUserInfo *infoA, Box2DUserInfo *infoB,
                          LevelObject *&first, LevelObject *&second, b2Fixture *&fixture)
 {
     if (infoA && infoA->object && infoB && infoB->object) {
-        first = infoA->object;
-        second = infoB->object;
-        b2Fixture *fixtureA = contact->GetFixtureA();
+        LevelObject *objectA = infoA->object;
+        LevelObject *objectB = infoB->object;
         b2Fixture *fixtureB = contact->GetFixtureB();
-        if (first->isHuman() && second->isVehicle()) {
+        b2Fixture *fixtureA = contact->GetFixtureA();
+        if (objectA->isHuman() && objectB->isVehicle()) {
             worldManifold.normal = -worldManifold.normal;
+            first = objectA;
+            second = objectB;
             fixture = fixtureB;
             return true;
         }
-        if (second->isHuman() && first->isVehicle()) {
-            LevelObject *other = first;
-            first = second;
-            second = other;
+        if (objectB->isHuman() && objectA->isVehicle()) {
+            first = objectB;
+            second = objectA;
             fixture = fixtureA;
             return true;
         }

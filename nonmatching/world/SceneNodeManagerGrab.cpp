@@ -1,19 +1,18 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: grab has the right size, but 11 of 298 words differ from +0x1f8, only in registers: r3 for r4 in the
-// increment of the inlined push_back, and r0 for ip in its copy loop. The null test before push_back is a hint: it
-// lowers the estimated frequency of the growth path from 2 to 1.7, so that the block that allocates becomes cold
-// (0 instead of 1) and leaves the line as in retail. Without it all registers agree and only that block stands in
-// another place (1188 bytes), so retail must reach the growth path with a slightly lower frequency by other means.
-// Tried: other forms of the first test and of the split between reusing and loading, wrapped or split range check, more
-// instantiations, places and forms of the null test, forms of the vector functions in the container header, the flags
-// of GCC pass by pass, and allocators without declared constructors or destructor.
-// Round 11, five attempts: without the hint the growth path has frequency 2, its copy loops 20 and the allocation 1
-// (0.56 rounded up). With the hint they are 2, 17 and 0. Retail seems to have 2, about 20 and 0: an explicit instance of
-// _Vector_base<Node *>::_M_allocate leaves a call there and gives both the increment and the copy loop the registers of
-// retail. So the test of the length was probably expanded late, where the scaled frequency is cut off. Helpers for the
-// pool part, the loading and the push_back, named conditions and instances of the allocator did not produce that.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -finline-limit=300
+// NONMATCHING: grab has the right size and, apart from branch targets and pool offsets, the same instructions as
+// retail. One block stands in another place: the calls of ConstructScene and grabAnyOne (+0x30c in retail) come after
+// the growth of the vector instead of before it. The two blocks have nearly the same estimated frequency.
+// Round 12: the other functions of the retail unit also use _Vector_base<Node *>::_M_allocate. With a second user GCC
+// expands it late and its test of the length gets the frequency 0, so the allocation leaves the line as in retail. The
+// instance of _M_fill_insert below stands for these users; it replaces the null test before push_back, which was a hint
+// (with the hint 11 words differed, all in registers). Two attempts in round 12: with and without the hint, copies of
+// pointers as one block, and instances of the other members of the vector.
+// Tried before: other forms of the first test and of the split between reusing and loading, wrapped or split range
+// check, forms of the vector functions in the container header, the flags of GCC pass by pass, and allocators without
+// declared constructors or destructor.
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_VECTOR_GROWTH
+#define GAME_VECTOR_FILL
 #include "../../src/game/world/SceneNodeManager.h"
 template class std::vector<Pool *, GameAllocator<Pool *> >;
 
@@ -24,6 +23,9 @@ namespace std {
 template <>
 size_t vector<Node *, GameAllocator<Node *> >::_M_check_len(size_t count, const char *message) const;
 }
+
+// Stands for the other users of the vector in the retail unit, see above.
+template void std::vector<Node *, GameAllocator<Node *> >::_M_fill_insert(iterator, size_t, Node *const &);
 
 class World {
 public:
@@ -73,8 +75,7 @@ glitch::scene::ISceneNode *SceneNodeManager::grab(int poolID, LevelObject *owner
         node->setupUnmanaged(parameterCount);
         if (owner)
             node->onRemove = owner->setupSceneNode(poolID, node->sceneNode.get(), parameterCount, node->parameters);
-        if (node)
-            pool->nodes.push_back(node);
+        pool->nodes.push_back(node);
     }
     node->active = false;
     ++pool->usedCount;

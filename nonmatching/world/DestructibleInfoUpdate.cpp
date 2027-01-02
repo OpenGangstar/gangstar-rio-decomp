@@ -26,6 +26,9 @@
 // 462); getters with an early return for the segment and the batch (24 forms, at most 395 equal instructions instead
 // of 439); two separate returns in the vertex helper (12 forms, the report of difference 1 falls to 78 at best); 14
 // forms of getCenter(), move() and the axis, none of which exchanges the operands of difference 2 without new ones.
+// Round 15: a merged scratch file with all ten functions of the class in the order of retail, -fno-unit-at-a-time and no
+// marks gives 1888, 1804 or 1856 bytes, depending on which of the three lock classes all functions share. With the marks
+// and the lock class below it is 1848 bytes, but 348 words differ. The neighbours do not replace the marks.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

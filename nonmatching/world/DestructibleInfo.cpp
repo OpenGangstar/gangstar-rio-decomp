@@ -16,6 +16,10 @@
 // Forms tried: group and count tests with four loop exits (36), helpers for the inner body (24), outer branches (32),
 // ways to pass the level (28, of which 13 did not compile), a second early return for a full list (10), and
 // combinations of these helpers (36).
+// Round 15: in a merged scratch file with all ten functions of the class in the order of retail and
+// -fno-unit-at-a-time the same 8 words differ (584 bytes without the fitted flag), so neighbours are not the cause.
+// Two attempts, no gain: delayed expansion of seven helpers of the search, with and without the count test (36 forms;
+// only size() changes the code, 712 bytes); a member that adds to the list, and expansion after the estimates (30).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

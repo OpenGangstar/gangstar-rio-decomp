@@ -16,6 +16,7 @@
 // addVelocity corrects again. On the slope: real instances of the vector operators (size 3228), sums that
 // take one or both sides by value or in the other order, addVelocity there too (X right, Y wrong), nine
 // forms of the velocity and the push.
+// Round 11: 1, a search over the locals of the push, the new velocity and the sum (no form fixes the word).
 // Sections: walking with the ground exact, slope 1 word, edges exact, height and fall exact,
 // transformation exact.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE

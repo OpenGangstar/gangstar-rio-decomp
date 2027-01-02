@@ -14,6 +14,9 @@
 // - one joined condition for the height and the cover test: as separate returns they make everything behind them too
 //   unlikely, which moved the far blocks and exchanged r7 and r8
 // - isProtectedFrom() as an inline predicate, for the damage of the explosion
+// Round 12, four attempts without a gain: each helper expanded late (shorter code, more differences), one helper for both
+// ray tests and other forms of the height, break instead of return in the cover section (no effect), and other forms
+// of the choice of the first point and of getTopOf(). -finline-limit=300 and -fno-unit-at-a-time change nothing.
 // In retail the code behind the cover test must still be estimated about 1.5 times as often as here.
 //
 // AABBQueryCallback::ReportFixture, called for each collision shape in the area of a query. The class views declare

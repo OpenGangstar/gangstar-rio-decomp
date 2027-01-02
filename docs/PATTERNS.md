@@ -911,3 +911,20 @@ is 15 to 22 percent. With the default limits only one does.
   push_back() together gave retail's choice of the calls that stay.
 - GCC does not copy the test of a loop to its front when the test computes the limit and nothing follows the body. Give the
   limit a name. The reverse helps where retail has no such copy.
+
+### From Character::moveTo and setRandomDestination (w02, round 11)
+
+- Nested ifs in place of `&&` before a call of getInstance() move cold blocks out of line.
+- `(A && x) || (!A && y)` in place of `?:` changes the order of the registers.
+- `doorCount > 0 && doors[0].user` in place of getDriver() moves the block for a vehicle without a driver.
+- Lists: fresh calls of begin() and end() keep a test that GCC would otherwise thread away. push_back() written as
+  `insert(end(), x)` keeps the result of a search in a scratch register.
+- The order of the two arms decides stack slots, and the order in which two bools are declared decides registers.
+
+### From ObjectFindRandom::update (w01, round 15, not accepted as a match)
+
+- A second caller delays the expansion of a vector's growth until GCC has estimated the branches. The call of
+  `__throw_length_error` then does not count as an exit of the loop around it, and the estimated number of passes halves.
+  A commented `used` on the member has the same effect as the second caller; with it, an early return in push_back()
+  matters for the copies of the pointers.
+- The DestructibleInfo class merged on its own, a slice of a large file, brought no open function either.

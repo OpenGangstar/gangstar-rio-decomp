@@ -8,9 +8,8 @@
 // With -fno-toplevel-reorder (retail's functions stand in source order) labels are numbered in source order, and both
 // constructors match in a window of four labels only. Functions without strings of their own do not move that window.
 //
-// The functions in front are copies: each already matches in a file of its own in src/game. If this file goes
-// there, it takes the place of Preferences.cpp, InitEncryptionKey.cpp, GetLowResFarPlane.cpp, ComputeFadeParameters.cpp,
-// CLowResCitySceneManagerDraw.cpp and CLightFactoryGeometry.cpp, because a function may have one source only.
+// So this file also holds the only source of Preferences (apart from Load and Save), InitEncryptionKey,
+// GetLowResFarPlane, ComputeFadeParameters, CLowResCitySceneManager::drawAllLowRes and CLightFactory::createGeometry.
 // Retail has more functions between them; this selection fits the window but does not show what retail's file counted.
 // -fstack-protector is for Preferences::Exist.
 extern "C" {
