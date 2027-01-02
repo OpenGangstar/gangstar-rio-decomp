@@ -298,6 +298,11 @@ public:
         impl.destroy(impl.finish);
         return position;
     }
+    // The library's resize() and its parts; the bodies are in SpawnMgrUpdateSpawnZones.cpp, their only user.
+    void resize(size_t count, T *value = 0);
+    static void fillNew(T **place, size_t count, T *const &value);
+    static void fill(T **first, T **last, T *const &value);
+    void _M_fill_insert(iterator position, size_t count, T *const &value);
     void push_back(T *const &value);
     // push_back and _M_insert_aux where retail inlined both.
     void append(T *const &value)
@@ -439,6 +444,7 @@ public:
     void despawn(LevelObject *object);
     void printAlias() const;
     int getMetatypeCount() const { return metatypes.size(); }
+    size_t getMetatypeSize() const; // As getMetatypeCount() without the conversion; name inferred.
     const MetatypeInfo &getMetatype(int metatype) const { return metatypes[metatype]; }
     int GetMetatypeFromName(const char *name);
     // Whether the metatype belongs to a wanted level; inferred from the search in UpdateSpawnZones.

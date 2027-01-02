@@ -1239,6 +1239,11 @@
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetPathPos.o"
     },
     {
+      "name": "characters-PhysicAttributesGetTriangleFromPos",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesGetTriangleFromPos.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetTriangleFromPos.o"
+    },
+    {
       "name": "characters-PhysicAttributesIntersectRay",
       "target_path": "build/android-arm/target/characters-PhysicAttributesIntersectRay.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesIntersectRay.o"
@@ -7612,6 +7617,11 @@
       "name": "world-SpawnMgrUpdate",
       "target_path": "build/android-arm/target/world-SpawnMgrUpdate.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrUpdate.o"
+    },
+    {
+      "name": "world-SpawnMgrUpdateSpawnZones",
+      "target_path": "build/android-arm/target/world-SpawnMgrUpdateSpawnZones.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrUpdateSpawnZones.o"
     },
     {
       "name": "world-SpawnMgrZombie",

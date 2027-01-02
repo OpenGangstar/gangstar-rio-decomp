@@ -200,6 +200,23 @@
 //   keeps the 85 percent (556 bytes, 99 words). The growth weighs 900 as calculated.
 // - _M_fill_insert() and _M_range_insert() cannot be the source: they compare the free room with the count, retail the two
 //   ends, and their store is a loop.
+// Round 56 (w13), the order of the two blocks, still open, code unchanged. Four attempts.
+// - What GCC 4.4.3 gives the store in the test for room (pointers compared, test file, profile dump): pointers alone 85 percent,
+//   78 with the early return, 60 with a call in the store as well, 39 if the store returns null, 19 if it returns -1; integers
+//   in place of pointers 72. Only three predictors replace the 85 and are not mixed with it: a call that does not return and a
+//   cold call (both 0.0), and the exit of a loop (9 percent, divided by the number of exits, here 4.5). So of the predictors
+//   tested, only the loop exit gives the share of 1.5 to 8.7 percent.
+// - Diagnosis, not retail's source: push_back() in a loop that runs once (`do { if (room) { store; break; } grow; } while (!value);`)
+//   gives the store 3 percent. The growth then stands in line and the store directly in front of the failures, as in retail. This
+//   confirms the calculated share. The rest gets worse (528 bytes, the clip stands in line), and nothing in retail shows a loop.
+// - insert(end(), 1, reader), that is _M_fill_insert(): 540 bytes, 98 words. The loops with a count of one do vanish, but the
+//   test for room stays a shift of the free bytes (`lsrs`), and the store stands in line.
+// - A switch in place of the hint, four forms, each with the library's _M_insert_aux(), with the same switch in it, and without
+//   its first half: 532 to 676 bytes. In the form read, 50 percent puts the store in line in front of the join, so the upper end of
+//   50.7 percent from round 49 does not hold in a real build.
+// - The hint without the first half of _M_insert_aux(): 540 bytes, 50 words; the registers of the growth move.
+// - Calculated, not built: another user of push_back(), _M_insert_aux() or size() changes when they are expanded, but not the
+//   share of the test for room, so the queue cannot give this order.
 // The functions of this class that match are no longer repeated here; they live in src/game.
 
 #define GAME_VECTOR_GROWTH

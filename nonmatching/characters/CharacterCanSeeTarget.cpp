@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 25 words differ. The notes are in CharacterCanSeeTarget.md.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 21 words differ. The notes are in CharacterCanSeeTarget.md.
 // isPassenger(), isNpc(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
 // removes the second test.
 #define SINGLETONS_OUT_OF_LINE
@@ -120,6 +120,7 @@ bool Character::canSeeTarget(LevelObject *object)
             eye.Z += 50.0f;
 
         Vector3 position;
+        LevelObject *aimed = object; // a variable of its own: with "object" itself GCC would not use it for the last known position
         const bool human = object->isHuman();
         const bool driver = isDriver(object);
         if (!human) {
@@ -128,7 +129,7 @@ bool Character::canSeeTarget(LevelObject *object)
         } else if (driver) {
             LevelObject *const vehicle = static_cast<Character *>(object)->getVehicle();
             position = vehicle->GetPosition();
-            object = vehicle;
+            aimed = vehicle;
             position.Z += 50.0f;
         } else {
             position = static_cast<Character *>(object)->headNode->getAbsolutePosition();
@@ -141,13 +142,13 @@ bool Character::canSeeTarget(LevelObject *object)
         else
             getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
 
-        const bool covered = hit && hit->body->cover && hit->body->cover->object != object;
+        const bool covered = hit && hit->body->cover && hit->body->cover->object != aimed;
         if (covered)
             visible = false;
         else {
             visible = true;
-            if (Player::s_player == object && static_cast<Player *>(object)->unknown_b6e)
-                static_cast<Player *>(object)->unknown_b6f = true;
+            if (Player::s_player == aimed && static_cast<Player *>(aimed)->unknown_b6e)
+                static_cast<Player *>(aimed)->unknown_b6f = true;
         }
 
         if (unknown_734) {

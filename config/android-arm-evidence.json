@@ -8015,6 +8015,14 @@
         "sha256": "13b7ed94443d266603b279de22052d8cceb75e0bf954d60d5ba89d2872f5e3d7"
       }
     },
+    "characters-PhysicAttributesGetTriangleFromPos": {
+      "_ZN16PhysicAttributes18GetTriangleFromPosERKN6glitch4core8vector3dIfEERf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1288,
+        "sha256": "fcf3a5339c58479f6eee164db5a273c2cccb90d08043b301bab283713fc40362"
+      }
+    },
     "characters-PhysicAttributesIntersectRay": {
       "_ZN16PhysicAttributes20IntersectRayTriangleERKN6glitch4core8vector3dIfEES5_S5_S5_S5_PfPS3_": {
         "origin": "game",
@@ -60491,6 +60499,14 @@
         "sha256": "0d86cb1604c761e74f69dba706c206e754b9b7a5624f14821f337f0ffdbac035"
       }
     },
+    "world-SpawnMgrUpdateSpawnZones": {
+      "_ZN8SpawnMgr16UpdateSpawnZonesEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2308,
+        "sha256": "684c71b622946bb403b033c6a07ebc0bfcd7fcce6ddac6f15b22550067860b73"
+      }
+    },
     "world-SpawnMgrZombie": {
       "_ZN8SpawnMgr26spawnSingleAlliedZombieForEP9CharacterRKN6glitch4core8vector3dIfEEi": {
         "origin": "game",
@@ -85807,6 +85823,38 @@
         "kind": "object",
         "address": "0xe9e090",
         "got": "0xe89b2c"
+      }
+    },
+    "characters-PhysicAttributesGetTriangleFromPos": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2dc5c",
+        "size": 51,
+        "sha256": "e6898c678c1194715927e9bc7026a9ae79ce91b74e25a7750acb28a2b378e5d7"
+      },
+      "_ZN16PhysicAttributes17s_kdTreeTrianglesE": {
+        "kind": "object",
+        "address": "0xe9e080",
+        "got": "0xe85b9c"
+      },
+      "_ZN16PhysicAttributes8s_KDTreeE": {
+        "kind": "object",
+        "address": "0xe9debc",
+        "got": "0xe88110"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
+      },
+      "gPhysicWarnings": {
+        "kind": "object",
+        "address": "0xe9d02a",
+        "got": "0xe874b8"
       }
     },
     "characters-PhysicAttributesIntersectRay": {
@@ -198268,6 +198316,56 @@
       "lrand48": {
         "kind": "import",
         "plt": "0x3714e8"
+      }
+    },
+    "world-SpawnMgrUpdateSpawnZones": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29f6c",
+        "size": 43,
+        "sha256": "16f2230bbeb7fd86fc1babcc76e2ab9c0962a731b57e34a7f6b43440d121eced"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_ZN13SpawnMetatype4DropEv": {
+        "kind": "function",
+        "address": "0x4bc194"
+      },
+      "_ZN13SpawnMetatype4GrabEP9SpawnZone": {
+        "kind": "function",
+        "address": "0x4bbe38"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN18WantedLevelManager4sWlmE": {
+        "kind": "object",
+        "address": "0x101f5d4",
+        "got": "0xe88100"
+      },
+      "_ZN18WantedLevelManagerC1Ev": {
+        "kind": "function",
+        "address": "0x450e90"
+      },
+      "_ZN8SpawnMgr20GetVisibleSpawnZonesERSt6vectorIP9SpawnZone13GameAllocatorIS2_EE": {
+        "kind": "function",
+        "address": "0x4bdde0"
+      },
+      "_ZNSt11__copy_moveILb0ELb1ESt26random_access_iterator_tagE8__copy_mIP9SpawnZoneEEPT_PKS5_S8_S6_": {
+        "kind": "function",
+        "address": "0x51a398"
       }
     },
     "world-SpawnMgrZombie": {

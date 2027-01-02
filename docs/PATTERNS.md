@@ -3488,3 +3488,16 @@ right form for a class with misplaced blocks, but it does not replace the other 
   disables the estimate for the inner loop's exit.
 - (w14, round 41, GPS::_filterPath, matched, 3,604 bytes) An empty loop that destroys plain elements leaves no code but releases SSA names, and this can
   exchange the operands of a later product. An empty destructor of the vector cured it; libstdc++ has the loop, so this form is fitted.
+- (w13, round 56, addCustomPakArchive, resting with 13 words) Shares of a block in a test file: a call that does not return or is cold gives 0, a loop's exit
+  9 percent divided by the number of exits, and the other predictors tested at least 19. push_back() in a loop that runs once gives 3 percent and retail's
+  block order there, but retail shows no loop.
+- (w05, round 41, SpawnMgr::UpdateSpawnZones, matched, 2,308 bytes) Each read of a local whose address is taken releases one SSA name. A count compared
+  without its conversion to int, and a searched value as a const local of its own, set the order of names behind it.
+- (w09, round 52, PhysicAttributes::GetTriangleFromPos, matched, 1,288 bytes) The unrolled copy of a loop takes released names in this order: PHI nodes of
+  the header, statements of the header, then the block. The lowest version of a variable keeps the variable. A predicate in the opposite sense
+  (isOutside in place of isInside) saves one name.
+- (w07, round 49, updateWaitingToBeBoundTextures, open) The path of a vector's growth must run less than once per call of the function for retail's
+  block order; the throw in _M_check_len() is a second loop exit in the profile and changes that.
+- (w06, round 43, Airplane::UpdatePhysic, open) A helper marked "used" waits in the queue behind smaller calls, so a higher limit admits others first. A
+  constant parameter can leave a copy that is called once, and the unit limit does not stop its expansion.
+- (w04, round 51, Character::pollForCover, 2 words open) cse1 does not join the address of a stack object and an offset into it, even in one block.

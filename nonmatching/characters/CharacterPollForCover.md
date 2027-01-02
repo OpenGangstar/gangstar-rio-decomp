@@ -65,6 +65,25 @@ Round 29 (w02), 4 attempts, no gain; the code is unchanged. Scratch: `build/work
   `coverEdge`, among others, needs gcse1, so this is no way out.
 - The other two callers of `drawSegment()`, both matched, hold the address in a register already and say nothing about the order.
 
+Round 51 (w04), 4 attempts of one probe each, no gain; the code is unchanged. Scratch: `build/workers/w04/r51/`. All probes use the
+scratch class without a `b2Segment` member, so they are diagnoses and not candidates.
+
+- Occurrences: the address is formed first as the `this` argument of the constructor, in a register of its own (`sfp - 236`), and cse1 gives
+  the same register to `QueryAABB()`. That is a plain single set, so gcse1 counts it and finds it available in the drawing block.
+  PRE then reports the drawing block's `&callback` as redundant. Each form seen in the dumps starts with the address of the whole
+  object, also for a pointer behind its start, so another member or base as the starting point is shared as well.
+- cse1 leaves `&callback` and `+ 52` apart even within one block (small test file). The likely reason is that the ARM back end rates an
+  address on the frame register as dearer; this is not checked in the source of GCC.
+- 1: the pointer formed behind the constructor, with a second use for `coverEnd`: 117 words. It is moved down to the cover block and
+  occupies a register from there on.
+- 2: a test of the address as an integer in front of the pointer, to get two occurrences into one block: 1,384 bytes. cse1 does not
+  resolve the test, and both occurrences are replaced.
+- 3: a pointer to `source` (+ 8), used for its store, and the segment as that pointer + 44. Here gcse1 no longer shares `&callback` with the
+  drawing block, as wanted, but the new pointer itself stays in a register up to there: 1,380 bytes, one more saved register.
+- 4: the same pointer formed in front of the constructor call, so that combine could make it one step: combine leaves it, 1,380 bytes.
+- Still open: a form as in 3 whose pointer is one step from the frame register and has a single later use. The register allocator may then
+  move it to that use. This is a guess; no form that reaches it was found.
+
 Orchestrator's reading after round 29. GCC 4.4 expands the address of a member at an offset in two steps, first the object and then the sum, and
 in one step only if the offset is zero or if the sum is part of a memory reference. In the second case no instruction stands in front of the
 colour. So a pointer in the source gives retail's order only if gcse1 does not share `&callback`; combine then joins the two steps. Still not known:

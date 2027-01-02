@@ -86,14 +86,10 @@ template bool isTrue<bool>(bool);
 
 struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
-    // The early returns are fitted: the matched classes write one expression with &&.
-    bool operator==(const TriangleUID &other) const
+    // "used" is a stand-in for the callers in other files of the game: it makes GCC expand the operator late.
+    __attribute__((used)) bool operator==(const TriangleUID &other) const
     {
-        if (room != other.room)
-            return false;
-        if (mesh != other.mesh)
-            return false;
-        return triangle == other.triangle;
+        return room == other.room && mesh == other.mesh && triangle == other.triangle;
     }
 
     union {
@@ -260,25 +256,29 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
     const TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(target, height);
     std::vector<SpawnZone *> zones;
     gSpawnMgr.GetVisibleSpawnZones(zones);
+    bool spawned = false;
     for (size_t i = 0; i < zones.size(); ++i) {
         SpawnZone *zone = zones[i];
-        if (zone->kind == 1 && __builtin_expect(zone->unknown_8c == 1, 1)) {
+        const bool road = zone->kind == 1 && zone->unknown_8c == 1; // The name is inferred.
+        if (road) {
             for (size_t j = 0; j < zone->points.size(); ++j) {
                 const SpawnPointInfo &info = zone->points[j];
                 if (triangle == info.triangle) {
                     const int laneCount = zone->ComputeLaneCount(info.triangle);
                     const int lane = glitch::os::Randomizer::rand() % laneCount + 1;
                     zone->Spawn(info, zone->GetMovingCarPos(info, lane), lane, laneCount, false);
-                    goto done;
+                    spawned = true;
+                    break;
                 }
             }
+            if (spawned)
+                break;
         }
     }
-done:;
 }
 
 
-// NONMATCHING: 1,496 bytes, see round 43 of w15 at the end for the present state.
+// NONMATCHING: 1,492 bytes as in retail, 93 words differ; see round 44 of w15 at the end for the present state.
 // The first version had 1,492 bytes and 126 words differed, the first at +0x4, all of them registers and
 // spill slots that follow from the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills
 // the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
@@ -442,6 +442,26 @@ done:;
 //   than 111. A late helper with both calls is not expanded (900 bytes).
 // - `continue` at the end of a loop's body (17 builds): at the end of the outer body it switches off the estimate of the inner loop, not of the
 //   outer one (1,484 bytes, 92).
+// Round 44 of w15, six attempts (1, 22, 30, 18, 15 and 13 builds); the code now has 1,492 bytes as in retail. All instructions are retail's when
+// registers and stack offsets are left out, except for the place of one load. 93 words differ (trial). No hint is left.
+// - The inner loop ends with `break` and a flag is tested behind it, in place of `goto`. The end of the outer loop then counts 75 and stands at
+//   retail's place (it needs 45 to 91), without a change of the entry (111).
+// - The two zone tests are held in a bool, so they pass in 50 % of the cases and not in 7.8 %. This replaces the hint. isTrue() around either test
+//   and a late member with both tests give the same code; the two tests apart give 1,484 bytes.
+// - operator== has one && as in the matched classes and is expanded late. The early returns of round 43 are gone.
+// What is left: the lower half of `triangle` is loaded at its use (+0x42c) and not in front of the inner loop (+0x3d8). The registers should follow
+// from that, because retail gives r7 to the lower half and puts the temporaries of the first comparison into sl. In the inner loop the register is
+// worth 2160 (the third comparison) less 3080 (the edges of the loop), so -920. In the outer loop the lower half must stay cheaper (1940 now)
+// than the global offset table. The third comparison has to be reached more often than in a quarter of the passes.
+// This is the place to continue: the bodies of operator== below on this base. Measured on the older base, as the worth of the third comparison:
+// one && 450; an early return for the room and a bool for the other two 550; two early returns 680.
+// Attempts:
+// 1. Diagnosis with a hint on activeSpawn: the end moves to its place, but so does spawn(car), and the load does not. So the entry is not the cause.
+// 2. Eleven bodies of the late operator==, by reference and by value. By value is worse (1,504 to 1,524 bytes).
+// 3. The work on one zone as a function of its own, static or inline (30 builds): GCC expands both early; 28 without a partner at best.
+// 4. Eighteen bodies with one early return. `if (room differs) return false; bool same = false; if (mesh) same = triangle; return same;` is the
+//    only one that leaves the lower half a gain in the inner loop (+90) and the table in its register.
+// 5. Fifteen ways to leave the loops. 6. Thirteen zone tests on the best of them.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

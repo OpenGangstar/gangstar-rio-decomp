@@ -232,6 +232,23 @@
 // - The wall: a reference to the velocity loads Y before X as retail does at 0x1d04, but exchanges the operands at 0x2024. A copy does
 //   the opposite. wall.dotProduct(motion) changes nothing. Car's form corrects 0x1d04 too, but turns the compare at 0xfec.
 // - Each instance and flag left out alone: only operator*(float) and -fsigned-char have no influence here.
+//
+// Round 43 of w06, five searches, each with its probe: the code is unchanged, 229 words.
+// - Rounding errors cannot be the cause. In GCC's own arithmetic each join of two paths loses about one unit of 2^-32 and none gains,
+//   so the blocks of the drift and of isAccelerating() cannot fall to 112 while the later block for the
+//   health ratio stays at 113. Only other estimates, or a function expanded late around all three blocks, are left.
+// - isAirborne() is a real call and retail compares its result with 0, and the edge compares floats with 0. Neither can be a test of
+//   flags or an equality of integers, which GCC would estimate at 28 percent.
+// - startDrift() as in the matched Moto, `used` and with the constant amount as a parameter (limit 2190): both open pairs are right,
+//   and with the condition in a named bool all operands but the one at 0x2024 too. But the blocks of the skid test move (0x1c38 and
+//   0x200c), 349 words. With those blocks in place the pairs are wrong again, so they were right by accident. 62 forms.
+//   In the replay retail's order needs 50 percent in each test of the skid, as the plain code has, and again the three blocks at 112.
+// - The whole drift in a late helper: its call gives the block around it 29 percent (131 in place of 225).
+// - The first test of the wheels in a late helper (the replay accepts 61 percent for one test of its last group): 90 forms, at best
+//   1,893 words, because the blocks behind it move.
+// - A `used` helper waits behind all smaller calls, so a limit that admits it admits others too. With a constant as a parameter GCC
+//   makes a copy that is called once, and the limit for the unit does not stop that copy.
+// - 0x2024: 40 forms of the velocity in front of the wall. Y before X at 0x1d04 and the order of the product exclude each other.
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 

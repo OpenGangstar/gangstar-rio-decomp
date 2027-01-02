@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
+// FLAGS: -O2 -ftree-vectorize -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=644
 #define GAME_VECTOR_FILL
 // Not matching: 1,772 bytes, retail 1,824, with 40 calls like retail (up to round 33 the base was -O2, 1,764 bytes; rounds 9 and 10 had 1,788 bytes with
 // another structure: 638 instructions differed in those, 346 lines now).
@@ -162,6 +162,23 @@
 //     argument that retail calls. Its calls are then not merged: 1,888 bytes, 72 lines. So size() must not be an instance here.
 //   - Calculated: with a weight between 56 and 66 percent for the growing path, and a size() that costs 7, all calls would be retail's. 71 percent is too much: the
 //     release in the fill loop then has 471 and comes after size() (371). No cause for such a weight was found.
+// Round 49 (w07), six attempts (146 builds) after a probe of six builds with other flags. The code changed: 1,820 bytes, 450 of 451 instructions in front of the
+// pool, 15 lines without a partner (a comparison without registers and stack offsets, as in round 51; the code before: 60).
+//   - Level: -O2 -ftree-vectorize again. It reads the list again in the loop test, -O3 does not (27 lines). The neighbours need -O3, so this is open.
+//   - Solved: the constructor in the release loop, and all 40 calls are retail's. isLast() gives the last test 39 percent instead of 19.9; the count is tested
+//     with "!= 0" and the deletion stands in the else branch (w11's form of round 46, now on the code of round 52). Limit 636 to 652. Still against it: the
+//     shared copy of ~intrusive_ptr() at 0x3f49ac has the deletion in front of the return.
+//   - Solved: the end of the function, the throw, the order of the overflow and CustomAlloc(). The growing path has to be rarer than one call of the function:
+//     0.0625 x 22.2 runs of the loop = 1.32 calls before, 0.78 with the hint of getState().
+//   - Open: the test of unknown_36 (+0x528) now stands behind the loop test, and three registers (+0x20c, +0x348, +0x58c).
+//   - Cause, calculated with tracesim.py and seen in one build: if the loop had one exit in the profile and not two, it would run 11.1 times, and the order
+//     of all blocks is retail's without a hint. The second exit is the throw of _M_check_len(). A scratch header that declares __throw_length_error() without
+//     noreturn gives that order, but 1,892 bytes, because the code behind the throw stays. What hides the throw from the profile in the original is not known.
+//   - _M_check_len() expanded late does not explain it: its size() then count 1.00, cost at most 600, and are expanded before ~intrusive_ptr() (617).
+//   - Attempt 1: w11's form, two levels, eight limits. 2: _M_check_len() late, by an instance and by "used", 85 lines at best. 3: the same with isLast() and the
+//     deletion first, 60. 4: without "used" in tuple3, 173. 5: up to five more callers of size(), for diagnosis only, 108. 6: forms of the condition, 48 builds:
+//     without calls in it the deletion weighs 36 percent and the growing path is right as well, but the null test then falls from 30.2 to 15 percent and the
+//     loop is rotated at another place (20 lines); hints on bit 3 (43 lines) and on the loop test (the loop is then compiled for size) are worse.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
@@ -244,6 +261,13 @@ public:
     // Name inferred; see round 52 for the comparison.
     bool hasFlags(unsigned int mask) const { return (unknown_38 & mask) == mask; }
     __attribute__((used)) bool isBound() const { return hasFlags(8) && !(unknown_36 & 2); }
+    // Name inferred. Fitted form: the flag that it returns weighs 39 percent where "referenceCount == 1" weighs 19.9 (round 49).
+    bool isLast() const
+    {
+        if (referenceCount != 1)
+            return false;
+        return true;
+    }
     void removeFromTextureManager() const;
 
     unsigned char unknown_08[0x2e];
@@ -255,11 +279,13 @@ public:
 
 inline void intrusive_ptr_release(const ITexture *texture)
 {
-    if (atomicSubtract(&texture->referenceCount, 1) == 0) {
+    if (atomicSubtract(&texture->referenceCount, 1) != 0) {
+        if (texture->isLast()) {
+            boost::intrusive_ptr<ITexture> alphaTexture(texture->alphaTexture);
+            texture->removeFromTextureManager();
+        }
+    } else {
         delete texture;
-    } else if (texture->referenceCount == 1) {
-        boost::intrusive_ptr<ITexture> alphaTexture(texture->alphaTexture);
-        texture->removeFromTextureManager();
     }
 }
 }
@@ -312,6 +338,15 @@ extern template WaitingTexture *std::__uninitialized_move_a<WaitingTexture *, Wa
 extern WaitingTextureList gTexturesToCheckIfBinded;
 extern glf::Mutex gTexturesToCheckMutex __attribute__((visibility("hidden"))); // Not named in retail; at 0x101f99c.
 
+// Name inferred. The one branch hint of this function: compared with an enum, GCC takes the deletion for 28 percent and not 50, which puts
+// the growing path behind the end of the function. What stands for it in the original is not known (round 49).
+enum TextureState { TEXTURE_WAITING, TEXTURE_DONE };
+
+inline TextureState getState(const glitch::video::ITexture *texture)
+{
+    return !texture || texture->isBound() ? TEXTURE_DONE : TEXTURE_WAITING;
+}
+
 // Closes the source files of the textures that have been bound, and forgets those textures.
 void updateWaitingToBeBoundTextures()
 {
@@ -319,7 +354,7 @@ void updateWaitingToBeBoundTextures()
     for (int i = 0; i < gTexturesToCheckIfBinded.size(); ++i) {
         WaitingTexture &waiting = gTexturesToCheckIfBinded[i];
         const glitch::video::ITexture *texture = waiting.third.get();
-        if (!texture || texture->isBound()) {
+        if (getState(texture) == TEXTURE_DONE) {
             if (waiting.second)
                 waiting.second->close();
             waiting.third = 0;

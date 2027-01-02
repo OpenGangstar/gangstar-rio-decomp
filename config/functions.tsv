@@ -1656,7 +1656,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d76cc	124	arm	7	12633	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3d7748	1524	arm	7	34577	characters		game	matched	src/game/characters/PhysicAttributesGetHeightForTriangleUID.cpp
 0x3d7d3c	1396	arm	7	17736	characters		game	matched	src/game/characters/PhysicAttributesGetHeightIndex.cpp
-0x3d82b0	1288	arm	7	26813	characters		game	pending	
+0x3d82b0	1288	arm	7	26813	characters		game	matched	src/game/characters/PhysicAttributesGetTriangleFromPos.cpp
 0x3d87b8	3000	arm	7	9419	characters		game	matched	src/game/characters/PhysicAttributesSetHeight.cpp
 0x3d9370	272	arm	7	31697	characters		game	matched	src/game/characters/PhysicAttributesSegmentsIntersect.cpp
 0x3d9480	4	arm	7	2061	world		game	matched	src/game/world/PhysicMgr.cpp
@@ -5335,7 +5335,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4bf168	1716	arm	7	30586	world		game	matched	src/game/world/SpawnMgrUpdate.cpp
 0x4bf81c	284	arm	7	36034	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4bf938	1548	arm	7	20601	world		game	matched	src/game/world/SpawnMgrCenters.cpp
-0x4bff44	2308	arm	7	21202	world		game	pending	
+0x4bff44	2308	arm	7	21202	world		game	matched	src/game/world/SpawnMgrUpdateSpawnZones.cpp
 0x4c0848	8	arm	7	32566	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4c0850	8	arm	7	31993	world		game	matched	src/game/world/SpawnMgr.cpp
 0x4c0858	32	arm	7	32048	world		game	matched	src/game/world/SpawnMgr.cpp

@@ -11188,6 +11188,32 @@
         }
       }
     },
+    "characters-PhysicAttributesGetTriangleFromPos": {
+      "source": "src/game/characters/PhysicAttributesGetTriangleFromPos.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes18GetTriangleFromPosERKN6glitch4core8vector3dIfEERf": {
+          "address": "0x3d82b0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2dc5c"
+      }
+    },
     "characters-PhysicAttributesIntersectRay": {
       "source": "src/game/characters/PhysicAttributesIntersectRay.cpp",
       "flags": [
@@ -75674,6 +75700,32 @@
       "locals": {
         ".rodata._ZZN8SpawnMgr6UpdateEiE4C.48": "0xd450bc",
         "__dso_handle": "0xe8a024"
+      }
+    },
+    "world-SpawnMgrUpdateSpawnZones": {
+      "source": "src/game/world/SpawnMgrUpdateSpawnZones.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN8SpawnMgr16UpdateSpawnZonesEi": {
+          "address": "0x4bff44",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29f6c"
       }
     },
     "world-SpawnMgrZombie": {
