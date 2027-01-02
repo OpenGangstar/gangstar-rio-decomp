@@ -128,6 +128,18 @@
 // 4. One hint on the limit (11 forms): an int compared with 1 folds before the profile pass (347 words) or keeps both tests (13.7
 //    percent, 3,632 bytes); a switch 3,592 bytes or 351 words; __builtin_expect() gives 0 percent and 3,608 bytes, 496 lines.
 // Still needed: an estimate below 22 percent from a test that ends as a plain comparison.
+// Round 45 (w13), four attempts, still 346 words.
+// 1. A predicate with two returns in front of the merge body (18 forms: used, static, an explicit instance, by value or reference).
+//    GCC expands the inline ones before the profile pass, and the body rises to 50 percent: 3,632 or 3,640 bytes. By calculation a late
+//    one does not help either: its test and the test of its result are two branches, whose estimates are not combined, and the
+//    jump that is left keeps the 39 percent or more of the first.
+// 2. An int predicate compared with 1 has 13.7 percent as long as the call stands. An external function keeps the call (it may be
+//    replaced under -fPIC; 3,576 to 3,852 bytes), and GCC expands the inline ones too early, which gives the 29 back (347 words).
+// 3. Larger predicates (references, pointers, points.size()) are expanded early as well: 347 words or 3,668 bytes. With
+//    -fno-early-inlining the function has 2,808 bytes at this limit; other limits were not tried.
+// 4. With the first loop in retail's order (the before() form of round 44) the lines left are, apart from branch targets, mostly the
+//    second loop: registers of its variables, and the place and order of its rare blocks. Eleven forms of the sharp turn and the
+//    exchanged limits of the loop (34 combinations, 11 of them on the code below) are equal or worse.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

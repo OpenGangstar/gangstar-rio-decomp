@@ -1,6 +1,44 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Parked. 1,930 instructions instead of 1,929; 1,866 agree in order with their registers, 1,911 by opcode.
+// Parked. 1,928 instructions instead of 1,929; 1,905 agree in order with their registers, 1,913 by opcode. Without regard to
+// order, 10 instructions of retail have no partner. All calls and all registers of long life agree.
+//
+// The flag -fno-early-inlining of round 25 is not needed. "used" on isAtTheWheel() and getTurn() does the same where it
+// matters; without the first 1,409 instructions agree, without the second 1,885.
+//
+// Open:
+// - 0x6b4: retail continues with the test of the path, here that block stands at 0x1044. The count is tested in a block of
+//   232 here (616 / 2, less 77 lost when GCC threads the goal test), so the edge block weighs 139 and not 177.
+// - 0xe20: retail sets both arguments of nextWaypoint() one block earlier.
+// - 0x1ae0 stands behind the warning (0x1b2c) here: the blocks count 16 and 18.
+// - 0x1388: the last branch is turned. 0xf14 and 0x19f4: the two stores of Z are exchanged.
+// - 0x1c88: the factors of one product of the cosine are exchanged. Their order follows the numbers of the SSA names, and
+//   changes elsewhere in the function turn it.
+// Another form solves 0x6b4, 0xe20 and 0x1388 and has 1,929 instructions, but two blocks stand elsewhere and only 1,814 agree
+// in order: in isAtGoal() "if (fixture && goal && isPursued(goal, isChasing)) return isBodyOf(fixture, goal); return false;",
+// and "(isChasing || !goal->isVehicle())" written out in the second goal test. There the blocks 0x135c and 0xc90 count 108 and
+// 110; with 105 or less (a twentieth of the entry is 106) the replay puts both where retail has them.
+//
+// Sections (instructions of retail / here, blocks paired by likeness), attempts of round 26 in brackets:
+//   start 67/64 (3), first points 107/109 (1), lane speed 157/160 (2), crossing 102/103 (1), waypoints 68/69 (1),
+//   first step 132/132 (2), loop over points 72/72 (1), loop over waypoints 71/71 (5), corner 180/180 (4), ray 147/147 (8),
+//   detour 130/128 (6), side 365/365 (5), second step 99/99 (2), second loops 72/72 and 101/102 (1), end 52/55 (2).
+//   An attempt is one search of at most 50 variants; most differences of count are words of the constant pool.
+//
+// Round 26, kept:
+// - Both goal tests through isPursued() and isBodyOf(): the goal gets fp, and nearly all blocks the order of retail.
+// - The ray to the side is "driveDestination - (position + across)"; it was the wrong way round before.
+// - delta as copiedDifference() with Z set to zero at all places; the waypoint moved by translated(). "previous" by field.
+// - The test of the side nested behind its ray: the region counts 55 instead of 65, which gives the registers of the center.
+// - Range and look-ahead by "?:" from one variable.
+// - Getters stay at the index of the far test and the count of the first tests; isFollowing(), isAvoiding(), isLeft(),
+//   setProgress() and isZero() had no effect and are gone.
+// Not kept: the progress step as a helper (10 forms), hasNext() for the loop over waypoints (9), a helper for the count and the
+// path (25), other bodies of isSame() (14), lane test nested (7), sums and declarations in getSideCenter() (17), first
+// condition as a helper (9), the null test of isBodyOf() in other forms (9).
+//
+// Round 25, with the flag, kept: larger() and the order of both heights, getCount() for the waypoints, getTurn(), isSame() and
+// hasObject(). Not kept: a helper that stores the center, operators in line (frame of 444 bytes), pointer guard for the count.
 //
 // Round 20, 5 attempts: the saved index is a float (kept); static inline or inline for the helpers of this file (no
 // effect); the progress step and the loops as shared helpers (not closer); getSideCenter() in 13 forms with the offset first.
@@ -81,7 +119,7 @@ static inline b2Vec2 getMiddle(const b2Segment &bounds)
 }
 
 // Center of the space beside a fixture; edges are measured from their own line. Uncertain purpose.
-// Hint: always_inline, because retail has both calls in line, and GCC refuses one of them without it.
+// Hint: always_inline, because retail has both calls in line, and GCC refuses both without it.
 static inline __attribute__((always_inline)) b2Vec2 getSideCenter(const b2Fixture *fixture)
 {
     float y = 0.0f;
@@ -151,9 +189,19 @@ __attribute__((used)) static inline bool isAtTheWheel(const Character *character
     return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);
 }
 
-static inline bool isPursued(const LevelObject *goal, bool isChasing) { if (!isChasing && goal->isVehicle()) return false; return true; }
+// Whether the goal counts for the driver: always in a chase, else only if it is no vehicle. Name inferred.
+static inline bool isPursued(const LevelObject *goal, bool isChasing)
+{
+    if (!isChasing && goal->isVehicle())
+        return false;
+    return true;
+}
 
-static inline bool isAtGoal(const b2Fixture *fixture, LevelObject *goal, bool isChasing) { return fixture && goal && isPursued(goal, isChasing) && isBodyOf(fixture, goal); }
+// Whether the fixture that the ray met belongs to the goal. Name inferred.
+static inline bool isAtGoal(const b2Fixture *fixture, LevelObject *goal, bool isChasing)
+{
+    return fixture && goal && isPursued(goal, isChasing) && isBodyOf(fixture, goal);
+}
 
 // Moves the driven point along the path and steers it around obstacles.
 void Character::checkDestination()

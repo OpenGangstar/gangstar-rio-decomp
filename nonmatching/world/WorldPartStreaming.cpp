@@ -206,6 +206,18 @@
 //   to 81 is open.
 // - setPos(), no attempt: the position is read through r7 again behind the call, so neither a member nor another local is read
 //   there.
+// Round 43, one attempt on the three assertion blocks, code unchanged:
+// - State 1 at 19.9 or 20.7 percent gives retail's order in the replay and changes no trace. 39 percent, the early return, does
+//   not arise in the loop itself. A late predicate, "if (state == 1) return handle.IsValid(); return false;", marked as used,
+//   has the 19.9 inside (28, 29 and 61 together). But the block of the insertion keeps the estimate of the call's own test, 50
+//   percent of all passes, 4550: 1568 bytes, 302 words.
+// - IsValid() is an external bool (SegmentHandle.cpp) and is compared with 0, so it cannot get 71 or 72.
+// - All 256 pairs of 16 estimates were replayed. Of those that can arise in the loop (state 1: 13.7 or 28; IsValid(): 28, 29,
+//   50, 71), only 13.7 with 28 or 29 gives the order, and a 28 would need another compare than retail has.
+// - The form with 29 (round 42) loses the registers because of operator--(): its call has 0.07 there, and GCC expands nothing
+//   below 0.1 that grows. Without its instance the head of the set is split into two values, 116 and 48 points against the 140
+//   of radiusSafe; as one value it has 187 in this text, and about 145 is calculated for 29 percent.
+// - Wanted: a visible call in the block of IsValid(), and an operator--() that is expanded late without growth.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

@@ -8368,6 +8368,31 @@
         }
       }
     },
+    "characters-CharacterCollisionWithVehicle": {
+      "source": "src/game/characters/CharacterCollisionWithVehicle.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=2000"
+      ],
+      "symbols": {
+        "_ZN9Character20collisionWithVehicleEP7VehicleN6glitch4core8vector3dIfEE": {
+          "address": "0x56fb64",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterCombat": {
       "source": "src/game/characters/CharacterCombat.cpp",
       "flags": [
@@ -8796,6 +8821,28 @@
       },
       "locals": {
         ".LC0": "0xd36a00"
+      }
+    },
+    "characters-CharacterGetClosestVehicleFrom": {
+      "source": "src/game/characters/CharacterGetClosestVehicleFrom.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK9Character21getClosestVehicleFromEb": {
+          "address": "0x581380",
+          "kind": "code"
+        }
       }
     },
     "characters-CharacterGetProperty": {
@@ -58827,6 +58874,62 @@
           "address": "0x5ac820",
           "kind": "code"
         }
+      }
+    },
+    "ui-NativeGetProgressInfo": {
+      "source": "src/game/ui/NativeGetProgressInfo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector",
+        "--param",
+        "large-unit-insns=100",
+        "--param",
+        "inline-unit-growth=144"
+      ],
+      "symbols": {
+        "_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE": {
+          "address": "0x5a8d28",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2cdb8",
+        ".LC1": "0xd4ff98",
+        ".LC10": "0xd5000c",
+        ".LC11": "0xd50024",
+        ".LC12": "0xd5003c",
+        ".LC13": "0xd50050",
+        ".LC2": "0xd967e4",
+        ".LC3": "0xda6524",
+        ".LC4": "0xd4ffa8",
+        ".LC5": "0xd4ffb8",
+        ".LC6": "0xd4ffc8",
+        ".LC7": "0xd4ffd8",
+        ".LC8": "0xd4ffec",
+        ".LC9": "0xd4fff8",
+        "_Z10TrackEventPN4glot15TrackingManagerEii": "0x5b4dbc",
+        "_Z14exchangeAndAddPVii": "0xc83ee0",
+        "_ZNSi6sentryC1ERSib": "0xc4b020",
+        "_ZNSt12stringstreamC1Ev": "0x5b76d4",
+        "_ZNSt12stringstreamD1Ev": "0xc69860",
+        "_ZNSt3ios5clearESt12_Ios_Iostate": "0xc48794",
+        "_ZNSt6localeC1ERKS_": "0xc3bd6c",
+        "_ZNSt6localeD1Ev": "0xc3c0d8",
+        "_ZNSt7ostreamlsEi": "0xc65ae4",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "_ZSt9use_facetISt5ctypeIcEERKT_RKSt6locale": "0xc53880",
+        "_ZStlsRSt7ostreamPKc": "0xc66a68"
       }
     },
     "ui-NativeGetScreenHeight": {

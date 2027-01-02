@@ -1,4 +1,6 @@
-# Character::getClosestVehicleFrom, open
+# Character::getClosestVehicleFrom, matched in round 37
+
+The function is in `src/game/characters/CharacterGetClosestVehicleFrom.cpp`. The rest of this file is the history of the attempts.
 
 The draft is in `Character.cpp`; the best copy has 34 of 220 different words: r1 and r2 of `begin` (group) and `doorCount` are exchanged.
 The allocator colours the heavier value first, and that one gets r2: `begin` weighs 1,580, `doorCount` 820, `end` 740.
@@ -114,3 +116,14 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
     }
     // The rest is as in Character.cpp.
 ```
+
+- Round 37 (w15), 2 attempts (9 and 47 forms): matched.
+  - The order of the last compare comes from the tree pass PRE. `begin` is a new PHI node behind the merge there, `end` a plain load, and
+    the lower SSA number goes first. PRE takes its numbers from released names: the PHI got 136, and `end` had 151. RTL keeps the order.
+  - `isNearer()` with an early return together with `isHit()` releases the names in an order that gives the PHI a higher number. Each of
+    the two alone leaves the one word.
+  - A real array member in `Group`, read through a pointer to its first element, gives the same code without the array reading of two
+    members. It needs a change of `CharacterInternal.h`. Read directly as `group.members[0]` it has 6 words, as does a structure.
+  - Without a form, in different words: plain `begin` and `end` 7; `&&` in the police test or the one of the class 59; no test of the
+    candidate 888 bytes; one condition for the last vehicle 83; one for 7 and 6 876 bytes; one for the occupied vehicle 41 or 59;
+    `getLastVehicle()`, `isNearer()` or `isHit()` written out 1 each; -O2 2. `-fsigned-char` is not needed.

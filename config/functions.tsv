@@ -7528,7 +7528,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56f6e0	948	arm	7	32653	characters		game	matched	src/game/characters/CharacterFinalizeDeath.cpp
 0x56fa94	128	arm	7	28712	characters		game	matched	src/game/characters/Character.cpp
 0x56fb14	80	arm	7	1072	characters		game	matched	src/game/characters/Character.cpp
-0x56fb64	1504	arm	7	7965	characters		game	pending	
+0x56fb64	1504	arm	7	7965	characters		game	matched	src/game/characters/CharacterCollisionWithVehicle.cpp
 0x570144	1272	arm	7	10073	characters		game	matched	src/game/characters/CharacterCollision.cpp
 0x57063c	328	arm	7	30023	characters		game	matched	src/game/characters/Character.cpp
 0x570784	72	arm	7	2650	characters		game	matched	src/game/characters/Character.cpp
@@ -7698,7 +7698,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x58106c	684	arm	7	26692	characters		game	matched	src/game/characters/Character.cpp
 0x581318	68	arm	7	24055	characters		game	matched	src/game/characters/Character.cpp
 0x58135c	36	arm	7	33722	characters		game	matched	src/game/characters/Character.cpp
-0x581380	880	arm	7	225	characters		game	pending	
+0x581380	880	arm	7	225	characters		game	matched	src/game/characters/CharacterGetClosestVehicleFrom.cpp
 0x5816f0	592	arm	7	11148	characters		game	matched	src/game/characters/CharacterManagers.cpp
 0x581940	532	arm	7	29756	characters		game	matched	src/game/characters/CharacterCloseVehicleDoor.cpp
 0x581b54	116	arm	7	3283	characters		game	matched	src/game/characters/Character.cpp
@@ -7908,7 +7908,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5a71d0	2740	arm	7	23277	ui		game	matched	src/game/ui/GetTrackingData.cpp
 0x5a7c84	3108	arm	7	5578	ui		game	matched	src/game/ui/NativeGetMapHotSpots.cpp
 0x5a88a8	1152	arm	7	1587	ui		game	matched	src/game/ui/NativeGetOutfitTooltips.cpp
-0x5a8d28	7368	arm	7	11384	ui		game	pending	
+0x5a8d28	7368	arm	7	11384	ui		game	matched	src/game/ui/NativeGetProgressInfo.cpp
 0x5aa9f0	512	arm	7	16243	ui		game	matched	src/game/ui/NativeGetEndType.cpp
 0x5aabf0	88	arm	7	13901	ui		game	matched	src/game/ui/NativeShowLevelUp.cpp
 0x5aac48	160	arm	7	7745	ui		game	matched	src/game/ui/NativePressScreen.cpp

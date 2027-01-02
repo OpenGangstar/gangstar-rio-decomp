@@ -6617,6 +6617,14 @@
         "sha256": "6b5d4daff2b4617fc97b0b5903b8867b30ac814286d1575e45aa623f2514098c"
       }
     },
+    "characters-CharacterCollisionWithVehicle": {
+      "_ZN9Character20collisionWithVehicleEP7VehicleN6glitch4core8vector3dIfEE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1504,
+        "sha256": "66f6f210ff0de28fbf30cf3c6dffeaec69654b8dd0f5423e545522d8a522d6b5"
+      }
+    },
     "characters-CharacterCombat": {
       "_ZN9Character15canDetectTargetEPS_": {
         "origin": "game",
@@ -6801,6 +6809,14 @@
         "section": ".text",
         "size": 468,
         "sha256": "48ac5e54378c9f41d857e2179fd9191042440d0d5c97deb4db2cbb352335c291"
+      }
+    },
+    "characters-CharacterGetClosestVehicleFrom": {
+      "_ZNK9Character21getClosestVehicleFromEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 880,
+        "sha256": "42bb2c780bfea764ed43a49a084bb06d0d1583168c73189b360e3c7defb04972"
       }
     },
     "characters-CharacterGetProperty": {
@@ -50125,6 +50141,14 @@
         "sha256": "b2015e2e836c7984a94c616e7969ac8409e00a09276852dfc6c7b08cfe757a2d"
       }
     },
+    "ui-NativeGetProgressInfo": {
+      "_Z21NativeGetProgressInfoRKN7gameswf12FunctionCallE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 7368,
+        "sha256": "514eb9eb5309894adbcfd90bb76381e817c22b7a8712ed1a56f12c3d56cb1896"
+      }
+    },
     "ui-NativeGetScreenHeight": {
       "_Z21NativeGetScreenHeightRKN7gameswf12FunctionCallE": {
         "origin": "game",
@@ -78406,6 +78430,59 @@
         "address": "0x4fbc24"
       }
     },
+    "characters-CharacterCollisionWithVehicle": {
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN18AchievementManager16recordRanOverPedEv": {
+        "kind": "function",
+        "address": "0x460400"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN9Character12stopShootingEv": {
+        "kind": "function",
+        "address": "0x579748"
+      },
+      "_ZN9Character5shoutEi": {
+        "kind": "function",
+        "address": "0x580b7c"
+      },
+      "_ZN9Character8fallDownEv": {
+        "kind": "function",
+        "address": "0x57d658"
+      },
+      "_ZN9Character9setActionEii": {
+        "kind": "function",
+        "address": "0x5771ac"
+      },
+      "_ZNK6glitch4core8vector3dIfEngEv": {
+        "kind": "function",
+        "address": "0x513d5c"
+      },
+      "_ZNK9Character13isInDeepWaterEv": {
+        "kind": "function",
+        "address": "0x569884"
+      },
+      "_ZNK9Character15isCurrentPlayerEv": {
+        "kind": "function",
+        "address": "0x56ad04"
+      },
+      "_ZNK9Character8isPlayerEv": {
+        "kind": "function",
+        "address": "0x56acec"
+      },
+      "_ZZN18AchievementManager11getInstanceEvE20s_achievementManager": {
+        "kind": "object",
+        "address": "0x101f390",
+        "got": "0xe86b1c"
+      }
+    },
     "characters-CharacterCombat": {
       "_ZN11Application13s_applicationE": {
         "kind": "object",
@@ -79416,6 +79493,34 @@
       "_ZNK9Character10isInTurretEv": {
         "kind": "function",
         "address": "0x5922cc"
+      }
+    },
+    "characters-CharacterGetClosestVehicleFrom": {
+      "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES3_bbbbPS3_S6_PP9b2FixturePi": {
+        "kind": "function",
+        "address": "0x3cc9d4"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZNK11LevelObject7isActorEv": {
+        "kind": "function",
+        "address": "0x3cba1c"
+      },
+      "_ZNK17GameObjectManager8GetFirstEi": {
+        "kind": "function",
+        "address": "0x5ddce0"
+      },
+      "_ZNK6glitch4core8vector3dIfE17getDistanceFromSQERKS2_": {
+        "kind": "function",
+        "address": "0x3f4dd0"
       }
     },
     "characters-CharacterGetProperty": {
@@ -163283,6 +163388,255 @@
         "kind": "object",
         "address": "0xe9ce28",
         "got": "0xe89748"
+      }
+    },
+    "ui-NativeGetProgressInfo": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2cdb8",
+        "size": 21,
+        "sha256": "c78e472665b7046e104961eaf169e665d5a37ee9138402f0ad89693c078e086f"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd4ff98",
+        "size": 16,
+        "sha256": "ac9b4ec927f549c87e0216ddd45ed6e1ce73be3805b8b5e2b04428fee7b9079a"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd5000c",
+        "size": 24,
+        "sha256": "03dbb2b7561163d22cbd11088010be171ade3d8a174f89509c709260e88ab7b3"
+      },
+      ".LC11": {
+        "kind": "local",
+        "address": "0xd50024",
+        "size": 24,
+        "sha256": "1a95d654d145a910226110daf68e5b411b31905f38c4a5ecbe3e11596d9b4caf"
+      },
+      ".LC12": {
+        "kind": "local",
+        "address": "0xd5003c",
+        "size": 17,
+        "sha256": "6054c497fce940694d8824b28c9291a8f17841df3949fbd3e6a412373249b655"
+      },
+      ".LC13": {
+        "kind": "local",
+        "address": "0xd50050",
+        "size": 23,
+        "sha256": "6996827a0f979fe0be6806851f8e96c9726d68a8a3498baea91ef4769a9fbd51"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd967e4",
+        "size": 2,
+        "sha256": "ade0274f84b828b0980112609bb51775d0a4e39bf4728f21dcdd04a627abb92a"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xda6524",
+        "size": 2,
+        "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd4ffa8",
+        "size": 16,
+        "sha256": "08e4798b2598a4750899555f16d64f7cb6c383a66d9f37b048763a9b8fb47e2f"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd4ffb8",
+        "size": 13,
+        "sha256": "1154003c90dad3fd900e183f4927583fc5e95c59f1c9f580b87aa00911f3d9f2"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd4ffc8",
+        "size": 14,
+        "sha256": "40b5fe75c372be4586be2b4d445c6f59cd1f5b8f3685b941c2f62ff9f15e78d8"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd4ffd8",
+        "size": 17,
+        "sha256": "f6ec0025309d504340cebbe059fd2ab651487bbe7f851f2d510e5a4feecd0d86"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd4ffec",
+        "size": 10,
+        "sha256": "934e345e5548bec69616dadd698280d2a42e019eedd750e4d16a306d4a65204a"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd4fff8",
+        "size": 17,
+        "sha256": "fb4a8a9579e405501eb595df273e2b66c7777ab4b02592042619eaba94bfbfbe"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z10TrackEventPN4glot15TrackingManagerEii": {
+        "kind": "declared",
+        "address": "0x5b4dbc"
+      },
+      "_Z14exchangeAndAddPVii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_ZN12StoryManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x460e9c"
+      },
+      "_ZN18AchievementManager18getConstStatFromIDEi": {
+        "kind": "function",
+        "address": "0x45e3f4"
+      },
+      "_ZN18AchievementManager4Stat8getValueEv": {
+        "kind": "function",
+        "address": "0x45d9d8"
+      },
+      "_ZN4glot15TrackingManager11GetInstanceEv": {
+        "kind": "function",
+        "address": "0xc30c20"
+      },
+      "_ZN6Player13getReputationEv": {
+        "kind": "function",
+        "address": "0x4b76cc"
+      },
+      "_ZN6Player19getNewLevelProgressEv": {
+        "kind": "function",
+        "address": "0x4b7a5c"
+      },
+      "_ZN6Player19setOldLevelProgressEi": {
+        "kind": "function",
+        "address": "0x4b7b30"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN7Mission6decodeEv": {
+        "kind": "function",
+        "address": "0x3909ac"
+      },
+      "_ZN7gameswf13free_internalEPvj": {
+        "kind": "function",
+        "address": "0x986bc4"
+      },
+      "_ZN7gameswf7ASValue8dropRefsEv": {
+        "kind": "function",
+        "address": "0xa188c8"
+      },
+      "_ZN7gameswf7ASValue9setStringEPKc": {
+        "kind": "function",
+        "address": "0xa192ac"
+      },
+      "_ZN7gameswf7StringIC1EPKc": {
+        "kind": "function",
+        "address": "0x599128"
+      },
+      "_ZNK12StoryManager13getReputationEi": {
+        "kind": "function",
+        "address": "0x463004"
+      },
+      "_ZNK6Player19getOldLevelProgressEv": {
+        "kind": "function",
+        "address": "0x4b7b38"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep8_M_cloneERKS2_j": {
+        "kind": "function",
+        "address": "0x40a5c0"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep9_S_createEjjRKS2_": {
+        "kind": "function",
+        "address": "0x40fe6c"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE6appendEPKcj": {
+        "kind": "function",
+        "address": "0x5b2dc8"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE7reserveEj": {
+        "kind": "function",
+        "address": "0x410078"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE9_M_mutateEjjj": {
+        "kind": "function",
+        "address": "0x453f80"
+      },
+      "_ZNSi6sentryC1ERSib": {
+        "kind": "declared",
+        "address": "0xc4b020"
+      },
+      "_ZNSt12stringstreamC1Ev": {
+        "kind": "declared",
+        "address": "0x5b76d4"
+      },
+      "_ZNSt12stringstreamD1Ev": {
+        "kind": "declared",
+        "address": "0xc69860"
+      },
+      "_ZNSt3ios5clearESt12_Ios_Iostate": {
+        "kind": "declared",
+        "address": "0xc48794"
+      },
+      "_ZNSt6localeC1ERKS_": {
+        "kind": "declared",
+        "address": "0xc3bd6c"
+      },
+      "_ZNSt6localeD1Ev": {
+        "kind": "declared",
+        "address": "0xc3c0d8"
+      },
+      "_ZNSt7ostreamlsEi": {
+        "kind": "declared",
+        "address": "0xc65ae4"
+      },
+      "_ZSt20__throw_length_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_ZSt9use_facetISt5ctypeIcEERKT_RKSt6locale": {
+        "kind": "declared",
+        "address": "0xc53880"
+      },
+      "_ZStlsRSt7ostreamPKc": {
+        "kind": "declared",
+        "address": "0xc66a68"
+      },
+      "_ZZN18AchievementManager11getInstanceEvE20s_achievementManager": {
+        "kind": "object",
+        "address": "0x101f390",
+        "got": "0xe86b1c"
+      },
+      "__aeabi_idiv": {
+        "kind": "function",
+        "address": "0x381530"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
       }
     },
     "ui-NativeGetScreenHeight": {

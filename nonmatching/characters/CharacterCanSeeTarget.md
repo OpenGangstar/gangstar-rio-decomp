@@ -184,3 +184,30 @@ The form of round 39 without limits is now the draft, with another entry: `if (!
 - The flag at +0xb6f: one more attempt (9 builds: `s_player` or `object` or a local player in the test and in the store). The code is the same.
 - The last `GetPosition()`: one more attempt (2 builds). `object` gives 147 words, `character->target` four bytes more.
 - The registers of position.X and position.Z and the slots were not tried, because the blocks do not agree yet.
+
+### Round 41: the human arm at 0.39 without the repeated test
+
+The draft is unchanged (136 words). All builds below use the helper for the current player of round 40 (group at 886) and no repeated test.
+
+- `isHumanTarget()` with two returns, in both orders and with either arm first (4 builds): the human arm gets 0.50. The helper is no larger than its
+  call, so GCC expands it before it estimates, and its early return is lost. `isPassenger()` keeps its estimate because it contains calls.
+- A helper for the whole target (`getAim()`), whose human arm only calls a second helper and returns, gives the human arm 0.39 and repeats no test.
+  GCC must then expand the second helper into `getAim()` before it expands `getAim()` into this function. Otherwise the call has the
+  frequency 0.09 and stays. The order follows growth divided by frequency: 31 / 0.39 against 18 / 0.23 misses by a hair (7,948 against 7,928).
+  Passing the character as one more argument makes the call larger and turns the order.
+- Second attempt, 6 builds (what stands in the second helper). A second helper that returns the vector gives 0.39, but one slot for both
+  positions, a frame of 236 instead of 252 bytes, and 1,640 bytes.
+- Third attempt, 7 builds (the test of the vehicle): 0.78, 0.10 or 0.39 for the vehicle arm. Retail needs both arms below 500, which means close to 0.50,
+  because the head node arm comes before the flag only if the trace of the human arm ends at the test.
+- Fourth attempt, 12 builds (size of the second helper, by reference): human arm 0.39, but 1,652 bytes, because the addition of 50 has to stand outside the
+  second helper. With the addition inside, it is too large and stays a call. The vehicle arm has 0.39 and the head node arm 0.61.
+- Replay with both arms at 443: one change is enough for retail's whole order. Either the edge from the first `isCurrentPlayer()` to the
+  group gives 877 to 885 (probability 0.386 to 0.3896), or the edge from the second `isCurrentPlayer()` to the ray with the vehicle gives 887 or more (up to
+  1,772 was tried). Less frequency for the blocks in front of them (tried: the first block of the main path, the test of `unknown_6df`, the head node for the eye) does
+  not change the tie.
+- The compare of the distance: one more attempt (6 builds: bool functions with two returns, with the range inside or as an argument). With the range as
+  an argument the code is the same; inside, the loop body changes and the file has 1,528 bytes.
+
+Files of these 25 builds (scratch, in `build/workers/w07/r41/`): `a2_p1`, `p1b`, `p2`, `p6`, `p7`, `p8`; `a3_ft`, `ft_z`, `tf`, `tf_z`, `ex`, `ex_z`, `loc`;
+`a4_v`, `ex`, `exn`, `ft`, `tf`; `a5_ao`, `az`, `aon2`, `azn2`, `aon3`, `azn3`, `sep`. The best one is `a5_ao.cpp` (1,652 bytes; `aon2` and `sep` give
+the same code). Its scripts are `a2.py` to `a5.py`.

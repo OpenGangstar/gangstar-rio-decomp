@@ -107,13 +107,13 @@ struct Vect4D {
 
 struct Mat4D {
     Mat4D() {}
-    Mat4D(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20,
-          float m21, float m22, float m23, float m30, float m31, float m32, float m33)
+    void Set(float v00, float v01, float v02, float v03, float v10, float v11, float v12, float v13, float v20,
+             float v21, float v22, float v23, float v30, float v31, float v32, float v33)
     {
-        m[0][0] = m00; m[0][1] = m01; m[0][2] = m02; m[0][3] = m03;
-        m[1][0] = m10; m[1][1] = m11; m[1][2] = m12; m[1][3] = m13;
-        m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
-        m[3][0] = m30; m[3][1] = m31; m[3][2] = m32; m[3][3] = m33;
+        m00 = v00; m01 = v01; m02 = v02; m03 = v03;
+        m10 = v10; m11 = v11; m12 = v12; m13 = v13;
+        m20 = v20; m21 = v21; m22 = v22; m23 = v23;
+        m30 = v30; m31 = v31; m32 = v32; m33 = v33;
     }
     Mat4D &operator=(const Mat4D &other)
     {
@@ -128,6 +128,8 @@ struct Mat4D {
             float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
         };
         float m[4][4];
+        float elements[16];
+        float rows[4][4];
     };
 };
 
@@ -135,12 +137,13 @@ inline Mat4D operator*(const Mat4D &left, const Mat4D &right)
 {
     Mat4D result;
     for (int i = 0; i < 4; ++i) {
-        const float x = left.m[i][0];
-        const float y = left.m[i][1];
-        const float z = left.m[i][2];
-        const float w = left.m[i][3];
         for (int j = 0; j < 4; ++j)
-            result.m[i][j] = 0.0f + x * right.m[0][j] + y * right.m[1][j] + z * right.m[2][j] + w * right.m[3][j];
+        {
+            float sum = 0.0f;
+            for (int k = 0; k < 4; ++k)
+                sum += left.m[i][k] * right.m[k][j];
+            result.elements[i * 4 + j] = sum;
+        }
     }
     return result;
 }
@@ -188,8 +191,8 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
 {
     Mat4D color;
     Mat4D z;
-    Mat4D inverseX;
-    Mat4D inverseY;
+    Mat4D scaling;
+    Mat4D saturations;
     Mat4D x;
     Mat4D y;
     x = GetXRotMat(0.785398185f);
@@ -197,21 +200,44 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
     color = x * y;
     z = GetZRotMat(base.x * 3.14159274f / 180.0f);
     color = color * z;
-    inverseX = Transpose(x);
-    inverseY = Transpose(y);
-    color = color * inverseY * inverseX;
-    const Vect3D sums = scale + contrast;
-    const Mat4D scaling(sums.elements[0], 0.0f, 0.0f, 0.0f, 0.0f, sums.elements[1], 0.0f, 0.0f,
-                          0.0f, 0.0f, sums.elements[2], 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    const Vect3D colors = saturation + base.y;
-    const Vect3D weights(0.3086f, 0.6094f, 0.082f);
-    const Vect3D reds = weights * (1.0f - colors.elements[0]) + Vect3D(colors.elements[0], 0.0f, 0.0f);
-    const Vect3D greens = weights * (1.0f - colors.elements[1]) + Vect3D(0.0f, colors.elements[1], 0.0f);
-    const Vect3D blues = weights * (1.0f - colors.elements[2]) + Vect3D(0.0f, 0.0f, colors.elements[2]);
-    const Mat4D saturations(reds.elements[0], greens.elements[0], blues.elements[0], 0.0f,
-        reds.elements[1], greens.elements[1], blues.elements[1], 0.0f,
-        reds.elements[2], greens.elements[2], blues.elements[2], 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f);
+    x = Transpose(x);
+    y = Transpose(y);
+    color = color * y * x;
+    scaling.m00 = scale.x + contrast;
+    scaling.m01 = 0.0f;
+    scaling.m02 = 0.0f;
+    scaling.m03 = 0.0f;
+    scaling.m10 = 0.0f;
+    scaling.m11 = scale.y + contrast;
+    scaling.m12 = 0.0f;
+    scaling.m13 = 0.0f;
+    scaling.m20 = 0.0f;
+    scaling.m21 = 0.0f;
+    scaling.m22 = scale.z + contrast;
+    scaling.m23 = 0.0f;
+    scaling.m30 = 0.0f;
+    scaling.m31 = 0.0f;
+    scaling.m32 = 0.0f;
+    scaling.m33 = 1.0f;
+    const float red = base.y + saturation.x;
+    const float green = base.y + saturation.y;
+    const float blue = base.y + saturation.z;
+    saturations.m00 = 0.3086f * (1.0f - red) + red;
+    saturations.m01 = 0.3086f * (1.0f - green) + 0.0f;
+    saturations.m02 = 0.3086f * (1.0f - blue) + 0.0f;
+    saturations.m03 = 0.0f;
+    saturations.m10 = 0.6094f * (1.0f - red) + 0.0f;
+    saturations.m11 = 0.6094f * (1.0f - green) + green;
+    saturations.m12 = 0.6094f * (1.0f - blue) + 0.0f;
+    saturations.m13 = 0.0f;
+    saturations.m20 = 0.082f * (1.0f - red) + 0.0f;
+    saturations.m21 = 0.082f * (1.0f - green) + 0.0f;
+    saturations.m22 = 0.082f * (1.0f - blue) + blue;
+    saturations.m23 = 0.0f;
+    saturations.m30 = 0.0f;
+    saturations.m31 = 0.0f;
+    saturations.m32 = 0.0f;
+    saturations.m33 = 1.0f;
     Mat4D result = color * scaling * saturations;
     result.m[3][0] = base.z - 1.0f + offset.x;
     result.m[3][1] = base.z - 1.0f + offset.y;

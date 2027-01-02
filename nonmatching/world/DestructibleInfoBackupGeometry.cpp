@@ -247,6 +247,22 @@
 //   the pass on the old end gets a number that was used before (71), so both words probably need that pass.
 // - +0x588, two more attempts: inline bool functions with two returns around existing tests (the form of NativeGetSkillBonus.cpp), at 13
 //   places alone and in 36 sets. None corrects the compare. In the null test of _M_deallocate() the form moves two blocks.
+// - Three more attempts with the pass on, on the cause that w16 found (a threaded jump makes dom2 drop one marker too many, see
+//   CCustomFileSystem.cpp). Cause found here; the code is still unchanged, because its 2 words are fewer than what the new base leaves.
+//   In the growth the blocks of the allocation and of the new element each drop one marker too many. That is one too few to lose
+//   "end of storage = old end" before the second copy, because the block behind _M_check_len() is a level of its own.
+// - New base, without -fno-tree-dominator-opts: a written copy constructor in the iterator,
+//   "iterator(const iterator &other) : current(other.current) {}". The blocks then merge, dom2 loses the record in time, and the second
+//   copy starts from the end of storage as in retail. In the code both open words are then right. 2500 bytes; 512 of 628 instructions
+//   agree in order. An iterator copied once more in "before" undoes it.
+// - 1: a base with an implementation object that derives from the allocator, as in libstdc++, and the allocator as reference, copy or
+//   temporary at six calls (30 forms): no change, the empty blocks are merged.
+// - 2 and 3: on the new base the old end has number 71 instead of one behind the first start and before the new load of the end, so the
+//   test for room and the first test of the first copy are turned. Inline bool functions with two returns around existing tests move
+//   the number (72 forms, 2 did not compile). Inside the window, with all compares of the growth as in retail: 277 (_M_deallocate(), the
+//   three constructors of intrusive_ptr, both tests of the lock, the segment), 279 (_M_deallocate(), the loop of _M_move(), the
+//   constructors, staticShape; 2512 bytes, 483 instructions) and 274 (the same with the segment in place of staticShape).
+// - Next: take the new base and check the older forms that were fitted with the pass off (late size(), the two extern templates).
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

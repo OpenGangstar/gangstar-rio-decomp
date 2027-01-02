@@ -1,73 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=100 --param inline-unit-growth=144
-// Text of the shop's progress page: missions, races, achievements and the player's statistics.
-// Not matching: 7368 bytes, as in retail, with the same stack frame; 6 of 1842 words differ.
-// Sections (retail address: state):
-//   5a8d28-5a8f04  statistics, first stream            exact
-//   5a8f08-5a9210  three loops that join the words     exact
-//   5a9214-5a9728  members of the result               exact
-//   5a9730-5aa488  growth of the text and operator>>   exact
-//   5aa490-5aa558  growth when " " is outside the text  the size is in r3 instead of r2 at 5aa4c4, 5aa508 and 5aa54c
-//                                                      (a load and an addition each)
-//   5aa55c-5aa9f0  other cold blocks                   exact
-// The two inlining limits were fitted to the helper calls that retail keeps; they are not known build flags.
-// The explicit instance of operator+=(const char *) and setNumber() decide which copies of the string code are
-// expanded, and so the registers of the whole function.
-// Tried for the last six words: 15 forms of append(), 10 of reserve() and of the members of _Rep, 13 more explicit
-// instances, each explicit instance left out, and six optimization flags.
-// Cause: the size that is loaded after _M_dispose() is linked by register copies only to the destination address (sl).
-// Retail's r2 needs a copy between that address and the old size, which is in r2: there the sum "text + size" of the
-// test for an outside pointer is a separate value. In ours the compiler merges it with the destination address, which
-// then conflicts with the old size. No effect: std::less, member and negated forms of that test, void pointers, a
-// named, __restrict__ or indexed destination, the allocator base of the text pointer, _Rep_base, and about 40 flags.
-// Round 8, one attempt for each new idea: "used" on or an explicit instance of the test for an outside pointer keeps it
-// out of early inlining, but the budget then expands more string code (7476 or 7580 bytes; larger budgets give more).
-// "used" on size(), capacity(), _M_rep(), _M_data(), _M_copy() and get_allocator(), and "extern template" for the
-// explicit instances, change nothing.
-// The string of the original libstdc++ 4.4.3 headers was also tried in a scratch copy, with 9 sets of explicit instances
-// and growth limits from 100 to 300. Its members are not declared inline, so GCC expands others: 5260 to 9412 bytes, the
-// nearest 7372, never with the calls of retail.
-// Round 12, one attempt: six forms of the test for an outside pointer with seven forms of the destination. None has fewer
-// than 6 words.
-// Round 15, four attempts. The dumps show where the two values join: PRE makes one PHI for the destination, and copyrename
-// gives the sum of the test the same name. Tests on integers or other pointer types prevent the PHI (7300 bytes), a cast of
-// the finished sum changes nothing. 16 forms of the three loops and 30 settings for append(" ") have 6 words or more. The
-// merged file of the Native functions with the original headers has the same 6 words at this place, so neither the string
-// class nor the inliner's limit is the cause.
-// Round 28, 5 attempts, about 60 forms, still the same six words, all of them one register. 1 and 2: the destination as a
-// void, unsigned char or __restrict__ pointer, the sum of the test as a variable, and the size by reference. 3: one variable
-// for the sum and the destination. 4: 20 optimization flags. 5: -fno-tree-copyrename with 13 growth limits and 6 forms.
-// The dumps confirm the cause above. The register allocator links the old size (r2) to the destination only if the two do not
-// overlap. Here copyrename4 gives the sum of the test the name of the destination, so they overlap and the link is missing.
-// With -fno-tree-copyrename the sum is separate and the link is there, but the text pointer is then in r3 and linked too, and
-// the function has 7456 bytes. copyrename refuses to join two names only for incompatible types, different memory tags, two
-// user variables that are not from inline functions, two default definitions, or abnormal edges. With incompatible types PRE
-// makes no common value for the sum and the destination (7264 to 7312 bytes). The other cases have not been reached.
-// Round 29, 2 attempts (11 and 5 forms), none better. Same six words: the sum compared as a void pointer, the text stored as a
-// void pointer, the destination as a reference or through a small iterator class. Twelve words, with exchanged operands of the
-// comparison: the finished sum compared as an unsigned integer, or the test through the iterator class. Other sizes: the test
-// on a difference (7260 and 7384 bytes), all of the test or the destination on integers (7308), the end of the text as a
-// parameter or a reference (7312), and the copy repeated in the branch (6952).
-// Round 41 (w11), 4 attempts, 29 builds, code unchanged. The six words are one register in three places. The size takes the first free register, r3. Nothing
-// else is live in r3 there, so sums of frequencies do not decide it: retail's r2 has to come from a preference, as the cause above says.
-// 1: the sum, the size or the start of the text as constant locals: 7312 bytes, or the same six words. 2: the debug flags -g, -gstabs+ and -ggdb3: the same.
-// 3: fourteen forms of the test with two returns, a result variable, "?:", "|" and negations: the same six words, 7312 or 7352 bytes, or 133 words, because two
-// returns (or a result variable) give other estimates and so other stack slots; the six words stay wrong there too. 4: seven ways to write the two
-// additions in the loops: the chained, named and referenced ones are the same; append(" ") gives 7604 bytes, a local array 7224.
-// Round 42 (w11), no build: the allocator's dump has one link for this size, to the destination address (sl), and none to r2 or to another register. The size
-// is used only in the addition and is no argument of a call, so no statement here would give it a preference for r2.
-// Round 45 (w09), calculated from the dumps, no form built; the code is unchanged. Four ways to r2 were checked. Scripts:
-// build/workers/w09/r45.
-// - Another value in r3: none is live there, in retail or here.
-// - A neighbour that is not coloured yet and prefers r3, which would make r3 dearer: in the three places these are the addresses of the
-//   stack guard and of s_player, the result object, mission, the buffer of a number and the address of text. None of the six found in the
-//   dump has a register link for a copy.
-// - A register changed after the allocation: no, the size has r3 from the allocator to the last pass.
-// - A link to r2: it needs "text + size" of the test as a value of its own; retail has this addition twice, at 5a9854 and again at
-//   5aa608. Here PRE makes two PHIs, one for the sum of the test and the hot branch, one for all branches, and copyrename4 joins them,
-//   because all are compiler temporaries of compatible types. With incompatible types the values are not equal for PRE. So no form was
-//   found on paper that keeps them apart.
-// - Nothing to compare: in all of retail, the load of the size behind _M_dispose() with the text pointer ending in the addition occurs
-//   only in these three places.
+// Gives the pause menu the progress of missions, jobs and races and the player's statistics.
+// The strings are the reference-counted ones of libstdc++ 4.4.3, written out here as far as this function needs them.
+// Stand-ins, each needed for the match:
+// - The two inlining limits are fitted to the helper calls that retail keeps. They are not known build flags.
+// - The explicit instances of the string members and "used" on operator>> stand for the library's own copies of this code. They
+//   decide which copies GCC expands.
+// Fitted forms, each with a comment at its place: "text + size" as a void pointer in isDisjunct() and append(), and the second
+// test for the shared empty string in _M_destroy(). setNumber() is an inferred helper that the match needs as well.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);
@@ -111,10 +50,11 @@ inline void checkLength(Size available, Size count, const char *name)
         __throw_length_error(name);
 }
 
+// Fitted: the sum is a void pointer here and in append(). With Char * GCC joins this sum with the destination in append().
 template <typename Char>
 inline bool isDisjunct(const Char *other, const Char *text, __SIZE_TYPE__ size)
 {
-    return other < text || text + size < other;
+    return other < text || static_cast<const void *>(text) + size < other;
 }
 
 template <typename Char, typename Traits, typename Alloc>
@@ -152,7 +92,7 @@ class basic_string {
         }
         void _M_destroy(const Alloc &) throw()
         {
-            // The shared empty string is never released.
+            // The shared empty string is never released. Fitted: after _M_dispose() the compiler removes this second test.
             if (this != &_S_empty_rep())
                 CustomFree(this, 0);
         }
@@ -217,7 +157,8 @@ public:
                     other = _M_data() + offset;
                 }
             }
-            _M_copy(_M_data() + this->size(), other, count);
+            // Fitted: the sum is a void pointer, as in isDisjunct().
+            _M_copy(static_cast<Char *>(static_cast<void *>(_M_data()) + this->size()), other, count);
             _M_rep()->_M_set_length_and_sharable(length);
         }
         return *this;
@@ -328,7 +269,6 @@ private:
     char *last;
 };
 
-extern template class basic_streambuf<char>;
 typedef basic_streambuf<char> streambuf;
 
 enum _Ios_Iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
@@ -409,6 +349,7 @@ private:
     int buffer[10];
 };
 
+// "used" is a stand-in for the library's own copy of this function.
 template <typename Char, typename Traits, typename Alloc>
 __attribute__((used)) inline basic_istream<Char, Traits> &operator>>(basic_istream<Char, Traits> &in, basic_string<Char, Traits, Alloc> &word)
 {
@@ -454,11 +395,9 @@ __attribute__((used)) inline basic_istream<Char, Traits> &operator>>(basic_istre
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 
-extern template std::istream &std::operator>>(std::istream &, GameString &);
-
+// Stand-ins for the library's copies of the string members.
 template GameString &GameString::append(const GameString &);
 template GameString &GameString::append(const char *, __SIZE_TYPE__);
-template void GameString::reserve(__SIZE_TYPE__);
 template GameString &GameString::operator+=(const char *);
 template char *GameString::_Rep::_M_clone(const GameAllocator<char> &, __SIZE_TYPE__);
 template void GameString::_Rep::_M_dispose(const GameAllocator<char> &);

@@ -804,6 +804,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterCollision.o"
     },
     {
+      "name": "characters-CharacterCollisionWithVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterCollisionWithVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterCollisionWithVehicle.o"
+    },
+    {
       "name": "characters-CharacterCombat",
       "target_path": "build/android-arm/target/characters-CharacterCombat.o",
       "base_path": "build/android-arm/resolved/characters-CharacterCombat.o"
@@ -877,6 +882,11 @@
       "name": "characters-CharacterGetAimAnimation",
       "target_path": "build/android-arm/target/characters-CharacterGetAimAnimation.o",
       "base_path": "build/android-arm/resolved/characters-CharacterGetAimAnimation.o"
+    },
+    {
+      "name": "characters-CharacterGetClosestVehicleFrom",
+      "target_path": "build/android-arm/target/characters-CharacterGetClosestVehicleFrom.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterGetClosestVehicleFrom.o"
     },
     {
       "name": "characters-CharacterGetProperty",
@@ -5442,6 +5452,11 @@
       "name": "ui-NativeGetProfileNumber",
       "target_path": "build/android-arm/target/ui-NativeGetProfileNumber.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetProfileNumber.o"
+    },
+    {
+      "name": "ui-NativeGetProgressInfo",
+      "target_path": "build/android-arm/target/ui-NativeGetProgressInfo.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetProgressInfo.o"
     },
     {
       "name": "ui-NativeGetScreenHeight",

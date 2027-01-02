@@ -2,7 +2,23 @@
 // ProcessBeginContact: MATCHES, 3336 bytes, but stays a draft. It needs six comparisons that the compiler removes; docs/WORKERS.md allows
 // two. Written out: the body type of the bouncing projectile, and the second pointer test in front of the achievement. Inside the inferred
 // helpers, where the pointer is known already: isVehicle(object) and isVehicle(otherObject) in the sensor arm, isHuman(otherObject) in the other
-// arm, and the older asProjectile(object). Each of the first five was tried without, one by one: 182, 1 and 158 words for the helpers, 3332 bytes for the body type, 11 words for the achievement.
+// arm, and the older asProjectile(object). In round 30 each of the first five was tried
+// without, one by one: 182, 1 and 158 words for the helpers, 3332 bytes for the body type, 11 words for the achievement.
+// Round 31 of w14, six attempts (96 builds) to get from six removed comparisons to two. None matches, so the code is unchanged.
+//   1. The outer test removed and the one in the helper kept, each alone on this text (10 builds): isVehicle(object) as the only test of the sensor
+//      arm 183 words; isVehicle() and isHuman() of the other object behind IsSensor() alone 1 word (+0x194, ip for r0) or 73; the projectile
+//      without the outer test 3340 bytes, as a plain test 3316; isVehicle(otherObject) alone at the achievement 11.
+//   2. The rotor test as a flag with two tests, one joined owner test, and no outer test in the two arms (16 forms). Object r4, GOT r5,
+//      segment r9 and destructible r8 are then right without isVehicle(object) inside a test of the object. 158 words at best with the
+//      fitted achievement test, 48 with another sensor test; 166 with the plain achievement test.
+//   3. The helpers at each of the 11 other tests of that text, one at a time: none changes the 166 words for the better.
+//   4. Joined conditions in the cover and segment tests (9 forms): objectFlags and isHuman() in one condition put the achievement block at 0 without
+//      its fitted test, 171 words, first at +0x560. Three removed comparisons are left: asProjectile(), the body type, isVehicle(otherObject).
+//   5. asProjectile() without its null test (2 builds): 300 words on this text, 313 on that of attempt 4.
+//   6. Forms of the two arms on the text of attempt 4 (48 forms). With otherObject->isVehicle() in the sensor arm only asProjectile() and the
+//      body type are left, counted in the source and not in a dump: 172 words, +0x194 and the order from +0x560 on. That is the smallest set.
+//   What is missing there is the tie of round 30: the human test of the solid arm and the sensor arm both have 470. In the replay of the heap the order
+//      is right with the solid arm at 461 or 469, or with the sensor arm at 471 or 479. No form without a removed comparison was found for it.
 // Round 30 of w14 (12 to 0 words):
 //   - The scratch register at +0x194 is given in turn, in the order of the blocks at reload. Jump threading puts copies of join blocks at the end of
 //      the function, and a copy merges with the block behind it. With isVehicle(otherObject) in front of the human test that test moves there,

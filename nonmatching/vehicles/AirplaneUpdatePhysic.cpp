@@ -1,10 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,472 bytes as in retail; 371 words differ. Since round 26 the code has no fitted test. Open are three places:
-// the block of the side forces at 0x14cc stands behind 0x194c (estimate 225, it needs 309 or more), the limits of the drift (0x1c28)
-// stand behind the second test of the speed ratio (0x1c68, both 113), and the compare at 0xfec is turned round. Jumps and the
-// offsets of literals follow from that. The notes of rounds 12 to 25 speak of the older code with `getDriver() && drivers[0] &&` in
-// front of the side forces and one condition in the loop over the steep ground: 453 words, registers and operands as in retail,
-// but with 0x19d0, 0x1bdc and 0x1c28 each behind a block of the same estimate (261, 131 and 113).
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2163
+// NONMATCHING: 8,472 bytes as in retail; 116 words differ. Open are two blocks and their consequences. The block that clears the
+// controls of an airplane without a driver (0x580) is a copy that GCC puts at the end before it gives registers, so five values there
+// and eight in the scaling of the controls (0x1628) have another register, and the grounded wheel's block (0x1730) stands earlier. The
+// limits of the drift (0x1c28) stand behind the second test of the speed ratio (0x1c68, both 113), and 0x1ffc follows from that.
+// Jumps and the offsets of literals are the rest. 0x19d0 and 0x1bdc are right since round 27. The notes of rounds 12 to 25 speak of
+// the older code with the plain test of driver and health and with one condition in the loop over the steep ground: 453 words,
+// registers and operands as in retail, but with 0x19d0, 0x1bdc and 0x1c28 each behind a block of the same estimate (261, 131 and 113).
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -167,6 +168,23 @@
 // - Car and Boat have a hasDriver() that tests only the count. That test in front of the side forces gives 329, which the replay accepts
 //   if the block at 0xa54 has 329 or more too; compiled, it has 8,464 bytes.
 //
+// Round 27 of w12. The code went from 371 to 116 words, with the fitted test in front of the side forces again.
+// - The count-only hasDriver() of Car and Boat in front of the side forces is refuted: retail tests the pointer as well (0x3f4), and
+//   without that test the code is 8 bytes shorter. The block at 0xa54 has 328 (450 times 0.73, rounded down), not about 240.
+// - 0x19d0 depends on the block that clears the controls (0x580): it needs 351 or more, and the plain test gives 207, because GCC
+//   subtracts a path when it threads a jump. Three other plain forms have 8,424 to 8,508 bytes. A late helper for "has a driver and
+//   health" gives 415 and corrects 0x19d0 (33 forms, then 48 orders of the assignments: unknown_094 has to come before the last one).
+// - With that helper the block is a copy behind the function until the blocks are ordered. Reload hands out its registers in turn, so the
+//   values of 0x580 and 0x1628 are each one register further. In retail the block stands directly in front of the scaling.
+// - The opposite helper (`!hasDriver() || unknown_5dc <= 0`) leaves the block in place, and its registers are as in retail, but the
+//   estimate is 342, nine too few (550 words). hasDriver() in a late helper of its own gives 385, but then the edge to the test of
+//   engineState falls below 450, half of the function's own, and the layout changes (8,420 bytes). Both must hold: 351 or more for the
+//   block, and 85 percent for the pointer. Four searches for this block (28, 40, 40 and 44 forms), none has both.
+// - The scaling of the controls with a helper for the factor, or in a helper: 8,492 and 8,356 bytes; the whole section: 8,284 bytes.
+// - 0x1c28: the late helper for the speed flag corrects it here too, but the blocks at 0x1e00 and 0x1f14 change places (8,468 bytes).
+// - With this code the side forces give 536 words for Car's form and 8,468 bytes for hasDriver(). The loop over the steep ground in one
+//   condition gives 127 words: 0x1ffc is right then, and 0x1bdc is wrong.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -241,6 +259,12 @@ static inline float limitSpeed(float value, float low, float high) { return valu
 
 static inline float degToRad(float degrees) { return degrees * DEGTORAD; }
 
+// Whether somebody flies the airplane and it still works. KEEP_COPY is a stand-in: it only makes GCC expand the helper late.
+static inline AIRPLANE_KEEP_COPY bool isOperated(const Airplane *airplane)
+{
+    return airplane->getDriver() && airplane->unknown_5dc > 0;
+}
+
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
 {
@@ -258,12 +282,12 @@ void Airplane::UpdatePhysic(float elapsed)
             sceneNode->getAbsoluteTransformation().transformVect(wheels[i].position, wheels[i].offset);
     }
 
-    if (!getDriver() || unknown_5dc <= 0) {
+    if (!isOperated(this)) {
         unknown_54e = true;
         unknown_524 = 0.0f;
         unknown_510 = 0.0f;
-        unknown_52c = 0.0f;
         unknown_094 = 0.0f;
+        unknown_52c = 0.0f;
     } else {
         if (engineState == 1 || engineState == 3) {
             float scale;
@@ -287,7 +311,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
-    if (hasDriver() && !getDriver()->isCurrentPlayer()) {
+    if (getDriver() && drivers[0] && !getDriver()->isCurrentPlayer()) { // fitted second test, see above
         frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     } else {

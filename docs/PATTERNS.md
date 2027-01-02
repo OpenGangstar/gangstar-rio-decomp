@@ -3023,3 +3023,39 @@ right form for a class with misplaced blocks, but it does not replace the other 
   and a copy merges with the block behind it. That moves the block in this order and changes its scratch register.
 - Several tied pairs late in the heap can hang on one tie much earlier. Look for the first one before you change the later ones.
 - A small helper is expanded before the branches are estimated, so it gives no estimate for a call.
+- (w15, round 37, Character::getClosestVehicleFrom, matched) Tests behind a loop can set the order of the operands inside it, because the names
+  that they release feed PRE. An early return in `isNearer()` and the helper `isHit()` behind the loop were needed together.
+- (w05, round 33, DestructibleInfo::BackupGeometry) An example of the lost dom2 record: a written copy constructor in the vector's iterator,
+  `iterator(const iterator &other) : current(other.current) {}`, lets the block behind `_M_check_len()` merge. That is one dominator level
+  less, the record of the equal ends is lost, and the second copy starts from the end of storage as in retail. No compiler flag is needed.
+- (w04, round 43, WorldPart::UpdateStreaming) The estimates inside a predicate that is expanded late do not reach the block behind its call.
+  That block keeps the estimate of the caller.
+
+### Character::collisionWithVehicle (w01, round 39, matched)
+
+- GCC expands the last calls of an inline function whatever their frequency if the function then disappears. So a file with enough calls of
+  a helper (eight here) needs neither `used` nor a changed limit for unlikely calls. In a file with one function these two stand in for it.
+- A getter with an early return for the empty case (`if (doorCount <= 0) return 0;`) gives the two successors of its test in the other order.
+  That reverses a tie between two blocks of equal frequency further on.
+- (w07, round 41, Character::canSeeTarget) GCC expands nested late helpers in the order of growth divided by frequency. One more argument
+  can reverse that order. A helper that is no larger than a call is expanded before the estimates, so its early return gives no estimate.
+
+### Character::checkDestination (w02, round 26, still open)
+
+- `if (!ray) { if (side)` gives the inner block another count than `if (!ray && side)` does (55 against 65 here).
+- A helper with `if (!a && b) return false; return true;` turns the order of the two branches.
+- A copy of a vector, less another one, with Z cleared afterwards, decides the order of the reloads.
+- `used` on two small helpers did the work of `-fno-early-inlining` for the whole file.
+
+### GPS::_filterPath (w13, round 45, still open)
+
+- With `-fPIC` GCC 4.4.3 does not expand an external function that is not declared inline. Tiny inline functions are expanded before the
+  branches are estimated, so they give no estimate of their own.
+- Two estimates are combined only within one branch. A predicate that is expanded late leaves two branches, and threading keeps the estimate
+  of the first.
+
+### NativeGetProgressInfo (w04, round 44, matched)
+
+- If copyrename joins one of two equal sums with the variable that it is assigned to, the register of the other is lost. Give both sums the
+  same other type (`static_cast<const void *>(text) + size`) and cast only the destination back. PRE then still sees them as equal, but
+  copyrename cannot join them, because the types differ. Retyping only one of the two does not help.

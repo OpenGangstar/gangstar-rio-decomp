@@ -251,6 +251,8 @@ These rules apply to every file in `src/game`. A function that needs more than t
   that stands for a plain true or false, is a disguised hint and counts as that one. The hints that
   libstdc++ itself has, as in `_M_dispose()`, do not count.
 - A copy of an operand inside an operator of a vector may stay as a fitted form if its comment says so, at most three in a file.
+- Another type for an operand, such as a sum on `void *`, may stay as a fitted form if it adds no test, call or hint. Each place needs
+  its comment.
 - `#pragma interface` in front of a class whose code stands in another file is a stand-in and needs its comment.
 - `used`, explicit instances, `extern template` on inferred helpers and fitted compiler flags need a comment that calls them stand-ins.
 - After a match, try the file without each of its older fitted forms and stand-ins, one by one, and remove those that it does not

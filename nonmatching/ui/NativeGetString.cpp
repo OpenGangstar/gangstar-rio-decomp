@@ -99,6 +99,24 @@
 //    here): the second join is entered as in retail, the first is entered in front of the count.
 // 6. The count read through _Rep_base with that limit from 4 to 15: 940 to 1,012 bytes, at best 147.
 
+// Round 42 (w03), six attempts (limit reached), code unchanged. "Equal" is the number of instructions in order, counted by difflib; this
+// draft has 198 by that count. No form changed it for the better.
+// 1. The string class of NativeGetSkillBonus.cpp, tests with two returns, no hint: 908 bytes, 187. 2. The same with _M_leak_hard() late:
+//    916 bytes, 177. None of the three open points changes.
+// 3. 48 forms: the count read directly, through _Rep_base or by a member of _Rep_base; the comparison as _Rep or _Rep_base; with and
+//    without the hint, a late _M_leak_hard() and two returns: 908 to 988 bytes, at best 198. Where the count is read makes no difference
+//    at all. With two returns the hint has no effect unless _M_leak_hard() is late too.
+// 4. The empty header named in _M_leak(), in _M_leak_hard() or as an argument, in four types (48 forms, some of them like round 32):
+//    908 to 996 bytes, at best 198.
+// 5. Small members of the string late, alone and in groups (41 forms): at best 198. 6. begin(), end(), _M_leak() and _M_leak_hard() late in
+//    all groups with begin() or end() (48 forms): at best 198.
+// Read in the dumps of the form with the hint: in dom2 the first comparison is "header == empty" and the second "empty == header". The
+// name with the lower number stands first, and the empty address has one name for the whole string, made after the first header. At the
+// second join the path of the empty string enters as in retail, behind the count and in front of the comparison. At the first join it
+// enters in front of the count. This fits round 19: on that path the header is replaced by the empty address, whose count is not known.
+// With the empty address named before the first header both comparisons read "empty == header", but then the first path passes the second
+// comparison too (960 bytes, 124). Not found: a form where the empty address is the older name, but is not yet known in dom1.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);
