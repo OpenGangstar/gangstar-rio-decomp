@@ -162,6 +162,17 @@
 // - The sign of a much fuller queue: retail expands 20 inner calls, the original headers 14 to 21, other states mostly 4 to 11.
 // - So the entries of all functions of the unit (about 380) are needed first, and a replay that also knows
 //   max-inline-insns-auto, the growth of the unit and clones. More searches over this file alone will not help.
+// Round 32, a diagnosis (C1 decompiled in Ghidra, only the first list read). The table of the sections was counted again with the same result.
+// Instructions without literal pools, aligned without registers and stack offsets:
+//        retail/here   same    other stack slot   other register   only in retail / only here   calls
+//   C1   4,203/4,201   2,706   399                521              577 / 575                    491 / 493
+//   C2   4,195/4,208   2,603   278                560              754 / 767                    491 / 491
+// Almost all unaligned instructions stand in the sections 13 to 19 with the lists, where other calls of reserve are expanded.
+// First call in the tree of expanded calls that differs from retail (o, i as above): in C1 the inner reserve of append 1, a call
+// in retail and expanded here; in C2 append 2, where retail expands the inner call and this source the outer one.
+// One attempt, calculated without builds: other sizes of reserve, operator+=, ~basic_string, operator<< and getInstance, in any
+// order (127,000 random states of the queue, 115,000 different results): at best 20 wrong of 64, this source has 42. So another
+// form of these five functions alone most likely does not give retail's choice either.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

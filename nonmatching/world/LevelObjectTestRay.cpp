@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=710
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=704
 // Not matching: 2848 bytes as retail, but 519 instructions still differ (round 13; 2828 to 2840 before, which the paragraphs
 // up to round 10 describe). The same 15 calls, but the two in the block of "length > 0" stand at the end. The first differences are in the register
 // assignment and the stack frame at the start (300 bytes now, 268 in round 10, 284 before that, retail 308: retail does not share the slots of the temporary
@@ -65,6 +65,34 @@
 // 1: copies of start, of the direction and of the step in eight places; a copy of start gives a frame of 308 too, but 24 bytes more. 2: a function for
 // the step that returns bool: early expanded it changes nothing, marked "used" the block has 39%, but the operators are expanded first. 3: "continue",
 // for diagnosis: no effect. 4 and 5: the block with operators that are never expanded, for diagnosis. 6: six forms of the test for a vertical direction.
+// Round 31, 6 attempts, 91 builds: 2,848 bytes as retail; 148 lines differ without registers and stack slots where 179 did, 341 with them where 422 did.
+// Two causes are solved. Retail adds span.y * -100 to "top" in one instruction, and GCC folds the minus into the constant only if the product stands in the
+// same expression, so the distance does not use the local "high". And the second cast of the object has a local of its own in a nested test, as the
+// first one: that removes the instruction too many and orders the blocks of this test nearly as in retail.
+// The largest groups left: the block of "length > 0" (two places, about 45 lines), two of the four blocks that write the hit, which
+// have changed places (about 45), and the call of getVehicle(), which retail has further back (about 15).
+// Retail also tests the object for null after the test for kind 8; five spellings of the second cast did not give that.
+// The block of "length > 0": from the listing of bb-reorder, both sides of the test start new traces, and the longer one seems to be connected at 50%. So it
+// probably needs 33% to 40% or more than 50%. -fno-trapping-math, for diagnosis, puts it in line and gives retail's offsets for the first two calls in the loop,
+// but it also sends the last branch to the end. So retail does not have that option, and only this test is estimated in another way.
+// 1: six spellings of the heights. 2: ten of the tests of the object. 3: options for floating point, for diagnosis. 4: those and the present form with
+// eighteen limits. 5: twelve forms of the tests in the block of the vehicle: none is better. 6: a predicate with two returns in seven places: for "length > 0" the
+// block moves to +0x6c4 only; for the first test of direction.Z, with the negative case first, the code before +0x1b0 comes closer to
+// retail (2,844 bytes, 147 lines, 642 words instead of 686). Not tried there: the two sides exchanged without a predicate.
+// Round 32, 11 attempts, about 239 builds: 2,836 bytes against 2,848. Without registers and stack slots 88 lines differ where 148 did, 288 with them where
+// 341 did, and 491 words where 686 did. The calls of operator/, operator* and operator+ up to +0x460 have retail's offsets.
+// One cause explains two groups. GCC keeps the result of a && or || condition that contains a call, also an inlined one, in a temporary and estimates the
+// test of that temporary anew. A condition without calls becomes direct jumps, and the probabilities are multiplied.
+// The blocks that write the hit: as one && chain with the two calls of TestPoint(), the block behind it had 660 of 10,000 instead of about 1. As nested
+// tests they stand in retail's order (108 lines). The block of "length > 0": its test had 330 in the reordering and the edge behind it 234, below
+// the limit of 264 (20% of the entry), so the trace ended there. With the division of the vertical test in toMeters() the block is in line (82 lines).
+// This replaces the operator==() of round 30 and corrects the window of round 31: the frequency of the test counts, not its probability.
+// The step is copied before its length is taken, and the product with the count stands first in the last sum; both are visible in the order of the code.
+// Still open: the call of getVehicle() stands at +0x6b0 and in retail at +0x9d0. It has 484 of 10,000 here and would need about 34 to 142, so the whole path of
+// the vehicle is probably rarer in retail. Six attempts (nested tests, twelve forms of the vehicle of its own, ten of the two branches,
+// eleven of the test of the object, operands of the heights) do not move it. Also open: the order of the additions and divisions in
+// the loop (+0x29c to +0x338), and retail's second null test of the object at +0x594.
+// The limit for large units was fitted again: 704, and 709 gives the same code.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -96,6 +124,13 @@ public:
         X += other.X;
         Y += other.Y;
         Z += other.Z;
+        return *this;
+    }
+    vector3d &operator-=(const vector3d &other)
+    {
+        X -= other.X;
+        Y -= other.Y;
+        Z -= other.Z;
         return *this;
     }
     vector3d &operator*=(const T value)
@@ -170,12 +205,6 @@ struct b2Vec2 {
     float x;
     float y;
 };
-
-// As in Box2D. With this function in the test of the direction, GCC estimates the blocks behind it as in retail.
-inline bool operator==(const b2Vec2 &a, const b2Vec2 &b)
-{
-    return a.x == b.x && a.y == b.y;
-}
 
 struct b2Transform {
     b2Vec2 position;
@@ -407,6 +436,12 @@ protected:
     CollisionMesh mesh;
 };
 
+// Box2D works in meters, the game in centimeters. Name inferred; the inlined call keeps the estimates of the vertical test.
+inline float toMeters(float value)
+{
+    return value / 100.0f;
+}
+
 // Tests a ray against vehicles and fixtures of the listed objects, the physics world and the ground.
 bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles, bool unknown, bool kind,
                           bool objects, Vector3 *hitPoint, Vector3 *hitNormal, b2Fixture **hitFixture, int *hitChild)
@@ -417,14 +452,14 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     glitch::core::line3d<float> line(start, start + direction);
     const b2Vec2 from(line.start.X / 100.0f, line.start.Y / 100.0f);
     const b2Vec2 to(line.end.X / 100.0f, line.end.Y / 100.0f);
-    float bottom;
     float top;
+    float bottom;
     if (direction.Z > 0.0f) {
-        bottom = line.start.Z;
         top = line.end.Z;
+        bottom = line.start.Z;
     } else {
-        bottom = line.end.Z;
         top = line.start.Z;
+        bottom = line.end.Z;
     }
     float fraction = 1.0f;
     if (objects) {
@@ -432,8 +467,11 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
             LevelObject *vehicle = 0;
             if (!object->isCharacter()) {
                 vehicle = object->asVehicle();
-                if (!vehicle && !object->asKind8())
-                    continue;
+                if (!vehicle) {
+                    LevelObject *other = object->asKind8();
+                    if (!other)
+                        continue;
+                }
             }
             if (object == this)
                 continue;
@@ -462,51 +500,55 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
                     if (bounds.lowerBound.x < from.x && bounds.upperBound.x > from.x && bounds.lowerBound.y < from.y
                         && bounds.upperBound.y > from.y && bottom > bounds.bottom * 100.0f && top < bounds.top * 100.0f
                         && bounds.lowerBound.x < to.x && bounds.upperBound.x > to.x && bounds.lowerBound.y < to.y
-                        && bounds.upperBound.y > to.y && fixture->TestPoint(from) && fixture->TestPoint(to)) {
-                        const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(fixture->GetShape(), from);
-                        const float low = span.x * 100.0f;
-                        const float high = span.y * 100.0f;
-                        if (top > low && bottom < high) {
-                            if (direction.Z > 0.0f) {
-                                if (bottom < low) {
-                                    const float distance = (low - bottom) / direction.Z;
-                                    if (distance < fraction) {
-                                        fraction = distance;
+                        && bounds.upperBound.y > to.y) {
+                        if (fixture->TestPoint(from)) {
+                            if (fixture->TestPoint(to)) {
+                                const b2Vec2 span = fixture->GetBody()->GetZSpanFromPoint(fixture->GetShape(), from);
+                                const float low = span.x * 100.0f;
+                                const float high = span.y * 100.0f;
+                                if (top > low && bottom < high) {
+                                    if (direction.Z > 0.0f) {
+                                        if (bottom < low) {
+                                            const float distance = (low - bottom) / direction.Z;
+                                            if (distance < fraction) {
+                                                fraction = distance;
+                                                if (hitPoint)
+                                                    *hitPoint = Vector3(start.X, start.Y, low);
+                                                if (hitNormal)
+                                                    *hitNormal = Vector3(0.0f, 0.0f, -1.0f);
+                                                if (hitFixture)
+                                                    *hitFixture = fixture;
+                                            }
+                                        } else if (fraction > 0.0f) {
+                                            fraction = 0.0f;
+                                            if (hitPoint)
+                                                *hitPoint = Vector3(start.X, start.Y, bottom);
+                                            if (hitNormal)
+                                                *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
+                                            if (hitFixture)
+                                                *hitFixture = fixture;
+                                        }
+                                    } else if (top > high) {
+                                        const float distance = (top - span.y * 100.0f) / direction.Z;
+                                        if (distance < fraction) {
+                                            fraction = distance;
+                                            if (hitPoint)
+                                                *hitPoint = Vector3(start.X, start.Y, high);
+                                            if (hitNormal)
+                                                *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
+                                            if (hitFixture)
+                                                *hitFixture = fixture;
+                                        }
+                                    } else if (fraction > 0.0f) {
+                                        fraction = 0.0f;
                                         if (hitPoint)
-                                            *hitPoint = Vector3(start.X, start.Y, low);
+                                            *hitPoint = Vector3(start.X, start.Y, top);
                                         if (hitNormal)
-                                            *hitNormal = Vector3(0.0f, 0.0f, -1.0f);
+                                            *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
                                         if (hitFixture)
                                             *hitFixture = fixture;
                                     }
-                                } else if (fraction > 0.0f) {
-                                    fraction = 0.0f;
-                                    if (hitPoint)
-                                        *hitPoint = Vector3(start.X, start.Y, bottom);
-                                    if (hitNormal)
-                                        *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
-                                    if (hitFixture)
-                                        *hitFixture = fixture;
                                 }
-                            } else if (top > high) {
-                                const float distance = (top - high) / direction.Z;
-                                if (distance < fraction) {
-                                    fraction = distance;
-                                    if (hitPoint)
-                                        *hitPoint = Vector3(start.X, start.Y, high);
-                                    if (hitNormal)
-                                        *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
-                                    if (hitFixture)
-                                        *hitFixture = fixture;
-                                }
-                            } else if (fraction > 0.0f) {
-                                fraction = 0.0f;
-                                if (hitPoint)
-                                    *hitPoint = Vector3(start.X, start.Y, top);
-                                if (hitNormal)
-                                    *hitNormal = Vector3(0.0f, 0.0f, 1.0f);
-                                if (hitFixture)
-                                    *hitFixture = fixture;
                             }
                         }
                     }
@@ -515,15 +557,16 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         }
     }
 
-    if (b2Vec2(direction.X / 100.0f, direction.Y / 100.0f) == b2Vec2(0.0f, 0.0f) || !objects)
+    if ((toMeters(direction.X) == 0.0f && toMeters(direction.Y) == 0.0f) || !objects)
         return physics->IntersectSegmentWithHeightMap(start, direction * fraction, hitPoint, hitNormal, true)
                && fraction == 1.0f;
     direction *= fraction;
-    const float length = __builtin_sqrtf(direction.X * direction.X + direction.Y * direction.Y + direction.Z * direction.Z);
     Vector3 step(direction);
+    const float length = step.getLength();
     if (length > 0.0f)
         step = direction / length * 2000.0f;
-    Vector3 position = start - step;
+    Vector3 position(start);
+    position -= step;
     float travelled = 0.0f;
     int count = 0;
     RayCastCallback callback;
@@ -562,7 +605,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         GS3DStuff::drawShape(*hitFixture, glitch::video::SColor(255, 0, 0, 255));
     if (callback.fraction < 1.0f)
         return physics->IntersectSegmentWithHeightMap(
-                   start, step * callback.fraction + direction / length * 2000.0f * float(count - 1), hitPoint,
+                   start, direction / length * 2000.0f * float(count - 1) + step * callback.fraction, hitPoint,
                    hitNormal, unknown)
                && callback.fraction == 1.0f;
     return physics->IntersectSegmentWithHeightMap(start, direction, hitPoint, hitNormal, unknown)

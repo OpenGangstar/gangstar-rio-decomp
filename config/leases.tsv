@@ -8450,7 +8450,7 @@ _ZN20OnBatchEventCallbackD0Ev	0x3ea80c	20	rendering	OnBatchEventCallback	w14
 _ZN10PhysicMeshC1ERKS_	0x3d9484	804	world	PhysicMesh	w14
 _ZN10PhysicMeshaSERKS_	0x411bc8	1140	world	PhysicMesh	w14
 _ZN9PhysicMgr4loadEv	0x3d9480	4	world	PhysicMgr	w14
-_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE	0x3d9934	8516	world	PhysicMgr	w14
+_ZN9PhysicMgr5load2ERN5boost13intrusive_ptrIN6glitch2io9IReadFileEEE	0x3d9934	8516	world	PhysicMgr	w01
 _ZN9PhysicMgrD1Ev	0x413448	300	world	PhysicMgr	w14
 _Z15PlayPolicy_Loopfff	0x5e7228	108	audio	PlayPolicy_Loop	w14
 _ZN4PropC2ERKN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEEPKcS9_	0x54f600	216	world	Prop	w14

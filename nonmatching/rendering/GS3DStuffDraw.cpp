@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,992 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// NONMATCHING: GS3DStuff::draw, 15,960 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
 // calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
@@ -159,44 +159,80 @@
 // itself; other orders of the two branches for a neighbor; getNeighbor() for both branches; operators of Vector3 in place
 // of translated() for the camera.
 // The next thing to look for is the two missing spilled values.
+// Round 25 (11 runs, about 85 forms): 15,956 bytes and 3,932 instructions. The address of the global offset table is at
+// sp+44 again, as in retail; the frame still has 1,468 bytes.
+// (1) Only one spilled value is really missing, not two: retail has 57 slots, sp+28 to sp+252, and four bytes of padding;
+// the draft of round 24 had 56. The missing one is retail's sp+36, in the path: the start of gPhysicMgr.segments, kept
+// while the first corner of a node is read.
+// (2) Retail optimizes the loop over the nodes of a path for speed (shifts), so its frequency is 10 or more. Here it was 7.
+// drawPathLines() as a function expanded late gives 11, sp+36 and most of the gain. Retail's stack offsets of the path's
+// locals speak for lines written in place, so the real source probably has another reason for the frequency.
+// (3) Crossing edge: the previous corner is "current == 0 ? 2 : current - 1" in the loop. All 114 words have retail's shape.
+// (4) Next lead: nested material tests and "i >= 3" as the first branch of the current triangle give 1,476 bytes, sp+44, the
+// axes with 100 of 101 equal words, the camera with 103 of 113 and the boxes with 184. Retail's layout also has "bgt" there.
+// But then the loop of the path has frequency 9 (needed: 10) and the corners of the current triangle 12 (needed: below 10).
+// (5) Tried without gain: a plain or a non-static inline function for the lines of a path or for the current triangle, "used"
+// for the current triangle (3,254 to 3,270 instructions), "used" on getMoreNeighbors(), getNeighbor(), getPosition() and
+// getTriangle(), a hint for "i < 3" (frame 1,564), continue in either branch; for the red edge, the center first (frame
+// 1,460), named or advanced ends (frame 1,452); for the wrong way edges, k or j as size_t or unsigned.
+// Round 26 (7 runs, about 85 forms): 15,960 bytes and 3,930 instructions. The frame has 1,476 bytes and the address of the
+// global offset table is at sp+44, both as in retail. Notes (2) and (4) of round 25 are out of date.
+// (1) Measured in retail: a factor for an index by mul or mla is for size (frequency below 10), by shifts for speed (10 or
+// more). Divisions by the size of an element use mul on both sides and say nothing.
+//   nodes of a path: 10 or more               current triangle, end of the loop: 10 or more
+//   current triangle, lines of a neighbor in the triangle, of a further neighbor, and of the triangle itself: below 10
+//   police cars, metatype: below 10           heightmap and wrong way loops: 10 or more
+// (2) With the plain material condition and the test "i < 3" the outer blocks satisfy all of this except the nodes of a path
+// (18, 5, 9 and 2 for the current triangle; 7 for the path). So the scale is right and only the path is too rare by 1.4.
+// Nested material tests ("the next lead" of round 25) raise the corners of the current triangle above 10: wrong.
+// (3) "(int)path.size() > 0" gives the path 13. Then the frame, the axes (101 of 101 words equal), the camera (105 of 113)
+// and most of the wrong way edges follow, and drawPathLines() with "used" is not needed any more. The red edge has all of
+// its instructions.
+// (4) Still open there: retail compares the shifted size with 0 and has the lines of the path behind the end of the
+// function, so the branch to them has a share of 0.42 to 0.50. A plain size test has 0.29 (a call follows), the signed
+// one 0.53. Look for a natural form in between.
+// (5) Tried without gain: getNeighborPosition() for the further neighbors; drawPaths() with "used", without "inline" or with
+// the test in the caller; a function for each object (frame 1,564 or not expanded); size() >= 1, a named bool, empty() by
+// size() (all 7), empty() by the two ends (17, other instructions); a null test of the object or its attributes around the
+// lines of the path (8 at most); the corners of a middle the other way round.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
-//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 83 same shape, 58 equal)
-//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 7 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 133 same shape, 93 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 119 equal)
-//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 93 equal)
-//   3ae070-3ae238 wrong way, crossing edge: different (114 words, 111 same shape, 83 equal)
-//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 56 equal)
-//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 151 same shape, 88 equal)
-//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 150 same shape, 90 equal)
-//   3ae890-3aeb3c wrong way, red edge: different (171 words, 128 same shape, 68 equal)
-//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 176 same shape, 133 equal)
-//   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 41 equal)
-//   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 38 equal)
-//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 79 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 48 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 31 same shape, 21 equal)
-//   3af44c-3af5fc player axes: same shape, other registers (101 words, 101 same shape, 57 equal)
-//   3af5fc-3af7c0 path, node list: different (113 words, 67 same shape, 34 equal)
-//   3af7c0-3af980 path, lines between nodes: different (112 words, 100 same shape, 39 equal)
-//   3af980-3afb20 path, destination: different (104 words, 94 same shape, 42 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 73 same shape, 31 equal)
-//   3afce0-3afeb0 path, drive destination: different (116 words, 78 same shape, 20 equal)
-//   3afeb0-3b0080 path, remaining lines: different (116 words, 102 same shape, 36 equal)
-//   3b0080-3b0244 camera target: different (113 words, 108 same shape, 70 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 57 same shape, 47 equal)
-//   3b0344-3b0430 jump markers: different (50 words, 46 same shape, 30 equal)
-//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 79 same shape, 32 equal)
-//   3b0620-3b0810 current triangle, further corners: same shape, other registers (124 words, 124 same shape, 38 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 61 same shape, 19 equal)
-//   3b0a00-3b0c00 current triangle, positions: different (128 words, 113 same shape, 67 equal)
-//   3b0c00-3b0efc current triangle, lines: different (185 words, 175 same shape, 143 equal)
-//   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 79 same shape, 27 equal)
-//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 82 same shape, 25 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 80 same shape, 17 equal)
-//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 93 same shape, 55 equal)
-// 35 sections, 0 exact, 7 same shape; 3947 words, 3383 same shape, 1944 equal
+//   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 72 equal)
+//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 43 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 133 same shape, 108 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 161 equal)
+//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 107 equal)
+//   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 102 equal)
+//   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 70 equal)
+//   3ae368-3ae5f4 wrong way, blue edge: different (161 words, 151 same shape, 114 equal)
+//   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 150 same shape, 123 equal)
+//   3ae890-3aeb3c wrong way, red edge: different (171 words, 140 same shape, 110 equal)
+//   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 177 same shape, 159 equal)
+//   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 50 equal)
+//   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 40 equal)
+//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 110 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 66 equal)
+//   3af394-3af44c end and flag tests: different (46 words, 31 same shape, 25 equal)
+//   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
+//   3af5fc-3af7c0 path, node list: different (113 words, 58 same shape, 33 equal)
+//   3af7c0-3af980 path, lines between nodes: different (112 words, 100 same shape, 63 equal)
+//   3af980-3afb20 path, destination: different (104 words, 89 same shape, 68 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 73 same shape, 58 equal)
+//   3afce0-3afeb0 path, drive destination: different (116 words, 112 same shape, 108 equal)
+//   3afeb0-3b0080 path, remaining lines: different (116 words, 111 same shape, 89 equal)
+//   3b0080-3b0244 camera target: different (113 words, 111 same shape, 106 equal)
+//   3b0244-3b0344 police cars, flag tests: different (64 words, 57 same shape, 56 equal)
+//   3b0344-3b0430 jump markers: same shape, other registers (50 words, 50 same shape, 47 equal)
+//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 79 same shape, 39 equal)
+//   3b0620-3b0810 current triangle, further corners: same shape, other registers (124 words, 124 same shape, 58 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 61 same shape, 21 equal)
+//   3b0a00-3b0c00 current triangle, positions: different (128 words, 113 same shape, 85 equal)
+//   3b0c00-3b0efc current triangle, lines: different (185 words, 175 same shape, 151 equal)
+//   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 92 same shape, 39 equal)
+//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 84 same shape, 40 equal)
+//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
+//   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 97 same shape, 80 equal)
+// 35 sections, 1 exact, 8 same shape; 3947 words, 3459 same shape, 2729 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -948,7 +984,8 @@ static inline void drawPaths(float height)
     for (LevelObject *object = GS3DStuff::gom->GetFirst(0); object; object = nextOrPlayer(object)) {
         if (!object->physicAttributes)
             continue;
-        if (object->physicAttributes->path.size()) {
+        // Open: retail tests the size against 0 ("lsrs", "bne"). The signed test gives the frequency that the loop needs.
+        if ((int)object->physicAttributes->path.size() > 0) {
             int i = object->physicAttributes->pathIndex;
             Vector3 last = object->GetPosition();
             for (; i < object->physicAttributes->pathLength; ++i) {
@@ -1189,9 +1226,10 @@ void GS3DStuff::draw()
                     }
                     if ((arrows && gPhysicMgr.segments[i].materials[4] == j) || gPhysicMgr.segments[i].materials[5] == j) {
                         const HeightmapTriangle &triangle = gPhysicMgr.segments[i].layers[j].triangles[k];
-                        for (int previous = 2, current = 0; current < 3; previous = current++) {
+                        for (int current = 0; current < 3; ++current) {
                             const TriangleUID &neighbor = triangle.neighbors[current];
                             if (neighbor.isIntersection()) {
+                                const int previous = current == 0 ? 2 : current - 1;
                                 const Vector3 start = uid.getPosition(previous);
                                 const Vector3 direction = difference(uid.getPosition(current), start).normalize();
                                 for (int arrow = 0; arrow < arrows; ++arrow) {

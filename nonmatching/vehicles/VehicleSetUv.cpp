@@ -25,6 +25,18 @@
 // Left are two places. The first assertion for buffer->streams (+0x414) is placed later here: it has 125, and the block for
 // the second name 154. And the assertions of the two unmap() calls are exchanged (+0x5ac). Not tried yet: buffer->streams-> for both
 // the vertex count and the stream count, as in the sibling project, in place of the pointer. Two assertions would join there.
+//
+// Round 26, six attempts (13, 2, 7, 10, 9 and 32 variants): still 42 words in the same two places. buffer->streams-> for both counts is used
+// now, as in the sibling project. It gives the same bytes, and the explicit instance of operator-> for CVertexStreams is not needed any more.
+// The two assertions do not join: GCC removes the second test, because the first read already proves that the pointer is not null.
+// None of these changes the frequencies of the two places: getters for the streams or for the counts (early or late), the other order of the
+// counts, mapBuffer() and unmapBuffer() of the stream (early or late), a late destructor of the mapping, and other forms of the vertex loop.
+// "continue" for a missing node makes the whole work rare (1,812 bytes). Of all 32 sets of instances of operator-> the one for
+// ISceneNode alone is the smallest with 42 words.
+// According to blockheap.py retail needs both of these: the first assertion for buffer->streams at 155 or more in place of 125 (a plain
+// pointer test without the prediction for an early return would give 185), and the assertion of the first unmap() one step above
+// that of the second one (both 64). Retail's assertion texts
+// name the types of operator->: the mesh buffer is a glitch::scene::CMeshBuffer, which is corrected here (was IMeshBuffer).
 
 #define VEHICLE_CALLS_NODE_RELEASE
 #include "../../src/game/vehicles/Vehicle.h"
@@ -140,13 +152,13 @@ void intrusive_ptr_release(const CVertexStreams *streams);
 }
 
 namespace scene {
-class IMeshBuffer : public IReferenceCounted {
+class CMeshBuffer : public IReferenceCounted {
 public:
     boost::intrusive_ptr<video::CVertexStreams> streams;
 };
 
 
-inline void intrusive_ptr_release(const IMeshBuffer *object)
+inline void intrusive_ptr_release(const CMeshBuffer *object)
 {
     releaseObject(object);
 }
@@ -155,12 +167,11 @@ class IMesh : public IReferenceCounted {
 public:
     virtual void slot_0c();
     virtual int getMeshBufferCount() const;
-    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(int index) const;
+    virtual boost::intrusive_ptr<CMeshBuffer> getMeshBuffer(int index) const;
 };
 }
 }
 
-template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams >::operator->() const;
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode >::operator->() const;
 void Vehicle::SetUv(bool random)
 {
@@ -170,11 +181,10 @@ ISceneNode *const node = sceneNode->getSceneNodeFromUID(names[i]).get();
 if (node) {
     boost::intrusive_ptr<glitch::scene::IMesh> mesh = node->getMesh();
     for (int i = mesh->getMeshBufferCount(); --i >= 0;) {
-        boost::intrusive_ptr<glitch::scene::IMeshBuffer> held = mesh->getMeshBuffer(i);
-        glitch::scene::IMeshBuffer *const buffer = held.operator->();
-        const glitch::video::CVertexStreams *const streams = buffer->streams.operator->();
-        const unsigned int vertexCount = streams->vertexCount;
-        const unsigned char streamCount = streams->streamCount;
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> held = mesh->getMeshBuffer(i);
+        glitch::scene::CMeshBuffer *const buffer = held.operator->();
+        const unsigned int vertexCount = buffer->streams->vertexCount;
+        const unsigned char streamCount = buffer->streams->streamCount;
         if (streamCount > 1) {
 int index = 0;
 if (random)

@@ -4124,6 +4124,11 @@
       "base_path": "build/android-arm/resolved/rendering-LightsManagerCreateZone.o"
     },
     {
+      "name": "rendering-LightsManagerDeserialize",
+      "target_path": "build/android-arm/target/rendering-LightsManagerDeserialize.o",
+      "base_path": "build/android-arm/resolved/rendering-LightsManagerDeserialize.o"
+    },
+    {
       "name": "rendering-LightsManagerRenameZone",
       "target_path": "build/android-arm/target/rendering-LightsManagerRenameZone.o",
       "base_path": "build/android-arm/resolved/rendering-LightsManagerRenameZone.o"
@@ -6467,6 +6472,11 @@
       "name": "vehicles-VehicleHandleLights",
       "target_path": "build/android-arm/target/vehicles-VehicleHandleLights.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleHandleLights.o"
+    },
+    {
+      "name": "vehicles-VehicleHandleWheelie",
+      "target_path": "build/android-arm/target/vehicles-VehicleHandleWheelie.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleHandleWheelie.o"
     },
     {
       "name": "vehicles-VehicleHeavyHitParticles",

@@ -6246,7 +6246,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x51106c	572	arm	7	29597	rendering		game	matched	src/game/rendering/LightsManagerSerialize.cpp
 0x5112a8	248	arm	7	15775	rendering		game	matched	src/game/rendering/LightZoneInfoDestructor.cpp
 0x5113a0	1116	arm	7	5939	rendering		game	matched	src/game/rendering/LightZoneInfoCopy.cpp
-0x5117fc	2192	arm	7	14048	rendering		game	pending	
+0x5117fc	2192	arm	7	14048	rendering		game	matched	src/game/rendering/LightsManagerDeserialize.cpp
 0x51208c	732	arm	7	20317	rendering		game	matched	src/game/rendering/LightsManagerCreateZone.cpp
 0x512368	372	arm	7	3867	rendering		game	matched	src/game/rendering/LightsManagerRenameZone.cpp
 0x5124dc	24	arm	7	17998	rendering		game	matched	src/game/rendering/LightsManager.cpp
@@ -11202,7 +11202,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x620c48	144	arm	7	673	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x620cd8	1272	arm	7	34301	vehicles		game	matched	src/game/vehicles/VehicleDriverLean.cpp
 0x6211d0	276	arm	7	6513	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x6212e4	708	arm	7	19165	vehicles		game	pending	
+0x6212e4	708	arm	7	19165	vehicles		game	matched	src/game/vehicles/VehicleHandleWheelie.cpp
 0x6215a8	4	arm	7	36368	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x6215ac	124	arm	7	10848	vehicles		game	matched	src/game/vehicles/VehicleAdjustTraction.cpp
 0x621628	436	arm	7	11094	vehicles		game	matched	src/game/vehicles/VehicleTireTrails.cpp

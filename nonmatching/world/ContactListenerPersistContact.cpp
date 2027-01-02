@@ -115,6 +115,23 @@
 // "ldr sl, [r6]; mov r3, sl" looks like such a load, so the hint probably hides the real form, but without it the counter
 // is not laid out late.
 
+// Round 28, six attempts (about 75 builds), code unchanged, all without the hint at the counter. Lead: the test of the cutscene
+// as an early return at the top of findClimbers(). GCC then lays the path with a cutscene first and the counter's block
+// late, as retail does ("beq +0x278; cmp r6, #0; bne", with retail's first address), and copies or reloads infoA->object in front of
+// the counter, all without a hint. With the vehicle tests up to isInWater() in the same helper (1,996 bytes, frame 324, 547 / 179) most
+// blocks are in retail's order, but one large piece is displaced: GCC puts the counter and the second half of persistCollision behind the
+// climbing code, where retail has them in front of it (+0x344 to +0x460).
+// Cause: the counter's block (frequency 411) and the block that reloads infoA->object (205) start traces of their own in round 3 of
+// the block order. Both need less than 166 (a twentieth of the 3,333 of the entry); blockheap.py confirms that this is enough
+// to start the choice's trace before theirs. The hint had given the counter 0.
+//   1. 10 forms of the counter as a function: the test of infoA in front of the counter stays at 70 percent or more.
+//   2. 12 forms of the cutscene test: only those inside findClimbers() or joined with it change the layout; the lead is one.
+//   3. 6 helpers with the vehicle tests: all give the code described above.
+//   4. 14 forms of the counter with that helper: 337 at the least, with a comparison that is expanded late.
+//   5. 12 forms of isRotor(): expanded late they give 238, but break the exact section of the rotors.
+//   6. 30 builds with asCharacter() and asVehicle(), as in ProcessBeginContact, in the choice: 1,988 to 2,020 bytes, at best 438 / 170.
+// The frame is 324 or 332 bytes in all forms with the cutscene test in the helper.
+
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
 

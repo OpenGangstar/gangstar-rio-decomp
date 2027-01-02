@@ -117,6 +117,18 @@
 // In a replay with 612 for the pop and 450 for that isLoaded(), that is 50% for interrupt() in place of 39%, the pop stands in
 // front of it, but the assertions are still not all in place. Untested: a form that removes the early return prediction (39%) from the
 // test in front of interrupt(), for example the rest of the function in a helper that is expanded late.
+// Round 31, five attempts (165 builds), none closer:
+//   1. The rest of the function, from the second isLoaded() on, in a member. Kept with "used" it is a call up to the limit 636 and
+//      1172 bytes remain; from 640 on two more calls of operator->() are expanded (1752). Without "used" GCC expands it early: 1636 or 1692
+//      bytes, more words differ. The early return prediction of interrupt() stays at 39% in all of them.
+//   2. The distance test reversed, with interrupt() in the else branch: interrupt() gets 61% and moves into the main path (1640).
+//   3. Both tests in a helper isReady(away) that returns false after interrupt(): 1588 or 1644 bytes, with "used" 1340.
+//   4. The camera and distance of the visibility object in a helper. Expanded early it changes nothing. With "used" the test of the node gets 78% in
+//      place of 90% (pointer, early return, call), so the entry has 1149 and round 1 of the block order begins at 575, not at 501. The pop (612) is
+//      then in round 1, but GCC expands other calls: 1564 or 1704 bytes.
+//   5. That helper with isTooFar(): the pop stands where retail has it, but the two isLoaded() blocks are exchanged, 1564 or 1704 bytes.
+// The block of the pop must be in round 1 and the second isLoaded() in round 2, because a block behind the end of a finished trace goes first
+// in its round.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

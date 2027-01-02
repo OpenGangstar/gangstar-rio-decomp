@@ -44,6 +44,9 @@
 // Not enough: the same source with src/game/rendering/LightZoneInfoLibrary.h (2,144 bytes, other limits are worse; with getLine() only
 // one limit was tried, 2,148 bytes). This file cut down to deserialize() alone gives 1,844 bytes or less with limits from 600 to
 // 6,500, but by mistake that search ran without getLine(), so it has to be repeated with it.
+//
+// Round 26: deserialize() matches now in src/game/rendering/LightsManagerDeserialize.cpp with declarations of its own, without the library
+// headers. This file stays as the reference and for its other functions.
 
 #include <string>
 #include <vector>

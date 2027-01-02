@@ -89,6 +89,21 @@
 // 4: getName() in another structure at the same address, to separate the two uses of the pointer: no change, 2,804 or 2,816 bytes.
 // 5: that loop as a function with "used", 47 forms of its condition: 2,820 bytes in some, but at least 572 lines with the turret still in r6.
 // 6: an early return for a missing turret in front of the last loop: no change. The open question is why retail gives the turret r5, that is, why GCC colours it first.
+// Round 28, three attempts on the register of the turret in the form with one condition and one destructor, code unchanged. The 8 missing
+// bytes are exactly the two moves. GCC stacks the values by the sum of their uses times the block frequency: the material of
+// the first loop has about 4,920 there and the turret about 3,250, so the material would have to lose a third. The turret's uses are fixed by its
+// own loop. A lower estimate of "isTransparent != transparent" would need about 47 percent or less instead of 72; 51 percent (a call in the block
+// behind it) is not enough and moves the spill slots, which agree with retail at 72. So retail very probably has two registers for the material,
+// as -fno-tree-copyrename gives them (diagnosis only). In this form copyrename4 joins the tested pointer (D.9038) with the
+// one that partial redundancy elimination makes for the release (prephitmp).
+//   1. The test of isTransparent in a static function and in a template declared extern: expanded early, still 72 percent. (One
+//      build with a branch hint served as a measurement: 2,796 bytes and 700 lines.)
+//   2. 10 builds that read the pointer as intrusive_ptr<const CMaterial> or <const ReferenceCounter> for the tests or the names,
+//      with one condition and with "continue": 2,820 to 2,888 bytes, at least 34 lines; the release keeps no null test or there are extra loads.
+//   3. 12 forms of the nesting (nested tests, "continue" for a null material, a second null test, named bools): three give the same code,
+//      the others lose the null test. "if (!material || shadow || shadows_alpha) continue" has 2,820 bytes and the turret in r5, but 476 lines.
+// The assert block: blockheap.py puts it in its place with a frequency of 321 instead of 214, or with 143 or less instead of 229 for the last
+// assert of the alpha loop of the vehicle. Not tried in a build; round 12 reached that order with 39 instead of 29 percent.
 #include "../../src/game/vehicles/Vehicle.h"
 
 extern "C" int strcmp(const char *left, const char *right);

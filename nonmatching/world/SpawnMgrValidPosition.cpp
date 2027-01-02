@@ -56,6 +56,20 @@
 // switch over the result of isKindOf<Vehicle>() gives 266 instructions in order.
 // - No effect on the loop over the zones: size() in the test and other orders of the declarations. Farther: int
 // indices, which give 165 instructions in order with the bool guard.
+// Round 27, 6 attempts (196 compiles, 16 of them failed): both parts together now, 313 of 335 instructions have
+// retail's order. The first type test has no test of the object in front of it, the second one has. With a test in
+// both places the frequency of the block before the first loop is just below half of the entry's, and GCC ends its
+// first trace there; that was the wrong layout of round 26. The switch over the test for Airplane puts the blocks of
+// kind 4 and 3 in retail's order.
+// What is left: (1) the block kind = 0 stands behind the others; it has frequency 57, and retail's place needs more
+// than 97. With the test for Vehicle negated it has 105, but then the switch for Airplane does not give retail's
+// shape. (2) The register allocator leaves the type on the stack. Retail loads it into a register at the start, keeps
+// it there in the loop and saves the address table around the loop instead. This also explains the frame of 92 bytes
+// instead of 100. In the region outside the loops the type has the priority 44 and loses to the constant 425 (200)
+// and to five others.
+// - No effect: every other form of the loops' conditions, of the test of 5.0 and of the result of isFree(), the order
+// of the operands in the guard, and a copy of the type or a reference to it. Farther: isFree() with an early return
+// for no object, switches for 437 and 423 together, and the test for Character in front or after the other one.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -91,10 +105,8 @@ struct SpawnPointInfo {
         if (object) {
             if (SpawnedObject::getMetatype(object) == 437)
                 return false;
-            switch (SpawnedObject::getMetatype(object)) {
-            case 423:
+            if (SpawnedObject::getMetatype(object) == 423)
                 return false;
-            }
             switch (SpawnedObject::getMetatype(object)) {
             case 425:
                 return false;
@@ -146,15 +158,24 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     GetVisibleSpawnZones(visible);
 
     int kind = 1;
-    if (object && isKindOf<Vehicle>(object)) {
-        if (isKindOf<Boat>(object))
+    if (isKindOf<Vehicle>(object)) {
+        if (isKindOf<Boat>(object)) {
             kind = 2;
-        else if (isKindOf<Airplane>(object))
-            kind = 3;
-        else if (isKindOf<Helicopter>(object))
-            kind = 4;
-    } else if (object && isKindOf<Character>(object)) {
-        kind = 0;
+        } else {
+            switch (isKindOf<Airplane>(object)) {
+            case true:
+                kind = 3;
+                break;
+            default:
+                if (isKindOf<Helicopter>(object)) {
+                    kind = 4;
+                }
+            }
+        }
+    } else {
+        if (object && isKindOf<Character>(object)) {
+            kind = 0;
+        }
     }
 
     const float x = center.X, y = center.Y, z = center.Z;

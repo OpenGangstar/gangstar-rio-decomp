@@ -685,8 +685,8 @@ that stand beside it in retail.
 - In `DestructibleInfo::Hit` the slot of the lock is last only if its block stays below the frequency of the block with
   the three texts. Measure the two frequencies in the dump before you try forms.
 - A diagnostic `__builtin_expect` that is too strong, while 50% is too weak, points to a natural form between them:
-  a named bool for a nested predicate (29%), a single `continue` (29%) or an early return in a helper that is expanded
-  late (39%).
+  a named bool for a nested predicate (29%), a single `continue` that merges with a cleanup call behind it (29%; without
+  such a call, `continue` counts 50% and changes no estimate) or an early return in a helper that is expanded late (39%).
 
 ### When only a hint is left (w13, round 15, both functions matched with one hint)
 
@@ -2080,3 +2080,121 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - A branch hint can set a block's frequency to 0. GCC then loads nothing in advance for it, which retail seems to do. A hint that
   brings the words closer can therefore hide the real form.
+
+### LevelObject::TestRay (w11, round 31, still open)
+
+- `a - b * 100.0f` becomes one multiply-add with -100 only if the product stands in the same expression. A local for the product
+  prevents it.
+- The result of a cast in a local of its own inside a nested `if` orders the blocks differently from `!a && !b`.
+
+### CustomSkyBoxSceneNode and PhysicMgr::load2 (w09, round 31, and w01, round 28; all three functions match)
+
+- `-fdump-tree-ch-details` prints the replacement table of each loop, from which the order of the taken names can be rebuilt. One or two
+  names fewer in front of the loop turned both compares of the second constructor.
+- A `for` counter that starts at a constant leaves dead PHIs, whose names the pass ch uses again. A `do` loop removes them: the same
+  instructions, another order of operands.
+- Of two ways to look up an element, `begin() + index` and `operator[]`, each frees another number of names. In load2 one lookup in the
+  other form was the last cure.
+- GCC expands calls by their growth divided by their frequency. `used` on a small callee raises its key and can exchange two
+  expansions. Set the limit afterwards.
+- Block order: a block behind the end of a finished trace comes first in its round. The limit of a round is half the frequency of the
+  entry.
+
+### GS3DStuff::draw (w06, round 25, still open)
+
+- GCC optimises a block with a frequency below 10 of 10,000 for size and uses `mul` or `mla` there; above that it uses shifts. Retail's
+  code therefore shows for every block with such a product on which side of 10 it lies. Use it as a bound for the estimates.
+
+### AllInOneDefinition::Init (w16, round 27, still open)
+
+- Inlining always makes fresh SSA names, in the order of expansion, and never takes freed ones. If an operand needs a higher number than
+  values that come from other inlined functions, it has to arrive by a later expansion. A shift of the list cannot do it.
+
+### Moto::UpdatePhysic (w14, round 23, still open)
+
+- A condition moved into an inline member raised the edge behind it from 124 to 142 and corrected ten misplaced instructions.
+- Repeated reads of a member and casts to the base class free low SSA names; inlined constructors free high ones. Named steps of a
+  calculation shifted the stack by 11 to 13 places.
+- `build/shared/nd.py` can mispredict if a later pass renames an operand. Compare the names in the dumps directly.
+
+### LightsManager::deserialize without the library headers (w03, round 26, matches)
+
+- The part "Inlining decisions" of `-fdump-ipa-inline-details` gives the tree of expanded calls. Compare it with the tree of a build that
+  uses the real library headers; the first call that differs is the one to correct.
+- With `large-unit-insns=0` the sizes of the functions before expansion can be compared.
+- A library member with a single caller is expanded too early. An explicit instance stands for the other callers of retail's file. Mark
+  it `inline` if GCC says "not inlinable".
+
+### GetTokens (w04, round 31, still open)
+
+- A late helper that is called directly in a tested block lowered that block from 28 to 14 percent.
+
+### addCustomPakArchive and Application::Init (w05, round 23, both still open)
+
+- A `switch` with one case on `bool(pointer)` hides the null value from the dominator pass. With `case false` first, a plain `cmp` stays.
+- Calls with equal cost and equal frequency are expanded in the order of the inliner's heap alone. It can be replayed exactly, so
+  neighbour functions can be tested by calculation before anything is compiled.
+
+### DestructibleInfo::BackupGeometry (w13, round 33, still open)
+
+- An early return in a late helper gives the side that skips to its end 39 percent and the other 61. If the other side contains a call,
+  that side has 39.
+- A nested late helper can stay a call ("call is unlikely and code size would grow").
+
+### AllInOneDefinition::Init (w16, round 28, still open)
+
+- A second test for the empty range behind the null test of `_S_construct()` lowered the block of the allocation from 43 to 34 and left
+  the loop body alone, which corrected all registers. It is a fitted test.
+- `extern template` does not delay a function that is no larger than its call. GCC still expands it early.
+
+### LevelObject::TestRay (w11, round 32, still open)
+
+- GCC keeps a condition with `&&` or `||` that contains a call, even an inlined one, in a temporary and estimates the test of it anew.
+  Without calls the probabilities of the parts multiply. So nested tests, or a small inline function in the condition, move blocks.
+- Whether a block is laid in line depends on the frequency of the block with its test, not only on the probability of the test.
+
+### Character::checkDestination (w02, round 21, still open)
+
+- `while (a && b)` with the clamp behind the loop, in place of a `break` inside, moves the loop body out of line.
+- A result that shares no stack slot with others in retail is a temporary, not a named variable.
+- In `a*k - b*k` the product that is computed first is the one that is fused with the subtraction.
+
+### GPS::_createGeometry and SpawnMgr::GetValidPosition (w08, round 27, both still open)
+
+- One dead store into a local aggregate, or the PHI of it, shifts the names that the second pass of value range propagation gives by
+  one. That pass takes freed names in the order of the numbers of the asserted values, not in the order of the blocks.
+- A doubled null test can push a block just below half the frequency of the entry, which ends the first trace of the block reordering.
+
+### InGameAppStore::Update (w07, round 29, still open)
+
+- If a form matches but is not acceptable, replay its blocks to get the range that each estimate may have. The ranges rule out whole
+  kinds of source. Here each case loses less than 9 percent, while a test around a body costs at least 28.
+
+### GS3DStuff::draw (w06, round 26, still open)
+
+- The rule on `mul` and shifts holds for the factors of an index. Divisions by the size of an element say nothing about the frequency.
+- A signed test, `(int)path.size() > 0`, cancels the prediction that a call follows: 0.53 in place of 0.29.
+
+### ContactListener::PersistContact and Vehicle::setTransparent (w15, round 28, both still open)
+
+- Blocks with more than a twentieth of the frequency of the entry start a trace of their own early in the block reordering.
+- If a value has two registers in retail and one here, build once with `-fno-tree-copyrename` as a diagnosis. If that gives the two
+  registers, the pass merged two variables that are separate in the source.
+
+### Moto::UpdatePhysic (w14, round 24, still open)
+
+- Two blocks with equal contents can be exchanged without any different instruction in them. Compare the targets of the branches too.
+- A repeated condition raises the estimate of its block before GCC removes the second test.
+- A late helper that ends in `if (...) { call }` gives the call's block 39 percent, not 29.
+
+### Vehicle::_handleWheelie (w03, round 27, matches)
+
+- The register allocator numbers its values from the last block backwards. The jump threading of value range propagation appends the
+  copies of blocks at the end, so these copies decide the order, and with it the registers of values with equal priority.
+- A combined guard `a || b` puts a copy of the guard last. One clamp with a shared sum behind it puts a later block last. Values that
+  only live through that block are numbered by their pseudo register.
+- Guards inside inline helpers change the probabilities of branches and so the priorities of registers.
+
+### GetTokens (w04, round 32, still open)
+
+- A signed `<= 0` test on an early return in a late helper lowers that return further: 27 percent together with the 39 of the return.

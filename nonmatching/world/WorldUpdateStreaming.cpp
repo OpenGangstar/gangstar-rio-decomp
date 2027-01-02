@@ -1,20 +1,22 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=711 --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=717 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,752 of 2,756 bytes and 645 of 646 instructions, 479 of them equal and 605 with the same shape. The
-// assertions are as many as in retail. One call of __deque_buf_size() is missing. Before round 27 the size and the number of
+// Not matching: 2,764 of 2,756 bytes and 648 instructions instead of 646, 481 of them equal and 609 with the same shape. All calls
+// and assertions of retail are there since round 28. In round 27 it was 2,752 bytes with 479 equal and 605 of the same shape, and
+// one call of __deque_buf_size() was missing. Before round 27 the size and the number of
 // instructions equalled retail, but only 471 were equal and 587 had the same shape.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  88 of 100 instructions equal, 97 with the same shape
+//   +0x0000..+0x0190  90 of 100 instructions equal, 100 with the same shape
 //   +0x0190..+0x0320  78 of 100 instructions equal, 99 with the same shape
 //   +0x0320..+0x04b0  85 of 100 instructions equal, 98 with the same shape
 //   +0x04b0..+0x0640  36 of 57 instructions equal, 53 with the same shape
-//   +0x0640..+0x07d0  55 of 100 instructions equal, 88 with the same shape
+//   +0x0640..+0x07d0  55 of 100 instructions equal, 89 with the same shape
 //   +0x07d0..+0x0960  55 of 100 instructions equal, 83 with the same shape
 //   +0x0960..+0x0af0  82 of 89 instructions equal, 87 with the same shape
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
+// Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size().
 // What the compiler decided:
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
@@ -66,6 +68,18 @@
 //   sets of limits, 48 variants: never better. The limit that keeps __deque_buf_size() also keeps the first gVertexBuffer->
 //   (three calls of operator-> and nine assertions). So another order of these two expansions is needed, not another limit.
 // - The block of the changed part and the loop that waits for the mesh, 35 forms, 10 of which did not compile: the same, or worse.
+// Round 28, six attempts. The missing call of __deque_buf_size() is back. GCC expands the cheapest call first: the average growth of
+// the function, divided by the frequency of the call. The copies of __deque_buf_size() had 100 to 391, the first gVertexBuffer-> 1379,
+// so every limit that reached the second one had expanded all of the first. With `used` the size of the function no longer
+// counts as saved. The copies have 783 to 800, and the last one, which retail calls, comes behind gVertexBuffer->.
+// - The test of vertexBufferLost in a member, with or without an early return, and in a predicate, each with 12 limits: the
+//   frequency of gVertexBuffer-> stays at 0.29.
+// - operator->() of gVertexBuffer without its explicit instance, or with the instance behind the function, 48 variants: without the
+//   instance GCC expands all three calls early, where retail calls two of them. An instance of operator->() alone lowers the limits only.
+// - The same with `used` on __deque_buf_size(), 48 variants: all three are still expanded.
+// - `used` with the instance kept: this draft. Predicates for vertexBufferLost are worse, a helper for the test of the data is the same.
+// - Loop over the two parts, 24 forms: an index, a do-while loop or two plain calls give 2,748 or 2,752 bytes, but fewer equal instructions.
+// - Order and types of the speeds and the scale, 23 forms: reading the maximum before the scale gives one more instruction of the same shape.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -99,7 +113,8 @@ template<class T, class Reference, class Pointer> struct _Deque_iterator {
     T **_M_node;
 };
 
-inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
+// Stand-in: `used` stands for the other users of this function in the original file. Retail has its shared copy at 0x389748.
+__attribute__((used)) inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
 
 template<class T, class Allocator = allocator<T> > class deque {
 public:
@@ -821,8 +836,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             if (gPhonePerf->hasVelocityLead())
                 streamed += velocity * gPhonePerf->velocityLead;
             const float minimumSpeed = gPhonePerf->minimumSpeed;
-            const float minimumScale = gPhonePerf->minimumRadiusScale;
             const float maximumSpeed = gPhonePerf->maximumSpeed;
+            const float minimumScale = gPhonePerf->minimumRadiusScale;
             const float speed = velocity.getLength();
             float scale = 1.0f;
             glitch::scene::CSceneManager *sceneManager;

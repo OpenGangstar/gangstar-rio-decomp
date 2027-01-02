@@ -85,6 +85,13 @@
 // argument, give the same frequencies as "used" in round 26, so the guard's address stays at 832. A lower estimate for the side mission cannot be the
 // answer alone. Between the two known states (result 600, guard 1013, strings 1005 and result 508, guard 832, strings 937) the guard
 // falls below strings as soon as result is under about 594, and result has to be under 574.
+// Round 32, 2 attempts, 28 builds, code unchanged, still the same six words. They belong to the register allocation (order of spill slots), not to operands or blocks.
+// 1: each of the three icon tests and the test of the script as a direct comparison or as an inlined call, all sixteen mixtures. Twelve give the same
+// code, three 3,140 bytes, and three direct comparisons with a direct script 3,148 bytes (result 700, missions 496, strings 690 + 152).
+// 2: three of these mixtures with the nested tests and the return of round 24. With strings at 690 the guard's address (957) is above them again, but
+// result (672) is then above missions (496). Calculated from the frequencies, not tested: with the nested tests of round 24 the push in the loop
+// has to be only about 6% rarer for all four slots. But that makes the function pointer of setMember() cheaper than missions (about 245 against
+// 256), and then missions gets the register, as in round 25. So a lower estimate for the found mission alone cannot give retail's code.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

@@ -19,6 +19,13 @@
 // share r0 with the return value. Retail has both properties. Tried in both groups: contains(), find(), __find(), end() and operator!=
 // as templates that are expanded late, operator!= with a bool, named iterators and a named flag, a reference to the result, the
 // comparison reversed or as !(a == b), an iterator with its own copy operations, and char or int for the flag and the return type.
+// Round 24, six attempts (about 155 variants), 340 to 384 bytes. Retail's two extra words are the "moveq r0, r3" at +0x28 and the copies
+// "mov r3, ip" of the found position: the flag and the loop's position stay apart from the return value and from the result of find().
+// The comparison survives when it is still a condition at the pass pre, which needs "return true" to be shared with the first two tests;
+// phiopt3 then makes the value. In that form (340 bytes) only the merged variables differ: with -fno-tree-copyrename, a diagnosis and
+// not a proposal, 11 instructions remain (344 bytes, registers masked). Tried: 21 groupings of the tests; type of the flag and the
+// result, accessors; copies, difference and local results of the iterator; -O2 and its parts; the test or the search as a member of
+// CStreamTexture with the texture by value or reference; const_iterator as class and as pointer.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

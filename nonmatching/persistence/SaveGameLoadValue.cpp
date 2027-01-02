@@ -46,6 +46,11 @@
 //   completely in LVL, CASH, EndTag and default, and memcpy for the key, give the same code; in the main loop or for the key
 //   they change the size or the registers. The loop test in a helper ("return a || b") gives 2,080 to 2,096 bytes, the test
 //   of DFV in such a helper the same code.
+// Round 31 (w04, three attempts of 46, 48 and 49 variants, read in Ghidra), no gain. 1: values that are read from a block and
+//   never used ("if (valid) x = block.value"), in the cases with a value, alone or together with PNID: the same code. 2: the
+//   bodies of -3, -2 and DFV as in LoadAndApply (size, copy of the key, a flag for the encryption, four forms of DFV's test):
+//   the same code, or 105 words with the size in one variable. 3: AMMO with its own copy of the read of PPOS, with PPOS at 16
+//   places: 2,116 to 2,232 bytes, so AMMO does fall through into PPOS. AMMO without the assignment gives the same code.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

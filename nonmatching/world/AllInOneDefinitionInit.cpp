@@ -1,14 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 2,716 bytes as in retail; 28 words differ since round 26 (231 before). All blocks, calls and stack slots agree.
-// Two differences are left:
-//   +0x2f8 and +0x434: the comparisons of strlen()'s result with the old capacity and with the position have their operands
-//     in the other order. GCC puts the SSA name with the lower number first, and strlen() has the lower one here.
-//   +0x500 to +0x6fc: other registers in _S_construct(). Retail has the text in r3, the record in ip and the zero in r1, here they
-//     are in ip, r3 and r2.
+// NONMATCHING: 2,716 bytes as in retail; 4 words differ since round 28. All blocks, calls, registers and stack slots agree.
+// One difference is left: at +0x2f8 and +0x434 the comparisons of strlen()'s result with the old capacity and with the position have
+// their operands in the other order. GCC puts the SSA name with the lower number first, and strlen() has the lower one here.
+// Round 28 (w16).
+//   Registers at +0x500 to +0x6fc: solved by a second test for the empty range in _S_construct(), a fitted one. The weight of the
+//     block with CustomAlloc() falls from 43 to 34. A second null test does the same; before the null test it moves cold blocks.
+//   The two comparisons, three attempts, none changes them:
+//     1. length(), operator=(text) and assign(text) as extern template, alone and together. length() is so small that it is still
+//        expanded early, and a caller that is expanded late makes strlen()'s name before it expands assign(): 260 against 296, 335.
+//     2. The length to assign() by reference, in five forms. The position is then compared in retail's order at first, with a
+//        name 341 for the length, until the copy propagation puts strlen()'s own name back and turns the operands.
+//     3. The target or the level through a conditional value in front of strlen(), so that jump threading copies its block: other blocks.
 // Round 26 (w16). The report "retail does not load a local GOT slot" at 0x562504 was only a consequence: the literal pool
 // follows the order of the cold blocks. What put these blocks in order, found with build/shared/blockheap.py:
 //   - getInstance() of the light factory marked as used, for its other callers. isLoaded() is a plain conversion again.
-//   - endOf() with an early return, expanded late, lowers the weight of the null text from 11 to 7.
+//   - The test of the null text in _S_construct() through a helper, isNullPointer(), as the library has it. It puts the
+//     null text in its place. Until round 27 a fitted late helper for the end of the text did the same; it is gone.
 //   - __builtin_expect in _S_construct() had no effect and is gone.
 // Searches without gain for the order of the blocks: the infos loop, the loop body, the node loops, the level loop, the body of
 // the scene loop and resize() as late helpers; 21 late string and vector members; each explicit instance left out. Late helpers
@@ -16,6 +23,21 @@
 // Searches without gain for the registers and the comparisons: placement new in _S_create(), copying by two ends, a named text,
 // both orders of the stores in _S_create() (21 combinations; the other order in setLengthAndSharable() is worse); used on 11
 // inline members and 19 more late members, none better. The other notes below belong to the earlier form.
+// Round 27 (w16). The code has the same 28 words without the fitted helper.
+//   Registers at +0x500, solved in round 28. Cause, from the allocator's dump: in the first node loop it hands out registers by
+//     cost over conflicts. The
+//     record has 250 over 13, the text 240 over 14, so the record gets r3 first; retail has the text first. The zero and the maximum
+//     are spilled constants, and their reload registers probably follow from that. By calculation the text comes first if the block with
+//     CustomAlloc() has a weight below 40 (it is 43) while the loop body keeps 72, or if the body has 60 to 66.
+//     Without effect on these weights or the code: the layers of the library (static terminal and maximum, assign by reference,
+//     distance(), _S_construct_aux(), placement new, both allocators compared in _M_grab()); seven forms of the two node loops each
+//     with nested tests or continue; seven late members. Forms with another weight have other blocks: __builtin_expect or a nested
+//     test for the empty range, a named bool in the first loop, both tests of the second loop in one condition.
+//   The two comparisons. In the dumps strlen()'s result is 124, the old capacity 297 and the position 336. The inlining does not
+//     reuse released names: up to 160 more of them move all three by the same number. The count of released names, which the note of
+//     round 25 asks for, is therefore not the cause. Expanded late, strlen()'s name is 260 and still the lowest, because it is made
+//     first. Retail needs a name for the length that is made after both others. Without effect: operator=, assign() and length() as
+//     in the library and late, and the position without const, as an int or without a name (the last is worse).
 // Notes up to round 13 describe a text of 2,728 bytes that was exact to +0x190.
 // Searches in round 8, none closer than 161 differing words: 32 sets of explicit instances with and without
 // -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
@@ -283,6 +305,12 @@ template <class T>
 struct char_traits;
 
 // The parts of the reference-counted libstdc++ string that this file uses.
+template <class T>
+inline bool isNullPointer(T *pointer)
+{
+    return pointer == 0;
+}
+
 template <class T, class Traits, class Allocator>
 class basic_string {
 public:
@@ -328,7 +356,7 @@ public:
 public:
     basic_string() : data(_Rep::empty().text()) {}
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, endOf(text), allocator))
+        : data(_S_construct(text, text ? text + strlen(text) : text + static_cast<unsigned int>(-1), allocator))
     {
     }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
@@ -372,12 +400,6 @@ public:
             throwLengthError(message);
     }
     // Name inferred. Expanded late (extern template below): the early return makes the report of a null text as rare as in retail.
-    static const T *endOf(const T *text)
-    {
-        if (!text)
-            return text + static_cast<unsigned int>(-1);
-        return text + strlen(text);
-    }
     bool disjunct(const T *source) const { return source < data || data + size() < source; }
     static void copy(T *destination, const T *source, unsigned int count)
     {
@@ -397,8 +419,11 @@ public:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (first == 0 && first != last)
+        if (isNullPointer(first) && first != last)
             __throw_logic_error("basic_string::_S_construct NULL not valid");
+        // Fitted test, never true here. It lowers the estimated frequency of what follows, which gives retail's registers.
+        if (first == last)
+            return _Rep::empty().text();
         const unsigned int count = last - first;
         _Rep *created = _Rep::_S_create(count, 0, allocator);
         copy(created->text(), first, count);
@@ -739,7 +764,6 @@ private:
 
 #define CHARACTER_FILE "../../project_vs2008/../sources_spec/Game/Gangstar/Character.cpp"
 
-extern template const char *GameString::endOf(const char *);
 
 void AllInOneDefinition::Init()
 {

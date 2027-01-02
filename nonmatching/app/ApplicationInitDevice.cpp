@@ -75,6 +75,16 @@
 // - LoadProfile next to Init with all eight sets of the three event functions, in three forms each (24 tests, scratch only): none expands
 //   3, 4 and 6 first. The closest, with all three, begins 3, 4, 5. The test is weak: it needs more members in the string and
 //   vector classes, and these alone change the order without LoadProfile from 2, 3, 4 to 1, 8, 5.
+// Round 23, three attempts. Costs of the releases 1 to 11, all equal: 1400 each, frequency 1.00, one call in the destructor of each string.
+// Releases 1 to 6 belong to the arguments of the event, 7 to 11 to deviceInfo. A lower cost needs a frequency above 1, which straight
+// code cannot have, so only the order of equal entries in the queue is left. A replay of the queue gives all 57 expansions of this file
+// and all 58 with the instance of ~basic_string() in the right order.
+// - The releases in a function that is expanded late (50 sets with the event functions): with addEvent() late, GCC no longer expands
+//   AddEvent(), which then has two callers (Init 2,096 bytes). With ~DeviceInfo() late, 5,512 bytes or more.
+// - By replay: every set of the event functions, with or without RegisterForDrawingOnHUD and the other helpers (512 sets), and
+//   one more function with 1 to 12 calls of a helper without strings (1,200 sets): none expands 3, 4 and 6 first.
+// - By replay, the functions of src/game between 0x375e44 and 0x4188ec that release strings (six files, all sets): all six together do not
+//   fit; four sets of three and one of four do, about as many as chance gives, so they are no evidence. None was compiled.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

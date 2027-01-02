@@ -59,6 +59,34 @@
 // about half of it. The load of _S_empty_rep needs 10 and the clamp at most 4, so only a growth of about 10 fits. That asks for
 // about 1,000 runs of the token block instead of 1,643. The test of the character gives 28 percent, that of skipEmpty 29 and that
 // of length 50; about 18 percent for the character would fit, and no form found gives it.
+// Round 31 (six attempts, none closer). The missing instruction is the jump back from the clamp, so no test of retail is missing.
+// 1, 3, 5: the whole token block in a late helper (commented "used") with its guard inside, for the loop alone or for both
+//    places, with limits of 435 to 800, and 16 forms of its parameters. With limits of 465 to 495 and the loop alone it gives
+//    retail's list of calls and moves the clamp behind the function as in retail, and the address of token goes to the stack. It
+//    is 1,064 bytes, though: the constant 0 and a copy of &tokens take registers, skipEmpty and text go to the stack.
+//    Its estimates: 1,248 for the match block (28 percent for the character and 29 for the call in it give 14), 902 for the token
+//    block, 9 for the growth and 5 for the clamp, so a clamp of 5 is moved too.
+// 2: the string and vector declarations of Application::LoadProfile with six sets of explicit instances and eight limits: at best
+//    this same code (size, _M_allocate, push_back and the release as there, limit 470). The declarations are not the cause.
+// 4: a helper that builds the string, late or not, with six limits: this same code or another size.
+// 6: eight places of "continue" with three limits: this same code or more differences. GCC 4.4.3 gives "continue" 50 percent, so
+//    it does not change an estimate.
+// Round 32 (five attempts, none adopted). Estimates as token block / growth / clamp; this draft has 1,643 / 17 / 8. The clamp goes
+//    behind the function at 5 or less, and the load of _S_empty_rep comes as in retail with a growth of 11, but not with 9.
+// 1, 2: only the test of the length as a late predicate, five bodies, for the loop or both places, limits of 435 to 500: 637 / 7 /
+//    4, or 930 / 7 / 4 with "length > 0". The clamp is out of line, but the load is missing; 968 to 1,500 bytes.
+// 3: _M_check_len as an explicit instance with six forms of early returns, limits of 435 to 570: 1,643 / 17 / 8 to 11, so the
+//    clamp stays in line; 1,088 bytes or more.
+// 4: the token block in a late helper with the guard "if (skipEmpty && length <= 0) return;". Calculated before the build: the
+//    signed test gives the return 27 percent in addition to 39, so 1,078 / 11 / 5. This is the first form with both the clamp and
+//    the load as in retail. For the loop alone, with a limit of 480, it has retail's 1,076 bytes, but 180 words differ: as in round
+//    31 the constant 0 and a copy of &tokens take registers.
+//    With the helper in both places and skipEmpty false in the last call (not the right behaviour, the last test is then missing)
+//    the registers of the loop are right except for skipEmpty and the address of token, as in this draft.
+// 5: the same with the last test in front of the call, four forms and limits of 460 to 570: 1,004 or 1,124 bytes, and the wrong
+//    registers of 4. So the last test decides whether the constant 0 gets a register.
+// For the next worker: skipEmpty needs a higher estimate against the token block than here. That asks for a match block of 2,548
+//    (no call directly in it) and a token block of about 1,080, which is 42 percent. No form found gives both.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

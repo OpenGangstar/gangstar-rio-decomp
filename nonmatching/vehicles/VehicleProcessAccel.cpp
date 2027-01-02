@@ -53,6 +53,11 @@
 // SetAwake. "!first && gear == gearCount" gives 632 to 728 bytes with every form of the selection that was tried. From the dump: the last
 // if-conversion pass converts one branch per block in its first round and the rest in the second. Both blocks
 // must be separated from their joins by another block to stay unconverted, and no form here does that.
+//
+// Round 29 (w07), two attempts (35 and 6 forms), none below 7 words. First: five forms of the gear selection (two with a switch over the
+// gear, one that replaces gear -1 by 1) with six forms of the high ratio, and WakeUp() in place of SetAwake() (20 bytes too short).
+// Second: the cooling and SetAwake written out in both arms or behind each other's test, the end of the calculation in both arms (704 to
+// 744 bytes, GCC does not merge them again), the two outer arms exchanged (12 words), and a reference to the body (7 words).
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

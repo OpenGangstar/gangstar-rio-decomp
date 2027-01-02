@@ -1,12 +1,37 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2238 --param inline-unit-growth=0
-// Not matching: 9,084 of 9,084 bytes, 2,179 of 2,190 instructions equal. Size, frame, calls and registers equal retail.
-// Open differences:
-// - The ten instructions at +0x1768 (second test for the rear wheel's smoke) stand behind hasAWheelDown() (+0x17dc) here.
-//   Blocks out of line follow the estimated frequencies of the edges into them. This one has 124 and needs at least 132,
-//   more than _accelerateVelocity() (+0x1790) with 131.
-// - The two assertion blocks at +0x1bf4 and +0x1c1c have changed places. Their frequencies are equal, so their order
-//   probably follows from the block above.
-// - The operands of one product at +0x0950 (damping of the velocity) are exchanged. This depends on GCC's numbering only.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2254 --param inline-unit-growth=0
+// Not matching: 9,084 of 9,084 bytes, 2,187 of 2,190 instructions equal. Size, frame, calls and registers equal retail.
+// Open difference: the two blocks at +0x180c (the force starts a drift) and +0x1824 (the drift ends) have changed places.
+// Both have the edge frequency 96, so the heap of GCC's block ordering decides between them.
+// Round 24 found:
+// - updateBraking() as a member that is expanded late (limit 2254 for 2238) puts the two blocks for SetAwake(true) in
+//   the damping code (+0x1b44, +0x1b50) in order. Their contents are equal, so round 23 had missed that they were exchanged.
+// - The replay of the heap (build/shared/blockheap.py) then gives retail's whole order if the test against slideLimit
+//   (+0x15f8) has a frequency of 97 to 124 in place of 96, while the edge into +0x180c stays at 96. No other single
+//   frequency, no added block and none of the tried pairs of frequencies of other cold blocks does it.
+// - (!drifting && measure > skidLimit) || (!drifting && measure > slideLimit && (flags & 2)) gives that test 143, because GCC
+//   estimates the second !drifting before it removes it. It corrects the SetAwake(true) blocks without the late member,
+//   but the block at +0x180c gets 95. The second test of the drift would need about 39 percent in place of 50.
+// Attempts in round 24: six, 148 variants with the trials of the inlining limit.
+// - pushFromSlope() late, as in Car and Boat: other blocks change places (2,121 instructions equal at best).
+// - restartAllTrails() and the stop at rest late: the stop gives +0x180c and +0x1824 in retail's order, but its own block
+//   gets 175 in place of 130 (39 percent, from the early return together with the call) and moves.
+// - six forms of that stop: isResting() keeps 130, but then the order of the two blocks stays wrong.
+// - other parts late, alone or with updateBraking(): start of the drift, slow drift, drift timer, wheel trails, wall, weak
+//   steering, springs, end of a jump. None is better.
+// - countDown() for two of the timers: the same code, or other registers.
+// - the two thresholds as separate conditions, as statements, or in a helper with returns (early or late).
+// Round 23 found:
+// - The condition for the rear wheel's smoke as an inline member raises the edge to the second test from 124 to 142. That
+//   puts the block at +0x1768 in its place, and the two assertion blocks follow.
+// - The product at +0x0950 needs both parts of the velocity below linearFactor in GCC's numbering, which takes the names
+//   of local structures from a stack. The named steps `pushed`, `back` and `current` at the border of the world and the
+//   scaling of `push` in a statement of its own shift that stack by 11 to 13 places. Each alone is not enough.
+// Attempts in round 23 for the order of the blocks: six. The member as it is, delayed by `used` (worse) or for one part of
+//   the condition; eleven forms of its body (the same code, or the block of getHandbrake() leaves its place); further
+//   members for the other three smoke conditions, ten forms (no gain); forms of the drift conditions, eleven (`slideLimit`
+//   first gives retail's order, but exchanges the limits and the two amounts); thirteen single conditions of the same
+//   section; fourteen forms of the block that ends the drift. None of the others changes the order of the two blocks.
+// Attempts in round 23 for +0x0950: six, 72 variants (the damping, the border, the slope, scalars for the push).
 // Round 22 found, by comparison with CarUpdatePhysic.cpp and BoatUpdatePhysic.cpp:
 // - `steepWheels > 0` gives the block for SetAwake(true) of the slope 84, before the two of the damping code with 80. The
 //   range from 43 to 46 that older notes gave for those two was wrong.
@@ -68,7 +93,7 @@
 //   +0x0320..+0x04b0  exact
 //   +0x04b0..+0x0640  exact
 //   +0x0640..+0x07d0  exact
-//   +0x07d0..+0x0960  same shape, 1 instructions with other registers
+//   +0x07d0..+0x0960  exact
 //   +0x0960..+0x0af0  exact
 //   +0x0af0..+0x0c80  exact
 //   +0x0c80..+0x0e10  exact
@@ -77,15 +102,15 @@
 //   +0x1130..+0x12c0  exact
 //   +0x12c0..+0x1450  exact
 //   +0x1450..+0x15e0  exact
-//   +0x15e0..+0x1770  different (2 of 100 instructions)
-//   +0x1770..+0x1900  different (9 of 96 instructions)
+//   +0x15e0..+0x1770  exact
+//   +0x1770..+0x1900  different (4 of 96 instructions)
 //   +0x1900..+0x1a90  exact
 //   +0x1a90..+0x1c20  exact
 //   +0x1c20..+0x1db0  exact
 //   +0x1db0..+0x1f40  exact
 //   +0x1f40..+0x20d0  exact
 //   +0x20d0..+0x2260  exact
-//   +0x2260..+0x237c  different (1 of 71 instructions)
+//   +0x2260..+0x237c  exact
 #include "MotoUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -172,13 +197,7 @@ void Moto::UpdatePhysic(float dt)
     timeStep = dt;
     Character *const player = getDriver();
     if (player && player->isCurrentPlayer()) {
-        if ((flags & 2) && turnIntensity > 0.25f) {
-            brakingTime = 0.5f;
-        } else {
-            brakingTime -= dt;
-            if (brakingTime < 0.0f)
-                brakingTime = 0.0f;
-        }
+        updateBraking(dt);
     }
     const unsigned int ownMass = this->mass;
     float turning = this->turning;
@@ -294,8 +313,7 @@ void Moto::UpdatePhysic(float dt)
         glitch::scene::ITimelineController *rear = wheels[1].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
         if (rear) {
             if (!wheels[1].touching && wheels[1].skidding
-                && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || getHandbrake() > 0
-                || speed >= skidSpeed)) {
+                && isRearWheelSmoking(previousDrift)) {
                 wheels[1].smokeNode->setVisible(true);
                 rear->setCurrentTime((rear->startTime + rear->endTime) * 0.5f);
                 rear->setSpeed(1.0f);
@@ -465,8 +483,9 @@ void Moto::UpdatePhysic(float dt)
         }
     }
     if (steepWheels > 0) {
+        push = 1.0f / steepWheels * push;
         const b2Vec2 current = body->GetLinearVelocity();
-        body->SetLinearVelocity(current + 1.0f / steepWheels * push);
+        body->SetLinearVelocity(current + push);
     }
 
     // The border of the world pushes the bike back.
@@ -475,13 +494,19 @@ void Moto::UpdatePhysic(float dt)
     if (overX > 0.0f && fabsf(GetPosition().X) - 98000.0 < 0.0) {
         glitch::core::vector3df direction = -GetPosition();
         direction.normalize();
-        body->SetLinearVelocity(b2Vec2(overX * direction.X / 1000.0f, overX * direction.Y / 1000.0f) + body->GetLinearVelocity());
+        const glitch::core::vector3df pushed = direction * overX;
+        const glitch::core::vector3df back(pushed.X / 1000.0f, pushed.Y / 1000.0f, 0.0f);
+        const b2Vec2 current = body->GetLinearVelocity();
+        body->SetLinearVelocity(b2Vec2(back.X, back.Y) + current);
     } else {
         const float overY = fabsf(y) - 94000.0f;
         if (overY > 0.0f && fabsf(GetPosition().Y) - 98000.0 < 0.0) {
             glitch::core::vector3df direction = -GetPosition();
             direction.normalize();
-            body->SetLinearVelocity(b2Vec2(overY * direction.X / 1000.0f, overY * direction.Y / 1000.0f) + body->GetLinearVelocity());
+            const glitch::core::vector3df pushed = direction * overY;
+            const glitch::core::vector3df back(pushed.X / 1000.0f, pushed.Y / 1000.0f, 0.0f);
+            const b2Vec2 current = body->GetLinearVelocity();
+            body->SetLinearVelocity(b2Vec2(back.X, back.Y) + current);
         }
     }
 

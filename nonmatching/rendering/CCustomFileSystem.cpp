@@ -24,6 +24,15 @@
 // No effect or farther: ten forms of the two failures, with iterators or pointers in the growth; the test of the file
 // through a member pointer, a member function pointer (568 bytes), a bool or a plain pointer; a helper that returns -1;
 // switching off PRE, VRP, FRE, copy propagation, copy renaming, sinking, DSE or CCP; limits on the threaded statements.
+// Round 23, 6 attempts, source unchanged. Without registers 17 instructions differ: the ending, a second "mvn r9, #0", a copy of the
+// limit, and "cmp r3, r8". Passes, from the dumps: copyprop1 moves -1 into the PHI node behind the block of the two failures, so that
+// block is empty and is removed. dom1 then knows in the release test that the pointer is null and threads the first failure past it.
+// - A switch on bool(file) in place of the first test hides the pointer, and two of five forms then keep one block for both failures. But the null
+//   test in the copy for the reader comes back, which retail does not have (524 to 544 bytes).
+//   So retail knows that the pointer is not null behind the test, but not that it is null in the failure.
+// - In the release test, with four forms of the function: a switch on the bool or on the address, __builtin_expect, and the pointer
+//   read through a cast give no change or 532 to 548 bytes. dom1 folds the first two, the third is gone before dom1.
+// - 44 single switched-off optimisations, as a diagnosis only: none has fewer than 17 different instructions.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //

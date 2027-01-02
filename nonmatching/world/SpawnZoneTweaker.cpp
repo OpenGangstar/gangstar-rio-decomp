@@ -49,6 +49,12 @@
 // form keeps two variables as retail does: the last comparison and the destructor read the header through a cast of rep() to another type,
 // the loop does not. But it copies the address only behind the test for end(), where retail does it at the exit of the
 // loop, and has 199 instructions. With a local right behind the search the copy is joined again after the tree passes.
+//
+// Round 27, six attempts (5, 15, 33, 28, 31 and 26 variants, compared on the C1 constructor), none adopted. The declarations of
+// WorldTweakSwitchSelector.cpp with their stand-ins give the same 880 bytes and 216 instructions as this draft, and 884 without "used" on
+// RegisterVariableName(). Higher limits for cloning with constant arguments clone setRangeDesc(), but the bytes stay the same.
+// "used" on one to three members of the string, the map and the tweaker gives 880 or 884 bytes, and 876 with find() and operator<
+// together. A member of its own for the range of the zone is no better. With these declarations copyrename4 joins the two variables too.
 
 typedef unsigned int size_t;
 

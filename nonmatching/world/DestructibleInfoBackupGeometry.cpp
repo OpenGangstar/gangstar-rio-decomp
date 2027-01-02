@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2516 bytes, retail 2512. The operations agree. What differed up to round 31:
+// DestructibleInfo::BackupGeometry: 2508 bytes, retail 2512. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -91,9 +91,24 @@
 // - In vector::_M_move() a loop with its test in front lets VRP replace the position by the iterator of the first copy. With
 //   the test in front and a do loop the position stays, and the frame has the 156 bytes of retail (19 forms; "if" around
 //   the old loop has 193 missing lines, but tests the range twice).
-// Still open: push_back() keeps the old end in r6 and the new one in fp, so its copy becomes conditional; here both are
-// one value. 17 forms of push_back() do not change that. GCC also computes "start + 1" in both arms in front of the
-// second copy, retail once behind them.
+// Still open after round 32: one register for both ends in push_back(), and "start + 1" in both arms in front of the second
+// copy. 17 forms of push_back() did not change that.
+// Round 33, no match, but both are solved and the code below replaces the older one. Without branch targets, pool offsets and
+// call names, 57 lines of retail are missing in the comparison.
+// - "start + 1": a position passed as an iterator, the plain loop with its test in front, and the old end held in a local
+//   (oldFinish) as the source of the second copy, as in src/game/hud/GPSRetrievePath.cpp. Each alone is not enough. Without
+//   effect or worse: 11 ways to step the target, 16 loops written in the growth, 6 allocation helpers, LibraryContainers.h.
+// - push_back(): "used" on it delays the expansion. The test of the placement address then has 90 instead of 85 percent, the
+//   end that is read again gets fp, and the copy becomes conditional as in retail. An early return in construct() that is
+//   expanded late lowers the capacity test to 60 percent and is worse (7 forms).
+// - The hint on GetSegmentInfo() is still needed: 117 missing lines without it, 107 to 117 with five helpers in its place.
+// Still open:
+// - unmap(): the body behind "access > 2" needs about 39 percent and has 50. A late helper with an early return gives 61,
+//   because the skipped side reaches the end of the function; the test in the caller gives 29. An early return in front of a
+//   second late helper gives the 39 percent, but that helper then stays a call, or the buffer loses ip (six attempts).
+// - Growth: retail has the length in r0, the bytes in r2 and the storage in r3; here r3, r3 and r2. 15 forms of the copy loop
+//   and 12 of the length and the allocation do not change it, nor the operand order of three compares of pointers.
+// - The stack slots at sp+20 to sp+36, and the order of three moves in front of unlockSegment().
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -240,6 +255,18 @@ public:
     vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
     ~vector() { _M_deallocate(_M_start); }
 
+    // A position in the vector, as __gnu_cxx::__normal_iterator.
+    class iterator {
+    public:
+        explicit iterator(T *const &pointer) : current(pointer) {}
+        T *const &base() const { return current; }
+
+    private:
+        T *current;
+    };
+
+    iterator finishPosition() { return iterator(_M_finish); }
+
     unsigned int size() const;
     T *begin() const { return _M_start; }
     T *end() const { return _M_finish; }
@@ -260,13 +287,14 @@ public:
     unsigned int capacity() const { return _M_end_of_storage - _M_start; }
     void clear() { _M_erase_at_end(_M_start); }
 
-    void push_back(const T &value)
+    // "used" is a stand-in that delays the expansion.
+    __attribute__((used)) void push_back(const T &value)
     {
         if (_M_finish != _M_end_of_storage) {
             this->construct(_M_finish, value);
             ++_M_finish;
         } else {
-            _M_insert_aux(_M_finish, value);
+            _M_insert_aux(finishPosition(), value);
         }
     }
 
@@ -299,33 +327,29 @@ private:
 
     T *_M_move(T *first, T *last, T *result)
     {
-        if (first != last) {
-            do {
-                this->construct(result, *first);
-                ++first;
-                ++result;
-            } while (first != last);
-        }
+        for (; first != last; ++first, ++result)
+            this->construct(result, *first);
         return result;
     }
 
-    void _M_insert_aux(T *position, const T &value)
+    void _M_insert_aux(iterator position, const T &value)
     {
         if (_M_finish != _M_end_of_storage) {
             this->construct(_M_finish, *(_M_finish - 1));
             ++_M_finish;
             T copy = value;
-            for (T *last = _M_finish - 2; last != position; --last)
+            for (T *last = _M_finish - 2; last != position.base(); --last)
                 *last = *(last - 1);
-            *position = copy;
+            *position.base() = copy;
         } else {
+            T *const oldFinish = _M_finish;
             const unsigned int length = _M_check_len(1, "vector::_M_insert_aux");
-            const unsigned int before = position - _M_start;
+            const unsigned int before = position.base() - _M_start;
             T *start = _M_allocate(length);
             this->construct(start + before, value);
-            T *finish = _M_move(_M_start, position, start);
+            T *finish = _M_move(_M_start, position.base(), start);
             ++finish;
-            finish = _M_move(position, _M_finish, finish);
+            finish = _M_move(oldFinish, _M_finish, finish);
             _M_deallocate(_M_start);
             _M_start = start;
             _M_finish = finish;

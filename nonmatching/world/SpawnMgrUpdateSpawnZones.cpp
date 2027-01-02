@@ -39,6 +39,12 @@
 //   invented member of round 20. A late findUnrolled() is too short, a late operator- of the levels gives 2,312 bytes and 425.
 // - The access to the metatypes: a reference to sGom, a named MetatypeInfo, an unsigned index, a helper for the levels, late size()
 //   and operator[] of the vector, also with the second zone loop late (17 variants): none better.
+// Round 27, four attempts (w16), code unchanged.
+// - The levels read again through getMetatype() at every use, or only for the last end(): 460. The reload of the first loop is exact,
+//   but two comparisons in the zone loops that were exact turn round. H rises from 316 to 520, P stays a new name (848 and 856).
+// - The same in one loop only, without a helper, with the zones read again or with the zone loops late: 460 or less, P stays above 840.
+//   H can rise to about 740 only, so P has to be a released name. PRE makes 39 to 52 new names before it in these forms.
+// - A search helper that takes the vector by reference: 2,300 bytes, 424. The search without a named result: 408.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

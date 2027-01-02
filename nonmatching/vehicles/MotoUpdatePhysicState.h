@@ -938,6 +938,23 @@ public:
             return (int)getHandbrakeAmount();
         return 0;
     }
+    // Inferred, with its name. As a member this condition puts the blocks for the smoke where retail has them.
+    bool isRearWheelSmoking(float previousDrift) const
+    {
+        return (driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || getHandbrake() > 0 || speed >= skidSpeed;
+    }
+    // Inferred, with its name. The used attribute is a stand-in for unknown other users: GCC then expands the member late,
+    // which puts the two blocks that wake the body in the damping code in the order of retail.
+    __attribute__((used)) void updateBraking(float dt)
+    {
+        if ((flags & 2) && turnIntensity > 0.25f) {
+            brakingTime = 0.5f;
+        } else {
+            brakingTime -= dt;
+            if (brakingTime < 0.0f)
+                brakingTime = 0.0f;
+        }
+    }
     void UpdatePhysic(float elapsed);
 
     float timeStep;   // name inferred from the lean computation

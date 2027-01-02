@@ -1,21 +1,31 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Parked. Difference: 7,788 bytes instead of 7,716 (1,947 instructions instead of 1,929), first at +0x8. Retail keeps the goal in
-// a register and has a stack frame that is 16 bytes larger; it places the bodies of the two
-// loops along the path out of line, where this version places them inline. The calls,
-// apart from one more isDriving(), and the logic agree with the retail listing.
+// Parked. Difference: 7,732 bytes instead of 7,716 (1,933 instructions instead of 1,929), first at +0x8. All calls agree
+// in number, and 1,355 instructions agree in order.
 //
-// Round 20: 5 attempts, decompiled in Ghidra. The surplus by kind: the "if (nextLength != 0.0f)" of a loop is made of
-// conditional instructions here and of a branch in retail (about 11 instructions), isDriving() is called 10 times
-// instead of 9, and four multiplications in getSideCenter() are fused the other way.
-// 1. The saved index is a float (5 forms): 16 bytes less, kept.
-// 2. The offset in getSideCenter() multiplied by 0.5 and -0.5 first (5 forms): same size, no gain in order.
-// 3. getSideCenter() as the middle minus the offset of a helper of its own (8 forms). If GCC expands that helper late (a
-//    template with a declared instance), the first call gets the fused instructions of retail, but the second, rare
-//    call stays a call (7,708 bytes). So retail expands this helper late at both places.
-// 4. static inline or inline for the helpers of this file (31 combinations): no effect.
-// 5. The progress step and the two loops, which appear twice, as shared helpers, plain and as templates (14 forms):
-//    7,776 to 7,812 bytes as plain helpers, 7,360 to 7,796 as templates, none closer.
+// Main cause of the rest: retail keeps the goal in fp and the address of position on the stack; here it is the other way
+// round. The goal is therefore loaded again at each test, the flags of the target are stored with strd, and the two
+// assignments of driveDestination end in one shared block. In the allocator the goal (weight 1,880) ranks just below
+// the address of position (2,130). The test for the larger height compares point with position here, position with point in retail.
+//
+// Sections (instructions of retail / here, blocks paired by likeness; 27 of retail are not paired) and attempts in round 21:
+//   start 45/53, first points 119/116, lane speed 114/122 (1), crossing 112/111 (1), waypoints 72/75, first step 122/125 (1),
+//   loop over points 72/72 (1), loop over waypoints 71/71, corner 197/200 (1), ray 153/159 (4), detour 130/128,
+//   side 368/368 (1), second step 93/98, second loops 72/72 and 70/70, end 92/93 (1).
+//
+// Round 20, 5 attempts: the saved index is a float (kept); static inline or inline for the helpers of this file (no
+// effect); the progress step and the loops as shared helpers (not closer); getSideCenter() in 13 forms with the offset first.
+// Round 21, 11 attempts, kept in each case the first form named:
+// - Lane speed: unsigned shift by a cast, or a division by 64u (2 forms, same code).
+// - Crossing: the path as a vector of TriangleUID, 24 bytes less (9 forms).
+// - Ray: larger height with ">" (3 forms), other comparisons and helpers (11, no gain), the goal test as a helper (10),
+//   the obstacle as a variable of its own (4).
+// - Corner: "cosine > 1" negated and "++i" or "--i" for the step (7 forms).
+// - End: the step to the middle through references (4 forms).
+// - Side: the middle before the offset gives the fused multiplications of retail (8 forms, 3 of them did not compile).
+// - Loop over points: both conditions in the "while" and the clamp after it. This puts the bodies out of line, as in retail
+//   (10 forms). The conditional instructions for "nextLength != 0.0f" were an effect of the placement, not a surplus.
+// - Steps: the offset to the start as a temporary gives it a stack slot of its own, as in retail (4 forms).
 #define VECTOR_SUM_OUT_OF_LINE
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -33,6 +43,14 @@ static inline bool isOnCrossing(const TriangleUID &uid)
         && uid.layer != gPhysicMgr.segments[uid.segment].materials[0];
 }
 
+static inline b2Vec2 getMiddle(const b2Segment &bounds)
+{
+    b2Vec2 middle;
+    middle.x = (bounds.p1.x + bounds.p2.x) * 0.5f;
+    middle.y = (bounds.p1.y + bounds.p2.y) * 0.5f;
+    return middle;
+}
+
 // Center of the space beside a fixture; edges are measured from their own line. Uncertain purpose.
 static inline b2Vec2 getSideCenter(const b2Fixture *fixture)
 {
@@ -46,18 +64,27 @@ static inline b2Vec2 getSideCenter(const b2Fixture *fixture)
         x = edgeY * transform.column2.x + edgeX * transform.column1.x;
         y = edgeY * transform.column2.y + edgeX * transform.column1.y;
     }
-    b2Vec2 center;
-    center.x = (fixture->bounds.p1.x + fixture->bounds.p2.x) * 0.5f - y * 0.5f;
-    center.y = (fixture->bounds.p1.y + fixture->bounds.p2.y) * 0.5f - -x * 0.5f;
+    b2Vec2 center = getMiddle(fixture->bounds);
+    b2Vec2 offset;
+    offset.x = y * 0.5f;
+    offset.y = x * -0.5f;
+    center.x -= offset.x;
+    center.y -= offset.y;
     return center;
 }
 
-static inline b2Vec2 getMiddle(const b2Segment &bounds)
+
+// Moves a point halfway to another one. Name inferred.
+static inline void moveHalfway(b2Vec2 &point, const b2Vec2 &target)
 {
-    b2Vec2 middle;
-    middle.x = (bounds.p1.x + bounds.p2.x) * 0.5f;
-    middle.y = (bounds.p1.y + bounds.p2.y) * 0.5f;
-    return middle;
+    point.x += (target.x - point.x) * 0.5f;
+    point.y += (target.y - point.y) * 0.5f;
+}
+
+// Whether the fixture belongs to the goal, which the character may run into. Name inferred.
+static inline bool isGoalFixture(const b2Fixture *fixture, LevelObject *goal, bool isChasing)
+{
+    return fixture && goal && (isChasing || !goal->info->isVehicle) && fixture->body == goal->getBody();
 }
 
 // Moves the driven point along the path and steers it around obstacles.
@@ -96,7 +123,7 @@ void Character::checkDestination()
                     const HeightmapLayer &layer = gPhysicMgr.segments[uid.segment].layers[uid.layer];
                     if (layer.hasIntersections)
                         getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58,
-                            gPhysicMgr.segments[uid.segment].layers[uid.layer].triangles[uid.triangle].unknown_12[0] >> 6, (int)getVehicle()->getMaxSpeed()), false);
+                            static_cast<unsigned int>(gPhysicMgr.segments[uid.segment].layers[uid.layer].triangles[uid.triangle].unknown_12[0]) >> 6, (int)getVehicle()->getMaxSpeed()), false);
                     else
                         getVehicle()->setTargetSpeed(Vehicle::getSpawnInitialSpeed(getVehicle()->physicAttributes->ground->unknown_58, 1,
                             (int)getVehicle()->getMaxSpeed()), false);
@@ -108,8 +135,8 @@ void Character::checkDestination()
             if (hasState(0x100ULL) && hasState(STATE_DRIVING) && !physicAttributes->unknown_85 && !physicAttributes->ground->unknown_5c
                 && !physicAttributes->isQueued && !isFleeing && physicAttributes->unknown_58 > 0) {
                 for (int i = physicAttributes->unknown_5c; i < physicAttributes->unknown_58 - 1; ++i) {
-                    if (isOnMainLayer(reinterpret_cast<TriangleUID &>(physicAttributes->unknown_30[i]))
-                        && isOnCrossing(reinterpret_cast<TriangleUID &>(physicAttributes->unknown_30[i + 1]))) {
+                    if (isOnMainLayer(reinterpret_cast<std::vector<TriangleUID, GameAllocator<TriangleUID> > &>(physicAttributes->unknown_30)[i])
+                        && isOnCrossing(reinterpret_cast<std::vector<TriangleUID, GameAllocator<TriangleUID> > &>(physicAttributes->unknown_30)[i + 1])) {
                         physicAttributes->ground->unknown_5c = true;
                         physicAttributes->ground->unknown_60 = physicAttributes->GetPathPos(i, GetPosition(), true);
                         physicAttributes->ground->unknown_6c.value = physicAttributes->unknown_30[i + 1];
@@ -145,17 +172,12 @@ void Character::checkDestination()
             else
                 physicAttributes->unknown_60 += 100.0f / length;
         } else {
-            const Vector3 offset = GetPosition() + Vector3(0.0f, 0.0f, 50.0f) - start;
-            const float progress = delta.dotProduct(offset) / (length * length) + lookAhead / length;
+            const float progress = delta.dotProduct(GetPosition() + Vector3(0.0f, 0.0f, 50.0f) - start) / (length * length) + lookAhead / length;
             if (physicAttributes->unknown_60 < progress)
                 physicAttributes->unknown_60 = progress;
         }
         if (physicAttributes->unknown_58 > 0) {
-            while (physicAttributes->unknown_60 >= 1.0f) {
-                if (physicAttributes->unknown_5c >= physicAttributes->unknown_58 - 1) {
-                    physicAttributes->unknown_60 = 1.0f;
-                    break;
-                }
+            while (physicAttributes->unknown_60 >= 1.0f && physicAttributes->unknown_5c < physicAttributes->unknown_58 - 1) {
                 ++physicAttributes->unknown_5c;
                 const Vector3 next = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
                 start = end;
@@ -167,6 +189,8 @@ void Character::checkDestination()
                     length = nextLength;
                 }
             }
+            if (physicAttributes->unknown_60 >= 1.0f)
+                physicAttributes->unknown_60 = 1.0f;
         } else if (path) {
             while (physicAttributes->unknown_60 >= 1.0f && (loopPath || physicAttributes->unknown_5c < path->getWaypointCount() - 1)) {
                 Vector3 next(0.0f, 0.0f, 0.0f);
@@ -188,11 +212,11 @@ void Character::checkDestination()
                     Vector3 corner = end;
                     Vector3 next(0.0f, 0.0f, 0.0f);
                     for (int i = physicAttributes->unknown_5c + (reversePath ? -1 : 1); reversePath ? i >= 0 : i < (int)path->waypoints.size();
-                         i += reversePath ? -1 : 1) {
+                         reversePath ? --i : ++i) {
                         path->getWaypoint(i, next);
                         const Vector3 nextDirection = Vector3(next.X - corner.X, next.Y - corner.Y, next.Z - corner.Z).normalize();
                         const float cosine = direction.dotProduct(nextDirection);
-                        if (cosine <= 1.0f && (cosine < -1.0f || acos(cosine) * 57.29578f > 30.0)) {
+                        if (!(cosine > 1.0f) && (cosine < -1.0f || acos(cosine) * 57.295776f > 30.0)) {
                             physicAttributes->ground->unknown_5c = true;
                             physicAttributes->ground->unknown_60 = corner;
                             break;
@@ -214,17 +238,18 @@ void Character::checkDestination()
         Vector3 point(start.X + delta.X * physicAttributes->unknown_60, start.Y + delta.Y * physicAttributes->unknown_60,
             start.Z + delta.Z * physicAttributes->unknown_60);
         const Vector3 ground = point;
-        position.Z = lift + (position.Z <= point.Z ? point.Z : position.Z);
+        position.Z = lift + (position.Z > point.Z ? position.Z : point.Z);
         point.Z = position.Z;
         bool isChasing = false;
+        LevelObject *obstacle = goal;
         if (hasState(4ULL) && isDriving() && target) {
             if (target->isHuman())
-                goal = static_cast<Character *>(target)->getVehicle();
+                obstacle = static_cast<Character *>(target)->getVehicle();
             isChasing = true;
         }
         if (TestRay(position, difference(point, position), false, false, false, true, 0, &hitNormal, &fixture, 0)
-            || (fixture && goal && (isChasing || !goal->info->isVehicle) && fixture->body == goal->getBody())) {
-            if (!(fixture && goal && (isChasing || !goal->info->isVehicle) && fixture->body == goal->getBody()))
+            || isGoalFixture(fixture, obstacle, isChasing)) {
+            if (!isGoalFixture(fixture, obstacle, isChasing))
                 physicAttributes->unknown_64 = false;
             driveDestination = ground;
             physicAttributes->unknown_78 = point;
@@ -301,17 +326,12 @@ void Character::checkDestination()
                         else
                             physicAttributes->unknown_60 += 100.0f / length;
                     } else {
-                        const Vector3 offset = GetPosition() + Vector3(0.0f, 0.0f, 50.0f) - start;
-                        const float progress = delta.dotProduct(offset) / (length * length) + lookAhead / length;
+                        const float progress = delta.dotProduct(GetPosition() + Vector3(0.0f, 0.0f, 50.0f) - start) / (length * length) + lookAhead / length;
                         if (physicAttributes->unknown_60 < progress)
                             physicAttributes->unknown_60 = progress;
                     }
                     if (physicAttributes->unknown_58 > 0) {
-                        while (physicAttributes->unknown_60 >= 1.0f) {
-                            if (physicAttributes->unknown_5c >= physicAttributes->unknown_58 - 1) {
-                                physicAttributes->unknown_60 = 1.0f;
-                                break;
-                            }
+                        while (physicAttributes->unknown_60 >= 1.0f && physicAttributes->unknown_5c < physicAttributes->unknown_58 - 1) {
                             ++physicAttributes->unknown_5c;
                             const Vector3 next = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
                             start = end;
@@ -323,6 +343,8 @@ void Character::checkDestination()
                                 length = nextLength;
                             }
                         }
+                        if (physicAttributes->unknown_60 >= 1.0f)
+                            physicAttributes->unknown_60 = 1.0f;
                     } else if (path) {
                         while (physicAttributes->unknown_60 >= 1.0f && (loopPath || physicAttributes->unknown_5c < (int)path->waypoints.size() - 1)) {
                             Vector3 next(0.0f, 0.0f, 0.0f);
@@ -343,8 +365,7 @@ void Character::checkDestination()
                         physicAttributes->unknown_60 = 0.0f;
                 }
             } else if (physicAttributes->unknown_64) {
-                physicAttributes->unknown_68.x += (physicAttributes->unknown_70.x - physicAttributes->unknown_68.x) * 0.5f;
-                physicAttributes->unknown_68.y += (physicAttributes->unknown_70.y - physicAttributes->unknown_68.y) * 0.5f;
+                moveHalfway(physicAttributes->unknown_68, physicAttributes->unknown_70);
             }
         }
     }

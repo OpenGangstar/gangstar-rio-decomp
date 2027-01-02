@@ -60,12 +60,32 @@
 // the allocation block of the normals loop is placed, or one more beside each of the 13 allocation blocks. No block of
 // the source fits: the block on the edge "nothing to copy" gives another order in its natural place. One more key
 // change does not help.
-// Round 26, 3 attempts: the order at each end test is now fully explained. The second value range pass gives the end
-// pointer a temporary name from the list of released ones, and the pointer of the loop comes first if that name has
-// the higher number. This rule holds for every form that was compiled. With the form here retail needs the list four
-// places further on; with a copy of the sum in the corner loop and a copy of the difference in the normals loop it
-// needs one place. Copies of a vector mix the list, and copies of two floats, named values and other forms of the
-// library do not move it.
+// Round 26, 3 attempts: copies of a vector, named values and other forms of the library, none better. Its conclusion
+// about the distance in the list was wrong; round 27 replaces it.
+// Round 27, 9 calculated variants, no search. The model below was compared with the forms of round 26 that have
+// retail's size. It gives the wrong end tests for the shifts 0, -3, -4, -7, -10, -11 and -18, but not for -14, nor
+// for the forms that build the extent without getSize():
+// - The second value range pass (vrp2) makes its temporary names in the order of the numbers of the values that they
+//   stand for, not in the order of the blocks. It takes them from the list of names that the first value range pass
+//   released with the five dead slow paths. Seven names belong to each end pointer, the last one to "equal to the
+//   copy pointer".
+// - At an end test the copy pointer stands first if the end pointer or this last name has a higher number.
+// - All of them shift together by the names that dce1 releases: one for each store into a local aggregate that is
+//   dead after inlining, and one for each of its PHI nodes. Examples against the form here: no copy of "before" +4, a
+//   copy of points[i + 1] -4, a copy of the difference -7, a copy of the sum in place of "before" -3.
+//   address  copy pointer  end pointer  place  last name  retail needs  shifts that give it (-20 to 20)
+//   0x1e98   1003   940    98   3656   pointer first   all but -17 and -3
+//   0x1d0c   2158   1377   147  3787   pointer first   -20, -19, -17..-14, -10..1, 3..5, 17..19
+//   0x201c   1528   1465   157  1407   end first       -8, -4..6, 10, 15..18
+//   0x1a2c   1654   1591   175  1334   end first       -20..-12, -8, -3..0, 5, 10, 15, 16
+//   0x1bac   2284   1729   193  3899   end first       -20..-18, -13, -8, -3, -2, 3, 8, 13..15
+//   0x1738   1906   1843   208  1283   end first       -18, -17, -12, -7, -2..0, 13, 17..20
+// Only the shift -2 satisfies all six: two more dead stores than here, for example a local vector2d outside the loops
+// that a later inlined function takes by reference, or six more than with the form without the copy of "before". Not
+// reached: copies of points[0] and normals[0] (9,936 and 9,812 bytes), a helper for the projection on the map
+// (inlined early: no shift; delayed with "used": 9,896 bytes), a reference to the texture's size (9,956), two
+// separate tests at the start (9,860), += and -= in place of + and - (9,896; with instances of both 9,944 and no
+// shift), and an instance of the copy constructor of vector2d (no shift).
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

@@ -89,6 +89,14 @@
 // With the date test in an inline template that is expanded late, two repeated tests (NONE and READY) give retail's order, but
 // the block that stores the date moves and its strings exchange their stack slots (84 words). A part of the date test in
 // such a template gives 6,396 to 6,444 bytes.
+// Round 29 (w07), two attempts (4 and 14 forms), none adopted. The replay of the rejected form with the empty checks, with the other blocks
+// unchanged, gives retail's order only if the first blocks of REFRESHING, NONE and READY weigh 1,013 to 1,110, in falling order.
+// So each of the three loses less than 9 percent. A test around a body takes at least 28 percent (800, 542, 311 or 152), so it cannot be
+// the cause. What fits is a folded test whose two ways meet again before the body, or whose other way does not return. Lower
+// weights for the date test do not remove this condition (105 sets replayed). No such test with real code is known.
+// Without effect: the type State for the member, an accessor for the switch. The whole switch in a helper that is expanded
+// late keeps the weights of the cases and leaves the event in a function of its own (1,832 bytes). One helper with the bodies of
+// REFRESHING and NONE and one test between them gives 800 and 311: 6,432 or 6,444 bytes.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
