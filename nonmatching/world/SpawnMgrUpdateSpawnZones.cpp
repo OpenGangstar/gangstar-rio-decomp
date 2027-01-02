@@ -52,6 +52,10 @@
 //   end in front of the search gives 2,312 or 2,332 bytes and at most 426, all others the same 460.
 // - As a test only, 10 to 80 more layers of small inline functions, in both forms: P moves by 2. What GCC expands early leaves
 //   no released names, so only late expansion can supply the 40 that are missing.
+// Round 31, one attempt (w16), code unchanged. The four instructions that are missing, all for the start of the metatypes in Grab:
+// mov r0, r9 (+0x3f8), moveq r0, r9 (+0x4cc), and mov r9, r0 with a branch to +0x404 (+0x514, +0x518) at the end of the loop.
+// - begin() and end() of the zones as extern template, in both forms: the same code. They are no larger than a call of them, so GCC
+//   expands them early in any case and no name is made later.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

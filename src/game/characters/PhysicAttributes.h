@@ -338,6 +338,70 @@ public:
 
 namespace glitch {
 namespace core {
+#ifdef PHYSIC_VECTOR_ARRAY
+// The components in an array that every member indexes. This is probably the original declaration: every matching file that
+// includes this header also matches with it. The names below stay the default until the drafts that use them are changed.
+template <class T> class vector3d {
+public:
+    vector3d() { v[0] = 0; v[1] = 0; v[2] = 0; }
+    vector3d(T x, T y, T z) { v[0] = x; v[1] = y; v[2] = z; }
+    vector3d(const vector3d &other) { v[0] = other.v[0]; v[1] = other.v[1]; v[2] = other.v[2]; }
+    vector3d &operator=(const vector3d &other)
+    {
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
+        return *this;
+    }
+    vector3d &operator+=(const vector3d &other)
+    {
+        v[0] += other.v[0];
+        v[1] += other.v[1];
+        v[2] += other.v[2];
+        return *this;
+    }
+#ifdef PHYSIC_VECTOR_OPERATORS_CALLED // Retail calls the shared copies in some functions.
+    vector3d operator+(const vector3d &other) const;
+    vector3d operator-(const vector3d &other) const;
+    vector3d operator*(T scale) const;
+#else
+    vector3d operator+(const vector3d &other) const 
+    {
+        vector3d result(*this);
+        result += other;
+        return result;
+    }
+    vector3d operator-(const vector3d &other) const { return vector3d(v[0] - other.v[0], v[1] - other.v[1], v[2] - other.v[2]); }
+    vector3d operator*(T scale) const { return vector3d(v[0] * scale, v[1] * scale, v[2] * scale); }
+#endif
+    vector3d operator/(T scale) const;
+#ifdef PHYSIC_CROSS_PRODUCT_CALLED
+    vector3d crossProduct(const vector3d &other) const;
+#else
+    vector3d crossProduct(const vector3d &other) const
+    {
+        return vector3d(v[1] * other.v[2] - v[2] * other.v[1], v[2] * other.v[0] - v[0] * other.v[2], v[0] * other.v[1] - v[1] * other.v[0]);
+    }
+#endif
+    void set(T x, T y, T z)
+    {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+    }
+    bool operator==(const vector3d &other) const { return v[0] == other.v[0] && v[1] == other.v[1] && v[2] == other.v[2]; }
+    T getLengthSQ() const { return v[0] * v[0] + v[1] * v[1] + v[2] * v[2]; }
+    T dotProduct(const vector3d &other) const { return v[0] * other.v[0] + v[1] * other.v[1] + v[2] * other.v[2]; }
+#ifdef PHYSIC_DISTANCE_INLINED
+    T getDistanceFromSQ(const vector3d &other) const { return vector3d(v[0] - other.v[0], v[1] - other.v[1], v[2] - other.v[2]).getLengthSQ(); }
+#else
+    T getDistanceFromSQ(const vector3d &other) const;
+#endif
+    vector3d &normalize();
+
+    T v[3];
+};
+#else
 template <class T> class vector3d {
 public:
     vector3d() : X(0), Y(0), Z(0) {}
@@ -398,6 +462,7 @@ public:
 
     T X, Y, Z;
 };
+#endif
 
 template <class T> class plane3d {
 public:

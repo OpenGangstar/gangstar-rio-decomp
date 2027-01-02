@@ -2271,3 +2271,40 @@ right form for a class with misplaced blocks, but it does not replace the other 
   result of `strlen()` gets its name later than the capacity and the position. This needs `operator=(const char *)` expanded late with
   `assign()` expanded early inside it, and a `length()` of the character traits that is expanded late too.
 - To find such a cause, work on retail's smallest function that shows the same effect.
+
+### GetTokens (w04, round 33, one word open)
+
+- A late helper that is called behind a compound test does not lower the estimate of the tested block. Here `!skipEmpty || length > 0`
+  had to stay in the loop, with only the token block in the helper; that gave `skipEmpty` the weight for its register.
+- If many registers are exchanged, calculate the weight that one value needs. 180 wrong words had this one cause.
+- Comparing expansion decisions at 64 places gives about 38 wrong ones by chance. A set is only better if it is clearly below that.
+
+### Character::checkDestination (w02, round 22, still open)
+
+- A helper that is still a call when the branches are estimated gives its branch 29 percent; the same code written out gives 50.
+- Jump threading can leave merged blocks with a frequency that is far too low. Do not calculate with these values.
+
+### Vehicle::getLodNodes (w03, rounds 28 and 29, matches)
+
+- The block reordering lays its traces in rounds with falling limits. Two exit tests in a loop can push the block that leads to the
+  exit under the limit of a round (here 141 against 151). Everything behind the loop then moves to the next round, whose lower limit
+  keeps skipped blocks in line. Compare the "Trace n (round n)" lines of `-fdump-rtl-bbro-details`.
+- If value range propagation removes a null test, the lower frequency of the removed branch stays behind.
+
+### Vehicle::Update and World::UpdateStreaming (w01, round 30, both still open)
+
+- A window for a frequency must come from a replay of all blocks, hot and cold. Windows from the cold blocks alone were wrong.
+- A loop whose bound is counted by an earlier loop is unrolled later, and each copy gets the frequency of the edge into the loop.
+- When a late helper folds a test away, only the probabilities of the remaining branches count.
+
+### NativeGetString (w16, round 31, still open) and Vehicle::getLodNodes (w03, round 29, matches)
+
+- The common subexpression pass skips a comparison whose operand shares a register with an earlier one. If retail has extra register
+  copies in front of the second of two string releases, the second header had a register of its own.
+- Helpers that are no larger than a call, such as `begin()` and `end()`, are always expanded early.
+- A second condition in a loop's test splits the weight of the exit over two edges. This can move the blocks behind the loop.
+
+### GetTokens (w04, round 34, matches)
+
+- Explicit instances of `std::distance` and `std::copy`, which stand for other callers, make GCC expand the iterator difference late.
+  The position in `_M_insert_aux` then gets a later name, and its compares have retail's order.

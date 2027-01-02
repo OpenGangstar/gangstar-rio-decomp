@@ -19,6 +19,11 @@
       "base_path": "build/android-arm/resolved/ai-AIController.o"
     },
     {
+      "name": "ai-AIControllerUpdate",
+      "target_path": "build/android-arm/target/ai-AIControllerUpdate.o",
+      "base_path": "build/android-arm/resolved/ai-AIControllerUpdate.o"
+    },
+    {
       "name": "ai-Behavior",
       "target_path": "build/android-arm/target/ai-Behavior.o",
       "base_path": "build/android-arm/resolved/ai-Behavior.o"
@@ -1817,6 +1822,11 @@
       "name": "core-GetTimeSince1970InMillisecond",
       "target_path": "build/android-arm/target/core-GetTimeSince1970InMillisecond.o",
       "base_path": "build/android-arm/resolved/core-GetTimeSince1970InMillisecond.o"
+    },
+    {
+      "name": "core-GetTokens",
+      "target_path": "build/android-arm/target/core-GetTokens.o",
+      "base_path": "build/android-arm/resolved/core-GetTokens.o"
     },
     {
       "name": "core-GlfAlloc",
@@ -6514,6 +6524,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehicleLoad.o"
     },
     {
+      "name": "vehicles-VehicleLod",
+      "target_path": "build/android-arm/target/vehicles-VehicleLod.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleLod.o"
+    },
+    {
       "name": "vehicles-VehicleOnSetLod",
       "target_path": "build/android-arm/target/vehicles-VehicleOnSetLod.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleOnSetLod.o"
@@ -7622,6 +7637,11 @@
       "name": "world-WorldPart",
       "target_path": "build/android-arm/target/world-WorldPart.o",
       "base_path": "build/android-arm/resolved/world-WorldPart.o"
+    },
+    {
+      "name": "world-WorldPartBillboards",
+      "target_path": "build/android-arm/target/world-WorldPartBillboards.o",
+      "base_path": "build/android-arm/resolved/world-WorldPartBillboards.o"
     },
     {
       "name": "world-WorldPartLoadGraphicalMap",

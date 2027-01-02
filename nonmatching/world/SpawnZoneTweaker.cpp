@@ -55,6 +55,20 @@
 // RegisterVariableName(). Higher limits for cloning with constant arguments clone setRangeDesc(), but the bytes stay the same.
 // "used" on one to three members of the string, the map and the tweaker gives 880 or 884 bytes, and 876 with find() and operator<
 // together. A member of its own for the range of the zone is no better. With these declarations copyrename4 joins the two variables too.
+//
+// Round 28, three attempts, none adopted. -fno-tree-copyrename (three forms, both constructors, 892 or 888 bytes) gives retail's
+// load of r4 behind the loop, but it also separates the results of the comparisons and changes the stack slots, so the joining is
+// not the only difference with this flag. Both variables are temporaries of the PRE pass (pretmp and prephitmp) with the same
+// type; the dump shows no refusal for them, and none of them is a variable that the source names. Void pointers in rep(),
+// size() and the destructor (23 forms, both constructors) keep 880 bytes. Different header types for the search loop, the last
+// comparison and the destructor (35 forms on C1, the best three also on C2) give 860 to 880 bytes and never retail's order.
+//
+// Round 29, three attempts, none adopted. The levels of the string operations (18 forms on both constructors: "used" on operator=,
+// the default constructor, length() and the empty header, also in pairs) do not change a word, because this function calls the
+// assignment and the construction from a literal. The shape of the search loop and of the test behind it (27 forms on C1, nine of them also
+// on C2) gives 860 to 924 bytes. Both together with a length that is read through a void pointer (14 forms on both, and
+// -fno-cse-follow-jumps as a diagnosis, 884 bytes) give 880. A loop with "if (!x) break;" and that length correct the choice of
+// registers in front of the loop and leave only the differences that follow from the joined header pointer.
 
 typedef unsigned int size_t;
 

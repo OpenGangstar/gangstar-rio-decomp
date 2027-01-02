@@ -180,6 +180,28 @@
         }
       }
     },
+    "ai-AIControllerUpdate": {
+      "source": "src/game/ai/AIControllerUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12AIController6updateEi": {
+          "address": "0x44e268",
+          "kind": "code"
+        }
+      }
+    },
     "ai-Behavior": {
       "source": "src/game/ai/Behavior.cpp",
       "flags": [
@@ -16704,6 +16726,44 @@
           "address": "0x45d14c",
           "kind": "code"
         }
+      }
+    },
+    "core-GetTokens": {
+      "source": "src/game/core/GetTokens.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=515"
+      ],
+      "symbols": {
+        "_Z9GetTokensPKcSsb": {
+          "address": "0x38f45c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNSs12_M_leak_hardEv": "0xc6fb74",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep10_M_disposeERKSaIcE": "0xc6df78",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c",
+        "_ZNSsC1ERKSs": "0xc6f5bc",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "core-GlfAlloc": {
@@ -67190,6 +67250,40 @@
         "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
+    "vehicles-VehicleLod": {
+      "source": "src/game/vehicles/VehicleLod.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle11getLodNodesEv": {
+          "address": "0x62b28c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd37ea4",
+        ".LC1": "0xd386f4",
+        ".LC2": "0xd554b4",
+        ".LC3": "0xd554bc",
+        ".LC4": "0xd554c8",
+        ".LC5": "0xd554d8",
+        ".LC6": "0xd554e4",
+        "__sync_add_and_fetch_4": "0x386c40",
+        "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
     "vehicles-VehicleOnSetLod": {
       "source": "src/game/vehicles/VehicleOnSetLod.cpp",
       "flags": [
@@ -76178,6 +76272,37 @@
       },
       "locals": {
         "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0"
+      }
+    },
+    "world-WorldPartBillboards": {
+      "source": "src/game/world/WorldPartBillboards.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9WorldPart16updateBillboardsEv": {
+          "address": "0x3ec410",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene16ICameraSceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd32cac",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEptEvE19__PRETTY_FUNCTION__": "0xd32bbc",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video7IBufferEEptEvE19__PRETTY_FUNCTION__": "0xd2f020",
+        "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base": "0xc3f2c4"
       }
     },
     "world-WorldPartLoadGraphicalMap": {

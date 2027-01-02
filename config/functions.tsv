@@ -801,7 +801,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x38f30c	180	arm	7	20685	persistence		game	matched	src/game/persistence/StreamReader.cpp
 0x38f3c0	96	arm	7	15992	persistence		game	matched	src/game/persistence/StreamReader.cpp
 0x38f420	60	arm	7	15603	persistence		game	matched	src/game/persistence/StreamReader.cpp
-0x38f45c	1076	arm	7	1019	core		game	pending	
+0x38f45c	1076	arm	7	1019	core		game	matched	src/game/core/GetTokens.cpp
 0x38f890	56	arm	7	24616	core		game	matched	src/game/core/ReplaceChar.cpp
 0x38f8c8	64	arm	7	15794	persistence		game	matched	src/game/persistence/FileManager.cpp
 0x38f908	64	arm	7	13256	persistence		game	matched	src/game/persistence/FileManager.cpp
@@ -1814,7 +1814,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3eab30	28	arm	7	28223	world		game	matched	src/game/world/WorldPart.cpp
 0x3eab4c	4	arm	7	17174	world		game	matched	src/game/world/WorldPart.cpp
 0x3eab50	6332	arm	7	34482	world		game	matched	src/game/world/WorldPartLoadGraphicalMap.cpp
-0x3ec410	2712	arm	7	14929	world		game	pending	
+0x3ec410	2712	arm	7	14929	world		game	matched	src/game/world/WorldPartBillboards.cpp
 0x3ecea8	180	arm	7	10553	world		game	matched	src/game/world/WorldPart.cpp
 0x3ecf5c	2432	arm	7	17538	world		game	matched	src/game/world/WorldPartRemove.cpp
 0x3ed8dc	1636	arm	7	8813	world		game	pending	
@@ -3458,7 +3458,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x44e124	84	arm	7	24319	ai		game	matched	src/game/ai/AIController.cpp
 0x44e178	120	arm	7	11402	ai		game	matched	src/game/ai/AIController.cpp
 0x44e1f0	120	arm	7	22564	ai		game	matched	src/game/ai/AIController.cpp
-0x44e268	1076	arm	7	8645	ai		game	pending	
+0x44e268	1076	arm	7	8645	ai		game	matched	src/game/ai/AIControllerUpdate.cpp
 0x44e69c	8	arm	7	19924	ai		game	matched	src/game/ai/AIController.cpp
 0x44e6a4	8	arm	7	1811	ai		game	matched	src/game/ai/AIController.cpp
 0x44e6ac	16	arm	7	29759	ai		game	matched	src/game/ai/AIController.cpp
@@ -11337,7 +11337,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x62ad40	140	arm	7	15292	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62adcc	572	arm	7	210	vehicles		game	matched	src/game/vehicles/VehicleCanBeEntered.cpp
 0x62b008	644	arm	7	18063	vehicles		game	matched	src/game/vehicles/VehicleInitDoorsAndSeats.cpp
-0x62b28c	1460	arm	7	31999	vehicles		game	pending	
+0x62b28c	1460	arm	7	31999	vehicles		game	matched	src/game/vehicles/VehicleLod.cpp
 0x62b840	676	arm	7	5489	vehicles		game	matched	src/game/vehicles/VehicleOnSetLod.cpp
 0x62bae4	520	arm	7	2775	vehicles		game	matched	src/game/vehicles/VehicleSetShaderTechniques.cpp
 0x62bcec	1932	arm	7	31756	ui		game	matched	src/game/ui/VehicleTab.cpp

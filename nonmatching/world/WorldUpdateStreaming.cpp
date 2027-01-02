@@ -3,18 +3,18 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,760 of 2,756 bytes and 647 instructions instead of 646, 481 of them equal and 609 with the same shape. All calls
+// Not matching: 2,760 of 2,756 bytes and 647 instructions instead of 646, 486 of them equal and 609 with the same shape (481 in round 29). All calls
 // and assertions of retail are there since round 28, when it was 2,764 bytes and 648 instructions. In round 27 it was 2,752 bytes with 479 equal and 605 of the same shape, and
 // one call of __deque_buf_size() was missing. Before round 27 the size and the number of
 // instructions equalled retail, but only 471 were equal and 587 had the same shape.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  90 of 100 instructions equal, 100 with the same shape
-//   +0x0190..+0x0320  78 of 100 instructions equal, 99 with the same shape
-//   +0x0320..+0x04b0  85 of 100 instructions equal, 98 with the same shape
+//   +0x0190..+0x0320  80 of 100 instructions equal, 99 with the same shape
+//   +0x0320..+0x04b0  87 of 100 instructions equal, 98 with the same shape
 //   +0x04b0..+0x0640  36 of 57 instructions equal, 53 with the same shape
 //   +0x0640..+0x07d0  55 of 100 instructions equal, 89 with the same shape
-//   +0x07d0..+0x0960  55 of 100 instructions equal, 83 with the same shape
-//   +0x0960..+0x0af0  82 of 89 instructions equal, 87 with the same shape
+//   +0x07d0..+0x0960  55 of 100 instructions equal, 82 with the same shape
+//   +0x0960..+0x0af0  83 of 89 instructions equal, 88 with the same shape
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
 // Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size().
 // What the compiler decided:
@@ -92,6 +92,16 @@
 //   array (2,744 or 2,752 bytes at best, fewer equal), 14 forms with references, a pair or an array class, 25 ways to fill the array,
 //   26 combinations of counters and named values (all as this draft), and 24 loops that GCC can only count by running them. A bool as
 //   index gives 486 equal instructions, but 2,708 bytes, and one assertion is missing.
+// Round 30, four attempts for the jump. The first loop now counts what it stores, and the second runs to that count: GCC does not know the
+// number of turns when it first unrolls loops (cunrolli), only later (cunroll). Every copy then gets the frequency of the edge into the
+// second loop, 174 in place of 261, and 486 instructions are equal in place of 481.
+// - Retail needs 0 for both copies, not only for the second: the first assertion is the last cold block, and "add r2, r2, #1" behind the
+//   second call, where this draft has "mov r2, #1", would fit a block that GCC optimises for size. So the edge into the second loop
+//   probably has the frequency 0 there. This is my reading; no form shows it.
+// - 23 pairs of a counting first loop and a second loop, 18 second loops with an exit in the middle or a flag, 36 pairs with other first loops:
+//   174 and 116 at the lowest. "if (i == 1) break;" in the second loop gives 2,756 bytes and 490 equal, but only 598 of the same shape.
+//   A pointer that runs to "both + count" leaves the loop in the code (one call, 2,639).
+// - Limits for this form: 717 to 724 give this result.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -774,9 +784,10 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             gVertexBuffer->bind();
         }
         WorldPart *both[2];
-        for (int i = 0; i < 2; ++i)
-            both[i] = &parts[i];
-        for (int i = 0; i < 2; ++i)
+        int count = 0;
+        for (WorldPart *part = parts; part != parts + 2; ++part)
+            both[count++] = part;
+        for (int i = 0; i < count; ++i)
             both[i]->mesh->reinitVertexBuffer(gVertexBuffer);
         vertexBufferLost = false;
         gReprocess = true;

@@ -1,14 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Parked. Difference: 7,732 bytes instead of 7,716 (1,933 instructions instead of 1,929), first at +0x8. All calls agree
-// in number, and 1,355 instructions agree in order.
+// Parked. Difference: 7,728 bytes instead of 7,716 (1,932 instructions instead of 1,929), first at +0x8. All calls agree
+// in number, and 1,369 instructions agree in order.
 //
-// Main cause of the rest: retail keeps the goal in fp and the address of position on the stack; here it is the other way
-// round. The goal is therefore loaded again at each test, the flags of the target are stored with strd, and the two
-// assignments of driveDestination end in one shared block. In the allocator the goal (weight 1,880) ranks just below
-// the address of position (2,130). The test for the larger height compares point with position here, position with point in retail.
+// Main cause of the rest: retail keeps the goal in fp, the PIC base in r5 and the address of position on the stack. Here the
+// PIC base and the address of position have registers and the goal is on the stack. The goal is therefore loaded again at each
+// test and the flags of the target are stored with strd.
+// Weights in the allocator: goal 1,460, PIC base 2,100, address of position 2,280. The value with the lowest weight for each
+// conflict (about 26, 24 to 27 and 22 to 25) is spilled first. So the goal needs about 2,000, and the address of position less
+// than about 1,900. Its definition, the return slot of GetPosition() and the argument of TestRay() count about 610 each, the
+// three uses at the side about 150 each. Retail therefore probably does not count one of the first three. Its two tests of the
+// goal also differ: the one after a free ray looks at the fixture first, the other one at the goal first.
+// The test for the larger height compares point with position here, position with point in retail.
 //
-// Sections (instructions of retail / here, blocks paired by likeness; 27 of retail are not paired) and attempts in round 21:
+// Sections (instructions of retail / here, blocks paired by likeness, state of round 21) and attempts in round 21:
 //   start 45/53, first points 119/116, lane speed 114/122 (1), crossing 112/111 (1), waypoints 72/75, first step 122/125 (1),
 //   loop over points 72/72 (1), loop over waypoints 71/71, corner 197/200 (1), ray 153/159 (4), detour 130/128,
 //   side 368/368 (1), second step 93/98, second loops 72/72 and 70/70, end 92/93 (1).
@@ -26,6 +31,19 @@
 // - Loop over points: both conditions in the "while" and the clamp after it. This puts the bodies out of line, as in retail
 //   (10 forms). The conditional instructions for "nextLength != 0.0f" were an effect of the placement, not a surplus.
 // - Steps: the offset to the start as a temporary gives it a stack slot of its own, as in retail (4 forms).
+// Round 22, 6 attempts on the goal and the address of position, 1 on the corner loop:
+// - Goal test as a helper or written out at either place, ray result in a variable, way as a variable (22 forms). Written out at
+//   the second place, the order of both tests is that of retail, but fewer instructions agree in order (1,189).
+// - Four kinds of test at both places, each with the drive or the detour first (28 forms). Most of them give the goal a register
+//   (weight up to 2,620), but then the PIC base is spilled, not the address of position.
+// - The same with the obstacle as a variable of its own (12 forms): the goal weighs only 1,240.
+// - isChasing as one expression (kept, 4 bytes less; 4 forms).
+// - Position: in a structure, from a helper, through a reference, behind a helper for the ray (7 forms). Only a declaration
+//   followed by an assignment takes the return slot off the address. Then the goal and the PIC base both get registers,
+//   but the copy of the vector is not in retail.
+// - Body of the goal helper (7 forms): an early "return false" puts the goal in fp, again with the PIC base spilled
+//   (1,947 instructions, 1,197 in order).
+// - Corner loop: break at the top, step at the end, helper for the limit (8 forms, no gain).
 #define VECTOR_SUM_OUT_OF_LINE
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -240,16 +258,12 @@ void Character::checkDestination()
         const Vector3 ground = point;
         position.Z = lift + (position.Z > point.Z ? position.Z : point.Z);
         point.Z = position.Z;
-        bool isChasing = false;
-        LevelObject *obstacle = goal;
-        if (hasState(4ULL) && isDriving() && target) {
-            if (target->isHuman())
-                obstacle = static_cast<Character *>(target)->getVehicle();
-            isChasing = true;
-        }
+        const bool isChasing = hasState(4ULL) && isDriving() && target;
+        if (isChasing && target->isHuman())
+            goal = static_cast<Character *>(target)->getVehicle();
         if (TestRay(position, difference(point, position), false, false, false, true, 0, &hitNormal, &fixture, 0)
-            || isGoalFixture(fixture, obstacle, isChasing)) {
-            if (!isGoalFixture(fixture, obstacle, isChasing))
+            || isGoalFixture(fixture, goal, isChasing)) {
+            if (!isGoalFixture(fixture, goal, isChasing))
                 physicAttributes->unknown_64 = false;
             driveDestination = ground;
             physicAttributes->unknown_78 = point;

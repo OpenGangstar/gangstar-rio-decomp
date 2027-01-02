@@ -75,6 +75,21 @@
 // - The sound of the skid in a late helper: its block gets 1084 and moves to the hot code, 5,900 bytes. The same for the tag: 5,912.
 // - Nested tests for the fade-out: fadeOut stays a call, 5,772 bytes or less.
 // - The test of the doors behind one more test that GCC removes, to lower it: GCC removes it before the estimates, no change.
+// Round 30, six attempts (7, 1, 12, 1, 1 and 36 variants), nothing adopted. The three windows of round 29 were compared with the cold
+// blocks only. With the hot blocks in the replay too, none of them gives retail's order. All three calls have 1413 = 4873 * 0.29.
+// One reachable window is left: the body of the fade-out, 707 = 1413 * 0.50 now, needs 246 to 498 or 911 to 967 (0.17 to 0.35 or
+// 0.65 to 0.68). The other values that the replay accepts belong to edges, or move a cold block to the hot code.
+// 1. Fade-in in a late helper that returns one of three states: its actor call gets 1900 or 2209, 5,896 or 5,900 bytes.
+// 2. The test of the doors behind a test of an argument, without -fipa-cp (diagnosis): still 1413. When GCC has expanded a helper and
+//    folded a test, only the probabilities of the other branches count. This corrects the last point of round 29.
+// 3. A fade-in that returns whether the vehicle has vanished, always false: GCC removes the test of the result after the estimates.
+//    All blocks in front of the fade-out then weigh more (1457 or 1498 against 1413), and accelerate, the mesh and the sound stand as in
+//    retail, but the fade-in comes before the fade-out. At best 1,402 instructions in order with 5,888 bytes.
+// 4. The same with the time and the clamp in Update: 1,420 in order, the most so far, but 5,896 bytes. Only the two fades are exchanged
+//    there, and the test of unknown_6c0 has a second copy.
+// 5. Nested tests in front of a fadeOut without "used" (one build): GCC expands it early, the body stays at 685, 5,908 bytes. The entry falls
+//    to 4723, and below 4845 the block behind the fire (969) moves to the hot code.
+// 6. The actor test within a fadeOut that returns a state: the body gets 862 = 1413 * 0.61, 5,888 bytes, 1,357 in order at best.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

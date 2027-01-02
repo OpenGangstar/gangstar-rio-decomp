@@ -41,6 +41,17 @@
 // code for each estimate; with the reference count tested first 972 bytes, but other instructions. 5: forms of the loop in
 // transform() and a helper for both strings, late or not: the same code, or 904 bytes.
 
+// Round 31 (w16), more than six attempts, code unchanged. Retail's calls are all there; the assignment of a text does not occur here.
+// Base: the original headers (scratch only), _M_mutate(), _S_construct() and _M_dispose() only declared, 932 bytes, 189 of 243
+// instructions in order (this draft has 183). Registers, loops and calls are as in retail.
+// - toString() expanded late (used) puts the two blocks with strlen() in retail's order: 193.
+// - With that and the hint of round 19: 940 bytes, 194, and the third comparison of each string has retail's order of operands.
+// - With -fno-cse-follow-jumps, as a test only, 956 bytes: the empty string then reaches the second comparison, as in retail. What is
+//   left are the four copies of round 19, 16 bytes. So retail holds the header of the second comparison in a register of its own,
+//   which keeps cse from skipping that comparison. Here copyrename and the way out of SSA join it with the header of the first one.
+// Without effect on that: 18 small string and iterator members late, helpers for the lower case by reference, pointer or iterators,
+// the comparison as void, const, by a member or with the sides exchanged (as a number, char or base 956 bytes, other instructions).
+
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING
 #include "../../src/game/core/LibraryContainers.h"

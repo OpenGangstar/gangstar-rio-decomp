@@ -140,13 +140,6 @@ template boost::intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 template boost::intrusive_ptr<glitch::video::CMaterial> &boost::intrusive_ptr<glitch::video::CMaterial>::operator=(const intrusive_ptr &other);
 
 // The function and its name are inferred.
-static inline void setTechnique(const boost::intrusive_ptr<glitch::video::CMaterial> &material, const char *technique)
-{
-    const unsigned char id = material->getTechniqueID(technique);
-    if (id != 255)
-        material->technique = id;
-}
-
 void Vehicle::setTransparent(bool transparent, float alpha)
 {
     const char *technique;
@@ -170,10 +163,12 @@ void Vehicle::setTransparent(bool transparent, float alpha)
     if (isTransparent != transparent) {
         for (int i = 0; i < node->getMaterialCount(); ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
-            if (material) {
-                if (strcmp(material->getName(), "shadows") == 0 || strcmp(material->getName(), "shadows_alpha") == 0)
-                    continue;
-                setTechnique(material, technique);
+            if (material && strcmp(material->getName(), "shadows") != 0
+                && strcmp(material->getName(), "shadows_alpha") != 0) {
+                glitch::video::CMaterial *const changed = material.get();
+                const unsigned char id = changed->getTechniqueID(technique);
+                if (id != 255)
+                    material->technique = id;
             }
         }
         if (unknown_568) {

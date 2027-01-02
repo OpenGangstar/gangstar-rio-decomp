@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2912 bytes, retail 2980. The order of the blocks is that of retail. Sections, by retail offset, with the
-// instructions that differ when registers and stack offsets are ignored (48 of 745; the table is from round 10, with 57):
+// Not matching: 2976 bytes, retail 2980; 738 instructions, retail 739 (round 33, at the end of this list). The order of the blocks is that of retail. Sections, by retail offset, with the
+// instructions that differ when registers and stack offsets are ignored (the table is from round 10, with 57):
 //   0x000 corners and edge lengths                        2 of 128, one load at another place
 //   0x200 short edge, corner that faces the longest edge  2 of 114, two register copies
 //   0x3c8 point on the longest edge                       12 of 68
@@ -31,8 +31,8 @@
 // array (T v[3]) and every member and this function index it, GCC forms the address of v[1] on its own, as retail does. The
 // function then has 2,964 bytes and the stack frame of retail, and the instructions without a partner fall from 873 to 523 (155
 // to 103 without register numbers). Two stores more and four copies fewer are still to be explained: retail has no second
-// address for the other corner in some walls. The text below is unchanged, because vector3d is declared in
-// PhysicAttributes.h, which files that match share; the change has to be tried on all of them.
+// address for the other corner in some walls. Since round 33 this file selects that form
+// of PhysicAttributes.h with PHYSIC_VECTOR_ARRAY.
 //   1. 6 forms of reading Y, of the loops over the corners and lengths, and of the indices: only Y read as the element behind X
 //      changes the number of instructions.
 //   2. 13 forms of the copies of vector3d, through an array beside the names, a pointer or a loop: as before or clearly worse.
@@ -40,10 +40,24 @@
 //   4. 5 declarations of the components: v[3], or v[2] and Z, as above; the others as before or 2,940 bytes.
 //   5. 12 texts of this function with v[3]: none better in all counts. 6. 16 forms of the members with v[3], some of them naming the
 //      components through a union: worse as soon as names and indices are mixed, so the whole class must index.
+// Round 33, seven attempts (the limit was six). Counts are instructions without a partner, with / without register numbers; the
+// array form starts at 523 / 103, this text has 495 / 99. Of each kind, 3 str, 2 add and 1 ldr are still missing, 4 mov and 1
+// stmib are too many.
+//   1. 4 forms of the choice of the corners: start and end per branch, or one from the other: 2,872 bytes or 542 / 118 and more.
+//   2. Order of the flat points: flatMiddle declared before flatStart gives retail's stack slots and two copies more. Kept.
+//   3. 14 forms of the test that compares the heights, in both orders of the branches: no change, or the opposite branch.
+//   4. 11 ways to compute the corners. end = (start + 1) % 3 gives retail's registers (start r6, end r7, middle r8; 478 / 118),
+//      but retail computes both from middle.
+//   5. 6 forms of the test for a flat triangle: the same code or worse.
+//   6. 12 forms with one exit, or with helper functions for the walls or for the flat test: 595 / 127 at best.
+//   7. 8 ways to write the indices: start and end written out at each use give 471 / 99, with middle still in r6.
+// The cause from the dump of the register allocation: start and end cost 5200 each and middle 5290, and the one with the least
+// priority gets r8. Retail has middle there, so its source probably uses middle once less.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.
 #define PHYSIC_VECTOR_OPERATORS_CALLED
+#define PHYSIC_VECTOR_ARRAY
 #define PHYSIC_LIBRARY_VECTOR
 #include "../../src/game/characters/PhysicAttributes.h"
 
@@ -134,10 +148,10 @@ private:
     size_t count;
 };
 
-static inline vector3df flat(const vector3df &a) { return vector3df(a.X, a.Y, 0.0f); }
+static inline vector3df flat(const vector3df &a) { return vector3df(a.v[0], a.v[1], 0.0f); }
 static inline float flatDistanceSQ(const vector3df &a, const vector3df &b)
 {
-    return vector3df(a.X - b.X, a.Y - b.Y, 0.0f).getLengthSQ();
+    return vector3df(a.v[0] - b.v[0], a.v[1] - b.v[1], 0.0f).getLengthSQ();
 }
 
 static inline vector3df cornerPosition(const TriangleUID &triangle, int corner)
@@ -168,7 +182,7 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         if (lengths[shortEdge] < 25.0f) {
             const vector3df &first = corners[shortEdge];
             const vector3df &second = corners[(shortEdge + 1) % 3];
-            if (first.Z > second.Z) {
+            if (first.v[2] > second.v[2]) {
                 a = first;
                 b = corners[(shortEdge + 2) % 3];
                 c = second;
@@ -179,8 +193,8 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
                 c = corners[(shortEdge + 2) % 3];
                 d = first;
             }
-            const float x = a.X - b.X;
-            const float y = a.Y - b.Y;
+            const float x = a.v[0] - b.v[0];
+            const float y = a.v[1] - b.v[1];
             if (!(x * x + y * y > 1.4210855e-14f))
                 return false;
             bodies.push_back(CreateFixtureForTri(a, b, c, d));
@@ -203,8 +217,8 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         }
         const int start = (middle + 1) % 3;
         const int end = (middle + 2) % 3;
-        const vector3df flatStart = flat(corners[start]);
         const vector3df flatMiddle = flat(corners[middle]);
+        const vector3df flatStart = flat(corners[start]);
         if (flatDistanceSQ(corners[end], corners[middle]) < 1.4210855e-14f
             || (flatStart - flatMiddle).getLengthSQ() < 1.4210855e-14f)
             return false;
@@ -212,20 +226,20 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         // The point of the longest edge above or below the middle corner.
         const vector3df direction = corners[end] - corners[start];
         vector3df point;
-        if (fabsf(direction.X) > fabsf(direction.Y))
-            point = corners[start] + direction * ((corners[middle].X - corners[start].X) / direction.X);
+        if (fabsf(direction.v[0]) > fabsf(direction.v[1]))
+            point = corners[start] + direction * ((corners[middle].v[0] - corners[start].v[0]) / direction.v[0]);
         else
-            point = corners[start] + direction * ((corners[middle].Y - corners[start].Y) / direction.Y);
-        if (point.Z > corners[middle].Z) {
+            point = corners[start] + direction * ((corners[middle].v[1] - corners[start].v[1]) / direction.v[1]);
+        if (point.v[2] > corners[middle].v[2]) {
             a = corners[end];
             b = corners[middle];
-            b.Z = point.Z;
+            b.v[2] = point.v[2];
             c = corners[end];
             d = corners[middle];
             if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
                 bodies.push_back(CreateFixtureForTri(a, b, c, d));
             a = corners[middle];
-            a.Z = point.Z;
+            a.v[2] = point.v[2];
             b = corners[start];
             c = corners[middle];
             d = corners[start];
@@ -234,13 +248,13 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         } else {
             a = corners[start];
             b = point;
-            b.Z = corners[middle].Z;
+            b.v[2] = corners[middle].v[2];
             c = corners[start];
             d = point;
             if ((a - b).getLengthSQ() > 1.4210855e-14f && (c - d).getLengthSQ() > 1.4210855e-14f)
                 bodies.push_back(CreateFixtureForTri(a, b, c, d));
             a = point;
-            a.Z = corners[middle].Z;
+            a.v[2] = corners[middle].v[2];
             b = corners[end];
             c = point;
             d = corners[end];
