@@ -1,13 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
 // CharacterTab::CharacterTab(Character *, const char *, const char *), 18304 bytes (C1) and 18264 bytes (C2).
-// Not matching: C1 has 18284 bytes and C2 has 18300.
+// Not matching: C1 has 18348 bytes and C2 has 18304.
 //
 // Sections, cut after each call of PushGroup. Addresses are offsets in retail; the numbers are instruction counts in
 // retail and here. Shifted branch and literal addresses are ignored. "stack" means equal apart from stack offsets (the
-// frame has 444 bytes here and 452 in retail), "registers" means equal apart from stack offsets and registers.
+// frame had 444 bytes here and 452 in retail before round 34), "registers" means equal apart from stack offsets and registers.
 //    #   C1 offset  retail/here  result       C2 offset  retail/here  result
-//    0   0x0        108/108      zero stores  0x0        108/108      zero stores
+//    0   0x0        108/108      stack        0x0        108/108      stack
 //    1   0x1b0       48/48       stack        0x1b0       48/48       stack
 //    2   0x270      127/127      stack        0x270      127/127      stack
 //    3   0x46c       13/13       stack        0x46c       13/13       stack
@@ -31,7 +31,8 @@
 //   21   0x434c     187/187      stack        0x432c     187/187      stack
 //
 // Zero stores: retail stores the zeros at +400 and +404 before the four fields that share the next zero; here they come
-// later. Tried: 60 orders of the assignments, 42 positions of x, y and z, 11 forms of the loops over the arrays, chained
+// later (solved in round 35, see below).
+// Tried: 60 orders of the assignments, 42 positions of x, y and z, 11 forms of the loops over the arrays, chained
 // assignments and an initialiser list. None gives retail's order.
 //
 // Lists: GCC inlines other calls to basic_string::reserve than retail does. Both constructors reach the limit of
@@ -186,6 +187,41 @@
 //   GameString::operator+= and ~GlitchString()           24 + 16 = 40
 // 16 sites chosen by chance from 40 give about 19 + 19 = 38 wrong ones, so none of these sets, nor this source, is closer to
 // retail than chance. Small changes of this number are therefore no progress.
+// Round 34 (both constructors decompiled in Ghidra; three attempts). The string operations of all five lists were compared one by
+// one: number of texts, literals, temporaries, constructors and the four calls of operator+= in front of the last loop are the
+// same in retail and here. A build with the library's own headers also has retail's calls, in number and kind.
+// - One difference was found outside these lists. In the list of teleporters retail calls operator<< for a text three times, in
+//   both copies, while this source expanded one. So the seventh operator<< did not fit after the 16 calls of reserve. The
+//   conclusion of round 26 that it did is wrong. With the real headers operator<< counts 22 instructions, here it had 21, because
+//   setstate() was expanded early. 2,090 + 29 + 6 * 18 + 20 * 61 + 16 * 45 = 4,167, and another 18 pass the limit of 4,180. With
+//   a late setstate() the frame has retail's 452 bytes and both copies have retail's 491 calls.
+// - A string stream that derives from istream and ostream, as in the library, corrects the order of two addresses in section 19.
+// - Sections 1 to 10, 16, 17 and 19 to 21 are now equal apart from stack offsets in C2. The same holds in C1, where section 8
+//   still has two instructions in another order. The table above is older.
+// - Aligned instructions that are fully the same before round 34: 2,706 in C1 and 2,603 in C2. Now: 3,022 and 2,833.
+// - Wrong sites of reserve: 18 + 20 = 38, which is chance. With the matched onSetValue in front of or behind the constructors,
+//   and with length() or _M_copy late, nine builds have 32 to 48. None was adopted.
+// Round 35 (both constructors and the file's static initializer at 0x598608 decompiled in Ghidra).
+// - Zero stores solved: section 0 is equal apart from stack offsets in both copies. In sched1 a store shares its cycle with one
+//   instruction that is not a store through r3. If x and y, or animationScale and movementScale, stand next to each other, their
+//   two fsts share a cycle, and the move of &button to r0 comes before the zeros at +400 and +404. With an integer
+//   between each of these two pairs it comes behind them, as in retail. A single pair is not enough. Of 28 orders with an integer
+//   in both places the 15 that assign all integers before movementScale give retail's code. They cannot be told apart, so the
+//   order below is one of 15 and was chosen by this search (one attempt).
+// - Sites of reserve, four attempts, none adopted. Scratch units joined the constructors and onSetValue with the other functions
+//   of Character, in the order of retail's addresses. The tab stood in a namespace of its own, so strings and getInstance() were
+//   not shared with the other functions. Wrong sites in C1 + C2, of 64; chance is about 38:
+//     57 matched sources of Character, tab behind or in front     16 + 12 = 28 or 24 + 20 = 44
+//     about 365 functions of Character, tab at retail's place     22 + 18 = 40, the same with -fno-toplevel-reorder and with
+//                                                                 -finline-limit=300 -fno-unit-at-a-time
+//     the same with the library's own headers for the tab         16 + 16 = 32
+// - Eight builds of the last unit, each without one other function: the sites changed in seven of them, to 26 to 42. So one
+//   function too many or too few is enough to choose other sites, and 28 or 26 is no progress. Only a complete unit with the
+//   right inline functions and shared strings can give retail's sites; single neighbours or instances cannot.
+// - The static initializer holds std::ios_base::Init, three floats, 16 AllInOneDefinition and one type object. It has no static
+//   string or stream, so it does not keep a function of the strings in the queue.
+// Left: the sites of reserve in the sections 13 to 15 and 18. Registers in 11 and 12 and three instructions of section 8 in C1
+// were not tried again, because they may follow from those sites.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.
@@ -196,7 +232,7 @@ public:
     enum iostate { badbit = 1 };
 
 protected:
-    unsigned char unknown_00[20];
+    int unknown_00[5];
     int state;
 };
 
@@ -211,6 +247,10 @@ public:
     // Stand-in: "used" stands for the other callers that the stream library has. GCC then expands setstate() late, as with the
     // library's own headers, and operator<< for a text counts 22 instructions instead of 21.
     __attribute__((used)) void setstate(iostate newState) { clear(iostate(state | newState)); }
+
+private:
+    // The padding is int: with -fstack-protector an array of characters would move the whole stream in the frame.
+    int unknown_18[28];
 };
 
 class ostream : virtual public ios {
@@ -238,19 +278,23 @@ private:
     int unknown_00[10];
 };
 
+class istream : virtual public ios {
+private:
+    int lastCount; // name inferred
+};
+
+class iostream : public istream, public ostream {
+};
+
 // Offsets follow the retail call sites; the stream has no names in retail.
-class stringstream {
+class stringstream : public iostream {
 public:
     stringstream();
     ~stringstream();
-    ostream &output() { return *reinterpret_cast<ostream *>(output_stream); }
     string str() const { return buffer.str(); }
 
 private:
-    int unknown_00[2];
-    int output_stream[1];
     stringbuf buffer;
-    int unknown_34[34];
 };
 
 }
@@ -282,15 +326,15 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
     unknown_111 = false;
     unknown_112 = false;
     x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
     action = 0;
     nextAction = 0;
+    y = 0.0f;
+    z = 0.0f;
     animationScale = 1.0f;
-    movementScale = 1.0f;
-    moveInCover = 1.0f;
     weapon = 0;
     armorPercent = 0;
+    movementScale = 1.0f;
+    moveInCover = 1.0f;
     wantedLevel = 0;
     healthLevel = 0;
     ai = 2;
@@ -368,7 +412,7 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
         RegisterVariable("Teleporters", teleporter);
         std::stringstream range;
         for (int i = 0; i < Teleport::s_teleports.size(); ++i) {
-            range.output() << i << "=" << Teleport::s_teleports[i]->getName() << ";";
+            range << i << "=" << Teleport::s_teleports[i]->getName() << ";";
             if (teleporter == -1)
                 teleporter = i;
         }
@@ -474,7 +518,7 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
         for (int i = 0; i < 44; ++i) {
             const Weapon *const object = WeaponManager::getInstance()->getWeaponInList(i, *Player::s_player->weapons);
             if (object) {
-                range.output() << object->getWeaponType() << "="
+                range << object->getWeaponType() << "="
                                << GameObjectManager::sGom.definitions[object->id].name << ";";
                 if (weapon == -1)
                     weapon = i;
@@ -757,7 +801,7 @@ CharacterTab::CharacterTab(Character *character, const char *prefix, const char 
             std::stringstream range;
             for (unsigned int j = 0; j < mesh->getCategoryModuleCount(i); ++j) {
                 const char *const module = mesh->getModuleName(i, j);
-                range.output() << j << "=" << module << ";";
+                range << j << "=" << module << ";";
             }
             setRangeDesc(name, range.str().c_str(), "");
         }

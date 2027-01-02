@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3108 bytes, retail has 3100. Without the literal pools and apart from registers and spill slots 732
-// instructions agree (727 before round 18), among them the first 204; ours has two instructions more.
+// Not matching yet: 3104 bytes, retail has 3100. The state and the open differences are under "Round 27"; the notes of
+// the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
 //   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name
@@ -11,7 +11,7 @@
 //   - Retail's file also holds the destructor of the bit set. It calls m_highest_block() a second time, so that GCC
 //     does not inline it early, and the block that clears the unused bits moves to the end as in retail.
 //   These replace -fno-early-inlining, which rounds 10 and 11 needed.
-// Open:
+// Open before round 26 (the first point is solved):
 //   - Three instructions, one for each plane: retail reads Normal.X and Normal.Y at +12 and +16 from "frustum + 16 *
 //     index", ours adds 8 first. The cause is the first if-conversion: it turns the choice of nearest.X into a
 //     conditional move, which puts both reads into one block, and the second CSE pass then shares "+ 8". With -fno-if-
@@ -46,6 +46,39 @@
 //     vector; copies of the boxes at each level; the order and direction of the two corners; one increment of
 //     unknown_0c between the call and the test of its result; members defined outside the class (without "inline" they
 //     stay calls); the instance of size() left out (worse: 709) or extern.
+// Round 26, nine searches of 1 to 48 forms:
+//   - Solved: with the coordinates of vector3d in an array, which all members index, the three additions of 8 go away.
+//     Of the three-plane test only float registers are left to differ.
+//   - For the third plane retail compares Normal.X with the quiet fcmpzs, Y and Z with fcmpezs. That comes out when X
+//     starts with the opposite corner and has no "else", while Y and Z have one. The mixed form is fitted; with all
+//     three alike either X (all with "else") or Y and Z (none with "else") differ. Round 27 replaced it.
+//   - Open: "mvn r1, #0" before the address of the lock in both sections; the registers that hold the bucket over the
+//     division, and the levels (retail advances the pointer to the state itself); the compare of the level counter in
+//     the second section; the place of the cold block that reads the end of the table in the first section; which
+//     texts of the two assertions are loaded ahead of the loops.
+//   - Reading "group" after the lock is taken gives 3,100 bytes and 547 equal words instead of 422, but the read then
+//     comes after the call, where retail has it before: wrong.
+//   - The part for the levels as a member of CLODStreaming: used in both sections, the size() calls of resize() are
+//     inlined (2,992 bytes), which retail does not do. So at least one section has the code in place. Used in the
+//     second section only, the compare of the level counter comes out right and nothing else changes.
+//   - No effect or worse: a copy constructor of the vector, the box by reference, a switch on the relation, an object
+//     that holds the lock, readLockImpl() called directly, seven forms of the loop over the levels, four of the
+//     iterator's "!=" and five of read(), find() in the structure of Boost's find_iterator() (3,004 bytes, 250 equal
+//     words), guards with "continue" in the first section.
+// Round 27, seven searches of 14 to 48 forms, 19 differences apart from registers, slots and pools, 477 of 755 words equal:
+//   - Solved: the fitted mix of the corners. Retail has SViewFrustum::intersects() (0x3897b8) as a function of its own. It
+//     has the same quiet compare for the last plane, and this class gives all its 169 words when the three coordinates of
+//     "nearest" are chosen with ?: before those of "farthest". Here the box must then be used by reference, without a copy.
+//   - Solved: the registers that hold the bucket over the division, by get_bucket(), which gives the address of the bucket.
+//   - Our surplus instruction is the copy of the pointer to the state for the loop over the levels in the second section.
+//     Retail advances that register itself.
+//   - Open at the lock: "mov r0, r2" and "mvn r1, #0" have equal priority for the scheduler, and the count of dependent
+//     instructions prefers r0. Retail must have another priority there. lockBatch() in retail replaces a timeout of 0
+//     by -1, but eight forms of readLock() with such an argument change nothing.
+//   - Also open: the compare of the level counter, one cold block and the texts of the assertions, as in round 26.
+//   - No effect or worse: the result of the three-plane test as E_INTERSECTION that starts with EI_INSIDE, which the
+//     stand-alone intersectsEx() (0x6b09f0) has (two instructions less here); forms of the key, the hash and the access to
+//     "groups"; the loop over the levels again.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -186,19 +219,19 @@ struct vector2d {
 template <typename T>
 class vector3d {
 public:
-    vector3d() : X(0), Y(0), Z(0) {}
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d() { v[0] = 0; v[1] = 0; v[2] = 0; }
+    vector3d(T x, T y, T z) { v[0] = x; v[1] = y; v[2] = z; }
     void set(T x, T y, T z)
     {
-        X = x;
-        Y = y;
-        Z = z;
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
     }
-    T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
-    bool operator<=(const vector3d &other) const { return X <= other.X && Y <= other.Y && Z <= other.Z; }
-    bool operator>=(const vector3d &other) const { return X >= other.X && Y >= other.Y && Z >= other.Z; }
+    T dotProduct(const vector3d &other) const { return v[0] * other.v[0] + v[1] * other.v[1] + v[2] * other.v[2]; }
+    bool operator<=(const vector3d &other) const { return v[0] <= other.v[0] && v[1] <= other.v[1] && v[2] <= other.v[2]; }
+    bool operator>=(const vector3d &other) const { return v[0] >= other.v[0] && v[1] >= other.v[1] && v[2] >= other.v[2]; }
 
-    T X, Y, Z;
+    T v[3];
 };
 
 enum EIntersectionRelation3D { ISREL3D_FRONT = 0, ISREL3D_BACK, ISREL3D_PLANAR, ISREL3D_SPANNING, ISREL3D_CLIPPED };
@@ -213,8 +246,8 @@ public:
     bool isFullInside(const aabbox3d &other) const { return MinEdge >= other.MinEdge && MaxEdge <= other.MaxEdge; }
     bool intersectsWithBox(const aabbox3d &other) const
     {
-        return MinEdge.X <= other.MaxEdge.X && MinEdge.Y <= other.MaxEdge.Y && MinEdge.Z <= other.MaxEdge.Z
-            && MaxEdge.X >= other.MinEdge.X && MaxEdge.Y >= other.MinEdge.Y && MaxEdge.Z >= other.MinEdge.Z;
+        return MinEdge.v[0] <= other.MaxEdge.v[0] && MinEdge.v[1] <= other.MaxEdge.v[1] && MinEdge.v[2] <= other.MaxEdge.v[2]
+            && MaxEdge.v[0] >= other.MinEdge.v[0] && MaxEdge.v[1] >= other.MinEdge.v[1] && MaxEdge.v[2] >= other.MinEdge.v[2];
     }
 
     E_INTERSECTION intersectsWithBoxEx(const aabbox3d &other) const
@@ -241,27 +274,12 @@ inline EIntersectionRelation3D aabbox3d<T>::classifyPlaneRelation(const plane3d<
 {
     vector3d<T> nearest;
     vector3d<T> farthest;
-    if (plane.Normal.X >= 0) {
-        nearest.X = MinEdge.X;
-        farthest.X = MaxEdge.X;
-    } else {
-        nearest.X = MaxEdge.X;
-        farthest.X = MinEdge.X;
-    }
-    if (plane.Normal.Y >= 0) {
-        nearest.Y = MinEdge.Y;
-        farthest.Y = MaxEdge.Y;
-    } else {
-        nearest.Y = MaxEdge.Y;
-        farthest.Y = MinEdge.Y;
-    }
-    if (plane.Normal.Z >= 0) {
-        nearest.Z = MinEdge.Z;
-        farthest.Z = MaxEdge.Z;
-    } else {
-        nearest.Z = MaxEdge.Z;
-        farthest.Z = MinEdge.Z;
-    }
+    nearest.v[0] = plane.Normal.v[0] >= 0 ? MinEdge.v[0] : MaxEdge.v[0];
+    nearest.v[1] = plane.Normal.v[1] >= 0 ? MinEdge.v[1] : MaxEdge.v[1];
+    nearest.v[2] = plane.Normal.v[2] >= 0 ? MinEdge.v[2] : MaxEdge.v[2];
+    farthest.v[0] = plane.Normal.v[0] >= 0 ? MaxEdge.v[0] : MinEdge.v[0];
+    farthest.v[1] = plane.Normal.v[1] >= 0 ? MaxEdge.v[1] : MinEdge.v[1];
+    farthest.v[2] = plane.Normal.v[2] >= 0 ? MaxEdge.v[2] : MinEdge.v[2];
     if (plane.Normal.dotProduct(nearest) + plane.D > 0)
         return ISREL3D_FRONT;
     if (plane.Normal.dotProduct(farthest) + plane.D > 0)
@@ -510,9 +528,10 @@ public:
     };
 
     iterator end() const { return iterator(buckets_[bucket_count_].next); }
+    bucket *get_bucket(size_t hash) const { return buckets_ + hash % bucket_count_; }
     iterator find(const key_type &key) const
     {
-        for (link_ptr it = buckets_[key % bucket_count_].next; it; it = it->next) {
+        for (link_ptr it = get_bucket(key)->next; it; it = it->next) {
             if (key == get_node(it).value.first)
                 return iterator(it);
         }
@@ -586,7 +605,7 @@ public:
     core::E_INTERSECTION intersectsExWithoutBoxTest3(const core::aabbox3d<float> &box) const
     {
         static const int planes[3] = {0, 2, 3};
-        const core::aabbox3d<float> bounds(box);
+        const core::aabbox3d<float> &bounds = box;
         bool clipped = false;
         for (int i = 0; i < 3; ++i) {
             const core::EIntersectionRelation3D relation = bounds.classifyPlaneRelation(this->planes[planes[i]]);
@@ -791,9 +810,9 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
     // The blocks that are completely in view.
     for (std::vector<glitch::scene::SBlockRange>::iterator range = ranges.begin(); range != ranges.end(); ++range) {
         for (int column = range->first; column <= range->last; ++column) {
-            position.X = column;
-            position.Y = range->row;
-            position.Z = 0;
+            position.v[0] = column;
+            position.v[1] = range->row;
+            position.v[2] = 0;
             grid->getIteratorsForGridCell(position, first, last);
             for (StreamingGrid::iterator it = first; it != last; ++it) {
                 const unsigned int id = *it;
@@ -826,9 +845,9 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
     }
     // The cells at the edge of the view, where each segment is tested.
     for (std::vector<glitch::core::vector2d<int> >::iterator cell = cells.begin(); cell != cells.end(); ++cell) {
-        position.X = cell->X;
-        position.Y = cell->Y;
-        position.Z = 0;
+        position.v[0] = cell->X;
+        position.v[1] = cell->Y;
+        position.v[2] = 0;
         grid->getIteratorsForGridCell(position, first, last);
         for (StreamingGrid::iterator it = first; it != last; ++it) {
             const unsigned int id = *it;

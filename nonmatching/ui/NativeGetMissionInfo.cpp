@@ -92,6 +92,16 @@
 // result (672) is then above missions (496). Calculated from the frequencies, not tested: with the nested tests of round 24 the push in the loop
 // has to be only about 6% rarer for all four slots. But that makes the function pointer of setMember() cheaper than missions (about 245 against
 // 256), and then missions gets the register, as in round 25. So a lower estimate for the found mission alone cannot give retail's code.
+// Round 37, 3 attempts, 43 builds, code unchanged, still the same six words: two stores and two loads of result and a store and a load of missions.
+// Only the order of their spill slots differs; there is no operand or string compare among them, so the age of SSA names does not apply.
+// 1: the found mission as a number or bool from a helper, seven forms: 3,152 or 3,156 bytes. 2: helpers that return a number of 2 for the story
+// mission, the side mission or the script, eight forms. For the side mission result falls to 445, but the guard's address falls to 704 (3,140 bytes);
+// with only the null test in the helper the frequencies stay and strings falls to 775 (3,136 bytes); for the story mission result is 510 and the
+// guard 833 (237 words); for the script nothing changes. 3: one icon test with 50%, combined with six forms of the loop's variables that
+// could give missions another conflict, 27 builds: 3,148 or 3,156 bytes, because missions keeps its register; without the icon test the six
+// forms give the same six words or 3,152 bytes. Calculated, not tested: missions has to rise by 27 to 600 or more, its spill cost is then
+// about 6,930, and over 26 conflicts that is above the 262 of the function pointer. So retail's loop probably has at least one more value
+// that is alive together with missions, but not with the first function pointer.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

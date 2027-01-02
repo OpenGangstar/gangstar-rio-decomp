@@ -83,7 +83,7 @@ _ZN16DestructibleInfo6DeinitEv	0x3d02d0	496	world	DestructibleInfo	w01
 _ZN16DestructibleInfo14BackupGeometryEv	0x3d04c0	2512	world	DestructibleInfo	w01
 _ZN16DestructibleInfo15RestoreGeometryEv	0x3d0e90	1420	world	DestructibleInfo	w01
 _ZN16DestructibleInfo3HitEv	0x3d141c	672	world	DestructibleInfo	w01
-_ZN16DestructibleInfo6updateEj	0x3d16bc	1848	world	DestructibleInfo	w01
+_ZN16DestructibleInfo6updateEj	0x3d16bc	1848	world	DestructibleInfo	w16
 _ZN10GPSManagerC2Ev	0x430abc	844	hud	GPSManager	w01
 _ZN10GPSManagerC1Ev	0x430e08	844	hud	GPSManager	w01
 _ZN10GPSManagerD2Ev	0x431154	184	hud	GPSManager	w01
@@ -97,7 +97,7 @@ _ZN10GPSManager17disableMissionGPSEv	0x4314f0	8	hud	GPSManager	w01
 _ZN10GPSManager14hideMissionGPSEb	0x4314f8	8	hud	GPSManager	w01
 _ZN10GPSManager14showMissionGPSEb	0x431500	8	hud	GPSManager	w01
 _ZN10GPSManager6updateERKN6glitch4core8vector3dIfEEb	0x431508	192	hud	GPSManager	w01
-_ZN10GPSManager7drawGPSEv	0x4315c8	896	hud	GPSManager	w01
+_ZN10GPSManager7drawGPSEv	0x4315c8	896	hud	GPSManager	w16
 _ZNK10GPSManager25_getMapToWorldCoordinatesERKN6glitch4core8vector2dIiEE	0x431948	260	hud	GPSManager	w01
 _ZN10GPSManager19getManualPathLengthEv	0x431a4c	8	hud	GPSManager	w01
 _ZN10GPSManager20getMissionPathLengthEv	0x431a54	8	hud	GPSManager	w01
@@ -1681,7 +1681,7 @@ _ZN9Character17updateCoverFacingEv	0x56c688	192	characters	Character	w02
 _ZN9Character28updateCoverMovementDirectionEf	0x56c748	456	characters	Character	w02
 _ZN9Character13getCoverPointEP9b2FixtureRfR6b2Vec2R9b2Segmentbb	0x56c910	428	characters	Character	w02
 _ZNK9Character14canMoveInCoverEb	0x56cabc	316	characters	Character	w02
-_ZN9Character12pollForCoverEv	0x56cbf8	1376	characters	Character	w02
+_ZN9Character12pollForCoverEv	0x56cbf8	1376	characters	Character	w03
 _ZN9Character9takeCoverEb	0x56d158	444	characters	Character	w02
 _ZN9Character10leaveCoverEb	0x56d314	448	characters	Character	w02
 _ZN9Character7elevateEf	0x56d4d4	308	characters	Character	w02
@@ -1845,7 +1845,7 @@ _ZN9Character15canDetectTargetEPS_	0x57efa4	404	characters	Character	w02
 _ZNK9Character18getGuardZoneCenterEv	0x57f138	48	characters	Character	w02
 _ZN9Character9canDetectEP11LevelObject	0x57f168	640	characters	Character	w02
 _ZN9Character15getThreatFactorEP11LevelObject	0x57f3e8	636	characters	Character	w02
-_ZN9Character19getAttackableTargetEv	0x57f664	2332	characters	Character	w02
+_ZN9Character19getAttackableTargetEv	0x57f664	2332	characters	Character	w03
 _ZNK9Character17getPreviousWeaponEv	0x57ff80	8	characters	Character	w02
 _ZN9Character17setPreviousWeaponEi	0x57ff88	20	characters	Character	w02
 _ZNK9Character14getWeaponRangeEP11LevelObject	0x57ff9c	68	characters	Character	w02
@@ -1874,7 +1874,7 @@ _ZN9Character12setNameStrIDEi	0x581064	8	characters	Character	w02
 _ZN9Character25teleportToNearestTriangleEt	0x58106c	684	characters	Character	w02
 _ZN9Character8shutDownEb	0x581318	68	characters	Character	w02
 _ZN9Character4fleeEb	0x58135c	36	characters	Character	w02
-_ZNK9Character21getClosestVehicleFromEb	0x581380	880	characters	Character	w02
+_ZNK9Character21getClosestVehicleFromEb	0x581380	880	characters	Character	w03
 _ZN9Character15openVehicleDoorEP7Vehicle	0x5816f0	592	characters	Character	w02
 _ZN9Character16closeVehicleDoorEP7Vehicle	0x581940	532	characters	Character	w02
 _ZN9Character16forceVehicleDoorEP7Vehiclei	0x581b54	116	characters	Character	w02

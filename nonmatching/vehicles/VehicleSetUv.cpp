@@ -37,6 +37,28 @@
 // pointer test without the prediction for an early return would give 185), and the assertion of the first unmap() one step above
 // that of the second one (both 64). Retail's assertion texts
 // name the types of operator->: the mesh buffer is a glitch::scene::CMeshBuffer, which is corrected here (was IMeshBuffer).
+//
+// Round 30, four attempts (7, 11, 9 and 15 variants), none adopted. All 42 words are block order, no register or operand differs on its own.
+// blockheap.py replays the order exactly. It is right as soon as the first assertion for buffer->streams has 154 or more (the block for
+// the second name has 154) and the assertion of the first unmap() is above that of the second one (64 each). The 125 is 10.1 percent
+// of the loop body (1233), from the estimates for a pointer, an early return and a call inside operator->. No frequency of the two places
+// changes with a second exit test or another form of the loops, with members of CMeshBuffer for the counts or the streams (early and late),
+// with other ways to hold the node, the mesh buffer and the streams, or with other forms of the two unmap() calls. A late member
+// that tests the stream count raises the assertion to 182, but it also gives the test 50 percent and 1,772 bytes. A scale of the whole
+// loop body cannot be the cause: the assertions inside the test of the stream count (91) would then pass the one of sceneNode (104).
+//
+// Round 31, four attempts (8 and 8 variants with forms of other files, 13 and 3 of its own), none adopted; the code is unchanged.
+// - From DestructibleInfoBackupGeometry.cpp: unmap() with setChanged() as a late call gives 1,704 bytes, with setChanged() expanded
+//   early 1,768, whether unmap() is late or not. Its const unmap() and its way to count down change nothing here. Explicit
+//   instances of operator-> for the mesh buffer and the buffer or the streams, as in that file and in WorldPartBillboards.cpp, give
+//   1,780 bytes. Getters of the streams through a const begin(), with a pointer or a reference, change nothing.
+// - The exchanged unmap() assertions have a cause: the test of the mapped data has 69.8 percent. In a member of SMapBuffer that is
+//   expanded late it has 78, the first assertion gets 71 against 64 and both stand as in retail. But the whole first unmap()
+//   rises with it: its block with 230 gets 258 and passes the release of the mapping (245), and 83 words differ. By calculation
+//   71 to 74 percent would do. A late bool helper for the test does not give that, because it is folded to the pointer test.
+//   The same late member for the second unmap() raises the wrong one (110 words).
+// - The late test of the stream count (1,772 bytes) has a "bne" where retail has "beq" and "b": one block stands in line there.
+//   The assertion gets 182 only because everything outside that test grows by 1.46; the second name then has 224 and still passes it.
 
 #define VEHICLE_CALLS_NODE_RELEASE
 #include "../../src/game/vehicles/Vehicle.h"

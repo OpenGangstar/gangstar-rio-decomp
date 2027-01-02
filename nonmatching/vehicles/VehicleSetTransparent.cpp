@@ -5,7 +5,7 @@
 //
 // Does not match yet: 2812 bytes, retail 2820; first difference at +0x54. Every block has the same instructions, but
 // the turret pointer is in r6 here and in r5 in retail, which moves it to r7 around the first two material loops (here
-// only around the second, two instructions less). In the cold blocks the failed assertion for the renderer in the first loop comes two blocks later here.
+// only around the second, two instructions less). The cold blocks are in the order of retail.
 //
 // Sections in retail:
 //   +0x000 to +0x074  names of the techniques, scene nodes of the vehicle and the turret
@@ -132,6 +132,17 @@ typedef glitch::video::detail::IMaterialParameters<
 //      of the body and the interior), so retail was built with that pass.
 //   4. A helper that holds the name tests (28 builds): at best the form above without its solved assert block.
 //   5. 13 structures of the condition with the named pointer: "continue" gives r5 but loses the null test, all others give r6.
+// Round 30, four attempts. The draft is now the form with one condition and the solved assert block (2,812 bytes, two moves missing); the
+// comments above that speak of 13 lines or of "continue" describe the draft before it, with 2,824 bytes.
+// Both moves copy the turret (r5 to r7 and back around the first loop), not the material; the release uses r5, the register that was
+// tested. So there is no second owner of the material to find in the code. In the first loop the material's only pseudo register costs
+// 53,000 in the dump of the allocator and is coloured before the turret.
+//   1. The release: 13 forms of its null test and its returns. The estimate stays at 90 percent; the cost falls to 49,710 at best.
+//   2. Parts of the block behind "isTransparent != transparent" as functions: unchanged when GCC expands them early. With "used" on
+//      the first loop (51 percent instead of 72) the cost is 37,680 and the turret still in r6.
+//   3. That together with a release that is only inline: the turret is in r5 with both moves, 2,828 bytes, but the cold blocks
+//      are in another order, which shows that 72 percent is right.
+//   4. The turret's alpha loop with "continue", "while", "break" and others, 7 forms: the turret's own cost does not change.
 // GCC expands these three later than the inline members around them, which decides the order of the blocks and
 // keeps the calls in the branch that looks for the second material name.
 template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFile>::operator->() const;

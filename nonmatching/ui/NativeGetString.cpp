@@ -64,6 +64,18 @@
 //   944). 5. and 6. the address of the header calculated through a pointer of another type, for the count or the comparison (932 to 1,004).
 //   That gives two registers, and 972 bytes in three forms, but the text pointer moves too: 165 instructions at most.
 
+// Round 33, three attempts (w16), none better, code unchanged. What retail does with the empty string, read from its code:
+// - First comparison equal (+0xd0): +0x3a4 copies the address of the empty header to r3 and r1 and enters at +0x118, behind the load and
+//   the test of the second count. The second comparison tests r1 and is equal again (+0x11c).
+// - From there +0x394 loads the length, copies the text pointer and enters at +0x168, behind the third count. That comparison tests r3. The
+//   second string does the same with r2 and r1 (+0x388, +0x3b0). So each path skips a count and never a comparison.
+// - The text pointer is loaded again only on the path that changed the string, and no value is chosen from two strings. A header that is
+//   read anew on the empty path, or that comes from a choice of two strings, is therefore excluded.
+// - The third comparison can stay if GCC does not know that r3 and r1 are equal. So r1 is probably a name of its own before dom2.
+// Tried (bytes without the constants at the end; this form has 940): 1. the count, the comparison or both as a switch (900 to 940 bytes, at
+// most 180 instructions in order). 2. --param max-jump-thread-duplication-stmts from 0 to 5 (900 to 932, at most 158). 3. the header in a
+// named constant for the count and the comparison, also without vrp or copyrename (same code, or at most 182).
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);

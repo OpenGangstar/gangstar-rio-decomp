@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 149 of 628 words differ. The operations agree. What differed up to round 31:
+// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 110 words without relocations differ. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -14,7 +14,7 @@
 //     point becomes conditional instructions. Here both share r6 and the copy stays a branch.
 // +0x630 to +0x770: retail keeps the buffer in ip and saves it around calls; here it has r9.
 // +0x770 to the end: same blocks, other order.
-// __attribute__((used)) on _M_allocate_and_copy, SetLinearVelocity and the destructor of intrusive_ptr delays their
+// __attribute__((used)) on _M_allocate_and_copy, SetLinearVelocity and, up to round 34, the destructor of intrusive_ptr delays their
 // expansion, as copies in other files of retail would. The growth in vector::reserve then moves behind the loop and
 // the test of the body type gets the order of retail. The number of the segment is signed in Mesh, as in
 // the draft of update(). With it the flag value 2 gives the code that needed 1 before, so all three functions agree.
@@ -110,7 +110,7 @@
 // - The count test as an early return in front ("> 1", count down, return) has 37 instead of 27 percent for the last mapping.
 //   Without it IRA finds memory 40 units cheaper for the buffer (3500 against 3540) and takes it out of ip. Worse or without
 //   effect: a switch, a late or plain bool helper, guards in helpers of their own. "changed | state" in one step gives the orr.
-// Still open:
+// Open after round 34 (the slots, the release, the moves and the exit are solved in round 35, see below):
 // - Stack slots sp+20 to sp+36. Retail: index, segment, constant of the division, handle, buffer. Here: constant, index,
 //   segment, buffer, handle. GCC sorts them by frequency. The constant costs 181, so the outer loop needs a frequency of
 //   about 764 to 805 (here 496) while the loop over the ranges has 636. An "if (!GetSegmentInfo()) { unlock; return; }" in
@@ -124,6 +124,46 @@
 // - Growth registers, two pointer compares (a third in reserve()) and three moves in front of unlockSegment(): independent of
 //   the above. 11 orders of the closing stores and the release have no effect or are worse.
 // - The exit of the function lies before the reports of the buffer, in retail behind them.
+// Round 35, no match, but the hint is gone and the code below replaces the older one. About 26 lines of retail are missing in
+// the comparison, without targets, pool offsets and call names. All stack slots agree.
+// - backupPoints() and the destructor of intrusive_ptr no longer need "used", and GetSegmentInfo() gives a pointer. The
+//   symbol does not show the type of a result, so the pointer is inferred. Its test has 85 percent, the outer loop has 860,
+//   and the release (234) lies below half of its edge (525), so the last release of the mesh is duplicated as in retail.
+// - unlockSegment() with a result gives the three moves in front of its call the order of retail. The other users of the
+//   class (DestructibleInfo.cpp and DestructibleInfoHit.cpp) still match with int or bool there. The type is inferred.
+//   On other bases the result does not have this effect, so it is no proof. 13 other forms of the call change nothing or are worse.
+// - The exit of the function now lies behind the reports of the buffer, as in retail.
+// Still open:
+// - The report of the missing mesh in the lock lies before the last part of unmap(), in retail behind it. GCC orders both by
+//   frequency: 259 for the report against 233. It needs an outer loop below about 772, and the slots need at least 764. The
+//   locked side also needs more than 30 percent. A PointReader in front of GetMeshBuffer() gives 71 percent and 766 and puts
+//   the report in its place, but computes the address of the points too early (92 lines). backupPoints() without "used" but
+//   with the late destructor and a bool result gives 773 and then no second release; 772 would have both.
+// - Growth registers: GCC ranks the size in bytes (1440) above the new start (1030), because the zero of the start is copied
+//   from it. In retail the start comes first. 19 forms of the allocation and 12 orders of the growth have no effect or are worse.
+// - Two compares have their operands exchanged ("first != last" in reserve() and the first copy of the growth). GCC orders
+//   them by the number of the value, not by the source: 9 loop forms, 11 forms close to the library and 24 forms of the
+//   position and of the late expansion of _M_insert_aux() do not give the order of retail.
+// Round 36, no match; the code is unchanged. Six attempts for the frequency of the outer loop, four for the growth.
+// - The nearest form tests the buffer with "if (buffer)" and the conversion of Boost (px == 0 ? 0 : &intrusive_ptr::px), and has
+//   "used" on backupPoints(). The pointer is then tested twice (0.85 * 0.85), the locked side has 39 percent and the outer loop 756.
+//   2512 bytes, 25 lines without stack offsets: the report of the missing mesh has its place and both compares of the growth
+//   agree. But 756 is 8 below the window, so three spilled constants, the segment number and a register exchange their
+//   slots (39 lines with stack offsets, 149 words), and the exit of the function moves in front of the reports again.
+// - The exit: GCC gives the end of the outer loop 11.1 percent, because the loop has one exit and reads meshes[i] in every pass,
+//   which bounds it by 8. Retail needs 5.3 or less. A second exit in the loop (the length error of reserve() when
+//   backupPoints() is expanded early) gives 4.5. A late helper for the whole body that takes the mesh by reference,
+//   around backupPoints(), gives only 9.0, and with the conversion above the last release is then not duplicated.
+// - The probability of the back edge of the outer loop does not change its frequency against the inner loops. Only the tests
+//   on the way in do: with 39 percent for the lock, the three guards must multiply to about 0.301, for example 0.85 * 0.71 * 0.5.
+// - 766 (round 35) has 92 lines because the PointReader in front computes the address of the points before GetMeshBuffer(). That
+//   takes a register, and all registers of reserve() move by one. Its frequencies are right.
+// - No effect on the frequency: results of any type from backupPoints(), also -1 and 2. Guards as returns in a copying helper
+//   give 756, 820, 1285 or 1648. readVertices() with other tests or expanded late gives 673, 730, 749, 753, 767 or 889, the
+//   late forms with more than 220 lines.
+// - Growth: a late operator-() of the iterator gives 140 lines or more. A late second layer around only the first copy
+//   corrects its compare but turns that of the second copy; 16 ways to read the ends do not correct both. 15 forms of reserve()
+//   do not turn its compare.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -425,7 +465,7 @@ public:
             __sync_add_and_fetch(&px->referenceCount, 1);
     }
 
-    __attribute__((used)) ~intrusive_ptr()
+    ~intrusive_ptr()
     {
         if (px)
             intrusive_ptr_release(px);
@@ -775,7 +815,8 @@ public:
     virtual void unknown_60();
     virtual void unknown_64();
     virtual int lockSegment(unsigned int segment, bool wait, bool unknown);
-    virtual void unlockSegment(unsigned int segment, bool changed);
+    // The type of the result is inferred from the order of the arguments in retail.
+    virtual int unlockSegment(unsigned int segment, bool changed);
 
     typename SegmentMap::iterator findSegment(unsigned int id) const { return segments.find(id); }
     typename BatchMap::iterator findBatch(unsigned int id) const { return batches.find(id); }
@@ -976,7 +1017,7 @@ private:
 class SegmentHandle {
 public:
     SegmentHandle(SegmentBatchMesh *mesh, unsigned int segment);
-    bool GetSegmentInfo(glitch::scene::SSegmentInfo &info);
+    const glitch::scene::SSegmentInfo * GetSegmentInfo(glitch::scene::SSegmentInfo &info);
     boost::intrusive_ptr<const glitch::scene::CMeshBuffer> GetMeshBuffer() const;
     bool IsLoaded() const;
 
@@ -1167,13 +1208,12 @@ struct PointReader {
 extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
 extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 
-// Name inferred. "used" is a stand-in that delays the expansion.
-__attribute__((used)) inline void DestructibleInfo::backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info)
+// Name inferred.
+inline void DestructibleInfo::backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info)
 {
     if (!access.isLocked())
         return;
-    // The hint is fitted.
-    if (__builtin_expect(handle.GetSegmentInfo(info), 1)) {
+    if (handle.GetSegmentInfo(info)) {
         boost::intrusive_ptr<const glitch::scene::CMeshBuffer> buffer = handle.GetMeshBuffer();
         mesh.bounds = *info.box;
         handle.IsLoaded();

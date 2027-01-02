@@ -26,6 +26,10 @@
 // not a proposal, 11 instructions remain (344 bytes, registers masked). Tried: 21 groupings of the tests; type of the flag and the
 // result, accessors; copies, difference and local results of the iterator; -O2 and its parts; the test or the search as a member of
 // CStreamTexture with the texture by value or reference; const_iterator as class and as pointer.
+// Round 26, two searches (75 forms), 340 to 380 bytes, none of 364: a switch in place of an if, because value range propagation does
+// not thread jumps through a switch. On the comparison it is no help: the comparison becomes an assignment, which pre splits again. On the
+// flag the comparison survives (340 bytes, at most 20 of 91 words equal), but the flag still shares r0 with the return value and
+// "moveq r0, r3" does not appear. The same with the first two tests in a switch and with const_iterator as class and as pointer.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

@@ -5984,7 +5984,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4ff020	120	arm	7	8228	vehicles		game	matched	src/game/vehicles/TrainManagerTrains.cpp
 0x4ff098	116	arm	7	6857	vehicles		game	matched	src/game/vehicles/TrainManager.cpp
 0x4ff10c	124	arm	7	23136	vehicles		game	matched	src/game/vehicles/TrainManager.cpp
-0x4ff188	2312	arm	7	16564	vehicles		game	pending	
+0x4ff188	2312	arm	7	16564	vehicles		game	matched	src/game/vehicles/TrainManagerInit.cpp
 0x4ffa90	208	arm	7	28512	vehicles		game	matched	src/game/vehicles/TrainManager.cpp
 0x4ffb60	56	arm	7	35287	vehicles		game	matched	src/game/vehicles/TrainManager.cpp
 0x4ffb98	440	arm	7	36172	vehicles		game	matched	src/game/vehicles/TrainManager.cpp
@@ -7669,7 +7669,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57f138	48	arm	7	20437	characters		game	matched	src/game/characters/Character.cpp
 0x57f168	640	arm	7	29326	characters		game	matched	src/game/characters/CharacterParticles.cpp
 0x57f3e8	636	arm	7	31389	characters		game	matched	src/game/characters/CharacterGetThreatFactor.cpp
-0x57f664	2332	arm	7	110	characters		game	pending	
+0x57f664	2332	arm	7	110	characters		game	matched	src/game/characters/CharacterDebug.cpp
 0x57ff80	8	arm	7	34585	characters		game	matched	src/game/characters/Character.cpp
 0x57ff88	20	arm	7	347	characters		game	matched	src/game/characters/Character.cpp
 0x57ff9c	68	arm	7	15590	characters		game	matched	src/game/characters/Character.cpp
@@ -11208,7 +11208,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x621628	436	arm	7	11094	vehicles		game	matched	src/game/vehicles/VehicleTireTrails.cpp
 0x6217dc	104	arm	7	21558	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x621844	104	arm	7	26625	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x6218ac	5888	arm	7	6355	vehicles		game	pending	
+0x6218ac	5888	arm	7	6355	vehicles		game	matched	src/game/vehicles/VehicleUpdate.cpp
 0x622fac	680	arm	7	35718	vehicles		game	pending	
 0x623254	252	arm	7	24475	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623350	32	arm	7	15465	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

@@ -5,8 +5,9 @@
 // are inferred from use; unknown_ members and virtual functions are named after their offset.
 //
 // The two limits in the flags are fitted (750 to 765 match): they stand in for the rest of the original file, which used up the
-// growth that GCC allows for inlining. The explicit instance and the four "extern template" lines below are stand-ins too. Each of
-// them only decides when GCC expands a call, and the function does not match without any one of them.
+// growth that GCC allows for inlining. Four of the "extern template" lines below are stand-ins too: each of them only decides when GCC
+// expands a call, and the function does not match without any one of them. The line for the destructor of the string is none, because
+// the library holds it. The static m_appSettings has to be defined here as well, see there.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING
@@ -90,9 +91,9 @@ inline vector<T, Alloc> &vector<T, Alloc>::operator=(const vector &other)
     return *this;
 }
 
-// Stand-ins: they delay the inlining of the destructor and of _M_dispose(), so three calls of _M_dispose() stay calls as in retail,
-// and the releases do not use up the limit before operator= of the vector is expanded. The library holds both functions.
-template string::~basic_string();
+// The library holds both functions. The second line is a stand-in: it delays the inlining of _M_dispose(), so three calls of it stay
+// calls as in retail, and the releases do not use up the limit before operator= of the vector is expanded.
+extern template string::~basic_string();
 extern template void string::_Rep::_M_dispose(const allocator<char> &);
 
 inline bool operator==(const string &left, const string &right)
@@ -245,10 +246,16 @@ class Application : public glf::App {
 public:
     int LoadProfile(const char *name);
 
+    static std::string m_appSettings;
+
 private:
     unsigned char unknown_17a98[36];
     glitch::IDevice *m_device;
 };
+
+// Retail's initializer of this unit (0x4188ec) constructs this string and registers the library's ~basic_string() for it with
+// __aeabi_atexit(). With the address of the destructor in use its body stays visible to the inliner, which LoadProfile needs to match.
+std::string Application::m_appSettings;
 
 // Inferred: brings the names of a line into the form of the names of the device, if the line holds all values.
 template <class T>

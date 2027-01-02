@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1480
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1530
 // Not matched: every call, string and branch of retail is there, but the registers and the block order differ.
 // - Retail keeps this, node and mesh in registers up to the loop over the triangles and only then stores them on the
 //   stack; here they are on the stack from the start. GCC allocates by the guessed block frequencies.
@@ -89,6 +89,22 @@
 // The other unpartnered ones are mostly two moves in retail for two loads from the stack here before each call of FindWallOrder.
 // One attempt (24): start value of i before the loop, before the buffer, before the count or outside the loop over the buffers;
 // for, while and an endless loop with a break; the outer loop as for or while. None removes the copied test (22 / 25 at best).
+// Round 36 (decompiled in Ghidra; seven attempts). The source now has a loop over the mesh buffers for the second triangle.
+// Retail fetches, maps and releases the buffer again for every i, which fits such a loop; GCC folds it, because there is one buffer at
+// most. Frequencies at the tests of i, j and the search of contains(): 135, 921, 10,000 before and 13, 921, 10,000 now. Aligned
+// instructions, fully the same / different register / stack slot / only in retail / only here:
+//   before                              1,001 / 197 /  29 / 379 / 387, 6,812 bytes
+//   new loop, first buffer with "if"    1,085 / 153 /  44 / 324 / 324, 6,780 bytes; number of calls as in retail
+// - Retail neither copies the test of the loop over i nor replaces the load of i, and it calls a division for "/ 3". GCC does all
+//   three only for blocks below the frequency 10. So the loop over i has less than 10 in retail. 13 is still too much. With the
+//   threshold at 20 (hot-bb-frequency-fraction=500, a diagnosis only) the start of that loop gets retail's form.
+// - The two push_back calls follow the first FindWallOrder, because GCC gives its success 50 percent. Retail puts them behind the
+//   loop over j, so its estimate there is lower. That would also give more rounds of j and a colder loop over i.
+//   What lowers it is the open question. One probe each: nine ifs, a chain of else, a goto, a flag, an early continue, a member with
+//   early returns; all are further away.
+// - Without effect: T v[3] in place of X, Y and Z, with or without a copy constructor; nested conditions for i and j; the size
+//   read in the loop of contains(). A "while" over i with an increment on the continue path is worse.
+// - The limit 1,530 replaces 1,480 and is fitted to the number of calls of unmap and intrusive_ptr_release (1,520 to 1,540 fit).
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -777,9 +793,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
     }
     if (!circle) {
         std::vector<int, GameAllocator<int> > combined;
-        for (int index = 0; index < bufferCount; ++index) {
-            const int indexCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
-            const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(index);
+        if (bufferCount > 0) {
+            const int indexCount = mesh->getMeshBuffer(0)->getIndexStream().getCount();
+            const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(0);
             const IndexMap indices(buffer->getIndexStream());
             const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
             const VertexMap vertices(stream);
@@ -793,33 +809,36 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                 getCorner(a, vertices.get(), stream, indexA, transformation);
                 getCorner(b, vertices.get(), stream, indexB, transformation);
                 getCorner(c, vertices.get(), stream, indexC, transformation);
-                const int otherCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
-                const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(index);
-                const IndexMap otherIndices(otherBuffer->getIndexStream());
-                const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
-                const VertexMap otherVertices(otherStream);
-                for (int j = i; j < otherCount; j += 3) {
-                    if (contains(combined, j))
-                        continue;
-                    const unsigned int indexD = otherIndices.get()[j];
-                    const unsigned int indexE = otherIndices.get()[j + 1];
-                    const unsigned int indexF = otherIndices.get()[j + 2];
-                    Vector3 d, e, f;
-                    getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
-                    getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
-                    getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
-                    if ((a == e && b == d && FindWallOrder(d, e, f, a, b, c, node)) ||
-                        (b == e && c == d && FindWallOrder(d, e, f, b, c, a, node)) ||
-                        (c == e && a == d && FindWallOrder(d, e, f, c, a, b, node)) ||
-                        (a == f && b == e && FindWallOrder(e, f, d, a, b, c, node)) ||
-                        (b == f && c == e && FindWallOrder(e, f, d, b, c, a, node)) ||
-                        (c == f && a == e && FindWallOrder(e, f, d, c, a, b, node)) ||
-                        (a == d && b == f && FindWallOrder(f, d, e, a, b, c, node)) ||
-                        (b == d && c == f && FindWallOrder(f, d, e, b, c, a, node)) ||
-                        (c == d && a == f && FindWallOrder(f, d, e, c, a, b, node))) {
-                        combined.push_back(j);
-                        combined.push_back(i);
-                        break;
+                // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
+                for (int other = 0; other < bufferCount; ++other) {
+                    const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
+                    const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(other);
+                    const IndexMap otherIndices(otherBuffer->getIndexStream());
+                    const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
+                    const VertexMap otherVertices(otherStream);
+                    for (int j = i; j < otherCount; j += 3) {
+                        if (contains(combined, j))
+                            continue;
+                        const unsigned int indexD = otherIndices.get()[j];
+                        const unsigned int indexE = otherIndices.get()[j + 1];
+                        const unsigned int indexF = otherIndices.get()[j + 2];
+                        Vector3 d, e, f;
+                        getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
+                        getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
+                        getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
+                        if ((a == e && b == d && FindWallOrder(d, e, f, a, b, c, node)) ||
+                            (b == e && c == d && FindWallOrder(d, e, f, b, c, a, node)) ||
+                            (c == e && a == d && FindWallOrder(d, e, f, c, a, b, node)) ||
+                            (a == f && b == e && FindWallOrder(e, f, d, a, b, c, node)) ||
+                            (b == f && c == e && FindWallOrder(e, f, d, b, c, a, node)) ||
+                            (c == f && a == e && FindWallOrder(e, f, d, c, a, b, node)) ||
+                            (a == d && b == f && FindWallOrder(f, d, e, a, b, c, node)) ||
+                            (b == d && c == f && FindWallOrder(f, d, e, b, c, a, node)) ||
+                            (c == d && a == f && FindWallOrder(f, d, e, c, a, b, node))) {
+                            combined.push_back(j);
+                            combined.push_back(i);
+                            break;
+                        }
                     }
                 }
             }

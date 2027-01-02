@@ -184,6 +184,19 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 // Round 15: 1 attempt, 19 forms: the guards stored in a bool (both polarities), each guard on its own, two separate
 // tests in place of else for both damage values, and bools for the first direction, the driver and the water test.
 // Six of them change nothing, the others make more words differ.
+// Round 31: 4 attempts (5, 3, 7 and 12 forms), no gain. Other types or comparisons in the guards, late getters for the kind of
+// vehicle and for the driver, static helpers for the shout and for the damage, and other forms of the slow damage and of the first
+// direction. The two blocks of the first pair keep 134 each in all of them. The missing driver keeps 0: its test has 15 percent for
+// null, and the path without seats takes 27 percent, which is more than all of it. With a call seen behind the test it would be 30.2
+// percent, which gives the 30 of round 14. The small late getters stay without effect on that test, probably because GCC knows that they
+// have no side effects. A static helper for the shout is expanded before the estimates.
+// Round 32: the last 2 attempts (3 and 22 forms), none adopted. A late member that holds the real code behind the test of the driver
+// (the kind of vehicle and both shouts) gives the missing driver 30, so the second pair is right, but it stays a call there (1,436 bytes).
+// GCC expands it only if its call runs at least once in ten calls. That is so when all guards and the speed of the vehicle stand in one
+// condition: everything behind them then runs 2.6 times as often, the size is 1,504 bytes and the missing driver gets 76 against 23.
+// But the block of shout(8) then has 647 and passes one with 642, and some registers of the speed change (183 words; 42 words without the
+// helper). With the driver as a parameter of the helper there are 49 words, but the missing driver has 0 again. The first pair keeps equal
+// estimates in all of them (345 each in the joined form).
 class AchievementManager {
 public:
     static AchievementManager *getInstance()
@@ -411,180 +424,6 @@ break;
         coverFixture = 0;
         unknown_5b0 = false;
     }
-}
-
-// Difference (getAttackableTarget): 38 of 583 words, first at +0x88. The size and the instructions are retail's.
-// Left: the two blocks that scale a vector (+0x8b8 and +0x8e8) are exchanged, and with them some registers of
-// the loop (s17, s18, s19, s23).
-// Round 13: 3 attempts (36 forms of the tests in the loop, 27 and 24 forms of the normalisation). Cause
-// of the former 20 bytes, from -fdump-rtl-bbro-details: the block with sqrtf in the loop had the frequency 331 and
-// the call in it 166, and a block is split unless both lie on one side of 180.
-// Round 14: 4 attempts. A copy of the vector that is returned from inside the block gives 176 and 88, and retail's
-// size. 24 forms with a late square root or scaling, 24 forms of the helper's results, and 36 forms of its
-// parameter and its use: the order of the two blocks stays.
-// Round 15: 6 attempts, so the limit is reached. Found: a hint that the first vector has the length zero puts every
-// block in retail's place (65 to 73 words, only registers differ). Copying the position by components gives retail's
-// stack slots, and declaring the index before bestScore gives retail's r5 and r7. Without the hint both together
-// cost other registers (72 words). The registers say what retail's estimates are: the block with sqrtf in the
-// loop near 430, the one before the loop from 76 to 179. One late helper for both normalisations gives 395 and 175 if
-// the loop body has 1,014, but then the second test of each minimum has 507 and must stay below 450. Forms of
-// the minimum (by value, by reference, with the distance) did not lower it. Next: what does.
-// Round 16: 3 attempts. The first vector needs no hint: with its scaling written out, the position copied by
-// components and the early index, its estimate is 131 and its registers are retail's. Only the block in the loop is
-// wrong. It needs a share between 0.424 and 0.45 of the 849 in front of it: the call half must reach 180, and at 0.5 the
-// block moves into the main path (2328 bytes; then all registers are retail's). Written-out results of the test give
-// 0.5, a plain test 0.29 (2352 bytes), a return behind a zero length in a late function 0.39, which is 331 and 166
-// (2352 bytes, one tail copied too often). With 923 in place of 849 the last form would reach 180. 44 forms tried.
-// Tried before: "attackable = false" instead of "continue" for the objects of flag 8 (it moves the update of the
-// smallest distance), orders and forms of all conditions, both loops, the minimum updates, the vector
-// normalisation, and the compiler options for block order.
-// Only the slots that are used here are known.
-// Round 17: 4 attempts, no better. "continue" for the candidate that is passed over is estimated at 50 percent and
-// changes nothing. The block with the square root in the loop needs 360 to about 400 of 849. A function that only tests
-// the length and returns written-out results gives 331 (2352 bytes) or 849 (2328 bytes), 18 forms. When the test of
-// isTargetable() and isDestroyed() sets a flag in place of "continue", the loop body has 1014 in place of 849 and this
-// block is right (395), but the three minimum blocks change their order: 340 words, and 74 with a late
-// function for the comparison of the first minimum. 30 forms of the minima, none better.
-class GameObject : public LevelObject {
-public:
-    virtual void unknown_104();
-    virtual void unknown_108();
-    virtual void unknown_10c();
-    virtual void unknown_110();
-    virtual void unknown_114();
-    virtual float isDestroyed() const;
-    virtual void unknown_11c();
-    virtual void unknown_120();
-    virtual void unknown_124();
-    virtual void unknown_128();
-    virtual void unknown_12c();
-    virtual void unknown_130();
-    virtual void unknown_134();
-    virtual void unknown_138();
-    virtual void unknown_13c();
-    virtual void unknown_140();
-    virtual void unknown_144();
-    virtual void unknown_148();
-    virtual bool isTargetable();
-};
-
-// Member names inferred.
-struct MyTarget {
-    MyTarget(LevelObject *object, float distance, float cameraDistance, float angle)
-        : object(object), distance(distance), cameraDistance(cameraDistance), angle(angle) {}
-
-    LevelObject *object;
-    float distance;
-    float cameraDistance;
-    float angle;
-};
-
-// Name inferred. "used" stands for the other callers in retail's file: GCC expands this copy only after it has
-// estimated the branches. The return inside the block lowers the estimate of that block to 0.21.
-__attribute__((used)) inline Vector3 normalizeDirection(Vector3 vector)
-{
-    float length = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
-    if (length != 0.0f) {
-        length = 1.0f / __builtin_sqrtf(length);
-        vector.X *= length;
-        vector.Y *= length;
-        vector.Z *= length;
-        return vector;
-    }
-    return vector;
-}
-
-LevelObject *Character::getAttackableTarget()
-{
-    Vector3 direction;
-    Vector3 origin;
-    if (isCurrentPlayer()) {
-        direction = CameraManager::getInstance()->getCamera()->getTarget()
-            - CameraManager::getInstance()->getCamera()->getPosition();
-        const float length = direction.getLengthSQ();
-        if (length != 0.0f) {
-            const float scale = 1.0f / __builtin_sqrtf(length);
-            direction.X *= scale;
-            direction.Y *= scale;
-            direction.Z *= scale;
-        }
-        origin = CameraManager::getInstance()->getCamera()->getPosition();
-    } else {
-        direction = GetFront();
-        origin = GetPosition();
-    }
-    const Vector3 place = GetPosition();
-    const Vector3 position(place.X, place.Y, place.Z);
-
-    std::vector<MyTarget, GameAllocator<MyTarget> > targets;
-    float cameraDistance = 0.0f;
-    float distance = 0.0f;
-    float angle = 0.0f;
-    LevelObject *object = manager->GetFirst(0);
-    LevelObject *current = target;
-    if (current && (current->isHuman() || (current->info->flags & 8) || current->isVehicle())) {
-        cameraDistance = (origin - current->GetPosition()).getLengthSQ();
-        distance = (position - current->GetPosition()).getLengthSQ();
-        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(current->GetPosition(), origin).normalize()), -1.0f, 1.0f);
-        targets.push_back(MyTarget(current, distance, cameraDistance, angle));
-    }
-    if (!isPlayer() && Player::s_player != current && canDetect(Player::s_player)) {
-        distance = (origin - Player::s_player->GetPosition()).getLengthSQ();
-        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(Player::s_player->GetPosition(), origin).normalize()), -1.0f, 1.0f);
-        targets.push_back(MyTarget(Player::s_player, distance, cameraDistance, angle));
-    }
-    for (; object; object = object->next) {
-        if (object == current || this == static_cast<Character *>(object))
-            continue;
-        bool attackable = true;
-        if (object->isHuman()) {
-            attackable = static_cast<Character *>(object)->isTargetable();
-        } else if (isCurrentPlayer() && (object->info->flags & 8)) {
-            GameObject *gameObject = static_cast<GameObject *>(object);
-            if (!gameObject->isTargetable() || gameObject->isDestroyed() != 0.0f)
-                continue;
-        } else {
-            if (!isCurrentPlayer() || !object->isVehicle())
-                continue;
-            if (isCurrentPlayer() && unknown_554 && coverFixture && coverFixture->body->cover->object == object)
-                continue;
-            if (!(object->objectFlags & 4) || object->isDead())
-                continue;
-        }
-        if (attackable && canDetect(object)) {
-            const float objectDistance = (position - object->GetPosition()).getLengthSQ();
-            if (distance == 0.0f || objectDistance < distance)
-                distance = objectDistance;
-            const float objectCameraDistance = (origin - object->GetPosition()).getLengthSQ();
-            if (cameraDistance == 0.0f || objectCameraDistance < cameraDistance)
-                cameraDistance = objectCameraDistance;
-            const Vector3 toObject = normalizeDirection(object->GetPosition() - origin);
-            const float objectAngle = 1.0f - glitch::core::clamp(direction.dotProduct(toObject), -1.0f, 1.0f);
-            if (angle == 0.0f || objectAngle < angle)
-                angle = objectAngle;
-            targets.push_back(MyTarget(object, objectDistance, objectCameraDistance, objectAngle));
-        }
-    }
-
-    int i = 0;
-    float bestScore = 0.0f;
-    LevelObject *best = 0;
-    for (; i < targets.expandedSize(); ++i) {
-        const float distanceFactor = targets[i].distance > 0.0f ? distance / targets[i].distance : 0.0f;
-        const float cameraFactor = targets[i].cameraDistance > 0.0f ? cameraDistance / targets[i].cameraDistance : 0.0f;
-        const float angleFactor = targets[i].angle != 0.0f ? angle / targets[i].angle : 0.0f;
-        const float threat = getThreatFactor(targets[i].object);
-        float score = distanceFactor * unknown_744 + cameraFactor * unknown_748 + angleFactor * unknown_74c
-            + threat * unknown_750;
-        if (isCurrentPlayer() && targets[i].object->isHuman() && !isInAVehicle() && getWeapon()->isMelee()
-            && canMelee(targets[i].object))
-            score += score;
-        if (!best || score > bestScore) {
-            bestScore = score;
-            best = targets[i].object;
-        }
-    }
-    return best;
 }
 
 // Difference (canSeeTarget): 1688 of 1664 bytes, no special flags. Retail calls the first

@@ -214,11 +214,12 @@ protected:
     ~ListBase() { destroyNodes(); }
     void destroyNodes()
     {
-        Node *node = static_cast<Node *>(this->impl.node.next);
 #ifdef LIST_LOCAL_END // only the unfinished CStreamTexture::updateMaterials needs this form
-        ListNode *const end = &this->impl.node;
+        Node *const end = static_cast<Node *>(&this->impl.node);
+        Node *node = static_cast<Node *>(this->impl.node.next);
         while (node != end) {
 #else
+        Node *node = static_cast<Node *>(this->impl.node.next);
         while (node != &this->impl.node) {
 #endif
             Node *current = node;

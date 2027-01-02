@@ -6344,6 +6344,11 @@
       "base_path": "build/android-arm/resolved/vehicles-TrainManager.o"
     },
     {
+      "name": "vehicles-TrainManagerInit",
+      "target_path": "build/android-arm/target/vehicles-TrainManagerInit.o",
+      "base_path": "build/android-arm/resolved/vehicles-TrainManagerInit.o"
+    },
+    {
       "name": "vehicles-TrainManagerSounds",
       "target_path": "build/android-arm/target/vehicles-TrainManagerSounds.o",
       "base_path": "build/android-arm/resolved/vehicles-TrainManagerSounds.o"
@@ -6607,6 +6612,11 @@
       "name": "vehicles-VehicleUnpredicted",
       "target_path": "build/android-arm/target/vehicles-VehicleUnpredicted.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleUnpredicted.o"
+    },
+    {
+      "name": "vehicles-VehicleUpdate",
+      "target_path": "build/android-arm/target/vehicles-VehicleUpdate.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleUpdate.o"
     },
     {
       "name": "vehicles-VehicleUpdateCarSounds",

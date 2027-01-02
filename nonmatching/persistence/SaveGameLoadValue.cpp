@@ -51,6 +51,11 @@
 //   bodies of -3, -2 and DFV as in LoadAndApply (size, copy of the key, a flag for the encryption, four forms of DFV's test):
 //   the same code, or 105 words with the size in one variable. 3: AMMO with its own copy of the read of PPOS, with PPOS at 16
 //   places: 2,116 to 2,232 bytes, so AMMO does fall through into PPOS. AMMO without the assignment gives the same code.
+// Round 36 (w04, two attempts of 5 forms each, read in Ghidra), no gain. Of the 519 instructions 500 agree in order. The other 19
+//   are the same 19 in another place (4 of PNID, 15 of the tests of PPOS and PSKI); the remaining words are branches and literal
+//   addresses. So no register, string or SSA name is open, only the order of blocks. 1: the cases that drop their value read through
+//   an inline member template, for the integers, the strings, all types, or all but the integers: the same code. 2: LVL and CASH
+//   through an inline member with the value as an output: the same code, or 2,084 bytes with separate returns.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

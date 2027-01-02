@@ -22,7 +22,7 @@ repository's attribution rules.
 | ai | 177 | 49,672 | 49,672 |
 | app | 310 | 108,108 | 102,648 |
 | audio | 179 | 50,072 | 50,072 |
-| characters | 859 | 294,472 | 254,116 |
+| characters | 859 | 294,472 | 256,448 |
 | combat | 229 | 58,316 | 58,316 |
 | core | 385 | 114,264 | 109,896 |
 | hud | 532 | 117,968 | 113,468 |
@@ -33,9 +33,9 @@ repository's attribution rules.
 | rendering | 559 | 233,720 | 199,600 |
 | scripting | 2,648 | 242,544 | 241,600 |
 | ui | 753 | 267,448 | 209,012 |
-| vehicles | 680 | 275,244 | 253,296 |
+| vehicles | 680 | 275,244 | 261,496 |
 | world | 887 | 307,384 | 277,048 |
-| **total** | **9,772** | **2,371,920** | **2,162,948** |
+| **total** | **9,772** | **2,371,920** | **2,173,480** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,784 bytes, with none matched.

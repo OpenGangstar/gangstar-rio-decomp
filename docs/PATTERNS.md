@@ -2344,7 +2344,8 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - A constructor that is defined in its class is expanded early. Defined `inline` outside the class, with an explicit instance, it is
   expanded late.
 - The copy rename pass joins temporaries of the partial redundancy pass only if they have one type. Two pointer types for the same
-  address keep two registers.
+  address separate the calculations, because the partial redundancy pass no longer shares them. That is not the same as two registers
+  for one shared value (w03, SpawnZoneTweaker). A cast of the finished address changes nothing.
 
 ### GS3DStuff::draw (w06, round 28, still open)
 
@@ -2354,3 +2355,141 @@ right form for a class with misplaced blocks, but it does not replace the other 
 ### Character::pollForCover (w02, round 23, still open)
 
 - Two instructions of equal priority are scheduled by their number, the lower one first. Such a difference is not an operand order.
+
+### CharacterTab (w04, round 34, still open)
+
+- If retail leaves one more call of a stream function than the draft, compare the sizes of the helpers with a build that uses the real
+  headers. Here `setstate()` had to be expanded late; then the frame and the number of calls were as in retail.
+- With `-fstack-protector`, char padding in an object moves the object inside the frame.
+- GCC can replace a position by the counter of an earlier loop, and the compare then takes the counter's name. A late iterator
+  `operator-` lets the position keep its own name (GetTokens).
+
+### updateMaterials (w15, round 30), ProcessBeginContact (w10, round 25) and TrainManager::init (w07, round 30), all still open
+
+- GCC sorts the operands of a compare again only when it folds the compare again. A conversion to a base class in the test of a loop
+  causes that after the loop pass. An end iterator of the node's own type, declared first, avoids it.
+- A late call in the second operand of `&&` gives the first test 29 against 71 percent.
+- `_S_construct` of the string needs the library's comparison of the allocators.
+- In `_M_check_len`, the clamp moves out of line if the code in front of it tests `== 0` (byte swap, as in Endian.cpp).
+- A local pointer inside `getInstance()` can turn the operands of compares in its callers.
+
+### Vehicle::Update (w01, round 31, matches)
+
+- If a late helper returns a constant of 2 or more, this replaces the estimate of the early return: 0.67 in place of 0.61.
+- Put the work that belongs to a result into the helper (here the end of the sounds and a flag), so that the caller only returns. This
+  raised the entry's estimate, and the block reordering then no longer copied blocks below a tenth of it.
+- If a form has surplus instructions, look for a second copy of a test before changing other things.
+
+### DestructibleInfo::BackupGeometry (w13, round 35, still open)
+
+- The order of the blocks and the stack slots together bound the frequency of a loop from both sides. That shows which percentages its
+  guards can have.
+- Extra moves in front of a call can mean that the called function returns a value.
+
+### LevelObject::TestRay (w11, round 36, still open)
+
+- An operand that is still in memory when GCC expands a sum becomes the second one. A copy in front of the sums puts the reads into an
+  earlier block and prevents this.
+
+### GPS::_createGeometry (w08, round 28, matches)
+
+- If GCC expands only some of many equal calls, the growth limit stopped it, and the order of its queue decides which ones. The queue
+  has to hold the same functions as in the original file: explicit instances in the right order, and the real body of another caller as
+  `gnu_inline`, which emits no code.
+- An explicit instance of an accessor with an assertion changes the frequency of the assertion's block.
+- A call in a loop that is expanded late makes its block unlikely (29 percent). The rest of the loop gets hotter, and a value that does
+  not change in the loop then gets a register.
+
+### CCustomCuller::cullStart (w05, round 26, still open)
+
+- The array form of `vector3d` also gives the addressing `frustum + 16 * index` for planes and removes surplus additions of 8.
+- A quiet `fcmpzs` beside a signalling `fcmpezs` came from an `if` without `else` over a value that was set before.
+- Moving repeated code into a member makes the file smaller for GCC and changes the frequencies. Other small calls, such as `size()`,
+  can then be expanded.
+
+### WorldPart::UpdateStreaming (w09, round 34, still open)
+
+- A joined test that contains inline calls goes through a temporary, whose test GCC estimates anew at 50 percent. If the tests that
+  follow stand in the same condition, this factor is gone.
+
+### Application::Init (w12, round 23, still open)
+
+- A static `std::string` keeps `~basic_string` in the inliner's queue without a copy of its own, because the file's initializer registers
+  the destructor with `atexit`. Look for such statics in retail's initializer functions (here 0x4188ec for `Application::m_appSettings`)
+  before you write an explicit instance as a stand-in.
+- A late helper in a cold block stays a call.
+- An allocation cost near zero in the register allocator's dump shows which estimate decides a spill.
+
+### GS3DStuff::draw (w06, round 29) and GPSManager::drawGPS (w16, round 33), both still open
+
+- A direct access to an array of fixed size bounds the turns that GCC estimates for a loop: `int[3]` gives four turns and a back edge of
+  75 percent. A pointer cast hides the size.
+- GCC copies the test of a loop in front of it only if the loop's head has a frequency of 10 or more.
+- The partial redundancy pass numbers its loads and its PHIs in one order. If retail shows the opposite order, names were reused.
+
+### Character::collisionWithVehicle (w03, round 31, still open)
+
+- Small late getters behind a test do not lower its estimate, probably because GCC knows that they have no side effects. A call that
+  should give 29 percent has to store something or to contain a call itself (not proved).
+
+### TrainManager::init (w07, round 31, still open)
+
+- Retail's separate copy of a function that is also expanded elsewhere shows which calls were still calls when GCC estimated the
+  branches. A function of the same original file that still calls a library member is the other caller that makes GCC expand it late.
+
+### CharacterTab (w04, round 35, still open)
+
+- Two adjacent assignments of floats can share a cycle of the first scheduler. An integer between them delays a later move of an address.
+- In a large unit, leaving out one function can change which calls are expanded at a third of the places. Such a count only means
+  something if the unit is complete.
+
+### DestructibleInfo::BackupGeometry (w13, round 36, still open)
+
+- The conversion of a Boost pointer to bool in `if (pointer)` counts as two pointer tests: 0.85 * 0.85.
+- The frequency of a loop follows from the tests on the way in. Calculate which percentages their product can have before you compile.
+
+### ContactListener::ProcessBeginContact (w15, round 31, still open)
+
+- A named flag that is joined with further tests (`isTrain && other && human`) lowers the estimates of everything behind it by one
+  factor.
+- Scaling a vector in two steps changes the order of the operands of its multiplications.
+
+### SSegmentExt::CreateWallCollisionsList (w04, round 36, still open)
+
+- Below a frequency of 10 GCC neither copies the test of a loop nor replaces its loads, and it calls the division for `/ 3`. If retail
+  shows all three and the draft does not, an outer loop is missing.
+
+### PhysicAttributes::GetRandomDestination and GetHeight (w10, round 26, both still open)
+
+- `inline` outside the class together with an explicit instance gives a function that is still a call when GCC estimates the branches
+  and is expanded later. The explicit instance is a stand-in and needs its comment.
+- The order of the explicit instances decides which of several calls with the same price is expanded first.
+- `&&` or `||` with a call inside creates a flag that is tested at 50 percent; nested tests avoid it.
+
+### Character::getAttackableTarget (w03, round 32, matched)
+
+- A constant result other than 0 and 1 on the path with the call gives that block 45 percent, and 39 without it.
+- A second user of an inline helper in the same file can turn round the operands of a product. Try the function in the file of its
+  neighbours before you search for another form.
+- GCC leaves a late helper as a call if the block runs less than 0.1 times for each call of the function.
+
+### SpawnDebugs::onSetValue (w12, round 24, still open)
+
+- `size()` in the header of the inner loop gives the compare that names the counter first.
+
+### GS3DStuff::draw (w06, round 30, still open)
+
+- If the step of a loop is assigned in each branch (`object = ...` in both, not one shared return value), the loop has several back edges
+  before the estimates, and its exits are counted accordingly.
+- Two access paths to one field (through a pointer and through a local copy) stop GCC from merging calculations that use it.
+
+### CCustomCuller::cullStart (w05, round 27, still open)
+
+- If retail holds a stand-alone copy of a function that is also expanded in a large one, match the copy first: it is a small and exact
+  test of the source of that part. `SViewFrustum::intersects()` gave the form of the corners: the nearest corner with `?:`, then the
+  farthest, the box by reference.
+
+### WorldPart::UpdateStreaming and PhysicAttributes::CreateCollisionForTri (w09, round 35, both still open; patterns not proved)
+
+- The order in which two locals are declared can swap their registers (`end` in front of `start`).
+- GCC joins the blocks of a helper that it expands early before it estimates the branches, so such a helper does not hide a call.

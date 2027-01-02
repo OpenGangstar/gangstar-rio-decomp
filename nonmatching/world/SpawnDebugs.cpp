@@ -88,7 +88,9 @@ struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
     template <class Id> bool isSame(const Id &other) const
     {
-        return room == other.room && mesh == other.mesh && triangle == other.triangle;
+        if (room != other.room)
+            return false;
+        return mesh == other.mesh && triangle == other.triangle;
     }
 
     union {
@@ -258,7 +260,7 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
     const size_t zoneCount = zones.size();
     for (size_t i = 0; i < zoneCount; ++i) {
         SpawnZone *zone = zones[i];
-        if (isTrue(zone->kind == 1) && __builtin_expect(zone->unknown_8c == 1, 1)) {
+        if (zone->kind == 1 && __builtin_expect(zone->unknown_8c == 1, 1)) {
             const size_t pointCount = zone->points.size();
             for (size_t j = 0; j < pointCount; ++j) {
                 const SpawnPointInfo &info = zone->points[j];
@@ -308,6 +310,31 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // also that of retail, but the counter goes to r0 (1,496 bytes). Tried with these: 49 loop headers, 30 forms of the zone test
 // without a hint, 32 pairs of hints, and 36 helpers with one hint. A late helper with && and a hint puts `name` in sl as in
 // retail, with 1,476 bytes; that form was found last and is the place to continue.
+// Round 23 of w12, six attempts; the code now has 1,492 bytes and 114 different words (119 before), with an early return for the
+// room in isSame() and without isTrue() around the test of `kind`. The outer loop is laid out as in retail.
+// The IRA dump shows what is left. In retail the lower half of the triangle is in memory in the outer loop and has a register (r7)
+// in the inner one only, and the two temporaries of the first comparison share sl with the mask of the last one.
+// - Without isTrue() and with && alone in isSame(): 1,496 bytes and the whole block order of retail. In the inner loop a register for
+//   the lower half is worth -10, so it stays in memory by a hair. With the early return it is worth 170, but it is coloured last.
+// - 36 forms of isSame() on that base, expanded early and late: two or three early returns spill the global offset table instead.
+// - With isTrue() and the early return for the room: 1,484 bytes, but here the lower half has its register in the inner loop only and
+//   the temporaries share sl, as in retail. Left are r5 and r7 exchanged, r9 and fp exchanged, and the end of the outer loop
+//   inside it. The estimate for the test of `kind` must lie between the two forms; this is the place to continue.
+// - Retail compares counter with count, and here the count comes first. A late helper for size() stays a call, because the block is
+//   cold. Signed counts give the same code.
+// Round 24 of w12, six attempts; the code is unchanged, because no form has fewer different words at the right size.
+// The 1,484-byte form lacks a `mov` and a branch. The `mov r5, r3` at +0x370 is the register allocator's move of the middle byte at
+// the border of the loop. The branch belongs to the end of the outer loop, which retail places before its body. Both follow from
+// the estimates, so no statement is missing.
+// - With `zones.size()` and `zone->points.size()` in the two loop headers both compare the counter with the count, as in retail, and
+//   the `mov` is there. The size() in the inner header is what turns the comparison in the outer loop.
+// - With these headers, && alone in isSame() and the code's test of the zone: 1,496 bytes and retail's order of instructions in both
+//   loops. Left are one word, because the lower half is loaded inside the inner loop (+0x430) and not before it, and registers: the
+//   temporaries of the first comparison have r7 in place of sl, and the counter of the outer loop has ip in place of r9. This is
+//   the place to continue.
+// - 36 forms with `continue`: it does not change the estimates. 48 pairs of zone tests and forms of isSame() with the new headers:
+//   with isTrue() around a test of the zone the hint has no effect. 50 pairs of loop headers.
+// - Single forms: `return` in place of `goto` gives 1,504 bytes; isSame() expanded early with the new headers 1,488.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

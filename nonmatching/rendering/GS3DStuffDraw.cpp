@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,988 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// NONMATCHING: GS3DStuff::draw, 16,012 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
 // calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
@@ -233,44 +233,82 @@
 // another order of the fields, the layer reference.
 // Still open in the paths: retail compares the index with the length, not the other way round, subtracts the object from
 // the player, and has the slots of the two vectors of each GetPathPos() call exchanged.
+// Round 29 (7 searches or probes, 19 forms): 15,944 bytes and 3,929 instructions, 11 fewer than round 28, but 41 more words
+// of the same shape and 19 more equal ones. The current triangle gained most: 572 words of the same shape (551 before).
+// (1) The neighbors in a triangle are plain words, compared with -1. That makes the test an access to an array of three
+// elements. GCC derives a bound of four turns from it, so the back edge of the loop has 75 percent, not 91, and the further
+// neighbors stand behind the end, with "bgt" as in retail. isValid() through a pointer cast hides the array. A union of the
+// fields and a word in TriangleUID gives the same 75 percent, but then the fields are read by ldr and ubfx; retail has ldrh.
+// (2) Still open there: the head of the loop has a frequency of 7. Below 10 GCC does not copy the test in front of the loop,
+// so it enters the loop by a jump and multiplies by mla at its end. That explains most of the missing instructions.
+// (3) The loop over the objects has 91 percent and a frequency of 2 here. In a static function of its own, without "used",
+// nextOrPlayer() is expanded before the estimates: the loop has two exits, 95.5 percent and a frequency of 4, and the
+// neighbors get 11, 6 and 6, all as measured in retail (3,945 instructions, 586 words of the same shape for the triangle).
+// But that function moves the slots: 300 fewer equal words in all, and the axes are no longer exact. So the draft does not
+// use it. The lead is an early expansion of nextOrPlayer() in draw() itself, with the section written in place.
+// (4) With nested material tests the head has 9, but the address of the global offset table moves to sp+40.
+// (5) Queue: the offset of gPhysicMgr is spilled here too, with the same cost (30), as the dump of the register allocator
+// shows. Retail's reload takes the register that the constant 0xaaaaaaab gets next, so the value must be stored and loaded
+// again. Here it takes a free one and drops both. So no weight is wrong; the 3 instructions follow from the other registers.
+// The reloaded pointer of the heightmap looks like the same effect. The copy of the zero there is in place now.
+// (6) Tried without gain. Current triangle: a do loop, a function for each object or for the neighbors, "used" on these
+// (they stay calls, 3,257 to 3,481 instructions).
+// Round 30 (10 searches or probes, 31 forms): 16,012 bytes and 3,946 instructions; 96 more words of the same shape and 255
+// more equal ones. All sections of the current triangle but the last have retail's shape, and the queue is exact.
+// (1) The step to the next object assigns "object" in each branch here. Then the head of the loop has several back edges
+// before the estimates, and GCC finds two exits (95.5 percent, frequency 4, neighbors 11, 6 and 6, as measured in retail).
+// nextOrPlayer() is expanded as early in draw(), but it returns through a variable, so the branches meet before the head.
+// drawPaths() does not need this, because it is expanded into draw() after its own clean-up has merged them.
+// (2) The test and the neighbors in the triangle read the identifier from "ground", the further neighbors and the corners
+// through "uid". Of the forms tried, only this keeps them apart, so GCC calculates the triangle again for the further ones,
+// as retail does. The reason in the real source is not known; a method with int parameters for one of them was further away.
+// (3) neighbors[] holds TriangleUID again (the crossing edge needs it: 114 of 114 words have retail's shape), and only the
+// test reads words, through a reference to an array of three. That keeps the bound of round 29.
+// (4) The extra spill of the offset of gPhysicMgr in the queue came by itself with this. So note (5) of round 29 was right.
+// (5) Red and marked edge: one value decides the registers. In retail the z of the third corner of the center shares s7 with
+// the sum; here it gets s13, because the constant 30 is set after the last sum of the center (before it in retail), and the
+// two other corners exchange their registers. In the blue edge the constant is set early. Without effect or gain: the
+// center written in the call (same code), a named offset of 30 units (3,924 instructions).
+// (6) Tried without gain. Current triangle: a do loop with the new step (3,953), a named offset for the further neighbors
+// (3,942), copies of the identifier (3,872 to 3,975), the attributes read again (3,995).
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 72 equal)
-//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 43 equal)
-//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 133 same shape, 108 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 161 equal)
-//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 107 equal)
-//   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 102 equal)
+//   3ad8e4-3ad994 color table: same shape, other registers (44 words, 44 same shape, 42 equal)
+//   3ad994-3adbbc heightmap, choice of segments and layers: different (138 words, 133 same shape, 104 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 157 equal)
+//   3ade94-3ae070 wrong way, loops and flags: same shape, other registers (119 words, 119 same shape, 104 equal)
+//   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 101 equal)
 //   3ae238-3ae368 wrong way, arrows of the crossing edge: same shape, other registers (76 words, 76 same shape, 70 equal)
 //   3ae368-3ae5f4 wrong way, blue edge: same shape, other registers (161 words, 161 same shape, 130 equal)
 //   3ae5f4-3ae890 wrong way, marked edge: different (167 words, 153 same shape, 121 equal)
 //   3ae890-3aeb3c wrong way, red edge: different (171 words, 137 same shape, 110 equal)
 //   3aeb3c-3aee30 wrong way, arrows of the marked edge: different (189 words, 177 same shape, 159 equal)
-//   3aee30-3aef20 intersection queue: different (60 words, 53 same shape, 50 equal)
+//   3aee30-3aef20 intersection queue: exact (60 words, 60 same shape, 60 equal)
 //   3aef20-3af000 bodies: same shape, other registers (41 words, 41 same shape, 40 equal)
-//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 110 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 66 equal)
+//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 109 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 64 equal)
 //   3af394-3af44c end and flag tests: different (46 words, 32 same shape, 30 equal)
 //   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
-//   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 111 equal)
+//   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 104 equal)
 //   3af7c0-3af980 path, lines between nodes: same shape, other registers (112 words, 112 same shape, 96 equal)
 //   3af980-3afb20 path, destination: same shape, other registers (104 words, 104 same shape, 96 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 88 equal)
-//   3afce0-3afeb0 path, drive destination: exact (116 words, 116 same shape, 116 equal)
-//   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 109 equal)
+//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 87 equal)
+//   3afce0-3afeb0 path, drive destination: same shape, other registers (116 words, 116 same shape, 115 equal)
+//   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 106 equal)
 //   3b0080-3b0244 camera target: different (113 words, 111 same shape, 105 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 57 same shape, 56 equal)
+//   3b0244-3b0344 police cars, flag tests: different (64 words, 57 same shape, 54 equal)
 //   3b0344-3b0430 jump markers: same shape, other registers (50 words, 50 same shape, 47 equal)
-//   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 79 same shape, 39 equal)
-//   3b0620-3b0810 current triangle, further corners: same shape, other registers (124 words, 124 same shape, 58 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 61 same shape, 21 equal)
-//   3b0a00-3b0c00 current triangle, positions: different (128 words, 112 same shape, 85 equal)
-//   3b0c00-3b0efc current triangle, lines: different (185 words, 175 same shape, 151 equal)
+//   3b0430-3b0620 current triangle, neighbor count and first corner: same shape, other registers (124 words, 124 same shape, 113 equal)
+//   3b0620-3b0810 current triangle, further corners: same shape, other registers (124 words, 124 same shape, 111 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: same shape, other registers (124 words, 124 same shape, 119 equal)
+//   3b0a00-3b0c00 current triangle, positions: exact (128 words, 128 same shape, 128 equal)
+//   3b0c00-3b0efc current triangle, lines: different (185 words, 182 same shape, 177 equal)
 //   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 92 same shape, 39 equal)
 //   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 84 same shape, 41 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 85 same shape, 27 equal)
+//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 97 same shape, 80 equal)
-// 35 sections, 2 exact, 13 same shape; 3947 words, 3599 same shape, 2945 equal
+// 35 sections, 3 exact, 16 same shape; 3947 words, 3736 same shape, 3219 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -658,6 +696,8 @@ struct WrongWay {
 struct HeightmapTriangle {
     // Neighbors beyond the three edges.
     const TriangleUID *getMoreNeighbors() const;
+    // All bits of the identifier are set if there is no neighbor.
+    bool hasNeighbor(int index) const { return reinterpret_cast<const int (&)[3]>(neighbors)[index] != -1; }
 
     TriangleUID neighbors[3];
     unsigned short vertices[3];
@@ -1298,36 +1338,45 @@ void GS3DStuff::draw()
     }
 
     if (gDebugCurrentTriangle) {
-        for (LevelObject *object = gom->GetFirst(0); object; object = nextOrPlayer(object)) {
-            if (!object->physicAttributes)
-                continue;
-            const TriangleUID &uid = object->physicAttributes->ground->triangle;
-            for (int i = 0; i < uid.getTriangle().moreNeighborCount + 3; ++i) {
-                if (i < 3) {
-                    if (!uid.getTriangle().neighbors[i].isValid())
-                        continue;
-                    const Vector3 a = translated(uid.getTriangle().neighbors[i].getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
-                    const Vector3 b = translated(uid.getTriangle().neighbors[i].getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
-                    const Vector3 c = translated(uid.getTriangle().neighbors[i].getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
-                    draw3DLineBuffered(a, b, SColor(255, 0, 0, 255));
-                    draw3DLineBuffered(b, c, SColor(255, 0, 0, 255));
-                    draw3DLineBuffered(c, a, SColor(255, 0, 0, 255));
-                } else {
-                    const Vector3 a = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
-                    const Vector3 b = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
-                    const Vector3 c = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
-                    draw3DLineBuffered(a, b, SColor(255, 0, 0, 255));
-                    draw3DLineBuffered(b, c, SColor(255, 0, 0, 255));
-                    draw3DLineBuffered(c, a, SColor(255, 0, 0, 255));
+        for (LevelObject *object = gom->GetFirst(0); object;) {
+            if (object->physicAttributes) {
+                // Two ways to the same identifier keep the two kinds of neighbors apart. See round 30 above.
+                const PhysicAttributes::Ground *ground = object->physicAttributes->ground;
+                const TriangleUID &uid = ground->triangle;
+                for (int i = 0; i < ground->triangle.getTriangle().moreNeighborCount + 3; ++i) {
+                    if (i < 3) {
+                        if (!ground->triangle.getTriangle().hasNeighbor(i))
+                            continue;
+                        const Vector3 a = translated(ground->triangle.getTriangle().neighbors[i].getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
+                        const Vector3 b = translated(ground->triangle.getTriangle().neighbors[i].getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
+                        const Vector3 c = translated(ground->triangle.getTriangle().neighbors[i].getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
+                        draw3DLineBuffered(a, b, SColor(255, 0, 0, 255));
+                        draw3DLineBuffered(b, c, SColor(255, 0, 0, 255));
+                        draw3DLineBuffered(c, a, SColor(255, 0, 0, 255));
+                    } else {
+                        const Vector3 a = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
+                        const Vector3 b = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
+                        const Vector3 c = translated(uid.getTriangle().getMoreNeighbors()[i - 3].getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
+                        draw3DLineBuffered(a, b, SColor(255, 0, 0, 255));
+                        draw3DLineBuffered(b, c, SColor(255, 0, 0, 255));
+                        draw3DLineBuffered(c, a, SColor(255, 0, 0, 255));
+                    }
                 }
+                const Vector3 a = translated(uid.getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
+                const Vector3 b = translated(uid.getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
+                const Vector3 c = translated(uid.getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
+                draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
+                draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
+                draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
+                draw3DLineBuffered(object->GetPosition(), scaled(translated(translated(a, b), c), 0.333333343f), SColor(0, 0, 255, 255));
             }
-            const Vector3 a = translated(uid.getPosition(0), Vector3(0.0f, 0.0f, 3.0f));
-            const Vector3 b = translated(uid.getPosition(1), Vector3(0.0f, 0.0f, 3.0f));
-            const Vector3 c = translated(uid.getPosition(2), Vector3(0.0f, 0.0f, 3.0f));
-            draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
-            draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
-            draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
-            draw3DLineBuffered(object->GetPosition(), scaled(translated(translated(a, b), c), 0.333333343f), SColor(0, 0, 255, 255));
+            // As in nextOrPlayer(), but each branch assigns the object itself. See round 30 above.
+            if (object == Player::s_player)
+                object = 0;
+            else if (object->next)
+                object = object->next;
+            else
+                object = Player::s_player;
         }
     }
 

@@ -85,6 +85,31 @@
 //   one more function with 1 to 12 calls of a helper without strings (1,200 sets): none expands 3, 4 and 6 first.
 // - By replay, the functions of src/game between 0x375e44 and 0x4188ec that release strings (six files, all sets): all six together do not
 //   fit; four sets of three and one of four do, about as many as chance gives, so they are no evidence. None was compiled.
+// Round 23 of w12, six attempts. Retail has a real cause for the body of ~basic_string() that stays in the file: its initializer at
+// 0x4188ec, the end of this unit, registers the library's ~basic_string() (0xc6ec74) with __aeabi_atexit for the static string
+// Application::m_appSettings. The address of the destructor keeps its body for the inliner, and no copy is emitted. The same
+// initializer registers the destructor of Application::m_settingsList, a vector of pairs of strings (0x416d94).
+// - With m_appSettings defined here the kept body takes one expansion, but the order is 2, 3, 4, 5, 1, not 3, 6, 4 as with
+//   the explicit instance. That one also makes a body for the base destructor, which the static string does not. 26 words.
+// - With m_settingsList as well: 5, 3, 4, 6. Written with _Destroy(), destroy() and _M_deallocate() its destructor has
+//   retail's 192 bytes, but the order stays. With the limit at 5697 Init has 5,464 bytes.
+// - Sets of RegisterForDrawingOnHUD, the three event functions and UnRegisterForDrawingInScene: 32 with both statics, 24 with only
+//   one of the two. None expands 3, 4 and 6 first.
+// - With ~GlobalTweaks() (0x413cd4, five strings): 11, 2, 1, and 5,464 bytes, so its sets were not searched.
+// Round 24 of w12, four attempts, with the real bodies of the class in one scratch unit, in the order of their addresses, and a limit
+// that lets everything in. The size of the unit is the one before expansion; Init's releases are given in the order of the queue.
+// - LoadProfile, Init, suspendGame, resumeGame and OnEventDisplay, the four functions of the lists, m_appSettings and m_settingsList
+//   (size 6004): 9, 10, 5. LoadProfile's first three releases, the destructor of the vector and its operator= come before Init's, the
+//   other three of LoadProfile and those of AddEvent() after them. So one limit gives retail's split in all these functions: three
+//   calls in LoadProfile, eight in Init, one in each AddEvent(). Only the order inside Init's group is wrong.
+// - The other functions with entries in the queue, added one after the other: SetupFolders (6248) 5, 6, 3; UpdateAfterMovie (6687)
+//   9, 8, 10; RegisterForUpdate, UnRegisterForUpdate, RegisterForDrawingInScene and UnRegisterForDrawingInScene (to 6761) the same;
+//   RegisterForDrawingOnHUD (6893) 3, 1, 11; UnRegisterForDrawingOnHUD (6903) 6, 7, 8; PostInit (7267) 2, 3, 5.
+// - On top of these PostPostInit (7786) 1, 10, 2; InitRenderTarget (7737) 5, 7, 8; _Draw (8306) 1, 10, 2; the first two (8256)
+//   4, 10, 11; all three (9278) 10, 11, 9. These three had their own copies of the class declarations, each in a namespace.
+// - The same with the body of addAirplayEndEvent(): 7, 9, 2 (6583); 3, 4, 2 (8030); 7, 11, 1 (10041).
+// No set has 3, 4 and 6 first. Each body changes the order inside the group and none changes the split, so the order needs the
+// whole unit, with the string functions behind Application.cpp too. The fitted limit grows with the unit (7770 to 7784 with PostInit).
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

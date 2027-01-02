@@ -1,6 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
+// 0x4c494c: 1340 bytes as in retail, 286 of 335 words differ, most of them because some blocks stand elsewhere. Rounds
+// 27 and 28 below have the state; the next lines describe an older form.
+// Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
 // counter at the top of the loop, where GCC falls out of the counter; the order of the blocks that
 // find the kind and the registers follow from that.
@@ -70,6 +72,20 @@
 // - No effect: every other form of the loops' conditions, of the test of 5.0 and of the result of isFree(), the order
 // of the operands in the guard, and a copy of the type or a reference to it. Farther: isFree() with an early return
 // for no object, switches for 437 and 423 together, and the test for Character in front or after the other one.
+// Round 28, 6 attempts (161 variants, 2 of them did not compile): the type is in a register now, the frame has 100
+// bytes and the block kind = 0 stands directly behind the end, as in retail. 317 of 326 instructions have
+// retail's order.
+// - The register follows from the frequencies, not from the use of the type. In the loop over the zones the allocator
+//   chooses between the type and the address table. The type wins if the zone loop runs more than about 6.2 times for
+//   each entry; it had 5.0. If one call in the loop is expanded late, GCC takes the block with that call for unlikely
+//   (29%), leaves the loop through the test of 5.0 less often and gets 6.7. The instance of getLengthSQ() below does
+//   that. An instance of size() for the points of a zone does it too (7.4), both together give 9.5.
+// - With these frequencies the negated test for Vehicle puts kind = 0 in its place, without a switch.
+// What is left: retail has the block kind = 4 inside the loop for Helicopter and kind = 3 in front of kind = 2. GCC
+// ends the trace for Helicopter in front of its loop only if the frequency there is just below 5% of the entry's, after
+// rounding. Entry frequencies of 179, 218 and 323 do not give that, 278 did, but with the type on the stack.
+// - Without effect on that: 43 forms of the kind, isFree() with the first two tests in one condition or with "used". A
+//   flag in place of goto is farther (250 to 292 instructions in order).
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -151,6 +167,9 @@ template <class T> inline bool isKindOf(const LevelObject *object)
     return false;
 }
 
+// A stand-in for the other callers of the original file: it delays the expansion, see round 28.
+template float glitch::core::vector3d<float>::getLengthSQ() const;
+
 bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rotation, const Vector3 &center,
                                 SpawnType::Enum type, const LevelObject *object, bool, bool canBeAnywhere)
 {
@@ -158,23 +177,21 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     GetVisibleSpawnZones(visible);
 
     int kind = 1;
-    if (isKindOf<Vehicle>(object)) {
+    if (!isKindOf<Vehicle>(object)) {
+        if (object && isKindOf<Character>(object)) {
+            kind = 0;
+        }
+    } else {
         if (isKindOf<Boat>(object)) {
             kind = 2;
         } else {
-            switch (isKindOf<Airplane>(object)) {
-            case true:
+            if (isKindOf<Airplane>(object)) {
                 kind = 3;
-                break;
-            default:
+            } else {
                 if (isKindOf<Helicopter>(object)) {
                     kind = 4;
                 }
             }
-        }
-    } else {
-        if (object && isKindOf<Character>(object)) {
-            kind = 0;
         }
     }
 

@@ -51,6 +51,16 @@
 // not const, initialized by copies or computed in the other order, a named first product, and weights as constants. Worse:
 // other groupings of the product (4,168 to 4,844 bytes), the offsets as a fourth matrix (4,676) or added in place (4,500), a
 // copy constructor with loops (4,416), a constructor with a loop (5,536), and parameters changed in place (4,180 to 4,240).
+// Round 27 of w05, six attempts, none better (728 instructions agree apart from stack offsets, 931 also apart from registers):
+//   - Worse: Vect3D as an array that all members index, with a copy constructor (4,696 bytes) and without (4,232).
+//   - Retail adds scale.x + contrast with scale.x as first operand, ours has contrast first. The trees have retail's order;
+//     the swap comes after them, probably at the expansion, where the first is still a load from memory and the second a
+//     register (not checked in the RTL dumps). Loads into locals in front of the sums do not change it.
+//   - In the products the sum has a lower SSA number than the elements of color, which puts it first. Sums made in an inline
+//     function do not change that, also not with -fno-early-inlining (used for a diagnosis only).
+//   - Same code: operators for Vect3D + float and Vect3D + Vect3D, a reference to contrast, and either group of sums between
+//     the earlier products. Worse: both groups there (4,236), sums added in place in a copy (4,176 to 4,212), and functions that
+//     fill a matrix with loops, returned or by reference (4,392 and more, one matrix more in the frame for each).
 
 namespace MyMath {
 

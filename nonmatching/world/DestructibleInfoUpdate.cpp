@@ -69,6 +69,14 @@
 //   gives two, but 60 words then differ. Pairs and triples with the other ten members (21 sets) add nothing useful.
 // - Late findSegment(), findBatch(), addJob() and find() release nothing for PRE.
 // - Diagnosis only: 6 to 24 late identity calls on a float also leave the pool empty; they only raise the numbers.
+// Round 33, five attempts (w16), no gain; the code is unchanged. Of the 20 words, 14 belong to difference 1 and 6 to difference 2.
+// Difference 2: PRE makes a load and a PHI for each coordinate (read from the dumps). The loads give the order of s12 to s15 (MinEdge first
+// in retail), the PHIs give the operands (MaxEdge first in retail). Both are made in one order, so new names cannot give both. Retail
+// probably took released names, which come in falling order (not proved). That needs at least 12 more of them than here.
+// - MaxEdge first in the sum: the operands of all three sums are right, but s12 to s15 rotate (39 words by this count, against 21).
+// - vector3d with its components in an array: 1840 bytes. Copy constructor by assignment: same code.
+// - normalize() written in five other ways: same code, or 63 and 69 words.
+// - 31 members expanded late one by one, and 24 sets: only a few more released names, used up at MinEdge.X at the latest.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

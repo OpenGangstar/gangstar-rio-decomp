@@ -2,15 +2,15 @@
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1636 bytes, as in retail; 36 instructions have no partner, 6 without
-// register numbers (85 / 65 in round 27, 116 / 98 before). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
+// NONMATCHING: 1636 bytes, as in retail; 26 instructions have no partner, 6 without
+// register numbers (36 / 6 up to round 31, 85 / 65 in round 27, 116 / 98 before). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
 // pop() early; both copies of the node insertion are then expanded where retail has them.
 // Differences left (rounds 28 and 29):
 // - The assertions of four uses of operator->() stand in another order: retail has the node's, isLoaded(), the unlock and the lock,
 //   here the unlock and the lock come first. All four blocks have the same estimated frequency (91). In a replay of GCC's heap
 //   92 for the node's block alone still leaves one pair in the wrong order; round 29 below names the likely cause.
 // - The load of the grid for setPos() stands in front of the move of its argument, in retail behind it.
-// - r8 and sl are exchanged.
+// - (Settled in round 34: r8 and sl were exchanged.)
 // Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
 // in the set, second callers of insert, front, empty, push, operator== and operator->, and limits from 200 to 460.
 // Latest round, 5 attempts, none better: a set with the full _M_insert_unique and _M_insert_ of libstdc++ (1720 bytes, or
@@ -129,6 +129,30 @@
 //   5. That helper with isTooFar(): the pop stands where retail has it, but the two isLoaded() blocks are exchanged, 1564 or 1704 bytes.
 // The block of the pop must be in round 1 and the second isLoaded() in round 2, because a block behind the end of a finished trace goes first
 // in its round.
+// Round 34, six attempts (149 builds). 14 words differ, 19 before: 6 instructions, and literals that follow the order of the assertions.
+//   1. 5 forms of the vectors. Components in an array and a copy constructor that assigns them in order, as in updateBillboards(): the
+//      same code, kept. A vector2d for the two distances gives 1520 bytes.
+//   2. 31 forms of the tests in the loop over the changed segments, nested or with "continue": the same code or 31 words in this build.
+//   3. 20 forms of the null test of the node. Boost's conversion to a pointer to member raises the entry from 1002 to 1124, but adds two
+//      instructions (1644 bytes).
+//   4. 9 forms of the state tests, as comparisons or through isState(): the same frequencies; 1632 bytes if the first two are comparisons.
+//   5. 36 combinations of the isTooFar() helper, the instance of pop(), the null test and limits: none better.
+//   6. 48 ways to group the tests. What decided r8 and sl: the state tests, the handle and the flag in one condition. Written as two
+//      tests, the state goes through a temporary that GCC estimates at 50%, and the block of push_back() gets 2403. In one condition
+//      it gets 3560, and &segment (405 a point) comes before the head of the queue (362), as in retail. isTooFar() on top: 22 / 6, same words.
+// Round 35, six attempts (132 builds), none changes the 14 words.
+//   1. 12 forms of the load of the grid: a local for the grid or the position, a pointer, getters by value and by reference, members
+//      that pass the arguments on, a smart pointer, setPos() as an inline function. All give the same code. If the position is stored first,
+//      the move does come first, but the function has 1640 bytes.
+//   2. 36 forms of isLoaded(), four types of the byte, also in a class for a shared value: the same code, or 151 words.
+//   3. 24 forms with the distance test in a helper of its own. "mesh->isLoaded() ? false : isBeyondKillDistance(away)" gives 22 / 6, as
+//      isTooFar() does, and the same 6 instructions. Then only the assertion of the second isLoaded() is out of place: it comes first
+//      and should come after the other four.
+//   4. 11 ways to write the assertion in operator->(), in both texts. 5. 7 forms of the returns around interrupt(). No change of the order.
+//   6. All 31 sets of the explicit instances left out, with the text of 3: without the one of operator--() the code stays, the others are needed.
+// A replay of GCC's heap on the text of 3: the order is retail's if that one assertion has less than 5% of the entry, that is 50 or
+// less; it has 56 (10.1% of 549). Lower frequencies for the whole second isLoaded() do not give the order.
+// Left: the order of the assertions and the load of the grid for setPos().
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -426,18 +450,30 @@ namespace core {
 template <typename T>
 class vector3d {
 public:
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d(T x, T y, T z)
+    {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+    }
+    vector3d(const vector3d &other)
+    {
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
+    }
+    vector3d operator-(const vector3d &other) const { return vector3d(v[0] - other.v[0], v[1] - other.v[1], v[2] - other.v[2]); }
     vector3d &operator=(const vector3d &other)
     {
-        X = other.X;
-        Y = other.Y;
-        Z = other.Z;
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
         return *this;
     }
-    T getLength() const { return __builtin_sqrtf(X * X + Y * Y + Z * Z); }
+    T getLengthSQ() const { return v[0] * v[0] + v[1] * v[1] + v[2] * v[2]; }
+    T getLength() const { return __builtin_sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
 
-    T X, Y, Z;
+    T v[3];
 };
 }
 }
@@ -669,13 +705,13 @@ private:
     // a function for an argument that is constant, and expands that copy late.
     __attribute__((used)) bool needsRestart(const float &radiusAdd, const float &radiusSafe, const float &distance, const bool &reprocess) const
     {
-        if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength() >= gMinDistanceToRestartStreaming)
+        if (vector3df(lastPosition.v[0] - streamedPosition.v[0], lastPosition.v[1] - streamedPosition.v[1], 0).getLength() >= gMinDistanceToRestartStreaming)
             return true;
         return settingsChanged(radiusAdd, radiusSafe, distance) || reprocess;
     }
     float distanceToStreamed(const vector3df &position) const
     {
-        return vector3df(streamedPosition.X - position.X, streamedPosition.Y - position.Y, 0).getLength();
+        return vector3df(streamedPosition.v[0] - position.v[0], streamedPosition.v[1] - position.v[1], 0).getLength();
     }
 
     unsigned char unknown_00[32];
@@ -730,10 +766,10 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
                 segment->flags |= SSegmentExt::FLAG_UNKNOWN_100;
                 waitingSegments.insert(segment);
             }
-        } else if (front->isState(SSegmentExt::STATE_LOADED) || front->isState(SSegmentExt::STATE_UNKNOWN_3)
-                   || front->isState(SSegmentExt::STATE_UNKNOWN_0)) {
-            if (front->handle.unknown_0c && !front->hasFlag(SSegmentExt::FLAG_UNKNOWN_80))
-                loadedSegments.push(segment);
+        } else if ((front->isState(SSegmentExt::STATE_LOADED) || front->isState(SSegmentExt::STATE_UNKNOWN_3)
+                    || front->isState(SSegmentExt::STATE_UNKNOWN_0))
+                   && front->handle.unknown_0c && !front->hasFlag(SSegmentExt::FLAG_UNKNOWN_80)) {
+            loadedSegments.push(segment);
         }
     }
     buildCollisions(loadedSegments, false);

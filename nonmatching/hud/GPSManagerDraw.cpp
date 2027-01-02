@@ -435,6 +435,26 @@ private:
 //   blocks are exchanged again (6 words). With the saved values inside, r8 is not used (23 words).
 // - Late helpers for the GPS tests, for the test of the vehicle, for one GPS object and for other runs of statements, late getters, a
 //   late copy constructor and a late operator[]: no gain.
+// Round 33, six attempts (w16); still 6 words, the code is unchanged. All 6 words are the exchange of the two blocks.
+// - Correction to round 25: with everything from the first useScissor test in one late helper the blocks are exchanged too. The 12 words
+//   are 6 for the slots and 6 for the blocks. A plain member for the first useScissor block inside that helper repairs the slots only.
+// - Replay of the heap: the order does not need another weight of the two blocks. One unit in the scissor part is enough: either the first
+//   release has 478 or more instead of 477, or the second raise and the second release both have 476.
+// - 395 or 397 for one of the two blocks cannot come from rounding, because 29 percent of 1365 is 395.85. A late helper for the second test
+//   and the rest keeps 396.
+// - A getScissor() that returns through a parameter: same code; late with its own pointer, 900 bytes, because the useScissor block then
+//   starts with a call and falls to 29 percent. Late helper for the getScissorEnable() part: its release gets 535, but that is the wrong
+//   release.
+// - vector2d with its components in an array: same code.
+// Round 32, three attempts (w03; 12, 10 and 9 variants); still 6 words, the code is unchanged.
+// - Replay: the two useScissor parts only have to differ from each other. The order is right if the raise and the release of the first are
+//   both higher than 477 (535 and 581 tried), if only its release is higher (478, 485, 535), or if the raise and the release of the second
+//   are both lower (476, 412 and 342). The same change in both parts, or any other block alone, does not exchange the blocks.
+// - Other forms of the tests of the vehicle, the kind and the GPS objects (nested, as early returns, in a bool) keep 1365 and all 477.
+// - getScissorEnable() with the result through a reference, early: same code. Late, alone or with setScissorEnable(): it stays a call (740
+//   to 792 bytes), because the part runs 0.068 times per call and GCC asks for 0.1.
+// - The kind and the GPS test in one condition raise that to 0.175, and the late helpers are expanded: 896 bytes, but 18 or 22
+//   words, because r6 and r7 are exchanged again. Both drawGPS() blocks then have 1016 and keep the wrong order.
 // The notes of the earlier rounds follow; their numbers belong to the earlier form.
 // Until round 20: right size, but the registers r6 and r7 were swapped between the address of the matrix and the
 // address of the material (12 words). Retail keeps the matrix in r6 and the material in r7.

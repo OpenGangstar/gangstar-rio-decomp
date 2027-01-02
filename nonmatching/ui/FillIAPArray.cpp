@@ -97,6 +97,27 @@
 // 1: IsNull(), both Size() and assign() as "extern template", Size() in such a template with a constant, and a size check before the
 // allocation. 2: what helped NativeGetSkillBonus, with three limits each: a check function in _S_construct gives the same code, isEmpty() with
 // two returns and a switch in _M_copy() are worse. 3: six forms of assign(), operator= and the second "regularPriceText = priceText".
+// Round 30, 3 attempts, 57 builds: still 93 words. The end of the text comes from a helper of its own, as in TrainManagerInit.cpp:
+//     const T *_S_end(const T *text) { if (text) return text + Traits::length(text); return text + npos; }
+// with "used" on it, none on length() and the limit 2376. That gives retail's operands at +0x604 as well, and the end of both price texts
+// stays in r9. Before +0x1794 only the two reloads at +0x118c and +0x145c and the targets of branches differ then. It is not used
+// here, because 120 words differ: the block at +0x1810 that frees the name of "title" comes first of its group instead of last, and
+// the cold blocks are still in another order. With the null test first it is 128 words, and with a late length() the size is wrong at every limit tried.
+// Further forms on top of it (_M_copy(), _S_copy_chars(), _S_construct() and _M_dispose() early or late, the tests of _S_construct())
+// give 120 words or another size.
+// Round 31, 4 attempts, 36 builds on that form with 120 words. The copies of one character have 452 there and stand in retail's order.
+// The replay of the block layout is exact for it; 36 pairs of cold blocks are in the wrong order: 10 among the blocks that free a name
+// (all 390), 1 of the empty price texts, 2 because the second "regularPriceText = priceText" has 58 and needs at least 87, 12 among the
+// blocks that release a string and 11 among those that throw. Taking any one block of the first round out of the queue lowers the last two
+// groups together from 23 to 8, so most of this is the order of equal keys and one cause further up. The best single change leaves 15 pairs,
+// two leave 13 and three 11. 1: the body of the neighbour GetMinPriceItem as a further caller, 12 limits for both forms: 7,556 to 8,240
+// bytes. 2: four forms of assign() and operator=: the same code or 7,768 bytes. 3: -fno-unit-at-a-time: over 9,000 bytes. 4: explicit
+// instances of seven members, or none of _S_create(): 7,548 to 7,948 bytes.
+// Round 32, 2 attempts, 22 builds on the form with 120 words: still 93 words here. In the replay the block that calls _M_mutate() in the
+// expanded replace() helps most: 300 instead of 514 leaves 24 instead of 36 wrong pairs, together with 87 for the second
+// "regularPriceText = priceText". 1: _M_replace_safe() late ("used"), 13 limits: it stays a call, but retail expands it, so it is
+// expanded early. 2: _M_disjunct() late, 9 limits: 1,222 words at best. GCC makes no clones of the string members for constants
+// here, so -fno-ipa-cp, which TrainManagerInit.cpp needs, is no cause.
 #include <stddef.h>
 
 extern "C" {

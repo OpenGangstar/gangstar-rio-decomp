@@ -8539,6 +8539,10 @@
           "address": "0x583d04",
           "kind": "code"
         },
+        "_ZN9Character19getAttackableTargetEv": {
+          "address": "0x57f664",
+          "kind": "code"
+        },
         "_ZN9Character4moveEff": {
           "address": "0x57b588",
           "kind": "code"
@@ -65356,6 +65360,47 @@
         "__dso_handle": "0xe8a024"
       }
     },
+    "vehicles-TrainManagerInit": {
+      "source": "src/game/vehicles/TrainManagerInit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-ipa-cp",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=900"
+      ],
+      "symbols": {
+        "_ZN12TrainManager4initEv": {
+          "address": "0x4ff188",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29f40",
+        ".LC1": "0xd2e2e4",
+        ".LC2": "0xd43e94",
+        ".LC3": "0xd2e6d4",
+        ".LC4": "0xd2cdb8",
+        ".LC5": "0xd29ea4",
+        ".LC6": "0xd43ea8",
+        ".LC7": "0xd2e308",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZSt19__throw_logic_errorPKc": "0xc39794",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
+      }
+    },
     "vehicles-TrainManagerSounds": {
       "source": "src/game/vehicles/TrainManagerSounds.cpp",
       "flags": [
@@ -67762,6 +67807,36 @@
           "address": "0x6279d0",
           "kind": "code"
         }
+      }
+    },
+    "vehicles-VehicleUpdate": {
+      "source": "src/game/vehicles/VehicleUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN7Vehicle6UpdateEi": {
+          "address": "0x6218ac",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd55338",
+        ".LC1": "0xd5534c",
+        ".LC2": "0xd55354",
+        ".LC3": "0xd5535c",
+        ".LC4": "0xd55370",
+        "_ZN12SoundManager9playSoundEPKcRKN6glitch4core8vector3dIfEEbf": "0x62f25c"
       }
     },
     "vehicles-VehicleUpdateCarSounds": {

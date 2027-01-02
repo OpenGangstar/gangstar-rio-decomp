@@ -77,7 +77,8 @@ static inline b2Vec2 getMiddle(const b2Segment &bounds)
 }
 
 // Center of the space beside a fixture; edges are measured from their own line. Uncertain purpose.
-static inline b2Vec2 getSideCenter(const b2Fixture *fixture)
+// Hint: always_inline, because retail has both calls in line, and GCC refuses the second one on its unlikely path.
+static inline __attribute__((always_inline)) b2Vec2 getSideCenter(const b2Fixture *fixture)
 {
     float x = 0.0f;
     float y = 0.0f;
@@ -117,7 +118,8 @@ void Character::checkDestination()
 {
     LevelObject *goal = aiDestination;
     setDestinationFromAIDestination();
-    if (physicAttributes->unknown_58 > 0 || path) {
+    const bool hasWay = physicAttributes->unknown_58 > 0 || path;
+    if (hasWay) {
         int range;
         float lookAhead;
         if (hasState(0x100ULL) && hasState(STATE_DRIVING)) {
@@ -260,17 +262,20 @@ void Character::checkDestination()
         }
         if (physicAttributes->unknown_60 < 0.0f)
             physicAttributes->unknown_60 = 0.0f;
+        const float height = position.Z;
         Vector3 point(start.X + delta.X * physicAttributes->unknown_60, start.Y + delta.Y * physicAttributes->unknown_60,
             start.Z + delta.Z * physicAttributes->unknown_60);
         const Vector3 ground = point;
-        position.Z = lift + (position.Z > point.Z ? position.Z : point.Z);
+        position.Z = lift + (height > point.Z ? height : point.Z);
         point.Z = position.Z;
         const bool isChasing = hasState(4ULL) && isDriving() && target;
         if (isChasing && target->isHuman())
             goal = static_cast<Character *>(target)->getVehicle();
         if (TestRay(position, difference(point, position), false, false, false, true, 0, &hitNormal, &fixture, 0)
             || isGoalFixture(fixture, goal, isChasing)) {
-            if (!isGoalFixture(fixture, goal, isChasing))
+            // Fitted: isGoalFixture() with its body test once for each case.
+            if (!(fixture && goal
+                    && (isChasing ? fixture->body == goal->getBody() : !goal->info->isVehicle && fixture->body == goal->getBody())))
                 physicAttributes->unknown_64 = false;
             driveDestination = ground;
             physicAttributes->unknown_78 = point;

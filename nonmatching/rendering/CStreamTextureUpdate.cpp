@@ -120,8 +120,8 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
     return false;
 }
 
-// NONMATCHING: 1,020 bytes, the right size. Only the operands of four comparisons are exchanged (0x1c8, 0x2c0, 0x2fc and
-// 0x368); GCC orders them by the numbers of its internal names, so they follow from how the names were created.
+// NONMATCHING: 1,020 bytes, the right size. Only the operands of two comparisons are exchanged (0x1c8 and 0x368; until
+// round 30 also 0x2c0 and 0x2fc); GCC orders them by the numbers of its internal names, so they follow from how the names were created.
 // What gave the rest its form: the iterator class of the vector and _M_insert_aux() taking one by value, the test of the
 // new capacity as in libstdc++, a local end in the list's destroyNodes(), and the signed index of the last loop.
 // Tried for the comparisons: 48 random combinations of ten forms of the list and five of the vector, and nine forms of
@@ -155,6 +155,17 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // 4 and 5: on top of that, 48 forms of destroyNodes() and clear() and 32 combinations of the list iterator's members: no
 // further comparison changes. 6: a test in front of the call of clear(), 8 forms: an empty test of the list there corrects 0x2c0, but two stores
 // at 0x270 then use another register. So 0x368 follows from what clear() frees, and no form of these parts turns 0x1c8 or 0x2fc.
+// Round 30 (worker w15), five attempts: four exchanged comparisons became two.
+// Cause of 0x2c0 and 0x2fc: GCC sorts the operands of a comparison only when it folds it again. In destroyNodes() the loop test compared
+// a node with the base type of the list's end, and the conversion made a temporary. The copy propagation after the loop
+// pass removed it and sorted both comparisons again, when the end already had its new high number. With an end of the node's
+// type, declared first, there is no temporary and both are right.
+// Cause of 0x1c8: the first value range pass gives "extra" a loop-closed name (271), which must be lower than the version
+// of "extra" itself (213). Late expansion of the vector's push_back() or _M_insert_aux() gives such an order, but 1,220 bytes.
+// For 0x368, push_back() with the test for a full vector first is right, but then 0x108 is exchanged.
+// Tried without effect on these two: nested conditions for "&&" in operator==, the length check and updateSlot() (21 builds); 13 types of
+// the loop variable and the end; 17 forms that add a local name to the release, remove(), the iterators and size(); 11 forms of the
+// tests in the vector; "used" on 17 members of the list and the vector.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

@@ -1,6 +1,26 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 115 words differ (402 before
-// round 24, 763 before round 23). See round 24 below for what is left.
+// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 104 words differ. Every block now stands
+// in retail's order; what is left is registers, and three loads of the bouncing projectile that depend on them. See round 31.
+// Round 31 (w15). The matching PersistContact() was the model. The estimates of all blocks behind the train section had to
+// fall by the same factor, so setCollisionParams() without a second object (+0x98c) and the release of the lock both fit.
+//   Order of the blocks. The second vehicle is tested with isVehicle() again, the rotor test has the form of PersistContact(), and
+//      the train test is a flag that is joined with the test for a human. With these three +0x98c is in place (estimate about 43,
+//      lock release 39), and so is the block of collisionWithVehicle below the sensor block. The normal keeps fp. AcquireDestructible()
+//      inside the threshold test gives the achievement block 0, and "info is valid" is then in place as well.
+//      Searches: 15 forms of the train test, 6 of the projectile test, 14 of collisionWithVehicle, 10 of the impact sound.
+//   Bouncing projectile, 12 forms: a vector that is scaled in two steps gives retail's operands of both fnmacs.
+//   Object in r4 and GOT in r5, six attempts (6 forms of the rotor test, 9 and then 11 of the owner test, 11 of the sensor test, 10 of the horn,
+//      30 of the obstacle). GCC weighs the object with 51,110 here. It took r4 in builds with 51,370 and more, and not with 51,350.
+//      Nested tests for a human (+430) and for the horn (+220) are kept for that reason. Three separate returns in the owner test give
+//      the object r4, but lift the blocks behind the sensor test over 500; the rotor call is then placed too early.
+//   Segment in r9 and destructible in r8, two attempts (13 forms): they are exchanged because the segment weighs 230 and the
+//      destructible 170. With AcquireDestructible() outside the threshold test the destructible weighs 730 and the registers are right
+//      (97 words), but the achievement block has 1 instead of 0 and stands before "info is valid". Nine forms of the
+//      achievement test did not lower it.
+//   Shape and body of the cover test (r2 and r3), 8 forms compiled, and threshold and mass (s12 and s13), 13 forms: no effect on the registers.
+//   Impact sound: if the train test makes a character pointer, the ejected test is split into two blocks (3340 bytes); a nested test
+//      of the vehicle repairs that. It is not needed in the text below.
+//   The axis and the test of the body type, both fitted, and the null test in asProjectile() are still needed.
 // Sections, with the percentage of retail's instructions that agreed without register numbers before round 23:
 //   +0x000 objects of both fixtures, rotor test     96   +0x5b4 explosion, collisionWithTrainCar      100
 //   +0x064 collisionWithVehicle                     97   +0x648 second setCollisionParams             100
@@ -36,9 +56,17 @@
 //   Destructible, 2 attempts: the velocity copied as a whole gives retail's loads and registers.
 //   Second is<Player>() call, 7 attempts, one more than the limit; the text has nothing from the last five. With
 //      isHuman() instead of the conversion for the first human the call and the constants are in place.
-// Left: two blocks. The setCollisionParams() call without a second object (+0x98c) stands before the onBumped
-//   section instead of behind it: its estimate is 62, and it must lie between 46 (the release of the lock) and 55
-//   (onBumped). "info is valid" (+0xce8) stands behind the achievement block, which has the estimate 1.
+// Round 25. The heap of the block reordering was replayed from the dump, which gives the window of each block.
+//   setCollisionParams() without a second object (+0x98c), 6 attempts: one "if (object)" around the section, one and then
+//      21 nestings of the cover test, 48 orders and conversions in the cover test, 38 ways to split the condition of the
+//      section, 48 places for the type and the vehicle of the second object. Its estimate is 62 here and must be 47 to 54
+//      while the release of the lock stays at 41 to 48. The forms give 53 with 50, 53 with 54, 47 with 52, 40 with 55
+//      or 31 with 59. None is better than this text.
+//   "info is valid" (+0xce8), 1 attempt: 24 forms of the condition of collisionWithVehicle. Plain tests give the same code
+//      as the conversions that stood there, so the plain tests are used now.
+// Left: these two blocks. With AcquireDestructible() inside the threshold test and the first block in its window, the replay
+//   gives retail's whole order if the block that tests the second object of collisionWithVehicle (470) is a little rarer than
+//   the block of the sensor section (also 470). r8 and r9 of the destructible and the segment are then still exchanged.
 // Seen in the last five: with AcquireDestructible() and its test inside the threshold test the achievement block falls
 //   to 0 and "info is valid" is in place, but r8 and r9 of the destructible and the segment are exchanged (121 words).
 //   isVehicle() for the second vehicle puts the first block in place, but the normal loses fp (1,610 against 1,770).
@@ -235,18 +263,8 @@ enum Metatype {                           // Names inferred.
     METATYPE_TRAIN_CAR_5 = 505
 };
 
-// The object as another class, or 0 if it is of a different kind. The names are inferred. GCC treats a test of a pointer
+// The object as a projectile, or 0 if it is of a different kind. The name is inferred. GCC treats a test of a pointer
 // as more likely true than a test of a flag, and only that gives retail's order of the blocks.
-static inline Vehicle *asVehicle(LevelObject *object)
-{
-    return object->isVehicle() ? static_cast<Vehicle *>(object) : 0;
-}
-
-static inline Character *asCharacter(LevelObject *object)
-{
-    return object->isHuman() ? static_cast<Character *>(object) : 0;
-}
-
 static inline Projectile *asProjectile(LevelObject *object)
 {
     return object && object->type->type == KIND_PROJECTILE ? static_cast<Projectile *>(object) : 0;
@@ -259,13 +277,11 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
     Box2DUserInfo *otherInfo = other->GetBody()->GetUserData();
     LevelObject *otherObject = otherInfo ? otherInfo->object : 0;
 
-    const bool isRotorHit = isRotor(fixture, object);
-    if (isRotorHit && !other->IsSensor()) {
-        static_cast<Helicopter *>(object)->handleRotorCollision(otherObject, point, other->GetShape());
+    if (isRotor(fixture, object)) {
+        if (!other->IsSensor())
+            static_cast<Helicopter *>(object)->handleRotorCollision(otherObject, point, other->GetShape());
         return true;
     }
-    if (isRotorHit)
-        return true;
 
     if (object) {
         Projectile *projectile = asProjectile(object);
@@ -285,7 +301,9 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                     const float restitution = projectile->getBody()->GetFixtureList()->GetRestitution();
                     const float speed = powf(before.x * before.x + before.y * before.y, 0.5f);
                     const float projectileSpeed = projectile->speed;
-                    const b2Vec2 along = projectileSpeed * normal;
+                    b2Vec2 along(normal.x, normal.y);
+                    along.x *= projectileSpeed;
+                    along.y *= projectileSpeed;
                     const float ratio = speed / projectileSpeed;
                     const b2Vec2 after(before.x - along.x * ratio, before.y - along.y * ratio);
                     b2Body *const body = projectile->getBody();
@@ -310,7 +328,7 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
     }
 
     if (!fixture->IsSensor()) {
-        if (object && asVehicle(object) && otherObject && asCharacter(otherObject)) {
+        if (object && object->isVehicle() && otherObject && otherObject->isHuman()) {
             static_cast<Character *>(otherObject)->collisionWithVehicle(static_cast<Vehicle *>(object),
                                                                         Vector3(velocity.x, velocity.y, 0.0f));
             return true;
@@ -318,8 +336,10 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
     } else if (object && object->isVehicle()) {
         if (other->IsSensor() || !otherObject)
             return true;
-        if (!otherObject->isVehicle() && !otherObject->isHuman())
-            return true;
+        if (!otherObject->isVehicle()) {
+            if (!otherObject->isHuman())
+                return true;
+        }
         Vehicle *vehicle = static_cast<Vehicle *>(object);
         ++vehicle->sensorContacts;
         if (!otherObject->isVehicle()) {
@@ -336,21 +356,25 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                     vehicle->obstacle = 0;
             }
         }
-        if (!vehicle->unknown_110 && vehicle->getDriver() && !vehicle->isDead()
-            && (otherObject == Player::s_player || otherObject == Player::s_player->getVehicle()))
-            vehicle->playHorn();
+        if (!vehicle->unknown_110) {
+            if (vehicle->getDriver()) {
+                if (!vehicle->isDead()) {
+                    if (otherObject == Player::s_player || otherObject == Player::s_player->getVehicle())
+                        vehicle->playHorn();
+                }
+            }
+        }
         return true;
     }
 
-    if (object
+    const bool isTrain = object
         && (object->getMetatype() == METATYPE_TRAIN_CAR_5 || object->getMetatype() == METATYPE_TRAIN_CAR_2
             || object->getMetatype() == METATYPE_TRAIN_CAR_4 || object->getMetatype() == METATYPE_TRAIN_CAR_3
-            || object->getMetatype() == METATYPE_TRAIN_CAR_1)) {
-        if (otherObject && otherObject->isHuman()) {
-            static_cast<Character *>(otherObject)->collisionWithTrainCar(reinterpret_cast<TrainCar *>(object),
-                                                                         Vector3(velocity.x, velocity.y, 0.0f));
-            return true;
-        }
+            || object->getMetatype() == METATYPE_TRAIN_CAR_1);
+    if (isTrain && otherObject && otherObject->isHuman()) {
+        static_cast<Character *>(otherObject)->collisionWithTrainCar(reinterpret_cast<TrainCar *>(object),
+                                                                     Vector3(velocity.x, velocity.y, 0.0f));
+        return true;
     }
 
     if (object && object->isVehicle() && !other->IsSensor()
@@ -364,8 +388,8 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
             Vector3(impact.x, impact.y, 0.0f), axis, otherObject ? otherObject->type->type : -1,
             (otherObject && otherObject->isVehicle()) ? static_cast<Vehicle *>(otherObject) : 0);
         if (otherObject) {
-            Vehicle *const otherVehicle = asVehicle(otherObject);
-            if (otherVehicle) {
+            if (otherObject->isVehicle()) {
+                Vehicle *const otherVehicle = static_cast<Vehicle *>(otherObject);
                 if (!fixture->IsSensor()) {
                     b2Vec2 opposite = -normal;
                     b2Vec2 otherImpact = b2Dot(normal, velocity) * opposite;
@@ -431,28 +455,28 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                         threshold = 0.0f;
                 }
                 const b2Body *otherBody = other->GetBody();
-                DestructibleInfo *destructible = 0;
-                if (otherBody->GetMass() / 1000.0f * otherBody->GetLinearVelocity().LengthSquared() > threshold)
-                    destructible = AcquireDestructible();
-                if (destructible) {
-                    destructible->staticShape = fixture;
-                    destructible->shape = other;
-                    b2Vec2 offset = fixture->GetBody()->GetPosition() - other->GetBody()->GetPosition();
-                    const b2Vec2 speed = other->GetBody()->GetLinearVelocity();
-                    destructible->velocity = speed;
-                    destructible->push = Vector3(offset.x * 100.0f, offset.y * 100.0f, 50.0f).normalize()
-                        * destructible->velocity.Length();
-                    destructible->segment = segment;
-                    destructible->count = 2000;
-                    if (otherObject && otherObject->isVehicle()) {
-                        Vehicle *playerVehicle = Player::s_player->getVehicle();
-                        if (playerVehicle) {
-                            if (otherObject == playerVehicle)
-                                AchievementManager::getInstance()->recordDestroyedDestructible(*destructible);
+                if (otherBody->GetMass() / 1000.0f * otherBody->GetLinearVelocity().LengthSquared() > threshold) {
+                    DestructibleInfo *destructible = AcquireDestructible();
+                    if (destructible) {
+                        destructible->staticShape = fixture;
+                        destructible->shape = other;
+                        b2Vec2 offset = fixture->GetBody()->GetPosition() - other->GetBody()->GetPosition();
+                        const b2Vec2 speed = other->GetBody()->GetLinearVelocity();
+                        destructible->velocity = speed;
+                        destructible->push = Vector3(offset.x * 100.0f, offset.y * 100.0f, 50.0f).normalize()
+                            * destructible->velocity.Length();
+                        destructible->segment = segment;
+                        destructible->count = 2000;
+                        if (otherObject && otherObject->isVehicle()) {
+                            Vehicle *playerVehicle = Player::s_player->getVehicle();
+                            if (playerVehicle) {
+                                if (otherObject == playerVehicle)
+                                    AchievementManager::getInstance()->recordDestroyedDestructible(*destructible);
+                            }
                         }
+                        if (!destructible->Hit())
+                            destructible->Deinit();
                     }
-                    if (!destructible->Hit())
-                        destructible->Deinit();
                 }
                 if (otherObject->isVehicle() && otherObject->getSpeed() > 15.0f) {
                     Vehicle *vehicle = static_cast<Vehicle *>(otherObject);

@@ -102,6 +102,9 @@
 //   174 and 116 at the lowest. "if (i == 1) break;" in the second loop gives 2,756 bytes and 490 equal, but only 598 of the same shape.
 //   A pointer that runs to "both + count" leaves the loop in the code (one call, 2,639).
 // - Limits for this form: 717 to 724 give this result.
+// Round 31, no build: does the second copy belong to the path behind an assertion? No. In retail the first assertion (+0x0a9c) jumps back in front
+// of the first call (+0x0630), and the second test (+0x0638) follows that call on both paths. Only the block of the second assertion itself
+// (+0x0644) is entered by a failed test. The question about the edge into the second loop stays open.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

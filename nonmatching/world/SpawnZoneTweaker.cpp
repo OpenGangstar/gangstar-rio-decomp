@@ -69,6 +69,13 @@
 // on C2) gives 860 to 924 bytes. Both together with a length that is read through a void pointer (14 forms on both, and
 // -fno-cse-follow-jumps as a diagnosis, 884 bytes) give 880. A loop with "if (!x) break;" and that length correct the choice of
 // registers in front of the loop and leave only the differences that follow from the joined header pointer.
+//
+// Round 30. The draft now has that loop and that length: still 880 bytes, and the code in front of the loop agrees. Three attempts
+// (22, 22 and 18 forms, both constructors), none adopted, calculate the header through different pointer types, as in NativeGetString.
+// With one type in size() and another in the destructor the temporaries are no longer shared, which gives 856 bytes. With a type of
+// its own for the last comparison only, 876 bytes: the comparison then reads the length from the text pointer, where retail reads it
+// through the header. With one type for the loop and another for the last comparison and the destructor, 860 bytes. A cast
+// of the finished header changes nothing (880 bytes).
 
 typedef unsigned int size_t;
 
@@ -104,7 +111,8 @@ public:
     basic_string &assign(const T *text, size_t size);
     basic_string &operator=(const T *text) { return assign(text, Traits::length(text)); }
     const T *c_str() const { return data; }
-    size_t size() const { return rep()->length; }
+    // The length is the first member of the header. The void pointer is fitted.
+    size_t size() const { const void *const header = rep(); return *static_cast<const size_t *>(header); }
 
     int compare(const basic_string &other) const
     {
@@ -188,7 +196,9 @@ protected:
         iterator end() { return iterator(&header); }
         iterator lowerBound(VariableNode *x, VariableNode *y, const std::string &name)
         {
-            while (x) {
+            for (;;) {
+                if (!x)
+                    break;
                 if (!(x->name.compare(name) < 0)) {
                     y = x;
                     x = static_cast<VariableNode *>(x->left);

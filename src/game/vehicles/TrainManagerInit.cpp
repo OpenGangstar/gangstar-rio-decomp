@@ -1,96 +1,16 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=810
-// Reads the names of the train paths and creates the trains.
-// The library containers are written out here as in libstdc++ 4.4.3, because retail inlines the
-// editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
-// for the size of the original file: with them retail's choice of inlined members is reproduced.
+// FLAGS: -O3 -fno-ipa-cp -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=900
+// TrainManager::init: reads the names of the train paths and creates the trains. The library containers follow libstdc++
+// of GCC 4.4.3 and are written out, because retail expands the editing of the path name and the growth of the vector of paths.
 //
-// Not matching: 2312 bytes as retail, all 562 instructions in the same order, 14 words differ (round 30, see the last notes): r7 and
-// sl are exchanged in the copy of the text that _M_leak_hard() makes. The list and the older notes describe the earlier form with 353
-// words:
-// - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
-//   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
-//   GCC inlined the two;
-// - in _S_create() for the copy of "name" the new capacity has a register of its own in retail (+0x3b0);
-// - in _M_check_len() for the paths retail keeps the length in one register and clamps it to max_size()
-//   out of line (+0x6ec to +0x708); here it is spilled and clamped in line. That moves the later blocks;
-// - r5, r6 and r7 are exchanged in most of the function.
-//
-// The test "count == 1" in _M_copy is that of libstdc++ and places both copies of a single character as retail does.
-// The opposite test gives 2312 bytes, but more differences.
-// Tried: three forms of the clamp in _M_check_len and of the one in _S_create, both orders of the locals of init(), the
-// body of read() as a member, a helper, a template, outside the class and written out in init(), limits of the
-// inliner from 480 to 880, single optimization flags; _S_copy_chars() with an end pointer and _Destroy() without the
-// overload for pointers (both change nothing).
-// Round 8: six attempts, all used.
-// - __attribute__((used)) on swapInline() and on _Rep::_M_dispose() with large-unit-insns=640 puts the locals of read()
-//   below the iterators as in retail. A named iterator type for the result of __uninitialized_move_a() and a
-//   constructed _Rep leave 336 different lines in the trial listing instead of 411, but give 2320 bytes. Those are
-//   two more hints, so they are not used here.
-// - The clamp of _M_check_len() stays in line in all seven forms that were tried, and with the original headers of
-//   libstdc++ 4.4.3 too. It is therefore not caused by the containers that are written out here.
-// - With the original headers and no parameters for the inliner _M_mutate() is expanded in resize() as well.
-// Round 10: six attempts, all used.
-// - With -finline-functions at -O2 instead of -O3 the size is that of retail. The difference is -fgcse-after-reload.
-// - Explicit instances of the string and vector members that retail shares, alone and together, change which members
-//   are expanded. With the limit of the inliner that gives the calls of retail again, the code is the same as before.
-// - Bodies with explicit instances instead of the four declared specializations also give the same code. The clamp
-//   of _M_check_len() leaves the line only if size() is expanded, but retail calls size().
-// Round 13, three attempts: -O3 -finline-limit=300 without the parameters expands one _M_dispose() too many (2356
-// bytes); all other calls agree. Second users of 21 inline members, instances of six string members, and the limit
-// of the unit from 560 to 1000 together with them give no better form. A copy_backward() with memmove changes nothing with these flags.
-// Round 15, six attempts. The first value in another register is the address of the global offset table: retail r5, here
-// r6. In the loop its cost is 6680 against 7840 for the text of the new name, so the text is coloured first and gets r5.
-// With a string type of its own for the local name the table gets r5, but the shared address of the empty string is no
-// longer kept and 84 instructions differ in shape instead of 42. The length in _M_check_len() is saved in r3 around the
-// last size() here and stays in fp in retail. Later expansion of 16 inline members, seven forms of the clamp and six hints on
-// it do not move the clamp out of line.
-// Round 17, five attempts. The clamp of _M_check_len() leaves the line, and the length stays in fp as in retail, if the second
-// half is a minimum: "if (length < size()) return max_size(); return length < max_size() ? length : max_size();". GCC then
-// joins both tests into one block for max_size(), so the size is 2304 and 37 instead of 42 instructions differ in shape.
-// Retail keeps the minimum itself out of line. __builtin_expect() on any of the tests, other forms of init() and of the
-// byte swap, and a bool for the guards do not give that.
-// Round 18, five attempts. Without literal pools this source has retail's 562 instructions; the form with the minimum has 560: the
-// conditional "mvncc" and the jump back from the clamp are missing. The cause lies far above: the frequencies are scaled to the
-// loop of the byte swap. The loop over the paths gets 1,798 of 10,000 and the clamp 9. With "!= 1" as the test of the byte order
-// it is 1,248 and 6; if the test is forced to true as a diagnosis, 899 and 5, and then the length stays in fp and the compare with
-// size() is that of retail (301 instead of 369 words differ). Retail's estimate must be lower still, so its byte swap weighs more
-// than here. Nine other forms of the swap loop and ten of _M_insert_aux() do not give that.
-// Round 19, six attempts. Retail holds instances of the byte swap as functions. With explicit instances GCC expands the swap later,
-// which puts the locals of read() below the iterators as in retail. "== 1" as the test of the byte order then gives the loop over
-// the paths 1,122 and the clamp 6: the length stays in fp and its compare with size() is that of retail. An extern template of
-// _M_dispose() and the limit 632 for the unit give retail's calls. Open: retail keeps the second half of the clamp out of line
-// (+0x708, +0x7ec), the block that throws the logic error comes later, and r5 and r6 (the table of addresses and the stream) are
-// exchanged. Five other forms of the clamp and seven of the swap do not correct that; out-of-class or instantiated _M_dispose()
-// is not expanded at all.
-// The limit 660 for the unit was fitted to the form of this round. It stands for the size of retail's unit; 656 to 665 give the same code.
-// Round 20, six attempts. Shared copies of getInstance(), of the string's constructor and of resize() are expanded late and put the
-// table of addresses into r5 as in retail. Without resize() the size is that of retail (2312 bytes, 562 instructions), but 206
-// words differ. The clamp stays in line in 25 forms of _M_check_len(), early or late. GCC expands it before the estimate, so both
-// of its arms get 50 percent; a late copy gives the first arm 33, 39 or 50. In the replay of the traces the second arm would leave
-// the line with a weight of at most 3 (5 percent of the 62 of the entry), against 6 here. The block that throws the logic error
-// weighs 168 against 75 for the block that creates the SoundManager; retail's order needs at most the same weight.
-// Round 21, two attempts (9 and 11 variants): a weight of at most 3 is not sufficient. "count == 0 ||" in the clamp gives its
-// second arm 3, and a repeated test of the free space around the growth gives it 1, but the arm stays in line. The two arms
-// share the weight evenly in all these forms; retail's second arm probably has at most a third of it. Helpers for the free space,
-// for the clamp and for the length test change nothing.
-// Weights that retail needs, by the replay: the loop over the paths has 1,122, the growth 11 and the entry 62. The second arm of the clamp
-// must have at most a third of the weight of the edge around it (here both have 6), so the first arm needs about two
-// thirds of the growth. The block that throws the logic error needs at most the 75 of the block that creates the SoundManager
-// (here 168). Worth a try: a test that is expanded late from a function with a bool, as in src/game/world/PhysicInfo.cpp.
-// Round 30, from 185 to 14 words:
-// - "== 0" as the test of the byte swap, as in src/game/core/Endian.cpp, moves the clamp of _M_check_len() out of line;
-// - the end of the text comes from a helper that is expanded late and tests for null first;
-// - _S_construct() also compares the allocators, as in libstdc++;
-// - getInstance() returns a local pointer, which gives two compares retail's operand order;
-// - a late copy of read() puts its locals below the iterators of _M_insert_aux(). The explicit instances of the byte swap are then
-//   not needed. The limit for the unit is fitted again: 810, or 829 with an instance for int.
-// Open: the address of the empty text is in r7 and the length in sl in retail, here the other way round (+0x270 to +0x340). GCC colours
-// the one with more weight first. The length has 337 here and the address 317; retail needs the length to be at most the same.
-// With read() expanded early the sums are 286 and 285, so one unit is missing, but then the stack slots are wrong (24 words).
-// By a model of the weights the loop over the paths would need 1,507 to 1,517 or 1,740 to 1,743 of 10,000 there; the forms of the swap
-// give 1,123, 1,249, 1,475 and 1,799. A late _M_mutate() gives the right registers, but its copies of the characters or of
-// _M_dispose() are then not expanded as in retail ("used" and extern template, limits 660 to 2000). No effect: seven forms of
-// _S_empty_rep() and _M_leak_hard(), four of __uninitialized_move_a(), the order of the tests in _M_mutate(), locals in init().
+// What the exact code depends on (each stand-in was removed once after the match, and every removal changes the code):
+// - Retail expands TrainPath::read() late. Its own copy still calls _M_mutate() where init() has it expanded, so that
+//   call was there when GCC estimated the branches.
+// - -fno-ipa-cp is a fitted flag. Without it GCC makes a copy of _M_mutate() for the constant last argument and counts its
+//   calls as too rare; retail calls the plain function.
+// - The limit for the unit is fitted and stands for the size of retail's file. 900 and 910 match, 890 and 920 do not.
+// - The end of the text of a new string comes from a helper that is expanded late and tests for null first.
+// - _S_construct() also compares the allocators, as in libstdc++, and getInstance() returns a local pointer.
+// - The test of the byte swap is "== 0", as in src/game/core/Endian.cpp.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -177,11 +97,11 @@ inline T *copy_backward(T *first, T *last, T *result)
 template <class Char>
 struct char_traits {
     static void assign(Char &destination, const Char &source) { destination = source; }
-    static Char *copyCalled(Char *destination, const Char *source, size_t count)
-    {
-        return static_cast<Char *>(memcpy(destination, source, count));
-    }
     static size_t length(const Char *text) { return strlen(text); }
+    static Char *move(Char *destination, const Char *source, size_t count)
+    {
+        return static_cast<Char *>(__builtin_memmove(destination, source, count));
+    }
     static Char *copy(Char *destination, const Char *source, size_t count)
     {
         return static_cast<Char *>(__builtin_memcpy(destination, source, count));
@@ -216,7 +136,6 @@ class basic_string {
             this->_M_length = length;
             this->_M_refdata()[length] = Char();
         }
-        Char *_M_clone(const Alloc &allocator, size_t extra = 0);
         void _M_dispose(const Alloc &)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false))
@@ -268,6 +187,13 @@ private:
         else
             Traits::copy(destination, source, count);
     }
+    static void _M_move(Char *destination, const Char *source, size_t count)
+    {
+        if (count == 1)
+            Traits::assign(*destination, *source);
+        else
+            Traits::move(destination, source, count);
+    }
     static void _S_copy_chars(Char *destination, const Char *first, size_t count) { _M_copy(destination, first, count); }
     static void _M_assign(Char *destination, size_t count, Char value)
     {
@@ -289,8 +215,6 @@ private:
     }
     void _M_leak_hard();
     void _M_mutate(size_t position, size_t oldLength, size_t newLength);
-    // The same function; retail calls it from resize, but inlines it in _M_leak_hard.
-    void _M_mutateInline(size_t position, size_t oldLength, size_t newLength);
     Char *_M_data() const { return _M_dataplus._M_p; }
     Char *_M_data(Char *text) { return (_M_dataplus._M_p = text); }
     _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
@@ -320,17 +244,6 @@ typename basic_string<Char, Traits, Alloc>::_Rep *basic_string<Char, Traits, All
     rep->_M_capacity = capacity;
     rep->_M_set_sharable();
     return rep;
-}
-
-template <class Char, class Traits, class Alloc>
-Char *basic_string<Char, Traits, Alloc>::_Rep::_M_clone(const Alloc &allocator, size_t extra)
-{
-    const size_t requested = this->_M_length + extra;
-    _Rep *const rep = _S_create(requested, this->_M_capacity, allocator);
-    if (this->_M_length)
-        _M_copy(rep->_M_refdata(), _M_refdata(), this->_M_length);
-    rep->_M_set_length_and_sharable(this->_M_length);
-    return rep->_M_refdata();
 }
 
 template <class Char, class Traits, class Alloc>
@@ -378,12 +291,12 @@ void basic_string<Char, Traits, Alloc>::_M_leak_hard()
     if (_M_rep() == &_Rep::_S_empty_rep())
         return;
     if (_M_rep()->_M_is_shared())
-        _M_mutateInline(0, 0, 0);
+        _M_mutate(0, 0, 0);
     _M_rep()->_M_set_leaked();
 }
 
 template <class Char, class Traits, class Alloc>
-void basic_string<Char, Traits, Alloc>::_M_mutateInline(size_t position, size_t oldLength, size_t newLength)
+void basic_string<Char, Traits, Alloc>::_M_mutate(size_t position, size_t oldLength, size_t newLength)
 {
     const size_t oldSize = this->size();
     const size_t newSize = oldSize + newLength - oldLength;
@@ -398,7 +311,7 @@ void basic_string<Char, Traits, Alloc>::_M_mutateInline(size_t position, size_t 
         _M_rep()->_M_dispose(allocator);
         _M_data(rep->_M_refdata());
     } else if (moved && oldLength != newLength) {
-        memcpy(_M_data() + position + newLength, _M_data() + position + oldLength, moved);
+        _M_move(_M_data() + position + newLength, _M_data() + position + oldLength, moved);
     }
     _M_rep()->_M_set_length_and_sharable(newSize);
 }
@@ -425,10 +338,10 @@ struct _Vector_base {
     _Vector_impl _M_impl;
 };
 
-template <class InputIterator, class T, class Alloc>
-inline T *__uninitialized_move_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
+template <class InputIterator, class ForwardIterator, class Alloc>
+inline ForwardIterator __uninitialized_move_a(InputIterator first, InputIterator last, ForwardIterator result, Alloc &allocator)
 {
-    T *current = result;
+    ForwardIterator current = result;
     for (; first != last; ++first, ++current)
         allocator.construct(&*current, *first);
     return current;
@@ -508,11 +421,9 @@ void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
-// Retail calls the shared copy of this member once and expands the other calls.
+// Stand-ins for the shared copies of retail: GCC expands these two late, and the last call of _M_dispose() stays a call.
 extern template void String::_Rep::_M_dispose(const GameAllocator<char> &);
-// Retail shares these two as well.
 extern template String::basic_string(const char *, const GameAllocator<char> &);
-extern template void String::resize(size_t);
 
 namespace glitch {
 namespace core {
@@ -647,11 +558,16 @@ inline void readValue(IStreamBase *stream, T &value)
     Endian::swapInline(&value);
 }
 
+// The code of TrainPath is in src/game/world/Data.cpp, where both functions match. The pragma is a stand-in for the
+// shared copies that the linker dropped from this file: GCC may expand the inline functions below, but emits no code for them.
+#pragma interface
+
 namespace Data {
 class TrainPath {
 public:
     virtual void finalize();
-    // "used" is a stand-in for the shared copy, which has GCC expand this one late.
+    // "used" is a stand-in for the table of virtual functions, which keeps a copy of read() in retail. GCC therefore
+    // expands it late and counts how often its calls run from the loop in init().
     __attribute__((used)) virtual void read(IStreamBase *stream)
     {
         unsigned int nameLength;

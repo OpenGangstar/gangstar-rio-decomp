@@ -60,6 +60,15 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // the constant 999999 is set twice (1,404 bytes, two instructions differ in kind). Without a hint the best form with
 // retail's order has 17 words: `index` and `crossing` exchanged and five products with swapped operands. Without effect
 // or worse: a hint on the outside test, other tests of the recursive results, other ways to leave after the message.
+// Round 26, six attempts (24, 42, 26, 48, 48 and 42 forms); the text is unchanged. All 12 words are the exchange of
+// `index` and `crossing`. 1: the crossing test in a template helper with an explicit instance. 2: a statement between
+// the test of a recursive height and its return. 3 and 4: nested tests. With all three edge tests written as
+// `if (product < 0.0f) { if (!crossing || SegmentsIntersect(...)) {...} }`, the outside test as a plain `if` and
+// `if (index != 0 && exact) return 999999.0f;` in front of the message, all three registers and all blocks are right.
+// Only the result then goes through a VFP register (1,388 bytes, 5 instructions of another kind): the allocator gives
+// it a cost of 2400 in a core register and 2392 in a VFP register. 5: other forms of the result and of the nested
+// tests, no effect. 6: the crossing test left by `break` raises the cost in a core register to 5810 and more.
+// Next: on the nested text, lower the estimate of the last block (115) to 109 or less, without a change of the calls.
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

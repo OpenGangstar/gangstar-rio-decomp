@@ -335,3 +335,153 @@ void Character::debugPathFinding()
     }
     GS3DStuff::drawPoint(interpolated(start, end, physicAttributes->unknown_60), 0.0f, 10.0f, glitch::video::SColor(255, 255, 0, 255));
 }
+
+// The first slots are not known; only those that getAttackableTarget() uses are named.
+class GameObject : public LevelObject {
+public:
+    virtual void unknown_104();
+    virtual void unknown_108();
+    virtual void unknown_10c();
+    virtual void unknown_110();
+    virtual void unknown_114();
+    virtual float isDestroyed() const;
+    virtual void unknown_11c();
+    virtual void unknown_120();
+    virtual void unknown_124();
+    virtual void unknown_128();
+    virtual void unknown_12c();
+    virtual void unknown_130();
+    virtual void unknown_134();
+    virtual void unknown_138();
+    virtual void unknown_13c();
+    virtual void unknown_140();
+    virtual void unknown_144();
+    virtual void unknown_148();
+    virtual bool isTargetable();
+};
+
+// Member names inferred.
+struct MyTarget {
+    MyTarget(LevelObject *object, float distance, float cameraDistance, float angle)
+        : object(object), distance(distance), cameraDistance(cameraDistance), angle(angle) {}
+
+    LevelObject *object;
+    float distance;
+    float cameraDistance;
+    float angle;
+};
+
+// Turns a vector into a direction of length one. Name inferred.
+// Two stand-ins, both fitted. "used" stands for the other callers in retail's file: GCC expands this copy only after it has estimated the
+// branches. The result has no user here and its type is not known. It is the one branch hint of getAttackableTarget(): a constant
+// other than 0 and 1 counts as an unlikely return, so the block with the square root gets 45 percent, which retail's
+// block order needs (without a result it gets 39 and the function 2,352 bytes).
+__attribute__((used)) inline int normalizeDirection(Vector3 &vector)
+{
+    float length = vector.X * vector.X + vector.Y * vector.Y + vector.Z * vector.Z;
+    if (length != 0.0f) {
+        length = 1.0f / __builtin_sqrtf(length);
+        vector.X *= length;
+        vector.Y *= length;
+        vector.Z *= length;
+        return 3;
+    }
+    return 0;
+}
+
+// The function stands in this file because GCC orders the operands of one product in the loop (+0x450) as in retail only if another
+// function here uses difference() as well; rushTarget() does. The position is copied by components and the index is declared in front of
+// the best score, which gives retail's stack slots and registers.
+LevelObject *Character::getAttackableTarget()
+{
+    Vector3 direction;
+    Vector3 origin;
+    if (isCurrentPlayer()) {
+        direction = CameraManager::getInstance()->getCamera()->getTarget()
+            - CameraManager::getInstance()->getCamera()->getPosition();
+        const float length = direction.getLengthSQ();
+        if (length != 0.0f) {
+            const float scale = 1.0f / __builtin_sqrtf(length);
+            direction.X *= scale;
+            direction.Y *= scale;
+            direction.Z *= scale;
+        }
+        origin = CameraManager::getInstance()->getCamera()->getPosition();
+    } else {
+        direction = GetFront();
+        origin = GetPosition();
+    }
+    const Vector3 place = GetPosition();
+    const Vector3 position(place.X, place.Y, place.Z);
+
+    std::vector<MyTarget, GameAllocator<MyTarget> > targets;
+    float cameraDistance = 0.0f;
+    float distance = 0.0f;
+    float angle = 0.0f;
+    LevelObject *object = manager->GetFirst(0);
+    LevelObject *current = target;
+    if (current && (current->isHuman() || (current->info->flags & 8) || current->isVehicle())) {
+        cameraDistance = (origin - current->GetPosition()).getLengthSQ();
+        distance = (position - current->GetPosition()).getLengthSQ();
+        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(current->GetPosition(), origin).normalize()), -1.0f, 1.0f);
+        targets.push_back(MyTarget(current, distance, cameraDistance, angle));
+    }
+    if (!isPlayer() && Player::s_player != current && canDetect(Player::s_player)) {
+        distance = (origin - Player::s_player->GetPosition()).getLengthSQ();
+        angle = 1.0f - glitch::core::clamp(direction.dotProduct(difference(Player::s_player->GetPosition(), origin).normalize()), -1.0f, 1.0f);
+        targets.push_back(MyTarget(Player::s_player, distance, cameraDistance, angle));
+    }
+    for (; object; object = object->next) {
+        if (object == current || this == static_cast<Character *>(object))
+            continue;
+        bool attackable = true;
+        if (object->isHuman()) {
+            attackable = static_cast<Character *>(object)->isTargetable();
+        } else if (isCurrentPlayer() && (object->info->flags & 8)) {
+            GameObject *gameObject = static_cast<GameObject *>(object);
+            if (!gameObject->isTargetable() || gameObject->isDestroyed() != 0.0f)
+                continue;
+        } else {
+            if (!isCurrentPlayer() || !object->isVehicle())
+                continue;
+            if (isCurrentPlayer() && unknown_554 && coverFixture && coverFixture->body->cover->object == object)
+                continue;
+            if (!(object->objectFlags & 4) || object->isDead())
+                continue;
+        }
+        if (attackable && canDetect(object)) {
+            const float objectDistance = (position - object->GetPosition()).getLengthSQ();
+            if (distance == 0.0f || objectDistance < distance)
+                distance = objectDistance;
+            const float objectCameraDistance = (origin - object->GetPosition()).getLengthSQ();
+            if (cameraDistance == 0.0f || objectCameraDistance < cameraDistance)
+                cameraDistance = objectCameraDistance;
+            Vector3 toObject = difference(object->GetPosition(), origin);
+            normalizeDirection(toObject);
+            const float objectAngle = 1.0f - glitch::core::clamp(direction.dotProduct(toObject), -1.0f, 1.0f);
+            if (angle == 0.0f || objectAngle < angle)
+                angle = objectAngle;
+            targets.push_back(MyTarget(object, objectDistance, objectCameraDistance, objectAngle));
+        }
+    }
+
+    int i = 0;
+    float bestScore = 0.0f;
+    LevelObject *best = 0;
+    for (; i < targets.expandedSize(); ++i) {
+        const float distanceFactor = targets[i].distance > 0.0f ? distance / targets[i].distance : 0.0f;
+        const float cameraFactor = targets[i].cameraDistance > 0.0f ? cameraDistance / targets[i].cameraDistance : 0.0f;
+        const float angleFactor = targets[i].angle != 0.0f ? angle / targets[i].angle : 0.0f;
+        const float threat = getThreatFactor(targets[i].object);
+        float score = distanceFactor * unknown_744 + cameraFactor * unknown_748 + angleFactor * unknown_74c
+            + threat * unknown_750;
+        if (isCurrentPlayer() && targets[i].object->isHuman() && !isInAVehicle() && getWeapon()->isMelee()
+            && canMelee(targets[i].object))
+            score += score;
+        if (!best || score > bestScore) {
+            bestScore = score;
+            best = targets[i].object;
+        }
+    }
+    return best;
+}

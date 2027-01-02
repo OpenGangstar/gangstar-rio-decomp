@@ -1,5 +1,6 @@
-// FLAGS: --param large-unit-insns=100 --param inline-unit-growth=8 -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: --param large-unit-insns=100 --param inline-unit-growth=27 -O3 -fno-strict-aliasing -fsigned-char
 #define PHYSIC_DISTANCE_INLINED
+#define PHYSIC_LIBRARY_VECTOR
 #include "../../src/game/characters/PhysicAttributes.h"
 
 typedef std::vector<int, GameAllocator<int> > IntList;
@@ -19,43 +20,86 @@ inline T *copyItems(T *first, T *last, T *result)
     return result;
 }
 
-template <>
-inline void vector<TriangleUID, GameAllocator<TriangleUID> >::_M_insert_aux(
-    __gnu_cxx::__normal_iterator<TriangleUID *, vector> position, const TriangleUID &value)
+template <class T>
+inline T *copyItemsBack(T *first, T *last, T *result)
 {
-    const size_t length = _M_check_len(1, "vector::_M_insert_aux");
-    const size_t before = position.base() - start;
-    TriangleUID *const newStart = length != 0 ? static_cast<TriangleUID *>(CustomAlloc(length * sizeof(TriangleUID))) : 0;
-    new (static_cast<void *>(newStart + before)) TriangleUID(value);
-    TriangleUID *newFinish = copyItems(start, position.base(), newStart);
-    ++newFinish;
-    newFinish = copyItems(position.base(), finish, newFinish);
-    if (start)
-        CustomFree(start, 0);
-    start = newStart;
-    finish = newFinish;
-    limit = newStart + length;
+    for (int count = last - first; count > 0; --count)
+        *--result = *--last;
+    return result;
 }
-// Without the hint of the shared header.
-template <>
-inline void vector<TriangleUID, GameAllocator<TriangleUID> >::push_back(const TriangleUID &value)
+
+template <class T, class Allocator>
+inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector> position, const T &value)
 {
     if (finish != limit) {
-        new (static_cast<void *>(finish)) TriangleUID(value);
+        new (static_cast<void *>(finish)) T(*(finish - 1));
         ++finish;
+        const T copy = value;
+        copyItemsBack(position.base(), finish - 2, finish - 1);
+        *position.base() = copy;
     } else {
-        _M_insert_aux(__gnu_cxx::__normal_iterator<TriangleUID *, vector>(finish), value);
+        const size_t length = _M_check_len(1, "vector::_M_insert_aux");
+        const size_t before = position.base() - start;
+        T *newStart = length != 0 ? static_cast<T *>(CustomAlloc(length * sizeof(T))) : 0;
+        T *newFinish = newStart;
+        new (static_cast<void *>(newStart + before)) T(value);
+        newFinish = copyItems(start, position.base(), newStart);
+        ++newFinish;
+        newFinish = copyItems(position.base(), finish, newFinish);
+        if (start)
+            CustomFree(start, 0);
+        start = newStart;
+        finish = newFinish;
+        limit = newStart + length;
     }
 }
-template vector<TriangleUID, GameAllocator<TriangleUID> >::~vector();
+template <class T, class Allocator>
+inline void vector<T, Allocator>::push_back(const T &value)
+{
+    if (finish != limit) {
+        new (static_cast<void *>(finish)) T(value);
+        ++finish;
+    } else {
+        _M_insert_aux(__gnu_cxx::__normal_iterator<T *, vector>(finish), value);
+    }
+}
+// Stand-ins for the other callers in retail's file, which has these symbols. They keep the functions calls until GCC has
+// made its estimates. Their order decides which of two equally priced calls is expanded before the limit is reached.
 template unsigned int vector<Neighbor, GameAllocator<Neighbor> >::size() const;
-// Stand-in: keeps the number of segments a call until GCC has made its estimates (round 24).
-template unsigned int vector<HeightmapSegment, GameAllocator<HeightmapSegment> >::size() const;
+template vector<TriangleUID, GameAllocator<TriangleUID> >::~vector();
+template void vector<TriangleUID, GameAllocator<TriangleUID> >::push_back(const TriangleUID &);
+template void vector<TriangleUID, GameAllocator<TriangleUID> >::_M_insert_aux(
+    __gnu_cxx::__normal_iterator<TriangleUID *, vector<TriangleUID, GameAllocator<TriangleUID> > >, const TriangleUID &);
 } // namespace std
+
+// Stand-in, as above.
+namespace glitch {
+namespace core {
+template float vector3d<float>::getDistanceFromSQ(const vector3d<float> &) const;
+} // namespace core
+} // namespace glitch
+
+// Fitted: a template with an explicit instance, so that the number of segments is a call for the estimates.
+template <class Manager>
+inline int countSegments(const Manager &manager)
+{
+    return manager.segments.size();
+}
+template int countSegments<PhysicMgr>(const PhysicMgr &);
 
 static inline TriangleUID randomTriangle(const int &segment, unsigned char layer)
 {
     return TriangleUID(segment, layer, lrand48() % gPhysicMgr.segments[segment].layers[layer].triangles.size());
+}
+
+static inline bool isInsideWorld(const vector3df &center)
+{
+    return fabsf(center.X) < 98000.0f && fabsf(center.Y) < 98000.0f;
+}
+
+static inline bool isCloser(float distance, float middle, float best)
+{
+    return best > fabsf(distance - middle);
 }
 
 static inline void shuffle(TriangleUID *first, TriangleUID *last)
@@ -70,16 +114,17 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
-// Not matching: 2192 bytes, retail has 2180. The frame has retail's size (148 bytes), but the blocks
-// stand in another order.
+// Not matching: 2164 bytes, retail has 2180. The frame has retail's size (148 bytes). By shape (operation and operand
+// kinds, in order) 25 instructions differ.
 // Sections, by retail offset:
-//   0x000 set-up of the band and the thorough search      same shape, other registers
-//   0x170 triangle outside the band, walk of a layer      retail puts the closest triangle before the head of the loop
-//   0x304 shuffle and first return                        exact shape, but retail places it before the quick form
-//   0x3ac growth of the list                              same shape, retail places it behind the first return
+//   0x000 set-up of the band and the thorough search      same shape, some other registers
+//   0x160 address of the candidate                        retail holds it in sl, this on the stack
+//   0x170 triangle outside the band, walk of a layer      same shape
+//   0x304 shuffle and first return                        same shape
+//   0x3ac growth of the list                              same order, other registers
 //   0x4ac quick form, choice of the segment               same shape
-//   0x610 quick form, walk of the triangles               same shape since round 10
-//   0x840 rare blocks                                     two of four at other places
+//   0x610 quick form, walk of the triangles               same shape
+//   0x840 rare blocks                                     CustomAlloc() stands one place too early
 // Attempts of round 10: 6 on the whole function (searches of 24, 24, 32, 22, 48 and 44 forms).
 // The limits of the inliner are fitted: retail's file is larger and has reached its limit here, so that one size() and one
 // destructor of the list stay calls. The explicit instances, which retail has too, are needed for the same reason.
@@ -101,9 +146,35 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //   5. 48 forms (12 did not compile): an explicit instance of size() instead of the helper, with the limit 8, also keeps
 //      the last size() a call as in retail. Used here. Differences in kind of instruction: 150 instead of 370.
 //   6. 13 forms with vector3d as an array of three values, in a copy of the header: no effect.
-// Open: the thorough search puts the push_back() before the triangle outside the band, retail behind it. The
-// CustomAlloc() of the growing list stands in line, in retail among the rare blocks. The quick form sets the
-// closest triangle with conditional moves, where retail has a separate block for the values.
+// Round 25, six attempts; the text is unchanged. Three instructions are surplus. Two are jumps of the quick form: one for the
+// push_back() of the segments, which stands out of line, and one for the reload at the end of that loop, where retail has
+// conditional loads. The third is not located; it is spread over the set-up code and the walk of the triangles.
+//   1. 32 forms of the comparisons. Retail's branches (bhi, blt, ble) are those of "minimum <= distance && maximum >=
+//      distance" and "bestDistance > difference", but the blocks do not move.
+//   2. 48 forms of a helper for the band: no effect, or calls that stay.
+//   3. 30 forms with the distance calculated again in the tests. The 15 with a late helper did not compile.
+//   4. 19 forms with an explicit instance of vector3d<float>::getDistanceFromSQ(), a symbol that retail has. If the second
+//      band test calls it again, the first test fails with 71%, and the triangle outside the band and the walk of a layer
+//      (0x170 to 0x298) have retail's shape. The growth of the list then moves forward and the frame gets larger.
+//   5. 31 forms on top of 4 with the growth of the list or push_back() as a weak function: the growth is a call, exactly
+//      where retail has the code, and the size is 1904 bytes.
+//   6. 32 forms with _M_insert_aux() as a template with an explicit instance: also stays a call, at every limit of growth.
+// Round 26. Each difference had its own count of attempts.
+//   Growth of the list, six attempts: 1. 24 limits with _M_insert_aux() "inline" outside the class and an explicit
+//      instance: it stays a call for the estimates and is expanded afterwards. 2. 40 forms of nested band tests. 3. 44
+//      forms of its body: with the branch for free room first, as in the library, the growth is rare enough to move out
+//      of line. 4. 24 forms of the backward copy: the explicit instance then has retail's size and words. 5. 34 forms and
+//      limits with both band tests in one condition: 25 differences, used here. 6. 48 forms with a small helper in front
+//      of a call of the band test: 32 differences, no effect on the growth.
+//   push_back() of the segments, one attempt (48 forms): the test of the world's limits in a helper keeps it in line.
+//   Closest triangle of the quick form, three attempts (36, 7 and 29 forms): the distance to the middle of the band,
+//      calculated again for the assignment, gives retail's separate block.
+//   size() of the chosen layer, two attempts (44 forms, 48 orders of the explicit instances): solved by the order.
+//   Loops over segments and layers, four attempts (32, 36, 25 and 48 forms): the number of segments from
+//      a template helper instead of an instance of size() gives retail's compare of the segment index.
+// Open: the estimate for the growth. In this text its CustomAlloc() has a frequency of 8, and with nested band tests 2.
+// Retail needs a value between them, since there CustomAlloc() stands between blocks of 4 and 3. A lower estimate would
+// probably also give the address of the candidate the register sl, which the end of the list holds here.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.
@@ -126,15 +197,15 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
                     vector3df center;
                     center = GetTriCenter(candidate);
                     const float distance = center.getDistanceFromSQ(origin);
-                    if (minimum > distance || maximum < distance) {
+                    if (minimum <= distance && maximum >= center.getDistanceFromSQ(origin)) {
+                        found.push_back(candidate);
+                    } else {
                         const float difference = fabsf(distance - middle);
-                        if (difference < bestDistance) {
+                        if (bestDistance > difference) {
                             triangle = candidate;
                             best = center;
                             bestDistance = difference;
                         }
-                    } else {
-                        found.push_back(candidate);
                     }
                 }
             }
@@ -145,7 +216,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
             return GetTriCenter(triangle);
         }
     } else {
-        const int segmentCount = gPhysicMgr.segments.size();
+        const int segmentCount = countSegments(gPhysicMgr);
         IntList segments;
         int segment;
         for (segment = 0; segment < segmentCount; ++segment) {
@@ -153,7 +224,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
             if (layer != 254) {
                 vector3df center;
                 center = GetTriCenter(randomTriangle(segment, layer));
-                if (fabsf(center.X) < 98000.0f && fabsf(center.Y) < 98000.0f)
+                if (isInsideWorld(center))
                     segments.push_back(segment);
             }
         }
@@ -170,13 +241,11 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
             if (minimum <= distance && maximum >= distance) {
                 triangle = TriangleUID(segment, layer, index);
                 return center;
-            } else {
-                const float difference = fabsf(distance - middle);
-                if (difference < bestDistance) {
-                    bestDistance = difference;
-                    best = center;
-                    triangle = TriangleUID(segment, layer, index);
-                }
+            }
+            if (isCloser(distance, middle, bestDistance)) {
+                triangle = TriangleUID(segment, layer, index);
+                best = center;
+                bestDistance = fabsf(distance - middle);
             }
         }
     }

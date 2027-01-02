@@ -143,6 +143,41 @@
 // (39 and 41 lines against 32). These combinations were measured before the copies of the vectors. (kinds & mask) == mask gives 216, but compares twice.
 // Also open: the three moves at +0xbc, where six forms of bottom and top are equal or worse; the order of two stores at +0x30c; the operands of
 // six sums and products; and the registers from +0x68 to +0xb4.
+// Round 36, 12 attempts (getVehicle() 6, order and registers 6), 94 builds: 2,848 bytes. Without registers and stack slots 21 lines differ, 45 with them where 48
+// did, and 141 words by tools.trial where 144 did.
+// The fitted copies: two where three were. One helper, vector3d::make(), holds the copy for operator+, operator* and the first return; it gives
+// X before Y and Z in all five places. Without it in operator* 25 lines differ, without it in operator+ 27. The other copy stands in operator+=: an operand that
+// is still in memory when GCC leaves SSA form becomes the second one. Retail has the old position first, so its reads stand in an earlier
+// block than the sums. This puts the three sums at +0x2bc to +0x2c8 right. The order in the source and a parameter by value change nothing.
+// The same copy in operator*= also puts the products at +0x17c and +0x19c right, but it moves the block behind "length > 0" (2,864 bytes; none of fifteen
+// other limits is better). "step *= fraction; direction = step;" gives these products too, but exchanges three pairs of stores (27 lines).
+// getVehicle(): the surplus instruction of the form of round 35 at +0x9e0 is the jump back to +0x7b4. The test of the lower bound at +0x7b0 has 230 there, under the limit
+// of 266, and is laid out of line. So retail has this block at 266 or more and getVehicle() under 266; only the share of the two
+// branches or the path of the vehicle itself can differ, not the loop. With the getter alone both have 268. Tried for the
+// share: a bool for "vehicles && vehicle" (71% instead of 60%, wrong direction); a null test of the object in front of getBody() (the branches change
+// places, 140 lines); the getter with "used" (still expanded early); the test of the own vehicle as a function with "used" (stays a call at
+// 712 and 720, and from 726 other calls are expanded too).
+// Still open: getVehicle(), the three moves at +0xbc with the registers from +0x68 to +0xb4 (five forms with both heights in one structure are equal or
+// worse), the stores at +0x30c, the products at +0x17c and +0x19c, and the sum at +0x31c.
+// Round 37: 2,848 bytes, one of 712 words differs: the operands of the sum of position.X and step.X at +0x31c. 271 builds.
+// This replaces the open points that rounds 35 and 36 name above.
+// getVehicle(): solved in 4 attempts. Estimates of a test on a returned value are kept when GCC threads the jumps, and a comparison with a constant other than 0
+// has 28%, where a bool has 50%. getCollisionType() returns a number for the kind of collision; compared with COLLISION_MESH it lowers the call
+// to 150 (limit 266), while the block at +0x7b0 keeps 268. The function is inferred and its form is fitted. The same comparison for the own kind has no
+// effect, because its jumps are threaded; the path of the vehicle in a function of its own is expanded early, and with "used" it
+// changes the expansion of the whole function. A switch does not fit: retail tests two single bits and a byte.
+// Solved in the group of order and registers, each by its cause:
+// +0x68 to +0xc4: the heights ask for direction.Z > 0 (le/gt in retail, not ls/hi), and to.y is assigned before to.x.
+// +0x17c, +0x19c: step takes the direction first, the product is written to direction and copied back. +0x6ec: operator/ copies the vector before it
+// calculates the inverse, because the older SSA name becomes the first operand. operator* and operator/ need no fitted copy now.
+// +0x30c: reset() stands at the top of the loop and sets the fraction before the two flags. +0x820: operator+ reads its own vector before the other.
+// Still open, 6 attempts: at +0x31c the name that PRE gives to step.X has to be higher than the sum's name (412), while those for Y and Z stay lower.
+// By build/shared/nd.py it comes from place 13 of the free names and would have to come from 34, 37 or 42. Named steps in the loop, eighteen
+// neutral forms of the vectors, the length taken from direction, repeated reads of span, six forms of the addition and eleven of the
+// conditions, alone and combined, leave it or change more.
+// Tried again without them, one by one: the copies in operator+, operator+= and make(), the use of make() in the first return, and the
+// assignment of to.y before to.x. Without any of these more words differ (3 to 146 in all). Without an explicit instance, or with the
+// unit limit at 700, 704 or 708, the size changes; 712, 716 and 720 give the same code. The forms for the type tests were not tried again.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -154,6 +189,12 @@ public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    // Name inferred. The copy is fitted; it starts a new block in front of the stores.
+    static vector3d make(T x, T y, T z)
+    {
+        const vector3d result(x, y, z);
+        return vector3d(result);
+    }
     vector3d &operator=(const vector3d &other)
     {
         X = other.X;
@@ -161,28 +202,30 @@ public:
         Z = other.Z;
         return *this;
     }
-    // The copies in operator+ and operator* are fitted; they start a new block in front of the stores.
     vector3d operator+(const vector3d &other) const
     {
-        const vector3d sum(X + other.X, Y + other.Y, Z + other.Z);
-        return vector3d(sum);
+        // Fitted copy; the own vector is read before the other.
+        const vector3d old(*this);
+        return make(old.X + other.X, old.Y + other.Y, old.Z + other.Z);
     }
     vector3d operator-(const vector3d &other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(const T value) const
     {
-        const vector3d product(X * value, Y * value, Z * value);
-        return vector3d(product);
+        return vector3d(*this) *= value;
     }
     vector3d operator/(const T value) const
     {
+        vector3d result(*this);
         const T inverse = T(1) / value;
-        return vector3d(X * inverse, Y * inverse, Z * inverse);
+        return result *= inverse;
     }
     vector3d &operator+=(const vector3d &other)
     {
-        X += other.X;
-        Y += other.Y;
-        Z += other.Z;
+        // Fitted copy; it puts the reads and the sums into separate blocks.
+        const vector3d old(*this);
+        X = old.X + other.X;
+        Y = old.Y + other.Y;
+        Z = old.Z + other.Z;
         return *this;
     }
     vector3d &operator-=(const vector3d &other)
@@ -343,9 +386,9 @@ public:
     {
         ignored = object;
         fixture = 0;
+        fraction = 1.0f;
         unknown_14 = vehicles;
         unknown_15 = kind;
-        fraction = 1.0f;
     }
 
     LevelObject *ignored;
@@ -501,6 +544,12 @@ class LevelObject : public LevelObjectBase, public TypedObject {
 public:
     bool TestRay(const Vector3 &start, Vector3 direction, bool vehicles, bool unknown, bool kind, bool objects,
                  Vector3 *hitPoint, Vector3 *hitNormal, b2Fixture **hitFixture, int *hitChild);
+    // Inferred; the comparison with a number is fitted and gives the estimate for the call of getVehicle().
+    enum CollisionType { COLLISION_NONE, COLLISION_MESH };
+    CollisionType getCollisionType() const
+    {
+        return collisionNode ? COLLISION_MESH : COLLISION_NONE;
+    }
 
     unsigned char unknown_50[76];
     void *collisionNode;
@@ -535,9 +584,11 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
 
     glitch::core::line3d<float> line(start, start + direction);
     const b2Vec2 from(start.X / 100.0f, start.Y / 100.0f);
-    const b2Vec2 to(line.end.X / 100.0f, line.end.Y / 100.0f);
-    const float bottom = direction.Z <= 0.0f ? line.end.Z : line.start.Z;
-    const float top = direction.Z <= 0.0f ? line.start.Z : line.end.Z;
+    b2Vec2 to;
+    to.y = line.end.Y / 100.0f;
+    to.x = line.end.X / 100.0f;
+    const float bottom = direction.Z > 0.0f ? start.Z : line.end.Z;
+    const float top = direction.Z > 0.0f ? line.end.Z : start.Z;
     float fraction = 1.0f;
     if (objects) {
         for (LevelObject *object = manager->GetFirst(0); object; object = object->GetNext()) {
@@ -550,9 +601,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
             if (object == this)
                 continue;
             if (vehicles && vehicle) {
-                if (!vehicle->collisionNode)
-                    continue;
-                if (!(isCharacter() && vehicle == reinterpret_cast<LevelObject *>(getVehicle()))) {
+                if (vehicle->getCollisionType() == COLLISION_MESH && !(isCharacter() && vehicle == reinterpret_cast<LevelObject *>(getVehicle()))) {
                     Vector3 point;
                     Vector3 normal;
                     float distance = 1.0f;
@@ -632,14 +681,11 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
     }
 
     if ((toMeters(direction.X) == 0.0f && toMeters(direction.Y) == 0.0f) || !objects)
-    {
-        // Fitted copy, see round 35.
-        const Vector3 rest(direction.X * fraction, direction.Y * fraction, direction.Z * fraction);
-        return physics->IntersectSegmentWithHeightMap(start, Vector3(rest), hitPoint, hitNormal, true)
+        return physics->IntersectSegmentWithHeightMap(start, Vector3::make(direction.X * fraction, direction.Y * fraction, direction.Z * fraction), hitPoint, hitNormal, true)
                && fraction == 1.0f;
-    }
-    direction *= fraction;
     Vector3 step(direction);
+    direction = Vector3(step.X * fraction, step.Y * fraction, step.Z * fraction);
+    step = direction;
     const float length = step.getLength();
     if (length > 0.0f)
         step = direction / length * 2000.0f;
@@ -658,13 +704,13 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         position += step;
         if (travelled >= length - 1.0f)
             step = direction / length * (length - (travelled - 2000.0f));
+        callback.reset(this, vehicles, kind);
         callback.startHeight = position.Z / 100.0f;
         callback.endHeight = (position.Z + step.Z) / 100.0f;
         segmentStart.x = position.X / 100.0f;
         segmentStart.y = position.Y / 100.0f;
         segmentEnd.x = (position.X + step.X) / 100.0f;
         segmentEnd.y = (position.Y + step.Y) / 100.0f;
-        callback.reset(this, vehicles, kind);
         world->RayCast(&callback, segmentStart, segmentEnd, callback.startHeight,
                                            callback.endHeight);
         if (callback.fraction < 1.0f && callback.fraction >= 0.0f) {

@@ -53,6 +53,30 @@
 //   7. 8 ways to write the indices: start and end written out at each use give 471 / 99, with middle still in r6.
 // The cause from the dump of the register allocation: start and end cost 5200 each and middle 5290, and the one with the least
 // priority gets r8. Retail has middle there, so its source probably uses middle once less.
+// Round 34, four attempts (28 builds, 3 more did not compile), none better; the text is unchanged. The stmib at +0x430 stores two addresses
+// that are spilled, not components of a vector, so assignments in place of constructions are not the cause.
+// From the dumps: middle has the same uses in retail, but the block behind the two flat tests counts once more for it than for start
+// and end. With "||" that block has 374 (29% of the block of the tests), and middle gets r6. Below about 260 it gets r8 as in retail.
+// With two separate tests it has 120 of 2500, and blocks move. Retail should lie between, for example 29% for the first and 50% for the second test.
+// All forms below have two separate tests, unless "||" is named:
+//   1. 7 forms of the tests in front: a flag for the three zero lengths keeps retail's stack frame (819 / 557), the others 977 / 567 or worse.
+//   2. 8 forms of the loop over the short edges: 977 / 567 or worse.
+//   3. 6 forms with the walls in a function that returns out of the loop, so that the flag is not needed: middle in r8 and both missing
+//      add are there (648 / 190 with the lengths inside), but the temporaries have another order on the stack than in retail.
+//   4. 7 ways to do without the flag here: an int that is tested with "> 0" 539 / 323, a goto 587 / 323 (588 / 238 with "||"), both only as
+//      a test; the index in place of the flag 931 / 473; the insertion written twice 1013 / 639.
+// Round 35, six attempts (64 builds), none better; the text is unchanged.
+//   1. Both flat tests in an inline function with an early return: 620 / 178, middle in r8, but start and end exchanged. The block
+//      behind the tests keeps 374.
+//   2. 21 forms with isZero(vector), three ways to write it, and the two tests joined, as a flag, with "?:" or apart. Joined: 495 / 99 as
+//      here, middle in r6. Flag or "?:": 556 / 164, middle in r8, block still 374. So the register does not follow from the block alone.
+//   3. end declared before start, in 8 of these forms. With two separate tests and isZero() that returns early, start, end and middle have
+//      retail's r6, r7 and r8, with retail's frame and 2980 bytes, and no stmib; but the block has 120 of 2500 and the
+//      cold blocks move (601 / 367). With "||": 471 / 103, middle in r6.
+//   4. to 6. Three ways to hide the call behind the second test from the estimate, which would give 206: the subtraction
+//      inside the helper, point declared before direction (frame 372), and an accessor for the corners in all 31 sets of places.
+//      GCC joins the blocks again before it estimates, so the block keeps 120 in the three that were dumped.
+// Wanted: the text of 3 with at least 5% of the entry (125 of 2500) for the block behind the tests.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
 // Z; the map is searched through node pointers and an iterator, as in the library.
