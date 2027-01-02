@@ -6644,6 +6644,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehiclePools.o"
     },
     {
+      "name": "vehicles-VehicleProcessAccel",
+      "target_path": "build/android-arm/target/vehicles-VehicleProcessAccel.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleProcessAccel.o"
+    },
+    {
       "name": "vehicles-VehicleRelease",
       "target_path": "build/android-arm/target/vehicles-VehicleRelease.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleRelease.o"
@@ -6672,6 +6677,11 @@
       "name": "vehicles-VehicleSetSpeed",
       "target_path": "build/android-arm/target/vehicles-VehicleSetSpeed.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleSetSpeed.o"
+    },
+    {
+      "name": "vehicles-VehicleSetTransparent",
+      "target_path": "build/android-arm/target/vehicles-VehicleSetTransparent.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleSetTransparent.o"
     },
     {
       "name": "vehicles-VehicleSetupSceneNode",
@@ -7652,6 +7662,11 @@
       "name": "world-SpawnZoneTweaker",
       "target_path": "build/android-arm/target/world-SpawnZoneTweaker.o",
       "base_path": "build/android-arm/resolved/world-SpawnZoneTweaker.o"
+    },
+    {
+      "name": "world-SpawnZoneTweakerConstructor",
+      "target_path": "build/android-arm/target/world-SpawnZoneTweakerConstructor.o",
+      "base_path": "build/android-arm/resolved/world-SpawnZoneTweakerConstructor.o"
     },
     {
       "name": "world-SpawnZoneVisiblePoints",

@@ -117,6 +117,52 @@ static inline bool isNearer(float distance, float previous)
 //   them behind the function, and the height of the position is loaded after the area, where retail loads it in the first edge.
 //   With the box test as pairs the height is loaded in the first edge and has s20, but the second corner gets s0 and s3, exchanged.
 //   Seven statements for that loop (for, do, while, counting down, a pointer) do not change the size or the place of the edges.
+// Round 39, six attempts, no form better than this one (38 words, 1,288 bytes).
+//   Calculation: retail colours the second corner first, then the third edge, the first edge (Y before X) and the height of
+//   the position. That needs a small count for the block of the first edge, and larger ones for the second and third edges.
+//   Attempt 1, corners set through a helper as in GetRandomDestination: 1,324 bytes. That function's helpers for the
+//   number of layers and triangles have no place here, because there is no loop over the segments.
+//   Attempt 2, a loop over two or three edges with a flag in its condition and the corners carried along, 30 forms: at best
+//   1,312 bytes. The edge blocks stay behind the function.
+//   Attempt 3, the same loop with both corners chosen in each step as whole vectors, and the last edge behind the loop,
+//   29 forms: 1,312 bytes. The counts are 113, 764 and 261, and the second and third edges have retail's registers.
+//   Attempt 4, a copy of the position or of its height in front of that loop, 13 forms: a local for the height gives it
+//   s20 in the first edge, as in retail. A copy of the whole position by value costs stack stores.
+//   Attempt 5, the area from difference() and cross(), 10 forms: 1,284 bytes. The end of the loop is no longer copied,
+//   but the test for -999999 stands in line, and X and Y of the first corner and of the first edge are exchanged.
+//   Attempt 6, difference vectors of the last edge computed in front of the loop over the edges, 11 forms: 1,288 bytes and
+//   94 words. The first edge has s18 and s19 as in retail, and the test for -999999 is out of line, but behind the
+//   warning and not in front of it. The second corner comes too late in the colouring. Computing only one of the two
+//   vectors there gives 108 words; computing them behind the loop gives 1,284 bytes.
+//   The form of attempt 6 is the start for a later round:
+//     static inline bool isInTriangle(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
+//     {
+//         const vector3df pc = difference(p, c);
+//         const vector3df ca = difference(a, c);
+//         bool isInside = true;
+//         for (int i = 0; i < 2 && isInside; ++i) {
+//             vector3df from, to;
+//             if (i == 0) { from = a; to = b; } else { from = b; to = c; }
+//             const vector3df offset = difference(p, from);
+//             const vector3df edge = difference(to, from);
+//             if (cross(offset, edge) < 0.0f)
+//                 isInside = false;
+//         }
+//         if (!isInside)
+//             return false;
+//         return !(cross(pc, ca) < 0.0f);
+//     }
+//   In the function, "const float positionZ = position.Z;" stands in front of the call and is used for distance and previous. Then:
+//     const vector3df ab = difference(b, a);
+//     const vector3df ca = difference(a, c);
+//     const float area = ab.X * -ca.Y + ab.Y * ca.X;
+//     (test of the area and scale as below)
+//     const vector3df pc = difference(position, c);
+//     const float u = ((c.Y - a.Y) * pc.X - (c.X - a.X) * pc.Y) * scale;
+//     const vector3df pb = difference(position, b);
+//     const float v = ((b.Y - c.Y) * pb.X - (b.X - c.X) * pb.Y) * scale;
+//   Three points are open in it: the second corner gets its registers too late; the test for -999999 stands behind the warning
+//   and not in front of it; the two parts of the first corner are in s9 and s8, where retail has s10 and s11.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

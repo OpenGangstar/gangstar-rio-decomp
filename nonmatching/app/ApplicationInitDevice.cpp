@@ -115,6 +115,20 @@
 // queue does. The constant clones in the unit are those of AddEvent(), prepareNames() and List::merge(). -fno-ipa-cp removes them and
 // gives 9, 8, 6 first with five functions (9, 1, 8 without the flag) and 11, 10, 3 with fourteen (2, 3, 5), so still not 3, 4, 6.
 // The scratch unit is kept: build/workers/w12/r24/full.py, whose head says how to build it.
+// Worker w05, round 36, two attempts and six calculations with the replay of round 23 (exact for all 57 expansions of this file, without
+// a limit). All 26 words have one cause, the order of equal entries in the queue of the inliner (pass 047i). Registers, slots, SSA names
+// and block frequencies follow from it, so the patterns for those do not apply here.
+// - By replay, one more helper that only Init calls, 1 to 12 times, with seven sizes at every place of the queue (756 sets): none expands
+//   3, 4 and 6 first. Init's releases in another order, or split over three functions between the copies of AddEvent(): 4 of 528 and
+//   16 of 2,688 sets, no more than chance gives, and the 4 need releases 4 to 6 in front of 1 to 3, which the order of the blocks forbids.
+// - First attempt: addEvent() without the keyword inline. It is still expanded early, and the order stays 2, 3, 4, 5, 1.
+// - By replay, exactly one more direct call of _M_dispose(), in a function that stays and is newer than ~basic_string(), gives 3, 6, 4, at any
+//   frequency from 0.02 to 1.5. Two or three such calls do not. This is what the explicit instance does with its base destructor.
+// - Second attempt: the library's assign(text, count), _M_replace_safe() and _M_mutate(), which has one such call. Their bodies never
+//   reach the inliner: behind the extern template only inline members are instantiated. ~basic_string() is the only inline member
+//   known to call _M_dispose() directly, so in this file the call would have to come from its base destructor, that is from a class
+//   derived from std::string. No such class is known in the game, and none was invented. The result holds for the functions of this file;
+//   round 24 of w12 shows that the other functions of the unit change the order again.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

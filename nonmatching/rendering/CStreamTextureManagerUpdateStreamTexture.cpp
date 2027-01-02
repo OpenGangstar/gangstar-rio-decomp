@@ -123,6 +123,19 @@
 // Direct jumps with the search expanded early would give the unlock 44 percent too, so the sum would be 99 to 102, too much.
 // The two texts have 94 from their assertions in the inner loop (10.1 percent of 9,100), and no form of that loop changes it.
 // So p between 86 and 92 is still the only calculated way, and no source for it is known.
+// Round 46 (w03), 6 attempts (limit reached), about 160 builds: no change, 7 words. Entry block 39, hottest block 9,100; the order of the slots depends
+// on ratios, so this scale does not explain it. Sums (build/shared/colour.py): mutex 113, the two texts 95 each, "this" costs 2,780 and needs 2,205.
+// 1: the string layers of src/game/ui/NativeGetSkillBonus.cpp, all together: 51 words. Then 32 mixtures: with "first == last" as the only repeated
+//    comparison, the NULL error asked with one isEmpty() or with "first != last" gives 21 words, with or without a hint. That form keeps the limit of two.
+// 2: the inner loop as a late function with an early return, findNext(): 7 words too, mutex 101, "this" 2,500. It does without the repeated
+//    "if (parameter != 255)" in UpdateStreamTexture(), which GCC also removes and which is therefore one more fitted comparison of this draft.
+// 3: findNext() with 32 forms of isStreamed() (every grouping of the four tests, four styles): none has fewer than 7 words. Three separate
+//    "return true" and then "return" of the last search: mutex 88 and all slots right, but "this" 1,980, so r9 and r11 are exchanged (18 words).
+//    Between the two lies the window: a mutex of 94 would leave "this" at about 2,220.
+// 4: eight shapes of the inner loop, in place and as findNext() (21 forms): only loops that test the parameter first and then the texture keep 1,452 bytes.
+// 5: the assertion in operator-> in five other spellings, and with four sets of explicit instances (46 forms): the texts stay at 95. By calculation they
+//    would pass the mutex if the assertions had 12.0 to 12.7 percent and not 10.1 (10.8 to 11.4 with findNext()). No form gave another percentage.
+// 6: findNext() with a constant result, which round 44 had only calculated (20 forms, also with one unlock for both paths): 7 words, mutex 100.
 // For a match: the two fitted tests in _S_construct() hold three comparisons, and docs/WORKERS.md allows two, so one has to go.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>

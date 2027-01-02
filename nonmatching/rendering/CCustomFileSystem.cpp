@@ -143,6 +143,9 @@
 // - 8 forms of the failure test: none leaves a jump for vrp2.
 // Operands, 2 attempts: 11 forms of the overflow test (two returns, size read by a function, turned) and 22 forms of the sum and maxOf():
 // the same code or farther. GCC puts the older name first, and dom2 replaces the newly read size by the first one.
+// Round 44 (w16), one calculation with one probe, code unchanged. The hint is ours, not the library's. With the plain test, on the form
+// where the growth weighs 900, the store block weighs 6205, the growth 164, the failures 145 and 73 and the clip 82. The growth then moves
+// out of line: 134 instructions, 56 equal. The other side of the hint is the same test, so this is no way either.
 
 typedef __SIZE_TYPE__ size_t;
 

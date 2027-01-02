@@ -153,6 +153,15 @@
 //   the slots want a low entry frequency and kind = 4 a high one; no form has both. Farther: both tests of accepts()
 //   joined with "&", and the flag in the conditions of both loops.
 // - Left besides: "count" before "i" in the comparison of the outer loop; no old build has that order either.
+// Round 37, one attempt. The instruction too many is the jump back from the block kind = 4, which the block reordering puts
+// at the end. --param max-jump-thread-duplication-stmts=2 as a diagnosis is farther (228 equal instructions, before 299).
+// Round 38, one attempt. kind = 4 itself has frequency 4 and the block in front of it 9, with 179 for the entry. The edge from
+// that block to the loop has 8, and it is cut only below a twentieth of the entry, which is also 8: it misses by one. Without
+// the two stand-ins for late expansion the entry has 278 and the edge 12 against 13. As calculated, kind = 4 then stands in
+// retail's place, but the type falls into memory and the frame is 8 bytes smaller (224 equal instructions), because fp goes to
+// the type only if the loop's body runs about 6.2 times as often as the entry (6.4 here, 4.8 there).
+// Calculated, not built: a smaller share for the guard reaches both limits, but then "i" comes before 425, and the stack slots
+// of the multiplier and the position stay exchanged.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 

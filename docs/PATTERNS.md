@@ -3141,8 +3141,11 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 ### Ties and the heat of loops (w14, round 32, and w07, round 42, both functions still open)
 
-- Two arms of one test tie if the block in front has an even count, and differ by 1 if it is odd (2,157 gives 459 and 458, 2,210 gives 470 and
-  470). So a change of one in an earlier block can settle a tie.
+- Two arms of one test can tie or differ by 1 through rounding (2,157 gives 459 and 458, 2,210 gives 470 and 470). Parity is not the rule:
+  with A = half of the frequency in front, the arms differ if 0.85 * A is less than 0.5 below an odd number (w14, round 33). So a change of
+  one in an earlier block can settle a tie.
+- For two blocks of equal frequency, a negated `if` exchanged them.
+- A condition written in place of a flag can start an extra trace in bb-reorder, which reverses ties among late blocks.
 - `owner && (a || b)` in one condition can put late blocks right where nested tests do not.
 - bbro may put a cold block at the end of the function and pay with a jump back, which costs one instruction. Whether a loop counts as hot
   can differ between PRE and the passes after complete unrolling; the estimate for the exit of the loop in front decides it.
@@ -3165,3 +3168,60 @@ right form for a class with misplaced blocks, but it does not replace the other 
   a default argument that passes the constant on prevents it.
 - (w11) An iterator that is declared first and assigned in the next statement has other names than one that is initialised. That turned
   operands of comparisons.
+
+### Character::Update (w01, round 43, matched)
+
+- Equal arms of a condition (`if (a) { X } else { X }`) stay apart through register allocation and are merged afterwards. Until then the values
+  in X count twice, which can change a register far from any other difference. Retail's code cannot show the condition, so this is a
+  fitted form, and each comparison in it counts. Look first for a condition that holds a call: that call stays visible.
+- If a raised `hot-bb-frequency-fraction` also expands an accessor that retail calls, only declare that accessor in the file.
+- If init-regs sets a register to zero on one path and the register is still tested, the source read a value there that it never set.
+
+### Two long functions that are still open (2 January 2027)
+
+- (w06, round 36, GS3DStuff::draw) ivopts gives two names to each new counter before the converted one. So the loop that is processed before
+  decides the order of the operands in the comparison of the next.
+- (w10, round 33, FillIAPArray) dce1 frees the names of PHIs with one argument, and the last one freed is used first.
+- (w08, round 36, SpawnZoneTweaker) copyrename does not join two variables if both have a symbol memory tag. PRE is the last pass that gives
+  such tags, so a pointer that is read through before PRE can stay apart from its copy.
+- (w04, round 46, Vehicle::setTransparent) `T *const tested = pointer.get(); if (!tested || ...) continue;` gives two pseudo registers for one
+  pointer. Both copies of the smart pointer's destructor then keep their null test, and GCC merges the copies. Without the local, the test
+  on the path of `continue` is folded away.
+- (w13, round 47, SpawnDebugs::onSetValue) A search loop that compares several parts: one bool helper for each part, each followed by
+  `continue`, lets a failed test skip the test of the loop's exit. One combined helper sends every pass through it. Comparisons of bit-fields
+  in the loop itself give shifts where retail has `eor` and a mask.
+- (w09, round 47, MyMath::ComputeColorOffsetMatrix) CSE empties its table after `max-cse-insns` instructions (1,000). In a long straight
+  function the place of that point decides which values are shared. If another limit brings a draft nearer, the difference between the limits
+  is about the number of instructions that the source has more or fewer before that point.
+- (w09) In long sums at equal priority, sched1 puts the instruction with more register deaths first. Count them for each row.
+- `build/shared/symexec.py` runs both codes symbolically and compares the values, so that wrong formulas are separated from wrong registers.
+- (w08, round 37, SpawnZoneTweaker) Retail sometimes loads a value again on the edge from a loop to the code behind it, because the variable of
+  the PHI node was not joined with the value before the loop. A `const void *` for the result of the search, set on both ways, keeps the
+  two apart: copyrename4 then reports "Incompatible types". A fitted form, to be commented.
+- (w05, round 36, Application::Init) Behind `extern template` only the inline members of a class template reach the inliner. Other members stay
+  calls and do not change the order of its queue, even if their bodies are visible.
+- (w01, round 44, Vehicle::_processAccel) The if-conversion after reload (ce3) only converts blocks that stand next to each other in the list of
+  instructions. If retail leaves a short branch unconverted, a block stood between it and its join at that time. Diagnosis: move an arm
+  behind the `return` with `goto`. That is no source form; look for the pass that would append such a block. Equal arms do not help here,
+  because GCC merges them before ce3.
+- (w07, round 43, World::UpdateStreaming) GCC notes a preference for a register from a copy only in the arm that ends in a jump, not in the
+  arm that falls through. So the order of two arms can decide the register of the value that they select.
+- (w15, round 39, PhysicAttributes::GetTriangleFromPos) A call in front of a loop changes the count of the entry, and with it the limits of
+  bbro for the place and the copying of blocks behind the loop.
+
+### Vehicle::setTransparent (w04, round 47, matched)
+
+- A smart pointer whose member is read as an unsigned integer and then tested: the test is estimated at 50 percent and not at 69.8, and GCC
+  does not know behind it that the pointer is null or not null, so the null test before a later release stays.
+  `reinterpret_cast<unsigned int>(p.get())` does not work: the null test is lost. Read the member itself, and comment the type as fitted.
+- A second test of the same smart pointer, which GCC removes, still scales the blocks behind it by 69.8 percent. Fitted, one comparison.
+- Calculate first: the sums of both values, the amount that is missing, then the one use whose weight fits.
+- (w11, round 50, CCustomCuller::cullStart) A callee that is declared `void` although its body returns a value shows in the order of the moves
+  of the arguments, because the call then sets r0 for nobody. Check the callee's body.
+- (w11) IRA's dump lines "Assigning ... slot" give the sums that decide the stack slots.
+
+### SpawnZoneTweaker's constructors (w08, rounds 37 and 38, matched)
+
+- reassoc orders the operands of `min(a, b)` by rank, and a read through a const pointer can have another rank than the same read through a
+  pointer that is not const. Dropping `const` turned the last comparison of two lengths.
+- (w13, round 48) A late bool helper inside `&&` counts 50 percent. In an `if` of its own its probability multiplies with the others.

@@ -68035,6 +68035,32 @@
         "__dso_handle": "0xe8a024"
       }
     },
+    "vehicles-VehicleProcessAccel": {
+      "source": "src/game/vehicles/VehicleProcessAccel.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle13_processAccelEi": {
+          "address": "0x622fac",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "gearProfiles": "0x1030f00"
+      }
+    },
     "vehicles-VehicleRelease": {
       "source": "src/game/vehicles/VehicleRelease.cpp",
       "flags": [
@@ -68198,6 +68224,48 @@
       "locals": {
         ".LC0": "0xd553c8",
         "_ZN6b2Body6WakeUpEv": "0x62f040"
+      }
+    },
+    "vehicles-VehicleSetTransparent": {
+      "source": "src/game/vehicles/VehicleSetTransparent.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle14setTransparentEbf": {
+          "address": "0x6260d4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC10": "0xd552f8",
+        ".LC11": "0xd553a4",
+        ".LC12": "0xd2ca14",
+        ".LC2": "0xd55380",
+        ".LC3": "0xd4355c",
+        ".LC4": "0xd3acc0",
+        ".LC5": "0xd55390",
+        ".LC6": "0xd43568",
+        ".LC7": "0xd2d9cc",
+        ".LC8": "0xd5539c",
+        ".LC9": "0xd43424",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": "0xd55d2c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd55d88",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch7collada8CResFileEEptEvE19__PRETTY_FUNCTION__": "0xd55ddc",
+        "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
     "vehicles-VehicleSetupSceneNode": {
@@ -76018,6 +76086,56 @@
         "_ZNKSs7compareEPKc": "0xc6e688",
         "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
         "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c"
+      }
+    },
+    "world-SpawnZoneTweakerConstructor": {
+      "source": "src/game/world/SpawnZoneTweakerConstructor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN16SpawnZoneTweakerC1EP8SpawnMgr": {
+          "address": "0x4c6f34",
+          "kind": "code"
+        },
+        "_ZN16SpawnZoneTweakerC2EP8SpawnMgr": {
+          "address": "0x4c6bcc",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd3b1ac",
+        ".LC1": "0xd2e840",
+        ".LC10": "0xd3b22c",
+        ".LC11": "0xd3b240",
+        ".LC12": "0xd3b258",
+        ".LC2": "0xd3b1b8",
+        ".LC3": "0xd3b1c0",
+        ".LC4": "0xd744ec",
+        ".LC5": "0xd3b1c8",
+        ".LC6": "0xd3b1e0",
+        ".LC7": "0xd3b1f4",
+        ".LC8": "0xd3b204",
+        ".LC9": "0xd3b218",
+        "_Z14exchangeAndAddPVii": "0xc83ee0",
+        "_Z17registerZoneIndexP16SpawnZoneTweaker": "0x51ce68",
+        "_Z19pushSpawnPointGroupP16SpawnZoneTweaker": "0x51cfb4",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignEPKcj": "0xc6fd88",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c"
       }
     },
     "world-SpawnZoneVisiblePoints": {

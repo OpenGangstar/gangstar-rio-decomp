@@ -5415,8 +5415,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c6238	96	arm	7	27417	world		game	matched	src/game/world/SpawnPointInfo.cpp
 0x4c6298	1792	arm	7	18661	world		game	matched	src/game/world/SpawnZoneSpawnAll.cpp
 0x4c6998	564	arm	7	142	world		game	matched	src/game/world/SpawnZoneDebug.cpp
-0x4c6bcc	872	arm	7	1485	world		game	pending	
-0x4c6f34	872	arm	7	22324	world		game	pending	
+0x4c6bcc	872	arm	7	1485	world		game	matched	src/game/world/SpawnZoneTweakerConstructor.cpp
+0x4c6f34	872	arm	7	22324	world		game	matched	src/game/world/SpawnZoneTweakerConstructor.cpp
 0x4c729c	464	arm	7	21468	world		game	matched	src/game/world/SpawnZoneTweaker.cpp
 0x4c746c	16	arm	7	35853	world		game	matched	src/game/world/Teleport.cpp
 0x4c747c	56	arm	7	26095	world		game	matched	src/game/world/Teleport.cpp
@@ -11209,7 +11209,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x6217dc	104	arm	7	21558	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x621844	104	arm	7	26625	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x6218ac	5888	arm	7	6355	vehicles		game	matched	src/game/vehicles/VehicleUpdate.cpp
-0x622fac	680	arm	7	35718	vehicles		game	pending	
+0x622fac	680	arm	7	35718	vehicles		game	matched	src/game/vehicles/VehicleProcessAccel.cpp
 0x623254	252	arm	7	24475	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623350	32	arm	7	15465	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623370	64	arm	7	34323	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
@@ -11262,7 +11262,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x625d40	136	arm	7	21901	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x625dc8	344	arm	7	10819	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x625f20	436	arm	7	3922	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x6260d4	2820	arm	7	6642	vehicles		game	pending	
+0x6260d4	2820	arm	7	6642	vehicles		game	matched	src/game/vehicles/VehicleSetTransparent.cpp
 0x626bd8	372	arm	7	1410	vehicles		game	matched	src/game/vehicles/VehiclePlaySiren.cpp
 0x626d4c	148	arm	7	28302	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x626de0	312	arm	7	3362	vehicles		game	matched	src/game/vehicles/VehiclePlaySiren.cpp

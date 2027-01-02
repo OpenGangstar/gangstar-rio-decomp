@@ -1,12 +1,13 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=725 --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=738 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls since round 42, 515 instructions equal and 621 with the same shape
-// (2,760 bytes, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
+// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 79 of 689 words differ. 571 instructions equal and 643 with the same
+// shape since round 43 (515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
-// Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Since round 42: limits from 724 to 730.
+// Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Round 42: limits from 724 to 730.
+// Since round 43: 738, calculated from the sizes in the inliner dump and not searched.
 // What the compiler decided:
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
@@ -24,8 +25,9 @@
 //   (without any mark, limits 1940 to 2158), so the cause is the size of the original file.
 // - The block for velocityLead (+0x06b8) is inline in retail and out of line here, because its call gives 29 percent.
 //   Corrected in round 27 by hasVelocityLead() with two returns.
-// - The block that marks a changed part (+0x0864) comes too early (see round 42). Solved in round 42: the second mesh test
-//   has its assertion inline, as in retail.
+//   Solved in round 42: the second mesh test has its assertion inline. Solved in round 43: the place of the block that marks a
+//   changed part (+0x0864), the order of the late assertions and the loads for the camera direction (+0x04cc).
+// - The selection of the part (+0x01a4 and +0x0410) and the stack slots, see round 43.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -139,6 +141,29 @@
 //   instance and `if (active->node)` the camera and the changed part both stand near their places (2,696 bytes, 499 and 595).
 //   Limits for that form were not tried. Retail has no such instance for the node, so it would be one more stand-in.
 // - Also open: the order of "mov" and "str" for currentPart (+0x410) and of the loads for the camera direction (+0x4cc).
+// Round 43 (w07), 115 builds and three stand-ins: the limit, the instance of operator->() for the node, the branch hint.
+// - The changed part and the late assertions, one attempt, 1 build. `if (active->node)` gives the block 134, below the 180 of the
+//   second round of the block order. The instance of the node's operator->() raises the assertion of the inactive node from 6.7
+//   to 10.1 percent, which is 46 and above the 45 of the third round. All cold blocks then stand as in retail.
+// - Form of the selection, one attempt, 7 builds. Camera direction, one attempt, 28 builds (4 did not compile): three named
+//   differences, then stored into a vector made by an empty constructor, give retail's order of loads and stores.
+// - Order of the declarations in the selection, one attempt, 30 builds. `changed` before `active`, and `first` before `second`,
+//   give retail's copy of the inactive part around the waiting loop and the spilled state of the vehicle.
+// - The two arms of the selection, one attempt, 46 builds (if, switch, goto, do, integer tests, two inlined helpers).
+//   Retail has `first` in r8 and `second` in r3, lets the arm for outside fall through and jumps on zero. GCC keeps a register
+//   copy only from the arm that ends with a jump, before the block order. So the arm for the first part must come first there,
+//   and the arm for outside must still be the more probable one. With `if (!outside)` the registers are right, but both arms
+//   have 50 percent and the first one falls through. The switch below is the mirror image: the comparison with 1 gets 29
+//   percent after expansion, so the arms, the constant and the registers are exchanged as a whole. It has the fewest different
+//   words (79; the same with if/else 210). Open: what gives the arm for the first part less than 50 percent with a test for
+//   zero. A call in that arm alone that is expanded late would give 29 percent (calculated, not built).
+// - Without the branch hint, 3 builds (one of them repeats the draft with if/else): 2,748 bytes and 48 calls with limit 738, 2,760
+//   bytes and 538 equal with 731. The second mesh assertion leaves the loop again, so the hint is still needed.
+// - Seen only now: most of the other different words are stack offsets. Retail keeps the segment of the first queue loop at sp+152
+//   and that of the second at sp+148; here both share sp+152, which moves all later objects by four bytes. So the two do not
+//   share a slot in retail, as if their scopes overlapped. The slots of radiusAdd
+//   (sp+20) and of the offset of gReprocess (sp+24) are also exchanged, and r6, r7 and sl are
+//   permuted in the block for velocityLead (+0x0708..+0x07ac). No attempt was made on this.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -302,6 +327,7 @@ namespace core {
 
 template<class T> class vector3d {
 public:
+    vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
 
@@ -525,8 +551,8 @@ public:
     void Remove();
     void UpdateStreaming(vector3d<float> &position, float radiusAdd, float radiusSafe, float distance);
 
-    void add(SSegmentExt *segment) { unknown_c4.push_back(segment); }    // both names inferred
-    void remove(SSegmentExt *segment) { unknown_ec.push_back(segment); }
+    void add(SSegmentExt &segment) { unknown_c4.push_back(&segment); }    // both names inferred
+    void remove(SSegmentExt &segment) { unknown_ec.push_back(&segment); }
     bool isLoaded() const
     {
         const bool loaded = mesh->geometryLoaded;
@@ -744,6 +770,9 @@ public:
 template void std::_Deque_iterator<SSegmentExt *, SSegmentExt *&, SSegmentExt **>::_M_set_node(SSegmentExt ***);
 template class boost::intrusive_ptr<glitch::video::IBuffer>;
 template class boost::intrusive_ptr<glitch::scene::ISceneNode>;
+// Stand-in, see round 43: retail does not export this one. It changes the estimate for the assertion of the inactive node.
+template glitch::scene::CStreamedBatchSceneNode<StreamedMesh> *boost::intrusive_ptr<
+    glitch::scene::CStreamedBatchSceneNode<StreamedMesh> >::operator->() const;
 template vector3d<float> vector3d<float>::operator-(const vector3d<float> &) const;
 
 extern PhonePerf *gPhonePerf;
@@ -822,7 +851,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         }
         WorldPart *both[2];
         int count = 0;
-        // The branch hint is a stand-in, see round 42: retail's second loop is cold after GCC has unrolled the first.
+        // This is the one branch hint of this function. It is a stand-in, see round 42: retail's second loop is cold after GCC
+        // has unrolled the first.
         for (WorldPart *part = parts; __builtin_expect(part != parts + 2, 0); ++part)
             both[count++] = part;
         for (int i = 0; i < count; ++i)
@@ -835,7 +865,14 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     if (Player::s_player->slot_184()) {
         const boost::intrusive_ptr<glitch::scene::ICameraSceneNode> camera =
             Application::s_application->device->sceneManager->activeCamera;
-        vector3d<float> direction = camera->getTarget() - position;
+        const vector3d<float> &target = camera->getTarget();
+        const float dX = target.X - position.X;
+        const float dY = target.Y - position.Y;
+        const float dZ = target.Z - position.Z;
+        vector3d<float> direction;
+        direction.X = dX;
+        direction.Y = dY;
+        direction.Z = dZ;
         direction.normalize();
         const float lead = gPhonePerf->cameraLead;
         center.X += lead * direction.X;
@@ -847,35 +884,39 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     while (!pending.empty()) {
         SSegmentExt *segment = pending.front();
         pending.pop_front();
-        segment->batch->part->add(segment);
+        segment->batch->part->add(*segment);
     }
     while (!processing.empty()) {
         SSegmentExt *segment = processing.front();
         processing.pop_front();
-        segment->batch->part->remove(segment);
+        segment->batch->part->remove(*segment);
     }
     mutex.Unlock();
 
-    WorldPart *first = &parts[0];
-    WorldPart *second = &parts[1];
+    bool changed;
     WorldPart *active;
     WorldPart *inactive;
+    WorldPart *first = &parts[0];
+    WorldPart *second = &parts[1];
     aabbox3d box(-100206.078125f, -106975.71875f, -100000.0f, 100206.078125f, 100963.078125f, 100000.0f);
     const bool outside = !box.isPointInside(center);
     WorldPart *const previous = currentPart;
-    bool changed;
-    if (outside) {
+    // A switch instead of if/else only because it is closer to retail, see round 43.
+    switch (outside) {
+    case true:
         active = second;
         inactive = first;
-        changed = previous != second;
-        currentPart = second;
+        changed = active != previous;
+        currentPart = active;
         inFirstPart = false;
-    } else {
+        break;
+    default:
         active = first;
         inactive = second;
-        changed = previous != first;
-        currentPart = first;
+        changed = active != previous;
+        currentPart = active;
         inFirstPart = true;
+        break;
     }
     inactive->Remove();
     if (inactive->node.get() && changed) {
@@ -887,7 +928,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         inactive->mesh->clear(false);
     }
 
-    if (active->node.get()) {
+    if (active->node) {
         const vector3d<float> velocity = Player::s_player->getLinearVelocity();
         vector3d<float> direction(velocity);
         direction.normalize();

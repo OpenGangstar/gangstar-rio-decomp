@@ -1,11 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2163
-// NONMATCHING: 8,472 bytes as in retail; 116 words differ. Open are two blocks and their consequences. The block that clears the
-// controls of an airplane without a driver (0x580) is a copy that GCC puts at the end before it gives registers, so five values there
-// and eight in the scaling of the controls (0x1628) have another register, and the grounded wheel's block (0x1730) stands earlier. The
-// limits of the drift (0x1c28) stand behind the second test of the speed ratio (0x1c68, both 113), and 0x1ffc follows from that.
-// Jumps and the offsets of literals are the rest. 0x19d0 and 0x1bdc are right since round 27. The notes of rounds 12 to 25 speak of
-// the older code with the plain test of driver and health and with one condition in the loop over the steep ground: 453 words,
-// registers and operands as in retail, but with 0x19d0, 0x1bdc and 0x1c28 each behind a block of the same estimate (261, 131 and 113).
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
+// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. One difference is open: retail has the block that lets the airplane follow
+// the player's vehicle (0x1e00) before the one that lets it sink (0x1f14). Both have the estimate 65.25, and GCC puts them the other
+// way round. The four missing bytes are the padding of a literal pool behind them. All other blocks, registers and operands are as in
+// retail, but almost every word behind 0x1dd4, and each jump and literal that leads there, differs until that pair is right. The notes
+// of rounds 12 to 27 speak of older code with getDriver() in every test.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -185,6 +183,19 @@
 // - With this code the side forces give 536 words for Car's form and 8,468 bytes for hasDriver(). The loop over the steep ground in one
 //   condition gives 127 words: 0x1ffc is right then, and 0x1bdc is wrong.
 //
+// Round 28 of w12. One getter corrects all blocks that the rounds before had as separate differences.
+// - getDriverOf() tests for "no seats" first, like the helper of that name in the matching CharacterCollisionWithVehicle.cpp. It gives
+//   the last test the two successors in the other order, and blocks of equal estimate change places. With it in all tests, 0x19d0, 0x1bdc
+//   and the clearing of the controls (0x580, 0x1628, 0x1730) are right with the plain conditions of Car and Boat. The fitted second test and the
+//   helper isOperated() are gone. Of the six places only the test of the steering needs it (32 combinations).
+// - So the estimate of 351 for the clearing, which the replay of round 27 asked for, was one way to turn a tie and not retail's value.
+// - 0x1c28: isAccelerating(), expanded early, as one `return` with both tests (48 forms with the loop and the driver). The form with an early
+//   return corrects it too, but then 0x19d0 is wrong.
+// - 0x1ffc: a nested `if` for getVehicle(), and the loop over the steep ground with slope and contact in one condition (14 forms).
+// - 0x1e00 and 0x1f14, four searches (the limit). In the replay 64 for the second or 66 for the first is enough. 34 forms of the open test
+//   (any getter moves the wall), 41 of the speed ratio, 33 of the getter's places, and 37 of the two conditions themselves: none.
+// - A helper that is called once and not marked as used is expanded in a pass of its own, which the limit for the unit does not cover.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -259,10 +270,18 @@ static inline float limitSpeed(float value, float low, float high) { return valu
 
 static inline float degToRad(float degrees) { return degrees * DEGTORAD; }
 
-// Whether somebody flies the airplane and it still works. KEEP_COPY is a stand-in: it only makes GCC expand the helper late.
-static inline AIRPLANE_KEEP_COPY bool isOperated(const Airplane *airplane)
+// The name is inferred. The order of the two returns decides the order of blocks, see round 28 above.
+static inline Character *getDriverOf(const Airplane *airplane)
 {
-    return airplane->getDriver() && airplane->unknown_5dc > 0;
+    if (airplane->driverCount <= 0)
+        return 0;
+    return airplane->drivers[0];
+}
+
+// The name is inferred.
+static inline bool isAccelerating(const Airplane *airplane)
+{
+    return airplane->unknown_094 != 0.0f || airplane->unknown_524 != 0.0f;
 }
 
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
@@ -282,12 +301,12 @@ void Airplane::UpdatePhysic(float elapsed)
             sceneNode->getAbsoluteTransformation().transformVect(wheels[i].position, wheels[i].offset);
     }
 
-    if (!isOperated(this)) {
+    if (!getDriverOf(this) || unknown_5dc <= 0) {
         unknown_54e = true;
         unknown_524 = 0.0f;
         unknown_510 = 0.0f;
-        unknown_094 = 0.0f;
         unknown_52c = 0.0f;
+        unknown_094 = 0.0f;
     } else {
         if (engineState == 1 || engineState == 3) {
             float scale;
@@ -311,7 +330,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
-    if (getDriver() && drivers[0] && !getDriver()->isCurrentPlayer()) { // fitted second test, see above
+    if (getDriverOf(this) && !getDriverOf(this)->isCurrentPlayer()) {
         frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     } else {
@@ -319,8 +338,8 @@ void Airplane::UpdatePhysic(float elapsed)
         rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
     }
 
-    if (getDriver() && !isAirborne()) {
-        if (getDriver()->isCurrentPlayer()) {
+    if (getDriverOf(this) && !isAirborne()) {
+        if (getDriverOf(this)->isCurrentPlayer()) {
             // The airplane drifts when the side force of the rear axle exceeds the threshold.
             const float weight = mass;
             const float rearGrip = driftRearGrip;
@@ -339,7 +358,7 @@ void Airplane::UpdatePhysic(float elapsed)
                 const float stopLimit = threshold * 15000.0f;
                 if (measure < stopLimit) {
                     driftAmount = 0.0f;
-                    if (getDriver() == Player::s_player)
+                    if (getDriverOf(this) == Player::s_player)
                         Player::s_player->driftFinished();
                 }
             } else {
@@ -364,7 +383,7 @@ void Airplane::UpdatePhysic(float elapsed)
     const float speedRatio = glitch::core::clamp(body->GetLinearVelocity().Length() / unknown_82c, 0.0f, 1.0f);
     if (speedRatio < 1.0f)
         unknown_960 = true;
-    else if (speedRatio >= 1.0f && (unknown_094 != 0.0f || unknown_524 != 0.0f))
+    else if (speedRatio >= 1.0f && isAccelerating(this))
         unknown_960 = false;
 
     const float pitchRatio = fabsf(pitch) / (0.5f * PI);
@@ -420,10 +439,12 @@ void Airplane::UpdatePhysic(float elapsed)
                 maximum = maxSpeed * 0.15f * 2.0f;
             else
                 maximum = healthRatio * maxSpeed * 2.0f;
-            if ((soundFlags & 0x10000000) && Player::s_player->getVehicle()) {
-                maximum = static_cast<float>(static_cast<double>(maximum) * (static_cast<double>(unknown_510) * -0.7 + 1.0));
-                const vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+            if (soundFlags & 0x10000000) {
+                if (Player::s_player->getVehicle()) {
+                    maximum = static_cast<float>(static_cast<double>(maximum) * (static_cast<double>(unknown_510) * -0.7 + 1.0));
+                    const vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                    maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+                }
             }
             const b2Vec2 rearPoint((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);
@@ -549,7 +570,7 @@ void Airplane::UpdatePhysic(float elapsed)
     if (!(unknown_0fc & 1)) {
         const float steer = unknown_510;
         float angle;
-        if (getDriver() && (getDriver()->isCurrentPlayer() || getDriver()->controlMode != 2)) {
+        if (getDriverOf(this) && (getDriverOf(this)->isCurrentPlayer() || getDriverOf(this)->controlMode != 2)) {
             angle = steeringCurve(unknown_510) * degToRad(steeringLimit) * (unknown_50c ? 1.0f : -1.0f)
                 * (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
         } else {

@@ -86,12 +86,10 @@ template bool isTrue<bool>(bool);
 
 struct TriangleUID {
     TriangleUID(const TriangleUID &other) : value(other.value) {}
-    template <class Id> bool isSame(const Id &other) const
-    {
-        if (room != other.room)
-            return false;
-        return mesh == other.mesh && triangle == other.triangle;
-    }
+    // The names of these three are inferred.
+    bool sameRoom(const TriangleUID &other) const { return room == other.room; }
+    bool sameMesh(const TriangleUID &other) const { return mesh == other.mesh; }
+    bool sameTriangle(const TriangleUID &other) const { return triangle == other.triangle; }
 
     union {
         unsigned int value;
@@ -257,14 +255,16 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
     const TriangleUID triangle = PhysicAttributes::GetTriangleFromPos(target, height);
     std::vector<SpawnZone *> zones;
     gSpawnMgr.GetVisibleSpawnZones(zones);
-    const size_t zoneCount = zones.size();
-    for (size_t i = 0; i < zoneCount; ++i) {
+    for (size_t i = 0; i < zones.size(); ++i) {
         SpawnZone *zone = zones[i];
         if (zone->kind == 1 && __builtin_expect(zone->unknown_8c == 1, 1)) {
-            const size_t pointCount = zone->points.size();
-            for (size_t j = 0; j < pointCount; ++j) {
+            for (size_t j = 0; j < zone->points.size(); ++j) {
                 const SpawnPointInfo &info = zone->points[j];
-                if (triangle.isSame(info.triangle)) {
+                if (!triangle.sameRoom(info.triangle))
+                    continue;
+                if (!triangle.sameMesh(info.triangle))
+                    continue;
+                if (triangle.sameTriangle(info.triangle)) {
                     const int laneCount = zone->ComputeLaneCount(info.triangle);
                     const int lane = glitch::os::Randomizer::rand() % laneCount + 1;
                     zone->Spawn(info, zone->GetMovingCarPos(info, lane), lane, laneCount, false);
@@ -276,9 +276,9 @@ template <class Point> inline void SpawnDebugs::spawnCarAhead()
 done:;
 }
 
-template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 
-// NONMATCHING: 1,492 bytes, the right size and block order; 126 words differ, the first at +0x4, all of them registers and
+// NONMATCHING: 1,496 bytes, see round 47 below for the present state.
+// The first version had 1,492 bytes and 126 words differed, the first at +0x4, all of them registers and
 // spill slots that follow from the loops of spawnCarAhead(). Retail keeps the global offset table in r6 there and spills
 // the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
 // a flag or a return instead of goto, a named start position, explicit instances of the vectors' members and of
@@ -346,6 +346,52 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // - the two tests of the zone in a late helper with an early return: 1,476.
 // - the inner loop as a function of one zone that returns whether it spawned: 1,500 expanded early, 1,496 with named counts and the
 //   early return for the room; kept as a late helper it stays a call (1,220).
+// Round 47 of w13, six attempts; the code now has 1,496 bytes, and 23 instructions of retail and ours together have no partner when
+// registers are left out (34 before); with registers 111 (126 before). The size was right before and is 4 bytes too large now, but the
+// order of all blocks up to +0x500 is that of retail, `name` has sl from +0x4 on, and both loops agree instruction by instruction.
+// The former code (1,492 bytes, 114 words) had one late helper isSame() with an early return for the room and an explicit instance,
+// the counts `zoneCount` and `pointCount` in variables of their own, and everything else as now.
+// What is left is one choice of the register allocator. Retail keeps the global offset table in r6 and loads the lower half of
+// `triangle` into r7 before the inner loop (+0x3d8); here the lower half keeps r7 in both loops and the table is spilled, which adds a
+// load after the loops (+0x458) and at their end (+0x500), moves the stack slots and reorders the loads in front of the loops.
+// The estimates explain it. The end of the outer loop stands between two name tests of frequency 91 and 45 in retail, so 43 to 86 %
+// of the 106 entries must leave the loops without a spawn. With isSame() as one value only 22 % do, because its test leaves the loop
+// with 4.5 % in each pass. With a `continue` for each part, only a quarter of the passes reaches that test, and the end is in place.
+// The inner loop then counts 5263 (1833 before). That is a little too much: the lower half must be worth less than the table.
+// - 43 forms of the zone test as a member with one or two returns, expanded early or late, with size() in both loop headers: 144 words
+//   at best, and the same code for nearly all of them.
+// - 42 ways to leave the loops (flag in the headers, two breaks) on && in isSame(): none is better than `goto`.
+// - 35 forms with isTrue() or a late member on the zone test, and 48 with isSame() expanded early: 1,484 to 1,508 bytes.
+// - 48 forms with the bit-fields compared directly in the loop: GCC shifts instead of using eor and a mask (1,416 to 1,476 bytes), so
+//   retail's source had helpers that return bool.
+// - 48 forms with a helper for each part. With isTrue() around the test of unknown_8c in place of the hint the last instructions differ
+//   in one place more, where the end of the outer loop is one name test too late. This is the place to continue: an estimate of the
+//   inner loop between 1833 and 5263 without the hint.
+// Round 48 of w13, six attempts; the code is unchanged. The allocator's choice was calculated from the IRA dump of the outer loop.
+// - In the outer loop six of the thirteen values that live through both loops go to memory, the cheapest first (cost divided by conflicts,
+//   shown as "pri"). Here these are the constant of the division (2), `object` (16), `this` (17), the global offset table (18), the start of
+//   the list (38) and the count (40). Retail has the lower half of the triangle there in place of the table.
+// - The table has no read in the loops. Its cost is 20 for each unit (frequency / 10) of the edges into and out of the outer loop: 400.
+//   The start of the list costs 10 for each unit of the outer loop's first block less about 280 (1098: 810), so the table can only stay
+//   if that block counts less than about 680, or if the edges out of the loop count more than they should.
+// - The edges do count too much when the three comparisons come together in one value (late helper): 600 to 940. They do not with a
+//   `continue` for each part: 400, so the present form can never keep the table.
+// - The end of the outer loop stands before the block of frequency 45, so it must count 46 or more, and its first block 1,020 or more.
+//   The lower half needs 10 * third comparison > 20 * (edges of the inner loop), and the middle byte must cost more than the start.
+// - So the two tests of the zone together must pass in 9 to 13 % of the cases (with 28 % each 7.8 %, with the hint 28 %). A late
+//   member with two returns for unknown_8c, in an if of its own behind the test of `kind`, gives 14 % without the hint: 1,496 bytes and
+//   31 instructions without a partner (registers left out; 23 here). The table stays in a register and the end counts 45, one too few,
+//   but the middle byte goes to memory (670 against 720). In one condition with && the same member counts 50 %, because GCC joins the
+//   two results first.
+// - That form with 13 bodies of isSame(): 1,488 to 1,520 bytes; three early returns raise the table to 940. With the counts in variables:
+//   1,488 to 1,532. The room with `continue` in front of it: 1,504. The triangle in an if of its own behind it: 1,496 to 1,504.
+// - 13 bodies of isSame() with the hint and both counts in variables: with one && the lower half misses its register in the inner loop by
+//   10 (450 against 460) and everything else is spilled as in retail (1,496 bytes, 21 without a partner), but the end counts 28.
+// - Without the hint the present form has 1,516 bytes, so the hint is still needed here.
+// - The neighbour SpawnZoneTweaker.cpp, which matches, walks such a list with an int counter and size() in the loop header, without tests
+//   of the zones (int counters were tried here in round 13). None was found that compares triangles. The matched users of TriangleUID
+//   (PhysicAttributes.h, GPS.cpp) have an operator== with one &&, which speaks for one value and against the `continue` form.
+// To continue: one value for the comparison, and a zone test that passes in 9 to 13 % of the cases with an inner loop a third hotter.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

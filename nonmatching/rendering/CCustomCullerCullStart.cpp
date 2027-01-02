@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 50 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
+// Not matching yet: 3100 bytes as in retail, 46 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
 // the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -197,6 +197,19 @@
 //     afterwards in both sections, "reference" has Boost's assertion, and operator++ adds the distance and 1 in one step. Each alone is not enough.
 //   - Open: "mvn r1, #0" and "mov r0, r2" in both sections, unchanged by the new base. The slots at +28 and +32 are exchanged as well.
 //   - Open: which texts of the assertions are kept in the stack, and in which slots.
+// Round 50 (w11), 3,100 bytes, 46 words differ, five attempts, about 85 builds:
+//   - Solved: "mvn r1, #0" before "mov r0, r2" in both sections. readLockImpl() returns a bool; retail's own code (0x9045c8) returns 1, or 0 after
+//     the timeout. The call then writes r0 itself, so the move has one dependent instruction less for the scheduler.
+//   - Open, the slots at +28 and +32: GCC sorts the slots by the sums of their references. The address of the lock has 40 here (15 + 15 + 10), the column
+//     30. Retail needs the lock below 30, for example a second register value for the unlock (25). Eight forms of that address change nothing,
+//     because the dominator pass merges both.
+//   - Open, the slots at +60 to +72, calculated: retail's order needs the block of the assertion at line 895 in the first section at a weight of 20 to 49.
+//     Here it has 61 (29 percent of 212). The nested tests give 42 or 36 and then retail's order of these slots, but a findState() that
+//     returns the pointer makes the loops too light (3,108 bytes), and with bool the code in front of them too heavy (3,124 bytes). 48 forms.
+//   - Open, which texts are kept, a cause of its own, as it stays wrong with the right weight. The loop pass hoists as many as its
+//     register budget allows, in the order of the instructions if the gain is equal. Retail's choice means file, expression, function at line 895 and function, file at
+//     line 321 in the first section, but file, function and file, "p" in the second. No single order of the arguments gives both. Eleven forms
+//     of the assertion and fifteen sets of return types change nothing there.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -313,7 +326,7 @@ class ReadWriteSpinLock {
 public:
     // A timeout of 0 means no limit, as in lockBatch().
     void readLock(const unsigned int &timeout = 0) { readLockImpl(timeout ? timeout : 0xffffffffu); }
-    void readLockImpl(unsigned int spins);
+    bool readLockImpl(unsigned int spins); // retail returns 1, or 0 after the timeout
     void readUnlock();
 };
 

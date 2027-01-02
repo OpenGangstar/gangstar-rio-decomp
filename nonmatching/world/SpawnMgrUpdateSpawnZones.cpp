@@ -78,6 +78,20 @@
 //   GCC calls it (379). Helpers for the spawn entry, for the notification and for the comparisons: 454 or less.
 // - The helpers of the vector assignment in SpawnMgr.h expanded late, one to three at a time (on a scratch copy of
 //   the header): none better. The copy of a range gives 2,220 bytes, the assignment of a range 2,300 and 397.
+// Round 44, six attempts (w16; 16, 3, 4, 30, 6 and 15 variants), code unchanged, still 2,292 bytes, 457 of 577, 485 without registers.
+// - The cause of round 19 is now shown by a test. As a test only, an invented block whose 20 statements stay until dce2 makes P a
+//   released name (205, H 442): 565 of 577 are equal without registers and 516 with them. The Drop loop then stands in its place.
+//   The rest is that block's own comparison and registers.
+// - Why more inline layers do not help: the count of names peaks in loop header copying (808). Names released before the peak only
+//   lower it. PRE lacked exactly 40 in each form measured. Only names that live in "ch" and die by dce2 help, such as the body of a
+//   test that only dom1 can remove.
+// - Existing tests moved to inline functions with two returns, alone and together: at most 462, 40 names are still missing.
+// - The loop conditions tested twice (not plausible): 37 to 39 missing. The instance asked for twice, or tested: 34 to 44, at most 457.
+// - if (visibleZones.size()) in front of the first zone loop: P is 145 and the function has 2,308 bytes, but the guard has 50 percent, so
+//   the loop moves out of line (203, 421 without registers). Of 30 guards in front of the four loops the best has 459, with P new.
+// - The zone loops as inline functions, with and without an early return for an empty list: 2,304 to 2,380 bytes, at most 325.
+// - One guard for the metatypes around both level loops, also in the test of the level: 33 or 34 missing. In the test of the level, 498
+//   are equal without registers, but only 454 with them.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.
