@@ -7244,7 +7244,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x553770	328	arm	7	25498	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5538b8	308	arm	7	217	scripting		game	matched	src/game/scripting/ScriptManagerCinematic.cpp
 0x5539ec	12	arm	7	35608	scripting		game	matched	src/game/scripting/ScriptManager.cpp
-0x5539f8	944	arm	7	5901	scripting		game	pending	
+0x5539f8	944	arm	7	5901	scripting		game	matched	src/game/scripting/ScriptManagerLoadScriptFile.cpp
 0x553da8	1060	arm	7	30968	scripting		game	matched	src/game/scripting/ScriptManagerLoading.cpp
 0x5541cc	176	arm	7	28579	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x55427c	1020	arm	7	15570	scripting		game	matched	src/game/scripting/ScriptManagerNames.cpp

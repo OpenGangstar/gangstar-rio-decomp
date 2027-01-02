@@ -538,7 +538,11 @@ public:
     virtual void slot_10();
     virtual void close(IStreamBase *&stream);
     virtual void slot_18();
+#ifdef SCRIPT_MANAGER_OPEN_RETURNS_INT
+    virtual int open(const char *filename); // Fitted type, only for ScriptManagerLoadScriptFile.cpp; see there.
+#else
     virtual IStreamBase *open(const char *filename);
+#endif
 };
 
 template<class T> inline void FromLittleEndian(T &value)
@@ -1730,7 +1734,7 @@ public:
     void tearDown();
     void reinitScripts();
     void reinit();
-    bool loadScriptFile(const char *filename, Script::eType type);
+    int loadScriptFile(const char *filename, Script::eType type);
     void loadScripts();
     void loadScriptNames();
     void loadProps();

@@ -166,6 +166,24 @@
 //   At 50 percent each has 4053, and the longer trace, the growth, is joined. So try a member that returns `finish != end of
 //   storage` as a bool, in push_back() and in _M_insert_aux(), without the hint: 0.73 * 0.5 * 0.29 = 0.106, so size() would
 //   still be expanded.
+// Round 49 (w06), the order of the two blocks, still open, code unchanged. Three single builds, the rest is calculation. The
+// step named as next in round 48 is wrong: GCC folds such a bool back into the comparison before it estimates, and the 0.29
+// in it does not belong to the library's code.
+// - tracesim.py repeats the dump exactly. The store comes in front of the failures, with the growth in line, if its share of
+//   the test for room lies between 1.5 and 50.7 percent. The hint gives 0.04. With the hint, both failure blocks would have
+//   to weigh 2 or less; they weigh 60 and 120.
+// - size() is expanded in the growth only if (share of success) * (share of growth) * (share in _M_insert_aux) is at least
+//   0.1. With 0.73 and 0.15 the store may have at most 8.7 percent, and 33 even if the reader always succeeded. So 50
+//   percent is no answer here.
+// - The library compares two pointers, which gives the store 85 percent. Read through _Vector_impl or a reference they stay
+//   pointers.
+// - `end() != iterator(end of storage)`: folded to the pointers early, 85 percent as calculated (600 bytes).
+// - `size() != capacity()`: 72 percent, and both subtractions stay in the code, with the start loaded first. Retail has
+//   neither (692 bytes).
+// - createReader() without "used": 540 bytes, same order of blocks, but r6, r7 and r8 change places (39 words without
+//   branches, 10 with "used").
+// - Each failure has 0.7 percent: a pointer test (15) and the return of -1 (4). No call that does not return and no early
+//   return is in it.
 // The functions of this class that match are no longer repeated here; they live in src/game.
 
 #define GAME_VECTOR_GROWTH

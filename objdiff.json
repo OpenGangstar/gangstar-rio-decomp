@@ -4639,6 +4639,11 @@
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerLoading.o"
     },
     {
+      "name": "scripting-ScriptManagerLoadScriptFile",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerLoadScriptFile.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerLoadScriptFile.o"
+    },
+    {
       "name": "scripting-ScriptManagerMissions",
       "target_path": "build/android-arm/target/scripting-ScriptManagerMissions.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerMissions.o"

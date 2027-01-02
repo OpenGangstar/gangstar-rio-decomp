@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 113 words differ. The notes are in CharacterCanSeeTarget.md.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 25 words differ. The notes are in CharacterCanSeeTarget.md.
 // isPassenger(), isNpc(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
 // removes the second test.
 #define SINGLETONS_OUT_OF_LINE
@@ -69,9 +69,9 @@ __attribute__((used)) inline bool isDriver(LevelObject *object)
 // Name inferred. "used" is a stand-in for other callers in the retail file.
 __attribute__((used)) inline bool isOut(const LevelObject *object)
 {
-    if (!object->isHuman())
-        return false;
-    return static_cast<const Character *>(object)->unknown_6df;
+    if (object->isHuman() && static_cast<const Character *>(object)->unknown_6df)
+        return true;
+    return false;
 }
 
 // Name inferred. "used" is a stand-in for other callers in the retail file.
@@ -85,25 +85,27 @@ __attribute__((used)) inline bool isNpc(const Character *c)
 bool Character::canSeeTarget(LevelObject *object)
 {
     bool visible = false;
-    if (object) {
+    if (!object)
+        return visible;
+    {
         if (isOut(object))
             return visible;
 
         if (isNpc(this)) {
             if (FactionsManager::getInstance()->isActive(faction)) {
                 for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
-                    if (other == this || !isPerson(other))
-                        continue;
-                    Character *character = static_cast<Character *>(other);
-                    if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
-                        continue;
-                    LevelObject *seen = character->target;
-                    if (object != seen || !character->unknown_6de)
-                        continue;
-                    const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
-                    if (getViewRange(this) * getViewRange(this) >= distance) {
-                        setTargetLastKnowPosition(seen->GetPosition());
-                        break;
+                    if (other != this && isPerson(other)) {
+                        Character *character = static_cast<Character *>(other);
+                        if (FactionsManager::getInstance()->isFriendly(character->faction, faction)) {
+                            LevelObject *seen = character->target;
+                            if (object == seen && character->unknown_6de) {
+                                const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
+                                if (getViewRange(this) * getViewRange(this) >= distance) {
+                                    setTargetLastKnowPosition(seen->GetPosition());
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -134,7 +136,7 @@ bool Character::canSeeTarget(LevelObject *object)
         }
 
         b2Fixture *hit = 0;
-        if (!isPassenger(this))
+        if (isCurrentPlayer() || !isInAVehicle())
             TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
         else
             getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);

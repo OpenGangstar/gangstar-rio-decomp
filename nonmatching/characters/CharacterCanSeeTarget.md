@@ -254,3 +254,39 @@ Attempts:
 
 The two bases for the next round are the draft and `build/workers/w15/r40/c6_two1_false_first.cpp`. In the second one only the place of the
 group search, a few branches to it and the four open points above differ from retail.
+
+### Round 41 of w15: new draft, 25 words
+
+Six attempts (36, 15, 30, 24, 1 and 47 builds). `tools.trial` counts 25 words now and counted 113 before. All blocks stand in retail's order.
+The base was the form with `if (!object) return visible; if (isOut(object)) return visible;`, `isOut()` with `return true` inside its test, and
+`isNpc()` with `return true` inside its test (main path 3,054). `tracesim.py` repeats it exactly with the copied blocks 50,57,59. There one
+cause is enough for both places: the block of the ray with the vehicle at 1,192 or more, or the group search at 1,179 to 1,190. All four blocks had 1,191.
+
+Solved:
+
+- The order of eye, ray, human target, group search, test of `s_player` and head node. The eye uses `isPassenger()`, and the ray writes the
+  same test out: `isCurrentPlayer() || !isInAVehicle()`. With both tests through one helper the order was never right.
+- The three `continue`s of the loop are gone. The nested form gives the same code.
+
+Open (all but the flag stand in the loop):
+
+- The flag at +0xb6f (3 words). Neither it nor the slots had a probe of their own in this round.
+- The compare of the distance (2 words). The distance has the SSA number 46 and the range gets 305 from PRE, so the distance comes first.
+  Retail needs the smaller number for the range.
+- The last `GetPosition()` (5 words) and the stack slots (15 words).
+
+Attempts:
+
+1. The group search as a helper, or only its condition. Marked `used`, with the early return, it gets 0.3898, but GCC expands the first `getInstance()`
+   in it (1,708 bytes). Without the mark it is expanded early and gets 0.29.
+2. The body of `isPassenger()` in 15 forms, the same for the eye and the ray. The ray or the eye then joins the main trace.
+3. Different forms for the eye and the ray (30 builds). This solved the order. `isRiding(this)` in place of `isInAVehicle()` for the ray gives 1,628 bytes
+   or 1,648 bytes.
+4. The last `GetPosition()` in a late helper, by value, by reference or with the object as the parameter (24 builds). GCC does not expand the
+   helper, because it is cold. Nothing is better. With the object by reference the operands of the compare are right, but the file has 1,656 bytes.
+5. `operator+` that stores each component, in a scratch copy of the headers, in place of `addVector()`. The code is the same, so that
+   change of `Character.h` would remove the stand-in. Its other users were not tested.
+6. The statements of the loop: nested tests or `continue`, three forms of the compare, the distance with and without a local (47 builds). The code is the same or
+   worse (69 words by position without the local).
+
+The scripts and builds are in `build/workers/w15/r41/`.

@@ -3385,3 +3385,29 @@ right form for a class with misplaced blocks, but it does not replace the other 
   in front of an earlier loop decides the operand order in the next one. Steps that only widen do not count. Types of inlined parameters
   are enough; they leave no instruction.
 - A result named in the function in place of a helper changes what the early inliner leaves, and so an operand order far behind it.
+
+### Character::checkDestination (w02, round 28, matched, 7,716 bytes)
+
+- If both arms of a helper lead straight to the return, the arm written first gets 39 percent. A result held in a variable makes it 50 to 50.
+- Parameters by value of a helper that is expanded late get new SSA names, so they change operand orders.
+- "No word differs without relocations" can still hide a wrong string. Compare the text of literals with retail's.
+
+### DestructibleInfo::BackupGeometry (w08, round 40, still open, 2 words)
+
+- The missing condition is an integer test with a load and a mask that vrp2 threads and that leaves no code. With two such tests in front, as a
+  diagnosis, all instructions are retail's but one comparison. `__restrict` from round 39 led nowhere.
+
+### PhysicAttributes::FillPointsFromZone (w16, round 47) and GPS::_filterPath (w14, round 37), both still open
+
+- A loop over a local that is never read changes the block frequencies and leaves no code. Use it as a diagnosis only, not as source.
+- PRE moves a computation into a block only if the block's frequency is about 10 or more.
+- Test the older fitted flags again after each large gain: -fno-unit-at-a-time was no longer needed in _filterPath, and without it eight words came right.
+- (w11, round 53) After a test on a pointer that is cast from an integer, GCC does not replace the integer by 0. Such a test keeps the pointer's
+  estimate, while the integer itself can share its value with an integer result.
+- (w11, round 54, ScriptManager::loadScriptFile, matched) ivopts takes the released names last in, first out. Loads of a local whose address is
+  taken stay as copies until copyprop4 if they stand before the first call, and lengthen that list. A local pointer of its own removes them.
+
+### World::UpdateStreaming (w12, round 30, still open, 17 words to 12)
+
+- If two arms have equal edges, bb-reorder lets the block with the lower frequency fall through, if it is lower by more than a tenth. An
+  `else if` with the same condition, which the compiler removes, halves the frequency of that arm.

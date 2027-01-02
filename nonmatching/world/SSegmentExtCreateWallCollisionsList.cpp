@@ -837,7 +837,7 @@ inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glit
     transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(position));
 }
 
-inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
+inline bool contains(std::vector<int, GameAllocator<int> > &values, const int &value)
 {
     for (unsigned int i = 0; i < values.size(); ++i) {
         if (value == values[i])
@@ -887,9 +887,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                 for (int i = 0; i < indexCount; i += 3) {
                     if (contains(combined, i))
                         continue;
-                    const unsigned int indexA = indices[i];
-                    const unsigned int indexB = indices[i + 1];
-                    const unsigned int indexC = indices[i + 2];
+                    const int indexA = indices[i];
+                    const int indexB = indices[i + 1];
+                    const int indexC = indices[i + 2];
                     Vector3 a, b, c;
                     getCorner(a, vertices, indexA, transformation);
                     getCorner(b, vertices, indexB, transformation);
@@ -903,9 +903,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                         for (int j = i; j < otherCount; j += 3) {
                             if (contains(combined, j))
                                 continue;
-                            const unsigned int indexD = otherIndices[j];
-                            const unsigned int indexE = otherIndices[j + 1];
-                            const unsigned int indexF = otherIndices[j + 2];
+                            const int indexD = otherIndices[j];
+                            const int indexE = otherIndices[j + 1];
+                            const int indexF = otherIndices[j + 2];
                             Vector3 d, e, f;
                             getCorner(d, otherVertices, indexD, transformation);
                             getCorner(e, otherVertices, indexE, transformation);
@@ -994,9 +994,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(0);
             const IndexMap indices(buffer);
             const VertexMap vertices(buffer->getVertexStreams());
-            const unsigned int indexA = indices[0];
-            const unsigned int indexB = indices[1];
-            const unsigned int indexC = indices[2];
+            const int indexA = indices[0];
+            const int indexB = indices[1];
+            const int indexC = indices[2];
             Vector3 a, b, c;
             getCorner(a, vertices, indexA, transformation);
             getCorner(b, vertices, indexB, transformation);

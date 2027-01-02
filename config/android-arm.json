@@ -52634,6 +52634,33 @@
         ".LC9": "0xd4bd38"
       }
     },
+    "scripting-ScriptManagerLoadScriptFile": {
+      "source": "src/game/scripting/ScriptManagerLoadScriptFile.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE": {
+          "address": "0x5539f8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd4bba4",
+        ".LC1": "0xd4bc04"
+      }
+    },
     "scripting-ScriptManagerMissions": {
       "source": "src/game/scripting/ScriptManagerMissions.cpp",
       "flags": [

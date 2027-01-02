@@ -3,8 +3,8 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 17 of 689 words differ. 629 instructions equal and 643 with the same
-// shape since round 44 (571 and 643 in round 43, 515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
+// Not matching: 2,756 of 2,756 bytes and 49 of 49 calls, 12 of 689 words differ. 634 instructions equal and 646 with the same
+// shape since round 30 of w12 (629 and 643 in round 44, 571 and 643 in round 43, 515 and 621 in round 42, 486 and 609 before). "Equal" counts the longest common sequences of the instructions, constant pools included.
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
 // Since round 28: limits from 714 to 720, together with `used` on __deque_buf_size(). Round 42: limits from 724 to 730.
 // Since round 43: 738, calculated from the sizes in the inliner dump and not searched.
@@ -27,8 +27,8 @@
 //   Corrected in round 27 by hasVelocityLead() with two returns.
 //   Solved in round 42: the second mesh test has its assertion inline. Solved in round 43: the place of the block that marks a
 //   changed part (+0x0864), the order of the late assertions and the loads for the camera direction (+0x04cc).
-// - The selection of the part, 5 words (+0x01a4, +0x01a8, +0x01c8, +0x01e8, +0x041c), see round 43.
-// - r6, r7 and sl are permuted in the block for the scale, 12 words (+0x0708..+0x07e0 and +0x0960), see round 44.
+// - The selection of the part, 5 words (+0x01a4, +0x01a8, +0x01c8, +0x01e8, +0x041c), see round 43. Solved in round 30 of w12.
+// - r6, r7 and sl are permuted in the block for the scale, 12 words (+0x0708..+0x07e0 and +0x0960), see round 44 and round 30 of w12.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
 // Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
 // explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
@@ -203,6 +203,22 @@
 // - The vehicle as a plain pointer, 3 builds. A call behind the null test would give 69.8 percent and, by calculation, the right order.
 //   But hasState() is no larger than a call, so GCC expands it before the estimate, even if marked `used`: still 85 percent. A getter
 //   for the state lets GCC fold the test to one against zero (2,744 bytes). The smart pointer stays as a stand-in (17 words with it, 132 without).
+// Round 30 of w12, five attempts. The selection matches; the switch and the smart pointer for the vehicle are gone. 12 words are left.
+// - Selection, solved with 2 builds. Both arms have 50 percent, and for equal edges bb-reorder prefers the block of the lower frequency
+//   (by more than a tenth). So the arm for the first part comes first in the source with 450, and the arm for outside needs 404 or
+//   less. `else if (outside)` in place of `else` gives it 225: GCC removes the test, but it was weighed before. Fitted, one comparison.
+//   Two separate tests, `if (!outside)` and then `if (outside)`, leave both arms at 450 (159 words).
+// - The vehicle as a plain pointer, 18 builds: a second null test, which GCC removes, lowers the arm as the smart pointer did
+//   (limits 738 to 744). Fitted, one comparison, so this function has its two. isInVehicle() behind the null test: 226 words or more.
+// - r6, r7 and sl. A second speed test, 13 builds: directly behind the first one it gives the camera's block 28 in place of 56, and
+//   the three registers are right (limit 742). But the trace then ends in that block, and the block for the scale of 1 (+0x0880) comes
+//   in front of the one that marks a changed part (+0x0864), 128 words. Behind the camera's test only sl is right, 27 words.
+// - By calculation retail needs all of this at once: the camera's block between 53 and 56 (times 0.85 not below 45, the limit of
+//   the third round, and the next block below it), less than 30 percent of the block with the speed test, which so has about 177 to
+//   204 and not 113, and the block for the scale of 1 below 180. So the arm of the vehicle must be about 1.7 times as frequent as
+//   here. Other tests of the vehicle and its state, 24 builds, give 113, 201 or 280 with other code (217 words or more).
+// - Each of these is still needed: the branch hint, the instance of operator->() for the node, `used` on the copy constructor and on
+//   __deque_buf_size(), -fno-ipa-cp and the limit on threading (6 builds, 303 to 611 words without them).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -790,7 +806,7 @@ public:
     static Player *s_player;
 
     unsigned char unknown_004[2176];
-    boost::intrusive_ptr<Vehicle> vehicle; // stand-in, see round 44; a plain pointer in the other functions
+    Vehicle *vehicle;
     unsigned char unknown_888[48];
     unsigned long long state;
 };
@@ -960,8 +976,9 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         direction.normalize();
         vector3d<float> streamed(center);
         float radius = radiusAdd;
-        // Two nested tests: with isInVehicle() the arm gets 50 percent, and && in one test gives 2,760 bytes.
+        // Nested tests: with isInVehicle() the arm gets 50 percent, and && in one test gives 2,760 bytes.
         if (Player::s_player->vehicle)
+        if (Player::s_player->vehicle) // fitted: GCC removes this second test, but it lowers the weight of the arm, see round 30 of w12
         if (Player::s_player->hasState(Player::STATE_IN_VEHICLE)) {
             if (gPhonePerf->hasVelocityLead())
                 streamed += velocity * gPhonePerf->velocityLead;

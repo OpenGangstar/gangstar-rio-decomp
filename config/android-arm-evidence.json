@@ -46581,6 +46581,14 @@
         "sha256": "e873162535b265464c195d0e8c610a9deed88cee32c2c639c9103bcf5fd06cd2"
       }
     },
+    "scripting-ScriptManagerLoadScriptFile": {
+      "_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 944,
+        "sha256": "b4568fb94c8e7bd18607d232d8d1959e35f450aeb7aba8c5d83ea37d8138994d"
+      }
+    },
     "scripting-ScriptManagerMissions": {
       "_ZNK13ScriptManager17getMissionScriptsERSt6vectorIP6Script13GameAllocatorIS2_EE": {
         "origin": "game",
@@ -148756,6 +148764,49 @@
       "__stack_chk_guard": {
         "kind": "import",
         "got": "0xe894e4"
+      }
+    },
+    "scripting-ScriptManagerLoadScriptFile": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd4bba4",
+        "size": 68,
+        "sha256": "7ea775b6351b47a2c587360f38d1efb5f55a3c1e3aa4c631d2ce8c8be7896bb0"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd4bc04",
+        "size": 58,
+        "sha256": "d87defd70033f9ca6f963bb193bbc3994189495efbbd50ac574a74fff126e30e"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_ZN13ScriptManager9addScriptEP6ScriptNS0_5eTypeE": {
+        "kind": "function",
+        "address": "0x55658c"
+      },
+      "_ZN14FileSystemBase16s_fileSystemBaseE": {
+        "kind": "object",
+        "address": "0x102eac0",
+        "got": "0xe86278"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZN6Script10addCommandEP14IScriptCommand": {
+        "kind": "function",
+        "address": "0x482ed0"
+      },
+      "_ZN6ScriptC1EiNS_5eTypeE": {
+        "kind": "function",
+        "address": "0x482934"
+      },
+      "memset": {
+        "kind": "import",
+        "plt": "0x370b70"
       }
     },
     "scripting-ScriptManagerMissions": {
