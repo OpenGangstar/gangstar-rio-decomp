@@ -46,6 +46,13 @@
 // both sizes. cityNode has 70% (pointer 85%, call 29%); 79% or more would also put the strings first.
 // The reversed cmp is not decided by the source text: it is a tie that GCC breaks by SSA version. A null test moved into
 // a used SVertexStream::unmap(data) turns it round in C2 and turns another one round in C1 (+0x16f0).
+// Round 15, six searches, none with both constructors exact. The 14 words have two causes: the two slots (13 words) and the
+// cmp at +0x1854 (1 word). 24 forms of a shared helper for the two city blocks, 34 forms of the conditions and loops and 33
+// explicit instances of library members leave C2 as it is or change the sizes. Forms of SVertexStream::unmap() with five
+// limits, and the unmapping as a statement in place of the guard, give the results of round 9 again; with a used
+// unmap(data) C2 keeps only the 13 words of the slots, and 23 forms of the loops and 4 of a map() member on top of it
+// do not correct them. C1 then has one wrong cmp (+0x16f0).
+// The summed frequencies of the two slots in C2 were 44 and 44 in all seven forms that were read from the dump.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

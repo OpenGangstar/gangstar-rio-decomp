@@ -13,6 +13,8 @@
 // Attempts in round 6: 3, none better, so 8 in all. An explicit instance of vector<CLightSceneNode *>::size(), which
 // retail has at 0x5d8670, changes nothing, because that member is a call here already. AddCineLight and RemoveCineLights
 // as neighbours change nothing either. 32 forms of the loops, one helper for both loops among them, are worse.
+// Attempts in round 8: 3, none better. Combinations of index and iterator forms of the three loops, int indexes against
+// the unsigned size, other loop conditions, and an explicit instance of the destructor of intrusive_ptr<CMaterial>.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

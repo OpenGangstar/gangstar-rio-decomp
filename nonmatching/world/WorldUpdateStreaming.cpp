@@ -1,32 +1,37 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=815 --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=780 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,680 of 2,756 bytes. Frame size and the calls equal retail, except for one operator->() below.
+// Not matching, but the size (2,756 bytes), the number of instructions (646) and all calls and assertions equal retail.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  93 of 100 instructions equal
-//   +0x0190..+0x0320  82 of 100 instructions equal
-//   +0x0320..+0x04b0  87 of 100 instructions equal
-//   +0x04b0..+0x0640  30 of 57 instructions equal
-//   +0x0640..+0x07d0  61 of 100 instructions equal
-//   +0x07d0..+0x0960  67 of 100 instructions equal
-//   +0x0960..+0x0ac4  51 of 89 instructions equal
+//   +0x0000..+0x0190  92 of 100 instructions equal, 94 with the same shape
+//   +0x0190..+0x0320  82 of 100 instructions equal, 97 with the same shape
+//   +0x0320..+0x04b0  72 of 100 instructions equal, 83 with the same shape
+//   +0x04b0..+0x0640  15 of 57 instructions equal, 21 with the same shape
+//   +0x0640..+0x07d0  55 of 100 instructions equal, 88 with the same shape
+//   +0x07d0..+0x0960  48 of 100 instructions equal, 61 with the same shape
+//   +0x0960..+0x0ac4  43 of 89 instructions equal, 43 with the same shape
+// The flags after -fsigned-char are fitted. Limits from 777 to 780 give this result.
 // What the compiler decided:
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
-// - __attribute__((used)) on __deque_buf_size() raises its growth, so that the second pop_front() keeps the calls.
-//   Without `used` on ~intrusive_ptr() the camera's destructor is expanded as a function that is called once.
+// - __attribute__((used)) on __deque_buf_size() stands in for its other callers and raises its growth, so that the second
+//   pop_front() keeps the calls. The same attribute on ~intrusive_ptr() is replaced by explicit instances.
 // Open differences:
-// - Retail expands the first gVertexBuffer->; here it costs more per frequency (1379) than __deque_buf_size() (800).
-//   Limits from 842 expand it, but then also the last __deque_buf_size().
+// - The code for the camera (+0x0468) stands out of line in retail, here it follows its test. Its first block holds no call
+//   when GCC estimates the branches, which gives 50 percent instead of 29.
 // - At +0x0720 retail continues with the camera's part, here the block that applies the scale comes first. Both edges
-//   are estimated at 50 percent. An inline function with early returns does not change that.
-// - radiusAdd stays on the stack in retail and takes s19 here; that also moves the stack slots by four bytes.
-// - first and second exchange r3 and r8 after the position test.
-// Attempts in round 9: inlining limits 40, position test 9, scale 12, part selection 7. A scratch copy
-// with the original <deque> and early inlining, before the other changes, also kept the first operator->() and expanded
-// every __deque_buf_size(). The flags after -fsigned-char are fitted.
+//   are estimated at 50 percent.
+// - radiusAdd stays on the stack in retail and takes a register here.
+// Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
+// Round 13, whole function, seven attempts (one over the limit of six): each fitted flag against six limits; narrower
+// explicit instances; fine limits; what delays the copy of the camera's pointer; the instance of operator-> for the mesh,
+// which retail emits for this unit; the same without early inlining; the instances with the forms below. Early inlining
+// (the default) lets GCC expand the first gVertexBuffer-> and keep the call of __deque_buf_size(), as retail does.
+// By section: array of the two parts ten forms (a pointer as loop variable keeps the stores to the stack, as in retail),
+// selection of the part three, scale nine (nested tests instead of &&), camera seven (none gets 29 percent without
+// another difference; `used` on getActiveCamera() moves the code out of line but then operator-() is expanded).
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -689,8 +694,8 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             gVertexBuffer->bind();
         }
         WorldPart *both[2] = { &parts[0], &parts[1] };
-        for (int i = 0; i < 2; ++i)
-            both[i]->mesh->reinitVertexBuffer(gVertexBuffer);
+        for (WorldPart **part = both; part != both + 2; ++part)
+            (*part)->mesh->reinitVertexBuffer(gVertexBuffer);
         vertexBufferLost = false;
         gReprocess = true;
     }
@@ -766,8 +771,9 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
             const float speed = velocity.getLength();
             float scale = 1.0f;
             glitch::scene::CSceneManager *sceneManager;
-            if (minimumSpeed < speed
-                && (sceneManager = Application::s_application->device->sceneManager)->activeCamera) {
+            if (minimumSpeed < speed) {
+            sceneManager = Application::s_application->device->sceneManager;
+            if (sceneManager->activeCamera) {
                 const vector3d<float> eye = sceneManager->activeCamera->getAbsolutePosition();
                 const vector3d<float> target = sceneManager->activeCamera->getTarget();
                 vector3d<float> view = target - eye;
@@ -779,6 +785,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
                         scale = 1.0f
                             - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
                 }
+            }
             }
             radius = scale * radiusAdd;
             streamed += direction * (1.0f - scale) * radiusAdd;

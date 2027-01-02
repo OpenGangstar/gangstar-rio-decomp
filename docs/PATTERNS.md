@@ -695,3 +695,33 @@ that stand beside it in retail.
 - A block whose frequency lies between two estimates: for `!a || !b` hint only `b`, and write it in the `if` itself;
   inside a helper it fails (`InGameTextLayout::Update`).
 - Use these only after the natural forms, once per function, with a comment that calls the hint a stand-in.
+
+### The Character unit as one file (w04, round 15, scratch only)
+
+- The 362 functions of retail's Character unit compile as one file, and 300 of them match in it. The two constructors of
+  `CharacterTab` get no closer yet (20 and 22 of 40 inlining places are wrong; chance gives about 19).
+- Retail's constructors expand `WeaponManager::getInstance()` once and call it once, so its body was inline in that unit.
+  With inline bodies GCC expands 16 calls of `reserve`, as in retail; with declarations only, 17.
+- In the way of a merged file in `src/game`: `CharacterTab.h` redefines about 25 types, there are two partial strings
+  and three partial vectors, 14 sources have type sets of their own, and some files have macros or fitted flags.
+
+### From ASprite and DayTime (w15, round 8)
+
+- Buffer flags: `const unsigned char changed`, then `flags |= changed | 2` or `flags |= changed` in each case. This matches
+  `ASprite::Renderer::AppendQuad`, together with its neighbours or with `extern template` of two `operator->`.
+- Declaring `flat_direction` before `flat_view`, and normalising in the initialiser, fixes the operands of products.
+- An explicit instance of `~intrusive_ptr<T>` changes the order of the release blocks. With it and three instances of
+  `operator->`, `SunMoonSetup` needs no hint and no special flag any more (not matching yet).
+
+### From Camera::LookAt::getPosition and the sky box (w09, round 15)
+
+- Swapped factors: an `operator[]` that returns by value together with an object that is declared first and assigned
+  later. Either one alone made it worse.
+- A swapped float compare: keep the values as locals of the function itself and read the limit through a getter. A
+  `bool pass` keeps the block order.
+
+### From the Flash functions (w11, round 16, not proved by a match yet)
+
+- An implicit conversion of a pointer to a base class at a non-zero offset adds a null test, which keeps the address in
+  a register of its own. A `static_cast` to a reference, or a member, does not.
+- Declaring a search helper `pure` can replace a fitted `used` mark with the same code.

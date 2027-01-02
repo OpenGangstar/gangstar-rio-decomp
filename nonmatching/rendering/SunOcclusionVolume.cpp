@@ -96,6 +96,8 @@ static inline float lerp(float from, float to, float t)
 // Round 9, two attempts of 28 and 33 variants: a shared last step is 788 bytes; the slow mode as the first branch, or the
 // single cell as the last one, is 796. The expanded instructions are right. The copy comes from the register allocator,
 // which gives the near value and the result two registers, because no copy and no PHI joins them.
+// Round 11, one attempt of 37 variants: five forms of the fast mode, three of the slow mode, interpolation in place, by
+// value, by reference and in single steps, and an array for the two lines. All have 800 bytes and the same differences.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

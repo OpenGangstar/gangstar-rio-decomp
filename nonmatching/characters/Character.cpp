@@ -148,46 +148,54 @@ void Character::updateAim()
 }
 
 
-// Difference: size 888, retail 880.
-// By trial the size is 908. Retail has "lsl, sub, add" in every copy of the group lookup; here the rare
-// copies are "mla", because GCC takes them as cold, and one copy more exists. Attempts in round 9: 3
-// (isCop through LevelObject, early and late; six forms of the whole filter, sizes 868 to 888; twelve
-// forms of the two conditions with isCop, sizes 884 to 908).
+// Difference: 57 of 220 words, first at +0x48. Size and order of the blocks are right. Left: the registers of the
+// group lookup (retail r3 for the groups and r1, ip for the two iterators; here r2, r3, r1), and with them the
+// order of the compare at the merge (retail: end, begin). Attempts in round 9: 3. Round 11: 6, so the limit is
+// reached: the driver test as two nested tests, the filter as nested blocks with one "continue", seven forms of
+// isCop, late helpers for every condition. Next: what gives the two iterators their SSA numbers.
+// Name inferred.
+static LevelObject *getLastVehicle(const Character *character)
+{
+    return character->lastVehicle;
+}
+
 Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 {
     const Vector3 position = GetPosition();
     Vehicle *closest = 0;
     float closestDistance;
-    for (LevelObject *object = manager->GetFirst(0);
-        object;
-        object = object->next) {
-        if (!object->isVehicle() || object->isDead())
-            continue;
-        Vehicle *candidate = static_cast<Vehicle *>(object);
-        if (!candidate->field_184 || candidate->isDead())
-            continue;
-        if (candidate->isActor() && lastVehicle != candidate)
-            continue;
-if (candidate->info->type == 7) continue;
-        if (candidate->info->type == 6) continue;
-if ((candidate->getDriver() || (candidate->taggedBy && GameObjectManager::isCop(candidate->taggedBy->metatype))) && (GameObjectManager::isCop(metatype) || unoccupied || candidate->getDriver() == Player::s_player)) continue;
-        if (GameObjectManager::isCop(metatype) && !GameObjectManager::isCop(candidate->metatype))
-            continue;
-        const float distance = candidate->GetPosition().getDistanceFromSQ(position);
-        if (!closest || distance < closestDistance) {
-            closest = candidate;
-            closestDistance = distance;
+    for (LevelObject *object = manager->GetFirst(0); object; object = object->next) {
+        if (object->isVehicle() && !object->isDead()) {
+            Vehicle *candidate = static_cast<Vehicle *>(object);
+            if (!candidate->field_184 || candidate->isDead())
+                continue;
+            if (!(candidate->isActor() && candidate != getLastVehicle(this)) && candidate->info->type != 7
+                && candidate->info->type != 6) {
+                if (((candidate->doorCount > 0 && candidate->doors[0].user)
+                        || (candidate->taggedBy && GameObjectManager::isCop(candidate->taggedBy->metatype)))
+                    && (GameObjectManager::isCop(metatype) || unoccupied || candidate->getDriver() == Player::s_player))
+                    continue;
+                if (GameObjectManager::isCop(metatype) && !GameObjectManager::isCop(candidate->metatype))
+                    continue;
+                const float distance = candidate->GetPosition().getDistanceFromSQ(position);
+                if (!closest || distance < closestDistance) {
+                    closest = candidate;
+                    closestDistance = distance;
+                }
+            }
         }
     }
-    if (!closest) return closest;
-        Vector3 start = GetPosition();
-        Vector3 end = closest->GetPosition();
-        start.Z += 50.0f;
-        end.Z += 50.0f;
-        b2Fixture *fixture = 0;
+    if (!closest)
+        return closest;
+    Vector3 start = GetPosition();
+    Vector3 end = closest->GetPosition();
+    start.Z += 50.0f;
+    end.Z += 50.0f;
+    b2Fixture *fixture = 0;
     const_cast<Character *>(this)->TestRay(start, difference(end, start), false, false, false, true, 0, 0, &fixture, 0);
-        if (fixture && fixture->body->cover->object == closest) return closest;
-        return 0;
+    if (fixture && fixture->body->cover->object == closest)
+        return closest;
+    return 0;
 }
 
 // Difference: 34 of 376 words, all block order. Retail puts the block of the first

@@ -6,7 +6,8 @@
 // right.Y and right.Z, and these below forward.Y and forward.Z. Here right takes the last three released names (43, 195,
 // 268) and forward gets new ones, 378 to 380. One more low number released before those three would give retail's order.
 // Tried without effect on that: the forms of both vectors, crossProduct, normalize, the assignments, the quaternion
-// and the animation code.
+// and the animation code. Round 8: 1 attempt, 36 combinations of chained normalize calls with the order of the
+// declarations. None is better.
 // The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
 // Other matching functions: src/game/rendering/CustomBillboardSceneNode.cpp.
 //

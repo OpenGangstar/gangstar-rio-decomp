@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions and types of the map's tracking spots with one icon.
-// Does not match yet: 2740 bytes as in retail, with the same calls; about 595 words differ. Retail has a stack frame of 228
+// Does not match yet: 2736 bytes, retail 2740, with the same calls. Retail has a stack frame of 228
 // bytes, ours 220: it keeps the icon and the address of the list on the stack and the table of globals in r7, ours the
 // icon in sl and the table on the stack. Many compares have their operands exchanged.
 // The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
@@ -9,6 +9,10 @@
 // Round 10, six attempts: the first version (2692 bytes); the name as a variable of its own (2712); 8 forms of find() with a
 // copy of the allocator in the destructor (to 2728); 12 flags and limits; _M_destroy() as a call (2740); 22 combinations of
 // -fno-early-inlining, the limits, std::find() and the search loop (no better).
+// Round 11, four attempts: the iterator of the second loop starts before the result is created, as the load at 5a722c shows
+// (7 forms); the first loop in a member of MenuMgr, as in NativeStartMission, which gives retail's compares there (16 forms);
+// 13 sets of string instances with and without "used" on find(); 16 forms of the two "continue" tests. The two words of the
+// frame are no missing object: they hold the icon and the address of the list, which ours keeps in registers.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -702,6 +706,16 @@ class MenuMgr {
 public:
     static MenuMgr *getInstance();
 
+    // Adds the spots that have this icon. Name inferred.
+    void collectTrackingSpots(TrackingSpotList &found, int icon)
+    {
+        for (std::list<TrackingSpot, GameAllocator<TrackingSpot> >::iterator spot = trackingSpots.begin();
+             spot != trackingSpots.end(); ++spot) {
+            if (icon == spot->type)
+                found.push_back(&*spot);
+        }
+    }
+
     unsigned char unknown_00[252];
     std::list<TrackingSpot, GameAllocator<TrackingSpot> > trackingSpots;
 };
@@ -710,19 +724,15 @@ public:
 gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
 {
     TrackingSpotList spots;
-    MenuMgr *menus = MenuMgr::getInstance();
-    for (std::list<TrackingSpot, GameAllocator<TrackingSpot> >::iterator spot = menus->trackingSpots.begin();
-         spot != menus->trackingSpots.end(); ++spot) {
-        if (spot->type == icon)
-            spots.push_back(&*spot);
-    }
+    MenuMgr::getInstance()->collectTrackingSpots(spots, icon);
+    TrackingSpotList::iterator spot = spots.begin();
     gameswf::ASArray *result = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
     ScriptManager *manager = ScriptManager::getInstance();
     ScriptList scripts;
     ScriptList used;
     if (!spots.empty())
         manager->getAvailableRepeatableMissionScripts(scripts, false);
-    for (TrackingSpotList::iterator spot = spots.begin(); spot != spots.end(); ++spot) {
+    for (; spot != spots.end(); ++spot) {
         if (!((*spot)->object->flags & 0x20) && (*spot)->type != MapIcons::REPAIR_SHOP
             && (*spot)->type != MapIcons::SAFEHOUSE && (*spot)->type != MapIcons::CAR_RENTAL
             && (*spot)->type != MapIcons::CLOTHING_SHOP && (*spot)->type != MapIcons::WEAPON_SHOP

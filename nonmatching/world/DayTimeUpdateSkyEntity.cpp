@@ -16,6 +16,9 @@
 // camera position, the product chained to normalize() and a constant sight either change nothing or are worse.
 // Attempts in round 6: 2, searches of 32 forms of the vector operators and 16 of the statements and smart pointer. The
 // table keeps 211 to 221 buckets in all of them; no form with fewer instructions keeps the size.
+// Attempts in round 8: 1, 24 forms of the release, the vector operators, the scale, the camera position and the lens
+// flare statements. GCC counts 844 instructions at gcse here. Retail needs 808 to 815 by the calculation above. All
+// forms of the release keep 844; a helper for the lens flares gives 762, but it changes the whole function.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

@@ -1,5 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=476
-// NativeGetSkillBonus: 1352 bytes, retail 1368, 82 instructions differ. The calls are the same as in retail.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=478
+// NativeGetSkillBonus: 1372 bytes, retail 1368. The calls are the same as in retail, and so are all instructions apart from the
+// registers, the order and one extra "mov" (124 lines of the listing differ, most of them only in registers).
 // Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
 // eleven forms of the loop and of push_back(), and eighteen optimisation switches. With the string id and the value in
 // variables the size is 1368, but more instructions differ.
@@ -32,6 +33,15 @@
 // for both vectors replaces the "used" mark of round 13 with the same code. 2: the body of the loop or its test in a helper,
 // inline, "used" or static: 82 to 95. 3: a late getter for the names. 4: const iterators, a pointer and other loops. None
 // keeps the address of the names.
+// Round 16, 3 attempts, 43 forms. 1: retail's address in r11 is explained by a conversion of a pointer to a base class that is
+// not at the start of the object. GCC adds a null test to such a conversion, and the test keeps skill + 20 as a value of its
+// own until the folding pass is over. So the string ids are a base class of Skill here, which is inferred from the code only.
+// The bonus iterator is then spilled to sp+4 as in retail. 2: thirteen forms of the conversion and of the level: a reference
+// made with static_cast, or a member instead of a base class, has no test and gives the old code. 3: 25 orders of the
+// declarations and forms of the loop: no change.
+// Open: GCC colours the address of the names (priority 1741) before the global offset table (1475), so they have r9 and r11
+// instead of r11 and r9, and skill is split into r6 and r10 with a "mov". Retail also puts the block for a null place of the
+// new string before the block for an empty text, so its frequency is higher there than the 784 here (the other has 1365).
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -365,12 +375,13 @@ struct FunctionCall {
 
 void EraseArray(gameswf::ASArray *array);
 
-class Skill {
-public:
+struct SkillBonuses {
     int unknown_00;
     int level;
     std::vector<int, GameAllocator<int> > bonuses; // The bonus of one level, in percent.
-    std::vector<int, GameAllocator<int> > names;   // String ids, one for each bonus.
+};
+
+class Skill : public SkillBonuses, public std::vector<int, GameAllocator<int> > {
 };
 
 class Skills {
@@ -448,8 +459,8 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         StringList lines;
         StringManager *strings = Application::s_application->strings;
         NumberList::iterator bonus = skill->bonuses.begin();
-        NumberList &names = skill->names;
-        for (NumberList::iterator name = names.begin(); name != names.end();) {
+        NumberList *const names = skill;
+        for (NumberList::iterator name = names->begin(); name != names->end();) {
             char text[128];
             sprintf(text, "%s: %i%%", strings->getString(*name++), skill->level * *bonus++);
             lines.push_back(text);

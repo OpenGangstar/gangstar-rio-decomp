@@ -1000,10 +1000,10 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: the size is right, and 3,085 of the 3,331 words of the listing agree when they are compared in
+// Does not match yet: the size is right, and 3,092 of the 3,331 words of the listing agree when they are compared in
 // order of the code. What is left:
-// - The operands of nine products and sums of view and direction are swapped (0x0b94, 0x1404, 0x16b8, 0x2100). Their
-//   order follows from SSA numbers that the scalar replacement takes from a free list.
+// - The operands of two products of view and direction are swapped (0x0b94). Their order follows from SSA numbers that
+//   the scalar replacement takes from a free list.
 // - 0x276c: the difference goes into s18 here and into s15 in retail.
 // - Two groups of failed pointer checks at the end, at 0x31c0 and 0x3324, have another order. The check of the light in
 //   the weapon shop (0x25ec) has an estimated frequency of 114 here, and its place in retail needs the 115 of its
@@ -1018,8 +1018,12 @@ inline bool isInRange(long long time, int start, int duration)
 // - The pointer to the lights is set before the test of the direct light, and both lights are read through it (0x0450).
 // - view and direction are copied before their height is cleared (0x13cc). The copies give the two normalisations the
 //   estimated frequency of 61 percent that their place in retail needs.
+// - flat_direction is declared before flat_view, and view is normalised in its initialiser. That gives the operands
+//   at 0x1404, 0x16b8 and 0x2100 their order.
 // Attempts in round 7, each a search of at most 50 forms: 1 for the light pointer, 3 for the ratio of the night, 1 for
 // 0x0b84, 3 for the normalisations, 1 for the explicit instances, and 4 over the remaining differences.
+// Round 8: 7 over these sections: vector operators by value, explicit instances of operator-> and of the destructor,
+// the forms and the order of the flat vectors, the forms of direction, and the forms of the factor at 0x276c.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.

@@ -1,12 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::UpdateCarSounds is 640 bytes, retail 648. Retail tests bit 0 of vehicleFlags a second time for the
-// engine load; this source folds the two tests.
-// A bool or unsigned local, an accessor, a bit field and a masking helper fold them too. About 10 variants tried.
-// Round 10, one attempt: helpers for the flag, the load and the whole condition, used or not (30 variants), give 640 or
-// 592 bytes.
+// Vehicle::UpdateCarSounds passes speed, gear and engine load on to the engine sound.
+// The engine load is chosen in a chain of if and else with the negated tests first. Retail then tests the lowest bit of
+// vehicleFlags a second time; the same choice written as one && condition folds the two tests.
 
-#include "../../src/game/vehicles/Vehicle.h"
+#include "Vehicle.h"
 
 void Vehicle::UpdateCarSounds()
 {
@@ -24,10 +22,12 @@ void Vehicle::UpdateCarSounds()
         if (gear != -1)
             soundParameters->gear = gear;
         if (!loadTimer && !burnoutActive) {
-            if (previousGear == gear && (vehicleFlags & 1) && soundParameters->rpm && !soundTrigger)
-                soundParameters->load = (vehicleFlags & 1) ? 1 : engineLoad;
-            else
+            if (previousGear != gear || !(vehicleFlags & 1) || !soundParameters->rpm || soundTrigger)
                 soundParameters->load = 0;
+            else if (vehicleFlags & 1)
+                soundParameters->load = 1;
+            else
+                soundParameters->load = engineLoad;
             if (engineLoad != soundParameters->load)
                 loadTimer = gearProfiles[gearProfile].loadDuration;
         } else {

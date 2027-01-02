@@ -566,8 +566,8 @@ static inline bool needsUpdate(SSegmentExt *segment, bool turned, glitch::scene:
     return segment->handle.GetSegmentInfo(info);
 }
 
-// "used" keeps GCC from expanding this before the other functions. It is a fitted hint, as is the one at
-// updateBillboards(), which was here before.
+// The name is inferred. "used" is a stand-in, not a branch hint: it makes GCC keep a copy and therefore expand this function
+// later than the others. It stands for a second caller or a copy that the original file had.
 static inline __attribute__((used)) bool isBehind(const vector3df &center, const vector3df &position,
                                                   const vector3df &direction)
 {
@@ -585,6 +585,7 @@ static inline float safeAcos(float value)
 
 // Turns each billboard about the vertical axis through its centre until it faces the camera direction. Billboards
 // behind the camera or too far away, and those less than 0.01 rad off, stay as they are.
+// "used" is a stand-in here too: it keeps the function in the object although nothing in this file calls it.
 __attribute__((used)) inline void WorldPart::updateBillboards()
 {
     glitch::scene::CSceneManager *const scene = Application::s_application->device->getSceneManager();

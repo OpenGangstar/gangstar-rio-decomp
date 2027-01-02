@@ -50,6 +50,11 @@
 // instances of _M_copy and _M_dispose, each at four limits; "extern template" gives 7,320 bytes at 2350 and the instance
 // of _M_copy 7,764. 2, eleven forms of the tests in _S_construct at three limits: the same code or farther away. The
 // three copies of one character keep the frequencies 583, 582 and 582 against 568 for the calls of GetBonusAmount.
+// Round 16, whole function, then 1 attempt: without relocated words and distances to literals the instructions are the same as
+// in retail except for the end of a few cold blocks. The differing words have three causes: 1, the place of the copies of one
+// character among the cold blocks, which moves every branch to a block behind them; 2, two pairs of equal frequency, the
+// names freed on the heap and the two blocks with the discount, in the other order; 3, the end of the two price texts in r0
+// instead of r9. The attempt was nine forms of the tests and of copy() at two limits: none is closer than 99 words.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

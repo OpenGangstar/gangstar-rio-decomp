@@ -35,6 +35,9 @@
 //      comparison differ. The library declarations of this file are therefore right, and the cause is outside the library.
 //   3. 22 further sets on top of that (operator-, _M_set_node(), ++, +=, push_back(), copy_backward()). Without the instance
 //      of the whole iterator class the size falls to 2176 or 2216.
+// Round 15, one search (41 forms), none better than 7 words: a switch for the state test (2456 bytes), a local flag, size()
+// in the loop test (2524), "while (true)" with a break or return, a do loop, other forms of the loop of equal_range(), and
+// equal_range() kept or as an explicit instance (2428 bytes, other registers).
 // Replay of the block reordering heap: changing the key of any other waiting block does not bring the null root in front
 // of "found in case 3". Only its own frequency does, and it must be 19 to 26 (7.1 to 9.7 percent).
 typedef __SIZE_TYPE__ size_t;

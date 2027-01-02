@@ -10,6 +10,14 @@
 // -fno-early-inlining is needed: without it GCC repeats the next pointer test after a failed assertion.
 // Attempts in round 5: 4 (forms of the two releases, explicit instances of operator->, the place of "checked", and
 // the two combined; 100 variants).
+// Attempts in round 8: 6, limit reached. The best lead needs neither -fno-early-inlining nor "checked" nor
+// always_inline: destroy both objects with the explicit form, and add explicit instances of operator-> for
+// CBillboardSceneNode, CMaterial and CMaterialRenderer and of the destructor of intrusive_ptr<CMaterialRenderer>.
+// Retail has shared copies of all four. Both releases then agree, and so does all code up to +0x5a4 but branch targets.
+// The size is 1884 instead of 1876: the assertion blocks of the first setRenderingLayer, of setTechnique and of the
+// first addChild stand in another order, and GCC repeats the test of the renderer after the one of setTechnique.
+// The instance of that destructor is what puts the release of the material in line. Forms of the statements, of the
+// texture release and of the vector, and further instances, do not change the order.
 extern "C" {
 void __assert2(const char *file, int line, const char *function, const char *expression);
 float sqrtf(float value);

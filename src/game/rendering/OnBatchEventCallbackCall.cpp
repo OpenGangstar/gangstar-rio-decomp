@@ -333,10 +333,12 @@ private:
     int batchEvent; // name inferred
 };
 
-// 0x3ea3fc: 1028 bytes, retail 1036. Retail has the erase branch behind the checks of the smart
-// pointers and repeats the test of the renderer (ldr, cmp, bne) after the second check; GCC puts
-// the erase branch before them and jumps to the first test. Tried: switch, other forms of the
-// check and the branches, compiler flags, branch hints.
+// Retail shares both checks with the rest of its file. As calls they make the paths into the assertions likelier than
+// the one that erases a name, which gives the order of the blocks.
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
+
+// Remembers the name of a texture when its batch is loaded and forgets it when the batch is unloaded.
 void OnBatchEventCallback::operator()(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &material)
 {
     boost::intrusive_ptr<glitch::video::ITexture> texture;

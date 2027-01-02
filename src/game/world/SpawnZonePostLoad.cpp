@@ -169,22 +169,15 @@ private:
     bool unknown_e4;
 };
 
-// NONMATCHING: collects the points of a zone. 1,056 bytes as in retail and the same instructions, but the blocks stand in
-// another order: retail places the body of the first loop (get the triangle, add the point) before the test of
-// subkind for kind 1 and the second loop, this version after them. Retail also has the iterator in r5 and the point in
-// r4, exchanged here. GCC orders both by the estimated frequency, so retail must have expected the body of the first loop
-// more often. A branch hint on isPointInside() there gives the registers of retail but not the order.
-// Tried: 25 forms of the choice of the kind (the one with "kind != 1 ||" gives 1,060 bytes), six of isPointInside() and
-// 32 of the loops.
-// Round 12: a scratch copy against the original libstdc++ 4.4.3 headers gave 816 or 2,696 bytes, because push_back() and
-// isPointInside() are then inlined together or not at all. One attempt with the triangle declared before the height gave
-// 1,064 bytes (first loop) and 1,060 bytes (both loops), with the block order unchanged.
+// Collects the points of a zone. The local "wanted" gives its two tests even chances, so GCC expects the body of the first
+// loop more often and places it before the second loop, as in retail.
 void SpawnZone::PostLoad()
 {
     if (kind == 2 || kind == 5) {
         for (std::vector<SpawnPoint *>::iterator it = gSpawnMgr.spawnPoints.begin(); it != gSpawnMgr.spawnPoints.end(); ++it) {
             SpawnPoint *point = *it;
-            if (point->metatype != 437 && subkind == point->subkind) {
+            const bool wanted = point->metatype != 437 && subkind == point->subkind;
+            if (wanted) {
                 const vector3df position = point->GetPosition();
                 if (box.isPointInside(position)) {
                     float height = -999999.0f;

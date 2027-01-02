@@ -1104,6 +1104,11 @@
       "base_path": "build/android-arm/resolved/characters-NpcUnsetupSceneNode.o"
     },
     {
+      "name": "characters-NPCUpdate",
+      "target_path": "build/android-arm/target/characters-NPCUpdate.o",
+      "base_path": "build/android-arm/resolved/characters-NPCUpdate.o"
+    },
+    {
       "name": "characters-PhysicAttributes",
       "target_path": "build/android-arm/target/characters-PhysicAttributes.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributes.o"
@@ -2067,6 +2072,11 @@
       "name": "core-Update2Debugs",
       "target_path": "build/android-arm/target/core-Update2Debugs.o",
       "base_path": "build/android-arm/resolved/core-Update2Debugs.o"
+    },
+    {
+      "name": "core-Update2DebugsOnSetValue",
+      "target_path": "build/android-arm/target/core-Update2DebugsOnSetValue.o",
+      "base_path": "build/android-arm/resolved/core-Update2DebugsOnSetValue.o"
     },
     {
       "name": "core-UpdateMemValues",
@@ -3424,6 +3434,11 @@
       "base_path": "build/android-arm/resolved/persistence-TrackingLog.o"
     },
     {
+      "name": "persistence-TrackingLogCallback",
+      "target_path": "build/android-arm/target/persistence-TrackingLogCallback.o",
+      "base_path": "build/android-arm/resolved/persistence-TrackingLogCallback.o"
+    },
+    {
       "name": "persistence-TrackingLogEntry",
       "target_path": "build/android-arm/target/persistence-TrackingLogEntry.o",
       "base_path": "build/android-arm/resolved/persistence-TrackingLogEntry.o"
@@ -3477,6 +3492,11 @@
       "name": "rendering-ASpritePaintModule",
       "target_path": "build/android-arm/target/rendering-ASpritePaintModule.o",
       "base_path": "build/android-arm/resolved/rendering-ASpritePaintModule.o"
+    },
+    {
+      "name": "rendering-ASpriteRendererAppendQuad",
+      "target_path": "build/android-arm/target/rendering-ASpriteRendererAppendQuad.o",
+      "base_path": "build/android-arm/resolved/rendering-ASpriteRendererAppendQuad.o"
     },
     {
       "name": "rendering-BatchUserData",
@@ -4047,6 +4067,11 @@
       "name": "rendering-OnBatchEventCallback",
       "target_path": "build/android-arm/target/rendering-OnBatchEventCallback.o",
       "base_path": "build/android-arm/resolved/rendering-OnBatchEventCallback.o"
+    },
+    {
+      "name": "rendering-OnBatchEventCallbackCall",
+      "target_path": "build/android-arm/target/rendering-OnBatchEventCallbackCall.o",
+      "base_path": "build/android-arm/resolved/rendering-OnBatchEventCallbackCall.o"
     },
     {
       "name": "rendering-onDropAnimationFinished",
@@ -5929,6 +5954,11 @@
       "base_path": "build/android-arm/resolved/vehicles-ExplosiveCarHandleDestruction.o"
     },
     {
+      "name": "vehicles-ExplosiveCarLoad",
+      "target_path": "build/android-arm/target/vehicles-ExplosiveCarLoad.o",
+      "base_path": "build/android-arm/resolved/vehicles-ExplosiveCarLoad.o"
+    },
+    {
       "name": "vehicles-ExplosiveCarOnEvent",
       "target_path": "build/android-arm/target/vehicles-ExplosiveCarOnEvent.o",
       "base_path": "build/android-arm/resolved/vehicles-ExplosiveCarOnEvent.o"
@@ -6277,6 +6307,11 @@
       "name": "vehicles-VehicleUnpredicted",
       "target_path": "build/android-arm/target/vehicles-VehicleUnpredicted.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleUnpredicted.o"
+    },
+    {
+      "name": "vehicles-VehicleUpdateCarSounds",
+      "target_path": "build/android-arm/target/vehicles-VehicleUpdateCarSounds.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleUpdateCarSounds.o"
     },
     {
       "name": "vehicles-VehicleUpdateNitro",
@@ -7102,6 +7137,11 @@
       "name": "world-SpawnZoneMovingCar",
       "target_path": "build/android-arm/target/world-SpawnZoneMovingCar.o",
       "base_path": "build/android-arm/resolved/world-SpawnZoneMovingCar.o"
+    },
+    {
+      "name": "world-SpawnZonePostLoad",
+      "target_path": "build/android-arm/target/world-SpawnZonePostLoad.o",
+      "base_path": "build/android-arm/resolved/world-SpawnZonePostLoad.o"
     },
     {
       "name": "world-SpawnZonePostLoadObject",

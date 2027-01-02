@@ -1,32 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// ExplosiveCar::Load (0x4fd558, 3056 bytes): same size; 2 of 764 words differ, first at +0x6a8.
-// The second push_back loop compares the size with the index in retail (cmp r3, r6; bls) and the index with the
-// size here (cmp r6, r3; bcs). Everything outside that loop condition is exact.
+// ExplosiveCar::Load prepares the smoke and fire nodes of a fuel wagon and loads its explosion.
 //
-// Cause, from the tree dumps:
-// - The second dominator pass puts the SSA name with the lower number first in a comparison.
-// - An int index that is cast to unsigned gets its compared name in the induction variable pass (ivopts). That pass
-//   handles the last loop of the function first and an inner loop before its outer loop, and it takes the name that
-//   was released last. Here that is the highest numbered index of the loop that copies the elements before the
-//   position: 501 in the first push_back loop (its size has 527) and 592 in the second (its size has 618).
-// - Retail needs a name above 618 in the second loop. Only the PHI names of that copy loop can be that high. The
-//   pass that copies loop headers (ch) gives them out from the list of released names, so they depend on how many
-//   names all earlier passes released, also in code that leaves no instructions.
-//
-// Attempts before round 11 (seven): one index shared by both loops, swapped operands, all 16 choices of int and
-// unsigned for the four loops, five forms of the library's growth code, "used" on members of the vector.
-// Round 11 (five, by hand): the destroy loop of the library; copy_backward as a memmove, which makes the first loop
-// right with an int index; both; the list of the library with its iterators and allocators, which also puts the two
-// loads before the third loop right, so that all four loops now have a plain int index; the full chain of helpers
-// behind copy_backward and uninitialized_move (same bytes). Real list iterators for getAnimators() as well change the
-// layout of the last part (3076 bytes or so), and were not followed further. The attempts are used up.
-//
-// Round 12, two attempts. An explicit instance of vector<ISceneNode *>::size(), which retail has at 0x3f74bc, leaves all
-// numbers as they are (501 and 527, 592 and 618). One push_back() for all calls, with explicit instances of push_back() and
-// size() and "--param inline-unit-growth=0 --param large-unit-insns=800" (830 works too, 770 and 870 do not), also gives
-// 3,056 bytes with the same 2 words. So the two kinds of calls follow from the inlining limit, and appendInline() is only
-// a stand-in for it.
+// The operand order of the two comparisons in the loops with appendInline() follows the numbers of SSA names that earlier
+// passes released. Two things set them: the sizes of these two loops are held in locals that are read again after each
+// round, and the animation controller is held in a local before its speed is set.
+// appendInline() stands for the calls of push_back() that the compiler expanded; the other ones stay calls because of
+// the inlining limit of retail's source file.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
@@ -852,9 +832,11 @@ void ExplosiveCar::Load(const Structs::ExplosiveCar &data)
         destroyedParents.push_back(root->getSceneNodeFromUID("dummy_x_p_fire_00-node").get());
         destroyedParents.push_back(root->getSceneNodeFromUID("dummy_x_p_fire_01-node").get());
 
-        for (int i = 0; static_cast<unsigned int>(i) < burningParents.size(); ++i)
+        unsigned int burningCount = burningParents.size();
+        for (int i = 0; static_cast<unsigned int>(i) < burningCount; ++i, burningCount = burningParents.size())
             burningNodes.appendInline(manager->grab(gSmoke00PoolId, 0, 0, 0, true));
-        for (int i = 0; static_cast<unsigned int>(i) < destroyedParents.size(); ++i)
+        unsigned int destroyedCount = destroyedParents.size();
+        for (int i = 0; static_cast<unsigned int>(i) < destroyedCount; ++i, destroyedCount = destroyedParents.size())
             destroyedNodes.appendInline(manager->grab(gFirePoolId, 0, 0, 0, true));
 
         for (int i = 0; static_cast<unsigned int>(i) < burningParents.size(); ++i) {
@@ -875,8 +857,9 @@ void ExplosiveCar::Load(const Structs::ExplosiveCar &data)
         animator = 0;
         glitch::scene::AnimatorList &animators = root->getAnimators();
         if (!animators.empty()) {
-            animator = animators.front().get()->getTimeline();
-            animator->setSpeed(0.0f);
+            ObjectAnimator *timeline = animators.front().get()->getTimeline();
+            animator = timeline;
+            timeline->setSpeed(0.0f);
             animator->setAnimation("switch");
             if (destroyed)
                 animator->setTime(animator->end);

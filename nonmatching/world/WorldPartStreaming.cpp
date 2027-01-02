@@ -17,6 +17,9 @@
 // 1604 with a forced expansion of _M_insert_), 30 variants of explicit instances, limits from 348 to 370, and the
 // distance test in a helper that returns true early (1604 bytes, more lines differ). A set::insert that is expanded late
 // repairs the operands of the reversed pointer comparisons, but then the last two calls of operator-> are expanded too.
+// Round 15, two searches (89 forms), none better. Eight forms of the distance test (in place, as a member function, with a
+// local flag, nested) with five of the node insertion: the forms that call unknown_7c() first have mostly 1616 or 1676
+// bytes. Then six forms of empty() and operator==, five of taking the front segment and ten of the insertion: none is closer.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

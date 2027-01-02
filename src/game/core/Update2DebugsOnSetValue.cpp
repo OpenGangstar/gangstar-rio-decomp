@@ -1,15 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 352 bytes as in retail, and every instruction agrees except for the registers of this and the
-// object: retail has r6 and r5, but here they are r5 and r6 (19 words, with the pair that takes the free register).
-// The named result of the driver test gives the block order of retail. Tried for the registers: the work in an inline
-// member with a result, a named result of the last test, an early return, and no early inlining.
-// Round 8, no new attempt; what the compiler decides, from -fdump-rtl-ira: "this" (pseudo 142) and the object (137)
-// conflict with each other and have the same free registers, and IRA colours "this" directly before the object, so that it
-// takes r5. In retail the object is coloured first. The rest follows: in retail r6 is free again after the last read of
-// "this", so the 64-bit value of the type test takes r6 and r7; here the object still holds r6 and the value goes to r8.
-// Round 9, two attempts: the work in an inline member without a result, with the two flags as values (20 words, the flags
-// are then read before the call) or as references (the same 19 words). The coordinator's test with 6 to 180 PIC labels
-// in front or behind changed nothing either.
+// Update2Debugs::onSetValue, apart from Update2Debugs.cpp because the class there marks its destructor "used".
+// Names of slots and of flags are inferred from use; unknown_ members are named after their offset.
 #include <stddef.h>
 
 void *CustomAlloc(unsigned int size, const char *file, int line, int category);
@@ -123,6 +114,7 @@ class LevelObject {
 public:
     enum { FLAG_KEEP = 0x80 }; // name inferred
 
+    bool isCharacter() const { return metatype->isType(Metatype::TYPE_CHARACTER); }
     void setKeep(bool keep)
     {
         if (keep)
@@ -261,6 +253,13 @@ public:
     virtual void onSetValue(const std::string &name);
 
 private:
+    bool shutsDown(const LevelObject *object) const
+    {
+        if (shutDownCharacter)
+            return object->isCharacter();
+        return false;
+    }
+
     // The names of the first and the last member are inferred from their use.
     bool shutDownCharacter;
     bool debugJetpack;
@@ -286,7 +285,8 @@ void Update2Debugs::onSetValue(const std::string &name)
             }
             if (debug)
                 object->addToDebugger();
-            if (shutDownCharacter && object->metatype->isType(Metatype::TYPE_CHARACTER))
+            // The hint is inferred: it gives the object more weight than "this", and with that retail's registers.
+            if (__builtin_expect(shutsDown(object), true))
                 static_cast<Character *>(object)->getAIController()->setBehavior(BehaviorManager::SHUTDOWN);
         }
     }

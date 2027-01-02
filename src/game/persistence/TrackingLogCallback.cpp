@@ -1,22 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Does not match yet: 1596 of 1596 bytes, 1 of 399 words differs, at +0x274: retail compares the header of the empty
-// string with the header being released (cmp r8, r9), this file the other way round (cmp r9, r8).
-// The operands follow the numbers of the SSA names: retail's partial redundancy elimination still had a free name with
-// a low number for the address of the empty string. Splitting _M_clone into the library's own helpers, as below, frees
-// one name more; one is still missing. Extra helper layers in copy, _Destroy, _M_dispose and the traits do not help.
-// The string helpers are marked as used because GCC must expand them only after it has estimated the branch
-// probabilities, as it does for the library's own functions; that moves the cloning of a string behind the loops.
-//
-// Round 10: the address of the empty string is prephitmp.235_384 and needs a number below 87, that of the header. The
-// last free low name (5) goes to pretmp.234_5 just before it. About 130 variants (explicit instances of the string
-// members, used on each helper, pairs of source changes, helpers for the prefix tests) keep the one word or are worse.
-// Attempts are used up.
-//
-// TrackingLog::TrackingLogCallback handles the answer of the tracking server.
+// TrackingLog::TrackingLogCallback handles the answer of the tracking server. An accepted report removes the entries that
+// were sent from the log.
+// The number of sent entries must be a local: it frees the SSA name that decides the operand order of the comparison with
+// the empty string in the release of a string. The string helpers are marked as used because GCC must expand them only
+// after it has estimated the branches, as it does for the library's own functions.
 
 #define GAME_INLINE_STRING_RELEASE
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 extern "C" char *strstr(const char *text, const char *part);
 extern "C" int sprintf(char *buffer, const char *format, ...);
@@ -161,8 +152,10 @@ char TrackingLog::m_szRecievedResponse[32];
 void TrackingLog::TrackingLogCallback(char *response)
 {
     if (strstr(response, "200") == response) {
-        if (s_trackingLog->sentCount > 0)
-            s_trackingLog->entries.erase(s_trackingLog->entries.begin(), s_trackingLog->entries.begin() + s_trackingLog->sentCount);
+        if (s_trackingLog->sentCount > 0) {
+            const int count = s_trackingLog->sentCount;
+            s_trackingLog->entries.erase(s_trackingLog->entries.begin(), s_trackingLog->entries.begin() + count);
+        }
         s_trackingLog->sentCount = 0;
         s_trackingLog->SaveLog();
         __builtin_strcpy(m_szRecievedResponse, "sent");

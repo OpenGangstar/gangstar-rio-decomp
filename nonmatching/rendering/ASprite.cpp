@@ -1,10 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-copyrename
 // Unfinished ASprite functions. Matching ones are in src/game/rendering/ASprite.cpp.
 //   PaintModule is in ASpritePaintModule.cpp, which needs other flags.
-//   Renderer::AppendQuad: 2 of 230 words differ. IBuffer::unmap leaves the new flags in r2, retail in r3.
-//     Attempts in round 7: 2, searches of 19 forms of unmap (each with and without -fno-tree-copyrename), and of 16
-//     flags as a diagnosis and 11 types. The result of the last "or" has equal copies to both operands in the register
-//     allocator, and it takes the one of the first operand, the state. Retail's first operand is the other value.
+//   Renderer::AppendQuad matches and is in src/game/rendering/ASpriteRendererAppendQuad.cpp. It also stays here, where
+//     it matches too, because the constructors need it as a neighbour.
 //   Renderer::Renderer (both variants): 2212 bytes as in retail; 19 words differ, all because of the order of the
 //     blocks at the end. Retail places the assertion of the image pointer in setTexture first, then the two calls of
 //     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
@@ -231,12 +229,11 @@ public:
             if (flags & 64) {
                 unmapImpl();
             } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
-                unsigned int changed = flags & 16 ? 0 : 4;
-                unsigned int state = flags;
+                const unsigned char changed = flags & 16 ? 0 : 4;
                 if (data)
-                    state |= 2;
-                changed |= state;
-                flags = changed;
+                    flags |= changed | 2;
+                else
+                    flags |= changed;
             }
             mapState = 0;
         } else {

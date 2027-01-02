@@ -19,6 +19,11 @@
 // address made before the test. In that form the base and the address are alive together, which takes r1 from
 // the base. So retail still had the address as a value of its own in the register allocator, where GCC's combine
 // pass joins it with the move to r1 here.
+// Round 14 (1 attempt): 38 forms: the test and the two branches with the early address and the array access mixed,
+// and helpers for the test, the assignments and the element, expanded early or late. 7 words, or 5 as before.
+// In the dumps the first scheduling pass puts "r1 = address + 4" in front of "r0 = this + 36", because the address
+// dies there. So r1 is still free when the address is allocated, and the branch with 85% of the frequency prefers
+// it. For r3, retail must have set the other argument first in both branches, or used the address once more.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

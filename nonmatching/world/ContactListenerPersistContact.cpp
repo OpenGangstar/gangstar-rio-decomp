@@ -31,6 +31,13 @@
 // Retail's frame has 8 bytes more below the first spill slot; which value they were reserved for is not known.
 // A seventh search (60 forms) named the tests of the player, of both objects and of the pair: no form was closer than 211
 // differing words at retail's size.
+// Round 15, four searches (170 forms). Lead: the choice in place, with "LevelObject *climber = first" and a null vehicle
+// before the tests, the two fixtures read into locals first, and the character assigned only in the second branch. At 2016
+// bytes this gives retail's registers for the character (sl) and the vehicle (r7) in the climbing code; 213 words differ,
+// many of them only by the 8 bytes of the frame, and the shape count is 34 (20 here), so this file keeps the older form.
+// What is left there: retail keeps the second object in fp and spills the type of the first object.
+// Of the forms that read infoA->object or infoB->object again, only the vehicle's assignment after the change of the normal
+// matters (2020 bytes, shape count 19). The hint at the counter stays better than three forms of that test.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

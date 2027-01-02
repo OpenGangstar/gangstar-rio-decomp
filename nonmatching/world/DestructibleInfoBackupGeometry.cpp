@@ -1,5 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
 // DestructibleInfo::BackupGeometry: 2456 bytes, retail 2512. The operations agree. What differs:
+// Sections of the retail function, measured in round 13 (branch targets and constant pool offsets ignored):
+//   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
+//   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
+//   +0x0320..+0x04b0  61 of 100 instructions equal, 81 with the same shape
+//   +0x04b0..+0x0640  40 of 100 instructions equal, 93 with the same shape
+//   +0x0640..+0x07d0  47 of 100 instructions equal, 64 with the same shape
+//   +0x07d0..+0x0960  76 of 100 instructions equal, 86 with the same shape
+//   +0x0960..+0x09d0  4 of 5 instructions equal, 4 with the same shape
 // +0x000 to +0x230: other order. Retail puts the release of the mesh without a lock before GetSegmentInfo.
 // +0x230 to +0x3b0: same shape, other registers (retail keeps the address of the mesh entry on the stack).
 // +0x3b0 to +0x630: retail keeps the old and the new end of the points in two registers (r6, fp), so the copy of a
@@ -24,6 +32,11 @@
 // Attempts in round 11, section +0x000..+0x230 (2, no gain): three forms of the null check in the lock, two destructors
 // and both types of the number, 24 forms; nested, joined and early exits with two orders of the handle and delayed
 // members of the lock, 32 forms.
+// Attempts in round 13, section +0x0000..+0x0190 (2, no gain). In retail the block order pass duplicates the last release
+// of the mesh (+0x0120 and behind unlockSegment()) and continues with the end of the loop, so the release of the last
+// reference must be clearly below 50 percent there. Here it has 47 (301 of 636), while the temporary's has 30. Tried:
+// nested tests, named bools, early exits, joined tests and predicates, 28 forms; the release itself, 16 forms. Only a
+// smart pointer as member gives 30 percent, but then the null check in front of the lock changes places.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
