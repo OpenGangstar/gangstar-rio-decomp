@@ -3225,3 +3225,31 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - reassoc orders the operands of `min(a, b)` by rank, and a read through a const pointer can have another rank than the same read through a
   pointer that is not const. Dropping `const` turned the last comparison of two lengths.
 - (w13, round 48) A late bool helper inside `&&` counts 50 percent. In an `if` of its own its probability multiplies with the others.
+
+### Vehicle::_processAccel (w01, round 45, matched)
+
+- If ce3 converts a short branch that retail kept, look for a condition that is tested twice in the function. Jump threading moves the join
+  behind the first test to the end of the list, the neighbours of the short branches change, and ce3 leaves them alone. Exchange the arms
+  of the first test as well: here that made 13 wrong words 0. The second test is a fitted form if GCC removes it.
+- (w16, round 44, SpawnMgr::UpdateSpawnZones) The number of SSA names has its peak in the copying of loop headers. Only names that are in use
+  there and die by dce2 are free for PRE; more inline layers do not help.
+
+### MyMath::ComputeColorOffsetMatrix (w09, round 48, matched)
+
+- Dead stores that go only after cse2 still count towards its 1,000 instructions, so the number of plain statements in a long straight function
+  matters. Measure the instructions between the flushes and then look for statements of about that number. A matrix that is cleared and
+  then named in full is such a place. That form is fitted unless other code shows it.
+- A matrix that is replaced by its own transposed copy, in place of a local for the copy, turned the operands of a multiplication.
+
+### Two functions of rounds 28 and 34 (w12 and w14)
+
+- (w14, ContactListener::ProcessBeginContact) Reload takes its scratch registers in turn, r0, r1, r2, r3, ip, in the order of the blocks. One
+  wrong scratch register far from anything else means that a block before it was made or moved by a late pass such as jump threading.
+- (w14) A null-safe helper on a pointer that is known already: GCC removes the test late, and its block is made behind the others.
+- (w12, Airplane::UpdatePhysic) The order of the two edges in one getter, "no seats" first, put five places right at once. Look for a getter
+  that all wrong places share before you work on them one by one.
+- (w12) A helper that is called once and has no `used` is not stopped by the limit for the growth of the unit.
+- (w13, round 49, SpawnDebugs::onSetValue) A late bool helper returns one joined value, so the caller's test of it counts 50 percent, whatever
+  early returns stand inside. Two exits of a loop share the 9 percent, one exit has all of it.
+- (w06, round 37, ScriptManager::loadScriptFile) Postreload copies a constant from another register only if no label stands between. A second
+  condition of a loop joined by `&&` makes such a label, but threading then turns the loop and lowers the weight of its first block.

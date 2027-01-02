@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. One difference is open: retail has the block that lets the airplane follow
+// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. Two pairs of blocks are open. Retail has the block that lets the airplane follow
 // the player's vehicle (0x1e00) before the one that lets it sink (0x1f14). Both have the estimate 65.25, and GCC puts them the other
-// way round. The four missing bytes are the padding of a literal pool behind them. All other blocks, registers and operands are as in
-// retail, but almost every word behind 0x1dd4, and each jump and literal that leads there, differs until that pair is right. The notes
+// way round. The same holds for a call of WakeUp() (0x1fec) and the test of the vehicle type (0x1ff8). The four missing bytes are the
+// padding of a literal pool behind the first pair. All other blocks, registers and operands are as in
+// retail, but almost every word behind 0x1dd4, and each jump and literal that leads there, differs until the first pair is right. The notes
 // of rounds 12 to 27 speak of older code with getDriver() in every test.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
@@ -191,7 +192,8 @@
 // - So the estimate of 351 for the clearing, which the replay of round 27 asked for, was one way to turn a tie and not retail's value.
 // - 0x1c28: isAccelerating(), expanded early, as one `return` with both tests (48 forms with the loop and the driver). The form with an early
 //   return corrects it too, but then 0x19d0 is wrong.
-// - 0x1ffc: a nested `if` for getVehicle(), and the loop over the steep ground with slope and contact in one condition (14 forms).
+// - 0x1ffc (the pair 0x1fec and 0x1ff8) is still open, one search: 14 forms of the loop over the steep ground, and the one with slope
+//   and contact in one condition stays. A nested `if` for getVehicle() corrects the pair, but it turns the compares at 0xfec and 0x140c.
 // - 0x1e00 and 0x1f14, four searches (the limit). In the replay 64 for the second or 66 for the first is enough. 34 forms of the open test
 //   (any getter moves the wall), 41 of the speed ratio, 33 of the getter's places, and 37 of the two conditions themselves: none.
 // - A helper that is called once and not marked as used is expanded in a pass of its own, which the limit for the unit does not cover.
@@ -439,12 +441,10 @@ void Airplane::UpdatePhysic(float elapsed)
                 maximum = maxSpeed * 0.15f * 2.0f;
             else
                 maximum = healthRatio * maxSpeed * 2.0f;
-            if (soundFlags & 0x10000000) {
-                if (Player::s_player->getVehicle()) {
-                    maximum = static_cast<float>(static_cast<double>(maximum) * (static_cast<double>(unknown_510) * -0.7 + 1.0));
-                    const vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                    maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
-                }
+            if ((soundFlags & 0x10000000) && Player::s_player->getVehicle()) {
+                maximum = static_cast<float>(static_cast<double>(maximum) * (static_cast<double>(unknown_510) * -0.7 + 1.0));
+                const vector3df difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                maximum += maximum * glitch::core::clamp(GetFront().dotProduct(difference) / 1500.0f, -1.0f, 1.0f) * 0.8f;
             }
             const b2Vec2 rearPoint((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);

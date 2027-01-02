@@ -392,6 +392,25 @@ done:;
 //   of the zones (int counters were tried here in round 13). None was found that compares triangles. The matched users of TriangleUID
 //   (PhysicAttributes.h, GPS.cpp) have an operator== with one &&, which speaks for one value and against the `continue` form.
 // To continue: one value for the comparison, and a zone test that passes in 9 to 13 % of the cases with an inner loop a third hotter.
+// Round 49 of w13, six attempts; the code is unchanged. The limit of 9 to 13 % in round 48 is not enough, and the 39 % of an early return
+// cannot reach the loops.
+// - A late helper that returns a bool gives the caller one joined value, and the caller's test of it counts 50 % whatever stands inside.
+//   12 forms (early `return false` or `return true`, for either of the two zone tests, three bodies of isSame()) all pass in 14 %, and the
+//   outer loop's end stays at 45 (1,488 to 1,508 bytes, 31 instructions without a partner at best). The early return only changes the
+//   estimates inside the helper: 62 % instead of 72 % there.
+// - Limits for one joined value of the triangle, as in the matched operator== with one &&. The inner loop runs 10.9 times for each entry.
+//   The end of the outer loop (46 or more) asks for 13.8 % or less for the zone tests together. The middle byte, which must cost more
+//   than the start of the list (0.61 * 10.9 * share > 1), asks for 15 % or more. No share gives both, so a better pair of zone tests alone
+//   does not help: the loops themselves must be estimated in another way.
+// - If the end of the outer loop counted 9 % (one exit) and not 4.5 % (two), 28 % for the zone tests would give nearly everything: the end
+//   46, the start and the lower half in memory, the table and the middle byte in registers. Ending the outer loop through its own counter
+//   (`i = zones.size(); break;`) gives the 9 %, but it keeps the second comparison of the counter and reads the list again: 1,540 bytes
+//   with the hint, 1,464 without. A source form with one exit and no such rest is not known; this is the place to continue.
+// - The search of one zone in a function of its own with early returns: GCC expands it before the estimates, so the two tests keep 28 %
+//   each (1,504 bytes); with the late member for unknown_8c 1,508 bytes. The end of the outer loop then stands inside it.
+// - int counters as in SpawnZoneTweaker.cpp, with size() in the header and one &&: 27 forms, 4 bytes more for each int counter, in each
+//   form. So the counters are unsigned here.
+// - The test of unknown_8c in the inner loop, for -O3 to move out of it: it is not moved (1,420 bytes).
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

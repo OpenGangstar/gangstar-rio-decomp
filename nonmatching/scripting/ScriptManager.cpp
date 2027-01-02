@@ -55,8 +55,8 @@ glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filename,
                                                                glitch::collada::CColladaFactory *factory);
 
-// Not matching: equal size, 2 of 236 words differ since round 40: the swap of the command count adds r3, which holds 1, instead
-// of the constant 1, and the result is copied with uxtb instead of mov. The notes up to round 21 describe an older form with 18 words: retail holds this in r7 and the address of the command type in r8, ours
+// Not matching: equal size, 1 of 236 words differs since round 42: the result is copied with uxtb instead of mov (see the last
+// notes). The notes up to round 21 describe an older form with 18 words: retail holds this in r7 and the address of the command type in r8, ours
 // the other way round, and two stack slots are exchanged with them. Ours copies the result with uxtb instead of mov.
 // Writing out the first read, and the result as a conditional, gives the comparisons of the byte-swapping loops.
 // The store through void ** is what gives the retail size: with the declared type the compiler folds the offset of
@@ -138,11 +138,22 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // first byte, also marked as used, a union, unsigned, short or constant, compared with 1, an early return). Retail stores 1 and
 // compares it with 0, so no other value can stand there; the forms give the same 2 words or another size. Five of six attempts
 // on the constant and four of six on the result are used.
-// The result may start as 0: the cast of the stream from round 22 is not needed.
+// Round 42 (w06), six attempts. The constant 1 is right. Retail has a label in front of that swap when postreload runs. "&& valid" in
+// the loop's condition gives it: the condition becomes a value, and vrp1 threads the entry past it, so that the loop is turned.
+// The threading also took the block of the first read down to 37 instead of 133, and &commandCount to 20 against 23 for the GOT
+// base, hence the exchanged slots. A branch hint on "valid" raises that block to 73, and the slots are right.
+// The result needs the cast of the stream here again: when it starts as 0, PRE makes a bool of it, and that gets r0.
+// - mov r0, r3: a plain copy makes r0 cheaper for the result by twice the weight of the return block. Only the copy from the
+//   stream (r3) on the path without a file speaks for r3, and that block is always the rarer one. The result is also coloured
+//   before the two operands of the comparison, so their registers do not count.
+// Tried for the result: 37 forms (if, else, conditional, early or several returns, with bool, int and unsigned char): always r0.
+// Hints on the two tests of the command, which lower the entry block from 44 to 23 (one hint) and 15 (two): still r0. No return
+// statement on the path without a file: that path then jumps past the copy. A bool without a first value: r4 and mov r0, r4
+// (5 words), as the value then counts as live across open(). Without the redundant test of the count: 22 words.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);
-    int loaded = 0;
+    int loaded = reinterpret_cast<int>(stream); // Stand-in: null on the path without a file. The natural source is not known.
     if (stream) {
         stream->read(reinterpret_cast<unsigned char *>(&scriptCapacities[type]), sizeof(int));
         FromLittleEndian(scriptCapacities[type]);
@@ -152,9 +163,8 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
             memset(list, 0, scriptCapacities[type] * sizeof(Script *));
             bool valid = true;
             if (scriptCapacities[type] > 0) { // Fitted: redundant; GCC folds it after the branch estimates.
-                for (int i = 0; i < scriptCapacities[type]; ++i) {
-                    if (!valid)
-                        break;
+                // The branch hint on valid is fitted: it keeps the weight of the loop's first block, which decides two stack slots.
+                for (int i = 0; i < scriptCapacities[type] && __builtin_expect(valid, true); ++i) {
                     int commandCount;
                     readValue(stream, commandCount);
                     Script *script = new (SCRIPT_MANAGER_FILE, 769, 1) Script(commandCount, type);

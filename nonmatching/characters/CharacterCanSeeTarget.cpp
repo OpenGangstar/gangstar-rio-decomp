@@ -131,7 +131,8 @@ bool Character::canSeeTarget(LevelObject *object)
         else
             getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
 
-        if (hit && hit->body->cover && hit->body->cover->object != object)
+        const bool covered = hit && hit->body->cover && hit->body->cover->object != object;
+        if (covered)
             visible = false;
         else {
             visible = true;

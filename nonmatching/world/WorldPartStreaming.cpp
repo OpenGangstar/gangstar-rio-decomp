@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=619
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=617
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
@@ -500,6 +500,8 @@ private:
 namespace glitch {
 class IReferenceCountedBase {
 public:
+    void grab() const { __sync_add_and_fetch(&references, 1); }
+
     mutable int references;
 };
 
@@ -508,7 +510,11 @@ public:
     virtual ~IReferenceCounted();
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCountedBase *object) { __sync_add_and_fetch(&object->references, 1); }
+template <typename T>
+inline void intrusive_ptr_add_ref(const T *object)
+{
+    object->grab();
+}
 void intrusive_ptr_release(const IReferenceCounted *object);
 
 namespace core {

@@ -1,5 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// Not matching: 356 bytes, retail 364. Retail does not simplify the comparison of the end with itself when std::find
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Not matching: 348 bytes, retail 364. Code of round 37 of w05: the sequence differs from retail in the 11 instructions listed there,
+// and apart from the flag the registers agree. The notes up to round 31 speak of the older form of 356 bytes, which needed the
+// fitted flag -fno-early-inlining; in it, retail does not simplify the comparison of the end with itself when std::find
 // finds nothing, but here GCC returns false directly in that case. The unrolled loop agrees. Tried: pointers and a
 // class as iterator, eight forms of the return, a named end and result, and turning off single optimization passes.
 // Round 6: the pass that simplifies it is -ftree-pre, which moves the comparison into the predecessors of the result.
@@ -36,10 +38,24 @@
 // remains there is that the comparison with the end is made once for each way to it, and is simplified where nothing is found. The same
 // form with "return found" keeps one comparison (340 bytes), but then the flag and the found position are in r0. A search that
 // assigns to its own "first" or leaves by one exit changes nothing; pointers or a copy constructor as iterator give 340 or 376 bytes.
+// Round 37, six attempts (46 + 48 + 43 + 48 + 48 + 32 forms that compiled as meant), 332 to 468 bytes, none of 364.
+// - New: when __find() returns the position as "const void *", the PHI node of the result has another type than the iterator, and copyrename
+//   no longer joins them. Then the end stays in r0 and the position in r3 as in retail, with "mov r3, ip" behind the first block. If the
+//   caller converts the position back to the type of the iterator, the comparison with the end is not simplified even in a plain
+//   "return find() != end()", and the flag -fno-early-inlining is not needed. Both are the form below.
+// - Left: "moveq r0, r3" at +0x28 (the flag is still in r0), and the block at +0x100 to +0x110: retail has the position after an
+//   increment in ip on all ways out of the loop, joined in one block "mov r3, ip", which bb-reorder copies together with the comparison.
+// - The flag is in r3 when the end is read first and the result of find() is not converted back (348 bytes), but then the comparison is
+//   simplified where nothing is found. Another type only on the increment or only on the result of find() leaves the end in r4.
+// - With unsigned int or char * as the type of the result and of both sides, and "if (found && find() == end()) found = false;", the code has
+//   356 bytes, 45 of 91 words equal, retail's flag and ip on all ways out, but no "mov r3, ip", and the comparison is
+//   simplified at the end. Retail has the properties of both forms. Forms of the flag on the code below (32) change nothing.
+// - Not tested: the flag through a helper that returns int; the 16 forms for it were written wrongly.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {
 public:
+    typedef T *pointer;
     explicit Iter(T *const &position) : current(position) {}
     T &operator*() const { return *current; }
     Iter &operator++() { ++current; return *this; }
@@ -55,46 +71,48 @@ template <class T> struct vector {
     iterator end() { return iterator(finish); }
     T *start; T *finish; T *endOfStorage;
 };
+// Fitted: the library returns the iterator. The void pointer keeps the result apart from "first" (see round 37).
 template <class Iterator, class T>
-inline Iterator __find(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
+inline const void *__find(Iterator first, Iterator last, const T &value, random_access_iterator_tag)
 {
     for (int trips = (last.base() - first.base()) >> 2; trips > 0; --trips) {
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
     }
     switch (last.base() - first.base()) {
     case 3:
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
     case 2:
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
     case 1:
         if (*first == value)
-            return first;
+            return first.base();
         ++first;
     case 0:
     default:
-        return last;
+        return last.base();
     }
 }
 
 template <class Iterator, class T>
 inline Iterator find(Iterator first, Iterator last, const T &value)
 {
-    return __find(first, last, value, random_access_iterator_tag());
+    typedef typename Iterator::pointer Pointer;
+    return Iterator(static_cast<Pointer>(const_cast<void *>(__find(first, last, value, random_access_iterator_tag()))));
 }
 
 }
@@ -119,7 +137,6 @@ bool correspondTo::operator()(CStreamTexture *texture)
 {
     if (m_texture == texture->lowResTexture || m_texture == texture->highResTexture)
         return true;
-    if (texture->hasLowResTextures)
-        return std::find(texture->lowResTextures.begin(), texture->lowResTextures.end(), m_texture) != texture->lowResTextures.end();
-    return false;
+    return texture->hasLowResTextures
+        && std::find(texture->lowResTextures.begin(), texture->lowResTextures.end(), m_texture) != texture->lowResTextures.end();
 }

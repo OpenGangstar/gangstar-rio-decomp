@@ -244,6 +244,8 @@ These rules apply to every file in `src/game`. A function that needs more than t
 - No new tests of `this` as a fitted form. Write a null test of the pointer at the place of the call, where the source may have had one.
 - At most two fitted tests that the compiler removes, each at a place where the source would have one, each with a comment that calls it
   fitted. Each comparison counts by itself, also when one is nested in another.
+  Exception: the null test of a null-safe helper that is called on a pointer that is known already does not count, if retail shows the
+  same test of the same helper at another call in the function. The comment names that other call.
 - A `switch` in place of an `if` is a fitted form as well: at most two in a function, each on a test that is really there, each with a
   comment. One on a condition, such as `switch (pointer != 0)`, is a disguised branch hint and counts as the one hint below. After a
   match, try the plain `if` again.

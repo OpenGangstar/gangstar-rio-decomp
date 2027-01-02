@@ -17845,6 +17845,29 @@
         }
       }
     },
+    "core-MyMathComputeColorOffsetMatrix": {
+      "source": "src/game/core/MyMathComputeColorOffsetMatrix.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN6MyMath24ComputeColorOffsetMatrixENS_6Vect3DES0_S0_S0_f": {
+          "address": "0x38deb4",
+          "kind": "code"
+        }
+      }
+    },
     "core-MyProfilerScope": {
       "source": "src/game/core/MyProfilerScope.cpp",
       "flags": [
@@ -69444,6 +69467,34 @@
           "address": "0x3d4640",
           "kind": "code"
         }
+      }
+    },
+    "world-ContactListenerProcessBeginContact": {
+      "source": "src/game/world/ContactListenerProcessBeginContact.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=2000"
+      ],
+      "symbols": {
+        "_ZN15ContactListener19ProcessBeginContactEP9b2FixtureS1_R6b2Vec2S3_S3_": {
+          "address": "0x3d1e10",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZN6b2Body6WakeUpEv": "0x41a180"
       }
     },
     "world-ContactListenerSolve": {

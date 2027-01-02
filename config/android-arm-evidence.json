@@ -13147,6 +13147,14 @@
         "sha256": "70c865a7230aa68ae36ffcd22bb931ccea623946a305720d89e8e0e34bb8bd4b"
       }
     },
+    "core-MyMathComputeColorOffsetMatrix": {
+      "_ZN6MyMath24ComputeColorOffsetMatrixENS_6Vect3DES0_S0_S0_f": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4368,
+        "sha256": "b35e432c0266937204092c052b241be2251cc4e192d15de887075f6ed62260c0"
+      }
+    },
     "core-MyProfilerScope": {
       "_ZN15MyProfilerScope10startEventEPKc": {
         "origin": "game",
@@ -56509,6 +56517,14 @@
         "sha256": "faa1429c6fab86dfde30ae0d1ba750af2923e6741a2082c58c07af1ca54ee061"
       }
     },
+    "world-ContactListenerProcessBeginContact": {
+      "_ZN15ContactListener19ProcessBeginContactEP9b2FixtureS1_R6b2Vec2S3_S3_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 3336,
+        "sha256": "561848ea6b1f58189ac520d6fbfff5dbdeeccea532d3a8b5a5a755f6423f7827"
+      }
+    },
     "world-ContactListenerSolve": {
       "_ZN15ContactListener10EndContactEP9b2Contact": {
         "origin": "game",
@@ -97332,6 +97348,20 @@
       }
     },
     "core-MyMathCalculateTBN": {},
+    "core-MyMathComputeColorOffsetMatrix": {
+      "_ZN6MyMath10GetXRotMatEf": {
+        "kind": "function",
+        "address": "0x38d258"
+      },
+      "_ZN6MyMath10GetYRotMatEf": {
+        "kind": "function",
+        "address": "0x38d4e4"
+      },
+      "_ZN6MyMath10GetZRotMatEf": {
+        "kind": "function",
+        "address": "0x38cfcc"
+      }
+    },
     "core-MyProfilerScope": {},
     "core-Node": {
       ".LC0": {
@@ -185699,6 +185729,124 @@
       "sqrtf": {
         "kind": "import",
         "plt": "0x370828"
+      }
+    },
+    "world-ContactListenerProcessBeginContact": {
+      "_Z19AcquireDestructiblev": {
+        "kind": "function",
+        "address": "0x3cf8c8"
+      },
+      "_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape": {
+        "kind": "function",
+        "address": "0x4e8378"
+      },
+      "_ZN10Projectile12strikeObjectEP11LevelObject": {
+        "kind": "function",
+        "address": "0x445004"
+      },
+      "_ZN10Projectile7explodeEbb": {
+        "kind": "function",
+        "address": "0x444e0c"
+      },
+      "_ZN12ILevelObject2isI6PlayerEEbv": {
+        "kind": "function",
+        "address": "0x3f7a08"
+      },
+      "_ZN12SoundManager11getInstanceEv": {
+        "kind": "function",
+        "address": "0x390d30"
+      },
+      "_ZN12SoundManager11isSuspendedEv": {
+        "kind": "function",
+        "address": "0x5426d8"
+      },
+      "_ZN12SoundManager6playExEPKcPKN6glitch4core8vector3dIfEEbffbfPFvRN3vox13EmitterHandleEPvNS8_18EmitterExternStateEE": {
+        "kind": "function",
+        "address": "0x54103c"
+      },
+      "_ZN15AutoLockSegmentC1ER13SegmentHandle": {
+        "kind": "function",
+        "address": "0x52e59c"
+      },
+      "_ZN15AutoLockSegmentD1Ev": {
+        "kind": "function",
+        "address": "0x52e5ac"
+      },
+      "_ZN16DestructibleInfo3HitEv": {
+        "kind": "function",
+        "address": "0x3d141c"
+      },
+      "_ZN16DestructibleInfo6DeinitEv": {
+        "kind": "function",
+        "address": "0x3d02d0"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN18AchievementManager27recordDestroyedDestructibleERK16DestructibleInfo": {
+        "kind": "function",
+        "address": "0x46029c"
+      },
+      "_ZN3vox13EmitterHandleD1Ev": {
+        "kind": "function",
+        "address": "0x9187f8"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6b2Body6WakeUpEv": {
+        "kind": "declared",
+        "address": "0x41a180"
+      },
+      "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+        "kind": "function",
+        "address": "0x3f47d8"
+      },
+      "_ZN7Vehicle8playHornEv": {
+        "kind": "function",
+        "address": "0x62a79c"
+      },
+      "_ZN9Character20collisionWithVehicleEP7VehicleN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x56fb64"
+      },
+      "_ZN9Character21collisionWithTrainCarEP8TrainCarN6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x570144"
+      },
+      "_ZN9Character8onBumpedEPS_N6glitch4core8vector3dIfEE": {
+        "kind": "function",
+        "address": "0x580bf4"
+      },
+      "_ZNK10Projectile11isExplosiveEv": {
+        "kind": "function",
+        "address": "0x4450b8"
+      },
+      "_ZNK6glitch4core8vector3dIfEmlEf": {
+        "kind": "function",
+        "address": "0x3f483c"
+      },
+      "_ZNK9Character15isCurrentPlayerEv": {
+        "kind": "function",
+        "address": "0x56ad04"
+      },
+      "_ZTVN3vox13EmitterHandleE": {
+        "kind": "object",
+        "address": "0xe79838",
+        "got": "0xe882d4"
+      },
+      "_ZZN18AchievementManager11getInstanceEvE20s_achievementManager": {
+        "kind": "object",
+        "address": "0x101f390",
+        "got": "0xe86b1c"
+      },
+      "powf": {
+        "kind": "import",
+        "plt": "0x37129c"
       }
     },
     "world-ContactListenerSolve": {

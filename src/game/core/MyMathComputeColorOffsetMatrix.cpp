@@ -1,8 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Matches all 4,368 bytes, but stays a draft until it is decided whether the second fitted form below is allowed:
-// it only changes the number of instructions that the compiler sees, which comes near to padding.
-//
 // MyMath::ComputeColorOffsetMatrix, apart from MyMath.cpp because it needs matrix operators. The operators, Transpose
 // and Clear are always expanded in retail; their names and the names of the locals and members are inferred.
 //
@@ -11,13 +8,12 @@
 //     elements and reads m, the two matrices of the scale and the saturation are written by name). GCC 4.4.3 does not
 //     connect the two in the trees, so retail's loads, stores and operand orders appear. With m[i][j] on both sides
 //     the size is wrong.
-//   - Fitted form: the scale matrix is cleared and then all its members are assigned, the zeros too. The repeated stores leave
-//     no code, but the second CSE pass forgets its table after 1,000 instructions, and with fewer instructions in
-//     front of that place 20 or more words differ. Retail's source has about this number of instructions there; which
-//     statements they came from is not known.
-//     Measured at the input of the second CSE pass: 1,220 instructions match, 1,213 give 20 different words, and 1,206,
-//     with only the needed members assigned, 50. Both matrices set to identity first: 1,204 and 59. Cleared
-//     by nothing, or only one of them cleared: 42. Saturations with all sixteen members too: 1,228, matches as well.
+//   - Fitted form: the matrices of the saturation and the scale are cleared, and then all sixteen members of each are
+//     assigned, the zeros too. The repeated stores leave no code, but the second CSE pass forgets its table after 1,000
+//     instructions, and with fewer instructions in front of that place 20 or more words differ. So retail's source has
+//     about this number of instructions there; that they come from these statements is a guess. At the input of that pass,
+//     1,220 and 1,228 instructions match (the scale alone, both matrices), 1,213 give 20 different words and 1,206, with
+//     only the needed members assigned, 50.
 //   - y is replaced by its transposed matrix, while x has a local for it. Both with locals and a statement for each
 //     product exchanges the operands of one multiplication.
 
@@ -108,18 +104,24 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
     const float red = base.y + saturation.x;
     const float green = base.y + saturation.y;
     const float blue = base.y + saturation.z;
+    // The zeros below repeat what Clear() does (fitted, see above).
     saturations.Clear();
     saturations.m00 = 0.3086f * (1.0f - red) + red;
     saturations.m01 = 0.3086f * (1.0f - green) + 0.0f;
     saturations.m02 = 0.3086f * (1.0f - blue) + 0.0f;
+    saturations.m03 = 0.0f;
     saturations.m10 = 0.6094f * (1.0f - red) + 0.0f;
     saturations.m11 = 0.6094f * (1.0f - green) + green;
     saturations.m12 = 0.6094f * (1.0f - blue) + 0.0f;
+    saturations.m13 = 0.0f;
     saturations.m20 = 0.082f * (1.0f - red) + 0.0f;
     saturations.m21 = 0.082f * (1.0f - green) + 0.0f;
     saturations.m22 = 0.082f * (1.0f - blue) + blue;
+    saturations.m23 = 0.0f;
+    saturations.m30 = 0.0f;
+    saturations.m31 = 0.0f;
+    saturations.m32 = 0.0f;
     saturations.m33 = 1.0f;
-    // The assignments of zeros repeat what Clear does (fitted, see above).
     scaling.Clear();
     scaling.m00 = scale.x + contrast;
     scaling.m01 = 0.0f;

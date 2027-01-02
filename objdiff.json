@@ -1994,6 +1994,11 @@
       "base_path": "build/android-arm/resolved/core-MyMathCalculateTBN.o"
     },
     {
+      "name": "core-MyMathComputeColorOffsetMatrix",
+      "target_path": "build/android-arm/target/core-MyMathComputeColorOffsetMatrix.o",
+      "base_path": "build/android-arm/resolved/core-MyMathComputeColorOffsetMatrix.o"
+    },
+    {
       "name": "core-MyProfilerScope",
       "target_path": "build/android-arm/target/core-MyProfilerScope.o",
       "base_path": "build/android-arm/resolved/core-MyProfilerScope.o"
@@ -6867,6 +6872,11 @@
       "name": "world-ContactListenerPreSolve",
       "target_path": "build/android-arm/target/world-ContactListenerPreSolve.o",
       "base_path": "build/android-arm/resolved/world-ContactListenerPreSolve.o"
+    },
+    {
+      "name": "world-ContactListenerProcessBeginContact",
+      "target_path": "build/android-arm/target/world-ContactListenerProcessBeginContact.o",
+      "base_path": "build/android-arm/resolved/world-ContactListenerProcessBeginContact.o"
     },
     {
       "name": "world-ContactListenerSolve",
