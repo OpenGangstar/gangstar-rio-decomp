@@ -1,5 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts
-// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 2 of 628 words differ. The operations agree. What differed up to round 31:
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
+// The last flag is fitted. The matched DestructibleInfoUpdate.cpp and DestructibleInfoHit.cpp carry the same one for the same reason (the
+// null test of the lock is not threaded), so it looks like a property of the original file.
+// DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 1 of 628 words differs (since round 41). The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -388,6 +390,25 @@
 // - 6: 12 places of the count (in front of the test of the buffer, 0 without a buffer, first and last as locals): no threading, apart from
 //   a local number, which gives the code of base48.cpp.
 // - Next: a form in which a way with a count other than 0 keeps the original block.
+// Worker w10, round 41: six attempts, no match. The code below is new: 1 word differs, the operand order of the compare at +0x588.
+// It is base48.cpp of round 48 with a number that is 0 and is read from the mesh entry only behind reserve(), and with a signed count.
+// - Which path keeps the block (read from the vrp2 dumps): the target of the first edge in the list of incoming edges keeps the original,
+//   and its block gets the frequency of that first edge. All other targets get copies, which go to the end of the function.
+// - The edge for count 0 is always first, because the inliner copies edges in the order of the blocks. An edge in front of it that is
+//   removed later changes this: the last edge of the list takes the free place.
+// - 1: an else with a return in a helper: the order is right only until the helper is expanded. 2: a null test and the count joined by ||:
+//   GCC makes one test of it. 3: a null test of the buffer in a helper: 33 words, the cold reports are exchanged because the test costs 15
+//   percent of the frequency. 4: a null test of &info, which is removed during the expansion: 12 words, only r7 and r8 exchanged.
+//   5: two null tests, so that the edge with 64 comes first: still 12 words, because r7 needs a block with a frequency of 90.
+// - 6: one search, 50 variants: a value that is set in the arm behind reserve() keeps that arm as a block of its own with 90. With a pointer
+//   the test is not threaded. With an int for the number of the segment it is, and the null tests are no longer needed: 2 words with an
+//   unsigned count, 1 word with an int. A helper that returns the number, ?:, an else, -1 in place of 0 and a reference give the same code.
+//   Passing the vector, the streamed mesh or the reader in place of the entry gives 2488 or 2492 bytes.
+// - Fitted: the start value 0 of the number, and the second test of the count, which the compiler removes.
+// - Left: GCC puts the older SSA name first in a compare. The name that PRE makes for the end of the vector has version 319 here. Retail needs
+//   one between 268 (the value compared at +0x518) and 281 (the value compared at +0x588). PRE takes its names from the released ones, and
+//   with an unsigned count it gets 156. So the order depends on how many names are released before, not on the form of the compare.
+// - Not done: the late members and the two extern templates taken out one by one on this base. That also changes the number of names.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -1438,6 +1459,13 @@ struct PointReader {
     Points &points;
 };
 
+static inline void readPoints(const DestructibleInfo &info, DestructibleInfo::Mesh &mesh, unsigned int id, unsigned int count)
+{
+    if (!count) // fitted: repeats the test of the caller, and the compiler removes it
+        return;
+    readVertices<InlinedStride>(info.streamedMesh, id, PointReader(mesh.points));
+}
+
 // Stand-ins for the copies that retail keeps in this unit at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams).
 // GCC then expands both members only after the branch estimates, and the cold reports of the last section get the order of retail.
 extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
@@ -1453,11 +1481,13 @@ inline void DestructibleInfo::backupPoints(Mesh &mesh, SegmentHandle &handle, Se
         mesh.bounds = *info.box;
         handle.IsLoaded();
         if (buffer.get()) {
-            const unsigned int count = info.last - info.first;
+            const int count = info.last - info.first;
+            int id = 0; // fitted: the value is never used when the count is 0
             if (count) {
                 mesh.points.reserve(count);
-                readVertices<InlinedStride>(streamedMesh, mesh.segment, PointReader(mesh.points));
+                id = mesh.segment;
             }
+            readPoints(*this, mesh, id, count);
         }
     }
     access.unlock();

@@ -1,5 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=200
-// The parameter is a stand-in. It makes the head of the outer loop rare; in retail something else does, see the notes of rounds 46 and 32.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/characters/PhysicAttributes.h"
 
 void *CustomAlloc(size_t size);
@@ -47,8 +46,17 @@ template <class T> inline const T &max(const T &a, const T &b)
     return a < b ? b : a;
 }
 // The allocator and the vector, as far as the growth needs them.
+// The checks of the library. GCC removes both calls here, but while it estimates they are exits of the loops, see round 57.
+void __throw_length_error(const char *) __attribute__((noreturn));
+void __throw_bad_alloc() __attribute__((noreturn));
 template <class T> struct VectorAllocator {
-    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    size_t max_size() const { return size_t(-1) / sizeof(T); }
+    T *allocate(size_t count)
+    {
+        if (__builtin_expect(count > max_size(), false))
+            __throw_bad_alloc();
+        return static_cast<T *>(CustomAlloc(count * sizeof(T)));
+    }
     void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
     void construct(T *place, const T &value) { new (static_cast<void *>(place)) T(value); }
 };
@@ -100,6 +108,8 @@ private:
             return;
         }
         const size_t maximum = size_t(-1) / sizeof(T);
+        if (maximum - size() < size_t(1))
+            __throw_length_error("vector::_M_insert_aux");
         const size_t length = size() + max(size(), size_t(1));
         const size_t count = (length < size() || length > maximum) ? maximum : length;
         const size_t before = position - begin();
@@ -316,6 +326,28 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // 5. With the diagnosis, each older fitted form taken out (12): fillFree() is needed (288 / 491 without), also the first half, the assignment of
 //    the quaternion and the value initialization of the record. Without the diagnosis the parameter is needed (334 / 459).
 // The sixth attempt was not used: no other array with the counter as its index is known.
+// Round 57 (w13), six attempts. 2,128 bytes and 524 instructions like retail, without any parameter: 478 / 491 equal instructions with / without
+// registers (415 / 443 before, by the same script; it counts stack slots, so its numbers are not those of round 34).
+// 1. Solved: the cause of the many passes. It is no array. GCC gives the exit of a loop 9 percent, divided by the number of exits. The library's
+//    checks in the growth (__throw_length_error() for the length, __throw_bad_alloc() in the allocator) do not return, so each is one more exit
+//    of all three loops. They stand in a rare block, so they take nothing themselves, and the test of each loop is left with 4.5 percent
+//    (one check) or 3 (both): 22 or 33 passes in place of 11. GCC proves later that neither check can fail and removes both calls. One check
+//    gives 480 / 486, both 478 / 491, three (a diagnosis) 429 / 483.
+// 2. The older fitted forms on this base (17 forms): fillFree(), the first half, the assignment of the quaternion and the value initialization
+//    are still needed. Without effect: memcpy of the rotation, the keyword inline, the hint in the allocator.
+// 3. Left: the 26 instructions of the segment step. By the frequencies the growth has 57 and the step 107, and retail has the reverse order. The
+//    growth gets 15 percent because its first block starts with a call of size(), which GCC expands late, so the call heuristic cancels.
+//    With _M_check_len() as a function of its own, as in the library, whose count by value has its address taken by max(), and
+//    max_size() asking a copy of the allocator, the block ends before the call. The growth gets 30.2 percent and 114, and all blocks
+//    stand in retail's order (build/workers/w13/r57/ycm.cpp). That text has 531 instructions (391 / 409), so it is not kept.
+// 4. Why: partial redundancy elimination steps the end of the new list before the first copy if the edge past that copy, 9 percent of the
+//    growth, has 10 or more of 10,000. So retail's growth lies between the step of the segments (107) and about 105 to 111.
+//    Diagnosis: an unused local array of 4 floats set in a loop scales all frequencies down by a fifth, and both conditions hold: 525
+//    instructions, 456 / 507, all blocks in place, only registers left (build/workers/w13/r57/d04.cpp). 5 to 8 passes score alike, 3 do not,
+//    and 10 or more are farther. So retail has a loop with at least 5 tests for each triangle, or a slightly rarer segment step.
+// 5. Without effect or farther, 31 forms of the growth and 13 of the length: a function for the allocation, the place of `before`, the larger
+//    of two values written out (406 / 470).
+// Next: on the text of 3, the source of that factor: a loop of 4 to 8 passes, or a skip of the segments below 28 percent. Then the registers.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,

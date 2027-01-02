@@ -202,6 +202,20 @@
 //   contains() or find() (48, all change the code; with limits of their own, 48 more, "find() < size()" comes nearest at
 //   1,645 with 22 registers); the loops over the mesh buffers (35; unsigned counters and "!=" for index change the code);
 //   minimum, maximum and lengths in the circle branch (31).
+// Round 57 (w11): 3 words (4 before), six attempts (limit reached), 208 builds. Open: the operand order of retail 345, 540 and 810.
+// - unmap() keeps its flags in a local: retail 585 and 675 are right now, 810 is wrong instead. The bodies of unmap() and of the release
+//   are free in many points without a change of the code, but they change the names: the type of count, "count - 1", mapState in a
+//   local, "changed" and "state" by if. 48 and 48 forms; all others have 3 to 12 wrong words, or other blocks (a bool for the last one).
+// - Calculated: if PRE takes 11 names fewer or more in front (an offset of +11) and eight names more die between the outer contains()
+//   and the three indices, or with +16 and at least 11 names more at the start of the function, all known pairs are right.
+// - Retail 345 (counter and size in the inner contains()) follows the names that ch takes. The copy of the size in front of the loop
+//   gets other_8, the dead PHI of the loop over "other", and 8 is below the number of the counter (333). Each other name near it in the
+//   list is higher and would give retail's order. So one name more or less has to be released or taken before it. The size got
+//   other_8 in all nine forms that were read, with every change above.
+// - Without a better result: a helper that loads the three corners, expanded always (18 forms, 6,804 bytes); the search with another result
+//   (index, -1, pointer, bool, 36 forms: the bool forms give this code); "find() < combined.size()" at the limit 1,645 with the types of
+//   the value and of the indices (28 forms, 19 to 25 words, or far more without names for the indices; two registers stay exchanged); the loops over the mesh buffers (28 forms: start,
+//   "!=" and declaration keep code and names, without "bufferCount > 0" in front 6,828 to 6,844 bytes).
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -406,11 +420,12 @@ public:
             mapState = ((mapState & 31) - 1) | (mapState & ~31);
         // Fitted: the second test of count, which the compiler removes, makes the inliner expand the release first.
         if (count <= 1) {
-            if (flags & 64) {
+            const unsigned int current = flags;
+            if (current & 64) {
                 const_cast<IBuffer *>(this)->unmapImpl();
             } else if (static_cast<unsigned int>(mapState) >> 5 > 2 && usage != 4) {
-                unsigned int changed = flags & 16 ? 0 : 4;
-                unsigned int state = data ? flags | 2 : flags;
+                unsigned int changed = current & 16 ? 0 : 4;
+                unsigned int state = data ? current | 2 : current;
                 flags = changed | state;
             }
             mapState = 0;

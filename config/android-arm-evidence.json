@@ -28129,6 +28129,14 @@
         "sha256": "e6dbefe2028cf143b86a42090b8a5682bacf372868cd08b388cc6187e27e535f"
       }
     },
+    "rendering-correspondTo": {
+      "_ZN12correspondToclEP14CStreamTexture": {
+        "origin": "game",
+        "section": ".text",
+        "size": 364,
+        "sha256": "1c988640c19a94d026eb649e221923a67e7263ef392591c506785e239c6f34e2"
+      }
+    },
     "rendering-createVertexStreams": {
       "_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE": {
         "origin": "game",
@@ -60505,6 +60513,14 @@
         "section": ".text",
         "size": 2308,
         "sha256": "684c71b622946bb403b033c6a07ebc0bfcd7fcce6ddac6f15b22550067860b73"
+      }
+    },
+    "world-SpawnMgrValidPosition": {
+      "_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1340,
+        "sha256": "1652acfe54aac6e97f051304ec52ff0b3f1cac4d88606331407cce47a1572df4"
       }
     },
     "world-SpawnMgrZombie": {
@@ -126872,6 +126888,7 @@
         "plt": "0x3712fc"
       }
     },
+    "rendering-correspondTo": {},
     "rendering-createVertexStreams": {
       ".LC0": {
         "kind": "local",
@@ -198366,6 +198383,53 @@
       "_ZNSt11__copy_moveILb0ELb1ESt26random_access_iterator_tagE8__copy_mIP9SpawnZoneEEPT_PKS5_S8_S6_": {
         "kind": "function",
         "address": "0x51a398"
+      }
+    },
+    "world-SpawnMgrValidPosition": {
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_ZN10Helicopter5sRttiE": {
+        "kind": "object",
+        "address": "0x102dff8",
+        "got": "0xe86994"
+      },
+      "_ZN16PhysicAttributes18GetTriangleFromPosERKN6glitch4core8vector3dIfEERf": {
+        "kind": "function",
+        "address": "0x3d82b0"
+      },
+      "_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUIDRKN6glitch4core8vector3dIfEEffb": {
+        "kind": "function",
+        "address": "0x3ded60"
+      },
+      "_ZN4Boat5sRttiE": {
+        "kind": "object",
+        "address": "0x102dfd4",
+        "got": "0xe87dc8"
+      },
+      "_ZN6glitch4core10quaternion3setEfff": {
+        "kind": "function",
+        "address": "0x4a2cd0"
+      },
+      "_ZN7Vehicle5sRttiE": {
+        "kind": "object",
+        "address": "0x1030d40",
+        "got": "0xe87588"
+      },
+      "_ZN8Airplane5sRttiE": {
+        "kind": "object",
+        "address": "0x102dfc4",
+        "got": "0xe88b20"
+      },
+      "_ZN8SpawnMgr20GetVisibleSpawnZonesERSt6vectorIP9SpawnZone13GameAllocatorIS2_EE": {
+        "kind": "function",
+        "address": "0x4bdde0"
+      },
+      "_ZN9Character5sRttiE": {
+        "kind": "object",
+        "address": "0x10304f4",
+        "got": "0xe866e8"
       }
     },
     "world-SpawnMgrZombie": {

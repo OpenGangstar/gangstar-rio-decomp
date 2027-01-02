@@ -3839,6 +3839,11 @@
       "base_path": "build/android-arm/resolved/rendering-ConstructScene.o"
     },
     {
+      "name": "rendering-correspondTo",
+      "target_path": "build/android-arm/target/rendering-correspondTo.o",
+      "base_path": "build/android-arm/resolved/rendering-correspondTo.o"
+    },
+    {
       "name": "rendering-createVertexStreams",
       "target_path": "build/android-arm/target/rendering-createVertexStreams.o",
       "base_path": "build/android-arm/resolved/rendering-createVertexStreams.o"
@@ -7622,6 +7627,11 @@
       "name": "world-SpawnMgrUpdateSpawnZones",
       "target_path": "build/android-arm/target/world-SpawnMgrUpdateSpawnZones.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrUpdateSpawnZones.o"
+    },
+    {
+      "name": "world-SpawnMgrValidPosition",
+      "target_path": "build/android-arm/target/world-SpawnMgrValidPosition.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrValidPosition.o"
     },
     {
       "name": "world-SpawnMgrZombie",

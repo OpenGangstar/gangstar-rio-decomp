@@ -330,3 +330,40 @@ Attempts:
    helper takes an object.
 
 Attempts 1 to 4 each combined two or more kinds of change in one search. The scripts and builds are in `build/workers/w15/r42/`.
+
+### Round 49 of w03: new draft, 21 words
+
+Six attempts (30, 16, 5, 43, 8 and 13 builds). `tools.trial` counts 21 words now and counted 25 before.
+
+Solved: the last `GetPosition()`. Retail loads the table of functions through `seen` and passes `object`, although the source says
+`seen->GetPosition()`. dom1 knows from `object == seen` that both are equal, and may replace `seen` by `object`. It refused, because the two
+variables differ in the `no-tbaa` mark of the points-to analysis (this is inferred from the alias dumps and from the effect). The mark comes
+from the expanded `operator new` in `getInstance()` and reaches the variable `object` through `object = vehicle`. With a variable of its own
+for the object that the ray is aimed at (`aimed`), `object` has no mark and the code is retail's.
+
+Open:
+
+- The slots (15 words). The IRA dump confirms part of w15's table: the state flags (registers 210 and 214 there) and the mask 256 (211 and 215) have the
+  same cost of 40, and IRA spills the flags. Slots are given out from the top, the lowest sum first. In retail the flags are below all the others,
+  so they got their slot last, in reload. So IRA has to spill the masks instead. What decides between equal costs was not examined.
+- The compare (2 words). PRE takes 28 names from the list of released ones, and the range gets the last of them. The list includes the names of
+  virtual operands (`-fdump-tree-all-vops`). Behind the place of the range stand 304, 295, 286, 276 and then 5, the first name of `other`.
+  The distance has 44, so the range needs 5: five released names fewer in front of it. One local for the cast to `Character *` saves one.
+  `isPassenger()` with its whole condition in one `if`, together with that local, leaves three too many, the best so far. Each of the ten
+  aggregates that live across the loop releases two names (ch and phicprop1).
+- The flag at +0xb6f (3 words). No build in this round. In the last tree dump the block `visible = 1` stands between the store and
+  the join, so the block of the store ends in a jump. If w15's memory of IF-CASE-1 is right, that block has to stand in front of the store.
+
+Attempts:
+
+1. Ways out of the loop: a flag in the loop condition, `other = 0`, a flag tested at the end of each nested block, a bool for the distance test.
+   With the test in every pass the loop runs about half as often by GCC's estimate, and the second `getInstance()` stays a call (1,516 to 1,540
+   bytes). On the rare path the code is the same.
+2. The body of the loop as a bool helper with `break` behind it, four extents. The temporaries then get other slots: 92 words at best.
+3. The variable of its own, on the draft and on four forms of attempt 1: 21 words each.
+4. The casts of `object`, the local `driver` and the body of `getViewRange()`: 21 words, 226 or 228 without the local `driver`, 1,680 bytes if `isDriver()`
+   takes a `Character *`.
+5. The centre of the circle in a local, by components, or with parameters by value: no effect.
+6. Nine bodies of `isPassenger()` and four of `isRiding()`: 21 words or worse.
+
+The scripts are in `build/workers/w03/r49/`; `gap.py` prints the place of the range in the list and the names behind it.

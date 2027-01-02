@@ -3501,3 +3501,22 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - (w06, round 43, Airplane::UpdatePhysic, open) A helper marked "used" waits in the queue behind smaller calls, so a higher limit admits others first. A
   constant parameter can leave a copy that is called once, and the unit limit does not stop its expansion.
 - (w04, round 51, Character::pollForCover, 2 words open) cse1 does not join the address of a stack object and an offset into it, even in one block.
+- (w15, round 44, SpawnDebugs::onSetValue, size right, 93 words open) A `break` and a flag that is tested behind the inner loop give the outer loop's end a
+  greater weight than a `goto`. Two tests held in one bool count 50 percent, not the product of both.
+- (w11, round 57, CreateWallCollisionsList, 3 words open) The body of a small expanded helper, for example a local for a member that is read twice, can change
+  the list of released names and with it the operands of later products without any other change of the code.
+- (w02, round 30, SpawnMgr::GetValidPosition, 1 word open) The blocks that load the constants of a PHI node stand in the order of its incoming edges. If GCC
+  removes an empty join block, the last edge takes its place, so a `break`, a last `else` or `?:` changes that order and reload's registers.
+- (w13, round 57, FillPointsFromZone, open) This corrects the entry of round 33 about the array. A call that does not return (__throw_length_error,
+  __throw_bad_alloc in a vector's growth) counts as an exit of the loop around it. The exits share the estimate of 9 percent, so the loop gets more
+  passes (33 in place of 11), and the calls themselves may disappear later. Worth a test in every loop with a push_back().
+- (w03, round 49, Character::canSeeTarget, 21 words open) PRE's list of released names also holds the names of virtual operands (-fdump-tree-all-vops shows
+  them). Inferred, not checked in GCC's source: an expanded operator new marks variables as no-tbaa, and GCC does not copy between a marked and an
+  unmarked one.
+- (w12, round 35, correspondTo::operator(), matched, 364 bytes) If the iterators' operator- is expanded late, its reference arguments keep `first` of
+  std::find() in memory past the early passes. Each way out of the search then has its own block and PHI node, in retail "add ip, r3, #n; mov r3, ip".
+  SpawnMgr::Remove, GetTrackingData and EngineCar::notifyDespawned show the same.
+- (w12, round 35) A call that runs less than 0.1 times per call of its function is not expanded if the code grows. --param hot-bb-frequency-fraction moves that
+  limit (1000 is the default); it is a stand-in and needs a comment.
+- (w02, round 31, SpawnMgr::GetValidPosition, matched, 1,340 bytes) GCC puts the older SSA name first in a comparison. A local that only copies an expanded
+  size() takes the younger name of its result; computed in the function itself (end().base() - begin().base()) it keeps its own older name.

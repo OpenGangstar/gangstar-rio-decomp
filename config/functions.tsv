@@ -4005,7 +4005,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x46812c	28	arm	7	19064	rendering		game	matched	src/game/rendering/CustomTexturePolicy.cpp
 0x468148	76	arm	7	2645	rendering		game	matched	src/game/rendering/CustomTexturePolicySelector.cpp
 0x468194	84	arm	7	19640	rendering		game	matched	src/game/rendering/CustomTexturePolicySelector.cpp
-0x4681e8	364	arm	7	29689	rendering		game	pending	
+0x4681e8	364	arm	7	29689	rendering		game	matched	src/game/rendering/correspondTo.cpp
 0x468354	600	arm	7	25833	rendering		game	matched	src/game/rendering/CCustomResFactory.cpp
 0x4685ac	52	arm	7	22235	rendering		game	matched	src/game/rendering/CustomTexturePolicy.cpp
 0x4685e0	52	arm	7	943	rendering		game	matched	src/game/rendering/CustomTexturePolicy.cpp
@@ -5400,7 +5400,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c47fc	56	arm	7	2943	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c4834	144	arm	7	32365	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c48c4	136	arm	7	32163	world		game	matched	src/game/world/SpawnZone.cpp
-0x4c494c	1340	arm	7	12753	world		game	pending	
+0x4c494c	1340	arm	7	12753	world		game	matched	src/game/world/SpawnMgrValidPosition.cpp
 0x4c4e88	548	arm	7	33756	world		game	matched	src/game/world/SpawnMgrSearch.cpp
 0x4c50ac	504	arm	7	19274	world		game	matched	src/game/world/SpawnMgrSearch.cpp
 0x4c52a4	552	arm	7	21486	world		game	matched	src/game/world/SpawnMgr.cpp

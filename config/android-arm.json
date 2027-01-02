@@ -36093,6 +36093,31 @@
         "__sync_add_and_fetch_4": "0x386c40"
       }
     },
+    "rendering-correspondTo": {
+      "source": "src/game/rendering/correspondTo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=2000"
+      ],
+      "symbols": {
+        "_ZN12correspondToclEP14CStreamTexture": {
+          "address": "0x4681e8",
+          "kind": "code"
+        }
+      }
+    },
     "rendering-createVertexStreams": {
       "source": "src/game/rendering/createVertexStreams.cpp",
       "flags": [
@@ -75726,6 +75751,29 @@
       },
       "locals": {
         ".LC0": "0xd29f6c"
+      }
+    },
+    "world-SpawnMgrValidPosition": {
+      "source": "src/game/world/SpawnMgrValidPosition.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb": {
+          "address": "0x4c494c",
+          "kind": "code"
+        }
       }
     },
     "world-SpawnMgrZombie": {
