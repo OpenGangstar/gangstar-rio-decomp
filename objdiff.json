@@ -204,6 +204,11 @@
       "base_path": "build/android-arm/resolved/app-ApplicationInit.o"
     },
     {
+      "name": "app-ApplicationInitDevice",
+      "target_path": "build/android-arm/target/app-ApplicationInitDevice.o",
+      "base_path": "build/android-arm/resolved/app-ApplicationInitDevice.o"
+    },
+    {
       "name": "app-ApplicationInitRenderTarget",
       "target_path": "build/android-arm/target/app-ApplicationInitRenderTarget.o",
       "base_path": "build/android-arm/resolved/app-ApplicationInitRenderTarget.o"
@@ -4377,6 +4382,11 @@
       "name": "rendering-PreloadTextures",
       "target_path": "build/android-arm/target/rendering-PreloadTextures.o",
       "base_path": "build/android-arm/resolved/rendering-PreloadTextures.o"
+    },
+    {
+      "name": "rendering-PVRTCDecompress",
+      "target_path": "build/android-arm/target/rendering-PVRTCDecompress.o",
+      "base_path": "build/android-arm/resolved/rendering-PVRTCDecompress.o"
     },
     {
       "name": "rendering-SCustomSegmentCompileCallback",

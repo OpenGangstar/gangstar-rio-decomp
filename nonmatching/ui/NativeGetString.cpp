@@ -165,6 +165,25 @@
 // Point a of round 37 is only a matter of registers: here too the copy is compared and the count is read through the original.
 // Open: a form in which dom2, but not dom1, finds the count at the first join.
 
+// Round 56 (w11), six attempts (limit reached), 64 builds, code unchanged, but the first join can now be entered as in retail.
+// 1. Another member first: in the library only begin(), end(), operator[] and at() call _M_leak(), and at() has a test of its own.
+//    operator[] in front gives the same code as begin() (4 forms).
+// 2. The string by a reference, by a helper (early, late, by pointer) or as a member of a local structure, each on four bodies (20 forms):
+//    the same code; the structure is worse (166 changed instructions or more). GCC puts the address of the local in before the first pass that
+//    looks loads up. Between the first two accesses of the string retail has no statement, so nothing there can hide the count from dom1.
+// 3. _M_rep() marked late (1 form): no change, members of that size are always expanded early.
+// 4. Diagnosis: -fno-tree-vrp with "count != 0" in place of "count > 0" on the plain bodies (1 form). In dom2 all joins are then entered as in
+//    retail. The code is no match, because the estimates of the tests change, and "beq" after "cmp r2, #0" shows that retail ran vrp.
+// 5. What makes vrp2 fail and dom2 succeed: a PHI for the header as _Rep_base *, but none for the count. dom2 then knows "h is E" for the
+//    _Rep * only, and finds the count through the other pointer. PRE makes such a PHI if the header is calculated again behind the store
+//    of the count (_M_leak_hard() returns it, and the caller uses it) and the path of the empty string is cold (the hint). Seen at the third
+//    join, where end() uses the header; at the first one the result is unused and is removed before PRE (1 form, 940 bytes).
+// 6. begin() uses the result too. With the text as header + 1 (the library's _M_refdata()) dom2 enters the first join behind the count and in
+//    front of the comparison, 968 bytes, but the text is then "header + 12", a second text pointer (29 changed instructions). With the
+//    text returned by _M_leak() in three forms, three forms of end(), two of the count, with and without the hint (36 forms): 928 to 1,012
+//    bytes, at best 23.
+// Open: a use of the returned header in begin() that lasts until PRE and leaves no second text pointer. Scratch: build/workers/w11/r56.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);

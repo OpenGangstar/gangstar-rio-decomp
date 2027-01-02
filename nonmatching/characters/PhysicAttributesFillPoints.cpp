@@ -99,12 +99,10 @@ private:
             *position.base() = copied;
             return;
         }
-        // Fitted: read before the lengths. The branch to the growth then does not lead straight to a call of size(), see round 31.
-        T *const first = begin().base();
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t length = size() + max(size(), size_t(1));
         const size_t count = (length < size() || length > maximum) ? maximum : length;
-        const size_t before = position - iterator(first);
+        const size_t before = position - begin();
         T *newStart = count != 0 ? this->allocate(count) : 0;
         T *newFinish = newStart;
         this->construct(newStart + before, value);
@@ -279,13 +277,31 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // 4. Growth, 42 forms: the test of the length as one condition, as in the library, gives the same code and needs no + any more.
 //    Without fillFree() the blocks of the growth stand in retail's place, but the registers go: 302 / 488.
 // 5. Types of the counters (21 forms, without the parameter): none makes GCC guess a number of passes from types.
-// 6. Hints as a diagnosis (5 places, 4 limits, 20 compiles): on the loop over the triangles the growth stands in front of the steps of
+// 6. Hints at three places as a diagnosis (5 forms, 4 limits, 20 compiles): on the loop over the triangles the growth stands in front of the steps of
 //    the segments, as in retail, but the registers go (at most 324 / 481).
 // What follows, by calculation: the growth has 114 and the step of the segments 343 of 10,000, and retail has the reverse order. The
 // head of the materials has 34 and needs less than 10. Both come right if the loop over the triangles has 25 to 250 passes for
 // each segment in GCC's estimate; here it has 7 (11 behind the test of the layer). So one cause may explain the parameter and the 26
 // instructions of the steps; an extra inner loop explains only the parameter. GCC has such a guess ("guessed loop iterations", up to 100
 // passes), but what triggers it here is not known. build/shared/tracesim.py does not repeat this dump (DIFFERENT).
+// Round 33 (w12), six attempts. The text has the growth as in the library (the start is no longer read first, a fitted form less), a signed
+// counter for the segments and the count declared before the list. 2,140 bytes, 415 / 478 with the parameter (411 / 486 before). It is kept
+// because the same text, without any parameter, gives 2,120 bytes and 469 / 517 as soon as GCC guesses 100 passes for the triangles.
+// With the parameter the folded product at 0x540 is missing again; with the guess it is there.
+// 1. Test file: GCC writes "guessed loop iterations" if the counter indexes an array of fixed size N; the guess is N, at most 100 passes
+//    (99.0 percent). The array may be global, the last member of its class, or used in one arm only. An index through a pointer, the
+//    type of the counter and a second limit in the test of the loop give no guess.
+// 2. Forms of the growth with functions expanded late (45): the blocks of the growth stand in retail's place with insertAtEnd() late
+//    (318 / 493) or without the first half (293 / 471), both with other registers.
+// 3. Diagnosis, not in the text: a store to a global array of N floats with the index t, in an arm that GCC removes later because the layer is
+//    always below 8. It leaves no instruction. No parameter is needed then. Sizes of 25, 40, 60, 80 and 100 give 331 / 443, 454 / 496,
+//    439 / 480, 449 / 499 and 460 / 515 with the growth as in the library; all steps stand in retail's place from 80 on.
+// 4. and 5. With that diagnosis: the signed counter of the segments gives retail's offset of the segment (0x0d4), 447 / 517; the count
+//    declared first 469 / 517. A guess for the segments as well changes nothing. 24 other types and orders do not help.
+// 6. Without it: 200 is still the best limit, and a hint on the loop over the triangles is no substitute (at most 324 / 481).
+// Open: which array of 100 or more elements retail indexes with the triangle. Retail's code shows none: the triangle is read through the
+// pointer of the layer's vector (0x1d8, 0x1e0), the segment through that of the manager. So it stands in code that GCC removed. The
+// only such array known in the class is s_PoolID[100], which has nothing to do with triangles. Then the registers.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -295,8 +311,8 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
     static const int otherMaterials[] = { 1, 2 };
     static const int roadMaterials[] = { 0 };
     static const int waterMaterials[] = { 6 };
-    const int *materials = 0;
     int materialCount = 0;
+    const int *materials = 0;
     if (type == 0) {
         materials = walkMaterials;
         materialCount = 2;
@@ -317,7 +333,7 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
     const unsigned int count = materialCount;
     for (unsigned int m = 0; m < count; ++m) {
         const int material = materials[m];
-        for (unsigned int i = 0; i < gPhysicMgr.segments.size(); ++i) {
+        for (int i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const int layer = gPhysicMgr.segments[i].materials[material];
             if (layer == 0xfe)
                 continue;

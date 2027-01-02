@@ -2030,6 +2030,80 @@
         ".LC4": "0xd2a1bc"
       }
     },
+    "app-ApplicationInitDevice": {
+      "source": "src/game/app/ApplicationInitDevice.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=5574"
+      ],
+      "symbols": {
+        "_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE": {
+          "address": "0x393d7c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd90bac",
+        ".LC1": "0xd2a36c",
+        ".LC10": "0xd2a344",
+        ".LC11": "0xd2a34c",
+        ".LC12": "0xd90748",
+        ".LC13": "0xd9dfc0",
+        ".LC14": "0xd2a360",
+        ".LC15": "0xd2a374",
+        ".LC16": "0xd744ec",
+        ".LC17": "0xd2a37c",
+        ".LC18": "0xdaec38",
+        ".LC19": "0xd2a388",
+        ".LC2": "0xd29d9c",
+        ".LC20": "0xd2a394",
+        ".LC21": "0xd2a3a4",
+        ".LC22": "0xd2a3bc",
+        ".LC23": "0xd2a3d8",
+        ".LC24": "0xd2a3ec",
+        ".LC25": "0xd2a434",
+        ".LC26": "0xd2a440",
+        ".LC27": "0xd2a44c",
+        ".LC28": "0xd2a458",
+        ".LC3": "0xd29dd8",
+        ".LC4": "0xd2a30c",
+        ".LC5": "0xd2a314",
+        ".LC6": "0xd2a320",
+        ".LC7": "0xdb3000",
+        ".LC8": "0xd64e7c",
+        ".LC9": "0xd2a334",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch7IDeviceEEptEvE19__PRETTY_FUNCTION__": "0xd363b0",
+        "_ZN6glitch9atomicAddEPii": "0x386c40",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNKSt9stringbuf3strEv": "0xc6b118",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep10_M_disposeERKSaIcE": "0xc6df78",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignEPKcj": "0xc6fd88",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c",
+        "_ZNSsC1ERKSs": "0xc6f5bc",
+        "_ZNSsD1Ev": "0xc6ec74",
+        "_ZNSt12stringstreamC1Ev": "0x41a41c",
+        "_ZNSt12stringstreamD1Ev": "0xc69860",
+        "_ZNSt3ios5clearESt12_Ios_Iostate": "0xc48794",
+        "_ZNSt9stringbuf3strERKSs": "0xc6711c"
+      }
+    },
     "app-ApplicationInitRenderTarget": {
       "source": "src/game/app/ApplicationInitRenderTarget.cpp",
       "flags": [
@@ -40202,6 +40276,41 @@
         "_Z14atomicSubtractPVii": "0x386c78",
         "_Z22appendPreloadedTextureRKN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": "0x41a25c",
         "_Z9atomicAddPVii": "0x386c40"
+      }
+    },
+    "rendering-PVRTCDecompress": {
+      "source": "src/game/rendering/PVRTCDecompress.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z15PVRTCDecompressPKviiiPh": {
+          "address": "0x831f04",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd72428",
+        ".LC1": "0xd72474",
+        ".LC2": "0xd72484",
+        ".LC3": "0xd72494",
+        ".LC4": "0xd724a8",
+        ".LC6": "0xd724d0",
+        ".rodata._ZZL13getModulationiiiPA16_KiS1_PiS2_E13linearWeights": "0xd72824",
+        ".rodata._ZZL13getModulationiiiPA16_KiS1_PiS2_E19punchThroughWeights": "0xd72834",
+        ".rodata._ZZL18InterpolateColoursPKiS0_S0_S0_iiiPiE19__PRETTY_FUNCTION__": "0xd727c4",
+        ".rodata._ZZL9TwiddleUVmmmmE19__PRETTY_FUNCTION__": "0xd72744"
       }
     },
     "rendering-SCustomSegmentCompileCallback": {

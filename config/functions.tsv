@@ -943,7 +943,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x39261c	224	arm	7	1085	app		game	matched	src/game/app/Application.cpp
 0x3926fc	2848	arm	7	32972	app		game	matched	src/game/app/ApplicationLoadProfile.cpp
 0x39321c	2912	arm	7	15573	app		game	matched	src/game/app/ApplicationSetupFolders.cpp
-0x393d7c	5460	arm	7	34754	app		game	pending	
+0x393d7c	5460	arm	7	34754	app		game	matched	src/game/app/ApplicationInitDevice.cpp
 0x3952d0	68	arm	7	18220	app		game	matched	src/game/app/Application.cpp
 0x395314	1824	arm	7	16663	app		game	matched	src/game/app/ApplicationPostPostInit.cpp
 0x395a34	2736	arm	7	2479	app		game	matched	src/game/app/ApplicationInitRenderTarget.cpp
@@ -20032,7 +20032,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x8318f4	248	arm	7	23711	libraries	glitch	glitch	excluded	
 0x8319ec	476	arm	7	22241	libraries	glitch	glitch	excluded	
 0x831bc8	828	arm	7	179	libraries	glitch	glitch	excluded	
-0x831f04	7900	arm	7	6554	rendering		game	pending	
+0x831f04	7900	arm	7	6554	rendering		game	matched	src/game/rendering/PVRTCDecompress.cpp
 0x833de0	36	arm	7	12961	rendering		game	matched	src/game/rendering/util_number_is_power_2.cpp
 0x833e04	2148	arm	7	20494	libraries	glitch	glitch	excluded	
 0x834668	1660	arm	7	7561	libraries	glitch	glitch	excluded	

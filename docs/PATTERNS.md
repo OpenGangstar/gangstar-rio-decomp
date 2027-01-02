@@ -3452,3 +3452,32 @@ right form for a class with misplaced blocks, but it does not replace the other 
   before integer ones in comparisons.
 - (w07, round 48, CStreamTextureManager::UpdateStreamTexture, matched, 1,452 bytes) One redundant value more or less, which the copy propagation in front of
   ivopts removes, turns the operands of a loop's compare. Here `const size_t next = position + 1`, used for the compare and for the step, did it.
+- (w12, round 32, FillPointsFromZone, size right, registers and one section open) Stores through an array of pointers make GCC partition the memory for the
+  alias analysis. A helper that returns three corners through such an array replaced two fitted alias parameters.
+- (w01, round 48, FillIAPArray, resting) A threaded copy of a block that holds only a jump is removed as a forwarder, so its arm stays in place.
+- (w08, round 41, CCustomCuller::cullStart, 45 words to 41) Whether a late helper takes a parameter by reference or by value turns compares, also far from
+  its call.
+- (w03, round 48, PVRTCDecompress, matched, 7,900 bytes) A test of a file-local static that is never written is removed after the inlining but keeps its
+  estimate; a `static const` has no effect. Here it was the SDK's own switch, which published copies of the SDK confirm. Look for such
+  switches in known library sources before a test is called fitted.
+- (w15, round 42, canSeeTarget, 25 words open) PRE reaches a low released name only if it takes enough names first.
+- (w16, round 49, BackupGeometry, resting) vrp2 adds an assertion behind a load through a pointer, and that counts towards the limit of its threading.
+- (w05, round 40, UpdateSpawnZones, 14 words to 2) PHI nodes at the end of a loop take the names that copyprop2 has released, the last one first.
+  -fdump-tree-all-vops shows them.
+- (w04, round 50, CreateWallCollisionsList, resting with 4 words) A replay of all names that PRE takes shows whether any shift at all gives retail's order.
+  If none does, the number of names between the wrong places must change, and a change at the start of the function cannot help.
+- (w11, round 56, NativeGetString, resting) dom2 alone skips the test of a count if PRE makes a PHI for the pointer but none for the count. That needs the
+  pointer calculated again behind a store and used by the caller.
+- (w09, round 51, GetTriangleFromPos, 38 words to 2) Copies of an unrolled loop body lose their labels, so blocks join and the scheduler moves
+  instructions across the old border. Values for the first pass that are computed in front of the loop keep the order. The unrolled
+  copies take released SSA names again, which decides operands of products in the second and third pass.
+- (w13, round 54, Application::Init, matched, 5,460 bytes) Calls with equal priority leave the inliner's queue in an order that depends on the history of
+  its heap, so on the other functions of the original file. An explicit instance of a library function that calls the helper once more
+  (here std::string::assign) keeps one more call in the queue. Such a set of stand-ins is fitted and no evidence for the original file.
+- (w12, round 33, FillPointsFromZone) If a loop's counter indexes an array of fixed size N, GCC guesses N passes for the loop, cut at 100. This also holds
+  for the last member of a class, for an access in only one arm, and for an arm that is removed later. The counter's type alone gives no guess.
+- (w14, round 40, GPS::_filterPath, 1 word open) The second scalar replacement takes released names in the order Z, Y, X for a vector, and of two vectors
+  the one declared first takes the first names.
+- (w10, round 40, World::UpdateStreaming, resting with 12 words) Within one round of the block order the heavier start of a trace comes first.
+- (w06, round 42, Airplane::UpdatePhysic) If two tied blocks stand the wrong way round, search the replay for a change elsewhere: the order of earlier
+  traces decides ties, and one change can turn several pairs.

@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 45 words differ. The state and the open differences are under "Round 29" to "Round 31"; the notes of
-// the older rounds describe the base before it, where the vectors had the members X, Y and Z.
+// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 41
+// of w08"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
 //   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name
@@ -223,6 +223,26 @@
 //     decides. The end block is at 54 in that case (60 words). The address never gets a second register value: integer
 //     reads, a handle passed out of findState() and a derived lock class are all merged.
 //   - Open, the choice of the texts: unchanged with the right weight.
+// Round 41 of w08, 3,100 bytes, 41 words differ, six attempts, 134 variants:
+//   - Solved: the four exchanged compares, by the parameter types of findState(). The id by reference gives the one at
+//     +0x250, the timeout by value the two at +0x61c and +0x9d8 (47 forms of parameter types). Without the assertion
+//     in "reference" the one at +0x5f8 is right as well. That assertion is gone; it had been needed in round 49.
+//   - Each older form taken out alone, on the base of round 51. Needed: the written copy constructor of the iterator,
+//     the explicit size() and destructor, "used", the timeout as a parameter, "> EI_NONE", -fno-strict-aliasing and
+//     the named node of the second section. Without effect: the order in operator!=, base() in both tests of the end
+//     of the table, "bounds", the assertion at line 700, the copy in fill(), -fsigned-char, the bool of
+//     readLockImpl(). Taken out together with the assertion in "reference" they give 45 words and not 44, so they
+//     still stand here. Not tested on the new base.
+//   - No effect on the slots or the compares: 40 forms of the head of the loop over the columns and of the position,
+//     12 forms with locals or by-value operators.
+//   - The slots at +28 and +32, calculated: the sums follow the weight of the first section. The column has 2 + 4 *
+//     (weight of its block / 10), the lock two references in its block and one in the unlock block. As a diagnosis
+//     only, 12 levels in place of 10 give 26 and 26 as calculated, and 11, 13, 14 and 9 give 26/29, 22/24, 22/23 and
+//     34/35. The slots do not change at 26 and 26: the lock has the lower register number here (240 beside 291) and
+//     wins the tie. So retail needs a sum for the lock that is really lower, or a register number above that of the
+//     column. An equal sum alone, as round 51 expected, is not enough.
+//   - A reference to the level or to its vector changes nothing. The 10 levels are proven by the layout and stay.
+//   - Open: these slots (7 words) and the choice of the texts.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

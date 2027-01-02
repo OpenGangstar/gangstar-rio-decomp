@@ -48,6 +48,9 @@ template <class Char, class Traits, class Alloc> class basic_string {
 #else
         void _M_dispose(const Alloc &allocator);
 #endif
+#ifdef APPLICATION_STRING_ASSIGN
+        Char *_M_grab(const Alloc &first, const Alloc &second);
+#endif
         static _Rep &_S_empty_rep() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
         Char *_M_refdata() { return reinterpret_cast<Char *>(this + 1); }
 
@@ -70,6 +73,18 @@ public:
     basic_string &operator=(const Char *text) { return assign(text); }
     basic_string &assign(const Char *text) { return assign(text, Traits::length(text)); }
     basic_string &assign(const Char *text, size_t count);
+#ifdef APPLICATION_STRING_ASSIGN
+    basic_string &assign(const basic_string &other)
+    {
+        if (_M_rep() != other._M_rep()) {
+            const Alloc allocator = get_allocator();
+            Char *const text = other._M_rep()->_M_grab(allocator, other.get_allocator());
+            _M_rep()->_M_dispose(allocator);
+            _M_dataplus._M_p = text;
+        }
+        return *this;
+    }
+#endif
     const Char *c_str() const { return _M_dataplus._M_p; }
     Alloc get_allocator() const { return _M_dataplus; }
 

@@ -1,10 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. Two pairs of blocks are open. Retail has the block that lets the airplane follow
-// the player's vehicle (0x1e00) before the one that lets it sink (0x1f14). Both have the estimate 65.25, and GCC puts them the other
-// way round. The same holds for a call of WakeUp() (0x1fec) and the test of the vehicle type (0x1ff8). The four missing bytes are the
-// padding of a literal pool behind the first pair. All other blocks, registers and operands are as in
-// retail, but almost every word behind 0x1dd4, and each jump and literal that leads there, differs until the first pair is right. The notes
-// of rounds 12 to 27 speak of older code with getDriver() in every test.
+// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. Two pairs of blocks are open. Retail has the block that lets the
+// airplane follow the player's vehicle (0x1e00) before the one that lets it sink (0x1f14). Both have the estimate 65.25, and
+// GCC puts them the other way round. The same holds for a call of WakeUp() (0x1fec) and the test of the vehicle type (0x1ff8).
+// The four missing bytes are the padding of a literal pool behind the first pair. One product at 0x2024 has its operands
+// exchanged. All other blocks, registers and operands are as in retail, but almost every word behind 0x1dd4, and each jump and
+// literal that leads there, differs until the first pair is right. The notes of rounds 12 to 27 speak of older code with
+// getDriver() in every test.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -212,6 +213,25 @@
 // - 0x1ffc: the nested `if` was combined with 11 forms of getDriverOf(), 19 forms of the loop counters, and 18 forms of a helper
 //   for the chase. None keeps both 0x1ffc and the compares at 0xfec and 0x140c. In the replay, the changes of frequency that
 //   correct 0x1e00 leave 0x1ffc wrong in the plain and in the nested form, so 0x1ffc can only be settled after 0x1e00.
+//
+// Round 42 of w06, six attempts: 231 words to 229. Both pairs of blocks are still open.
+// - Both pairs are ties (65 and 65, 80 and 80), so the heap of bb-reorder decides them and not the blocks' own estimates. With
+//   tracesim.py and a model of the join of the traces (build/workers/w06/r42/join.py) the replay repeats the whole order exactly.
+// - Alone, the block at 0x1f14 needs 59 to 64, or the one at 0x1e00 66 or more. The WakeUp() at 0x1fec needs 81 to 97, or the type
+//   test at 0x1ff8 53 to 79. But one change elsewhere can turn both pairs and leave all other blocks in place:
+//   - the blocks of `driftAmount += elapsed`, of the skid test and of the second test in isAccelerating() get 112 and not 113. All
+//     three are exactly 112.5. Their error is only 16 to 20 units of 2^-32 above that of the next blocks, which may have to stay up;
+//   - the test of isAirborne() in the fall gets 25 to 36 or 69 to 71 percent, not 50;
+//   - the second test of the edge in X gets 25 to 36 percent, not 50;
+//   - a few tests of the wheels at the start and behind the wheel loop, which hold no call and so keep 50 percent.
+// - The edge in X as a nested `if`, with a flag that skips Y, gives those 29 percent and turns both pairs right, as calculated. But the
+//   block for X then runs 0.084 times and operator-() stays a call there, and the block for Y moves. 48 forms, at best 475 words.
+// - A function that GCC expands late should round 112.5 down. The drift as such a helper stays a call or adds 32 bytes (26 limits).
+//   isAccelerating() expanded late gets 29 percent for its call, so its tests are no longer 112.5 (8,460 bytes).
+// - 40 forms of the fall, among them six helpers: none has retail's order.
+// - The wall: a reference to the velocity loads Y before X as retail does at 0x1d04, but exchanges the operands at 0x2024. A copy does
+//   the opposite. wall.dotProduct(motion) changes nothing. Car's form corrects 0x1d04 too, but turns the compare at 0xfec.
+// - Each instance and flag left out alone: only operator*(float) and -fsigned-char have no influence here.
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -507,7 +527,7 @@ void Airplane::UpdatePhysic(float elapsed)
                 if (-wall.Z > physicAttributes->ground->normal.Z)
                     wall = physicAttributes->ground->normal;
                 const vector3df force(driveForce.x, driveForce.y, 0.0f);
-                const b2Vec2 velocity = body->GetLinearVelocity();
+                const b2Vec2 &velocity = body->GetLinearVelocity();
                 const vector3df motion(velocity.x, velocity.y, 0.0f);
                 wall.Z = 0.0f;
                 wall.normalize();

@@ -369,6 +369,25 @@
 // - 5 and 6: 16 and 22 forms of what stands between the two tests. Only the number alone works. With the mesh, its map of segments, the
 //   points or the reader added, vrp2 threads nothing.
 // - Next: on base48.cpp the order at +0x2e4, then the late members one by one, because they were fitted without this test.
+// Worker w16, round 49: six attempts on base48.cpp, no match, no gain (595 of 605 instructions at best); the code below is unchanged.
+// - The missing instruction at +0x2f8 loads "this" from the stack a second time. Ours needs one load, because "this" gets r2 there and not
+//   r3, so the number of the segment does not overwrite it. The registers of these reloads follow in turn: retail r3, r0, r1, r2; ours
+//   starts one step earlier with r2, r3, r0. So no value is missing in the source, only the start of the turn is different.
+// - Probable reason for the other start: all three ways into the repeated test are threaded ("36, 124 to a copy, 123 keeps the block").
+//   The way with count 0 keeps the original block, and the copy with the loads goes to the end of the function. In w08's diagnostic the
+//   block stays in its place, and the start is right.
+// - Why only the number may stand in front of the test: vrp2 adds an assertion "this != 0" behind a load through this, which counts as a
+//   statement. A load of streamedMesh and the test are then three, over the limit of 2. Loads through the induction variable, as that
+//   of the number, get no assertion.
+// - 1: the count by five types and with four tests in the helper, which takes the mesh and the entry, 23 forms: no threading in vrp2.
+// - 2: the index in place of the entry, as RestoreGeometry() has it, 16 forms: dom1 stops threading, but vrp2 does not thread either.
+// - 3: the late members taken out, 9 forms. Without the two extern templates 592 in order, without setChanged() 582,
+//   SetLinearVelocity() 577, size() 546, unmap() 511, push_back() 376. Without setChanged() and unmap() the compare at
+//   +0x588 is right (581 in order).
+// - 4 and 5: 13 forms of the first test of the count and 10 of the tests in reserve(): the same code, or no threading.
+// - 6: 12 places of the count (in front of the test of the buffer, 0 without a buffer, first and last as locals): no threading, apart from
+//   a local number, which gives the code of base48.cpp.
+// - Next: a form in which a way with a count other than 0 keeps the original block.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

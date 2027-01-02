@@ -219,6 +219,21 @@
 //   here. Other tests of the vehicle and its state, 24 builds, give 113, 201 or 280 with other code (217 words or more).
 // - Each of these is still needed: the branch hint, the instance of operator->() for the node, `used` on the copy constructor and on
 //   __deque_buf_size(), -fno-ipa-cp and the limit on threading (6 builds, 303 to 611 words without them).
+// Round 40 (w10), five attempts (186 builds, counted without the unchanged draft). The code is unchanged, 12 words.
+// - In front of the vehicle stand 559 (900 * 0.622). The estimates here: pointer 85, hasState() 28, isInVehicle() expanded early 50
+//   (a bool), isInVehicle() marked `used` also 50, but its call lowers a null test in front of it to 69.8. The speed test has 50, twice 25.
+// - Diagnosis, not allowed because of too many fitted tests: isInVehicle(), then the vehicle twice, then the speed test twice and the
+//   camera by get(), limit 748. The arm has 202 and the camera's block 51. r6, r7 and sl are then right at all places. Only the blocks
+//   at +0x0864 (changed part) and +0x0880 (scale of 1) are exchanged, 114 words, most of them by the shift.
+// - The reason: both start a trace in round 3, and the heavier one comes first. The changed part has 162 (559 * 0.29), the block for the
+//   scale of 1 has 180. It gets the arm less the path that computes the scale (0.425 of the camera's block with get(), 0.306 without).
+// - A lighter arm (172, a third null test) gives it 154, but the order stays wrong: the camera's block has 43 there, its
+//   null test passes on less than 45, and the trace ends at it. Retail thus needs about 53 or more in the camera's block and less than
+//   162 in the block for the scale of 1: an arm of about 177 to 184 and a speed test of 29 to 30 percent. 85 * 37.8 percent
+//   (the 28 of hasState() with an early return) would give 180. No source form is known that gives these two values.
+// - The arm in a late helper, 49 builds: the call of operator-() for `view` is then hot and expanded, and retail calls it
+//   (+0x07a0). So the code stands in this function. `switch` on the speed test keeps 50 percent.
+// - The matched functions of World do not read the vehicle. WorldPartBillboards.cpp tests the camera by get() as well.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

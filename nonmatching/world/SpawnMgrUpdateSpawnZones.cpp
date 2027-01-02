@@ -110,8 +110,21 @@
 // Both follow the numbers of names, so the growth in retail probably has a little more or less source.
 // The declarations of SpawnMgr.h stand here as a copy, because the shared header has no resize() for lists of pointers. The same member
 // reached through a cast to another class gives 435 in order. If this function matches, the member belongs in SpawnMgr.h.
-// Round 40 of w05, code changed: 2 words differ (+0x7c8 and +0x7cc), besides the constants at the end.
-// _M_check_len() now uses std::max() as the library does, and size() in the sum. See the comment there for what is still fitted.
+// Round 40 of w05, six attempts (limit reached), code changed: 2 words differ (+0x7c8 and +0x7cc), besides the constants at the end. 571 of 577.
+// Retail has "cmp r3, r5; bcc" for size() >= length in the assignment, here the operands are exchanged.
+// 1. Each older fitted form taken out alone on the code of round 39 (14 forms): late difference of the zone iterators, used on getInstance(),
+//    the reference to visibleZones, named results and the list of int are all still needed (453 to 556 in order). The turned comparison with
+//    levels.end() was not needed and is gone. The const of the level has no effect.
+// 2. Late differences for only one of the two uses, for zones and levels (16): no form between the two codes.
+// 3. Details of the growth, alone and in pairs (34): most have no effect. _M_erase_at_end() as in the library corrects the first loop, but
+//    Grab then lacks names.
+// 4. and 5. _M_check_len() (32 and 48 forms): max_size() costs nothing, size() in all four places 380 in order. With std::max() and size()
+//    everywhere but in the first test 5 words differ, with size() only in the sum 2.
+// 6. The level loops with other locals (48): the same code, or 482 to 553.
+// What decides the last two words, from the dumps with -vops: the size is a PHI node that vrp1 makes at the end of the second zone loop, and
+// it takes the name 547; the length is 544. The lower number stands first. vrp1 takes the names that copyprop2 released, the last one first:
+// ... 269 280 281 283 294 545 546 [547] 548 549 550 651 297 305 ... So the source behind the assignment has to release three names
+// fewer, or four or five more, or vrp1 has to take as many more or fewer before this node. Not tried: the return types of the callees.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 

@@ -1,139 +1,22 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=5630
+// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=5574
 //
 // Application::Init for the device. Member names are inferred from use; unknown_ members are named after their offset.
 //
-// Not matching: 5,460 bytes as in retail, 26 words differ, all from +0xe90 on. The other functions in this file match here
-// and have their counted copies in src/game/app; they are here because they change the choice described below.
-//
-// Cause: retail expands _M_dispose for three of the temporary strings of the event, numbers 3, 4 and 6 of 11, and calls it for
-// the others. Here GCC expands numbers 2, 3 and 4. All these calls have one priority in the inliner's queue, so the order of
-// equal entries decides, and that depends on the other functions in the file.
-// - The grouping comes from random searches of about 900 variants in round 7, far past the limit of attempts, so it is no
-//   evidence for the original contents of the file. Both limits in the flags are fitted.
-// - Round 7: an explicit instance of ~basic_string() gives the retail code for Init, but it defines a function whose code
-//   differs from the library's at 0xc6ec74, and the three event functions stop matching.
-// - Round 8: with four more functions of the class added and the limit 5710, numbers 10, 1 and 2 are expanded.
-// - Round 11, two attempts with the real headers of libstdc++ 4.4.3 in place of the partial classes, limits 5600 to 7000, and with
-//   explicit instances of queue::push and deque::push_back: GCC then expands separate numbers, as retail does, but not
-//   the same ones (5,460 bytes at the limit 5970, about 1,000 words differ), and the event functions stop matching.
-//
-// Sections, in the order of the code:
-//   device, folders, colour matrix, options, files .. exact
-//   event: temporaries, find, 20 values, queue ...... exact
-//   event: release of the temporaries ............... different: the three expanded _M_dispose
-//   save game, managers, sound, end ................. exact
-//
-// g_ColorMatrix is volatile because only that gives the retail copy through s15 alone.
-// Round 12, five attempts. All calls of _M_dispose() have the same priority in the inliner; which of them it takes first depends on the
-// shape of its heap, that is on the number of entries. The order can be read from one compile with a high limit
-// (large-unit-insns=7000); the limit only decides how many are taken. Retail expands the releases 3, 4 and 6, ours 2, 3 and 4.
-//   - An instance of ~basic_string() with limit 5637 makes Init exact, but the copy that this file then emits differs from
-//     retail's, which comes from the precompiled library, and three other functions of the file no longer match.
-//   - An instance of _M_dispose() with limit 5630 leaves 26 words, and its copy differs from retail's as well.
-//   - "used" on ~basic_string() with the extern template: 5,424 to 5,540 bytes.
-//   - Four more functions of the class in this file (48 variants): only UnRegisterForDrawingInScene changes the order (10, 1, 2).
-//   - Instances of vector::size, queue::size, map::operator[] and deque::_M_push_back_aux (12 and 64 variants; the latter count as two
-//     attempts): none has 3, 4 and 6 first.
-// Round 13, six attempts, all about the order of the releases. The log shows what the instance of ~basic_string() does: its body
-// stays in the file, so one more call of _M_dispose() enters the queue, and the order becomes 3, 6, 4. What was tried instead:
-//   - Neighbours as "extern inline gnu_inline, used" functions, as in FindMarkers.cpp: GCC treats them like the emitted ones,
-//     so only which functions are present counts. In this class only suspendGame, resumeGame, OnEventDisplay and LoadProfile
-//     destroy strings; LoadProfile does not match yet and was left out. 32 sets of the others: none.
-//   - AddEvent() itself for event 20979 in place of addAirplayEndEvent (36 sets): retail has that copy at 0x41a524. None.
-//   - In tests only, a function with 1 to 16 calls or 1 to 12 strings: none, so no small number of entries gives it.
-//   - The real bodies of ~basic_string() and assign(const basic_string &) with "used" (33 sets): none. A specialization of the
-//     destructor is an error after the extern template.
-// Round 15, four attempts. The cause is not the order of string addresses, as it was for the BulletTraceManager constructors:
-// the 26 words are the choice of the three releases. With -fno-toplevel-reorder and -finline-limit=300 the same 26 words
-// differ.
-// - LoadProfile in front, headers of the library, 24 limits up to 9200: 5,032 to 6,792 bytes.
-// - All 48 orders of Init with one, two or three of the event functions: the order of the source has no effect, only which
-// functions are present counts.
-// - In tests only, a function with 17 to 64 strings in front: none expands 3, 4 and 6 first, and the order changes irregularly
-// with the number.
-// Retail seems to have one unit from 0x375e44 to 0x4188ec here (tools.instances), so the entries would come from many more
-// functions.
-// Round 21, five attempts (one compile and four searches of at most 49 variants, orders read from -fdump-ipa-inline-details).
-// - With an explicit instance of ~basic_string() and the present limit, no word of Init, suspendGame, resumeGame and OnEventDisplay
-//   differs except for relocations. The limit is calculated: 5623 to 5637 let the releases 3, 6 and 4 in and no fourth. It is
-//   still no match: the instance makes this file emit a copy of ~basic_string() that differs from the library's at 0xc6ec74.
-// - Retail calls the constructor of std::stringstream at 0x41a41c, inside the code of the game and without the argument for the
-//   mode: a clone made by GCC. So the bodies of the stream classes were visible in retail's unit, and their strings are in
-//   the queue too.
-// - That clone has 28 callers: AddEvent is expanded in Init, suspendGame, resumeGame (2) and OnEventDisplay, and the stream is
-//   used in GlobalTweaks (2), SpawnDebugs (11), Cinematic, ScriptTweaks, PerfTweak, GSMain::update (2), GSWeaponShopMenu and four
-//   unnamed functions. About 100 named functions between 0x375e44 and 0x41e000 release strings.
-// - With the bodies of the stream classes, the order depends on the number of entries in the queue and changes irregularly with it. In
-//   tests only, 20 and 44 copies of AddEvent put 3, 4 and 6 first, 28 copies do not. HUDDebugs, Cinematic and both of them next to
-//   seven sets of the event functions: none. The 28 sets with ScriptTweaks did not compile (ScriptManager is declared twice).
-// - A set puts three given releases of eleven first by chance about once in 165 times. A set that fits is therefore evidence
-//   only if it is the whole unit of retail.
-// Round 22, two attempts, after LoadProfile matched in a file of its own. The pair of stand-ins that it needs is no help here:
-// - An instance of ~basic_string() with "extern template" on _M_dispose() gives the same as the instance alone: no word of Init
-//   differs except for relocations, but the emitted copy of ~basic_string() is not the library's. The "extern template" alone: 26 words.
-// - LoadProfile next to Init with all eight sets of the three event functions, in three forms each (24 tests, scratch only): none expands
-//   3, 4 and 6 first. The closest, with all three, begins 3, 4, 5. The test is weak: it needs more members in the string and
-//   vector classes, and these alone change the order without LoadProfile from 2, 3, 4 to 1, 8, 5.
-// Round 23, three attempts. Costs of the releases 1 to 11, all equal: 1400 each, frequency 1.00, one call in the destructor of each string.
-// Releases 1 to 6 belong to the arguments of the event, 7 to 11 to deviceInfo. A lower cost needs a frequency above 1, which straight
-// code cannot have, so only the order of equal entries in the queue is left. A replay of the queue gives all 57 expansions of this file
-// and all 58 with the instance of ~basic_string() in the right order.
-// - The releases in a function that is expanded late (50 sets with the event functions): with addEvent() late, GCC no longer expands
-//   AddEvent(), which then has two callers (Init 2,096 bytes). With ~DeviceInfo() late, 5,512 bytes or more.
-// - By replay: every set of the event functions, with or without RegisterForDrawingOnHUD and the other helpers (512 sets), and
-//   one more function with 1 to 12 calls of a helper without strings (1,200 sets): none expands 3, 4 and 6 first.
-// - By replay, the functions of src/game between 0x375e44 and 0x4188ec that release strings (six files, all sets): all six together do not
-//   fit; four sets of three and one of four do, about as many as chance gives, so they are no evidence. None was compiled.
-// Round 23 of w12, six attempts. Retail has a real cause for the body of ~basic_string() that stays in the file: its initializer at
-// 0x4188ec, the end of this unit, registers the library's ~basic_string() (0xc6ec74) with __aeabi_atexit for the static string
-// Application::m_appSettings. The address of the destructor keeps its body for the inliner, and no copy is emitted. The same
-// initializer registers the destructor of Application::m_settingsList, a vector of pairs of strings (0x416d94).
-// - With m_appSettings defined here the kept body takes one expansion, but the order is 2, 3, 4, 5, 1, not 3, 6, 4 as with
-//   the explicit instance. That one also makes a body for the base destructor, which the static string does not. 26 words.
-// - With m_settingsList as well: 5, 3, 4, 6. Written with _Destroy(), destroy() and _M_deallocate() its destructor has
-//   retail's 192 bytes, but the order stays. With the limit at 5697 Init has 5,464 bytes.
-// - Sets of RegisterForDrawingOnHUD, the three event functions and UnRegisterForDrawingInScene: 32 with both statics, 24 with only
-//   one of the two. None expands 3, 4 and 6 first.
-// - With ~GlobalTweaks() (0x413cd4, five strings): 11, 2, 1, and 5,464 bytes, so its sets were not searched.
-// Round 24 of w12, four attempts, with the real bodies of the class in one scratch unit, in the order of their addresses, and a limit
-// that lets everything in. The size of the unit is the one before expansion; Init's releases are given in the order of the queue.
-// - LoadProfile, Init, suspendGame, resumeGame and OnEventDisplay, the four functions of the lists, m_appSettings and m_settingsList
-//   (size 6004): 9, 10, 5. LoadProfile's first three releases, the destructor of the vector and its operator= come before Init's, the
-//   other three of LoadProfile and those of AddEvent() after them. So one limit gives retail's split in all these functions: three
-//   calls in LoadProfile, eight in Init, one in each AddEvent(). Only the order inside Init's group is wrong.
-// - The other functions with entries in the queue, added one after the other: SetupFolders (6248) 5, 6, 3; UpdateAfterMovie (6687)
-//   9, 8, 10; RegisterForUpdate, UnRegisterForUpdate, RegisterForDrawingInScene and UnRegisterForDrawingInScene (to 6761) the same;
-//   RegisterForDrawingOnHUD (6893) 3, 1, 11; UnRegisterForDrawingOnHUD (6903) 6, 7, 8; PostInit (7267) 2, 3, 5.
-// - On top of these PostPostInit (7786) 1, 10, 2; InitRenderTarget (7737) 5, 7, 8; _Draw (8306) 1, 10, 2; the first two (8256)
-//   4, 10, 11; all three (9278) 10, 11, 9. These three had their own copies of the class declarations, each in a namespace.
-// - The same with the body of addAirplayEndEvent(): 7, 9, 2 (6583); 3, 4, 2 (8030); 7, 11, 1 (10041).
-// No set has 3, 4 and 6 first. Each body changes the order inside the group and none changes the split, so the order needs the
-// whole unit, with the string functions behind Application.cpp too. The fitted limit grows with the unit (7770 to 7784 with PostInit).
-// Round 25 of w12, one attempt, with two findings from TrackManager::init. In the inline dump of the scratch unit all eleven releases in
-// Init have the same priority, 1400 at a frequency of 1.00, so nothing that scales frequencies can order them; only the history of the
-// queue does. The constant clones in the unit are those of AddEvent(), prepareNames() and List::merge(). -fno-ipa-cp removes them and
-// gives 9, 8, 6 first with five functions (9, 1, 8 without the flag) and 11, 10, 3 with fourteen (2, 3, 5), so still not 3, 4, 6.
-// The scratch unit is kept: build/workers/w12/r24/full.py, whose head says how to build it.
-// Worker w05, round 36, two attempts and six calculations with the replay of round 23 (exact for all 57 expansions of this file, without
-// a limit). All 26 words have one cause, the order of equal entries in the queue of the inliner (pass 047i). Registers, slots, SSA names
-// and block frequencies follow from it, so the patterns for those do not apply here.
-// - By replay, one more helper that only Init calls, 1 to 12 times, with seven sizes at every place of the queue (756 sets): none expands
-//   3, 4 and 6 first. Init's releases in another order, or split over three functions between the copies of AddEvent(): 4 of 528 and
-//   16 of 2,688 sets, no more than chance gives, and the 4 need releases 4 to 6 in front of 1 to 3, which the order of the blocks forbids.
-// - First attempt: addEvent() without the keyword inline. It is still expanded early, and the order stays 2, 3, 4, 5, 1.
-// - By replay, exactly one more direct call of _M_dispose(), in a function that stays and is newer than ~basic_string(), gives 3, 6, 4, at any
-//   frequency from 0.02 to 1.5. Two or three such calls do not. This is what the explicit instance does with its base destructor.
-// - Second attempt: the library's assign(text, count), _M_replace_safe() and _M_mutate(), which has one such call. Their bodies never
-//   reach the inliner: behind the extern template only inline members are instantiated. ~basic_string() is the only inline member
-//   known to call _M_dispose() directly, so in this file the call would have to come from its base destructor, that is from a class
-//   derived from std::string. No such class is known in the game, and none was invented. The result holds for the functions of this file;
-//   round 24 of w12 shows that the other functions of the unit change the order again.
+// The two limits in the flags are fitted stand-ins for the size of the original file (5567 to 5581 match). Retail expands
+// _M_dispose() for the releases 3, 4 and 6 of the eleven temporary strings of the event and calls it for the others. All eleven
+// calls have the same priority in GCC's queue, so their order follows from the other functions of the file. Four functions of
+// the class and the instance of std::string::assign() are here for that reason; each has its comment. This choice matches, but
+// it is fitted and no evidence for the contents of the original file.
 
+// assign(const string &) with its body, for the instance below.
 #define APPLICATION_INLINE_STRING_RELEASE
-#include "../../src/game/app/ApplicationTracking.h"
+#define APPLICATION_STRING_ASSIGN
+#include "ApplicationTracking.h"
 
-extern template std::string::~basic_string();
+// Stand-in for the other functions of the original file that release strings: its one call of _M_dispose() stays in GCC's queue.
+// The text of the function follows the library. The copy that this file emits is not the library's, and nothing calls it.
+template std::string &std::string::assign(const std::string &);
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" char *strstr(const char *text, const char *part);
@@ -567,7 +450,6 @@ class GSSideMissionMenu : public StateBase { public: static const Rtti sRtti; };
 class GSMissionIntro : public StateBase { public: static const Rtti sRtti; };
 class GSBustedMenu : public StateBase { public: static const Rtti sRtti; };
 
-
 class GSSpaceCheckAtStartup : public StateBase {
 public:
     GSSpaceCheckAtStartup();
@@ -721,7 +603,6 @@ struct ListNodeBase {
     static void swap(ListNodeBase &first, ListNodeBase &second);
     void transfer(ListNodeBase *first, ListNodeBase *last);
     void hook(ListNodeBase *position);
-    void unhook();
 
     ListNodeBase *next;
     ListNodeBase *previous;
@@ -730,11 +611,6 @@ struct ListNodeBase {
 struct ListGameAllocator {
     static void *allocate(size_t size) { return CustomAlloc(size); }
     static void deallocate(void *memory) { CustomFree(memory, 0); }
-};
-
-struct StandardAllocator {
-    static void *allocate(size_t size) { return ::operator new(size); }
-    static void deallocate(void *memory) { ::operator delete(memory); }
 };
 
 template <class T, class Allocator>
@@ -795,33 +671,6 @@ public:
 
     void insert(iterator position, const T &value) { createNode(value)->hook(position.node); }
     void push_back(const T &value) { insert(end(), value); }
-
-    iterator erase(iterator position)
-    {
-        iterator next = position.node->next;
-        eraseNode(position);
-        return next;
-    }
-
-    void remove(const T &value)
-    {
-        iterator first = begin();
-        iterator last = end();
-        iterator extra = last;
-        while (first != last) {
-            iterator next = first;
-            ++next;
-            if (*first == value) {
-                if (&*first != &value)
-                    eraseNode(first);
-                else
-                    extra = first;
-            }
-            first = next;
-        }
-        if (extra != last)
-            eraseNode(extra);
-    }
 
     void swap(List &other) { ListNodeBase::swap(m_node, other.m_node); }
 
@@ -888,12 +737,6 @@ private:
         return node;
     }
 
-    void eraseNode(iterator position)
-    {
-        position.node->unhook();
-        Allocator::deallocate(static_cast<Node *>(position.node));
-    }
-
     void transfer(iterator position, iterator first, iterator last)
     {
         position.node->transfer(first.node, last.node);
@@ -919,6 +762,7 @@ void androidGetVersion(char *version);
 const char *AndroidGetDeviceModel();
 glitch::video::IVideoDriver *GetVideoDriver();
 
+// Fitted: volatile, because only that gives retail's copy, one value after the other through s15.
 extern volatile float g_ColorMatrix[16];
 extern int i_HScreen;
 extern unsigned int g_trakingRespectLevel;
@@ -962,7 +806,6 @@ public:
     void UnRegisterForUpdate(IUpdatable *updatable);
     void RegisterForDrawingInScene(IDrawable *drawable);
     void UnRegisterForDrawingInScene(IDrawable *drawable);
-    void UnRegisterForDrawingOnHUD(IDrawable *drawable);
     void resumeGame();
     static unsigned int getTime();
 
@@ -1009,6 +852,7 @@ inline void addEvent(glot::TrackingManager *manager, int event, T0 a0, T1 a1, T2
         0, 0, 0);
 }
 
+
 void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
 {
     setPowerAConnected(AndroidIsPowerAConnected());
@@ -1017,6 +861,7 @@ void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
     SetupFolders(device);
 
     glitch::core::CMatrix4<float> colorMatrix;
+    // Fitted: a switch in place of an if. With an if GCC makes 68 bytes more.
     switch (LoadProfile("cc.conf")) {
     case 0:
         break;
@@ -1099,27 +944,8 @@ void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
     m_stateMachine->switchState<GSSpaceCheckAtStartup>();
 }
 
-
-void Application::RegisterForUpdate(IUpdatable *updatable)
-{
-    if (updatable) {
-        List<IUpdatable *, ListGameAllocator>::iterator position = m_updatables.begin();
-        List<IUpdatable *, ListGameAllocator>::iterator end = m_updatables.end();
-        while (position != end)
-            ++position;
-        m_updatables.insert(position, updatable);
-    }
-}
-
-
-void Application::RegisterForDrawingInScene(IDrawable *drawable)
-{
-    if (drawable)
-        m_sceneDrawables.push_back(drawable);
-}
-
-
-void Application::RegisterForDrawingOnHUD(IDrawable *drawable)
+// Matches in Application.cpp and emits no code here; it is a stand-in, see the head of this file.
+inline __attribute__((gnu_inline, used)) void Application::RegisterForDrawingOnHUD(IDrawable *drawable)
 {
     if (drawable) {
         m_hudDrawables.push_back(drawable);
@@ -1128,15 +954,9 @@ void Application::RegisterForDrawingOnHUD(IDrawable *drawable)
 }
 
 
-void Application::UnRegisterForDrawingOnHUD(IDrawable *drawable)
-{
-    if (drawable)
-        m_hudDrawables.remove(drawable);
-}
-
-
 // Pauses scripts and sounds, blanks the screen and reports the interruption.
-void Application::suspendGame()
+// Matches in ApplicationSuspendGame.cpp and emits no code here; it is a stand-in, see the head of this file.
+inline __attribute__((gnu_inline, used)) void Application::suspendGame()
 {
     if (gFirstFrame)
         return;
@@ -1165,9 +985,9 @@ void Application::suspendGame()
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-
 // Restores scripts, music and menus after an interruption and reports the new session.
-void Application::resumeGame()
+// Matches in ApplicationResumeGame.cpp and emits no code here; it is a stand-in, see the head of this file.
+inline __attribute__((gnu_inline, used)) void Application::resumeGame()
 {
     if (!s_inInterrupt || gFirstFrame)
         return;
@@ -1244,9 +1064,9 @@ void Application::resumeGame()
     }
 }
 
-
 // Chooses a resolution for a second screen, and reports how long the screen was in use.
-bool Application::OnEventDisplay(const glf::DisplayEvent &event)
+// Matches in ApplicationDisplayEvent.cpp and emits no code here; it is a stand-in, see the head of this file.
+inline __attribute__((gnu_inline, used)) bool Application::OnEventDisplay(const glf::DisplayEvent &event)
 {
     switch (event.state) {
     case glf::DisplayEvent::CONNECTED:

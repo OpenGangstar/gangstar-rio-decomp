@@ -190,6 +190,19 @@
 //   Still needed: -fno-gcse-lm (without it 46 registers and 18 instructions differ; no reason is known), the explicit
 //   destructor, the extern template of operator->, and both fitted second tests. large-unit-insns may be 1,595 to 1,615.
 //
+// Round 50 (decompiled in Ghidra): still 4 words, six attempts, code unchanged.
+// - The order in which PRE takes names can be replayed in full if the "Created SSA_NAME representative" lines of the .pre
+//   dump are counted too: 481 names, none twice. None of the earlier drafts that keep the code gives retail's order at a
+//   shift from -130 to +44, so a shift alone is not enough: the names between the pairs have to change as well.
+// - The guess of round 49, about 13 more names from the start of the function, is not supported. The entry block releases
+//   three copies only, and it has no list that is emptied. One insertion fits by calculation, eight names where the outer
+//   loop calls contains(), with one pair unknown; no source form for it was found.
+// - Built without a better result: the vector with the library's allocator, begin(), end() and constructor (25 forms, no
+//   effect); the inside of ScopedStreamMap (31; only the type of data counts, and it is worse); a second read of the size in
+//   contains() or find() (48, all change the code; with limits of their own, 48 more, "find() < size()" comes nearest at
+//   1,645 with 22 registers); the loops over the mesh buffers (35; unsigned counters and "!=" for index change the code);
+//   minimum, maximum and lengths in the circle branch (31).
+//
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //

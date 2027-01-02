@@ -221,6 +221,21 @@
 // in find() read after the test of an empty text gives 49, one expression for the offset in replace() 70, a name as a temporary for "|" 7,916 bytes.
 // 5: combinations of those that keep the size: 52 words at best, relocations included. 6: nine forms of _M_dispose(), four limits each:
 // those that keep the size give the same words. _M_destroy() in place of CustomFree(), as in libstdc++, changes nothing.
+// Round 48 of w01: 4 attempts, 136 builds in the searches, 11 single builds; no new code, still 37 words (40 with relocations).
+// +0x118c: a test moves the reload registers of the exit. With isCash() as "if (compare != 0) return false; return true;" and the two
+// separate "if"s of this file the size stays; vrp1 puts the copy of the test for the cash shop at the end of the chain, and its arm with the
+// block that reads hasPriceDiscount moves there. The exit then takes r6 and r7, and that block takes r2 where retail has r3 (+0x145c):
+// 41 words. So moving this block alone is not retail's order. The arm for the other currency cannot move in the same way: its
+// copy holds nothing but a jump, and GCC removes it instead of merging it with the arm.
+// Calculated only: behind our last reload (r1), the three tests of the destructors at the end of the loop, without the one of the title, would take
+// r2, r3, r6, r7 and sl, and the exit ip and r0, as in retail. No source form is known that gives such a second copy.
+// 1: the tests for "KRW", the bundle and the two prices in functions, four bodies, 36 builds; part of them repeats round 38. 2: five bodies of
+// isCash() in five uses, 24 builds, mostly the forms of round 38 again, because that round noted no registers of the exit.
+// +0x584: with the tests for "KRW" and the bundle in functions with two returns it agrees, but the comparison at +0x1124 and its loads turn
+// (42 words with relocations). Calculated: the empty string takes the name at place 230 from the end of the list, and it needs 231, or 228 and less.
+// 3: five more tests in such functions to move that place, all 31 combinations: 7,804 to 7,888 bytes. 4: the same, alone and in pairs, with
+// limits from 2394 to 2416, 45 builds: 7,796 to 7,896 bytes. In six builds of 3 and 4 trial named other constants instead of a size.
+// The containers of LibraryContainers.h were not tried: its string has no find() and no replace(), which retail expands here.
 #include <stddef.h>
 
 extern "C" {

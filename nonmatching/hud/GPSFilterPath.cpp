@@ -16,6 +16,24 @@
 //   0x0e00   5/  0/  0
 // Open: the operands of the product of the two Y at the sharp turn (+0xbdc): retail has previous.Y first.
 //
+// Round 40 (w14), six attempts (171 builds), still 1 word.
+// Calculated: in 076t the parts are named in the order next.Z, next.Y, next.X, previous.Z, previous.Y, previous.X (the
+// vector declared first comes first), each with the next name of the list of released names. That list is here 1710, 611,
+// 1088, 1091, 1031, 1084, 1085, 414, 14, 20. Retail needs previous below next in all three parts. With next declared
+// first that takes a list that begins two to five names later. With previous declared first, Y is right (611), and the
+// first name has to be smaller than the fourth, the third smaller than the sixth. The first two names are those of the
+// loop in the vector's destructor.
+// 1. copy() and swap() divided as in libstdc++ 4.4.3, with __miter_base, __niter_base and __alloc_swap (13): the list
+//    stays the same.
+// 2. One variable for the closest point, declared with next and previous (22): its parts come after them in the list all
+//    the same, because the result of getClosestPoint() is a temporary value of its own.
+// 3. The end of the function and the iterators, next first (15): no change.
+// 4. isShortcut() and crosses(), previous first (39): an early return in isShortcut() puts X right too; only Z is left
+//    (+0xbe4, 1710 against 1088).
+// 5. Other statements, previous first, with and without that return (42): no change.
+// 6. Scope and place of closest and start, and the temporary values of the two closest loops (40): a copy of the point
+//    gives the same 1 word (Z), the scopes another size.
+//
 // Round 39 (w14), six attempts (140 builds), 11 words to 1.
 // 1. The difference "next" in two steps (34, limits of 1559, 1585 and 1620). GCC gives r1 to the address whose last
 //    load stands last in the block. A copy of points[i + 1] loads that point as a whole first, so the address of points[i]

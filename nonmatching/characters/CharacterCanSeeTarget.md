@@ -290,3 +290,43 @@ Attempts:
    worse (69 words by position without the local).
 
 The scripts and builds are in `build/workers/w15/r41/`.
+
+### Round 42 of w15: still 25 words
+
+Six attempts (36, 44, 36, 47, 19 and 15 builds). No form is better than the draft, which is unchanged.
+
+The stack slots of the loop (15 words). The allocator gives a spilled value with a lower sum of block frequencies a higher address:
+
+| Value | Sum | Address here | Address in retail |
+| --- | --- | --- | --- |
+| State flags, 8 bytes | 4 | +48 | +32 |
+| Addresses of the two positions | 30 and 30 | +40, +44 | +48, +52 |
+| Name of the source file | 39 | +36 | +44 |
+| `object` | 127 | +32 | +40 |
+
+The sums do not put the state flags last, so they probably had a register at first in retail and lost it in reload, which adds its slots at the end. The value left
+without a register was then the mask 256, which needs no slot. Here the allocator decides the reverse inside the loop. By calculation, one more
+value in a general register through the blocks of the view range would turn the decision. This is not proved, and no form gave such a value.
+
+The compare of the distance (2 words). PRE takes the name of the range from the list of released names. The low name that is released
+when the loop header is copied (`other_6` in the draft) is in that list, but PRE does not reach it: it takes 7 names and the range gets 303.
+With a helper for the test of the seen object, PRE takes 11 names, the range gets 7, and the compare is as in retail. That form has 81 more wrong words
+elsewhere (106), so it is no solution, but it shows the mechanism.
+
+The last `GetPosition()` (5 words). If `seen` is a `Vehicle *` and the test compares a reference to its base, the argument and the compare share
+a name. It is still not replaced by `object`, because the exit of the loop gives it a new name (a PHI) before the replacement.
+
+The flag at +0xb6f (3 words). The third if-conversion joins the test of +0xb6e with the block that stores the flag (IF-CASE-1). Retail keeps that
+block apart. The start value and the order of the two stores have no influence. The matched neighbours were only searched for the same flag; none writes it.
+
+Attempts:
+
+1. The type of `seen`, the order of the compare, a second pointer name and a reference to the target (36 builds). 25 words or worse.
+2. Eight bodies of `getViewRange()` with forms of the compare (44 builds). The body has no influence, except `isRiding()` with 1,592 bytes.
+3. The compare through a reference, a base pointer or a helper, for three types of `seen` (36 builds). The helper is described above.
+4. Twelve ways to write the flag in four forms of the cover branch (47 builds). 25 words, or 1,660 bytes if `visible` takes the negated test.
+5. The cover test in 19 forms. 25 words or worse; a helper with separate returns gives 169.
+6. The two positions of the distance as references, locals or parameters of an inlined function (15 builds). 25 words, or 91 to 95 if the
+   helper takes an object.
+
+Attempts 1 to 4 each combined two or more kinds of change in one search. The scripts and builds are in `build/workers/w15/r42/`.

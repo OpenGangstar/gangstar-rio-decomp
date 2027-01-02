@@ -47,28 +47,30 @@ static inline float cross(const vector3df &a, const vector3df &b)
 }
 static inline bool isInTriangle(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
 {
+    vector3df from = a;
+    vector3df to = b;
+    vector3df offset = difference(p, from);
+    vector3df edge = difference(to, from);
     bool isInside = true;
     for (int i = 0; i < 2 && isInside; ++i) {
-        vector3df from, to;
-        if (i == 0) {
-            from = a;
-            to = b;
-        } else {
-            from = b;
+        if (i == 1) {
+            from = to;
             to = c;
+            offset = difference(p, from);
+            edge = difference(to, from);
         }
-        const vector3df offset = difference(p, from);
-        const vector3df edge(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
-        if (cross(offset, edge) < 0.0f)
-            isInside = false;
+        isInside = !(cross(offset, edge) < 0.0f);
     }
     if (!isInside)
         return false;
-    const vector3df pc = difference(p, c);
-    const vector3df ca = difference(a, c);
-    return !(cross(pc, ca) < 0.0f);
+    from = to;
+    to = a;
+    offset = difference(p, from);
+    edge = difference(to, from);
+    return !(cross(offset, edge) < 0.0f);
 }
 
+// Stand-in: "used" only delays the expansion of this helper until the branches are estimated.
 __attribute__((used)) static inline bool isNearer(float positionZ, float ground, float height)
 {
     const float distance = positionZ + 150.0f - ground;
@@ -80,13 +82,9 @@ __attribute__((used)) static inline bool isNearer(float positionZ, float ground,
     return previous < 0.0f;
 }
 
-// Not matching: retail's size (1,288 bytes) and retail's instructions in retail's order, but 38 words name other
-// registers. Sections, by retail offset:
-//   0x000 walk of the tree, corners, box         equal
-//   0x378 edge tests, height, comparison         other registers. The first difference is the height of the position:
-//                                                s20 in retail, s17 here. Retail gives the differences that the area
-//                                                uses again registers from s16 upwards, here two get s0 and s3
-//   0x490 warning                                equal
+// Not matching: retail's size (1,288 bytes), instructions, order and registers, but 2 words: the operands of both products
+// of the second edge (+0x3a4 and +0x3b0) are exchanged. Retail multiplies offset.X * edge.Y and offset.Y * edge.X there.
+// The comments on rounds 9 to 50 below describe earlier forms, which had 38 words in other registers.
 // Round 9, one attempt. Round 10, six attempts. Round 13, six attempts (searches), which found what was missing:
 // toPosition() fills a local vector, so that the numbers of its values are above those of the box; the walk tests a
 // local copy of the leaf bit; count is read before the vectors are cleared and the address of the triangles after; the
@@ -209,6 +207,16 @@ __attribute__((used)) static inline bool isNearer(float positionZ, float ground,
 // - The first edge is subtracted before the offset because the loop is unrolled after PRE, which puts that difference in front of the test.
 //   Loops that are unrolled before PRE ("return false" in the loop, or a flag around its body) give 74 to 136 words.
 // - Left in the nearest form: that order, the place of the test, Z of the second and third corner exchanged (s6, s7), operands of five products.
+// Round 51 (w09), six attempts (1, 33, 44, 50, 44 and 45 forms): 38 words to 2.
+// - The place of the test for -999999: isNearer() has to be expanded after the branches are estimated. Then its first return gives
+//   the next comparison 61 percent, which keeps that in the trace, and the test stays behind the function.
+// - The first edge: correction of round 50, PRE has no part in it. The steps of an unrolled loop are copies without labels, so the offset is
+//   merged into the comparison, behind the edge. With the first offset and edge in front of the loop the label of difference() stays between them.
+// - The operands follow the SSA versions: an edge from difference() gets later ones than one that is written out in isInTriangle().
+// - from and to carried through all three edges give the first corner a second name and with it retail's X and Y.
+// - The second edge's count decides between the second and the third corner. It has to be between about 490 and 910: "if (...) isInside = false;"
+//   gives 450 and i != 0 with the flag set directly 990; i == 1 with the flag set directly gives 625, and retail's registers.
+// - Left: the values of the unrolled step get released SSA versions, and the edge gets lower ones than the offset.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
