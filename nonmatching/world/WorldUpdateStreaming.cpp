@@ -17,7 +17,7 @@
 // - Retail keeps the result of the position test in a register and tests it again, but threads the test of
 //   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
 // - __attribute__((used)) on __deque_buf_size() stands in for its other callers and raises its growth, so that the second
-//   pop_front() keeps the calls. The same attribute on ~intrusive_ptr() is replaced by explicit instances.
+//   pop_front() keeps the calls.
 // Open differences:
 // - The code for the camera (+0x0468) stands out of line in retail, here it follows its test. Its first block holds no call
 //   when GCC estimates the branches, which gives 50 percent instead of 29.

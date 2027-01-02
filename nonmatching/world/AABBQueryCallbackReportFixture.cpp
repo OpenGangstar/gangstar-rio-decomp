@@ -1,14 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: AABBQueryCallback::ReportFixture, 4952 bytes against 4956. The calls, the stack frame and nearly all
-// blocks agree; the first difference is at +0xc8 (registers), and then:
-// - retail tests the "usable as cover" flag with ubfx and cmp, ours with tst; no form of the getter changed this
-// - retail loads the white colour anew for each debug drawing, ours keeps it in a register
-// - in the case of rays, the second height is computed before the span is loaded
-// - the block of the fire damage to a vehicle and two small ones are placed in another order
-// Tried: a bit-field for the flag, SColor as four bit-fields, other forms of getBottomOf(), getTopOf() and
-// canCoverBehind(), named end points for drawLine(), and the height before the span.
-// Four of the members are tested through getters, and the list of heights through a switch, because that brings the
-// order of the blocks closer to retail.
+// NONMATCHING: AABBQueryCallback::ReportFixture, 4952 bytes against 4956. The stack frame, the calls and the code of all
+// blocks agree except for two places; the order of some cold blocks does not:
+// - in the two ray tests, s13 and s14 are exchanged (first ray), and the height is divided before the span is loaded
+//   (second ray)
+// - the blocks for "no cover segment" and for the target of the character come too late, and getTopOf() uses a
+//   conditional load where retail branches
+// Round 11, six attempts on the cover section, one on the explosion and two on the rays. What corrected the code:
+// - b2RayCastOutput has one trailing word, not two (stack slots)
+// - SColor as a union of four channels and a word (the white colour is loaded anew for each call)
+// - two separate "return object->isUsableAsCover()" in canCoverBehind() (the flag is extracted and then compared)
+// - two if statements with returns in getBottomOf(), and the end point of the line made from a copy of its start
+// - one joined condition for the height and the cover test: as separate returns they make everything behind them too
+//   unlikely, which moved the far blocks and exchanged r7 and r8
+// - isProtectedFrom() as an inline predicate, for the damage of the explosion
+// In retail the code behind the cover test must still be estimated about 1.5 times as often as here.
 //
 // AABBQueryCallback::ReportFixture, called for each collision shape in the area of a query. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
@@ -59,8 +64,19 @@ public:
 namespace video {
 class SColor {
 public:
-    SColor(unsigned int c) : color(c) {}
-    unsigned int color;
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
+    union {
+        struct {
+            unsigned char r, g, b, a;
+        };
+        unsigned int color;
+    };
 };
 }
 }
@@ -115,7 +131,7 @@ struct b2RayCastInput {
 struct b2RayCastOutput {
     b2Vec2 normal;
     float fraction;
-    float unknown_0c[2];
+    float unknown_0c;
 };
 
 class b2Shape {
@@ -312,6 +328,7 @@ public:
                              bool unknown_1);
     bool hasCoverFixture() const { return unknown_5b0; }
     bool hasCoverSegment() const { return isTakingCover && !unknown_5b0; }
+    bool isProtectedFrom(const LevelObject *attacker) const;
 
     unsigned char unknownData_050[1284];
     bool isTakingCover; // name inferred
@@ -396,6 +413,11 @@ private:
     float fraction2;
 };
 
+inline bool Character::isProtectedFrom(const LevelObject *attacker) const
+{
+    return attacker == Player::s_player && this != attacker && attacker == protector;
+}
+
 static inline float clampToOne(float value)
 {
     if (value > 1.0f)
@@ -407,14 +429,10 @@ static inline float clampToOne(float value)
 
 static inline float getBottomOf(const b2Fixture *fixture)
 {
-    float bottom;
     if (fixture->GetShape()->type == b2Shape::e_circle)
-        bottom = (fixture->GetBody()->getZ() + static_cast<b2CircleShape *>(fixture->GetShape())->bottom) * PHYSICS_SCALE;
-    else if (fixture->GetShape()->type == b2Shape::e_polygon) {
-        const b2PolygonShape *const polygon = static_cast<b2PolygonShape *>(fixture->GetShape());
-        bottom = (fixture->GetBody()->getZ() + polygon->heights[polygon->vertexCount]) * PHYSICS_SCALE;
-    }
-    return bottom;
+        return (fixture->GetBody()->getZ() + static_cast<b2CircleShape *>(fixture->GetShape())->bottom) * PHYSICS_SCALE;
+    if (fixture->GetShape()->type == b2Shape::e_polygon)
+        return (fixture->GetBody()->getZ() + static_cast<b2PolygonShape *>(fixture->GetShape())->heights[static_cast<b2PolygonShape *>(fixture->GetShape())->vertexCount]) * PHYSICS_SCALE;
 }
 
 static inline float getTopOf(const b2Fixture *fixture)
@@ -431,15 +449,15 @@ static inline float getTopOf(const b2Fixture *fixture)
 
 static inline bool canCoverBehind(const Character *character, const LevelObject *object)
 {
-    if (!object)
-        return false;
-    if (character->isCurrentPlayer()) {
-        if (object->isVehicle() && (object->isDead() || object->getSpeed() > 1.0f))
-            return false;
-    } else if (object->isVehicle()) {
-        return false;
+    if (object) {
+        if (character->isCurrentPlayer()) {
+            if (!object->isVehicle() || (!object->isDead() && !(object->getSpeed() > 1.0f)))
+                return object->isUsableAsCover();
+        } else if (!object->isVehicle()) {
+            return object->isUsableAsCover();
+        }
     }
-    return object->isUsableAsCover();
+    return false;
 }
 
 bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
@@ -459,9 +477,7 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
                     object->applyDamage(static_cast<int>(damage * strength), 6, attacker, unknown_1c);
                     if (object->isCharacter()) {
                         Character *const character = static_cast<Character *>(object);
-                        if (!character->unknown_a64
-                            && (attacker != Player::s_player || object == attacker
-                                || attacker != character->protector))
+                        if (!character->unknown_a64 && !character->isProtectedFrom(attacker))
                             character->setOnFire();
                     }
                 }
@@ -550,11 +566,8 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
                 height = object->GetPosition().Z;
             else
                 height = getBottomOf(fixture);
-            if (character->GetPosition().Z > height + 50.0f)
-                return true;
-            if (character->GetPosition().Z < height - 50.0f)
-                return true;
-            if (!info->hasSurface(3) && !canCoverBehind(character, object))
+            if (character->GetPosition().Z > height + 50.0f || character->GetPosition().Z < height - 50.0f
+                || (!info->hasSurface(3) && !canCoverBehind(character, object)))
                 return true;
 
             bool fromTarget = false;
@@ -600,14 +613,15 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
                 coverEdge = edge;
             }
             if (character->showCover) {
-                GS3DStuff::drawShape(fixture, glitch::video::SColor(0xffffffff));
+                GS3DStuff::drawShape(fixture, glitch::video::SColor(255, 255, 255, 255));
                 const float top = getTopOf(fixture);
-                GS3DStuff::drawSegment(segment, top, glitch::video::SColor(0xffffffff));
-                GS3DStuff::drawPoint(vector3df(point.X, point.Y, 0.0f), top, 5.0f, glitch::video::SColor(0xffffffff));
-                GS3DStuff::drawLine(vector3df(point.X, point.Y, 0.0f),
-                                    vector3df(point.X + normal.x * PHYSICS_SCALE,
-                                              point.Y + normal.y * PHYSICS_SCALE, 0.0f),
-                                    top, glitch::video::SColor(0xffffffff));
+                GS3DStuff::drawSegment(segment, top, glitch::video::SColor(255, 255, 255, 255));
+                GS3DStuff::drawPoint(vector3df(point.X, point.Y, 0.0f), top, 5.0f, glitch::video::SColor(255, 255, 255, 255));
+                vector3df from(point.X, point.Y, 0.0f);
+                vector3df to(from);
+                to.X += normal.x * PHYSICS_SCALE;
+                to.Y += normal.y * PHYSICS_SCALE;
+                GS3DStuff::drawLine(from, to, top, glitch::video::SColor(255, 255, 255, 255));
             }
         } else if (character->unknown_5b0 && info->user) {
             info->user = 0;

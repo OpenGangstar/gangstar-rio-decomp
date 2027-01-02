@@ -11,6 +11,9 @@
 // Round 9, two attempts, 372 bytes each: the counter of IReferenceCounted as a base class with external functions for the
 // decrement, and in addition the assertion of intrusive_ptr as a conditional expression. VRP1 still knows after the
 // release that the node is not null.
+// Round 13, two attempts: "used" on the destructor, get(), operator-> and both release functions in 24 sets, and the null test in
+// intrusive_ptr_release() instead of the destructor or in both (364 to 372 bytes). In retail the cold path of the release also
+// returns to the second test, so nothing before the register allocation knew that both values are the same.
 // Member names are inferred from use; unknown_ members are padding.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

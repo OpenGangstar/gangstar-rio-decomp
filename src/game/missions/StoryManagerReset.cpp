@@ -1,9 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 // The parts of StoryManager that start a new game. MenuMgr::getInstance is in line
 // here and a call in StoryManager.cpp.
-#include "../../src/game/missions/StoryManager.h"
+#include "StoryManager.h"
 
-inline MenuMgr *MenuMgr::getInstance()
+// Used: retail estimates gameReset() while this is still a call.
+__attribute__((used)) inline MenuMgr *MenuMgr::getInstance()
 {
     static MenuMgr mgr;
     return &mgr;
@@ -99,17 +100,20 @@ inline void resetItems(Item::ItemList &items)
     }
 }
 
-// StoryManager::gameReset at 0x460f40: only the register allocation differs. Retail keeps
-// chapter on the stack and the address of the MenuMgr destructor in sl; GCC does the opposite.
-// The allocator dump (-fdump-rtl-ira) gives chapter a spill cost of 1280 (priority 67) and the two offsets that
-// only the construction of the MenuMgr uses 660 each (priorities 41 and 47), so GCC spills the offsets. Five
-// other forms of the first loop and of the call before it give the same code.
+// Whether the object has its own symbol on the minimap. The name and the meaning of type 11 are inferred.
+static bool isMinimapMarker(const LevelObject &object)
+{
+    if (object.kind->type == 11)
+        return true;
+    return false;
+}
+
 // Starts a new game.
 void StoryManager::gameReset(bool keepProgress, int chapter)
 {
     getInstance()->mission->idle();
     for (LevelObject *object = GameObjectManager::sGom.GetFirst(0); object; object = object->next) {
-        if (object->kind->type == 11) {
+        if (isMinimapMarker(*object)) {
             CHudManager::displayOnMinimap(object, false, true);
             MenuMgr::getInstance()->removeTrackingSpot(object);
             object->node->setVisible(false);

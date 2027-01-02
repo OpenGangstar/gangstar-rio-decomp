@@ -123,7 +123,12 @@ template<class T> struct vector3d {
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
     }
     void rotateXYBy(double degrees, const vector3d &center);
-    vector3d operator*(const T value) const { return vector3d(X * value, Y * value, Z * value); }
+    vector3d operator*(const T value) const
+    {
+        vector3d result(*this);
+        result *= value;
+        return result;
+    }
     T dotProduct(const vector3d &other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getDistanceFrom(const vector3d &other) const
     {

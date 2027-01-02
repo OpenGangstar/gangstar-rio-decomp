@@ -15,6 +15,9 @@
 // (1908 bytes), and named and plain end points (6 words).
 // Round 11 (33 more forms, still 4 words): the allocator colors by the number of references. The side has three (the load
 // and two uses) and the result two, so the side comes first. Retail needs a result with at least as many as the side.
+// Round 12 (2 attempts, 86 scripted forms) did not improve it: a point with a height made from a b2Vec2 by a function or a
+// constructor, expanded early or late, for the last line or for all lines; the last subtraction by component, as a sum,
+// through a reference, a pointer, a copy of the side or a loop; b2Vec2 with its own copy members.
 namespace glitch {
 namespace core {
 template <class T>

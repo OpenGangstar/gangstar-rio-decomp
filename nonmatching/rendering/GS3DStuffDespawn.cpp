@@ -14,6 +14,9 @@
 // there; (2) the first type index of the parking test is computed with mla in retail and with shifts here; (3) stack
 // slots of the positions; (4) the operands of the compares with stealVehicle and lastUsedVehicle and of the limit are
 // swapped (GCC orders them by SSA version).
+// Round 12 (3 attempts, 124 scripted forms) did not improve it: the story test of the driver, the range of the parking
+// place, the whole parking test and the test for a rented vehicle as functions, other forms of getDriver, early and late
+// expansion. Swapping the operands of the compares with stealVehicle and lastUsedVehicle has no effect.
 // Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the offset of a
 // police officer is a named local. The attribute "used" on isDespawnable delays its expansion; without it the code is
 // further from retail.

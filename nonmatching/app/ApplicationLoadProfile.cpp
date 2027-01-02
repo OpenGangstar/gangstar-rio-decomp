@@ -41,6 +41,9 @@
 // Also tried: two and three more functions that assign such a vector (limit 950: GCC expands operator= late, same size, same
 // frequency of the path), second callers of std::copy and _Destroy, size() expanded in the last branch (2,816 bytes), and an instance
 // of operator= at limits from 800 to 980 (2,440 bytes).
+// Round 13, three attempts: 19 sets of instances and "extern template" for operator-> of the file, the file system and the device:
+// only the one for IReadFile counts, as an instance or as "extern template". "used" on operator=, limits from 700 to 1200: up to 808
+// it stays a call, from 809 on GCC expands it together with all releases of the strings (2,984 bytes).
 // Sections (round 11): strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 

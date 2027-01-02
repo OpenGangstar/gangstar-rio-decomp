@@ -1,25 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING PreSolve: 1080 of 1080 bytes, 7 of 270 words differ, first at +0x280. All blocks, calls and registers agree.
-// Left: the two results of getFront() have each other's stack slot (+0x280, +0x2a0, +0x2a8, +0x2b8), and three products have
-// their operands exchanged (+0x368, +0x3e8, +0x3ec): retail has the front below the movement and the offset.
-// What GCC decided: it puts the operand with the lower SSA version first. The angles must be locals of PreSolve itself: then
-// they have lower versions than the limit, which comes from an inlined getter. In an inline function with the whole
-// calculation (the form before round 15) everything gets a new version in the order of the text, and both compares with
-// the limit are exchanged.
-// Proved: the crush state is tested as an integer (a pointer gives 15% and moves the blocks); the result of the test goes
-// through a local ("pass"), which gives retail's block order without a function that returns early; the choice of the pair
-// stands in PreSolve itself; angleBetween tests for a length other than zero; the ground case assigns the first object.
-// Without always_inline GCC calls angleBetween, which retail expands twice.
-// Tried before round 15: exchanged arguments, limit as a value or reference, a separate function for the angles, order of
-// the offset and the front, accessors for the vehicle's members, and copy constructors of b2Vec2.
-// Round 15, six searches (264 forms). 1. Arguments by value, locals declared first, repeated getters: no change.
-// 2. A second inline function for the two angles: no change. 3. More copies of the vectors: GetPosition() by value corrects
-// the first product in the old form. 4. The same with more copies: no change. 5. The inline function kept and therefore
-// copied in late: the blocks move. 6. The calculation in PreSolve with six forms of the test and four of the end: the form
-// with "pass" is this file; the three others move the blocks (1072 to 1084 bytes).
-// Next: forms of getFrontDirection() and of the two vectors on top of this file; the slots depend on the order in which the
-// two results of getFront() are created.
-
 // PreSolve of ContactListener, which needs the vehicle layouts instead of the Box2D vector types that
 // ContactListener.cpp declares. Partial layouts: only the members used here have names, and the names of the members of
 // the game classes are inferred.
@@ -284,7 +263,7 @@ public:
     bool IsStatic() const { return type == e_staticBody; }
     Box2DUserInfo *GetUserData() const { return userData; }
     const b2Transform &GetTransform() const { return transform; }
-    b2Vec2 GetPosition() const { return transform.position; }
+    const b2Vec2 &GetPosition() const { return transform.position; }
     b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2 &point) const
     {
         b2Vec2 result = linearVelocity;
@@ -362,6 +341,7 @@ inline bool isRotor(const b2Fixture *fixture, const LevelObject *object)
 
 enum { CONTACT_DISABLED = 4 };
 
+// The name is inferred. Retail expands this function twice; without always_inline GCC calls it.
 __attribute__((always_inline)) inline float angleBetween(const b2Vec2 &a, const b2Vec2 &b)
 {
     const float length = a.Length() * b.Length();
@@ -379,16 +359,6 @@ __attribute__((always_inline)) inline float angleBetween(const b2Vec2 &a, const 
 inline bool areAnglesNearAxis(float first, float second, float limit)
 {
     return (first < limit && second < limit) || (first > 3.14159265f - limit && second > 3.14159265f - limit);
-}
-
-inline b2Vec2 getFrontDirection(const Vehicle *vehicle)
-{
-    return b2Vec2(vehicle->getFront().X, vehicle->getFront().Y);
-}
-
-inline bool canStartCrush(const Vehicle *vehicle)
-{
-    return !vehicle->isBeingCrushed();
 }
 
 void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
@@ -413,8 +383,8 @@ void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
     if (isVehicleA & isVehicleB) {
         Vehicle *crushing = 0;
         Vehicle *crushed = 0;
-        b2Vec2 position;
         b2Vec2 velocity;
+        b2Vec2 position;
         bool found = false;
         if (vehicleA->isCrushing && vehicleA->getDriver()) {
             crushing = vehicleA;
@@ -437,12 +407,12 @@ void ContactListener::PreSolve(b2Contact *contact, const b2Manifold *)
         if (!found || !crushed->isCrushable)
             return;
         bool pass = true;
-        if (canStartCrush(crushed)) {
+        if (!crushed->isBeingCrushed()) {
             b2WorldManifold manifold;
             manifold.Initialize(contact->GetManifold(), bodyA->GetTransform(), fixtureA->GetShape()->radius,
                                 bodyB->GetTransform(), fixtureB->GetShape()->radius);
             const b2Vec2 offset = manifold.points[0] - position;
-            const b2Vec2 front = getFrontDirection(crushing);
+            const b2Vec2 front(crushing->getFront().X, crushing->getFront().Y);
             const float movementAngle = angleBetween(front, velocity);
             const float contactAngle = angleBetween(offset, front);
             if (areAnglesNearAxis(movementAngle, contactAngle, crushing->getCrushAngle()))

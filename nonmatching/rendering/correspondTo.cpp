@@ -6,6 +6,11 @@
 // Without that pass the count of the loop is not shared either, and retail shares it. Intrusive pointers as elements
 // give 348 bytes.
 // Round 9, one attempt: without the fitted flag -fno-early-inlining both -O2 and -O3 give 376 bytes.
+// Round 13, four attempts (183 variants) with the headers of the library itself, none of 364 bytes. "if (a || b) return true; if (has &&
+// find() != end()) return true; return false;" keeps the comparison with the end and needs no flag (78 of 91 instructions agree,
+// registers aside), but then the result of find() shares a register with the return value. Explicit instances of find(), end() and
+// operator!=, the instance of std::find_if() with this predicate (retail has it at 0x490904), a search with a predicate,
+// and smart pointers as elements or as member do not change that.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

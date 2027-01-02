@@ -3099,6 +3099,11 @@
       "base_path": "build/android-arm/resolved/missions-StoryManagerReputation.o"
     },
     {
+      "name": "missions-StoryManagerReset",
+      "target_path": "build/android-arm/target/missions-StoryManagerReset.o",
+      "base_path": "build/android-arm/resolved/missions-StoryManagerReset.o"
+    },
+    {
       "name": "missions-TaxiSideMission",
       "target_path": "build/android-arm/target/missions-TaxiSideMission.o",
       "base_path": "build/android-arm/resolved/missions-TaxiSideMission.o"
@@ -3649,6 +3654,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureAttach.o"
     },
     {
+      "name": "rendering-CStreamTextureConstructor",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureConstructor.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureConstructor.o"
+    },
+    {
       "name": "rendering-CStreamTextureDestructor",
       "target_path": "build/android-arm/target/rendering-CStreamTextureDestructor.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureDestructor.o"
@@ -4152,6 +4162,11 @@
       "name": "rendering-SunMoonBillboardSetup",
       "target_path": "build/android-arm/target/rendering-SunMoonBillboardSetup.o",
       "base_path": "build/android-arm/resolved/rendering-SunMoonBillboardSetup.o"
+    },
+    {
+      "name": "rendering-SunMoonSetup",
+      "target_path": "build/android-arm/target/rendering-SunMoonSetup.o",
+      "base_path": "build/android-arm/resolved/rendering-SunMoonSetup.o"
     },
     {
       "name": "rendering-SunOcclusionManager",
@@ -6437,6 +6452,11 @@
       "name": "world-ContactListenerPostSolve",
       "target_path": "build/android-arm/target/world-ContactListenerPostSolve.o",
       "base_path": "build/android-arm/resolved/world-ContactListenerPostSolve.o"
+    },
+    {
+      "name": "world-ContactListenerPreSolve",
+      "target_path": "build/android-arm/target/world-ContactListenerPreSolve.o",
+      "base_path": "build/android-arm/resolved/world-ContactListenerPreSolve.o"
     },
     {
       "name": "world-ContactListenerSolve",

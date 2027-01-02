@@ -1,23 +1,14 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// 12 of 469 words differ, all in the two releases at +0x380 to +0x3d0. Retail deletes the material in line and the
-// renderer in a block at the end of the function (+0x4b4); here it is the other way round. The code of both blocks
-// is the same, and the assertions, which had changed places in the earlier draft, are now in retail's order.
-// What decided it: the material is destroyed with an explicit destructor call and "operator delete", which has no
-// null test, and the renderer with a plain delete expression. The null test of a delete expression goes away later,
-// but it counts for the frequencies and the order in which GCC's block scheduler takes blocks from its heap.
-// With the two forms exchanged the size is 1884, with the explicit form in both 1856, with plain deletes 1872.
-// "checked" (a null test marked as unlikely) is still needed for the renderer; without it the size is 1884.
-// -fno-early-inlining is needed: without it GCC repeats the next pointer test after a failed assertion.
-// Attempts in round 5: 4 (forms of the two releases, explicit instances of operator->, the place of "checked", and
-// the two combined; 100 variants).
-// Attempts in round 8: 6, limit reached. The best lead needs neither -fno-early-inlining nor "checked" nor
-// always_inline: destroy both objects with the explicit form, and add explicit instances of operator-> for
-// CBillboardSceneNode, CMaterial and CMaterialRenderer and of the destructor of intrusive_ptr<CMaterialRenderer>.
-// Retail has shared copies of all four. Both releases then agree, and so does all code up to +0x5a4 but branch targets.
-// The size is 1884 instead of 1876: the assertion blocks of the first setRenderingLayer, of setTechnique and of the
-// first addChild stand in another order, and GCC repeats the test of the renderer after the one of setTechnique.
-// The instance of that destructor is what puts the release of the material in line. Forms of the statements, of the
-// texture release and of the vector, and further instances, do not change the order.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// SunMoonSetup, which retail has in DayTime.cpp. Other functions of that file are in src/game/world.
+//
+// The template declarations in front of the function make GCC expand those members late, as in retail's file, where other
+// functions call them too. This gives the estimated frequencies that retail's block order needs. Retail has copies of
+// all of them except operator-> for ICameraSceneNode: no copy of that one was found. Its declaration is a stand-in for
+// the other callers in DayTime.cpp, and the function does not match without it.
+//
+// Both smart pointer releases destroy the object with an explicit destructor call and "operator delete", because a
+// delete expression has a null test that changes the block order.
+
 extern "C" {
 void __assert2(const char *file, int line, const char *function, const char *expression);
 float sqrtf(float value);
@@ -61,14 +52,6 @@ public:
         return px;
     }
     T *get() const { return px; }
-    // The same check with the failure marked as unlikely. Its real name is unknown.
-    T *checked() const
-    {
-        if (__builtin_expect(!(px != 0), 0))
-            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
-        return px;
-    }
-
 private:
     T *px;
 };
@@ -198,14 +181,13 @@ private:
 };
 
 inline void intrusive_ptr_add_ref(const ITexture *texture) { texture->grab(); }
-__attribute__((always_inline)) 
 inline void intrusive_ptr_release(const ITexture *texture) { texture->drop(); }
 }
 }
 
 namespace glitch {
 namespace video {
-__attribute__((always_inline)) inline void ITexture::drop() const
+inline void ITexture::drop() const
 {
     if (__sync_sub_and_fetch(&references, 1) == 0) {
         delete this;
@@ -245,8 +227,10 @@ public:
 
 inline void intrusive_ptr_release(CMaterialRenderer *renderer)
 {
-    if (__sync_sub_and_fetch(&renderer->references, 1) == 0)
-        delete renderer;
+    if (__sync_sub_and_fetch(&renderer->references, 1) == 0) {
+        renderer->~CMaterialRenderer();
+        operator delete(renderer);
+    }
 }
 
 class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
@@ -255,7 +239,14 @@ public:
                                                     const char *name, unsigned char unknown);
     ~CMaterial();
     void removeFromRootSceneNode() const;
-    const boost::intrusive_ptr<CMaterialRenderer> &getMaterialRenderer() const { return renderer; }
+    // This helper and its name are inferred, and no copy of it was found in retail. "used" is a stand-in for a second
+    // caller: DayTime::UpdateInfo, in the same retail file, contains the same expression three times. GCC then expands
+    // the helper late, which gives its failed pointer check the estimate that the block order needs. The function does
+    // not match without "used".
+    __attribute__((used)) unsigned short getParameterID(const char *name, unsigned short index) const
+    {
+        return renderer->getParameterID(name, index);
+    }
     void setTechnique(unsigned char id) { technique = id; }
 
     int references;
@@ -269,8 +260,7 @@ inline void intrusive_ptr_release(CMaterial *material)
 {
     if (material->references == 2)
         material->removeFromRootSceneNode();
-    if (__sync_sub_and_fetch(&material->references, 1) == 0)
-    {
+    if (__sync_sub_and_fetch(&material->references, 1) == 0) {
         material->~CMaterial();
         operator delete(material);
     }
@@ -413,6 +403,12 @@ private:
 }
 }
 
+template glitch::core::vector3d<float> &glitch::core::vector3d<float>::normalize();
+template boost::intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
+template glitch::scene::CBillboardSceneNode *boost::intrusive_ptr<glitch::scene::CBillboardSceneNode>::operator->() const;
+template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
+extern template glitch::scene::ICameraSceneNode *boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::operator->() const;
+
 glitch::video::IVideoDriver *GetVideoDriver();
 
 #define DAY_TIME_FILE "../../project_vs2008/../sources_spec/Game/Gangstar/DayTime.cpp"
@@ -443,8 +439,8 @@ boost::intrusive_ptr<glitch::scene::CBillboardSceneNode> SunMoonSetup(glitch::sc
     boost::intrusive_ptr<glitch::video::CMaterial> material = glitch::video::CMaterial::allocate(renderer, 0, 0);
     boost::intrusive_ptr<glitch::video::ITexture> texture =
         GetVideoDriver()->getTextureManager()->getTexture(texture_name, 0);
-    material->setTechnique(renderer.checked()->getTechniqueID("L0_----_Ad_----_----_----_Ndt"));
-    const unsigned short diffuse = material->getMaterialRenderer()->getParameterID("Diffuse", 0);
+    material->setTechnique(renderer->getTechniqueID("L0_----_Ad_----_----_----_Ndt"));
+    const unsigned short diffuse = material->getParameterID("Diffuse", 0);
     material->setParameterCvt(diffuse, 0, texture);
     billboard->setMaterial(material);
 

@@ -1,23 +1,10 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: CStreamTexture::CStreamTexture, 0x475e8c and 0x476610, retail 1,924 bytes; 1,916 bytes here, the same
-// difference in both. Registers, block order, calls and stack slots agree. One place is open, in the branch without low
-// resolution textures: retail computes &lowResTexture before the call of getTextureFromStream() and keeps it in r8 (one
-// move more), and that extra instruction keeps the two stores of the last arguments apart (here one stmib). GCC forwards
-// an address into its only use in the same block, so retail uses it twice or in another block; no such form was found.
-// equals() is a branch hint, the only one: retail treats the branch with low resolution textures as unlikely, and neither
-// form of the plain if does. A switch on the flag in either order gives 1,920 and 1,932 bytes with other registers.
-// Tried: getters for the skip value and for the texture, a named string, a named texture, references to the member in
-// both branches or before the condition, and helpers for the assignment, for either branch and for loading a texture.
-// Round 11, two attempts. An early return at the end of the branch with low resolution textures: 1,940 bytes and other
-// registers. Two tests, if (flag) and then if (!flag): 1,916 bytes, and the first branch is unlikely without the hint,
-// because GCC's call heuristic looks only at the first block of each arm and the other arm then begins without a call.
-// But the address is still forwarded, and the code of previous() differs.
-// Compared with a scratch copy against the original libstdc++ 4.4.3 headers: with the string constructor called, as in
-// retail, the address is forwarded there too. With that constructor expanded, its blocks separate the address from its
-// use and the address stays in a register over the call. So retail has a block boundary at this place, of unknown origin.
 // The constructor of CStreamTexture. Partial layouts; this file declares the forms of the pointers and
 // strings that the constructor needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
+// The written constructor of GameAllocator matters: expanded in line, it leaves a label before the call of the string's
+// constructor. That splits the blocks there, which decides the branch predictions and keeps the address of lowResTexture in
+// a register. The reference "file" has its part in this too: the block of the loop must then begin with that call.
 #include <stddef.h>
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -72,7 +59,10 @@ private:
 };
 }
 
-template <class T> class GameAllocator {};
+template <class T> class GameAllocator {
+public:
+    GameAllocator() {}
+};
 
 namespace std {
 template <class T> struct char_traits;
@@ -235,8 +225,6 @@ int getDdsPixelFormat(const DdsPixelFormat &format);
 
 static const int headerSizes[] = { 52, 52, 128, 128, 128 };
 
-template <class T> inline bool equals(const T &left, const T &right) { return left == right; }
-
 class MemoryMappedFileRead {
 public:
     MemoryMappedFileRead();
@@ -341,7 +329,7 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
     while (size >>= 1)
         ++mipMapCount;
 
-    if (equals(hasLowResTextures, true)) {
+    if (hasLowResTextures) {
         currentIndex = CStreamTextureManager::Get()->currentIndex;
         unknown_095 = false;
         TexturePointer texture = getTextureFromStream(files[0], "( lowRes )", texturePath,
@@ -353,9 +341,10 @@ CStreamTexture::CStreamTexture(const boost::intrusive_ptr<glitch::collada::CResF
             sprintf(part, "%s%2.2d", "lightmap", i);
             String path(texturePath);
             path.replace(position, 10, part);
-            if (files[i].openAndMap(path.c_str())) {
+            MemoryMappedFileRead &file = files[i];
+            if (file.openAndMap(path.c_str())) {
                 TexturePointer other =
-                    getTextureFromStream(files[i], "( lowRes )", path, gPhonePerf->lowResMipMapSkip, true);
+                    getTextureFromStream(file, "( lowRes )", path, gPhonePerf->lowResMipMapSkip, true);
                 lowResTextures.push_back(other);
             } else {
                 lowResTextures.push_back(texture);

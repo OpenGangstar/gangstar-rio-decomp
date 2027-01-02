@@ -14,6 +14,9 @@
 // comparison; the targets and the blend computed first; the height and the vehicle test as inline functions.
 // Round 9, two attempts, the same 576 bytes: a separate altitude inside the player test that is clamped into the height,
 // with the zero of the height before the test or in an else branch.
+// Round 13, three attempts of 48 variants: the vehicle test and the height as inline functions, also with "used"; a flag that is
+// false without a player; the flag together with the targets computed before the test. The best are still the 576 bytes here.
+// In retail the path without a player uses the null pointer itself, still in r3, as the false result of the comparison.
 
 extern "C" float sqrtf(float value);
 

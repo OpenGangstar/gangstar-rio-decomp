@@ -1,13 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-inline-insns-single=24
-// Not matching, but the size is right (4480 bytes), 46 of 1120 words differ, and only out-of-line blocks are out of order:
-//   +0x000..+0xda8  exact (branch targets aside)
-//   +0xdac..+0xdf0  missionStarts.push_back() lies after the waits test, not before it; one compare has its operands swapped
-//   +0xdf4..+0xea4  exact
+// Not matching, but the size is right (4480 bytes) and only 20 of 1120 words differ, all of them in one place:
 //   +0xea8..+0xee8  the isXperia and Power A tutorials lie in the other order (estimated frequencies 41 and 43)
-//   +0xeec..+0x117c exact
-// GCC orders these blocks by estimated frequency. showWeaponSelectorTutorial() must reach the return block straight from the test of
-// the flag, which gives the isXperia test 39% instead of 29%. Retail needs 43..54 for the isXperia test, 36..53 for the
-// Power A tutorial, and 152..222 for the waits test (230 here; 113 when the loop advances its iterator in the body).
+// GCC orders these blocks by estimated frequency. Retail needs 43..54 for the isXperia test and 36..53 for the Power A
+// tutorial. The test of the flag gives the isXperia block 39% here; with 50% (a static predicate with two returns) it is
+// expanded in line and the function has 4476 bytes, so retail lies between the two.
 // Tried: nested ifs and helpers for all three tutorials, eight forms of the finished missions loop, six of the script loop.
 // isWait() with two returns puts waits.push_back() in line; the allDone flag gives the missions loop its shape.
 // Also tried: every if/else of the function inverted once, helpers with a second caller (they are then not expanded with
@@ -20,6 +16,10 @@
 // Round 9, three attempts: 22 combinations of helpers marked as used, so that GCC expands them after branch prediction (45
 // words at best, with the same two sections open), 50 forms of the two loops and of the test for waits, and a helper
 // areFinished() for the finished missions in 20 forms (80 words or other sizes).
+// Round 11, six attempts, closed the section of the finished missions: isDone() gives the compare of the loop its operands,
+// and startsMission() with "return false" first puts missionStarts.push_back() before the waits test. 35 forms of the two
+// sections, 23 of the tests for the type, 24 and 12 of the tutorial helper, 22 of the conditions around it and 20
+// combinations; for the tutorials none is better.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 
@@ -103,7 +103,9 @@ inline bool isBusted(const Player *player)
 
 inline bool startsMission(int type)
 {
-    return type == 207 || type == 190 || type == 212;
+    if (type != 190 && type != 207 && type != 212)
+        return false;
+    return true;
 }
 
 inline bool isWait(int chapter, int type)
@@ -126,6 +128,14 @@ static inline void showWeaponSelectorTutorial()
     } else {
         MenuMgr::getInstance()->getInGameTextLayout()->showTutorial(12568, 12923, 0);
     }
+}
+
+// Tells whether the mission that the script starts is finished; the name is inferred.
+template <class T>
+static bool isDone(T *mission, Script *script)
+{
+    const int id = script->getMissionID();
+    return mission->mission(id) && mission->mission(id)->state > 5;
 }
 
 void ScriptManager::update(int elapsed)
@@ -406,8 +416,7 @@ void ScriptManager::update(int elapsed)
         if (getInstance()->unknown_5ac[53] == 0) {
             bool allDone = true;
             for (; it != missionStarts.end(); ++it) {
-                const int id = (*it)->getMissionID();
-                if (!mission->mission(id) || mission->mission(id)->state <= 5) {
+                if (!isDone(mission, *it)) {
                     allDone = false;
                     break;
                 }

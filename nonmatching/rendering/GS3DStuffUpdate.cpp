@@ -13,6 +13,13 @@
 // copy prephitmp = (const IReferenceCounted *)camera and its constant 0 on the path of the assertion. PRE makes them when
 // both intrusive_ptr_add_ref and intrusive_ptr_release cast to the same type; a parameter of type ReferenceCounter ends
 // that. A cast inside the function (static_cast<const ReferenceCounter *>(object)) gives 2148 but leaves a null test.
+// Round 12 (6 attempts, 257 scripted forms) did not find it, but proved the cause. With the parameter of type
+// ReferenceCounter, two forms that add one or two instructions elsewhere remove all 25 differences outside their own
+// block: Player::s_player->subCash() in the branch after an arrest (2144) and gTimeAccumulator = gTimeAccumulator < 0.0f
+// ? 0.0f : gTimeAccumulator (2145). Retail has neither: it keeps the player in r7 and stores the time conditionally. The
+// missing instructions are therefore in some other expression. The position in the unit has no influence: 1 to 200
+// literals in front of the function leave the result unchanged. No effect on the count: minimum and maximum forms of the
+// elapsed time, return types of callees, forms of the flag tests and the camera, functions for the timers and sections.
 // Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
 // matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
 // the cold blocks; setRotationDegrees() returns the matrix.

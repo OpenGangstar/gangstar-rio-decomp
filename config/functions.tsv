@@ -1626,7 +1626,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d2c40	4044	arm	7	3374	world		game	matched	src/game/world/ContactListenerClimbing.cpp
 0x3d3c0c	2016	arm	7	9275	world		game	pending	
 0x3d43ec	596	arm	7	12358	world		game	matched	src/game/world/ContactListenerSolve.cpp
-0x3d4640	1080	arm	7	26642	world		game	pending	
+0x3d4640	1080	arm	7	26642	world		game	matched	src/game/world/ContactListenerPreSolve.cpp
 0x3d4a78	376	arm	7	9065	world		game	matched	src/game/world/ContactListenerPostSolve.cpp
 0x3d4bf0	548	arm	7	24508	world		game	matched	src/game/world/ContactFilterShouldCollide.cpp
 0x3d4e14	36	arm	7	5486	world		game	matched	src/game/world/RayCastCallback.cpp
@@ -3880,7 +3880,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x460e9c	20	arm	7	23332	missions		game	matched	src/game/missions/StoryManager.cpp
 0x460eb0	72	arm	7	4928	missions		game	matched	src/game/missions/StoryManager.cpp
 0x460ef8	72	arm	7	32793	missions		game	matched	src/game/missions/StoryManager.cpp
-0x460f40	1432	arm	7	30982	missions		game	pending	
+0x460f40	1432	arm	7	30982	missions		game	matched	src/game/missions/StoryManagerReset.cpp
 0x4614d8	1196	arm	7	30854	missions		game	matched	src/game/missions/StoryManagerLevelStart.cpp
 0x461984	52	arm	7	17839	missions		game	matched	src/game/missions/StoryManager.cpp
 0x4619b8	184	arm	7	12252	missions		game	matched	src/game/missions/StoryManager.cpp
@@ -4133,8 +4133,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x474ad0	1824	arm	7	1304	rendering		game	pending	
 0x4754b8	148	arm	7	23161	rendering		game	matched	src/game/rendering/CheckTexVram.cpp
 0x47554c	2368	arm	7	21305	rendering		game	pending	
-0x475e8c	1924	arm	7	3035	rendering		game	pending	
-0x476610	1924	arm	7	1817	rendering		game	pending	
+0x475e8c	1924	arm	7	3035	rendering		game	matched	src/game/rendering/CStreamTextureConstructor.cpp
+0x476610	1924	arm	7	1817	rendering		game	matched	src/game/rendering/CStreamTextureConstructor.cpp
 0x476d94	408	arm	7	22597	rendering		game	matched	src/game/rendering/CStreamTextureDestructor.cpp
 0x476f2c	408	arm	7	17261	rendering		game	matched	src/game/rendering/CStreamTextureDestructor.cpp
 0x4770c4	120	arm	7	13587	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
@@ -8342,7 +8342,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5cf664	88	arm	7	5679	rendering		game	matched	src/game/rendering/lerpColor.cpp
 0x5cf6bc	184	arm	7	17161	rendering		game	matched	src/game/rendering/lerpColor.cpp
 0x5cf774	40	arm	7	26174	core		game	matched	src/game/core/FromHexa.cpp
-0x5cf79c	1876	arm	7	2770	rendering		game	pending	
+0x5cf79c	1876	arm	7	2770	rendering		game	matched	src/game/rendering/SunMoonSetup.cpp
 0x5cfef0	3428	arm	7	18130	world		game	matched	src/game/world/DayTimeConstructor.cpp
 0x5d0c54	3428	arm	7	11717	world		game	matched	src/game/world/DayTimeConstructor.cpp
 0x5d19b8	736	arm	7	18963	world		game	matched	src/game/world/DayTimeDestructor.cpp

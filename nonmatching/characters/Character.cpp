@@ -18,6 +18,8 @@ static inline bool isSame(const LevelObject *left, const LevelObject *right)
 // most 780. Attempts in round 9: 6, so the limit is reached: isTurretDoor inside the turret loop (fixes
 // that loop), nested occupant tests and a getter for the door count (fix the seat loop), eleven forms
 // of the driver test, ten forms of the block before it.
+// Round 11: 4, all without effect: a driver test with two nested tests, forms of the two loops, of the first
+// eviction and of late helpers for the occupant tests. The choice hangs on rounding (2691 * 0.29 = 780.4).
 // Names inferred.
 inline int findTurretDoor(const Vehicle *vehicle)
 {

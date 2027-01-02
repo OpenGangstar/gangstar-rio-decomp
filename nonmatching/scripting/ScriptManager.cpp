@@ -70,6 +70,9 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // after the branch estimates, around the memset and the loop, raises this to 1720 and exchanges the two registers as in
 // retail. What is left then is the result, which retail builds in r3, and the slots sp+20 and sp+24. No natural form of
 // such a test was found, so the draft keeps the plain source.
+// Round 11, three attempts: 15 forms (named bools for the tests, an early return, predicates and reads in static functions);
+// 14 with a redundant test of this, of which the one around the memset and the loop again leaves only the result and the two
+// slots; 18 with the whole body in a static function.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

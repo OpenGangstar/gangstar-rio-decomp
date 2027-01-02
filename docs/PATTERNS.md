@@ -725,3 +725,31 @@ that stand beside it in retail.
 - An implicit conversion of a pointer to a base class at a non-zero offset adds a null test, which keeps the address in
   a register of its own. A `static_cast` to a reference, or a member, does not.
 - Declaring a search helper `pure` can replace a fitted `used` mark with the same code.
+
+### Which library functions does retail keep out of line? (w01, round 13)
+
+Weak functions stand in the first compiled file that emits them, so their addresses name that file. Of retail's named
+functions 10,737 are weak. `python -m tools.instances ADDRESS [WORD ...]` lists the library functions that the file
+around an address keeps out of line; use it before you choose an explicit instance, an `extern template` or a `used`
+mark. Presence proves the copy. Absence proves nothing, because the linker drops the copies of later files.
+
+- Nested `if` instead of `&&`, and a pointer as the loop variable, change the inlining costs and keep stores to arrays.
+
+### From GS3DStuff::update and movePointOnPath (w06, round 12, not proved by a match yet)
+
+- A loop's end test as a bool helper in two steps (`bool r = a; if (!r) r = b; return r;`) raises the estimated frequency
+  of the loop's body and can reverse a spill choice.
+- To prove that the size of the gcse table is wrong, add one or two instructions anywhere. If only that block then
+  changes, the number of instructions is the cause, and an expression elsewhere has a longer form in retail.
+
+### Constant arguments make clones (w04, round 16, from the merged scratch unit)
+
+- Three unnamed functions of retail are copies that GCC made itself for constant arguments: 0x598e70 is
+  `quaternion(0, 0, angle)`, 0x598f68 is `CMatrix4(other, EM4CONST_COPY)` and 0x598f88 is `intrusive_ptr(p, true)`.
+  Writing the real constructors with their default arguments makes GCC produce all three with retail's sizes. So write
+  the real function in place of an invented helper for such an address.
+- **Retail's addresses follow the order of the source.** In each unit the functions of `std` and `boost` that are kept out
+  of line stand behind the last game function, without exception in 14 of the 16 units that have any, while the game's own inline members
+  stand among or before the game functions. GCC's default setting mixes them. This points to `-fno-toplevel-reorder`
+  (or `-fno-unit-at-a-time`, which includes it). For a file with one function it should make little difference; in a
+  merged file it decides the numbers of labels and literals. Not proved by a match yet.

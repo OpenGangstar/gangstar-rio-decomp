@@ -10,6 +10,9 @@
 //     push_back(), _M_allocate(), size() and max_size() do not change that order.
 //   - Reads of the stream's tables in another order (0x408 to 0x464), and "sub r0, r2, #8" at 0x75c, which ours has at 0x694.
 // The rounds before worked with growth 42 and the instance (2,728 bytes).
+// Round 13, two attempts: instances of _M_insert_(), _M_insert_unique(), ~vector(), operator[] and push_back(), alone and together (the
+// copy constructor needs GAME_VECTOR_COPY and was not tested), and 20 forms of _M_allocate() and _M_check_len(): the latter all
+// give the same code, and no instance puts the allocation in front of the test of the largest length.
 // Round 9 found, each by trial:
 // 1. The three strings are one array. Retail places them between the 8-byte pairs and the 16-byte stream, and GCC sorts
 //    the stack by size; the array also removes two temporary allocators (8 bytes of the frame).

@@ -17,20 +17,28 @@ inline vector3d<T> &vector3d<T>::normalize()
 }
 template Vector3 &Vector3::normalize();
 
-// NONMATCHING: movePointOnPath is 1092 bytes, retail 1100. The instructions of the loop agree with retail; its
-// registers and two instructions do not. Round 11 (6 attempts, 179 scripted forms) solved the part that rounds 7 to 10
-// could not:
-// - "current" is a copy of the first index ("first"), made after "next" is computed, and "next" is unsigned. The first
-//   sum and the sum in the loop then use different pseudo registers, so gcse1 no longer replaces current + step by the
-//   old "next". With an unsigned "current" the induction variable pass removes it (1132 bytes); with a signed "next" the
-//   old value of "next" gets a copy of its own (1100 bytes, but other instructions).
-// - first += ... ? 1 : 0 gives retail's sum of size and step with the step in a register (+0x80).
-// What is left: retail keeps the address of "to" in r8 and spills "point" to [sp, #4]; GCC does the opposite here. In the
-// dump of the register allocator "point" costs 8800 and the address of "to" 5190, because the block in the loop that
-// calls getWaypoint has a frequency of 343 and the one that calls getClosestPoint 912. With 912 for both, the address of
-// "to" would cost about 10900 and stay in its register. The next step is to find what lowers the first frequency,
-// probably jump threading. Eleven shapes of the loop, other positions of "current" and local vectors do not change it.
-// Before that: single optimisation flags and instances of size(), getSize(), the operators and getLength() do not help.
+// Whether a waypoint is the last or the first of its path. The name is inferred. The attribute "used" stands for other
+// callers and delays the expansion.
+__attribute__((used)) static inline bool isPathEnd(const Path *track, unsigned int index)
+{
+    bool isEnd = index == track->waypoints.size() - 1;
+    if (!isEnd)
+        isEnd = index == 0;
+    return isEnd;
+}
+
+// NONMATCHING: movePointOnPath has retail's size (1100 bytes); 111 of 275 words differ, first at +0x40.
+// Round 11 (6 attempts, 179 scripted forms): "current" is a copy of the first index ("first"), made after "next" is
+// computed, and "next" is unsigned. first += ... ? 1 : 0 gives retail's sum of size and step.
+// Round 12 (6 attempts, 285 scripted forms): the test for the end of the path is a function of its own with two steps.
+// That raises the estimated frequency of the loop block that calls getWaypoint, so the address of "to" stays in r8 and
+// "point" is spilled, as in retail. The last step writes to "current", as retail's movne does.
+// What is left: (1) "next" and "step" have each other's register (r6 and r5 in retail); (2) the block that goes back
+// to the start of the loop stands at the end of the function in retail (+0x434) and directly after its test here, so
+// retail's estimate for "index is not 0" is lower; (3) the order of the components in the first target and the operands
+// of two products.
+// No effect: the shape of the loop, instances of the vector operators, the order of the two sums, the opposite
+// predicate. A function for closest == to makes the code worse.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
 {
     const Path *track = path;
@@ -59,7 +67,7 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
     closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
     from = point;
     while (closest == to) {
-        if (!(next == track->waypoints.size() - 1 || next == 0)) {
+        if (!isPathEnd(track, next)) {
             remaining -= (to - from).getLength();
             from = to;
             current += step;
@@ -74,7 +82,9 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
             break;
         }
     }
-    pointSegment = step == 1 ? current : next;
+    if (step != 1)
+        current = next;
+    pointSegment = current;
     point = closest;
 }
 

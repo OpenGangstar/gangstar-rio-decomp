@@ -28,6 +28,11 @@
 //   __builtin_expect on the first flag test for the rear wheel, for diagnosis only, the test of controlMode leaves the line
 //   and ends with the two branches of retail (bne, b +0x1704), but stands at +0x2368 instead of +0x20f4. So the weight of
 //   `flags & 2` is the cause, and it has to be lower than 50 percent but higher than with a hint.
+// Attempts in round 13, the same section, three, no gain: a named bool for the flag or for both tests, three forms (the
+//   test of controlMode stays in line or merges with others); a member with early returns for both tests, eight forms.
+//   As a delayed member its block gets frequency 18 instead of 30, so the test of controlMode would come near the 8 that
+//   retail needs, but at the limit of 2230 the member stays a call. Limits from 2235 to 2270, three forms, never expand it
+//   and change other code. A `continue` does not apply, because this code stands in no loop.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  same shape, 1 instructions with other registers
