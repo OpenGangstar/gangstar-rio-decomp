@@ -60,6 +60,14 @@
 // it stays a call, because GCC does not expand a rare call that lets the file grow. The same forms of isCar(), isBike()
 // and isBoat(), the parameter LevelObject *, members of sGom, a function for both kinds of aircraft, and explicit or
 // extern templates for the two arrays do not help.
+// Round 19 (6 attempts, about 115 scripted forms) did not improve it. The two differences in the blocks have one cause.
+// GCC takes mla for the index of isHelicopter if its block has a frequency below 10; here it has 21, half of the block
+// before it (42). The replay of the block order says that the block at +0x650 comes into retail's place if the block of
+// the boat has a frequency of at most 20; here it has 24. Both hold if isBoat() and isHelicopter() are expanded after
+// the early inliner. With both as late calls the frequency is 9 and GCC takes the mla, and isBoat() as a late call alone
+// puts +0x650 in place. But then they stay calls, and retail has both expanded. No form was found that expands them late.
+// Tried: the category tests as functions marked "used" with an object or a number and a category, shared by two, three
+// or four of the tests; explicit vector instances for single helpers; the rented test and the aircraft as functions.
 namespace glitch {
 namespace core {
 template <class T>

@@ -61147,6 +61147,14 @@
         "sha256": "379bec29dccd0a93c94826144d7ef6e42fab64ef195a3b8313a16926f66f388f"
       }
     },
+    "world-WorldPartLoadGraphicalMap": {
+      "_ZN9WorldPart16LoadGraphicalMapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6332,
+        "sha256": "ec5ff22276e86f1df181e3b891cc09b8375c8953ffac36f5e25dd2f37d416c53"
+      }
+    },
     "world-WorldPartRemove": {
       "_ZN9WorldPart6RemoveEv": {
         "origin": "game",
@@ -188968,6 +188976,501 @@
       "_ZdlPv": {
         "kind": "function",
         "address": "0x38c664"
+      }
+    },
+    "world-WorldPartLoadGraphicalMap": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".LC10": {
+        "kind": "local",
+        "address": "0xd2e3b0",
+        "size": 16,
+        "sha256": "7f17e502a38b2ed6dfc182dce22bf608010177d7a396e131473eca6901b559d1"
+      },
+      ".LC11": {
+        "kind": "local",
+        "address": "0xd2e3c0",
+        "size": 13,
+        "sha256": "ca3f4fd4842dea70d987b24fa3e7ced9126f0d19e5ed4657ed5e3a90650e2f19"
+      },
+      ".LC12": {
+        "kind": "local",
+        "address": "0xd2e3d0",
+        "size": 15,
+        "sha256": "ef79dddaec0e2a8990764c8b5a3bb4df60969137e97bd0ef563fb70d19d1fbc1"
+      },
+      ".LC13": {
+        "kind": "local",
+        "address": "0xd2e3e0",
+        "size": 15,
+        "sha256": "222e93833a27fabd89685640f75ee404480f8cc3e85df82f058398af2cba0e30"
+      },
+      ".LC14": {
+        "kind": "local",
+        "address": "0xd2e3f0",
+        "size": 13,
+        "sha256": "1074ebb0ab80e0d19ad9747f5f65b189b0b7b758ae99954d429be479ee137630"
+      },
+      ".LC15": {
+        "kind": "local",
+        "address": "0xd2e400",
+        "size": 17,
+        "sha256": "a612c087c02ec8c942d42fc4fd8a30d37ed71c9d411dc283c84863b9f8a2dbd6"
+      },
+      ".LC16": {
+        "kind": "local",
+        "address": "0xd2e414",
+        "size": 14,
+        "sha256": "142b5129b9654431fea42a8196441b786b408e3bf0d2f306016d6d531a93c61c"
+      },
+      ".LC17": {
+        "kind": "local",
+        "address": "0xd2e424",
+        "size": 6,
+        "sha256": "fd5396de2cb74ac5ea010fa18912ac23cace0af776196212f222bb2616e2ef86"
+      },
+      ".LC18": {
+        "kind": "local",
+        "address": "0xd2e42c",
+        "size": 30,
+        "sha256": "8364c473c22c9642c679d6c5f578b9abef714a1d3b3177a59337c6397eeaf326"
+      },
+      ".LC19": {
+        "kind": "local",
+        "address": "0xd2e44c",
+        "size": 12,
+        "sha256": "5a2543f8078d974315af9c7b551972e3a5a8c914eab1cc40a2f0574497b79358"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd4e730",
+        "size": 6,
+        "sha256": "7c63686b08f28990a73c531939034f7aa4500c7c826609b46bd87f103fed822b"
+      },
+      ".LC20": {
+        "kind": "local",
+        "address": "0xd2e458",
+        "size": 11,
+        "sha256": "fd9021c3a8c804ce4219bd8daa8e0d8db7d207716692d16715e71df0769d60d1"
+      },
+      ".LC21": {
+        "kind": "local",
+        "address": "0xd2e464",
+        "size": 11,
+        "sha256": "a4268d899be4541a8e7de793cbfcbbc948b7f578ea9337f9aeaf9cb9a147cd07"
+      },
+      ".LC22": {
+        "kind": "local",
+        "address": "0xd2e470",
+        "size": 8,
+        "sha256": "29d0a82c5b68138018188ee2492235219f78fb9bb3b2cb0d38b92153679dd19d"
+      },
+      ".LC23": {
+        "kind": "local",
+        "address": "0xd2e478",
+        "size": 14,
+        "sha256": "cc00559f7b649b4285c960f619de72d7506c13b39b6926ead9a39ee7c81a3a2d"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd2e344",
+        "size": 8,
+        "sha256": "fc81ee6a8ee864c578396aaacca8657169ed40d74d089b1cecbdf4fb7310ae85"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd2e308",
+        "size": 42,
+        "sha256": "be324db6e6ac3a3f9b26f5ee32c5de7f44138dfe8b8537a0ba2338bd699a0a8d"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd2e334",
+        "size": 13,
+        "sha256": "c479e940442b95bbdd7c66a3d8b8fc6f1106d03db9cb9914abc87794d5c50445"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd2e34c",
+        "size": 8,
+        "sha256": "2ac22ab09777164fd773e3cdbd5e70a13cf9b0911ca55e80c3d8017abb265252"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd95c84",
+        "size": 3,
+        "sha256": "2f3a3f9b55f5df846abf81c7d13ff74998bdda8664df664173220675150020ff"
+      },
+      ".LC8": {
+        "kind": "local",
+        "address": "0xd2e354",
+        "size": 18,
+        "sha256": "33613b5a24bdb919e681c3ed7cf5874cf088641c46a3e47fdfe626ec8fefebe7"
+      },
+      ".LC9": {
+        "kind": "local",
+        "address": "0xd2e368",
+        "size": 71,
+        "sha256": "df85425469ecbfa32959f1716a5a745a2bb16be9d2e689133a43ab6baf0d04c0"
+      },
+      ".rodata._ZZL11applyRangesPN6glitch5scene23CRangedBasedLODSelectorER7LodInfoE4C.13": {
+        "kind": "local",
+        "address": "0xd35e04",
+        "size": 40,
+        "sha256": "00e1a993efd5074e1fc9c7ff6fc46a151ee4ed93935d05ee2ab229ded34975c1"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd2ee08",
+        "size": 84,
+        "sha256": "f598a60aa7ef2a9ced265a7bfb03ec0031d158cc6c4cde442706e067bcc16465"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd32bbc",
+        "size": 176,
+        "sha256": "979b8020881da2f937f881e9e9c600e4de2c6be3f72f6859d3a670ba03e5a966"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene23CStreamedBatchSceneNodeINS2_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd32d0c",
+        "size": 216,
+        "sha256": "277abf1d40c915072c475c5962dde4c722f6ccf35845cf25049218f7a51103d9"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video12IVideoDriverEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd30058",
+        "size": 88,
+        "sha256": "fa1fa1bcd1d1faaaf2f65523befe5acbd4c73c9565d175426703f12ded29844e"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd2f584",
+        "size": 92,
+        "sha256": "e739ad99d7f6889ed4febcfbe03cd320373e3c29d64e8091267e72bc7ee93241"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd2ef74",
+        "size": 84,
+        "sha256": "deebb14181dc0b85229b53dddc0d8303d9c60bdd164dfe7c5c900ce37a2f4818"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd2f530",
+        "size": 84,
+        "sha256": "887182e6dd0410e7d9cba25016ac1ef263e7ab414ab08782f2fd35777797728c"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_Z9GetDevicev": {
+        "kind": "function",
+        "address": "0x3915a8"
+      },
+      "_ZN11Application13s_applicationE": {
+        "kind": "object",
+        "address": "0xe9c9d0",
+        "got": "0xe89c8c"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN3glf9Sprintf_sILj256EEEiRAT__cPKcz": {
+        "kind": "function",
+        "address": "0x4036f8"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video7IBufferEEaSERKS4_": {
+        "kind": "function",
+        "address": "0x3f4918"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEEC1ERKS4_": {
+        "kind": "function",
+        "address": "0x3f4980"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+        "kind": "function",
+        "address": "0x3f49ac"
+      },
+      "_ZN5boost16unordered_detail10next_primeEj": {
+        "kind": "function",
+        "address": "0x3896b4"
+      },
+      "_ZN5boost16unordered_detail27hash_table_data_unique_keysIN6glitch4core10SAllocatorISt4pairIKjNS2_5scene23CStreamedBatchSceneNodeINS7_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS7_25SProactiveMemoryAllocatorEEEE20SBatchVisibilityInfoEELNS2_6memory13E_MEMORY_HINTE0EEEE14create_bucketsEv": {
+        "kind": "function",
+        "address": "0x412968"
+      },
+      "_ZN6glitch14atomicSubtractEPii": {
+        "kind": "declared",
+        "address": "0x386c78"
+      },
+      "_ZN6glitch21intrusive_ptr_add_refEPKNS_21IReferenceCountedBaseE": {
+        "kind": "function",
+        "address": "0x3895b8"
+      },
+      "_ZN6glitch21intrusive_ptr_releaseEPKNS_17IReferenceCountedE": {
+        "kind": "function",
+        "address": "0x3895dc"
+      },
+      "_ZN6glitch2io10CZipReaderC1ERKN5boost13intrusive_ptrINS0_9IReadFileEEEbbjb": {
+        "kind": "function",
+        "address": "0x6db9b4"
+      },
+      "_ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video17CMaterialRendererEEEtLb0ENS5_6detail23materialrenderermanager11SPropertiesENS1_15sidedcollection12SValueTraitsEE7InvalidE": {
+        "kind": "object",
+        "address": "0x10322b8",
+        "got": "0xe88550"
+      },
+      "_ZN6glitch5scene10ISceneNode21getSceneNodesFromTypeENS0_17E_SCENE_NODE_TYPEERSt6vectorIN5boost13intrusive_ptrIS1_EENS_4core10SAllocatorIS6_LNS_6memory13E_MEMORY_HINTE0EEEE": {
+        "kind": "function",
+        "address": "0x698a30"
+      },
+      "_ZN6glitch5scene13CLODStreamingINS0_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEEES3_S3_28GroupExtraDataHandlingPolicy26LodExtraDataHandlingPolicyEC1ERKN5boost13intrusive_ptrINS_2io9IReadFileEEESG_SG_PNS0_13CSceneManagerE": {
+        "kind": "function",
+        "address": "0x403810"
+      },
+      "_ZN6glitch5scene14IMeshSceneNodeC2EiRKNS_4core8vector3dIfEERKNS2_10quaternionES6_": {
+        "kind": "function",
+        "address": "0x69701c"
+      },
+      "_ZN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEE16addStreamingAlgoEPNS0_14IStreamingAlgoE": {
+        "kind": "function",
+        "address": "0x3fd834"
+      },
+      "_ZN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEE25registerStreamingCallbackEPNS0_18IStreamingCallbackE": {
+        "kind": "function",
+        "address": "0x3fd860"
+      },
+      "_ZN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEEC1EN5boost13intrusive_ptrINS_5video12IVideoDriverEEERKNS7_INS_2io9IReadFileEEESF_SF_PNS_7collada15CColladaFactoryEjjNS7_INS8_7IBufferEEE": {
+        "kind": "function",
+        "address": "0x3fc9d8"
+      },
+      "_ZN6glitch5scene21CRegularGridStreamingItE12setRadiusAddEf": {
+        "kind": "function",
+        "address": "0x3fa9f4"
+      },
+      "_ZN6glitch5scene21CRegularGridStreamingItE13setRadiusSafeEf": {
+        "kind": "function",
+        "address": "0x3fa9fc"
+      },
+      "_ZN6glitch5scene21CRegularGridStreamingItEC1ERKN5boost13intrusive_ptrINS_2io9IReadFileEEES9_b": {
+        "kind": "function",
+        "address": "0x3f88c8"
+      },
+      "_ZN6glitch5scene23CRangedBasedLODSelector9setRangesEPKfS3_S3_jf": {
+        "kind": "function",
+        "address": "0x6c4fcc"
+      },
+      "_ZN6glitch5video17CMaterialRendererD1Ev": {
+        "kind": "function",
+        "address": "0x74dd28"
+      },
+      "_ZN6glitch5video27CMaterialVertexAttributeMapD1Ev": {
+        "kind": "function",
+        "address": "0x7552d4"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+        "kind": "function",
+        "address": "0x782c64"
+      },
+      "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_": {
+        "kind": "function",
+        "address": "0x782d68"
+      },
+      "_ZN6glitch5video9CMaterial8allocateERKN5boost13intrusive_ptrINS0_17CMaterialRendererEEEPKch": {
+        "kind": "function",
+        "address": "0x74b718"
+      },
+      "_ZN6glitch5video9CMaterialD1Ev": {
+        "kind": "function",
+        "address": "0x74b3c4"
+      },
+      "_ZN6glitch9atomicAddEPii": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "_ZN9GS3DStuff22CreateMaterialRendererEPKc22E_CUSTOM_MATERIAL_TYPE": {
+        "kind": "function",
+        "address": "0x3a930c"
+      },
+      "_ZN9__gnu_cxx18__exchange_and_addEPVii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_ZNK5boost13intrusive_ptrIN6glitch5scene18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS2_25SProactiveMemoryAllocatorEEEEptEv": {
+        "kind": "function",
+        "address": "0x4036b0"
+      },
+      "_ZNK6glitch5video15CTextureManager18getTextureFileNameEt": {
+        "kind": "function",
+        "address": "0x75a3b0"
+      },
+      "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEtb": {
+        "kind": "function",
+        "address": "0x74e1a0"
+      },
+      "_ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12getParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRSE_": {
+        "kind": "function",
+        "address": "0x786360"
+      },
+      "_ZNK6glitch5video8ITexture24removeFromTextureManagerEv": {
+        "kind": "function",
+        "address": "0x75f940"
+      },
+      "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+        "kind": "function",
+        "address": "0x74ba34"
+      },
+      "_ZNK6glitch5video9CMaterial23removeFromRootSceneNodeEv": {
+        "kind": "function",
+        "address": "0x74cdf0"
+      },
+      "_ZNKSbIcSt11char_traitsIcE13GameAllocatorIcEE4findEPKcj.clone.0": {
+        "kind": "local",
+        "address": "0x41d520",
+        "size": 120,
+        "sha256": "129f21c0c5226d55ec20a010ea623b092b35604c280e4c3cb0cc1a0de33b40a5"
+      },
+      "_ZNKSs4findEcj": {
+        "kind": "declared",
+        "address": "0xc6e218"
+      },
+      "_ZNKSs6substrEjj": {
+        "kind": "declared",
+        "address": "0xc6eb78"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep10_M_disposeERKS2_": {
+        "kind": "function",
+        "address": "0x405060"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep7_M_grabERKS2_S6_": {
+        "kind": "function",
+        "address": "0x4050a0"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep9_S_createEjjRKS2_": {
+        "kind": "function",
+        "address": "0x40fe6c"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE6appendEPKc": {
+        "kind": "function",
+        "address": "0x405644"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEEC1EPKcRKS2_": {
+        "kind": "function",
+        "address": "0x3f5048"
+      },
+      "_ZNSs4_Rep10_M_destroyERKSaIcE": {
+        "kind": "declared",
+        "address": "0xc6df74"
+      },
+      "_ZNSs4_Rep20_S_empty_rep_storageE": {
+        "kind": "declared",
+        "address": "0x1080d9c",
+        "got": "0xe89ff8"
+      },
+      "_ZNSsC1EPKcRKSaIcE": {
+        "kind": "declared",
+        "address": "0xc6e91c"
+      },
+      "_ZSt19__throw_logic_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39794"
+      },
+      "_ZTTN6glitch5scene23CStreamedBatchSceneNodeINS0_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEEEEE": {
+        "kind": "object",
+        "address": "0xe3bae8",
+        "got": "0xe8622c"
+      },
+      "_ZTVN6glitch17IReferenceCountedE": {
+        "kind": "object",
+        "address": "0xe3c790",
+        "got": "0xe88004"
+      },
+      "_ZTVN6glitch5scene23CStreamedBatchSceneNodeINS0_18CStreamedBatchMeshI14SSegmentExtPtr23ExtraDataHandlingPolicyNS0_25SProactiveMemoryAllocatorEEEEE": {
+        "kind": "object",
+        "address": "0xe3b9b0",
+        "got": "0xe89734"
+      },
+      "_ZdlPv": {
+        "kind": "function",
+        "address": "0x38c664"
+      },
+      "_ZnwjiiPKci": {
+        "kind": "function",
+        "address": "0x38c64c"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "ceil": {
+        "kind": "import",
+        "plt": "0x3712a8"
+      },
+      "gPhonePerf": {
+        "kind": "object",
+        "address": "0xe9cd8c",
+        "got": "0xe86ea4"
+      },
+      "gUseDesignData": {
+        "kind": "object",
+        "address": "0xe9c99d",
+        "got": "0xe8712c"
+      },
+      "gVertexBuffer": {
+        "kind": "object",
+        "address": "0xe9e198",
+        "got": "0xe87c78"
+      },
+      "memcmp": {
+        "kind": "import",
+        "plt": "0x370d14"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "sprintf": {
+        "kind": "import",
+        "plt": "0x37120c"
+      },
+      "strstr": {
+        "kind": "import",
+        "plt": "0x3712fc"
       }
     },
     "world-WorldPartRemove": {

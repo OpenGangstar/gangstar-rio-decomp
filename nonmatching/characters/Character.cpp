@@ -159,6 +159,9 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 // for the kind of vehicle), but that helper then stays a call, because it runs less than once in ten calls. The
 // first pair stays a tie of 134. Tried: 8 forms of the driver test and 4 of the state tests, 17 and 30 forms of
 // the vehicle kind, 18 of the damage, 30 of the nesting of the speed tests.
+// Round 15: 1 attempt, 19 forms: the guards stored in a bool (both polarities), each guard on its own, two separate
+// tests in place of else for both damage values, and bools for the first direction, the driver and the water test.
+// Six of them change nothing, the others make more words differ.
 class AchievementManager {
 public:
     static AchievementManager *getInstance()
@@ -550,6 +553,12 @@ LevelObject *Character::getAttackableTarget()
 // Round 13: 2 attempts (the colour of the line in 6 forms, the search for other characters as a nested test, one
 // condition or a helper, getInstance() expanded late). The plain isInAVehicle() for the distance saves 28 bytes.
 // GCC keeps a late getInstance() as a call only where it runs less than once in ten calls; here it is about 0.18.
+// Round 15: 3 attempts. With getInstance() expanded late (marked as used in a scratch copy of the header) and the
+// rest of the function nested in "if (object)", the first getInstance() is a call and the second is expanded, as in
+// retail. The function then has 1,540 bytes, because the two calls of isRiding() also fall below one in ten and
+// stay calls; retail expands them. With isInAVehicle() there it has 1,612 bytes, and with the player test inside a
+// late helper 1,596 to 1,644, but the vehicle tests then leave their cold blocks. Next: a form that makes the two
+// vehicle tests run more often than getInstance().
 // Names of the helpers inferred.
 __attribute__((used)) inline bool isPerson(const LevelObject *o)
 {

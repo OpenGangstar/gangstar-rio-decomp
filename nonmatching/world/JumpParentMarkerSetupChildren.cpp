@@ -3,14 +3,7 @@
 // the libstdc++ string, which follow libstdc++ 4.4.3 here. Partial layouts; members without a retail name are
 // inferred. The two inlining limits stand for the size of the original source file.
 //
-// Unfinished: 3,552 of 3,556 bytes since round 23 (865 of 867 instructions before), first difference at +0x70 (the register of a global offset). The code before the "End" loop, the loop and the
-// code after it have the retail instructions, except for
-// - separate registers for the clamped capacity, which also moves r7, sl and two stack slots;
-// - the order of the last cold blocks (see round 21 below; the notes on the block of number.append before it are superseded).
-// Sections of retail (offset, instructions, those equal here):
-//   +000 89/77 different    +164 89/83 same shape   +2c8 89/76 different    +42c 68/67 different
-//   +590 89/89 exact        +6f4 89/86 same shape   +858 89/85 same shape   +9bc 89/89 exact
-//   +b20 89/47 different    +c84 88/30 different (the cold blocks in another order)
+// Unfinished: 3,556 of 3,556 bytes, 6 of 867 instructions differ (see round 22 below; the older notes describe earlier states).
 // Tried: instances of every string member used (only append(const char *) helps), the forms of the early return,
 // of newArray, of the clamp and of the append call; five forms of the clamp with two orders of the comparison; the
 // limit, the length and the early return of append(position, count).
@@ -49,11 +42,17 @@
 // clamp and of the allocators, each with and without the late length(). std::min() with references gives 3,556 bytes here too, but by
 // another compare. 2: "used" on 27 string members, no gain. 3: 29 forms of the inverse rotation and of the loop; an argument by
 // value loads the rotation in retail's order. 4: 35 forms of the constructor, vector and quaternion helpers, no gain.
-// Open: the clamp in the loop is one instruction in both, an unsigned minimum, and the register allocator decides whether it needs a
-// movcc. Here the sum gets the register of the result. In retail the sum has r3 and the result sl, as if the result were allocated
-// after the sum. Here the result is a potential spill of priority 976, next to one of 977, so it is allocated first; a slightly
-// different frequency in the loop would change that. The rest is the order of the cold blocks that free strings or throw, two
-// stack slots of the loop, and r7 and sl exchanged before it.
+// Round 22 of w11, 6 attempts, 158 builds: 3,556 of 3,556 bytes, and every instruction has the retail operation; 6 differ in their
+// registers or operand order. The cold blocks, the clamp in the loop, r7 and sl, and the two stack slots had one common cause:
+// their order follows from block frequencies, and a replay of the block layout gives retail's order only if all frequencies are
+// about a fifth of the earlier ones. So the hottest block is a loop inside a loop that is no longer in the code. An empty loop of four
+// passes (diagnosis in a scratch copy only) confirmed it. Its source is the copy constructor of the quaternion, which copies
+// the four parts in a loop; GCC unrolls it completely after the frequencies are set. 1: 36 forms of the strings, no gain.
+// 2: the diagnosis. 3: 38 forms of the quaternion's copies. 4 to 6: 74 forms of the inverse, the capacity and the calls.
+// Assigning the rotation to a default quaternion and negating Z, Y and X in this order gives the last orders but these:
+// - +0x154: retail loads the name into r9 and its length over it, here the name goes through r0;
+// - +0x928: the four products with the W of the inverse have their operands exchanged. The order in the source does not matter,
+//   GCC sorts them by the age of the values; without the separate assignment they are right, but then three other places differ.
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -532,6 +531,11 @@ class quaternion {
 public:
     quaternion() : X(0), Y(0), Z(0), W(1) {}
     quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
+    quaternion(const quaternion &other)
+    {
+        for (int i = 0; i < 4; ++i)
+            (&X)[i] = (&other.X)[i];
+    }
     quaternion &operator=(const quaternion &other)
     {
         X = other.X;
@@ -633,9 +637,9 @@ inline glitch::core::quaternion operator*(const glitch::core::quaternion &left, 
 
 inline glitch::core::quaternion getInverse(glitch::core::quaternion rotation)
 {
-    rotation.X = -rotation.X;
-    rotation.Y = -rotation.Y;
     rotation.Z = -rotation.Z;
+    rotation.Y = -rotation.Y;
+    rotation.X = -rotation.X;
     return rotation;
 }
 
@@ -686,7 +690,8 @@ void JumpParentMarker::setupChildren()
         ChildrenInfo &child = children[i + FIRST_LANDING_CHILD];
         LevelObject *object = GameObjectManager::sGom.GetGameObjectByName(childName.c_str(), false);
         const glitch::core::vector3d<float> offset = object->GetPosition() - GetPosition();
-        const glitch::core::quaternion own = GetRotation();
+        glitch::core::quaternion own;
+        own = GetRotation();
         const glitch::core::quaternion inverse = getInverse(own);
         const glitch::core::quaternion rotation = object->GetRotation() * inverse;
         child.object = object;

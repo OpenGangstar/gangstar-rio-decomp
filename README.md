@@ -34,8 +34,8 @@ repository's attribution rules.
 | scripting | 2,648 | 242,544 | 232,992 |
 | ui | 753 | 267,448 | 209,012 |
 | vehicles | 680 | 275,244 | 216,584 |
-| world | 887 | 307,384 | 242,872 |
-| **total** | **9,772** | **2,371,920** | **2,000,616** |
+| world | 887 | 307,384 | 249,204 |
+| **total** | **9,772** | **2,371,920** | **2,006,948** |
 <!-- progress:end -->
 
 Classified file-backed game data covers 69,784 bytes, with none matched.

@@ -1813,7 +1813,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3ea820	784	arm	7	33591	world		game	matched	src/game/world/WorldPart.cpp
 0x3eab30	28	arm	7	28223	world		game	matched	src/game/world/WorldPart.cpp
 0x3eab4c	4	arm	7	17174	world		game	matched	src/game/world/WorldPart.cpp
-0x3eab50	6332	arm	7	34482	world		game	pending	
+0x3eab50	6332	arm	7	34482	world		game	matched	src/game/world/WorldPartLoadGraphicalMap.cpp
 0x3ec410	2712	arm	7	14929	world		game	pending	
 0x3ecea8	180	arm	7	10553	world		game	matched	src/game/world/WorldPart.cpp
 0x3ecf5c	2432	arm	7	17538	world		game	matched	src/game/world/WorldPartRemove.cpp

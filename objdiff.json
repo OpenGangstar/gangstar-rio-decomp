@@ -7409,6 +7409,11 @@
       "base_path": "build/android-arm/resolved/world-WorldPart.o"
     },
     {
+      "name": "world-WorldPartLoadGraphicalMap",
+      "target_path": "build/android-arm/target/world-WorldPartLoadGraphicalMap.o",
+      "base_path": "build/android-arm/resolved/world-WorldPartLoadGraphicalMap.o"
+    },
+    {
       "name": "world-WorldPartRemove",
       "target_path": "build/android-arm/target/world-WorldPartRemove.o",
       "base_path": "build/android-arm/resolved/world-WorldPartRemove.o"

@@ -69,7 +69,15 @@
 // gives retail's operands, but every combination tried exchanges those at +0x584 again or changes the size; it is not used. "discount" from a
 // conditional expression gives both, but has 7,856 bytes and other stack slots. Cold blocks: 50 forms and ten unit limits, none with retail's order.
 // The heap of the block layout, replayed from -fdump-rtl-bbro-details, gives the order here exactly. In the replay, changing the frequency of one
-// block, or of two (one of them the copy in replace() or the allocation for an empty text), never gives retail's order.
+// block, or of two (one of them the release of a temporary StringI of the discount or the allocation for an empty text), never
+// gives retail's order.
+// Round 22, 4 attempts for the cold blocks, 97 builds: still 93 words. The reverse question to the replay (up to five changed blocks) brings
+// the 18 pairs in the wrong order down to 5, not to 0. The best sets agree on two points: the call of __stack_chk_fail needs the estimate 0
+// instead of 1 (the exit below 1250, here 1343), and the path of the second "regularPriceText = priceText" that finds the same text
+// needs at least 87 of 568 (15%), where the null test and the early return give 10%. One factor on all frequencies gives no better order.
+// 1: 24 forms of assign(), Size() and the outer loop. 2: 23 forms of the price texts and of the branches on them. 3: a hidden
+// loop in ten places as a diagnosis, as in JumpParentMarker::setupChildren: it uses up the inlining limit, so it shows nothing.
+// 4: 20 forms of the test before replace(), of assign() and of the end of the loop. No form changes one of the two estimates alone.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

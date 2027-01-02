@@ -1,107 +1,24 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1772
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1784
 // WorldPart::LoadGraphicalMap. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
-// The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
-// value is fitted, not recovered.
-// NONMATCHING: 6336 bytes, retail has 6332. 7 instructions of both sides have no partner, 1 without
-// register numbers.
-// Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
-// register numbers and stack offsets, both by a sequence comparison against the whole function). Round 23:
-//   +0x0000 file name without extension            same 100%, shape 100%
-//   +0x0160 lod distances, device                  same  97%, shape 100%
-//   +0x01fc open the model file                    same 100%, shape 100%
-//   +0x02d8 nine views of the file                 same 100%, shape 100%
-//   +0x0440 grid and mesh                          same 100%, shape 100%
-//   +0x0550 scene node                             same 100%, shape 100%
-//   +0x06d0 callbacks of the mesh                  same 100%, shape 100%
-//   +0x075c lod selector                           same 100%, shape 100%
-//   +0x08a0 search for lod ranges                  same 100%, shape 100%
-//   +0x0b5c release of the nine views              same 100%, shape 100%
-//   +0x0c44 ranges of the selector                 same 100%, shape 100%
-//   +0x0cfc materials                              same  97%, shape 100%
-//   +0x0de4 textures and passes                    same 100%, shape 100%
-//   +0x0fb0 end of the loops, return               same 100%, shape 100%
-//   +0x1108 releases, start of unlikely blocks     same 100%, shape 100%
-//   +0x1290 unlikely blocks, texts of strstr       same 100%, shape 100%
-//   +0x15c8 unlikely blocks                        same 100%, shape 100%
-//   +0x1828 literals and cold ends                 same 100%, shape 100%
-// Differences left in round 14, all settled since:
-// - Stack address of the allocator in the first two sections: retail keeps it in r6, GCC here in a stack slot.
-// - Scene node: retail stores through r0+348 and keeps r0+284 in a register for the table.
-// - The nine releases and the return stand behind the search for lod ranges in retail, here behind the materials.
-//   This is the reason for the low value at +0x0c44.
-// The notes on rounds 11 and 12 describe older texts.
-// What helped in round 11: noreturn on __throw_logic_error (GCC then copies the path of the empty string), the layers
-// _S_copy_chars, _M_copy and assign of the library, "count != 1" first in _M_copy, __normal_iterator with end() in
-// the loop test (the loop header is then not copied), an int index for the scales, a name for the five strstr tests,
-// explicit instances of operator-> and of the renderer pointer's destructor, and delete in place of an explicit
-// destructor call. strstr() is declared here with the result const char *, which puts the tests out of line as in
-// retail. That type is fitted: bionic declares char *, so the original must reach the same order in another way.
-// Attempts in round 11: about 15 over the sections (string constructor 3, _M_copy 3, lod loop 2, scales 1,
-// materials and unlikely blocks 5, instances 1). Without effect: _Rep_base, an inline helper for the strstr tests.
-// Round 14, two attempts:
-//   1. 48 combinations of the round 12 form (four exact sections) with the gains of round 11. The strstr tests stand in the
-//      condition itself, the iterators of vector are plain pointers, and all other gains of round 11 are kept. This text has
-//      the four exact sections and is 4 bytes shorter than retail. Round 11's text had 599 / 139 unmatched instructions.
-//   2. 33 forms of the lod loop (named end, reference, index type) and limits from 1500 to 1535: none better.
-// Round 16, one search of 37 forms on the stack slots. Retail puts the allocators of String::assign(), scales[] and texture
-// at the same address (sp+96); here the allocators share a slot with fullName and texture (sp+196), and scales[] shares
-// one with the material pointer. GCC joins small variables to a larger one in the order of their sizes, so the number and
-// order of the small temporaries decide. Tried: the order of texture and original, a named material pointer, assign()
-// without its local allocator (6312 bytes, 437 / 207), a name for the result of substr(), scales before count, and
-// names for the strings of the first section. None gives retail's slots.
-// Round 20, three attempts on the materials. The text of round 14 lacked one instruction that the source decides:
-// "uxth r4, r4" at +0xd88. GS3DStuff::CreateMaterialRenderer() returns an unsigned int, as in the matching
-// GS3DStuffMaterialRenderer.cpp, and the cast to the 16-bit identifier gives the instruction. It is in this text.
-//   1. 36 forms of that type and of the cast: any 32-bit result gives retail's instruction at retail's place.
-//   2. 24 forms with the materials or the scales in inline functions, to change the order of the small variables: the loop
-//      body as a function gives 437 / 207, a getter for the texture 631 / 239. The slots stay as they are.
-//   3. 24 limits from 1480 to 1568: 1512 to 1519 stay the best.
-// Retail also saves the global offset table at [sp, #32] over the loop (+0xc3c, +0xda8, +0xf64, +0xff0) and keeps the address of
-// the texture name in fp. That follows from the stack slots and the registers, not from a missing statement.
-// Round 21, three attempts. The instruction that was too many came from the stack slots: the address of the allocator had
-// no register, so GCC stored it twice in the first two sections.
-//   1. 19 forms with parts of the loops in inline functions. With the body of the selector loop in setSelectorRanges() all
-//      shared slots are those of retail: fullName with material; name with textureName and alphaTexture; scales with texture
-//      and both allocators. GCC seems to join variables of the same size in the order of their DECL_UID, and the copies of
-//      an inline function have later numbers than the variables of the caller. 443 / 209 became 239 / 189. The older notes
-//      on the slots and on the allocator are settled by this.
-//   2. 32 forms of the search for the ranges. With a class for the iterator of vector and end() in the loop test, GCC does
-//      not copy the loop header and puts the nine releases behind the search, both as in retail; but the frame is then 8
-//      bytes smaller and the offset table is in r9 instead of fp: 6320 bytes, 577 / 125.
-//   3. 25 forms with GameObjectManager::sGom as an object (the symbol has 244 bytes), which is in this text: no change here,
-//      579 / 123 with the iterator class. The whole loop over the materials as a function is worse (505 / 159).
-// Open: the eight bytes of the frame with the iterator class, the scene node (+0x564), and the order of the unlikely blocks.
-// Round 22. The iterator class and the slots are now together in this text; each of these causes was found in the dumps:
-//   - std::min() by reference left a PHI of the virtual operands at the loop header, which stopped the partial redundancy
-//     elimination. With the sizes compared directly, the address of the name's header is kept in r7 and the frame has
-//     retail's size. The limit had to follow the changes and is now 1526.
-//   - Scene node: the references are counted in a base class at offset 4, and the table has a base class whose constructor
-//     calls next_prime(). Both orders of the additions and the saved address at r0+284 are then those of retail.
-//   - The index of the materials is an int, which gives "cmp r0, r6".
-//   - A second user of intrusive_ptr<ITexture>::operator->() gives the check of the texture retail's probability and place.
-// Attempts: search for the ranges 2 (33 and 18 forms), scene node 4 (27, 21, about 23 and 18 forms), slots of the first
-// section 2 (30 and 24 forms), materials 2 (20 and 32 forms), unlikely blocks 3 (18, 26 and 30 forms).
-// Left, all without a difference in the source so far:
-//   - The slots of the one-byte allocators. Retail has the two of the selector's names before those of the first section.
-//   - "cmp r0, r3" at +0x164 with the operands exchanged, and "add ip, r2, ip, lsl #2" at +0xb7c with another register.
-//   - Two unlikely blocks stand elsewhere: the check of the driver (+0x16cc) and the branch with "_design" (+0x17e0). A
-//     second user of intrusive_ptr<IVideoDriver>::operator->() should move the first one, but GCC then expands it only after
-//     a call of _M_dispose() that retail does not expand (priority 1176 after 1021).
-// Round 23. The unlikely blocks and the slots of the allocators are settled; the notes above on both are out of date.
-//   - Unlikely blocks, three attempts (49 forms, of which 35 did not compile, 20 and 3): the instances and the text of
-//     vector::_M_insert_aux() at the instances below. All cold blocks now stand in retail's order.
-//   - Slots, six attempts (about 16, 2, 7, 13, 6 and 27 forms): the instances of String's destructor and copy constructor,
-//     and _M_copyOf() in the copy constructor. All are now retail's. The limit follows the changes and is 1772.
-//   - Registers, six attempts (11, 13, about 5, 10, 26 and 12 forms), no gain. Left are two places, with these causes:
-//     "cmp r0, r3" at +0x164: GCC orders the operands by the version numbers of the SSA names. The name that the
-//     partial redundancy elimination makes for fileName's text is new here, and reused (so lower) in retail. In a test with 32
-//     redundant reads, which free names before that pass, the comparison is retail's. So the original has more reads
-//     or temporaries that GCC removes; which ones is not known. The test itself is not in this text.
-//     "add ip, r2, ip, lsl #2" at +0xd48 (+0xb7c in the older notes, which count without the literals): reload takes the
-//     first register that dies in the instruction, and the notes of dying registers follow the numbers of the pseudo
-//     registers. The index must have a higher number than the start of the vector, which also depends on the SSA names.
-//   - The last "nop" of this text is the filling of the section and not a difference in the source.
+//
+// The --param options stand for the size of retail's unit, which limits the expansion of inline functions. The value is
+// fitted, not recovered: in the order of GCC's priorities the last expansions are operator->() of the driver and of the
+// node, and the calls of String::_Rep::_M_dispose() that follow stay calls, as in retail. At least 1780 to 1792 fit.
+//
+// What the exact code depends on:
+// - Stack slots: GCC joins variables of the same size in the order of their declaration numbers, and the copies of an
+//   inline function have later numbers than the variables of the caller. So the search for the ranges is a function.
+// - Order of the blocks: __throw_logic_error() is noreturn, "count != 1" comes first in _M_copy(), and the explicit
+//   instances below give their functions the other users that retail's unit has.
+// - strstr() is declared with the result const char *, which puts the tests out of line as in retail. That type is fitted:
+//   bionic declares char *, so the original must reach the same order in another way.
+// - The comparison of the two names at +0x164: GCC orders the operands by the version numbers of the SSA names. Reads that
+//   GCC removes free such numbers for the partial redundancy elimination. compare() therefore reads the sizes again,
+//   operator[] of vector goes through begin(), and the passes of the material are read again. The original has such
+//   reads too, but which ones is not known.
+// - Scene node: the references are counted in a base class at offset 4, and the table has a base class whose constructor
+//   calls next_prime().
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -253,13 +170,11 @@ public:
     basic_string substr(size_t position = 0, size_t count = npos) const;
     int compare(const basic_string &other) const
     {
-        const size_t size = this->size();
-        const size_t otherSize = other.size();
         // std::min() would make both sizes addressable, and GCC then keeps the address of the text in the loop (round 22).
-        const size_t length = size < otherSize ? size : otherSize;
+        const size_t length = size() < other.size() ? size() : other.size();
         int result = Traits::compare(_M_data(), other._M_data(), length);
         if (!result)
-            result = static_cast<int>(size - otherSize);
+            result = static_cast<int>(size() - other.size());
         return result;
     }
 
@@ -351,6 +266,7 @@ public:
         return *this;
     }
     T *const &base() const { return current; }
+    __normal_iterator operator+(ptrdiff_t count) const { return __normal_iterator(current + count); }
 
 private:
     T *current;
@@ -372,7 +288,7 @@ public:
     iterator begin() { return iterator(first); }
     iterator end() { return iterator(last); }
     size_t size() const { return last - first; }
-    T &operator[](size_t index) { return first[index]; }
+    T &operator[](size_t index) { return *(begin() + index); }
     const T &operator[](size_t index) const { return first[index]; }
 
 private:
@@ -773,26 +689,50 @@ public:
     const char *getTextureFileName(unsigned short id) const;
 };
 
-class CMaterialRendererManager {
+// Names from retail's symbol of Invalid.
+namespace detail {
+namespace materialrenderermanager {
+struct SProperties {
+    int unknown_00;
+};
+}
+}
+}
+
+namespace core {
+namespace detail {
+namespace sidedcollection {
+struct SValueTraits;
+}
+
+// A table of values by their identifier. An unknown identifier gives Invalid.
+template <typename T, typename Id, bool Flag, typename Properties, typename Traits>
+class SIDedCollection {
 public:
-    const boost::intrusive_ptr<CMaterialRenderer> &get(unsigned short id) const
-    {
-        return id < entries.size() ? entries[id].renderer : Invalid;
-    }
+    const T &get(Id id) const { return id < entries.size() ? entries[id].value : Invalid; }
 
 private:
     struct Entry {
-        boost::intrusive_ptr<CMaterialRenderer> renderer;
-        int unknown_04;
+        T value;
+        Properties properties;
     };
 
-    static const boost::intrusive_ptr<CMaterialRenderer> Invalid;
+    static const T Invalid;
 
     unsigned char unknown_00[24];
     std::vector<Entry> entries;
 };
+}
+}
 
-class IVideoDriver {
+namespace video {
+class CMaterialRendererManager
+    : public core::detail::SIDedCollection<boost::intrusive_ptr<CMaterialRenderer>, unsigned short, false,
+                                           detail::materialrenderermanager::SProperties,
+                                           core::detail::sidedcollection::SValueTraits> {
+};
+
+class IVideoDriver : public IReferenceCounted {
 public:
     virtual ~IVideoDriver();
     virtual void unknown_08(); virtual void unknown_0c(); virtual void unknown_10(); virtual void unknown_14();
@@ -802,7 +742,6 @@ public:
     virtual void unknown_48(); virtual void unknown_4c(); virtual void unknown_50(); virtual void unknown_54();
     virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, int size, const void *data, bool unknown);
 
-    mutable int references;
     unsigned char unknown_08_[188];
     CMaterialRendererManager *materialRendererManager;
     CTextureManager *textureManager;
@@ -810,11 +749,11 @@ public:
 
 inline void intrusive_ptr_add_ref(const IVideoDriver *driver)
 {
-    glitch::intrusive_ptr_add_ref(reinterpret_cast<const IReferenceCountedBase *>(&driver->references));
+    glitch::intrusive_ptr_add_ref(static_cast<const IReferenceCountedBase *>(driver));
 }
 inline void intrusive_ptr_release(const IVideoDriver *driver)
 {
-    glitch::intrusive_ptr_release(reinterpret_cast<const IReferenceCounted *>(driver));
+    glitch::intrusive_ptr_release(static_cast<const IReferenceCounted *>(driver));
 }
 }
 
@@ -1160,8 +1099,17 @@ template void std::vector<CarRentalItem, GameAllocator<CarRentalItem> >::_M_inse
 template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::~basic_string();
 template std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::basic_string(const std::basic_string<char, std::char_traits<char>, GameAllocator<char> > &);
 
-// Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
-// replaces the materials with ones that show both sides.
+// Inferred: a function of its own, because one more level of expansion gives the index and the start of the vector
+// retail's registers. The names of this function and the next are not known.
+static inline void applyRanges(glitch::scene::CRangedBasedLODSelector *selector, LodInfo &info)
+{
+    const unsigned int count = info.ranges.size();
+    float scales[10] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    for (int j = 0; j < info.scales.size(); ++j)
+        scales[j] = info.scales[j];
+    selector->setRanges(&info.ranges[0], &info.fades[0], scales, count, 100.0f);
+}
+
 // Inferred: an inline function of its own, because only its copied variables give retail's stack slots.
 static inline void setSelectorRanges(glitch::scene::CRangedBasedLODSelector *selector)
 {
@@ -1170,16 +1118,14 @@ static inline void setSelectorRanges(glitch::scene::CRangedBasedLODSelector *sel
     std::vector<LodInfo> &lodInfos = GameObjectManager::sGom.lodInfos;
     for (std::vector<LodInfo>::iterator info = lodInfos.begin(); info != lodInfos.end(); ++info) {
         if (info->name == name) {
-            const unsigned int count = info->ranges.size();
-            float scales[10] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-            for (int j = 0; j < info->scales.size(); ++j)
-                scales[j] = info->scales[j];
-            selector->setRanges(&info->ranges[0], &info->fades[0], scales, count, 100.0f);
+            applyRanges(selector, *info);
             break;
         }
     }
 }
 
+// Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
+// replaces the materials with ones that show both sides.
 void WorldPart::LoadGraphicalMap()
 {
     if (fileName.empty())
@@ -1275,9 +1221,11 @@ void WorldPart::LoadGraphicalMap()
             && !strstr(name, "fence02") && !strstr(name, "MetroMover_00")) {
             mesh->setMaterial(i, material, boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
             const unsigned char technique = material->getTechnique();
-            glitch::video::MaterialPass *pass = material->renderer->techniques[technique].passes;
-            const unsigned int flags = pass->flags;
-            pass->flags = flags | 0x200000;
+            // Each read of the passes that GCC removes frees a name for its later passes (see above).
+            glitch::video::MaterialTechnique *const techniques = material->renderer->techniques;
+            glitch::video::MaterialPass *const pass = techniques[technique].passes;
+            const unsigned int flags = techniques[technique].passes->flags;
+            techniques[technique].passes->flags = flags | 0x200000;
             if (!(flags & 0x200000))
                 pass->changed = true;
         }

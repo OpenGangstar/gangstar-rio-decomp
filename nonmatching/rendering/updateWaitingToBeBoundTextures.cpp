@@ -29,6 +29,10 @@
 // instances of _Destroy(), __uninitialized_fill_n_a(), fill(), _M_check_len(), _M_erase_at_end(), with limits calculated again:
 // _Destroy() changes nothing, the others lose code (1,260 to 1,692 bytes). 5: default arguments in tuple3 with such instances:
 // 1,792 and 1,860 bytes, and 1,840 with _M_check_len() late; none reads the temporary of resize() through a register.
+// Round 19, 2 attempts for that constructor, code unchanged; it stays a call in the release loop at every limit that keeps the
+// size. 1: explicit instances of tuple3, swap() and operator=(), no change; intrusive_ptr_release() expanded late, 1,288 to
+// 1,684 bytes. 2, in a scratch copy of the library header: six forms of the loop in std::_Destroy(). With the iterator copied
+// in the head of the loop 1,772 bytes, a do loop 1,296 to 1,668 bytes, the others 1,756 or 1,764 bytes.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

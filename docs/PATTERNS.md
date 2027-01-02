@@ -1431,3 +1431,14 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - `push *= 0.5f` in place, and not `0.5f * push`, changes the order of the operands.
 - A replay of the block order shows which frequencies retail needs; a difference of 1 is enough where two blocks tie.
+
+### NativeGetString (w07, round 19, still open)
+
+- `__builtin_expect` only sets a probability. With an expected false the path became so cold that PRE created no PHI nodes there.
+- Retail's strings skip the test of the reference count once per string at the first join, but not the comparison in front of it. The
+  details of the dom2 dump show why a test is or is not threaded.
+
+### Character::getAttackableTarget (w02, round 15, still open)
+
+- Copying a vector by its components fixed two stack slots, and declaring the loop's index before the best score exchanged two
+  registers as in retail.

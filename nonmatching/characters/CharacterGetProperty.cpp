@@ -66,6 +66,11 @@
 //   17/2  22c0 234c   35/4  2348 22c0                    exchanged
 //   113/2 23b0 23ec   116/2 23c4 2414  114/2 23d8 2400  115/4 23ec 23b0
 //                     retail has 113, 116, 114, 115; here 115, 113, 114, 116
+// Round 15: without the literal pools retail has 2,293 instructions and this draft 2,294, so the four bytes are an
+// instruction and no padding; the version with the seven callers has 2,293. 3 attempts on the out-of-line blocks of
+// that version (36, 36 and 44 forms): a bool with two separate tests in place of else, the inverted bool, a value
+// set first, and conditional expressions, for 31 cases. Either the code changes or the order stays. The inverted
+// test in case 11 lowers the number of wrong pairs from 16 to 14, but it changes the main blocks (929 words).
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

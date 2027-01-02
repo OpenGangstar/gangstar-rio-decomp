@@ -23,6 +23,15 @@
 // has the copies "mov r1, r3" (+0x108; +0x214 with r2) on the path of the changed string and "mov r1, r8" (+0x3a8; r5 at
 // +0x38c) on that of the empty one, and compares r1, not r3, with the empty string. The other differences are the order of the
 // four small blocks at the end (+0x378 to +0x3bc) and one branch in them.
+// Six attempts, none better. The hint is only a probability: it makes the path of the empty string so cold that PRE creates
+// no PHI nodes for it. In retail that path skips the test of the reference count, but not the comparison, once for each string
+// at the first join; our forms skip neither there (with the hint) or both (without it, with PHI nodes, by vrp2 and then dom2).
+// dom2 fails at the first join because it replaces the header by the empty string before it looks up the count.
+// 1: the empty string expected, as in _M_dispose(), 940 bytes, loops placed first. 2: ten orders of the comparison, no change.
+// 3: ten other types; through _Rep_base dom1 does skip the count, but a second text pointer appears, 964 bytes.
+// 4 and 5: single flags (no vrp, gcse, pre, copy-prop, ccp, dominator-opts, fre, ch, ter, dse, sink, sra, copyrename), 904 to
+// 1,020 bytes; without early inlining 972 bytes, but the loops stand elsewhere. 6: _Rep_base in _M_leak() and for the count
+// too, 908 to 988 bytes; 972 with other instructions.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING
