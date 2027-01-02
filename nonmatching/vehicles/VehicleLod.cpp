@@ -19,6 +19,9 @@
 // variants) give 1480, 1512 or 1548 bytes. Four forms that clear the windows with eight forms of the search (32 variants):
 // a pointer loop gives 1460 bytes, but only because that loop is not unrolled and the releases stay out of line, so 262
 // words differ. A merged file of the whole unit, with GetLodSceneNode in front, gives 1480 bytes too.
+//
+// Round 24, two attempts (36 and 40 variants), none adopted: do-while loops, a switch with one case for the found node, the ten windows
+// cleared one by one, and a helper for the search in all calls or a part of them. They give 1,464 to 1,512 bytes, or more by value.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

@@ -76,6 +76,17 @@
 // The search for a name as a member that returns a bool gives 17 words in one statement and 53 or 59 with two
 // returns; one that returns a pointer gives 2624 bytes. The names that PRE takes do not move: with the test for the
 // end or the search in one statement as a member the key's length still gets 491 and the node's length 212.
+//
+// Round 30 (w13), six attempts (39, 32, 45, 44, 40 and 45 forms), none below 3 words. The form of the addresses does change the
+// compares: with "ranges->distances + i" in place of "&ranges->distances[i]" for one of the two arguments the minimum at +0x3a4
+// is right, but four compares of a _Rep (+0x610, +0x620, +0x630, +0x848) are exchanged. Crossed with the kind of loop, a float
+// or integer limit in front of it, and std::min(), these forms only move between about ten fixed sets of compares, and the
+// set without any was not among them. Other forms of the assignment for both distances change the stack slots (36 words).
+// No effect: size and type of the empty _Rep's storage and of World, a volatile counter, finer flags (-fwrapv,
+// -finline-limit=300, -funswitch-loops). Worse: strict aliasing (122 words), -O2, -ffast-math.
+// Single probes without effect: the reference or the untyped pointer as the argument of the helper, a reference to the
+// Mapping in SetRangeDesc, and other forms of _Select1st, operator-> and operator[]. Other code: count() in place of find(),
+// a named Mapping, and the division after the conversion to int.
 #include <stddef.h>
 
 extern "C" {

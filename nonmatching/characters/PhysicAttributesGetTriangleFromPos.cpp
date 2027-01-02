@@ -86,6 +86,12 @@ static inline bool isNearer(float distance, float previous)
 // Round 18, three attempts (6, 48 and 45 forms), nothing better: one file with GetHeight and a shared helper for the
 // weights; isOutside() and isInTriangle() with other returns or expanded late; late expansion of every combination of
 // the small helpers.
+// Round 22, three attempts (23, 44 and 41 forms; six of the first did not compile), nothing better: a do-while loop
+// behind a test of the count gives 1,296 to 1,312 bytes; one helper per edge test gives 1,284 or 1,296 to 1,312;
+// positions passed by value give 1,312, and other places of the height of the position give 38 or 53 words.
+// In retail the registers follow an order in which the differences of the second edge come first, then the third,
+// then the first, and the height of the position last. GCC orders them by estimated use, and here the first edge
+// has the highest estimate.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

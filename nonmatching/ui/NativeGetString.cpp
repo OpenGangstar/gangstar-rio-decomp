@@ -32,6 +32,14 @@
 // 4 and 5: single flags (no vrp, gcse, pre, copy-prop, ccp, dominator-opts, fre, ch, ter, dse, sink, sra, copyrename), 904 to
 // 1,020 bytes; without early inlining 972 bytes, but the loops stand elsewhere. 6: _Rep_base in _M_leak() and for the count
 // too, 908 to 988 bytes; 972 with other instructions.
+// Round 26, five attempts, none better. The 16 missing instructions are no call and no release: for each string the copies
+// named in round 19 and a block of their own for the empty string. Of retail's game code only two functions of
+// glitch::gui::CGUITTFont have the same copy. 1: --param max-inline-insns-single from 1 to 8 (284 to 456 bytes; this GCC has no
+// parameter for the early inliner). 2: -fno-tree-vrp or -fno-tree-dominator-opts with each of 12 other flags (884 to 1,004
+// bytes). 3: members of the string expanded late, now together with the hint: the same code as the hint alone, or 900 to 932
+// bytes. 4: _M_leak() and _M_leak_hard() with returns, nested or with else, and with three estimates of the comparison: the same
+// code for each estimate; with the reference count tested first 972 bytes, but other instructions. 5: forms of the loop in
+// transform() and a helper for both strings, late or not: the same code, or 904 bytes.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_INLINE_STRING_EDITING

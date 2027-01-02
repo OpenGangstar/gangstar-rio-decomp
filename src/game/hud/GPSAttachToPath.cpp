@@ -11,6 +11,7 @@
 //   the values. For that the count is path.end() - path.begin(), the elements behind the position come from
 //   std::distance(), and the insert calls std::_Destroy(), whose loop is empty for this type and leaves no code.
 // - The explicit instances of getLength() and operator/= are needed for the order of the blocks and the late divisions.
+// Each of these forms was removed once after the match, also hasPath() and getLastIndex(): every removal changes the code.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

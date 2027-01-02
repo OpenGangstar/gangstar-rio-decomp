@@ -1,10 +1,10 @@
-// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=750 -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
+// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=760 -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
 //
 // Application::LoadProfile: looks up the colour correction of the device in a text file. Member names
 // are inferred from use; unknown_ members and virtual functions are named after their offset.
 //
-// Not matching: same size as retail since round 12, and the first 552 instructions agree, registers and stack slots aside; the
-// rest is the order of the cold blocks (see round 12 below). The next lines describe the state before round 12.
+// Not matching: same size as retail, 31 of 712 words differ: stack slots and the place of one cold block (see the last round
+// below). The next lines describe the state before round 12.
 // What is left, all of it in the inlined vector::operator= and what depends on it:
 // - Retail places the "length > size()" path after the cold assertion block of seek(), so GCC gave it a
 //   lower frequency than here (about 37 to 57 against 76, see -fdump-rtl-bbro).
@@ -77,6 +77,23 @@
 // - No effect: operator= as "inline" at limit 750; nested ifs; goto; other types and forms of the size test; "tokens" as a member or
 //   in a derived class (GCC still folds the self-assignment test). Worse: operator= as an explicit instance or "extern template"
 //   (2,304 to 2,440 bytes, or 2,984 with "inline"), a named result or a reference to it, a loop over the two lower-case calls.
+// Round 21, twelve attempts in two sections (101 words became 31; an older entry above has the same number):
+// - Confirmed: both size tests, the underscores and the lower case are in a function that is expanded late. The calls of
+//   _M_leak_hard() then have frequency 112 and the right place. The comparison has to stay outside (2,840 bytes inside).
+//   Any limit from 750 to 774 gives the same code.
+// - Left: one rotated group of stack slots (84 to 100) and the block that releases a string, which comes in front of the
+//   first assertion instead of behind it. Both have one cause: the reading loop is too frequent relative to the function
+//   (900 to 38, the release and the assertion both have 4). GCC divides the 9 percent of a loop exit by the number of
+//   exits. Here there are three, 3 percent each; the third is __throw_bad_alloc() in vector::operator=. With two exits
+//   the entry has 58.
+// - So something between operator= and the throw is expanded late in retail. With "extern template" on allocator::allocate() all
+//   stack slots but one agree, but the allocation leaves the straight path (2,852 bytes). On _M_allocate(), which
+//   retail holds at 0x40a278, or on _M_allocate_and_copy(): 2,824 bytes, other registers. Only the throw in a function of its own:
+//   2,852 bytes, other registers. With the second caller of operator= (tests only): 2,864 bytes or more.
+// - operator= in a late helper for GetTokens(): 2,976 bytes or more. operator= as "inline" with "extern template", also with such
+//   declarations for _Destroy and __uninitialized_copy_a: 2,308 to 3,100 bytes.
+// - No effect: 7 forms of the comparison, 6 of the loop condition, 5 of the use of the result. "&&" between the helper and the
+//   comparison gives the entry 165 (2,864 bytes); "||" with "continue" 111 (107 words).
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING
@@ -313,15 +330,25 @@ private:
     glitch::IDevice *m_device;
 };
 
-// Whether the line holds all values and belongs to the device.
-inline bool matchesDevice(std::vector<std::string, std::allocator<std::string> > &tokens, const std::string &manufacturer, const std::string &model)
+// Inferred: brings the names of a line into the form of the names of the device, if the line holds all values.
+// As a template with a copy elsewhere GCC expands it only after it has estimated the branches, which gives the frequency of
+// the calls of _M_leak_hard(). No copy of it is known in retail, so this declaration is a stand-in.
+template <class T>
+inline bool prepareNames(T &tokens, size_t count)
 {
-    if (tokens.size() < 16)
+    if (tokens.size() < 3)
+        return false;
+    ReplaceChar(const_cast<char *>(tokens[0].c_str()), '_', ' ');
+    ReplaceChar(const_cast<char *>(tokens[1].c_str()), '_', ' ');
+    ReplaceChar(const_cast<char *>(tokens[2].c_str()), '_', ' ');
+    if (tokens.size() < count)
         return false;
     std::transform(tokens[0].begin(), tokens[0].end(), tokens[0].begin(), tolower);
     std::transform(tokens[1].begin(), tokens[1].end(), tokens[1].begin(), tolower);
-    return tokens[0] == manufacturer && tokens[1] == model;
+    return true;
 }
+extern template bool prepareNames<std::vector<std::string, std::allocator<std::string> > >(
+    std::vector<std::string, std::allocator<std::string> > &, size_t);
 
 int Application::LoadProfile(const char *name)
 {
@@ -356,12 +383,9 @@ int Application::LoadProfile(const char *name)
         position += end ? end + 2 - line : 128;
         file->seek(position, false);
         tokens = GetTokens(line, " ", true);
-        if (tokens.size() < 3)
+        if (!prepareNames(tokens, 16))
             continue;
-        ReplaceChar(const_cast<char *>(tokens[0].c_str()), '_', ' ');
-        ReplaceChar(const_cast<char *>(tokens[1].c_str()), '_', ' ');
-        ReplaceChar(const_cast<char *>(tokens[2].c_str()), '_', ' ');
-        if (matchesDevice(tokens, manufacturer, model)) {
+        if (tokens[0] == manufacturer && tokens[1] == model) {
             sscanf(tokens[3].c_str(), "%f", &shadows.x);
             sscanf(tokens[4].c_str(), "%f", &shadows.y);
             sscanf(tokens[5].c_str(), "%f", &shadows.z);

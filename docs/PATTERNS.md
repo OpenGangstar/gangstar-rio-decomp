@@ -1861,3 +1861,75 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - The frequency of one block can decide both the register order and the order of the cold blocks. Check both before a search.
 - Equal code is no proof of equal types: the called instance of `push_back` showed that retail's deque has its own allocator argument,
   and an assertion text showed the type of the scene node.
+
+### NativeGetSkillBonus (w11, round 28, still open)
+
+- An inlined `operator++(int)` leaves a label that splits its block. The induction variable pass then numbers the pointer of the later
+  block first. Writing `++pointer` as its own statement keeps one block and the order of the source.
+
+### MiniMap::_calculateXYOffset (w13, round 29)
+
+- A guard in place of a goto into an earlier return block lowered the allocation cost of one value and gave it retail's register.
+- Assigning a whole `vector2d(a, b)` in place of its components exchanged two registers.
+- After a match, test every older stand-in and fitted form again without it. Two of three were no longer needed here.
+
+### Vehicle::getNearestDoor (w03, round 24) and Airplane::UpdatePhysic (w12, round 18, still open)
+
+- A `switch` with one case around `a && !b`, in place of `if (...) continue;`, turned the operand order of a compare of the loop index.
+- An inline degToRad() corrected one operand pair, a plain product another, and a velocity in a named local a third.
+
+### ScriptManager::playCinematic (w07, round 26)
+
+- One block can decide the whole cold tail. `blockheap.py --want` traced it to the add-reference in an assignment from `new`; writing
+  `pointer->grab()` in place of `intrusive_ptr_add_ref(pointer)` corrected the tail and one compare.
+- The loop of a list written as `node != &end_`, without a cast, corrected both compares in `clear()`. It needs the explicit instance of
+  `clear()`.
+
+### getClickedTarget and LoadProfile (w05, round 21, both still open)
+
+- The register allocator colours float values without conflicts in the order of their summed block frequency.
+- GCC divides the 9 percent for leaving a loop by the number of its exits: with three exits each has 3. A throw inside an inlined
+  function counts as an exit.
+- A late helper with early returns raises the frequency of the code behind it. `isInside()` with an early `return false` corrected all
+  float registers but one.
+
+### CStreamTexture::loadHighResMipmaps and CheckVram (w15, round 24)
+
+- A condition that contains calls is evaluated to a bool first, so the next block counts 50 percent. Direct tests of members count both
+  ways.
+- A type in an anonymous namespace makes the functions of its vector local. GCC then sees that a `noinline` size() has no side effects,
+  but only after it has estimated the branches.
+- Every visible exit without return inside a loop lowers the estimate of the loop's entry.
+
+### GPS::_attachToPath and GS3DStuff::draw (w06, round 23; the second still open)
+
+- An explicit instance of a member that is expanded inline delays the expansion and changes the estimates.
+- GCC does not expand a call late if its block has a frequency of 0.
+
+### PhysicMgr::load2 (w01, round 26, one compare still open)
+
+- The cause of a wrong cold block can lie in a call far away: one vector insert that is expanded late (`extern template`) corrected the
+  order of nine assertion blocks, none of which the replay had named.
+- The signedness of a count and an accessor that takes `size_t` decided four exchanged compares.
+- A conversion that the induction variable pass removes gives its name to the next loop that the pass handles.
+
+### Character::moveToVehicle and GPSManager::drawGPS (w16, round 24; the second still open)
+
+- A loop that moves into a late helper no longer scales down the frequencies of its caller.
+- Constant returns in a late helper changed the weight of a branch from 0.29 to 0.39.
+- A matrix made by a copy constructor counts as a call in the estimates; a trivial constructor followed by an assignment does not.
+- A late call with a frequency below about 0.1 stays a call. Removing `used` from the helper corrected that in drawGPS.
+
+### WorldTweak::SwitchSelector (w13, round 30, still open)
+
+- `array + i` in place of `&array[i]` for one argument exchanged operands elsewhere without any other change of the code, probably
+  because it shifts the freed SSA names (not proved).
+- If many forms fall into a few fixed sets of wrong compares, only one shift is moving. Calculate the needed shift for each compare
+  before the next search.
+
+### PhysicAttributes (w10, round 22; IntersectSegmentWithTriEdge matches, the others are open)
+
+- Locals of an inlined helper share stack slots with sibling scopes. If the frame is too small, declare them in the loop itself.
+- `cmp; movcs` against a limit is a minimum. GCC folds `a < b ? a : b` to it only for values, not for variables (`+a` makes a value).
+- `size()` written out each time keeps the test of the new length for zero.
+- Reload hands out r0, ip and lr along the chain of blocks. Code that moves behind a jump changes them.

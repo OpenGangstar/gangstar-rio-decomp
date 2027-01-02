@@ -246,3 +246,5 @@ These rules apply to every file in `src/game`. A function that needs more than t
   fitted.
 - At most one branch hint for each function, with a comment that says what it does.
 - `used`, explicit instances, `extern template` on inferred helpers and fitted compiler flags need a comment that calls them stand-ins.
+- After a match, try the file without each of its older fitted forms and stand-ins, one by one, and remove those that it does not
+  need.

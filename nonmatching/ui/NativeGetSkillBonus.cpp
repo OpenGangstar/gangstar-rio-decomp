@@ -122,6 +122,18 @@
 // 4: four forms of the null check in checkRange(). 5: three with fewer repeated values in the string's functions, and an early return for
 // a skill that is not found. 6: 24 forms of the conversions, locals and declarations. Nearly all keep the distance. _M_rep() straight from
 // the pointer to void takes nine names fewer: 228 against 231, where the name before (244) would do. Not tried: this with one more read less.
+// Round 29, 6 attempts, 83 builds: still 5 words, code unchanged, but each remaining word is now explained and can be had alone.
+// +0x12c is right with "if (isEmpty(first, last, allocator) || first == last)" as the test in _S_construct(): it takes the names that were missing.
+// +0x51c is right when the block with the length check has 3,750 or more, as round 28 says, so the throw gets the frequency 2.
+// r8 and sl: GCC sets the register aside first that has the lower cost for each conflict. The record has 12 conflicts and the text 13, and
+// the costs grow by 6.6 and 2.4 with each unit of the block that allocates, so that block has to stay under about 3,812 (calculated; the
+// 3,706 and 4,400 above are wrong). So both conditions leave 3,750 to 3,812, or 41.2% to 41.9% of the loop.
+// Estimates found (the block of the check, of 9,100): 3,547 below; 2,639 with "if (!isEmpty(...))" around the creation; 4,550 with the same and no
+// checkRange(); 4,089 with a second "if (first == last)" in it; 3,867 with "first != last" in a nested if; 4,988 and 5,551 with early returns.
+// With 4,089 and the library's own null check in place of checkRange() only r8 and sl are exchanged and +0x12c differs.
+// 1: six forms of _M_rep() and isValid(); _M_rep() from the pointer to void with one read less keeps the distance. 2: twelve forms of the
+// empty test and of checkRange(). 3: 24 combinations of them. 4: fifteen places for the creation and the check. 5 and 6: fourteen forms each with
+// a second test of the two pointers.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

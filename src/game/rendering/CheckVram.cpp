@@ -1,24 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING after seven attempts: 2,360 bytes; retail has 2,368. The control flow, the stack frame and the growth of
-// the vector agree. Open:
-// - the last loop keeps isVerbose in fp and spills the address of unitNames in retail, here it is the other way round
-//   (two instructions, and with them the slots of the spilled values).
-// "used" on _M_check_len() and getTexture() keeps their own copies, so that GCC expands them late and with their own
-// block frequencies; that gave retail's second computation of the new size in the vector's growth.
-// Tried later without gain: fourteen forms of the vector's helpers (size, max_size, _M_check_len, allocate, destroy),
-// "used" on the other 27 small functions, and 20 forms of the last loop.
-// Round 11, one attempt: PFDTable with its real bound, so that GCC treats it as read-only. The code stays the same.
-// Round 14, five attempts. The count as a local that is read again after ++i corrects the comparisons of the insertion
-// sort (0x3e0) and of i with the count (0x5c4), whose operands were exchanged. Without effect on the register of
-// isVerbose: copies of it, forms of getUnit() and unitNames, the printing as a helper of its own, __builtin_expect, and
-// the limit for cold blocks.
-// Round 17, five attempts (the limit): 44 compiler flags; 40 forms of the last loop and of getUnit(); 40 forms of the main
-// loop and of the mipmap loop; 48 forms of getTexture(), of the release and of the tests in the main loop; 30 further
-// forms of these tests, also with one hint each. No better form. In the register allocator's dump the two values
-// compete for the last register of the loop with costs of 530 (isVerbose) and 560 (the address of unitNames), so retail's
-// estimates differ only slightly. A lower estimate of the whole function (entry 68 instead of 80) was not enough.
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
+// TextureInfo is local to the file, so retail's functions of its vector and of the sort have no names, and GCC may treat
+// size() as free of side effects.
 #include <stddef.h>
 
 struct FILE;
@@ -131,8 +115,9 @@ public:
         if (start)
             ::operator delete(start);
     }
-    size_t size() const __attribute__((pure)); // Retail calls this function where it checks the length.
-    size_t count() const { return finish - start; }
+    // Retail calls this function (0x00490568) where it checks the length. "noinline" stands in for the reason.
+    __attribute__((noinline)) size_t size() const { return finish - start; }
+    size_t count() const { return finish - start; } // The same, where retail inlined it; the name is inferred.
     size_t max_size() const { return size_t(-1) / sizeof(T); }
     iterator begin() { return iterator(start); }
     iterator end() { return iterator(finish); }
@@ -163,7 +148,7 @@ private:
     {
         return count != 0 ? static_cast<Alloc *>(this)->allocate(count) : 0;
     }
-    __attribute__((used)) size_t _M_check_len(size_t count, const char *message) const
+    size_t _M_check_len(size_t count, const char *message) const
     {
         if (max_size() - size() < count)
             __throw_length_error(message);
@@ -326,7 +311,7 @@ enum E_PIXEL_FORMAT {
 
 namespace pixel_format {
 unsigned int computeMipmapSizeInBytes(E_PIXEL_FORMAT format, unsigned int width, unsigned int height,
-                                      unsigned char level, unsigned int unknown);
+                                      unsigned char level, bool unknown);
 namespace detail {
 struct SPixelFormatDescription {
     unsigned char unknown_00[21];
@@ -431,6 +416,7 @@ public:
                                           core::detail::sidedcollection::SValueTraits>
         Collection;
 
+    // "used" is a stand-in that keeps a copy, so that GCC expands this function late and with its own block frequencies.
     __attribute__((used)) boost::intrusive_ptr<const ITexture> getTexture(unsigned short id)
     {
         mutex.Lock();
@@ -469,6 +455,7 @@ struct PvrHeader {
     unsigned int unknown_14[8];
 };
 
+namespace {
 struct TextureInfo { // inferred name
     TextureInfo(const char *name, int width, int height, glitch::video::E_PIXEL_FORMAT format, int mipMapCount, int size)
         : name(name), width(width), height(height), format(format), mipMapCount(mipMapCount), size(size)
@@ -483,6 +470,7 @@ struct TextureInfo { // inferred name
     int mipMapCount;
     int size;
 };
+}
 
 static const char *const pixelFormatNames[] = {
     "EPF_L8", "EPF_L16", "EPF_A8", "EPF_A8L8", "EPF_L8A8", "EPF_R5G6B5", "EPF_A4R4G4B4", "EPF_R4G4B4A4",
@@ -594,7 +582,7 @@ unsigned int CheckVram(bool isVerbose)
         if (mipMapCount > 0) {
             size = 0;
             for (int i = 0; i < mipMapCount; ++i)
-                size += pixel_format::computeMipmapSizeInBytes(format, width, height, i, 0);
+                size += pixel_format::computeMipmapSizeInBytes(format, width, height, i, false);
         } else {
             size = pixel_format::detail::PFDTable[format].bytesPerPixel * (width * height);
         }

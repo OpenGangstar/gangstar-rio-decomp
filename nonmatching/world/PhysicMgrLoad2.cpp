@@ -101,6 +101,25 @@
 // example 3 in place of 2 for the block before the node loop and 15 in place of 18 for an assert of the positions loop.
 // Inert: get() in operator->, elementAt() for positions, types of isLeft and count. Worse: the other branches of
 // _M_fill_insert() left out, an early return in _M_check_len(), readArray() through readData().
+// Round 26: 8,516 of 8,516 bytes, 2006 of 2007 instructions equal. Only the compare at +0x0fe4 is left, with exchanged operands. The
+// section table is now 0 everywhere except +0x0fa0, which has 1.
+// Order of the nine assert blocks, solved in three attempts (52 forms). The replay of the block order names two blocks: the one before
+// the node loop (it reads the size for s_kdTreeTriangles.reserve() and starts at the null test of operator->; frequency 2, needed 3 or 4)
+// and an assert behind the null test of operator-> for y or z in the positions loop (frequency 18, needed 9 to 15). What solved it is
+// another change: insert() of the node list is expanded late, after the block frequencies are set. That leaves the 18 as it is
+// and changes the weights of the blocks of the node list's resize(). The `extern template` below does it.
+// Inert or worse: late helpers for readValue(), readData(), readArray(), elementAt(), size(), operator[] and begin(), late insert(),
+// resize() and _M_erase_at_end() of the other vectors, and five tests in load2() written with an early `continue` or the other way round.
+// The five compares, six attempts (26, 49, 30, 16, 46 and 41 forms; the first one mixed several kinds of change):
+// - +0x0850 needs a signed triangleCount. Its conversion for the address is then a statement of its own in the loop over the flags. The
+//   induction variable pass removes it, and the loop before takes the released name, which is smaller than that of the size.
+// - The signed counter releases fewer names for PRE. elementAt() with a size_t index, used for the materials too, gives them back.
+// - +0x18b8 is equal without the own form of _M_fill_insert() for KDTreeNode from round 24. The library's form is used again.
+// - Unsigned indexes in any of the 15 loops are worse.
+// - +0x0fe4 (the second copy loop in resize() of the triangle list) depends on the number of names released by code after the triangle
+//   loop. With elementAt() for the materials of the last loop it is the only difference; with elementAt() for the neighbours there as well
+//   it becomes equal, but the compare at +0x0ed0 is then exchanged; with neither, both are. Other places do not change the two.
+//   Untried: one or two names more from there, for example elementAt() in only one or two of the three reads of the positions.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -295,48 +314,6 @@ inline size_t vector<KDTreeNode>::size() const
 }
 
 template <>
-inline void vector<KDTreeNode>::_M_fill_insert(iterator position, size_t count, const KDTreeNode &value)
-{
-    if (count != 0) {
-        if (size_t(this->_M_impl._M_end_of_storage - this->_M_impl._M_finish) >= count) {
-            KDTreeNode copy = value;
-            const size_t after = end() - position;
-            KDTreeNode *oldFinish(this->_M_impl._M_finish);
-            if (after > count) {
-                std::__uninitialized_copy_a(this->_M_impl._M_finish - count, this->_M_impl._M_finish, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-                this->_M_impl._M_finish += count;
-                std::copy_backward(position.base(), oldFinish - count, oldFinish);
-                std::fill(position.base(), position.base() + count, copy);
-            } else {
-                KDTreeNode *const room = this->_M_impl._M_finish;
-                const size_t number = count - after;
-                for (size_t left = number; left > 0; --left)
-                    this->_M_impl.construct(room + (number - left), copy);
-                this->_M_impl._M_finish += count - after;
-                std::__uninitialized_copy_a(position.base(), oldFinish, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-                this->_M_impl._M_finish += after;
-                std::fill(position.base(), oldFinish, copy);
-            }
-        } else {
-            const size_t length = _M_check_len(count, "vector::_M_fill_insert");
-            const size_t before = position - begin();
-            KDTreeNode *newStart(this->_M_allocate(length));
-            KDTreeNode *newFinish(newStart);
-            std::__uninitialized_fill_n_a(newStart + before, count, value, this->_M_get_Tp_allocator());
-            newFinish = 0;
-            newFinish = std::__uninitialized_copy_a(this->_M_impl._M_start, position.base(), newStart, this->_M_get_Tp_allocator());
-            newFinish += count;
-            newFinish = std::__uninitialized_copy_a(position.base(), this->_M_impl._M_finish, newFinish, this->_M_get_Tp_allocator());
-            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
-            this->_M_impl._M_start = newStart;
-            this->_M_impl._M_finish = newFinish;
-            this->_M_impl._M_end_of_storage = newStart + length;
-        }
-    }
-}
-
-template <>
 inline void vector<KDTreeNode>::resize(size_t count, KDTreeNode value)
 {
     if (count < inlineSize())
@@ -382,7 +359,7 @@ static inline void readArray(ReadFilePtr &file, T *items, unsigned int count)
 }
 
 template <class T>
-static inline T &elementAt(std::vector<T> &items, int index)
+static inline T &elementAt(std::vector<T> &items, size_t index)
 {
     return *(items.begin() + index);
 }
@@ -397,17 +374,17 @@ void PhysicMgr::load2(ReadFilePtr &file)
         intersections[i].position = readValue<vector3df>(file);
     for (int i = 0; i < intersections.size(); ++i)
         intersections[i].radius = readValue<float>(file);
-    unsigned int triangleCount = 0;
+    int triangleCount = 0;
     for (int i = 0; i < meshes.size(); ++i) {
         PhysicMesh &mesh = meshes[i];
         mesh.materials.resize(readValue<int>(file));
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             material.neighbors.resize(readValue<unsigned short>(file));
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             for (int k = 0; k < material.neighbors.size(); ++k)
                 readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
             for (int k = 0; k < material.neighbors.size(); ++k) {
@@ -417,7 +394,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             material.hasLanes = readValue<char>(file) != 0;
             if (material.hasLanes) {
                 for (int k = 0; k < material.neighbors.size(); ++k)
@@ -426,7 +403,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             if (readValue<char>(file) != 0) {
                 material.unknown_0c.resize(material.neighbors.size());
                 readData(file, &material.unknown_0c[0], material.neighbors.size() * sizeof(unsigned short));
@@ -437,7 +414,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
         readValue<unsigned int>(file);
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             for (int k = 0; k < material.neighbors.size(); ++k) {
                 Neighbor &neighbor = material.neighbors[k];
                 neighbor.firstTriangle = triangles.size();
@@ -456,7 +433,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
+            MaterialMesh &material = elementAt(mesh.materials, j);
             for (int k = 0; k < material.neighbors.size(); ++k)
                 readData(file, material.neighbors[k].unknown_0c, sizeof(material.neighbors[k].unknown_0c));
         }

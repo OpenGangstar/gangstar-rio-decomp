@@ -143,6 +143,11 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // Round 18, two attempts of 50 forms: the parts of this function crossed with each other (start of the iterator, loop,
 // copy, comparison of the sizes, last loop), and small members of the vector (constructor, size, index, destructor,
 // push_back) with updateSlot(). None corrects one of the four comparisons.
+// Round 19, one attempt of 50 forms of the list's members (the iterators of remove(), the iterators' operators, size(),
+// clear() and destroyNodes()): none changes a comparison. The distance: after the first loop "node" continues under a name
+// that the loop pass gives it (260). Retail needs it below 132, the name of the first node in the list, and "extra", now
+// 271, lower still. Both names are taken long after esra, in the loop pass and in vrp1, from what the passes before them
+// have freed, so spellings that only change what esra takes do not reach them.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

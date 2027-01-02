@@ -33,6 +33,10 @@
 // words if they are expanded early and stay calls if they are marked as used. Vector helpers that assign the components or change
 // a copy, a front built again from its components and a named product keep the 25 words as well. As a diagnosis, ten
 // compiler flags give 25 words or more.
+//
+// Round 24, three attempts (32, 35 and 46 variants), 25 words at best: limits by value, a switch with one case for the guards, the
+// change and the lift, nested guards, and helpers for the products, the limit, the lift and the division, also as templates
+// that are declared extern. A copy of the velocity gives 696 bytes.
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

@@ -1,61 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 3,472 bytes as in retail, 6 of 868 words differ. All of them are registers or the order of operands.
-// Open:
-//   - In the last branch of the Y axis the difference "minimum - start" uses the register of "start" instead of the one of
-//     the edge (two words).
-//   - The operands of two comparisons of pointers in front of and in the last copy loop (two words, and two calls of the
-//     library that differ in name only). That is a question of SSA numbers; moving "padded" corrected it in round 20.
-// Round 21, six attempts (24 words became 6):
-//   - Solved: all float registers but one. IRA takes the values in the order of their use frequencies, so what counts is
-//     the sum of the block frequencies: limit "first" above the X length, and Y "start" above Y length above Y "end".
-//     The plain test misses the first by 2 percent. isInside() as an inline function adds to the blocks behind it, because
-//     GCC threads the jump without correcting the frequencies. Its two returns matter: with one "&&" the order of
-//     Y "start" and Y length is lost. The function is inferred from these frequencies.
-//   - The same helper for the other direction too corrects the difference above, but exchanges two cold blocks (52 words).
-//     20 other forms of that second test give 6 to 58 words.
-//   - The instance of getVector() of round 20 worked only through the frequency of the blocks behind the test (4241 for 4855).
-//   - No effect: by-reference and combined helpers for the two limits (by-value ones are worse); nested conditions; "return" at the end of
-//     the loop. Worse: the visibility test in a helper, one variable for the result.
-// Round 20, six attempts (26 words became 24):
-//   - Solved: the order of the operands in "padding * Z". One vector serves for both offsets from the centre, and the
-//     padding comes from an inline function (by value). Either change alone is not enough. The padded box is declared
-//     in front of the centre and assigned later; that gives the comparison of the last copy loop.
-//   - An explicit instance of line3d<float>::getVector() puts s12 and s13 right, but exchanges s10 and s11 (Y axis) and
-//     turns the comparison of the last copy loop: 33 words. This is the next place to work on.
-//   - No effect: the padding as a second variable, assigned later, or doubled through a reference; the order of the
-//     declarations; minimum, maximum and centre assigned later; the limits of the segment in the caller or in an
-//     overload with two references; 11 other forms of the axis length and of the direction.
-//   - Larger: the length computed in both branches (+12 bytes) or written out in each division (+52), the direction
-//     taken before the test (+100) or as an argument (+116), "last" tested before "first" (-28).
-// Round 19, section a (vector growth), two attempts, solved:
-//   - The declared specialisation of BoxList::size() was wrong. Retail only calls its shared copy because GCC does not
-//     expand it there; with the ordinary member the copy loops of both growths continue as in retail (+16 bytes).
-//   - 13 forms of push_back(), _M_check_len(), _M_allocate() and the copy helpers in a scratch header change nothing.
-// Round 19, section b (registers and operands), six attempts:
-//   - "lower" and "upper" declared first and assigned later: the comparison in front of the copy loops is right.
-//   - intersectsWithLine_impl_1d() now equals retail's own copy (0x40e28c) when it is compiled alone: the last test is
-//     "!(outEnd < outStart)". It changes nothing in this function.
-//   - No effect: 16 further forms of the one-axis test, 13 of the segment test and the vector operators, 23 of
-//     normalize(), the padding and the products, 22 sets of instances that retail holds. An explicit instance of
-//     operator- makes GCC read the ray again (+24 instructions).
-// Round 18, twelve attempts (two sections):
-//   - From gangstar-mv-decomp (src/game/hud/Screen.cpp): the two corners as named constants, "upper" times the padding
-//     in front.
-//   - TestRay() takes the direction by value, as its retail name says. This gives the stack order of the three vectors.
-//   - getVector() works on a copy of "start". Without it GCC reads the ray again after it has stored the direction (+24
-//     instructions). The form of the copy is inferred; an operator- with its argument by value does the same, but
-//     retail's name of that operator has a reference.
-//   - clamp() tests the upper limit first. Before the other changes this moved the block of 300; now it is right.
-//   - isCharacter() as a member, or a bool for the whole condition, gives the head of the loop.
-//   - "return !(outStart > outEnd)" corrected s11 and s14.
-//   - No effect on the growths: 46 forms of the copy loop, the capacity test, the iterators and explicit library
-//     instances in a scratch copy of the header, and 25 compiler flags as a diagnosis. An explicit instance of the
-//     iterators' operator- stays a call here. 23 forms of the one-axis test leave s12 and s13 as they are.
-// Earlier rounds (11 and 12): the explicit instance of operator+ below delays its expansion, so that the edges of the
-// box get their names after the ends of the segment; that gives the comparisons retail's order of operands. Flags were
-// tried without success.
+// HudScreen::getClickedTarget: the first object that a ray meets.
+// Unknown slots and members are named after their offset.
 #define GAME_VECTOR_GROWTH
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 extern "C" float sqrtf(float value);
 
@@ -111,7 +58,8 @@ public:
     vector3d<T> end;
 };
 
-// Whether the part from "low" to "high" touches the one between the limits.
+// Whether the part from "low" to "high" touches the one between the limits. Inferred from the estimated frequencies of the
+// blocks behind it, which fix the float registers.
 template <class T> inline bool isInside(T low, T high, T minimum, T maximum)
 {
     if (low > maximum)
@@ -152,15 +100,19 @@ public:
             outStart = first;
         if (last < outEnd)
             outEnd = last;
-        return !(outEnd < outStart);
+        if (outEnd < outStart)
+            return false;
+        return true;
     }
     bool intersectsWithSegment(const line3d<T> &segment) const
     {
         T first = 0;
         T last = 1;
-        return intersectsWithLine_impl_1d(MinEdge.X, MaxEdge.X, segment.start.X, segment.end.X, first, last)
+        if (intersectsWithLine_impl_1d(MinEdge.X, MaxEdge.X, segment.start.X, segment.end.X, first, last)
             && intersectsWithLine_impl_1d(MinEdge.Y, MaxEdge.Y, segment.start.Y, segment.end.Y, first, last)
-            && intersectsWithLine_impl_1d(MinEdge.Z, MaxEdge.Z, segment.start.Z, segment.end.Z, first, last);
+            && intersectsWithLine_impl_1d(MinEdge.Z, MaxEdge.Z, segment.start.Z, segment.end.Z, first, last))
+            return true;
+        return false;
     }
 
     vector3d<T> MinEdge;
@@ -168,7 +120,8 @@ public:
 };
 }
 
-// Delays the expansion of this operator, as "used" did in round 11.
+// A stand-in, although retail holds a copy: the explicit instance delays the expansion of this operator, which gives the
+// comparisons of the one-axis test retail's order of operands.
 template core::vector3d<float> core::vector3d<float>::operator+(const core::vector3d<float> &) const;
 
 namespace scene {
@@ -345,7 +298,7 @@ public:
 typedef glitch::core::aabbox3d<float> Box;
 typedef std::vector<Box, GameAllocator<Box> > BoxList;
 
-
+// The boxes of the objects, as they are ("tboxes") and with the padding ("boxes"). Retail fills them this way round.
 extern bool gDebugScreenTargeting;
 extern BoxList boxes;
 extern BoxList tboxes;
@@ -372,25 +325,26 @@ LevelObject *HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool c
         if (object->type->category == ObjectType::CATEGORY_CHARACTER && static_cast<Character *>(object)->unknown_884
             && static_cast<Character *>(object)->hasFlags(0x100))
             continue;
-        glitch::scene::ISceneNode *mesh = object->getSkinMesh();
         Box box;
+        glitch::scene::ISceneNode *mesh = object->getSkinMesh();
         if (mesh)
             box = mesh->getTransformedBoundingBox();
         else
             box = object->getBoundingBox();
-        const float padding = paddingFor(glitch::core::clamp(object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f, 1.0f, 300.0f), object->type->category == ObjectType::CATEGORY_CHARACTER && (Player::s_player->characterFlags & 1));
+        const float padding = paddingFor(
+            glitch::core::clamp(object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f, 1.0f, 300.0f),
+            object->type->category == ObjectType::CATEGORY_CHARACTER && (Player::s_player->characterFlags & 1));
         if (gDebugScreenTargeting)
-            boxes.push_back(box);
-        vector3df offset;
+            tboxes.push_back(box);
         Box padded;
         const vector3df center = box.getCenter();
-        offset = box.MinEdge - center;
+        vector3df offset = box.MinEdge - center;
         const vector3df minimum = box.MinEdge + offset.normalize() * padding;
         offset = box.MaxEdge - center;
-        const vector3df maximum = offset.normalize() * padding + box.MaxEdge;
+        const vector3df maximum = box.MaxEdge + offset.normalize() * padding;
         padded = Box(minimum, maximum);
         if (gDebugScreenTargeting)
-            tboxes.push_back(padded);
+            boxes.push_back(padded);
         if (!padded.intersectsWithSegment(ray))
             continue;
         const vector3df direction = ray.getVector();

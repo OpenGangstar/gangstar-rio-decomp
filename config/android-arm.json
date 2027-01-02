@@ -21532,6 +21532,33 @@
         "__sync_sub_and_fetch_4": "0x386c78"
       }
     },
+    "hud-HudScreenGetClickedTarget": {
+      "source": "src/game/hud/HudScreenGetClickedTarget.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb": {
+          "address": "0x438488",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
+      }
+    },
     "hud-HudScreenSingleTap": {
       "source": "src/game/hud/HudScreenSingleTap.cpp",
       "flags": [
@@ -35040,6 +35067,103 @@
           "address": "0x4754b8",
           "kind": "code"
         }
+      }
+    },
+    "rendering-CheckVram": {
+      "source": "src/game/rendering/CheckVram.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_Z9CheckVramb": {
+          "address": "0x47554c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd38614",
+        ".LC1": "0xd299b8",
+        ".LC2": "0xd29ea4",
+        ".LC3": "0xd38620",
+        ".LC4": "0xd3862c",
+        ".LC5": "0xd3863c",
+        ".LC6": "0xd38650",
+        ".data.rel.ro.local._ZL16pixelFormatNames": "0xe29638",
+        ".data.rel.ro.local._ZL9unitNames": "0xe29764",
+        ".rodata.str1.4+0x104": "0xd38274",
+        ".rodata.str1.4+0x110": "0xd38280",
+        ".rodata.str1.4+0x120": "0xd38290",
+        ".rodata.str1.4+0x130": "0xd382a0",
+        ".rodata.str1.4+0x140": "0xd382b0",
+        ".rodata.str1.4+0x150": "0xd382c0",
+        ".rodata.str1.4+0x160": "0xd382d0",
+        ".rodata.str1.4+0x180": "0xd382f0",
+        ".rodata.str1.4+0x1a0": "0xd38310",
+        ".rodata.str1.4+0x1c0": "0xd38330",
+        ".rodata.str1.4+0x1e0": "0xd38350",
+        ".rodata.str1.4+0x200": "0xd38370",
+        ".rodata.str1.4+0x220": "0xd38390",
+        ".rodata.str1.4+0x240": "0xd383b0",
+        ".rodata.str1.4+0x260": "0xd383d0",
+        ".rodata.str1.4+0x280": "0xd383f0",
+        ".rodata.str1.4+0x2a4": "0xd38414",
+        ".rodata.str1.4+0x2c4": "0xd38434",
+        ".rodata.str1.4+0x2e8": "0xd38458",
+        ".rodata.str1.4+0x304": "0xd38474",
+        ".rodata.str1.4+0x328": "0xd38498",
+        ".rodata.str1.4+0x358": "0xd384c8",
+        ".rodata.str1.4+0x370": "0xd384e0",
+        ".rodata.str1.4+0x398": "0xd38508",
+        ".rodata.str1.4+0x3c4": "0xd38534",
+        ".rodata.str1.4+0x3dc": "0xd3854c",
+        ".rodata.str1.4+0x3f4": "0xd38564",
+        ".rodata.str1.4+0x400": "0xd38570",
+        ".rodata.str1.4+0x40c": "0xd3857c",
+        ".rodata.str1.4+0x418": "0xd38588",
+        ".rodata.str1.4+0x424": "0xd38594",
+        ".rodata.str1.4+0x42c": "0xd3859c",
+        ".rodata.str1.4+0x438": "0xd385a8",
+        ".rodata.str1.4+0x444": "0xd385b4",
+        ".rodata.str1.4+0x450": "0xd385c0",
+        ".rodata.str1.4+0x468": "0xd385d8",
+        ".rodata.str1.4+0x478": "0xd385e8",
+        ".rodata.str1.4+0x488": "0xd385f8",
+        ".rodata.str1.4+0x498": "0xd38608",
+        ".rodata.str1.4+0x4a4": "0xdb0a58",
+        ".rodata.str1.4+0x4a8": "0xd39200",
+        ".rodata.str1.4+0x4ac": "0xd39204",
+        ".rodata.str1.4+0x4b0": "0xd39208",
+        ".rodata.str1.4+0x7c": "0xd381ec",
+        ".rodata.str1.4+0x84": "0xd381f4",
+        ".rodata.str1.4+0x8c": "0xd381fc",
+        ".rodata.str1.4+0x94": "0xd38204",
+        ".rodata.str1.4+0xa0": "0xd38210",
+        ".rodata.str1.4+0xac": "0xd3821c",
+        ".rodata.str1.4+0xb8": "0xd38228",
+        ".rodata.str1.4+0xc8": "0xd38238",
+        ".rodata.str1.4+0xd8": "0xd38248",
+        ".rodata.str1.4+0xe8": "0xd38258",
+        ".rodata.str1.4+0xf8": "0xd38268",
+        "_Z15atomicDecrementPVii": "0x386c78",
+        "_Z15atomicIncrementPVii": "0x386c40",
+        "_ZNKSt6vectorIN12_GLOBAL__N_111TextureInfoESaIS1_EE4sizeEv": "0x490568",
+        "_ZSt16__insertion_sortIN9__gnu_cxx17__normal_iteratorIPN12_GLOBAL__N_111TextureInfoESt6vectorIS3_SaIS3_EEEEEvT_S9_": "0x4a1140",
+        "_ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPN12_GLOBAL__N_111TextureInfoESt6vectorIS3_SaIS3_EEEEiEvT_S9_T0_": "0x4a0ab0",
+        "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base": "0xc3f2c4",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "_ZSt22__uninitialized_move_aIN12_GLOBAL__N_111TextureInfoESaIS1_EEPT_S4_S4_S4_RT0_": "0x493ed0"
       }
     },
     "rendering-CHijackWithFadeFactoy": {

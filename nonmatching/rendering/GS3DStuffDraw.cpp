@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 15,840 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
+// NONMATCHING: GS3DStuff::draw, 15,848 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
 // calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
@@ -126,6 +126,19 @@
 // member function for hasMaterial, named corners, 1.0f / 3. Worse: "unsigned int" parameters there, size_t counters,
 // the layer or the triangle of an edge fetched in another way, "marked" or "blue" read late, interpolated() for a middle,
 // another order of the three corners of a center. The table had 3276 words of the same shape and 2095 equal ones before.
+// Round 23 (six runs, about 60 forms): the guard of the player's axes. Their block now has a frequency of 0, the block for
+// gDebugCollisionFatAABB keeps 1, and the function ends at +0x1c68 (retail +0x1c6c). Size 15,848 bytes, 3,909 instructions.
+// (1) What helped: drawPlayerAxes() without "used" and with an if around its body. GCC then expands it early.
+// (2) A call in a block of frequency 0 is not expanded late. translated() and scaled() would stay calls in the axes (16,104
+// bytes), so the ends of the two arrows use the operators of Vector3. The axes have 96 of 101 words of the same shape,
+// 84 equal (98 and 98 before); only the order of the sums differs.
+// (3) Still open: retail has the axes before the paths, this draft behind them. If drawPaths() also ends with the test of
+// "driver", the axes block has 1 again. Axes, paths and that test in one function, with always_inline helpers, give both
+// blocks 0, but the axes still come last, and the heightmap has fewer equal words.
+// Worse: a function around the axes, the paths and that test (12,676 bytes), the axes called from drawPaths() (15,364 to
+// 16,056), translated() and scaled() with other bodies (15,812 to 16,228), named ends (frame 1,452 or 1,468).
+// Missing now: 38 instructions. The largest group with equal calls on both sides is +0x2460, the remaining lines of the
+// path, +6 in 201; next come the heightmap, the crossing edge and the red edge with +2 each.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 74 equal)
@@ -143,8 +156,8 @@
 //   3aef20-3af000 bodies: different (41 words, 37 same shape, 29 equal)
 //   3af000-3af1c0 contacts, points of the first body: different (112 words, 110 same shape, 87 equal)
 //   3af1c0-3af394 contacts, normals and points: different (117 words, 97 same shape, 59 equal)
-//   3af394-3af44c end and flag tests: different (46 words, 23 same shape, 15 equal)
-//   3af44c-3af5fc player axes: different (101 words, 98 same shape, 98 equal)
+//   3af394-3af44c end and flag tests: different (46 words, 29 same shape, 21 equal)
+//   3af44c-3af5fc player axes: different (101 words, 96 same shape, 84 equal)
 //   3af5fc-3af7c0 path, node list: different (113 words, 84 same shape, 60 equal)
 //   3af7c0-3af980 path, lines between nodes: different (112 words, 100 same shape, 61 equal)
 //   3af980-3afb20 path, destination: different (104 words, 97 same shape, 73 equal)
@@ -152,18 +165,18 @@
 //   3afce0-3afeb0 path, drive destination: different (116 words, 112 same shape, 109 equal)
 //   3afeb0-3b0080 path, remaining lines: different (116 words, 112 same shape, 90 equal)
 //   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
-//   3b0244-3b0344 police cars, flag tests: different (64 words, 54 same shape, 51 equal)
+//   3b0244-3b0344 police cars, flag tests: different (64 words, 53 same shape, 50 equal)
 //   3b0344-3b0430 jump markers: same shape, other registers (50 words, 50 same shape, 47 equal)
 //   3b0430-3b0620 current triangle, neighbor count and first corner: different (124 words, 61 same shape, 16 equal)
 //   3b0620-3b0810 current triangle, further corners: different (124 words, 84 same shape, 8 equal)
-//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 62 same shape, 16 equal)
+//   3b0810-3b0a00 current triangle, more neighbors: different (124 words, 61 same shape, 16 equal)
 //   3b0a00-3b0c00 current triangle, positions: different (128 words, 112 same shape, 69 equal)
 //   3b0c00-3b0efc current triangle, lines: different (185 words, 152 same shape, 61 equal)
 //   3b0efc-3b10c0 bounding boxes, first player boxes: different (113 words, 92 same shape, 39 equal)
-//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 83 same shape, 40 equal)
-//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 84 same shape, 27 equal)
+//   3b10c0-3b1280 bounding boxes, other player boxes: different (112 words, 84 same shape, 41 equal)
+//   3b1280-3b1440 bounding boxes, object loop: different (112 words, 85 same shape, 27 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: different (115 words, 85 same shape, 71 equal)
-// 35 sections, 0 exact, 5 same shape; 3947 words, 3350 same shape, 2331 equal
+// 35 sections, 0 exact, 5 same shape; 3947 words, 3354 same shape, 2323 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -888,29 +901,29 @@ static inline Vector3 centerOf(const b2AABB &box)
                    (box.top + box.bottom) * PHYSICS_SCALE * 0.5f);
 }
 
-// The attribute delays the expansion until the branches have their probabilities. The names of this function and the
-// next one are inferred.
-__attribute__((used)) static inline void drawPlayerAxes()
+// The names of this function and the next one are inferred.
+static inline void drawPlayerAxes()
 {
-    if (!gDebugCollisionShape)
-        return;
-    const Vector3 front = Player::s_player->GetFront();
-    const Vector3 right = Player::s_player->GetRight();
-    Vector3 position = Player::s_player->GetPosition();
-    {
-        const Vector3 west(position.X - 100.0f, position.Y, position.Z);
-        const Vector3 east(position.X + 100.0f, position.Y, position.Z);
-        const Vector3 south(position.X, position.Y - 100.0f, position.Z);
-        const Vector3 north(position.X, position.Y + 100.0f, position.Z);
-        GS3DStuff::draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
-        GS3DStuff::draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
+    if (gDebugCollisionShape) {
+        const Vector3 front = Player::s_player->GetFront();
+        const Vector3 right = Player::s_player->GetRight();
+        Vector3 position = Player::s_player->GetPosition();
+        {
+            const Vector3 west(position.X - 100.0f, position.Y, position.Z);
+            const Vector3 east(position.X + 100.0f, position.Y, position.Z);
+            const Vector3 south(position.X, position.Y - 100.0f, position.Z);
+            const Vector3 north(position.X, position.Y + 100.0f, position.Z);
+            GS3DStuff::draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
+            GS3DStuff::draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
+        }
+        position.Z += 200.0f;
+        GS3DStuff::draw3DLineBuffered(position, Vector3(position) += (Vector3(front) *= 100.0f), SColor(255, 0, 0, 255));
+        GS3DStuff::draw3DLineBuffered(position, Vector3(position) += (Vector3(right) *= 100.0f), SColor(0, 255, 0, 255));
     }
-    position.Z += 200.0f;
-    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(front, 100.0f)), SColor(255, 0, 0, 255));
-    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(right, 100.0f)), SColor(0, 255, 0, 255));
 }
 
-// Fitted: "used" and the height as a parameter only reproduce the expansion, for the same reason; see round 18 above.
+// Stand-ins: "used" and the height as a parameter only reproduce the expansion. The attribute delays it until the
+// branches have their probabilities; see round 18 above.
 // All paths are drawn 50 units above the ground.
 __attribute__((used)) static inline void drawPaths(float height)
 {

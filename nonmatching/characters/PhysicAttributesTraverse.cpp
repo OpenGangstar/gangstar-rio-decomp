@@ -53,6 +53,9 @@ static inline bool isBetween(float distance, float from, float to)
 // use counter lowers that to 106 and gives 1,112 bytes and 36 instructions; then the two recursive calls behind the
 // loop change places. Nested tests in place of the || give 1,116 bytes and 38. No form puts `previous` into r6.
 // Restoring the use counter in two places gives 1,136 bytes or more.
+// Round 22, one attempt (20 forms), nothing better: the loop as do-while behind a test of the count gives the same 1,116
+// bytes and 37 differing instructions. With the switch helper for the use counter and an early return for an empty leaf
+// it is 1,112 bytes and 36; with the early `continue` as well 1,100 bytes, but 73 instructions differ.
 // Finds the nearest triangle that the current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {

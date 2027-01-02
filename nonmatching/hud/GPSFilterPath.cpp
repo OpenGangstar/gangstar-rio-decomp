@@ -78,6 +78,13 @@
 // retail's target, with at most 289 exact. Loops in operator== and operator*= change nothing else. A helper that returns
 // a constant other than 0 and 1 gives the 98 of the other late helpers. A loop over the two ends, or one pass of a loop
 // around them, gives 126.
+// Round 30 (w13). The library parts of GPSAttachToPath.cpp (std::distance() and uninitialized_copy() in two layers, _Destroy()
+// with two arguments, the distance in erase()) give the same code, still 346 words; the count as path.end() - path.begin()
+// gives 3,612 bytes. Crossing test, two attempts: exchanged factors in the six products of crosses() (25 forms) and the ways to
+// hold the two lines and their points (23 forms) are equal or worse. First loop, probes only: "last > 1" and "count >= 3"
+// give the same code, one or two late helpers for the ends 3,328 and 3,376 bytes at this limit. Sharp turn, probes only:
+// an instance of vector3d(), the dot product written out or exchanged, and normalize() in the expression change nothing; Z
+// first in dot() is worse.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

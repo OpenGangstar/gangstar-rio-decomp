@@ -41,10 +41,6 @@ struct SpawnPointInfo {
 };
 
 namespace std {
-template <class T> inline const T &min(const T &a, const T &b)
-{
-    return b < a ? b : a;
-}
 template <class T> inline const T &max(const T &a, const T &b)
 {
     return a < b ? b : a;
@@ -62,9 +58,9 @@ inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *
 {
     {
         const size_t maximum = size_t(-1) / sizeof(T);
-        const size_t oldCount = size();
-        const size_t length = oldCount + max(oldCount, size_t(1));
-        const size_t count = length < oldCount ? maximum : min(length, maximum);
+        const size_t length = size() + max(size(), size_t(1));
+        // The + gives values instead of variables; only then does GCC see a minimum here, as retail has.
+        const size_t count = length < size() ? maximum : (+length < +maximum ? +length : +maximum);
         const size_t before = position.base() - start;
         T *const newStart = count ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0;
         new (static_cast<void *>(newStart + before)) T(value);
@@ -101,18 +97,9 @@ static inline vector3df getPosition(const HeightmapVertex &vertex)
     return vector3df(float(vertex.x << 2), float(vertex.y << 2), float(vertex.z));
 }
 
-// Centre of a triangle of the height map.
-static inline vector3df getCenter(const TriangleUID &triangle)
+// Centre of a triangle.
+static inline vector3df getAverage(const vector3df &a, const vector3df &b, const vector3df &c)
 {
-    const HeightmapSegment &segment = triangle.getSegment();
-    const HeightmapTriangle &corners = triangle.getTriangle();
-    const unsigned short *const indices = corners.vertices;
-    const HeightmapVertex *const vertices = segment.vertices;
-    const vector3df a = getPosition(vertices[indices[0]]);
-    const vector3df b = getPosition(vertices[indices[1]]);
-    const vector3df c = getPosition(vertices[indices[2]]);
-    vector3df unusedA, unusedB, unusedC;
-    GetPos(triangle, unusedA, unusedB, unusedC); // Retail ignores the result.
     vector3df center;
     center.X = (a.X + b.X + c.X) * (1.0f / 3.0f);
     center.Y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
@@ -120,17 +107,18 @@ static inline vector3df getCenter(const TriangleUID &triangle)
     return center;
 }
 
-// Not matching: 2,124 bytes, retail 2,128; 141 instructions differ when registers are ignored. Sections, by retail offset:
+// Not matching: retail's size (2,128 bytes), but by chance; 170 instructions differ when registers are ignored.
+// Sections, by retail offset:
 //   0x000 lists of materials                        same shape, other registers; retail has types 5 and 1 at the end
 //   0x040 test of the outer loop, first segment     different: retail steps the outer index at the bottom
-//   0x0d4 layer and triangle count of a segment     exact
+//   0x0d4 layer and triangle count of a segment     nearly the same; the offset of the segment is stored elsewhere
 //   0x130 identifier, vertices of the triangle      retail loads the segment array again after it writes the identifier
 //   0x20c sum of the corners, GetPos                same shape, other registers
-//   0x300 zone test                                 one instruction
-//   0x390 rotation, record                          same shape, other registers
+//   0x300 zone test                                 same shape
+//   0x390 rotation, record                          same instructions, a few in another order
 //   0x4a8 other materials, step of the triangles    same shape; retail puts the segment step behind the growth
-//   0x59c growth of the list                        limit of the new length: order of the blocks
-//   0x744 steps of the segments and the materials   different place
+//   0x514 growth of the list                        tests as in retail; the end of the new list is stepped too early
+//   0x730 steps of the segments and the materials   different place
 // Needed: the outer index is stepped in the loop test, so that the test stays at the top as in retail; the vertex indices
 // through a pointer; min() and max() of the library for the growth, without its branch for free capacity: then the
 // growth is frequent enough to come before the steps of the loops, as in retail.
@@ -148,6 +136,17 @@ static inline vector3df getCenter(const TriangleUID &triangle)
 // tree-vrp GCC keeps the test of the new length for zero, which retail has, but 190 or more instructions differ.
 // Without effect: matching functions of the class in front, types and operators of the material loop, the limit of the
 // new length written out.
+// Round 22. Retail's instructions that are missing here: the second load of the segment array (0x174 and 0x180) and,
+// before this round, the test of the new length for zero (0x7a8).
+// Loops, two attempts (36 and 36 forms), no gain: do-while behind a test of the count for the segments and the
+// triangles, other steps of the material index.
+// Identifier and corners, three attempts (24, 45 and 42 forms; 21 more compiles with other flags to find a cause): the
+// three vectors for GetPos are locals of the loop, not of a helper. That gives retail's frame of 236 bytes and retail's
+// stack slots. Another way to reach the segment (helper, iterator, pointer, reference) has no effect on the second load.
+// Growth, four attempts (47, 48, 44 and 47 forms): size() written out each time and the limit as a minimum of two
+// values give retail's three tests, with the test for zero. When that test fails, the new list is a constant 0 here,
+// and GCC steps its end before the copy. Forms of the copy, of the step and a free-capacity branch do not change that.
+// Before this round the draft had 2,124 bytes and 141 differing instructions, with a frame of 220 bytes.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -187,7 +186,16 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
             for (unsigned int t = 0; t < triangleCount; ++t) {
                 const int layerIndex = gPhysicMgr.segments[i].materials[material] & 7;
                 TriangleUID triangle(i, layerIndex, t);
-                const vector3df center = getCenter(triangle);
+                const HeightmapSegment &segment = triangle.getSegment();
+                const HeightmapTriangle &corners = triangle.getTriangle();
+                const unsigned short *const indices = corners.vertices;
+                const HeightmapVertex *const vertices = segment.vertices;
+                const vector3df a = getPosition(vertices[indices[0]]);
+                const vector3df b = getPosition(vertices[indices[1]]);
+                const vector3df c = getPosition(vertices[indices[2]]);
+                vector3df cornerA, cornerB, cornerC;
+                GetPos(triangle, cornerA, cornerB, cornerC); // Retail ignores the result.
+                const vector3df center = getAverage(a, b, c);
                 const float height = clampToRange(center.Z, zone.MinEdge.Z, zone.MaxEdge.Z);
                 bool isInside = zone.MinEdge.X <= center.X && zone.MaxEdge.X >= center.X;
                 if (!(zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y))

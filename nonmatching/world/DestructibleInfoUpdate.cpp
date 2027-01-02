@@ -49,6 +49,16 @@
 // - The null check as if/else, in both orders, with six forms of the lock test (24 variants): the report then gets
 //   frequency 9 and goes to the end of the function, 423 equal instructions. Early returns in isLocked() give 1840 bytes.
 // - The conversion to bool of the Boost library, a pointer to a data member, as the null test (40 variants): at most 423.
+// Round 24, five attempts (w16), no gain; the code is unchanged. The report of difference 1 kept the frequency 133 in all forms.
+// - Late helpers: changeVertices() (1988 bytes), the work on one mesh as a member (1868), the lock as a template with late
+//   constructor (1840) or late destructor (same code).
+// - The lock with a real intrusive_ptr as its member, or calling through the reference (16 variants): only the form that
+//   calls through the reference gives the same code, the others 1784 to 1872 bytes.
+// - Late members of that intrusive_ptr and its release in the lock (19 sets): same code or worse.
+// - The centre computed in PointMover or in the call, before the rotation, or the rotation built in one statement (8 variants):
+//   same code or worse. Difference 2 stays.
+// - isLocked() with constant returns (1840 bytes) or with a null test of its own (same code), early and late.
+// The branch has 30.2 percent, from the pointer heuristic (15) and the call heuristic against it.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

@@ -16339,6 +16339,14 @@
         "sha256": "fa04763cc015275f81b1d864426513948ce8bfb90e0889b5098b558301847cdd"
       }
     },
+    "hud-HudScreenGetClickedTarget": {
+      "_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 3472,
+        "sha256": "aecca64364369c0ff78a5f9f3fb063dc61266b235ce45337eda7ff8d8f931509"
+      }
+    },
     "hud-HudScreenSingleTap": {
       "_ZN9HudScreen9singleTapEv": {
         "origin": "game",
@@ -27739,6 +27747,14 @@
         "section": ".text",
         "size": 148,
         "sha256": "b690e6412b46a7a19e97a86dfa307206d86aa831bc600d0ca493c32a14681a7a"
+      }
+    },
+    "rendering-CheckVram": {
+      "_Z9CheckVramb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2368,
+        "sha256": "51aed886ea8cdfc53018d1278ba627cacc9e3f3329fe49a7de17603b585a426c"
       }
     },
     "rendering-CHijackWithFadeFactoy": {
@@ -101293,6 +101309,75 @@
         "got": "0xe8741c"
       }
     },
+    "hud-HudScreenGetClickedTarget": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_ZN11LevelObject17isVisibleOnScreenEv": {
+        "kind": "function",
+        "address": "0x3cd4f4"
+      },
+      "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES3_bbbbPS3_S6_PP9b2FixturePi": {
+        "kind": "function",
+        "address": "0x3cc9d4"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZNK11LevelObject9isEnabledEv": {
+        "kind": "function",
+        "address": "0x3cc1f4"
+      },
+      "_ZNK17GameObjectManager8GetFirstEi": {
+        "kind": "function",
+        "address": "0x5ddce0"
+      },
+      "_ZNKSt6vectorIN6glitch4core8aabbox3dIfEE13GameAllocatorIS3_EE4sizeEv": {
+        "kind": "function",
+        "address": "0x452ee8"
+      },
+      "_ZSt20__throw_length_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "boxes": {
+        "kind": "object",
+        "address": "0x101f4e8",
+        "got": "0xe874c0"
+      },
+      "gDebugScreenTargeting": {
+        "kind": "object",
+        "address": "0x101f4e4",
+        "got": "0xe86b58"
+      },
+      "sqrtf": {
+        "kind": "import",
+        "plt": "0x370828"
+      },
+      "tboxes": {
+        "kind": "object",
+        "address": "0x101f4f4",
+        "got": "0xe86be8"
+      }
+    },
     "hud-HudScreenSingleTap": {
       ".LC0": {
         "kind": "local",
@@ -122846,6 +122931,564 @@
         "kind": "object",
         "address": "0xd565c0",
         "got": "0xe87398"
+      }
+    },
+    "rendering-CheckVram": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd38614",
+        "size": 12,
+        "sha256": "0fc7b4482b255a4a6a0bd498e7df556c710c5c1a19bd00b039777768ec87e527"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd299b8",
+        "size": 3,
+        "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd38620",
+        "size": 11,
+        "sha256": "b81dac32b0c821ce949a111e4ff0921c8602847ed0caca201f328e04e5dfb14d"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd3862c",
+        "size": 15,
+        "sha256": "effbd063bb265eb017b5e5678be307bd5b92f6886f0898303f1d06d76ab96abd"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd3863c",
+        "size": 20,
+        "sha256": "f3a7c5187125031a0c8669113a8d0bd2bb598f8f2211a7627f607dbee3677e3f"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd38650",
+        "size": 35,
+        "sha256": "7ff44214683c7992d0105f1816cd2b120133bf72b41844603dd0bd731e7dfd82"
+      },
+      ".data.rel.ro.local._ZL16pixelFormatNames": {
+        "kind": "local",
+        "address": "0xe29638",
+        "size": 200,
+        "sha256": "0339bf42a7cc43f7951e40e52f3d0ec70e700d00082a813c920157ed73f0925b",
+        "relocations": {
+          "0": "relative",
+          "4": "relative",
+          "8": "relative",
+          "12": "relative",
+          "16": "relative",
+          "20": "relative",
+          "24": "relative",
+          "28": "relative",
+          "32": "relative",
+          "36": "relative",
+          "40": "relative",
+          "44": "relative",
+          "48": "relative",
+          "52": "relative",
+          "56": "relative",
+          "60": "relative",
+          "64": "relative",
+          "68": "relative",
+          "72": "relative",
+          "76": "relative",
+          "80": "relative",
+          "84": "relative",
+          "88": "relative",
+          "92": "relative",
+          "96": "relative",
+          "100": "relative",
+          "104": "relative",
+          "108": "relative",
+          "112": "relative",
+          "116": "relative",
+          "120": "relative",
+          "124": "relative",
+          "128": "relative",
+          "132": "relative",
+          "136": "relative",
+          "140": "relative",
+          "144": "relative",
+          "148": "relative",
+          "152": "relative",
+          "156": "relative",
+          "160": "relative",
+          "164": "relative",
+          "168": "relative",
+          "172": "relative",
+          "176": "relative",
+          "180": "relative",
+          "184": "relative",
+          "188": "relative",
+          "192": "relative",
+          "196": "relative"
+        }
+      },
+      ".data.rel.ro.local._ZL9unitNames": {
+        "kind": "local",
+        "address": "0xe29764",
+        "size": 16,
+        "sha256": "b8cc724f3315d46ddc9ca35e61d6c7ae207e63ae2ae2714981248d59d5664d4d",
+        "relocations": {
+          "0": "relative",
+          "4": "relative",
+          "8": "relative",
+          "12": "relative"
+        }
+      },
+      ".rodata.str1.4+0x104": {
+        "kind": "local",
+        "address": "0xd38274",
+        "size": 11,
+        "sha256": "7fc8488a1c2f45e6c4d35e1c2902e8031ecb0057ca7dc7013d56ee8d5b4fdf9a"
+      },
+      ".rodata.str1.4+0x110": {
+        "kind": "local",
+        "address": "0xd38280",
+        "size": 13,
+        "sha256": "0708aecda52c21281defd8bf79a60723933db384e121444f9b454160aa6b9422"
+      },
+      ".rodata.str1.4+0x120": {
+        "kind": "local",
+        "address": "0xd38290",
+        "size": 13,
+        "sha256": "8d4c3a5f7a15ace6a9ba6dd5683b4ea455cc072bbbb981f047c49c019dbc048b"
+      },
+      ".rodata.str1.4+0x130": {
+        "kind": "local",
+        "address": "0xd382a0",
+        "size": 13,
+        "sha256": "4225ebe4ec35a093750363088c3c90784a2e997b1ae888cf4c8f0c571d84ccf3"
+      },
+      ".rodata.str1.4+0x140": {
+        "kind": "local",
+        "address": "0xd382b0",
+        "size": 13,
+        "sha256": "abe088852687d52987338d5e3372f4f7e4f420fa2cc62a06b77e4d115a38a8d8"
+      },
+      ".rodata.str1.4+0x150": {
+        "kind": "local",
+        "address": "0xd382c0",
+        "size": 16,
+        "sha256": "a7a85cf19f65bb6908ae0f9ed8514c253b861998cc54fc9f6f4ac4857b185fa0"
+      },
+      ".rodata.str1.4+0x160": {
+        "kind": "local",
+        "address": "0xd382d0",
+        "size": 29,
+        "sha256": "fb9ce51e969327b3da5c8c0b70a2285845110dd91a95a1c0732bff5e4f3d99e7"
+      },
+      ".rodata.str1.4+0x180": {
+        "kind": "local",
+        "address": "0xd382f0",
+        "size": 30,
+        "sha256": "1c4d200be054a45a441687d5542f71b0b0d27219c1e0bfb0977d333a116aa9cc"
+      },
+      ".rodata.str1.4+0x1a0": {
+        "kind": "local",
+        "address": "0xd38310",
+        "size": 30,
+        "sha256": "339319055cf894bbf308284fba2a2c1f41a3a5292a2e71bde8678c8ef7dd699b"
+      },
+      ".rodata.str1.4+0x1c0": {
+        "kind": "local",
+        "address": "0xd38330",
+        "size": 30,
+        "sha256": "f887861f2cfc05db377dabb9aa013e99a46f7303ab18335c5b9d7b304a5f5f87"
+      },
+      ".rodata.str1.4+0x1e0": {
+        "kind": "local",
+        "address": "0xd38350",
+        "size": 30,
+        "sha256": "0362c035d11add8bd371441a7a8e44339a3b21f7545a584f00ccf54c2af45127"
+      },
+      ".rodata.str1.4+0x200": {
+        "kind": "local",
+        "address": "0xd38370",
+        "size": 31,
+        "sha256": "9bf84337da512c01259a1c5e90350c13683cc67cab643e262ab7f8d0e9c70ae6"
+      },
+      ".rodata.str1.4+0x220": {
+        "kind": "local",
+        "address": "0xd38390",
+        "size": 30,
+        "sha256": "fdaffea8e7ff2a39774afb704dfe370cf30603d1cda443bd447b22a32470324d"
+      },
+      ".rodata.str1.4+0x240": {
+        "kind": "local",
+        "address": "0xd383b0",
+        "size": 31,
+        "sha256": "c2e5f7a966e9512e0af749e66ef47aae88f48de13f446b3876b124b314a18487"
+      },
+      ".rodata.str1.4+0x260": {
+        "kind": "local",
+        "address": "0xd383d0",
+        "size": 32,
+        "sha256": "86c7d6c17e06ecd886b24d01c864ed3e6d036b4d5b0a740ed4abaa470cd4a59b"
+      },
+      ".rodata.str1.4+0x280": {
+        "kind": "local",
+        "address": "0xd383f0",
+        "size": 33,
+        "sha256": "066d7218d16e9e9a15dd2f73246cbb9e1bdb865cfe8140fe57121eef38c7ca3b"
+      },
+      ".rodata.str1.4+0x2a4": {
+        "kind": "local",
+        "address": "0xd38414",
+        "size": 32,
+        "sha256": "8e7fcd9e7d48607d508d0f85d156ef6323a579e8f7524b069697ec64c4e52082"
+      },
+      ".rodata.str1.4+0x2c4": {
+        "kind": "local",
+        "address": "0xd38434",
+        "size": 33,
+        "sha256": "e2741471a94ad9db1556a1e48bf738b3505690125bf0d08c7a595009bce664fb"
+      },
+      ".rodata.str1.4+0x2e8": {
+        "kind": "local",
+        "address": "0xd38458",
+        "size": 25,
+        "sha256": "01a3991b0d46961704d6562b377bb1b29f7df84e3d3c51c6db68e1f5127d704d"
+      },
+      ".rodata.str1.4+0x304": {
+        "kind": "local",
+        "address": "0xd38474",
+        "size": 36,
+        "sha256": "66825d41b8b8e2a1a037f160f728bb205fc9834ef1d58fb552c677ddfd929a02"
+      },
+      ".rodata.str1.4+0x328": {
+        "kind": "local",
+        "address": "0xd38498",
+        "size": 45,
+        "sha256": "e9bcc52d08114cf223090cd02443c45ec37d24c74b0df69ebebcc606eb3d96d8"
+      },
+      ".rodata.str1.4+0x358": {
+        "kind": "local",
+        "address": "0xd384c8",
+        "size": 23,
+        "sha256": "7727aea503552b41c687de435dabaf42b32c407d9b54a56907c677f472afb0ff"
+      },
+      ".rodata.str1.4+0x370": {
+        "kind": "local",
+        "address": "0xd384e0",
+        "size": 39,
+        "sha256": "07688f41d9b194137e218a778dd65c4291accfee572e350db7a43c0c7c89834f"
+      },
+      ".rodata.str1.4+0x398": {
+        "kind": "local",
+        "address": "0xd38508",
+        "size": 43,
+        "sha256": "3a91400e6e2e07a46d23773f1925db2bc885eda175ab033e5533865439db5983"
+      },
+      ".rodata.str1.4+0x3c4": {
+        "kind": "local",
+        "address": "0xd38534",
+        "size": 21,
+        "sha256": "1c422821015c9b7dbdcf32e94b71c95929247a0a937364f2ec33a7218e558529"
+      },
+      ".rodata.str1.4+0x3dc": {
+        "kind": "local",
+        "address": "0xd3854c",
+        "size": 22,
+        "sha256": "e14e4e0f7bbe89f33a6af30e6147448a5535d6177f8b5b34bc74b7316841d53c"
+      },
+      ".rodata.str1.4+0x3f4": {
+        "kind": "local",
+        "address": "0xd38564",
+        "size": 11,
+        "sha256": "7e4fe055550a84c9b9ba7780370b8d79d3676bfed75f4f3d26a24ecfb8504fcd"
+      },
+      ".rodata.str1.4+0x400": {
+        "kind": "local",
+        "address": "0xd38570",
+        "size": 12,
+        "sha256": "102ec5dc9d65edbd72adbe2fd4e97130b125c2c0f1e348cbaa1855431fcafc02"
+      },
+      ".rodata.str1.4+0x40c": {
+        "kind": "local",
+        "address": "0xd3857c",
+        "size": 11,
+        "sha256": "016d09ffed7c88b2c220723636d3cdcaec169faf06faf773c378241305a2e990"
+      },
+      ".rodata.str1.4+0x418": {
+        "kind": "local",
+        "address": "0xd38588",
+        "size": 12,
+        "sha256": "60816596f66e48d99ef79903e4579c613d3718fcd706d37e6c7653fa06bac500"
+      },
+      ".rodata.str1.4+0x424": {
+        "kind": "local",
+        "address": "0xd38594",
+        "size": 7,
+        "sha256": "00fb6728d045a1e4cfc47c5a1a48df97f230ab7eb129b2b0aa25396ef29ec4a2"
+      },
+      ".rodata.str1.4+0x42c": {
+        "kind": "local",
+        "address": "0xd3859c",
+        "size": 12,
+        "sha256": "4417e3fc81bf10b09812dd2b301c3ce6d07248d6d01eab4e823b1e7a7b7dd8f0"
+      },
+      ".rodata.str1.4+0x438": {
+        "kind": "local",
+        "address": "0xd385a8",
+        "size": 12,
+        "sha256": "bd5c982a0e301ee40a75f7a9c78dd9a35b06333e1381da18c92c8730af7f46ab"
+      },
+      ".rodata.str1.4+0x444": {
+        "kind": "local",
+        "address": "0xd385b4",
+        "size": 12,
+        "sha256": "a9cad26c964d8abf9ea74ed02644fd26cf42b45af8e54e9b149db5189a306521"
+      },
+      ".rodata.str1.4+0x450": {
+        "kind": "local",
+        "address": "0xd385c0",
+        "size": 21,
+        "sha256": "eb9abee792fcf3bafece8f6e168498269aa9af6528ac2aa9ae45ea0b024cd96c"
+      },
+      ".rodata.str1.4+0x468": {
+        "kind": "local",
+        "address": "0xd385d8",
+        "size": 13,
+        "sha256": "b270ee02f058ae44b23f1217ef61d9ce29c3fb58afec72edc3b9c80577b2aff0"
+      },
+      ".rodata.str1.4+0x478": {
+        "kind": "local",
+        "address": "0xd385e8",
+        "size": 13,
+        "sha256": "727b6930970048adf9ae73e00ad4b0f9a7fcc10633c3dfd228c9060890bd6727"
+      },
+      ".rodata.str1.4+0x488": {
+        "kind": "local",
+        "address": "0xd385f8",
+        "size": 13,
+        "sha256": "985bc1459fc00e48c4a7585c86cd11fff2a033b225fe3f57339c456d59e14e95"
+      },
+      ".rodata.str1.4+0x498": {
+        "kind": "local",
+        "address": "0xd38608",
+        "size": 12,
+        "sha256": "50b97d4ea5e0d063818d773e003749cf52dbd5577c3b1151d02db473078e2af4"
+      },
+      ".rodata.str1.4+0x4a4": {
+        "kind": "local",
+        "address": "0xdb0a58",
+        "size": 2,
+        "sha256": "1e57b933b0a78203e21d41cc4b16d731b255b04058d48a4ac2731f0089312129"
+      },
+      ".rodata.str1.4+0x4a8": {
+        "kind": "local",
+        "address": "0xd39200",
+        "size": 3,
+        "sha256": "7b2f135b4dc7cf1bbee8ddae409a9f01699e963738122902bab2c9a44ddee661"
+      },
+      ".rodata.str1.4+0x4ac": {
+        "kind": "local",
+        "address": "0xd39204",
+        "size": 4,
+        "sha256": "e0b8fa7fcb443799936741f8551bb22c82471fc79e158afc8896c00cf9436a2f"
+      },
+      ".rodata.str1.4+0x4b0": {
+        "kind": "local",
+        "address": "0xd39208",
+        "size": 4,
+        "sha256": "342fc5936912aef8c783ac3bb52f5a70c815f0c7d6e505f4f6a3ce914295e098"
+      },
+      ".rodata.str1.4+0x7c": {
+        "kind": "local",
+        "address": "0xd381ec",
+        "size": 7,
+        "sha256": "26bf76146d380c9562e4cb6960a44de0e3b66c978e05193bc4ce6aeac41fc4ef"
+      },
+      ".rodata.str1.4+0x84": {
+        "kind": "local",
+        "address": "0xd381f4",
+        "size": 8,
+        "sha256": "f2e54ae09eaccc191cce725fd34d2c3c51cb35cac1b4646e9c2b15c4da1ee818"
+      },
+      ".rodata.str1.4+0x8c": {
+        "kind": "local",
+        "address": "0xd381fc",
+        "size": 7,
+        "sha256": "67ac0fbe4bd6b7a11ab6819639d71005a6c9f0c52e38adff05aec65457ce0ec8"
+      },
+      ".rodata.str1.4+0x94": {
+        "kind": "local",
+        "address": "0xd38204",
+        "size": 9,
+        "sha256": "564fe7fa5af29d02b4812976a7c046cff0e247ba4d74a8ea468c4b63121e5508"
+      },
+      ".rodata.str1.4+0xa0": {
+        "kind": "local",
+        "address": "0xd38210",
+        "size": 9,
+        "sha256": "2a4a3762f3839a70f208256fc0ccc83912b5584f7a2034ac071e0bce15a2fde4"
+      },
+      ".rodata.str1.4+0xac": {
+        "kind": "local",
+        "address": "0xd3821c",
+        "size": 11,
+        "sha256": "f8bdc92da67c53982973e17eca990828294534978e31a9cfd572c74bdbe204c0"
+      },
+      ".rodata.str1.4+0xb8": {
+        "kind": "local",
+        "address": "0xd38228",
+        "size": 13,
+        "sha256": "eea3c0c021329496ad4d80d619562db154c555f7b1703472f558cb8769c76a67"
+      },
+      ".rodata.str1.4+0xc8": {
+        "kind": "local",
+        "address": "0xd38238",
+        "size": 13,
+        "sha256": "425896180f8b933a530d9c79230f75e7a9ad8e443b96529b15a5c3f9693bfcaf"
+      },
+      ".rodata.str1.4+0xd8": {
+        "kind": "local",
+        "address": "0xd38248",
+        "size": 13,
+        "sha256": "057d6005f0ba8620459788a24fd071c9f8bac068f8a760645205a78ad12ef0f0"
+      },
+      ".rodata.str1.4+0xe8": {
+        "kind": "local",
+        "address": "0xd38258",
+        "size": 13,
+        "sha256": "fa0f7042a4bf1d945e6246ac3cf588a2e55e0ac23a2a53a0dba5a50b4c602df6"
+      },
+      ".rodata.str1.4+0xf8": {
+        "kind": "local",
+        "address": "0xd38268",
+        "size": 11,
+        "sha256": "619aba8afd5ef5652bf98e440709f2c7bcc909e097bddde814876355fa6ec748"
+      },
+      "_Z15atomicDecrementPVii": {
+        "kind": "declared",
+        "address": "0x386c78"
+      },
+      "_Z15atomicIncrementPVii": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "_Z9GetDevicev": {
+        "kind": "function",
+        "address": "0x3915a8"
+      },
+      "_ZN3glf5Mutex4LockEv": {
+        "kind": "function",
+        "address": "0x8fb244"
+      },
+      "_ZN3glf5Mutex6UnlockEv": {
+        "kind": "function",
+        "address": "0x8fb264"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+        "kind": "function",
+        "address": "0x3f49ac"
+      },
+      "_ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video8ITextureEEEtLb0ENS5_6detail14texturemanager18STexturePropertiesENS1_15sidedcollection12SValueTraitsEE7InvalidE": {
+        "kind": "object",
+        "address": "0x10322bc",
+        "got": "0xe8659c"
+      },
+      "_ZN6glitch5video12pixel_format24computeMipmapSizeInBytesENS0_14E_PIXEL_FORMATEjjhb": {
+        "kind": "function",
+        "address": "0x640d14"
+      },
+      "_ZN6glitch5video12pixel_format6detail8PFDTableE": {
+        "kind": "object",
+        "address": "0xd565c0",
+        "got": "0xe87398"
+      },
+      "_ZNK6glitch5video8ITexture24removeFromTextureManagerEv": {
+        "kind": "function",
+        "address": "0x75f940"
+      },
+      "_ZNKSt6vectorIN12_GLOBAL__N_111TextureInfoESaIS1_EE4sizeEv": {
+        "kind": "local",
+        "address": "0x490568",
+        "size": 40,
+        "sha256": "069b3e135d429119d71cf6e16d2d24c0e0eb43bf2f48474fc0b8bec4a413cb5c"
+      },
+      "_ZSt16__insertion_sortIN9__gnu_cxx17__normal_iteratorIPN12_GLOBAL__N_111TextureInfoESt6vectorIS3_SaIS3_EEEEEvT_S9_": {
+        "kind": "declared",
+        "address": "0x4a1140"
+      },
+      "_ZSt16__introsort_loopIN9__gnu_cxx17__normal_iteratorIPN12_GLOBAL__N_111TextureInfoESt6vectorIS3_SaIS3_EEEEiEvT_S9_T0_": {
+        "kind": "declared",
+        "address": "0x4a0ab0"
+      },
+      "_ZSt18_Rb_tree_incrementPKSt18_Rb_tree_node_base": {
+        "kind": "declared",
+        "address": "0xc3f2c4"
+      },
+      "_ZSt20__throw_length_errorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_ZSt22__uninitialized_move_aIN12_GLOBAL__N_111TextureInfoESaIS1_EEPT_S4_S4_S4_RT0_": {
+        "kind": "declared",
+        "address": "0x493ed0"
+      },
+      "_ZdlPv": {
+        "kind": "function",
+        "address": "0x38c664"
+      },
+      "_Znwj": {
+        "kind": "function",
+        "address": "0x38c65c"
+      },
+      "__stack_chk_fail": {
+        "kind": "import",
+        "plt": "0x370a2c"
+      },
+      "__stack_chk_guard": {
+        "kind": "import",
+        "got": "0xe894e4"
+      },
+      "fclose": {
+        "kind": "import",
+        "plt": "0x371254"
+      },
+      "fopen": {
+        "kind": "import",
+        "plt": "0x370c24"
+      },
+      "fread": {
+        "kind": "import",
+        "plt": "0x370a14"
+      },
+      "fseek": {
+        "kind": "import",
+        "plt": "0x370d20"
+      },
+      "ftell": {
+        "kind": "import",
+        "plt": "0x37054c"
+      },
+      "printf": {
+        "kind": "import",
+        "plt": "0x370588"
+      },
+      "sprintf": {
+        "kind": "import",
+        "plt": "0x37120c"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
+      },
+      "strrchr": {
+        "kind": "import",
+        "plt": "0x370b28"
       }
     },
     "rendering-CHijackWithFadeFactoy": {

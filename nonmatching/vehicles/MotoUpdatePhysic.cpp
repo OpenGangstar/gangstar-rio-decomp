@@ -1,15 +1,24 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2230 --param inline-unit-growth=0
-// Not matching: 9,080 of 9,084 bytes. The frame and the calls equal retail.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2238 --param inline-unit-growth=0
+// Not matching: 9,084 of 9,084 bytes, 2,179 of 2,190 instructions equal. Size, frame, calls and registers equal retail.
 // Open differences:
-// - s19 and s20 (tyre factors, drag) are exchanged through the whole function.
-// - The four missing bytes are the branch `b +0x1704` at +0x2100: at +0x184c retail moves the test of controlMode for the rear wheel's smoke to the end of the
-//   function (+0x20f4) and jumps back, this source keeps it in line. Retail also turns the wheelie test at +0x1898 round.
-// - Blocks that stand out of line follow the estimated frequencies. From their order in retail (entry = 900): the
-//   player's smoke code needs 391 to 431, here 382 (`&&` instead of the nested ifs gives 450, a test of the count first
-//   gives 279 or 328); the two SetAwake(true) blocks of the damping code (+0x1b44, +0x1b50) need 43 to 46, here 80, although
-//   Stop() (+0x17c0) must stay near 130; the block that clears the steering angle (+0x1e2c) needs 33 to 39, here 68.
-//   The damping code as a member function, whole or in parts, gives the first number but moves the code out of line.
-// - Two stack slots at +0x21ec and +0x22c0 are exchanged, and two products there have their operands swapped.
+// - The ten instructions at +0x1768 (second test for the rear wheel's smoke) stand behind hasAWheelDown() (+0x17dc) here.
+//   Blocks out of line follow the estimated frequencies of the edges into them. This one has 124 and needs at least 132,
+//   more than _accelerateVelocity() (+0x1790) with 131.
+// - The operands of one product at +0x0950 (damping of the velocity) are exchanged. This depends on GCC's numbering only.
+// Round 22 found, by comparison with CarUpdatePhysic.cpp and BoatUpdatePhysic.cpp:
+// - `steepWheels > 0` gives the block for SetAwake(true) of the slope 84, before the two of the damping code with 80. The
+//   range from 43 to 46 that older notes gave for those two was wrong.
+// - `else if (getDriver())` with a second read gives the block that clears the steering angle 34 instead of 68, because
+//   the test then guards no call directly.
+// - The plain conditions for wheelie and stoppie, the named test for the burnout's drag, the drag in Boat's form, and
+//   getHandbrake() > 0 from the sibling project put the other blocks in order; the wall has Car's form.
+// Attempts in round 22 for +0x1770..+0x1900: five, 62 variants. Without getHandbrake() the block has 128, but the test of
+//   controlMode stays in line. No gain from: the smoke as a member or static function with early returns (as a `used`
+//   member it stays a call), a test of the controller in both conditions, getHandbrake() in the second condition or
+//   compared with 1, a named test for the wheel, `&&` for the driver tests. A hint on `if (rear)` moves too much.
+// Attempts in round 22 for +0x0950: two, 21 variants of the velocity accessor, the locals and the damping. Those that turn this
+//   product turn one at the wall (+0x21d0) instead.
+// Older attempts; they started from a source that differed in all the points above:
 // Attempts in round 9: driver test 12 forms, getDriver() 6 (no effect), damping 3, handbrake test 3 (worse), wheelie and
 // stoppie 15 (each gets one of the two branches right, never both), length of the drag 7 (no effect), wall 6.
 // Attempts in round 10: steering angle section (+0x1db0..+0x1f40) one search of nine forms: the order of the three cases
@@ -52,29 +61,29 @@
 //   (hot-bb-frequency-fraction from 50 to 10,000) changes nothing from 1,250 on, and lower values are worse.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
-//   +0x0000..+0x0190  same shape, 1 instructions with other registers
-//   +0x0190..+0x0320  same shape, 2 instructions with other registers
-//   +0x0320..+0x04b0  same shape, 6 instructions with other registers
-//   +0x04b0..+0x0640  same shape, 1 instructions with other registers
+//   +0x0000..+0x0190  exact
+//   +0x0190..+0x0320  exact
+//   +0x0320..+0x04b0  exact
+//   +0x04b0..+0x0640  exact
 //   +0x0640..+0x07d0  exact
-//   +0x07d0..+0x0960  same shape, 2 instructions with other registers
+//   +0x07d0..+0x0960  same shape, 1 instructions with other registers
 //   +0x0960..+0x0af0  exact
 //   +0x0af0..+0x0c80  exact
 //   +0x0c80..+0x0e10  exact
 //   +0x0e10..+0x0fa0  exact
 //   +0x0fa0..+0x1130  exact
-//   +0x1130..+0x12c0  same shape, 2 instructions with other registers
-//   +0x12c0..+0x1450  same shape, 9 instructions with other registers
+//   +0x1130..+0x12c0  exact
+//   +0x12c0..+0x1450  exact
 //   +0x1450..+0x15e0  exact
-//   +0x15e0..+0x1770  different (3 of 100 instructions)
-//   +0x1770..+0x1900  different (21 of 96 instructions)
-//   +0x1900..+0x1a90  different (19 of 85 instructions)
-//   +0x1a90..+0x1c20  different (6 of 100 instructions)
-//   +0x1c20..+0x1db0  same shape, 2 instructions with other registers
-//   +0x1db0..+0x1f40  different (7 of 100 instructions)
-//   +0x1f40..+0x20d0  same shape, 6 instructions with other registers
-//   +0x20d0..+0x2260  different (8 of 85 instructions)
-//   +0x2260..+0x237c  different (14 of 71 instructions)
+//   +0x15e0..+0x1770  different (2 of 100 instructions)
+//   +0x1770..+0x1900  different (9 of 96 instructions)
+//   +0x1900..+0x1a90  exact
+//   +0x1a90..+0x1c20  exact
+//   +0x1c20..+0x1db0  exact
+//   +0x1db0..+0x1f40  exact
+//   +0x1f40..+0x20d0  exact
+//   +0x20d0..+0x2260  exact
+//   +0x2260..+0x237c  different (1 of 71 instructions)
 #include "MotoUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -239,7 +248,8 @@ void Moto::UpdatePhysic(float dt)
         const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
         const float measure = inverse * energy;
         const float previousDrift = driftAmount;
-        if (driftAmount > 0.0f) {
+        const bool drifting = driftAmount > 0.0f;
+        if (drifting) {
             driftAmount += dt * 0.5f;
             if (driftAmount > 1.0f)
                 driftAmount = 1.0f;
@@ -248,9 +258,9 @@ void Moto::UpdatePhysic(float dt)
             rearImpulse *= rearGrip * friction * driftAmount + (1.0f - driftAmount);
             if (measure < stopLimit)
                 driftAmount = 0.0f;
-        } else if (measure > skidLimit || (measure > slideLimit && (flags & 2))) {
-            driftAmount = flags & 2 ? 1.0f : 0.5f;
         }
+        if (!drifting && (measure > skidLimit || (measure > slideLimit && (flags & 2))))
+            driftAmount = flags & 2 ? 1.0f : 0.5f;
         if (speed < minDriftSpeed)
             driftAmount = 0.0f;
         if (isAirborne())
@@ -282,7 +292,7 @@ void Moto::UpdatePhysic(float dt)
         glitch::scene::ITimelineController *rear = wheels[1].smokeNode->getAnimators()->animator->getTimelineCtrl().px;
         if (rear) {
             if (!wheels[1].touching && wheels[1].skidding
-                && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || ((flags & 2) && controlMode == 1)
+                && ((driftAmount != 0.0f && previousDrift == 0.0f) || burningOut || getHandbrake() > 0
                 || speed >= skidSpeed)) {
                 wheels[1].smokeNode->setVisible(true);
                 rear->setCurrentTime((rear->startTime + rear->endTime) * 0.5f);
@@ -298,15 +308,15 @@ void Moto::UpdatePhysic(float dt)
     }
 
     if (engineOn && speed > 0.5f) {
-        const b2Vec2 rolling = body->GetLinearVelocityFromWorldPoint(
+        const b2Vec2 current = body->GetLinearVelocityFromWorldPoint(
             b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
-        const float length = rolling.Length();
-        drag = rolling;
-        if (length != 0.0f)
-            drag *= dragFactor / length;
+        drag = current;
     } else {
         drag = b2Vec2(0.0f, 0.0f);
     }
+    const float length = drag.Length();
+    if (length != 0.0f)
+        drag *= dragFactor / length;
     b2Vec2 driveForce = -body->R.col2;
     driveForce *= 2.0f * brakeForce;
 
@@ -362,7 +372,8 @@ void Moto::UpdatePhysic(float dt)
                     glitch::core::vector2df direction(body->R.col2.x, body->R.col2.y);
                     direction.rotateBy((turnRight ? -90.0f : 90.0f) * turnIntensity, glitch::core::vector2df(0.0f, 0.0f));
                     const b2Vec2 side(direction.X, direction.Y);
-                    if (engineOn && speed > 0.5f) {
+                    const bool rolling = engineOn && speed > 0.5f;
+                    if (rolling) {
                         slowing = body->GetLinearVelocityFromWorldPoint(
                             b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
                         const float length = slowing.Length();
@@ -398,19 +409,21 @@ void Moto::UpdatePhysic(float dt)
                     glitch::core::vector3df wall = physics->ground->wallNormal;
                     if (-wall.Z > physics->ground->normal.Z)
                         wall = physics->ground->normal;
-                    const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
                     const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                    const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
                     wall.Z = 0.0f;
                     wall.normalize();
-                    if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
-                        body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
-                    } else {
+                    const float push = force.dotProduct(wall);
+                    const float drift = motion.dotProduct(wall);
+                    if (push < 0.0f || drift < 0.0f) {
                         body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
                         body->SetAngularVelocity(0.0f);
                         for (int i = 0; i < wheelCount; ++i)
                             wheels[i].spin = 0.0f;
                         velocity.set(0.0f, 0.0f, 0.0f);
                         previousVelocity.set(0.0f, 0.0f, 0.0f);
+                    } else {
+                        body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
                     }
                     physics->blocked = false;
                 }
@@ -449,14 +462,9 @@ void Moto::UpdatePhysic(float dt)
             ++steepWheels;
         }
     }
-    switch (steepWheels) {
-    case 0:
-        break;
-    default:
-        {
-            const b2Vec2 current = body->GetLinearVelocity();
-            body->SetLinearVelocity(current + 1.0f / steepWheels * push);
-        }
+    if (steepWheels > 0) {
+        const b2Vec2 current = body->GetLinearVelocity();
+        body->SetLinearVelocity(current + 1.0f / steepWheels * push);
     }
 
     // The border of the world pushes the bike back.
@@ -486,20 +494,19 @@ void Moto::UpdatePhysic(float dt)
         if (getDriver() && (getDriver()->isCurrentPlayer() || getDriver()->driveMode != 2)) {
             turnAmount = steeringCurve(turnIntensity);
             angle *= (1.0f - speed / maxSpeed * steeringSpeedFactor) * steeringScale;
+        } else if (getDriver()) {
+            Character *driver = getDriver();
+            glitch::core::vector3df target = driver->destination - GetPosition();
+            target.Z = 0.0f;
+            target.normalize();
+            glitch::core::vector3df heading = GetFront();
+            heading.Z = 0.0f;
+            heading.normalize();
+            const float turn = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
+            angle = glitch::core::clamp(turn, -(turning * glitch::core::DEGTORAD), limit);
+            angle = (turnRight ? 1.0f : -1.0f) * angle;
         } else {
             angle = 0.0f;
-            Character *driver = getDriver();
-            if (driver) {
-                glitch::core::vector3df target = driver->destination - GetPosition();
-                target.Z = 0.0f;
-                target.normalize();
-                glitch::core::vector3df heading = GetFront();
-                heading.Z = 0.0f;
-                heading.normalize();
-                const float turn = acos(glitch::core::clamp(heading.dotProduct(target), -1.0f, 1.0f));
-                angle = glitch::core::clamp(turn, -(turning * glitch::core::DEGTORAD), limit);
-                angle = (turnRight ? 1.0f : -1.0f) * angle;
-            }
         }
         steeringAngle = -angle;
     }
@@ -572,10 +579,9 @@ void Moto::UpdatePhysic(float dt)
 
     // Wheelies and stoppies of the player give reputation.
     if (hasDriver() && passengers[0] == Player::s_player) {
-        const bool up = wheels[1].skidding && !wheels[0].skidding;
-        if (up) {
+        if (wheels[1].skidding && !wheels[0].skidding) {
             wheelieDistance += getVelocity().getLength() * dt;
-        } else if (wheels[0].skidding) {
+        } else if (wheels[1].skidding || wheels[0].skidding) {
             if (wheelieDistance > 10.0f) {
                 const int distance = static_cast<int>(wheelieDistance);
                 const int gain = static_cast<int>(distance * 3 / 10.0f);
@@ -591,7 +597,7 @@ void Moto::UpdatePhysic(float dt)
         }
         if (!wheels[1].skidding && wheels[0].skidding) {
             stoppieDistance += getVelocity().getLength() * dt;
-        } else if (wheels[1].skidding) {
+        } else if (wheels[1].skidding || wheels[0].skidding) {
             if (stoppieDistance > 10.0f) {
                 const int distance = static_cast<int>(stoppieDistance);
                 const int gain = static_cast<int>(distance * 6 / 10.0f);

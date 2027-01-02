@@ -47,6 +47,12 @@
 // the gear selection. So retail probably had a block between SetAwake and the epilogue at that point; if it was the high ratio,
 // both differences have one cause. The address register becomes r8 when the test is "gearCount <= 1" with the branches
 // exchanged, or when a loop that GCC unrolls completely lowers the estimates; the other words then get worse (15 and 18 words).
+//
+// Round 24, six attempts (20, 40, 40, 48, 48 and 48 forms), none below 7 words: a switch with one case for the high ratio, SetAwake,
+// the gear selection and the limits, exchanged arms, late helpers for the gears and the high ratio, and early returns before
+// SetAwake. "!first && gear == gearCount" gives 632 to 728 bytes with every form of the selection that was tried. From the dump: the last
+// if-conversion pass converts one branch per block in its first round and the rest in the second. Both blocks
+// must be separated from their joins by another block to stay unconverted, and no form here does that.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

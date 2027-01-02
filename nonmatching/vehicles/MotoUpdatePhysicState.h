@@ -410,7 +410,7 @@ public:
     void SetTransform(const b2Vec2 &position, float angle);
     void SetTransformZ(float z, const float *up);
     float GetAngle() const { return m_angle; }
-    const b2Vec2 &GetLinearVelocity() const { return m_linearVelocity; }
+    b2Vec2 GetLinearVelocity() const { return m_linearVelocity; }
     const b2Vec2 &GetPosition() const { return m_position; }
     // Retail calls an unnamed function here. The compiler makes the same one from this member: a copy for the constant
     // argument true, which has no dynamic symbol.
@@ -924,6 +924,20 @@ public:
     bool UseTweakerOverrides();
     float GetSpringLengthOverWheel();
     float GetSpringLengthUnderWheel();
+    // Both members are inferred, with their names, from the form that the sibling project verified. The order of the
+    // blocks for the rear wheel's smoke fits only with them.
+    float getHandbrakeAmount() const
+    {
+        if (controlMode == 1)
+            return 1.0f;
+        return 0.0f;
+    }
+    int getHandbrake() const
+    {
+        if (flags & 2)
+            return (int)getHandbrakeAmount();
+        return 0;
+    }
     void UpdatePhysic(float elapsed);
 
     float timeStep;   // name inferred from the lean computation

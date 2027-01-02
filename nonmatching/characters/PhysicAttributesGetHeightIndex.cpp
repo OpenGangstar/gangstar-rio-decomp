@@ -54,6 +54,12 @@ static inline vector3df getCenter(const vector3df &a, const vector3df &b, const 
 // exchanged and the operands of some products are swapped (1,396 bytes, 25 words). There the estimates are 5217 for the
 // area, 1513 for u > 1 and 48 for the last block. Worse: the edge stages left through a loop, as nested conditions or
 // through helpers, a late helper for u > 1, the vertices by value.
+// Round 22, six attempts (31, 48, 48, 48, 48 and 20 forms), none better. The function has no loop to write as do-while.
+// With the message test as an early return, `if (index == 0 || !exact)`, all three registers are right, but the test of
+// `exact` moves out of line (1,400 bytes). With the test in a helper that gives true or false they are right too, but
+// the constant 999999 is set twice (1,404 bytes, two instructions differ in kind). Without a hint the best form with
+// retail's order has 17 words: `index` and `crossing` exchanged and five products with swapped operands. Without effect
+// or worse: a hint on the outside test, other tests of the recursive results, other ways to leave after the message.
 // The height of the ground below a position, seen from the triangle that the record holds. When the position has left
 // the triangle, the search goes on in the neighbour behind the crossed edge.
 float PhysicAttributes::GetHeight(int index, const vector3df &position, bool crossing, bool exact)

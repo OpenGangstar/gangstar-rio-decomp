@@ -2931,7 +2931,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x438000	276	arm	7	27799	hud		game	matched	src/game/hud/HudScreen.cpp
 0x438114	284	arm	7	14015	hud		game	matched	src/game/hud/HudScreen.cpp
 0x438230	600	arm	7	23428	hud		game	matched	src/game/hud/HudScreenTappedTarget.cpp
-0x438488	3472	arm	7	31588	hud		game	pending	
+0x438488	3472	arm	7	31588	hud		game	matched	src/game/hud/HudScreenGetClickedTarget.cpp
 0x439218	76	arm	7	5056	hud		game	matched	src/game/hud/HudScreen.cpp
 0x439264	264	arm	7	7959	hud		game	matched	src/game/hud/HudScreen.cpp
 0x43936c	716	arm	7	1493	hud		game	matched	src/game/hud/HudScreenSingleTap.cpp
@@ -4132,7 +4132,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x474984	332	arm	7	32809	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeAnimation.cpp
 0x474ad0	1824	arm	7	1304	rendering		game	pending	
 0x4754b8	148	arm	7	23161	rendering		game	matched	src/game/rendering/CheckTexVram.cpp
-0x47554c	2368	arm	7	21305	rendering		game	pending	
+0x47554c	2368	arm	7	21305	rendering		game	matched	src/game/rendering/CheckVram.cpp
 0x475e8c	1924	arm	7	3035	rendering		game	matched	src/game/rendering/CStreamTextureConstructor.cpp
 0x476610	1924	arm	7	1817	rendering		game	matched	src/game/rendering/CStreamTextureConstructor.cpp
 0x476d94	408	arm	7	22597	rendering		game	matched	src/game/rendering/CStreamTextureDestructor.cpp

@@ -58,6 +58,11 @@
 // -fno-tree-copyrename, as a diagnosis, its first loop is exact. So retail has two registers for the material there, one that
 // was tested and one that is released. The loop as a function, a helper for one material expanded early or late, predicates
 // that hold the null test, early returns from the technique and materials passed directly do not give this.
+// Round 24, six attempts (16, 48, 48, 30, 40 and 40 variants), none adopted. "if (material && shadow) continue; if (material)", which NPC::setTransparent
+// needs, gives the same code as this draft, and with get() in the tests 2,820 bytes as in retail, but still two releases, one without
+// the null test, and 416 words differ. Switches with one case, predicates by reference, by pointer and by value, and a named
+// pointer have one release, but the turret in r6. Helpers for the test of isTransparent keep its estimate of 72 percent, also as
+// a template that is declared extern; a switch there moves the whole block.
 #include "../../src/game/vehicles/Vehicle.h"
 
 extern "C" int strcmp(const char *left, const char *right);

@@ -1,8 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,472 bytes as in retail. Two things are left. The order of two pairs of cold blocks is exchanged: the turn
-// at the edge of the world in X (retail 0x19d0) must come before the block that asks isAirborne() while the airplane
-// dives, and likewise the blocks behind these two. Jumps and the offsets of literals follow from that. And three
-// multiplications have exchanged operands, the scaling of the drag at 0x1700, 0x1704 and 0x1fbc.
+// NONMATCHING: 8,472 bytes as in retail, with the same instructions, registers and operands. Only the order of cold blocks
+// differs, at three places where two blocks have equal estimates. Retail has the turn at the edge of the world in X
+// (0x19d0) before the block that asks isAirborne() while the airplane dives (both 261), the block that ends the turning
+// (0x1bdc) before the one that calls Stop() (both 131), and the limits of the drift (0x1c28) before the second test of the
+// speed ratio (0x1c68, both 113). Jumps and the offsets of literals follow from that.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -65,6 +66,22 @@
 // static functions. None moves the two blocks. The replay of GCC's heap is exact for this draft. It gives retail's order
 // if one of three estimates changes: the fall to 260 or a little less in place of 261, the edge to 262 or a little more
 // in place of 261, or the block that reads the velocity for the drag to 217 to 224 in place of 225 (the entry has 900).
+//
+// Round 19. Operands, two attempts: a const b2Vec2 for the velocity, assigned to the drag afterwards as in Boat::UpdatePhysic,
+// corrects all three multiplications. A factor from a helper that is expanded late corrects only the first two.
+// Order, six attempts (the limit) of 11 to 38 forms. None gives retail's order:
+// - constant loops inside the loops over the wheels, for vectors or empty: another scale of the estimates always changes
+//   registers in other places, so the scale is right as it is;
+// - repeated tests of a value in its own branch, in the fall, the drag, the speed ratio, the wrap of the angles and the
+//   direction;
+// - a null test of the body at the same places: it stays in the code, because sqrtf() forces a new read;
+// - helpers for the fall and for the edge of the world that are expanded late;
+// - the type of the flag in front of the drag, with a helper for the point of the axle: no influence;
+// - the null test on a local pointer to the body, which GCC removes. In front of the drag it corrects the pair at 0x19d0
+//   (322 different words, not 488), but moves the scaling of the drag from 0x1680 to 0x1918, so the estimate of the drag
+//   block (225) is right and must stay. In front of the fall it corrects the pair too, but the size becomes 8,468 bytes.
+//   Neither corrects the other two pairs, so the form is not used here.
+// The edge may have 262 to 351, or the fall 207 to 260. That alone leaves the other two pairs exchanged.
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -248,9 +265,10 @@ void Airplane::UpdatePhysic(float elapsed)
 
     b2Vec2 drag(0.0f, 0.0f);
     if (unknown_54e && speed > 0.5f) {
-        drag = body->GetLinearVelocityFromWorldPoint(
+        const b2Vec2 current = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
+        drag = current;
     }
     const float length = drag.Length();
     if (length != 0.0f) {

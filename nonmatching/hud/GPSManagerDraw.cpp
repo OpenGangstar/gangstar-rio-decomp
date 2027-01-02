@@ -38,9 +38,12 @@ public:
     vector2d<T> LowerRightCorner;
 };
 
+template<class T> class CMatrix4;
+extern const CMatrix4<float> IdentityMatrix;
+
 template<class T> class CMatrix4 {
 public:
-    CMatrix4() : definitelyIdentityMatrix(false) {}
+    CMatrix4(const CMatrix4 &other) : definitelyIdentityMatrix(false) { *this = other; }
 
     T &operator[](unsigned int index)
     {
@@ -242,9 +245,7 @@ inline const core::rect<int> &getScissor(const boost::intrusive_ptr<const CMater
     return material->getMaterialRenderer()->getDriver()->getScissor();
 }
 
-// used: other files of retail also keep a copy, so GCC expands it only after branch prediction. This puts the two
-// failed checks at the end in the order of retail.
-__attribute__((used)) inline bool getScissorEnable(const boost::intrusive_ptr<const CMaterial> &material)
+inline bool getScissorEnable(const boost::intrusive_ptr<const CMaterial> &material)
 {
     material->getTechnique();
     return material->getMaterialRenderer()->getDriver()->getScissorEnable();
@@ -393,6 +394,7 @@ public:
 class GPSManager {
 public:
     void drawGPS();
+    bool isGPSEnabled() const { return missionGPS->isGPSEnabled() || manualGPS->isGPSEnabled(); }
 
 private:
     GPS *missionGPS;
@@ -409,7 +411,32 @@ private:
     std::vector<Vector3, GameAllocator<Vector3> > missionDestinations;
 };
 
-// Not matching: right size, but the registers r6 and r7 are swapped between the address of the matrix and the
+// Not matching: 6 words since round 24. The blocks that call drawGPS() of manualGPS and of missionGPS are exchanged at the end
+// (retail: manualGPS first). Both have the frequency 396. The registers agree, and no mark is needed any more.
+// Round 24, six attempts (w16). What corrected r6 and r7:
+// - Both GPS tests are in an inline member. GCC then threads the jumps so that the block that sets up the matrix gets the
+//   frequency 2487 instead of 508.
+// - The matrix is made by a copy constructor (flag cleared, then an assignment). It is a call while GCC estimates the
+//   frequencies, so the drawing part is less likely (1365 instead of 2137). A separate assignment behind the trivial
+//   constructor does not do that. The matrix then has the total of 6320, above that of the material.
+// - Without "used" on getScissorEnable(), because GCC does not expand a late call with a frequency below 0.1.
+// The replay with build/shared/blockheap.py gives retail's order if the release at the end of getScissor() weighs 484 to 694
+// instead of 477, for example 535. It has that value if getScissor() is a function of its own during the estimate.
+// Tried: static without inline for both getters (same code). Not tried: a late helper that tests useScissor itself and saves the
+// scissor; its call has the frequency 0.137, so GCC would expand it, and getScissor() could be a late call in it.
+// Round 25, six attempts (w16); still 6 words, the code is unchanged. One unit of difference between the two blocks is enough
+// (397 for manualGPS or 395 for missionGPS). Late means an inline member template with an extern template.
+// - The first useScissor block in a late helper, test included: the two blocks get retail's order, but the block rises from
+//   683 to 833 (an early return in the helper), the material gets the higher total (6560) and 33 words differ. A late converting
+//   constructor of intrusive_ptr lowers it to 532; the block then goes out of line (900 bytes).
+// - Everything from the first useScissor test to the end in one late helper, with the saved values declared outside and passed by
+//   reference: blocks and registers are right, and 12 words are left. They only exchange the slots sp+88 and sp+92 of the two
+//   temporary pointers. If the first temporary gets a scope or a small helper of its own, the slots are right and the two
+//   blocks are exchanged again (6 words). With the saved values inside, r8 is not used (23 words).
+// - Late helpers for the GPS tests, for the test of the vehicle, for one GPS object and for other runs of statements, late getters, a
+//   late copy constructor and a late operator[]: no gain.
+// The notes of the earlier rounds follow; their numbers belong to the earlier form.
+// Until round 20: right size, but the registers r6 and r7 were swapped between the address of the matrix and the
 // address of the material (12 words). Retail keeps the matrix in r6 and the material in r7.
 // The register allocator serves the address with the higher total block frequency first. Here the material has 641 and
 // the matrix 313, because jump threading lowers the frequency of the block that sets up the matrix. When a member
@@ -445,10 +472,8 @@ void GPSManager::drawGPS()
     if (!(GameObjectManager::sGom.isCar(metatype) || GameObjectManager::sGom.isMotorcycle(metatype)
           || metatype == 5))
         return;
-    if (missionGPS->isGPSEnabled() || manualGPS->isGPSEnabled()) {
-
-    glitch::core::CMatrix4<float> matrix;
-    matrix = glitch::core::IdentityMatrix;
+    if (isGPSEnabled()) {
+    glitch::core::CMatrix4<float> matrix(glitch::core::IdentityMatrix);
     const float c = cosf(angle);
     const float s = sinf(angle);
     const float x = center.X;
@@ -480,4 +505,5 @@ void GPSManager::drawGPS()
         glitch::video::setScissorEnable(material, oldScissorEnable);
         glitch::video::setScissor(material, oldScissor);
     }
-}}
+    }
+}

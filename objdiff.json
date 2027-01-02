@@ -2354,6 +2354,11 @@
       "base_path": "build/android-arm/resolved/hud-HudScreen.o"
     },
     {
+      "name": "hud-HudScreenGetClickedTarget",
+      "target_path": "build/android-arm/target/hud-HudScreenGetClickedTarget.o",
+      "base_path": "build/android-arm/resolved/hud-HudScreenGetClickedTarget.o"
+    },
+    {
       "name": "hud-HudScreenSingleTap",
       "target_path": "build/android-arm/target/hud-HudScreenSingleTap.o",
       "base_path": "build/android-arm/resolved/hud-HudScreenSingleTap.o"
@@ -3692,6 +3697,11 @@
       "name": "rendering-CheckTexVram",
       "target_path": "build/android-arm/target/rendering-CheckTexVram.o",
       "base_path": "build/android-arm/resolved/rendering-CheckTexVram.o"
+    },
+    {
+      "name": "rendering-CheckVram",
+      "target_path": "build/android-arm/target/rendering-CheckVram.o",
+      "base_path": "build/android-arm/resolved/rendering-CheckVram.o"
     },
     {
       "name": "rendering-CHijackWithFadeFactoy",
