@@ -1716,3 +1716,62 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - For the copy that GCC makes of a late helper (GS3DStuff::checkForDespawn), a global object passed by reference counts as the
   constant argument.
 - An iterator object in place of a plain pointer can reverse which of two values is spilled.
+
+### FindHeightWithCar and GetLinearPoint (w16, round 22), Vehicle::CreateBody (w13, round 27)
+
+- A test in an inline template with `extern template` is expanded late. If it returns a bool variable that an `if` sets, jump threading
+  moves blocks.
+- Limiting three values in one late helper that takes them by reference corrected registers far behind it.
+- A null test with an early return, on a pointer that has been read through before, folds after the estimates and lowers everything
+  behind it. In CreateBody that fixed the order of the cold blocks and two registers. Such tests are fitted and need a comment.
+
+### NPC::updateState (w07, round 23, still open)
+
+- GCC combines two estimates a and b as a*b / (a*b + (1-a)*(1-b)). For example 15 percent and the 29 percent of a call give 6.7.
+- The early expansion is judged for each call: a growth of 2 passes, 9 and 13 do not.
+- Estimates from early returns inside a helper are lost before the helper is expanded.
+
+### Car::UpdatePhysic (w14, round 20)
+
+- The operands of a computation on small structures can come from the early scalar replacement (esra) and not from the partial
+  redundancy elimination. It uses the names that ccp1 and forwprop1 have freed, the last one first. A `b2Vec2` that is declared and
+  then assigned usually takes two names.
+- Before the partial redundancy elimination, copyprop2 frees names in the order of the source, and the elimination takes them from the
+  end.
+
+### Airplane::UpdatePhysic (w12, round 17, still open) and DP_Driving::onKeyboardInput (w10, round 21)
+
+- Scaling the drag behind its block in place of inside it corrected two float registers and nearly all of the block order.
+- A helper that limits a value and takes it by value corrected two more float registers.
+- A branch of its own `if` in place of `else` counts as an early return for GCC (20 in place of 28 percent). If two cases share an
+  assignment through a jump, its frequency is that of one of them; with a copy in each case GCC adds up both.
+
+### NPC::setTransparent and the stream textures (w15, round 21, all still open)
+
+- `if (p && shadow) continue; if (p) {...}` gives the pointer two registers and keeps the null test.
+- A release helper that is expanded late (`used`, with a comment) lowers the estimates of the body of the loop around it.
+
+### getClickedTarget and LoadProfile (w05, round 20, both still open)
+
+- A call directly behind a branch gives the other side 71 percent; a loop there gives 50.
+- An early `return false` in an inline helper counts 39 percent, but only if GCC expands the helper after the profile pass (inferred).
+- `extern template` on a member that is not inline leaves a plain call.
+- The order of multiply-add instructions followed from one reused offset vector together with the padding of an inline by-value helper.
+  Either alone was not enough.
+
+### NPC::updateState (w07, round 24), grabAllInOne and DP_Driving::onKeyboardInput (w10, round 21), NativeGetSkillBonus (w11, round 26)
+
+- A helper as an inline template with an `extern template` declaration is not expanded early. If a call passes a constant argument, GCC
+  makes a local copy with one caller and expands that after the estimates, even in a cold place. `used` with the same constant leaves
+  a call. See isNearFreeVehicle() in NPCUpdateState.cpp.
+- A loop over a fixed number of elements as `do ... while (++k < 6)` in place of `for` removed all 108 wrong register words.
+- If only one branch leads straight to the return, GCC combines 39 with 28 percent to 20. An early return (61) together with a call in
+  the first block of the other side (29) gives 39.
+- Cross-jumping adds the frequencies of separate copies; a shared label keeps that of one.
+- `isValid()` and `isEmpty()` with two returns each fixed the start of NativeGetSkillBonus and its temporaries (still open, 30 words).
+
+### Vehicle::_updateNPCEngine (w03, round 23)
+
+- A `switch` with one case in place of an `if` kept a block from being turned into conditional instructions and corrected two exchanged
+  float registers.
+- `!a && !b` with exchanged arms in place of `a || b` gave a real branch for an arm that only sets a constant.

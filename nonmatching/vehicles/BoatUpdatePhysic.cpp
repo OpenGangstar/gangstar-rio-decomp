@@ -81,6 +81,19 @@
 // and then assigned, with a local for the velocity in the speed limit, keeps 1 word and frees 1805 to 1809 near the needed
 // place. With initialised hull velocities on top, 0x4d8 is exact, but x gets a high number too: 4 words (0x4f0,
 // 0xc28, 0xfec and a branch). The stack is then off by about one or two names.
+// Round 20 of the worker for Car, six attempts (24, 12, 9, 12, 18 and 46 variants), still 1 word. Constant hull velocities and
+// the local for the velocity in the speed limit, both as in gangstar-mv-decomp, are now in the code: 1 word without any
+// change at the border. Of the three changes of round 19 none is enough by itself: 0x4d8 takes the direction
+// that is assigned after its declaration together with the constant hull velocities; the local in the speed limit does not
+// matter for it, but it keeps 0xc28, 0xc34 and a branch right when the hull velocities are constant.
+// The count: copyprop2 frees names in source order and PRE takes them from the end (825 500 675 1397 1400 1404 1405
+// 535-538 550 551 1415 1793 1794 1796 1797 562 1038 ...). frontImpulse.y gets 500 and needs one above 1707, that is the double
+// reads of SetLinearVelocity() in the grip block (1793 to 1797), so 10 to 13 more names have to be freed behind that block.
+// wheels[i] in place of wheel in the two conditions of the ground height frees 8 and leaves 1 word. The normal of the
+// slope read again in its test, on top of that, makes 0x4d8 exact and leaves 0xc28, 0xfec and the branch behind it. Without the
+// two changes of the ground height that form has 4 words.
+// Untried here: the locals that match Car::UpdatePhysic (away, current, back assigned after their declaration, motion
+// before force, and the late member for the trails with its limit, all of them together).
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -154,12 +167,10 @@ void Boat::UpdatePhysic(float dt)
     }
     b2Vec2 frontImpulse = b2Mul(body->R, frontHeading);
     b2Vec2 rearImpulse = b2Mul(body->R, rearHeading);
-    b2Vec2 frontVelocity;
-    frontVelocity = body->GetLinearVelocityFromWorldPoint(
+    const b2Vec2 frontVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[0].wheelPosition.X + wheels[1].wheelPosition.X) * 0.5f / 100.0f,
                (wheels[0].wheelPosition.Y + wheels[1].wheelPosition.Y) * 0.5f / 100.0f));
-    b2Vec2 rearVelocity;
-    rearVelocity = body->GetLinearVelocityFromWorldPoint(
+    const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
         b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
     if (getDriver() && !getDriver()->isCurrentPlayer()) {
@@ -233,7 +244,8 @@ void Boat::UpdatePhysic(float dt)
                             if (target >= 0.0f)
                                 setTargetSpeed(target, true);
                         }
-                        const float speedSQ = b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity());
+                        const b2Vec2 current = body->GetLinearVelocity();
+                        const float speedSQ = b2Dot(current, current);
                         const float limitSQ = getTargetSpeed() * getTargetSpeed();
                         if (speedSQ > limitSQ)
                             body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());

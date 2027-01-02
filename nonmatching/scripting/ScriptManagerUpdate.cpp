@@ -45,6 +45,9 @@
 // +0xed8) and the two texts of the isXperia test are exchanged; "if (!isXperia())" puts the texts right. Returns in place of
 // else change nothing. A predicate with two returns for the connected controller puts Power A before isXperia again, and one
 // for the flag gives 4476 bytes.
+// Round 24, one attempt, 18 forms, none better: the flag, the whole tutorial, the two keyboard texts or the text call as an extern
+// template with a constant argument, which GCC expands after the estimates, and the flag tested twice (the same order, or
+// 4472 and 4476 bytes).
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

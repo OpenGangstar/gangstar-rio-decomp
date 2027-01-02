@@ -69,6 +69,18 @@
 // and script: 353, 476, 545 or 574. 5: a function that returns the script or the mission, or null: all frequencies change (3,160 or 3,180 bytes).
 // 6: hasIcon() expanded in other ways. With "if (icon == wanted) return true; return false;" each comparison has 50% instead of 28%; for
 // one, two or three of them missions rises too far and gets a register (3,148 bytes). The value lies between 600 and about 660.
+// Round 26, 6 attempts, 78 builds, still the same six words, and the upper limit of round 25 was wrong.
+// In the loop, missions (574 = 89 at its entry + 485 in the block that asks for the mission) competes for a register with the function
+// pointer of the first setMember(), which costs 3,680 over 14 conflicts (262); missions costs 6,660 over 26 (256). GCC spills the
+// lower one first, so above about 589 missions gets the register and no slot. More uses of missions alone cannot reach 600.
+// The blocks with a frequency from 27 to 85 in the loop only release strings; neither missions nor result occurs there.
+// result is 254 for its two assignments, 73 and 90 for the pushes of the first two branches and 184 for the one in the loop. What remains
+// is a push of the side mission at 63 or less, or a loop in which missions has more conflicts or the function pointer costs more.
+// 1: a function that returns the kind of a spot, 3,148 bytes. 2: six forms of the number in ASValue with that function or with an icon
+// predicate. 3: 36 combinations of predicates and returns for the first two conditions: result is always 600. 4: seven forms of the
+// index and its conversion; read at the call it gives 3,140 bytes. 5: the side mission in a function, with and without "used", and
+// with returns. 6: the other branches the same way. The side mission and the last branch in functions marked "used" give result 508 and
+// 3,144 bytes, and the slots of result and missions as in retail, but the guard's address falls from 1013 to 832 (148 words, relocations included).
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

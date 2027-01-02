@@ -1,35 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: onKeyboardInput, 3776 of 3776 bytes, 12 of 944 words differ. The only difference is the order of two
-// blocks at +0xd5c: retail places the pressed branch of key 38 before that of key 13, here key 13 comes first. GCC
-// orders these blocks by frequency; the store of turn that the keys 12 and 13 share has 94 here and must have at most
-// 88, the frequency of the branch of key 38.
-// With key 13 before key 12 the two blocks are in the order of retail, but then key 13 shares the stores of key 37
-// (3768 bytes). More than 10,000 orders of the cases and 25 forms of key 13 did not give both at once.
-// The nested tests of helicopter in the keys 12 and 33 and the two tests at the release of key 10 give the branch
-// probabilities of retail.
-// Round 8 (attempts used up): after the trace of key 12, bbro takes the shared store first (frequency 94), then key 38
-// (88). The 94 are the 88 of key 13 plus 6 of the helicopter branch of key 12, whatever the form of key 13 is. A switch
-// for the pressed test of key 38 gives 157 and moves it too far up; other forms of the keys 12, 13 and 38 change nothing.
-// Round 11 (two sets): bools or inline predicates for "helicopter || airplane", "bike || car || boat" and the pressed
-// test, in the keys 12, 13, 33, 36 and 38 or in all. The predicates give this same code or more differences, the bools
-// another size. The function uses no library member, so an explicit instance is no option.
-// Round 14 (three sets): the 12 words are the branches at +0x558, +0x7bc, +0xd40 and +0xe3c and eight words of the two
-// swapped blocks, so they have one cause. Early returns in the keys 12, 13 and 38 (47 forms) give this same code. A
-// switch over the event type in key 38 moves its block too far up (133 words). Key 13 before key 12 with five forms of
-// key 37 and five of key 13 gives this same code at best ("if (!helicopter) pitch = 0" and then turn = 1).
-// Round 23, one attempt (28 forms): the pair "pitch = 0, turn = value" and the whole of key 13 as a member of Vehicle, "used" or not,
-// also for the keys 10, 37 and 39: 3,740 to 3,792 bytes, and "used" makes no difference because GCC expands these members early.
-// The order of released SSA names, which decides the operands in Boat::UpdatePhysic, is not the cause here: no operand
-// differs, and the two blocks are ordered by their frequencies (94 and 88).
-// Round 24, two attempts: the pressed test as a predicate. With "return type == Pressed", a conditional expression or a bool it gives
-// this same code. With "if (...) return true; return false;" the keys 13, 36, 37 and 39 stay the same, and key 38 (41 words), 10 (41),
-// 33 (30) and 12 (100) move further away, also in 30 combinations. The shared store has the 88 of key 13 plus the 6 of key 12, and
-// key 38 has the same 88, so no estimate of the pressed test alone can put key 38 first.
-// The guards of the keys 32, 33, 37, 39 and 86 as a bool, in both polarities (which matched DP_Jetpacking), give this same code;
-// as two separate tests they give this same code or more differences.
+//
+// DP_Driving::onKeyboardInput, the keys of the debug profile for vehicles.
+//
+// The order of two cold blocks depends on the frequency that GCC estimates for "turn = 1" of key 13, which key 12
+// shares. Three things in the source give it. Key 13 tests for the pressed key twice, first for the pitch and then for
+// the turn. The branch of the released key is an `if` of its own, so GCC counts the other branch as an early return
+// (20 instead of 28 percent). Key 12 jumps to the shared assignment; with its own copy GCC adds up both frequencies.
+// Retail's source may have another form with the same estimates. The nested tests of helicopter in the keys 12 and 33
+// and the two tests at the release of key 10 give the branch probabilities of retail.
+//
 // Class views are partial; the key numbers and several field names are uncertain.
-// Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
-// this same code.
+
 namespace glf {
 struct CoreEvent {
     unsigned short type;
@@ -572,7 +553,7 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
                 CHudManager::getInstance()->blink_XPERIA(2);
             }
             else if (helicopter) {
-                vehicle->turn = 1.0f;
+                goto turnRight;
             }
             else if (airplane) {
                 vehicle->pitch = 1.0f;
@@ -596,23 +577,22 @@ void DP_Driving::onKeyboardInput(const glf::KeyboardEvent &event)
         Player::s_player->steering += 0.1f;
         Player::s_player->steering = clamp(Player::s_player->steering, -1.0f, 1.0f);
         break;
-    case 13:
-        if (event.type == glf::KeyboardEvent::Pressed) {
-            if (helicopter) {
-                vehicle->turn = 1.0f;
-            } else {
-                vehicle->pitch = 0.0f;
-                vehicle->turn = 1.0f;
-            }
+    case 13: {
+        int type;
+        type = event.type;
+        if (type == glf::KeyboardEvent::Pressed && !helicopter)
+            vehicle->pitch = 0.0f;
+        if (type == glf::KeyboardEvent::Pressed) {
+        turnRight: // also for key 12
+            vehicle->turn = 1.0f;
+            // Fitted: the two equal branches below only serve the estimate that the head comment describes.
+        } else if (helicopter) {
+            vehicle->turn = 0.0f;
         } else {
-            if (helicopter) {
-                vehicle->turn = 0.0f;
-            }
-            else {
-                vehicle->turn = 0.0f;
-            }
+            vehicle->turn = 0.0f;
         }
         break;
+    }
     case 58:
         Player::s_player->steering -= 0.1f;
         Player::s_player->steering = clamp(Player::s_player->steering, -1.0f, 1.0f);

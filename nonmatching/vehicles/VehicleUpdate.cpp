@@ -55,6 +55,12 @@
 // of the crushed mesh before the one of the sound, accelerate before brake). No effect on the tie: the fade-in in a late helper,
 // named bools, the order of the two arms, other forms of the clamp, of the end of fadeOut and of the test of the doors. Worse: a switch
 // for unknown_374 (5,900 bytes), the actor test within fadeOut, a flag for "vanished", helpers for the crushed state.
+// Round 23, five attempts for the tie (7, 48, 40, 48 and 40 variants), nothing adopted, still 244 words. In the replay the order is
+// retail's with the actor call of the fade-in anywhere from 1414 to 1738, with the one of the fade-out from 1329 to 1412, or with the
+// test of the doors from 974 to 1283. Neither actor block has a second way in: each follows one test of 29 percent from a block of
+// 4873. Tried: hidden loops in the vector operators and in getRow (260 words at best, the tie stays), the test of the doors in
+// helpers, early returns and partial predicates (244 words at best), the actor test in a helper (448 words in the fade-in, 1,148
+// words or another size within fadeOut).
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

@@ -439,6 +439,12 @@ break;
 // smallest distance), orders and forms of all conditions, both loops, the minimum updates, the vector
 // normalisation, and the compiler options for block order.
 // Only the slots that are used here are known.
+// Round 17: 4 attempts, no better. "continue" for the candidate that is passed over is estimated at 50 percent and
+// changes nothing. The block with the square root in the loop needs 360 to about 400 of 849. A function that only tests
+// the length and returns written-out results gives 331 (2352 bytes) or 849 (2328 bytes), 18 forms. When the test of
+// isTargetable() and isDestroyed() sets a flag in place of "continue", the loop body has 1014 in place of 849 and this
+// block is right (395), but the three minimum blocks change their order: 340 words, and 74 with a late
+// function for the comparison of the first minimum. 30 forms of the minima, none better.
 class GameObject : public LevelObject {
 public:
     virtual void unknown_104();

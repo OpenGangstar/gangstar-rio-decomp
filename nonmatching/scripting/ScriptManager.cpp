@@ -100,6 +100,10 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // natural source is not known. With int as the return type the uxtb is gone, but the result goes to r0 again. Tried on
 // top: 30 pairs of types, the test on the result in place of the stream (948 bytes), the stream made from the result, and 20
 // redundant tests in other places. With "if (commandCount > 0)" the slots are right, and r5 and r6 are exchanged instead.
+// Round 23, four attempts, none better than 6 words: the part after open() as a static function in 18 forms (the same code or the
+// extra moveq), 21 pairs of a type and a return expression and 5 forms of the comparison (uxtb, and with 1, or r0),
+// 29 pairs of the two redundant tests with forms of the loops and of the flag, and 18 forms around the command loop. With
+// "if (commandCount > 0)" only r5 and r6 and the result are wrong (9 words); both tests together give 23.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

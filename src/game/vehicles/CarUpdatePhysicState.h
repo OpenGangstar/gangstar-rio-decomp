@@ -1,8 +1,9 @@
-// Extended view of the declarations in src/game/vehicles/CarPhysics.h for the Car::UpdatePhysic candidate.
-// The used attributes keep separate copies of inline functions that retail calls out of line. They
-// raise the inliner's cost estimate and are part of the unfinished fit, not a statement about the original.
-#ifndef GAME_VEHICLES_CAR_PHYSICS_H
-#define GAME_VEHICLES_CAR_PHYSICS_H
+// Extended view of the declarations in CarPhysics.h, used by CarUpdatePhysic.cpp only.
+// The used attributes keep separate copies of inline functions. For those of b2Body, GetLinearVelocityFromWorldPoint(),
+// SetLinearVelocity() and SetAngularVelocity(), and for the vector operators these stand for the copies that retail calls
+// out of line. Where there is another reason, a comment at the function gives it.
+#ifndef GAME_VEHICLES_CAR_UPDATE_PHYSIC_STATE_H
+#define GAME_VEHICLES_CAR_UPDATE_PHYSIC_STATE_H
 
 // Declarations used by the physics functions of Car, reduced from those of the Moto sources.
 
@@ -924,6 +925,23 @@ public:
     bool hasDriver() const { return passengerCount > 0; }
     Character *getDriver() const { return passengerCount > 0 ? passengers[0] : 0; }
     void UpdatePhysic(float elapsed);
+
+    // This member and restartAllTrails() are inferred, with their names: the order of cold blocks and the operand order in
+    // the original fit only if GCC expands both late, which it does for functions that have other users. The used
+    // attribute stands for those unknown users; retail has no separate copy of either.
+    __attribute__((used)) void pushFromSlope(const b2Vec2 &push, int count)
+    {
+        if (count == 0)
+            return;
+        body->SetLinearVelocity(body->GetLinearVelocity() + 0.5f * push);
+    }
+    __attribute__((used)) void restartAllTrails()
+    {
+        for (int i = 0; i < wheelCount; ++i) {
+            if (wheels[i].trail)
+                wheels[i].trail->restart = true;
+        }
+    }
 
     unsigned char unknown_81c[20];
     float timeStep;  // name inferred from the lean computation

@@ -2,14 +2,14 @@
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
-// NONMATCHING: 1616 bytes, retail has 1636; 85 instructions have no partner, 65 without
-// register numbers (116 / 98 before round 27). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
+// NONMATCHING: 1636 bytes, as in retail; 36 instructions have no partner, 6 without
+// register numbers (85 / 65 in round 27, 116 / 98 before). All calls agree in number and order. The explicit instance of queue::pop() keeps GCC from expanding
 // pop() early; both copies of the node insertion are then expanded where retail has them.
-// Differences left:
-// - Retail keeps the two copies of the node insertion apart, with the flag for the side in fp. Here the flag is on the
-//   stack, and GCC joins the ends of the copies.
-// - Retail tests the distance with the branch to the other tests out of line (__builtin_expect gives that order, but
-//   then the call of unknown_7c() moves too far back).
+// Differences left (round 28):
+// - The assertions of four uses of operator->() stand in another order: retail has the node's, isLoaded(), the unlock and the lock,
+//   here the unlock and the lock come first. All four blocks have the same estimated frequency (91). A replay of GCC's heap
+//   gives retail's order if the node's block has 92 or more.
+// - The load of the grid for setPos() stands in front of the move of its argument, in retail behind it.
 // - r8 and sl are exchanged.
 // Tried: forms of the deque access, of the state tests and of the distance test, strict aliasing, other operand orders
 // in the set, second callers of insert, front, empty, push, operator== and operator->, and limits from 200 to 460.
@@ -83,7 +83,14 @@
 //   7. Both helpers marked as used: inside needsRestart() the call of settingsChanged() is frequent enough, and the restart
 //      gets 71%. Kept, with the limit 600. New difference: radiusSafe has r9 and the head of the set
 //      a stack slot (retail the other way round), and one assertion block moves back.
-// Left: the two copies of the node insertion, whose ends GCC still joins; no build of round 27 was spent on them alone.
+// Round 28, six attempts (208 builds). The node insertion now has retail's two copies.
+//   1. 32 combinations of five changes to the set. "if (less && position == first())" and a second test of "less" in front of
+//      the decrement, in place of nested tests: the copies have different flags and stay apart (42 / 6). The others change nothing.
+//   2. 24 forms of settingsChanged() and limits: numbers passed by reference through both helpers give retail's operands.
+//   3. 40 sets of the explicit instances with four limits: all five are needed. Every limit from 590 to 610 gives this code.
+//   4. 42 forms of the front element and of the queue: none exchanges r8 and sl.
+//   5. 40 forms of the tests and uses of the node: the order of the assertions stays.
+//   6. 30 forms of the insertion: the same code, or worse.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -177,12 +184,10 @@ public:
             x = less ? left(x) : right(x);
         }
         iterator position(y);
-        if (less) {
-            if (position == first())
-                return pair<iterator, bool>(_M_insert_(x, y, value), true);
-            else
-                --position;
-        }
+        if (less && position == first())
+            return pair<iterator, bool>(_M_insert_(x, y, value), true);
+        if (less)
+            --position;
         if (Compare()(key(position._M_node), KeyOfValue()(value)))
             return pair<iterator, bool>(_M_insert_(x, y, value), true);
         return pair<iterator, bool>(position, false);
@@ -613,13 +618,13 @@ private:
     }
     // Inferred: the three comparisons as a function of their own fit the registers better.
     // Fitted, as for needsRestart(): "used" keeps a copy, so GCC estimates the branches while this is still a call.
-    __attribute__((used)) bool settingsChanged(float radiusAdd, float radiusSafe, float distance) const
+    __attribute__((used)) bool settingsChanged(const float &radiusAdd, const float &radiusSafe, const float &distance) const
     {
         return streamedRadiusAdd != radiusAdd || streamedRadiusSafe != radiusSafe || streamedDistance != distance || unknown_138;
     }
     // Inferred. "used" is a stand-in for other callers in the original unit. The flag comes by reference because GCC makes a copy of
     // a function for an argument that is constant, and expands that copy late.
-    __attribute__((used)) bool needsRestart(float radiusAdd, float radiusSafe, float distance, const bool &reprocess) const
+    __attribute__((used)) bool needsRestart(const float &radiusAdd, const float &radiusSafe, const float &distance, const bool &reprocess) const
     {
         if (vector3df(lastPosition.X - streamedPosition.X, lastPosition.Y - streamedPosition.Y, 0).getLength() >= gMinDistanceToRestartStreaming)
             return true;

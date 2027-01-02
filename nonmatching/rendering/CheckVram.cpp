@@ -12,6 +12,11 @@
 // sort (0x3e0) and of i with the count (0x5c4), whose operands were exchanged. Without effect on the register of
 // isVerbose: copies of it, forms of getUnit() and unitNames, the printing as a helper of its own, __builtin_expect, and
 // the limit for cold blocks.
+// Round 17, five attempts (the limit): 44 compiler flags; 40 forms of the last loop and of getUnit(); 40 forms of the main
+// loop and of the mipmap loop; 48 forms of getTexture(), of the release and of the tests in the main loop; 30 further
+// forms of these tests, also with one hint each. No better form. In the register allocator's dump the two values
+// compete for the last register of the loop with costs of 530 (isVerbose) and 560 (the address of unitNames), so retail's
+// estimates differ only slightly. A lower estimate of the whole function (entry 68 instead of 80) was not enough.
 // CheckVram: lists the textures and the video memory they use. Partial layouts; members without a retail accessor
 // have inferred names.
 #include <stddef.h>

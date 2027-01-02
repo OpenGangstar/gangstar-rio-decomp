@@ -64,6 +64,11 @@
       "base_path": "build/android-arm/resolved/ai-DP_Driving.o"
     },
     {
+      "name": "ai-DP_DrivingKeyboard",
+      "target_path": "build/android-arm/target/ai-DP_DrivingKeyboard.o",
+      "base_path": "build/android-arm/resolved/ai-DP_DrivingKeyboard.o"
+    },
+    {
       "name": "ai-DP_Jetpacking",
       "target_path": "build/android-arm/target/ai-DP_Jetpacking.o",
       "base_path": "build/android-arm/resolved/ai-DP_Jetpacking.o"
@@ -1129,6 +1134,11 @@
       "base_path": "build/android-arm/resolved/characters-NPCInit.o"
     },
     {
+      "name": "characters-NPCSetTransparent",
+      "target_path": "build/android-arm/target/characters-NPCSetTransparent.o",
+      "base_path": "build/android-arm/resolved/characters-NPCSetTransparent.o"
+    },
+    {
       "name": "characters-NPCTargetable",
       "target_path": "build/android-arm/target/characters-NPCTargetable.o",
       "base_path": "build/android-arm/resolved/characters-NPCTargetable.o"
@@ -1142,6 +1152,11 @@
       "name": "characters-NPCUpdate",
       "target_path": "build/android-arm/target/characters-NPCUpdate.o",
       "base_path": "build/android-arm/resolved/characters-NPCUpdate.o"
+    },
+    {
+      "name": "characters-NPCUpdateState",
+      "target_path": "build/android-arm/target/characters-NPCUpdateState.o",
+      "base_path": "build/android-arm/resolved/characters-NPCUpdateState.o"
     },
     {
       "name": "characters-PhysicAttributes",
@@ -6039,6 +6054,11 @@
       "base_path": "build/android-arm/resolved/vehicles-CarUpdate.o"
     },
     {
+      "name": "vehicles-CarUpdatePhysic",
+      "target_path": "build/android-arm/target/vehicles-CarUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/vehicles-CarUpdatePhysic.o"
+    },
+    {
       "name": "vehicles-CCarMorphingMesh",
       "target_path": "build/android-arm/target/vehicles-CCarMorphingMesh.o",
       "base_path": "build/android-arm/resolved/vehicles-CCarMorphingMesh.o"
@@ -6482,6 +6502,11 @@
       "name": "vehicles-VehicleUpdateNitro",
       "target_path": "build/android-arm/target/vehicles-VehicleUpdateNitro.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleUpdateNitro.o"
+    },
+    {
+      "name": "vehicles-VehicleUpdateNPCEngine",
+      "target_path": "build/android-arm/target/vehicles-VehicleUpdateNPCEngine.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleUpdateNPCEngine.o"
     },
     {
       "name": "vehicles-VehicleWeaponDestination",
@@ -6937,6 +6962,11 @@
       "name": "world-grabAllInOne",
       "target_path": "build/android-arm/target/world-grabAllInOne.o",
       "base_path": "build/android-arm/resolved/world-grabAllInOne.o"
+    },
+    {
+      "name": "world-grabAllInOneCreate",
+      "target_path": "build/android-arm/target/world-grabAllInOneCreate.o",
+      "base_path": "build/android-arm/resolved/world-grabAllInOneCreate.o"
     },
     {
       "name": "world-grabAnyOne",

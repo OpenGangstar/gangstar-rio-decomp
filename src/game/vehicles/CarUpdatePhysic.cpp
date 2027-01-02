@@ -1,88 +1,16 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2472 --param inline-unit-growth=0
-// Not matching: 9,940 bytes like retail, 4 of 2,485 words differ.
-// The inlining limits are fitted to the point where the original stops expanding b2Body functions and
-// vector normalisation.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=2512 --param inline-unit-growth=0
+// Car::UpdatePhysic, apart from Car.cpp because of its flags and its larger view of the vehicle.
+// The inlining limits are fitted: they mark the point where the original stops expanding b2Body functions and vector
+// normalisation, and only the matching bytes support them.
 //
-// Sections (offsets of the original; "exact" ignores branch targets and constant pool offsets):
-//   +0x0000 mass, wheels in the air, burnout trigger         exact
-//   +0x0404 axle impulses, rear grip, drift                  exact
-//   +0x0754 drift timer, wheel smoke, steep slopes, input    exact
-//   +0x0d84 change of velocity, load of each wheel           exact
-//   +0x0e50 lift in water, ground height, wheelie, springs   exact
-//   +0x1294 lights, trail, landing                           exact
-//   +0x15c0 length of the drag                               exact
-//   +0x1610 border of the world                              exact
-//   +0x18d0 skid limits, steering to a destination           exact
-//   +0x1b48 driving on the ground                            exact
-//   +0x1d98 wheelie and stoppie records                      exact
-//   +0x2140 burnout                                          exact
-//   +0x22ac health ratio, wheelie distance, steering curve   exact
-//   +0x2328 floating, catching up, wall                      exact
-//   +0x25c8 no drag, stop at the wall, speed limit           exact
-// The compiler orders cold blocks by estimated frequency. Nested ifs around isCurrentPlayer(), instead
-// of &&, give the player's part the original's frequency.
-// Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
-// scaling of the drag as a b2Vec2 operation, b2Vec2::Length and other spellings of the drift, health and floating
-// tests moved no block into its place. The 4 missing bytes are a nop of a constant pool; the block order decides it.
-// Round 11, three attempts: b2Body::SetAwake(bool) with its real body in place of the invented WakeUp(). GCC makes the copy
-// for the constant true that retail calls, and with the limit at 2,460 instead of 2,435 the rest of the code is the same
-// as before. Without effect or further away: the drag scaled with b2Vec2::operator*= (factor by value or by reference),
-// late assigned velocities, and 48 forms of the health, floating and drift tests. Testing inWater before
-// hasAWheelDown() gives fewer different lines, but is wrong: retail always calls hasAWheelDown() first.
-// Round 13, six attempts (24, 30, 43, 15, 24 and 35 variants). A replay of GCC's block reordering showed that retail takes
-// the branches to the two distance sums for 29% likely, its estimate for a branch to a call, not for 50%. An accessor that
-// returns the velocity by value gives that: it is too big for the early inliner, so the estimate sees a call. 103
-// instead of 343 lines of the listing differ. In the replay no single probability moves the skid limits, and other
-// forms of that test and of the scaling of the drag change nothing or are further away.
-// Round 14. Change of velocity, three attempts: a vector filled field by field gives retail's registers. Scaling of the
-// drag, six attempts (16, 12, 17, 24, 11 and 30 variants, shared with the other sections): operator*=, Set(), a scale() member,
-// components read first and the quotient inside each product do not exchange the operands. Skid limits, three
-// attempts (24, 30 and 38 variants): with the test in a helper that is expanded late, that block and the first scaled drag are
-// exact, but the block of the wheelie test moves and the inlining limit has no value that keeps the other calls.
-// Round 15. Scaling of the drag, six attempts (40, 48, 48, 42, 48 and 48 variants): GCC's first copy propagation puts the
-// operand with the lower SSA version first. While a function that takes the drag by reference is still a call, the early
-// scalar replacement leaves the drag in memory, and its components get the retail order later. The function must not
-// contain the test of the length, because that changes the estimate from 50% to 61% and moves blocks. So lengthOf() is marked
-// used, which keeps the early inliner from expanding it. With the drag set to zero before the test of the engine, the first
-// scaling, the burnout and the floating part are exact. Small operand pairs, three attempts (44, 20 and 36 variants): the
-// damped velocity as a local variable that is multiplied in place. Skid limits, four attempts (21, 32, 28 and 42 variants): the
-// block has the same estimate (191) as the steering to a destination (+0x1924). In the replay it takes retail's place with 192,
-// or when the steering has 185 to 190. Other forms of both tests and a function for the steering do not give that.
-// Round 16. Skid limits, six attempts (26, 36, 48, 48, 35 and 41 variants): solved. The block has the exact estimate
-// 900 * 0.85 * 0.5 * 0.5, like the steering to a destination. A separate test of the saved drift state puts it into
-// retail's place. Small operand pairs, six attempts (36, 48, 48, 45, 38 and 48 variants): forwprop1 releases the names of the
-// conversions to the base class that inline accessors need, which changes the operand order everywhere. With the three
-// accessors isEngineKept(), hasDriver() and getDriver() in Car, the natural form of the damped velocity, the speed limit and the
-// limit of Y are exact; a copy of the velocity makes its change exact. Left: the order of two cold SetAwake() calls
-// (+0xb60, +0xc5c), the limit of X (+0x176c, solved in round 17) and the second product of the wall (+0x258c, operands). A drift
-// update in a member function exchanges the operands of the wall too, but also those of the limit of X.
-// The class of the three accessors is inferred from the operand order only; no other evidence says that they belong to Car.
-// Round 17. Halving the push in place (push *= 0.5f) makes the limit of X exact. b2Vec2::Length() replaces an invented
-// function lengthOf(); it has to be marked used, which stands for other users that are not identified yet, and it needs the
-// explicit instance of vector3d::normalize(), which the original has as a function.
-// Cold SetAwake() calls, six attempts (35, 44, 29, 48, 31 and 42 variants): in an exact replay of the block reordering the
-// original's order needs estimates steep slope > linear > angular velocity, where the draft has 80 for all three. The first
-// may be 80 to 99, and a difference of 1 is enough for the others. So the test of steepWheels is about 50% to 62% likely;
-// "steepWheels > 0" gives 73% and moves other blocks. Helpers with an early return, other types and tests of the counter,
-// the place of the two clamps, and other b2Body functions marked used do not give these estimates.
-// Second product of the wall, six attempts (44, 41, 38, 48, 32 and 48 variants): the order in the source, other
-// declarations of the two vectors and a default constructor that writes zeros change nothing. A member that adds a velocity
-// to the body, used for the steep slope, gives the original's operands, but shifts the limit of X again.
-// Round 18. Second product of the wall, four attempts (23, 46, 48 and 33 variants): solved. The three components of the velocity
-// are read into locals before the change of velocity is calculated, in place of a copied vector.
-// Cold SetAwake() calls, six attempts (36, 18, 22, 28, 15 and 30 variants), still 4 words (+0xb60, +0xc5c and the branches back).
-// The original needs estimates steep slope > linear > angular velocity, and the slope at most 97. A test with written out
-// results leaves the slope at 80. A member with an early return that is expanded late gives 97 and the original's order of the
-// three calls, but moves other blocks (95 lines). In the replay of that form one more estimate puts them right: the
-// loop over the wheel trails, or one of the tests of the wheel heights. Members for those do not give it. The same
-// kind of member corrects three places in Boat::UpdatePhysic (const b2Vec2 &, test for 0); see round 19.
-// Round 19, six attempts (10, 5, 17, 16, 17 and 43 variants), still 4 words; no form kept. pushFromSlope(const b2Vec2 &, int)
-// as in Boat, with the components read first, gives the original's order of the three calls (limit 2,484 to 2,496) but moves
-// other blocks. A second member expanded late for the loop over the wheel trails puts all blocks and branches right:
-//     if (!shouldLeaveWheelTrail()) { if (wheelCount > 0) restartAllTrails(); }   // used member with the loop, limit 2,512
-// The size is then exact and 15 lines differ, all in registers and operand order: 0x176c to 0x179c and 0x1ae8 to 0x1b18
-// (push at the border of the world) and one multiply-add of the wheel loop (0x2588 or 0x258c). The change of velocity in five
-// forms does not correct them; push by value does not fit at this limit. The next step is those registers, on this form.
+// The compiler orders cold blocks by estimated frequency. Nested ifs around isCurrentPlayer(), instead of &&, give the
+// player's part the original's frequency; members that are expanded late do the same for the steep slopes and the trails.
+//
+// Several b2Vec2 locals (away, current, back) are declared first and assigned afterwards, the three components of the
+// velocity are read before the change of velocity is calculated, and motion is built before force. These spellings decide
+// the operand order of commutative instructions: GCC's early scalar replacement names the components with numbers that
+// earlier passes freed, and every such local takes some of them. Equivalent spellings swap operands at the border of
+// the world or at the wall.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -151,6 +79,8 @@ template <class T> inline vector3d<T> &vector3d<T>::normalize()
 }
 }
 
+// These explicit instances are fitted: they stand for other users in the original unit, so that GCC expands the members
+// late.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 template glitch::scene::ISceneNodeAnimator *boost::intrusive_ptr<glitch::scene::ISceneNodeAnimator>::operator->() const;
 
@@ -427,8 +357,8 @@ void Car::UpdatePhysic(float dt)
                         glitch::core::vector3df wall = physics->ground->wallNormal;
                         if (-wall.Z > physics->ground->normal.Z)
                             wall = physics->ground->normal;
-                        const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
                         const glitch::core::vector3df motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                        const glitch::core::vector3df force(driveForce.x, driveForce.y, 0.0f);
                         wall.Z = 0.0f;
                         wall.normalize();
                         const float push = force.dotProduct(wall);
@@ -459,7 +389,9 @@ void Car::UpdatePhysic(float dt)
         const float grip = contacts * 0.25f;
         const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
         const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
-        body->SetLinearVelocity(linearFactor * body->GetLinearVelocity());
+        b2Vec2 current;
+        current = body->GetLinearVelocity();
+        body->SetLinearVelocity(linearFactor * current);
         body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
         if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
             Stop();
@@ -475,15 +407,14 @@ void Car::UpdatePhysic(float dt)
         if (slope < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
             && !physics->getMaterial(i + 1).IsCurrentMaterialID(0)) {
             const float amount = (0.766f - slope) / (0.766f - 0.342f);
-            push.x += amount * physics->getMaterial(i + 1).normal.X;
-            push.y += amount * physics->getMaterial(i + 1).normal.Y;
+            b2Vec2 away;
+            away = b2Vec2(physics->getMaterial(i + 1).normal.X, physics->getMaterial(i + 1).normal.Y);
+            away *= amount;
+            push = push + away;
             ++steepWheels;
         }
     }
-    if (steepWheels) {
-        push *= 0.5f;
-        body->SetLinearVelocity(body->GetLinearVelocity() + push);
-    }
+    pushFromSlope(push, steepWheels);
 
     // The border of the world pushes the car back.
     const float overX = fabsf(GetPosition().X) - 94000.0f;
@@ -491,13 +422,17 @@ void Car::UpdatePhysic(float dt)
     if (overX > 0.0f && fabsf(GetPosition().X) - 98000.0 < 0.0) {
         glitch::core::vector3df direction = -GetPosition();
         direction.normalize();
-        body->SetLinearVelocity(b2Vec2(overX * direction.X / 1000.0f, overX * direction.Y / 1000.0f) + body->GetLinearVelocity());
+        b2Vec2 back;
+        back = b2Vec2(overX * direction.X / 1000.0f, overX * direction.Y / 1000.0f);
+        body->SetLinearVelocity(back + body->GetLinearVelocity());
     } else {
         const float overY = fabsf(y) - 94000.0f;
         if (overY > 0.0f && fabsf(GetPosition().Y) - 98000.0 < 0.0) {
             glitch::core::vector3df direction = -GetPosition();
             direction.normalize();
-            body->SetLinearVelocity(b2Vec2(overY * direction.X / 1000.0f, overY * direction.Y / 1000.0f) + body->GetLinearVelocity());
+            b2Vec2 back;
+            back = b2Vec2(overY * direction.X / 1000.0f, overY * direction.Y / 1000.0f);
+            body->SetLinearVelocity(back + body->GetLinearVelocity());
         }
     }
 
@@ -616,10 +551,8 @@ void Car::UpdatePhysic(float dt)
     }
     HandleLights(dt);
     if (!shouldLeaveWheelTrail()) {
-        for (int i = 0; i < wheelCount; ++i) {
-            if (wheels[i].trail)
-                wheels[i].trail->restart = true;
-        }
+        if (wheelCount > 0)
+            restartAllTrails();
     }
 
     // Wheelies and stoppies of the player give reputation.

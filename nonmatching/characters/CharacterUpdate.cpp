@@ -2,27 +2,33 @@
 //
 // Character::Update: advances everything that a character does in one frame.
 //
-// Difference: size 4544 as in retail; 51 words without relocations differ,
-// first at +0x598. Sections (retail offsets):
-//   +0x000..+0xd80  main path, arms, aiming        exact but branch targets
-//   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here
-//   +0xdb4..+0xfd4  exits, boats, sniping          exact but branch targets
-//   +0xfd4..+0xfec  height test for type 5         branch in retail, conditional move here
-//   +0xfec..+0x1080 states                         exact
-//   +0x1080..+0x116c turning, states               same code, two blocks in another place
-//   +0x116c..+0x11c0 states                        exact
+// Difference: size 4544 as in retail; 9 of 1136 words differ, first at +0xd88. Sections (retail offsets):
+//   +0x000..+0xd80  main path, arms, aiming        exact
+//   +0xd80..+0xdb4  height above the water         r2 in retail, r3 here (6 words)
+//   +0xdb4..+0xfd4  exits, boats, sniping          exact
+//   +0xfd4..+0xfec  height test for type 5         branch in retail, conditional move here (3 words)
+//   +0xfec..+0x11c0 states, turning                exact
+//
+// Character::isAlive() stands in this file because it shares isDeathOver() with Update. It is the function of
+// src/game/characters/Character.cpp and matches here too. When Update matches, isAlive() has to move with it.
 //
 // Round 16:
 // - The animation conditions have to go through an inline function (isMainAnimationEnded, isSubAnimationEnded).
 //   The second setAnimation() then has a frequency of 3650 instead of 2624, and this alone puts all blocks of
 //   +0x710..+0xfd4 into place (425 words before).
-// - Turning: the tests behind isDead() need 29 percent of its frequency, here they have 39. All blocks fit with 29
-//   to 33. canTurn() written as !isDead() && !isDeathOver() gives 29, but then isDeathOver() stays a call, because it is
-//   expanded late at less than a tenth of the entry frequency. 4 attempts: nested conditions, the condition of
-//   NPCUpdate.cpp as one function, the whole body in a function, two functions inside each other.
 // - Height: retail gives the value 0 to type 5 after a failed test and does not skip the common test. Two equal
 //   comparisons are merged (4488 bytes), so the condition is written as !(height >= 200). 5 attempts: the forms of
 //   the two branches, functions with written-out results, a second test behind the first, and a search of 42 variants.
+// Round 17:
+// - Turning (2 attempts, solved): the tests behind isDead() need 29 percent, which takes a call at the time of the
+//   estimate that is still expanded later. A "used" function with one rare caller stays a call when it grows, and is
+//   expanded early when it does not. A plain inline function with two real callers does both: its own copy is saved
+//   in the end, so the growth does not count. isAlive() is the second caller.
+// - The branch at +0x7c4 (1 attempt, solved): the test for driving is one function, as Character::isDriving().
+// - Height (5 attempts): an operand of || as a function, switch, references, values set first and the excluded case
+//   give 4488, 4500 or 4528 bytes. With an int result and "limit > height" after a failed "height < limit" the tree
+//   passes do not see that both are equal. This gives retail's "bmi +0xdb4" and 4540 bytes; only "mov r2, #0" is
+//   missing, because GCC shares the conditional moves of the other branch. A stored first test changes nothing.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {
@@ -41,18 +47,22 @@ public:
 
 extern bool gEnableAi;
 
-// Names inferred. "used" keeps both functions out of the early expansion, which decides the order of the blocks.
-__attribute__((used)) inline bool isDeathOver(const Character *character)
+// Name inferred.
+inline bool isDeathOver(const Character *character)
 {
     return character->hasState(Character::STATE_DEAD) && !character->hasState(Character::STATE_DYING)
         && !character->isInSnipingHUD();
 }
 
-__attribute__((used)) inline bool canTurn(const Character *character)
+bool Character::isAlive() const
 {
-    if (character->isDead())
-        return false;
-    return !isDeathOver(character);
+    return LevelObject::isAlive() && !isDeathOver(this);
+}
+
+// Name inferred.
+inline bool isAtTheWheel(const Character *character)
+{
+    return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);
 }
 
 void Character::Update(int elapsed)
@@ -170,7 +180,7 @@ void Character::Update(int elapsed)
             stopShooting();
     }
     LevelObject::Update(elapsed);
-    if (!hasState(STATE_IN_VEHICLE) || !hasState(STATE_DRIVING))
+    if (!isAtTheWheel(this))
         physicAttributes->Update(elapsed, getBoundingBox());
     if (unknown_610 != 2.0f && !hasState(STATE_EXITING_VEHICLE))
         vehiclePitch = unknown_610;
@@ -178,7 +188,7 @@ void Character::Update(int elapsed)
         aiController->update(elapsed);
         unknown_900 = false;
     }
-    if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING))
+    if (isAtTheWheel(this))
         unknown_76c = 0;
     if (isMainAnimationEnded() && nextMainAnimation.clip.fallback >= 0)
         setAnimation(nextMainAnimation.clip.action, nextMainAnimation.clip.speed, nextMainAnimation.clip.blend, onAnimationEnd, false);
@@ -187,7 +197,7 @@ void Character::Update(int elapsed)
         if (nextSubAnimation.clip.action == 89)
             updateSubAnimation();
     }
-    if (isTurning && canTurn(this)) {
+    if (isTurning && !isDead() && !isDeathOver(this)) {
         if (isInAVehicle()) {
             resetTurning(false);
         } else if (turnToward(turnDirection, turnIntensity)) {

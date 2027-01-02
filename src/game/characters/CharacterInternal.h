@@ -346,6 +346,7 @@ void DestroyBody(b2World *world, b2Body *&body, bool unknown);
 
 class Player : public Character {
 public:
+    bool hasRoomForFollower(int type) const;
     virtual void unknown_208();
     virtual void unknown_20c(); // Uncertain purpose; called while covered.
     void grenadeAbort();
@@ -766,6 +767,8 @@ extern int g_NPCCurrentTargetThreatFactor;
 
 class WantedLevelManager {
 public:
+    bool isAffected(const LevelObject &object) const;
+    void incrementMayhemPoints(int offence);
     static WantedLevelManager *getInstance();
 
     unsigned char unknown_00[107];

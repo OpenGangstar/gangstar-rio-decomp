@@ -251,7 +251,7 @@ private:
 
 namespace glitch {
 namespace core {
-template <class T> inline const T clamp(const T &value, const T &low, const T &high)
+template <class T> inline T clamp(T value, T low, T high)
 {
     return value > high ? high : (value < low ? low : value);
 }
@@ -1715,6 +1715,7 @@ public:
     static Airplane *NewAndLoad(const Structs::Airplane &data, bool unknown);
     void tilt(float angle, float strength);
     void _updateWaterSound();
+    Character *getDriver() const { return driverCount > 0 ? drivers[0] : 0; } // the name is inferred
 
     bool isPointInB2Poly(const b2Vec2 *vertices, int count, const b2Vec2 &point);
 

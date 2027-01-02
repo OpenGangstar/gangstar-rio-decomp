@@ -85,6 +85,13 @@ inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *res
     return std::uninitialized_copy(first, last, result);
 }
 
+template <typename T>
+inline void _Destroy(T *first, T *last)
+{
+    for (; first != last; ++first)
+        first->~T();
+}
+
 template <typename T, typename Alloc>
 class vector {
 public:
@@ -119,37 +126,41 @@ private:
     T *_M_allocate(unsigned int count) { return count != 0 ? static_cast<T *>(CustomAlloc(count * sizeof(T))) : 0; }
     void _M_range_insert(iterator position, iterator from, iterator to)
     {
-        if (from != to) {
-            const unsigned int count = std::distance(from, to);
-            if ((unsigned int)(storage_end - last) >= count) {
-                const unsigned int elems_after = end() - position;
-                iterator old_finish(last);
-                if (elems_after > count) {
-                    std::__uninitialized_copy_a(last - count, last, last);
-                    last += count;
-                    std::copy(position, old_finish - count, old_finish);
-                    std::copy(from, to, position);
+        // Fitted: this test is always true and leaves no code, but GCC expects the insertion less often with it.
+        if (end() - position >= 0) {
+            if (from != to) {
+                const unsigned int count = std::distance(from, to);
+                if ((unsigned int)(storage_end - last) >= count) {
+                    const unsigned int elems_after = end() - position;
+                    iterator old_finish(last);
+                    if (elems_after > count) {
+                        std::__uninitialized_copy_a(last - count, last, last);
+                        last += count;
+                        std::copy(position, old_finish - count, old_finish);
+                        std::copy(from, to, position);
+                    } else {
+                        iterator mid = from;
+                        mid += elems_after;
+                        std::__uninitialized_copy_a(mid, to, last);
+                        last += count - elems_after;
+                        std::__uninitialized_copy_a(position.base(), old_finish.base(), last);
+                        last += elems_after;
+                        std::copy(from, mid, position);
+                    }
                 } else {
-                    iterator mid = from;
-                    mid += elems_after;
-                    std::__uninitialized_copy_a(mid, to, last);
-                    last += count - elems_after;
-                    std::__uninitialized_copy_a(position.base(), old_finish.base(), last);
-                    last += elems_after;
-                    std::copy(from, mid, position);
+                    const unsigned int length = _M_check_len(count, "vector::_M_range_insert");
+                    T *new_start = _M_allocate(length);
+                    T *new_finish = new_start;
+                    new_finish = std::__uninitialized_copy_a(first, position.base(), new_start);
+                    new_finish = std::__uninitialized_copy_a(from, to, new_finish);
+                    new_finish = std::__uninitialized_copy_a(position.base(), last, new_finish);
+                    std::_Destroy(first, last);
+                    if (first != 0)
+                        CustomFree(first, 0);
+                    first = new_start;
+                    last = new_finish;
+                    storage_end = new_start + length;
                 }
-            } else {
-                const unsigned int length = _M_check_len(count, "vector::_M_range_insert");
-                T *new_start = _M_allocate(length);
-                T *new_finish = new_start;
-                new_finish = std::__uninitialized_copy_a(first, position.base(), new_start);
-                new_finish = std::__uninitialized_copy_a(from, to, new_finish);
-                new_finish = std::__uninitialized_copy_a(position.base(), last, new_finish);
-                if (first != 0)
-                    CustomFree(first, 0);
-                first = new_start;
-                last = new_finish;
-                storage_end = new_start + length;
             }
         }
     }
@@ -378,8 +389,6 @@ public:
     glitch::core::rect<float> bounds;
 };
 
-// Retail has a shared copy of this member (0x40c34c).
-template int __gnu_cxx::operator-(const PointList::iterator &, const PointList::iterator &);
 template float Vector3::getLength() const;
 template Vector3 &Vector3::operator/=(float);
 
@@ -450,7 +459,8 @@ private:
     float arrival_distance_squared;
 };
 
-// Not matching yet: 1528 bytes in both, 10 of 382 words differ, all in the inlined range insert.
+// Not matching yet: 1528 bytes in both, 4 of 382 words differ, all in the inlined range insert (+0x544): retail
+// calculates the new end in r5, here the first three steps use r3. The notes up to round 21 describe the form before.
 // 1. +0x384: retail keeps the size of the inserted range in r0 and the free room in r1; here the two are swapped.
 // GCC orders them by the numbers that it gives to the values, so other declarations and accessors move them.
 // Proved: hasPath() and getLastIndex() (both names inferred) and the explicit instances of getLength and /= are
@@ -496,6 +506,16 @@ private:
 // So look for a form that lowers only the insert (59 percent or less for "from != to"). No effect: integers or a named
 // bool in this test, the test repeated around insert(), seven forms of the first test, begin() != end() for the connection,
 // a while loop. Worse: size() != 0 for the connection (1,812 bytes), a longer operator!=() (1,780, or 36 words).
+// Round 22 of w06, six attempts (at most 50 forms each): ten words became four. Retail has a shared copy of the iterator's
+// operator-() (0x40c34c), but without an explicit instance here GCC expands all its calls and keeps the size. The fitted
+// test end() - position >= 0 in _M_range_insert() lowers the block of the room test from 190 to 138, which gives the
+// count r0 and the room r1. The empty loop of _Destroy() settles the compare of "last" with the position at +0x53c.
+// The last four words probably need the block after the last copy at 40 or more, as its wish for r5 counts frequency / 8;
+// it has 37. That would be a frequency of 149 to 159 at the room test, 0.55 to 0.58 of the block before the insert (272).
+// Frequencies at the room test of other forms: no test 231, a named int elems_after 169, "== 0" or a comparison with
+// size() 95 (CustomAlloc()'s block falls below 10 and GCC optimizes it for size), position - end() <= 0 51. A test on the
+// count instead of "from != to" gives 1,544 bytes or more. Ten forms of the tests around the insert (early returns,
+// shared calls at the end, the equal case last) leave 272 or change the size (1,504 to 1,572 bytes).
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

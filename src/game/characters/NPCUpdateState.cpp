@@ -1,95 +1,21 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=1
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=0
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
-// The code is equal to retail (round 22). Only names keep this file here: six members of Vehicle, Player and
-// WantedLevelManager are declared in derived classes, because Character.h and CharacterInternal.h do not have them. With the six
-// declarations in those headers the function matches. The notes below describe the way to this form.
-// Round 22: a null test of the character around the isFriendly() test gives it 85 percent (861 for the creation of the
-// FactionsManager) if the failing side contains a call too. Without that call it gives 70 percent and another order.
-// Before round 22:
-// Not matching: equal size, 5 of 1929 words differ. All five are branches of the test before the exchange of seats
-// (+0x6cc to +0x72c). Their targets, +0x4a8 and +0x788, are two copies of the same block, and retail chooses
-// the other copy.
 // The two limits on unit growth are fitted. They stand for the large file of retail: FactionsManager::getInstance is
-// expanded at its first use, and the budget is spent before the second. They replace the stand-in of earlier drafts.
-// Why: partial redundancy elimination puts a load of stateFlags on every edge into the test of isDriving(). The cross
-// jumping of the csa pass then merges these loads in the order of the predecessors: those that stand before the first
-// predecessor without a load form the copy at +0x788, the others the copy at +0x4a8.
-// With the conditions nested as "hasAssignedVehicleDoor", "HIJACKING && driver && driver != this" and "IN_VEHICLE &&
-// DRIVING" all five branches are right, but then cold blocks of equal frequency change places (114 words; 109 with the
-// first if/else for the followed vehicle written the natural way round): the creation of the FactionsManager (+0x1144)
-// comes before the block at +0x10f0, both with a frequency of 1013. GCC takes such ties from a Fibonacci heap, so their
-// order depends on the number of all cold blocks.
-// Round 8, five attempts: "used" and other callers for the helpers, 32 ways to nest the conditions, helpers for the
-// exchange, 29 inverted if/else pairs, forms of the search for the closest vehicle.
-// Round 9, four attempts on the stand-in caller. No other function of retail can be that caller: Ghidra lists only
-// GS3DStuff::update, which has no test for a policeman, and the two calls in updateState as callers of checkVehicleProximity.
-// One helper for both calls in updateState, 13 forms of the search, 12 of the test for a policeman (137 words without
-// the stand-in, or other sizes) and a helper with a bool parameter for both calls: that helper has 16 instructions, and
-// GCC leaves it a call because both places are cold (7664 bytes).
-// Round 12, twelve attempts for the four sections. With the nested conditions above, the first if/else for the followed
-// vehicle the natural way round and "if (unknown_6b4 != 0 && canMoveInCover(...)) coverFacingLeft = ...; else
-// unknown_6b4 = 0;", 34 words differ. All five branches are right then, and only the creation of the FactionsManager
-// (+0x1144) and the block at +0x10f0 change places. A model of the heap says that one cold block fewer, or another order
-// of two blocks of the vehicle section, would exchange them. 24 forms of the exchange, 22 of single conditions, 24 near
-// the two blocks, 45 helpers and 35 pairs of these did not do it. Without the stand-in caller (large-unit-insns 2005 to
-// 2018 and no growth) the size is right too, but 137 words differ, in every one of six forms of the vehicle search.
-// Round 14, four attempts: -finline-limit=300 with -fno-unit-at-a-time in place of the two growth limits gives 7816 bytes;
-// 32 ways to nest the first exchange of seats (only the present one fits), 32 forms of the second with a local for the
-// driver (14 words at best), and 8 forms of FactionsManager::getInstance() and its use on top of the nested conditions.
-// Round 22, four attempts (16, 46, 48 and 37 forms), none better than 5 words. -fno-unit-at-a-time, -fno-toplevel-reorder and
-// -fstack-protector change nothing. On top of the form with 34 words: each if/else inverted, and each condition with && split into
-// nested ifs (34 words or more, the creation of the FactionsManager never at +0x1144). The 48 ways to split the second
-// exchange mostly repeat earlier rounds. The dump of the block reordering confirms the tie: both blocks have the key -1013 in
-// the third round, and both forms insert 61 blocks, but in another order (232, 294 and 296 earlier, 237 missing).
-// Round 20, six attempts on top of the form with 34 words. A replay of the block order says that one frequency is enough:
-// 861 to 1012 in place of 1013 for the creation of the FactionsManager, or 1014 to 1025 for the block at +0x10f0. None of the
-// forms tried changes either number without changing other code: 16 forms before the two blocks, separate guards or a named
-// bool for each of the 34 if/else pairs, and 16 forms of the tests near the two blocks. Separate guards for the test of the
-// policeman ("const bool involved = ...; if (involved) ...; if (!involved && HOSTILE && hasGun()) ...") do put the creation in
-// its place, but give 7708 bytes: the store of SHOOTING_FROM_AFAR at +0x3e0 is then merged with another copy, and a
-// second copy of the test at +0x1334 is missing. 19 forms of that guard and of the store, and 24 of the value, keep this.
-// Round 21, five attempts, none better. The corrected replay gives the same answer (1013 to 1012 or less, or 1014 for the
-// other block), and its check is exact. Among regions of blocks scaled together, only the isFriendly() test with the creation
-// gives the order, with the factors .85 to .999 that were tried. A null check of the character around that test, folded after
-// the estimates, gives .70 (707), as the call of getInstance() lowers it; a helper for the guard radius does not change this.
-// Separate guards for the policeman lose 8 bytes because the two stores of SHOOTING_FROM_AFAR (+0x3e0, +0x658) are merged and the
-// clearing store moves into the hot code; retail keeps both and has a second test of vehicle at +0x1324. Nine helpers for
-// the condition of the first store and each other if/else as separate guards (33 forms) keep this merge. The parts of the
-// function as inline members (13 forms) leave the tie; for the wanted level and the friendly player they move stack slots.
-// Sections (retail addresses are offsets from 0x4a979c):
-//   000-464  following, collisions and attacks             instructions exact
-//   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two
-//                                                          equal blocks; its body stands in line in retail
-//   788-ba0  chase driving                                 exact, but the cold blocks stand elsewhere
-//   ba0-ce0  guard radius and detection                    two argument moves and one address register
-//   ce0-1144 search for an attackable target               scratch register of one division
-//   1144-1e24 cold blocks                                  order differs in eight places
-// Useful forms: a guard helper (isDriving, isLookingForVehicle, hasLostTarget) gives a condition its final 50%
-// test, which decides the order of the cold blocks.
-// isNearFreeVehicle must be expanded late (frequency 12 against 27). With "used" it is not expanded at all (7660 bytes),
-// so the function before updateState still stands in for a caller that is not known.
-// Tried for the last five words: every way to split the six conditions into nested ifs, the same in a helper with
-// early returns, helpers for one or two of the conditions, and every if/else of the function inverted.
-// Tried for takeDriversSeat: early returns, nested ifs, a named condition, and the body written at the call.
-// The names of the vehicleFlags bits are inferred.
+// expanded at its first use, and the budget is spent before the second.
+// The names of the vehicleFlags bits and of the inline helpers are inferred.
 #define SINGLETONS_OUT_OF_LINE
-#include "../../src/game/characters/CharacterInternal.h"
+#include "CharacterInternal.h"
 
 extern bool gCoverFromTarget;
 
 namespace GS3DStuff {
-bool checkVehicleProximity(Character *character, int door);
+bool checkVehicleProximity(Character *character, int distance);
 }
 
 // Members of Vehicle that Character.h does not declare.
 class VehicleSeats : public Vehicle {
 public:
-    bool canBeEntered(Character *character);
-    bool hasAccessibleSeat() const;
-    int getAccessibleSeat() const;
-    bool isDoorClosing(int seat) const;
-
     bool hasDriver() const { return doorCount > 0 && doors[0].user; }
     // Name inferred.
     int getDoorSeat(int door) const { return door >= 0 && door < doorCount ? doors[door].seat : -1; }
@@ -98,17 +24,10 @@ public:
 // Members of WantedLevelManager that CharacterInternal.h does not declare.
 class WantedLevel : public WantedLevelManager {
 public:
-    bool isAffected(const LevelObject &object) const;
-    void incrementMayhemPoints(int offence);
     // Name inferred.
     int getLevel() const { return *reinterpret_cast<const int *>(&unknown_00[4]); }
 };
 
-
-class FollowedPlayer : public Player {
-public:
-    bool hasRoomForFollower(int type) const; // A member of Player.
-};
 
 inline FactionsManager *FactionsManager::getInstance()
 {
@@ -161,8 +80,6 @@ public:
     {
         return hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING) && !(vehicleFlags & 0xc);
     }
-    // Name inferred.
-    bool isNearFreeVehicle() { return !GameObjectManager::isCop(metatype) && GS3DStuff::checkVehicleProximity(this, -2); }
     void forgetVehicleDoor()
     {
         assignedVehicleDoor = -1;
@@ -170,8 +87,14 @@ public:
     }
 };
 
-// Not in retail. A second caller of isNearFreeVehicle(), without which GCC expands it before the branch estimates.
-bool secondCallerOfIsNearFreeVehicle(NPC *npc) { return npc->isNearFreeVehicle(); }
+// Inferred, as is its form as a template. With a shared copy elsewhere GCC does not expand this before it estimates the branches.
+// The constant distance then gives a local copy with one caller, which is expanded even in this cold place.
+template <class T>
+inline bool isNearFreeVehicle(T *character, int distance)
+{
+    return !GameObjectManager::isCop(character->metatype) && GS3DStuff::checkVehicleProximity(character, distance);
+}
+extern template bool isNearFreeVehicle<NPC>(NPC *, int);
 
 int unnamedRand(); // At 0x4a2ccc, a second import stub of lrand48, unnamed in retail.
 void Assert(const char *file, int line, const char *format, ...);
@@ -318,7 +241,7 @@ void NPC::updateState()
     if (isFriendlyToPlayer(this)) {
         if (!isActor() && !hasState(STATE_FOLLOWING)
             && Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= 1440000.0f
-            && static_cast<FollowedPlayer *>(Player::s_player)->hasRoomForFollower(level))
+            && Player::s_player->hasRoomForFollower(level))
             setFollowTarget(Player::s_player);
     } else if (guard.radius > 0.0f && !ScriptManager::getInstance()->isInCinematic()) {
         if (unknown_948 && hasGun() && !path && (vehicleFlags & HOSTILE)
@@ -348,7 +271,7 @@ void NPC::updateState()
                     Character *enemy = static_cast<Character *>(attackable);
                     if (distance >= range * 0.75f) {
                         Vehicle *closest = lastVehicle;
-                        if (!closest && isNearFreeVehicle())
+                        if (!closest && isNearFreeVehicle(this, -2))
                             closest = unknown_770;
                         if (closest) {
                             const int closestDistance = static_cast<int>(closest->GetPosition().getDistanceFromSQ(GetPosition()));

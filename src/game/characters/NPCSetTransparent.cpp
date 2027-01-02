@@ -1,24 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NPC::setTransparent fades the materials of the model of an NPC.
-// Has the size of retail (1672 bytes); all 65 blocks are exact except that r4 and r5 (the index and the material) are
-// exchanged. Three of the failed assertions stand in another order: retail has the two of the change of the technique in
-// the transparent loop first.
-// Cause of the registers: GCC merges the loads of the material pointer into one value. It weighs 65,760 against 38,200
-// for the index and gets its register first. With -fno-tree-copyrename the registers agree with retail, but the size is
-// 1668, because the clamp is shorter; eight forms of the clamp do not change that. The flag is not used here.
-// Likely cause of the order: the body of the technique helper has frequency 1029. Between 900 and 1001 its two tests
-// would end their traces, and the assertions behind the end of a trace come first.
-// Tried earlier: 12 forms of the helper, 5 of the loop body, unsigned and shared index, sets of explicit instances of the
-// pointer members, the plain release of the material, wider technique types, -fno-early-inlining.
-// Round 11, three attempts: 6 forms of the technique helper with 4 sets of instances; 5 forms of the test for the shadow
-// with 8 of the technique; 4 destructors of the pointer with 5 forms of the null test. None is closer.
-// Round 14, two attempts: extern template on operator-> and get() of the pointers, which changes nothing here, also with
-// -finline-limit=300 -fno-unit-at-a-time; 17 forms with helpers for the alpha value, the shadow test and the technique.
-// Round 17, three attempts: the release through a pointer to the block header that CMaterial derives from (GCC drops the
-// casts before it joins the values); 48 sets of helpers that are expanded late for the shadow test, the alpha value and the
-// release; 12 more forms of the clamp, each also with -fno-tree-copyrename. The joined value comes from PRE: the first load
-// of the pointer and the later ones reach the release through one PHI.
-#include "../../src/game/characters/Character.h"
+// Leaving the loop body with "continue" for a shadow, and testing the pointer again behind it, gives the material two registers
+// and keeps the null test before its release, as in retail. Member names are inferred; unknown_ members are padding.
+
+#include "Character.h"
 
 extern "C" int strcmp(const char *left, const char *right);
 
@@ -89,24 +74,35 @@ inline bool dropMaterial(const glitch::video::CMaterial *material)
     return false;
 }
 
+// Tells whether only the root scene node still shares the material; name inferred. The null test folds away. It changes how
+// often GCC expects the removal, and with that the place of one cold block; its form in the original is not known.
+static inline bool isLastShare(const glitch::video::CMaterial *material)
+{
+    return material && material->references == 2;
+}
+
+// Releases one reference; name inferred. The attribute stands for the other callers in the unit: it delays the
+// inlining, which decides the estimates of the loops and the order of the cold blocks.
+static __attribute__((used)) inline void releaseMaterial(const glitch::video::CMaterial *material)
+{
+    if (isLastShare(material))
+        material->removeFromRootSceneNode();
+    dropMaterial(material);
+}
+
 namespace boost {
 
 template <>
 inline intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr()
 {
-    if (px) {
-        const glitch::video::CMaterial *material = px;
-        if (material->references == 2)
-            material->removeFromRootSceneNode();
-        dropMaterial(material);
-    }
+    if (px)
+        releaseMaterial(px);
 }
 
 }
 
-// Selects the blended technique unless the material has it already; name inferred. The attribute stands for other
-// callers in the unit: it delays the inlining, which gives the early return the frequency of retail.
-static __attribute__((used)) inline void setTransparentTechnique(glitch::video::MaterialPointer &material, bool isSet)
+// Selects the blended technique unless the material has it already; name inferred.
+static inline void setTransparentTechnique(glitch::video::MaterialPointer &material, bool isSet)
 {
     if (isSet)
         return;
@@ -120,7 +116,6 @@ public:
     virtual ~NPC();
     virtual void Update(int elapsed);
     void setTransparent(bool transparent, float level);
-    void updateShaderTechnique(bool unknown); // A member of LevelObject.
 
 private:
     unsigned char unknown_b10[8];
@@ -136,7 +131,9 @@ void NPC::setTransparent(bool transparent, float level)
         if (root) {
             for (int i = 0; i < root->getMaterialTotal(); ++i) {
                 glitch::video::MaterialPointer material = root->getMaterial(i);
-                if (material.get() && strcmp(material->getName(), "shadow") != 0) {
+                if (material.get() && strcmp(material->getName(), "shadow") == 0)
+                    continue;
+                if (material.get()) {
                     const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
                     if (alpha != 0xffff)
                         material->setParameter(alpha, 0, 1.0f);
@@ -156,7 +153,9 @@ void NPC::setTransparent(bool transparent, float level)
         glitch::collada::CRootSceneNode *root = static_cast<glitch::collada::CRootSceneNode *>(sceneNode.get());
         for (int i = 0; i < root->getMaterialTotal(); ++i) {
             glitch::video::MaterialPointer material = root->getMaterial(i);
-            if (material.get() && strcmp(material->getName(), "shadow") != 0) {
+            if (material.get() && strcmp(material->getName(), "shadow") == 0)
+                continue;
+            if (material.get()) {
                 const unsigned short alpha = material->renderer->getParameterID("Object_Alpha", 0);
                 if (alpha != 0xffff)
                     material->setParameter(alpha, 0, level);

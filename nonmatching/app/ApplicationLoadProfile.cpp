@@ -61,6 +61,22 @@
 //   the exits of _M_leak() (62) and the assertion of seek() without the instance (60), which is the order of retail.
 // - This is not confirmed in LoadProfile: helpers that return the source or the target by reference (tests only), expanded early
 //   or with a second caller, leave the frequency at 76. A source form that keeps the test until later is what is missing.
+// Round 20, ten attempts (two sections; 131 words became 101):
+// - The second size test, the lower case and the comparison are in an inline function that returns bool. That corrects slots
+//   and branches. With the second caller of operator= (tests only, limit 950) 60 words are left: the blocks of _M_leak(), and
+//   the register of one reload.
+// - Retail puts the calls of _M_leak_hard() in front of the assertion of seek() (91) and of the path "length > size()" (76). They have
+//   68 here. Cause of the 68: GCC takes the branch "size() < 3" with 71 percent, because calls follow on the other side, and
+//   "size() < 16" with 50. With a loop over the first three strings the first branch has 50 percent, the calls get 118 and the order
+//   of these blocks is right (117 words, limit 750, no test code), but then the end of the loop is placed too late: retail still
+//   continues straight on with "continue". So the first branch must have about 53 to 61 percent. A "return false" in an inline
+//   function that is expanded after the profile pass would give 61 (71 from the calls, 39 from the early return), and the calls
+//   92 or more. Inferred, not confirmed.
+// - Both size tests in the helper: 2,864 bytes, as GCC expands it early, before the prediction counts. With a second caller of
+//   the helper (tests only) the limits from 750 to 1300 give 1,852 to 2,728 or 2,984 bytes, never 2,848.
+// - No effect: operator= as "inline" at limit 750; nested ifs; goto; other types and forms of the size test; "tokens" as a member or
+//   in a derived class (GCC still folds the self-assignment test). Worse: operator= as an explicit instance or "extern template"
+//   (2,304 to 2,440 bytes, or 2,984 with "inline"), a named result or a reference to it, a loop over the two lower-case calls.
 
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_EDITING
@@ -297,6 +313,16 @@ private:
     glitch::IDevice *m_device;
 };
 
+// Whether the line holds all values and belongs to the device.
+inline bool matchesDevice(std::vector<std::string, std::allocator<std::string> > &tokens, const std::string &manufacturer, const std::string &model)
+{
+    if (tokens.size() < 16)
+        return false;
+    std::transform(tokens[0].begin(), tokens[0].end(), tokens[0].begin(), tolower);
+    std::transform(tokens[1].begin(), tokens[1].end(), tokens[1].begin(), tolower);
+    return tokens[0] == manufacturer && tokens[1] == model;
+}
+
 int Application::LoadProfile(const char *name)
 {
     boost::intrusive_ptr<glitch::io::IReadFile> file = m_device->getFileSystem()->createAndOpenFile(name);
@@ -335,11 +361,7 @@ int Application::LoadProfile(const char *name)
         ReplaceChar(const_cast<char *>(tokens[0].c_str()), '_', ' ');
         ReplaceChar(const_cast<char *>(tokens[1].c_str()), '_', ' ');
         ReplaceChar(const_cast<char *>(tokens[2].c_str()), '_', ' ');
-        if (tokens.size() < 16)
-            continue;
-        std::transform(tokens[0].begin(), tokens[0].end(), tokens[0].begin(), tolower);
-        std::transform(tokens[1].begin(), tokens[1].end(), tokens[1].begin(), tolower);
-        if (tokens[0] == manufacturer && tokens[1] == model) {
+        if (matchesDevice(tokens, manufacturer, model)) {
             sscanf(tokens[3].c_str(), "%f", &shadows.x);
             sscanf(tokens[4].c_str(), "%f", &shadows.y);
             sscanf(tokens[5].c_str(), "%f", &shadows.z);

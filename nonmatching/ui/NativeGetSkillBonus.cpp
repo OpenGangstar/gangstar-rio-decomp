@@ -85,6 +85,19 @@
 // 1: eight forms of the text pointer and of _S_construct. 2: seven of the default case and the test of skill. 3: ten of the
 // same test, of a function for the body and of the string's helpers, two of them with six limits. 4: the constructors of the vector.
 // 5: six other functions for parts of the body. 6: the allocator's constructors and operator==, and limits for the late function.
+// Round 26, 6 attempts, 69 builds: 30 words instead of 63, and every instruction before +0x12c is now equal.
+// Two causes of round 25 are solved. isValid() with two returns and "skill = 0" in the default case take the early return away from the
+// test of skill: the entry has 1,483 and the first index gets r0. isEmpty() with two returns gives the remaining temporaries.
+// r8 and sl are understood: a creation block needs six uses of the record and three of the text, so the text goes first when these
+// blocks have less than about 3,706. Here they have 5,547. Early return (61%) and a call in the first block after the test (29%)
+// combine to 39%, or 3,544. With the null check and its throw in a function checkRange(first, last) marked "used", r8 and sl are as
+// in retail in the whole loop, but the function has 1,352 bytes: four words less, and so more words differ. This form is not used yet.
+// What is missing there: retail repeats "store the text, compare finish with the end of the storage" in the branch of the empty string.
+// GCC copies it only if it reaches that branch (1,365) before the call of _M_insert_aux, which has 15% of 9,097 = 1,365 as well;
+// without checkRange() it is 15% of 9,096 = 1,364 and the copy is made. So a single unit of rounding is missing. Retail also has the
+// block for one character before the empty string, which needs more than 1,365: 1,341 with "if (count == 1)", 2,163 with a switch.
+// 1: seven forms of the two tests. 2: eight layers between constructor and _S_construct. 3: ten forms of isEmpty(). 4: a function for
+// the creation (1,408 bytes if expanded late). 5: seven places for a call in the first block. 6: 26 forms of checkRange() and _M_copy().
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -304,9 +317,16 @@ private:
         return _S_construct(first, last, allocator, random_access_iterator_tag());
     }
     template <class Iterator>
-    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
+    static bool isEmpty(Iterator first, Iterator last, const Allocator &allocator)
     {
         if (first == last && allocator == Allocator())
+            return true;
+        return false;
+    }
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
+    {
+        if (isEmpty(first, last, allocator))
             return _S_empty_rep().characters();
         if (__builtin_expect(isNullPointer(first) && first != last, 0))
             throwLogicError("basic_string::_S_construct NULL not valid");
@@ -473,6 +493,13 @@ typedef std::vector<int, GameAllocator<int> > NumberList;
 extern template class std::vector<int, GameAllocator<int> >;
 extern template class std::vector<GameString, GameAllocator<GameString> >;
 
+inline bool isValid(const Skill *skill)
+{
+    if (skill)
+        return true;
+    return false;
+}
+
 void NativeGetSkillBonus(const gameswf::FunctionCall &call)
 {
     const int index = static_cast<int>(call.arg(0).toNumber());
@@ -493,9 +520,10 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         skill = static_cast<const Skills *>(Player::s_player)->GetSkill("shooting");
         break;
     default:
-        return;
+        skill = 0;
+        break;
     }
-    if (skill) {
+    if (isValid(skill)) {
         StringList lines;
         StringManager *strings = Application::s_application->strings;
         NumberList::iterator bonus = skill->bonuses.begin();

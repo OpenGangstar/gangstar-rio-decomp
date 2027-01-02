@@ -4981,7 +4981,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4a813c	24	arm	7	9003	ai		game	matched	src/game/characters/NPC.cpp
 0x4a8154	120	arm	7	33371	ai		game	matched	src/game/characters/NPC.cpp
 0x4a81cc	1316	arm	7	18747	ai		game	matched	src/game/characters/NPCUpdate.cpp
-0x4a86f0	1672	arm	7	11027	ai		game	pending	
+0x4a86f0	1672	arm	7	11027	ai		game	matched	src/game/characters/NPCSetTransparent.cpp
 0x4a8d78	500	arm	7	24556	ai		game	matched	src/game/characters/NPC.cpp
 0x4a8f6c	700	arm	7	22154	ai		game	matched	src/game/characters/NPC.cpp
 0x4a9228	116	arm	7	23268	ai		game	matched	src/game/characters/NPC.cpp
@@ -4992,7 +4992,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4a95c8	180	arm	7	28709	ai		game	matched	src/game/characters/NPC.cpp
 0x4a967c	284	arm	7	30588	ai		game	matched	src/game/characters/NPC.cpp
 0x4a9798	4	arm	7	17996	ai		game	matched	src/game/characters/NPC.cpp
-0x4a979c	7716	arm	7	14386	ai		game	pending	
+0x4a979c	7716	arm	7	14386	ai		game	matched	src/game/characters/NPCUpdateState.cpp
 0x4ab5c0	156	arm	7	13955	ai		game	matched	src/game/characters/NPC.cpp
 0x4ab65c	32	arm	7	1509	ai		game	matched	src/game/ai/NPCRoundRobinManager.cpp
 0x4ab67c	32	arm	7	26556	ai		game	matched	src/game/ai/NPCRoundRobinManager.cpp
@@ -5634,7 +5634,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4dfcb4	268	arm	7	28539	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4dfdc0	612	arm	7	34494	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4e0024	588	arm	7	7564	vehicles		game	matched	src/game/vehicles/CarUpdate.cpp
-0x4e0270	9940	arm	7	15858	vehicles		game	pending	
+0x4e0270	9940	arm	7	15858	vehicles		game	matched	src/game/vehicles/CarUpdatePhysic.cpp
 0x4e2948	2664	arm	7	24899	vehicles		game	matched	src/game/vehicles/CarStepPhysic.cpp
 0x4e33b0	3840	arm	7	558	vehicles		game	matched	src/game/vehicles/CarStep.cpp
 0x4e42b0	1272	arm	7	32345	vehicles		game	matched	src/game/vehicles/CarDriveSounds.cpp
@@ -6510,7 +6510,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x52728c	4	arm	7	2712	ai		game	matched	src/game/ai/DP_Driving.cpp
 0x527290	84	arm	7	22674	ai		game	matched	src/game/ai/DP_Driving.cpp
 0x5272e4	12	arm	7	9451	ai		game	matched	src/game/ai/DP_Driving.cpp
-0x5272f0	3776	arm	7	6431	ai		game	pending	
+0x5272f0	3776	arm	7	6431	ai		game	matched	src/game/ai/DP_DrivingKeyboard.cpp
 0x5281b0	4	arm	7	16644	ai		game	matched	src/game/ai/DP_Melee.cpp
 0x5281b4	248	arm	7	25257	ai		game	matched	src/game/ai/DP_Melee.cpp
 0x5282ac	4	arm	7	2939	ai		game	matched	src/game/ai/DP_Jetpacking.cpp
@@ -7431,7 +7431,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56265c	320	arm	7	12490	world		game	matched	src/game/world/grabAnyOne.cpp
 0x56279c	172	arm	7	31774	world		game	matched	src/game/world/grabAnyOne.cpp
 0x562848	24	arm	7	20721	world		game	matched	src/game/world/grabAllInOne.cpp
-0x562860	2444	arm	7	26526	world		game	pending	
+0x562860	2444	arm	7	26526	world		game	matched	src/game/world/grabAllInOneCreate.cpp
 0x5631ec	24	arm	7	35766	world		game	matched	src/game/world/grabAllInOne.cpp
 0x563204	576	arm	7	31465	world		game	matched	src/game/world/trimAllInOnes.cpp
 0x563444	508	arm	7	767	world		game	matched	src/game/world/dropAllInOne.cpp
@@ -11193,7 +11193,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x6202c8	476	arm	7	29236	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x6204a8	72	arm	7	19066	audio		game	matched	src/game/audio/npcEngineCallback.cpp
 0x6204f0	76	arm	7	24150	vehicles		game	matched	src/game/vehicles/VehicleTraffic.cpp
-0x620540	1576	arm	7	360	vehicles		game	pending	
+0x620540	1576	arm	7	360	vehicles		game	matched	src/game/vehicles/VehicleUpdateNPCEngine.cpp
 0x620b68	144	arm	7	701	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x620bf8	24	arm	7	8824	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x620c10	24	arm	7	15280	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

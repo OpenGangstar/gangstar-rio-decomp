@@ -1472,6 +1472,10 @@ public:
 
 class Vehicle : public LevelObject {
 public:
+    bool canBeEntered(Character *character);
+    bool hasAccessibleSeat() const;
+    int getAccessibleSeat() const;
+    bool isDoorClosing(int seat) const;
     virtual void UpdateCarSounds();
     virtual void menuCleanup();
     virtual void crush(Vehicle *other);

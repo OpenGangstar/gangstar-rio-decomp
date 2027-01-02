@@ -78,6 +78,12 @@
 // 70, 25 in place of 10), two 33, and one trace more or less 39. So several causes add up. Of the 29 tests only those
 // of cases 36, 64, 70 and 151 react to written-out results; case 70 then has 263 words with relocations in place of
 // 275, but 50 wrong pairs.
+// Round 17: the instruction too many is explained. GCC expands a block below a thousandth of the highest possible
+// frequency (10 of 10000) for size, and only then multiplies by 56 with "mov, mla". The block of isCop in case 115 has 12
+// here and 7 in the version with the seven callers: 24 for isHostile(), times 50 percent here, times 29 percent when
+// isCop is still a call at the time of the estimate. 1 attempt on the source (8 forms of case 115 with nested
+// tests, returns, a flag and a variable for the driver): all change the main block (9240 to 9264 bytes). So isCop needs
+// its other callers in the same file, and only the order of the out-of-line blocks is open.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

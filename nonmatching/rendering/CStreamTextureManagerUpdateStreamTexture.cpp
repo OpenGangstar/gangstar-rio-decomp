@@ -53,15 +53,16 @@
 // forms of the loops: the same code, because the constructor gets no other estimate here. 2: 37 forms of the null test, the smart
 // pointers, the lock and the switch: the same code or farther away. 3: thirteen forms of the loop, also with helpers for the next
 // texture and for the work on one: the same code or farther away.
-// Round 21, second worker, 5 attempts, about 80 forms, code unchanged. Cause of the exchanged registers, shown by a diagnosis: when
+// Round 21, second worker, 6 attempts, about 120 forms, code unchanged. Cause of the exchanged registers, shown by a diagnosis: when
 // "allocator == Allocator()" in _S_construct is a real call (noinline), the block of the empty string has 84 instead of 188. Then
 // the entry, the spilled offset of the empty string, the text in fp and nearly all stack slots are as in retail, and 42 instead
 // of 75 lines of a comparison differ, most of them because of the call itself. So retail estimates the empty string at about half
 // of ours, by a test that GCC removes after the estimate. Not found: the operator with "used", by value, as a static function, with
-// explicit instances, with written constructors of the allocator, or with a loop; GCC expands all of them before the estimate.
+// explicit instances, with written constructors of the allocator, or with a loop; the code is the same or farther away.
 // A replay of the heap puts the exit before the empty string when the exit has 117, or the empty string and the NULL error both
 // less than 39. A loop that GCC unrolls completely inside the inner loop, with a late _S_construct, puts the exit before the
-// NULL error, but still after the empty string (1,452 bytes, other words worse).
+// NULL error, but still after the empty string (337 instructions as in retail, but more lines differ).
+// 6: the release of the texture, reset() and operator-> expanded late, and "continue" in the inner loop: none is closer.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

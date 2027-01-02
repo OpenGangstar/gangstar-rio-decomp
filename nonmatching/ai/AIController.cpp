@@ -72,17 +72,13 @@ private:
     Decision* subStacks;            // +0x184, set to primary
 };
 
-// Inferred: an object with an empty inline constructor. Its label keeps the test after the canExit() loop apart from the
-// exits of the loop, as in retail.
-struct ResumeScope {
-    ResumeScope() {}
-};
-
-// NONMATCHING: 1,052 bytes, retail has 1,076; 32 lines differ after alignment. The branch estimates at three places are not
+// NONMATCHING: 1,068 bytes, retail has 1,076; 39 lines differ after alignment. The branch estimates at three places are not
 // explained. Up to round 16 this draft had calls of an invented empty function trace() in the else branch of `top != 0` and
 // before the last break of the second resolveChild() loop, as the matched file of Miami Vindication still has. They gave
 // the right size and every block and branch, with 7 of 269 words left (+0x388 to +0x3b4, subStackIndex in r2 where retail
 // has ip). Neither game holds evidence for such a function, so round 17 removed it; the cause of these estimates is open.
+// Round 18 removed an invented class with an empty constructor (ResumeScope) before the last test of `top` for the same
+// reason. Its label kept that test apart from the exits of the canExit() loop.
 // The hint on `stackIndex > subStackIndex` stands for a third unknown cause: with it, and with those calls, GCC sets the
 // zero of `last` at +0x39c in a block of its own at +0x42c as retail does, and not in a conditional instruction. The local
 // `isInside` corrected the branch at +0x3f4.
@@ -129,7 +125,6 @@ void AIController::update(int)
                         break;
                     }
                 }
-                ResumeScope scope;
                 if (top != 0) {
                     level = top;
                     child = last->resolveChild(owner, 0);

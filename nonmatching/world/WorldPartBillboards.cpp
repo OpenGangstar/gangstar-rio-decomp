@@ -3,8 +3,8 @@
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2712 bytes, as in retail. 94 instructions of both sides have no partner, 12 without register numbers
-// (102 before round 27, 110 before round 26).
+// NONMATCHING: 2716 bytes, retail has 2712. One instruction too many, "add lr, r0, lr" at +0x3c4; 95 instructions of both sides
+// have no partner, 1 without register numbers (94 / 12 in round 27, 102 / 16 in round 26).
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
 //   +0x0000 tests at the start                     same 100%, shape 100%
@@ -22,9 +22,10 @@
 //   +0x089c second cleanup, short normals          same  93%, shape 100%
 //   +0x099c unlikely blocks                        same 100%, shape 100%
 // Differences left:
-// - GCC loads the constant -12 before the loop over the corners, retail inside it. Other registers follow from that.
-// - Loop over the ranges of changeVertices(): GCC orders two loads and two stores of the job otherwise. (The copy of the range
-//   pointer, mov r9, r5, is gone since round 27.)
+// - (Settled in round 28: GCC loaded the constant -12 before the loop over the corners, retail inside it.) Now GCC steps the offset of
+//   the vertex and adds the start of the buffer once more behind it; retail steps the address of the vertex.
+// - (Settled: the copy of the range pointer, mov r9, r5, in round 27, and the order of the loads and stores of the job in round 28,
+//   which followed from the place of -12.)
 // - Registers of the floating-point values, and the order of the unlikely blocks.
 // The notes up to round 13 describe older texts.
 // What helped in this version: the switch over the type of the normals, a normal stored as one vector, safeAcos() in
@@ -100,6 +101,19 @@
 //   4. 32 ways to fill the job (constructors, an initialiser list, all orders of the members): 94 / 12 or a little worse.
 //   5. 48 forms of the declarations in front of the corners (order, type of stride, size and start of a range): no change.
 //   6. 36 forms of the store into corners[], of the count and of the visitor: -12 stays in front of the loop.
+// Round 28, six attempts (224 builds). The dump shows the cause of the constant: GCC always moves -12 in front of the loop and gives it
+// fp. If no other register is free when "sp + 256" is needed, reload takes fp and builds -12 again at its use, as in retail.
+// The registers that reload takes later go round in a circle, so the order of the job's loads depends on this too.
+//   1. 36 forms with an iterator object for the vertices: 141 / 15, -12 outside.
+//   2. 36 forms of a helper that stores a corner and counts: -12 disappears with a pointer, stays outside with an array.
+//   3. 48 combinations of the two with the range iterator: none better.
+//   4. 16 ways to copy the corner through pointers to float. -12 is inside, but the addresses are no longer shared (654 and more
+//      instructions).
+//   5. 40 forms of the three stores: operator[] on the corner gives the same as 4, members the same as before.
+//   6. 48 forms of the vertex: an offset that is stepped in place of a pointer gives this text. Two steps (the skipped bytes first,
+//      then the offset) give 649 instructions as well, 115 / 11, with -12 inside.
+// The text of round 27 has 2712 bytes and 63 different words: a pointer "vertex" that starts at vertices + offset, and
+// "vertex += stride".
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -691,12 +705,12 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         vector3df corners[4];
         int missing = 4;
         for (; range && missing > 0; range = range->next) {
-            const char *vertex = vertices + (range->before + range->offset);
+            int offset = range->before + range->offset;
             for (unsigned int size = range->size - range->skipped(); size != 0; size -= stride) {
-                corners[4 - missing] = *reinterpret_cast<const vector3df *>(vertex);
+                corners[4 - missing] = *reinterpret_cast<const vector3df *>(vertices + offset);
                 if (--missing == 0)
                     break;
-                vertex += stride;
+                offset += stride;
             }
         }
         vertexBuffer->unmap();
