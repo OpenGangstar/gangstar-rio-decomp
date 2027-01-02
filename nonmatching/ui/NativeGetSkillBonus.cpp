@@ -146,6 +146,12 @@
 // 4: all three tests, 1,352 bytes without the size check of allocate(). 5: the same with unit limits of 506 to 530: all match.
 // 6: 24 forms with a local for the result and at most two fitted tests: none is between 3,750 and 3,812.
 // Still needed: the size check, "used" on _M_copy(), its switch, the unit limit and the other explicit instances; each was left out once.
+// Round 31, 1 attempt, 8 builds, code unchanged: the tests of the real library in place of the three fitted ones. _S_construct() of libstdc++ 4.4.3
+// has two tests, the empty range with the comparison of the allocators and the hinted null check; _S_create() has the maximum, the growth,
+// the page size and the maximum again; the allocator has its limit and _M_copy() the single character. All are in this file already. The member that sets
+// the length has no test for the empty representation in this version; with one the function has 1,384 bytes. So the library has no test that is missing here.
+// With its two tests in _S_construct() as they are, the blocks have 5,551 and 5,547, which is 1,735 too many, and 66 words differ. That does not
+// change with "if (count == 1)", with the allocator's real limit, or with the library's constant for the final character (1,400 bytes).
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>

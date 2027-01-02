@@ -33,6 +33,11 @@
 // of the last end point through a scalar helper, and the side assigned to itself. 6 words: the difference as an
 // argument, by value or by reference, set() on named end points, and a reference to the side. 1908 bytes: the second
 // vertex subtracted first. Writing to the side after the last subtraction makes it 8 to 32 bytes longer.
+// Round 24 (w06, 4 attempts, 64 forms) did not improve it. The side and the result are one register class with copies of
+// equal weight, and the side is colored first because it has three references and the result two. Still 4 words: references
+// to the vertices, a loop or a copy of the side for the subtraction, the subtraction by component in the order of the
+// vertices. 6 words: both differences as arguments. 1,892 bytes: named copies of the vertices. 1,876 bytes: do loop over the
+// two vertices. 37 words: multiplication of a whole vector. 8 words or 1,904 to 1,912 bytes: other orders of the components.
 namespace glitch {
 namespace core {
 template <class T>

@@ -3,14 +3,15 @@
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching, but the size (2,756 bytes), the number of instructions (646) and the assertions equal retail. One call of
-// __deque_buf_size() is missing.
+// Not matching: 2,752 of 2,756 bytes and 645 of 646 instructions, 479 of them equal and 605 with the same shape. The
+// assertions are as many as in retail. One call of __deque_buf_size() is missing. Before round 27 the size and the number of
+// instructions equalled retail, but only 471 were equal and 587 had the same shape.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  88 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  78 of 100 instructions equal, 99 with the same shape
 //   +0x0320..+0x04b0  85 of 100 instructions equal, 98 with the same shape
 //   +0x04b0..+0x0640  36 of 57 instructions equal, 53 with the same shape
-//   +0x0640..+0x07d0  47 of 100 instructions equal, 70 with the same shape
+//   +0x0640..+0x07d0  55 of 100 instructions equal, 88 with the same shape
 //   +0x07d0..+0x0960  55 of 100 instructions equal, 83 with the same shape
 //   +0x0960..+0x0af0  82 of 89 instructions equal, 87 with the same shape
 // The flags after -fsigned-char are fitted. Limits from 709 to 713 give this result.
@@ -30,6 +31,7 @@
 //   also expands this call. The instances of deque<SSegmentExt *, GameAllocator> with the original library give it
 //   (without any mark, limits 1940 to 2158), so the cause is the size of the original file.
 // - The block for velocityLead (+0x06b8) is inline in retail and out of line here, because its call gives 29 percent.
+//   Corrected in round 27 by hasVelocityLead() with two returns.
 // - The block that marks a changed part (+0x0864) comes too early, and the second mesh test has its assertion inline in
 //   retail.
 // Round 9: inlining limits 40, position test 9, scale 12, part selection 7.
@@ -52,6 +54,18 @@
 // - The same with other copies, a named offset set to zero first, or limits from 700 to 760: further away.
 // - With that form, the changed part tested the other way round, its mesh in a variable, or the stores of the selection in
 //   another order: same code. The block that marks a changed part has 29 percent for its call in each of them.
+// Round 27, six attempts. The siblings have no source of this function. The two type errors that w09 found in
+// WorldPart::UpdateStreaming do not apply here: push_back() already belongs to deque<SSegmentExt *, std::allocator<...> >, and
+// the node already is a CStreamedBatchSceneNode.
+// - Parts of the function moved into late helpers, 7 forms: the same code, or worse. Without StreamingGuard: 459 equal.
+// - Predicates with separate returns for velocityLead, the changed part and the vehicle, 36 forms: two returns for
+//   velocityLead alone give the code below. The others are worse.
+// - Direction and lead of the camera, 29 forms: the same, or worse. `center.X = position.X + lead * direction.X` gives 482 equal
+//   and 606 with the same shape, but 2,764 bytes.
+// - Limits from 712 to 760 with three of these forms, 48 variants, and std::allocator for the two queues of World with four
+//   sets of limits, 48 variants: never better. The limit that keeps __deque_buf_size() also keeps the first gVertexBuffer->
+//   (three calls of operator-> and nine assertions). So another order of these two expansions is needed, not another limit.
+// - The block of the changed part and the loop that waits for the mesh, 35 forms, 10 of which did not compile: the same, or worse.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -472,6 +486,14 @@ struct PhonePerf {
     unsigned char unknown_00[88];
     unsigned int vertexBufferKilobytes;
     unsigned char unknown_5c[112];
+    // Name inferred, form fitted: the two returns bring the block behind the test in line, as in retail.
+    bool hasVelocityLead() const
+    {
+        if (velocityLead > 0.0f)
+            return true;
+        return false;
+    }
+
     int cameraLead;
     float velocityLead;
     int unknown_d4;
@@ -796,7 +818,7 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         // Two nested tests: with isInVehicle() the arm gets 50 percent.
         if (Player::s_player->vehicle)
         if (Player::s_player->hasState(Player::STATE_IN_VEHICLE)) {
-            if (gPhonePerf->velocityLead > 0.0f)
+            if (gPhonePerf->hasVelocityLead())
                 streamed += velocity * gPhonePerf->velocityLead;
             const float minimumSpeed = gPhonePerf->minimumSpeed;
             const float minimumScale = gPhonePerf->minimumRadiusScale;

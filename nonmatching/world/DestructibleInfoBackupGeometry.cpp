@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::BackupGeometry: 2484 bytes, retail 2512. The operations agree. What differs:
+// DestructibleInfo::BackupGeometry: 2516 bytes, retail 2512. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
 //   +0x0190..+0x0320  88 of 100 instructions equal, 99 with the same shape
@@ -80,6 +80,20 @@
 // - The same with mesh->drop() in the destructor: 2444 bytes. The frame has the 156 bytes of retail, the vertex buffer has
 //   its slot at sp+44 and the side without a lock comes first. But the pointer to the entry gets fp, which is on the stack
 //   in retail, and the release is not duplicated. So the locked side needs more than 29 and less than 50 percent.
+// Round 32, six attempts, no match, but the code below replaces the older one: 201 lines of the comparison are missing
+// instead of 302, many of them branch targets and pool words. Frame, block order up to +0x390, the second copy of the
+// last release and the stack slots of the entry and the buffer agree.
+// - backupPoints() as a helper that is expanded late, with the test of the lock as an early return: 29 percent for the call
+//   and 61 for the return give 39 for the locked side, as calculated. unlock() must start with its call (mesh.get()), or
+//   GetSegmentInfo() has 29 instead of 50 percent.
+// - With 50 percent for GetSegmentInfo() the loop has frequency 992 and the entry pointer gets fp. An early return of its
+//   own gives 813 and puts it on the stack; the hint gives 496, and then the last release is duplicated as in retail.
+// - In vector::_M_move() a loop with its test in front lets VRP replace the position by the iterator of the first copy. With
+//   the test in front and a do loop the position stays, and the frame has the 156 bytes of retail (19 forms; "if" around
+//   the old loop has 193 missing lines, but tests the range twice).
+// Still open: push_back() keeps the old end in r6 and the new one in fp, so its copy becomes conditional; here both are
+// one value. 17 forms of push_back() do not change that. GCC also computes "start + 1" in both arms in front of the
+// second copy, retail once behind them.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -285,8 +299,13 @@ private:
 
     T *_M_move(T *first, T *last, T *result)
     {
-        for (; first != last; ++first, ++result)
-            this->construct(result, *first);
+        if (first != last) {
+            do {
+                this->construct(result, *first);
+                ++first;
+                ++result;
+            } while (first != last);
+        }
         return result;
     }
 
@@ -937,15 +956,11 @@ static inline void reportNullMesh()
 class SegmentLock { // name inferred
 public:
     SegmentLock(const boost::intrusive_ptr<SegmentBatchMesh> &reference, unsigned int segment, bool write)
-        : mesh(reference.operator->()), segment(segment), write(write)
+        : mesh(reference), segment(segment), write(write)
     {
-        locked = mesh->lockSegment(segment, write, false);
+        locked = reference->lockSegment(segment, write, false);
     }
-    ~SegmentLock()
-    {
-        if (locked)
-            mesh->unlockSegment(segment, write);
-    }
+    void unlock() { mesh.get()->unlockSegment(segment, write); }
     bool isLocked() const { return locked != 0; }
 
 private:
@@ -1052,6 +1067,8 @@ public:
     glitch::core::vector3d<float> push;
     SSegmentExt *segment;
     SegmentBatchMesh *streamedMesh;
+    void backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info);
+
     unsigned int meshCount;
     Mesh meshes[8];
     int count;
@@ -1106,6 +1123,27 @@ struct PointReader {
 extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
 extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 
+// Name inferred. "used" is a stand-in that delays the expansion.
+__attribute__((used)) inline void DestructibleInfo::backupPoints(Mesh &mesh, SegmentHandle &handle, SegmentLock &access, glitch::scene::SSegmentInfo &info)
+{
+    if (!access.isLocked())
+        return;
+    // The hint is fitted.
+    if (__builtin_expect(handle.GetSegmentInfo(info), 1)) {
+        boost::intrusive_ptr<const glitch::scene::CMeshBuffer> buffer = handle.GetMeshBuffer();
+        mesh.bounds = *info.box;
+        handle.IsLoaded();
+        if (buffer.get()) {
+            const unsigned int count = info.last - info.first;
+            if (count) {
+                mesh.points.reserve(count);
+                readVertices<InlinedStride>(streamedMesh, mesh.segment, PointReader(mesh.points));
+            }
+        }
+    }
+    access.unlock();
+}
+
 void DestructibleInfo::BackupGeometry()
 {
     if (staticShape) {
@@ -1123,21 +1161,6 @@ void DestructibleInfo::BackupGeometry()
         glitch::scene::SSegmentInfo info;
         SegmentHandle handle(streamedMesh, meshes[i].segment);
         SegmentLock access(streamedMesh, meshes[i].segment, false);
-        if (access.isLocked()) {
-            if (!handle.GetSegmentInfo(info))
-                continue;
-            {
-                boost::intrusive_ptr<const glitch::scene::CMeshBuffer> buffer = handle.GetMeshBuffer();
-                meshes[i].bounds = *info.box;
-                handle.IsLoaded();
-                if (buffer.get()) {
-                    const unsigned int count = info.last - info.first;
-                    if (count) {
-                        meshes[i].points.reserve(count);
-                        readVertices<InlinedStride>(streamedMesh, meshes[i].segment, PointReader(meshes[i].points));
-                    }
-                }
-            }
-        }
+        backupPoints(meshes[i], handle, access, info);
     }
 }

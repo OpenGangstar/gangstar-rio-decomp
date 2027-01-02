@@ -148,6 +148,13 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // that the loop pass gives it (260). Retail needs it below 132, the name of the first node in the list, and "extra", now
 // 271, lower still. Both names are taken long after esra, in the loop pass and in vrp1, from what the passes before them
 // have freed, so spellings that only change what esra takes do not reach them.
+// Later round (worker w15, round 26), six attempts, code unchanged. 1: a local end in front of the loop, 36 forms: 1,028 to 1,068 bytes, so
+// the loop takes no such value over. 2: forms of the release of a material, in a scratch copy of the header. With the test of the
+// count in an inline function that returns bool, the comparison at 0x368 becomes right and the one at 0x108 wrong, still
+// 4 words; one that also releases the material changes nothing. 3: only the release inside clear() has this effect; those in remove() have none.
+// 4 and 5: on top of that, 48 forms of destroyNodes() and clear() and 32 combinations of the list iterator's members: no
+// further comparison changes. 6: a test in front of the call of clear(), 8 forms: an empty test of the list there corrects 0x2c0, but two stores
+// at 0x270 then use another register. So 0x368 follows from what clear() frees, and no form of these parts turns 0x1c8 or 0x2fc.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

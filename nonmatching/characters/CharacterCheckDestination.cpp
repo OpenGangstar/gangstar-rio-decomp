@@ -1,9 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Parked. Difference: 7,824 bytes instead of 7,716, first at +0x8. Retail keeps the goal in
+// Parked. Difference: 7,788 bytes instead of 7,716 (1,947 instructions instead of 1,929), first at +0x8. Retail keeps the goal in
 // a register and has a stack frame that is 16 bytes larger; it places the bodies of the two
 // loops along the path out of line, where this version places them inline. The calls,
 // apart from one more isDriving(), and the logic agree with the retail listing.
+//
+// Round 20: 5 attempts, decompiled in Ghidra. The surplus by kind: the "if (nextLength != 0.0f)" of a loop is made of
+// conditional instructions here and of a branch in retail (about 11 instructions), isDriving() is called 10 times
+// instead of 9, and four multiplications in getSideCenter() are fused the other way.
+// 1. The saved index is a float (5 forms): 16 bytes less, kept.
+// 2. The offset in getSideCenter() multiplied by 0.5 and -0.5 first (5 forms): same size, no gain in order.
+// 3. getSideCenter() as the middle minus the offset of a helper of its own (8 forms). If GCC expands that helper late (a
+//    template with a declared instance), the first call gets the fused instructions of retail, but the second, rare
+//    call stays a call (7,708 bytes). So retail expands this helper late at both places.
+// 4. static inline or inline for the helpers of this file (31 combinations): no effect.
+// 5. The progress step and the two loops, which appear twice, as shared helpers, plain and as templates (14 forms):
+//    7,776 to 7,812 bytes as plain helpers, 7,360 to 7,796 as templates, none closer.
 #define VECTOR_SUM_OUT_OF_LINE
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -123,7 +135,7 @@ void Character::checkDestination()
         Vector3 delta(end.X - start.X, end.Y - start.Y, 0.0f);
         Vector3 position = GetPosition();
         const float savedProgress = physicAttributes->unknown_60;
-        const int savedIndex = physicAttributes->unknown_5c;
+        const float savedIndex = physicAttributes->unknown_5c;
         float length = delta.getLength();
         if (length == 0.0f) {
             physicAttributes->unknown_60 = 1.0f;
@@ -220,8 +232,8 @@ void Character::checkDestination()
                 physicAttributes->unknown_84 = true;
         } else {
             if (physicAttributes->unknown_58 == 0 && path)
-                waypoint = (int)(float)savedIndex;
-            physicAttributes->unknown_5c = (int)(float)savedIndex;
+                waypoint = (int)savedIndex;
+            physicAttributes->unknown_5c = (int)savedIndex;
             physicAttributes->unknown_60 = savedProgress;
             Vector3 ray(0.0f, 0.0f, 0.0f);
             Vector3 along(0.0f, 0.0f, 0.0f);

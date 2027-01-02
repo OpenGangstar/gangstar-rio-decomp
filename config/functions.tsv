@@ -1662,7 +1662,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d9480	4	arm	7	2061	world		game	matched	src/game/world/PhysicMgr.cpp
 0x3d9484	804	arm	7	14643	world		game	matched	src/game/world/PhysicMesh.cpp
 0x3d97a8	396	arm	7	28760	rendering		game	matched	src/game/rendering/MaterialMesh.cpp
-0x3d9934	8516	arm	7	13910	world		game	pending	
+0x3d9934	8516	arm	7	13910	world		game	matched	src/game/world/PhysicMgrLoad2.cpp
 0x3dba78	1152	arm	7	16328	characters		game	matched	src/game/characters/PhysicAttributesLoadArrays.cpp
 0x3dbef8	124	arm	7	8622	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3dbf74	72	arm	7	15389	characters		game	matched	src/game/characters/PhysicAttributes.cpp
@@ -4112,8 +4112,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x46e70c	1112	arm	7	16786	rendering		game	matched	src/game/rendering/createVertexStreams.cpp
 0x46eb64	1152	arm	7	13183	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeTexture.cpp
 0x46efe4	128	arm	7	2727	rendering		game	matched	src/game/rendering/cloudComp.cpp
-0x46f064	6860	arm	7	22766	rendering		game	pending	
-0x470b30	6976	arm	7	15382	rendering		game	pending	
+0x46f064	6860	arm	7	22766	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeConstructor.cpp
+0x470b30	6976	arm	7	15382	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeConstructor.cpp
 0x472670	700	arm	7	19685	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeDestructor.cpp
 0x47292c	712	arm	7	22787	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeDestructor.cpp
 0x472bf4	28	arm	7	31395	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeDestructor.cpp
@@ -7263,7 +7263,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x555360	12	arm	7	18002	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x55536c	12	arm	7	32156	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x555378	148	arm	7	17930	scripting		game	matched	src/game/scripting/ScriptManager.cpp
-0x55540c	4480	arm	7	8146	scripting		game	pending	
+0x55540c	4480	arm	7	8146	scripting		game	matched	src/game/scripting/ScriptManagerUpdate.cpp
 0x55658c	68	arm	7	31098	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x5565d0	304	arm	7	5449	scripting		game	matched	src/game/scripting/ScriptManager.cpp
 0x556700	52	arm	7	29990	scripting		game	matched	src/game/scripting/ScriptManager.cpp

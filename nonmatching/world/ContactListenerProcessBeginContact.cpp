@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NOT MATCHING ProcessBeginContact: 3336 bytes, retail's size, with all blocks in retail's order. Unmatched instructions of
-// both sides, with registers / without them: 380 / 46; the text of round 17 had 518 / 298.
-// Sections, with the percentage of retail's instructions that agree without register numbers:
+// NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 402 words differ (763 before
+// round 23). See round 23 below for what is left.
+// Sections, with the percentage of retail's instructions that agreed without register numbers before round 23:
 //   +0x000 objects of both fixtures, rotor test     96   +0x5b4 explosion, collisionWithTrainCar      100
 //   +0x064 collisionWithVehicle                     97   +0x648 second setCollisionParams             100
 //   +0x0fc rotor call                              100   +0x6cc bouncing projectile                    92
@@ -11,11 +11,23 @@
 //   +0x3cc first setCollisionParams                 95   +0xa4c impact sound                          100
 //   +0x478 two humans, test                        100   +0xb88 destructible                           97
 //   +0x4c0 segment, destructible threshold         100   +0xc98 blocks at the end                      71
-// What is left is the register allocation: retail has the object in r4, the GOT in r5 and the normal in fp, and spills the
-// vehicle flag of the object to [sp, #28] and the address of setCollisionParams() to [sp, #32]. GCC here has the object in
-// r5, the GOT in r4 and the flag in fp, and reads the normal from the stack each time. The frame is 8 bytes smaller for that
-// reason, which accounts for most of the 380. Apart from that, the second is<Player>() call is laid out at the end in
-// retail, and the branch around WakeUp() is inverted.
+// Round 23, six attempts. Before it GCC kept the address of setCollisionParams() in fp and read the normal from
+// the stack. The allocator gives the register to the value with the higher cost per conflict, and the cost follows
+// the estimates.
+//   1. 48 forms of the vectors of the first setCollisionParams section: no effect.
+//   2. 47 forms of its condition and arguments: no effect or worse.
+//   3. 48 forms with another value set up first: the same code, but an axis that is constructed first and filled
+//      in afterwards moves the reads of the normal into a block with a higher estimate (cost 1630 instead of
+//      1010).
+//   4. 48 forms of the second setCollisionParams section on top of that: a nested test that converts the second
+//      object to a vehicle raises the cost further. The normal is then in fp, and the prologue has retail's frame.
+//   5. 30 forms (9 did not compile) of the test of two players and of the order of the arms in the sensor section:
+//      the arm for a character first gives retail's conditional store and retail's size.
+//   6. 48 forms of the projectile section: no gain.
+// Left: the object is in r5 and the GOT in r4, retail has them the other way round. The call of WakeUp() stands in
+// line, because GCC estimates it at 39%; retail has it out of line, so its estimate must be lower. The second
+// is<Player>() call stands before the destructible section instead of behind it, which also moves the constants.
+// The block that computes "info is valid" stands a little later than in retail.
 // The notes below, up to round 17, describe the older text.
 // Retail keeps the normal in a register and spills the vehicle flag of the first object, GCC here does the opposite.
 // Retail also computes "info is valid" as a value (subs, movne) after the test of two humans, also when there is no object.
@@ -287,7 +299,9 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
             return true;
         Vehicle *vehicle = static_cast<Vehicle *>(object);
         ++vehicle->sensorContacts;
-        if (otherObject->isVehicle()) {
+        if (!otherObject->isVehicle()) {
+            vehicle->obstacle = otherObject;
+        } else {
             Vehicle *otherVehicle = static_cast<Vehicle *>(otherObject);
             if (otherVehicle->obstacle && vehicle == otherVehicle->obstacle)
                 vehicle->obstacle = 0;
@@ -298,8 +312,6 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                 if (driver && driver->physics->unknown_90)
                     vehicle->obstacle = 0;
             }
-        } else {
-            vehicle->obstacle = otherObject;
         }
         if (!vehicle->unknown_110 && vehicle->getDriver() && !vehicle->isDead()
             && (otherObject == Player::s_player || otherObject == Player::s_player->getVehicle()))
@@ -320,21 +332,27 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
 
     if (object && object->isVehicle() && !other->IsSensor()
         && (!otherObject || otherObject->type->type != KIND_PROJECTILE)) {
-        Vector3 axis(normal.x, normal.y, 0.0f);
+        // Fitted: filled in after its construction, which raises the estimate of the reads of the normal (round 23).
+        Vector3 axis(0.0f, 0.0f, 0.0f);
+        axis.X = normal.x;
+        axis.Y = normal.y;
         b2Vec2 impact = b2Dot(normal, velocity) * normal;
         static_cast<Vehicle *>(object)->setCollisionParams(
             Vector3(impact.x, impact.y, 0.0f), axis, otherObject ? otherObject->type->type : -1,
             (otherObject && otherObject->isVehicle()) ? static_cast<Vehicle *>(otherObject) : 0);
-        if (otherObject && otherObject->isVehicle()) {
-            if (!fixture->IsSensor()) {
-                b2Vec2 opposite = -normal;
-                b2Vec2 otherImpact = b2Dot(normal, velocity) * opposite;
-                static_cast<Vehicle *>(otherObject)->setCollisionParams(
-                    Vector3(otherImpact.x, otherImpact.y, 0.0f), Vector3(opposite.x, opposite.y, 0.0f),
-                    object->type->type,
-                    object->isVehicle() ? static_cast<Vehicle *>(object) : 0);
+        if (otherObject) {
+            Vehicle *const otherVehicle = asVehicle(otherObject);
+            if (otherVehicle) {
+                if (!fixture->IsSensor()) {
+                    b2Vec2 opposite = -normal;
+                    b2Vec2 otherImpact = b2Dot(normal, velocity) * opposite;
+                    otherVehicle->setCollisionParams(
+                        Vector3(otherImpact.x, otherImpact.y, 0.0f), Vector3(opposite.x, opposite.y, 0.0f),
+                        object->type->type,
+                        object->isVehicle() ? static_cast<Vehicle *>(object) : 0);
+                }
+                return true;
             }
-            return true;
         }
     }
 

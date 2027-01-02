@@ -85,6 +85,15 @@
 // give the same code, one or two late helpers for the ends 3,328 and 3,376 bytes at this limit. Sharp turn, probes only:
 // an instance of vector3d(), the dot product written out or exchanged, and normalize() in the expression change nothing; Z
 // first in dot() is worse.
+// Round 32 (w13). The 346 words by kind, after aligning the two listings: 88 differ in registers only, 25 in branch targets, 4
+// in the constant pool or its offsets, 100 belong to blocks at another place, and 129 only follow from the shift of those.
+// Sharp turn, two attempts (11 and 6 forms). The operations are those of retail. The product of the two Y has its operands
+// exchanged because next.Y has a lower SSA number (632) than previous.Y (1123); in retail previous is lower in all three.
+// A result that is assigned after its declaration ("Vector3 next; next = (...).normalize();", or both) gives the order of
+// retail, but 350 words, so it is not used. No form changes the ranking of the registers: retail gives next s16 to s18, the
+// constant 0.5 s19 and previous s20 to s22, here it is previous, next, 0.5. "index < count" at +0x788 is exchanged as well.
+// First loop, calculated only: the call (29) with an early return (61) gives 39 percent, with a positive value (73) 52, with a
+// constant result (67) 45. Only the last is in the range of 41 to 47, and that form was measured at 39 before.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

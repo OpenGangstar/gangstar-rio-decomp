@@ -84,6 +84,15 @@
 // low-precision colours and the modulation bits of its pixels. A pixel blends the colours of the
 // four nearest blocks. The retail assertion texts name TwiddleUV, InterpolateColours, their
 // parameters and the original file; the other names are descriptive.
+// Round 30 (nine single variants, no search): the aim was 36 free names instead of 19, with the same order at the bottom of the
+// list. No variant puts the rows +16, +32, +64 and +96 right. Names / bytes:
+// - InterpolateColours: Result[k] as the running value, 43 / 7,868. Result[k] stored twice, 35 / 7,868, and with the pixel loop
+//   36 / 7,868: the right length, but 32 bytes of code are missing, so the two reads of Result[k] are not in retail. An inline
+//   function for the two horizontal blends, 3 / 7,904.
+// - decompress: the colour sum in two statements (result[i] = ..., result[i] += ...), 23 / 7,896. blockRow() written out, the same code.
+// - PVRTCDecompress: the pixel offset written out in each of the four stores, 31 / 7,900, 83 words: some comparisons turn round.
+//   With blockColumn() split and an unsigned k, 35 / 7,892; as a pixel loop with both, 0 / 7,940.
+// The names of these changes do not add up, so a length cannot be predicted from the single counts. TwiddleUV was not changed.
 
 typedef unsigned long U32;
 

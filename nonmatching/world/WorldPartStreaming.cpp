@@ -106,6 +106,17 @@
 //      all others, where retail has it in front of the second isLoaded(): 107 words differ. Not kept.
 // Wanted: a form of pop() with 200 to 590 for this block. A replay of GCC's heap (no build) says that the assertions then also
 // need another block to change, for example that of interrupt() (351 here) or of the distance test (214 here).
+// Round 30, three attempts on pop() only (52 builds), none closer. Frequencies of the block of _M_pop_front_aux():
+//   1. pop_front() with "==" and the call first, 401 (4.4%: pointer 85%, call 29%, early return 39%): r8 and sl are retail's, but the
+//      block falls to round 2 of the block order, behind the second isLoaded() and the restart (34 / 34). Two returns: no change
+//      against the same test with an else. The isTooFar() helper of round 29 on top: 50 / 34.
+//   2. Without the explicit instance of pop(), 612 (6.7%, no early return behind the test): r8 and sl as here, block too late
+//      (62 / 34). Taking the front in a helper of WorldPart: 1628 bytes.
+//   3. The test in a helper of the deque, with and without "used": the same code as the forms of 1 and 2.
+// So pop() alone cannot give retail's order. The second isLoaded() has 549 or more and is in round 1 (from 501 on), in front of the pop.
+// In a replay with 612 for the pop and 450 for that isLoaded(), that is 50% for interrupt() in place of 39%, the pop stands in
+// front of it, but the assertions are still not all in place. Untested: a form that removes the early return prediction (39%) from the
+// test in front of interrupt(), for example the rest of the function in a helper that is expanded late.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

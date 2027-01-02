@@ -102,6 +102,19 @@
 //   2. 36 builds: all orders of the three results of the helper, the normal as a parameter, results set to null first, the
 //      normal reversed last. All give exactly this code.
 
+// Round 27, three attempts (about 100 builds), none closer. Decompiled in Ghidra; the sibling projects have no such function.
+// The largest group of differences is registers and spills: of 90 instructions without a partner, 28 remain without
+// registers and stack offsets. Retail keeps objectA in sl, the second object in fp and the counter's object in r3.
+//   1. 46 builds: the helper reads infoA->object and infoB->object again in place of its locals, one or two places at a time
+//      and in groups: the same code as this text, or 345 words and more.
+//   2. 30 single compiler flags: 15 change nothing, the others are worse (-fno-tree-copyrename is next with 103).
+//   3. 24 builds: the cutscene test, the choice and the climbing code in an outer inline function, with one or two levels,
+//      returns or nested tests, with and without the hint. The frame is always 332 bytes. With the hint 345 / 31 at best
+//      (1996 bytes), without it 575 / 459 at best.
+// With the hint GCC gives the counter's block the frequency 0 and does not load infoA->object ahead of it. Retail's
+// "ldr sl, [r6]; mov r3, sl" looks like such a load, so the hint probably hides the real form, but without it the counter
+// is not laid out late.
+
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
 

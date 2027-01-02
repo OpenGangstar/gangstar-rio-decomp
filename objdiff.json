@@ -3899,6 +3899,11 @@
       "base_path": "build/android-arm/resolved/rendering-CustomSkyBoxSceneNodeCityColor.o"
     },
     {
+      "name": "rendering-CustomSkyBoxSceneNodeConstructor",
+      "target_path": "build/android-arm/target/rendering-CustomSkyBoxSceneNodeConstructor.o",
+      "base_path": "build/android-arm/resolved/rendering-CustomSkyBoxSceneNodeConstructor.o"
+    },
+    {
       "name": "rendering-CustomSkyBoxSceneNodeDestructor",
       "target_path": "build/android-arm/target/rendering-CustomSkyBoxSceneNodeDestructor.o",
       "base_path": "build/android-arm/resolved/rendering-CustomSkyBoxSceneNodeDestructor.o"
@@ -4587,6 +4592,11 @@
       "name": "scripting-ScriptManagerSwapNodes",
       "target_path": "build/android-arm/target/scripting-ScriptManagerSwapNodes.o",
       "base_path": "build/android-arm/resolved/scripting-ScriptManagerSwapNodes.o"
+    },
+    {
+      "name": "scripting-ScriptManagerUpdate",
+      "target_path": "build/android-arm/target/scripting-ScriptManagerUpdate.o",
+      "base_path": "build/android-arm/resolved/scripting-ScriptManagerUpdate.o"
     },
     {
       "name": "scripting-ScriptNextCommand",
@@ -7252,6 +7262,11 @@
       "name": "world-PhysicMgrDestructor",
       "target_path": "build/android-arm/target/world-PhysicMgrDestructor.o",
       "base_path": "build/android-arm/resolved/world-PhysicMgrDestructor.o"
+    },
+    {
+      "name": "world-PhysicMgrLoad2",
+      "target_path": "build/android-arm/target/world-PhysicMgrLoad2.o",
+      "base_path": "build/android-arm/resolved/world-PhysicMgrLoad2.o"
     },
     {
       "name": "world-PhysicTweaks",

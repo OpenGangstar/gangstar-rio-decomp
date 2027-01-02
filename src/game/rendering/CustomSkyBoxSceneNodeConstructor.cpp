@@ -2,107 +2,20 @@
 // The constructor of CustomSkyBoxSceneNode (C1 at 0x470b30 and C2 at 0x46f064), started from the constructor in
 // gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp.
 //
-// C1 matches (6976 bytes). C2 has retail's 6860 bytes, and 2 of its 1715 words differ since round 30, so the file stays
-// here: the compiler makes both from one definition.
-// Sections of C2:
-//   prologue, base classes, members                                exact
-//   scene, far city nodes, cloud nodes, sorting, animator          exact
-//   sky node, sun and moon                                         exact
-//   star and city vertex loops with push_back                      exact but for two cmp with reversed operands, at +0x131c
-//                                                                  (heights) and +0x1854 (second city); both compare the
-//                                                                  end of the vector with the position of the insertion
-//   map lookup and insertion, copying the heights                  exact
-//   assertion blocks at the end                                    exact
-// What GCC decided before round 30 (-fdump-rtl-ira-details): it sorts the spill slots by the summed frequencies of their users and then by
-// register number. The group of the stream pointer (41, plus 3 for one string of the cloud loop) and that of the strings
-// (13 + 13 + 18) both have 44, and the pointer has the lower number. Retail needs 43 or less for the first group. The
-// blocks of the pointer are fixed by the order of the assertion blocks, so the string of the cloud loop is the likely
-// place: with less than 22% for g_drawSkyBoxTexture (29% here) its part falls to 2.
-// The reversed cmp at +0x1854 is in the push_back of the star loop; see round 9 below.
-// The calls of the two in retail: C1 expands three calls of vector<unsigned int>::size(), one of _M_insert_()
-// (operator new and _Rb_tree_insert_and_rebalance() are called in C1 only), and it joins the
-// calls of _M_insert_(0, ...) that C2 keeps apart. C2 has nothing expanded that C1 calls.
-// The test before._M_node->_M_right != 0 has the insertion before the hint first. With the branches exchanged, the block
-// "mov r2, r0" follows the test, the if-conversion after reload makes it conditional (IF-CASE-1), and the block
-// reordering then copies the joined call: 16 bytes more in C1, and no change in C2.
-// large-unit-insns=3076 gives both constructors the calls that retail has. Retail expanded the three calls of
-// vector<unsigned int>::size() in operator=, the copy constructor of the map value and one _M_insert_ in C1 only.
-// The whole class in one file with plain flags inlines more than retail; with a limit near 5350 it gives the same calls.
-// Proved on the way:
-// - The two city buffers are unmapped by a guard at the end of the scope, not by an explicit statement. That sets the
-//   frequencies of the assertion blocks and therefore their order. The position buffer is unmapped by a statement at the
-//   end of the constructor (round 30).
+// The limit large-unit-insns=3076 is fitted and only the matching bytes support it. It gives both constructors the calls that
+// retail has: C1 expands three calls of vector<unsigned int>::size() and one of _M_insert_(), which C2 calls.
+//
+// What decides the code:
+// - The two city buffers are unmapped by a guard at the end of the scope, the position buffer by a statement at the end of the
+//   constructor. That sets the frequencies of the assertion blocks (their order) and the sums by which GCC sorts the spill slots.
 // - The loops read the vertex count through a constant member of the mesh buffer.
 // - The reference count is initialised in a base class without virtual functions, before the vtable pointer is stored.
 // - map::operator[] inserts through map::insert, and vector<unsigned int>::size() is out of line in retail.
 // - vector2d<float> copies its elements through an array.
 // - The cloud loop has push_back in both branches; every form with one push_back exchanges r8 and sl.
-// Tried for the rest: 28 forms of the vertex and height loops, eight forms of the guard's destructor, nine other guards,
-// and the other functions of the class added one at a time. Also 14 more forms of the guard (integer or bool member,
-// reset, own unmap function, references) and 13 of the cloud loop and of the declarations after it.
-// Round 9 (ten forms): the 29% of g_drawSkyBoxTexture is GCC's call heuristic alone (-fdump-tree-profile_estimate).
-// A goto adds nothing in C++, and a helper with an early return is too large for the budget and stays a call. The guard's
-// 78% is the pointer heuristic (85%) with the early return of the destructor (39%); with 70% (data = 0 after unmap(), or
-// SVertexStream::unmap() marked used) the pointer's group falls to 43, but the inlining order changes and no limit gives
-// both sizes. cityNode has 70% (pointer 85%, call 29%); 79% or more would also put the strings first.
-// The reversed cmp is not decided by the source text: it is a tie that GCC breaks by SSA version. A null test moved into
-// a used SVertexStream::unmap(data) turns it round in C2 and turns another one round in C1 (+0x16f0).
-// Round 15, six searches, none with both constructors exact. The 14 words have two causes: the two slots (13 words) and the
-// cmp at +0x1854 (1 word). 24 forms of a shared helper for the two city blocks, 34 forms of the conditions and loops and 33
-// explicit instances of library members leave C2 as it is or change the sizes. Forms of SVertexStream::unmap() with five
-// limits, and the unmapping as a statement in place of the guard, give the results of round 9 again; with a used
-// unmap(data) C2 keeps only the 13 words of the slots, and 23 forms of the loops and 4 of a map() member on top of it
-// do not correct them. C1 then has one wrong cmp (+0x16f0).
-// The summed frequencies of the two slots in C2 were 44 and 44 in all seven forms that were read from the dump.
-// Round 16, three searches on the two slots, C1 exact throughout and none better in C2:
-//   1. 44 forms of the order of declarations, copies and guard members. The order cannot break the tie: the register of the
-//      stream pointer (364) is always below those of the strings (1069 and up, made by the loop-invariant pass). Retail's
-//      sums must therefore differ.
-//   2. 27 forms of the tests of cityNode and unknown_170. With 85% in place of 70% the strings reach 45 in C2 while C1 keeps
-//      its order, but the forms that raise the probability move other blocks (434 or more unmatched instructions).
-//   3. 48 combinations of these with 12 inlining limits: none better.
-// Round 17, two searches with the library functions that retail's unit keeps out of line (tools/instances.py: size() and the
-// copy constructor of vector<unsigned int>, size() and push_back() of the vector of nodes, size() of the vector of
-// vector2d, the tree's insertion, intrusive_ptr<MyBillboard>::operator->). 40 sets with the limits 3076 and 3300, and two
-// sets with 25 limits each: C2 keeps its 14 words or changes its size, and the two sums stay 44 and 44. C1 is exact only
-// with this file's set; without the explicit instance of size() the code is the same.
-// Round 22, three searches of 48 forms, no gain. The order of the literal addresses is not the cause: with 3 to 144 strings in a
-// table before the constructors (test only) C1 stays exact and C2 keeps the same 14 words. A test function before them only
-// uses up the inlining limit. -fno-unit-at-a-time with 24 limits gives the same code. So 13 words come from the allocator
-// (the slots) and one from the SSA numbers (the cmp), none from the inliner.
-// Round 25, five attempts (55 builds), none better. The two slots hold no variables with declaration numbers, but pseudo
-// registers that the allocator spills, so the order of declarations cannot decide them.
-//   Calculated from the block frequencies: no common factor on all frequencies (entry 20 to 1500, 89 here) brings the sum of
-//   the pointer's group below that of the strings. A hidden loop that changes only the scale is therefore not the cause.
-//   1. g_drawSkyBoxTexture as an unsigned char that is compared with 1 changes the two sums to 44 and 43 (which group has 43 was not read), but
-//      the budget then goes to other calls: 7040 and 6908 bytes. 2. 24 limits from 3000 to 3600 with it: never both sizes.
-//   3. The far city nodes in an inline member function, with a nested test or an early return: 6808 and 6492 bytes.
-//      4. 24 limits from 2950 to 4200 with it: never both sizes.
-//   5. The same function with always_inline: both sizes are right, but the sums stay 44 and 44, and 98 words of C2 and 84 of
-//      C1 differ. With -fno-early-inlining both constructors are more than 2000 bytes too small.
-// Round 30, six attempts; the two slots are solved, the two cmp are not. Rounds 9 to 25 above describe the form in which a
-// guard unmapped the position buffer too.
-//   The slots. The group of the stream pointer had 41 + 3, that of the strings 18 + 13 + 13. Equal sums go by register number,
-//   and the pointer always has the lower one, so neither the SSA versions nor the declarations can exchange them. C2 needs
-//   43 or less for the pointer and C1 needs 42 or more, because its strings have 42. The block with positions->buffer->unmap()
-//   counted 7 (frequency 70, from 78.3%: pointer 85%, early return 61%, call 29%). As a statement of the constructor the
-//   test has no early return behind it, 69.8%, the block has frequency 62 and counts 6: 43 in both constructors.
-//   The guard of the two cities must keep a frequency of 45 or more (half of the entry block, 89), or its blocks go to a
-//   later round of the block order. With 69.8% they have 43, so a guard that clears its data after the test is excluded.
-//   The cheaper test changes the order in which the inliner takes the calls: C1 then gets what C2 should have. An explicit
-//   instance of intrusive_ptr<IMesh>::operator->() or of the one for CVertexStreams corrects that with the limit 3076.
-//   1. A guard that maps in its constructor, as SMapVertexStream in BulletTraceManagerConstructor.cpp, 8 forms: both sizes
-//      right at best, but operator->() is expanded earlier, its assertion gets 6.7% instead of 10.1% and its blocks move.
-//   2. A base class boost::noncopyable for the guard, 5 forms: the same code. 3. Guards with other probabilities, 46
-//      builds with limits: the slots right, the calls of C1 and C2 exchanged. An integer member gives the pointer 40, too low
-//      for C1. 4. One of them with 38 explicit instances, 33 of which compiled: the calls right, the city blocks wrong.
-//   5. The statement for the positions with instances and limits, 33 builds: this file. 6. 42 spellings of the locals and
-//      loops on top of it: none better, most give the same code.
-//   The two cmp. Their operands follow the SSA versions. The left one is the PHI that the copying of loop headers (ch) makes,
-//   and its name comes from those that dce1 has freed, the last freed first. In C2 the names are first_576, compared with
-//   634, and first_509, compared with 969; retail needs higher numbers than these two. C1 has the right order with 844 and
-//   550. At the end of the list for C2 stand, from the last: 223, 833, 823, 934, 871, 863, 795, 732, 724, 601, 509, 500, 5,
-//   1009. The second cmp is therefore right if three more names are taken before it, or three fewer are freed after the 509.
+// - The operands of the compares in the copy loops follow the SSA versions. The PHIs at the heads of these loops take names
+//   that earlier passes freed. The cells are cleared in a do loop: a for loop makes other PHIs for its counter, and two
+//   compares of C2 are then reversed.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F
@@ -110,13 +23,6 @@
 // Adapted from gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp. Only consumed members are declared;
 // the order of the virtual functions follows the retail vtables, and most return types are uncertain.
 // glitch::intrusive_ptr_release(IReferenceCounted) has no body here, because retail calls it in most of these functions.
-
-
-#define GAME_VECTOR_COPY
-#define GAME_VECTOR_GROWTH
-#define SIZEATTR
-#ifndef RIO_CORE_CONTAINERS_H
-#define RIO_CORE_CONTAINERS_H
 
 // The parts of libstdc++ 4.4.3 that the game containers instantiate, laid out like the library:
 // the allocator bases and helper calls decide how GCC numbers its temporaries.
@@ -343,38 +249,12 @@ class basic_string {
 
         Char *_M_refdata() throw() { return reinterpret_cast<Char *>(this + 1); }
         void _M_dispose(const Alloc &allocator)
-#ifdef GAME_INLINE_STRING_RELEASE
-        {
-            if (__builtin_expect(this != &_S_empty_rep(), false))
-                if (__gnu_cxx::__exchange_and_add_dispatch(&this->_M_refcount, -1) <= 0)
-                    _M_destroy(allocator);
-        }
-        void _M_destroy(const Alloc &allocator) throw()
-        {
-            const size_t size = sizeof(_Rep_base) + (this->_M_capacity + 1) * sizeof(Char);
-            typename Alloc::template rebind<char>::other(allocator).deallocate(reinterpret_cast<char *>(this), size);
-        }
-#else
         ;
-#endif
         bool _M_is_leaked() const { return this->_M_refcount < 0; }
         bool _M_is_shared() const { return this->_M_refcount > 0; }
         void _M_set_leaked() { this->_M_refcount = -1; }
         Char *_M_clone(const Alloc &allocator, size_t extra = 0);
-#ifdef GAME_INLINE_STRING_GRAB
-        Char *_M_refcopy() throw()
-        {
-            if (__builtin_expect(this != &_S_empty_rep(), false))
-                __gnu_cxx::__atomic_add_dispatch(&this->_M_refcount, 1);
-            return _M_refdata();
-        }
-        Char *_M_grab(const Alloc &first, const Alloc &second)
-        {
-            return (!_M_is_leaked() && first == second) ? _M_refcopy() : _M_clone(first);
-        }
-#else
         Char *_M_grab(const Alloc &first, const Alloc &second);
-#endif
     };
 
     struct _Alloc_hider : Alloc {
@@ -388,54 +268,8 @@ public:
         : _M_dataplus(other._M_rep()->_M_grab(Alloc(other.get_allocator()), other.get_allocator()), other.get_allocator()) {}
     ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
     basic_string &operator=(const basic_string &other) { return this->assign(other); }
-#ifdef GAME_INLINE_STRING_ASSIGN
-    basic_string &assign(const basic_string &other)
-    {
-        if (_M_rep() != other._M_rep()) {
-            const Alloc allocator = this->get_allocator();
-            Char *const text = other._M_rep()->_M_grab(allocator, other.get_allocator());
-            _M_rep()->_M_dispose(allocator);
-            _M_data(text);
-        }
-        return *this;
-    }
-#else
     basic_string &assign(const basic_string &other);
-#endif
-#ifdef GAME_INLINE_STRING_EDITING
-    basic_string(const Char *text, const Alloc &allocator = Alloc())
-        : _M_dataplus(_S_construct(text, text ? text + Traits::length(text) : text + size_t(-1), allocator), allocator) {}
-    template <class Iterator>
-    static Char *_S_construct(Iterator first, Iterator last, const Alloc &allocator);
-    typedef __gnu_cxx::__normal_iterator<Char *, basic_string> iterator;
-    iterator begin()
-    {
-        _M_leak();
-        return iterator(_M_data());
-    }
-    iterator end()
-    {
-        _M_leak();
-        return iterator(_M_data() + this->size());
-    }
-    const Char *c_str() const { return _M_data(); }
-    void _M_leak()
-    {
-        if (!_M_rep()->_M_is_leaked())
-            _M_leak_hard();
-    }
-    void _M_leak_hard()
-    {
-        if (_M_rep() == &_Rep::_S_empty_rep())
-            return;
-        if (_M_rep()->_M_is_shared())
-            _M_mutate(0, 0, 0);
-        _M_rep()->_M_set_leaked();
-    }
-    void _M_mutate(size_t position, size_t oldLength, size_t newLength);
-#else
     basic_string(const Char *text, const Alloc &allocator = Alloc());
-#endif
     basic_string &operator=(const Char *text);
     const Char *data() const { return _M_data(); }
     size_t size() const { return _M_rep()->_M_length; }
@@ -449,20 +283,7 @@ public:
             result = _S_compare(size, otherSize);
         return result;
     }
-#ifdef GAME_INLINE_STRING_COMPARE
-    int compare(const Char *text) const
-    {
-        const size_t size = this->size();
-        const size_t otherSize = Traits::length(text);
-        const size_t length = std::min(size, otherSize);
-        int result = Traits::compare(_M_data(), text, length);
-        if (!result)
-            result = _S_compare(size, otherSize);
-        return result;
-    }
-#else
     int compare(const Char *text) const;
-#endif
     Alloc get_allocator() const { return _M_dataplus; }
 
 private:
@@ -545,26 +366,10 @@ public:
     const_iterator end() const { return const_iterator(this->_M_impl._M_finish); }
     void clear() { _M_erase_at_end(this->_M_impl._M_start); }
     void reserve(size_t count)
-#ifdef GAME_VECTOR_RESERVE
-    {
-        if (count > this->max_size())
-            __throw_length_error("vector::reserve");
-        if (this->capacity() < count) {
-            const size_t oldSize = size();
-            T *storage = _M_allocate_and_copy(count, this->_M_impl._M_start, this->_M_impl._M_finish);
-            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
-            this->_M_impl._M_start = storage;
-            this->_M_impl._M_finish = storage + oldSize;
-            this->_M_impl._M_end_of_storage = this->_M_impl._M_start + count;
-        }
-    }
-#else
         ;
-#endif
     size_t max_size() const { return this->_M_get_Tp_allocator().max_size(); }
     size_t capacity() const { return size_t(this->_M_impl._M_end_of_storage - this->_M_impl._M_start); }
-    SIZEATTR size_t size() const { return size_t(this->_M_impl._M_finish - this->_M_impl._M_start); }
+    size_t size() const { return size_t(this->_M_impl._M_finish - this->_M_impl._M_start); }
     // The same for functions in which retail inlined only some of the calls of size().
     size_t inlineSize() const { return size_t(this->_M_impl._M_finish - this->_M_impl._M_start); }
     bool empty() const { return begin() == end(); }
@@ -572,17 +377,10 @@ public:
     const T &operator[](size_t index) const { return *(this->_M_impl._M_start + index); }
     void resize(size_t count, T value = T())
     {
-#ifdef GAME_VECTOR_SIZE_CALLED
-        if (count < inlineSize())
-            _M_erase_at_end(this->_M_impl._M_start + count);
-        else
-            insert(end(), count - inlineSize(), value);
-#else
         if (count < size())
             _M_erase_at_end(this->_M_impl._M_start + count);
         else
             insert(end(), count - size(), value);
-#endif
     }
     T &back() { return *(end() - 1); }
     const T &back() const { return *(end() - 1); }
@@ -621,7 +419,6 @@ private:
     }
 };
 
-#ifdef GAME_VECTOR_COPY
 template <class T, class Alloc>
 inline vector<T, Alloc>::vector(const vector &other) : _Base(other.size(), other._M_get_Tp_allocator())
 {
@@ -651,9 +448,7 @@ vector<T, Alloc> &vector<T, Alloc>::operator=(const vector &other)
     }
     return *this;
 }
-#endif
 
-#ifdef GAME_VECTOR_GROWTH
 template <class T, class Alloc>
 void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
 {
@@ -682,58 +477,11 @@ void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
         this->_M_impl._M_end_of_storage = newStart + length;
     }
 }
-#endif
-
-#ifdef GAME_VECTOR_FILL
-template <class T, class Alloc>
-void vector<T, Alloc>::_M_fill_insert(iterator position, size_t count, const T &value)
-{
-    if (count != 0) {
-        if (size_t(this->_M_impl._M_end_of_storage - this->_M_impl._M_finish) >= count) {
-            T copy = value;
-            const size_t after = end() - position;
-            T *oldFinish(this->_M_impl._M_finish);
-            if (after > count) {
-                std::__uninitialized_copy_a(this->_M_impl._M_finish - count, this->_M_impl._M_finish,
-                                            this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-                this->_M_impl._M_finish += count;
-                std::copy_backward(position.base(), oldFinish - count, oldFinish);
-                std::fill(position.base(), position.base() + count, copy);
-            } else {
-                std::__uninitialized_fill_n_a(this->_M_impl._M_finish, count - after, copy, this->_M_get_Tp_allocator());
-                this->_M_impl._M_finish += count - after;
-                std::__uninitialized_copy_a(position.base(), oldFinish, this->_M_impl._M_finish,
-                                            this->_M_get_Tp_allocator());
-                this->_M_impl._M_finish += after;
-                std::fill(position.base(), oldFinish, copy);
-            }
-        } else {
-            const size_t length = _M_check_len(count, "vector::_M_fill_insert");
-            const size_t before = position - begin();
-            T *newStart(this->_M_allocate(length));
-            T *newFinish(newStart);
-            std::__uninitialized_fill_n_a(newStart + before, count, value, this->_M_get_Tp_allocator());
-            newFinish = 0;
-            newFinish = std::__uninitialized_copy_a(this->_M_impl._M_start, position.base(), newStart,
-                                                    this->_M_get_Tp_allocator());
-            newFinish += count;
-            newFinish = std::__uninitialized_copy_a(position.base(), this->_M_impl._M_finish, newFinish,
-                                                    this->_M_get_Tp_allocator());
-            std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish, this->_M_get_Tp_allocator());
-            this->_M_deallocate(this->_M_impl._M_start, this->_M_impl._M_end_of_storage - this->_M_impl._M_start);
-            this->_M_impl._M_start = newStart;
-            this->_M_impl._M_finish = newFinish;
-            this->_M_impl._M_end_of_storage = newStart + length;
-        }
-    }
-}
-#endif
 
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 
-#endif
 extern "C" void __assert2(const char *file, int line, const char *function, const char *condition);
 extern "C" int sprintf(char *text, const char *format, ...);
 extern "C" double sin(double value);
@@ -1174,7 +922,7 @@ public:
     vector3d<T> &normalize()
     {
         T length = X * X + Y * Y + Z * Z;
-        if (__builtin_expect(length != 0, true)) {
+        if (length != 0) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;
@@ -1229,7 +977,7 @@ public:
     quaternion &normalize()
     {
         float length = X * X + Y * Y + Z * Z + W * W;
-        if (__builtin_expect(length != 0.0f, true)) {
+        if (length != 0.0f) {
             length = reciprocal_squareroot(length);
             X *= length;
             Y *= length;
@@ -1812,6 +1560,7 @@ extern bool gDrawSkybox;
 extern float g_midZVal;
 
 namespace std {
+// Declared, so that GCC calls the copies of these two that retail has elsewhere. Stand-ins for the sources of the original unit.
 template <> size_t vector<glitch::core::vector2d<float>, GameAllocator<glitch::core::vector2d<float> > >::size() const;
 template <> void vector<glitch::collada::CMeshSceneNode *, allocator<glitch::collada::CMeshSceneNode *> >::push_back(glitch::collada::CMeshSceneNode *const &);
 }
@@ -1859,7 +1608,6 @@ private:
     GameString textureName;
 };
 
-
 extern bool g_drawSkyBoxTexture;
 extern bool g_drawSkyBoxSun;
 extern bool g_drawSkyBoxMoon;
@@ -1871,6 +1619,7 @@ public:
 };
 void sortClouds(glitch::collada::CMeshSceneNode **first, glitch::collada::CMeshSceneNode **last);
 namespace boost {
+// Stand-ins as above: retail calls both.
 template <>
 intrusive_ptr<MyBillboard> &intrusive_ptr<MyBillboard>::operator=(MyBillboard *);
 template <>
@@ -1940,8 +1689,11 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
         sun = SunMoonBillboardSetup(driver, this, "./add-sun.tga", false);
     if (g_drawSkyBoxMoon)
         moon = SunMoonBillboardSetup(driver, this, "./add-moon.tga", true);
-    for (int i = 0; i < 8; ++i)
-        cells[i] = 0;
+    // With a for loop, which gives the same instructions here, two compares in the copy loops of C2 have their operands reversed.
+    int cell = 0;
+    do {
+        cells[cell] = 0;
+    } while (++cell < 8);
 
     boost::intrusive_ptr<scene::IMesh> mesh = skyNode->getMesh();
     boost::intrusive_ptr<scene::CMeshBuffer> buffer(mesh->getMeshBuffer(0));
@@ -1991,6 +1743,6 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char *texture, int id)
         positions->buffer->unmap();
 }
 
-// Fitted: this explicit instance only changes the order in which GCC expands the calls of C1 and C2. Without it the two
-// constructors exchange three calls of size() and one of _M_insert_(). Retail is not known to have a copy of this function.
+// Stand-in for other users in the original unit: this explicit instance only changes the order in which GCC expands the calls of
+// C1 and C2. Without it C1 gets other expanded calls (37 instructions more). Retail is not known to have a copy of this function.
 template glitch::scene::IMesh *boost::intrusive_ptr<glitch::scene::IMesh>::operator->() const;

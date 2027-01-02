@@ -83,6 +83,22 @@
 //   Neither corrects the other two pairs, so the form is not used here.
 // The edge may have 262 to 351, or the fall 207 to 260. That alone leaves the other two pairs exchanged.
 //
+// Round 20. In the replay of the heap no single estimate, no added block and no moved edge corrects all three pairs without
+// moving other blocks. Order, six attempts (the limit) of 15 to 49 forms. None gives retail's order:
+// - pushFromSlope() as a member that is expanded late, as in Car and Boat (large-unit-insns=2190): the pair at 0x19d0 is
+//   right with unchanged estimates, and 334 words differ, not 488. But five groups of blocks with the estimate 225 between
+//   0x1680 and 0x1990 change places, and the multiplications at 0x4d4, 0xf28 and 0x2024 turn round. The return for a count
+//   of 0 or less keeps the size, the test for 0 gives 8,468 bytes. restartAllTrails() expanded late adds 8 bytes more.
+// - the factor of the propeller as a member with a switch or with returns: the same code, or a longer one.
+// - each explicit instance left out, the sets of Car and of Boat, and the kept copies of b2Body's members left out: the
+//   order stays, or registers change. Only operator*(float) has no influence here.
+// - -fstack-protector and -fno-unit-at-a-time: no influence.
+// - a member isDrivenByPlayer() for the tests of the driver. In front of the side forces it replaces the fitted second test
+//   below and gives the same order, but three compares turn round (0xc68, 0xfec, 0x140c).
+// - twelve other parts as members that are expanded late. The stop at 0x1bdc together with pushFromSlope() (2220) corrects
+//   the pair at 0x1c28 too (307 words), but Stop() then has the estimate 175 in place of 131, so it stays in front, and the
+//   groups of 225 stay exchanged. This is the nearest order so far. Not tried: a late stop that keeps 131.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 

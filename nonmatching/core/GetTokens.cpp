@@ -50,6 +50,15 @@
 // _S_empty_rep then take other registers (shape 34 instead of 25). The opposite bool, "keep", gives 1,048 bytes. A minimum or
 // a mutable bool in _M_check_len gives 1,076 bytes and 266 instructions, but not retail's: one block for max_size() serves both
 // tests. Limits from 430 to 500 and eleven forms of the loop with "drop" are not closer.
+// Round 30 (three attempts of six; read in Ghidra, no sibling has the function): none is closer.
+// 1: five forms of the result of _M_check_len (if with return, two tests, inverted tests): this same code, or 1,088 bytes.
+// 2: the loops of copy_backward, __uninitialized_copy and _Destroy: this size or 908 bytes. push_back with an early return gives
+//    1,076 bytes, but 156 words differ, so its size is chance.
+// 3: three orders of the two halves of _M_insert_aux: this same code.
+// Calculated from -fdump-tree-profile-details: the block of the growth runs 17 times and the clamp of the length 8 times, always
+// about half of it. The load of _S_empty_rep needs 10 and the clamp at most 4, so only a growth of about 10 fits. That asks for
+// about 1,000 runs of the token block instead of 1,643. The test of the character gives 28 percent, that of skipEmpty 29 and that
+// of length 50; about 18 percent for the character would fit, and no form found gives it.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

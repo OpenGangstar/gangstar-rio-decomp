@@ -1,16 +1,21 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 2,716 bytes as in retail, with the same calls and the same stages; 186 instructions of both sides have no
-// partner, 110 without register numbers (168 and 128 before round 19). What differs (offsets in retail):
-//   +0x000 to +0x2f8: exact, apart from the distances of branches.
+// NONMATCHING: 2,716 bytes as in retail; 28 words differ since round 26 (231 before). All blocks, calls and stack slots agree.
+// Two differences are left:
 //   +0x2f8 and +0x434: the comparisons of strlen()'s result with the old capacity and with the position have their operands
-//     in the other order. GCC puts the SSA name with the lower number first; strlen() has 128 here, the others 268 and up.
-//   +0x300 to +0x430 and +0x43c to +0x500: exact.
-//   +0x500 to +0x6e8: the same instructions, with other registers in _S_construct().
-//   +0x6e8 to +0x768: exact, apart from one cold block for a null string, which is laid out here earlier than in retail.
-//   +0x768 to +0x88c: in retail the call of _M_fill_insert() in resize() is out of line, here the shrinking case is.
-//   +0x88c to the end: the cold blocks have the same contents in another order.
-// No register or stack slot runs through the function: the first differing word, at +0x20, is only the distance of a branch
-// to one of these cold blocks.
+//     in the other order. GCC puts the SSA name with the lower number first, and strlen() has the lower one here.
+//   +0x500 to +0x6fc: other registers in _S_construct(). Retail has the text in r3, the record in ip and the zero in r1, here they
+//     are in ip, r3 and r2.
+// Round 26 (w16). The report "retail does not load a local GOT slot" at 0x562504 was only a consequence: the literal pool
+// follows the order of the cold blocks. What put these blocks in order, found with build/shared/blockheap.py:
+//   - getInstance() of the light factory marked as used, for its other callers. isLoaded() is a plain conversion again.
+//   - endOf() with an early return, expanded late, lowers the weight of the null text from 11 to 7.
+//   - __builtin_expect in _S_construct() had no effect and is gone.
+// Searches without gain for the order of the blocks: the infos loop, the loop body, the node loops, the level loop, the body of
+// the scene loop and resize() as late helpers; 21 late string and vector members; each explicit instance left out. Late helpers
+// for the opening or the clearing of the database give the right blocks too, but exchange the slots of the temporaries.
+// Searches without gain for the registers and the comparisons: placement new in _S_create(), copying by two ends, a named text,
+// both orders of the stores in _S_create() (21 combinations; the other order in setLengthAndSharable() is worse); used on 11
+// inline members and 19 more late members, none better. The other notes below belong to the earlier form.
 // Notes up to round 13 describe a text of 2,728 bytes that was exact to +0x190.
 // Searches in round 8, none closer than 161 differing words: 32 sets of explicit instances with and without
 // -fno-early-inlining; __attribute__((used)) on 27 members, one at a time; 26 combinations of five of these; 40 forms of
@@ -323,7 +328,7 @@ public:
 public:
     basic_string() : data(_Rep::empty().text()) {}
     basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(_S_construct(text, text ? text + strlen(text) : text + static_cast<unsigned int>(-1), allocator))
+        : data(_S_construct(text, endOf(text), allocator))
     {
     }
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
@@ -366,6 +371,13 @@ public:
         if (_Rep::MAX_SIZE - (size() - removed) < added)
             throwLengthError(message);
     }
+    // Name inferred. Expanded late (extern template below): the early return makes the report of a null text as rare as in retail.
+    static const T *endOf(const T *text)
+    {
+        if (!text)
+            return text + static_cast<unsigned int>(-1);
+        return text + strlen(text);
+    }
     bool disjunct(const T *source) const { return source < data || data + size() < source; }
     static void copy(T *destination, const T *source, unsigned int count)
     {
@@ -385,7 +397,7 @@ public:
     {
         if (first == last && allocator == Allocator())
             return _Rep::empty().text();
-        if (__builtin_expect(first == 0 && first != last, false))
+        if (first == 0 && first != last)
             __throw_logic_error("basic_string::_S_construct NULL not valid");
         const unsigned int count = last - first;
         _Rep *created = _Rep::_S_create(count, 0, allocator);
@@ -575,14 +587,7 @@ public:
         factory = other.factory;
         other.factory = oldFactory;
     }
-    // Written with two returns, GCC expects the file to be loaded less often. Only then the construction of the light factory
-    // stands before the loop that makes the scenes, as in retail.
-    bool isLoaded() const
-    {
-        if (file)
-            return true;
-        return false;
-    }
+    bool isLoaded() const { return file; }
 
     unsigned int getVisualSceneCount() const { return file->header->collada->visualSceneCount; }
     const SVisualScene *getVisualScene(int index) const;
@@ -608,7 +613,9 @@ public:
     CLightFactory(bool unknown_1 = false);
     virtual ~CLightFactory();
 
-    static CLightFactory *getInstance()
+    // used stands for the other callers of getInstance() in the retail unit, Character.cpp. GCC then expands it late, and the
+    // cold blocks get the order of retail.
+    static __attribute__((used)) CLightFactory *getInstance()
     {
         static CLightFactory sLightFactory;
         return &sLightFactory;
@@ -731,6 +738,8 @@ private:
 };
 
 #define CHARACTER_FILE "../../project_vs2008/../sources_spec/Game/Gangstar/Character.cpp"
+
+extern template const char *GameString::endOf(const char *);
 
 void AllInOneDefinition::Init()
 {

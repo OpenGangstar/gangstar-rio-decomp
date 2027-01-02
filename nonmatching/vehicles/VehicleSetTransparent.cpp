@@ -63,6 +63,32 @@
 // the null test, and 416 words differ. Switches with one case, predicates by reference, by pointer and by value, and a named
 // pointer have one release, but the turret in r6. Helpers for the test of isTransparent keep its estimate of 72 percent, also as
 // a template that is declared extern; a switch there moves the whole block.
+// Later round (worker w15, round 26), six attempts on the first loop, code unchanged. Lines are those of a diff without branch targets;
+// this draft has 13. The release of NPC::setTransparent as a set gives 2,828 bytes and 54 lines, and the null test is still dropped.
+// New: a second form has one destructor with its null test, the turret in r5 and the two moves, all as in retail:
+//     if ((material && strcmp(..., "shadows") == 0) || (material && strcmp(..., "shadows_alpha") == 0)) continue;
+//     if (material) setTechnique(...);
+// or the same with an inline isNamed(material, name) that returns "material && strcmp(...) == 0". It has 2,812 bytes and 54 or 46
+// lines. One cause is left there: GCC expects the first strcmp to differ in 50 percent of the cases (29 in this draft), so the
+// second strcmp and the technique stay in line instead of moving behind the loops (+0x5f8 in retail). Eleven bodies of isNamed() give
+// either that estimate or this draft's second destructor, never the right half of both. The next step is an estimate below 50 percent
+// for that branch in the second form; a branch hint there has not been tried.
+// Also tried: other pointer types for the name tests (2,804 bytes), a late getter for the scene node in front of the loop (no change), and
+// the two name tests as separate statements (the turret is in r6).
+// Correction (worker w15, round 27): the second form of round 26 does not have retail's null test. Its branch for a shadow jumps behind that
+// test, and GCC only shares the rest of two equal destructors. Retail runs the test at +0x114 on that path. The same is true of
+// NPC::setTransparent, whose retail code also jumps behind the test, so that function is no model for this one.
+// Round 27, six attempts, code unchanged. 1 to 3: the estimate of the first strcmp. 39 percent (an early return in isNamed()) is enough to move
+// the second strcmp behind the loops, as is 29 (only where the first strcmp dominates a block with a call, so not where the null path
+// joins there). About 120 forms, in which the body of isNamed() and the way the
+// pointer is passed were varied together: where the second strcmp moved, the best result was this draft's structure, 2,824 bytes and 13 lines.
+// No form with "continue" gave the test, so the form with one condition and one destructor is probably the right one:
+//     if (material && strcmp(..., "shadows") != 0 && strcmp(..., "shadows_alpha") != 0) setTechnique(material, technique);
+// It has 2,812 bytes. Without register names it differs only in the two missing moves and the place of one assert block. The turret is in r6
+// instead of r5. With register names 480 lines differ, so the draft keeps the form with 13.
+// 4: getName() in another structure at the same address, to separate the two uses of the pointer: no change, 2,804 or 2,816 bytes.
+// 5: that loop as a function with "used", 47 forms of its condition: 2,820 bytes in some, but at least 572 lines with the turret still in r6.
+// 6: an early return for a missing turret in front of the last loop: no change. The open question is why retail gives the turret r5, that is, why GCC colours it first.
 #include "../../src/game/vehicles/Vehicle.h"
 
 extern "C" int strcmp(const char *left, const char *right);

@@ -33,6 +33,12 @@
 // - The second zone loop as an inline member marked used gives 460, like the double test: its reload is exact then.
 //   That member is invented, so it is not in the draft. Loops as members only shift all numbers together.
 // - size() or the levels' operator- expanded late, and results without a name, are farther from retail.
+// Round 26, two attempts (w16), no gain; the code is unchanged (457 of 577 by this count). The four missing instructions are the
+// copies of the start of the metatypes, mov r0, r9 and moveq r0, r9 in Grab and mov r9, r0 behind it, and a branch beside them.
+// - Each loop, pairs of loops, the searches and clear() expanded late: only the second zone loop changes something, 462 as with the
+//   invented member of round 20. A late findUnrolled() is too short, a late operator- of the levels gives 2,312 bytes and 425.
+// - The access to the metatypes: a reference to sGom, a named MetatypeInfo, an unsigned index, a helper for the levels, late size()
+//   and operator[] of the vector, also with the second zone loop late (17 variants): none better.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

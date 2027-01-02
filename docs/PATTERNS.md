@@ -1999,3 +1999,84 @@ right form for a class with misplaced blocks, but it does not replace the other 
   the converted index later. A table of operands, their depth in the list of freed names and the needed shift showed that no single
   shift could work; nine calculated compiles did what six rounds of searches had not.
 - If a function contains a call that does not return, GCC counts the calls in a join against both sides of a branch.
+
+### HudScreen::getClickedTarget and Application::LoadProfile (w05, round 22, both match)
+
+- A throw in a callee that is expanded late is no exit of the loop around the call.
+- If `operator=` of a vector stays a call, try `extern template` on `_Rep::_M_dispose()`. Otherwise the releases of the strings use up
+  the limit of the file first.
+- If trial counts different words and the listing shows none, compare the names of the globals in the GOT relocations. In
+  getClickedTarget two tables were exchanged.
+- `if (a < b) return false; return true;` changes the freed SSA names and with them the operands of compares.
+- The order in which locals are declared can exchange floating-point registers.
+
+### GS3DStuff::draw (w06, round 24, still open)
+
+- `mul` or `mla` in place of shifts marks a block with a frequency below 10 of 10,000. This shows the scale of retail's frequencies.
+- A plain `for` loop and a plain `if` made two fitted forms unnecessary.
+
+### PhysicMgr::load2 and World::UpdateStreaming (w01, round 27, both still open; neither pattern is proved)
+
+- Reading a skipped word of a file into a local of the block shifts the counts of the SSA names behind it.
+- A predicate with two returns brings a rare block in line. A plain getter does not.
+
+### CStreamTexture::updateMaterials (w15, round 26, still open)
+
+- One SSA name more in an inlined release can turn a compare far away.
+
+### CustomSkyBoxSceneNode (w09, round 30, still open; the first constructor matches in the draft)
+
+- The stack slots of spilled values followed their summed frequencies here, not the order of the SSA versions. Unmapping the
+  positions with a statement in place of a guard object corrected them.
+- Operand order of a compare in a loop: the PHI in the loop's head takes the names that the pass dce1 freed, the last freed first.
+
+### NativeGetSkillBonus and LevelObject::TestRay (w11, round 30, both still open)
+
+- A small inline comparison in a condition `a || b` changes the estimates of everything behind it. In TestRay the comparison of two
+  Box2D vectors raised a block from 22 to 50 percent and corrected the frame and the GOT register.
+- Redundant tests of a pointer multiplied a block's frequency by 0.899, 0.942 and 0.985, and the factors multiply. They are fitted
+  tests, so at most two per function. Look for the library's own tests first; these are source and need no allowance.
+
+### AllInOneDefinition::Init (w16, round 26, still open)
+
+- The literal pool follows the order of the cold blocks. A GOT value that seems to be loaded in the wrong place can be a consequence of
+  that order only.
+- `used` on a singleton's `getInstance()`, as a stand-in for its other callers, can order the cold blocks of one caller.
+- An early return in a late helper lowered the weight of the report for a null text from 11 to 7.
+- Temporaries made inside a late helper get later stack slots. A callee that is expanded late keeps the order of its caller.
+
+### pollForCover, getClosestVehicleFrom and checkDestination (w02, round 20, all still open)
+
+- Exchanged registers: compare the weights in `-fdump-rtl-ira-details`. The heavier value is coloured first.
+- Expand splits a pointer to a member of a local object into base and offset, and the pass gcse1 then shares the base.
+- For displaced blocks, count opcodes and calls per block in both versions before you compare words.
+
+### LightZoneInfo::operator= and ScriptManager::update (w07, round 28, both match)
+
+- Placeholder types of members change the order in which GCC expands the calls of the whole file. Give members their real types before
+  you fit a limit.
+- A late helper that returns a constant other than 0 or 1 gives its branch 45 percent.
+- A block with 50 percent or more is laid out in line.
+
+### DestructibleInfo::BackupGeometry (w13, round 32, still open)
+
+- Value range propagation replaces a bound by the loop's iterator if the loop has one exit. A test in front together with a `do` loop
+  prevents it and gave retail's frame.
+- A member call through `operator->` starts with a null test, which hides the call from the estimate of the branch. `get()->` does not.
+
+### Airplane::UpdatePhysic (w12, round 20, still open)
+
+- Late expansion of a helper reorders blocks with equal estimates without changing the estimates. Two of the three exchanged pairs
+  were corrected by expanding `pushFromSlope()` and the stop late.
+
+### ProcessBeginContact and GetRandomDestination (w10, round 23, both still open)
+
+- A reference parameter gets a register by its cost per conflict. Reads that stand behind an inlined constructor lie in a block with a
+  higher estimate and raise this cost (1010 to 1630 in ProcessBeginContact).
+- `streq; beq` at a test with two arms: the short arm stands first in the source.
+- `T x; x = f();` gives each temporary its own stack slot.
+
+### ContactListener::PersistContact (w15, round 27, still open)
+
+- A branch hint can set a block's frequency to 0. GCC then loads nothing in advance for it, which retail seems to do. A hint that
+  brings the words closer can therefore hide the real form.

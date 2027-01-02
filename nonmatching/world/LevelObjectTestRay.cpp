@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=700
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=710
 // Not matching: 2848 bytes as retail, but 519 instructions still differ (round 13; 2828 to 2840 before, which the paragraphs
 // up to round 10 describe). The same 15 calls, but the two in the block of "length > 0" stand at the end. The first differences are in the register
 // assignment and the stack frame at the start (300 bytes now, 268 in round 10, 284 before that, retail 308: retail does not share the slots of the temporary
@@ -51,6 +51,20 @@
 // expands operator/ here first. 4 and 5: these forms with limits from 400 to 900; 5 also with an object with an empty constructor, in scratch for
 // diagnosis only, which does not split the block. 6: five forms of the last branch. None has retail's calls; the frame has 260 to 372 bytes.
 // The estimate has to lie between 126 (33%) and 189 (50%).
+// Round 30, 6 attempts, 138 builds: 2,852 bytes, but the frame has retail's 308 bytes and the GOT address is in sl as in retail. Without registers
+// and stack slots 179 lines of the listing differ where 260 did, with them 422 where 596 did.
+// The cause was not the block of "length > 0" but the test for a vertical direction: with Box2D's operator==() for the two halves the block
+// behind it gets 50% of the entry instead of 22%, and the two missing spill slots appear. Two other spellings
+// of the operator give the same code; a local bool does not.
+// Still open: the block of "length > 0" stands at the end; it has 29% (193 of 665). Rounds 13 and 29 are wrong that 33% to 50% would put it in line:
+// with 50%, and two operators that are never expanded (in scratch, for diagnosis only), it moves from the end to +0x6d0, no further. The
+// reordering then ends its trace at the test and starts new ones for both sides, for a reason that is not known yet.
+// The inliner sets a limit as well (calculated): above about 38% it takes operator* in this block before operator/ in the loop, and retail expands
+// the one in the loop only. A higher estimate of the loop's last step would move that limit.
+// The loop over the objects has other differences, among them the order of the tests behind isCharacter() and of the top and bottom sides.
+// 1: copies of start, of the direction and of the step in eight places; a copy of start gives a frame of 308 too, but 24 bytes more. 2: a function for
+// the step that returns bool: early expanded it changes nothing, marked "used" the block has 39%, but the operators are expanded first. 3: "continue",
+// for diagnosis: no effect. 4 and 5: the block with operators that are never expanded, for diagnosis. 6: six forms of the test for a vertical direction.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {
@@ -156,6 +170,12 @@ struct b2Vec2 {
     float x;
     float y;
 };
+
+// As in Box2D. With this function in the test of the direction, GCC estimates the blocks behind it as in retail.
+inline bool operator==(const b2Vec2 &a, const b2Vec2 &b)
+{
+    return a.x == b.x && a.y == b.y;
+}
 
 struct b2Transform {
     b2Vec2 position;
@@ -495,7 +515,7 @@ bool LevelObject::TestRay(const Vector3 &start, Vector3 direction, bool vehicles
         }
     }
 
-    if ((direction.X / 100.0f == 0.0f && direction.Y / 100.0f == 0.0f) || !objects)
+    if (b2Vec2(direction.X / 100.0f, direction.Y / 100.0f) == b2Vec2(0.0f, 0.0f) || !objects)
         return physics->IntersectSegmentWithHeightMap(start, direction * fraction, hitPoint, hitNormal, true)
                && fraction == 1.0f;
     direction *= fraction;
