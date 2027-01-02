@@ -71,6 +71,9 @@
 // Round 20, one search on the jobs section (48 forms): six ways to build and pass the job, four loops over the vertices, and
 // the visitor by value or by reference. Thirty of them give exactly this code, a loop against an end pointer gives 2732 bytes,
 // and a member that returns the changed data gives 2728. The copy of the range pointer stays.
+// Round 22, one search on the loop over the corners (44 forms): three outer loops, four inner loops (signed size, steps in the
+// header, a joined condition) and five ways to address the corner. Most give this code; a pointer to the corner gives 2708
+// bytes (206 / 102) and the joined condition 2680 (222 / 106). -12 is never loaded inside the loop.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

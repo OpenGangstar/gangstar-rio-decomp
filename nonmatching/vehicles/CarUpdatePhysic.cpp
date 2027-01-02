@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2456 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2472 --param inline-unit-growth=0
 // Not matching: 9,940 bytes like retail, 144 of 2,485 words differ. Frame size, stack slots compared so far and the set of calls are right.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
@@ -7,18 +7,18 @@
 //   +0x0000 mass, wheels in the air, burnout trigger         exact
 //   +0x0404 axle impulses, rear grip, drift                  exact
 //   +0x0754 drift timer, wheel smoke, steep slopes, input    exact
-//   +0x0d84 change of velocity, load of each wheel           exact but the operands of one addition
+//   +0x0d84 change of velocity, load of each wheel           exact but the place of one load
 //   +0x0e50 lift in water, ground height, wheelie, springs   exact
 //   +0x1294 lights, trail, landing                           exact
-//   +0x15c0 length of the drag                               operands of two multiplications swapped
-//   +0x1610 border of the world                              exact
+//   +0x15c0 length of the drag                               exact
+//   +0x1610 border of the world                              exact but two registers in the limit of Y
 //   +0x18d0 skid limits, steering to a destination           exact, but the skid limits come too late
 //   +0x1b48 driving on the ground                            exact
 //   +0x1d98 wheelie and stoppie records                      exact
-//   +0x2140 burnout                                          same shape; s11 to s14 rotated
+//   +0x2140 burnout                                          exact
 //   +0x22ac health ratio, wheelie distance, steering curve   exact
-//   +0x2328 floating, catching up, wall                      operands of two multiplications swapped
-//   +0x25c8 no drag, stop at the wall, speed limit           two registers, one swapped operand pair
+//   +0x2328 floating, catching up, wall                      operands of one multiplication swapped
+//   +0x25c8 no drag, stop at the wall, speed limit           operands of one multiplication swapped
 // The compiler orders cold blocks by estimated frequency. The skid limits tie with the blocks around them. Nested ifs around isCurrentPlayer(), instead
 // of &&, give the player's part the original's frequency.
 // Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
@@ -39,6 +39,15 @@
 // components read first and the quotient inside each product do not exchange the operands. Skid limits, three
 // attempts (24, 30 and 38 variants): with the test in a helper that is expanded late, that block and the first scaled drag are
 // exact, but the block of the wheelie test moves and the inlining limit has no value that keeps the other calls.
+// Round 15. Scaling of the drag, six attempts (40, 48, 48, 42, 48 and 48 variants): GCC's first copy propagation puts the
+// operand with the lower SSA version first. While a function that takes the drag by reference is still a call, the early
+// scalar replacement leaves the drag in memory, and its components get the retail order later. The function must not
+// contain the test of the length, because that changes the estimate from 50% to 61% and moves blocks. So lengthOf() is marked
+// used, which keeps the early inliner from expanding it. With the drag set to zero before the test of the engine, the first
+// scaling, the burnout and the floating part are exact. Small operand pairs, three attempts (44, 20 and 36 variants): the
+// damped velocity as a local variable that is multiplied in place. Skid limits, four attempts (21, 32, 28 and 42 variants): the
+// block has the same estimate (191) as the steering to a destination (+0x1924). In the replay it takes retail's place with 192,
+// or when the steering has 185 to 190. Other forms of both tests and a function for the steering do not give that.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -118,6 +127,12 @@ static float s_driftFinishedTimer;
 template<class T> static inline T max_(const T &a, const T &b) { return a < b ? b : a; }
 
 static inline float degToRad(float degrees) { return degrees * glitch::core::DEGTORAD; }
+
+// Length of a vector.
+__attribute__((used)) static inline float lengthOf(const b2Vec2 &vector)
+{
+    return sqrtf(vector.x * vector.x + vector.y * vector.y);
+}
 
 // Response curve of the player's steering input.
 static inline float steeringCurve(float amount)
@@ -264,15 +279,13 @@ void Car::UpdatePhysic(float dt)
         }
     }
 
-    b2Vec2 drag;
+    b2Vec2 drag(0.0f, 0.0f);
     if (engineOn && speed > 0.5f) {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f,
                    (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f));
-    } else {
-        drag = b2Vec2(0.0f, 0.0f);
     }
-    const float length = sqrtf(drag.x * drag.x + drag.y * drag.y);
+    const float length = lengthOf(drag);
     if (length != 0.0f) {
         const float scale = dragFactor / length;
         drag.x *= scale;
@@ -343,10 +356,9 @@ void Car::UpdatePhysic(float dt)
                     driveForce.y = direction.Y;
                     const float rearX = (wheels[2].wheelPosition.X + wheels[3].wheelPosition.X) * 0.5f / 100.0f;
                     const float rearY = (wheels[2].wheelPosition.Y + wheels[3].wheelPosition.Y) * 0.5f / 100.0f;
+                    drag = b2Vec2(0.0f, 0.0f);
                     if (engineOn && speed > 0.5f)
                         drag = body->GetLinearVelocityFromWorldPoint(b2Vec2(rearX, rearY));
-                    else
-                        drag = b2Vec2(0.0f, 0.0f);
                     const float length = sqrtf(drag.x * drag.x + drag.y * drag.y);
                     if (length != 0.0f) {
                         const float scale = 1000.0f / length;
@@ -415,7 +427,9 @@ void Car::UpdatePhysic(float dt)
         const float grip = contacts * 0.25f;
         const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
         const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
-        body->SetLinearVelocity(linearFactor * body->GetLinearVelocity());
+        b2Vec2 slowed = body->GetLinearVelocity();
+        slowed *= linearFactor;
+        body->SetLinearVelocity(slowed);
         body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
         if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
             Stop();

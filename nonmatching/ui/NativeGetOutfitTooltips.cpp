@@ -16,6 +16,14 @@
 // the loop give the same two differences. The dumps show more: FRE merges the two loads of end() before the loop header is
 // copied, and the PHI that closes the loop then hides from DOM that the iterator equals the end. Retail's code needs the
 // two loads to be separate until DOM, so the iterators probably became registers only in the late scalar replacement.
+// Round 15, four attempts: explicit instances of begin(), end(), ~vector() and the iterator's operators with four growth
+// limits (the same two differences, or other sizes); a pointer loop, which gives the comparison retail's operand order, but
+// the PHI that closes the loop still hides the equality from DOM; ten loops with the original headers, and ten with a
+// statement after the loop. clear() or erase() after the loop makes GCC use the iterator as the end, as in retail, but
+// leaves about 70 bytes of extra code. The merged file of the Native functions has the exchanged allocators right and
+// keeps the loop difference.
+// Round 16, one attempt: the vector filled by a helper, by reference or as its result, the loop in a helper, a reference to
+// the vector and a block around it, with three growth limits (10 forms): none is better.
 #define GAME_INLINE_STRING_EDITING
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"

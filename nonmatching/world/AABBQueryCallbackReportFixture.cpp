@@ -1,11 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: AABBQueryCallback::ReportFixture, 4952 bytes against 4956. The stack frame and the calls agree.
-// What remains:
-// - in the two ray tests, s13 and s14 are exchanged (first ray), and the height is divided before the span is loaded
-//   (second ray)
-// - retail loads the constant 1.0 of clampToOne() into s17 and copies it to s15; here it is the reverse
-// - the blocks for "no cover segment" and for the target of the character come too late, and getTopOf() uses a
-//   conditional load where retail branches
+// NONMATCHING: AABBQueryCallback::ReportFixture, 4956 bytes like retail, with the same instructions in the same order
+// but for one. What remains is in the two ray tests: s13 and s14 are exchanged in the first, and in the second the height
+// is divided into s14 before the span is loaded.
 // Round 11, six attempts on the cover section, one on the explosion and two on the rays. What corrected the code:
 // - b2RayCastOutput has one trailing word, not two (stack slots)
 // - SColor as a union of four channels and a word (the white colour is loaded anew for each call)
@@ -20,7 +16,10 @@
 // Round 14, four attempts on the cover section and one on the rays without a gain: pointer tests through a member pointer
 // (the function has no intrusive_ptr), forms of getTopOf(), canCoverBehind(), the first point and the conditions of
 // the section, and 36 forms of the height in the ray tests. Vehicle::getMass() is not const, as its symbol shows.
-// In retail the code behind the cover test must still be estimated about 1.5 times as often as here.
+// Round 15, six attempts. What corrected the code: a hint on the test of the height and the cover, which places all far
+// blocks and removes the conditional load in getTopOf(); pi as 3.14159265; Player::s_player in isProtectedFrom(). Inline
+// predicates, named bools, nested tests and switches in place of the hint do not raise the frequency. In the second ray
+// the height written out in both comparisons leaves two words instead of five; 18 other forms of the rays are no better.
 //
 // AABBQueryCallback::ReportFixture, called for each collision shape in the area of a query. The class views declare
 // only what the function uses, and members and slots named unknown_ have no confirmed use.
@@ -422,7 +421,7 @@ private:
 
 inline bool Character::isProtectedFrom(const LevelObject *attacker) const
 {
-    return attacker == Player::s_player && this != attacker && attacker == protector;
+    return Player::s_player == attacker && this != Player::s_player && attacker == protector;
 }
 
 static inline float clampToOne(float value)
@@ -529,7 +528,7 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
                 return true;
             LevelObject *const object = info->object;
             if ((object->GetPosition() - source->GetPosition()).normalize().dotProduct(direction)
-                > cos(angle * 3.1415926535 / 180.0)) {
+                > cos(angle * 3.14159265 / 180.0)) {
                 const float strength = clampToOne(
                     (radius - object->GetPosition().getDistanceFrom(source->GetPosition())) / radius);
                 object->applyDamage(static_cast<int>(damage * strength), damageType, source, unknown_1c);
@@ -547,7 +546,7 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
             LevelObject *const object = info->object;
             if (object->isEnabled()
                 && (object->GetPosition() - source->GetPosition()).normalize().dotProduct(direction)
-                    > cos(angle * 3.1415926535 / 180.0)) {
+                    > cos(angle * 3.14159265 / 180.0)) {
                 const float strength = clampToOne(
                     (radius - object->GetPosition().getDistanceFrom(source->GetPosition())) / radius);
                 object->applyDamage(static_cast<int>(damage * strength), 0, source, unknown_1c);
@@ -573,8 +572,9 @@ bool AABBQueryCallback::ReportFixture(b2Fixture *fixture)
                 height = object->GetPosition().Z;
             else
                 height = getBottomOf(fixture);
-            if (character->GetPosition().Z > height + 50.0f || character->GetPosition().Z < height - 50.0f
-                || (!info->hasSurface(3) && !canCoverBehind(character, object)))
+            // A hint that stands in for an unknown form: retail expects most fixtures to pass this test.
+            if (__builtin_expect(character->GetPosition().Z > height + 50.0f || character->GetPosition().Z < height - 50.0f
+                                     || (!info->hasSurface(3) && !canCoverBehind(character, object)), 0))
                 return true;
 
             bool fromTarget = false;

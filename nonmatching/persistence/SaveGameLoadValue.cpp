@@ -17,6 +17,10 @@
 //   other orders give the same code as this one. PNID in front of REVE and the group of -1 is further away.
 // Round 14, three attempts (42, 48 and 48 variants): one body for the five tags at all likely places; then the orders of REVE, CASH,
 //   PNID, PEGO and this body; then PNID at twelve places further up. None moves REVE to the second copy.
+// Round 15, four attempts (48, 36, 48 and 48 variants), no gain: the order of SaveGame::LoadAndApply, which matches and has TMOT,
+//   THEL, TCOV, REVE and SKIP side by side, the tags of the second shared copy. The registers also allow LVL and CASH in
+//   front of WEPN with PSKI behind REVE, so CASH need not stand behind REVE. With that order and PEGO last all
+//   instructions agree, but more blocks are out of place than with the order below.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.

@@ -20,6 +20,16 @@
 // Round 15, two searches (89 forms), none better. Eight forms of the distance test (in place, as a member function, with a
 // local flag, nested) with five of the node insertion: the forms that call unknown_7c() first have mostly 1616 or 1676
 // bytes. Then six forms of empty() and operator==, five of taking the front segment and ten of the insertion: none is closer.
+// Round 22, 6 attempts (36, 23, 35, 36, 23 and 30 forms), none closer than this text:
+// - The deque of WorldPartRemove.cpp expands __deque_buf_size() and _M_set_node() in pop(), which retail calls here (1700
+//   bytes). The external declarations below are therefore kept. -fno-unit-at-a-time changes nothing in this file.
+// - Seven forms of the distance test, among them three with a local flag. All keep the branch of this text.
+// - Instances of set::insert(), _M_insert_unique(), pop(), _M_set_node() and operator->().
+// - The dumps give the likely cause. Retail expands the first five uses of mesh's operator->(), then both copies of the
+//   node insertion, and then reaches its limit before the last two uses. Here these uses come first, because operator->()
+//   has too few users. Eight more users in an unlikely block put one copy of the insertion before them, and the comparison
+//   of the keys then has retail's operands (1600 bytes at a limit of 416, 161 lines differ). Higher limits are untested.
+//   The rest of retail's unit would supply these users, as updateBillboards() and LoadGraphicalMap() use operator->() too.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

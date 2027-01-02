@@ -78,6 +78,11 @@ static inline const vector3df &getCorner(const PhysicInfo &info, vector3df Physi
 // Round 14, three attempts (112 forms): corners 1 and 2 are now reached through getCorner() in the calls, which puts all
 // instructions in retail's order; 10 words of the setup still name other registers. No effect: a helper or a flag for the
 // edge tests, an array of the corners, the order in which the corners are named, a test inside the loop, toPosition() by field.
+// Round 16, three attempts (44, 48 and 43 forms). The registers are those of the reload pass, which takes r0, ip and lr in turn:
+// retail is one step further in that turn. The setup stands behind the loop when the pass runs, and in front of it in
+// the finished code; placed directly behind the test of the count it would start at retail's step. Forms that
+// name the count first (a test around the loop, do and while loops, a helper for the loop) change the size. No
+// effect: which corners go through getCorner(), and the order and the form of the first test.
 // Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,

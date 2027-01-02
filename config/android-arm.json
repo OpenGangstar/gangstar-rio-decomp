@@ -9797,6 +9797,35 @@
         }
       }
     },
+    "characters-CharacterUpdatePhysic": {
+      "source": "src/game/characters/CharacterUpdatePhysic.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character12updatePhysicEi": {
+          "address": "0x56d638",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd4f988",
+        "_ZN6glitch4core8CMatrix4IfEC1ERKS2_": "0x598f68"
+      }
+    },
     "characters-CharacterUpdateSubAnimation": {
       "source": "src/game/characters/CharacterUpdateSubAnimation.cpp",
       "flags": [
@@ -10588,6 +10617,29 @@
         ".LC3": "0xd2dca8",
         "_ZL21getNeighborsFlagCountv": "0x41ec80",
         "_ZSt20__throw_length_errorPKc": "0xc39530"
+      }
+    },
+    "characters-PhysicAttributesRandomSegment": {
+      "source": "src/game/characters/PhysicAttributesRandomSegment.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes20GetRandomDestinationEtR11TriangleUID": {
+          "address": "0x3df5e4",
+          "kind": "code"
+        }
       }
     },
     "characters-PhysicAttributesSegment": {
@@ -21325,6 +21377,47 @@
       "locals": {
         "_ZNSt15_List_node_base6unhookEv": "0xc3b438",
         "__dso_handle": "0xe8a024"
+      }
+    },
+    "hud-MiniMapDraw2d": {
+      "source": "src/game/hud/MiniMapDraw2d.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=1000",
+        "--param",
+        "inline-unit-growth=0"
+      ],
+      "symbols": {
+        "_ZNK7MiniMap6draw2dEv": {
+          "address": "0x435058",
+          "kind": "code"
+        },
+        "_ZThn4_NK7MiniMap6draw2dEv": {
+          "address": "0x435050",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd29f6c",
+        ".LC3": "0xd29ea4",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video13IRenderTargetEEptEvE19__PRETTY_FUNCTION__": "0xd37100",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd370ac",
+        "_ZNKSt6vectorIP11LevelObject13GameAllocatorIS1_EE4sizeEv.clone.0": "0x45489c",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "hud-MiniMapRegisterObject": {
@@ -35493,6 +35586,29 @@
         },
         "_ZN24CustomBillboardSceneNodeC2ERKN6glitch7collada16CColladaDatabaseEPNS1_5SNodeE": {
           "address": "0x46d3cc",
+          "kind": "code"
+        }
+      }
+    },
+    "rendering-CustomBillboardSceneNodeOnAnimate": {
+      "source": "src/game/rendering/CustomBillboardSceneNodeOnAnimate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN24CustomBillboardSceneNode9onAnimateEf": {
+          "address": "0x46d538",
           "kind": "code"
         }
       }

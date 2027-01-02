@@ -1,9 +1,9 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1515
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1526
 // WorldPart::LoadGraphicalMap. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6344 bytes, retail has 6332. 239 instructions of both sides have no partner, 189 without
+// NONMATCHING: 6336 bytes, retail has 6332. 55 instructions of both sides have no partner, 31 without
 // register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
 // register numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
@@ -72,6 +72,22 @@
 //   3. 25 forms with GameObjectManager::sGom as an object (the symbol has 244 bytes), which is in this text: no change here,
 //      579 / 123 with the iterator class. The whole loop over the materials as a function is worse (505 / 159).
 // Open: the eight bytes of the frame with the iterator class, the scene node (+0x564), and the order of the unlikely blocks.
+// Round 22. The iterator class and the slots are now together in this text; each of these causes was found in the dumps:
+//   - std::min() by reference left a PHI of the virtual operands at the loop header, which stopped the partial redundancy
+//     elimination. With the sizes compared directly, the address of the name's header is kept in r7 and the frame has
+//     retail's size. The limit had to follow the changes and is now 1526.
+//   - Scene node: the references are counted in a base class at offset 4, and the table has a base class whose constructor
+//     calls next_prime(). Both orders of the additions and the saved address at r0+284 are then those of retail.
+//   - The index of the materials is an int, which gives "cmp r0, r6".
+//   - A second user of intrusive_ptr<ITexture>::operator->() gives the check of the texture retail's probability and place.
+// Attempts: search for the ranges 2 (33 and 18 forms), scene node 4 (27, 21, about 23 and 18 forms), slots of the first
+// section 2 (30 and 24 forms), materials 2 (20 and 32 forms), unlikely blocks 3 (18, 26 and 30 forms).
+// Left, all without a difference in the source so far:
+//   - The slots of the one-byte allocators. Retail has the two of the selector's names before those of the first section.
+//   - "cmp r0, r3" at +0x164 with the operands exchanged, and "add ip, r2, ip, lsl #2" at +0xb7c with another register.
+//   - Two unlikely blocks stand elsewhere: the check of the driver (+0x16cc) and the branch with "_design" (+0x17e0). A
+//     second user of intrusive_ptr<IVideoDriver>::operator->() should move the first one, but GCC then expands it only after
+//     a call of _M_dispose() that retail does not expand (priority 1176 after 1021).
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -224,7 +240,8 @@ public:
     {
         const size_t size = this->size();
         const size_t otherSize = other.size();
-        const size_t length = std::min(size, otherSize);
+        // std::min() would make both sizes addressable, and GCC then keeps the address of the text in the loop (round 22).
+        const size_t length = size < otherSize ? size : otherSize;
         int result = Traits::compare(_M_data(), other._M_data(), length);
         if (!result)
             result = static_cast<int>(size - otherSize);
@@ -302,14 +319,41 @@ struct pair;
 
 }
 
+namespace __gnu_cxx {
+// The iterator of the library's vector: one pointer.
+template <typename T>
+class __normal_iterator {
+public:
+    explicit __normal_iterator(T *const &position) : current(position) {}
+
+    T &operator*() const { return *current; }
+    T *operator->() const { return current; }
+    __normal_iterator &operator++()
+    {
+        ++current;
+        return *this;
+    }
+    T *const &base() const { return current; }
+
+private:
+    T *current;
+};
+
+template <typename T>
+inline bool operator!=(const __normal_iterator<T> &left, const __normal_iterator<T> &right)
+{
+    return left.base() != right.base();
+}
+}
+
 namespace std {
 template <typename T, typename Alloc = allocator<T> >
 class vector {
 public:
-    typedef T *iterator;
+    typedef __gnu_cxx::__normal_iterator<T> iterator;
 
-    iterator begin() { return first; }
-    iterator end() { return last; }
+    iterator begin() { return iterator(first); }
+    iterator end() { return iterator(last); }
     size_t size() const { return last - first; }
     T &operator[](size_t index) { return first[index]; }
     const T &operator[](size_t index) const { return first[index]; }
@@ -342,15 +386,17 @@ public:
     mutable int references;
 };
 
-class IReferenceCounted {
+class IReferenceCounted : public IReferenceCountedBase {
 public:
-    IReferenceCounted() : references(0) {}
     virtual ~IReferenceCounted();
-
-    mutable int references;
 };
 
-inline void intrusive_ptr_add_ref(const IReferenceCounted *object) { atomicAdd(&object->references, 1); }
+template <typename T>
+inline void intrusive_ptr_add_ref(const T *object)
+{
+    const IReferenceCountedBase *base = object;
+    atomicAdd(&base->references, 1);
+}
 void intrusive_ptr_add_ref(const IReferenceCountedBase *object);
 void intrusive_ptr_release(const IReferenceCounted *object);
 
@@ -456,19 +502,23 @@ struct enable_if : enable_if_c<Condition::value, T> {
 namespace unordered_detail {
 size_t next_prime(size_t count);
 
+// The first part of the table. Retail keeps its address over next_prime(), which needs this class of its own.
 template <typename Alloc>
-class hash_table_data_unique_keys {
+class hash_buckets {
 public:
-    explicit hash_table_data_unique_keys(size_t count)
-        : elementAllocator(0), bucketCount(next_prime(count)), buckets(0), elementCount(0)
-    {
-    }
-    void create_buckets();
+    explicit hash_buckets(size_t count) : elementAllocator(0), bucketCount(next_prime(count)), buckets(0) {}
 
     int bucketAllocator; // Both allocators are inferred.
     int elementAllocator;
     size_t bucketCount;
     void *buckets;
+};
+template <typename Alloc>
+class hash_table_data_unique_keys : public hash_buckets<Alloc> {
+public:
+    explicit hash_table_data_unique_keys(size_t count) : hash_buckets<Alloc>(count), elementCount(0) { create_buckets(); }
+    void create_buckets();
+
     size_t elementCount;
 };
 }
@@ -879,7 +929,6 @@ private:
     struct VisibilityMap {
         VisibilityMap() : functors(0), maximumLoadFactor(1.0f), table(11)
         {
-            table.create_buckets();
             maximumLoad = toSize(ceil(double(maximumLoadFactor) * table.bucketCount));
         }
         static size_t toSize(double value) { return value >= 4294967295.0 ? size_t(-1) : static_cast<size_t>(value); }
@@ -1034,6 +1083,7 @@ typedef glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolic
 template SegmentMesh *boost::intrusive_ptr<SegmentMesh>::operator->() const;
 template boost::intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
 
 // Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
 // replaces the materials with ones that show both sides.
@@ -1126,7 +1176,7 @@ void WorldPart::LoadGraphicalMap()
         }
     }
 
-    for (unsigned int i = 0; i < mesh->getMaterialCount(); ++i) {
+    for (int i = 0; i < mesh->getMaterialCount(); ++i) {
         glitch::video::CMaterial *original = mesh->getMaterial(i).get();
         boost::intrusive_ptr<glitch::video::ITexture> texture;
         original->getParameter(original->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0, false), 0, texture);

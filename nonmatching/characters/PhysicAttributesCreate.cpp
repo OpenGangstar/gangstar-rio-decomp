@@ -1,63 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-unit-at-a-time
 #include "../../src/game/characters/PhysicAttributes.h"
 
-typedef std::vector<int, GameAllocator<int> > IntList;
-namespace std {
-template <> void vector<int, GameAllocator<int> >::push_back(const int &value);
-template <class Iterator> void random_shuffle(Iterator first, Iterator last);
-}
 namespace glitch { namespace core {
 template <> vector3d<float> vector3d<float>::crossProduct(const vector3df &) const;
 template <> vector3d<float> vector3d<float>::operator*(float) const;
 template <> vector3d<float> vector3d<float>::operator+(const vector3df &) const;
 } }
 namespace glf { namespace Console { void Println(const char *format, ...); } }
-extern "C" float fabsf(float);
-
-static inline TriangleUID randomTriangle(const int &segment, unsigned char layer)
-{
-    return TriangleUID(segment, layer, lrand48() % gPhysicMgr.segments[segment].layers[layer].triangles.size());
-}
-
-// NONMATCHING: 4 of 170 words differ at +0x188. Retail increments the loop index in r1 and copies it to r3; here the
-// two registers are exchanged. Retail joins the incremented index with the index of the segment lookup and copies it
-// for the path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a
-// scoped index, postfix increment, a switch, accessors, -O2, no VRP.
-// Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
-// Round 11, two attempts with 96 forms: helpers for the layer, named tests, the next index or a copy of the index as a local:
-// no effect or more differences.
-// Round 12, two attempts (24 and 48 forms) with -fno-unit-at-a-time, no effect: other bodies of vector::operator[] and of the
-// segment access, other forms of randomTriangle() and of the test. In one file with the whole class the same 4 words remain.
-// Round 14, four attempts (searches, 148 forms). The registers of the loop index are right when the layer test sets a flag
-// (bool isUsed = false; if (layer != 254) isUsed = true; if (isUsed)) and the position test is done in two steps
-// (bool inside = X; if (inside) inside = Y;). But then three stack slots change places and 7 words differ: retail ranks
-// the addresses for push_back() above the GOT offset of gPhysicMgr, here the offset comes first. Other forms of the
-// two tests, of the loop's end test and of the test for an empty list do not repair the slots.
-vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
-{
-    IntList segments;
-    const int count = gPhysicMgr.segments.size();
-    vector3df position(0.0f, 0.0f, 0.0f);
-    int i;
-    for (i = 0; i < count; i++) {
-        const unsigned char layer = gPhysicMgr.segments[i].materials[material];
-        if (layer != 254) {
-            triangle = randomTriangle(i, layer);
-            position = GetTriCenter(triangle);
-            const bool inside = fabsf(position.X) < 98000.0f && fabsf(position.Y) < 98000.0f;
-            if (inside)
-                segments.push_back(i);
-        }
-    }
-    if (segments.begin() != segments.end()) {
-        std::random_shuffle(segments.begin(), segments.end());
-        i = segments[0];
-        const unsigned char layer = gPhysicMgr.segments[i].materials[material];
-        triangle = randomTriangle(i, layer);
-        position = GetTriCenter(triangle);
-    }
-    return position;
-}
 
 // A copy of the matching function in src/game/characters/PhysicAttributes.cpp, which precedes the next one in retail too.
 // Its new expression makes GCC partition the memory of later functions in another way: without it the number of

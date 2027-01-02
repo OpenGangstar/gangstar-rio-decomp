@@ -36,6 +36,12 @@
 // Round 13, three attempts: -O3 -finline-limit=300 without the parameters expands one _M_dispose() too many (2356
 // bytes); all other calls agree. Second users of 21 inline members, instances of six string members, and the limit
 // of the unit from 560 to 1000 together with them give no better form. A copy_backward() with memmove changes nothing with these flags.
+// Round 15, six attempts. The first value in another register is the address of the global offset table: retail r5, here
+// r6. In the loop its cost is 6680 against 7840 for the text of the new name, so the text is coloured first and gets r5.
+// With a string type of its own for the local name the table gets r5, but the shared address of the empty string is no
+// longer kept and 84 instructions differ in shape instead of 42. The length in _M_check_len() is saved in r3 around the
+// last size() here and stays in fp in retail. Later expansion of 16 inline members, seven forms of the clamp and six hints on
+// it do not move the clamp out of line.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

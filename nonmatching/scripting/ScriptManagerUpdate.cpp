@@ -28,6 +28,9 @@
 // tutorial helpers with other returns or with more of the code around them; 15 that hold the test of the layout or the
 // whole block; 16 pairs of nested helpers. With the layout test and a return for the flag inside the helper, the isXperia
 // block reaches the frequency 46 and the Power A tutorial 49, but the reset of the flag is then skipped (4472 bytes).
+// Round 16, three attempts, 74 forms of the tutorial helper: with the layout test inside it and "return" after the Power A
+// tutorial, each path with its own reset of the flag, the tutorials lie in retail's order, but the Power A path keeps its
+// own store (4484 bytes). With one reset in the caller the order is wrong again. A returned bool changes nothing.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

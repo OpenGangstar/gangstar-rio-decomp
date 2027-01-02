@@ -28,6 +28,11 @@
 // nearest 7372, never with the calls of retail.
 // Round 12, one attempt: six forms of the test for an outside pointer with seven forms of the destination. None has fewer
 // than 6 words.
+// Round 15, four attempts. The dumps show where the two values join: PRE makes one PHI for the destination, and copyrename
+// gives the sum of the test the same name. Tests on integers or other pointer types prevent the PHI (7300 bytes), a cast of
+// the finished sum changes nothing. 16 forms of the three loops and 30 settings for append(" ") have 6 words or more. The
+// merged file of the Native functions with the original headers has the same 6 words at this place, so neither the string
+// class nor the inliner's limit is the cause.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

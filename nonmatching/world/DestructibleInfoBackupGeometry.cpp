@@ -55,6 +55,16 @@
 // 2536 bytes, but only because GCC then keeps the branch that retail drops. Three forms of the copy loop change nothing, a
 // pointer as the result of lockSegment() is worse (24 variants). Other comparisons in the first test, with and without a
 // local copy of the end, give 2480 to 2664 bytes (32 variants).
+// Round 20, three attempts, no gain; the code is unchanged. The seven missing instructions are mostly stores and loads of the
+// stack in the loop over the points (+0x3b0 to +0x630) and in unmap(): retail has one more value alive there, so it
+// spills the buffer and the end of the range, and its frame is eight bytes larger.
+// - Four forms of the lock class, four of its test and three of the GetSegmentInfo() test (48 variants): 408 at best.
+// - The loop in readVertices() (36 variants). Counting up to an end pointer, with a local copy of the point, gives 2520 bytes
+//   and 429 instead of 408 equal instructions, 534 instead of 530 with the same shape. But retail counts the size down and
+//   copies the point from the buffer, so the loop itself is further away and the form is only recorded here.
+// - An object that holds the mapped buffer (36 variants). With a reference to the smart pointer and a test of the data
+//   before unmap() there are 2504 bytes and 422 equal instructions, but retail has no such test. With its own smart pointer
+//   there are 2556 bytes and 427 equal instructions.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

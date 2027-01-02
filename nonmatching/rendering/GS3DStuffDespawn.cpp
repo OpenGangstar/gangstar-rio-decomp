@@ -2,20 +2,23 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: the size is right (1664 bytes) and 393 of 416 instructions have retail's shape and order; the rest differ
-// in the place of a block and in stack slots, which shifts many words (301 words differ, first at +0xc).
+// NONMATCHING: the size is right (1664 bytes) and 392 of 416 instructions have retail's shape and order. The place of
+// one
+// block shifts many words (299 words differ, first at +0xc).
 // Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
 // are small functions with early returns. The early returns make the way to the centre for people rarer than the
 // vehicle's part, so GCC continues with it, as retail does.
 // Round 11 (6 attempts, 215 scripted forms): the value "hidden" joins both ways of the first test again, so GCC holds
 // the call of isActor for rarer and moves it back, as retail does. The tests for the driver and for a police officer
 // in a chase are small functions, for the same reason.
-// What is left: (1) the second test of the driver at +0x538 stands further back in retail, so its frequency is lower
+// Left before round 16: (1) the second test of the driver at +0x538 stands further back in retail, so its frequency is
+// lower
 // there; (2) the first type index of the parking test is computed with mla in retail and with shifts here; (3) stack
 // slots of the positions; (4) the operands of the compares with stealVehicle and lastUsedVehicle and of the limit are
 // swapped (GCC orders them by SSA version).
 // Round 12 (3 attempts, 124 scripted forms) did not improve it: the story test of the driver, the range of the parking
-// place, the whole parking test and the test for a rented vehicle as functions, other forms of getDriver, early and late
+// place, the whole parking test and the test for a rented vehicle as functions, other forms of getDriver, early and
+// late
 // expansion. Swapping the operands of the compares with stealVehicle and lastUsedVehicle has no effect.
 // Round 13 (6 attempts, 258 scripted forms) did not improve the number of equal words. Explicit instances of the vector
 // members that retail keeps do not change the code. The stack slots show that the test is no function of its own: GCC
@@ -23,12 +26,25 @@
 // With the test written directly in checkForDespawn, "return object" for an object that stays and a named offset also
 // for the attached object, the size, all stack slots and the operands of the compares in (4) and of the limit are
 // retail's. That form has 326 different words, because the block of the last distance test stands too early and the
-// object of the compares is loaded to r0 instead of r3, so the draft keeps the form below.
-// In the form below, the test is a function of its own, inlined, so that checkForDespawn has one return; the offset of a
+// object of the compares is loaded to r0 instead of r3, so the draft kept the form with a function of its own until
+// round 16.
+// In the form before round 16, the test was a function of its own, inlined, so that checkForDespawn has one return; the
+// offset of a
 // police officer is a named local. The attribute "used" on isDespawnable delays its expansion; without it the code is
 // further from retail.
 // Tried: -O2, "used" on every helper, getDriver, isActor tests, the rented vehicles, the centre, the limit and the list
 // as functions with and without early returns, goto, nested and joined conditions, explicit vector instances.
+// Round 16 (6 attempts, 268 scripted forms): the test now stands directly in checkForDespawn. The cause of the early
+// last
+// block and of r0 was the type in the compares with stealVehicle and lastUsedVehicle. "object == player->stealVehicle"
+// in
+// front of "return object" lets GCC return the loaded pointer itself; with "vehicle == ..." it returns object. All
+// stack
+// slots now match.
+// What is left: (1) the second test of the driver (retail +0x538) stands behind the chase in retail and in line here;
+// (2)
+// the type index of isHelicopter uses mla in retail, as in code that GCC holds for cold (frequency below 10; here 21);
+// (3) the operands of two pointer compares and of the distance limit are exchanged.
 namespace glitch {
 namespace core {
 template <class T>
@@ -247,16 +263,6 @@ public:
     static GameObjectManager *gom;
 };
 
-// Whether an object is a vehicle that has not exploded. The name is inferred.
-static inline bool isWorkingVehicle(LevelObject *object)
-{
-    if (!object->type->isVehicle)
-        return false;
-    if (static_cast<Vehicle *>(object)->isExploded())
-        return false;
-    return true;
-}
-
 // Whether the driver keeps a vehicle in the world. The name is inferred.
 static inline bool isDriverNeeded(const Vehicle *vehicle)
 {
@@ -269,33 +275,25 @@ static inline bool isDriverNeeded(const Vehicle *vehicle)
     return false;
 }
 
-// Whether a police officer takes part in the chase. The name is inferred.
-static inline bool isChasing(const Character *character)
-{
-    if (character->unknown_6dd)
-        return true;
-    return (character->unknown_670 & 0x10) != 0;
-}
-
-// Whether an object is so far away from the player that it can go. The name is inferred.
-__attribute__((used)) static inline bool isDespawnable(LevelObject *object)
+// Disables an object that is too far away from the player. Returns the object that the caller has to go on from.
+LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
 {
     const bool hidden = (object->objectFlags & 0x80) && !object->isActor();
-    if (!hidden && !(object->objectFlags & 0x810))
-        return false;
-
+    if (!(hidden || (object->objectFlags & 0x810)))
+        return object;
     Player *player = Player::s_player;
     const bool cop = GameObjectManager::isCop(object->metatype);
     if (object->type->kind == OBJECT_KIND_CHARACTER && !object->isDead()) {
         const Character *character = static_cast<const Character *>(object);
         if (character->vehicle && character->hasFlag(0x100))
-            return false;
-        if (cop && WantedLevelManager::getInstance()->level > 0 && isChasing(character)) {
+            return object;
+        if (cop && WantedLevelManager::getInstance()->level > 0
+            && (character->unknown_6dd || (character->unknown_670 & 0x10))) {
             const vector3df offset = player->getPosition() - object->getPosition();
             if (offset.getLength() < 15000.0f)
-                return false;
+                return object;
         }
-    } else if (isWorkingVehicle(object)) {
+    } else if (object->type->isVehicle && !static_cast<Vehicle *>(object)->isExploded()) {
         const Vehicle *vehicle = static_cast<const Vehicle *>(object);
         player = Player::s_player;
         if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {
@@ -313,24 +311,25 @@ __attribute__((used)) static inline bool isDespawnable(LevelObject *object)
                 limit = static_cast<int>(player->safehouseAirPlace->GetOuterRadiusSQSpawn());
             else
                 limit = 0;
-            if (limit > distance)
-                return false;
+            if (distance < limit)
+                return object;
         }
         if (isDriverNeeded(vehicle))
-            return false;
+            return object;
         const vector3df playerPosition = Player::s_player->getPosition();
         const float distance = object->getPosition().getDistanceFromSQ(playerPosition);
         if (vehicle->unknown_e8 && distance > 0 && distance < 100000000.0f)
-            return false;
+            return object;
 
         const vector3df offset = player->getPosition() - object->getPosition();
         if (cop && vehicle->getDriver() && offset.getLength() < 15000.0f)
-            return false;
-        if (object == player->getMoveTarget() || object == player->stealVehicle || object == player->lastUsedVehicle)
-            return false;
+            return object;
+        if (object == player->getMoveTarget() || vehicle == player->stealVehicle || vehicle == player->lastUsedVehicle)
+            return object;
         if (vehicle->attached && vehicle->attached->isEnabled()) {
-            if ((vehicle->attached->getPosition() - object->getPosition()).getLength() < 15000.0f)
-                return false;
+            const vector3df attachedOffset = vehicle->attached->getPosition() - object->getPosition();
+            if (attachedOffset.getLength() < 15000.0f)
+                return object;
         }
     }
 
@@ -342,14 +341,8 @@ __attribute__((used)) static inline bool isDespawnable(LevelObject *object)
         if (object == s_loH[i])
             unlisted = false;
     }
-    return (object->objectFlags & 0x1000) || (limit <= object->getPosition().getDistanceFromSQ(center) && unlisted)
-        || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
-}
-
-// Disables an object that is too far away from the player. Returns the object that the caller has to go on from.
-LevelObject *GS3DStuff::checkForDespawn(LevelObject *object)
-{
-    if (isDespawnable(object))
+    if ((object->objectFlags & 0x1000) || (object->getPosition().getDistanceFromSQ(center) >= limit && unlisted)
+        || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED)
         object = gom->disable(object, false);
     return object;
 }

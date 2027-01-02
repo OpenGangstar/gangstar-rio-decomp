@@ -102,6 +102,11 @@ static inline float lerp(float from, float to, float t)
 // the cell size, and lerp() expanded late change nothing useful. In the allocator's dump the near and the far value of
 // the fast mode have the same priority; the far value is assigned first and takes s22. Retail's registers would follow
 // if the result were one register variable in the whole function, which would put the far value into s16.
+// Round 15, two attempts (41 and 30 variants): forms of the clamping, of the vector arithmetic, loops, updates by
+// reference and helpers for one line give the same copy. Cause, from the dump of the allocator: the near value after its
+// update and the far value of the fast mode have equal priority (cost 9270, three uses each). On a tie GCC pushes the one
+// with the lower number first, here the near value, so the far value is coloured before it and takes s22. One more use
+// of the near value, or one register for it before and after the update, would give retail's s22 and s16.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

@@ -1006,10 +1006,12 @@ inline bool isInRange(long long time, int start, int duration)
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
 // Does not match yet: one of the 3,331 words differs. At 0x0b98 the factors of the second product of
 // view.dotProduct(direction) are the other way round: fmacs s15, s17, s20 in retail, s15, s20, s17 here. GCC puts the
-// operand with the lower SSA number first. Those numbers come from the list of released names when the scalar
-// replacement splits the vectors, so they follow from the order in which the vectors are split and from every name
-// released before. Retail needs the numbers of view.X and view.Y below those of the normalised direction.X and
-// direction.Y, and that of view.Z above that of direction.Z. No form tried here gives all three.
+// operand with the lower SSA number first. The scalar replacement takes the numbers of its joins from the released
+// names, one component after the other, in the order in which the components are first read or written. Those names
+// come from the loops over the nodes (0x2f8c), whose headers the ch pass copies. By calculation the operands agree if Z of
+// direction comes before its X and Y; here it is X, Y, Z, because the default constructor and operator= write X first. Without operator= and with
+// an empty default constructor the order is Z, Y, X and the dump shows numbers in the required order, but the zeros of
+// ZonePostEffectsParam (0x04d0) are then missing. They need a constructor of their own. That form is not tried yet.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.
@@ -1031,6 +1033,7 @@ inline bool isInRange(long long time, int start, int duration)
 // explicit instances, the vector operators and the cosine. Round 13: 8 searches for the order of the failed checks, and
 // 6 for the factors at 0x0b98: the forms of the two loops, of the dot product, of the flat vectors and of the values
 // around them.
+// Round 14: 6 searches, for the cause described above.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.

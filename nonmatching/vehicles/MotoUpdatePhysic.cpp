@@ -33,6 +33,23 @@
 //   As a delayed member its block gets frequency 18 instead of 30, so the test of controlMode would come near the 8 that
 //   retail needs, but at the limit of 2230 the member stays a call. Limits from 2235 to 2270, three forms, never expand it
 //   and change other code. A `continue` does not apply, because this code stands in no loop.
+// Attempts in round 19, no gain; the code is unchanged. The velocity accessor by value that decided CarUpdatePhysic.cpp is
+//   already used here. Three attempts shared by +0x1770..+0x1900 and +0x1a90..+0x1c20 (44, 22 and 32 variants):
+// - A test that GCC sees as an equality with the mask, (value & mask) == mask in a helper, gives 28 percent instead of
+//   50. For the damping code the two SetAwake(true) blocks then get 45 and 46, which is inside retail's 43 to 46, and the
+//   section has 97 instead of 94 instructions equal. But the test no longer merges with the earlier one of the same flag, and
+//   +0x07d0..+0x0af0 and +0x12c0..+0x15e0 get worse (1,973 instead of 2,080 instructions equal in all).
+// - For the first flag test of the rear wheel it gives the test of controlMode 9 instead of 15. The test leaves the line with
+//   retail's four instructions, but stands behind the code for the wall (frequency 11), which it precedes in retail. So
+//   its frequency has to lie between that of the wall and 15, not at 8 or less as noted above.
+// - A helper for both tests, six forms (early returns, ?:, &&) at four sets of places: 2,079 instructions equal at best.
+// Round 20, whole function, two attempts, for diagnosis only: does retail have a lower scale of all frequencies, from a loop that
+//   vanished? No. The SetAwake(true) blocks need 0.54 to 0.58 of the value here and the test of controlMode 0.73 to 1, so no
+//   single factor explains both, and a common factor does not change which of two blocks is the more frequent one.
+//   Scratch copies with a small loop, alone or nested in the first loop over the wheels (12 forms, entry 330 instead of 900
+//   in the one without other changes), have at most 1,804 instructions equal instead of 2,080. Loops under a condition
+//   (20 forms) give 1,757 to 1,944, or the same code where they do not change the scale. The limit for hot blocks
+//   (hot-bb-frequency-fraction from 50 to 10,000) changes nothing from 1,250 on, and lower values are worse.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  same shape, 1 instructions with other registers

@@ -1,8 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Positions and types of the map's tracking spots with one icon.
-// Does not match yet: 2736 bytes, retail 2740, with the same calls. Retail has a stack frame of 228
-// bytes, ours 220: it keeps the icon and the address of the list on the stack and the table of globals in r7, ours the
-// icon in sl and the table on the stack. Many compares have their operands exchanged.
+// Does not match yet: 2724 bytes, retail 2740, with the same calls. Retail has a stack frame of 228
+// bytes, ours 220: it keeps the table of globals in r7, ours keeps it on the stack.
 // The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
 // "used" on GameString::find() is a stand-in for other callers in retail's unit: GCC then expands it after the branch
 // estimates, which gives the place of the search loop. That it has other callers there is inferred.
@@ -13,6 +12,11 @@
 // (7 forms); the first loop in a member of MenuMgr, as in NativeStartMission, which gives retail's compares there (16 forms);
 // 13 sets of string instances with and without "used" on find(); 16 forms of the two "continue" tests. The two words of the
 // frame are no missing object: they hold the icon and the address of the list, which ours keeps in registers.
+// Round 16, five attempts: a reference to the spot for the first tests, and the item in a variable of its own before
+// getInstance(), give retail's registers in the first tests; the point as a named variable gives the order of the two
+// map coordinates on the stack. Using the reference (or a pointer to the object) in the whole loop gives the frame of 228
+// bytes, but retail reads the spot again after unlocked(). No change: the library's two layers of std::find(), 18 helpers
+// that are expanded late, alone and combined. The merged file of the Native functions has the same differences here.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -733,14 +737,16 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
     if (!spots.empty())
         manager->getAvailableRepeatableMissionScripts(scripts, false);
     for (; spot != spots.end(); ++spot) {
-        if (!((*spot)->object->flags & 0x20) && (*spot)->type != MapIcons::REPAIR_SHOP
-            && (*spot)->type != MapIcons::SAFEHOUSE && (*spot)->type != MapIcons::CAR_RENTAL
-            && (*spot)->type != MapIcons::CLOTHING_SHOP && (*spot)->type != MapIcons::WEAPON_SHOP
-            && (*spot)->type != MapIcons::BADGE && (*spot)->type != MapIcons::REPEAT_MISSION
-            && !(*spot)->object->member_24)
+        const TrackingSpot &current = **spot;
+        if (!(current.object->flags & 0x20) && current.type != MapIcons::REPAIR_SHOP
+            && current.type != MapIcons::SAFEHOUSE && current.type != MapIcons::CAR_RENTAL
+            && current.type != MapIcons::CLOTHING_SHOP && current.type != MapIcons::WEAPON_SHOP
+            && current.type != MapIcons::BADGE && current.type != MapIcons::REPEAT_MISSION
+            && !current.object->member_24)
             continue;
         if (icon == MapIcons::BADGE) {
-            if (WantedLevelManager::getInstance()->level <= 0 || !static_cast<Item *>((*spot)->object)->unlocked())
+            const Item *const item = static_cast<Item *>((*spot)->object);
+            if (WantedLevelManager::getInstance()->level <= 0 || !item->unlocked())
                 continue;
         } else if (icon == MapIcons::REPEAT_MISSION) {
             bool found = false;
@@ -783,8 +789,8 @@ gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
         }
         gameswf::ASArray *entry = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
         const glitch::core::vector3d<float> position = (*spot)->object->getPosition();
-        const glitch::core::vector2d<int> mapPosition = Map::s_map->getWorldPointInMapCoords(
-            glitch::core::vector2d<int>(static_cast<int>(position.X), static_cast<int>(position.Y)));
+        const glitch::core::vector2d<int> point(static_cast<int>(position.X), static_cast<int>(position.Y));
+        const glitch::core::vector2d<int> mapPosition = Map::s_map->getWorldPointInMapCoords(point);
         entry->push(gameswf::ASValue(mapPosition.X));
         entry->push(gameswf::ASValue(mapPosition.Y));
         entry->push(gameswf::ASValue((*spot)->unknown_08));

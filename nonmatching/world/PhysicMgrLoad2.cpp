@@ -31,6 +31,8 @@
 // _M_fill_insert() and operator-> (45); the test at the head of each loop and of several (48); whole loops in helpers,
 // expanded early or late (48, of which 16 did not compile: the flags are a vector, not a pointer, so a helper for the
 // loop over neighborsFlags is still untried). Nearly all give the same code.
+// Round 15, one attempt, no gain: the loop over neighborsFlags in a helper, alone and with each other loop, expanded early or
+// late (30 forms, 28 compiled). The function has no operator new and no test of a pointer as a condition.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"

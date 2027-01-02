@@ -17,6 +17,8 @@
 // that a merge removes is replaced by the last edge of the switch. Searching it with every choice of the copies and up
 // to three vanished empty cases gives at most 11 of the 16 neighbours of retail, so retail has another reason.
 // The order that is listed above as "here" is that of the earlier source.
+// Round 15, one attempt: the order of the keys in the draft of DP_Driving, by value and rotated. Nearly all orders give one of
+// three results; the order here is among the best. Only the order of the shared calls matters.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: exact

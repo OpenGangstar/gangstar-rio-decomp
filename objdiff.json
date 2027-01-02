@@ -1044,6 +1044,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterUpdateCatchUp.o"
     },
     {
+      "name": "characters-CharacterUpdatePhysic",
+      "target_path": "build/android-arm/target/characters-CharacterUpdatePhysic.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterUpdatePhysic.o"
+    },
+    {
       "name": "characters-CharacterUpdateSubAnimation",
       "target_path": "build/android-arm/target/characters-CharacterUpdateSubAnimation.o",
       "base_path": "build/android-arm/resolved/characters-CharacterUpdateSubAnimation.o"
@@ -1147,6 +1152,11 @@
       "name": "characters-PhysicAttributesLoadArrays",
       "target_path": "build/android-arm/target/characters-PhysicAttributesLoadArrays.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesLoadArrays.o"
+    },
+    {
+      "name": "characters-PhysicAttributesRandomSegment",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesRandomSegment.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesRandomSegment.o"
     },
     {
       "name": "characters-PhysicAttributesSegment",
@@ -2312,6 +2322,11 @@
       "name": "hud-MiniMap",
       "target_path": "build/android-arm/target/hud-MiniMap.o",
       "base_path": "build/android-arm/resolved/hud-MiniMap.o"
+    },
+    {
+      "name": "hud-MiniMapDraw2d",
+      "target_path": "build/android-arm/target/hud-MiniMapDraw2d.o",
+      "base_path": "build/android-arm/resolved/hud-MiniMapDraw2d.o"
     },
     {
       "name": "hud-MiniMapRegisterObject",
@@ -3737,6 +3752,11 @@
       "name": "rendering-CustomBillboardSceneNode",
       "target_path": "build/android-arm/target/rendering-CustomBillboardSceneNode.o",
       "base_path": "build/android-arm/resolved/rendering-CustomBillboardSceneNode.o"
+    },
+    {
+      "name": "rendering-CustomBillboardSceneNodeOnAnimate",
+      "target_path": "build/android-arm/target/rendering-CustomBillboardSceneNodeOnAnimate.o",
+      "base_path": "build/android-arm/resolved/rendering-CustomBillboardSceneNodeOnAnimate.o"
     },
     {
       "name": "rendering-CustomSceneNodeAnimatorBlender",

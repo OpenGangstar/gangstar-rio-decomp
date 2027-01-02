@@ -34,6 +34,11 @@
 // - No change: the index or the zone declared before the loop, the zone through begin(), a reference or a const vector,
 //   and "extern template" for size() and operator[]. Farther: the day test as a conditional expression.
 // - 19 single passes switched off (FRE, PRE, loop header copying and others): none gives retail's loop.
+// Round 18, 3 attempts (112 compiles), none nearer. One lead: size() expanded late (used) on a reference to visibleZones
+// that is declared before the loop gives one PHI node, because GCC does not forward an address into a deeper loop, so
+// FRE no longer joins the two loads. But then PRE does not keep the end and the start where no zone spawned (1660 bytes).
+// Retail needs the opposite: size() on the member itself and the element through an address from outside the loop.
+// operator[], helpers for the element and a helper for the reference are all expanded early and change nothing.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

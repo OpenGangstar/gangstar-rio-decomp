@@ -434,11 +434,15 @@ break;
 
 // Difference (getAttackableTarget): 2352 bytes against 2332. Only the block that
 // scales the vector towards each object differs: here it is copied after the call
-// of sqrtf, retail jumps back into it. A few register pairs also differ. Using
+// of sqrtf, retail jumps back into it. Its registers differ as well. Using
 // "attackable = false" instead of "continue" for the objects of flag 8 gives the
 // retail size and that block, but moves the update of the smallest distance out of
 // place. Tried: orders and forms of all conditions, both loops, the minimum
 // updates, the vector normalisation, and the compiler options for block order.
+// Round 13: 3 attempts (36 forms of the tests in the loop, 27 and 24 forms of the normalisation). The late
+// normalizeDirection below corrects the first normalisation. Cause of the rest, from -fdump-rtl-bbro-details:
+// the block with sqrtf in the loop has the frequency 331 and the call in it 166. The call must reach 180, or the
+// block must stay below 180, to remain in one piece.
 // Only the slots that are used here are known.
 class GameObject : public LevelObject {
 public:
@@ -473,6 +477,13 @@ struct MyTarget {
     float cameraDistance;
     float angle;
 };
+
+// Name inferred. "used" stands for the other callers in retail's file: GCC expands this copy only after it has
+// estimated the branches.
+__attribute__((used)) inline void normalizeDirection(Vector3 &vector)
+{
+    normalizeVector(vector);
+}
 
 LevelObject *Character::getAttackableTarget()
 {
@@ -534,7 +545,7 @@ LevelObject *Character::getAttackableTarget()
                 cameraDistance = objectCameraDistance;
             Vector3 toObject;
             toObject = object->GetPosition() - origin;
-            normalizeVector(toObject);
+            normalizeDirection(toObject);
             const float objectAngle = 1.0f - glitch::core::clamp(direction.dotProduct(toObject), -1.0f, 1.0f);
             if (angle == 0.0f || objectAngle < angle)
                 angle = objectAngle;
@@ -562,7 +573,7 @@ LevelObject *Character::getAttackableTarget()
     return best;
 }
 
-// Difference (canSeeTarget): 1716 of 1664 bytes, no special flags. Retail calls the first
+// Difference (canSeeTarget): 1688 of 1664 bytes, no special flags. Retail calls the first
 // getInstance() and expands the second; here both are expanded (about 48 bytes).
 // Also open: retail builds the white and the red colour of the line in two separate
 // blocks, and the registers that follow from both. Round 11: 6 (limit). The two nested
@@ -570,6 +581,9 @@ LevelObject *Character::getAttackableTarget()
 // of "used" (it stands for callers elsewhere in the retail file), put the blocks of
 // the vehicle tests behind the function as in retail and replace
 // -fno-early-inlining. Retail really tests the vehicle state twice for the distance.
+// Round 13: 2 attempts (the colour of the line in 6 forms, the search for other characters as a nested test, one
+// condition or a helper, getInstance() expanded late). The plain isInAVehicle() for the distance saves 28 bytes.
+// GCC keeps a late getInstance() as a call only where it runs less than once in ten calls; here it is about 0.18.
 // Names of the helpers inferred.
 __attribute__((used)) inline bool isPerson(const LevelObject *o)
 {
@@ -605,7 +619,7 @@ bool Character::canSeeTarget(LevelObject *object)
                 if (object != seen || !character->unknown_6de)
                     continue;
                 const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
-                if (distance <= (isInAVehicle() ? 4000000.0f : isRiding(this) ? 2000000.0f : 1000000.0f)) {
+                if (distance <= (isInAVehicle() ? 4000000.0f : isInAVehicle() ? 2000000.0f : 1000000.0f)) {
                     setTargetLastKnowPosition(seen->GetPosition());
                     break;
                 }
@@ -658,69 +672,4 @@ bool Character::canSeeTarget(LevelObject *object)
             hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
     }
     return visible;
-}
-
-// Difference (equipWeapon): with --param large-unit-insns=0 --param
-// inline-unit-growth=0 the size is equal and only the order of two of the blocks
-// that hold the second half of a 64-bit state test differs: retail puts the block of
-// state 0x80000 last. Tried: helpers for each subset of the four states, nested
-// tests, and the preamble of every other Character file.
-// Round 11: 4. 140 forms of the four tests (helpers early and late, local bools, nested tests) keep the order.
-// With default flags, separate returns in place of the long conditions do not keep the second getInstance() a call.
-// The block of 0x80000 would need the lowest estimate of the four, below 6 percent.
-// Names inferred.
-inline bool isChangingVehicleState(const Character *character)
-{
-    if (character->hasState(0x80000000ULL) || character->hasState(0x100000000ULL) || character->hasState(0x200000000ULL))
-        return true;
-    return false;
-}
-
-inline bool isInFirstMoveState(const Character *character)
-{
-    if (character->hasState(0x80000ULL))
-        return true;
-    return false;
-}
-
-void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
-{
-    if (GameObjectManager::isCritter(this) || !weapon || weapon->isVehicleMounted())
-        return;
-    const bool swapped = hasState(STATE_IN_VEHICLE) && vehicleDoor == 0 && !(GameObjectManager::sGom.groups[vehicle->metatype].kind == 5 || vehicle->metatype == 5) && !GameObjectManager::isBoat(vehicle->metatype) && !GameObjectManager::isJetpack(vehicle->metatype);
-    glitch::scene::ISceneNode *second = 0;
-    glitch::scene::ISceneNode *main = 0;
-    if (weapon->getWeaponType() != 1) { main = weapon->model ? weapon->model : weapon->sceneNode.get();
-    if (weapon->isDouble()) second = weapon->secondModel ? weapon->secondModel : weapon->unknown_160;
-    }
-    if (swapped) {
-        attachWeaponToHand(otherHandNode, main);
-        attachWeaponToHand(handNode, second);
-    } else {
-        attachWeaponToHand(otherHandNode, second);
-        attachWeaponToHand(handNode, main);
-    }
-    AnimationManager::getInstance()->getCombatAnimList(*this, *weapon);
-    unknown_a54 = true;
-    weapon->unknown_a8 = 0.0f;
-    if (lower)
-        aimingTimer = 0;
-    if (!animate || isDead() || unknown_778 || isFallenDown || unknown_77d || unknown_77e || (unknown_8fa && busted) || unknown_af2)
-        return;
-    if (isCovered()) {
-        if (aimingTimer) {
-            const int animation = getAimAnimation();
-            if (AnimationManager::getInstance()->getAnimation(animations, animation) > 0)
-                setAnimationSet(1, animation, 1.0f, 125.0f);
-        } else {
-            moveCovered(0.0f, 0.0f);
-        }
-        return;
-    }
-    if (!unknown_554 && !(vehicle && hasState(STATE_IN_VEHICLE) && !isInTurret())) { if (isChangingVehicleState(this)) return;     updateSubAnimation();
-    if (!isInFirstMoveState(this) && !hasState(0x200000ULL) && !hasState(0x100000ULL) && !hasState(0x400000ULL))
-        setMoveAnimation(0.0f, rotatesClockwise);
-    if (aimingTimer)
-        lowerWeapon(true);
- }
 }

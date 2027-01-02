@@ -26,6 +26,11 @@
 // Round 13, in a merged file of the unit with the original libstdc++ headers and -finline-limit=300 -fno-unit-at-a-time
 // (no fitted limit): 4144 bytes. The registers of the search for ".bdae" are then right, but player stays in fp instead of
 // sp+16, and one release of a string still lies too early. Three attempts, 47 forms of the body and explicit instances.
+// Round 16, six attempts for the search: with "used" on char_traits::length() and a plain compare() this file has the block
+// frequencies and nearly the code of the merged file (4144 bytes), so the late expansion of length() in find() is what
+// gives the registers of the search there; the player then stays in fp and the function is 16 bytes too long. find()
+// expanded late, alone or together with these, is no better. Three attempts for the cold blocks: if (isValid()) with the
+// error message in the else branch gives retail's order of the three releases, but merges the two ends (4072 bytes).
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS
 #include "../../src/game/scripting/ScriptManager.h"

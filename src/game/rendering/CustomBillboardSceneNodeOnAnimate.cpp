@@ -1,19 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Unfinished: CustomBillboardSceneNode::onAnimate, 2 of 318 words differ. In the product
-// forward x right, retail multiplies forward.X * right.Z and forward.X * right.Y with the
-// forward operand first. Round 7: 6 attempts, searches of 17 to 46 forms, limit reached. GCC orders the factors by SSA
-// number, and the sra pass takes the numbers of its PHI results from the released names. Retail needs forward.X below
-// right.Y and right.Z, and these below forward.Y and forward.Z. Here right takes the last three released names (43, 195,
-// 268) and forward gets new ones, 378 to 380. One more low number released before those three would give retail's order.
-// Tried without effect on that: the forms of both vectors, crossProduct, normalize, the assignments, the quaternion
-// and the animation code. Round 8: 1 attempt, 36 combinations of chained normalize calls with the order of the
-// declarations. None is better.
-// Round 10: 4 searches and the usual flags, none better: "used" on the vector, matrix and quaternion helpers, an explicit
-// instance of normalize, target by value with operator-, forms of the matrix and of the turn, and two-step forms of the
-// vectors.
-// Round 12: 3 attempts, searches of 45, 45 and 48 forms, none better: vectors filled field by field, a direction vector
-// of its own, the order of the declarations, getTarget() with a pointer as its result, setRotation() with bool or int as
-// its result, forms of the cross product, and forms of the code after the turn.
+// CustomBillboardSceneNode::onAnimate. The locals parent and elapsed decide the operand order in the cross products: GCC
+// puts the lower SSA name first, and with a second read of the two members it would reuse other names there.
 // The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
 // Other matching functions: src/game/rendering/CustomBillboardSceneNode.cpp.
 //
@@ -78,11 +65,7 @@ public:
 
     vector3d crossProduct(const vector3d& other) const
     {
-        vector3d result(*this);
-        result.X = Y * other.Z - Z * other.Y;
-        result.Y = Z * other.X - X * other.Z;
-        result.Z = X * other.Y - Y * other.X;
-        return result;
+        return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
     }
 
     vector3d& normalize();
@@ -413,7 +396,7 @@ public:
 class CustomBillboardSceneNode : public glitch::collada::CRootSceneNode {
 public:
     CustomBillboardSceneNode(const glitch::collada::CColladaDatabase& database, glitch::collada::SNode* node);
-    virtual ~CustomBillboardSceneNode() {}
+    virtual ~CustomBillboardSceneNode();
 
     void setParent(glitch::scene::ISceneNode* parent);
     virtual void onAnimate(float time);
@@ -456,15 +439,16 @@ void CustomBillboardSceneNode::onAnimate(float time)
     rotation.setAxes(right, forward, up);
     setRotation(quaternion(rotation));
 
-    if (billboardParent) {
-        SceneVector position = billboardParent->getAbsolutePosition();
+    if (glitch::scene::ISceneNode* const parent = billboardParent) {
+        SceneVector position = parent->getAbsolutePosition();
         position.Z += static_cast<float>(parentOffsetZ);
         setPosition(position);
 
         if (animationActive) {
             CRootSceneNode::onAnimate(time);
-            animationElapsed = static_cast<unsigned int>(animationElapsed + time);
-            if (animationElapsed > animationLength) {
+            const unsigned int elapsed = static_cast<unsigned int>(animationElapsed + time);
+            animationElapsed = elapsed;
+            if (elapsed > animationLength) {
                 animationElapsed = 0;
                 if (!animationLoops)
                     animationActive = false;

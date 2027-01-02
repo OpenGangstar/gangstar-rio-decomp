@@ -1673,7 +1673,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3de5e4	596	arm	7	12137	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3de838	1320	arm	7	791	characters		game	pending	
 0x3ded60	2180	arm	7	30724	characters		game	pending	
-0x3df5e4	680	arm	7	26351	characters		game	pending	
+0x3df5e4	680	arm	7	26351	characters		game	matched	src/game/characters/PhysicAttributesRandomSegment.cpp
 0x3df88c	568	arm	7	32754	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3dfac4	2980	arm	7	2936	characters		game	pending	
 0x3e0668	280	arm	7	15678	characters		game	matched	src/game/characters/PhysicAttributesDeleteCollision.cpp
@@ -2887,8 +2887,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x434dec	124	arm	7	5296	hud		game	matched	src/game/hud/MiniMap.cpp
 0x434e68	120	arm	7	35366	hud		game	matched	src/game/hud/MiniMap.cpp
 0x434ee0	364	arm	7	11972	hud		game	matched	src/game/hud/MiniMap.cpp
-0x435050	8	arm	7	21403	hud		game	pending	
-0x435058	4104	arm	7	22795	hud		game	pending	
+0x435050	8	arm	7	21403	hud		game	matched	src/game/hud/MiniMapDraw2d.cpp
+0x435058	4104	arm	7	22795	hud		game	matched	src/game/hud/MiniMapDraw2d.cpp
 0x436060	2076	arm	7	20536	hud		game	pending	
 0x436880	8	arm	7	19732	hud		game	matched	src/game/hud/MiniMap.cpp
 0x436888	216	arm	7	36349	hud		game	matched	src/game/hud/MiniMap.cpp
@@ -4099,7 +4099,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x46d3cc	112	arm	7	9277	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
 0x46d43c	180	arm	7	18272	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
 0x46d4f0	72	arm	7	7473	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
-0x46d538	1272	arm	7	31655	rendering		game	pending	
+0x46d538	1272	arm	7	31655	rendering		game	matched	src/game/rendering/CustomBillboardSceneNodeOnAnimate.cpp
 0x46da30	344	arm	7	17741	rendering		game	matched	src/game/rendering/CustomBillboardSceneNode.cpp
 0x46db88	1248	arm	7	32235	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorCreateFilter.cpp
 0x46e068	288	arm	7	10770	rendering		game	matched	src/game/rendering/CustomSceneNodeAnimatorTrackBlender.cpp
@@ -7510,7 +7510,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56d4d4	308	arm	7	26803	characters		game	matched	src/game/characters/Character.cpp
 0x56d608	16	arm	7	12305	characters		game	matched	src/game/characters/Character.cpp
 0x56d618	32	arm	7	16750	characters		game	matched	src/game/characters/Character.cpp
-0x56d638	3140	arm	7	19219	characters		game	pending	
+0x56d638	3140	arm	7	19219	characters		game	matched	src/game/characters/CharacterUpdatePhysic.cpp
 0x56e280	4	arm	7	19125	characters		game	matched	src/game/characters/Character.cpp
 0x56e284	4	arm	7	27726	characters		game	matched	src/game/characters/Character.cpp
 0x56e288	72	arm	7	26624	characters		game	matched	src/game/characters/Character.cpp

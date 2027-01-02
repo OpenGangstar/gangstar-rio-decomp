@@ -32,6 +32,20 @@
 // Round 17, three attempts, no gain. Extern templates of _M_grab() and _M_dispose() give the same code as the marks. With
 // them: nine other members of the string, the vector and the copy helpers (45 variants), the two helpers of the second
 // loop (48 variants, 2,120 to 2,772 bytes) and six forms of the branches (48 variants) at limits from 745 to 940.
+// Round 19, six attempts, no gain; the code is unchanged.
+// - The merged file LightsManagerMergedDeserialize.cpp with the original library gives 2,500 bytes at its own limit, 2,372
+//   at 5,650 and 2,576 from 5,875, never 2,452.
+// - Cause: retail expands every string helper but _M_grab() and _M_dispose() in the second loop (names assigned when the
+//   vector grows within its capacity). Here these two calls have frequency 0.46 and are expanded before _M_grab() of the
+//   copy behind the loop, which has 0.41. Retail needs the opposite order. The loop has 0.59 * 0.783 (pointer, early
+//   return and call in the assignment of the string), the copy 0.59 * 0.698 (pointer and call).
+// - In the merged file, 46 sets of extern templates and explicit instances: only a late copy helper of the vector
+//   (__uninitialized_copy_a, uninitialized_copy or __uninitialized_copy<false>) takes the copy's _M_grab() out of the
+//   order. With these and 45 limits the helper itself stays a call; 2,436 or 2,440 bytes at best.
+// - Two attempts with the assignment of the string expanded early (scratch header, 42 and 41 variants): loop and copy tie at
+//   0.41, but the calls of the loop come first. 2,372, 2,504 and 2,576 bytes.
+// - The layers of this draft with a specialised copy helper for the second loop, 12 forms of its test: GCC folds all of
+//   them back to a comparison of pointers.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

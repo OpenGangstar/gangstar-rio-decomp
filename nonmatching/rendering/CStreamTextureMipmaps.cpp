@@ -86,6 +86,18 @@ static ThreadPointer s_reloadThread;
 // test of count the order is retail's, but r5 to r8 are assigned otherwise and the frame grows by 4 bytes (37 words).
 // Forms of the test of count, of the capacity test, of the length check (extern template, empty objects before it), of the
 // first test of this function and single hints on each branch did not give the value between.
+// Round 16, five attempts in scratch copies (50, 48, 42, 28 and 42 forms); code and header unchanged. The estimates can be
+// calculated now. The entry has 900 and this function's first test leaves 351 (39 %, from "call" and "early return"). The
+// test of the capacity at 0xa8 sends the count test behind the function, as in retail, if its block has an odd estimate.
+// The estimate is 351 times the share of "if (count)": 137 (39 %) with the length check expanded late; 278 (79 %) with the
+// check written out, because the call of the second append() counts for the other side; 214 (61 %) with append() itself
+// expanded late; and 249 (71 %) with the check written out and an allocator object in operator+ that has a written
+// destructor, whose label takes the return out of the block of the second append(). With 249 and the isDisjunct() of this
+// header every instruction is retail's, and only the cold block of 0x1c0 stands at 0x238. It has 31 and needs more than the
+// 53 of the block at 0x1e0, or both below 45. The latter needs 261 in place of 351, that is, a first test without "early
+// return" (29 %). A helper for the rest of this function gives 261, and with the check written out 207 and the count test
+// in its place, but it moves the stack slots. Not tried: the same with isDisjunct() as in this header, and a local object
+// with a written destructor in this function.
 bool CStreamTexture::loadHighResMipmaps(bool)
 {
     if (materials.size() == 0)

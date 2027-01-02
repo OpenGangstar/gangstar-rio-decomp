@@ -43,6 +43,12 @@
 // pass should fall to about 182 and the report to about 55, but the locked side then becomes the likely one and the whole
 // loop changes its order (298 instead of 426 equal instructions). Four forms of the null test in the lock, six of the
 // segment test in changeVertices() and two predicates (48 variants) give 426 at best.
+// Round 20, two attempts, no gain; the code is unchanged. For difference 1 the null side needs 12.5 to 13.6 percent of a
+// pass at the present frequencies, or a pass of 182 to 199 instead of 440. A scale of the whole function cannot give that,
+// because the two reports stand in the same outer loop.
+// - The null check as if/else, in both orders, with six forms of the lock test (24 variants): the report then gets
+//   frequency 9 and goes to the end of the function, 423 equal instructions. Early returns in isLocked() give 1840 bytes.
+// - The conversion to bool of the Boost library, a pointer to a data member, as the null test (40 variants): at most 423.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

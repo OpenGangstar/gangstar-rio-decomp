@@ -81,6 +81,9 @@
 //   3. 40 pairs of nested helpers that test the infos inside: 1980 to 1988 bytes.
 //   4. 48 forms of the cutscene test, two of them with a hint there, and of the result types: the frame stays 332.
 //   Open: what makes GCC lay the cutscene path first, and the 8 bytes of the frame.
+// Round 22, one search (20 forms), none closer: the cutscene test inside the helper (as its own return or joined with the
+// test of the infos), with the hint and three plain forms of the counter. Without the hint the sizes are 1988 to 2040 bytes
+// and at least 302 instructions have no partner; with the hint and the test in the helper it is 2012 bytes and 527 / 179.
 
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.

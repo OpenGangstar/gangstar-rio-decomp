@@ -1181,3 +1181,43 @@ right form for a class with misplaced blocks, but it does not replace the other 
   copied (`const Vector3 sum = before + after; Vector3 miter = sum;`) corrected another place.
 - The names that the vrp2 pass makes for asserted values decide the operand order in the end test of a copy loop.
 - A hint on an outer condition can move a small cold block out of line, so that the ce3 pass no longer makes it conditional.
+
+### Stack slots as a witness (w03, round 18)
+
+- Allocator temporaries of equal size get descending stack slots in the order of their declaration numbers, so retail's slots show
+  the order in which GCC expanded the calls (LightsManager::deserialize, still open).
+- `extern template` on a constructor hides its body, so it stays a call.
+
+- `(value & mask) == mask` in a helper gives its branch a probability of 28 percent instead of 50 (w01, round 19,
+  Moto::UpdatePhysic, still open).
+
+### SetPromotion (w07, round 15)
+
+- Comparing the block frequencies of the final_cleanup dump with those of a merged build that matches shows which helpers were
+  expanded late. Here explicit instances of the string's constructor, _M_copy and _M_dispose, all shared in retail, and the test
+  `count == 1` first in _M_copy gave retail's order of the cold blocks. That took the function out of the merged file.
+
+### Operand order after the splitting of a vector (w15, round 14)
+
+- The scalar replacement (sra) numbers the joined values of a split structure per component, in the order in which its fields are
+  first accessed, from the list of released names. In DayTime::UpdateInfo those came from the names that the loop header copying (ch)
+  released in two earlier loops. The order X, Y, Z or Z, Y, X of the first accesses decides the operand order of a later product.
+- Where both arms of an `if` start with a call, the two predictions cancel and the branch gets 50 percent.
+
+### Released names and base class conversions (w04, round 22)
+
+- The forwprop1 pass releases the names of negated conditions and of `&this->Base` conversions that inline members of a base class
+  need. The early scalar replacement uses them again, the last released first. So inline getters of a base class late in a function
+  change the operand order of earlier products (Boat::UpdatePhysic, still open). A getter in one half of a function may fit by
+  chance: keep it only with other evidence.
+
+### Car::step and the limits of a common scale (w14, round 15; w01, round 20)
+
+- A common scale of all block frequencies never changes which of two blocks is more frequent. It helps only where rounding or GCC's
+  limit for hot blocks decides, as in DayTime::UpdateInfo, and not in Moto::UpdatePhysic.
+- A helper by reference that is not yet expanded at the early scalar replacement keeps a structure in memory and exchanges operands.
+  Keep branches out of such a helper, because they change the estimates.
+- `x = a; if (c) x = b;` put a cold block in retail's place without a hint (Car::step).
+- A signed and an unsigned read of the same count keep VRP from threading the second test.
+- When a hint is needed at all, try it on the whole joined condition as well as on each test: in AABBQueryCallback::ReportFixture
+  only the joined one gave retail's blocks (w16, round 15, still open).

@@ -15,6 +15,9 @@
 // box) with "used" on the vector and plane helpers, and 45 of the plane constructor, the position and operator+.
 // Attempts in round 12: 2, searches of 35 and 16 forms, none better. Planes built empty and then set, a shared normal, the
 // two orders of the dot product and edges filled field by field; an inline helper for the whole test gives 39 words.
+// Attempts in round 14: 2, none better. The ira dump shows that a product of the plane distance and blade.end.Z are
+// coloured before position.X and position.Y. Loops that scale the block frequencies (10 forms, diagnosis only) and 33
+// forms of the height tests, the box, the references and the plane do not change that.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

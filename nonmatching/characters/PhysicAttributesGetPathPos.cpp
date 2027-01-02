@@ -58,6 +58,9 @@ static inline bool isRoadLayer(const TriangleUID &triangle)
 // getSegment(), other layer tests, the triangle by value. In one file with the other functions of the class it is no closer.
 // Round 14, one attempt (48 forms), no effect or more differences: the layer test with several returns, a local flag or in
 // steps; the whole condition as a flag, inverted or nested; extern template for vector::operator[].
+// Round 16, one attempt (48 forms), no effect or more differences: other forms of the three returns, which come last in the
+// function, with other forms of the layer test. The allocator gives the pointer r2 first; the array's start then takes r2
+// as the cheapest register, because nothing keeps the two apart. What makes them conflict in retail is not known.
 // The point where the path crosses into the next triangle: in the middle of the shared edge, or in the current lane.
 vector3df PhysicAttributes::GetPathPos(int index, vector3df, bool useLane)
 {

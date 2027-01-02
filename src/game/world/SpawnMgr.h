@@ -255,17 +255,16 @@ public:
         if (&other != this) {
             const size_t length = other.size();
             if (length > capacity()) {
-                T **const copied = this->allocate(length);
-                this->copy(other.impl.start, other.impl.finish, copied);
+                T **const copied = allocateAndCopy(length, other.begin(), other.end());
                 destroy(impl.start, impl.finish);
                 release(impl.start, impl.endOfStorage - impl.start);
                 impl.start = copied;
                 impl.endOfStorage = impl.start + length;
             } else if (size() >= length) {
-                destroy(assign(other.impl.start, other.impl.finish, impl.start), impl.finish);
+                destroyRange(assignRange(other.begin(), other.end(), begin()), end());
             } else {
                 assign(other.impl.start, other.impl.start + size(), impl.start);
-                this->copy(other.impl.start + size(), other.impl.finish, impl.finish);
+                copyNew(other.impl.start + size(), other.impl.finish, impl.finish);
             }
             impl.finish = impl.start + length;
         }
@@ -312,6 +311,31 @@ public:
     }
 
 private:
+    // The ranges are passed as iterators, as in the library; the assignment in UpdateSpawnZones depends on it.
+    template <class From>
+    static T **copyNew(From first, From last, T **result)
+    {
+        T **current = result;
+        for (; first != last; ++first, ++current)
+            Base::construct(&*current, *first);
+        return current;
+    }
+    static void destroyRange(iterator first, iterator last)
+    {
+        for (; first != last; ++first)
+            ;
+    }
+    static iterator assignRange(const_iterator first, const_iterator last, iterator result)
+    {
+        return iterator(assign(first.base(), last.base(), result.base()));
+    }
+    T **allocateAndCopy(size_t length, const_iterator first, const_iterator last)
+    {
+        T **const result = this->allocate(length);
+        copyNew(first, last, result);
+        return result;
+    }
+
     static T **assign(T *const *first, T *const *last, T **result)
     {
         return __copy_move<false, true, random_access_iterator_tag>::__copy_m(first, last, result);

@@ -65,6 +65,10 @@
 // vector2d, the tree's insertion, intrusive_ptr<MyBillboard>::operator->). 40 sets with the limits 3076 and 3300, and two
 // sets with 25 limits each: C2 keeps its 14 words or changes its size, and the two sums stay 44 and 44. C1 is exact only
 // with this file's set; without the explicit instance of size() the code is the same.
+// Round 22, three searches of 48 forms, no gain. The order of the literal addresses is not the cause: with 3 to 144 strings in a
+// table before the constructors (test only) C1 stays exact and C2 keeps the same 14 words. A test function before them only
+// uses up the inlining limit. -fno-unit-at-a-time with 24 limits gives the same code. So 13 words come from the allocator
+// (the slots) and one from the SSA numbers (the cmp), none from the inliner.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

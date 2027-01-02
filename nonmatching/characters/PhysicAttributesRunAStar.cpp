@@ -1,17 +1,20 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2644 bytes as in retail, 388 words differ, most of them registers and stack offsets. 46 of the
+// Not matching: 2644 bytes as in retail, 382 words differ, most of them registers and stack offsets. 37 of the
 // instructions differ when those are ignored. Sections, by retail offset:
 //   0x000 costs, count of the open list      different: retail keeps both rows of the costs and closed.rend() in the frame
 //   0x1e8 mark of the node, success tests    same shape
 //   0x364 neighbours, marks and costs        one load at another place
 //   0x638 test for leaving the road          two instructions: ours copies the row of the mode
-//   0x7c4 travel directions                  different: retail multiplies by 36 and 28, so GCC took this block as cold
+//   0x7c4 travel directions                  same multiplications by 36 and 28 as retail since round 16
 //   0x878 new node, node that is already open  same shape
 //   0xa44 end                                two instructions: the copy of closed.rend()
 // Round 15, four attempts (48 forms each): the test of i and of the intersections is a condition of its own inside the
 // one for the mode. This puts the blocks in retail's order and takes about 90 differences away. The result is kept
 // from the start as closed.rend(), and closed.back() is read once. Worse: the offset of the lanes added at the
 // lookup, the result returned from the loop, a flag for each pass, other forms of the tests for leaving the road.
+// Round 16, four attempts (36, 48, 40 and 48 forms): GCC optimises a block for size when its frequency is below 10, and
+// that gives the multiplications at 0x7c4. The flag checksLanes has a probability of 50 % where the plain condition
+// has 75 %, and with the two tests behind it as separate conditions the block comes down to 5.
 // Earlier rounds tried the costs row as a condition, four ways to index the corner neighbours, and the search of the
 // open list as a library find.
 void *CustomAlloc(unsigned int size);
@@ -89,17 +92,24 @@ AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarLis
             const unsigned char material = FindMaterialID(next);
             int cost = (int)s_nodeCost[costs][material];
             int turns = 0;
-            if (mode == 1 && (!unknown_85 || ignoreLanes)) {
-                if (i < 3 && current.triangle.getLayer().hasIntersections) {
-                    if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
-                        continue;
-                    if (!current.triangle.isIntersection()
-                        && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
-                        continue;
-                    if (next.isIntersection() && !ignoreLanes) {
-                        turns = current.turns + 1;
-                        if (turns > 5)
-                            cost = 1000;
+            if (mode == 1) {
+                bool checksLanes = ignoreLanes;
+                if (!unknown_85)
+                    checksLanes = true;
+                if (checksLanes) {
+                    if (i < 3) {
+                        if (current.triangle.getLayer().hasIntersections) {
+                            if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
+                                continue;
+                            if (!current.triangle.isIntersection()
+                                && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
+                                continue;
+                            if (next.isIntersection() && !ignoreLanes) {
+                                turns = current.turns + 1;
+                                if (turns > 5)
+                                    cost = 1000;
+                            }
+                        }
                     }
                 }
             }

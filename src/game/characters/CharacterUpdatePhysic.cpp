@@ -3,31 +3,11 @@
 // Character::updatePhysic: moves a character with the ground, along slopes and
 // through a fall, and keeps it inside the world.
 //
-// Difference: 1 of 785 words (+0x338), the operand order of one addition: the X part of the velocity on a
-// slope. GCC orders the operands by the number of their SSA names, the smaller first. Early scalar
-// replacement (the esra dump) takes the names of the velocity copies from the list of released names, in
-// the order of the blocks. Here the X part gets a small number on the slope; retail needs a larger one
-// than that of pushX.
-// Attempts in round 8, none with a new match: "used" on velocityOf, SetLinearVelocity, opposite and
-// operator+; the push as a Vector3 in either block and in both; the push as a b2Vec2 in either and both.
-// Round 9: 1, a late helper for the two vehicle states (10 words).
-// Round 10: 7 for the slope (one over the limit) and 5 for the edges. The helper pushBack at the north
-// and south edges corrects the word there and changes one in the walking section, which the helper
-// addVelocity corrects again. On the slope: real instances of the vector operators (size 3228), sums that
-// take one or both sides by value or in the other order, addVelocity there too (X right, Y wrong), nine
-// forms of the velocity and the push.
-// Round 11: 1, a search over the locals of the push, the new velocity and the sum (no form fixes the word).
-// Round 12: 6 searches (limit), best still 1 word: how the velocity is read, locals and helpers in the rest of
-// the function, a Vector3 for the new velocity, the order of the push locals, transformation.M[14], and the
-// negated conditions. -fno-unit-at-a-time changes nothing. With the new velocity as a Vector3 in the slope
-// section this word is right, and the one at +0x17c (the scalar product of the first section) is wrong
-// instead. The released names come from the last uses of transformation[14] (used in the first section), from
-// operator[] and from the other temporaries in between, so the list must be shorter by about three names
-// between the two sections.
-// Sections: walking with the ground exact, slope 1 word, edges exact, height and fall exact,
-// transformation exact.
+// Two forms decide the operand order of additions, because GCC puts the lower SSA name first and early scalar
+// replacement takes the names from a list of released ones: the push on a slope is a Vector3, and the axis is
+// a reference to a temporary.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
-#include "../../src/game/characters/CharacterInternal.h"
+#include "CharacterInternal.h"
 
 // The unary minus of the vector class. Retail expands it at one edge of the world
 // and calls it at the other.
@@ -56,13 +36,7 @@ static inline b2Vec2 velocityOf(const b2Body *body)
     return body->linearVelocity;
 }
 
-// Names inferred. Each helper is used in one place only, which gives retail's operand order there.
-static inline void addVelocity(Character *character, const b2Vec2 &velocity)
-{
-    b2Body *body = character->getBody();
-    body->SetLinearVelocity(velocityOf(character->getBody()) + velocity);
-}
-
+// The name is inferred. Retail has this operand order at one edge only, where the helper is used.
 static inline void pushBack(Character *character, Vector3 &direction, float distance)
 {
     direction.normalize();
@@ -91,14 +65,14 @@ void Character::updatePhysic(int elapsed)
                 const float y = velocity.Y - direction.Y;
                 getBody()->SetLinearVelocity(makeVec2(x, y));
             }
-            addVelocity(this, b2Vec2(pushX, pushY));
+            b2Body *body = getBody();
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(pushX, pushY));
             physicAttributes->isPushed = false;
         }
         const bool isSliding = unknown_6cc && physicAttributes->ground->normal.Z < 0.5f && !unknown_66a;
         if (isSliding) {
             Vector3 direction = physicAttributes->ground->normal;
-            const float pushX = direction.X;
-            const float pushY = direction.Y;
+            const Vector3 push = direction;
             const Vector3 velocity(velocityOf(getBody()).x, velocityOf(getBody()).y, 0.0f);
             direction.Z = 0.0f;
             direction.normalize();
@@ -110,7 +84,7 @@ void Character::updatePhysic(int elapsed)
                 getBody()->SetLinearVelocity(makeVec2(x, y));
             }
             b2Body *body = getBody();
-            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(pushX, pushY));
+            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(push.X, push.Y));
         }
 
         // Turn back at the edges of the world.
@@ -191,7 +165,7 @@ void Character::updatePhysic(int elapsed)
         b2Body *body = getBody();
         const float elevation = transformation[14] / 100.0f;
         const glitch::core::CMatrix4<float> &absolute = sceneNode->getAbsoluteTransformation();
-        const Vector3 axis(absolute.M[8], absolute.M[9], absolute.M[10]);
+        const Vector3 &axis = Vector3(absolute.M[8], absolute.M[9], absolute.M[10]);
         body->SetTransformZ(elevation, &axis.X);
     }
 }

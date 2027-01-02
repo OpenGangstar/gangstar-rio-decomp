@@ -431,6 +431,11 @@ private:
 // but the size is 900 bytes and r6 and r7 stay exchanged. The limits 0, 1 and 2 for jump threading keep the exchange.
 // Round 17, one attempt, no gain: extern templates of six members of intrusive_ptr and CMatrix4, alone and in pairs, with
 // and without the mark on getScissorEnable() (44 variants). All forms of 896 bytes keep the exchange.
+// Round 20, two attempts, no gain; the code is unchanged. Helpers for the two scissor blocks, static or delayed, with
+// nested tests or early returns, and three forms of the two GPS tests (50 variants): the material keeps the higher total
+// in all that were examined (639 to 887 against 313 to 709). An early return in a void helper has no estimate of its own.
+// The matrix through a reference, a pointer, a helper for its set-up or for setTransform() (36 variants): same exchange.
+// The order needs about a quarter less weight on the two scissor blocks together.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

@@ -295,6 +295,11 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // the outer loop (1299) against the inner one (1105): a hint that one of the two tests holds makes GCC spill the list start
 // and the count as in retail (1,500 bytes, 74 lines), but then it also spills the global offset table. Retail's estimate
 // for the two tests lies between 28 % each and that.
+// Round 16, three attempts. The only loop that could be missing is the one that destroys the elements of the zone list,
+// which leaves no code for pointers: with it 151 words differ, as with the original library headers, because its estimate
+// stays at a tenth of the entry. 48 combinations of estimates for the two tests (28, 50 and 97 %) with and without it give
+// 1,488 to 1,500 bytes. A diagnosis with empty loops of one to four levels, before the tests, behind them or in
+// spawnCarAhead(), gives 1,420 to 1,508 bytes, so a hotter block elsewhere is not the cause.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

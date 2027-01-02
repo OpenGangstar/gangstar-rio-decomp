@@ -46,6 +46,22 @@
 // The fitted limit cannot be replaced by the other functions of Boat: together they have 5,460 units in GCC's estimate, and
 // the limit for a file works only from 10,000. Without the limit GCC expands three more calls of b2Body::SetLinearVelocity
 // and SetAngularVelocity (7,460 bytes). Retail's file holds at least the airplane, the boat and the cars, more than 14,000.
+// Round 22, five attempts (45, 49, 49, 47 and 50 forms), no form kept. Where the numbers come from (-fdump-tree-all): forwprop1
+// frees the names of negated conditions and of "&this->Vehicle", the conversion for a call of an inline Vehicle member.
+// The early scalar replacement then reuses the freed numbers, the last freed first. It takes 107; here 23 of the 71 that
+// forwprop1 frees are above 632, the number of the scale of the slope, and push gets 469 and 505. About ten more freed names
+// after the slope put push above the scale.
+// - The tail as inline members (jump, trail, rotation, wheel stops) and tests in WheelInfo: 0x4d8 and 0xa44 stay.
+// - Inline getters of Vehicle from the slope to the end: a getter for physics corrects 0xa44 and 0xa48 and leaves 4 words
+//   (0x4d8, one multiplication of the engine, one multiply-add of the steering and 0x1cc0). A getter for body corrects
+//   0x4d8 instead (11 words). Both together correct both, but 16 words differ at other places. 97 further combinations
+//   with getters for the speeds, the turning angle and side, the floating height, the velocity and the wheel count have
+//   4 to 28 words.
+// The form with 4 words is not used: a getter for only half of the function fits by chance and shows nothing about retail.
+// 0x4d8 depends on a later pass: its operand is a name of the partial redundancy elimination (562 here, 1845 with the getter for
+// body).
+// Retail's symbols have no witness for such getters: LevelObject::getBody() const (0x38a780) and GameObject::getBody() const
+// (0x4a40ac) are virtual overrides, and Vehicle has only getMass(), getMesh() and getSpeed().
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {

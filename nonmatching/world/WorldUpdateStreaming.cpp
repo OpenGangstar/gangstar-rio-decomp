@@ -43,6 +43,15 @@
 // Round 14, by section: deque and instances six searches (some with the original library headers, scratch only), camera two
 // (delayed getter or copy constructor), scale seven searches, one over the limit (vehicle test, delayed getter, test of the
 // changed part, null tests, a diagnostic for the early return, form of the last block, all combined; 68 variants).
+// Round 19, four attempts (24, 32, 42 and 45 variants, some of which did not compile); the code is unchanged.
+// - Getters and helpers for velocityLead: same code. The changed part tested as `active != previous`: 2,744 bytes, worse.
+// - A named copy in the velocityLead block (`vector3d<float> ahead(streamed); ahead += velocity * velocityLead;
+//   streamed = ahead;`) brings that block in line, as in retail: 476 instructions equal instead of 471 and 601 instead of
+//   587 with the same shape (+0x0640: 52 and 84). But four instructions are then missing (2,740 bytes), because GCC keeps
+//   the sums in registers where retail loads them from the stack again. So the form is only recorded here.
+// - The same with other copies, a named offset set to zero first, or limits from 700 to 760: further away.
+// - With that form, the changed part tested the other way round, its mesh in a variable, or the stores of the selection in
+//   another order: same code. The block that marks a changed part has 29 percent for its call in each of them.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

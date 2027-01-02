@@ -31,6 +31,11 @@
 // Round 14, four attempts: -finline-limit=300 with -fno-unit-at-a-time in place of the two growth limits gives 7816 bytes;
 // 32 ways to nest the first exchange of seats (only the present one fits), 32 forms of the second with a local for the
 // driver (14 words at best), and 8 forms of FactionsManager::getInstance() and its use on top of the nested conditions.
+// Round 22, four attempts (16, 46, 48 and 37 forms), none better than 5 words. -fno-unit-at-a-time, -fno-toplevel-reorder and
+// -fstack-protector change nothing. On top of the form with 34 words: each if/else inverted, and each condition with && split into
+// nested ifs (34 words or more, the creation of the FactionsManager never at +0x1144). The 48 ways to split the second
+// exchange mostly repeat earlier rounds. The dump of the block reordering confirms the tie: both blocks have the key -1013 in
+// the third round, and both forms insert 61 blocks, but in another order (232, 294 and 296 earlier, 237 missing).
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two

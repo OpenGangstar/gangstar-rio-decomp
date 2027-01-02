@@ -749,6 +749,9 @@ inline float clampCosine(float value)
 // would take retail's order and "width" would be used less often. Without effect or worse: the arms exchanged or apart,
 // helpers for the second arm, five places for the centred case, five forms of the clamp, the removed test on "north"
 // itself, and one __builtin_expect on any of fourteen tests (99% is too strong on "north").
+// Round 14, 3 attempts, none better: 32 combinations of the forms of gangstar-mv-decomp, loops that scale the block
+// frequencies (20 forms, diagnosis only), and a loop over the two axes of the offset, which changes the size. In the
+// profile dump the two arms of "if (!north)" are even because both start with a call, and the two predictions cancel.
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const

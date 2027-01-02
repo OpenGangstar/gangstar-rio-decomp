@@ -1,32 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 7000 bytes as in retail, 100 words differ. 27 attempts. Sections, by retail offset (order of instructions compared, registers and
-// stack offsets ignored):
-//   0x000 lists, position and triangle of the objects     same shape
-//   0x0d0 resets the path, first node, search back        same shape
-//   0x3e4 forward search, sizes of the lists              same shape
-//   0x5d0 draws the closed triangles                      same shape
-//   0x978 draws those of the search back                  same shape
-//   0xd3c stores the path                                 same shape; r8 and sl exchanged at 0xe90
-//   0xf80 frees the lists, search without a road          same shape
-//   0x1084 triangles that the caller gives, islands       the given start triangle follows the islands, retail has it first
-//   0x11f0 triangle at the goal position                  same shape
-//   0x1690 triangle at the start position                 same shape
-//   0x1ab0 messages                                       same shape
-// What decided the shape: the list has the layers of the original library (base class, allocator, comparison through
-// base()); the height test is written out in both corner loops; insert() at begin() instead of push_back(); the three
-// parts of the triangles are compared in the test itself, because operator==() gives the block of the islands a
-// frequency of 38 where retail's block order needs about 100.
-// Open: the block that compares the triangles has key 128 and a predecessor that ends a trace, so GCC places it before the given
-// start triangle (key 135). Advancing the search counter in a helper or in the function itself gives the same code.
-// Round 11, four attempts: the lists are declared before the positions and triangles, which settles the first section and the
-// copy at 0x16a0. Without effect: other orders, named conditions for the islands, other ways to read the found node.
-// Round 15, six attempts (288 forms and two dumps): the path is stored in the branch for success and the warning stands in
-// the else branch. Then no label lies between the test and the use of the found node, and the extra load is gone.
-// Only the place of the given start triangle (18 instructions) and the exchanged registers are left. The edge from the
-// ignoreLanes test to the reset of the path has frequency 127, and GCC continues a trace only from 180. A call in the
-// block that compares the triangles would give 181. A helper marked as used gives retail's order of the blocks, but at
-// frequency 0.08 of the entry it is not expanded (6932 bytes).
-// Tried without effect: the comparison in a helper, static or marked as used, and an accessor for the unknown_85 test.
+// ComputeShortestPath is exact here (7000 bytes, no word differs), but only because RunAStar stands in the same file, and
+// RunAStar does not match yet (see PhysicAttributesRunAStar.cpp, which holds its best form). Both can move to src/game
+// together as soon as RunAStar matches. 32 attempts in all.
+// Why RunAStar has to be in the file: it uses TriangleUID::operator==() three times. GCC expands a small inline function
+// early only if the whole file does not grow by that. With ComputeShortestPath as the only user it does so at once; with
+// RunAStar the operator is still a call when the block frequencies are estimated, and is expanded later. The
+// call gives the edge from the ignoreLanes test to the reset of the path a frequency of 181 instead of 127, and GCC
+// continues a trace from 180. So the block of the given start triangle stands where retail has it.
+// The limits of the corner test are passed by reference, which puts two floats of both corner loops into retail's registers.
+// What decided the rest: the list has the layers of the original library (base class, allocator, comparison through
+// base()); the height test is written out in both corner loops; insert() at begin() instead of push_back(); the lists
+// are declared before the positions and triangles; the path is stored in the branch for success and the warning
+// stands in the else branch.
+// Without effect in a file of its own: the comparison in a helper (static, marked as used, defined behind its user) and
+// -fno-early-inlining. No other function of this class uses the operator.
 #define PHYSIC_LIBRARY_LIST
 #define PHYSIC_VECTOR_OPERATORS_CALLED
 #include "../../src/game/characters/PhysicAttributes.h"
@@ -113,7 +100,8 @@ extern float s_nodeCost[4][9];
 static inline const float &min_(const float &a, const float &b) { return a < b ? a : b; }
 static inline const float &max_(const float &a, const float &b) { return a < b ? b : a; }
 
-static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
+static inline bool isOutside(const vector3df &position, const float &minimumX, const float &minimumY,
+                             const float &maximumX, const float &maximumY)
 {
     return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
 }
@@ -148,6 +136,129 @@ static inline void nextSearch()
 
 // Finds a way from the start to the goal and stores its triangles. When the goal is away from the roads, a search back
 // from the goal finds the nearest road first.
+// Searches the cheapest way over the triangles of the height map. Returns the last closed node on success.
+AStarList::reverse_iterator PhysicAttributes::RunAStar(AStarList &open, AStarList &closed, TriangleUID &,
+                                                       TriangleUID &goal, vector3df target, int mode,
+                                                       bool ignoreLanes, bool leaveRoad, int maximum)
+{
+    std::_List_iterator<AStarNode> lowest;
+    int costs = mode;
+    if (unknown_85)
+        costs += (!ignoreLanes) * 2;
+    bool found = false;
+    AStarList::reverse_iterator result = closed.rend();
+    int iterations = 0;
+    while (open.size() > 0) {
+        ++iterations;
+        if (iterations > maximum && maximum > 0)
+            break;
+        AStarNode current = FindLowerCostNode(open, &lowest);
+        current.triangle.getFlags()->unknown_3 = 2;
+        current.triangle.getFlags()->lastUsed = s_currentUsed;
+        closed.push_back(current);
+        if (!leaveRoad) {
+            if (current.triangle == goal)
+                found = true;
+            else if (!unknown_85 && current.pathCost > 3000.0f && current.depth > 50) {
+                const TriangleUID &last = closed.back().triangle;
+                if (!last.isValid() || !last.getLayer().hasIntersections
+                    || last.getLayerIndex() == last.getSegment().materials[0])
+                    found = true;
+            }
+        } else if (current.triangle == goal || s_nodeCost[mode][FindMaterialID(current.triangle)] != 500.0f) {
+            found = true;
+        }
+        if (found) {
+            result = closed.rbegin();
+            break;
+        }
+        open.erase(lowest);
+        const int count = 3 + current.triangle.getTriangle().cornerNeighborCount;
+        for (int i = 0; i < count; ++i) {
+            TriangleUID next;
+            if (i < 3) {
+                next = current.triangle.getTriangle().neighbors[i];
+            } else {
+                const HeightmapTriangle &triangle = current.triangle.getTriangle();
+                const TriangleUID *const corners =
+                    triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
+                next = corners[(unsigned int)i - 3];
+                if (next.isUnknown_00() && next.getLayerIndex() != next.getSegment().materials[6])
+                    continue;
+            }
+            if (!next.isValid())
+                continue;
+            const NeighborsFlag &flags = *next.getFlags();
+            if (flags.unknown_1 || flags.unknown_2)
+                continue;
+            const int state = flags.unknown_3;
+            const int lastUsed = flags.lastUsed;
+            if (state == 2 && lastUsed == s_currentUsed)
+                continue;
+            const unsigned char material = FindMaterialID(next);
+            int cost = (int)s_nodeCost[costs][material];
+            int turns = 0;
+            if (mode == 1) {
+                bool checksLanes = ignoreLanes;
+                if (!unknown_85)
+                    checksLanes = true;
+                if (checksLanes) {
+                    if (i < 3) {
+                        if (current.triangle.getLayer().hasIntersections) {
+                            if (current.triangle.getTriangle().wrongWay.unknown_0 == i + 1)
+                                continue;
+                            if (!current.triangle.isIntersection()
+                                && current.triangle.getTriangle().wrongWay.firstLaneCount == i + 1)
+                                continue;
+                            if (next.isIntersection() && !ignoreLanes) {
+                                turns = current.turns + 1;
+                                if (turns > 5)
+                                    cost = 1000;
+                            }
+                        }
+                    }
+                }
+            }
+            const vector3df from = GetTriCenter(current.triangle);
+            const vector3df to = GetTriCenter(next);
+            if (state != 1 || lastUsed != s_currentUsed) {
+                const float step = AStarHeuristic(to, from);
+                const float estimate = AStarHeuristic(to, target);
+                AStarNode node(next, &closed.back(), current.pathCost + step * cost, estimate * 10.0f, i,
+                               current.depth + 1, turns);
+                NeighborsFlag *const nextFlags =
+                    GetNeighborsFlag(next.getSegmentIndex(), next.getLayerIndex(), next.getTriangleIndex());
+                nextFlags->unknown_3 = 1;
+                nextFlags->lastUsed = s_currentUsed;
+                open.push_back(node);
+            } else {
+                const AStarNode key(next);
+                for (std::_List_iterator<AStarNode> node = open.begin(); node != open.end(); ++node) {
+                    if (*node == key) {
+                        const float step = AStarHeuristic(to, from);
+                        const float estimate = AStarHeuristic(to, target);
+                        const float pathCost = current.pathCost + step * cost;
+                        if (node->pathCost > pathCost) {
+                            AStarNode &last = closed.back();
+                            node->pathCost = pathCost;
+                            node->edge = i;
+                            node->parent = &last;
+                            node->cost = pathCost + estimate * 10.0f;
+                            node->depth = last.depth + 1;
+                            node->turns = turns;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (iterations > 500)
+        glf::Console::Println("Long RunAStar (%i iterations)\n", iterations);
+    if (found)
+        return result;
+    return closed.rend();
+}
 bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *start, LevelObject *startObject,
                                            TriangleUID *startTriangle, const vector3df *goal,
                                            LevelObject *goalObject, TriangleUID *goalTriangle, bool,
@@ -289,10 +400,7 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
     }
 
     if (unknown_85 && !ignoreLanes) {
-        const TriangleUID &previous = m_pathTargetTriangle;
-        const TriangleUID &next = last;
-        if (previous.m_segment == next.m_segment && previous.m_layer == next.m_layer
-            && previous.m_triangle == next.m_triangle)
+        if (m_pathTargetTriangle == last)
             return true;
         m_pathTargetTriangle = last;
         if (m_pathTargetTriangle.getNeighborsFlag()->unknown_0

@@ -1,28 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1000 --param inline-unit-growth=0
 // The two parameters are fitted: they stand for the limits that the whole retail file reached, so that the second
-// normalize() stays a call. Without them the function has 4,180 bytes.
-// Not matching yet: 4,096 bytes, retail has 4,104. The thunk matches, and the frame has the same size. Sections:
-//   +0x000..0x3a4 safe area, position on the map, rotation, clip, Map::draw: exact
-//   +0x3a4..0x5e0 GPS path: exact
-//   +0x5e0..0x6f8 frame, north marker: same calls; retail keeps the address of the object's position in r11, ours keeps
-//                 the offset of sGom there
-//   +0x6f8..0x8b8 loop over the tracked objects: same shape, other registers. The missing 8 bytes are here and in the
-//                 cold part: retail loads the offset of sGom from the stack.
-//   +0x8b8..0xa40 heading and marker: exact but for the order of the operands of four fmacs
-//   +0xa40..0x1008 cold blocks: the lower limits of the two cosines agree. Retail then has drawGPS, the assertion, the
-//                 two creations of the singleton with the second screen between them; ours has other places for those.
-// Why: a cold block goes to the place that its frequency gives it. The assertion counts 30 here, the second screen 38
-// and the two creations 119 and 43; retail needs both creations below the assertion, so its loop is colder.
-// Proved in round 11: the loop tests its end first in the body (order of the operands of the compare), and the tests of
-// the vehicle and of the unlock condition are inline helpers (place of the second cosine limit). Their names are inferred.
-// Tried in round 11: 9 sets of instances and flags, 11 forms of the scissor edge, 13 of the products and the heading,
-// 6 of the vehicle test, 10 of the icon and condition tests, 8 of the wanted level and GPS tests. No form of the
-// scissor edge changes its order.
-// Round 16, three attempts (14, 24 and 35 forms): the position of the GPS path is accumulated in one vector, which made
-// the section at +0x3a4 exact. No effect on the operands at +0x8b8: the order of the two dot products, six forms of the
-// heading and three of the marker's position. Six forms of the loop's end test do not settle the loop.
-// Round 17, one attempt (16 forms): a while loop that advances the iterator in front of every "continue" has 4,100 bytes,
-// but far more instructions differ (465 against 134).
+// normalize() stays a call. Without them the function has 4,192 bytes.
+// The names of the small inline helpers in front of draw2d are inferred; their form is fixed by the order of the cold
+// blocks, which follows the estimated frequencies.
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float sqrtf(float);
 extern "C" double sqrt(double);
@@ -34,7 +14,7 @@ extern "C" double pow(double, double);
 const double DEGTORAD64 = 0.017453292519943295;
 
 #define GAME_VECTOR_GROWTH
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -98,7 +78,8 @@ struct vector2d {
 
 template <typename T>
 struct vector3d {
-    vector3d() : X(0), Y(0), Z(0) {}
+    // The order of the three stores decides the operand order of later products.
+    vector3d() { X = Y = Z = 0; }
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d &operator=(const vector3d &other)
@@ -280,7 +261,12 @@ public:
     virtual void addToDebugger();
     virtual void removeFromDebugger();
     int getMapIcon() const;
-    bool hasSceneNode() const { return scene_node != 0; }
+    bool hasSceneNode() const
+    {
+        if (scene_node)
+            return true;
+        return false;
+    }
     bool isVehicle() const { return info->is_vehicle; }
     int getCategory() const { return info->category; }
     int getMetatype() const { return metatype; }
@@ -849,8 +835,15 @@ inline float clampCosine(float value)
     return value;
 }
 
-inline bool isCar(int metatype) { if (GameObjectManager::sGom.getCategory(metatype) == 4) return true; return false; }
-inline bool isBike(int metatype) { if (GameObjectManager::sGom.getCategory(metatype) == 5) return true; return false; }
+inline bool isCar(int metatype) { return GameObjectManager::sGom.getCategory(metatype) == 4; }
+inline bool isBike(int metatype) { return GameObjectManager::sGom.getCategory(metatype) == 5; }
+inline bool isInside(const glitch::core::vector2d<int> &offset) { return offset.X > 0 && offset.Y > 0; }
+inline bool isGPSActive(const GPSManager *gps)
+{
+    if (gps->mission_gps->isGPSEnabled())
+        return true;
+    return gps->manual_gps->isGPSEnabled();
+}
 inline bool hasCondition(LevelObject *object)
 {
     const std::vector<int, GameAllocator<int> > &conditions
@@ -858,6 +851,7 @@ inline bool hasCondition(LevelObject *object)
     return !conditions.empty() && conditions[0] >= 0;
 }
 inline float scaled(const float &factor, int value) { return factor * value; }
+
 // Draws the map around the followed object, the GPS path, the north marker, the icons of the tracked objects and the
 // marker that shows where the followed object faces.
 void MiniMap::draw2d() const
@@ -921,7 +915,7 @@ void MiniMap::draw2d() const
     map->draw();
 
     GPSManager *gps = GPSManager::getInstance();
-    if (gps->mission_gps->isGPSEnabled() || gps->manual_gps->isGPSEnabled()) {
+    if (isGPSActive(gps)) {
         glitch::core::vector3d<float> gps_direction = CameraManager::getInstance()->getLookAt();
         const glitch::core::vector3d<float> gps_camera_position = CameraManager::getInstance()->getPosition();
         gps_direction.X -= gps_camera_position.X;
@@ -969,25 +963,24 @@ void MiniMap::draw2d() const
     sprite->PaintFrame(north_frame, safe_x + offset.X, safe_y + offset.Y, 0);
 
     s_loH.clear();
-    for (TrackedObjectList::const_iterator tracked = tracked_objects.begin();; ++tracked) {
-        if (tracked == tracked_objects.end())
-            break;
+    for (TrackedObjectList::const_iterator tracked = tracked_objects.begin(); tracked != tracked_objects.end();
+        ++tracked) {
         LevelObject *object = tracked->object;
         if (object) {
             bool special = false;
             if (object->getMapIcon() != 38 && object->getMapIcon() != 44 && object->getMapIcon() != 34) {
-                if (object->getCategory() == 22)
-                    continue;
-                if (hasCondition(object) && !object->isVehicle()
-                    && WantedLevelManager::getInstance()->getWantedLevel() <= 0 && !object->isTaggedForKill())
+                if (object->getCategory() == 22
+                    || (hasCondition(object) && !object->isVehicle()
+                        && WantedLevelManager::getInstance()->getWantedLevel() <= 0 && !object->isTaggedForKill()))
                     continue;
             } else {
-                if (object->getCategory() == 24 && object->getMetatype() == 367) {
-                    if (WantedLevelManager::getInstance()->getWantedLevel() > 0
-                        && static_cast<Item *>(object)->unlocked())
+                if (object->getCategory() == 24) {
+                    if (object->getMetatype() == 367) {
+                        if (WantedLevelManager::getInstance()->getWantedLevel() <= 0
+                            || !static_cast<Item *>(object)->unlocked())
+                            continue;
                         special = true;
-                    else
-                        continue;
+                    }
                 }
             }
             if (!object->hasSceneNode() && object->isVehicle())
@@ -999,7 +992,7 @@ void MiniMap::draw2d() const
         } else {
             offset = _calculateXYOffset(tracked->position, clip, false, false);
         }
-        if (offset.X > 0 && offset.Y > 0) {
+        if (isInside(offset)) {
             AnimObject *icon = tracked->icon;
             icon->SetPosition(offset.X + safe_x, offset.Y + safe_y, 0.0f);
             icon->Draw();
