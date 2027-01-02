@@ -20,6 +20,11 @@
 // "normal" lets GCC reuse the three differences of the plane tests, as retail does (16 bytes less); but retail has the
 // direction below those two on the stack, so its source declares it after them.
 // Tried in round 11: 11 sets of delayed members, 9 forms of the limits, 5 of the enlarged box, 2 orders of the locals.
+// Later in round 11, with the vector of the real libstdc++ 4.4.3 headers: also 3,500 bytes, so the partial vector is not the cause.
+// Attempts there: limits 4 (20 forms here and 46 in a small test), order of the locals 2, enlarged box 1 (6 more forms, 3,508 to
+// 3,528 bytes), without GCSE 1. In the small test only -fno-gcse gives the conditional moves with 300 tested first: GCC's constant
+// propagation puts 300 into the assignment, and a load from the constant pool is too expensive for the move. In this
+// function that flag does not give them.
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
 

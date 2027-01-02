@@ -20,6 +20,17 @@
 // One attempt in round 9 (30 variants that compile):
 // order and form of the two scene node variables, a second pointer for the last loop, tests and counters. All of them
 // give 2812 bytes.
+//
+// Six attempts in round 12 found both causes, but no natural source for them yet:
+// 1. The cold blocks stand in the order of retail when the body of the first loop is reached in 39 instead of 29 percent
+//    of the cases. That is the call heuristic combined with an early return in a helper that GCC expands late. Tried as
+//    a scratch copy only, with "used" on an inferred helper: if (!(material && both names differ)) return; then only the
+//    registers and the two moves differ. The same helper without "used" keeps the order of this draft. Early "continue" or a
+//    helper with separate returns loses the second null test (2816 bytes); an inline isShadow() gives 2804 bytes.
+// 2. The turret pointer gets r5 only if it is coloured before the material of the first loop (-fdump-rtl-ira). Here that
+//    material is one pseudo register of frequency 5457 against 4156 for the turret pointer. In retail the value that the
+//    name tests read and the one that the release reads must be two pseudo registers; here copyrename joins them.
+//    A local pointer for the name tests does not separate them (2804 bytes).
 
 #define VEHICLE_EXPANDS_MATERIAL_RELEASE
 #define VEHICLE_FORWARDS_TO_RENDERER

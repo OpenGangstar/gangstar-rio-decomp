@@ -8,6 +8,14 @@
 // exchanged on the stack.
 // Round 11, four attempts: "used" on the general find(), on both find() members, and a local copy of the text pointer in
 // find() with and without "used". All stay at 1,456 bytes; retail's "cmp last, position" in the search loop remains open.
+// Round 12, 6 attempts, in scratch copies with the original <string> header; the code below is unchanged. 0x4a1844 is no
+// function of the source: GCC makes it itself as "find.clone.0", the copy of find(text, position) for position 0. That needs
+// four times name.find("...") in isStreamed() and no explicit instance of find(). 1: header alone, 1,224 bytes.
+// 2: constructor, _S_construct and _S_create inline, 1,456. 3: name.find() for all texts, 1,636. 4: unit limit 530, so that
+// only the first search is expanded, 1,468. 5: without the explicit instance, 1,456: retail's calls, with the clone.
+// 6: isStreamed() as a static function without "inline", the same.
+// Still different: the operands of the compare in the search, the block of ACTION_UNLOAD, and in retail the offset of the
+// empty string representation is spilled to the stack where it has a register here.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

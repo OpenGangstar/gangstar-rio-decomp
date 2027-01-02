@@ -8,6 +8,8 @@
 // that of the legs list (stock.unknown_1c). No unit or function limit moves the calls to the legs list; from
 // large-unit-insns=560 upwards the code no longer changes. Ten forms of the loops, the comparison and
 // push_back did not move them either.
+// Round 8, two attempts: the real libstdc++ 4.4.3 headers give the same size and the same place of the calls.
+// Explicit instances of size(), max_size(), push_back, _M_insert_aux and _M_check_len do not help.
 #include <stddef.h>
 
 extern "C" {

@@ -14,6 +14,10 @@
 // pushed after the map entry (pseudo 292, cost 2700). Retail must have had the two the other way round, so there the
 // entry was used more often or the end less often. No variant was compiled in round 8.
 //
+// Round 9, two attempts of 29 and 13 variants: explicit instances of find(), end(), begin() and _M_lower_bound(), the
+// forms of the compares, nested tests instead of continue, a while loop, and inline functions for the lookup and the
+// body. The two costs stay 4150 and 2700 in every variant that was dumped, and the words do not change or get worse.
+//
 // The last step of the batch compiler: hands the extra data to the batch, connects the collisions and
 // the neon lights of the segments and quantizes the vertices.
 

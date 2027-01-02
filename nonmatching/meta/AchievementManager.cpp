@@ -64,6 +64,9 @@ public:
 // The two --param values reproduce the inlining: push_back() is a call in the first loop and expanded in the second.
 // Tried: both orders of the two comparisons, signed and unsigned counters, a reference to the list, addRule() and
 // addAchievement(), and the vector without scalar replacement.
+// Round 12, a scratch copy against the original libstdc++ 4.4.3 headers, with -O3 and tree-copy-prop on: 1,324 bytes; with
+// _M_check_len() only declared and the inlining limited by --param, 784 bytes with the same calls as retail. The missing
+// add is there, but the registers and stack slots of the whole second loop differ.
 void AchievementManager::init()
 {
     for (int i = 0; i < s_ruleCount; ++i) {

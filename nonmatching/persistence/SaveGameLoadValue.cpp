@@ -6,14 +6,17 @@
 //   expensive address out of the loop first, as retail does.
 // Section table: one section per case, named after the tag, followed to the end of the switch; branch
 //   targets are ignored.
-// Exact (38): TCAM, RCAR, SMDN, RDON, TSNI, TSAV, TCON, WLIM, TWAN, TWEP, CDIE, CBUS, CCOL, BCOL, CACO,
+// Exact (39): TCAM, RCAR, SMDN, RDON, TSNI, TSAV, TCON, WLIM, TWAN, TWEP, CDIE, CBUS, CCOL, BCOL, CACO,
 //   ECAR, CFAL, OCLT, PCOL, PCON, MDON, PCUS, REVE, FAOG, SKIP, THEL, TMOT, TCOV, -1, PEGO, -2, PNID, CASH,
-//   LVL, USHP, DFV, AMMO, STAT.
-// Same shape, other registers (2): -3, WEPN.
+//   LVL, USHP, DFV, AMMO, STAT, -3.
+// Same shape, other registers (1): WEPN.
 // Different (1): ARMR.
 // Most BlockInt cases are merged into common tails, and the order of the cases decides which copies stay.
 //   Retail keeps one full copy for SKIP, TMOT, TCOV, THEL and -1 and a part of one for PNID; here it is the
 //   other way round. The order is the best of a local search over several thousand orders.
+// Round 8, three forms: two orders that follow the reloaded registers of retail (the order of
+//   LoadAndApply) were further from retail than this order; a separate variable for the
+//   padded size made case -3 exact.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -734,9 +737,10 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 BlockHeader3 block;
                 valid = ReadBlock(block);
                 if (valid) {
-                    int size = buffer.getRemaining();
-                    if (size != 0)
-                        size = (size + 7) & ~7;
+                    const int remaining = buffer.getRemaining();
+                    int size = remaining;
+                    if (remaining != 0)
+                        size = (remaining + 7) & ~7;
                     Decrypt(buffer.getCurrent(), size, block.unknown_10, block.key);
                     gEncryptionKey = reinterpret_cast<EncryptionKey &>(block.key);
                 }

@@ -2,28 +2,32 @@
 //
 // MyMath::ComputeColorOffsetMatrix, apart from MyMath.cpp because it needs matrix operators.
 //
-// Not matching: 1072 words against 1092. The arithmetic is complete: the numbers of fmacs, fmuls and fadds are
-// those of retail and the code agrees up to the call of GetZRotMat, apart from stack offsets and scheduling.
-// Retail has two more matrices on its stack: three locals between color and x (here one), and six temporaries
-// before the copies of x and y, which are the last slots (here three before and three after them). The
-// different spills follow from that.
-// Tried: Transpose by value and by reference, a product with the transposed matrix, copies of x and y as
-// locals, the forms and orders of all loops, and the products as one expression or as separate statements.
-// Named transposed matrices (with Transpose by value) give a frame of 1204 bytes; retail has 1272, this source 1128.
-// Also tried, in sweeps past the usual limit of attempts: scaling and saturations assigned to locals that are
-// declared before x and y, transposing by value in the main function, result declared before it is assigned, and
-// products with a transposed right side. A frame near 1272 bytes is possible (named transposed matrices by value,
-// with result assigned after its declaration, give 1268), but its slots are in another order than those of retail
-// and fewer instructions agree. Transposing the two parameters in place, as here, agrees best.
-// Round 7, three searches with 91 variants: named transposed matrices in four orders of declaration, one inverse
-// rotation for each call, scaling, saturations and result declared early, and the result kept in color. Assigning
-// scaling (or saturations) after its declaration gives a frame of 1256 bytes, the nearest to 1272, and a size 20 to 28
-// bytes too large, but fewer instructions agree than here. No variant agrees better than this source.
-// Sections of 400 bytes, words that are equal / equal but for registers and stack offsets / different:
-//   0x000 42/58/0   0x190 77/23/0   0x320 50/48/2   0x4b0 64/27/9   0x640 63/32/5   0x7d0 51/40/9
-//   0x960 46/43/11  0xaf0 22/26/52  0xc80 13/6/81   0xe10 6/1/93    0xfa0 5/5/82
-// None is exact. The scaling, the saturations and their products, from 0xaf0, are where the instructions differ.
-// Round 10: read again and measured, 4,288 bytes against 4,368; no new variant was tried.
+// Not matching: 4,292 bytes against 4,368 (1,073 instructions against 1,092).
+// Sections of 400 bytes, instructions that agree with retail apart from stack offsets / also apart from registers:
+//   0x000 100/100  0x190 100/100  0x320 97/97  0x4b0 90/100  0x640 96/100  0x7d0 92/100  0x960 87/88
+//   0xaf0 47/68    0xc80 10/58    0xe10 2/57   0xfa0 10/66
+// The first 0x4b0 bytes differ only in stack offsets, which follow from the 16 bytes that are missing in the frame
+// (1,256 against 1,272). Up to 0xa5c there is one more difference, s12 and s13 exchanged.
+//
+// Round 13 found the layout of the stack. Retail has 18 matrices there, from the top: color, three locals, x, y, the
+// results of GetXRotMat, GetYRotMat, x * y and GetZRotMat, six more temporaries, and the copies of x and y for
+// Transpose. This source has the same 18. Two things lead to it: the transposed matrices are locals that are declared
+// before x and y, and Mat4D contains a union. GCC lets variables of separate inlined calls share a stack slot, but not
+// if their type contains a union; without the union the two copies share one slot.
+// color * z must be stored before Transpose is called. In one expression with the transposed matrices, the
+// multiplications start after the copies.
+//
+// What is left: retail has 11 stores and 8 loads more for spilled registers, all after 0xa5c, and the operands of the
+// products with scaling and saturations are exchanged (fmacs s6, s21, s5 has the element of color first, here the
+// scale comes first). The numbers of fmacs, fmuls, fadds and fsubs are equal.
+// Without effect on the code: sums as locals or in the arguments, saturations before scaling, matrices filled by a
+// function, contrast + scale.x, and offset.x + (base.z - 1).
+// Worse: scaling and saturations assigned to locals (two more temporaries, copied by integer registers), made from four rows as in MyMath.cpp, filled with loops, returned by inline functions, the sums kept in
+// scale and saturation or in a new Vect3D, a constructor with the named members, the products as one expression, a
+// Vect3D without union. An operator* with an inner loop gives 936 instead of 934 instructions that agree apart from
+// registers, but other registers in the first sections.
+// Attempts: more than six for the sections after 0xaf0 in round 13; earlier rounds searched about 100 variants of a
+// source with a wrong stack layout.
 
 namespace MyMath {
 
@@ -71,7 +75,12 @@ struct Mat4D {
         return *this;
     }
 
-    float m[4][4];
+    union {
+        struct {
+            float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
+        };
+        float m[4][4];
+    };
 };
 
 inline Mat4D operator*(const Mat4D &left, const Mat4D &right)
@@ -86,20 +95,13 @@ inline Mat4D operator*(const Mat4D &left, const Mat4D &right)
     return result;
 }
 
-inline Mat4D Transpose(const Mat4D &matrix)
+inline Mat4D Transpose(Mat4D matrix)
 {
     Mat4D result;
     for (int i = 0; i < 4; ++i)
         for (int j = 0; j < 4; ++j)
             result.m[i][j] = matrix.m[j][i];
     return result;
-}
-
-inline Mat4D undoRotation(const Mat4D &matrix, Mat4D x, Mat4D y)
-{
-    x = Transpose(x);
-    y = Transpose(y);
-    return matrix * y * x;
 }
 
 Mat4D GetXRotMat(float angle);
@@ -112,13 +114,18 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
 {
     Mat4D color;
     Mat4D z;
+    Mat4D inverseX;
+    Mat4D inverseY;
     Mat4D x;
     Mat4D y;
     x = GetXRotMat(0.785398185f);
     y = GetYRotMat(-0.615478158f);
     color = x * y;
     z = GetZRotMat(base.x * 3.14159274f / 180.0f);
-    color = undoRotation(color * z, x, y);
+    color = color * z;
+    inverseX = Transpose(x);
+    inverseY = Transpose(y);
+    color = color * inverseY * inverseX;
     const float scaleX = scale.x + contrast;
     const float scaleY = scale.y + contrast;
     const float scaleZ = scale.z + contrast;

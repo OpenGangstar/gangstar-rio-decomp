@@ -390,3 +390,63 @@ pointer by value, one computation moved into an inline helper, and a parameter t
 - **Early return in a helper that is expanded late** combines two predictors: 29 percent becomes 21, and the body
   behind the return gets 39.
 - **Cold blocks of equal frequency** change places through unrelated edits. Fix the other sections first.
+
+### Found while matching Vehicle::Load
+
+- A second real user of an iterator helper delays the expansion of the helper; an explicit instance of the helper
+  itself leaves it a call. `used` can also push an expansion past the inlining budget.
+- **Block reordering (bbro):** blocks whose predecessor ends a trace are placed first, the rest by frequency.
+- **Operand order of an integer loop bound** follows the SSA versions. An `int` index that is cast to unsigned gets its
+  compared name in the induction variable pass, which takes the name released last; see the comment of
+  `nonmatching/vehicles/ExplosiveCarLoad.cpp` for a full trace.
+
+### Explicit instance of a library member that retail shares (w16: initGrid, destroyVehicleSoundPacks)
+
+If the retail library holds a shared copy of a library member that the function uses, instantiate it explicitly, for
+example `template void String::_Rep::_M_dispose(...)` or `template vector<Cell>::size_type vector<Cell>::size() const`.
+GCC then expands the member late, which changes the SSA numbers and with them the operand order of compares and the
+registers. Try this before `-fno-early-inlining`: `destroyVehicleSoundPacks` no longer needs that flag. Use only members
+that retail really has, and only the ones needed; further instances can undo the match.
+
+### Branch probability of a block that starts with a call (w04: GSMain::update, not matching yet)
+
+GCC's call heuristic (29 percent) reads only the first block of the branch. Something that splits that block before the
+first call and is folded away after the profile pass gives the branch 50 percent. Known natural forms: the null test of
+a delete expression, and a test of a pointer or reference that later passes prove to be valid. A marker test without
+such a meaning is only a diagnosis and never goes into a draft.
+
+If a load is not replaced by partial redundancy elimination, check whether its edges have a frequency below 10.
+
+### From Character, SpawnZone and ContactListener
+
+- **Body of a library function that stays a call.** Give it its real body: as a second caller it delays the expansion of
+  its helpers. `__insertion_sort` did this for the compare in `SpawnZone::Spawn`.
+- Reading a member through the base class (`metatype` through `LevelObject`) repeats the loads.
+- A predicate marked `used` is expanded after the branch estimates. Group only tests that belong together, for example
+  entering or exiting a vehicle. A `used` wrapper around a `getInstance()` call makes its arm the unlikely one.
+- An accessor call inside a condition can move its test out of line.
+- **Seen, not proved by a match:** `if`/`else` on a flag instead of two separate tests lets GCC thread the next null
+  test before partial redundancy elimination (`ProcessBeginContact`).
+
+### Finding the inlining limit of a unit (w11: MaterialMesh::operator=)
+
+- When some calls of one helper are expanded and others are not, the unit's budget ran out between them.
+  `-fdump-ipa-inline-details` shows the running size: set `large-unit-insns` between the last expanded and the first
+  called function, and mark the value as fitted.
+- The function at 0x4a1844 is GCC's own `find.clone.0`. It appears when every use is written `name.find()` and no
+  explicit instance exists.
+
+### Block frequencies (w06: GS3DStuff::draw, not matching yet)
+
+- Frequencies are scaled to the hottest loop. In a function with a hot loop nest the entry rounds to about 1, and that
+  rounding then decides the order of the sections.
+- A loop below frequency 10 keeps its test at the bottom, and its header is not copied.
+- A call inside `&&` or `||` goes through a temporary, which gives branches of 50 percent.
+- A getter by value followed by `+=` gives a copy and then an addition in place.
+
+### From SaveGame
+
+- Reload registers rotate in source order, so they reveal the order of the cases in a `switch`.
+- An explicit instance of `GameString::operator=` corrects the tests for the empty string in destructors.
+- **Why blocks stand where they stand.** The log of `-fdump-rtl-bbro-details` has everything to replay the heap of the
+  block reordering pass outside GCC. With the replay a guess about a frequency can be tested without a compile.

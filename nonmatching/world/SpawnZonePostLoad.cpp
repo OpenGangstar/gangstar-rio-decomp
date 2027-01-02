@@ -176,6 +176,9 @@ private:
 // more often. A branch hint on isPointInside() there gives the registers of retail but not the order.
 // Tried: 25 forms of the choice of the kind (the one with "kind != 1 ||" gives 1,060 bytes), six of isPointInside() and
 // 32 of the loops.
+// Round 12: a scratch copy against the original libstdc++ 4.4.3 headers gave 816 or 2,696 bytes, because push_back() and
+// isPointInside() are then inlined together or not at all. One attempt with the triangle declared before the height gave
+// 1,064 bytes (first loop) and 1,060 bytes (both loops), with the block order unchanged.
 void SpawnZone::PostLoad()
 {
     if (kind == 2 || kind == 5) {

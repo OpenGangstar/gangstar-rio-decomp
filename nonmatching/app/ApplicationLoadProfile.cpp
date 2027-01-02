@@ -27,6 +27,9 @@
 // 2852 bytes, the calls of retail, and differences only in vector::operator=, its cold blocks and the spill slots 56, 60 and 64.
 // A call cycle through operator new makes GCC expand vector::operator= late (limit 770): also 2852 bytes, and the path
 // "length > size()" still comes too early.
+// Round 11, three attempts with the headers of the library: explicit instances of ten functions, alone or with _M_allocate_and_copy, at
+// limits from 740 to 800. Closest is _M_allocate_and_copy alone: 2,844 bytes at every limit tried from 770 to 795, with differences
+// only in vector::operator=, its cold blocks and the constant pool. An instance of vector::operator= gives 2,308 to 2,428 bytes.
 // Sections: strings and messages exact; tokens = GetTokens(...) different (above); replacing, lower case, comparison
 // and the 13 sscanf calls same shape, other stack slots; matrix and release of the strings exact but for one slot.
 

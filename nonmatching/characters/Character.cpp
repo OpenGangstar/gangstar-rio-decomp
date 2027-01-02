@@ -385,6 +385,8 @@ void Character::setRandomDestination()
 // invisible character directly before the shared playReloadSound; here it follows it. The
 // __builtin_expect is a hint that makes that block too rare: a frequency between 490 and 990 is needed.
 // Without the hint 51 words differ. Attempts in round 8: 5.
+// Round 9, 1 attempt, so the limit is reached: helpers for the hidden part (no change) and for the
+// visible part (69 words when it is expanded late).
 void Character::reloadWeaponImmediately()
 {
     if (!getWeapon()->hasAmmo(weaponInfos))
@@ -1268,65 +1270,4 @@ void Character::equipWeapon(Weapon *weapon, bool animate, bool lower)
     if (aimingTimer)
         lowerWeapon(true);
  }
-}
-
-// Difference (Stop): size equal; two blocks out of line are exchanged (the reload
-// of the state without a vehicle must come before the test of
-// STATE_EXITING_VEHICLE). The helper with two return statements is needed; the
-// test written in the function gives four bytes more. Tried: nine forms of the
-// helper, five flags and the preamble of every other Character file.
-// Reason (bbro dump): the cold blocks are placed by the frequency of the edges that lead to them.
-// The reload has 750 (15 percent of 5000), the test of STATE_EXITING_VEHICLE 900; retail needs the
-// latter below 750. Round 8, no match: "used" on the helper, helpers nested once and twice.
-// Name inferred.
-inline bool isBusyWithVehicle(const Character *character)
-{
-    if (character->isInAVehicle() || character->hasState(Character::STATE_ENTERING_VEHICLE) || character->hasState(Character::STATE_EXITING_VEHICLE) || character->hasState(Character::STATE_THROWN_OUT))
-        return true;
-    return false;
-}
-
-void Character::Stop()
-{
-    LevelObject::Stop();
-    stateFlags >>= 8;
-    stateFlags <<= 8;
-    stateFlags &= ~STATE_IDLE;
-    if (!isDead() && !isBusyWithVehicle(this) && !isCurrentMainAnimation(109)) {
-        stopSprinting();
-        move(0.0f, 0.0f);
-        return;
-    }
-    if (getVehicle())
-        getVehicle()->Stop();
-}
-
-// Difference (goToIdle): size equal; GCC threads the test of STATE_ENTERING_VEHICLE
-// in retail and the test of STATE_THROWN_OUT here. Tried: ten forms of the helpers
-// and -fno-early-inlining, -fno-tree-vrp and -fno-tree-dominator-opts. Round 8, no match: "used"
-// on each helper, helpers nested once and twice.
-// Names inferred.
-inline bool hasStateOf(const Character *character, unsigned long long state)
-{
-    return (character->stateFlags & state) == state;
-}
-
-inline bool isInVehicleOf(const Character *character)
-{
-    if (character->vehicle && hasStateOf(character, Character::STATE_IN_VEHICLE))
-        return true;
-    return false;
-}
-
-inline bool isUsingVehicle(const Character *character)
-{
-    if (isInVehicleOf(character) || hasStateOf(character, Character::STATE_ENTERING_VEHICLE) || hasStateOf(character, Character::STATE_EXITING_VEHICLE) || hasStateOf(character, Character::STATE_THROWN_OUT))
-        return true;
-    return false;
-}
-
-void Character::goToIdle()
-{
-    if (!isUsingVehicle(this) && !isCurrentMainAnimation(79))
-        setAnimation(79, 1.0f, 125, onAnimationEnd, false);
 }

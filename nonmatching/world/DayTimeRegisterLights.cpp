@@ -10,6 +10,9 @@
 // but the growth then ends in a jump, and GCC orders the stores and loads after it differently (14 words).
 // Attempts in round 5: 5 (shared container header, library details, forms of the loops, of push_back and of the last
 // loop; about 150 variants in all).
+// Attempts in round 6: 3, none better, so 8 in all. An explicit instance of vector<CLightSceneNode *>::size(), which
+// retail has at 0x5d8670, changes nothing, because that member is a call here already. AddCineLight and RemoveCineLights
+// as neighbours change nothing either. 32 forms of the loops, one helper for both loops among them, are worse.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

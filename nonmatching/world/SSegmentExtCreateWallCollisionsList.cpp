@@ -47,6 +47,11 @@
 // pass off (-fno-tree-pre) gives 6912 bytes and more differences.
 // 40 variants: five forms of the loop over i, four of contains, and unmap with and without clearing the pointer.
 // 28 variants: the original <vector> of libstdc++ 4.4.3 with limits from 1440 to 1800. None is closer than this source.
+// Round 10 (two diagnoses, no searches): GCC replaces a load in PRE only for edges with a frequency of 10 or more, and
+// the end of the loop over i has 61 to 135 here. A colder loop over i would explain the reloaded i, the registers
+// before the loop and the asserts out of line. Making the whole function colder does not confirm this: a higher
+// threshold (--param hot-bb-frequency-fraction from 200 down to 10) gives 5,884 to 6,532 bytes, and a hotter scan in
+// contains gives 6,564 bytes and loses the corners d, e and f. Only the loop over i can be colder, not the loop over j.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

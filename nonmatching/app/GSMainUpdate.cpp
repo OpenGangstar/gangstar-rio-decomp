@@ -18,6 +18,25 @@
 // GSWeaponShopMenu::dtor its spill slots, the same for push_back and for the string destructor, and an implicit
 // destructor of DeviceInfo. A second user of DeviceInfo moves the size away from retail (8772 bytes).
 //
+// Round 10: attempts used up (nine sets of variants, 51 builds, where the limit is six). Sections of 400 bytes in
+// percent, "registers" counts instructions that differ only in registers or stack offsets:
+//   offset           equal   registers  different  content
+//   0x0              67      10         23         alerts, preferences
+//   0x190            54      7          39         inner state, update message
+//   0x320            39      24         37         start of the first event
+//   0x4b0 to 0xaf0   50-76   23-30      0-26       arguments of the first event
+//   0xc80 to 0xfa0   51-80   13-37      0-12       rest of the first event
+//   0x1130 to 0x1db0 0       0          100        second event, which stands at another place here
+//   0x1f40 to 0x2260 19-47   4-34       3-45       end of the second event, cold blocks
+// The frame is 1444 bytes, retail 1476. Retail stores unknown_0c before unknown_0d; here GCC reverses them.
+// The 29% come from GCC's call heuristic, which reads only the first block of the branch. With a marker test in front
+// of the preferences (a diagnosis, not a source form) 1649 instructions instead of 808 are equal and the second event
+// stands where retail has it. A marker at g_gameLaunched too gives 50%: the five destructors are then expanded, but
+// the test of the exit countdown moves and only 533 are equal. So the first prediction is settled, the second is not.
+// Without gain: helpers for the block of g_gameLaunched and for the preferences block (early return or nested), also
+// with -fno-early-inlining, which gives the frame of retail but 475 equal; labels and scope objects before the calls;
+// a used destructor of DeviceInfo; the other order of the push branch.
+//
 // GSMain::update, apart from src/game/app/GSMain.cpp because the event tracker needs the strings of the
 // standard library. The class views are partial; the parameters of the events are named after
 // the values that are passed.

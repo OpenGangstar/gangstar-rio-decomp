@@ -32,6 +32,8 @@ static inline bool isZero(float value)
 // "used" copies of the inline functions, 20 forms of this loop and 17 changes elsewhere leave the word as it is.
 // Tried as well: other forms of hasDriver(), the two state tests nested or with flags in locals, setTargetVolume()
 // written out, references to the emitter, while loops, declaration orders.
+// Round 12, UpdateSoundsAndParticles(): a scratch copy against the original libstdc++ 4.4.3 headers gives the same 1,344
+// bytes and the same single word at +0x1b0 (cmp r3, r7; retail cmp r7, r3), so the containers are not the cause.
 void Jetpack::UpdateSoundsAndParticles(float)
 {
     SoundManager *sounds = SoundManager::createInstance();

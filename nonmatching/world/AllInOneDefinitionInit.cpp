@@ -29,6 +29,8 @@
 // the test "count != 0" with the empty case in the else branch lowers the differing instructions from 139 to 126 and is
 // kept; the size stays 2,728. Reading infos[i] again gives 2,732 bytes, infos.size() as the limit 2,740. The order of the
 // nodeCount test and a name for isLoaded() changed nothing.
+// Round 12, one search of 32 forms: the two node loops and the scene loop as inline helpers, the body inside
+// "if (database.isLoaded())", and "j < nodeCount". The size is always 2,728 and no operand order changes.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.

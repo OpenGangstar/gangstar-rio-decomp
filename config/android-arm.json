@@ -7805,6 +7805,36 @@
         "__sync_add_and_fetch_4": "0x386c40"
       }
     },
+    "characters-CharacterAnimationPlayerAdd": {
+      "source": "src/game/characters/CharacterAnimationPlayerAdd.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character18animationPlayerAddEi": {
+          "address": "0x592d8c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd36a00",
+        ".LC1": "0xd29ea4",
+        ".LC2": "0xd4f6cc",
+        ".LC3": "0xd95d0c",
+        ".LC4": "0xd4f6d4"
+      }
+    },
     "characters-CharacterAnimator": {
       "source": "src/game/characters/CharacterAnimator.cpp",
       "flags": [
@@ -9360,6 +9390,33 @@
       "symbols": {
         "_ZN9Character20steerTowardDeepWaterEv": {
           "address": "0x576fbc",
+          "kind": "code"
+        }
+      }
+    },
+    "characters-CharacterStop": {
+      "source": "src/game/characters/CharacterStop.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character4StopEv": {
+          "address": "0x56c3b4",
+          "kind": "code"
+        },
+        "_ZN9Character8goToIdleEv": {
+          "address": "0x56ef10",
           "kind": "code"
         }
       }
@@ -36973,6 +37030,33 @@
       "symbols": {
         "_ZN12MaterialMeshC1ERKS_": {
           "address": "0x3d97a8",
+          "kind": "code"
+        }
+      }
+    },
+    "rendering-MaterialMeshAssign": {
+      "source": "src/game/rendering/MaterialMeshAssign.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=286"
+      ],
+      "symbols": {
+        "_ZN12MaterialMeshaSERKS_": {
+          "address": "0x412160",
           "kind": "code"
         }
       }

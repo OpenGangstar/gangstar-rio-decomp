@@ -35,6 +35,12 @@
 // the expansion of BOOST_FOREACH. Attempts in round 10: 6 on the whole function.
 // Round 11, one attempt: the original <set> of libstdc++ 4.4.3 also gives 2764 bytes, and so do two partial sets with
 // the iterator conversions of the library. The form of the set is therefore not the cause of the copied loop header.
+// Round 12, three attempts. The first difference is the return at +0x048 (retail has its own epilogue there, GCC here jumps
+// to the one behind the loop), so it has the same cause as the loop layout.
+// - Explicit instances of begin(), end(), operator!= and the iterator's constructor, 20 forms, and 24 limits for three of
+//   these sets: the header is still copied. Sizes from 2596 to 2944, none 2712.
+// - Four forms of the direction, five of the loop: -fno-tree-ch, used only as a diagnosis, gives 2592 bytes and the test of
+//   the loop still stands twice. The copy is therefore not made by the pass for loop headers alone.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

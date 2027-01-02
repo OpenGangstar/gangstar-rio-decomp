@@ -23,6 +23,10 @@
 // function has 3,224 bytes and a frame of 132, also with "used" on each of 17 members, one or several at a time.
 // Tried in round 11: 6 forms of the box test in a helper, 10 of the plane test (none changes the addition of 8), 7 of
 // the loops. Testing the end first in the body of the first loop gives 3,108 bytes, but loses a load that retail has.
+// Later in round 11, four searches with the vector of the real libstdc++ 4.4.3 headers. With _M_fill_insert as an explicit instance and
+// -fno-early-inlining: 3,084 bytes and the retail frame of 124, but size() is expanded where retail calls it. With early inlining
+// the sizes are 2,548 to 3,528 bytes at limits of the unit size from 400 to 2000, and the frame is 132 or 140 where it was read. The plane tests
+// differ from retail in the same way as here, so the cause is in the code of the game and not in the vector.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {

@@ -37,6 +37,14 @@
 // retail. That type is fitted: bionic declares char *, so the original must reach the same order in another way.
 // Attempts in round 11: about 15 over the sections (string constructor 3, _M_copy 3, lod loop 2, scales 1,
 // materials and unlikely blocks 5, instances 1). Without effect: _Rep_base, an inline helper for the strstr tests.
+// The form with exact sections (measured again in round 12): four sections, +0x01fc, +0x02d8, +0x0440 and +0x075c, are
+// exact when the strstr tests stand in the condition itself,
+//     if (!strstr(name, "alpha_atlas") && !strstr(name, "vegetation") && !strstr(name, "gloweffect")
+//         && !strstr(name, "fence02") && !strstr(name, "MetroMover_00")) {
+// and not in the bool oneSided, with strstr() returning char *, large-unit-insns=1460 (6312 bytes), iterators of vector
+// as plain pointers, "info" as such a pointer and no instances of ISceneNode's operator-> or of ~intrusive_ptr. The
+// bool alone changes their registers and stack offsets (80 to 90 percent the same, shape still 100 percent); it was
+// taken because it makes all calls equal.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

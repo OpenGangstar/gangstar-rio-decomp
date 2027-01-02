@@ -2,6 +2,8 @@
 // Not matching: 1,532 bytes like retail, 2 of 383 words differ. At +0x498 the comparison inside the
 // string assignment is (count, position) here and (position, count) in retail. GCC orders the operands by
 // SSA version, and about 100 equivalent spellings of the function and of the string did not change it.
+// Round 8, two attempts: explicit instances of operator=, assign, _M_replace_safe, _M_disjunct and _M_dispose
+// do not change it or stop the expansion; the real libstdc++ 4.4.3 headers expand more than retail.
 // unloadPackSheet, which matches, is here as a second caller of the string helpers.
 #include "../../src/game/persistence/StringManagerLibrary.h"
 

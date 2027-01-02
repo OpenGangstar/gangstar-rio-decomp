@@ -30,6 +30,9 @@
 // Round 11, five attempts, none adopted: "used" on size() (no change), no early inlining with the limit (2,312 bytes) and
 // without limits (7,912), "used" on eight larger members (3,616), on _M_check and _M_limit (3,548, one exact section
 // less) and on _M_copy (3,528). A frequency of 39% instead of 50% for the append block would put it where retail has it.
+// Round 12, 1 attempt, not adopted: a scratch copy with the original <string> and <vector> headers and no limits has 8,936
+// bytes. No single limit separates retail's calls there, because reserve() and _M_clone() are expanded into operator+ before
+// operator+ itself is considered.
 
 typedef __SIZE_TYPE__ size_t;
 

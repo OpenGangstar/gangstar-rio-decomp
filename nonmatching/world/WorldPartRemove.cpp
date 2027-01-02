@@ -22,6 +22,11 @@
 // Round 11, one attempt: with the original headers of libstdc++ 4.4.3 the function has 2444 to 2468 bytes, and the null
 // root gets the same 4.5 percent (a loop exit, shared by two exits). A loop with one exit would get 9 percent, which
 // fits, but no source form for it is known.
+// Round 12, two attempts (45 and 18 forms), none better than 7 words. The destructor call with operator delete in place
+// of delete gives the same code. A test "segment &&" in the state condition changes the frequencies: with delete the size
+// is 2536, with the destructor call it stays 2432 but 124 instructions differ. Nested tests give the same as "&&".
+// isLoaded() with an early return gives 2456 bytes; a helper with the erase gives the same code as this file. The state
+// test has 28 percent here; the null root needs about 44 to 50 percent if the state test were the cause.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

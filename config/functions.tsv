@@ -2299,7 +2299,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x411ba0	40	arm	7	23685	libraries	libstdc++	libstdc++	excluded	
 0x411bc8	1140	arm	7	30872	world		game	matched	src/game/world/PhysicMeshAssign.cpp
 0x41203c	292	arm	7	17176	world		game	matched	src/game/world/Intersection.cpp
-0x412160	1044	arm	7	10462	rendering		game	pending	
+0x412160	1044	arm	7	10462	rendering		game	matched	src/game/rendering/MaterialMeshAssign.cpp
 0x412574	492	arm	7	4684	libraries	libstdc++	libstdc++	excluded	
 0x412760	92	arm	7	35760	libraries	boost	boost	excluded	
 0x4127bc	92	arm	7	961	libraries	boost	boost	excluded	
@@ -7494,7 +7494,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56af70	160	arm	7	27945	characters		game	matched	src/game/characters/Character.cpp
 0x56b010	4544	arm	7	6225	characters		game	pending	
 0x56c1d0	484	arm	7	24805	characters		game	matched	src/game/characters/CharacterVisibility.cpp
-0x56c3b4	360	arm	7	15396	characters		game	pending	
+0x56c3b4	360	arm	7	15396	characters		game	matched	src/game/characters/CharacterStop.cpp
 0x56c51c	20	arm	7	21775	characters		game	matched	src/game/characters/Character.cpp
 0x56c530	112	arm	7	23530	characters		game	matched	src/game/characters/Character.cpp
 0x56c5a0	52	arm	7	9033	characters		game	matched	src/game/characters/Character.cpp
@@ -7522,7 +7522,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x56ee0c	144	arm	7	4538	characters		game	matched	src/game/characters/Character.cpp
 0x56ee9c	112	arm	7	35215	characters		game	matched	src/game/characters/Character.cpp
 0x56ef0c	4	arm	7	32072	characters		game	matched	src/game/characters/Character.cpp
-0x56ef10	296	arm	7	7072	characters		game	pending	
+0x56ef10	296	arm	7	7072	characters		game	matched	src/game/characters/CharacterStop.cpp
 0x56f038	4	arm	7	4663	characters		game	matched	src/game/characters/Character.cpp
 0x56f03c	1700	arm	7	10560	characters		game	matched	src/game/characters/CharacterInlined.cpp
 0x56f6e0	948	arm	7	32653	characters		game	matched	src/game/characters/CharacterFinalizeDeath.cpp
@@ -7758,7 +7758,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5923ec	1932	arm	7	28965	characters		game	pending	
 0x592b78	60	arm	7	28693	characters		game	matched	src/game/characters/Character.cpp
 0x592bb4	472	arm	7	2554	characters		game	matched	src/game/characters/Character.cpp
-0x592d8c	492	arm	7	526	characters		game	pending	
+0x592d8c	492	arm	7	526	characters		game	matched	src/game/characters/CharacterAnimationPlayerAdd.cpp
 0x592f78	12	arm	7	19746	characters		game	matched	src/game/characters/Character.cpp
 0x592f84	168	arm	7	7308	characters		game	matched	src/game/characters/Character.cpp
 0x59302c	60	arm	7	7333	characters		game	matched	src/game/characters/Character.cpp

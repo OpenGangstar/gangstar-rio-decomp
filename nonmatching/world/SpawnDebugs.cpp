@@ -284,6 +284,7 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // the start of the zone list. Tried: forms of isSame(), other places for the loop variables and the count, int counters,
 // a flag or a return instead of goto, a named start position, explicit instances of the vectors' members and of
 // spawnCarAhead(). All attempts for this function are used up.
+// Round 12: a scratch copy against the original libstdc++ 4.4.3 headers gives 1,492 bytes and 151 different words.
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

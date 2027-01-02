@@ -6363,6 +6363,14 @@
         "sha256": "249721e5f6591335cf6dd0d90055392c63dbfaf98154b242e7309d837c227c2f"
       }
     },
+    "characters-CharacterAnimationPlayerAdd": {
+      "_ZN9Character18animationPlayerAddEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 492,
+        "sha256": "31fd82aab9c3b393a02d65e7e710da0d0c1ad1ad3fab555bb76acdf7c5341c0e"
+      }
+    },
     "characters-CharacterAnimator": {
       "_ZN17CharacterAnimator11resetMotionEPN6glitch5scene10ISceneNodeEi": {
         "origin": "game",
@@ -7165,6 +7173,20 @@
         "section": ".text",
         "size": 328,
         "sha256": "2390110e4ae0a21feeabd59459be6f9fe745f9de23b1e095ca5cb2cb133e7239"
+      }
+    },
+    "characters-CharacterStop": {
+      "_ZN9Character4StopEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 360,
+        "sha256": "8ee9a47ee015ad2f13f393d9d40339f47b8bd1153b2ca75cd488028c760ff725"
+      },
+      "_ZN9Character8goToIdleEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 296,
+        "sha256": "5ad8c830a337a78e9dde805e92b7114f774719115d99eef69d545ca220827a17"
       }
     },
     "characters-CharacterStrings": {
@@ -29241,6 +29263,14 @@
         "section": ".text",
         "size": 396,
         "sha256": "eee0101c068938a9d15edd6c560485407279cc981f1d5ee4d57c7936e418de12"
+      }
+    },
+    "rendering-MaterialMeshAssign": {
+      "_ZN12MaterialMeshaSERKS_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1044,
+        "sha256": "8a6dcde3f14454b0be5d77b4321a6d70c0e6825f6d32c128d7ed0e2781203f77"
       }
     },
     "rendering-MyBillboard": {
@@ -75258,6 +75288,75 @@
         "plt": "0x370a38"
       }
     },
+    "characters-CharacterAnimationPlayerAdd": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd36a00",
+        "size": 47,
+        "sha256": "df0616e1bb1d18e15cbbb41c816997baaf2b25591645ac1ae5accc586b4513ba"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29ea4",
+        "size": 22,
+        "sha256": "988031c993c1c771e5abd14d9154054364a4080a256088b2f7b987e5d401ab4e"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd4f6cc",
+        "size": 7,
+        "sha256": "19451b7b0f32d3cb839f1b363b1ec75a07e9b2770cc65dbca7a065c1d27a9581"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd95d0c",
+        "size": 2,
+        "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd4f6d4",
+        "size": 49,
+        "sha256": "73cbb4077bbade3ddb0672401fe12192fc4f096aefa97c668daae58d8380af7c"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "kind": "function",
+        "address": "0x38c2ac"
+      },
+      "_ZN16AnimationManager4initEv": {
+        "kind": "function",
+        "address": "0x5e59fc"
+      },
+      "_ZN16AnimationManager9s_animMgrE": {
+        "kind": "object",
+        "address": "0x1030c68",
+        "got": "0xe89ae4"
+      },
+      "_ZN16AnimationManagerC1Ev": {
+        "kind": "function",
+        "address": "0x5e58b8"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZNK16AnimationManager12getAnimationERKN4Data12AnimationSetEi": {
+        "kind": "function",
+        "address": "0x5e6e54"
+      },
+      "_ZNKSt6vectorIi13GameAllocatorIiEE12_M_check_lenEjPKc": {
+        "kind": "function",
+        "address": "0x40a68c"
+      }
+    },
     "characters-CharacterAnimator": {
       ".LC0": {
         "kind": "local",
@@ -79263,6 +79362,29 @@
       "_ZNK9Character18getDrivingManeuverEv": {
         "kind": "function",
         "address": "0x593648"
+      }
+    },
+    "characters-CharacterStop": {
+      "_ZN11LevelObject4StopEv": {
+        "kind": "function",
+        "address": "0x3cc040"
+      },
+      "_ZN9Character12setAnimationEifiPFbPS_N16AnimationManager4ClipEEb": {
+        "kind": "function",
+        "address": "0x577280"
+      },
+      "_ZN9Character13stopSprintingEv": {
+        "kind": "function",
+        "address": "0x580278"
+      },
+      "_ZN9Character14onAnimationEndEPS_N16AnimationManager4ClipE": {
+        "kind": "function",
+        "address": "0x563e70",
+        "got": "0xe877ec"
+      },
+      "_ZNK17CharacterAnimator22isCurrentMainAnimationEi": {
+        "kind": "function",
+        "address": "0x4cd380"
       }
     },
     "characters-CharacterStrings": {
@@ -122278,6 +122400,24 @@
       "_Z11CustomAllocj": {
         "kind": "function",
         "address": "0x38c368"
+      }
+    },
+    "rendering-MaterialMeshAssign": {
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_ZNKSt6vectorI8Neighbor13GameAllocatorIS0_EE4sizeEv": {
+        "kind": "function",
+        "address": "0x3f61ec"
+      },
+      "_ZNSt11__copy_moveILb0ELb1ESt26random_access_iterator_tagE8__copy_mItEEPT_PKS3_S6_S4_": {
+        "kind": "function",
+        "address": "0x41315c"
       }
     },
     "rendering-MyBillboard": {

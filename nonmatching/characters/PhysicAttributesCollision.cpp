@@ -1,14 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2908 bytes, retail 2980. Sections, by retail offset:
-//   0x000 corners and edge lengths                        different, 11 of 128 instructions
-//   0x200 short edge, corner that faces the longest edge  different, 85 of 114 instructions
-//   0x3c8 point on the longest edge                       different, 19 of 68 instructions
-//   0x4d8 walls when the point is the higher one          different, 21 of 81 instructions
-//   0x61c entry in the map of the bodies                  different, 51 of 86 instructions
-//   0x774 wall for a triangle with a short edge           different, 15 of 63 instructions
-//   0x870 walls when the corner is the higher one         different, 28 of 205 instructions
-// Tried: the test of a wall in a helper (GCC keeps it out of line), the short edge as a condition and as a loop (the loop
-// is nearer), the entry built once and through a second pair (retail copies the list twice).
+// Not matching: 2912 bytes, retail 2980. The order of the blocks is that of retail. Sections, by retail offset, with the
+// instructions that differ when registers and stack offsets are ignored (57 of 745):
+//   0x000 corners and edge lengths                        2 of 128, one load at another place
+//   0x200 short edge, corner that faces the longest edge  2 of 114, two register copies
+//   0x3c8 point on the longest edge                       12 of 68
+//   0x4d8 walls when the point is the higher one          21 of 81
+//   0x61c entry in the map of the bodies                  4 of 86, two are only names of callees
+//   0x774 wall for a triangle with a short edge           7 of 63
+//   0x870 walls when the corner is the higher one         7 of 97
+//   0x9f4 the rest of the wall for a short edge           2 of 30
+//   0xa6c calls of the walls                              exact apart from registers
+// What is left has one cause: retail forms the address of the Y of some corners a second time, next to that of X and Z,
+// and so needs two stack slots more. The source of that is not found.
+// Attempts of round 10: 6 on the whole function (searches of 7, 7, 32, 24, 18 and 48 forms), then 1 on the map section
+// (16 forms) and 3 on the sections from 0x3c8 on (32, 38 and 3 forms).
+// What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
+// unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for
+// Z; the map is searched through node pointers and an iterator, as in the library.
 #define PHYSIC_VECTOR_OPERATORS_CALLED
 #define PHYSIC_LIBRARY_VECTOR
 #include "../../src/game/characters/PhysicAttributes.h"
@@ -48,30 +56,52 @@ class TriangleBodyMap {
     };
 
 public:
-    void insert(const BodyEntry &value)
+    struct iterator {
+        explicit iterator(Base *node) : node(node) {}
+        bool operator==(const iterator &other) const { return node == other.node; }
+        iterator &operator--()
+        {
+            node = std::_Rb_tree_decrement(node);
+            return *this;
+        }
+        Base *node;
+    };
+    struct Inserted {
+        Inserted(const iterator &position, const bool &isNew) : position(position), isNew(isNew) {}
+        iterator position;
+        bool isNew;
+    };
+
+    Inserted insert(const BodyEntry &value)
     {
-        Base *node = header.parent;
-        Base *parent = &header;
+        Node *node = begin_();
+        Node *parent = end_();
         bool before = true;
         while (node != 0) {
             parent = node;
-            before = value.first < static_cast<Node *>(node)->value.first;
-            node = before ? node->left : node->right;
+            before = less(value.first, key(node));
+            node = before ? left(node) : right(node);
         }
-        Base *previous = parent;
+        iterator previous = iterator(parent);
         if (before) {
-            if (previous == header.left) {
-                insertNode(0, parent, value);
-                return;
-            }
-            previous = std::_Rb_tree_decrement(previous);
+            if (previous == begin())
+                return Inserted(insertNode(0, parent, value), true);
+            --previous;
         }
-        if (static_cast<Node *>(previous)->value.first < value.first)
-            insertNode(0, parent, value);
+        if (less(key(previous.node), value.first))
+            return Inserted(insertNode(0, parent, value), true);
+        return Inserted(previous, false);
     }
+    iterator begin() { return iterator(header.left); }
 
 private:
-    static void insertNode(Base *node, Base *parent, const BodyEntry &value);
+    Node *begin_() { return static_cast<Node *>(header.parent); }
+    Node *end_() { return static_cast<Node *>(&header); }
+    static Node *left(Base *node) { return static_cast<Node *>(node->left); }
+    static Node *right(Base *node) { return static_cast<Node *>(node->right); }
+    static const int &key(const Base *node) { return static_cast<const Node *>(node)->value.first; }
+    static bool less(const int &a, const int &b) { return a < b; }
+    static iterator insertNode(Base *node, Base *parent, const BodyEntry &value);
 
     int compare;
     Base header;
@@ -107,34 +137,44 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         return false;
 
     vector3df a, b, c, d;
-    int shortEdge = 0;
-    while (shortEdge < 3 && !(lengths[shortEdge] < 25.0f))
-        ++shortEdge;
-    if (shortEdge < 3) {
-        const vector3df &first = corners[shortEdge];
-        const vector3df &second = corners[(shortEdge + 1) % 3];
-        const vector3df &third = corners[(shortEdge + 2) % 3];
-        if (first.Z > second.Z) {
-            a = first;
-            b = third;
-            c = second;
-            d = third;
-        } else {
-            a = third;
-            b = second;
-            c = third;
-            d = first;
+    bool hasShortEdge = false;
+    for (int shortEdge = 0; shortEdge < 3; ++shortEdge) {
+        if (lengths[shortEdge] < 25.0f) {
+            const vector3df &first = corners[shortEdge];
+            const vector3df &second = corners[(shortEdge + 1) % 3];
+            if (first.Z > second.Z) {
+                a = first;
+                b = corners[(shortEdge + 2) % 3];
+                c = second;
+                d = corners[(shortEdge + 2) % 3];
+            } else {
+                a = corners[(shortEdge + 2) % 3];
+                b = second;
+                c = corners[(shortEdge + 2) % 3];
+                d = first;
+            }
+            const float x = a.X - b.X;
+            const float y = a.Y - b.Y;
+            if (!(x * x + y * y > 1.4210855e-14f))
+                return false;
+            bodies.push_back(CreateFixtureForTri(a, b, c, d));
+            hasShortEdge = true;
+            break;
         }
-        if (flatDistanceSQ(a, b) <= 1.4210855e-14f)
-            return false;
-        bodies.push_back(CreateFixtureForTri(a, b, c, d));
-    } else {
+    }
+    if (!hasShortEdge) {
         // The corner that faces the longest edge.
         int middle;
-        if (lengths[0] > lengths[1])
-            middle = lengths[0] > lengths[2] ? 2 : 1;
-        else
-            middle = lengths[1] > lengths[2] ? 0 : 1;
+        if (lengths[1] < lengths[0]) {
+            if (lengths[2] < lengths[0])
+                middle = 2;
+            else
+                middle = 1;
+        } else if (lengths[2] < lengths[1]) {
+            middle = 0;
+        } else {
+            middle = 1;
+        }
         const int start = (middle + 1) % 3;
         const int end = (middle + 2) % 3;
         const vector3df flatStart = flat(corners[start]);

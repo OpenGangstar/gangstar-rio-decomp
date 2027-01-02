@@ -98,6 +98,8 @@ static const float GROUND_DISTANCE = 50.0f;
 // Round 8, three attempts: named bools for the transition test, the height test, the cinematic test, the result of
 // TestRay() and unknown_37, and early returns, give the same code or 4040 bytes. An inline function for the last block
 // does not make it cold (172 words). Without -fno-early-inlining the function has 4088 bytes, so the flag stays.
+// Round 9, one attempt: in a test, a call that is inlined late to nothing behind the unknown_37 block left the code
+// unchanged. So the early-return heuristic is probably not the only reason why the block stands in line.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: exact

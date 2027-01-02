@@ -17,6 +17,11 @@
 // conditions, goto, "used" on every other helper, the choice of the centre inverted, and an early return at the start
 // or in checkForDespawn, the limit and the last conditions written as separate returns, helpers for the first tests,
 // explicit instances of the vector members, and the parameter as a reference (swaps the wrong compares).
+// Round 9 (6 attempts, about 220 scripted forms): the first difference is the target of the branch to isActor, a
+// consequence of the block order. GCC takes the centre for people after the test only if its frequency is less than nine
+// tenths of the vehicle's (450 and 412 here). A goto that skips the test for a living character without a combined
+// condition gives retail's order there (1624 bytes), but it makes the rented vehicles too frequent. Testing the distance
+// in one condition with the police gives 450 and 487, but adds 8 bytes to the frame, so retail has the named offset.
 namespace glitch {
 namespace core {
 template <class T>

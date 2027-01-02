@@ -408,6 +408,8 @@ template bool WantedLevelManager::canEscape<int>() const;
 // decay timer; retail has it in front of the escape. canStart() with the last two conditions moves it to the right place,
 // but then the decay timer comes first. Also tried: 17 forms of the start condition, both orders of every branch, and
 // comparisons through references, which gave the block order of incrementMayhemPoints().
+// Round 12: the function uses no library containers. One attempt with the nesting of Miami Vindication and an inline
+// helper with early returns for the timers gave 580 bytes.
 void WantedLevelManager::update(double elapsed)
 {
     if (!levelChanged) {

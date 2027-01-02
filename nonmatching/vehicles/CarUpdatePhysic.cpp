@@ -22,6 +22,9 @@
 // The compiler orders cold blocks by estimated frequency. The misplaced blocks tie with their neighbours, and
 // the reason for the original's order among equals is not known. Nested ifs around isCurrentPlayer(), instead
 // of &&, give the player's part the original's frequency.
+// Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
+// scaling of the drag as a b2Vec2 operation, b2Vec2::Length and other spellings of the drift, health and floating
+// tests moved no block into its place. The 4 missing bytes are a nop of a constant pool; the block order decides it.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;
@@ -413,7 +416,7 @@ void Car::UpdatePhysic(float dt)
         const float slope = physics->getMaterial(i + 1).normal.Z;
         if (slope < 0.766f && wheels[i].skidding && !physics->getMaterial(i + 1).IsCurrentMaterialID(7)
             && !physics->getMaterial(i + 1).IsCurrentMaterialID(0)) {
-            const float amount = (0.766f - slope) / 0.424f;
+            const float amount = (0.766f - slope) / (0.766f - 0.342f);
             push.x += amount * physics->getMaterial(i + 1).normal.X;
             push.y += amount * physics->getMaterial(i + 1).normal.Y;
             ++steepWheels;

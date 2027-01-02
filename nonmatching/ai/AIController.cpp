@@ -81,6 +81,8 @@ private:
 // Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
 // behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
 // and swaps the two sets.
+// Round 12: the function uses no library containers. One attempt with the resolveChild(owner, 1) loop as an inline member
+// of the stack that returns the child gave 1,056 bytes with more different lines.
 void AIController::update(int)
 {
     const Behavior* next = 0;

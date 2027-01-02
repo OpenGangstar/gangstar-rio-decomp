@@ -15,6 +15,8 @@
 // with a block behind the return, the whole body inside "if (driver)"), search loop and insertion 6 (local end, one &&
 // condition, separate result, library layers of insert, insertion at end(), no outer test), list growth 3 (renderList
 // with a cull flag, first size() without iterators, fixed g_midZVal), depth range 1 (both arms written out, 6,212 bytes).
+// Attempts of round 12: a function with a result that no path sets, its body inside "if (driver)" (the same 6 words), and
+// the mutex held by a scoped lock that is released early (6,204 bytes, the same 6 words and a test of the lock).
 // What is known: slot 0x10 of the scene nodes is onRegisterSceneNode (0x6814f4 in the vtable of CCameraSceneNode) and
 // returns a bool, which is why r0 is set last for it. The layers of vector::insert with their category tags fix the two
 // stack slots of the insertion. The explicit instances of _M_insert_aux and operator-> stand for retail's late inlining

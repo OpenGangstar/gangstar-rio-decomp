@@ -18,6 +18,8 @@
 // in retail, but GCC no longer moves the load of _S_empty_rep into the growth path (that needs a frequency of 10), and the
 // hoisted constant 0 takes fp. Not found: a condition that gives 0.5. Also tried: helpers for the token block (early and
 // "used"), a late _M_insert_aux, iterators built in push_back, and inline functions for both comparisons.
+// Round 10 (two attempts): the function against the real library headers of the NDK, with three forms of the condition
+// and with limits from 440 to 900, gives 1,004 to 1,500 bytes and at most 230 equal instructions; this draft has 242.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 
