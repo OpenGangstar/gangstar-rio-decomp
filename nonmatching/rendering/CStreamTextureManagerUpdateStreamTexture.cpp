@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: see round 40 below for the present state. The older notes describe earlier forms. At first, retail kept the address of the GOT in r1
+// Not matching: see round 42 below for the present state. The older notes describe earlier forms. At first, retail kept the address of the GOT in r1
 // and stored it later, and it put the block of ACTION_UNLOAD before the three searches after "atlas".
 // The explicit instances matter: without them the inliner works earlier and the cold blocks have another order.
 // 1,456 bytes, retail 1,452. Tried: constructor forms with and without isNullPointer(), all sets of the two explicit
@@ -91,6 +91,17 @@
 // is better than memory by only 30 (1,270 against 1,240). 3: on top of that, nine forms of eq() and compare(): none changes this.
 // So retail's search for "tlas" has to run about half as often (at most 66 instead of 127, divided by 10). By calculation this would also bring the
 // mutex below the assertion texts. With the int limit, that would explain the compare, the register and the slots; no build has shown it yet.
+// Round 42 (w11), 6 attempts, 68 builds: 7 of 363 words, and the compare is right. All seven are the stack slots of the mutex and of two assertion texts.
+// Search for "atlas": half the frequency is needed. Its branches: "count == 0" 50 percent, "count <= length" 67, first character 28, loop exits 4.5 each. 1: with
+// compare() expanded late, its call stands behind the first character, and 28 with 29 percent for a call gives 13.7. "tlas" falls from 127 to 62 as calculated.
+// So the int limit has the compare, "tlas" and its slot right. But then "this" is too cheap and loses r9 (1,456 bytes). 2: fourteen forms of isStreamed(): four joined
+// tests for "not found" with two returns raise the block of the lock again, 1,452 bytes and 7 words. Adopted. 3: thirteen forms of updateTexture(): the same, or the
+// searches and ACTION_UNLOAD change places. 4: fifteen more forms of isStreamed(): the same, or "return" of the last search behind the other three: 9 words.
+// Mutex: it has 113 (lock 62, two unlocks 45 and 3, and 3) and must be below the texts (95). 5: nine forms of the inner loop; the outer loop then
+// runs at 0.72 of its present frequency without "if (parameter != 255)", and the slots are right, but 1,460 bytes. 6: that loop as a late function with an early return: 0.90.
+// With the last search returned behind the other three, all slots are right, but r9 and r11 are exchanged (18 words); with the form below the mutex has 101, 7 words.
+// Calculated, not built: for the form below the factor has to be 0.78 to 0.81, so the test of the parameter needs 89 to 92 percent. 72 (not equal) with 61 (early
+// return) and 67 (a constant is returned) gives 89: a late function that returns 255 as a constant.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -127,7 +138,8 @@ inline bool isNullPointer(T *pointer)
 template <class C> struct char_traits {
     static void assign(C &to, const C &from) { to = from; }
     static bool eq(const C &left, const C &right) { return left == right; }
-    static int compare(const C *left, const C *right, size_t count) { return __builtin_memcmp(left, right, count); }
+    // Stand-in: "used" makes GCC expand it late, so that it is still a call when the frequencies are estimated.
+    __attribute__((used)) static int compare(const C *left, const C *right, size_t count) { return __builtin_memcmp(left, right, count); }
     static size_t length(const C *text) { return __builtin_strlen(text); }
     static C *copy(C *to, const C *from, size_t count)
     {
@@ -237,7 +249,8 @@ public:
         if (count == 0)
             return position <= length ? position : npos;
         if (count <= length)
-            for (; position <= length - count; ++position)
+            // Fitted: the int limit keeps its low SSA number, which decides the operands of the compare.
+            for (const int last = length - count; position <= static_cast<size_t>(last); ++position)
                 if (Traits::eq(data[position], text[0])
                     && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
                     return position;
@@ -608,8 +621,10 @@ private:
 // Only these kinds of textures are streamed. Name inferred.
 inline bool isStreamed(const String &name)
 {
-    return name.find("atlas") != String::npos || findText(name, "night") != String::npos
-            || findText(name, "lightmap") != String::npos || findText(name, "reflection") != String::npos;
+    if (name.find("atlas") == String::npos && findText(name, "night") == String::npos
+            && findText(name, "lightmap") == String::npos && findText(name, "reflection") == String::npos)
+        return false;
+    return true;
 }
 
 // Holds a lock until the end of the scope.

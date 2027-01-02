@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts
 // DestructibleInfo::BackupGeometry: 2512 bytes as in retail, 89 of 628 words differ. The operations agree. What differed up to round 31:
 // Sections of the retail function, measured in round 14 (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  82 of 100 instructions equal, 97 with the same shape
@@ -183,26 +183,13 @@
 //   start once (1440 against 1030). The block is that heavy because dom1 threads the second capacity test away, and the block with
 //   _M_check_len() then merges with the one before it (965), while all blocks behind the call keep 65. The start comes first
 //   when the block for length 0 counts below about 270, which needs the block with the call to stay apart.
-// - It stays apart if an iterator is made in front of the call ("const iterator oldEnd = finishPosition();"): 65 and 46. But then
-//   slots and registers of the whole function move (2536 bytes, about 200 lines; the second capacity test is threaded all the same). With the
+// - It stays apart if an iterator is made in front of the call ("const iterator oldEnd = finishPosition();"): 65 and 46. But then the
+//   second capacity test stays in the code and slots and registers of the whole function move (2536 bytes, about 200 lines). With the
 //   old end read through finishPosition() the call is hidden from the estimate (15 percent): 2544 bytes. 22 forms in front of the call.
 // - Late helpers: _M_move_backward() in the other arm, construct() with "used" or as an extern template, _M_allocate(), _M_deallocate()
 //   and _M_move(). They keep the register order. The best ones have the same 22 lines. Others repair the wrong compare of the growth
 //   but turn two that were right (23 lines, 90 words). 32 forms of the other arm give only these two states or 2492 bytes.
 // - Flags, one probe each: -fno-early-inlining 2496 bytes and about 480 lines, -fno-tree-vrp 2376 bytes, -fno-tree-dominator-opts 90 words.
-// Round 39, four attempts and one comparison, no match; the code is unchanged (22 lines, 89 words).
-// - The block for length 0 has one way in, from the block with _M_check_len(). That block counts 965 after vrp1 has threaded the second
-//   capacity test. The block for length 0 is the side without a call, so it gets 71 percent (685), or 61 (589) with a late _M_allocate().
-//   The 39 and 29 percent belong to the side with the allocation. ?:, if/else, an early return and a local give the same numbers, and so
-//   does a late allocate() (16 forms).
-// - The arm with free room in a late function of its own: the growth then has 21.6 instead of 6.7 percent and the start ranks above the
-//   size (2320 against 2000), but 2492 bytes and about 180 lines. Expanded early it changes nothing. 26 forms of its copy loop: the loop
-//   sets the scale of all frequencies (965, 1148 or 1365 for the block of the call), none is better.
-// - The flag for the threading, 1 to 10 and the default, with this code and two forms of round 38: 22 lines with 1, otherwise 94 or more.
-// - The library's begin() in "before" (position.base() - begin().base(), seen in PhysicAttributesRandomDestination.cpp) ends the block
-//   behind the call, as calculated: the block for length 0 counts 46, and the start ranks above the size (390 against 160). Compiled once:
-//   2460 bytes, 147 lines, because the pointer to the mesh entry now gets fp, which is on the stack in retail. This is the most
-//   natural form so far and the next base to look at; the weight of that pointer in the outer loop is then the open question.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 
@@ -360,8 +347,9 @@ public:
     };
 
     iterator finishPosition() { return iterator(_M_finish); }
+    iterator startPosition() { return iterator(_M_start); }
 
-    unsigned int size() const;
+    __attribute__((used)) unsigned int size() const;
     T *begin() const { return _M_start; }
     T *end() const { return _M_finish; }
     T &operator[](unsigned int index) const { return _M_start[index]; }
@@ -402,7 +390,7 @@ public:
     }
 
 private:
-    __attribute__((used)) T *_M_allocate_and_copy(unsigned int count, T *first, T *last)
+    T *_M_allocate_and_copy(unsigned int count, T *first, T *last)
     {
         T *result = _M_allocate(count);
         _M_move(first, last, result);
@@ -438,7 +426,7 @@ private:
         } else {
             T *const oldFinish = _M_finish;
             const unsigned int length = _M_check_len(1, "vector::_M_insert_aux");
-            const unsigned int before = position.base() - _M_start;
+            const unsigned int before = position.base() - startPosition().base();
             T *start = _M_allocate(length);
             this->construct(start + before, value);
             T *finish = _M_move(_M_start, position.base(), start);

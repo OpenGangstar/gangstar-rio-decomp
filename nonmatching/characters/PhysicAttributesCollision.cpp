@@ -117,6 +117,8 @@
 // an index, but the code does not show whether a loop or three tests set it; no counter remains, and none would after unrolling.
 // Without a loop the part has, of 1,524 behind the test for zero lengths: with one bool 29% (442; 762 at 50%); with a helper that returns
 // early 39% or 61% for each test, 594 at least. The wanted 73 to 82 need about 5%, and no plain test goes below 28%. The function rests.
+// Round 41, on paper only: a loop that is hotter than the others does not help here. It lowers the entry and all blocks by the same factor,
+// and the limit of 5% is a share of the entry. Retail's frame has only the arrays of this text: three corners and three lengths.
 // The float registers and the two constants were not tried, because they depend on this block.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for

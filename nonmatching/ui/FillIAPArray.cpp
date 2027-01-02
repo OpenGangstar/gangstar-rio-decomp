@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2390
-// Not matching: 7,864 bytes as in retail; 93 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
+// Not matching: 7,864 bytes as in retail; 76 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
 // Up to +0x1b20 only 7 instructions differ. Open, by cause:
 // 1. +0x604: "position > size" has its operands exchanged (+0x584 agrees since round 21). GCC orders them by the number of the
@@ -140,6 +140,27 @@
 // branch is left, but 7,848 bytes and other registers, so 100 percent is too much; 85 would fit. 3: the price texts as conditional
 // expressions of strings, limits 2600 to 3000: 7,832 to 9,004 bytes. 4: the same with an empty string by its own constructor, 12
 // limits: 7,580 to 8,164 bytes.
+// Round 35, 6 attempts: 93 words became 76. Both price tests compare the pointer that the getter returns with null, nothing else;
+// GCC estimates them from the pointer (85) and the call behind them (29), 69.8 together.
+// 1: the null test back in the constructor of the string, from the form with 7,868 bytes, 13 limits: the code of this file again, with no
+// turned branch. So 69.8 percent is right here, and the late _S_end() was the cause of the turned branches.
+// 2: assign() with both allocators or the other string in a variable: its test falls from 89.9 to 78.3 percent, because the call of
+// _M_grab() then stands in the first block, but the frame is 8 bytes short. 3: get_allocator() for both, as in libstdc++, and an
+// allocator with its own copy constructor: 78.3 percent and retail's frame. The second "regularPriceText = priceText" has 123 now
+// instead of 58, at least 87 were needed, and its block stands in retail's place. This form is used.
+// 4: find() with the test of the position for an empty text, as in ReplaceAll.cpp, 12 limits: 7,880 bytes at best and wrong code.
+// 5: ten forms of the tests in find(): the same code, or 7,880 and 7,904 bytes. The loop of the expanded find() is the hottest
+// block and sets the scale of all frequencies. 6: ten forms for the operands at +0x604: 76 words at best, unchanged.
+// Open: the replay needs 0 instead of 1 for __stack_chk_fail, that is an entry of 626 or less (here 674); that alone leaves 6 pairs
+// of cold blocks in the wrong order.
+// Round 36, 2 attempts, 47 builds, code unchanged. The entry has 900 of 10,000 when GCC estimates this function; the loop of the expanded
+// find() reaches 13,464 and presses everything to 674. In the replay with one factor on everything, limits of the rounds included, 6 pairs
+// is the best result for an entry of 626 or less, so a hotter loop cannot be the only cause.
+// 1, as a diagnosis: a local array with an empty constructor. 16 elements before the loop over the items give an entry of 588, but
+// the array shifts the numbers of the variables: 7,880 to 7,960 bytes at nine limits. In the loop: entry 104 to 222, 7,708 to 7,848 bytes.
+// 2: find() as in ReplaceAll.cpp and as here, with find(), its wrapper, compare() or eq() late, limits 2390 to 2700: the entry stays
+// at 673 or 674 (902 or 903 if only the wrapper or compare() of the library form is late), 7,524 to 8,532 bytes. Wherever find() or its
+// wrapper is late, one search stays a call, which retail expands. Only compare() late, with find() as here, has 7,864 bytes: 160 words.
 #include <stddef.h>
 
 extern "C" {
@@ -157,6 +178,7 @@ template <class T>
 class GameAllocator {
 public:
     GameAllocator() throw() {}
+    GameAllocator(const GameAllocator &) throw() {}
 };
 
 template <class T>
@@ -268,11 +290,12 @@ public:
     basic_string(const basic_string &other) : data(other.rep()->_M_grab(Allocator(), Allocator())) {}
     basic_string &operator=(const T *text);
     basic_string &operator=(const basic_string &other) { return assign(other); }
+    Allocator get_allocator() const { return Allocator(); }
     basic_string &assign(const basic_string &other)
     {
         if (rep() != other.rep()) {
-            const Allocator allocator = Allocator();
-            T *const text = other.rep()->_M_grab(allocator, Allocator());
+            const Allocator allocator = this->get_allocator();
+            T *const text = other.rep()->_M_grab(allocator, other.get_allocator());
             rep()->_M_dispose(allocator);
             data = text;
         }

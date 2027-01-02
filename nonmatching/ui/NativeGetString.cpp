@@ -76,6 +76,15 @@
 // most 180 instructions in order). 2. --param max-jump-thread-duplication-stmts from 0 to 5 (900 to 932, at most 158). 3. the header in a
 // named constant for the count and the comparison, also without vrp or copyrename (same code, or at most 182).
 
+// Round 37 (w16), four attempts (limit reached), no gain; only toString() is now textOrNull(), because retail's ASValue::toString() is
+// another function (196 bytes). "Instructions" counts changed lines of the diff without branches; this form has 93.
+// 1. The library copies that this file emits, compared with retail's (build/shared/lib.py): retail's constructor expands _S_construct(),
+//    which is only declared here. No other difference found.
+// 2. Helpers that return through a conditional expression, for the count and the empty string (9 forms): folded, 908 or 948 bytes.
+// 3. _M_leak_hard() with the header as a parameter, early or late, with and without the hint (9 forms): 908 to 948 bytes, at best 93. With
+//    the base type 972 bytes, but 175 instructions. A late test that takes the header by value: 908 bytes, 99.
+// 4. That test with other parameter types (7 forms): base type or number 964 bytes, 179; with the hint 948 bytes, 103.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);
@@ -228,7 +237,7 @@ public:
     const char *toCStr() const;
     bool isString() const { return m_type == STRING || m_type == STRING_OBJECT; }
     // "used" stands for other callers in retail's file. It puts the two blocks with strlen() in retail's order.
-    __attribute__((used)) const char *toString() const { return isString() ? toCStr() : 0; } // Name inferred.
+    __attribute__((used)) const char *textOrNull() const { return isString() ? toCStr() : 0; } // Name inferred.
 
 private:
     unsigned char m_type;
@@ -273,8 +282,8 @@ public:
 void NativeGetString(const gameswf::FunctionCall &call)
 {
     const StringManager *strings = Application::s_application->m_stringManager;
-    String pack(call.arg(0).toString());
-    String name(call.arg(1).toString());
+    String pack(call.arg(0).textOrNull());
+    String name(call.arg(1).textOrNull());
     std::transform(pack.begin(), pack.end(), pack.begin(), tolower);
     std::transform(name.begin(), name.end(), name.begin(), tolower);
     *call.result = strings->getString(pack.c_str(), name.c_str());

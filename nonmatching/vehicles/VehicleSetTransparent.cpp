@@ -143,6 +143,23 @@ typedef glitch::video::detail::IMaterialParameters<
 //   3. That together with a release that is only inline: the turret is in r5 with both moves, 2,828 bytes, but the cold blocks
 //      are in another order, which shows that 72 percent is right.
 //   4. The turret's alpha loop with "continue", "while", "break" and others, 7 forms: the turret's own cost does not change.
+// Round 34 (worker w01), two attempts (5 builds), code unchanged. The missing instructions are the two moves of the turret; all other
+// differences are register names. New, from a comparison of the emitted library copies: intrusive_ptr<CMaterial>::operator= has 76 bytes in
+// retail and calls the destructor, and 116 bytes here, where the destructor is expanded in it. The destructor itself agrees.
+//   1. intrusive_ptr_release without always_inline (in a copy of the header): operator= has 124 bytes, this function 2,816 with two cold
+//      blocks in another order. The null test of the release falls from 90 to 78 percent and the material's cost to 49,710, as in round 30.
+//      The turret has 41,560, so the material is still about 16 percent too heavy.
+//   2. "isTransparent ^ transparent", alone and with 1: GCC turns it back into "!=" with 72 percent, no change.
+// Round 35 (worker w01), one attempt (2 builds), code unchanged; three of the six attempts of rounds 34 and 35 are used.
+// - Places of release, compared with retail: those of the three loops, the body, the interior and the turret are expanded (with
+//   the same code), and only the temporary behind the second getMaterial() calls operator= and the destructor. The draft agrees in each.
+// - Sums of references times frequency / 10: the material 4,526, or 4,258 with the release of attempt 1; the turret about 3,235. (colour.py
+//   prints 2,326 for the turret, but warns that its block numbers have moved; the loop's last block counts 910, not 101.) The release holds
+//   about 1,750 of the material's sum. Even a null test of 51 percent there would leave about 3,770, so no estimate in
+//   the release is enough, and the references themselves are the same as in retail. That again points to two registers for the material.
+//   3. copyrename4 keeps two values apart only if both have names of this function's own variables. The destructor with a named local pointer
+//      gives the same code. With a named pointer in the loop as well, GCC still joins the two ("pointer" and "current"), because a local of an
+//      expanded function loses its name: 2,804 bytes, 595 of 636 equal in shape. Debug information (-g, diagnosis) changes nothing.
 // GCC expands these three later than the inline members around them, which decides the order of the blocks and
 // keeps the calls in the branch that looks for the second material name.
 template glitch::collada::CResFile *boost::intrusive_ptr<glitch::collada::CResFile>::operator->() const;

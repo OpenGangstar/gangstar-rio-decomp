@@ -16,3 +16,14 @@ Round 33 (w03), 5 attempts, no gain:
 - The order of the four colour members (24 forms): the address comes first as soon as the colour needs one step less, as in
   `movw`, `movt`, `bfc`. Then the colour is not built as in retail (`mov`, `bfc`, `bfc`, `orr`). All forms with retail's
   four steps and the store have the colour first. So retail has the same chain, but creates the address earlier.
+
+Round 30 (w10), 2 attempts, no gain. The two words are neither registers, slots, a compare operand nor a block: both instructions
+have the same priority and the same number of dependents in sched1, so the order in which expand created them decides.
+
+- 1: the address as `&callback` plus 52, in the call and as a named pointer, each with 14 compiler settings (30 builds). The tree
+  passes fold the sum back into the member: 2 words without a setting, 8 or more different instructions with those that have an effect.
+- 2: four pointer and copy forms, read in the dumps. A pointer that is not folded becomes `&callback` and `+ 52`. fwprop1 does not join them,
+  because it only inserts registers and constants, and gcse1 then shares `&callback` with the constructor call. Retail does not
+  share it: r5 holds `&callback` only up to `QueryAABB()`.
+- A copy of the segment in front of the colour creates the address first and in one step, as in retail, but leaves a store of four
+  words and 16 bytes of stack (1,384 bytes). So retail needs a statement that forms this address in one step without such a copy.

@@ -108,6 +108,19 @@
 // Round 32, one attempt (13 forms), code unchanged: two exit tests in the second loop (the count and 2, the count and a null test, a null
 // pointer at the end of the array, a break behind the call). The calls get 116 to 522, never 0. At best 490 equal instructions, but
 // only 598 of the same shape (the "i == 1" form of round 30), or this draft's order with 481 equal.
+// Round 34, reasoning only, no build: no source is known that gives these calls 0. Retail has code behind __assert2, so that
+// function returns and is not declared noreturn, and a test that GCC folds later leaves its live arm a share above 0.
+// Round 36, five attempts, 55 builds (w07), code unchanged; here 486 are equal and 615 have the same shape by this count.
+// - "add r2, r2, #1" (+0x688) belongs to the block of the second call, which GCC joins with the code behind it. So only the second copy
+//   has to be cold, not the arm: a branch hint on vertexBufferLost gives 2,676 to 2,692 bytes and 449 equal at best.
+// - 12 do-while loops and loops with a break, with four ways to fill the array: GCC gives a loop with two passes 50 percent in
+//   this form too, 261 for both copies. 2,752 to 2,792 bytes, 481 equal at best.
+// - As a diagnosis, a local array with an empty constructor, whose loop makes all blocks cold: 2,752 or 2,756 bytes, 462 equal at best.
+// - The flags: without both limits 2,752 bytes, 479 equal, 609 of the same shape, and only one thing is lost: the second pop_front()
+//   expands _M_set_node() and with it __deque_buf_size(). Either limit alone is the same as none, and so is the draft without -fno-ipa-cp.
+//   Without the limit on threading: 480 and 603. `used` or extern template on these functions does not bring the calls back.
+// - The changed part with a branch hint: 463. As int or unsigned char compared with 1: 2,756 bytes, 485 and 605. Its two
+//   statements exchanged: 2,756 bytes, 485 and 615, but one call less.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

@@ -1,6 +1,6 @@
-// FLAGS: -O2 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
 #define GAME_VECTOR_FILL
-// Not matching: 1,764 bytes, retail 1,824, but now the same 40 calls in the same order (rounds 9 and 10 had 1,788 bytes with
+// Not matching: 1,772 bytes, retail 1,824, with 40 calls like retail (up to round 33 the base was -O2, 1,764 bytes; rounds 9 and 10 had 1,788 bytes with
 // another structure: 638 instructions differed in those, 346 lines now).
 // Round 12, 6 attempts. The two limits are fitted, and they explain retail's mixture of calls and expansions: the inliner
 // takes the calls by falling frequency and reaches 627 instructions just before the copy constructor of the value that
@@ -13,7 +13,7 @@
 // which also counts up (as with -O3 here), so the other registers and the spills move; the test of unknown_36 is behind the
 // loop; and the frame is 8 bytes larger.
 // Round 13, 4 attempts, no better form found, so the code is unchanged. 1: each of the optimisations that -O3 adds, alone with
-// -O2: none gives the loop that counts up, only the whole of -O3 does. 2 and 3: twelve forms of the constructors of tuple3 and
+// -O2: none was seen to give the loop that counts up (wrong: -ftree-vectorize alone gives it, round 34). 2 and 3: twelve forms of the constructors of tuple3 and
 // a base class for its first two members. Default arguments give retail's frame of 68 bytes (1,792 bytes, 351 lines), an
 // assignment in the copy constructor 1,800 bytes (334 lines), but with other calls or temporaries; no form reads the
 // temporary of resize() through a register. 4: five forms of isBound() with two forms of the condition: the test of
@@ -59,6 +59,19 @@
 // add and a cmn, and in the matched one, RandomEncounterManager::load(), it is not a fill. None of the 69 _M_fill_insert() instances with a symbol does.
 // So the open question at -O3 is only why retail reads the two ends of the list again in the loop test. Seven forms of isBound(),
 // with volatile flags and early returns, do not change that.
+// Round 34 (w15), ten attempts for two differences, the base is now -O3: eight matched functions that probably stand in the same
+// source file need it. -O2 with -ftree-vectorize gives the loop that counts up and the reread list (1,768 bytes), but those do not match with it.
+//   - Calls, five attempts. Only one differs: retail expands the copy constructor in the loop that releases the old storage
+//     (+0x650), here it is a call. The inliner takes calls by growth divided by frequency. Here that constructor has 383, while the
+//     constructor of the copied value (+0x30c) and the four size() have 302 and come first, so no limit can give retail's choice.
+//     The share of the constructor in ~intrusive_ptr() must be 0.099 or more; here it is 0.078. A release function with a helper that
+//     counts down and returns early gives 0.095 (priority 314), the best of about 20 forms; five forms of the test of the
+//     destructor and five of the test for free room in _M_fill_insert() change nothing. Without -fipa-cp size() is expanded (39 calls);
+//     retail calls a copy of size() without argument (0x4a19c0), so that pass is on.
+//   - Reread ends of the list, five attempts. -ftree-pre keeps them in registers, because the path that deletes an element loads them.
+//     No change: single optimisations switched off (without -ftree-pre 1,788 bytes and 41 calls), 44 forms of the loop and of the access
+//     (reference, pointer, getter, index), limits for aliases, and an assertion in operator->.
+//   - One attempt is left for each; the temporary read through r8, the frame and the test behind the loop were not tried again.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

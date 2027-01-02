@@ -173,6 +173,7 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // with "position.base() - start" (47 words), with "length += larger(...)" (48 words) and with larger() by value (11 words). 3: 43 pairs and triples of them.
 // 4: the last loop as a helper or in other forms, and push_back() with the full test first. 5: that push_back() with forms of 2 and the sizes exchanged.
 // None has both right without other differences.
+// Round 42 (w11), 1 build: the limit of copyRange() in a local, which corrected the compare in UpdateStreamTexture(), changes nothing here.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

@@ -197,6 +197,18 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 // But the block of shout(8) then has 647 and passes one with 642, and some registers of the speed change (183 words; 42 words without the
 // helper). With the driver as a parameter of the helper there are 49 words, but the missing driver has 0 again. The first pair keeps equal
 // estimates in all of them (345 each in the joined form).
+// Round 34 (worker w01), 4 attempts (about 50 forms), code unchanged. Targets from a replay of the block order:
+// - The missing driver needs at least 24. It has 0 because its 15 percent (139) are less than the path without seats (251).
+// - The first pair needs 135 to 191 for the damage of a slow hit on an ordinary character, with the test of a hard hit still at 191 or
+//   more. The edge itself cannot be raised, because the other arm then leaves the trace, so the surplus must come from threading.
+//   1. The driver test as a bool, with helpers and with the count of the doors in front: 0 again, or 102 and 74 with 1,500 bytes.
+//   2. ?: for both damage values and helpers that set the animations: no change, GCC expands them before the estimates.
+//   3. All guards and the vehicle's speed in one condition, 7 forms, for a late helper for the shout: each has fcmpes at the first
+//      comparison, where retail has fcmps. Retail therefore has a separate "if (!(speed > 18)) return", and the code behind
+//      it runs 927 times in 10,000, which is less than the 1,000 that a late helper needs.
+//   4. 27 layouts of the four cases. "speed < 50 && isPlayer()", then "speed < 50", then the hard hit gives the ordinary
+//      character 191, but the hard hit falls to 135, so one block passes the other instead (again 34 words' worth of order, 1,504 bytes).
+//      The hard hit between the two gives 191 and 135 as needed, but the comparison is then made twice (1,536 bytes).
 class AchievementManager {
 public:
     static AchievementManager *getInstance()

@@ -53,6 +53,8 @@
 // 3: fourteen forms of the test with two returns, a result variable, "?:", "|" and negations: the same six words, 7312 or 7352 bytes, or 133 words, because two
 // returns (or a result variable) give other estimates and so other stack slots; the six words stay wrong there too. 4: seven ways to write the two
 // additions in the loops: the chained, named and referenced ones are the same; append(" ") gives 7604 bytes, a local array 7224.
+// Round 42 (w11), no build: the allocator's dump has one link for this size, to the destination address (sl), and none to r2 or to another register. The size
+// is used only in the addition and is no argument of a call, so no statement here would give it a preference for r2.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

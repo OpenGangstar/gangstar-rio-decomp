@@ -64,6 +64,9 @@
 // Round 34, one attempt (w07), code unchanged. No function is a ".clone." copy, and every library copy that this file emits equals
 // retail's. The idea below is excluded: 15 settings of max-aliased-vops and avg-aliased-vops, and -fno-ipa-cp, give the
 // same 455 instructions or 451.
+// Round 35, one attempt (w07), 8 builds, code unchanged. r9 holds the start of the metatypes, which retail loads again only behind Grab(),
+// so no function returns it. Helpers with a result: for the levels, for the metatype, for the spawn by reference, and "continue" after
+// the search give the same 455; the search by levels or by index 423, the spawn or 0 as a result 425, and a helper for the step 423.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.

@@ -6624,6 +6624,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehicleSetupSceneNode.o"
     },
     {
+      "name": "vehicles-VehicleSetUv",
+      "target_path": "build/android-arm/target/vehicles-VehicleSetUv.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleSetUv.o"
+    },
+    {
       "name": "vehicles-VehicleTireTrails",
       "target_path": "build/android-arm/target/vehicles-VehicleTireTrails.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleTireTrails.o"
@@ -6892,6 +6897,11 @@
       "name": "world-DestructibleInfoHit",
       "target_path": "build/android-arm/target/world-DestructibleInfoHit.o",
       "base_path": "build/android-arm/resolved/world-DestructibleInfoHit.o"
+    },
+    {
+      "name": "world-DestructibleInfoUpdate",
+      "target_path": "build/android-arm/target/world-DestructibleInfoUpdate.o",
+      "base_path": "build/android-arm/resolved/world-DestructibleInfoUpdate.o"
     },
     {
       "name": "world-DestructionListener",
@@ -7482,6 +7492,11 @@
       "name": "world-SpawnMgrSearch",
       "target_path": "build/android-arm/target/world-SpawnMgrSearch.o",
       "base_path": "build/android-arm/resolved/world-SpawnMgrSearch.o"
+    },
+    {
+      "name": "world-SpawnMgrUpdate",
+      "target_path": "build/android-arm/target/world-SpawnMgrUpdate.o",
+      "base_path": "build/android-arm/resolved/world-SpawnMgrUpdate.o"
     },
     {
       "name": "world-SpawnMgrZombie",

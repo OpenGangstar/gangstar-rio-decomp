@@ -2706,3 +2706,76 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - `if (a && (b = member) != 0)` gives other registers than two nested tests.
 - A loop that moves into an inline member gives its counter the older SSA name, which turns the operands of its comparison.
 - A single `return value` at the end lowers a nested test from 38 to 28 percent and changes no instruction.
+
+### CStreamTextureManager::UpdateStreamTexture (w11, round 41, still open; not proved)
+
+- The pass that copies loop headers gives the limit of a loop a new, higher SSA number. A limit that is held in a local keeps its low one,
+  which turns the operands of the comparison.
+
+### getClosestVehicleFrom and PhysicAttributes::GetTriangleFromPos (w03, round 35, both still open)
+
+- `build/shared/colour.py` prints the sum of references that usually decides the order. The "MEM" costs in the `.ira` dump are a second key:
+  where the two differ, the order followed the sum 219 times and the costs 76 times (w15, round 34). Neither is certain, and the tool warns.
+- A comparison of two pointers by their difference in bytes turns the operands.
+- The copies of an unrolled loop have rising frequencies, tests that are written out have falling ones. This tells the two apart.
+
+### Character::collisionWithVehicle (w01, round 34, still open)
+
+- `a && call()` followed by a second test of `a` adds frequency to the arm of the second test, through jump threading.
+- Retail keeps only the first copy of a library function in the link. A copy far from the function's own code shows how that other file was
+  compiled, and not necessarily how this one was.
+
+### PhysicAttributes::TraverseKDTree (w09, round 40, matched) and DestructibleInfo::update (w16, round 36, still open)
+
+- An early return in an inline helper keeps the 29 percent of a call for the test in front of it, and this decided the registers of the
+  loop. A step inside a loop's own test (`m++ < count`) makes GCC predict the exit of the inner loop.
+- A test through Boost's conversion to a member pointer changes the frequency of a cold report and leaves the block beside it alone.
+
+### CreateWallCollisionsList (w04, round 38) and FillIAPArray (w07, round 35), both still open
+
+- Box2D's `b2Shape()` stores type -1, and this constant then stays in a register for other uses. A store that GCC deletes late can leave its
+  constant for other stores.
+- Of two divisions by the same value the one where the divisor dies is scheduled first.
+- `always_inline` changes the order of `fcmps` operands, since it changes SSA numbers.
+- libstdc++'s `assign()` takes both allocators from `get_allocator()`; its test falls from 89.9 to 78.3 percent with that.
+- Whether the estimate for a call counts depends on a named variable or a temporary in front of the call.
+
+### Vehicle::SetUv (w03, round 36, matched)
+
+- If block A has to come before block B, ask also whether B is too high. Thirty rounds had looked only for a way to raise A.
+- An explicit instance of a whole pointer class (`template class boost::intrusive_ptr<T>`) makes its destructor late as well. The null test
+  in it then gets the estimate for an early return too, and the null side falls from 15 to 10.1 percent.
+- Two blocks with equal frequencies can change places through a change elsewhere, because the order of insertion decides.
+
+### GS3DStuff::draw (w06, round 32, still open)
+
+- `flag = flag || test()` in a loop without an exit keeps the flag in memory and reads it in each pass; an `if` that sets it does not.
+- Of values with equal costs that may be spilled, the one with the lower allocno number is set aside first and coloured last.
+- GCC merges equal ends of blocks only if at least five instructions are equal.
+- The order in which named points are created (corners, then the centre, then the middle) decides registers over a whole section.
+
+### PhysicAttributes::FillPointsFromZone (w09, round 41, still open)
+
+- Two nested loops of three passes each make the innermost test 12 times as frequent as the block around them, and not 16. If GCC unrolls
+  them completely, only the estimates stay. Retail must show a reason for such loops; here it does not.
+
+### CStreamTextureManager::UpdateStreamTexture (w11, round 42, still open)
+
+- `used` on a small inline wrapper, here `compare()`, keeps its call visible while GCC estimates. Behind a comparison of a character 28 and
+  29 percent then combine to 13.7, about half of what stood there before.
+
+### updateWaitingToBeBoundTextures and ComputeColorOffsetMatrix (w15, round 34, both still open)
+
+- `-ftree-vectorize`, which `-O3` contains, turns a counting loop so that it counts up to -1.
+- Folding puts the lower SSA number first. Rows that are read in the outer loop, with sums from loops over the elements, turn a product.
+
+### World::UpdateStreaming (w07, round 36, still open)
+
+- GCC joins a block with the code behind it and keeps the frequency of the first one. So a cold copy of a block makes the code behind it
+  cold as well, and an assertion can leave the line for that reason alone.
+
+### DestructibleInfo::update (w16, round 37, matched)
+
+- A member function that is expanded late takes the address of its object. GCC then splits a local smart pointer late and uses about 100
+  more SSA names, which turns operands far away. A late static helper that gets the pointer by value has the same estimate and avoids it.
+- The lock that matched takes its reference first and then tests the pointer through Boost's conversion, with the report written out.

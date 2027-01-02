@@ -61,6 +61,21 @@
 //   - Same code: operators for Vect3D + float and Vect3D + Vect3D, a reference to contrast, and either group of sums between
 //     the earlier products. Worse: both groups there (4,236), sums added in place in a copy (4,176 to 4,212), and functions that
 //     fill a matrix with loops, returned or by reference (4,392 and more, one matrix more in the frame for each).
+// Round 34 (w15), six attempts, 117 variants. The exchanged operands are explained and the code below has retail's order in the
+// products; the spills are not. Counted without literal pools, 942 instead of 934 instructions now agree apart from registers.
+//   - GCC puts the operand with the lower SSA number first when it folds a product. Sums written in this function get the
+//     lowest numbers. The element of color comes first only if operator* reads its row in the outer loop, in front of the
+//     unrolling, and the sums are made in a loop that is unrolled early. Vector operators with loops over the elements do that.
+//     The names of the operators and of the locals are inferred.
+//   - The three Vect3D of the columns stay in the frame although nothing uses them, 48 bytes: it is now 1,304, retail has 1,272.
+//   - The 11 stores and 8 loads of spilled registers are still missing, so the order of the operands is not their cause.
+//   - scale.x + contrast is still exchanged. The same rule puts contrast, a parameter, first in the tree here; with sums written in this
+//     function the tree is right, but there scale.x is probably still a load at the expansion, and GCC puts the register first.
+//   - 1: loops that fill the matrices: the scale alone gives the same code, the saturations 4,392 or 4,536 bytes. 2: vector operators
+//     for the sums alone, 4,292 to 4,300 bytes, by value 4,176 to 4,204. 3: the rows in operator* with four forms of the sums; as a
+//     pointer to the row 4,208. 4: functions that make or fill the two matrices: no change, by value 4,212. 5: the code below and
+//     24 relatives; Vect4D columns have a larger frame. 6: the scale copied or the sums made in front of an earlier product: the
+//     same code behind the second product, 4,292 to 4,356 bytes and fewer equal instructions in front of it.
 
 namespace MyMath {
 
@@ -120,10 +135,12 @@ inline Mat4D operator*(const Mat4D &left, const Mat4D &right)
 {
     Mat4D result;
     for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            result.m[i][j] = 0.0f + left.m[i][0] * right.m[0][j] + left.m[i][1] * right.m[1][j]
-                + left.m[i][2] * right.m[2][j] + left.m[i][3] * right.m[3][j];
-        }
+        const float x = left.m[i][0];
+        const float y = left.m[i][1];
+        const float z = left.m[i][2];
+        const float w = left.m[i][3];
+        for (int j = 0; j < 4; ++j)
+            result.m[i][j] = 0.0f + x * right.m[0][j] + y * right.m[1][j] + z * right.m[2][j] + w * right.m[3][j];
     }
     return result;
 }
@@ -134,6 +151,30 @@ inline Mat4D Transpose(Mat4D matrix)
     for (int i = 0; i < 4; ++i)
         for (int j = 0; j < 4; ++j)
             result.m[i][j] = matrix.m[j][i];
+    return result;
+}
+
+inline Vect3D operator+(const Vect3D &left, const Vect3D &right)
+{
+    Vect3D result;
+    for (int i = 0; i < 3; ++i)
+        result.elements[i] = left.elements[i] + right.elements[i];
+    return result;
+}
+
+inline Vect3D operator+(const Vect3D &left, float right)
+{
+    Vect3D result;
+    for (int i = 0; i < 3; ++i)
+        result.elements[i] = left.elements[i] + right;
+    return result;
+}
+
+inline Vect3D operator*(const Vect3D &left, float right)
+{
+    Vect3D result;
+    for (int i = 0; i < 3; ++i)
+        result.elements[i] = left.elements[i] * right;
     return result;
 }
 
@@ -159,18 +200,18 @@ Mat4D ComputeColorOffsetMatrix(Vect3D base, Vect3D saturation, Vect3D offset, Ve
     inverseX = Transpose(x);
     inverseY = Transpose(y);
     color = color * inverseY * inverseX;
-    const float scaleX = scale.x + contrast;
-    const float scaleY = scale.y + contrast;
-    const float scaleZ = scale.z + contrast;
-    const Mat4D scaling(scaleX, 0.0f, 0.0f, 0.0f, 0.0f, scaleY, 0.0f, 0.0f,
-                          0.0f, 0.0f, scaleZ, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    const float red = base.y + saturation.x;
-    const float green = base.y + saturation.y;
-    const float blue = base.y + saturation.z;
-    const Mat4D saturations((1.0f - red) * 0.3086f + red, (1.0f - green) * 0.3086f + 0.0f, (1.0f - blue) * 0.3086f + 0.0f, 0.0f,
-                          (1.0f - red) * 0.6094f + 0.0f, (1.0f - green) * 0.6094f + green, (1.0f - blue) * 0.6094f + 0.0f, 0.0f,
-                          (1.0f - red) * 0.082f + 0.0f, (1.0f - green) * 0.082f + 0.0f, (1.0f - blue) * 0.082f + blue, 0.0f,
-                          0.0f, 0.0f, 0.0f, 1.0f);
+    const Vect3D sums = scale + contrast;
+    const Mat4D scaling(sums.elements[0], 0.0f, 0.0f, 0.0f, 0.0f, sums.elements[1], 0.0f, 0.0f,
+                          0.0f, 0.0f, sums.elements[2], 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    const Vect3D colors = saturation + base.y;
+    const Vect3D weights(0.3086f, 0.6094f, 0.082f);
+    const Vect3D reds = weights * (1.0f - colors.elements[0]) + Vect3D(colors.elements[0], 0.0f, 0.0f);
+    const Vect3D greens = weights * (1.0f - colors.elements[1]) + Vect3D(0.0f, colors.elements[1], 0.0f);
+    const Vect3D blues = weights * (1.0f - colors.elements[2]) + Vect3D(0.0f, 0.0f, colors.elements[2]);
+    const Mat4D saturations(reds.elements[0], greens.elements[0], blues.elements[0], 0.0f,
+        reds.elements[1], greens.elements[1], blues.elements[1], 0.0f,
+        reds.elements[2], greens.elements[2], blues.elements[2], 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f);
     Mat4D result = color * scaling * saturations;
     result.m[3][0] = base.z - 1.0f + offset.x;
     result.m[3][1] = base.z - 1.0f + offset.y;

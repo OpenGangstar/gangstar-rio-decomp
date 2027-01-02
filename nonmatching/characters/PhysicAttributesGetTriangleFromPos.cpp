@@ -92,6 +92,18 @@ static inline bool isNearer(float distance, float previous)
 // In retail the registers follow an order in which the differences of the second edge come first, then the third,
 // then the first, and the height of the position last. GCC orders them by estimated use, and here the first edge
 // has the highest estimate.
+// Round 35 (w03), six attempts (1, 4, 9, 4, 32 and 32 forms), none below 38 words. All 38 words are registers.
+// - Weights of the values, from the memory costs in the allocator's dump divided by 10: the edge differences that the area uses again have
+//   337 for the first edge and 89 for the third, the differences to the second corner 111, the height of the position 168. Retail's
+//   registers suggest the second edge first, then the third, then the first, then the height.
+// - Tests behind each other have falling block frequencies, which gives the first edge the greatest weight. A loop over the three edges
+//   that GCC unrolls (an array of pointers to the corners) has rising ones: 291 for the block of the second edge, 2,149 for that of the
+//   third. The first edge then has retail's s18 and s19, but the second has s16 and s17 and the third s0 and s3, exchanged against
+//   retail. It also has 1,280 to 1,296 bytes, loads the height of the position later and leaves the edges in line, where retail has them
+//   behind the function. Four ways to name the corners, a return, a flag or a loop condition, a late helper, and isOutside() and
+//   isNearer() expanded late do not correct that.
+// - The array form of the vectors (PHYSIC_VECTOR_ARRAY): the same 38 words. The edge tests in the loop itself: 47 words. isOutside() in the
+//   loop itself: 1,416 or 1,436 bytes. Branch hints, only as a diagnosis: 1,284 to 1,444 bytes.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {

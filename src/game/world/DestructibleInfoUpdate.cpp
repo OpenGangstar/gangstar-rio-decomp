@@ -1,111 +1,16 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=2
-// DestructibleInfo::update does not match: the size (1848 bytes) is equal, 451 of 462 words are in place. One difference is left:
-// 1. The block that reports "px != 0" for the mesh stands at +0x540 in retail, behind the report for the buffer. Here it stands in
-//    front of it, with the frequency 133. Round 35 says which frequencies both need.
-// Older notes name a difference 2 (operands of the centre, s27 and s28; solved in round 35) and 3 (order of the cold reports; round 17).
-// The flag is fitted; RestoreGeometry() is kept with the value 1, but also matches with 2. Here the limit has to be 2: the second test of `locked`
-// has one statement before it and is threaded in retail. The null test in SegmentLock must not be threaded from the one
-// in the temporary intrusive_ptr. The number of the segment is therefore signed in Mesh: its conversion to unsigned is the
-// second statement before that test. This replaces -fno-tree-dominator-opts. A scratch
-// copy of DestructibleInfo.cpp with the signed number and the value 2 still matches all its functions.
-// __attribute__((used)) on the constructor of quaternion, on normalize() and on crossProduct() delays their expansion,
-// as copies in other files of retail would. Their temporaries then get higher SSA numbers than the vertex, which gives
-// the operand order of retail in the products. The first sum in PointMover must go into the vertex itself for that.
-// Round 9, six attempts: frequencies of the block of difference 1 were 30 (check before the reference), 66 (if/else) and
-// 133 (reference before the check).
-// Round 10, four attempts: an empty asm before the second test, for diagnosis only, showed that one jump, threaded by the
-// first dominator pass between the two null tests, is the decision behind the difference in layout.
-// Round 11, six attempts (limit reached): explicit instances of the members of intrusive_ptr; getters, predicates and a
-// lock() member; -O2 and other flags; the lock class of RestoreGeometry(); the signed segment number (this form); seven
-// forms of the check with five of getCenter(). Reading MaxEdge first in getCenter() is worse (422 words), copying a
-// corner and adding to it as well (400), and an explicit instance of operator-> gives the same code as this form.
-// Round 12, four attempts, no gain: nine forms of the lock test (an early "continue" gives 477 instructions instead of
-// 462); getters with an early return for the segment and the batch (24 forms, at most 395 equal instructions instead
-// of 439); two separate returns in the vertex helper (12 forms, the report of difference 1 falls to 78 at best); 14
-// forms of getCenter(), move() and the axis, none of which exchanges the operands of difference 2 without new ones.
-// Round 15: a merged scratch file with all ten functions of the class in the order of retail, -fno-unit-at-a-time and no
-// marks gives 1888, 1804 or 1856 bytes, depending on which of the three lock classes all functions share. With the marks
-// and the lock class below it is 1848 bytes, but 348 words differ. The neighbours do not replace the marks.
-// Round 17, three attempts. The two extern templates in front of the function repair difference 3, and the lock now uses the
-// real operator-> in place of a written report, with the same code. Differences 1 and 2 are left. No effect or worse:
-// extern templates of nine vector and box members, alone and in pairs (45 variants); five forms of getCenter() with them
-// (45 variants with the pointer members); five forms of the lock with nine sets (45 variants).
-// Round 18, five attempts, no gain; 20 words are left and the code is unchanged.
-// Difference 2: GCC gives the operands of the sums in the order of the SSA names that hold the corners behind normalize().
-// It creates those names in the order in which getCenter() reads the corners, and the same numbers decide s27 and s28.
-// Reading MaxEdge first turns the sums round, but also loads the corners in another order. Operator+ as a member, as a free
-// function, with the constructor and with a local result, five forms of getCenter() and two of operator* (50 variants), 48
-// forms of the centre alone, and 40 larger sets of extern templates never repair it without new differences.
-// Difference 1: the frequency is 440 (one pass of the loop) times 0.302. With a pointer as the result of lockSegment() the
-// pass should fall to about 182 and the report to about 55, but the locked side then becomes the likely one and the whole
-// loop changes its order (298 instead of 426 equal instructions). Four forms of the null test in the lock, six of the
-// segment test in changeVertices() and two predicates (48 variants) give 426 at best.
-// Round 20, two attempts, no gain; the code is unchanged. For difference 1 the null side needs 12.5 to 13.6 percent of a
-// pass at the present frequencies, or a pass of 182 to 199 instead of 440. A scale of the whole function cannot give that,
-// because the two reports stand in the same outer loop.
-// - The null check as if/else, in both orders, with six forms of the lock test (24 variants): the report then gets
-//   frequency 9 and goes to the end of the function, 423 equal instructions. Early returns in isLocked() give 1840 bytes.
-// - The conversion to bool of the Boost library, a pointer to a data member, as the null test (40 variants): at most 423.
-// Round 24, five attempts (w16), no gain; the code is unchanged. The report of difference 1 kept the frequency 133 in all forms.
-// - Late helpers: changeVertices() (1988 bytes), the work on one mesh as a member (1868), the lock as a template with late
-//   constructor (1840) or late destructor (same code).
-// - The lock with a real intrusive_ptr as its member, or calling through the reference (16 variants): only the form that
-//   calls through the reference gives the same code, the others 1784 to 1872 bytes.
-// - Late members of that intrusive_ptr and its release in the lock (19 sets): same code or worse.
-// - The centre computed in PointMover or in the call, before the rotation, or the rotation built in one statement (8 variants):
-//   same code or worse. Difference 2 stays.
-// - isLocked() with constant returns (1840 bytes) or with a null test of its own (same code), early and late.
-// The branch has 30.2 percent, from the pointer heuristic (15) and the call heuristic against it.
-// Round 25, five attempts (w16), no gain; the code is unchanged. Only difference 2 was examined, with the names that partial
-// redundancy elimination (PRE) creates. In all three sums retail has the operands of MaxEdge first. GCC puts the lower number first,
-// so MaxEdge must have the lower numbers although MinEdge is loaded first. Here PRE has used up all released names before it
-// names the corners (new names from 877 on), and new names always rise. Reused names could give retail's order; not proved.
-// - Operators with a named result, copies through operator=, accessors, and the visitor passed on once more (12 forms): the
-//   pool stays empty or the code changes.
-// - Late operator*=, with operator* written through it, keeps the code and gives one corner a reused name (428). Late operator+=
-//   gives two, but 60 words then differ. Pairs and triples with the other ten members (21 sets) add nothing useful.
-// - Late findSegment(), findBatch(), addJob() and find() release nothing for PRE.
-// - Diagnosis only: 6 to 24 late identity calls on a float also leave the pool empty; they only raise the numbers.
-// Round 33, five attempts (w16), no gain; the code is unchanged. Of the 20 words, 14 belong to difference 1 and 6 to difference 2.
-// Difference 2: PRE makes a load and a PHI for each coordinate (read from the dumps). The loads give the order of s12 to s15 (MinEdge first
-// in retail), the PHIs give the operands (MaxEdge first in retail). Both are made in one order, so new names cannot give both. Retail
-// probably took released names, which come in falling order (not proved). That needs at least 12 more of them than here.
-// - MaxEdge first in the sum: the operands of all three sums are right, but s12 to s15 rotate (39 words by this count, against 21).
-// - vector3d with its components in an array: 1840 bytes. Copy constructor by assignment: same code.
-// - normalize() written in five other ways: same code, or 63 and 69 words.
-// - 31 members expanded late one by one, and 24 sets: only a few more released names, used up at MinEdge.X at the latest.
-// Round 34 (w16), code unchanged. Difference 2: a test confirms that released names for the corners give the sums of retail.
-// - An explicit quaternion::operator= (four assignments, early or late) leaves more released names, and with getCenter() or operator*(T)
-//   expanded late ("used") all six corners get released names. Then the three sums and the copies to s27 to s30 are exactly as in retail.
-// - But that form is not finished: 33 words by the count of round 33 (21 for the code below). Besides the 15 of difference 1, 18 words
-//   exchange s23 with s25 (offset.X and offset.Z) and s16 with s18 (two parts of the rotation). With operator*(T) late it is 37 words,
-//   and s19 and s21 are exchanged too.
-// - operator-(vector3d) late instead: all six names released too, but only the sums of Y and Z are right. Not enough: late +=, +, move(),
-//   operator->, the constructor of the lock, and sets of them; a copy constructor of quaternion.
-// - The rotation built by the constructor directly, or by fromAngleAxis() late: same code. fromAngleAxis() or the constructor early: 39
-//   and 33 words.
-// Difference 1, two attempts: the reference taken in a late helper, with the test or an early return in it, lowers the report from 133 to
-// 95 (55 to 60 is needed), but the second null test then stays (1852 or 1856 bytes). Together with operator-> in that helper, or with a
-// late operator->: same code. Other limits than 2 for the duplicated statements (1, 3, 4, 6 and the default) give 1860 to 1892 bytes with
-// all these forms.
-// Round 35 (w16): new base. Difference 2 is gone; only the 15 words of difference 1 are left, and 451 of 462 words are equal by position.
-// What changed, each found from the dumps of the compiler:
-// - quaternion::operator= written out and getCenter() expanded late release enough SSA names for retail's three sums (see round 34).
-// - The constructor of quaternion calls fromAngleAxis(), as Irrlicht does. Two values with equal weight get their registers in the order
-//   of their pseudo registers, and that order turns round with each level of inlining. The products need one level more: s16 and s18.
-// - The offset is push * strength with its own Z set afterwards. X and Y then come from an inlined operator and stand before the value
-//   of Z: s23 and s25.
-// Difference 1, four attempts (limit reached), none kept. New facts:
-// - The report of the mesh may have any frequency from 55 to 127, if the report of the buffer in the loop is hotter (replay of the heap).
-// - With two returns in operator->, expanded late, the buffer's report rises from 60 to 91 (1848 bytes, but the sums change again).
-// - The report of the mesh at 45 and 95 (late helper with a second condition) or at 66 (if/else with the report in the else part): 1856
-//   bytes. The block of the second reference then rises from 307 to 340 or more, so the address of the counter weighs 1950 to 1980 and
-//   takes the register of the mesh pointer (1920). It may reach 1910, or 1920 if the tie goes the right way.
-// - Both conditions together leave nearly one answer: the check stands before the reference and has 29 percent, the call heuristic
-//   without the pointer heuristic. That gives 127 for the mesh and 261 for the buffer, which the replay accepts. Not compiled yet: a
-//   check whose condition is no longer a pointer test when GCC estimates the branches, for instance a late predicate.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
+//
+// The last flag is fitted: retail threads the second test of SegmentLock::locked, but not the null test of the lock.
+// For the same reason the number of a segment is signed in Mesh.
+//
+// "__attribute__((used))" and "extern template" in this file are stand-ins for copies and callers in other files of retail.
+// They delay the expansion of a member until GCC has estimated the branches, and each of them is needed for the match.
+//
+// Forms that do not work: the test of the mesh through operator-> or get() (15 words, order of the cold reports), the test for the
+// buffer written in operator-> and expanded late (6 words, sums of the centre), getCenter() expanded early (12 words), the implicit
+// assignment of quaternion (6 words) and the offset built by its constructor (8 words).
 
 extern "C" float sinf(float angle);
 extern "C" float cosf(float angle);
@@ -154,6 +59,7 @@ public:
         Z *= factor;
         return *this;
     }
+    // Stand-in, like the one on normalize(): late expansion gives the order of the operands in the products.
     __attribute__((used)) vector3d crossProduct(const vector3d &other) const
     {
         return vector3d(Y * other.Z - Z * other.Y, Z * other.X - X * other.Z, X * other.Y - Y * other.X);
@@ -181,6 +87,7 @@ public:
 
 class quaternion {
 public:
+    // Stand-in: late expansion gives the registers of the rotation.
     __attribute__((used)) quaternion(float angle, const vector3d<float> &axis)
     {
         fromAngleAxis(angle, axis);
@@ -207,11 +114,7 @@ public:
     {
         const float half = 0.5f * angle;
         const float sine = sinf(half);
-        X = sine * axis.X;
-        Y = sine * axis.Y;
-        Z = sine * axis.Z;
-        W = cosf(half);
-        return *this;
+        return set(sine * axis.X, sine * axis.Y, sine * axis.Z, cosf(half));
     }
     vector3d<float> operator*(const vector3d<float> &point) const
     {
@@ -236,7 +139,7 @@ public:
     {
     }
 
-    // The attribute is a stand-in: GCC then expands the member only after the first passes, and retail's sums need that.
+    // Stand-in: the sums need the late expansion.
     __attribute__((used)) vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
     void move(const vector3d<T> &offset)
     {
@@ -304,12 +207,25 @@ public:
 
     T *operator->() const
     {
-        if (!px)
-            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
-                      __PRETTY_FUNCTION__, "px != 0");
+        check(px, __PRETTY_FUNCTION__);
         return px;
     }
 
+    typedef T *intrusive_ptr::*Flag;
+    operator Flag() const
+    {
+        // The "if" is a fitted form of Boost's conditional expression; it sets the place of the lock's report.
+        if (px == 0)
+            return 0;
+        return &intrusive_ptr::px;
+    }
+    // Name inferred. The pointer is passed by value, so GCC can still keep a local smart pointer in a register.
+    static void check(const T *object, const char *function)
+    {
+        if (!object)
+            __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+                      function, "px != 0");
+    }
     T *get() const { return px; }
 
 private:
@@ -808,6 +724,16 @@ private:
     unsigned int segment;
 };
 
+// The report of operator->, written out for the lock.
+static inline void reportNullMesh() // name inferred
+{
+    __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166,
+              "T* boost::intrusive_ptr<T>::operator->() const [with T = "
+              "glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy, "
+              "glitch::scene::SProactiveMemoryAllocator>]",
+              "px != 0");
+}
+
 // Keeps a segment in memory while its vertices are read or changed.
 class SegmentLock { // name inferred
 public:
@@ -816,7 +742,8 @@ public:
     {
         if (mesh)
             __sync_add_and_fetch(&mesh->referenceCount, 1);
-        reference.operator->();
+        if (!reference)
+            reportNullMesh();
         locked = mesh->lockSegment(segment, write, false);
     }
     ~SegmentLock()
@@ -977,8 +904,9 @@ struct PointMover {
     glitch::core::vector3d<float> center;
 };
 
-// Stand-ins for the copies that retail keeps in this unit at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams).
-// GCC then expands both members only after the branch estimates, and the cold reports get the order of retail.
+// Stand-ins. Retail keeps copies of the last two at 0x3f4c30 (CMeshBuffer) and 0x3f4b54 (CVertexStreams); the first one is inferred.
+// GCC then expands them only after the branch estimates, and the cold reports get the order of retail.
+extern template void boost::intrusive_ptr<glitch::video::IBuffer>::check(const glitch::video::IBuffer *, const char *);
 extern template glitch::scene::CMeshBuffer *boost::intrusive_ptr<glitch::scene::CMeshBuffer>::operator->() const;
 extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 

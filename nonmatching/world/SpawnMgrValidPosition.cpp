@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1340 bytes as in retail, 81 of 335 words differ. Rounds 28 to 30 below have
+// 0x4c494c: 1340 bytes as in retail, 81 of 335 words differ. Rounds 28 to 31 below have
 // the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
@@ -121,6 +121,20 @@
 //   table comes second (r5), because only it and the centre live across calls, and "i" has the sum 9470, more than 437
 //   (8420). That would fit an outer loop with about half the frequency for the same inner loop. The guards give 327
 //   (int compared with 1), 278 (bool) or 614 (written out) as the entry's frequency, none in between.
+// Round 31, 6 attempts (243 variants) to replace one of the two hints by real code. None is as near as this form, so
+// the code is unchanged.
+// - For the switch: with a plain "if" the tests for Boat start at 102, and they have to be below kind = 0 (67 or 79).
+//   A null test in front of the test for Vehicle ("object && isA<Vehicle>(object)") gives 71. Without the second null
+//   test for Character kind = 0 is then high enough with 79, but kind = 3 has exactly the 49 of the block that tests
+//   canBeAnywhere, and it needs more (160 words, 319 of 326 instructions in shape). With that null test kind = 3 has
+//   78, but kind = 0 only 67 (165 words). So 5 points on kind = 0 or 1 on kind = 3 are missing. This is the best
+//   lead.
+// - Farther: all combinations of null tests in the tests for the three kinds of vehicle, one null test around
+//   everything, the kind from a file-local function with returns, and the result for Vehicle in a bool that each test
+//   uses again.
+// - For the int compared with 1: "continue" or nested tests in both loops with three forms of isFree() still give 614
+//   (written out) or 278 (bool) as the entry's frequency. A helper that returns the zone or null gives 252 (314
+//   words).
 // - The form is not allowed in src/game: it has two hints, the switch on a condition and the int compared with 1.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.

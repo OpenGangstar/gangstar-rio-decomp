@@ -42,6 +42,17 @@
 //   insertAtEnd() then stays; with a member that only grows, 528 bytes and 20 differences.
 // - `limit` as the place of insertion, in the call or in one of the copies: no change, or 528 and 532 bytes.
 // - A switch on bool(file) with "case true" for the reader and "default" for the failure, seven forms: 540 to 616 bytes, 43 or more differences.
+// Round 35 (worker w01), 3 attempts (4 builds), source unchanged. Each form had a reason from the passes first:
+// - "if (file && (reader = new ...)) ... else index = -1": both tests lead to the failure directly. GCC makes a bool of the condition, which
+//   stays (556 bytes).
+// - Nested tests with one "return -1" at the end: the failure block has two predecessors and a PHI node for the memory, but
+//   copyprop1 moves -1 out of it and the clean-up removes it all the same. dom1 then threads the null file to a return of its own (540
+//   bytes, 22 differences).
+// - "const bool opened = file;" with two uses ("if (opened)", "if (!opened || !reader)"): VRP follows the bool to the comparison, so the copy
+//   has no null test, and dom1 knows only the bool, so it does not thread. This is the knowledge that retail shows. But vrp1 removes the
+//   second use, forwprop3 then puts the comparison back into the test, and dom2 threads it. The bool also gives the test 50 instead of
+//   85 percent, which changes the loops of the vector (528 bytes, 39 differences; 524 and 84 without the hint in push_back_expanded).
+// So the source needs something that keeps the test on a bool from the profile pass to dom2 without a second use in the code.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //

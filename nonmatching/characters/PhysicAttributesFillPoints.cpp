@@ -147,6 +147,27 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 // values give retail's three tests, with the test for zero. When that test fails, the new list is a constant 0 here,
 // and GCC steps its end before the copy. Forms of the copy, of the step and a free-capacity branch do not change that.
 // Before this round the draft had 2,124 bytes and 141 differing instructions, with a frame of 220 bytes.
+// Round 40 (w09), three attempts of one build or one pair of builds, unmatched instructions with / without registers (572 / 176 before):
+//   1. The plain loop over the materials, this text: 560 / 200, 526 instructions (retail 524). The older form, "m++ < count" in the test, had
+//      a wrong estimate: the end of the loop over the segments then leads straight to the head of the outer loop, and GCC takes that for
+//      a jump back and gives it 86 percent. The segments had 1.2 passes in place of 11, the entry 978 in place of 16.
+//   2. The copy into free capacity as a call that GCC expands late, so that the growth has 30 in place of 15 percent: 558 / 290. The growth
+//      then stands in front of the step of the segments as in retail (900 against 820).
+//   3. Diagnosis with --param hot-bb-frequency-fraction=70, not kept: 543 / 165 and 565 / 173 (with 2). The head of the outer loop and the
+//      test of the new length for zero are then as in retail.
+// What follows: in retail the head of the loop over the materials has a frequency below 10, here it has about 137, and the loop over the
+// segments has 10 or more. So something in the loop over the triangles was about 16 times as frequent as its body when GCC
+// estimated, for example two loops of three passes inside each other (4 * 4) that GCC unrolled later. No source for it is known. It may
+// also explain the second load of the segment array, if its variables make GCC put memory into partitions (not tested).
+// Round 41, two attempts; the text is unchanged. Retail's frame has the same slots from 108 to 232 as this text: two quaternions, the
+// record, the three corners for GetPos and three identifiers. It shows no other local array; GCC drops an array that it removes completely.
+//   1. The positions in an array of three, filled by a loop over the corners and one over the coordinates: calculated 16 times the
+//      body, measured 12, because the inner test runs 3 * 4 times. The body of the loop over the materials gets 11, its head stays
+//      above 10 and is copied. 517 instructions, 423 / 181. Not kept: nothing in retail shows these loops, and the indices of the
+//      vertices are then read without retail's pointer to them (0x1e4).
+//   2. The same with --param hot-bb-frequency-fraction=600 as a diagnosis: 521 instructions, 447 / 159. The head is then as in retail, but
+//      the step of the segments still stands in front of the growth and the segment array is loaded once.
+// Loops of three inside each other are not enough, and retail gives no number of passes for another loop. The function rests.
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -176,8 +197,8 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
         return;
     }
     const unsigned int count = materialCount;
-    for (unsigned int m = 0; m++ < count;) {
-        const int material = materials[m - 1];
+    for (unsigned int m = 0; m < count; ++m) {
+        const int material = materials[m];
         for (unsigned int i = 0; i < gPhysicMgr.segments.size(); ++i) {
             const int layer = gPhysicMgr.segments[i].materials[material];
             if (layer == 0xfe)

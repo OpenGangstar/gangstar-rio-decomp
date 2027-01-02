@@ -17,3 +17,12 @@ The allocator colours the heavier value first, and that one gets r2: `begin` wei
   `build/shared/colour.py` are 130 for `begin`, 82 for `doorCount` and 74 for `end`. `begin` has the same references as `end` and the two
   reads through it as well, about 28 each. Retail's order `doorCount`, `begin`, `end` therefore needs reads that weigh 8 or less together,
   which no estimate gives. So retail has two variables for `begin`; changes of the estimates alone cannot help.
+- Round 35 (w03), 5 attempts (2, 6, 6, 28 and 42 forms; 16 of the 28 compiled only after a correction), still 34 words.
+  - Correction to round 34: `build/shared/colour.py` takes frequencies from the wrong blocks here. The memory costs in the IRA dump, divided
+    by 10, are `begin` 158, `doorCount` 82 and `end` 74, so the two reads weigh 42 each. The order, and so the conclusion, stays.
+  - In the last test of the character's group retail compares `end` with `begin` (`cmp ip, r1`), everywhere else `begin` with `end`. Of the
+    forms tried, only the difference of the two as byte pointers gives that order. Exchanged operands, other pointer types and `int` casts
+    do not, and `size()` has 884 or 888 bytes.
+  - The estimates can come closer. `if (!occupied || (!isCopKind(metatype) && !unoccupied && driver is not the player))` around the rest
+    gives 125, 82 and 41, and 120 with the byte pointers, but moves blocks (89 words). Two separate tests of `occupied` give 138, 82 and 68
+    (36 words). Helpers for `occupied` or for the whole decision give 119 words or more, or 872 bytes.

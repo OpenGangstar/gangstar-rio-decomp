@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1590 -fno-gcse-lm
-// Not matched: 6,804 bytes, retail 6,800. What is left stands under round 37; the older rounds describe older sources.
+// Not matched: 6,800 bytes as retail. What is left stands under round 38; the older rounds describe older sources.
 // Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
 // buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
 // early return or an else branch for the warning; the comparison of vectors through operator!=; a class or a function
@@ -120,7 +120,32 @@
 // - One attempt without the flag: contains() with a const reference, j set before its loop, "while" over i. None keeps the load.
 // Fourth difference, the mask 0xffff: retail keeps it in one register across the allocations, as in MakeWallCollision. Two
 //   attempts on a copy of that function without -fno-gcse: 42 single compiler flags, and nine ways to write the mask. None matches.
-// Also open: the order of a few cold blocks of equal frequency, two stack slots, and the order of the three divisions for the circle.
+//
+// Round 38 (decompiled in Ghidra). Aligned instructions as in round 36: 1,576 / 11 / 0 / 19 / 24.
+// Solved:
+// - The mask 0xffff. The constructor of b2Shape stores the type -1 (e_unknownShape), as Box2D does. GCC deletes this store late,
+//   and until then it keeps -1 in a register that the mask shares. MakeWallCollision then matches without its flag -fno-gcse as
+//   well. This was the one surplus instruction. One probe with -fno-gcse for both functions was far worse here.
+// - The divisions of the circle. GCC starts with the division in which the divisor dies, so the radius is the last one in the
+//   source.
+// - getCorner as a normal inline function in place of always_inline: six comparisons got retail's operand order.
+// - The two stack slots. Both values have the sum 5, so the number decides. The maps take the streams or the mesh buffer and find
+//   their stream in the constructor; the address of the stream then gets the lower number.
+// - The counter is the compiler's __sync_sub_and_fetch. The limit 1,590 is fitted to the calls as before; 1,580 to 1,600 fit.
+// Open:
+// - Cold blocks, six attempts. By blockheap.py retail's order follows if the release block inside the loop over i has a frequency
+//   of at most 8 (here 11, from 39 percent; 29 percent would give 8) and the two asserts of the maps' destructors the same as the
+//   calls of unmapImpl (here 3 and 2). "<= 0" as the test of the counter puts the release block right, but retail compares with
+//   "==". Tried: an early return, five forms of drop(), always_inline on the destructors, no explicit destructor, the builtin
+//   with limits from 1,480 to 1,780, instances of operator-> for the three types. The last one corrected the order of two
+//   asserts.
+// - Operand order of five comparisons of X, six attempts. The order follows the numbers of the SSA names that GCC's PRE pass
+//   reuses. Retail has more names that die before the loops, by calculation at least 11 in an earlier form of this round. Tried:
+//   accessors of the maps and streams, the vertex map giving the position, contains() with const references, getTranslation(), a
+//   stream that is read twice.
+// - Registers of the addresses of a, b and c, one attempt: reload takes its registers in turn, and retail is one step further.
+//   Tried: the index map from the mesh buffer, two forms of the loop over j.
+// -fno-gcse-lm stays a fitted stand-in: without it 1,505 instead of 1,559 equal instructions on the base of this round.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -371,26 +396,6 @@ struct SIndexStream {
     unsigned int count;
 };
 
-// Keeps the data of a vertex or index stream mapped for reading while it is in scope.
-template <class Stream, class Element> class ScopedStreamMap {
-public:
-    explicit ScopedStreamMap(const Stream &source)
-        : stream(source), data(static_cast<const char *>(source.buffer->map(EBRMA_READ)) + source.offset)
-    {
-    }
-    ~ScopedStreamMap()
-    {
-        if (data)
-            stream.buffer->unmap();
-    }
-    const Element &operator[](int index) const { return reinterpret_cast<const Element *>(data)[index]; }
-    const Stream &getStream() const { return stream; }
-    const Element *get() const { return reinterpret_cast<const Element *>(data); }
-
-private:
-    const Stream &stream;
-    const char *data;
-};
 }
 
 namespace io {
@@ -494,6 +499,38 @@ private:
     boost::intrusive_ptr<video::CVertexStreams> vertexStreams;
     video::SIndexStream indexStream;
 };
+}
+
+namespace video {
+// Keeps the data of a vertex or index stream mapped for reading while it is in scope.
+template <class Stream, class Element> class ScopedStreamMap {
+public:
+    // The position stream of a mesh buffer.
+    explicit ScopedStreamMap(const boost::intrusive_ptr<CVertexStreams> &streams)
+        : stream(streams->getPositionStream()), data(static_cast<const char *>(stream.buffer->map(EBRMA_READ)) + stream.offset)
+    {
+    }
+    // The index stream of a mesh buffer.
+    explicit ScopedStreamMap(const boost::intrusive_ptr<scene::CMeshBuffer> &buffer)
+        : stream(buffer->getIndexStream()), data(static_cast<const char *>(stream.buffer->map(EBRMA_READ)) + stream.offset)
+    {
+    }
+    ~ScopedStreamMap()
+    {
+        if (data)
+            stream.buffer->unmap();
+    }
+    const Element &operator[](int index) const { return reinterpret_cast<const Element *>(data)[index]; }
+    const Stream &getStream() const { return stream; }
+    const Element *get() const { return reinterpret_cast<const Element *>(data); }
+
+private:
+    const Stream &stream;
+    const char *data;
+};
+}
+
+namespace scene {
 
 class IMesh : public IReferenceCounted {
 public:
@@ -669,6 +706,8 @@ extern template void std::vector<int, GameAllocator<int> >::push_back(const int 
 // Retail has this destructor as a function. The instance makes GCC expand the destructors and call
 // intrusive_ptr_release, as retail does.
 template boost::intrusive_ptr<glitch::video::IBuffer>::~intrusive_ptr();
+// A stand-in, fitted: with the instance elsewhere GCC expands this operator late, which gives its assertion retail's place.
+extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
 extern template class std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> >;
 
 class PhysicAttributes {
@@ -761,8 +800,8 @@ struct SSegmentExt {
 namespace {
 
 // Finds the position of a vertex in world space.
-inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glitch::video::SVertexStream, char> &vertices, unsigned int index,
-                      const glitch::core::CMatrix4<float> &transformation)
+inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glitch::video::SVertexStream, char> &vertices,
+                      unsigned int index, const glitch::core::CMatrix4<float> &transformation)
 {
     transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(vertices.get() + vertices.getStream().stride * index));
 }
@@ -813,9 +852,8 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             for (int index = 0; index < bufferCount; ++index) {
                 const int indexCount = mesh->getMeshBuffer(index)->getIndexStream().getCount();
                 const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(index);
-                const IndexMap indices(buffer->getIndexStream());
-                const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
-                const VertexMap vertices(stream);
+                const IndexMap indices(buffer);
+                const VertexMap vertices(buffer->getVertexStreams());
                 for (int i = 0; i < indexCount; i += 3) {
                     if (contains(combined, i))
                         continue;
@@ -830,9 +868,8 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                     for (int other = 0; other < bufferCount; ++other) {
                         const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
                         const boost::intrusive_ptr<scene::CMeshBuffer> otherBuffer = mesh->getMeshBuffer(other);
-                        const IndexMap otherIndices(otherBuffer->getIndexStream());
-                        const video::SVertexStream &otherStream = otherBuffer->getVertexStreams()->getPositionStream();
-                        const VertexMap otherVertices(otherStream);
+                        const IndexMap otherIndices(otherBuffer);
+                        const VertexMap otherVertices(otherBuffer->getVertexStreams());
                         for (int j = i; j < otherCount; j += 3) {
                             if (contains(combined, j))
                                 continue;
@@ -925,9 +962,8 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                 node->getUID());
         } else {
             const boost::intrusive_ptr<scene::CMeshBuffer> buffer = mesh->getMeshBuffer(0);
-            const IndexMap indices(buffer->getIndexStream());
-            const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
-            const VertexMap vertices(stream);
+            const IndexMap indices(buffer);
+            const VertexMap vertices(buffer->getVertexStreams());
             const unsigned int indexA = indices[0];
             const unsigned int indexB = indices[1];
             const unsigned int indexC = indices[2];
