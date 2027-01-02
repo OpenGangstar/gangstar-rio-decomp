@@ -55,7 +55,8 @@ glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filename,
                                                                glitch::collada::CColladaFactory *factory);
 
-// Not matching: equal size, 18 of 236 words differ. Retail holds this in r7 and the address of the command type in r8, ours
+// Not matching: equal size, 6 of 236 words differ: the slots sp+20 and sp+24 are exchanged, and the result is copied with
+// uxtb instead of mov. The notes up to round 21 describe an older form with 18 words: retail holds this in r7 and the address of the command type in r8, ours
 // the other way round, and two stack slots are exchanged with them. Ours copies the result with uxtb instead of mov.
 // Writing out the first read, and the result as a conditional, gives the comparisons of the byte-swapping loops.
 // The store through void ** is what gives the retail size: with the declared type the compiler folds the offset of
@@ -88,6 +89,17 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // so the draft keeps the plain loop. Tried on top of it: 12 forms of the result, int as the return type, the command
 // count declared outside the loop, given a first value, or read without readValue(), other forms of the swap loop and
 // of the test for the command creator. None builds the result in r3 with these registers.
+// Round 21, five attempts from the form with 11 instructions. The extra moveq copies the null stream into the result, which
+// shares r0 with the return value. 15 forms of the stream and of the comparison, 40 types and helpers for the result, 13 places
+// of the test and 10 smaller ones in the command loop keep it. "if (commandCount > 0)" around the command loop is the better test:
+// this, the command type and the slots sp+20 and sp+24 are all right then, and only r5 and r6 (script and the constant
+// 1) are exchanged, besides the result. Six forms of the result on top of it, with five of the loop, change nothing.
+// With char as the return type and the first test the moveq is gone, but the extension is sxtb.
+// Round 22, six attempts. The extra moveq is gone if the result starts as the stream itself, which is null on the path
+// that skips the file: the result then shares r3 with the tested value, as in retail. The cast for it is a stand-in, as the
+// natural source is not known. With int as the return type the uxtb is gone, but the result goes to r0 again. Tried on
+// top: 30 pairs of types, the test on the result in place of the stream (948 bytes), the stream made from the result, and 20
+// redundant tests in other places. With "if (commandCount > 0)" the slots are right, and r5 and r6 are exchanged instead.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.
@@ -97,7 +109,7 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);
-    int loaded = 0;
+    int loaded = reinterpret_cast<int>(stream); // Stand-in, see round 22.
     if (stream) {
     stream->read(reinterpret_cast<unsigned char *>(&scriptCapacities[type]), sizeof(int));
     FromLittleEndian(scriptCapacities[type]);
@@ -106,6 +118,7 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
         reinterpret_cast<void **>(scripts)[type] = list;
         memset(list, 0, scriptCapacities[type] * sizeof(Script *));
         bool valid = true;
+        if (scriptCapacities[type] > 0) { // Redundant; GCC folds it after the branch estimates.
         for (int i = 0; i < scriptCapacities[type] && valid; ++i) {
             int commandCount;
             readValue(stream, commandCount);
@@ -128,9 +141,10 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
             }
             addScript(script, type);
         }
+        }
     }
     FileSystemBase::s_fileSystemBase->close(stream);
-    loaded = scriptCapacities[type] == scriptCounts[type] ? 1 : 0;
+    loaded = scriptCapacities[type] == scriptCounts[type];
     }
     return loaded;
 }

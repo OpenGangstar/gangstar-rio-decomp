@@ -483,6 +483,19 @@ private:
 // Round 22, one attempt (48 forms), still ten words: explicit instances of operator+, operator- and operator* in every
 // combination, and the point declared before the segment or initialized directly, change nothing. The connection declared
 // before the target gives 1,524 bytes. The two registers belong to integers, so the vectors do not decide them.
+// Round 21 of w06, six attempts (10 to 50 forms each), still ten words, but the cause in the allocator's log is known.
+// The argument of _M_check_len() is not it: with a constant argument the two registers stay as they are. It is the
+// product count * 3 after the first copy. The allocator gives it r1 before the chains, and the wish for r1 goes on over
+// the copies from the product to the count and from there to the count's last partial value. So the free room avoids r1.
+// The second step weighs frequency / 8 * 2 / 4, rounded down. It vanishes if the block of the room test has a frequency
+// below 160 (of 10,000). It has 190 here: 272 for the block before "from != to", times 69.8 percent.
+// Proof: with explicit instances of Vector3's operator==() and of std::distance(), and without the one of operator-(), the
+// block gets 156 and the two registers are retail's. But then 22 other words differ: the expanded call of operator==()
+// lowers all blocks after connection.empty(), and the block for "index <= 0" falls from 172 to 142, behind the block
+// that calls _computeNewPath() (170). Retail needs 172 there and less than 160 at the room test.
+// So look for a form that lowers only the insert (59 percent or less for "from != to"). No effect: integers or a named
+// bool in this test, the test repeated around insert(), seven forms of the first test, begin() != end() for the connection,
+// a while loop. Worse: size() != 0 for the connection (1,812 bytes), a longer operator!=() (1,780, or 36 words).
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

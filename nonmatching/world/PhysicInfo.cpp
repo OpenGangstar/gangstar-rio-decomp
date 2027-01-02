@@ -17,6 +17,10 @@
 // test (284 bytes). Helpers that store, or that return a value from both branches, give five or seven different words.
 // Round 17, two attempts: separate guards or a bool in front of the call (two to four tests) give 280 bytes; the overlap test
 // as a guard with nine forms of the end gives the same five words at best.
+// Round 21, five attempts. Accessors, a null test in front of the call, copies, a repeated or folded test, two identical stores and
+// seven flags give the same five words at best. The one word that is left without if-conversion (+0xf4) shows more: GCC
+// replaces s15 by r0 in the store only if the block of the store has a single predecessor. In retail it probably had two during
+// that pass, which would also prevent the early conditional form. No source form with such a block was found.
 // The other functions here also exist in src/game and match.
 // Adapted from gangstar-mv-decomp, src/game/world/PhysicAttributes.cpp.
 // Partial layout: field names without a known use follow Miami.

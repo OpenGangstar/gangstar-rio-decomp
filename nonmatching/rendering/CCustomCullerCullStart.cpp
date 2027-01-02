@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3116 bytes, retail has 3100. Without the literal pools and apart from registers and spill slots 732
-// instructions agree (727 before round 18), among them the first 204. No fitted flag is left.
+// Not matching yet: 3108 bytes, retail has 3100. Without the literal pools and apart from registers and spill slots 732
+// instructions agree (727 before round 18), among them the first 204; ours has two instructions more.
+// No fitted flag is left.
 // What is known about retail (round 12):
 //   - The table of planes is named SViewFrustum::intersectsExWithoutBoxTest3()::planes in .dynsym, which gives the name
 //     of the inlined function. Retail also has SViewFrustum::intersectsEx() (0x6b09f0) and
@@ -33,6 +34,18 @@
 // additions: the constructor form X = Y = Z = 0, 39 sets of explicit instances or "used" on the box and vector members,
 // arguments by value, 32 forms of the loop over the planes, 36 and 45 forms of the result and its test, 24 forms of the
 // first loop and the bit set.
+// Round 19, five attempts:
+//   - A copy of the box in the three-plane test saves two instructions. The copy is inferred; the name of the table of
+//     planes shows that the function takes the box by reference.
+//   - Where the 8 comes from: "planes" lies at offset 12, which GCC keeps as 8 bytes plus 32 bits. So the address of
+//     Normal.X is (index * 2 + 1) * 8 + 4 and that of Normal.Y the same plus 8. The combine pass folds both into +12
+//     and +16 only while each has its own base. So X and Y must still be in different blocks at the second CSE pass.
+//   - For the third plane retail compares Normal.X with the quiet fcmpzs. The if-conversion writes that when it
+//     reverses a condition, so there it saw an arm without "else" for X.
+//   - No effect on the additions: planes in a base class, as Normal and D, by value, or as a class derived from the
+//     vector; copies of the boxes at each level; the order and direction of the two corners; one increment of
+//     unknown_0c between the call and the test of its result; members defined outside the class (without "inline" they
+//     stay calls); the instance of size() left out (worse: 709) or extern.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -573,9 +586,10 @@ public:
     core::E_INTERSECTION intersectsExWithoutBoxTest3(const core::aabbox3d<float> &box) const
     {
         static const int planes[3] = {0, 2, 3};
+        const core::aabbox3d<float> bounds(box);
         bool clipped = false;
         for (int i = 0; i < 3; ++i) {
-            const core::EIntersectionRelation3D relation = box.classifyPlaneRelation(this->planes[planes[i]]);
+            const core::EIntersectionRelation3D relation = bounds.classifyPlaneRelation(this->planes[planes[i]]);
             if (relation == core::ISREL3D_FRONT)
                 return core::EI_NONE;
             clipped |= relation == core::ISREL3D_CLIPPED;

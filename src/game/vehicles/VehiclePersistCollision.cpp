@@ -9,6 +9,8 @@
 
 // Enters a vehicle as the one that crushes or the one that is crushed, and tells whether both are known.
 // The helper and its name are inferred; it holds only code that retail has in this function.
+// "used" stands for a helper that the compiler had to keep as a function of its own, for instance because of a caller elsewhere
+// in the unit: GCC then expands it only after the early passes, as retail's order of blocks requires.
 __attribute__((used)) static inline bool addVehicle(Vehicle *vehicle, Vehicle *&crusher, Vehicle *&crushed)
 {
     if (vehicle->unknown_368) {

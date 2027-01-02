@@ -139,6 +139,20 @@
 // Neighbours in retail by address: Character::setRandomAnimation, onSetLod, updateShader and updateSpecValues before
 // the constructors; onSetValue, Character::addToDebugger, removeFromDebugger, setCollisionMask, addHealth,
 // updateState and debug after them. This draft contains none of these functions.
+// Round 27. build/shared/inlineheap.py replays the queue of GCC's inliner and gives all 90 expansions of this source in order, in
+// both copies. The reverse question, which other entries in the queue give retail's sites, has no answer so far. Distance =
+// wrongly chosen plus missing calls in both copies, 64 at most; this source has 42.
+// - In retail's own file only the constructors call operator+= and _S_create of this string, and reserve is called by them and
+//   by operator+= only (bl instructions from 0x560000 to 0x599128). The calls that other functions share are those of
+//   WeaponManager::getInstance and of the engine string's destructor. All 3,840 orders of the five candidates with these callers,
+//   as far as src/game has them, before or behind the constructors: at best 28.
+// - A search with free further entries (248,000 states of the queue, 640 starts): at best 18. So a fit would need entries of the
+//   about 380 other functions, whose number and keys are not known. No state was good enough for a build.
+// - Retail expands 20 inner calls (i) of 32. Of 1,500 random states with this source's candidates 2 had 20 or more, most had 4
+//   to 11. The builds of round 9 with the original <string> and <sstream> that expand 16 calls have 14 to 21. This suggests
+//   that retail's queue held many more entries while the lists were expanded, as the original headers bring them.
+// The replay holds for this file only: of 78 matched files of the retail unit it gives 44 exactly, because it does not know all
+// limits for functions that are not declared inline. So the queue of the whole unit cannot be put together from them yet.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

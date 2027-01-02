@@ -3,7 +3,8 @@
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// NONMATCHING: 2720 bytes, retail has 2712. 110 instructions of both sides have no partner, 16 without register numbers.
+// NONMATCHING: 2720 bytes, retail has 2712. 102 instructions of both sides have no partner, 16 without register numbers
+// (110 before round 26).
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
 // numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
 //   +0x0000 tests at the start                     same 100%, shape 100%
@@ -74,6 +75,20 @@
 // Round 22, one search on the loop over the corners (44 forms): three outer loops, four inner loops (signed size, steps in the
 // header, a joined condition) and five ways to address the corner. Most give this code; a pointer to the corner gives 2708
 // bytes (206 / 102) and the joined condition 2680 (222 / 106). -12 is never loaded inside the loop.
+// Round 26, five attempts (171 builds). The two instructions too many are "mov r9, r5" at +0x754 and "mov r5, r9" at +0x8a0 (here):
+// across the loop over the vertices of a job GCC keeps the range pointer in r9 and spills the address of the job lock, retail
+// spills the range pointer to [sp, #24] and keeps the lock in r9. Nothing else is missing or extra.
+//   About -12: GCC moves the constant in front of the loop (loop2_invariant) and gives it fp. In one test below the same
+//   happens, but reload then takes fp for "sp + 256" and loads -12 again next to its use, as retail's code looks. So the
+//   cause is probably the registers that are in use at the first store into corners[]: retail has 4 - missing in lr there.
+//   1. 24 constant loops at the start (test only), for the scale of the frequencies: 649 instructions from 13 passes on, but
+//      more registers differ. -12 stays outside.
+//   2. 36 forms of the constructors and of the assignment of vector3d. The copy constructor through operator= gives 102 / 16
+//      and is kept. An assignment that copies in a loop has -12 inside, and retail's "add fp, sp, #256", but is 2740 bytes.
+//   3. 31 combinations of: a shared pointer cast in add_ref and release, get() in operator->, a null test before addJob(), the
+//      size in two steps, a reference to the lock. Only the null test changes the code (one instruction more).
+//   4. 40 constant loops inside the loops (test only). Ten and more passes per range correct the two loads at +0x700 (96 / 10).
+//   5. 40 forms of the address and the size in the loop over the corners: the same code, or 104 / 20.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -213,7 +228,7 @@ template <class T> class vector3d {
 public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d(const vector3d &other) { *this = other; }
     vector3d &operator=(const vector3d &other)
     {
         X = other.X;

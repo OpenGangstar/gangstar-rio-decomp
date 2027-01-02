@@ -219,6 +219,11 @@
       "base_path": "build/android-arm/resolved/app-ApplicationResumeGame.o"
     },
     {
+      "name": "app-ApplicationSetDefaultMaterialTechnique",
+      "target_path": "build/android-arm/target/app-ApplicationSetDefaultMaterialTechnique.o",
+      "base_path": "build/android-arm/resolved/app-ApplicationSetDefaultMaterialTechnique.o"
+    },
+    {
       "name": "app-ApplicationSetupFolders",
       "target_path": "build/android-arm/target/app-ApplicationSetupFolders.o",
       "base_path": "build/android-arm/resolved/app-ApplicationSetupFolders.o"
@@ -979,6 +984,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterReloadWeaponImmediately.o"
     },
     {
+      "name": "characters-CharacterRequestCombatToken",
+      "target_path": "build/android-arm/target/characters-CharacterRequestCombatToken.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterRequestCombatToken.o"
+    },
+    {
       "name": "characters-CharacterScene",
       "target_path": "build/android-arm/target/characters-CharacterScene.o",
       "base_path": "build/android-arm/resolved/characters-CharacterScene.o"
@@ -1282,6 +1292,11 @@
       "name": "characters-PlayerRespawn",
       "target_path": "build/android-arm/target/characters-PlayerRespawn.o",
       "base_path": "build/android-arm/resolved/characters-PlayerRespawn.o"
+    },
+    {
+      "name": "characters-PlayerSwitchContext",
+      "target_path": "build/android-arm/target/characters-PlayerSwitchContext.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerSwitchContext.o"
     },
     {
       "name": "characters-PlayerThreatFactor",

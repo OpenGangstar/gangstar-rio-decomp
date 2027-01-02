@@ -173,6 +173,7 @@ struct vector3d {
         if (length == 0)
             return *this;
         const T inverse = 1.0f / sqrtf(length);
+        // Inferred: this loop is chosen for its effect on the estimates of GCC, which unrolls it completely.
         for (int i = 0; i < 3; ++i)
             (&X)[i] *= inverse;
         return *this;
@@ -759,6 +760,12 @@ inline float clampCosine(float value)
 // exchanged registers of "north" and "width". The form of that loop matters: counting down or a do loop is worse. Loops in
 // the constructors, copies, sums and lengths change the size or nothing. Same code: bools for the tests of the borders,
 // of the distance and of the clamp. A bool for "north" moves the second arm in front of the first.
+// Round 25, 5 attempts (15, 33, 34, 12 and 18 forms), none better. IRA's memory costs are 12,820 for "north" and 15,170 for
+// "width", so width needs about a sixth less weight, or north more. As a diagnosis, __builtin_expect on each of 17 tests in
+// either direction never exchanged r7 and r8. An unlikely first border case, an unlikely "special" or an unlikely point
+// inside the map lower the cost of width to 14,040, 14,150 and 13,660. Same code: accessors for the size, width as a
+// reference, bools and ints for "north", and the border cases left by break, continue or goto. Worse: every other order
+// of the four sizes, sizes of type short, a second test of "north", and another number of passes of the loop in normalize().
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 // Round 21, 4 attempts (searches of 25 to 48 forms), none better. Same code: "X = Y = Z = 0" in the constructors, a helper
 // for the test of the borders, a helper for the angle of the second arm, a pure GetPosition(), an explicit instance of

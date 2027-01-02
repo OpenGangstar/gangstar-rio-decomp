@@ -1,33 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Round 8, one attempt: the external atomicSubtract and a release function for ISceneNode that converts once, as in the
-// matched files of the unit, give the same 368 bytes (retail 388). Retail tests the node again after the release of its
-// temporary reference, so the compiler did not know there that both tests are of the same value.
-//
-// setDefaultMaterialTechnique does not match: 376 bytes, retail 388 (368 before round 18). Retail tests the node
-// again after its temporary reference is released, and orders the release blocks differently.
-// A second null test in the release of the node (reference count zero && object) gives the block order of retail, but
-// leaves that test in the code; the last two assertion blocks stay exchanged. Tried without effect: the declaration and
-// condition forms here, casts of the node, explicit instantiation of the intrusive_ptr members, and other null tests.
-// Round 9, two attempts, 372 bytes each: the counter of IReferenceCounted as a base class with external functions for
-// the decrement, and in addition the assertion of intrusive_ptr as a conditional expression. VRP1 still knows after the
-// release that the node is not null.
-// Round 13, two attempts: "used" on the destructor, get(), operator-> and both release functions in 24 sets, and the
-// null test in intrusive_ptr_release() instead of the destructor or in both (364 to 372 bytes). In retail the cold path
-// of the release also returns to the second test, so nothing before the register allocation knew that both values are
-// the same.
+// Application::setDefaultMaterialTechnique selects the technique "default" of the first material of a node.
 // Member names are inferred from use; unknown_ members are padding.
-// Round 18, six attempts: 376 bytes, 85 instead of 78 of retail's 90 instructions agree.
-//   - Vehicle::setupSceneNode is the only other retail function that tests a node again after the release of its
-//     temporary reference. What gives the test here is a pointer of another class: the static_cast to a derived node is
-//     a new name for GCC 4.4, so VRP1 does not connect it with the pointer of the temporary. The class is inferred;
-//     only its type matters.
-//   - The release tests "object" again behind the counter. The test folds after the branches are estimated and gives
-//     retail's order of the release blocks.
-//   - Open: retail has the test of "renderer" a second time behind "delete material" (three instructions), and the
-//     assertion of "renderer" stands in front of that of "root". A derived material, about 50 forms of its release, of
-//     operator->, and of the technique as a setter, and -fno-early-inlining do not change that.
-// Round 15, two attempts: -finline-limit=300 and -fno-toplevel-reorder change nothing; 32 sets of release forms in the
-// destructor and of instances of intrusive_ptr members give 364 to 384 bytes, at most 78 of 97 words.
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
@@ -118,12 +91,17 @@ public:
 
 void intrusive_ptr_release(const CMaterialRenderer *renderer);
 
+// The repeated null tests here and in the release of a node fold away. They only change how often GCC expects the
+// releases, and with that the order of the blocks; their form in the original is not known.
 inline void intrusive_ptr_release(const CMaterial *material)
 {
-    if (material->references == 2)
-        material->removeFromRootSceneNode();
-    if (__sync_sub_and_fetch(&material->references, 1) == 0)
+    if (material) {
+        if (material->references == 2)
+            material->removeFromRootSceneNode();
+        if (__sync_sub_and_fetch(&material->references, 1) != 0 || !material)
+            return;
         delete material;
+    }
 }
 
 }
@@ -153,6 +131,7 @@ public:
     boost::intrusive_ptr<ISceneNode> getSceneNodeFromUID(const char *uid);
 };
 
+// Name inferred. A pointer of another class than the one of the temporary keeps the second null test of the node.
 class CMeshSceneNode : public ISceneNode {
 };
 
@@ -168,6 +147,10 @@ inline void intrusive_ptr_release(const ISceneNode *object)
 }
 
 }
+
+// Retail holds a shared copy of this member. With the instance GCC expands it here only after it has estimated the
+// branches.
+template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 
 class Application {
 public:

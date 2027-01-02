@@ -74,6 +74,13 @@
 // the velocity are read first, as in Car, and the motion at the wall uses the constructor again. Left: 0x4d8, the
 // dot product of the friction at one hull end. Without effect there: the order of the headings; worse: constant
 // hull velocities, operator*= by reference, separately assigned impulses and headings.
+// Round 19 of the worker for Car, six attempts (36, 24, 23, 32, 31 and 48 variants), still 1 word; no form kept. The operand
+// at 0x4d8 is the name that the partial redundancy elimination gives to frontImpulse.y (495); the original needs one above the
+// number of frontVelocity.y (1710), and for frontImpulse.x one below that of frontVelocity.x. The names come from a stack
+// of freed ones. Forms of the dot product, at one end or both, do not change that. The direction at the border declared first
+// and then assigned, with a local for the velocity in the speed limit, keeps 1 word and frees 1805 to 1809 near the needed
+// place. With initialised hull velocities on top, 0x4d8 is exact, but x gets a high number too: 4 words (0x4f0,
+// 0xc28, 0xfec and a branch). The stack is then off by about one or two names.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {

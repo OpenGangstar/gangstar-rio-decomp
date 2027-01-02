@@ -56,6 +56,18 @@
 // meshes) 64 of 84, registers and the order of some stores; from +0x12c0 the registers of the node list's resize() and node loop, then cold blocks.
 // The compares with exchanged operands (one each after +0x07d0, +0x1130 and +0x12c0) have the same cause: for two SSA names GCC puts the smaller
 // version first. Writing size() > i, or a counter that is unsigned, does not change them or changes more.
+// Round 23, six attempts (286 forms, 8 did not compile; in one attempt the forms were first sorted by SSA version).
+// 8,528 bytes, 1871 of 2007 instructions equal. The fitted read of node.split is gone, and with it its four instructions: the
+// names that PRE needs are freed when the node and its parent are looked up through begin() plus index, in a small
+// inline function (elementAt, name inferred). The whole loop over the materials now stands in readNeighborFlags, which
+// makes one more compare equal.
+// +0x04b0 to +0x063f, five of six attempts: retail sets the index of the meshes to 0 in r2 and stores both counters from it; here
+// the triangle counter is set first, in r9, and the index is a copy. Leaving SSA form, GCC writes the zeros in
+// falling order of their PHI versions, and the counter has the largest one (about 1285 against 455 and 460). With
+// meshes.begin() + i the index comes first, but it then has a second register. An unsigned index, other places for
+// the two declarations, a pointer instead of the reference, and helpers for one flag or one material do not help. A signed
+// triangleCount makes the compare after +0x07d0 equal, but PRE's version is then too large in all 48 forms tried.
+// Still open behind it: the fill loop in resize() of the node list, which retail does not rotate.
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"
@@ -100,10 +112,11 @@ template <class T> class intrusive_ptr {
 public:
     T *operator->() const
     {
-        if (!px)
+        if (!get())
             __assert2("../../lib/glitch/include/boost/smart_ptr/intrusive_ptr.hpp", 166, __PRETTY_FUNCTION__, "px != 0");
-        return px;
+        return get();
     }
+    T *get() const { return px; }
 
 private:
     T *px;
@@ -291,11 +304,22 @@ static inline void readArray(ReadFilePtr &file, T *items, unsigned int count)
     file->read(items, count * sizeof(T));
 }
 
-static void readNeighborFlags(ReadFilePtr &file, MaterialMesh &material, unsigned int &triangleCount, std::vector<NeighborsFlag> &neighborsFlags)
+template <class T>
+static inline T &elementAt(std::vector<T> &items, int index)
 {
-    for (int k = 0; k < material.neighbors.size(); ++k) {
-        material.neighbors[k].flagIndex = triangleCount;
-        readData(file, &neighborsFlags[triangleCount++], sizeof(NeighborsFlag));
+    return *(items.begin() + index);
+}
+
+static void readNeighborFlags(ReadFilePtr &file, PhysicMesh &mesh, unsigned int &triangleCount, std::vector<NeighborsFlag> &neighborsFlags)
+{
+    for (int j = 0; j < mesh.materials.size(); ++j) {
+        MaterialMesh &material = mesh.materials[j];
+        for (int k = 0; k < material.neighbors.size(); ++k)
+            readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
+        for (int k = 0; k < material.neighbors.size(); ++k) {
+            material.neighbors[k].flagIndex = triangleCount;
+            readData(file, &neighborsFlags[triangleCount++], sizeof(NeighborsFlag));
+        }
     }
 }
 
@@ -318,12 +342,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
             material.neighbors.resize(readValue<unsigned short>(file));
         }
         readValue<unsigned int>(file);
-        for (int j = 0; j < mesh.materials.size(); ++j) {
-            MaterialMesh &material = mesh.materials[j];
-            for (int k = 0; k < material.neighbors.size(); ++k)
-                readData(file, material.neighbors[k].triangles, sizeof(material.neighbors[k].triangles));
-            readNeighborFlags(file, material, triangleCount, neighborsFlags);
-        }
+        readNeighborFlags(file, mesh, triangleCount, neighborsFlags);
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
             MaterialMesh &material = mesh.materials[j];
@@ -351,7 +370,8 @@ void PhysicMgr::load2(ReadFilePtr &file)
                 Neighbor &neighbor = material.neighbors[k];
                 neighbor.firstTriangle = triangles.size();
                 readData(file, &neighbor.triangleCount, sizeof(neighbor.triangleCount));
-                triangles.resize(triangles.size() + neighbor.triangleCount);
+                const unsigned int newCount = triangles.size() + neighbor.triangleCount;
+                triangles.resize(newCount);
                 if (neighbor.triangleCount != 0)
                     readArray(file, &triangles[neighbor.firstTriangle], neighbor.triangleCount);
             }
@@ -359,9 +379,9 @@ void PhysicMgr::load2(ReadFilePtr &file)
         readValue<unsigned int>(file);
         mesh.positions.resize(readValue<unsigned short>(file));
         for (int j = 0; j < mesh.positions.size(); ++j) {
-            readData(file, &mesh.positions[j].x, sizeof(short));
-            readData(file, &mesh.positions[j].y, sizeof(short));
-            readData(file, &mesh.positions[j].z, sizeof(short));
+            readData(file, &elementAt(mesh.positions, j).x, sizeof(short));
+            readData(file, &elementAt(mesh.positions, j).y, sizeof(short));
+            readData(file, &elementAt(mesh.positions, j).z, sizeof(short));
         }
         readValue<unsigned int>(file);
         for (int j = 0; j < mesh.materials.size(); ++j) {
@@ -376,11 +396,11 @@ void PhysicMgr::load2(ReadFilePtr &file)
     s_serialisedKDTree.resize(nodeCount);
     PhysicAttributes::s_kdTreeTriangles.reserve(readValue<unsigned int>(file));
     for (unsigned int i = 0; i < nodeCount; ++i) {
-        KDTreeNode &node = s_serialisedKDTree[i];
+        KDTreeNode &node = elementAt(s_serialisedKDTree, i);
         node.left = 0;
         node.right = 0;
         node.axis = readValue<unsigned char>(file);
-        node.split = readValue<float>(file);
+        readData(file, &node.split, sizeof(node.split));
         const unsigned char isLeft = readValue<unsigned char>(file);
         const unsigned int parent = readValue<unsigned int>(file);
         const unsigned short count = readValue<unsigned short>(file);
@@ -393,7 +413,7 @@ void PhysicMgr::load2(ReadFilePtr &file)
                 readArray(file, &PhysicAttributes::s_kdTreeTriangles[node.firstTriangle], count);
         }
         if (parent != -1) {
-            KDTreeNode &parentNode = s_serialisedKDTree[parent];
+            KDTreeNode &parentNode = elementAt(s_serialisedKDTree, parent);
             parentNode.isInner = true;
             if (isLeft)
                 parentNode.left = &node;

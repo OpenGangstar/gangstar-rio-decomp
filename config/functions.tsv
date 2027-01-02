@@ -2474,7 +2474,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x41f964	8	arm	7	32276	vehicles		game	matched	src/game/vehicles/Wheel.cpp
 0x41f96c	72	arm	7	22111	vehicles		game	matched	src/game/vehicles/Wheel.cpp
 0x41f9b4	4	arm	7	522	hud		game	matched	src/game/hud/ThrowBar.cpp
-0x41f9b8	388	arm	7	23950	app		game	pending	
+0x41f9b8	388	arm	7	23950	app		game	matched	src/game/app/ApplicationSetDefaultMaterialTechnique.cpp
 0x41fb3c	424	arm	7	32144	core		game	matched	src/game/core/Structs.cpp
 0x41fce4	16	arm	7	22122	combat		game	matched	src/game/combat/Weapon.cpp
 0x41fcf4	1168	arm	7	8557	combat		game	matched	src/game/combat/WeaponDestructor.cpp
@@ -5107,7 +5107,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4b35b8	436	arm	7	28112	characters		game	matched	src/game/characters/Player.cpp
 0x4b376c	60	arm	7	17052	characters		game	matched	src/game/characters/Player.cpp
 0x4b37a8	408	arm	7	26858	characters		game	matched	src/game/characters/PlayerRelease.cpp
-0x4b3940	1012	arm	7	33055	characters		game	pending	
+0x4b3940	1012	arm	7	33055	characters		game	matched	src/game/characters/PlayerSwitchContext.cpp
 0x4b3d34	860	arm	7	27086	characters		game	matched	src/game/characters/PlayerActions.cpp
 0x4b4090	4	arm	7	24700	characters		game	matched	src/game/characters/Player.cpp
 0x4b4094	4	arm	7	1353	characters		game	matched	src/game/characters/Player.cpp
@@ -7755,7 +7755,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x592354	96	arm	7	15654	characters		game	matched	src/game/characters/Character.cpp
 0x5923b4	16	arm	7	5052	characters		game	matched	src/game/characters/Character.cpp
 0x5923c4	40	arm	7	33133	characters		game	matched	src/game/characters/Character.cpp
-0x5923ec	1932	arm	7	28965	characters		game	pending	
+0x5923ec	1932	arm	7	28965	characters		game	matched	src/game/characters/CharacterRequestCombatToken.cpp
 0x592b78	60	arm	7	28693	characters		game	matched	src/game/characters/Character.cpp
 0x592bb4	472	arm	7	2554	characters		game	matched	src/game/characters/Character.cpp
 0x592d8c	492	arm	7	526	characters		game	matched	src/game/characters/CharacterAnimationPlayerAdd.cpp

@@ -42,6 +42,13 @@
 // the register allocator shows why one variable cannot do: it lives through the search loop, where no register is free,
 // so it is spilled as a whole. 30 forms that read the length and release the string through different pointer types keep the
 // 880 bytes, or give another order with a base class read directly (192 or 197 instructions, retail 196, here 198).
+//
+// Round 22, six attempts (42, 31, 48, 45, 42 and 48 variants), none adopted. Different ways to read the length in the loop and
+// behind it, different pointer types for the loop, the last comparison and the destructor, a local for the header behind the search,
+// const pointers (also with -fstrict-aliasing), "used" on three members at a time, and separate helpers for the two comparisons. One
+// form keeps two variables as retail does: the last comparison and the destructor read the header through a cast of rep() to another type,
+// the loop does not. But it copies the address only behind the test for end(), where retail does it at the exit of the
+// loop, and has 199 instructions. With a local right behind the search the copy is joined again after the tree passes.
 
 typedef unsigned int size_t;
 

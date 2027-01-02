@@ -9,7 +9,7 @@
 // - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
 //   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
 // - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
-// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. The blocks
+// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 0, 1, -1, 3 since round 21. The blocks
 //   have the same estimated frequency and leave GCC's Fibonacci heap in an order that depends on their number and on
 //   the order of the edges of the switch.
 //
@@ -55,6 +55,19 @@
 // Four attempts on the end cases, without effect on the weights: the bodies of the cases -1 and 3 as helpers that are expanded
 // early, ClearTransactionStatus() and CheckStoreState() in the cases, the date test as a helper, and 45 combinations of the
 // bodies of the cases -1, 0 and 3. Helpers that keep a copy are not expanded.
+// Round 20, three attempts, no better form. In the replay retail's order also appears with the date test as it is here, if the
+// cases 0 and 1 weigh 1,111, 2 and -1 1,110 and 3 1,109. Retail's order does not appear if all weights are multiplied by one
+// factor (0.3 to 20), nor with other numbers of case labels together with other probabilities of the date test. All compiled
+// forms leave the blocks of the cases at exactly 1,111: seven forms of the date test, helpers for the refresh, the state and the
+// test of the store, ClearTransactionStatus(), a case or default without a body, a constant loop in case -1 or 3 (diagnosis), and
+// seven compiler options. The edges of a switch share its weight evenly, so a later pass must lower some of the blocks in retail.
+// Round 21, four attempts (7, 6, 24 and 14 variants). GCC removes a second test of the state inside its own case only after the
+// estimate of the frequencies, so the test leaves no code but lowers the weight of the case: to 542 from 1,111 in front of
+// refreshRequested, and to 152 around a body with calls. Repeated in STATE_READY it moves this case to the end as in retail
+// and leaves 37 instead of 60 different words in the code. Open: STATE_REFRESHING must follow STATE_IDLE. In the replay that
+// needs a lower weight for STATE_REFRESHING, at least that of STATE_NONE; 152 for both and for STATE_READY would do. The
+// tests around the three bodies give 6,436 bytes and another order, because they change other blocks as well. Tests
+// of the state in front of the switch either stay in the code or change nothing.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -978,7 +991,8 @@ void InGameAppStore::Update(int elapsed)
         }
         break;
     case STATE_READY:
-        if (refreshRequested) {
+        // Hint: the state is known here. The second test has no code of its own, but lowers the weight of this case.
+        if (state == STATE_READY && refreshRequested) {
             RequestAllItems();
         } else if (store->GetItemCount(0, 0) > 0 && store->GetCurrentTransaction()) {
             dismissInAppPurchaseAlertView();

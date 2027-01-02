@@ -51,6 +51,16 @@
 // Round 23, 1 attempt, 13 builds: an empty loop of two or four passes at six places, as a diagnosis in scratch copies, to scale all
 // block frequencies. Eleven of the twelve forms give the same six words, and four passes in the loop over the spots give 72. Scaling
 // keeps the ratio of result to missions, so it cannot exchange their slots.
+// Round 24, 6 attempts, 54 builds, still the same six words, but the conditions are now known. Declaration numbers decide only between
+// equal values, and these are spilled registers, which GCC orders by frequency: the stack guard's address 1013, strings 853 + 152 in
+// one slot, result 600 and missions 574. Retail's order needs result below 574 and the guard's address above 1005. The latter is four
+// times the entry, so the first two branches have to stay as they are, and the push in the loop has to fall from 182 to 155 or less.
+// So the test of the found mission has an estimate of 32% or less in retail, where it has 38% here.
+// 1: seven forms of result and missions as other types, names or declaration orders. 2: nine forms of the first two conditions.
+// 3: ten forms of the tests of a spot. 4: eleven forms with nested tests and returns. Three nested tests and a return in the first
+// branch give result 572 and retail's slots for both, but the guard's address falls to 957 and exchanges its slot with strings (128 words).
+// 5: eight forms of the test of the mission. "mission && spot->script" gives result 572 and the guard 1013, but GCC keeps the second
+// test (3,160 bytes). 6: nine forms with the mission found in the condition. What is missing is a test that GCC drops later.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

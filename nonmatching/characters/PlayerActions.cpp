@@ -30,6 +30,8 @@
 // Round 19 (1 attempt): 31 forms: operator= only declared, with a body out of line, and with boost's copy and swap
 // (GCC then expands one or both calls, also with an extern template of the class); each with assignment helpers, a
 // class derived from the pointer, and a const copy of the context. 7 words, 5 with the derived class, or more.
+// Round 20: matched in src/game/characters/PlayerSwitchContext.cpp. A loop that GCC unrolls completely lowers the estimate of
+// how often this block runs, and the address then gets r3. The form below is the earlier one with 7 words.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

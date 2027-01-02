@@ -1,6 +1,12 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=1
 // NPC::updateState: following into vehicles, reactions to attacks, wanted level, target search, hijacking,
 // chase driving and cover.
+// The code is equal to retail (round 22). Only names keep this file here: six members of Vehicle, Player and
+// WantedLevelManager are declared in derived classes, because Character.h and CharacterInternal.h do not have them. With the six
+// declarations in those headers the function matches. The notes below describe the way to this form.
+// Round 22: a null test of the character around the isFriendly() test gives it 85 percent (861 for the creation of the
+// FactionsManager) if the failing side contains a call too. Without that call it gives 70 percent and another order.
+// Before round 22:
 // Not matching: equal size, 5 of 1929 words differ. All five are branches of the test before the exchange of seats
 // (+0x6cc to +0x72c). Their targets, +0x4a8 and +0x788, are two copies of the same block, and retail chooses
 // the other copy.
@@ -43,6 +49,14 @@
 // policeman ("const bool involved = ...; if (involved) ...; if (!involved && HOSTILE && hasGun()) ...") do put the creation in
 // its place, but give 7708 bytes: the store of SHOOTING_FROM_AFAR at +0x3e0 is then merged with another copy, and a
 // second copy of the test at +0x1334 is missing. 19 forms of that guard and of the store, and 24 of the value, keep this.
+// Round 21, five attempts, none better. The corrected replay gives the same answer (1013 to 1012 or less, or 1014 for the
+// other block), and its check is exact. Among regions of blocks scaled together, only the isFriendly() test with the creation
+// gives the order, with the factors .85 to .999 that were tried. A null check of the character around that test, folded after
+// the estimates, gives .70 (707), as the call of getInstance() lowers it; a helper for the guard radius does not change this.
+// Separate guards for the policeman lose 8 bytes because the two stores of SHOOTING_FROM_AFAR (+0x3e0, +0x658) are merged and the
+// clearing store moves into the hot code; retail keeps both and has a second test of vehicle at +0x1324. Nine helpers for
+// the condition of the first store and each other if/else as separate guards (33 forms) keep this merge. The parts of the
+// function as inline members (13 forms) leave the tie; for the wanted level and the friendly player they move stack slots.
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two
@@ -107,6 +121,7 @@ inline FactionsManager *FactionsManager::getInstance()
 
 class NPC : public Character {
 public:
+    virtual ~NPC();
     virtual void updateState();
 
     // Bits of vehicleFlags; the names are inferred.
@@ -155,7 +170,23 @@ public:
     }
 };
 
+// Not in retail. A second caller of isNearFreeVehicle(), without which GCC expands it before the branch estimates.
 bool secondCallerOfIsNearFreeVehicle(NPC *npc) { return npc->isNearFreeVehicle(); }
+
+int unnamedRand(); // At 0x4a2ccc, a second import stub of lrand48, unnamed in retail.
+void Assert(const char *file, int line, const char *format, ...);
+
+// Inferred, and the only hint of this function: the null test is always true here. GCC removes it after it has estimated the
+// branches, and it then gives the cold blocks retail's order. It needs a call on the failing side as well. Retail has Assert()
+// with an empty body, but no call of it, so the check that stood here is not known.
+static inline bool isFriendlyToPlayer(NPC *character)
+{
+    if (!character) {
+        Assert(__FILE__, __LINE__, "character");
+        return false;
+    }
+    return FactionsManager::getInstance()->isFriendly(character->faction, Player::s_player->faction);
+}
 
 void NPC::updateState()
 {
@@ -171,11 +202,7 @@ void NPC::updateState()
             setProperty(159, 0);
         } else if (getProperty(41)) {
             if (getProperty(21)) {
-                if (!(hasState(STATE_IN_VEHICLE) && vehicleDoor == 0)) {
-                    if (lastVehicle) {
-                        aiSetVehicle(lastVehicle);
-                    }
-                } else {
+                if (hasState(STATE_IN_VEHICLE) && vehicleDoor == 0) {
                     if (getProperty(25)) {
                         setDriveRecklessly(false);
                         setState(STATE_DRIVING, false);
@@ -184,6 +211,8 @@ void NPC::updateState()
                         setState(STATE_DRIVING, true);
                         aiSetDestination(followTarget);
                     }
+                } else if (lastVehicle) {
+                    aiSetVehicle(lastVehicle);
                 }
             } else if (getProperty(38)) {
                 triggerExitVehicle(true, false);
@@ -286,7 +315,7 @@ void NPC::updateState()
         vehicleFlags |= SHOOTING_FROM_AFAR;
     }
 
-    if (FactionsManager::getInstance()->isFriendly(faction, Player::s_player->faction)) {
+    if (isFriendlyToPlayer(this)) {
         if (!isActor() && !hasState(STATE_FOLLOWING)
             && Player::s_player->GetPosition().getDistanceFromSQ(GetPosition()) <= 1440000.0f
             && static_cast<FollowedPlayer *>(Player::s_player)->hasRoomForFollower(level))
@@ -423,10 +452,9 @@ void NPC::updateState()
         if (aiVehicle) {
             Vehicle *entered = static_cast<Vehicle *>(aiVehicle);
             setAssignedVehicleDoor(-2, entered);
-            if (hasAssignedVehicleDoor(entered) && (vehicleFlags & HIJACKING)) {
-                if (entered->getDriver() && entered->getDriver() != this
-                    && static_cast<Character *>(entered->getDriver())->hasState(STATE_IN_VEHICLE)) {
-                    if (static_cast<Character *>(entered->getDriver())->hasState(STATE_DRIVING)) {
+            if (hasAssignedVehicleDoor(entered)) {
+                if ((vehicleFlags & HIJACKING) && entered->getDriver() && entered->getDriver() != this) {
+                    if (static_cast<Character *>(entered->getDriver())->hasState(STATE_IN_VEHICLE) && static_cast<Character *>(entered->getDriver())->hasState(STATE_DRIVING)) {
                         static_cast<Character *>(entered->getDriver())->setState(STATE_GIVES_UP_SEAT, true);
                         static_cast<Character *>(entered->getDriver())->unknown_6f4 = this;
                     }
@@ -448,7 +476,7 @@ void NPC::updateState()
                         else
                             setDrivingManeuver(CHASE_2);
                     } else {
-                        const int chance = lrand48() % 100;
+                        const int chance = unnamedRand() % 100;
                         if (chance < 20)
                             setDrivingManeuver(CHASE_2);
                         else if (chance < 40)
@@ -486,18 +514,18 @@ void NPC::updateState()
 
     if (isCovered()) {
         if (!getProperty(13)) {
-            if (unknown_6b4 == 0 || !canMoveInCover(unknown_6b4 == 1))
-                unknown_6b4 = 0;
-            else
+            if (unknown_6b4 != 0 && canMoveInCover(unknown_6b4 == 1))
                 coverFacingLeft = unknown_6b4 == 1;
+            else
+                unknown_6b4 = 0;
             if (!((vehicleFlags & HOSTILE) && Application::getTime() > unknown_9e0 + reloadingTimer2)) {
                 if (unknown_6b4 == 0) {
-                    unknown_6b4 = lrand48() % 100 < 5 ? lrand48() % 2 + 1 : 0;
+                    unknown_6b4 = unnamedRand() % 100 < 5 ? unnamedRand() % 2 + 1 : 0;
                 }
             } else {
                 if (vehicleFlags & WAITING_FOR_BURST) {
-                    burstCount = lrand48() % maximumBurstCount() + 1;
-                    const unsigned int delay = lrand48();
+                    burstCount = unnamedRand() % maximumBurstCount() + 1;
+                    const unsigned int delay = unnamedRand();
                     unknown_a4c = burstInterval() - delay % burstInterval();
                     unknown_a50 = 0;
                     unknown_a48 = Application::getTime() + unknown_a4c;

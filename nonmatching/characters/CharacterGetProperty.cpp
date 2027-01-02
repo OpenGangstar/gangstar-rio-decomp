@@ -71,6 +71,13 @@
 // that version (36, 36 and 44 forms): a bool with two separate tests in place of else, the inverted bool, a value
 // set first, and conditional expressions, for 31 cases. Either the code changes or the order stays. The inverted
 // test in case 11 lowers the number of wrong pairs from 16 to 14, but it changes the main blocks (929 words).
+// Round 16: 2 attempts (19 forms of case 70, and written-out results at each of the 29 tests of isInAVehicle, isHuman and
+// hasState), on the version with the seven callers. All 230 traces are paired with retail's by walking both flow graphs
+// from the jump table, and the replay of the heap is exact. 46 pairs of the 53 out-of-line traces are in the wrong
+// order. One factor on all frequencies leaves 41, one changed frequency 37 (the second half of the flag test in case
+// 70, 25 in place of 10), two 33, and one trace more or less 39. So several causes add up. Of the 29 tests only those
+// of cases 36, 64, 70 and 151 react to written-out results; case 70 then has 263 words with relocations in place of
+// 275, but 50 wrong pairs.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

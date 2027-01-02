@@ -1,11 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=632
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=660
 // Reads the names of the train paths and creates the trains.
 // The library containers are written out here as in libstdc++ 4.4.3, because retail inlines the
 // editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
 // for the size of the original file: with them retail's choice of inlined members is reproduced.
 //
-// Not matching: 2308 bytes instead of 2312, 561 of 562 instructions, 220 words differ, with the same calls (round 19, see the
-// last note; the list and the older notes describe the earlier form with 353 words):
+// Not matching: 2308 bytes instead of 2312, 561 of 562 instructions, 185 words differ, with the same calls (round 20, see the
+// last notes; the list and the older notes describe the earlier form with 353 words):
 // - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
 //   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
 //   GCC inlined the two;
@@ -61,6 +61,17 @@
 // (+0x708, +0x7ec), the block that throws the logic error comes later, and r5 and r6 (the table of addresses and the stream) are
 // exchanged. Five other forms of the clamp and seven of the swap do not correct that; out-of-class or instantiated _M_dispose()
 // is not expanded at all.
+// The limit 660 for the unit is fitted. It stands for the size of retail's unit; 656 to 665 give the same code.
+// Round 20, six attempts. Shared copies of getInstance(), of the string's constructor and of resize() are expanded late and put the
+// table of addresses into r5 as in retail. Without resize() the size is that of retail (2312 bytes, 562 instructions), but 206
+// words differ. The clamp stays in line in 25 forms of _M_check_len(), early or late. GCC expands it before the estimate, so both
+// of its arms get 50 percent; a late copy gives the first arm 33, 39 or 50. In the replay of the traces the second arm would leave
+// the line with a weight of at most 3 (5 percent of the 62 of the entry), against 6 here. The block that throws the logic error
+// weighs 168 against 75 for the block that creates the SoundManager; retail's order needs at most the same weight.
+// Round 21, two attempts (9 and 11 variants): a weight of at most 3 is not sufficient. "count == 0 ||" in the clamp gives its
+// second arm 3, and a repeated test of the free space around the growth gives it 1, but the arm stays in line. The two arms
+// share the weight evenly in all these forms; retail's second arm probably has at most a third of it. Helpers for the free space,
+// for the clamp and for the length test change nothing.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different
@@ -470,6 +481,9 @@ void vector<T, Alloc>::_M_insert_aux(iterator position, const T &value)
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 // Retail calls the shared copy of this member once and expands the other calls.
 extern template void String::_Rep::_M_dispose(const GameAllocator<char> &);
+// Retail shares these two as well.
+extern template String::basic_string(const char *, const GameAllocator<char> &);
+extern template void String::resize(size_t);
 
 namespace glitch {
 namespace core {
@@ -502,7 +516,8 @@ public:
 class SoundManager {
 public:
     SoundManager(vox::VoxEngine &engine);
-    static SoundManager *getInstance()
+    // "used" stands for the shared copy of this function that retail holds.
+    __attribute__((used)) static SoundManager *getInstance()
     {
         if (!s_soundManager) {
             vox::VoxEngine &engine = vox::VoxEngine::GetVoxEngine();

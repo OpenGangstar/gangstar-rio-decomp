@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=501
+// Unfinished: 1,368 bytes as in retail, but 63 of 342 words differ (see round 24 below; the older notes describe earlier states).
 // NativeGetSkillBonus: 1372 bytes, retail 1368. The calls are the same as in retail, and so are all instructions apart from the
 // registers, the order and one extra "mov" (124 lines of the listing differ, most of them only in registers).
 // Tried: the constructor with copy() and isNullPointer(), an explicit instance of it, early inlining with seven limits,
@@ -66,6 +67,12 @@
 // Round 23, 2 attempts, 65 builds: a loop of constant length that GCC unrolls, and that would scale all block frequencies, was put at
 // five places as a diagnosis in scratch copies. 1: in the loop over the skills the size falls to 1,356 or 1,360 bytes, and before
 // it nothing improves. 2: the same with eight unit limits: 91 registers or more differ instead of 90. So this is not the cause.
+// Round 24, 3 attempts, 35 builds: 1,368 bytes as in retail, and 68 lines of the listing differ instead of 90. 1: one build each of eleven
+// kinds. The string keeps its text as a pointer to void, so GCC cannot exchange the pointers to begin and end, whose types differ.
+// skill then keeps r6 in the loop, and the extra "mov" is gone. The type is inferred from the code only. The level as the second
+// factor corrects three more lines. 2: 16 forms of the arguments, the index and the result: the values at the start and the members of
+// "call" do not change. 3: a diagnosis in scratch copies: a function with up to 19 spilled values in front of this one changes nothing.
+// Open: the temporaries at the start have r0 and r1 where retail has r1 and r2, and the new string and the empty one exchange r8 and sl.
 // The unit limit is fitted: it lies between the last destructor and the first constructor that the inliner expands.
 // Partial layouts; members without a name in the binary are named after their use.
 #include <stddef.h>
@@ -240,7 +247,7 @@ template <class C, class Traits, class Allocator> class basic_string {
     // The library derives the pointer to the text from the allocator.
     struct _Alloc_hider : Allocator {
         _Alloc_hider(C *data, const Allocator &allocator) : Allocator(allocator), data(data) {}
-        C *data;
+        void *data;
     };
 
 public:
@@ -259,7 +266,7 @@ public:
     Allocator get_allocator() const { return plus; }
 
 private:
-    C *_M_data() const { return plus.data; }
+    C *_M_data() const { return static_cast<C *>(plus.data); }
     _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
     static _Rep &_S_empty_rep() { return _Rep::_S_empty_rep(); }
 
@@ -484,7 +491,7 @@ void NativeGetSkillBonus(const gameswf::FunctionCall &call)
         NumberList::iterator name = names->begin();
         while (name != names->end()) {
             char text[128];
-            sprintf(text, "%s: %i%%", strings->getString(*name++), skill->level * *bonus++);
+            sprintf(text, "%s: %i%%", strings->getString(*name++), *bonus++ * skill->level);
             lines.push_back(text);
         }
         EraseArray(result);

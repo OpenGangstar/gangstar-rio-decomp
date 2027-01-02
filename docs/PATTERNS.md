@@ -1594,3 +1594,81 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - The order in which a constructor sets bit fields can decide what is spilled. TriangleUID sets the triangle before the segment.
 - A `new` expression earlier in the file can change a later function, because it changes how GCC partitions the memory.
   `-fno-unit-at-a-time` avoided that here.
+
+### DayTime::RegisterLights and Map::loadMap (w15, round 19)
+
+- Branches of the library that GCC removes later still count. `elems_after > n` in _M_fill_insert halves a frequency; the branch of
+  _M_insert_aux for a vector with free room changes the released SSA names.
+- Frequencies just below a step of the rounding can decide registers.
+
+### JumpParentMarker::setupChildren (w11, round 24)
+
+- The value range pass does not replace a pointer by an equal one of an incompatible type. A text pointer that is stored as `void *`
+  keeps the begin and the end of an empty text apart. It also removed an extra `mov` in NativeGetSkillBonus.
+- Three nested tests give other estimates than the same tests joined by `&&`.
+
+### NPC::updateState and loadScriptFile (w07, round 21, both still open)
+
+- A redundant test of the count around an inner loop shifts the weights of registers without moving stack slots.
+- Two equal stores in separate guards are merged by GCC, which costs the instructions that retail has twice.
+
+### TrainManager::init and InGameAppStore::Update (w16, round 20, both still open)
+
+- A member that is expanded before the branches are estimated loses its own predictors.
+- The edges of a switch share the weight evenly. Only later passes, such as jump threading, can make them differ by a point.
+- Late copies of functions that retail shares (getInstance(), the constructor of a string, resize()) move the address table to another
+  register.
+
+### Vehicle::getNearestDoor (w13, round 25, still open)
+
+- Not proved by a match: a helper marked `used` gives its temporaries higher SSA names, and the index of a loop can take them up again
+  after the first removal of dead code.
+
+### Character::slowToStop, Update and getAttackableTarget (w02, round 16)
+
+- A helper that returns an index or -1, tested with `< 0`, fixed slowToStop.
+- An inline accessor inside `&&` removes the 29 percent of the call from the block that it guards. One such block had moved most of
+  Character::Update out of place.
+
+### requestCombatToken and load2 (w01, round 23, both still open)
+
+- Looking up an element of a vector through `begin()` plus the index in an inline helper frees SSA names for the partial redundancy
+  elimination.
+- When GCC leaves SSA form, it writes the zero initialisations of a loop in falling order of the versions of the PHI nodes.
+
+### setDefaultMaterialTechnique and getClickedTarget (w05, round 19)
+
+- A declared specialisation of a member (`template <> size() const;`) changes the growth of a vector. Use the ordinary member if GCC
+  leaves it a call anyway.
+- The ordering of blocks copies a block with a test that forms a trace of its own. Compare the lists of traces
+  (`-fdump-rtl-bbro-details`) and steer with null tests and with `!= 0 ... return`.
+- Vectors that are declared first and assigned later can correct the operands of comparisons.
+
+### Counting freed names (w14, round 19)
+
+- `-fdump-tree-pre` shows the order in which the partial redundancy elimination takes up freed SSA names. So one can count how far a
+  form is off for a wrong operand, and choose a change by the number of names that it frees or takes.
+
+### NPC::updateState (w07, round 22, matched in scratch) and requestCombatToken (w01, round 24)
+
+- A null test that folds late gives an estimate of 85 percent only if both sides contain a call, otherwise 70.
+- A test of its own in place of one more part of `||` avoids a join with an estimate of 50 percent.
+- GCC keeps a tested value as the constant of another variable only if both are the same variable; the field is then read into that
+  variable without a conversion.
+
+### Vehicle::persistCollision, Vehicle::Update and SpawnZoneTweaker (w03, round 22)
+
+- `bool both = false; if (other) both = helper(...); if (both)` in place of nested tests corrected two exchanged stack slots.
+- The value range pass turns `&&` into `&`, which the partial redundancy elimination can then fold.
+- `if (x <= 0) {call} else if (x > 0) {call}`: GCC removes the second test later, but only the first arm counts as a call, so it gets
+  13 percent in place of 27.
+- The pass that renames copies keeps two pointers apart if their types are incompatible.
+
+### PVRTCDecompress and the inliner's queue (w04, round 27, still open), Player::switchContext (w15, round 20)
+
+- Dead branches from macros, or from calls with a constant argument, free SSA names for the partial redundancy elimination. A macro
+  that limits a coordinate, in a statement of its own before the division, fixed all code in front of the loops; a function did not.
+- `build/shared/inlineheap.py DUMP [--candidates] [--nested reserve] [--callers NAME=FREQ,..]` replays the queue of GCC's inliner. It is
+  exact for one file but not for every file, so it cannot replay a whole unit of retail.
+- switchContext: a constant loop that copies the four parts of the rotation leaves no loop in the code, but without it the address of
+  the context's node gets another register.

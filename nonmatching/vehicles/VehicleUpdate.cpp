@@ -46,6 +46,15 @@
 // the test of the remaining time to the clearing block falls from 27 percent to about 13, and one of two blocks with a frequency
 // of 707 (the test of the doors, the limit of the fade-out) differs by 1. 13 percent is what GCC gives if only the clearing
 // block, and not the other one, begins with a call. A branch hint (10 percent) is too strong: 5,892 bytes.
+//
+// Round 22, six attempts for the two fades (8, 15, 4, 48, 48 and 42 variants): 244 words differ now, all through the order of cold
+// blocks. "else if" in the fade-in repeats the test of the remaining time. GCC removes the second test later, but while it makes
+// its estimates the fade does not begin with a call, so the clearing block gets 13 percent (27 percent for the test and 29 for the call)
+// and stands where retail has it. What is left depends on one point: the calls of isActor in the fade-in and in the fade-out have the
+// same frequency, 1413. With 1412 for the fade-out or 1414 for the fade-in the replay gives retail's order (the block of the weight
+// of the crushed mesh before the one of the sound, accelerate before brake). No effect on the tie: the fade-in in a late helper,
+// named bools, the order of the two arms, other forms of the clamp, of the end of fadeOut and of the test of the doors. Worse: a switch
+// for unknown_374 (5,900 bytes), the actor test within fadeOut, a flag for "vanished", helpers for the crushed state.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER
@@ -106,11 +115,11 @@ void Vehicle::Update(int elapsed)
         if (!isActor()) {
             unknown_6bc -= elapsed;
             const float alpha = clamp(static_cast<float>(unknown_6bc) / -1000.0f + 1.0f, 0.0f, 1.0f);
-            if (unknown_6bc > 0) {
-                setTransparent(true, alpha);
-            } else {
+            if (unknown_6bc <= 0) {
                 unknown_6c1 = false;
                 setTransparent(false, 1.0f);
+            } else if (unknown_6bc > 0) {
+                setTransparent(true, alpha);
             }
         } else {
             unknown_6c1 = false;

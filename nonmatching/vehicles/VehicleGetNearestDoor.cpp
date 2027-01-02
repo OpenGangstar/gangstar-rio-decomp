@@ -37,6 +37,12 @@
 // bytes longer. Same code: helpers for each of the four tests, locals for the seat, the door, the dummy and the offset,
 // the order of the declarations, and a while or for loop. Worse: a guarded do-while, the loop in an inline function of
 // its own, and the update of the nearest door behind a bool.
+//
+// Round 25 (w13), three attempts (22, 35 and 29 forms), none below 10 words. Helpers marked as used, which are expanded late,
+// for the state test, the friendship, the seat and the door. The state test as a late helper raises the name of the index
+// from 6 to between 88 and 126, but the count keeps 195 to 208 (12 words). A guarded do-while lowers the count to between 63
+// and 89, but the index gets 5 or 6 there, and the function has 744 bytes. No form had both. Matched loops over the
+// doors in Vehicle.cpp are plain for loops as here.
 
 #define VEHICLE_CALLS_FACTIONS_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

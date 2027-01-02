@@ -69,6 +69,13 @@
 // No effect on the names: locals or references for the distances, pointers for the name and World, arrays by pointer
 // (36 to 39 words, other stack slots), Mapping with a type argument, empty(), references as arguments of the helpers, an
 // early return in SetRangeDesc. RegisterVariableName written out in the caller changes the stack slots (22 words).
+//
+// Round 23 (w08), two attempts (searches of 8 and 35 forms), none below 3 words. No effect on the three words: one of
+// the distances limited through a predicate or a function, by value or by reference (the other one plain), the range
+// limit through a function, Mapping filled through a reference or a function, and the test for the end as a member.
+// The search for a name as a member that returns a bool gives 17 words in one statement and 53 or 59 with two
+// returns; one that returns a pointer gives 2624 bytes. The names that PRE takes do not move: with the test for the
+// end or the search in one statement as a member the key's length still gets 491 and the node's length 212.
 #include <stddef.h>
 
 extern "C" {

@@ -2174,6 +2174,37 @@
         "_ZNSt9stringbuf3strERKSs": "0xc6711c"
       }
     },
+    "app-ApplicationSetDefaultMaterialTechnique": {
+      "source": "src/game/app/ApplicationSetDefaultMaterialTechnique.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN11Application27setDefaultMaterialTechniqueEN5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEESs": {
+          "address": "0x41f9b8",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xdc4ee0",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd36f78",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": "0xd37044",
+        "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
     "app-ApplicationSetupFolders": {
       "source": "src/game/app/ApplicationSetupFolders.cpp",
       "flags": [
@@ -9459,6 +9490,38 @@
         }
       }
     },
+    "characters-CharacterRequestCombatToken": {
+      "source": "src/game/characters/CharacterRequestCombatToken.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=0",
+        "--param",
+        "inline-unit-growth=6"
+      ],
+      "symbols": {
+        "_ZN9Character18requestCombatTokenEv": {
+          "address": "0x5923ec",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
+      }
+    },
     "characters-CharacterScene": {
       "source": "src/game/characters/CharacterScene.cpp",
       "flags": [
@@ -12102,6 +12165,37 @@
       "locals": {
         ".LC0": "0xd29f6c",
         ".LC1": "0xd29f40"
+      }
+    },
+    "characters-PlayerSwitchContext": {
+      "source": "src/game/characters/PlayerSwitchContext.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN6Player13switchContextENS_8eContextEb": {
+          "address": "0x4b3940",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd29f6c",
+        ".LC3": "0xd3ae5c",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd44a88"
       }
     },
     "characters-PlayerThreatFactor": {

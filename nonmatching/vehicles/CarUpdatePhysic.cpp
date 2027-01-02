@@ -75,7 +75,14 @@
 // results leaves the slope at 80. A member with an early return that is expanded late gives 97 and the original's order of the
 // three calls, but moves other blocks (95 lines). In the replay of that form one more estimate puts them right: the
 // loop over the wheel trails, or one of the tests of the wheel heights. Members for those do not give it. The same
-// kind of member corrects three places in Boat::UpdatePhysic (const b2Vec2 &, test for 0); that exact form is untried here.
+// kind of member corrects three places in Boat::UpdatePhysic (const b2Vec2 &, test for 0); see round 19.
+// Round 19, six attempts (10, 5, 17, 16, 17 and 43 variants), still 4 words; no form kept. pushFromSlope(const b2Vec2 &, int)
+// as in Boat, with the components read first, gives the original's order of the three calls (limit 2,484 to 2,496) but moves
+// other blocks. A second member expanded late for the loop over the wheel trails puts all blocks and branches right:
+//     if (!shouldLeaveWheelTrail()) { if (wheelCount > 0) restartAllTrails(); }   // used member with the loop, limit 2,512
+// The size is then exact and 15 lines differ, all in registers and operand order: 0x176c to 0x179c and 0x1ae8 to 0x1b18
+// (push at the border of the world) and one multiply-add of the wheel loop (0x2588 or 0x258c). The change of velocity in five
+// forms does not correct them; push by value does not fit at this limit. The next step is those registers, on this form.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;

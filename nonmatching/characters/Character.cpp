@@ -107,6 +107,9 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // are two PHI nodes of PRE, and GCC puts the smaller SSA version first; retail's end has the smaller one. Tried
 // without gain: helpers for the flag, the driver, the kind of vehicle and the view test, one condition for both
 // "continue", and 48 combinations of other spellings; separate tests of field_184 and isDead() change the block order.
+// Round 23, three attempts (148 forms), no gain that is kept: isCop() and this helper mixed at the four calls, with begin or end read
+// first, and 50 combinations of other spellings. Reading end first at the second call gives 185 equal instructions, but
+// then begin is loaded before end, which retail does not do.
 // Name inferred.
 static LevelObject *getLastVehicle(const Character *character)
 {
@@ -290,6 +293,10 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
 // must create the address first. -fno-unit-at-a-time changes nothing.
 // Round 10: 2 attempts. Late helpers for the segment, the colour, the single call and the whole drawing
 // block (2 or 10 words); a helper that takes the colour by value exchanges more of its instructions (5).
+// Measured by w08: in sched1 both instructions have priority 63, two dependents and the same position rule, so the
+// colour wins by order. One step less in its chain, or one more dependent of the address, would exchange them. Two
+// b2Vec2 in the callback with a cast to the segment put the address first, but expand splits it and gcse1 shares it
+// with the QueryAABB call (36 words).
 // Round 11: 1 attempt. The height repeated as an expression (13 words), one named point (8 bytes shorter), other fixture names.
 // The vertices are read through a cast, because naming the member gives another
 // address form.
@@ -401,9 +408,9 @@ break;
     }
 }
 
-// Difference (getAttackableTarget): 48 of 583 words, first at +0x88. The size and the instructions are retail's.
+// Difference (getAttackableTarget): 38 of 583 words, first at +0x88. The size and the instructions are retail's.
 // Left: the two blocks that scale a vector (+0x8b8 and +0x8e8) are exchanged, and with them some registers of
-// the loop (s17, s18, s19, s23) and two stack slots.
+// the loop (s17, s18, s19, s23).
 // Round 13: 3 attempts (36 forms of the tests in the loop, 27 and 24 forms of the normalisation). Cause
 // of the former 20 bytes, from -fdump-rtl-bbro-details: the block with sqrtf in the loop had the frequency 331 and
 // the call in it 166, and a block is split unless both lie on one side of 180.
@@ -417,6 +424,12 @@ break;
 // loop near 430, the one before the loop from 76 to 179. One late helper for both normalisations gives 395 and 175 if
 // the loop body has 1,014, but then the second test of each minimum has 507 and must stay below 450. Forms of
 // the minimum (by value, by reference, with the distance) did not lower it. Next: what does.
+// Round 16: 3 attempts. The first vector needs no hint: with its scaling written out, the position copied by
+// components and the early index, its estimate is 131 and its registers are retail's. Only the block in the loop is
+// wrong. It needs a share between 0.424 and 0.45 of the 849 in front of it: the call half must reach 180, and at 0.5 the
+// block moves into the main path (2328 bytes; then all registers are retail's). Written-out results of the test give
+// 0.5, a plain test 0.29 (2352 bytes), a return behind a zero length in a late function 0.39, which is 331 and 166
+// (2352 bytes, one tail copied too often). With 923 in place of 849 the last form would reach 180. 44 forms tried.
 // Tried before: "attackable = false" instead of "continue" for the objects of flag 8 (it moves the update of the
 // smallest distance), orders and forms of all conditions, both loops, the minimum updates, the vector
 // normalisation, and the compiler options for block order.
@@ -477,18 +490,24 @@ LevelObject *Character::getAttackableTarget()
     if (isCurrentPlayer()) {
         direction = CameraManager::getInstance()->getCamera()->getTarget()
             - CameraManager::getInstance()->getCamera()->getPosition();
-        normalizeVector(direction);
+        const float length = direction.getLengthSQ();
+        if (length != 0.0f) {
+            const float scale = 1.0f / __builtin_sqrtf(length);
+            direction.X *= scale;
+            direction.Y *= scale;
+            direction.Z *= scale;
+        }
         origin = CameraManager::getInstance()->getCamera()->getPosition();
     } else {
         direction = GetFront();
         origin = GetPosition();
     }
-    Vector3 position;
-    position = GetPosition();
+    const Vector3 place = GetPosition();
+    const Vector3 position(place.X, place.Y, place.Z);
 
     std::vector<MyTarget, GameAllocator<MyTarget> > targets;
-    float distance = 0.0f;
     float cameraDistance = 0.0f;
+    float distance = 0.0f;
     float angle = 0.0f;
     LevelObject *object = manager->GetFirst(0);
     LevelObject *current = target;
@@ -536,9 +555,10 @@ LevelObject *Character::getAttackableTarget()
         }
     }
 
+    int i = 0;
     float bestScore = 0.0f;
     LevelObject *best = 0;
-    for (int i = 0; i < targets.expandedSize(); ++i) {
+    for (; i < targets.expandedSize(); ++i) {
         const float distanceFactor = targets[i].distance > 0.0f ? distance / targets[i].distance : 0.0f;
         const float cameraFactor = targets[i].cameraDistance > 0.0f ? cameraDistance / targets[i].cameraDistance : 0.0f;
         const float angleFactor = targets[i].angle != 0.0f ? angle / targets[i].angle : 0.0f;

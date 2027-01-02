@@ -217,6 +217,12 @@ as `extern inline __attribute__((gnu_inline, used))`, which emits no code. The
 caller must be a named retail function whose source already matches elsewhere,
 with the same body, and a comment must say why it is there.
 
+## Denied commands
+
+A command that is denied or blocked stays undone. Do not reach the same result
+another way, for example with a script that holds the same command, even on your
+own scratch files. Leave it, go on with other work and name it in your report.
+
 ## Reporting and verification
 
 Every worker reports to the coordinator when it is done. A report is a claim,

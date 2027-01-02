@@ -40,6 +40,11 @@
 // isDone() with written-out results gives the branches at +0xda0 (19 words in place of 20). With "if (!mission) return false;
 // return state > 5;" the compare at +0xd68 is right as well, but then the one at +0x78c, in the loop over the running
 // scripts, changes its operands. A guarded do-while for the finished missions gives other sizes.
+// Round 21, 91 forms of the tutorial helper, none better. With "if (getPowerAConnected()) ... else if (!flag)" the frequencies are
+// 46 for isXperia and 31 for Power A, so isXperia comes first as in retail, but Power A then lies too late (+0xf64 in place of
+// +0xed8) and the two texts of the isXperia test are exchanged; "if (!isXperia())" puts the texts right. Returns in place of
+// else change nothing. A predicate with two returns for the connected controller puts Power A before isXperia again, and one
+// for the flag gives 4476 bytes.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"
 

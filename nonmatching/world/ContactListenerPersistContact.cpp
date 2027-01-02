@@ -95,6 +95,13 @@
 //   3. 36 builds: four forms of the choice in place with nine scales. Their frame is 332 or 324 bytes at every scale, so the
 //      choice is in a helper in retail, or the climbing code has another form.
 
+// Round 26, two attempts (84 builds), none closer. The two sibling projects have no function with b2WorldManifold.
+//   1. 48 builds: this text and two forms of the choice in place, each with four ways to reverse the normal (operator-,
+//      scaling, Set(), a local copy) and four ways to use it (a b2Vec2 by value, by reference, copied). The frame stays 332
+//      with the choice in place and 340 with the helper, so no temporary b2Vec2 explains the 8 bytes.
+//   2. 36 builds: all orders of the three results of the helper, the normal as a parameter, results set to null first, the
+//      normal reversed last. All give exactly this code.
+
 // ContactListener::PersistContact: lets characters climb and hurdle, and starts climbing onto a boat or another vehicle
 // that has a collision mesh.
 

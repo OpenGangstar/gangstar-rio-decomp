@@ -39,6 +39,14 @@
 // Round 20, one attempt (18 variants), not adopted: branch hints, as a diagnosis, on the high ratio, the lower limit and SetAwake.
 // They keep the 7 words or give 19, so the estimate of these branches is not the cause. The pass counts the instructions
 // of a block, so retail's blocks may have held more, such as copies that a later pass removed. This is not proved.
+//
+// Round 20, second worker, six attempts (about 150 forms and flags), none adopted. A way in which the last if-conversion pass
+// leaves SetAwake alone: the test "!first && gear == gearCount" makes GCC put a copy of the block that computes the high ratio
+// in front of the epilogue. The block of SetAwake then ends with a jump over that copy and is not converted, its four
+// instructions get retail's order, and block reordering moves the copy away afterwards. That form is 32 bytes too short in
+// the gear selection. So retail probably had a block between SetAwake and the epilogue at that point; if it was the high ratio,
+// both differences have one cause. The address register becomes r8 when the test is "gearCount <= 1" with the branches
+// exchanged, or when a loop that GCC unrolls completely lowers the estimates; the other words then get worse (15 and 18 words).
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

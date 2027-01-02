@@ -43,6 +43,10 @@
 // and assigned later (4,392 bytes, one matrix more in the frame). One Vect3D for the sums, filled by a loop over its
 // elements, gives retail's frame size and 4,300 bytes, but this is a coincidence: the same 19 instructions are missing,
 // and there are two more for addresses.
+// Round 25, two attempts (24 and 39 forms), none better. Same code: operator*, Transpose(), the constructor or operator=
+// marked as used, exchanged factors in operator*, a local sum there, and a named matrix for the first product. Worse: adding
+// to the element in place, other loop orders, the products in two statements, and parameters changed in place (the
+// contrast added to scale at the start gives 4,312 bytes, but fewer equal instructions).
 
 namespace MyMath {
 

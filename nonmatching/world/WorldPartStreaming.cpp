@@ -56,6 +56,20 @@
 //      tests still come first. Helper functions, a named distance and the reversed test give 1604, 1616 or 1676 bytes.
 // Left: the branch of the distance test (retail has the restart directly behind it), the two copies of the node insertion,
 // whose ends GCC joins here, and r8 and sl exchanged.
+// Round 26, six attempts (184 builds), none kept. Of the missing instructions retail needs all in the second copy of the node
+// insertion, which has its own call of operator new; the distance test has retail's number of instructions.
+// The distance test: GCC puts the restart directly behind it only if that edge has 200 or more of the 1002 of the entry, or a
+// trace at least as long as that of the other tests. Here the test has 335 and its edge 50%, 167. So retail must estimate the
+// restart at 60% or more. An inline function that is still a call when the estimates are made would do that (29% for its side):
+//   1. 18 forms with a comparison of bools in a helper, a switch over the bool, or a null test in front of the first call.
+//   2. 22 forms of the other tests (in place, negated, separate returns, with the flags, the quiet case first).
+//   3. 24 forms of the early returns in front of it: the same code, or a lost test.
+//   4. settingsChanged() marked as used, 40 builds. With unknown_138 in it the branch is retail's (1572 bytes, 92 / 46), but the
+//      function stays a call: "call is unlikely and code size would grow", at every limit up to 1500. With only the three
+//      comparisons it is expanded before the estimates and changes nothing. Retail has no call there, so this is not kept.
+//   5. 24 builds with a static function and 8 higher limits. 6. 48 builds with the distance test in a function that returns
+//      false first. Neither gives retail's branch.
+// Wanted: a form of these tests that is a call at the time of the estimates and costs no more than the call.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

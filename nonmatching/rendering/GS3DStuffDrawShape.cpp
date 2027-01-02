@@ -29,6 +29,10 @@
 // Round 17 (2 attempts, 64 forms) did not improve it: named end points in both orders and by component, one vertex in place
 // and the other not (9 words or more), and functions for one line or for both lines of a side, with the vertices by
 // reference, by value or as a pointer (12 words or more). The size stays right in most of them.
+// Round 23 (w08, 2 attempts, 16 forms) did not improve it. Still 4 words: one operand, the subtraction or the height
+// of the last end point through a scalar helper, and the side assigned to itself. 6 words: the difference as an
+// argument, by value or by reference, set() on named end points, and a reference to the side. 1908 bytes: the second
+// vertex subtracted first. Writing to the side after the last subtraction makes it 8 to 32 bytes longer.
 namespace glitch {
 namespace core {
 template <class T>

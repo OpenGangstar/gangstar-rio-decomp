@@ -1,15 +1,27 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 7,900 of 7,900 bytes; 61 of 1,975 words differ. Every instruction of retail is here with its operation;
-// what differs is two pairs that the scheduler exchanges before the loops, one register there, and stack slots.
+// Not matching yet: 7,900 of 7,900 bytes; 36 of 1,975 words differ. Every instruction of retail is here with its operation, order
+// and registers; only the offsets of stack slots differ.
 // The assertion on ModulationBits emits no code, because GCC proves it, but retail still holds its text
 // and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
 // The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
 //
 // Remaining difference: nine stack slots from +288 to +328, and the pairs +140/+144 and +360/+364. Slots of values that are used
-// equally often follow the register numbers, and these follow the SSA versions that PRE gives to the hoisted values. The slots
-// of retail suggest versions that mostly fall in the order in which PRE needs them (width - 1, columns - 1, then the colour
-// addresses), as they do when PRE takes them from the list of freed names. Here only the first three names are freed ones.
-// So retail probably had more free names before PRE; the statements that would leave them are unknown.
+// equally often follow the SSA versions that PRE gives to the hoisted values. PRE takes them from the list of freed names first,
+// the last freed one first. The slots of retail suggest that the versions of width - 1, columns - 1 and the colour addresses +32,
+// +64, +16, +96, +80, +112 and +48 fall in this order. That is nearly the reverse of the order in which PRE needs them, so all nine
+// were probably freed names, which takes at least 23 free names before PRE. Here 19 are free, so most addresses get fresh names. The dump of
+// -fdump-tree-pre-details shows the names ("Inserted ...").
+//
+// Round 27, six attempts on the number of free names (words that differ / free names; 61 / 5 before):
+// - 31 forms one by one. Only dead branches add names: u from blockColumn(x, 1) or blockColumn(x, 0), 61 / 13. A conditional
+//   expression for the single modulation bits frees 107 and nearly gives retail's order, but other code (7,904 bytes).
+// - Combinations (31): loop variables at the start of UnpackModulations, 52 / 5; with blockColumn() split in getModulation as well and
+//   a loop for the pixels, 44 / 16, but with the wrong operands in the loop test.
+// - Other locals at the start of their functions (48): no effect.
+// - The coordinate limit as the macro of the PowerVR SDK (45): nine more names, 55 / 14. As a function it adds none.
+// - That macro in a statement of its own, before the division (48): 36 / 13. This puts all code before the loops into retail's order.
+// - Types and variables of the block positions (48): the form below, 36 / 19. The best with more names is 36 / 24 (unsigned column and
+//   row, signed next ones): all addresses get freed names there, but not in retail's order.
 //
 // The early return of TwiddleUV is inferred. Both sizes are at least 2, so VRP removes the test, but it lowers the frequency
 // of the block after the loop. That keeps the YPos assertion blocks of the last three calls in line and puts all assertion
@@ -21,11 +33,11 @@
 // value (42; the same code after the selection, 7,904 bytes before the assertions); a file-local switch that is never
 // set (48; 7,888 to 7,904 bytes); the sibling project's decoder with the assertions and the early return (18; 7,892 to
 // 7,920 bytes, or 7,900 with 1,273 words); 16 shapes of the test on the present form (48; none better).
-// Stack slots, five attempts: wrapPosition() as a function, which corrects the code before the loops, a conditional
+// Stack slots, five attempts: LIMIT_COORD() as a function, which corrects the code before the loops, a conditional
 // expression for blockWidth, a maximum helper, a pixel pointer (32); forms of blockColumn(), declaration order, place of the
 // locals (48); selection, last expression and declarations in TwiddleUV (36); signedness of the block positions and the shift
 // (48; an unsigned column removes the differences in UnpackModulations); small inline helpers (48; none better).
-// Without wrapPosition() and with an unsigned shift 57 words differ, but then also the order of the code before the loops.
+// Without LIMIT_COORD() and with an unsigned shift 57 words differ, but then also the order of the code before the loops.
 //
 // Round 25 had 36 differing words with the rest of TwiddleUV in an inferred helper marked "used" and a test of smallerSize. That
 // form is given up: it needs the hint, and the loop test has the wrong operand order in all four copies.
@@ -107,13 +119,14 @@ static void unpackColours(const AMTC_BLOCK_STRUCT *block, int colours[2][4])
 static void UnpackModulations(const AMTC_BLOCK_STRUCT *block, int twoBitMode, int values[8][16], int modes[8][16],
                              int startX, int startY)
 {
+    int x, y;
     int mode = block->colours & 1;
     U32 ModulationBits = block->modulation;
 
     if (twoBitMode && mode) {
         // Only every second pixel is stored; the others are interpolated later.
-        for (int y = 0; y < BlockHeight; y++) {
-            for (int x = 0; x < BlockWidth2Bpp; x++) {
+        for (y = 0; y < BlockHeight; y++) {
+            for (x = 0; x < BlockWidth2Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
                 if (((x ^ y) & 1) == 0) {
                     values[y + startY][x + startX] = ModulationBits & 3;
@@ -122,8 +135,8 @@ static void UnpackModulations(const AMTC_BLOCK_STRUCT *block, int twoBitMode, in
             }
         }
     } else if (twoBitMode) {
-        for (int y = 0; y < BlockHeight; y++) {
-            for (int x = 0; x < BlockWidth2Bpp; x++) {
+        for (y = 0; y < BlockHeight; y++) {
+            for (x = 0; x < BlockWidth2Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
                 if (ModulationBits & 1)
                     values[y + startY][x + startX] = 3;
@@ -133,8 +146,8 @@ static void UnpackModulations(const AMTC_BLOCK_STRUCT *block, int twoBitMode, in
             }
         }
     } else {
-        for (int y = 0; y < BlockHeight; y++) {
-            for (int x = 0; x < BlockWidth4Bpp; x++) {
+        for (y = 0; y < BlockHeight; y++) {
+            for (x = 0; x < BlockWidth4Bpp; x++) {
                 modes[y + startY][x + startX] = mode;
                 values[y + startY][x + startX] = ModulationBits & 3;
                 ModulationBits >>= 2;
@@ -173,13 +186,12 @@ static void InterpolateColours(const int *P, const int *Q, const int *R, const i
     }
 
     int v = blockRow(y) - BlockHeight / 2;
-    int u = blockColumn(x, twoBitMode);
-    int width;
+    int u, width;
     if (twoBitMode) {
-        u -= BlockWidth2Bpp / 2;
+        u = blockColumn(x, 1) - BlockWidth2Bpp / 2;
         width = 8;
     } else {
-        u -= BlockWidth4Bpp / 2;
+        u = blockColumn(x, 0) - BlockWidth4Bpp / 2;
         width = 4;
     }
 
@@ -280,16 +292,11 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 }
 
 // Coordinates wrap around in textures that tile and stop at the edge in others; sizes are powers of two.
-static inline int wrapPosition(int position, int size, int tile)
-{
-    if (tile)
-        return position & (size - 1);
-    if (position < 0)
-        return 0;
-    if (position > size - 1)
-        return size - 1;
-    return position;
-}
+#define PVRT_MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define PVRT_MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define PVRT_CLAMP(x, low, high) (PVRT_MIN(PVRT_MAX((x), (low)), (high)))
+#define WRAP_COORD(Val, Size) ((Val) & ((Size) - 1))
+#define LIMIT_COORD(Val, Size, Tiles) ((Tiles) ? WRAP_COORD((Val), (Size)) : PVRT_CLAMP((Val), 0, (Size) - 1))
 
 static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
 {
@@ -312,10 +319,14 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
 
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            U32 column = wrapPosition(x - blockWidth / 2, width, tile) / blockWidth;
-            U32 row = wrapPosition(y - BlockHeight / 2, height, tile) / BlockHeight;
-            int nextColumn = wrapPosition(column + 1, columns, tile);
-            U32 nextRow = wrapPosition(row + 1, rows, tile);
+            int column = x - blockWidth / 2;
+            int row = y - BlockHeight / 2;
+            column = LIMIT_COORD(column, width, tile);
+            row = LIMIT_COORD(row, height, tile);
+            column /= blockWidth;
+            row /= BlockHeight;
+            int nextColumn = LIMIT_COORD(column + 1, columns, tile);
+            U32 nextRow = LIMIT_COORD(row + 1, rows, tile);
 
             current[0][0] = blocks + TwiddleUV(rows, columns, row, column);
             current[0][1] = blocks + TwiddleUV(rows, columns, row, nextColumn);

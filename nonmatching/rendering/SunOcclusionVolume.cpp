@@ -109,6 +109,10 @@ static inline float lerp(float from, float to, float t)
 // of the near value, or one register for it before and after the update, would give retail's s22 and s16.
 // Round 16, one attempt of 27 variants: near and far declared in either order, in the block or at the start of the function,
 // only one of them named, and the difference as a value of its own. All have 800 bytes and the copy.
+// Round 21, six attempts. The two extra instructions are the copies of the near value and of the result. Fifty combinations of
+// lerp() for the two modes, 50 of updates in the function with helpers that are expanded early, 49 with helpers that are
+// expanded late, and a structure, union or array for the near value give the same copies. If the near value is updated by a
+// function that is really called, near and result share s22 and the far value gets s16 as in retail, but the calls are wrong.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {
