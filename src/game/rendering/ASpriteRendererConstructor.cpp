@@ -357,7 +357,7 @@ glitch::video::IVideoDriver* GetVideoDriver();
 // Stand-ins for the rest of ASprite.cpp. Retail calls the shared copies of operator-> (0x3f48b0) and of the
 // release function marked "used" above (0x3895dc). The instance of the constructor stands for its second caller,
 // inferred: retail has no copy of it. ASprite::Renderer::End() as a real neighbour replaces the mark and the
-// instance, and End() with AppendQuad() replaces all three; see nonmatching/rendering/ASpriteUnit.cpp.
+// instance, and End() with AppendQuad() replaces all three.
 extern template glitch::video::IBuffer* boost::intrusive_ptr<glitch::video::IBuffer>::operator->() const;
 template boost::intrusive_ptr<glitch::video::IBuffer>::intrusive_ptr(glitch::video::IBuffer*, bool);
 

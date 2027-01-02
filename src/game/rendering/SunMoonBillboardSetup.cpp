@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// The class views follow src/game/rendering/MyBillboard.cpp and nonmatching/rendering/SunMoonSetup.cpp.
+// The class views follow src/game/rendering/MyBillboard.cpp and src/game/rendering/SunMoonSetup.cpp.
 //
 // Irrlicht 1.4.2: altered excerpts of the vector3d and scene node interfaces.
 // Copyright (C) 2002-2008 Nikolaus Gebhardt

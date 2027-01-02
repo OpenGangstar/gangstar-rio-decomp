@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 34 of the 41 words of SunOcclusionVolume::GetPointPosition() differ.
 
 namespace glitch {
 namespace core {

@@ -1,8 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param large-unit-insns=0 --param inline-unit-growth=50
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // UpdateSkyboxLighting, setTex and clone have a file of their own because GCC
 // inlines more in them than in the rest of the class.
-// The inline limits in FLAGS reproduce which small functions retail inlined, -fno-ipa-cp keeps GCC from specializing
-// intrusive_ptr<MyBillboard>::operator= for null, and __builtin_expect gives the block order of normalize().
+// __builtin_expect gives the block order of normalize().
 // Adapted from gangstar-mv-decomp, src/game/rendering/CustomSkyBoxSceneNode.cpp. Only consumed members are declared;
 // the order of the virtual functions follows the retail vtables, and most return types are uncertain.
 

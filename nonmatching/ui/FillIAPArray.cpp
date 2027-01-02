@@ -258,6 +258,26 @@
 // of the condition that skips an item, three bodies each: the branches at +0x123c follow equals() alone. 6: the amount of the bonus, the
 // title, the two tests of "found", the discount and the promotion in functions with two returns, alone and in pairs: the same code or
 // another size.
+// Round 53 (w01): 6 attempts, 226 builds in the searches with their probes, 5 single builds; still 37 words (40 with relocations). Three older forms are gone.
+// 1: the numbers of the PIC labels have no effect here. 0 to 1,100 addresses in a function in front, 36 counts with every remainder modulo 4
+// and the limit raised by 3 for each address, give the same 40 words each time. So the cause found for CCustomCuller::cullStart does not apply.
+// 2: the tests for the bundle (B) and "KRW" (W) in functions with two returns and equals() as one expression (E), all subsets. B alone: the same
+// code. W: 44 words. B and W: +0x584 is right, +0x110c and +0x111c turn, 42. All three: 40, only the two branches at +0x123c are wrong. E with
+// W: 42. E alone or with B: 7,800 bytes. So B is needed for +0x584 and E for +0x110c.
+// The branches at +0x123c (inferred, not read from a dump): neither end of that test follows it, and GCC then turns a jump that is taken in less than half of the cases. E compares
+// the lengths in the condition itself, and the jump for equal texts is turned; with a stored bool it is not.
+// 3: six bodies of equals() with eight limits each. Two returns for the lengths and the conditional operator have the wrong branches at
+// +0x123c, the three with a stored or returned bool the wrong operands at +0x110c; from 2390 to 2406 the limit changes nothing, below it the
+// size differs. The body of libstdc++ has 7,856 or 7,872 bytes.
+// Names: the empty string takes the name at one place, counted from the end of the list that copyprop2 frees. Right are names between 348 and
+// about 660: here those at 231, 234, 235 and from 228 down. This draft has 231, W or B and W have 230, and E moves that back to 231. The bool of
+// equals() is one name that forwprop3 frees, which E lacks.
+// 4: 46 other spellings and types of locals and tests with B and W. Of those with retail's size only the test of
+// "found" as static_cast<int>(start) >= 0 moves the name: place 229, which is name 60, so +0x110c is right, but the comparisons at +0x83c,
+// +0x95c, +0x1138 and +0x114c turn. One place more (228) would do.
+// 5: 42 spellings together with that one: place 229 in all that were measured. 6: 46 forms with the other tests in functions with two returns and with
+// four bodies for B and W: the same four comparisons, some with more words, or another size. A change that frees one more name behind this place is still wanted.
+// +0x118c and the cold blocks are the same in every build of retail's size above.
 #include <stddef.h>
 
 extern "C" {
@@ -368,13 +388,12 @@ public:
     size_t find(const T *text, size_t position, size_t count) const
     {
         const size_t length = size();
-        const T *const characters = data;
         if (count == 0)
             return position;
         if (count <= length) {
             for (; position <= length - count; ++position)
-                if (Traits::eq(characters[position], text[0])
-                    && Traits::compare(characters + position + 1, text + 1, count - 1) == 0)
+                if (Traits::eq(data[position], text[0])
+                    && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
                     return position;
         }
         return npos;
@@ -427,10 +446,9 @@ public:
             _M_mutate(position, count, length);
             _M_copy(data + position, data + offset, length);
             return *this;
-        } else {
-            const basic_string temporary(text, length);
-            return _M_replace_safe(position, count, temporary.data, length);
         }
+        const basic_string temporary(text, length);
+        return _M_replace_safe(position, count, temporary.data, length);
     }
     size_t _M_check(size_t position, const char *name) const
     {
@@ -445,8 +463,7 @@ public:
     }
     size_t _M_limit(size_t position, size_t count) const
     {
-        const bool isInside = count < size() - position;
-        return isInside ? count : size() - position;
+        return count < size() - position ? count : size() - position;
     }
     bool _M_disjunct(const T *text) const { return text < data || data + size() < text; }
     basic_string &_M_replace_safe(size_t position, size_t oldLength, const T *text, size_t newLength)

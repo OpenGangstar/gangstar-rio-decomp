@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=116
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// AnimatorTreeNodeBlender::~AnimatorTreeNodeBlender() has 348 bytes in place of 176.
 // Reused from gangstar-mv-decomp (src/game/characters/AnimatorTree.cpp) and adapted to Rio,
 // where the tree nodes hold their animator through a boost::intrusive_ptr.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

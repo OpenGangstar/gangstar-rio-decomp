@@ -1,9 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=755 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // handleMiniMapButton is kept apart from DrivingControlHandler.cpp because retail calls
 // EventManager::getInstance and CHudManager::getInstance here instead of expanding them.
 
-// The inline limits reproduce which singleton calls the larger retail unit inlined.
 // Adapted from gangstar-mv-decomp src/game/input/DrivingControlHandler.cpp
 // with Rio's layouts, slots and singletons.
 

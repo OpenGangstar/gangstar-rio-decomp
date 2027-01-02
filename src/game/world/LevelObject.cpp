@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=6
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted in part from the Miami Vindication reconstruction of the same class. Partial layouts;
 // members and enumerators named unknown_ and most other member names are inferred.
 #include "LevelObject.h"

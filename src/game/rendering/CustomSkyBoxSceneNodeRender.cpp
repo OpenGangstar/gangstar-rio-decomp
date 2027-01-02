@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param large-unit-insns=0 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=0
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// CustomSkyBoxSceneNode::render() has 1992 bytes in place of 1940.
 // This function has a file of its own because GCC's inlining limits and the order of the assertion blocks depend on the
 // other functions in the file. The extern templates stand for instantiations in the rest of the original file.
 

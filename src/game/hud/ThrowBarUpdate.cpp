@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it ThrowBar::update() has 480 bytes in place of 476.
 //
 // ThrowBar::update needs -fno-early-inlining, which places the cold part of the
 // inlined WeaponManager::getInstance as retail does.

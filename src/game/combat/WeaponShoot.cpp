@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param min-crossjump-insns=4
+// --param min-crossjump-insns=4 is fitted and stands for something in retail's source that is not known: without it
+// Weapon::shoot() has 1792 bytes in place of 1776.
 // Weapon::shoot(Character*): decides whether a weapon can fire and with which hand. In a file of its own because
 // it calls helpers that Weapon.cpp expands. The declarations are those of Weapon.cpp.
 //

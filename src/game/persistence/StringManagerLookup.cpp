@@ -1,7 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=20
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0
 // The constructor of StringManager and its searches by name, apart from StringManager.cpp
 // because they need the complete library containers. Retail reached the growth limit of its larger
-// file between the two string comparisons of getStringId; the two parameters set that limit here.
+// file between the two string comparisons of getStringId; the fitted parameter sets that limit here.
 #define GAME_INLINE_STRING_COMPARE
 #include "../core/LibraryContainers.h"
 

@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-early-inlining -fno-strict-aliasing -fsigned-char -fstack-protector
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Skills::LoadSkill() has 1396 bytes in place of 1404.
 // Skills::LoadSkill(const char *) needs -fno-early-inlining, unlike the rest of the class, so it has its own file.
 // The skills of the player and the points that can be spent on them. Partial layouts; the
 // member names without a retail accessor are inferred from their use.

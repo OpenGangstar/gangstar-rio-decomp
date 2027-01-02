@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-section-anchors -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Character::attachProp() has 464 bytes in place of 472.
 //
 // Character functions that work on scene nodes and materials. Retail addresses
 // each of the assertion texts in them on its own, without section anchors.

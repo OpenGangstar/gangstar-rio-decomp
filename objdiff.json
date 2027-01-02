@@ -3739,6 +3739,11 @@
       "base_path": "build/android-arm/resolved/rendering-CCustomFileSystem.o"
     },
     {
+      "name": "rendering-CCustomFileSystemArchive",
+      "target_path": "build/android-arm/target/rendering-CCustomFileSystemArchive.o",
+      "base_path": "build/android-arm/resolved/rendering-CCustomFileSystemArchive.o"
+    },
+    {
       "name": "rendering-CCustomFileSystemDestructor",
       "target_path": "build/android-arm/target/rendering-CCustomFileSystemDestructor.o",
       "base_path": "build/android-arm/resolved/rendering-CCustomFileSystemDestructor.o"

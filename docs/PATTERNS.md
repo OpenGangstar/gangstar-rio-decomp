@@ -398,7 +398,7 @@ pointer by value, one computation moved into an inline helper, and a parameter t
 - **Block reordering (bbro):** blocks whose predecessor ends a trace are placed first, the rest by frequency.
 - **Operand order of an integer loop bound** follows the SSA versions. An `int` index that is cast to unsigned gets its
   compared name in the induction variable pass, which takes the name released last; see the comment of
-  `nonmatching/vehicles/ExplosiveCarLoad.cpp` for a full trace.
+  `src/game/vehicles/ExplosiveCarLoad.cpp` for what sets the numbers there.
 
 ### Explicit instance of a library member that retail shares (w16: initGrid, destroyVehicleSoundPacks)
 
@@ -972,8 +972,8 @@ order made both constructors match (src/game/combat/BulletTraceManagerConstructo
 
 ### Whole units of DayTime and ASprite (w15, round 11)
 
-- `nonmatching/world/DayTimeUnit.cpp` matches 35 of 39 and `nonmatching/rendering/ASpriteUnit.cpp` 50 of 54 functions in
-  retail's order, almost without stand-ins. Each loses some functions that match in files of their own, so the separate files stay.
+- Built as whole units in retail's order, 35 of 39 functions of DayTime.cpp and 50 of 54 of ASprite.cpp matched, almost without
+  stand-ins. Each loses some functions that match in files of their own, so the separate files stay.
 - A nested `if` around the body in place of an early return fixed the registers of DayTime::UpdateSkyEntity.
 - A release function with a single caller is expanded early into its destructor, which is then expanded late; that decides the
   order of the cold blocks. Separate releases for const and non-const CVertexStreams fixed ASprite::Renderer's constructors.
@@ -1007,7 +1007,7 @@ order made both constructors match (src/game/combat/BulletTraceManagerConstructo
 
 ### SpawnMgr (w08, round 16)
 
-- SpawnMgr::CheckDelayed matches in `nonmatching/world/SpawnMgrUnit.cpp` (diagnostic, with stand-ins), and so does
+- SpawnMgr::CheckDelayed matches in `src/game/world/SpawnMgrCheckDelayed.cpp`, and so does
   SpawnMetatype::Grab. What its text needed:
   - `iterator it; for (it = begin(); ...)` in place of an initialised iterator changes the partial redundancy pass and with it
     the registers of the whole function.
@@ -3576,3 +3576,23 @@ right form for a class with misplaced blocks, but it does not replace the other 
   library instance also shows its template parameters: two iterator types in `__uninitialized_move_a` mean the library's own declaration.
 - (w09, round 53, Airplane::UpdatePhysic, 7 words open of 229) A call directly behind a test sets its estimate (29 percent). If retail needs that weight for a nested test, only the
   call stands inside it, and the rest can follow under a flag. Four bytes of difference in the size may be nothing but the padding of a literal pool.
+- (from the work on SpawnMgr as one unit) If every call of a library helper in a file passes the same constant, GCC makes a copy for that constant and expands it. One call with
+  another value prevents this: a second list with elements of another size kept `__deque_buf_size()` a call in SpawnMgr::CheckDelayed.
+- (from LevelObject::updateShaderTechnique) When the inliner expands the last call of a function, the unused body is dropped and its size returns to the growth limit. One step
+  more of the limit can therefore expand a call of another function as well, as with the two `operator->` there. Then no limit fits, and the body of a real caller has to be added.
+- (w15, round 47, NativeGetString) The test that GCC keeps although its result is known: vrp2 skips the test of the count, and then dom2 must be unable to prove the comparison, for
+  example because one side is read through the base class. A constructor that is expanded late leaves a label that splits a join from its test, so no jump is threaded.
+- (w08, round 43, CCustomCuller::cullStart) GCC writes the members that stand behind a function in the source first, so their addresses count in front of it. Different pointer types
+  for one address are merged by gcse1, but under a higher register number.
+- (w03, round 50, Character::canSeeTarget) The zeros of a default constructor that are overwritten later release three SSA names per vector. loop2_invariant moved at most nine
+  registers out of this loop; one constant fewer admits another and can change reload's slots.
+- (orchestrator) The counter of address labels, tested with padding functions written behind the function, changes nothing in canSeeTarget, pollForCover, CreateCollisionForTri,
+  addCustomPakArchive and NativeGetString. Padding in front of the function can be void as a test, because GCC writes later functions first; check the order in the assembly.
+- (w01, round 53, FillIAPArray) A stored bool is one more name that forwprop3 frees, which shifts later PRE names. Helper forms that do nothing alone can solve a place together.
+- (w16, round 51, World::UpdateStreaming) A tiny predicate is expanded late only if it takes no arguments and is marked `used`; with an argument it is expanded early.
+- (w10, round 43) Real slot names in a virtual table come from retail's relocations in that table. Code can depend on the number of declarations in a class: JetpackSounds.cpp
+  matched with the corrected Airplane.h only after two helpers that no retail code shows had been removed from it.
+- (w07, round 53, CCustomFileSystem::addCustomPakArchive, MATCH) The store of push_back() behind the growth: push_back() as a member of the list whose path with room calls a late
+  member for the store and returns -1. The predictors 85, 29 and 4 percent combine to 8.8. The late member must receive the finish pointer, otherwise VRP and DOM exchange
+  finish and end; `end() + 1` in place of `++finish` avoids an extra `moveq`. A `used` member larger than a call stays a call at the estimate. `hot-bb-frequency-fraction`
+  cannot help here. The result -1 that nobody reads counts as the one branch hint of the function.

@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-tree-ccp
+// -fno-tree-ccp is fitted and stands for something in retail's source that is not known: without it Player::Update()
+// has 1612 bytes in place of 1620.
 // Player::Update, apart from PlayerActions.cpp because -fno-tree-ccp decides the place of the block
 // that reports an empty scene node pointer. Adapted from gangstar-mv-decomp
 // src/game/characters/Player.cpp. isInSnipingHUD() is hinted to reproduce its branch.

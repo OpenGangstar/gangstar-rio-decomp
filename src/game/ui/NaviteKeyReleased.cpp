@@ -1,4 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining -fno-tree-vrp
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 50 of the 66 words of NaviteKeyReleased() differ.
+// -fno-tree-vrp is fitted and stands for something in retail's source that is not known: without it 4 of the 66 words
+// of NaviteKeyReleased() differ.
 // The two extra flags and the assignment without a result are inferred from the register use in retail.
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 

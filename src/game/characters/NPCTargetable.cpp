@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 11 of the 36 words of NPC::isTargetable() differ.
 
 // NPC::isTargetable needs -fno-early-inlining, which changes the branch on the high half of the
 // state test. The other functions of the class are in NPC.cpp.

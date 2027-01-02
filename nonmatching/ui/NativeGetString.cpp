@@ -219,6 +219,26 @@
 // 4. The two texts read in a loop, then the two strings (2 builds): 932 and 972 bytes, but the pointers stay on the
 //    stack, and the instructions are others (115 in order at most).
 // Still open: a second name for the header at the first join. Scratch: build/workers/w14/lp*.py.
+//
+// Round 47 of w15, six attempts (5, 1, 1, 1, 1 and 33 builds), code unchanged, but one form now has both joins of each string as in retail in the
+// trees. "Unpaired" counts instructions without a partner when registers and branch targets are left out; this draft has 6.
+// - VoxUtils is another case. Its two names are two PHI nodes of PRE, one for the store of the count and one for the header of the next
+//   operator[], and no jump is threaded there. So it is no model for the joins here.
+// - What retail's joins need: vrp2 skips the test of the count, and dom2 must not be able to prove the comparison behind it. In this draft dom2
+//   knows "header is empty" on that path, puts the empty header in and skips the comparison as well. That is the whole difference of 24 bytes.
+// - dom2 cannot prove it if end() compares as _Rep_base * and begin() as _Rep *, while both test the count through the _Rep_base *. The
+//   base pointer is then calculated in front of the first comparison, and dom2 knows nothing about it. Retail's operands fit: only end()'s
+//   comparison is "empty, header".
+// 1. Plain bodies with -O2 -ftree-vectorize -fgcse-after-reload: the code of -O3, 908 bytes. 2. Without the loop and the dominator passes: 984.
+// 3. Only end() compares as _Rep_base *, with the empty header cast from the storage: 916 bytes. begin() is then expanded late, and the label that the
+//    iterator's constructor leaves keeps the PHI nodes and the test of the count in two blocks, so that no jump is threaded.
+// 4. Plain bodies with -fno-early-inlining, 972 bytes: the same label at every join, no jump threaded. The equal size is a coincidence.
+// 5. Diagnosis with a label in front of the comparison: no change, GCC merges that one.
+// 6. The type of the header in four places, and a returned header (1 build and 32 with "used" on both leak functions, which keeps begin() early).
+//    The form described above (u6_BRBR0) has retail's joins after dom2, but 964 bytes and 36 unpaired, because _M_is_shared() still reads the count
+//    through the _Rep * and so loads it a second time. By number the best has 22.
+// Next, not built: u6_BRBR0 with _M_is_shared() through the same _Rep_base * as the first test. Then the empty header as
+//    static_cast<_Rep_base *>(&_S_empty_rep()) against the cast from the storage. Scratch: build/workers/w15/r47 (a6.py, a6s.py).
 
 typedef __SIZE_TYPE__ size_t;
 

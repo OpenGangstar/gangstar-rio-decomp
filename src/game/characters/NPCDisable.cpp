@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 7 of the 81 words of NPC::disable() differ.
 
 // NPC::disable needs -fno-early-inlining, which gives the count and the first locked object their
 // registers. The other functions of the class are in NPC.cpp.

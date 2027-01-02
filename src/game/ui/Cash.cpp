@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=10
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them Cash::setCash()
+// has 720 bytes in place of 480.
 // Adapted from gangstar-mv-decomp src/game/ui/Cash.cpp, whose class shapes follow
 // gangstar-wch-decomp src/game/hud/HudElement.h and src/game/ui/Cash.cpp.
 // Rio takes the position from a frame module, adds the frame of the letter R (as in

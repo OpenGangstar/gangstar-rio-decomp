@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-math-errno -fno-builtin-atan2f --param large-unit-insns=0 --param inline-unit-growth=5
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
 // The inlining limits stand in for the larger retail unit, which kept most
 // getInstance calls out of line.
 // The unused angle in handleAcceleration shows that GCC did not treat atan2f

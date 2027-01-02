@@ -245,7 +245,7 @@ void Moto::_processBrake(int)
     if (minBrakeSpeed < 80.0f)
         minBrakeSpeed = 80.0f;
     if (controlMode == 1) {
-        brakeForce = -getReverseForce() * brakeScale;
+        brakeForce = -GetBraking() * brakeScale;
     } else if (getDriver() && getDriver()->isCurrentPlayer()) {
         if (!(flags & 0x40) && !riderAccelerating) {
             brakeForce = -brakeForwardForce;

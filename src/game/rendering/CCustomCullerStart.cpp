@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it CCustomCuller::start() has 652 bytes in place of 660.
 // The other functions of the class are in CCustomCuller.cpp. Without early inlining the compiler repeats the check of a
 // pointer after a failed assertion, as in retail.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 26 of the 157 words of CollisionMesh::intersectRayTriangle() differ.
 // CollisionMesh::intersectRayTriangle, apart from CollisionMesh.cpp because it matches only
 // without early inlining. The other members are defined in CollisionMesh.cpp.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp; offsets and logic follow Rio.

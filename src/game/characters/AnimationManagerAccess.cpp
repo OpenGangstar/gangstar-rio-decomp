@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-reorder-blocks
+// -fno-reorder-blocks is fitted and stands for something in retail's source that is not known: without it
+// AnimationManager::getAnimation() has 52 bytes in place of 40.
 
 // Reading and writing one entry of an animation set. The rest of the class is in AnimationManager.cpp and does not
 // match with -fno-reorder-blocks; without that option GCC copies the shared end of these two functions, which retail

@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Character::init() has 1104 bytes in place of 1108.
 //
 // The order of the assignments is the one that reproduces retail's stores.
 #include "CharacterInternal.h"

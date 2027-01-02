@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-schedule-insns2
+// -fno-schedule-insns2 is fitted and stands for something in retail's source that is not known: without it 2 of the 23
+// words of WeaponShop::Buy() differ.
 //
 // Buy(int, Player *) needs -fno-schedule-insns2: retail loads the end of the first list
 // before its beginning, and the second scheduling pass swaps the two loads. The other

@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param max-jump-thread-duplication-stmts=1
+// --param max-jump-thread-duplication-stmts=1 is fitted and stands for something in retail's source that is not known:
+// without it DestructibleInfo::RestoreGeometry() has 1412 bytes in place of 1420.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

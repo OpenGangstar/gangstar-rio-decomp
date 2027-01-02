@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 101 words of Vehicle::setupSceneNode() differ.
 //
 // Vehicle::setupSceneNode finds the nodes and textures of a new pooled model once, so that
 // grabSceneNode can take them from the cache. The shape of the texture search is adapted from Miami

@@ -1,4 +1,7 @@
-// FLAGS: -O2 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 11 of the 74 words of ConstructNode() differ.
+
 namespace glitch {
 
 class ReferenceCount {

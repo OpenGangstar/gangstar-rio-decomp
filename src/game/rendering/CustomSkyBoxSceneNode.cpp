@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// The complete candidate of the class, with the destructor and the functions that match only there, is in
-// nonmatching/rendering/CustomSkyBoxSceneNode.cpp.
+// The constructor, the destructor and the functions that match only apart from these are in the other files whose
+// names begin with CustomSkyBoxSceneNode.
 
 #include <stddef.h>
 

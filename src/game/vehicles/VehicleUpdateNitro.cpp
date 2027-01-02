@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Vehicle::updateNitro() has 648 bytes in place of 652.
 //
 // Vehicle::updateNitro drives the speed limit, the field of view and the sound of the player's nitro.
 

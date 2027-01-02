@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it Projectile::playExplosionSound() has 184 bytes in place of 188.
 // Projectile::playExplosionSound is separate from the rest of the class: it needs -fno-early-inlining, which makes GCC
 // expand the string helpers later and keep the early return.
 // Rockets and grenades. The interfaces repeat those of Weapon.cpp. Members named unknown have no known meaning; the

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=60
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // The position of the map, and the conversions from a pixel of the map to a point of the world.
 // The attribute on operator-> keeps a separate copy of it; the compiler then expands the calls later. This gives retail's
 // order of the blocks.

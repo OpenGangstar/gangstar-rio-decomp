@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=5
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Adapted from gangstar-mv-decomp src/game/core/FPSCamera.cpp. Rio adds inertia, recoil,
 // a wobble and stick input to the camera.
 

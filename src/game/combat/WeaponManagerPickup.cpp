@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 41 of the 108 words of WeaponManager::pickupWeapon() differ.
 // Separate from WeaponManager.cpp: the block order of the clip test needs -fno-early-inlining, which
 // breaks functions of that file.
 // Adapted from gangstar-mv-decomp, src/game/combat/WeaponManager.cpp. Rio adds a

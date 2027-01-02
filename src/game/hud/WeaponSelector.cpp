@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// WeaponSelector::drawAmmo() has 524 bytes in place of 444.
 // Adapted from gangstar-mv-decomp src/game/hud/WeaponSelector.cpp. In Rio the selector derives
 // from SlideSelector and shows one icon per weapon, so most of the logic follows Rio.
 // Members and functions without a retail name carry descriptive placeholders.

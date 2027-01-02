@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=40
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them Map::clean() has
+// 224 bytes in place of 136.
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {
 float cosf(float value);

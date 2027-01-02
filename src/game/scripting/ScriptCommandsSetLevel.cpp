@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it ScriptCommands::PlayerSetLevel::setup() has 2184 bytes in place of 2244.
 //
 // PlayerSetLevel::setup() alone: only this command has the stack guard, and
 // retail inlined the destructors in the order that this gives without early inlining.

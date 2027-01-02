@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector -fno-guess-branch-probability
+// -fno-guess-branch-probability is fitted and stands for something in retail's source that is not known: without it 6
+// of the 102 words of Player::Release() differ.
 // Separate from Player.cpp: the additional flag only reproduces the register choice of retail.
 
 #include "PlayerTypes.h"

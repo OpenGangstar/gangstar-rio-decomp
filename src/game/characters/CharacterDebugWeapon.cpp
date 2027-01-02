@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
 //
 // Retail reached the unit growth limit here: it calls push_back for the first list
 // and expands it for the second one. The limit reproduces that.

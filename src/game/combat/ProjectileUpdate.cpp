@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-sra
+// -fno-tree-sra is fitted and stands for something in retail's source that is not known: without it 1 of the 546 words
+// of Projectile::Update() differs.
 // Projectile::Update in a file of its own, because it needs -fno-tree-sra: the order of the operands of one product depends
 // on it.
 // Rockets and grenades. The interfaces repeat those of Weapon.cpp. Members named unknown have no known meaning; the

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=20
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 #include <stddef.h>
 
 // Partial declarations; the layouts hold only what is used here. The members called unknown_ have no known meaning.

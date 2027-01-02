@@ -367,3 +367,49 @@ Attempts:
 6. Nine bodies of `isPassenger()` and four of `isRiding()`: 21 words or worse.
 
 The scripts are in `build/workers/w03/r49/`; `gap.py` prints the place of the range in the list and the names behind it.
+
+### Round 50 of w03: draft unchanged, 21 words
+
+Six attempts (37, 15, 37, 29, 24 and 36 builds) and a few diagnostic builds. No form has fewer than 21 words, so the draft stays.
+
+The slots (15 words):
+
+- The references do not decide. In the loop's first test the flags and the mask each have one definition and one use, in retail's instructions
+  and in ours, and the same cost. Both are in the order of IRA's allocno numbers, and the mask has the lower one.
+- IRA colours the outer region as retail needs it (the flags get r0, the mask is spilled). In the region of the loop it is the other way round. There the
+  two are pushed as colourable, because after the pushes of the two position addresses and the file name their conflicts just fit the 14 registers.
+  In the outer region they are pushed as potential spills, the mask first, and the mask is then spilled.
+- So one more general register that lives across the tests in the loop should give retail's slots. It has to be a constant that reload can build
+  again, because retail has no slot for it. This is inferred from the push order.
+- A diagnostic form supports it. `getViewRange()` with `if (!c->vehicle || !c->hasState(...)) return 1000.0f;` (1,600 bytes) has one constant of the range less. The pass
+  loop2_invariant moves at most nine registers out of this loop, and the free place goes to the offset 2232 of the flags. The flags then have
+  +32 and the other four slots are retail's. The code of the tests is different there.
+- The draft fills the nine places with the file name (2), the address of the singleton, the three constants of the range, the two addresses of the
+  positions and the mask 2. Retail has all three constants, so the additional register must come from elsewhere. Its source is not known.
+
+The flag at +0xb6f (3 words):
+
+- Expand puts a new block for the edge from the test of +0xb6e in front of the join, and the block of the store then ends in a jump. The block of the
+  store can only fall through if it stands directly before the join and not directly behind the test of +0xb6e.
+- None of the 52 forms of attempts 2 and 3 changes that; the store is conditional in every build that was inspected.
+
+The compare (2 words):
+
+- The list of released names has three entries for each sum or difference of two vectors, because the zeros of the default constructor are
+  dead stores. With the local `person`, `isPassenger()` with one condition, and `addVector()` as `return Vector3(left.X + right.X, ...)`,
+  the range gets name 6 and the compare is retail's. The sum for the circle is then computed in another order (11 words), so the count is 30.
+- Needed is a sum that computes and stores one component after the other and has no dead stores. Copying the left operand first does not
+  save the names.
+
+Attempts:
+
+1. The form in which `getViewRange()` reads the flags and names the mask (helper with the mask by value or by reference, operands exchanged, a
+   local for the flags). 21 words, or another size.
+2. Where the value of `visible` comes from around the store. 21 words, 37 words or 1,660 bytes.
+3. Helpers for the test of the player, the store and the result. 22 words or more.
+4. The number of reads of `hit`, on four bases. 21 words; a helper for the cover gives 155. Eight builds did not compile (a name clash was not
+   examined). A local for `hit` does not shorten the list.
+5. The aggregates of the debug drawing. 21 words or worse, three names too many in every form.
+6. The body of the sum and the difference. See above. The operators of `RETAIL_VECTOR_OPERATORS` give 1,696 bytes.
+
+The scripts are in `build/workers/w03/r50/`; `a6_vp_ao1.cpp` has retail's compare, `a1_n_has.cpp` has retail's slots.

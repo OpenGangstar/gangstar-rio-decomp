@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=47
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// GameObjectManager::OverrideLodDesc() has 876 bytes in place of 988.
 // Replaces the distances of the level of detail records with those of a performance profile.
 
 #define GAME_LIBRARY_CONTAINERS

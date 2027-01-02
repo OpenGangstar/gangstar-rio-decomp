@@ -419,6 +419,7 @@ public:
 // Virtual functions follow the retail table. Return types that this file does not use are void.
 class LevelObject : public LevelObjectInterface, public LevelObjectListener {
 public:
+    virtual const glf::Rtti * GetRtti() const;
     virtual glitch::scene::ISceneNode * grabSceneNode(int, void***, bool);
     virtual void dropSceneNode();
     virtual UnsetupCallback setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
@@ -604,38 +605,20 @@ class Character : public LevelObject {
 public:
     Character(bool unknown);
     virtual const glf::Rtti * GetRtti() const;
-    virtual glitch::scene::ISceneNode * grabSceneNode(int, void***, bool);
-    virtual void dropSceneNode();
-    virtual UnsetupCallback setupSceneNode(int, glitch::scene::ISceneNode*, int, void **);
     virtual void enable();
     virtual void disable();
     virtual ~Character();
     virtual void Release();
     virtual void getProperty(int) const;
     virtual void setProperty(int, int);
-    virtual bool isTaggedForKill() const;
-    virtual void notify(int, LevelObject*);
     virtual void getTargetingOffset() const;
     virtual void loadSceneNode(bool);
-    virtual void WarmUp();
     virtual void OnSpawn();
     virtual void OnDespawn();
     virtual void setSpawnType(int);
     virtual void getSpawnType();
-    virtual void getReputationReward() const;
-    virtual void getHighlightOffset() const;
-    virtual void GetMeshID() const;
-    virtual void GetMatID() const;
-    virtual void GetTriID() const;
-    virtual void GetTriUID() const;
-    virtual void IsVisible() const;
     virtual glitch::core::vector3d<float> GetPosition() const;
-    virtual void GetRotation() const;
-    virtual void GetRight() const;
-    virtual void GetFront() const;
     virtual void SetPosition(glitch::core::vector3d<float> const &);
-    virtual void SetRotation(glitch::core::vector3d<float> const &);
-    virtual void SetRotation(glitch::core::quaternion const &);
     virtual void moveTo(LevelObject*);
     virtual b2Body * getBody() const;
     virtual void getMaxHealth() const;
@@ -645,9 +628,6 @@ public:
     virtual void getSpeed() const;
     virtual void getLinearVelocity() const;
     virtual void getHeight() const;
-    virtual void getLockScale() const;
-    virtual void getLockOffset() const;
-    virtual void notifyTargeted(bool, Character*);
     virtual glitch::scene::ISceneNode * getSkinMesh();
     virtual void getBoundingBox();
     virtual void Update(int);
@@ -655,7 +635,6 @@ public:
     virtual void init();
     virtual void clean();
     virtual int applyDamage(int, int, LevelObject*, int);
-    virtual void debug(glitch::video::IVideoDriver*);
     virtual void playSFX(int);
     virtual void hide(bool);
     virtual void show(bool);
@@ -663,8 +642,6 @@ public:
     virtual void getSunOcclusion();
     virtual void updateSunOcclusion();
     virtual void onSetLod(unsigned char);
-    virtual void hasLod() const;
-    virtual void canDelete() const;
     virtual void addToDebugger();
     virtual void removeFromDebugger();
     virtual void Load(Structs::GameObjectBasic const &, glitch::collada::CColladaFactory*);
@@ -1079,6 +1056,8 @@ public:
     virtual void debug();
     virtual bool isTargetable();
     virtual bool isTaggedForKill();
+    virtual void Update(int);
+    virtual void updateState();
 
     static NPC *New(bool unknown);
     static NPC *NewAndLoad(DataStream &stream, bool unknown);

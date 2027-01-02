@@ -287,6 +287,32 @@
 //   It would take a call of getAbsolutePosition() with 39 or less as well, which gives the address of view 90 / 13 = 6.
 // - Order of the three locals, 5 builds: the costs stay, only the order of the loads changes (9 or 10 words). No two costs are equal
 //   where it would matter, so the numbers of the allocnos decide nothing here.
+// Round 51 of w16, six attempts, 174 builds. The code is unchanged, 9 words. A form without the two fitted tests of the vehicle was
+// found; it has 2,756 bytes and 122 words.
+// - The form: `if (Player::s_player->isInVehicle())` in place of the local pointer and the two tests, no test of the vehicle behind the
+//   speed test, and in the arm `if (hasVelocityLead()) streamed += velocity * gPhonePerf->velocityLead;`, with a free function without
+//   arguments, `__attribute__((used)) static inline bool hasVelocityLead() { if (gPhonePerf->velocityLead > 0.0f) return true; return
+//   false; }`, limits 745 to 751. isInVehicle() is a bool of 50 percent; the call in the first block of the arm makes it 29, so the arm
+//   has 162.
+// - Without arguments the call is cheaper than the body, and `used` takes away the gain of the only caller, so GCC expands the function
+//   late. As a member marked `used`, as an extern inline function or as an extern template, with one argument each, it is expanded
+//   early: the arm has 280 (73 builds, 2,640 to 2,760 bytes, at best 293 words).
+// - Without relocations and constants, that form differs from retail in two things only: r6 and r7, and the block of the changed part
+//   (+0x0864), which stands behind the block of the scale of 1, with the assertion of the camera behind it. Both follow from the
+//   camera.
+// - Calculated from its dumps, the replay is exact: the camera's block has 81 and the call of getAbsolutePosition() 58. The order is
+//   right when the call has 20 to 44 (the camera's block was varied from 53 to 89 only). The registers need the camera's block at 64 or
+//   less and the call at 43 or less for 53, 33 for 58, 23 for 63, by the costs 2 * block + call of the scene manager and 3 * call of
+//   view. So a call with 51 percent behind the test of the camera in place of 72 would be right for the order alone. The speed test
+//   with one removed null test gives 69, too much; 0.70 to 0.72 in place of 0.85 would do, if the call then has about 51 percent of the
+//   block.
+// - The same numbers for the code of this draft: with 51 percent for the call an arm of 162 to 177 and a share of 0.33 to 0.36 are
+//   enough.
+// - The lead in a late helper of its own, 17 builds: 2,756 bytes at 750 to 758, 134 words, arm 162, but the temporary of operator* gets
+//   the lowest slot (sp+40, retail sp+100). The whole arm in a late helper, 38 builds, limits to 1,110: 2,744 bytes from 780 on; the
+//   same slot is wrong (sp+68), and operator-() is expanded for view. So the lead stands in this function.
+// - The siblings have no source of this function. Retail compares both halves of the masked state with 0x100 (+0x0388, +0x0694), so ==
+//   is right.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);

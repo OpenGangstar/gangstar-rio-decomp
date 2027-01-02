@@ -3994,7 +3994,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x467308	176	arm	7	17630	rendering		game	matched	src/game/rendering/CCustomFileSystem.cpp
 0x4673b8	1920	arm	7	4546	rendering		game	matched	src/game/rendering/CCustomFileSystemOpen.cpp
 0x467b38	376	arm	7	8498	rendering		game	matched	src/game/rendering/CCustomFileSystem.cpp
-0x467cb0	540	arm	7	20655	rendering		game	pending	
+0x467cb0	540	arm	7	20655	rendering		game	matched	src/game/rendering/CCustomFileSystemArchive.cpp
 0x467ecc	164	arm	7	6214	rendering		game	matched	src/game/rendering/CCustomFileSystem.cpp
 0x467f70	4	arm	7	24617	rendering		game	matched	src/game/rendering/CCustomSceneManager.cpp
 0x467f74	152	arm	7	35856	rendering		game	matched	src/game/rendering/CCustomIrrFactor.cpp

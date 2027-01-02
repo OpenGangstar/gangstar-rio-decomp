@@ -1,7 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=110
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::attachWeaponToHand: replaces the node that a hand holds. The unit
-// parameters are fitted; they leave the pointer release partly out of line.
+// Character::attachWeaponToHand: replaces the node that a hand holds.
 #define RELEASE_INLINED
 #include "CharacterInternal.h"
 

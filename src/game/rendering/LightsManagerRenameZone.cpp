@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1 --param inline-unit-growth=33
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1
 //
 // LightsManager::renameLightZone. The inlining limits are fitted: they decide which releases of a string are calls.
 

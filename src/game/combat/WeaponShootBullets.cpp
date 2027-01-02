@@ -3,7 +3,7 @@
 //
 // The outline follows gangstar-mv-decomp src/game/combat/Weapon.cpp; the declarations are those of Weapon.cpp of this
 // project. Members named unknown have no known meaning, other names of members are inferred from their use.
-// toEulerDegree follows nonmatching/world/CoverObjectLoad.cpp. The attribute "used" keeps separate copies of small
+// toEulerDegree follows src/game/world/CoverObjectLoad.cpp. The attribute "used" keeps separate copies of small
 // functions; the compiler then expands them later, which gives retail's order of the seldom executed blocks.
 //
 // Irrlicht 1.4.2: altered excerpts of the vector3d and quaternion code.

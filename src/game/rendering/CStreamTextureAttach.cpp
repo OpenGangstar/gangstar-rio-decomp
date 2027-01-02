@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it CStreamTexture::attachMaterial() has 340 bytes in place of 344.
 // Retail inlined the list search without the early inlining pass; the other functions of the class need that pass.
 #include "CStreamTexture.h"
 

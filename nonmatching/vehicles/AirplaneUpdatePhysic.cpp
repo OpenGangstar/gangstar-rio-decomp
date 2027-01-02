@@ -417,9 +417,11 @@ void Airplane::UpdatePhysic(float elapsed)
                 if (driftAmount > 1.0f)
                     driftAmount = 1.0f;
                 const float friction = weight * 0.3f / 1000.0f;
-                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                const float frontSlip = driftAmount;
+                frontImpulse *= 1.0f - frontSlip + friction * frontSlip;
                 const float rearFriction = rearGrip * friction;
-                rearImpulse *= 1.0f - driftAmount + rearFriction * driftAmount;
+                const float rearSlip = driftAmount;
+                rearImpulse *= 1.0f - rearSlip + rearFriction * rearSlip;
                 const float stopLimit = threshold * 15000.0f;
                 if (measure < stopLimit) {
                     driftAmount = 0.0f;

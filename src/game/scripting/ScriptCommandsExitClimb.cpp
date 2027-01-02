@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-ter
+// -fno-tree-ter is fitted and stands for something in retail's source that is not known: without it 47 of the 100 words
+// of ScriptCommands::ActorExitClimb::setup() differ.
 //
 // ActorExitClimb::setup() alone: retail finishes the arithmetic for the offset
 // before it calls GetPosition(). The compiler does that only without the

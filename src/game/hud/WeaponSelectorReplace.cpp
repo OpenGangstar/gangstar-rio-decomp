@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
-// WeaponSelector::replaceByDefault is separate from the rest of the class because of the inlining limits: GCC must
-// expand EventManager::getInstance here and call the singletons in the other functions.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// WeaponSelector::replaceByDefault is separate from the rest of the class because GCC has to expand
+// EventManager::getInstance here and to call the singletons in the other functions.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/WeaponSelector.cpp. In Rio the selector derives
 // from SlideSelector and shows one icon per weapon, so most of the logic follows Rio.

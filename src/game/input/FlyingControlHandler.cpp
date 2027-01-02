@@ -1,4 +1,4 @@
-// FLAGS: -fno-strict-aliasing -fno-math-errno --param inline-unit-growth=0 --param large-unit-insns=815
+// FLAGS: -fno-strict-aliasing --param inline-unit-growth=0 --param large-unit-insns=815
 // The inlining limits stand in for the larger retail unit: GCC there stopped
 // inlining the getInstance functions once the unit had grown enough.
 // Adapted from gangstar-mv-decomp, src/game/input/FlyingControlHandler.cpp.

@@ -1,11 +1,11 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=900
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=900
 //
 // Adds the settings of a zone for another hour.
 //
 // Retail calls the resize of the lights and the assignment of TimedValues, so the header only declares both here.
 //
 // The copy constructor of TimedValues is expanded only in the second copy loop, because the original file had
-// reached GCC's limit for the growth of a file. The two --param flags reproduce that limit.
+// reached GCC's limit for the growth of a file. The --param flag is fitted and reproduces that limit.
 
 #define LIGHT_ZONE_CALLS_RESIZE
 #define LIGHT_ZONE_TIMED_VALUES_ASSIGN

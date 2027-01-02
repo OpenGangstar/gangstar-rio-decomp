@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-reorder-blocks
+// -fno-reorder-blocks is fitted and stands for something in retail's source that is not known: without it
+// WeaponShopLayout::~WeaponShopLayout() has 204 bytes in place of 200.
 //
 // The destructors need -fno-reorder-blocks: retail keeps the block for the closed in-game
 // menu in line, and GCC otherwise moves it after the return. The other functions of the

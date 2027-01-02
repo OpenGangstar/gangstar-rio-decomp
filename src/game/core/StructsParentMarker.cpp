@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=18
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// Structs::ParentMarker::Read() has 316 bytes in place of 280.
 // Reader of the parent marker records.
 
 #define GAME_LIBRARY_CONTAINERS

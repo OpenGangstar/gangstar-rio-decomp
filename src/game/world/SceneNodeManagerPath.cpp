@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-dominator-opts
+// -fno-tree-dominator-opts is fitted and stands for something in retail's source that is not known: without it 6 of the
+// 80 words of SceneNodeManager::getPoolID() differ.
 // The path lookup of SceneNodeManager. It is apart from SceneNodeManager.cpp because retail calls
 // intrusive_ptr_release here instead of inlining it, and places the two string releases as GCC does without the
 // dominator optimizations.

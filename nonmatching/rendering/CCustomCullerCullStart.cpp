@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 42
+// FLAGS: -O3 -fno-strict-aliasing
+// Not matching yet: 3100 bytes as in retail, 41 words differ. The state and the open differences are under "Round 43
 // (w08)"; the notes before "Round 29" describe an older base, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -261,8 +261,7 @@
 //     +0x61c and +0x9d8 (16 words of 775). So it stays out; no text in cullStart shows it.
 //   - The older forms, each taken out alone with the right label counter: only the order in operator!= is needed (9
 //     words without it). Removed: base() in both tests of the end of the table, and "bounds". The assertion at line
-//     700 and the copy in fill() are as in the libraries and -fsigned-char is the flag of the project, so they stay,
-//     without effect.
+//     700, the copy in fill() and -fsigned-char are without effect.
 //   - The slots at +28 and +32, calculated: retail needs the column at least equal to the lock. An equal sum of 30
 //     needs a weight below 110 for the block of the lock and at least 704 for the loop over the cell, and the end of
 //     the table must not become lighter than the reader (so at least about 108 for the lock). Only a scale of 0.973 to
@@ -270,7 +269,29 @@
 //     reference to the level gives 0.989. The other way is a second register value for the unlock, which makes the sum
 //     21. Small tests with a guard, a guard with a null pointer, a wrapper, an array and a base class all give one
 //     value.
-//   - Open: these slots (7 words), and the real functions in front.
+// Round 43 (w08), 3,100 bytes, 41 words differ here, 7 with the label counter of retail, three attempts:
+//   - The label counter, item by item. GCC writes the members behind cullStart in the source first, so
+//     notifyCameraChanged(), notifyHierarchyChanged() and both constructors stand in front of it, and start(),
+//     the destructors and the explicit bit set destructor behind it. With all members joined in one file the
+//     first label of cullStart is 22: 10 from these members, 4 from the base destructors and 8 from
+//     findState().
+//   - All weak functions that the members of the class reach in retail hold 32 more addresses
+//     (getIteratorsForGridCell 18, flushSubData 9, getSegment 3, _M_fill_insert 1,
+//     calculateConvexHull2DRecursive 1). Even with start(), every copy of the destructors and the traversal of
+//     the base class in front as well, the sum is about 110. Retail needs 242 + 4 * n. So the class and its
+//     templates cannot explain the counter; at least 130 addresses come from code that retail does not show at
+//     this place. No instances were added here for the sum.
+//   - The slots: an unlock through another pointer type does give a second value, up to the first global pass,
+//     which merges both into one new register. The sum stays 32, but the number of that register is above the
+//     column, so an equal sum would now be enough. That form is a diagnosis and is not in this draft.
+//   - Calculated: an equal sum needs a scale of 0.967 to 0.979, 0.829 to 0.848 or 0.691 to 0.712 for the
+//     section. Of all pairs of known estimates for the two tests behind the lock only forms without a source
+//     reason reach one of them (an early return inside the loop, a signed compare of a pointer). Rarer tests in
+//     front of the lock turn the slots as well (column 34), but make the reader heavier than the end of the
+//     table (63 to 57).
+//   - Removed without effect, all four together: -fsigned-char, the assertion at line 700, the copy in fill(),
+//     and the bool of readLockImpl().
+//   - Open: these slots (7 words), and the code in front (34 words).
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -319,9 +340,8 @@ public:
 template <typename Iterator, typename T>
 inline void fill(Iterator first, Iterator last, const T &value)
 {
-    const T copy = value;
     for (; first != last; ++first)
-        *first = copy;
+        *first = value;
 }
 
 // The parts of the libstdc++ vector that this file uses.
@@ -387,7 +407,7 @@ class ReadWriteSpinLock {
 public:
     // A timeout of 0 means no limit, as in lockBatch().
     void readLock(const unsigned int &timeout = 0) { readLockImpl(timeout ? timeout : 0xffffffffu); }
-    bool readLockImpl(unsigned int spins); // retail returns 1, or 0 after the timeout
+    int readLockImpl(unsigned int spins); // retail returns 1, or 0 after the timeout
     void readUnlock();
 };
 
@@ -637,8 +657,6 @@ public:
         if (value && num_bits > m_num_bits) {
             const width_type extra_bits = count_extra_bits();
             if (extra_bits != 0) {
-                // Folded away here, so the line number is not known.
-                BOOST_ASSERT_AT(old_num_blocks >= 1 && old_num_blocks <= m_bits.size(), "dynamic_bitset/dynamic_bitset.hpp", 700);
                 m_bits[old_num_blocks - 1] |= (v << extra_bits);
             }
         }

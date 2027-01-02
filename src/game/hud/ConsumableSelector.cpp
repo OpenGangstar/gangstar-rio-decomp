@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=5
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// ConsumableSelector::notify() has 904 bytes in place of 700.
 // Shares its class shapes with WeaponSelector.cpp.
 // Members and functions without a retail name carry descriptive placeholders.
 

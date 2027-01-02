@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-sched-spec
+// -fno-sched-spec is fitted and stands for something in retail's source that is not known: without it 2 of the 112
+// words of Character::~Character() differ.
 //
 // The constructor and the destructor. -fno-sched-spec: retail loads the argument
 // of the CMaterial destructor after the branch that skips the call. The order of

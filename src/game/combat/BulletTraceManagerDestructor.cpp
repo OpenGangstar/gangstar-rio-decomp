@@ -14,7 +14,22 @@ void operator delete(void *memory);
 extern void atomicAdd(volatile int *value, int amount);
 extern int atomicSubtract(volatile int *value, int amount);
 
+namespace std {
+template <class Char> struct char_traits;
+template <class Char, class Traits, class Alloc> class basic_string;
+}
+
 namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+}
+
+typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > EngineString;
+
 class IReferenceCounted {
 public:
     virtual ~IReferenceCounted() {}
@@ -368,7 +383,7 @@ public:
 
 class ICameraSceneNode;
 
-struct SceneManager {
+struct CSceneManager {
     unsigned int unknown_00[4];
     video::IVideoDriver *videoDriver;
     unsigned int unknown_14[6];
@@ -403,7 +418,7 @@ public:
     virtual int getRenderVertexCount(void *data) const;
     virtual const char *getName() const;
     virtual void setName(const char *name);
-    virtual void setNameString(const void *name); // takes an engine string in retail
+    virtual void setName(const EngineString &name);
     virtual const core::aabbox3d<float> &getBoundingBox() const;
     virtual const core::aabbox3d<float> &getTransformedBoundingBox() const;
     virtual void getTransformedBoundingBox(const void *data, core::aabbox3d<float> &box) const;
@@ -445,7 +460,7 @@ public:
     virtual void resetTransform(bool recursive);
     virtual void setAsShadowCaster(bool caster);
     virtual void onDelete();
-    virtual void setSceneManager(SceneManager *manager);
+    virtual void setSceneManager(CSceneManager *manager);
     virtual void onVisibilityChange(bool visible);
     virtual void onChangedSceneManager();
 
@@ -455,7 +470,7 @@ public:
 
 protected:
     unsigned int unknown_004[59];
-    SceneManager *sceneManager;
+    CSceneManager *sceneManager;
     unsigned int unknown_0f4[5];
 };
 

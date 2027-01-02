@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-toplevel-reorder
+// -fno-toplevel-reorder is fitted and stands for the order of the variables in retail's file: without it a thread-local
+// variable gets another place than in retail.
 
 // The free functions of the Android library that no class owns.
 

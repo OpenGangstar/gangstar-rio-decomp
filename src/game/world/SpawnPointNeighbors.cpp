@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 6 of the 75 words of SpawnPoint::hasCloseNeighbors() differ.
 // Separate from SpawnPoint.cpp: the register choice of retail needs the additional flag here.
 // Adapted in part from the matched Miami Vindication SpawnPoint.cpp.
 

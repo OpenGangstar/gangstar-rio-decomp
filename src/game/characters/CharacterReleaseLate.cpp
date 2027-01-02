@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
 // Character functions in which the retail compiler inlined the release of a
 // reference-counted object, which it calls out of line in Character.cpp.

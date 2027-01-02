@@ -1,4 +1,7 @@
 // FLAGS: -fno-strict-aliasing -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it NativeSelectWeaponEquipItem() has 304 bytes in place of 328.
+
 namespace gameswf {
 
 class ASValue {

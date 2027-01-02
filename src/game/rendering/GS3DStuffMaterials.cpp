@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it GS3DStuff::ChangeMaterialTexture() has 256 bytes in place of 264.
 // The material functions of GS3DStuff; the rest is in GS3DStuff.cpp, which is
 // built without -fno-early-inlining. Only the material parts of the class are declared.
 // Most bodies follow gangstar-mv-decomp and gangstar-wch-decomp,

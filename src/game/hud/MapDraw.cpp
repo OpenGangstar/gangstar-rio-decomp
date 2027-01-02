@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=60 -fno-builtin-cosf
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-builtin-cosf
+// -fno-builtin-cosf is fitted and stands for something in retail's source that is not known: without it 3 of the 184
+// words of Map::draw() differ.
 // Map::draw in a file of its own, because it needs -fno-builtin-cosf: retail loads the zoom before the call of cosf, which
 // GCC only does when it does not know that cosf reads no memory.
 // The attribute on two small helpers keeps a separate copy of them; the compiler then expands their calls later. This gives

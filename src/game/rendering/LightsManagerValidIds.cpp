@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it LightsManager::getFirstValidIds() has 340 bytes in place of 336.
 //
 // LightsManager::getFirstValidIds needs -fno-early-inlining for the retail block order.
 

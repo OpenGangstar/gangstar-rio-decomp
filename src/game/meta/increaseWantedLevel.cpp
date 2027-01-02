@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=25
-// The limits stand for the large retail source file: only the first call is inlined.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
+// The limit is fitted and stands for the large retail source file: only the first call is inlined.
 void *CustomAlloc(unsigned int size, const char *file, int line, int tag);
 
 inline void *operator new(unsigned int size, const char *file, int line, int tag)

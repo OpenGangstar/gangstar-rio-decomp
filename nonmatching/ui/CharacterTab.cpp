@@ -242,6 +242,27 @@
 //   12,800 instructions of growth, while the sizes before inlining already add up to 42,431. If the limit is the default 30
 //   percent, retail's queue had at least about 2,000 more instructions of growth before that point. So the unit still lacks
 //   many late inline calls.
+// Round 53, six attempts with the joined unit (scratch: build/workers/w04/r53/, see its README). The source here is unchanged.
+// The object of the unit called 31 functions that are weak in .dynsym and that it did not define; with their own weak calls, and
+// with names that the scratch namespaces had hidden, the set has 66 functions. It now has the bodies of most of them: the
+// Tweakable and CTweakable members, quaternion, getInstance() of CHudManager and WantedLevelManager, four virtual members of
+// LevelObject, and the vectors of MeshInfo, LodMesh and ModuleInfo. Left out are the setParameter group, getId,
+// GameObjectBasic::Read and the other virtual members of LevelObject (notify, IsVisible, hasLod, canDelete, getLockOffset).
+// The start of the unit rose from 42,431 to about 44,300 insns. That is 1,900 and not the 6,700 that were expected.
+// Functions of Character and CharacterTab with retail's size, of 393: 340 (of 384) before, 348 with the small bodies, 360 with
+// the vectors, 362 with CustomAlloc(size) in place of CustomAlloc(size, 0).
+// -finline-limit=300, the value in the NDK's setup.mk, explains which vector members retail keeps apart: _M_fill_insert of
+// Group, ModuleInfo, LodMesh and AllInOneInfo* and push_back of MeshInfo are functions of their own, while _M_insert_aux is
+// always inside push_back. Without the flag GCC expands all of them early. PushGroup (272), Construct (4,108) and
+// _M_fill_insert<AllInOneInfo*> (692) then get retail's size. The count falls to 351, because other calls are expanded later
+// than in retail.
+// Order of the heap with the flag: nearly every expansion that retail lacks has a priority above about 5,400, at 56,430 insns,
+// where the unit ends at 57,590. So retail stopped about 1,160 insns earlier. That equals about 900 insns that our sources hold
+// in their text and retail got from inline functions, or a start that is 3,870 insns smaller. About 400 insns are duplicates of
+// library members in the foreign files.
+// Wrong sites in C1 + C2, of 64: 36, 42, 46, 36, 42, and 32 to 40 in the seven builds of the last attempt. All of them are
+// chance. The expansions of reserve come early in the order, so the limit of the unit does not choose them; the history of the
+// heap does.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

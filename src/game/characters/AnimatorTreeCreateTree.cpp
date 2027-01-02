@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param inline-unit-growth=0 --param large-unit-insns=812
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=812
 // AnimatorTree::createTree builds the whole tree of animator nodes; GCC expands the constructors of the upper nodes
 // here. The node classes are shared with AnimatorTreeNodeBlenderConstructor.cpp.
 //

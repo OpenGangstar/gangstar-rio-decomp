@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 7 of the 111 words of CameraManager::debug() differ.
 // Debug drawing of src/game/core/CameraManager.cpp. Retail builds this function without early
 // inlining of the vector operators.
 

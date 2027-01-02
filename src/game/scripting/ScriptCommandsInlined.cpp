@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=30
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0
 //
 // Script commands in which the retail compiler expanded ScriptManager::getInstance(),
 // which ScriptCommands.cpp calls out of line. The retail build compiled all the

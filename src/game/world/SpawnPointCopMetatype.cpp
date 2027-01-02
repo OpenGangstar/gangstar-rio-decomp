@@ -1,4 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-ccp -fno-tree-fre
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-tree-ccp
+// -fno-tree-ccp is fitted and stands for something in retail's source that is not known: without it 132 of the 231
+// words of SpawnPoint::GetCopMetatype() differ.
 
 #include "SpawnMgr.h"
 

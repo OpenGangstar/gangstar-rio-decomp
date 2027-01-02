@@ -11,9 +11,8 @@ template<> LightValues *_Vector_base<LightValues, allocator<LightValues> >::_M_a
 // drops the first branch after its branch estimates. The library compares the two end pointers here. This file compares size
 // and capacity instead, which is a stand-in: GCC then estimates the growth as likely enough to keep the vector's address
 // and the new storage in registers, as retail does. It serves as a branch hint, and it is the only one in this function.
-// With the pointer comparison the function has 776 or 784 bytes in this file. The merged file
-// nonmatching/rendering/LightsManagerMergedDeserialize.cpp gives retail's bytes with the original library and the same
-// text of addLight().
+// With the pointer comparison the function has 776 or 784 bytes in this file. In one file with its
+// neighbours and with the original library, the same text of addLight() gives retail's bytes.
 template<> inline void vector<LightValues>::_M_insert_aux(iterator position, const LightValues &value)
 {
     if (size() != capacity()) {

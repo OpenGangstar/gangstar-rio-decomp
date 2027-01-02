@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it GPS::clean() has 224 bytes in place of 240.
 
 // GPS::clean needs -fno-early-inlining, which repeats the mini-map check after the
 // construction of the HUD manager. The other functions of the class are in GPS.cpp.

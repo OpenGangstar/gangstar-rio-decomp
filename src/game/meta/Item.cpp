@@ -504,8 +504,6 @@ public:
     virtual ~Transformation() {}
     virtual glitch::scene::ISceneNode *grabSceneNode(int, void ***, bool);
     virtual void dropSceneNode();
-    virtual void GetMatID() const;
-    virtual void GetTriID() const;
     virtual glitch::core::vector3d<float> GetPosition() const;
     virtual void GetRotation() const;
     virtual void GetRight() const;

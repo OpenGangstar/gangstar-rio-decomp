@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it 22 of the 245 words of GameObject::CreateBody() differ.
 // -fno-early-inlining gives the register allocation of retail.
 #include "GameObject.h"
 

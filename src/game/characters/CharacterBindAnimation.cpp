@@ -1,4 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=115
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// Character::bindAnimation() has 1104 bytes in place of 984.
+
 #define RELEASE_INLINED
 #include "CharacterInternal.h"
 

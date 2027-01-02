@@ -1,6 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing --param large-unit-insns=0 --param inline-unit-growth=0
-// Adapted from gangstar-mv-decomp src/game/hud/HealthBar.cpp. The inlining limits stand for the size of
-// the original translation unit, which kept getInstance out of line in some callers.
+// FLAGS: -O3 -fno-strict-aliasing
+// Adapted from gangstar-mv-decomp src/game/hud/HealthBar.cpp.
 class ASprite;
 
 class IUpdatable {

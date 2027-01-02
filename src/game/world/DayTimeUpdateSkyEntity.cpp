@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // DayTime::UpdateSkyEntity (0x5d26cc, 3268 bytes) matches since round 11. The test of the node at the start must enclose
-// the body: with an early return, position.Y and position.Z change places in s12 and s13. It also matches in
-// DayTimeUnit.cpp among its real neighbours, there without the always_inline that this file needs.
+// the body: with an early return, position.Y and position.Z change places in s12 and s13. In one file
+// with its real neighbours it also matches without the always_inline that this file needs.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 
@@ -131,8 +131,8 @@ template <class T>
 class intrusive_ptr {
 public:
     intrusive_ptr() : px(0) {}
-    // Stand-in for the other functions of DayTime.cpp that use this constructor: among them, in
-    // nonmatching/world/DayTimeUnit.cpp, GCC expands it on the unlikely paths too without the attribute. An
+    // Stand-in for the other functions of DayTime.cpp that use this constructor: in one
+    // file with them, GCC expands it on the unlikely paths too without the attribute. An
     // "extern template" of the constructor, the destructor or operator-> does not replace it.
     __attribute__((always_inline)) intrusive_ptr(T *pointer) : px(pointer)
     {

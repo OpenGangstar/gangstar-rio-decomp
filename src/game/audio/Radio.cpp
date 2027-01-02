@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1 --param inline-unit-growth=20
+// The inlining limits are fitted and stand for the size of retail's larger source file: without them
+// Radio::processTouchRelease() has 440 bytes in place of 276.
 // Adapted from gangstar-mv-decomp src/game/audio/Radio.cpp; Rio replaces the
 // swipe button by a slide selector, so most of the logic follows Rio.
 class LevelObject;

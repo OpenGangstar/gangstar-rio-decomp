@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// -fno-early-inlining is fitted and stands for other callers or larger helpers in retail's file, which are not known:
+// without it setParamIfPresent() has 268 bytes in place of 276.
 // Adapted from gangstar-mv-decomp, src/game/rendering/CGameFactory.cpp.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 

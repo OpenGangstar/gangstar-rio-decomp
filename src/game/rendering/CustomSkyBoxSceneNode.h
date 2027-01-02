@@ -296,6 +296,16 @@ public:
 
 }
 
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+}
+
+typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> > EngineString;
+
 namespace io {
 class IAttributes;
 struct SAttributeReadWriteOptions;
@@ -604,7 +614,7 @@ public:
     virtual void getRenderVertexCount(void*) const;
     virtual const char *getName() const;
     virtual void setName(char const*);
-    virtual void setNameString(const void *name); // overload of setName taking a string
+    virtual void setName(const EngineString &name);
     virtual const core::aabbox3d<float> &getBoundingBox() const = 0;
     virtual const core::aabbox3d<float> &getTransformedBoundingBox() const;
     virtual void getTransformedBoundingBox(void const*, core::aabbox3d<float>&) const;

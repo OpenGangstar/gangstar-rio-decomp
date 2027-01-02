@@ -1,7 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // GS3DStuff::streamingUpdate, after gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp. The class views are partial; unknown slots follow the retail vtables.
-// The three uses of __builtin_expect only reproduce the order in which retail places the rare blocks. The function has
-// its own file because it matches with -fno-early-inlining.
+// The three uses of __builtin_expect only reproduce the order in which retail places the rare blocks.
 extern "C" {
 int strcmp(const char *left, const char *right);
 void __assert2(const char *file, int line, const char *function, const char *expression);

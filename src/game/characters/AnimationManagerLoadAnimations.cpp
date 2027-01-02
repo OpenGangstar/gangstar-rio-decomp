@@ -1,4 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fno-inline-small-functions
+// -fno-inline-small-functions is fitted and stands for something in retail's source that is not known: without it
+// AnimationManager::loadAnimations() has 804 bytes in place of 868.
 // AnimationManager::loadAnimations: reads the descriptors of all animations from a file.
 #define GAME_VECTOR_FILL
 #include "../core/LibraryContainers.h"

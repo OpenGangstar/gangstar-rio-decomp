@@ -1,6 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param large-unit-insns=0 --param inline-unit-growth=19
-// This function has a file of its own because GCC's inlining limits and the order of the assertion blocks depend on the
-// other functions in the file. The extern templates stand for instantiations in the rest of the original file.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// This function has a file of its own because the order of the assertion blocks depends on the other functions in the
+// file. The extern templates stand for instantiations in the rest of the original file.
 // ~intrusive_ptr<CVertexStreams> is only declared because retail calls it.
 
 #include "CustomSkyBoxSceneNode.h"
