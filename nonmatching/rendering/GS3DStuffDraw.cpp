@@ -271,7 +271,29 @@
 // center written in the call (same code), a named offset of 30 units (3,924 instructions).
 // (6) Tried without gain. Current triangle: a do loop with the new step (3,953), a named offset for the further neighbors
 // (3,942), copies of the identifier (3,872 to 3,975), the attributes read again (3,995).
-// Round 31: see the end of this block for the numbers.
+// Round 31 (18 searches or probes, about 200 forms): 16,020 bytes and 3,946 instructions; 138 more words of the same
+// shape and 325 more equal ones. All blocks stand in retail's order now, and the boxes are exact but for three words.
+// (1) First tests: the condition is an inline function, needsDriver(). In place, its first branch has 71 percent, because a
+// call follows; in a function it has 50. Then the next block is rounded to a frequency of 0, and the two successors of the
+// second test are equal, so the one that loads the constants follows the test. This also gave the order of all later blocks.
+// (2) Boxes: the object from GetFirst() is the variable of the loop. So note (4) of round 19 is out of date.
+// (3) Heightmap: the segment reference comes before hasMaterial, and the tests of the materials read through it. That gives
+// retail's copy of the zero. The test of a layer needs no named value any more.
+// (4) Reversed comparison in a path: a height with a name in the red and the marked edge shifts the SSA names. Only the
+// number of names matters (two of these, or one with the blue or the crossing edge), so the place is not proven.
+// (5) The last missing instruction: after two tests of the materials retail loads the segment pointer again ("ldr r7"). Here
+// the reload pass inherits it. hasMaterial is at sp+108 in retail. The order of the slots follows from the frequencies in the
+// allocator, which means less than 15 for it there; here it has 17, like the counter i. Declared outside the loop over the
+// segments, it gives the counter retail's slot sp+60 (3 more equal words), but not the rest.
+// (6) Two reversed comparisons are left, i in the heightmap and j in the wrong way loops. The loop optimizer makes a new name
+// for the converted counter and takes the name released last. Retail has an old (low) name there; here the inner loop
+// releases only one, and the counter needs the third. Without effect: 40 forms of the constructor of TriangleUID and local
+// references to the vectors. Worse: size_t for either counter.
+// (7) Red and marked edge, without effect: the named height in front of the center, the offset as the first operand. Worse: a
+// center or middle that holds the height already, or "+=" for the height (frame 1,428 or 1,452).
+// (8) Contacts, color of the second line: retail stores red and green at once, and only blue lacks the uxtb, so blue goes
+// straight into its field. Tried: 24 orders, types and setters for the stores, 12 orders of the calculation, 4 forms for the
+// points of a line (retail loads x before y in the first line).
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
@@ -1136,6 +1158,7 @@ static inline void drawPaths()
     }
 }
 
+// Whether anything that needs the video driver is switched on. The name is inferred.
 static inline bool needsDriver()
 {
     return gDebugCollisionShape || gDebugCollisionAABB || gDebugCollisionFatAABB || gDebugCollisionContactPair

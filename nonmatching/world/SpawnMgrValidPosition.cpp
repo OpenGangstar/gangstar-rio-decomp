@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1340 bytes as in retail, 95 of 335 words differ. Rounds 28 and 29 below have
+// 0x4c494c: 1340 bytes as in retail, 81 of 335 words differ. Rounds 28 to 30 below have
 // the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
@@ -102,6 +102,26 @@
 //   operands of the comparisons in the other order. Without effect: other explicit instances, count in front of the
 //   loop, and swapped operands in the source. The search as an inline helper swaps two of the pairs, but is farther
 //   (292).
+// Round 30. All blocks stand in retail's order now, 325 of 326 instructions have retail's shape. Only registers, stack
+// slots and two comparisons are left.
+// - Block kind = 3, 4 attempts (158 variants). It had frequency 44 and needs more than the 49 of the block that tests
+//   canBeAnywhere; kind = 0 needs more than the start of the tests for Boat (74). A second null test in front of the
+//   test for Character gives kind = 3 its 77 and lowers kind = 0 to 67. The start of the tests for Boat has to be below
+//   that: 66, if the type test has no early return in front of its loop (the null test then gives 70 percent and not
+//   78). "if (object && isKindOf(...)) return true; return false;" does that; with "return object && isKindOf(...)" the
+//   tests for Character become cold.
+// - Farther: conditional expressions for the kind at any level, casts that return a pointer, one search with the type
+//   as an argument for the whole object (it is expanded less often), a result variable, and all forms without the
+//   switch.
+// - Registers, 4 attempts (1, 35, 17 and 32 variants). The number of points from a helper and the type copied to an
+//   int in front of the loops give the operands of three comparisons retail's order. In a helper that is expanded early
+//   GCC folds the comparisons again and puts the older name first. Left is "count" and "i". Without effect: swapped
+//   operands, an enum as the type of the member, and the place of "count".
+// - What is left in the allocator: retail colours the address table last (fp) and "i" after 437, 423 and 425. Here the
+//   table comes second (r5), because only it and the centre live across calls, and "i" has the sum 9470, more than 437
+//   (8420). That would fit an outer loop with about half the frequency for the same inner loop. The guards give 327
+//   (int compared with 1), 278 (bool) or 614 (written out) as the entry's frequency, none in between.
+// - The form is not allowed in src/game: it has two hints, the switch on a condition and the int compared with 1.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -173,22 +193,19 @@ public:
     static const glf::Rtti sRtti;
 };
 
-template <class T> inline bool isKindOf(const LevelObject *object)
+// The search through the parents, inferred from the frequencies of the blocks, see round 30.
+static inline bool isKindOf(const glf::Rtti *type, const glf::Rtti *wanted)
 {
-    if (!object)
-        return false;
-    for (const glf::Rtti *type = object->GetRtti(); type; type = type->parent)
-        if (type == &T::sRtti)
+    for (; type; type = type->parent)
+        if (type == wanted)
             return true;
     return false;
 }
 
-// The same search for an object that the caller has tested. Inferred from the frequencies, see round 29.
-template <class T> inline bool isKindOf(const LevelObject &object)
+template <class T> inline bool isA(const LevelObject *object)
 {
-    for (const glf::Rtti *type = object.GetRtti(); type; type = type->parent)
-        if (type == &T::sRtti)
-            return true;
+    if (object && isKindOf(object->GetRtti(), &T::sRtti))
+        return true;
     return false;
 }
 
@@ -196,25 +213,32 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
                                 SpawnType::Enum type, const LevelObject *object, bool, bool canBeAnywhere)
 {
     std::vector<SpawnZone *, GameAllocator<SpawnZone *> > visible;
+    // Inferred; a local structure because the members of SpawnZone are private to others than SpawnMgr.
+    struct ZoneAccess {
+        static size_t getPointCount(const SpawnZone *zone) { return zone->lastInfo - zone->firstInfo; }
+
+        static int accepts(const SpawnZone *zone, int type, int kind)
+        {
+            return type == zone->spawnType && kind == zone->unknown_8c ? 1 : 0;
+        }
+    };
+
     GetVisibleSpawnZones(visible);
 
     int kind = 1;
-    switch (isKindOf<Vehicle>(object)) {
+    // Fitted: a switch on a condition counts as a branch hint.
+    switch (isA<Vehicle>(object)) {
     case true:
-        if (isKindOf<Boat>(object)) {
+        if (isA<Boat>(object)) {
             kind = 2;
-        } else {
-            if (isKindOf<Airplane>(object)) {
-                kind = 3;
-            } else {
-                if (isKindOf<Helicopter>(object)) {
-                    kind = 4;
-                }
-            }
+        } else if (isA<Airplane>(object)) {
+            kind = 3;
+        } else if (isA<Helicopter>(object)) {
+            kind = 4;
         }
         break;
     default:
-        if (object && isKindOf<Character>(*object)) {
+        if (object && isA<Character>(object)) {
             kind = 0;
         }
     }
@@ -225,24 +249,25 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     position.Z = z;
     rotation.set(0.0f, 0.0f, 0.0f);
 
+    const int wantedType = type;
     const SpawnPointInfo *best = 0;
     float bestDistance = 40000000.0f;
     for (size_t i = 0, count = visible.size(); i < count; ++i) {
         SpawnZone *const zone = visible[i];
-        const int fits = zone->spawnType == type && zone->unknown_8c == kind ? 1 : 0;
-        if (fits != 1)
-            continue;
-        const size_t infoCount = zone->lastInfo - zone->firstInfo;
-        for (size_t j = 0; j < infoCount; ++j) {
-            const SpawnPointInfo &info = zone->firstInfo[j];
-            if (info.isFree()) {
-                const float distance = (info.position - center).getLengthSQ();
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    best = &info;
+        // Fitted: the comparison of an int with 1 counts as a branch hint.
+        if (ZoneAccess::accepts(zone, wantedType, kind) == 1) {
+            const size_t infoCount = ZoneAccess::getPointCount(zone);
+            for (size_t j = 0; j < infoCount; ++j) {
+                const SpawnPointInfo &info = zone->firstInfo[j];
+                if (info.isFree()) {
+                    const float distance = (info.position - center).getLengthSQ();
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = &info;
+                    }
+                    if (distance < 5.0f)
+                        goto found;
                 }
-                if (distance < 5.0f)
-                    goto found;
             }
         }
     }
@@ -261,9 +286,9 @@ found:
         return false;
     TriangleUID destination;
     unsigned short flags = 1;
-    if (isKindOf<Boat>(object))
+    if (isA<Boat>(object))
         flags = 6;
-    else if (isKindOf<Vehicle>(object))
+    else if (isA<Vehicle>(object))
         flags = 0;
     position = PhysicAttributes::GetRandomDestination(flags, destination, center, 500.0f, 1500.0f, true);
     return true;

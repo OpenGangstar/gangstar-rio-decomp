@@ -7959,6 +7959,14 @@
         "sha256": "c632adaff480120323edfeec5b11c2b91f04bc635d23e37e3ea351a1a479439a"
       }
     },
+    "characters-PhysicAttributesGetHeightIndex": {
+      "_ZN16PhysicAttributes9GetHeightEiRKN6glitch4core8vector3dIfEEbb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1396,
+        "sha256": "c2e5daddfca48ea0b5aae668d1bed4d4a9838d8ef8a85cdd443652dfdfb8b7fa"
+      }
+    },
     "characters-PhysicAttributesGetPathPos": {
       "_ZN16PhysicAttributes10GetPathPosEiN6glitch4core8vector3dIfEEb": {
         "origin": "game",
@@ -8027,6 +8035,14 @@
         "section": ".text",
         "size": 2644,
         "sha256": "c2e78853ea222b446c92f7ad3727b3364804693221983b1ee408a4d2fd39c415"
+      }
+    },
+    "characters-PhysicAttributesTraverse": {
+      "_ZN16PhysicAttributes14TraverseKDTreeEP10KDTreeNodeff": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1100,
+        "sha256": "f8b05ff7e3d4f06fae6d6a55664d9a042f3cde59e3699c559a6767ae9664d618"
       }
     },
     "characters-PhysicAttributesTriEdge": {
@@ -15791,6 +15807,14 @@
         "section": ".text",
         "size": 184,
         "sha256": "06d3b62416de984bc6e713012d3158d1899acc53a1f5400903268b218dcad7c8"
+      }
+    },
+    "hud-GPSManagerDraw": {
+      "_ZN10GPSManager7drawGPSEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 896,
+        "sha256": "006444a9e6657aeb8fc1c166b69d978e53427e324b18fdf49c8005c30c0dea72"
       }
     },
     "hud-GPSRetrievePath": {
@@ -84501,6 +84525,44 @@
         "got": "0xe88c98"
       }
     },
+    "characters-PhysicAttributesGetHeightIndex": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd2dbf4",
+        "size": 102,
+        "sha256": "694782417466d45c315300600d9e22942a6e6592470dfb6bc29b366532fa14d2"
+      },
+      "_ZN16PhysicAttributes17SegmentsIntersectERKN6glitch4core8vector3dIfEES5_S5_S5_": {
+        "kind": "function",
+        "address": "0x3d9370"
+      },
+      "_ZN16PhysicAttributes19SetHeightAttributesERKN6glitch4core8vector3dIfEER10PhysicInfofRi": {
+        "kind": "function",
+        "address": "0x3d87b8"
+      },
+      "_ZN16PhysicAttributes23GetHeightForTriangleUIDEi11TriangleUIDP10PhysicInfoRKN6glitch4core8vector3dIfEEb": {
+        "kind": "function",
+        "address": "0x3d7748"
+      },
+      "_ZN3glf7Console7PrintlnEPKcz": {
+        "kind": "function",
+        "address": "0x904f08"
+      },
+      "_ZNK6glitch4core8vector3dIfEdvEf": {
+        "kind": "function",
+        "address": "0x3f66a8"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
+      },
+      "s_currentUsed": {
+        "kind": "object",
+        "address": "0xe9dfec",
+        "got": "0xe88c98"
+      }
+    },
     "characters-PhysicAttributesGetPathPos": {
       "_ZN16PhysicAttributes12GetTriCenterE11TriangleUID": {
         "kind": "function",
@@ -84973,6 +85035,79 @@
         "kind": "object",
         "address": "0xe9def8",
         "got": "0xe8681c"
+      }
+    },
+    "characters-PhysicAttributesTraverse": {
+      "_Z20intersectRayTriangleRKN6glitch4core8vector3dIfEES4_PS3_RfRS2_": {
+        "kind": "function",
+        "address": "0x3e4980"
+      },
+      "_ZN16PhysicAttributes14TraverseKDTreeEP10KDTreeNodeff": {
+        "kind": "function",
+        "address": "0x3e1370"
+      },
+      "_ZN16PhysicAttributes17s_kdTreeTrianglesE": {
+        "kind": "object",
+        "address": "0xe9e080",
+        "got": "0xe85b9c"
+      },
+      "_ZNK11TriangleUID16getNeighborsFlagEv": {
+        "kind": "function",
+        "address": "0x39feb8"
+      },
+      "_ZNK11TriangleUID21getHeightmapPositionsERN6glitch4core8vector3dIfEES4_S4_": {
+        "kind": "function",
+        "address": "0x39ffb8"
+      },
+      "gPhysicMgr": {
+        "kind": "object",
+        "address": "0xe9e090",
+        "got": "0xe89b2c"
+      },
+      "s_currentA": {
+        "kind": "object",
+        "address": "0xe9e004",
+        "got": "0xe87b8c"
+      },
+      "s_currentB": {
+        "kind": "object",
+        "address": "0xe9e010",
+        "got": "0xe87298"
+      },
+      "s_currentC": {
+        "kind": "object",
+        "address": "0xe9e01c",
+        "got": "0xe869e0"
+      },
+      "s_currentT": {
+        "kind": "object",
+        "address": "0xe9e000",
+        "got": "0xe85fe4"
+      },
+      "s_currentUsed": {
+        "kind": "object",
+        "address": "0xe9dfec",
+        "got": "0xe88c98"
+      },
+      "s_dir": {
+        "kind": "object",
+        "address": "0xe9e040",
+        "got": "0xe87ff0"
+      },
+      "s_doHeightmapCollisionTest": {
+        "kind": "object",
+        "address": "0xe9e04c",
+        "got": "0xe8715c"
+      },
+      "s_intersection": {
+        "kind": "object",
+        "address": "0xe9e028",
+        "got": "0xe89850"
+      },
+      "s_start": {
+        "kind": "object",
+        "address": "0xe9e034",
+        "got": "0xe877e0"
       }
     },
     "characters-PhysicAttributesTriEdge": {
@@ -101420,6 +101555,97 @@
       "_ZdlPv": {
         "kind": "function",
         "address": "0x38c664"
+      }
+    },
+    "hud-GPSManagerDraw": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd37044",
+        "size": 92,
+        "sha256": "e739ad99d7f6889ed4febcfbe03cd320373e3c29d64e8091267e72bc7ee93241"
+      },
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_ZN17GameObjectManager4sGomE": {
+        "kind": "object",
+        "address": "0x1030b60",
+        "got": "0xe88aac"
+      },
+      "_ZN3GPS7drawGPSEv": {
+        "kind": "function",
+        "address": "0x430100"
+      },
+      "_ZN6Player8s_playerE": {
+        "kind": "object",
+        "address": "0x101fb68",
+        "got": "0xe88bf4"
+      },
+      "_ZN6glitch4core14IdentityMatrixE": {
+        "kind": "object",
+        "address": "0x103313c",
+        "got": "0xe87c94"
+      },
+      "_ZN6glitch5video10setScissorERKN5boost13intrusive_ptrINS0_9CMaterialEEERKNS_4core4rectIiEE": {
+        "kind": "function",
+        "address": "0x41ee7c"
+      },
+      "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEhPKNS3_INS0_19CVertexAttributeMapEEE": {
+        "kind": "function",
+        "address": "0x777ff0"
+      },
+      "_ZN6glitch5video15raiseReferencesEPKNS0_9CMaterialEi": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "_ZN6glitch5video16setScissorEnableERKN5boost13intrusive_ptrINS0_9CMaterialEEEb": {
+        "kind": "function",
+        "address": "0x41ed7c"
+      },
+      "_ZN6glitch5video21intrusive_ptr_releaseEPKNS0_9CMaterialE": {
+        "kind": "function",
+        "address": "0x41ed24"
+      },
+      "_ZNK3GPS12isGPSEnabledEv": {
+        "kind": "function",
+        "address": "0x430638"
+      },
+      "_ZNK5boost13intrusive_ptrIKN6glitch5video9CMaterialEEptEv": {
+        "kind": "function",
+        "address": "0x452810"
+      },
+      "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+        "kind": "function",
+        "address": "0x74ba34"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "cosf": {
+        "kind": "import",
+        "plt": "0x370e94"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "sinf": {
+        "kind": "import",
+        "plt": "0x371248"
       }
     },
     "hud-GPSRetrievePath": {

@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 3100 bytes as in retail, 196 words differ. The state and the open differences are under "Round 28"; the notes of
+// Not matching yet: 3100 bytes as in retail, 63 words differ. The state and the open differences are under "Round 29"; the notes of
 // the older rounds describe the base before it, where the vectors had the members X, Y and Z.
 // No fitted flag is left.
 // What is known about retail (round 12):
@@ -84,7 +84,7 @@
 //   - Solved: the surplus copy of the pointer to the state, the compare of the level counter, and retail's registers for
 //     the node and the state in the second section. The loop of find() must weigh less for the register allocator, so that
 //     the position in the cell comes first. That follows from a loop that goes on with "key != get_key(it)", where
-//     get_key() has no assertion.
+//     get_key() has no assertion. Round 29 replaced this by another form.
 //   - The timeout of readLock() as a parameter with 0 for "no limit" (inferred from lockBatch()) delays the constant until
 //     after the inlining. With it the two tests of a segment in the first section must be nested, as in the second
 //     section, or the size() calls of resize() are no longer inlined.
@@ -103,6 +103,24 @@
 //     end() and of the levels, the guards for camera and grid, 40 of the guards in the second section, 18 inverted loops,
 //     11 further loops, 44 forms of the key, the bucket index and end(), the assertion as a conditional expression. A member of CLODStreaming for the levels in the second
 //     section alone gives 563 equal words; it is not used, as the first section would need the same one.
+// Round 29, 3,100 bytes, 63 words differ, 691 of 755 equal, 16 differences apart from registers, slots and pools:
+//   - Solved: all registers of the second section ("group" too) and the block of the assertion at line 321. The lookup is
+//     the "==" loop with the assertion again, and the two null tests stand in one condition that also reads "node".
+//   - Solved: the compare of the level counter. The loop over the levels is a member of SLODState; the inlined copy gives
+//     the counter an older SSA name than the count. Used in the first section too, all else stays equal, but GCC then
+//     inlines the two size() calls of resize() (2,988 bytes), so the first section keeps its loop in place for now.
+//   - Open, the block that reads the end of the table in the first section: it must stand between the two blocks that read
+//     a long distance. It has the frequency 54, and the second of those blocks 77, or 57 if read() ends in one "return
+//     value" for both long forms (same bytes). So 5 percent are missing. With "!visited.test(id) && getSegment(id)" the
+//     values are 54 and 54 and the order is retail's, but size() and the registers of the second section are then wrong.
+//     Six attempts: 6 + 7 forms of read(), 15 of the null tests, 22 of the lookup, 8 of the tests before them, 9
+//     combinations of "&&" with the lock and the member.
+//   - Open, the texts kept in the stack. Both builds keep as many, but not the same. In the first section retail has
+//     "pos < m_num_bits" where ours has the name of set(), and the file of line 321 where ours has the name of get_node().
+//     In the second it has the file and "p" of line 321 where ours has "pos < m_num_bits" and that file. Each assertion
+//     stands once in each loop in both builds. No effect: Boost's assertion_failed(), eleven older forms of the source,
+//     38 compiler options (a diagnosis only).
+//   - Open, "mvn r1, #0" before "mov r0, r2": ten forms of the lock's address and of the timeout change nothing.
 typedef __SIZE_TYPE__ size_t;
 
 namespace __gnu_cxx {
@@ -538,8 +556,6 @@ public:
         return *static_cast<node *>(p);
     }
 
-    static const key_type &get_key(link_ptr p) { return static_cast<node *>(p)->value.first; }
-
     class iterator {
     public:
         explicit iterator(link_ptr position) : node_(position) {}
@@ -559,9 +575,8 @@ public:
     iterator find(const key_type &key) const
     {
         for (link_ptr it = get_bucket(key)->next; it; it = it->next) {
-            if (key != get_key(it))
-                continue;
-            return iterator(it);
+            if (key == get_node(it).value.first)
+                return iterator(it);
         }
         return end();
     }
@@ -750,6 +765,16 @@ public:
             int unknown_00;
             std::vector<SItem> items;
         } levels[10];
+
+        void addVisibleSegments(CStreamedBatchSceneNode *node) const
+        {
+            for (unsigned int i = 0; i < level_count; ++i) {
+                typename std::vector<SItem>::const_iterator item = levels[i].items.begin();
+                const typename std::vector<SItem>::const_iterator end = levels[i].items.end();
+                for (; item != end; ++item)
+                    node->addVisibleSegment(item->segment);
+            }
+        }
     };
 
     typedef typename SLODState::SItem Item;
@@ -889,23 +914,14 @@ void CCustomCuller::cullStart(glitch::scene::CSceneManager *manager)
                         ++visible_segments;
                         batch_node->addVisibleSegment(id);
                         LodStreaming *const lod = lod_streaming;
-                        if (lod) {
-                            glitch::scene::CStreamedBatchSceneNode *const node = batch_node;
-                            if (node) {
-                                const unsigned int group = lod->groups[id];
-                                lod->lock.readLock();
-                                const LodStreaming::Table::iterator found = lod->states.find(group);
-                                if (found.base() != lod->states.end().base()) {
-                                    const LodStreaming::SLODState *const state = found->second;
-                                    for (unsigned int i = 0; i < state->level_count; ++i) {
-                                        std::vector<LodStreaming::Item>::const_iterator item = state->levels[i].items.begin();
-                                        const std::vector<LodStreaming::Item>::const_iterator end = state->levels[i].items.end();
-                                        for (; item != end; ++item)
-                                            node->addVisibleSegment(item->segment);
-                                    }
-                                }
-                                lod->lock.readUnlock();
-                            }
+                        glitch::scene::CStreamedBatchSceneNode *node;
+                        if (lod && (node = batch_node) != 0) {
+                            const unsigned int group = lod->groups[id];
+                            lod->lock.readLock();
+                            const LodStreaming::Table::iterator found = lod->states.find(group);
+                            if (found.base() != lod->states.end().base())
+                                found->second->addVisibleSegments(node);
+                            lod->lock.readUnlock();
                         }
                     } else {
                         ++unknown_0c;

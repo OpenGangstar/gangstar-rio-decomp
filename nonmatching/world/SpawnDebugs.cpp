@@ -335,6 +335,17 @@ template bool TriangleUID::isSame<TriangleUID>(const TriangleUID &) const;
 // - 36 forms with `continue`: it does not change the estimates. 48 pairs of zone tests and forms of isSame() with the new headers:
 //   with isTrue() around a test of the zone the hint has no effect. 50 pairs of loop headers.
 // - Single forms: `return` in place of `goto` gives 1,504 bytes; isSame() expanded early with the new headers 1,488.
+// Round 25 of w12, six attempts, all single forms; none has the right size, so none was searched. The code is unchanged.
+// The extra load in the 1,496-byte form is the lower half of `triangle`, which has a stack slot in both. Retail loads it once in front
+// of the inner loop (+0x3d8), ours loads it at each use (+0x430). So it is not a second read in the source: a register in the inner
+// loop is worth -190 to the allocator here and must be worth more than 0. It depends on how often the third comparison is reached,
+// against how often the inner loop is entered.
+// - a `switch` on `kind` in place of the hint: the inner loop is entered too rarely and the global offset table is spilled (1,508).
+// - isTrue() around the test of `kind`, size() in the outer header only and the early return for the room: 1,484 bytes, but `name` has
+//   sl, the lower half has a register in the inner loop only and the temporaries share sl, all as in retail.
+// - the two tests of the zone in a late helper with an early return: 1,476.
+// - the inner loop as a function of one zone that returns whether it spawned: 1,500 expanded early, 1,496 with named counts and the
+//   early return for the room; kept as a late helper it stays a call (1,220).
 void SpawnDebugs::onSetValue(const std::string &name)
 {
     LevelObject *object = 0;

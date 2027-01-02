@@ -1,6 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4bf168: 1724 bytes, retail 1716.
+// 0x4bf168: 1716 bytes as in retail, 109 of 429 words differ. Round 30 below has the state; the table and the next
+// paragraphs describe the older form with 1724 bytes.
 //
 //   section                                    retail offset   state
 //   debug switches, updates, statistics        0x000-0x178     exact
@@ -63,6 +64,20 @@
 // statistics and the limits of the phone (1,724 to 1,728 bytes). Farther: the day test as a bool or as a helper with
 // two or three returns, and getters for the two limits of the zone (1,696 or 1,756 bytes), one switch in getCount(),
 // and the function next to its real neighbours in SpawnMgrUnit.cpp (1,780 bytes).
+// Round 30, 6 attempts (10, 31, 30, 40, 31 and 48 variants). The size is right now and all blocks and moves stand as in
+// retail. The two instructions too many were the moves of the first zone at +0x404 (movcc r3, r1) and +0x4a0 (mov r1,
+// r3).
+// - The moves are gone if the node of PRE has a higher number than the one of the loop header copying (1039 and 1010
+//   here, 1066 and 1087 before). An inline helper with references for the missing number and the sum changes that: the
+//   numbers are in memory until it is expanded. It has to be used for three of the four simple blocks, with two nested
+//   tests; for all four GCC merges the ends of the blocks (1592 bytes). With one condition in the helper the last block
+//   but one is at another place.
+// - Without effect: getters for the type of the zone, the statistics, the limits of the phone, the clamp and the list,
+//   in all combinations (the two numbers always keep their distance of 21), a helper that only tests and spawns, and
+//   swapped operands in the products, the sum and the comparisons.
+// - Orders of the five missing numbers and of the two shares: 48, none better than police first, then people, cars and
+//   others. Left are exchanged registers ("i" and "spawned" in r6 and r7, r1 and r2), the order in which the statistics
+//   are loaded at +0x284, their stack slots and the operands of the two fmacs.
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.
@@ -169,6 +184,17 @@ extern int gSelectedSpawnZoneIndex;
 
 inline int atLeastZero(int value) { return value > 0 ? value : 0; }
 
+// Inferred from the number of SSA names, see round 30. Retail may use it at other places.
+static inline void spawnMissing(SpawnZone *zone, SpawnType::Enum type, bool isCop, int &missing, int &spawned)
+{
+    if (missing > 0) {
+        if (zone->Spawn(type, isCop)) {
+            ++spawned;
+            --missing;
+        }
+    }
+}
+
 void SpawnMgr::Update(int elapsed)
 {
     if (g_debugSpawnPointParkedCars)
@@ -213,11 +239,11 @@ void SpawnMgr::Update(int elapsed)
         copCarShare = 0.75f;
     }
     const int copCount = copCounts[level];
+    int missingCops = atLeastZero(static_cast<int>(copShare * copCount + 0.5f) - stats.cops);
+    int missingCopCars = atLeastZero(static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars);
     int missingPeople = atLeastZero(gPhonePerf->maxPeople - stats.people);
     int missingCars = atLeastZero(gPhonePerf->maxCars - stats.cars);
     int missingOthers = atLeastZero(gPhonePerf->maxOthers - stats.others);
-    int missingCops = atLeastZero(static_cast<int>(copShare * copCount + 0.5f) - stats.cops);
-    int missingCopCars = atLeastZero(static_cast<int>(copCarShare * copCount + 0.5f) - stats.copCars);
 
     std::random_shuffle(visibleZones.begin(), visibleZones.end());
 
@@ -230,19 +256,10 @@ void SpawnMgr::Update(int elapsed)
                 return;
             zone->UpdateVisiblePoints();
             if (zone->spawnType == SpawnType::CIVILIAN) {
-                if (missingCops > 0 && zone->Spawn(SpawnType::CIVILIAN, true)) {
-                    ++spawned;
-                    --missingCops;
-                }
-                if (missingPeople > 0 && zone->Spawn(SpawnType::CIVILIAN, false)) {
-                    ++spawned;
-                    --missingPeople;
-                }
+                spawnMissing(zone, SpawnType::CIVILIAN, true, missingCops, spawned);
+                spawnMissing(zone, SpawnType::CIVILIAN, false, missingPeople, spawned);
             } else if (zone->spawnType == SpawnType::UNKNOWN_5) {
-                if (missingCops > 0 && zone->Spawn(SpawnType::UNKNOWN_5, true)) {
-                    ++spawned;
-                    --missingCops;
-                }
+                spawnMissing(zone, SpawnType::UNKNOWN_5, true, missingCops, spawned);
             } else if (zone->spawnType == SpawnType::CAR) {
                 if (unknown_e11c >= 250) {
                     if (missingCopCars > 0 && zone->Spawn(SpawnType::CAR, true)) {

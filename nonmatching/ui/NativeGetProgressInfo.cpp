@@ -47,6 +47,12 @@
 // comparison: the finished sum compared as an unsigned integer, or the test through the iterator class. Other sizes: the test
 // on a difference (7260 and 7384 bytes), all of the test or the destination on integers (7308), the end of the text as a
 // parameter or a reference (7312), and the copy repeated in the branch (6952).
+// Round 41 (w11), 4 attempts, 29 builds, code unchanged. The six words are one register in three places. The size takes the first free register, r3. Nothing
+// else is live in r3 there, so sums of frequencies do not decide it: retail's r2 has to come from a preference, as the cause above says.
+// 1: the sum, the size or the start of the text as constant locals: 7312 bytes, or the same six words. 2: the debug flags -g, -gstabs+ and -ggdb3: the same.
+// 3: fourteen forms of the test with two returns, a result variable, "?:", "|" and negations: the same six words, 7312 or 7352 bytes, or 133 words, because two
+// returns (or a result variable) give other estimates and so other stack slots; the six words stay wrong there too. 4: seven ways to write the two
+// additions in the loops: the chained, named and referenced ones are the same; append(" ") gives 7604 bytes, a local array 7224.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

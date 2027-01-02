@@ -13,3 +13,7 @@ The allocator colours the heavier value first, and that one gets r2: `begin` wei
   the last test, early and late, and nested or separate tests (20 forms, 2 did not compile): 34 words or more.
   Both weights follow the same estimates, and the only test of 50 percent near them (`unoccupied`) guards only one of the
   ways to the second use of `begin`; the vehicles without a driver reach that use without it.
+- Round 34 (w03), 1 attempt (24 forms: six of the test for the police, four of the test for a driver): 34 words or more. The sums of
+  `build/shared/colour.py` are 130 for `begin`, 82 for `doorCount` and 74 for `end`. `begin` has the same references as `end` and the two
+  reads through it as well, about 28 each. Retail's order `doorCount`, `begin`, `end` therefore needs reads that weigh 8 or less together,
+  which no estimate gives. So retail has two variables for `begin`; changes of the estimates alone cannot help.

@@ -1204,6 +1204,11 @@
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetHeightForTriangleUID.o"
     },
     {
+      "name": "characters-PhysicAttributesGetHeightIndex",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesGetHeightIndex.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetHeightIndex.o"
+    },
+    {
       "name": "characters-PhysicAttributesGetPathPos",
       "target_path": "build/android-arm/target/characters-PhysicAttributesGetPathPos.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetPathPos.o"
@@ -1242,6 +1247,11 @@
       "name": "characters-PhysicAttributesShortestPath",
       "target_path": "build/android-arm/target/characters-PhysicAttributesShortestPath.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesShortestPath.o"
+    },
+    {
+      "name": "characters-PhysicAttributesTraverse",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesTraverse.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesTraverse.o"
     },
     {
       "name": "characters-PhysicAttributesTriEdge",
@@ -2337,6 +2347,11 @@
       "name": "hud-GPSManagerDestructor",
       "target_path": "build/android-arm/target/hud-GPSManagerDestructor.o",
       "base_path": "build/android-arm/resolved/hud-GPSManagerDestructor.o"
+    },
+    {
+      "name": "hud-GPSManagerDraw",
+      "target_path": "build/android-arm/target/hud-GPSManagerDraw.o",
+      "base_path": "build/android-arm/resolved/hud-GPSManagerDraw.o"
     },
     {
       "name": "hud-GPSRetrievePath",

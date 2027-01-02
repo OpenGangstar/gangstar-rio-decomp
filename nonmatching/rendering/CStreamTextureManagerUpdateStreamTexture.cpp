@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: the instructions agree up to the order of the first stores. Retail keeps the address of the GOT in r1
-// and stores it later, and it puts the block of ACTION_UNLOAD before the three searches after "atlas".
+// Not matching: see round 40 below for the present state. The older notes describe earlier forms. At first, retail kept the address of the GOT in r1
+// and stored it later, and it put the block of ACTION_UNLOAD before the three searches after "atlas".
 // The explicit instances matter: without them the inliner works earlier and the cold blocks have another order.
 // 1,456 bytes, retail 1,452. Tried: constructor forms with and without isNullPointer(), all sets of the two explicit
 // instances, "if" for the switch, other search loops, the four tests in the function itself, and other loop exits.
@@ -73,6 +73,24 @@
 // loads it from the stack each time: one instruction more here. 3. The slots of the mutex and of two assertion texts.
 // Tried: completely unrolled loops, the condition of the inner loop as a predicate, null tests around the work on a name (the
 // code is far away), fifteen forms of find(), other bodies for the operator, and isNullPointer() expanded late.
+// Round 40 (w11), 10 searches, 114 builds: now 1,452 bytes, the size of retail, and 13 of 363 words differ. "const int last" from round 14 is gone.
+// Empty string, 2 searches: the test moved into isEmpty() with two returns and asked behind "first == last" gives its block 28 instead of 188. Then the
+// entry, the spilled offset and nearly all registers are right. isEmpty() alone changes nothing, and isEmpty() with "last == first" gives 94.
+// Exit of the function, 2 searches: it has 39 and must be above the empty string and the NULL error. isEmpty() asked twice in the null test lowers that error
+// from 80 to 23; asked once it has 47, and with "first != last" in front 40, one too many.
+// Still different: one compare with exchanged operands (retail "cmp last, position"), and the stack slots of five values, 12 words.
+// GCC orders the slots by the sum of the frequencies of their references, divided by 10. Here: "tlas" 130, mutex 114, two assertion texts 95 each, action 70,
+// "night" 24. Retail's order is the assertion texts, mutex, action, "tlas", "night". So the mutex needs 71 to 94 and "tlas" 25 to 69.
+// Slots, 6 searches: forms of updateTexture() (mutex 101 at best), 13 loops in find(), and a test of the length repeated in front of the loop. Repeated once it
+// gives the mutex 93 and "tlas" 88, but exchanges r9 and r11 (22 words). Repeated twice, both sums are in range, but 1,456 bytes and other registers.
+// Round 41 (w11), 3 attempts on the compare, 22 builds, code unchanged. Retail has the limit first, so the limit needs a lower SSA number than the counter. The
+// induction variable pass gives the counter 168. The limit has 149 at first, but the pass that copies the loop's header (ch) gives it the new number 271.
+// A limit that is kept in a local is not renumbered. 1: twelve forms of the loop: a size_t limit, in or in front of the loop, has the compare right, but 1,476 bytes;
+// so do "position + count <= length" (1,476), "!=" in both directions (1,480) and an int index cast to size_t (1,472). Exchanged sides, "!(a < b)" and a copy of the index
+// change nothing. 2: the int limit of round 14: the compare is right and "tlas" gets its slot, but it also gets r11 inside the loop, 1,456 bytes. There the register
+// is better than memory by only 30 (1,270 against 1,240). 3: on top of that, nine forms of eq() and compare(): none changes this.
+// So retail's search for "tlas" has to run about half as often (at most 66 instead of 127, divided by 10). By calculation this would also bring the
+// mutex below the assertion texts. With the int limit, that would explain the compare, the register and the slots; no build has shown it yet.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -219,8 +237,7 @@ public:
         if (count == 0)
             return position <= length ? position : npos;
         if (count <= length)
-            // Fitted: see round 14 above.
-            for (const int last = length - count; position <= static_cast<size_t>(last); ++position)
+            for (; position <= length - count; ++position)
                 if (Traits::eq(data[position], text[0])
                     && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
                     return position;
@@ -256,11 +273,20 @@ private:
         return _S_construct(first, last, allocator, random_access_iterator_tag());
     }
     template <class Iterator>
-    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
+    static bool isEmpty(Iterator first, Iterator last, const Allocator &allocator)
     {
         if (first == last && allocator == Allocator())
+            return true;
+        return false;
+    }
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
+    {
+        // Fitted: "first == last" repeats a part of isEmpty(). GCC removes it, but it lowers the estimate for this block.
+        if (first == last && isEmpty(first, last, allocator))
             return _S_empty_rep().characters();
-        if (__builtin_expect(isNullPointer(first) && first != last, 0))
+        // Fitted: the second isEmpty() repeats the first one. GCC removes it, but it lowers the estimate for the error.
+        if (__builtin_expect(isNullPointer(first) && !isEmpty(first, last, allocator) && !isEmpty(first, last, allocator), 0))
             throwLogicError("basic_string::_S_construct NULL not valid");
         const size_t length = static_cast<size_t>(distance(first, last));
         _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);

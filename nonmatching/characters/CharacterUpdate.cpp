@@ -41,6 +41,15 @@
 // 4536 bytes); the second test as the opposite of a helper isAbove() (48 forms: 4488, 4532 or 4548 bytes). In the early return
 // form the tree keeps the second comparison, and it is expanded as a value: cse does not fold that from the failed branch,
 // so a movpl/movmi pair stays where retail has "mov r2, #0". The cause in the source is not known.
+// Round 28 (w14): 5 attempts on the height test, none better; the code is unchanged. All 9 words have this one cause.
+// - The tree passes merge two equal comparisons only if their types are equal. An int "height < 200" behind a bool one stays, without
+//   a "limit" variable. Types of the two results and five forms (45 variants): 4488, 4500, 4532 or 4540 bytes.
+// - In the forms of 4540 bytes only "mov r2, #0", its branch and the register are missing. The first RTL pass sees that the second compare
+//   repeats the first, but after a failed "lt" it knows only "unge", so the value of "lt" is not folded to 0.
+// - Probes, no proposals for the source: the type read a second time through a cast pointer (4 forms: 4488 bytes, or 4540 with the
+//   second half in an inline helper, where the second read and test stay); __builtin_isless() for the second value (4556 bytes: it needs
+//   fcmps and a compare of its own); "(type != 5) & low" as the second half (4488 bytes).
+// - r2 instead of r3 suggests that the vehicle in r3 is still needed while the flag is set. This is not proved.
 #include "../../src/game/characters/CharacterInternal.h"
 
 namespace glitch {

@@ -102,6 +102,21 @@
 // What follows: retail has the code of the short edge behind the insertion and the second point, so it has less than 5% of the entry. It
 // stands in front of the walls below the point (72 here) and is not built for size. So it has about 73 to 82 in place of 181, that is
 // 1.8% to 2.1% for each pass in place of 4.5%. GCC gives 9% divided by the number of exits of the loop; five exits would fit.
+// Round 38, one build for diagnosis; the text is unchanged. Ways out of the loop in retail: the test for 25 (+0x244, +0x258 and +0x264 are its
+// three copies after unrolling) and the end of the loop. That is two for each pass. The comparison of Z (+0x7b4), the test of x * x + y * y
+// (+0x840) and the jump to the insertion (+0x86c) are already outside, because every path behind the test for 25 leaves the loop.
+//   1. Three more exits on shortEdge, which disappear after unrolling (scratch file only, such tests have no place in the source): calculated
+//      about 74, measured 39 of 1627. Each exit has GCC's minimum of 2%, but GCC gives the tests of the counter 12% to 17%, so the loop has
+//      1.4 passes in place of 3.1. 2980 bytes, 367 / 183 in place of 434 / 284, and the short edge stands in front of the call of insertNode.
+//      So the block is now too cold, and a colder short edge is the right direction.
+// Calculated only, for an entry of 1742: three exits 109 to 113; four 96, or 82 if the two others also take their share of each pass; five 86,
+// or 74 in the same way. Retail has one float comparison for each pass and GCC cannot remove float tests, so further exits would be
+// tests of the counter. No natural source for them was found; "!hasWalls" in the loop's condition is always true there.
+// Round 39, calculated only: three tests in the source in place of a loop. Retail tests three lengths that have their own stack slots and
+// sets 0, 1 or 2 in r1; one shared part behind them calculates (index + 1) % 3, (index + 2) % 3 and the addresses anew. So the source has
+// an index, but the code does not show whether a loop or three tests set it; no counter remains, and none would after unrolling.
+// Without a loop the part has, of 1,524 behind the test for zero lengths: with one bool 29% (442; 762 at 50%); with a helper that returns
+// early 39% or 61% for each test, 594 at least. The wanted 73 to 82 need about 5%, and no plain test goes below 28%. The function rests.
 // The float registers and the two constants were not tried, because they depend on this block.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
 // unlikely; the index of the third corner is written out in both branches; the test of the short edge has no zero for

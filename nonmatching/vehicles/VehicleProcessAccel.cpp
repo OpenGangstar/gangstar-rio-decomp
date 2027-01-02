@@ -71,6 +71,16 @@
 //   tests, and with up to five tests in front of the progress; the same with an unsigned compare; and the parts of the function as
 //   helpers, expanded early or late, alone and in pairs (7 words or more).
 // - Redundant tests that GCC can remove disappear before the threading (7 words again); the others stay (692 bytes or more).
+//
+// Round 34 (w03), three attempts (21, 35 and 50 compilations), none below 7 words. All seven words are order, or follow from it: none is an
+// operand or a pair of values that the allocator could exchange.
+// - The last if-conversion pass converts at most 5 instructions, or 10 with an else block. The selection has 5 with else, the lower limit
+//   of unknown_554 3, the high ratio and SetAwake 4 each. Retail's result is what a limit of 3 would give, but the limit follows from the
+//   branch cost of the processor: 13 accepted -mtune and -mcpu values keep the 7 words or are worse, like the attributes cold, hot and O2.
+// - Five forms of the selection with the high ratio computed first, by a selected index, or as an assignment over the low one: 7 words
+//   or more.
+// - In one file with VehicleUpdate.cpp, its caller, and with 24 other Vehicle files, before or behind them: 7 words, or more with
+//   VehicleCloseDoor.cpp and VehicleGrabSceneNode.cpp. The neighbours have no influence on the address register either.
 #include "../../src/game/vehicles/Vehicle.h"
 
 void Vehicle::_processAccel(int time)

@@ -38,6 +38,12 @@
 // to the vertices, a loop or a copy of the side for the subtraction, the subtraction by component in the order of the
 // vertices. 6 words: both differences as arguments. 1,892 bytes: named copies of the vertices. 1,876 bytes: do loop over the
 // two vertices. 37 words: multiplication of a whole vector. 8 words or 1,904 to 1,912 bytes: other orders of the components.
+// Round 34 (w03, 2 attempts, 52 forms) did not improve it. The sums by which the allocator orders the values (build/shared/colour.py) are
+// 150 for each component of the side (the load and two uses) and 100 for each result (one definition, one use), all in one block. No
+// percentage changes that order; retail needs a third reference of the result, one less of the side, or one variable for vertex and result.
+// Vectors named after the second vertex, the first or both, declared at eight places: 4 words for one, 6 for both, 1,892 bytes if the
+// second is read before the first circle. Named components with -= in both orders, and a late operator-= on named vectors: 4 to 10 words.
+// GCC gives the result a temporary of its own each time, because the named value is replaced by the temporary it was copied from.
 namespace glitch {
 namespace core {
 template <class T>

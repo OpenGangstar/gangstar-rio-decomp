@@ -2615,3 +2615,94 @@ right form for a class with misplaced blocks, but it does not replace the other 
 - An `if (value == 5)` combines GCC's estimate for a comparison with a constant (28 percent) with that of a call behind it (29), which
   gave 13.7 percent. A `switch` with one case has no estimate for its constant, so only the call counts. On a real value this is a
   fitted form and no hint. Read the percentage from the dump before you calculate; do not assume 29.
+
+### ContactListener::ProcessBeginContact (w15, round 33, still open)
+
+- `build/shared/colour.py` calculates the sums that order registers and slots (`--reg`, `--live`, `--least`).
+- The rounds of the block reordering have limits (500 of 1,000 in one of them). Blocks close to such a limit decide ties much later in
+  the function, so look at the blocks on both sides of it first.
+
+### GS3DStuff::draw (w06, round 31, still open)
+
+- A long `||` test in an inline function gets 50 percent at its first branch, and not the 71 of a branch in front of a call. This put all
+  blocks of a function of 16,024 bytes into retail's order.
+- The first object of a list as the loop variable itself (no second variable for it) saves a register.
+- The pass that chooses induction variables takes the SSA name that was released last; this decides the operand order of a comparison.
+- If two spilled values have equal sums, the one with the lower pseudo number gets its slot first.
+
+### Vehicle::_processAccel (w03, round 34, still open; not proved)
+
+- The last if-conversion pass turns at most 5 instructions into conditional ones, 10 with an else branch. Retail's function looks as if the
+  limit were 3 there, and no value of `-mtune` or `-mcpu` that was tested gives that. So the blocks were probably longer at that time.
+
+### PhysicAttributes::CreateCollisionForTri (w09, round 38, still open)
+
+- Of a loop's exits only those on the path that stays in the loop count for its share. Tests of the counter get 12 to 17 percent and
+  shorten the estimated loop as well, so the measured frequency can be half of what the exits alone give.
+
+### Character::canSeeTarget (w13, round 38, still open)
+
+- A colour that is passed by reference is built in one piece; one that is passed by value is built from its four parts.
+- `-fno-early-inlining` is worse here as well, as in `getProperty`.
+
+### How GCC combines two estimates of one branch
+
+- Two estimates p and q of the same branch become p*q / (p*q + (1-p)*(1-q)). Examples: 28 (comparison with a constant) and 29 (call
+  behind the test) give 13.7 percent, as measured in `InGameAppStore::Update`; 69.8 and 72 would give 85.6, 69.8 and 61 78.3.
+- So a wrong percentage can mean that one of two estimates is missing. Read both from the dump before you calculate.
+
+### DestructibleInfo::update (w16, round 35, still open)
+
+- If two values that compete for a register have equal sums, the one with the higher pseudo number gets its register first (for spill slots
+  it is the lower one, see `GS3DStuff::draw`). Each level of inlining seems to reverse the order of the numbers (not proved).
+
+### GPSManager::drawGPS (w14, round 28, matched) and PhysicAttributes::TraverseKDTree (w09, round 39, still open)
+
+- Two blocks at the end with equal frequencies: a null test around the whole later `if`, which GCC removes, lowers its block to about 85
+  percent. Inside the condition or around the call alone it gave another size. It is a fitted test.
+- The tree passes merge two equal comparisons only if their results have the same type (`int` against `bool`).
+- `||` with an inline call leaves a block with an old frequency; nested tests with `continue` avoid that.
+
+### CStreamTextureManager::UpdateStreamTexture (w11, round 40) and Airplane::UpdatePhysic (w12, round 25), both still open
+
+- `first == last` repeated before an `isEmpty()` with two returns lowers the block for the empty string (188 to 28 here); a second
+  `!isEmpty()` in the test for null lowers the error for null (47 to 23). Both are fitted tests.
+- The hottest loop sets the scale of all frequencies, so it also decides how values that end in .5 are rounded. If one block is off by one,
+  look at the header of the hottest loop.
+
+### PhysicAttributes::GetRandomDestination and GetHeight (w10, round 28, both still open)
+
+- In the growth of a vector the library's `begin()` between `_M_check_len()` and the allocation ends the block. Without it the first block
+  of the growth keeps the frequency of `push_back()`.
+- A null test whose null side goes straight to the return gives 90 percent for the other side, and not 85.
+- The parts of a split vector are copied in the order of their SSA names in the header of the loop.
+
+### SpawnMgr::GetValidPosition and SpawnMgr::Update (w08, round 30, both still open)
+
+- `if (object && isKindOf(...)) return true; return false;` gives the null test 70 percent, the form with an early return 78.
+- In a helper that is expanded early GCC folds comparisons again and puts the older SSA name first.
+- A helper that takes counters by reference changes the numbers of the SSA names and can remove moves at the joins of blocks.
+
+### Character::checkDestination (w02, round 25, still open)
+
+- With `-fno-early-inlining` getters are still calls when GCC estimates its branches, so a test that is followed by a getter drops to 29
+  percent, and blocks and registers move. The flag helps this function only: `Update`, `collisionWithVehicle`, `getClosestVehicleFrom` and
+  `pollForCover` of the same class are far worse with it. So it is a fitted flag here.
+
+### DestructibleInfo::BackupGeometry (w13, round 39, still open)
+
+- In `n != 0 ? allocate(n) : 0` the block for 0 is the side without a call and gets 71 percent, or 61 if the function around it is expanded
+  late. The 29 and 39 belong to the side of the allocation.
+- The library's `begin()` in the growth (see `GetRandomDestination`) brings that block from 685 to 46, so start ranks before bytes.
+
+### PhysicAttributes::GetHeight (w10, round 29, matched)
+
+- A block whose only successor is the return block also counts as an early return, even with a call in it, so the test in front of it gets
+  90 percent. A helper that guards its own pointer and returns a default value ends its null side inside the helper, and the estimate for
+  a pointer (85) is left. Two null tests of a record, both fitted, gave the frequency that the sum's block needed.
+
+### CCustomCuller::cullStart (w05, round 29, still open)
+
+- `if (a && (b = member) != 0)` gives other registers than two nested tests.
+- A loop that moves into an inline member gives its counter the older SSA name, which turns the operands of its comparison.
+- A single `return value` at the end lowers a nested test from 38 to 28 percent and changes no instruction.

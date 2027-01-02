@@ -107,6 +107,17 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 // Round 27, one attempt of 13 forms of the result (assigned in an else branch, combined with |= or &=, cleared on a mismatch,
 // kept in the stream): none better. The function has no intrusive_ptr, list or clear(), so the forms of playCinematic do not
 // apply.
+// Round 34, four attempts, 65 builds, code unchanged. The registers and slots follow from sums of block frequencies (build/shared/colour.py):
+//   script and the constant 1: 302 and 306 here, as in retail's order; 312 and 307 with "if (commandCount > 0)", which has 73 percent
+//     instead of the 97 of the loop's own test, so the loop over the scripts weighs more;
+//   sp+20 and sp+24, &commandCount and the GOT base: 20 and 23 here, retail needs the first to be larger;
+//   r7 and r8, this and &command: 173 and 172 here.
+// With an entry block of 30 to 39 instead of 44 the GOT base falls to 18 and both slots are right, but this falls to 172, and the tie gives
+// r7 to &command. One more point for this needs 20 instead of 18 in the block of the allocation.
+// 1: five forms of the command loop (guarded do, valid in the test). 2: a branch hint on "stream": slots, script and the constant are
+// right, r7 and r8 exchanged, uxtb stays (13 words). 3: 36 forms of the outer loop and its test, with and without that hint: 6 words at best;
+// the guarded do with the hint has both sums right (178, and 30 over 24), but other slots differ (15 words). 4: 21 forms of the
+// result: with unsigned char as the return type loadScripts() still matches, but the uxtb stays; with int the result goes to r0.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.

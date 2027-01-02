@@ -1,6 +1,20 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // NOT MATCHING ProcessBeginContact: 3336 bytes and a frame of 220 bytes, both as retail; 95 words differ. Every block now stands
-// in retail's order; what is left is registers, and three loads of the bouncing projectile that depend on them. See rounds 31 and 32.
+// in retail's order; what is left is registers, and three loads of the bouncing projectile that depend on them. See rounds 31 to 33.
+// Round 33 (w15), six attempts for the order and four for the registers, code unchanged. The heap was replayed for each step; freq is the block frequency.
+//   What retail must have, if its text is close to this one: the object needs 32 more (sum 4,232 against 4,263 for the GOT) without another
+//      order. The replay allows this if the block that tests hasStruck (1,794) is 5 to 10% more frequent while the two blocks that test the
+//      vehicle in the two sensor arms (486) stay below 500 and the third test of the metatype (503) stays at 500 or more. So all
+//      blocks behind the projectile may rise by less than 2.9%.
+//   Three separate returns in the owner test give hasStruck 1,944 and the object 4,306, and impact sound and destructible stay in order, but the two
+//      blocks get 501 and 502, 0.3% too much. Then 188 words differ, 70 lines without register names. 51 forms of the owner and sensor tests give
+//      1,794, 1,944 or values far away, nothing between. 11 forms of the rotor test on top of it: the same, or 485 with the impact sound behind the destructible.
+//   The rotor flag of round 32 has the metatype test at 487, below 500. That is the reason for its other order. With the three returns
+//      it has 503 again, but the destructible still stands in front.
+//   Bouncing projectile, 8 forms: if and else in both orders, with returns or a flag, all give 28%. A switch gives 50% and the object 4,325, but
+//      the WakeUp() block then has 65 and needs 32 to 40; without the fitted test of the body type the size is 3,332.
+//   On the rotor flag with the bool for the destructible: 14 forms of both players' arms do not change the estimate of the second arm (32). 13 forms of the
+//      test in front of the impact sound: a conversion to a vehicle gives 50% and puts the block in line, the others stay at 29%.
 // Round 32 (w15). The allocator does not compare the costs (51,110 and so on, in round 31). For values that are live at the same time it
 // takes the sum of the block frequencies over all references, each divided by ten and cut off, but at least 1. The larger sum is
 // coloured first and gets the lower register; in a tie the order of the numbers decides.

@@ -109,6 +109,17 @@
 // - An unsigned mode leaves one wrong pair (+16/+96), but only at 241 to 257 names; 75 to 89 are there.
 // - No effect: an array for the two words of the block, const parameters, all locals at the top of the function, the sum of TwiddleUV in
 //   a statement.
+// Round 35 (w16), three attempts (76 builds), none better; the code is unchanged. Base: the head of InterpolateColours from round 34.
+// - Its surplus instruction (7,904 bytes) is a second load of y near +0xa8, because the names of "y - 2" and "height - 1" change places.
+//   The coordinate limit as "size - 1 < position ? size - 1 : position" removes it: 7,900 bytes, 161 words, 38 of them more than a slot.
+//   Then four relations are wrong: +32/+64, +80/+112, row + 1 against rows - 1, and the unsigned columns against the unsigned rows.
+// - UnpackModulations and TwiddleUV, written differently with the same code: a local for the value or the address of an element, plain
+//   instead of compound assignments, declarations first, the early return behind the locals, negated, as "== 1", nested or with "< 2".
+//   None improves the list of released names. A local for the row changes the list, but also the code (7,732 to 7,900 bytes).
+// - Two separate early returns, or none, give a list with a length at which only row + 1 against rows - 1 is wrong (28 names; 46 and 26
+//   are there), but the code is then 7,908 or 7,920 bytes.
+// - unpackColours() with that base and the limit: 14 forms. Alpha before the widened blue gives 143 words. Each widening of the other
+//   branch right behind its own value gives 82 words, 17 of them more than a slot. The list of names is no better.
 
 typedef unsigned long U32;
 

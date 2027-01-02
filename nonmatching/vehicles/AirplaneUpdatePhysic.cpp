@@ -124,6 +124,31 @@
 // fall and the edge are both exactly 261.0 and stay equal, as 261 or as 260. Only the block of the fall itself separates them
 // (260 and 261), and then the other three values stay as they are. So 0x19d0 has a cause of its own. The function rests.
 //
+// Round 25 of w12, six attempts, with a recalculation of GCC's profile pass in its own arithmetic (32-bit sreal numbers). It gives all
+// 314 estimates of the draft; the five that differ by 1 to 3 come from the dump, which rounds the ratios to a tenth of a percent.
+// - Why blocks of x.5 go up or down: every join loses about one unit of 2^-32, and all estimates are divided by that of the hottest
+//   block. This is the head of the loop over the steep ground (`while (i < wheelCount)`), which multiplies an error of its body by
+//   eleven. Blocks in front of a certain line go up, those behind it down. In the draft the line is near 0x1bdc, at the end of the
+//   block that calls Stop().
+// - The grouping of that loop's four tests moves the line and nothing else: the slope and the contact in one `if`, both materials
+//   in a nested one (or the first two with `continue`) give Stop() 130 in place of 131 with the right size, and 460 words. The
+//   four groupings give 228, 182, 139 and 91 units for the blocks in front; no order of the joins and no usual ratio gives less.
+//   So this loop can correct 0x1bdc, but not 0x1c28.
+// - With Stop() at 130 the replay gives retail's order if two more ratios change: the last test of the speed flag, `unknown_524 !=
+//   0.0f`, 0.33 or 0.39 in place of 0.50, which corrects 0x1c28; and the test in front of isAirborne() 0.27 in place of 0.29, or
+//   the first test of the edge in X 0.33 in place of 0.29, which corrects 0x19d0. 0.39 is an early return in a late helper.
+// Forms:
+// - the two tests of the edge in late helpers: the one for Y stays a call (8,416 bytes). The estimate of the edge stays 261.
+// - 38 forms of the test in front of the side forces. None changes an x.5 block. hasDriver() && !getDriver()->isCurrentPlayer() needs
+//   no fitted test and gives 382 words with the right size, but the compare at 0xfec turns round and the block of 0x14cc
+//   gets 225 and moves.
+// - the speed flag in a late helper: its first test gets 0.37 as well (8,428 bytes).
+// - a wrap of the angles in a late helper with an early return: the same code and the same estimates.
+// - 34 forms of the loop over the steep ground, see above.
+// - that grouping together with a late helper for the two tests of the speed flag, `if (a != 0) return true; return b != 0;`: 8,468
+//   bytes. What is missing is a nop in front of a literal pool, but the compare at 0xfec turns round as well. Its variants
+//   were not searched. This is the place to continue.
+//
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 

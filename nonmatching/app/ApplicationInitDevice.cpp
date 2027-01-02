@@ -110,6 +110,11 @@
 // - The same with the body of addAirplayEndEvent(): 7, 9, 2 (6583); 3, 4, 2 (8030); 7, 11, 1 (10041).
 // No set has 3, 4 and 6 first. Each body changes the order inside the group and none changes the split, so the order needs the
 // whole unit, with the string functions behind Application.cpp too. The fitted limit grows with the unit (7770 to 7784 with PostInit).
+// Round 25 of w12, one attempt, with two findings from TrackManager::init. In the inline dump of the scratch unit all eleven releases in
+// Init have the same priority, 1400 at a frequency of 1.00, so nothing that scales frequencies can order them; only the history of the
+// queue does. The constant clones in the unit are those of AddEvent(), prepareNames() and List::merge(). -fno-ipa-cp removes them and
+// gives 9, 8, 6 first with five functions (9, 1, 8 without the flag) and 11, 10, 3 with fourteen (2, 3, 5), so still not 3, 4, 6.
+// The scratch unit is kept: build/workers/w12/r24/full.py, whose head says how to build it.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"

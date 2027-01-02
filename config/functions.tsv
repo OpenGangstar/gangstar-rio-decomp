@@ -1655,7 +1655,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d76ac	32	arm	7	5581	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3d76cc	124	arm	7	12633	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3d7748	1524	arm	7	34577	characters		game	matched	src/game/characters/PhysicAttributesGetHeightForTriangleUID.cpp
-0x3d7d3c	1396	arm	7	17736	characters		game	pending	
+0x3d7d3c	1396	arm	7	17736	characters		game	matched	src/game/characters/PhysicAttributesGetHeightIndex.cpp
 0x3d82b0	1288	arm	7	26813	characters		game	pending	
 0x3d87b8	3000	arm	7	9419	characters		game	matched	src/game/characters/PhysicAttributesSetHeight.cpp
 0x3d9370	272	arm	7	31697	characters		game	matched	src/game/characters/PhysicAttributesSegmentsIntersect.cpp
@@ -1688,7 +1688,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e10e0	8	arm	7	25079	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3e10e8	260	arm	7	7717	characters		game	matched	src/game/characters/PhysicAttributesCarHeight.cpp
 0x3e11ec	388	arm	7	10430	characters		game	matched	src/game/characters/PhysicAttributes.cpp
-0x3e1370	1100	arm	7	7541	characters		game	pending	
+0x3e1370	1100	arm	7	7541	characters		game	matched	src/game/characters/PhysicAttributesTraverse.cpp
 0x3e17bc	472	arm	7	21134	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3e1994	1396	arm	7	12914	characters		game	matched	src/game/characters/PhysicAttributesTriEdge.cpp
 0x3e1f08	1508	arm	7	13890	characters		game	matched	src/game/characters/PhysicAttributesSegment.cpp
@@ -2809,7 +2809,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4314f8	8	arm	7	16098	hud		game	matched	src/game/hud/GPSManager.cpp
 0x431500	8	arm	7	20298	hud		game	matched	src/game/hud/GPSManager.cpp
 0x431508	192	arm	7	2151	hud		game	matched	src/game/hud/GPSManager.cpp
-0x4315c8	896	arm	7	35874	hud		game	pending	
+0x4315c8	896	arm	7	35874	hud		game	matched	src/game/hud/GPSManagerDraw.cpp
 0x431948	260	arm	7	16576	hud		game	matched	src/game/hud/GPSManager.cpp
 0x431a4c	8	arm	7	7662	hud		game	matched	src/game/hud/GPSManager.cpp
 0x431a54	8	arm	7	2914	hud		game	matched	src/game/hud/GPSManager.cpp

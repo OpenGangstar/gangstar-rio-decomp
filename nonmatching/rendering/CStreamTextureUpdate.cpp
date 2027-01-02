@@ -166,6 +166,13 @@ static inline bool updateSlot(CStreamTextureManager *manager, MaterialSlot &slot
 // Tried without effect on these two: nested conditions for "&&" in operator==, the length check and updateSlot() (21 builds); 13 types of
 // the loop variable and the end; 17 forms that add a local name to the release, remove(), the iterators and size(); 11 forms of the
 // tests in the vector; "used" on 17 members of the list and the vector.
+// Round 40 (worker w11), 5 attempts, 105 builds, code unchanged. Neither word is a register or a slot, so no sums of frequencies apply. 0x368 compares
+// "unused.finish" (version 1) with "unused.start" (309); 0x1c8 compares "node" (260) with the last name of "extra" (271).
+// 1: nine forms of the vector's constructor. With "finish = 0" first, 0x368 is right, because the scalar replacement gives the name 1 to the
+// second member that is set; but the register that holds the zero is then another one, 4 words. 2: fourteen forms of the vector's growth and copy. 0x1c8 is right
+// with "position.base() - start" (47 words), with "length += larger(...)" (48 words) and with larger() by value (11 words). 3: 43 pairs and triples of them.
+// 4: the last loop as a helper or in other forms, and push_back() with the full test first. 5: that push_back() with forms of 2 and the sizes exchanged.
+// None has both right without other differences.
 void CStreamTexture::updateMaterials(TexturePointer &texture)
 {
     MutexLock lock(mutex);

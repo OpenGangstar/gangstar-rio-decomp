@@ -54,6 +54,11 @@
 // asks there for (size() - 1) - size() elements, which GCC folds to -1, so the loop counts from 0 up to 0xffffffff; the code below
 // counts from -1 down to 0 (the mvn at +0x54c). The streq at +0x584 belongs to the allocation of the same storage, where retail sets the
 // stored begin to 0 when there is nothing to allocate.
+// Round 33 (w15), two attempts, code unchanged. The container seems to be std::vector after all: with -O3 the code below fills the storage with a loop that counts
+// up to -1, as retail does, and it has retail's 40 calls (1,772 bytes). In the whole library only two other functions count up to -1 with an
+// add and a cmn, and in the matched one, RandomEncounterManager::load(), it is not a fill. None of the 69 _M_fill_insert() instances with a symbol does.
+// So the open question at -O3 is only why retail reads the two ends of the list again in the loop test. Seven forms of isBound(),
+// with volatile flags and early returns, do not change that.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

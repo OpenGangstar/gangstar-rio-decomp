@@ -30,3 +30,25 @@ Open:
 - The flag at +0xb6f: retail has a branch, here the block becomes conditional instructions.
 - The compare of the distance has its operands exchanged since the getter (12 forms of the condition and the target do not change it).
 - `setTargetLastKnowPosition()`: retail passes `object` as the object and reads the table of functions through the other register.
+
+Round 38 (w13), no match; the code is unchanged (1,688 bytes, 143 missing lines without branch targets and stack offsets).
+
+- The older order of the arms with "used" on `getInstance()`: also 1,688 bytes, 149 missing lines. The limits 355 and 357 give the same.
+  All 16 mixtures of the older and the newer order in the loop, the eye, the target and the ray lie between 143 and 164.
+- `-fno-early-inlining` (without the two parameters): 1,736 and 1,744 bytes, 235 to 239 missing lines. It is no new base here.
+- The flag at +0xb6f: 12 forms (`visible` stored before or after the flag, as an expression, `else if`, a local player) still become
+  conditional instructions. Two give 1,684 bytes with the same 149 missing lines; `else if` gives 147.
+- The color of the line: two calls give 1,564 bytes, a local color is worse (161). A helper that chooses the color, expanded early or
+  late, changes nothing for the line. Used for the circle as well it gives 1,672 bytes and 154 missing lines. The circle takes its color
+  by reference, and there GCC already builds white and red in one piece as in retail; the line takes it by value.
+- With a late helper the growth limit must rise (369 to 377 for two returns, 361 to 369 for one expression) for the same result.
+
+Round 39 (w13), six attempts, no match; the code is unchanged (1,688 bytes, 143 missing lines).
+
+- The color of the line. The symbol of `GS3DStuff::drawLine()` takes `SColor` by value, so only a layer in front of it can take a
+  reference. Such a layer expanded early, a local reference, a pointer and two named colors: 159 to 164 lines, still byte by byte. A
+  late layer needs a growth limit of 391 to 399 and then gives the same 164. `SColor::set()` in both arms, as in
+  `CharacterDebugFollowPath.cpp`: 160 to 174 lines.
+- The compare of the distance: 13 forms (range in a local before or after the distance, negated and strict compares, helpers) keep the
+  exchanged operands. The distance from a late helper gives 195 to 204 lines, or 143 with the operands unchanged.
+- The flag at +0xb6f: `switch` (three forms), a branch hint both ways and an empty first arm still become conditional instructions.

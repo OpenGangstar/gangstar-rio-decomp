@@ -39,7 +39,7 @@ inline void vector<T, Allocator>::_M_insert_aux(__gnu_cxx::__normal_iterator<T *
         *position.base() = copy;
     } else {
         const size_t length = _M_check_len(1, "vector::_M_insert_aux");
-        const size_t before = position.base() - start;
+        const size_t before = position.base() - begin().base();
         T *newStart = length != 0 ? static_cast<T *>(CustomAlloc(length * sizeof(T))) : 0;
         T *newFinish = newStart;
         new (static_cast<void *>(newStart + before)) T(value);
@@ -114,15 +114,9 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
-// Not matching: 2180 bytes as in retail, 10 words differ. Every instruction has retail's kind and place.
-// Sections, by retail offset:
-//   0x000 set-up of the band and the thorough search      one stack slot, at 0x020
-//   0x170 triangle outside the band, walk of a layer      exact
-//   0x304 shuffle and first return                        one stack slot
-//   0x3ac growth of the list                              one stack slot
-//   0x4ac quick form, choice of the segment               exact
-//   0x610 quick form, walk of the triangles               exact
-//   0x840 rare blocks                                     one stack slot, two copies of a zero at 0x868 exchanged
+// Not matching: 2180 bytes as in retail, 2 words differ. Every instruction has retail's kind and place.
+// Sections, by retail offset: all exact from 0x000 to 0x863 and from 0x870 to the end. At 0x868 two copies of a zero into
+// two parts of `best` are exchanged.
 // Attempts of round 10: 6 on the whole function (searches of 24, 24, 32, 22, 48 and 44 forms).
 // The limits of the inliner are fitted: retail's file is larger and has reached its limit here, so that one size() and one
 // destructor of the list stay calls. The explicit instances, which retail has too, are needed for the same reason.
@@ -180,9 +174,16 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //      that the compiler frees before it splits `best`.
 //   Two stack slots, five attempts (47 forms of the returns, of which 12 did not compile, 20 of the shuffle, 32 of the
 //      allocation, 35 of the loops, 49 of the byte count), no effect or worse.
-// Open: retail keeps the return pointer at [sp, #56] and the byte count of the growth at [sp, #60], this the reverse.
-// Slots go by the sum of block frequencies per reference, each at least 1: 17 for the byte count, 16 for the pointer. A
-// tie is enough. At 0x868 retail copies the zero to Z and then to X, this to X and then to Z.
+// Round 28. Two stack slots, one attempt (11 forms, of which 4 did not compile): solved. Both are spilled values. The
+//   byte count had the sum 17 and the return pointer 16, because the first block of the growth kept the frequency of
+//   push_back(). The library's begin() between _M_check_len() and the allocation ends that block, and the sum is small.
+//   Copies of the zero, three attempts: 1. 36 forms of small test helpers. 2. 31 forms with helpers written out, of which
+//      24 did not compile. 3. 47 forms of the neutral helpers, combined. None better.
+// Round 29. Copies of the zero, two attempts (five of six are used): 4. 42 forms of how `best` is constructed and
+//   cleared. 5. 41 forms with a function that returns a reference, at up to three places. No effect or worse. SRA creates
+//   the parts at their first use, which is the constructor in the header, so another order would rename both loops alike.
+// Open: the copies at 0x868 follow the numbers of the names that SRA gives the parts of `best` in the head of the loop
+// over the segments. Retail needs X < Z < Y there, and Z < X < Y in the loop of the quick form. Here both are Z < X < Y.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.

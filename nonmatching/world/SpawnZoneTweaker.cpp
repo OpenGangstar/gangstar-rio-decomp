@@ -76,6 +76,12 @@
 // its own for the last comparison only, 876 bytes: the comparison then reads the length from the text pointer, where retail reads it
 // through the header. With one type for the loop and another for the last comparison and the destructor, 860 bytes. A cast
 // of the finished header changes nothing (880 bytes).
+//
+// Round 34, two attempts (3 and 2 forms, C1), none adopted. The inline dump shows setRangeDesc() as a clone made by constant
+// propagation, but retail expands it, so no call betrays the clone; -fno-ipa-cp as a diagnosis keeps 880 bytes in both constructors and
+// changes one word more. A header type of its own for the loop (a structure, a cast of the text minus 12, an array index): 860 bytes. The
+// length read right behind the search: 876 bytes with one header type and 856 with two. In retail r4 cannot be another part of the spilled
+// variable, because r4 still holds the tree node where [sp, #20] is written, so these are two variables.
 
 typedef unsigned int size_t;
 

@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1570 -fno-gcse-lm
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1590 -fno-gcse-lm
 // Not matched: 6,804 bytes, retail 6,800. What is left stands under round 37; the older rounds describe older sources.
 // Tried: the triangle test as one condition, as a helper that returns early and as a flag; the loop over the mesh
 // buffers as a loop, as "== 1" and as "> 0"; continue or a nested condition; both orders of the circle branch; an
@@ -287,9 +287,6 @@ typedef vector3d<float> SceneVector;
 typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > SceneName;
 }
 
-// The counter in atomic form. The name is inferred; the function has internal linkage in retail.
-int atomicSubtract(int *value, int amount);
-
 class IReferenceCounted {
 public:
     virtual ~IReferenceCounted() {}
@@ -300,7 +297,7 @@ public:
 
 inline void intrusive_ptr_release(const IReferenceCounted *object)
 {
-    if (atomicSubtract(&object->referenceCount, 1) == 0) {
+    if (__sync_sub_and_fetch(&object->referenceCount, 1) == 0) {
         const_cast<IReferenceCounted *>(object)->onDelete();
         delete object;
     }
@@ -386,6 +383,8 @@ public:
         if (data)
             stream.buffer->unmap();
     }
+    const Element &operator[](int index) const { return reinterpret_cast<const Element *>(data)[index]; }
+    const Stream &getStream() const { return stream; }
     const Element *get() const { return reinterpret_cast<const Element *>(data); }
 
 private:
@@ -568,8 +567,9 @@ struct b2BodyDef {
 
 class b2Shape {
 public:
-    enum Type { e_circle = 0, e_polygon = 1 };
+    enum Type { e_unknownShape = -1, e_circle = 0, e_polygon = 1 };
 
+    b2Shape() { type = e_unknownShape; }
     virtual ~b2Shape();
 
 protected:
@@ -761,10 +761,10 @@ struct SSegmentExt {
 namespace {
 
 // Finds the position of a vertex in world space.
-__attribute__((always_inline)) inline void getCorner(Vector3 &corner, const char *vertices, const glitch::video::SVertexStream &stream,
-                      unsigned int index, const glitch::core::CMatrix4<float> &transformation)
+inline void getCorner(Vector3 &corner, const glitch::video::ScopedStreamMap<glitch::video::SVertexStream, char> &vertices, unsigned int index,
+                      const glitch::core::CMatrix4<float> &transformation)
 {
-    transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(vertices + stream.stride * index));
+    transformation.transformVect(corner, *reinterpret_cast<const Vector3 *>(vertices.get() + vertices.getStream().stride * index));
 }
 
 inline bool contains(std::vector<int, GameAllocator<int> > &values, int value)
@@ -819,13 +819,13 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                 for (int i = 0; i < indexCount; i += 3) {
                     if (contains(combined, i))
                         continue;
-                    const unsigned int indexA = indices.get()[i];
-                    const unsigned int indexB = indices.get()[i + 1];
-                    const unsigned int indexC = indices.get()[i + 2];
+                    const unsigned int indexA = indices[i];
+                    const unsigned int indexB = indices[i + 1];
+                    const unsigned int indexC = indices[i + 2];
                     Vector3 a, b, c;
-                    getCorner(a, vertices.get(), stream, indexA, transformation);
-                    getCorner(b, vertices.get(), stream, indexB, transformation);
-                    getCorner(c, vertices.get(), stream, indexC, transformation);
+                    getCorner(a, vertices, indexA, transformation);
+                    getCorner(b, vertices, indexB, transformation);
+                    getCorner(c, vertices, indexC, transformation);
                     // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
                     for (int other = 0; other < bufferCount; ++other) {
                         const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();
@@ -836,13 +836,13 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                         for (int j = i; j < otherCount; j += 3) {
                             if (contains(combined, j))
                                 continue;
-                            const unsigned int indexD = otherIndices.get()[j];
-                            const unsigned int indexE = otherIndices.get()[j + 1];
-                            const unsigned int indexF = otherIndices.get()[j + 2];
+                            const unsigned int indexD = otherIndices[j];
+                            const unsigned int indexE = otherIndices[j + 1];
+                            const unsigned int indexF = otherIndices[j + 2];
                             Vector3 d, e, f;
-                            getCorner(d, otherVertices.get(), otherStream, indexD, transformation);
-                            getCorner(e, otherVertices.get(), otherStream, indexE, transformation);
-                            getCorner(f, otherVertices.get(), otherStream, indexF, transformation);
+                            getCorner(d, otherVertices, indexD, transformation);
+                            getCorner(e, otherVertices, indexE, transformation);
+                            getCorner(f, otherVertices, indexF, transformation);
                             if (a == e && b == d) {
                                 if (FindWallOrder(d, e, f, a, b, c, node)) {
                                     combined.push_back(j);
@@ -928,13 +928,13 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             const IndexMap indices(buffer->getIndexStream());
             const video::SVertexStream &stream = buffer->getVertexStreams()->getPositionStream();
             const VertexMap vertices(stream);
-            const unsigned int indexA = indices.get()[0];
-            const unsigned int indexB = indices.get()[1];
-            const unsigned int indexC = indices.get()[2];
+            const unsigned int indexA = indices[0];
+            const unsigned int indexB = indices[1];
+            const unsigned int indexC = indices[2];
             Vector3 a, b, c;
-            getCorner(a, vertices.get(), stream, indexA, transformation);
-            getCorner(b, vertices.get(), stream, indexB, transformation);
-            getCorner(c, vertices.get(), stream, indexC, transformation);
+            getCorner(a, vertices, indexA, transformation);
+            getCorner(b, vertices, indexB, transformation);
+            getCorner(c, vertices, indexC, transformation);
             const float lowerZ = smaller(a.Z, b.Z);
             const float lowest = smaller(lowerZ, c.Z);
             const float higherZ = larger(a.Z, b.Z);
@@ -967,9 +967,9 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
             b2FixtureDef *fixture = new (SEGMENT_FILE, 319, 1) b2FixtureDef;
             b2CircleShape *shape = new (SEGMENT_FILE, 320, 1) b2CircleShape;
             const b2Vec2 offset = b2Vec2(center.X, center.Y) - definition->body.position;
-            shape->setRadius(radius / 100.0f);
             shape->lowest = lowest / 100.0f;
             shape->highest = highest / 100.0f;
+            shape->setRadius(radius / 100.0f);
             shape->center = offset;
             fixture->density = 1.0f;
             fixture->restitution = 0.0f;

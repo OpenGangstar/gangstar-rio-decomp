@@ -130,6 +130,16 @@
 // another order. 3: _S_end() with a conditional expression (the same code) or with a variable for the result (7,752 to 8,016 bytes, and the
 // constructor is no longer exact). 4: the two price texts as conditional expressions of strings: 7,708 to 7,832 bytes.
 // Open: retail expands the first _M_copy() in _M_replace_safe() and calls the second, which needs "if (newLength)" at 0.35 or more.
+// Round 34, 4 attempts, 43 builds on the form of round 33 with 7,868 bytes: still 93 words here. The turned branches have one cause:
+// behind the second GetRegularPrice() and GetPrice() GCC places the block that throws for a null text, retail places strlen().
+// _S_end() gives a text 59.7 percent (pointer, call and early return), and retail's copy of the constructor needs less than 61.8, or
+// r5 and r6 are exchanged in it. The path with "" goes straight to its constant, which takes its share from strlen() alone: with 69.8 percent
+// for "price ? price : """ 42.3 are left for strlen(), and 57.7 go to the throw. Retail needs 81 percent or more for that test.
+// 1: operator[] of the items expanded early, so that the call rule does not count for the test, 19 limits: 7,684 to 9,148 bytes, and all 13
+// index tests turn (bcs for bcc), so retail expands it late. 2: as a test only, a branch hint on both price tests: no turned
+// branch is left, but 7,848 bytes and other registers, so 100 percent is too much; 85 would fit. 3: the price texts as conditional
+// expressions of strings, limits 2600 to 3000: 7,832 to 9,004 bytes. 4: the same with an empty string by its own constructor, 12
+// limits: 7,580 to 8,164 bytes.
 #include <stddef.h>
 
 extern "C" {

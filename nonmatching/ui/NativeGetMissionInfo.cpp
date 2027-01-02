@@ -114,6 +114,12 @@
 // reference with 27 or more, in a block of 270 or more. But in the loop each unit also adds 10 to its spill cost (6,660), and above 17 units missions
 // is cheaper to keep than the function pointer (262 for each conflict) and gets a register. Result cannot lose 27 without changing the pushes.
 // Only a 27th conflict of missions allows both, so more references alone are no way.
+// Round 40, 1 attempt, 5 builds, code unchanged: lowering "result" instead. Retail stores it twice and loads it twice, as this code does. Of its sum of 600, 253 come
+// from the two conditional assignments, 73 from the push for story missions, 90 from the push for side missions and 184 from the push in the loop. GCC joins
+// the first two pushes after the allocation, so the single load in retail does not show fewer references.
+// One push behind the branches gives 3,112 bytes and still 600; returns behind the first or the first two branches give the same six words; a return in the second
+// branch alone gives 3,212 bytes and 351. By calculation: a smaller share of the first two branches goes to the third, and before "missions" passes "result", the
+// strings there (1,005) pass the guard (1,013), whose slots are right now. So lowering "result" in this way contradicts the other slots.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

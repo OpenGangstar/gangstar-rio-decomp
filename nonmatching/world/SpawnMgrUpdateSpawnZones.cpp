@@ -61,6 +61,9 @@
 // - size() late: of the metatypes 454 and 459, of the zones or of both 384 to 387, always 2,292 bytes.
 // - As a test only, -fno-tree-copyrename gives 2,368 bytes and 259, -fno-tree-vrp 2,280 and 399. So the two names are not joined by
 //   copyrename as in NativeGetString; the order of the PHI nodes (round 19) is still the cause.
+// Round 34, one attempt (w07), code unchanged. No function is a ".clone." copy, and every library copy that this file emits equals
+// retail's. The idea below is excluded: 15 settings of max-aliased-vops and avg-aliased-vops, and -fno-ipa-cp, give the
+// same 455 instructions or 451.
 // An idea for later (w05): above about 1,000 estimated virtual operands the alias pass partitions the memory
 // variables, and each variable outside the partition adds a merge name per block. The 40 names missing here have
 // that order of size. -fdump-tree-alias-all shows the partitions.
