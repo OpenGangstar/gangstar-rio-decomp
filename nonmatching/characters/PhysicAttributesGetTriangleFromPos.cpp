@@ -47,20 +47,32 @@ static inline float cross(const vector3df &a, const vector3df &b)
 }
 static inline bool isInTriangle(const vector3df &p, const vector3df &a, const vector3df &b, const vector3df &c)
 {
-    const vector3df pa = difference(p, a);
-    const vector3df ab = difference(b, a);
-    if (cross(pa, ab) < 0.0f)
-        return false;
-    const vector3df pb = difference(p, b);
-    const vector3df bc = difference(c, b);
-    if (cross(pb, bc) < 0.0f)
+    bool isInside = true;
+    for (int i = 0; i < 2 && isInside; ++i) {
+        vector3df from, to;
+        if (i == 0) {
+            from = a;
+            to = b;
+        } else {
+            from = b;
+            to = c;
+        }
+        const vector3df offset = difference(p, from);
+        const vector3df edge(to.X - from.X, to.Y - from.Y, to.Z - from.Z);
+        if (cross(offset, edge) < 0.0f)
+            isInside = false;
+    }
+    if (!isInside)
         return false;
     const vector3df pc = difference(p, c);
     const vector3df ca = difference(a, c);
     return !(cross(pc, ca) < 0.0f);
 }
-static inline bool isNearer(float distance, float previous)
+
+__attribute__((used)) static inline bool isNearer(float positionZ, float ground, float height)
 {
+    const float distance = positionZ + 150.0f - ground;
+    const float previous = positionZ + 150.0f - height;
     if (!(distance > 0.0f))
         return false;
     if (distance < previous)
@@ -181,6 +193,22 @@ static inline bool isNearer(float distance, float previous)
 // - Attempts: 1, vectors carried through the loop: 310 instructions, edges in line. 2, do-while: not unrolled.
 //   3, the constructor in toPosition(): 316 instructions. 4, the area from vectors on 50 loops of round 39. 5, carried corners with the
 //   height as a local, 28 forms. 6, declaration, choice and passing of from and to, 48 forms.
+// Round 50 (w09), six attempts (47, 45, 4, 18, 32 and 48 forms) on the flag loop of round 49, no form with fewer than 38 words. Nearest: 51 words
+// and 311 instructions, with retail's registers for X and Y of all corners, for all edges and for the height of the position. In it the loop is
+//     for (int i = 0; i < 2 && isInside; ++i) { vector3df from, to; if (i == 0) { from = a; to = b; } else { from = b; to = c; }
+//         const vector3df offset = difference(p, from); const vector3df edge(to.X - from.X, to.Y - from.Y, to.Z - from.Z); ... }
+// - Exchange of X and Y of the first corner, solved there. The first value that has the name of a variable keeps the variable, and the later ones
+//   get copies. Copies are numbered downwards, Y before X, and variables upwards. With both vectors passed to difference(), a alone
+//   is named "from". With "to" read by its fields, all corners get one name, after the minimum.
+//   With both read by their fields the instructions are retail's, but the second edge's count falls to 55: 312 instructions, 61 words.
+// - Only one instruction is missing in that base, the branch back behind the test for -999999; the other ten words are literals.
+//   Correction of round 49: 139 for the count of the heights is not enough, and the 130 there fits retail (the end of the loop is not copied).
+//   The trace ends behind the heights. Then the comparison with the previous distance and the test for -999999 have equal keys, 65, and
+//   GCC starts with the test, which takes the store with it. Retail needs less than 65 for the test. Forms of isNearer() and of the decision
+//   do not give that; a flag set from the test itself puts it in retail's place, but copies the end of the loop (318 instructions).
+// - The first edge is subtracted before the offset because the loop is unrolled after PRE, which puts that difference in front of the test.
+//   Loops that are unrolled before PRE ("return false" in the loop, or a flag around its body) give 74 to 136 words.
+// - Left in the nearest form: that order, the place of the test, Z of the second and third corner exchanged (s6, s7), operands of five products.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)
 {
@@ -208,19 +236,20 @@ TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, floa
         const float maximumY = maximum(a.Y, maximum(b.Y, c.Y));
         if (isOutside(position, minimumX, minimumY, maximumX, maximumY))
             continue;
+        const float positionZ = position.Z;
         if (!isInTriangle(position, a, b, c))
             continue;
-        const float area = (b.X - a.X) * -(a.Y - c.Y) + (b.Y - a.Y) * (a.X - c.X);
+        const vector3df ab = difference(b, a);
+        const vector3df ca = difference(a, c);
+        const float area = ab.X * -ca.Y + ab.Y * ca.X;
         if (area == 0.0f)
             continue;
         const float scale = 1.0f / area;
         const float u = ((c.Y - a.Y) * (position.X - c.X) - (c.X - a.X) * (position.Y - c.Y)) * scale;
         const float v = ((b.Y - c.Y) * (position.X - b.X) - (b.X - c.X) * (position.Y - b.Y)) * scale;
         const float ground = a.Z + u * (b.Z - a.Z) - (1.0f - u - v) * (a.Z - c.Z);
-        const float distance = position.Z + 150.0f - ground;
-        const float previous = position.Z + 150.0f - height;
         bool isBetter = false;
-        if (isNearer(distance, previous))
+        if (isNearer(positionZ, ground, height))
             isBetter = true;
         else if (height == -999999.0f)
             isBetter = true;

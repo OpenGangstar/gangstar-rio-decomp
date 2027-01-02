@@ -1562,7 +1562,7 @@ _ZN5World13GetObjectRootEv	0x3ee1f8	8	world	World	w01
 _ZN5World4LoadEPKc	0x3ee200	2452	world	World	w01
 _ZN5World3AddER11SSegmentExt	0x3eeb94	196	world	World	w01
 _ZN5World6RemoveER11SSegmentExt	0x3eec58	720	world	World	w01
-_ZN5World15UpdateStreamingERN6glitch4core8vector3dIfEEff	0x3eef28	2756	world	World	w12
+_ZN5World15UpdateStreamingERN6glitch4core8vector3dIfEEff	0x3eef28	2756	world	World	w10
 _ZN5World16UpdateBillboardsEv	0x3ef9ec	16	world	World	w01
 _ZNK5World16IsAllLoadingDoneEv	0x3ef9fc	200	world	World	w01
 _ZNK5World19AreCollisionsLoadedEv	0x3efac4	256	world	World	w01
@@ -3472,7 +3472,7 @@ _ZN11Application7DestroyEv	0x3925e4	56	app	Application	w05
 _ZN11Application4QuitEv	0x39261c	224	app	Application	w05
 _ZN11Application11LoadProfileEPKc	0x3926fc	2848	app	Application	w05
 _ZN11Application12SetupFoldersERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE	0x39321c	2912	app	Application	w05
-_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE	0x393d7c	5460	app	Application	w05
+_ZN11Application4InitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE	0x393d7c	5460	app	Application	w13
 _ZN11Application9PostInit2Ev	0x3952d0	68	app	Application	w05
 _ZN11Application12PostPostInitERKN5boost13intrusive_ptrIN6glitch7IDeviceEEE	0x395314	1824	app	Application	w05
 _ZN11Application16InitRenderTargetEv	0x395a34	2736	app	Application	w05
@@ -5347,7 +5347,7 @@ _ZN8SpawnMgr22GetOuterSpawnCenterCarEv	0x4c08c8	32	world	SpawnMgr	w08
 _ZN8SpawnMgr23IgnoreIgnoreSpawnRadiusEf	0x4c08e8	28	world	SpawnMgr	w08
 _ZN8SpawnMgr12EnableSpawnsEb	0x4c24f4	8	world	SpawnMgr	w08
 _ZN8SpawnMgr5PauseEb	0x4c24fc	8	world	SpawnMgr	w08
-_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb	0x4c494c	1340	world	SpawnMgr	w10
+_ZN8SpawnMgr16GetValidPositionERN6glitch4core8vector3dIfEERNS1_10quaternionERKS3_N9SpawnType4EnumEPK11LevelObjectbb	0x4c494c	1340	world	SpawnMgr	w02
 _ZNK8SpawnMgr15debugSpawnPointEii	0x4c4e88	548	world	SpawnMgr	w08
 _ZNK8SpawnMgr24GetClosestFreeSpawnPointERKN6glitch4core8vector3dIfEEiib	0x4c50ac	504	world	SpawnMgr	w08
 _ZN8SpawnMgr20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEii	0x4c52a4	552	world	SpawnMgr	w08
@@ -7376,7 +7376,7 @@ _Z27showTransactionResultDialogPKc	0x543b54	272	meta	showTransactionResultDialog
 _Z22showTransactionSuccessb	0x543c64	128	meta	showTransactionSuccess	w11
 _Z7stristrPKcS0_	0x5295e0	180	core	stristr	w11
 _Z8twoLevelb	0x3bafc0	36	meta	twoLevel	w11
-_Z30updateWaitingToBeBoundTexturesv	0x474ad0	1824	rendering	updateWaitingToBeBoundTextures	w13
+_Z30updateWaitingToBeBoundTexturesv	0x474ad0	1824	rendering	updateWaitingToBeBoundTextures	w07
 _ZN12AIController8DecisionC2Ev	0x44dfd4	48	ai	AIController	w12
 _ZN12AIController8DecisionC1Ev	0x44e004	48	ai	AIController	w12
 _ZNK12AIController8Decision3topEv	0x44e034	24	ai	AIController	w12
@@ -7512,7 +7512,7 @@ _ZN8Airplane12CreateWheelsEP13Box2DUserInfo	0x4d0b84	416	vehicles	Airplane	w12
 _ZN8Airplane17ResetBodyPositionEv	0x4d0d24	568	vehicles	Airplane	w12
 _ZN8Airplane4tiltEff	0x4d0f5c	4	vehicles	Airplane	w12
 _ZN8Airplane15isPointInB2PolyEPK6b2Vec2iRS1_	0x4d0f60	312	vehicles	Airplane	w12
-_ZN8Airplane12UpdatePhysicEf	0x4d1098	8472	vehicles	Airplane	w12
+_ZN8Airplane12UpdatePhysicEf	0x4d1098	8472	vehicles	Airplane	w06
 _ZN8Airplane10stepPhysicEv	0x4d31b0	3224	vehicles	Airplane	w12
 _ZN8Airplane4stepEv	0x4d3e48	832	vehicles	Airplane	w12
 _ZN8Airplane19_applyStopConditionEv	0x4d4188	180	vehicles	Airplane	w12

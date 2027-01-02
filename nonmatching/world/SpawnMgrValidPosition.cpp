@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1344 bytes, retail 1340; 318 of 335 instructions are equal in an aligned comparison. Rounds 28 to 40 below have
+// 0x4c494c: 1344 bytes, retail 1340; 323 of 335 instructions are equal in an aligned comparison. Rounds 28 to 41 below have
 // the state; the next lines describe an older form.
 // Round 8: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
@@ -196,6 +196,30 @@
 //   in the allocator, below the first zone (102), and goes to memory (1388 bytes). Without it the table has 106 against 95.
 // - quaternion::set() with *this as its result, in a scratch copy of the header: the same code.
 //
+// Round 41 (w10), six attempts (118 builds): 323 equal instructions, 1344 bytes. "flags" and the search for Helicopter are retail's now.
+// - "flags = 6" stands in front of "flags = 0" when the last search for Vehicle has the early null test: its loop then falls from 12
+//   to 10, and the block of "flags = 0" from 1 to 0. Six forms of the test for Boat in front of it do not matter or are farther.
+// - One function hasType() for Boat, Airplane and Helicopter is expanded late without a mark: 13 instructions and three callers. The
+//   call for Boat is hot and goes first; then the other two cost no growth. With 15 instructions (early null test of the type) the
+//   growth is +1, and the cold calls stay calls (1280 bytes). This gives the registers of the search for Helicopter.
+//   kind = 0 then needs more than the 24 of Boat: 25 without the outer null test in front of isA<Character>().
+// - Left: kind = 4 at the end (one jump more), r1 or r2 for kind = 1, count and i in one comparison.
+// - kind = 4: late, the call for Helicopter has 3, because a block with a call gets 29 percent. Expanded early with the null test
+//   it has 6, and the first comparison 7.69 * 0.698 * 0.85 = 4.56, stored as 5; 4 is wanted. An entry of 104.5 instead of 106 would do.
+// - The choice of the kind as one late function with returns (44 builds) is farther, 313 at most: Helicopter has 11 or more there.
+//
+// Round 42 (w10), six attempts (138 builds), code unchanged: 323 equal instructions stay the best.
+// - kind = 1 in r1: reload hands out r1, r2, r3, ip in turn, in the order of the blocks before bb-reorder. Retail's registers mean the
+//   order 3, 4, 0, 2, 1; this form has 3, 1, 0, 2, 4. Retail's five registers come out with
+//   "else if (!Airplane) { if (!Helicopter) break; kind = 4; } else kind = 3;", but there kind = 3 has the weight 1 instead of 18 and
+//   goes to the end, and kind = 4 stays there: 321. Its two words are right in that form.
+//   The same form with other combinations of isA<>(), hasType() and the early null test (48 builds): 303 to 321.
+// - 36 other arrangements of the choice (default first, case false, else kind = 1, conditional expressions): none has that order.
+// - count and i: GCC writes the older SSA name first. "count" is replaced by the result of the expanded size(), which is younger than
+//   the increment of i. An int count, other types of i and "!=" do not change it; end() - begin() is not expanded (245).
+// - "if" instead of the switch on isA<Vehicle>(): the same estimates, but the joined blocks give Boat 33 instead of 24: 281.
+// - No other function of the library uses two of Boat, Airplane and Helicopter. SpawnMgr::Count() tests Vehicle and Character only.
+//
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
 #include "../../src/game/world/SpawnMgr.h"
@@ -283,6 +307,25 @@ template <class T> inline bool isA(const LevelObject *object)
     return false;
 }
 
+// Fitted: the null test in front of the loop is one that the compiler merges with the loop's own.
+static inline bool isKindOfChecked(const glf::Rtti *type, const glf::Rtti *wanted)
+{
+    if (!type)
+        return false;
+    return isKindOf(type, wanted);
+}
+
+// Inferred: one search for the three kinds of vehicles. With three callers GCC expands it late.
+static inline bool hasType(const LevelObject *object, const glf::Rtti *wanted)
+{
+    if (!object)
+        return false;
+    for (const glf::Rtti *type = object->GetRtti(); type; type = type->parent)
+        if (type == wanted)
+            return true;
+    return false;
+}
+
 // Stand-in: the explicit instance delays the inline expansion of getLengthSQ() in the same way.
 template float glitch::core::vector3d<float>::getLengthSQ() const;
 
@@ -308,16 +351,16 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     // Fitted: a switch on a condition counts as a branch hint.
     switch (isA<Vehicle>(object)) {
     case true:
-        if (isA<Boat>(object)) {
+        if (hasType(object, &Boat::sRtti)) {
             kind = 2;
-        } else if (isA<Airplane>(object)) {
+        } else if (hasType(object, &Airplane::sRtti)) {
             kind = 3;
-        } else if (isA<Helicopter>(object)) {
+        } else if (hasType(object, &Helicopter::sRtti)) {
             kind = 4;
         }
         break;
     default:
-        if (object && isA<Character>(object)) {
+        if (isA<Character>(object)) {
             kind = 0;
         }
     }
@@ -370,7 +413,7 @@ bool SpawnMgr::GetValidPosition(Vector3 &position, glitch::core::quaternion &rot
     unsigned short flags = 1;
     if (isA<Boat>(object))
         flags = 6;
-    else if (object && isKindOf(object->GetRtti(), &Vehicle::sRtti))
+    else if (object && isKindOfChecked(object->GetRtti(), &Vehicle::sRtti))
         flags = 0;
     position = PhysicAttributes::GetRandomDestination(flags, destination, center, 500.0f, 1500.0f, true);
     return true;

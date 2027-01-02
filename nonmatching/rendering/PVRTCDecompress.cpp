@@ -1,5 +1,31 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching yet: 7,900 of 7,900 bytes; 36 of 1,975 words differ. Every instruction of retail is here with its operation, order
+// Not matching yet; state since round 47 (w03): 7,900 of 7,900 bytes; 40 of 1,975 words differ, all of them stack slots or the order that follows from
+// them. The code is now nearer to the PowerVR SDK than the form with 36 words, which is kept in build/workers/w03/r47/old_draft.cpp.
+// The notes of the rounds up to 46 below describe that older form, also where they say "here" or "this source".
+//
+// Round 47 (w03), six attempts. What changed in the code:
+// - The colour blend is one statement: (A * 8 + weight * (B - A)) >> 3. With ">>= 3" in a statement of its own, scalar replacement needs
+//   other names and PRE finds four too many.
+// - InterpolateColours has the SDK's order (both positions, then the offsets), the coordinate limit is turned (round 46), nextRow is int
+//   and the early return on both sizes is gone. PRE now has 27 names, and all nine slots of the group of sum 29 and the pair
+//   +360/+364 are right.
+// - "if (!YSize) return 0;" is a stand-in for an unknown cause (see round 46). VRP removes it.
+// What is open, 40 words: +108/+112/+116 change places, and so do +136/+140 and +20/+24.
+// - +108 belongs to nextRow. Slots go by the summed frequency: nextRow has 92 and comes behind two values of 108 each; in retail it comes
+//   before them, so its sum is 108 to 117. Its sum is 28 + 2 * (block behind the loop) + 2 * (block in front of the loop), in
+//   thousandths. The test gives 16 for both (0.61 of the call's frequency). Retail needs 40 to 44 together: both at about 0.72 to 0.8, or
+//   the full 27 in front of the loop and 13 to 17 behind it. So the cause is not an early return with 0.61 on both sides.
+// - "<= 1" or "== 1" on one size gives 0.81 on both sides. tracesim.py is exact there and the order of the blocks is right, but the
+//   registers in front of the loops are not (1,876 instructions). An early return combines its 39 percent with the 27 of the comparison,
+//   also if the result is calculated or the body is nested, so 0.73 was not reached (14 forms).
+// - Tests behind the loop on shift, sourceBit, smallerSize or YSize (12): 27 or 51 names, and the three assertions are out of line.
+// - Loop forms (9: trailing continue, for, break, goto, do-while, return inside): always 27 names without the test (with ">>= 3"), and the
+//   frequency behind the loop stays that of the call. Trailing continue gives worse code.
+// - Order of the head of InterpolateColours (14): only the SDK's order has retail's instructions.
+// - The definition of util_number_is_power_2() in front (retail has it directly behind this function, so it belongs to the same file) or
+//   its type bool: no effect. Retail holds no text of a further assertion of this file.
+//
+// Up to round 46: 7,900 of 7,900 bytes; 36 of 1,975 words differ. Every instruction of retail is here with its operation, order
 // and registers; only the offsets of stack slots differ.
 // The assertion on ModulationBits emits no code, because GCC proves it, but retail still holds its text
 // and the signature of UnpackModulations. It is what brings the frame and the hoisted strings in line.
@@ -197,7 +223,7 @@ extern "C" void __assert2(const char *file, int line, const char *function, cons
 extern "C" int memcmp(const void *left, const void *right, unsigned int count);
 extern "C" void *memcpy(void *destination, const void *source, unsigned int count);
 
-int util_number_is_power_2(unsigned int number);
+bool util_number_is_power_2(unsigned int number);
 
 #define POWER_OF_2(number) util_number_is_power_2(number)
 #define PVRT_ASSERT(line, condition)                                                              \
@@ -322,13 +348,15 @@ static void InterpolateColours(const int *P, const int *Q, const int *R, const i
         bottomRight[k] = S[k];
     }
 
-    int v = blockRow(y) - BlockHeight / 2;
-    int u, width;
+    int v = blockRow(y);
+    int u = blockColumn(x, twoBitMode);
+    int width;
+    v -= BlockHeight / 2;
     if (twoBitMode) {
-        u = blockColumn(x, 1) - BlockWidth2Bpp / 2;
+        u -= BlockWidth2Bpp / 2;
         width = 8;
     } else {
-        u = blockColumn(x, 0) - BlockWidth4Bpp / 2;
+        u -= BlockWidth4Bpp / 2;
         width = 4;
     }
 
@@ -399,6 +427,10 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
     PVRT_ASSERT(576, POWER_OF_2(YSize));
     PVRT_ASSERT(577, POWER_OF_2(XSize));
 
+    // Stand-in for an unknown cause: VRP removes the test, but it makes the block behind the loop less frequent.
+    if (!YSize)
+        return 0;
+
     U32 smallerSize, remaining;
     if (YSize < XSize) {
         smallerSize = YSize;
@@ -408,9 +440,6 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
         remaining = YPos;
     }
 
-    // Nothing to alternate in a texture that is one block wide or high.
-    if (YSize <= 1 || XSize <= 1)
-        return remaining;
     U32 sourceBit = 1;
     U32 targetBit = 1;
     U32 twiddled = 0;
@@ -432,7 +461,7 @@ static U32 TwiddleUV(U32 YSize, U32 XSize, U32 YPos, U32 XPos)
 #define FROM_ZERO(position) ((position) > 0 ? (position) : 0)
 #define KEEP_INSIDE(position, size, repeats)                                                       \
     ((repeats) ? ((position) & ((size) - 1))                                                       \
-               : (FROM_ZERO(position) < ((size) - 1) ? FROM_ZERO(position) : ((size) - 1)))
+               : (((size) - 1) < FROM_ZERO(position) ? ((size) - 1) : FROM_ZERO(position)))
 
 static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int width, int height, int tile, unsigned char *pixels)
 {
@@ -462,7 +491,7 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
             column /= blockWidth;
             row /= BlockHeight;
             int nextColumn = KEEP_INSIDE(column + 1, columns, tile);
-            U32 nextRow = KEEP_INSIDE(row + 1, rows, tile);
+            int nextRow = KEEP_INSIDE(row + 1, rows, tile);
 
             current[0][0] = blocks + TwiddleUV(rows, columns, row, column);
             current[0][1] = blocks + TwiddleUV(rows, columns, row, nextColumn);
@@ -491,8 +520,7 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
             getModulation(x, y, twoBitMode, values, modes, &weight, &transparent);
 
             for (int i = 0; i < 4; i++) {
-                result[i] = colourA[i] * 8 + weight * (colourB[i] - colourA[i]);
-                result[i] >>= 3;
+                result[i] = (colourA[i] * 8 + weight * (colourB[i] - colourA[i])) >> 3;
             }
             if (transparent)
                 result[3] = 0;

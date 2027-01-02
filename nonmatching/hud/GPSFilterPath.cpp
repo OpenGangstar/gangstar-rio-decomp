@@ -3,20 +3,50 @@
 // from 1558 to 1585 gave the same code in round 37, measured with -fno-unit-at-a-time, which was still set then; 1556
 // gives 3,504 bytes and 1600 gives 3,720. Without either parameter GCC inlines nearly every call (4,448 bytes).
 //
-// GPS::_filterPath does not match yet: 3,604 bytes, 42 of 901 words differ, first at +0x418. All blocks stand as in
+// GPS::_filterPath does not match yet: 3,604 bytes, 1 of 901 words differs, at +0xbdc. All blocks stand as in
 // retail. Instructions in sections of 512 bytes by retail offset, as exact / other registers, offsets or targets /
 // different:
 //   0x0000 128/  0/  0
 //   0x0200 128/  0/  0
-//   0x0400 126/  2/  0
+//   0x0400 128/  0/  0
 //   0x0600 128/  0/  0
-//   0x0800 125/  3/  0
-//   0x0a00  91/ 37/  0
+//   0x0800 128/  0/  0
+//   0x0a00 127/  1/  0
 //   0x0c00 128/  0/  0
 //   0x0e00   5/  0/  0
-// Open: the last double loop has r6, r7, r8, r9 and sl in other roles (most of the words) and the loads of q.X and q.Y
-// in the other order (+0xa44); the sharp turn has r0 and r1 exchanged and the operands of one sum (+0xb60 to +0xbe4);
-// two constants of the pool are exchanged (+0x418).
+// Open: the operands of the product of the two Y at the sharp turn (+0xbdc): retail has previous.Y first.
+//
+// Round 39 (w14), six attempts (140 builds), 11 words to 1.
+// 1. The difference "next" in two steps (34, limits of 1559, 1585 and 1620). GCC gives r1 to the address whose last
+//    load stands last in the block. A copy of points[i + 1] loads that point as a whole first, so the address of points[i]
+//    comes last. The copy needs a name of its own: then the differences keep the names next.X to next.Z, and s16 to
+//    s18 are right as well. 3 words.
+// 2. The pool (3). The two constants were not exchanged by the compiler: they were misread here. All loads in retail show
+//    1000 squared where this file had 300 squared, and the other way round. 1 word.
+// 3. The names of previous and next (19): declared in the other order, X and Z are wrong in place of Y.
+// 4. Forms of other statements (18): only an early return in isShortcut() moves the names, 2 words.
+// 5. Place and order of the declarations (20): with closest in front of the loop 3,624 bytes; next and previous in front
+//    of "changed" 3 words.
+// 6. Copies of points[i - 1] and points[i] as well, with limits of 1575, 1595 and 1615 (46): a copy of points[i - 1]
+//    gives the same 1 word at 1575, the others 9 words or another size.
+// Calculated for that word: the operands stand by the number of their SSA names. The second scalar replacement (076t) gives
+// the values after normalize() released names. The vector declared first gets 1088, 611 and 1710 for X, Y and Z, the
+// second one 1084, 1031 and 1091. Retail needs previous below next in all three, so its list of released names is shifted
+// against this one: something in front of the turn names or releases a value more or less.
+//
+// Round 38 (w14), six attempts (67 builds), 42 words to 11.
+// 1. The best forms of round 37 again, with the flags as they are now (6): 42 words at best.
+// 2. Other returns in crosses() (10): none better. One return more or less takes the block of "i < j" from the weight 90
+//    to 0, which showed where that weight comes from.
+// 3. An int or an enumeration as the result of crosses() (9): the same code.
+// 4. The test as a function of its own (10), isShortcut(): 17 words. In the last double loop i had the sum 176 and
+//    needs 229 to 248 by the order of retail, or slightly more. GCC takes weight away from the block of "i < j" when it
+//    joins the paths of the two tests. With the test in a function that block keeps 180 in place of 90, so i has 266,
+//    and all registers of the loop are those of retail. Both lines have to stand in front of the distance test.
+// 5. The order of the members of Line2 and of the two lines (14): X before Y, and the line of the two later points
+//    first: 12 words, and the loop is complete. The change of round 36 (Y before X) is no longer needed.
+// 6. The sharp turn on that text (18): next declared before previous gives 11 words. "next = points[i + 1]; next -=
+//    points[i];" gives r0 and r1 as in retail, but exchanges s16 and s18. The test as a function: 225 words or more.
 //
 // Round 37 (w14), six attempts (123 builds), 50 words to 42.
 // 1. Limits from 1500 to 1750 together with an explicit instance of Line2::crosses() (27): 832 exact instructions at
@@ -1307,11 +1337,10 @@ private:
 
 namespace lines {
 
-// The names are inferred. Parallel lines count as crossing. The explicit instance keeps GCC from inlining crosses()
-// before it predicts the branches: the call then makes the test in front of it unlikely to reach it, as in retail.
+// The names are inferred. Parallel lines count as crossing.
 template <typename T>
 struct Line2 {
-    Line2(const Vector3 &a, const Vector3 &b) : startY(a.Y), startX(a.X), endY(b.Y), endX(b.X) {}
+    Line2(const Vector3 &a, const Vector3 &b) : startX(a.X), startY(a.Y), endX(b.X), endY(b.Y) {}
     bool crosses(const Line2 &o) const
     {
         const T denominator = (o.endY - o.startY) * (endX - startX) - (o.endX - o.startX) * (endY - startY);
@@ -1326,7 +1355,7 @@ struct Line2 {
         return false;
     }
 
-    T startY, startX, endY, endX;
+    T startX, startY, endX, endY;
 };
 
 }
@@ -1335,6 +1364,14 @@ typedef lines::Line2<float> Line;
 
 // Many files of the game use these members, so GCC does not inline them before the other optimizations. The instances
 // have the same effect here.
+
+// The name is inferred.
+static bool isShortcut(const Vector3 &a, const Vector3 &b, const Vector3 &c, const Vector3 &d)
+{
+    const Line other(c, d);
+    const Line line(a, b);
+    return a.getDistanceFromSQ(c) < 1500.0f * 1500.0f || line.crosses(other);
+}
 
 namespace {
 
@@ -1366,19 +1403,19 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
         while (changed) {
             changed = false;
             if (count > 2) {
-                if (points[0].getDistanceFromSQ(points[1]) < 300.0f * 300.0f) {
+                if (points[0].getDistanceFromSQ(points[1]) < 1000.0f * 1000.0f) {
                     points.erase(points.begin() + 1);
                     --count;
                     changed = true;
                 }
-                if (points[count - 1].getDistanceFromSQ(points[count - 2]) < 300.0f * 300.0f) {
+                if (points[count - 1].getDistanceFromSQ(points[count - 2]) < 1000.0f * 1000.0f) {
                     points.erase(points.begin() + count - 2);
                     --count;
                     changed = true;
                 }
             }
             for (int i = 0; i < count - 1; ++i) {
-                if (points[i].getDistanceFromSQ(points[i + 1]) < 300.0f * 300.0f) {
+                if (points[i].getDistanceFromSQ(points[i + 1]) < 1000.0f * 1000.0f) {
                     const Vector3 middle = (points[i] + points[i + 1]) * 0.5f;
                     points.erase(points.begin() + i);
                     points[i] = middle;
@@ -1389,11 +1426,12 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
         }
 
         changed = true;
-        Vector3 previous, next;
+        Vector3 next, previous;
         while (count > 2 && changed) {
             changed = false;
             for (int i = 1; i < count - 1 && count > 2; ++i) {
-                next = points[i + 1] - points[i];
+                const Vector3 after = points[i + 1];
+                next = after - points[i];
                 next.normalize();
                 previous = points[i - 1] - points[i];
                 previous.normalize();
@@ -1415,9 +1453,9 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                 const glitch::core::line3d<float> line(points[i], points[i + 1]);
                 const Vector3 point = line.getClosestPoint(points[0]);
                 const float distance = point.getDistanceFromSQ(points[0]);
-                if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
+                if (!passed && distance < previous && previous > 300.0f * 300.0f)
                     passed = true;
-                if (passed && distance < best && distance < 300.0f * 300.0f) {
+                if (passed && distance < best && distance < 1000.0f * 1000.0f) {
                     best = distance;
                     index = i;
                     closest = point;
@@ -1426,7 +1464,7 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             }
             if (index != -1 && index < count - 2) {
                 points.erase(points.begin(), points.begin() + index);
-                if (closest.getDistanceFromSQ(points[0]) < 300.0f * 300.0f)
+                if (closest.getDistanceFromSQ(points[0]) < 1000.0f * 1000.0f)
                     points.erase(points.begin());
                 points[0] = closest;
             }
@@ -1442,9 +1480,9 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                 const glitch::core::line3d<float> line(points[i], points[i + 1]);
                 const Vector3 point = line.getClosestPoint(points[count - 1]);
                 const float distance = point.getDistanceFromSQ(points[count - 1]);
-                if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
+                if (!passed && distance < previous && previous > 300.0f * 300.0f)
                     passed = true;
-                if (passed && distance < best && distance < 300.0f * 300.0f) {
+                if (passed && distance < best && distance < 1000.0f * 1000.0f) {
                     best = distance;
                     index = i;
                     closest = point;
@@ -1453,7 +1491,7 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             }
             if (index > 1 && index < count) {
                 points.erase(points.begin() + index + 1, points.begin() + count - 1);
-                if (closest.getDistanceFromSQ(points[points.size() - 1]) < 300.0f * 300.0f)
+                if (closest.getDistanceFromSQ(points[points.size() - 1]) < 1000.0f * 1000.0f)
                     points.erase(points.end() - 1);
                 points.push_back(closest);
             }
@@ -1479,9 +1517,7 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             const Vector3 &p = points[i];
             const Vector3 &q = points[i + 1];
             for (int j = count - 2; j > 0 && j > i + 1 && !cut; --j) {
-                const Line a(p, q);
-                const Line b(points[j], points[j + 1]);
-                if (p.getDistanceFromSQ(points[j]) < 1500.0f * 1500.0f || a.crosses(b)) {
+                if (isShortcut(p, q, points[j], points[j + 1])) {
                     if (i < j) {
                         points.erase(points.begin() + i + 1, points.begin() + j);
                         cut = true;

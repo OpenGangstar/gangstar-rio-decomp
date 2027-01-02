@@ -548,7 +548,6 @@ public:
         // Boost takes the position and makes the mask itself.
         reference(Block &block, Block pos) : m_block(block), m_mask(Block(1) << pos)
         {
-            BOOST_ASSERT_AT(pos < 32, "dynamic_bitset/dynamic_bitset.hpp", 85);
         }
         operator bool() const { return (m_block & m_mask) != 0; }
 
@@ -938,9 +937,9 @@ private:
     // segment. The timeout is passed on as in lockBatch().
     // Name inferred. "used" is a stand-in: the class is private to this file here, and only the first section calls the function. Without it GCC
     // expands the call too early and the tests lose the weights that retail has.
-    __attribute__((used)) glitch::scene::CStreamedBatchSceneNode *findState(LodStreaming *lod, unsigned int id,
+    __attribute__((used)) glitch::scene::CStreamedBatchSceneNode *findState(LodStreaming *lod, const unsigned int &id,
                                                                             LodStreaming::Table::iterator &found,
-                                                                            const unsigned int &timeout = 0) const
+                                                                            unsigned int timeout = 0) const
     {
         glitch::scene::CStreamedBatchSceneNode *const target = batch_node;
         if (target) {

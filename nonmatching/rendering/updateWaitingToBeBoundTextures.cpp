@@ -1,4 +1,4 @@
-// FLAGS: -O2 -ftree-vectorize -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
 #define GAME_VECTOR_FILL
 // Not matching: 1,772 bytes, retail 1,824, with 40 calls like retail (up to round 33 the base was -O2, 1,764 bytes; rounds 9 and 10 had 1,788 bytes with
 // another structure: 638 instructions differed in those, 346 lines now).
@@ -123,6 +123,45 @@
 //     3: 13 layouts of tuple3 with base classes. 4: limits 480 to 710 for the written copy constructor, 203 at best. 5: nine ways to write the copy
 //     constructor, which gave the code below. 6: 15 forms of the head of the growing path and of size() in scratch copies of the header, none better.
 //     A copy of the allocator there gives no label and no change; size() through iterators gives 1,768 bytes and 118 lines.
+// Round 52 (w13), six attempts. The code changed: -O3 is the level now, 1,816 bytes, 454 of 456 instructions, 72 lines without a partner, counted as in round 51
+// (the code of round 51 at -O3: 99).
+//   - Level: every matched function of CStreamTexture.cpp is at -O3, and getTextureFromStream() there uses the same list and mutex. What -O3 does here and retail
+//     does not is not a pass of its own but the second half of -ftree-pre, which also takes values that are needed on some paths only. It makes a phi for the end
+//     of the list at the head of the loop (the dump of pre: "prephitmp = PHI" for _M_finish), and then the path that deletes nothing keeps both ends. Each other
+//     pass of -O3 switched off alone changes nothing or is worse. max-partial-antic-length has no effect here. The cause in the source is not known.
+//   - Solved: the test of unknown_36 behind the loop, and the order of the release blocks. Bit 3 is compared with a mask that is a parameter,
+//     "(flags & mask) == mask". GCC predicts an equality with a constant that is not 0 at 28 percent, and only RTL folds it to the same tst. isBound() still has to
+//     be expanded late; expanded early 103 lines. The name hasFlags() is inferred.
+//   - Attempt 1: a getter for bit 1, 24 forms, none expanded late, no change or 129 lines. 2: 24 forms of the comparison with a mask, the code below.
+//   - Attempt 3: 12 forms of _M_check_len() in scratch copies of the header. Eight change the comparison with the limit or lose the calls (60 to 67 lines, but
+//     1,792 to 1,824 bytes with other instructions; or 244 lines); subs, mvncs, strcs stand in retail as in the code below. So the library's form is right.
+//   - Attempt 4, limits with _M_check_len() expanded late ("used"). From 724 to 748: 1,792 bytes, 60 lines. Then the end of the function and CustomAlloc()
+//     stand where retail has them: the throw is no longer an exit of the loop in the profile, so the loop ends at 9 percent and not at 4.5, the growing path is rarer than
+//     the end of the function, and the overflow is at 33 percent. But all size() in it are expanded, and retail calls one. GCC moves the only copy of a function
+//     without scaling its frequencies, so these size() count 1.00 and not 0.63. Retail probably had a second caller of _M_check_len() in the file.
+//   - Attempt 5: twelve sets of members of the vector kept with "used" at the limit 700, for a second caller: 153 lines at best.
+//   - Attempt 6: tuple2 on a tuple1, nine layouts: the same code where the copy functions of tuple2 or of both are written, otherwise 121 to 171 lines. So nothing speaks for a tuple1.
+//   - Callees read: both atomic functions return the new count, as declared. The ends of the others decide nothing (close() is empty, Lock(), Unlock() and
+//     removeFromTextureManager() end in a jump).
+//   - Calculated for the release loop: its constructor needs a share of 0.099 to 0.125 of ~intrusive_ptr(). The test for the count 1 has 28 (constant), 61 (early return)
+//     and 29 percent (call), together 19.9. 28 alone would give 0.110.
+// Round 53 (w13), six attempts, code unchanged.
+//   - Users of the list: the whole library refers to it in three places only, this function, getTextureFromStream() (reserve(32), one call of the copy of size()) and
+//     a static initializer at 0x49e640 that also registers many other classes, so the original was compiled as one large unit. Nobody
+//     else grows the list, so _M_check_len() has no second caller for this vector, against the guess of round 52.
+//   - Attempts 1 and 2: reserve(32) added as a second user, 12 builds, and its limits, 38 builds. From 663 to 684 the code is the same as below (72 lines), else 158 or more.
+//     It makes the first size() in the growing path dearer, 377 and not 302, close to the 383 of the constructor in the release loop: this is the second cause that round 47 to 51 missed.
+//     The copy constructor of tuple3 still needs "used": without it 256 lines or more.
+//   - Attempt 3: 12 forms of the copy constructors of tuple2 and tuple3 at the limit 800, and six more on the dumps only. No form keeps the order
+//     and gets 383: the constructor of the copied value has 151 (6 instructions) or 302 (8). With 10 instructions it would have about 454, and the limit
+//     could then stand between it and the release loop. The only form with 10 tests "this", which is not allowed.
+//   - Attempt 4: 12 forms of the loop's test and step (while, break, continue, unsigned index, empty()), 72 lines at best. Nothing stops PRE, and no call stands on the path
+//     that deletes nothing. An iterator or erase() does not fit, because retail computes the address from the index anew.
+//   - Attempt 5: explicit instances of size() and _M_check_len(), limits 632 to 856, 122 lines at best; _M_check_len() then stays a call.
+//   - Attempt 6: six ways to keep the two, with the limit calculated from the dump. An instance of size() costs 529 and stays a call, but it ends the copy of size() without
+//     argument that retail calls. Its calls are then not merged: 1,888 bytes, 72 lines. So size() must not be an instance here.
+//   - Calculated: with a weight between 56 and 66 percent for the growing path, and a size() that costs 7, all calls would be retail's. 71 percent is too much: the
+//     release in the fill loop then has 471 and comes after size() (371). No cause for such a weight was found.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
@@ -202,7 +241,9 @@ namespace video {
 // Partial layout.
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
-    __attribute__((used)) bool isBound() const { return (unknown_38 & 8) && !(unknown_36 & 2); } // Name inferred.
+    // Name inferred; see round 52 for the comparison.
+    bool hasFlags(unsigned int mask) const { return (unknown_38 & mask) == mask; }
+    __attribute__((used)) bool isBound() const { return hasFlags(8) && !(unknown_36 & 2); }
     void removeFromTextureManager() const;
 
     unsigned char unknown_08[0x2e];

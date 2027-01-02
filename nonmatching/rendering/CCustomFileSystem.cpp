@@ -184,6 +184,22 @@
 //   branches, 10 with "used").
 // - Each failure has 0.7 percent: a pointer test (15) and the return of -1 (4). No call that does not return and no early
 //   return is in it.
+// Round 50 (w06), the order of the two blocks, still open, code unchanged. Five single builds (words without branches, 10 in
+// the code here).
+// - insert(end(), reader) as in the library, without the hint: 600 bytes, the store stands in line. The second test is
+//   folded in fre, after the estimate. That does not help: the test for room keeps its own 85 percent for the store, and
+//   bb-reorder looks at that edge. The 50 percent of the joined condition belong to a later block. The growth gets 547 of
+//   10000, too rare for size().
+// - insert() with the hint on the test for room and _M_insert_aux() declared `extern template`: a call, since the function
+//   is not inline (280 bytes). Inline as well: expanded late, and size() then counts from the start of _M_insert_aux(), so
+//   15 percent are enough. 544 bytes, 97 words: the loops weigh 3209 in place of 9100 and the registers move. The store
+//   still weighs 3, because GCC merges its block into the light one in front of it.
+// - The ends compared as iterators with operator!= declared `extern template`: still expanded early, 85 percent (532 bytes,
+//   101 words).
+// - Diagnosis only, no library has it: a bool member with two returns for both tests. Expanded early too; its inner test
+//   keeps the 85 percent (556 bytes, 99 words). The growth weighs 900 as calculated.
+// - _M_fill_insert() and _M_range_insert() cannot be the source: they compare the free room with the count, retail the two
+//   ends, and their store is a loop.
 // The functions of this class that match are no longer repeated here; they live in src/game.
 
 #define GAME_VECTOR_GROWTH

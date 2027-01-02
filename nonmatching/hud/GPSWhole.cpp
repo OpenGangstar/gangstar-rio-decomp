@@ -1333,19 +1333,19 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
         do {
             changed = false;
             if (count > 2) {
-                if (points[0].getDistanceFromSQ(points[1]) < 300.0f * 300.0f) {
+                if (points[0].getDistanceFromSQ(points[1]) < 1000.0f * 1000.0f) {
                     points.erase(points.begin() + 1);
                     --count;
                     changed = true;
                 }
-                if (points[count - 1].getDistanceFromSQ(points[count - 2]) < 300.0f * 300.0f) {
+                if (points[count - 1].getDistanceFromSQ(points[count - 2]) < 1000.0f * 1000.0f) {
                     points.erase(points.begin() + count - 2);
                     --count;
                     changed = true;
                 }
             }
             for (int i = 0; i < count - 1; ++i) {
-                if (points[i].getDistanceFromSQ(points[i + 1]) < 300.0f * 300.0f) {
+                if (points[i].getDistanceFromSQ(points[i + 1]) < 1000.0f * 1000.0f) {
                     const Vector3 middle = (points[i] + points[i + 1]) * 0.5f;
                     points.erase(points.begin() + i);
                     points[i] = middle;
@@ -1383,9 +1383,9 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                 const glitch::core::line3d<float> line(points[i], points[i + 1]);
                 const Vector3 point = line.getClosestPoint(points[0]);
                 const float distance = point.getDistanceFromSQ(points[0]);
-                if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
+                if (!passed && distance < previous && previous > 300.0f * 300.0f)
                     passed = true;
-                if (passed && distance < best && distance < 300.0f * 300.0f) {
+                if (passed && distance < best && distance < 1000.0f * 1000.0f) {
                     best = distance;
                     index = i;
                     closest = point;
@@ -1394,7 +1394,7 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             }
             if (index != -1 && index < count - 2) {
                 points.erase(points.begin(), points.begin() + index);
-                if (closest.getDistanceFromSQ(points[0]) < 300.0f * 300.0f)
+                if (closest.getDistanceFromSQ(points[0]) < 1000.0f * 1000.0f)
                     points.erase(points.begin());
                 points[0] = closest;
             }
@@ -1410,9 +1410,9 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
                 const glitch::core::line3d<float> line(points[i], points[i + 1]);
                 const Vector3 point = line.getClosestPoint(points[count - 1]);
                 const float distance = point.getDistanceFromSQ(points[count - 1]);
-                if (!passed && distance < previous && previous > 1000.0f * 1000.0f)
+                if (!passed && distance < previous && previous > 300.0f * 300.0f)
                     passed = true;
-                if (passed && distance < best && distance < 300.0f * 300.0f) {
+                if (passed && distance < best && distance < 1000.0f * 1000.0f) {
                     best = distance;
                     index = i;
                     closest = point;
@@ -1421,7 +1421,7 @@ void GPS::_filterPath(const Vector3 &position, PointList &path)
             }
             if (index > 1 && index < count) {
                 points.erase(points.begin() + index + 1, points.begin() + count - 1);
-                if (closest.getDistanceFromSQ(points[points.size() - 1]) < 300.0f * 300.0f)
+                if (closest.getDistanceFromSQ(points[points.size() - 1]) < 1000.0f * 1000.0f)
                     points.erase(points.end() - 1);
                 points.push_back(closest);
             }

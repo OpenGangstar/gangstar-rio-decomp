@@ -114,6 +114,7 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
 // Round 11: 1 attempt. The height repeated as an expression (13 words), one named point (8 bytes shorter), other fixture names.
 // Round 38: 3 attempts, none better. An unfolded pointer to the segment gives retail's order if gcse1 does not share
 // &callback with QueryAABB(), but the rest of the function needs gcse1. See CharacterPollForCover.md.
+// Round 29: 4 attempts (kinds of member, carried colours, -fno-gcse), none better.
 // The vertices are read through a cast, because naming the member gives another
 // address form.
 // Name inferred.

@@ -4155,7 +4155,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x479128	376	arm	7	28773	rendering		game	matched	src/game/rendering/CStreamTextureManagerDestructor.cpp
 0x4792a0	376	arm	7	3508	rendering		game	matched	src/game/rendering/CStreamTextureManagerDestructor.cpp
 0x479418	636	arm	7	20771	rendering		game	matched	src/game/rendering/CStreamTextureManagerAddStreamed.cpp
-0x479694	1452	arm	7	14117	rendering		game	pending	
+0x479694	1452	arm	7	14117	rendering		game	matched	src/game/rendering/CStreamTextureManagerUpdateStreamTexture.cpp
 0x479c40	380	arm	7	5028	rendering		game	matched	src/game/rendering/CStreamTextureManagerCleanUp.cpp
 0x479dbc	1160	arm	7	28867	rendering		game	matched	src/game/rendering/CStreamTextureManagerUpdate.cpp
 0x47a244	980	arm	7	10293	rendering		game	matched	src/game/rendering/CStreamTextureManagerLightmap.cpp

@@ -3899,6 +3899,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerUpdate.o"
     },
     {
+      "name": "rendering-CStreamTextureManagerUpdateStreamTexture",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureManagerUpdateStreamTexture.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureManagerUpdateStreamTexture.o"
+    },
+    {
       "name": "rendering-CStreamTextureMipmaps",
       "target_path": "build/android-arm/target/rendering-CStreamTextureMipmaps.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureMipmaps.o"

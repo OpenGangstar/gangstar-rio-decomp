@@ -3411,3 +3411,44 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 - If two arms have equal edges, bb-reorder lets the block with the lower frequency fall through, if it is lower by more than a tenth. An
   `else if` with the same condition, which the compiler removes, halves the frequency of that arm.
+- (w15, round 41, Character::canSeeTarget, 113 words to 25) The same test written through a helper and written out gets different estimates, so two
+  blocks that tie can be parted by writing one of two equal tests in the other form.
+- A helper marked as used that contains getInstance() makes GCC expand getInstance() first.
+- (w13, round 52, updateWaitingToBeBoundTextures) `(flags & mask) == mask` with the mask as a parameter is predicted at 28 percent and still gives the
+  same `tst`. A throw in a callee that is expanded early counts as an exit of the loop around it. If a function has only one caller, GCC
+  moves its only copy there without scaling the frequencies.
+- (w06, round 41, addCustomPakArchive, still open) size() inside a late _M_insert_aux() is expanded at 15 percent of that function, not of its caller.
+  insert() at the end does not make the store in place rare: its room test keeps 85 percent on the edge that bb-reorder follows.
+- (w07, round 46, UpdateStreamTexture) The frequency of a loop's preheader is that of the header less that of the back edge. A test of a bool counts
+  50 percent.
+- (w10, round 38, SpawnMgr::GetValidPosition, 318 of 335 instructions to 323) A shared helper of 13 instructions with three callers is expanded late
+  without a mark: the hot call first, then the cold ones, which cost no growth. At 15 instructions the cold calls remain.
+- (w05, round 39, SpawnMgr::UpdateSpawnZones, 14 words open) `if (size != 0) finish = start` in retail can be `resize(0)` and not clear(). Its growth branch
+  dies only in dom1, and the names that it frees change the operands that PRE gives to later comparisons.
+- (w09, round 50, GetTriangleFromPos) The first value that is named after a variable keeps the variable. Later ones become copies, and the parts of a
+  vector are numbered Y before X there.
+- (w14, round 38, GPS::_filterPath, 42 words to 11) Jump threading takes weight from the block in which two tests join. With the test in a static
+  function of its own, the block keeps its full weight (180 and not 90), which changes the order of colouring. Compare the weights of
+  the blocks before and after vrp1.
+- (w16, round 48, BackupGeometry, still open) The source of the missing test is a second test of the count at the start of a helper. A load and a
+  conversion in front of the repeated test keep dom1 from threading it; vrp2 then does, and no code is left.
+- (w07, round 47) `<` between two pointers counts 50 percent and `!=` 85; a difference of pointers tested with `< 0` counts 27. A mark as used does
+  not delay the expansion of small helpers.
+- (w04, round 49, CreateWallCollisionsList, 14 words to 4) The details of the .pre dump list the SSA names that PRE takes, in order. A tool that
+  shifts this list shows how many names retail has released more or fewer before PRE.
+- (w12, round 31, FillPointsFromZone) A small helper that is used so often that it is still a call when the branches are estimated halves the branch
+  that leads to it (call heuristic). Reading a value of the vector before the lengths restores it.
+- (w10, round 39, GetValidPosition, resting) If several constants are stored to one spilled variable, reload hands out their registers in the order
+  of the blocks before bb-reorder. So retail's registers show the order in which the source sets them (there 3, 4, 0, 2, 1).
+- (w02, round 29, Character::pollForCover, resting) Expand forms the address of a member at an offset in two steps, the object and the sum. gcse1
+  shares the first one if the object's address has been formed before; only if it does not, combine joins both into one `add`.
+- (w03, round 47, PVRTCDecompress) A compound assignment on an array that is split later can cost one SSA name for each element.
+- (w13, round 53, updateWaitingToBeBoundTextures, resting) The inliner stops only after its growth limit has been exceeded, so one more call is expanded
+  than the limit allows. A second user of a helper makes it dearer in the queue (size(): 302 to 377), because its body is no longer free.
+- (w14, round 39, GPS::_filterPath, 11 words to 1) Two pool constants that seem exchanged can be misread source: compare each load with the place where
+  the value is used. Of two addresses with equal weight, the one whose last load stands last gets its register first.
+- (w11, round 55, NativeGetString, still open) On an edge where a comparison is true, dom records "left operand = right operand". So `h == empty` and
+  `empty == h` give different lookups behind it, and PRE may turn one into the other between dom1 and dom2. Expand puts pointer registers
+  before integer ones in comparisons.
+- (w07, round 48, CStreamTextureManager::UpdateStreamTexture, matched, 1,452 bytes) One redundant value more or less, which the copy propagation in front of
+  ivopts removes, turns the operands of a loop's compare. Here `const size_t next = position + 1`, used for the compare and for the step, did it.

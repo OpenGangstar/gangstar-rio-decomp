@@ -172,6 +172,23 @@
 //   on operator-> with the two tests (72 words), a bool for the last reference, four forms of the flag steps in unmap().
 // - Open: the operand order of eight comparisons of X (retail 495, 540, 630, 675, 765, 914, 920, 926), and the registers of
 //   the addresses of a, b and c (retail 325 to 330).
+// Round 49 (decompiled in Ghidra): 4 words, aligned 1,602 / 4 / 0 / 0 / 5 (14 words before).
+// - The registers of a, b and c are solved (six words): contains() reads values.size() again on each pass instead of keeping
+//   it in a local. With "int" for the indices of the corners and "const int &" for the value, five of the eight comparisons
+//   are right as well.
+// - Open: three comparisons of X (retail 540, 585, 675) and the comparison of the counter with the size in the second search
+//   (retail 345). All four follow the numbers of SSA names that copyprop2 and dce1 release and that PRE and ch (for 345) take
+//   again.
+// - The .pre dump with details lists these names in the order in which they are taken. Three older drafts give the same order
+//   of operands for retail: first operand lower for b == e and a == f, higher for c == e, b == f, c == f, a == d, b == d and
+//   c == d. Moving the names of this draft by 16 places puts all but b == d right, c == d lies past the end of the list:
+//   retail then has about 13 more released names from the start of the function.
+// - Calculated or built without a better result: 35 forms of getCorner() and transformVect(), 49 of contains(), 40 and 42
+//   sets of index types, 44 forms of the nine conditions (the present form is the only one that keeps the code), 42 ways to
+//   build the maps (a vertex map that is built from its stream exchanges nine stack slots).
+// - Each stand-in alone: the extern templates of push_back() and of the vector of b2FixtureDef had no effect and are removed.
+//   Still needed: -fno-gcse-lm (without it 46 registers and 18 instructions differ; no reason is known), the explicit
+//   destructor, the extern template of operator->, and both fitted second tests. large-unit-insns may be 1,595 to 1,615.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
@@ -730,15 +747,11 @@ struct CollisionBodyDef {
     std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> > fixtures;
 };
 
-// Other files instantiate this vector as well. The compiler has to know, because it expands functions
-// with few callers early.
-extern template void std::vector<int, GameAllocator<int> >::push_back(const int &);
 // Retail has this destructor as a function. The instance makes GCC expand the destructors and call
 // intrusive_ptr_release, as retail does.
 template boost::intrusive_ptr<glitch::video::IBuffer>::~intrusive_ptr();
 // A stand-in, fitted: with the instance elsewhere GCC expands this operator late, which gives its assertion retail's place.
 extern template glitch::video::CVertexStreams *boost::intrusive_ptr<glitch::video::CVertexStreams>::operator->() const;
-extern template class std::vector<b2FixtureDef *, GameAllocator<b2FixtureDef *> >;
 
 class PhysicAttributes {
 public:

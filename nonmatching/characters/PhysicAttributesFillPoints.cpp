@@ -1,6 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=70 --param max-aliased-vops=100 --param avg-aliased-vops=1
-// The three parameters are stand-ins. The first makes the head of the outer loop rare, the others make GCC partition the memory; in retail
-// something else does both, see the notes of round 46.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=200
+// The parameter is a stand-in. It makes the head of the outer loop rare; in retail something else does, see the notes of rounds 46 and 32.
 #include "../../src/game/characters/PhysicAttributes.h"
 
 void *CustomAlloc(size_t size);
@@ -58,11 +57,16 @@ template <> class vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > : priva
 
 public:
     size_t size() const { return finish - start; }
+    // Fitted: as a function of its own, this step leaves the growth in one piece in front of the steps of the materials.
+    inline void fillFree(const T &value)
+    {
+        this->construct(finish, value);
+        ++finish;
+    }
     inline void push_back(const T &value)
     {
         if (finish != limit) {
-            this->construct(finish, value);
-            ++finish;
+            fillFree(value);
         } else {
             insertAtEnd(end(), value);
         }
@@ -95,11 +99,12 @@ private:
             *position.base() = copied;
             return;
         }
+        // Fitted: read before the lengths. The branch to the growth then does not lead straight to a call of size(), see round 31.
+        T *const first = begin().base();
         const size_t maximum = size_t(-1) / sizeof(T);
         const size_t length = size() + max(size(), size_t(1));
-        // The + gives values instead of variables; only then does GCC see a minimum here, as retail has.
-        const size_t count = length < size_t(finish - start) ? maximum : (+length < +maximum ? +length : +maximum);
-        const size_t before = position - begin();
+        const size_t count = (length < size() || length > maximum) ? maximum : length;
+        const size_t before = position - iterator(first);
         T *newStart = count != 0 ? this->allocate(count) : 0;
         T *newFinish = newStart;
         this->construct(newStart + before, value);
@@ -127,6 +132,16 @@ static inline float clampToRange(float value, float low, float high)
 static inline vector3df getPosition(const HeightmapVertex &vertex)
 {
     return vector3df(float(vertex.x << 2), float(vertex.y << 2), float(vertex.z));
+}
+
+// As in src/game/world/TriangleUID.h.
+static inline void readPositions(const TriangleUID &triangle, vector3df &a, vector3df &b, vector3df &c)
+{
+    vector3df *positions[3] = { &a, &b, &c };
+    const HeightmapSegment &segment = triangle.getSegment();
+    const unsigned short *vertices = triangle.getTriangle().vertices;
+    for (int i = 0; i < 3; ++i)
+        *positions[i] = getPosition(segment.vertices[vertices[i]]);
 }
 
 // Centre of a triangle.
@@ -231,6 +246,46 @@ static inline vector3df getAverage(const vector3df &a, const vector3df &b, const
 //    retail does not have, gives 370 / 496 with 529 instructions.
 // Open: with size() the growth is estimated half as frequent as with the lengths written out (13 against 27). What halves it is not
 // known. The first half of _M_insert_aux() is a candidate; taking it out together with size() has not been tried.
+// Round 31 (w12), six attempts. The text is new: all lengths from size(), the start of the list read first, and the step into free
+// capacity as a function of its own. 2,124 bytes, 523 instructions, 335 / 466 (317 / 475 before; the count without registers is lower
+// because the steps of the segments now stand in front of the growth). The zero test and the folded product are both there.
+// 1. What halves the growth: GCC's call heuristic (71 percent). With three uses GCC does not expand size() early, so the block behind the
+//    test of the limit starts with a call when GCC estimates; the growth gets 15 in place of 30.2 percent. With two uses size() is
+//    expanded before that. With begin() read in front of the lengths the block ends before the call, and the growth is back at 30.2.
+//    The first half of _M_insert_aux() is predicted alike in both forms, so it does not explain the difference; it was not taken out.
+// 2. Nine forms of what stands in front (228 to 288 / 441 to 469): begin() or begin().base() gives both parts, a plain start only the zero test,
+//    max_size() neither.
+// 3. The older fitted forms taken out one by one, and other result types of the callees (23 forms). Without effect: const on the argument of
+//    AreaFromTri(), bool, int or float from GetPos(), the structure copy of the rotation, char for the surface, the size for deallocate().
+//    Needed: the + in the minimum, memcpy of the rotation, the value initialization of the record, the vertex pointer,
+//    the assignment of the quaternion, both alias limits.
+// 4. Functions expanded late (20 forms): only the step into free capacity matters, and it needs no "used" for that.
+// 5. Diagnosis with the unused array of round 47 in place of the first parameter (30 forms). Both conditions hold together from 13 to 20
+//    passes: the head of the outer loop is then at 9 or less and the growth at 10 or more. By calculation something in the loop over the
+//    triangles ran about 12 to 21 times for each triangle when GCC estimated
+//    (at 24 the folded product is lost). 16 passes give 2,128 bytes and 524 instructions like retail,
+//    354 / 486, and the lists of materials as in retail; 26 instructions, the steps of the segments, stand in front of the growth.
+// 6. 18 forms of where the constructions are expanded (36 compiles), no gain over 4.
+// Open: the source of those passes, the place of the steps of the segments, the registers.
+// Round 32 (w12), six attempts. 2,128 bytes and 524 instructions like retail, 411 / 486 (335 / 466 before). The corners now come from
+// the helper of src/game/world/TriangleUID.h, a loop over three pointers, which matched functions expand as well. Its stores through
+// pointers make GCC partition the memory, so both alias parameters are gone; its loop makes the limit 200 in place of 70 enough.
+// 1. Candidates for the loop of round 31. CMatrix4: retail's constructor and makeIdentity() are functions of their own, and nothing here
+//    uses a matrix. Three corners: the vectors for GetPos() stand in falling order on the stack, so they are no array. SpawnPointInfo:
+//    its copy constructor in retail has no loop. rand(): retail calls nothing of the kind here. The loop over the corners is real, but
+//    it gives 4 tests for each triangle, and 14 to 21 are needed.
+// 2. 12 forms of that helper (24 compiles): only the order of the locals, the segment read once and the triangle by reference matter.
+// 3. The parameter with the helper: 180 to 250 are alike, 150 and 280 are worse.
+// 4. Growth, 42 forms: the test of the length as one condition, as in the library, gives the same code and needs no + any more.
+//    Without fillFree() the blocks of the growth stand in retail's place, but the registers go: 302 / 488.
+// 5. Types of the counters (21 forms, without the parameter): none makes GCC guess a number of passes from types.
+// 6. Hints as a diagnosis (5 places, 4 limits, 20 compiles): on the loop over the triangles the growth stands in front of the steps of
+//    the segments, as in retail, but the registers go (at most 324 / 481).
+// What follows, by calculation: the growth has 114 and the step of the segments 343 of 10,000, and retail has the reverse order. The
+// head of the materials has 34 and needs less than 10. Both come right if the loop over the triangles has 25 to 250 passes for
+// each segment in GCC's estimate; here it has 7 (11 behind the test of the layer). So one cause may explain the parameter and the 26
+// instructions of the steps; an extra inner loop explains only the parameter. GCC has such a guess ("guessed loop iterations", up to 100
+// passes), but what triggers it here is not known. build/shared/tracesim.py does not repeat this dump (DIFFERENT).
 // Appends a spawn point for the centre of each triangle in the zone: pavements for pedestrians (0), roads or water
 // for vehicles (1) and pavements for type 5. Only road points carry a rotation.
 void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3df &zone,
@@ -270,13 +325,8 @@ void PhysicAttributes::FillPointsFromZone(int type, int category, const aabbox3d
             for (unsigned int t = 0; t < triangleCount; ++t) {
                 const int layerIndex = gPhysicMgr.segments[i].materials[material] & 7;
                 TriangleUID triangle(i, layerIndex, t);
-                const HeightmapSegment &segment = triangle.getSegment();
-                const HeightmapTriangle &corners = triangle.getTriangle();
-                const unsigned short *const indices = corners.vertices;
-                const HeightmapVertex *const vertices = segment.vertices;
-                const vector3df a = getPosition(vertices[indices[0]]);
-                const vector3df b = getPosition(vertices[indices[1]]);
-                const vector3df c = getPosition(vertices[indices[2]]);
+                vector3df a, b, c;
+                readPositions(triangle, a, b, c);
                 vector3df cornerA, cornerB, cornerC;
                 GetPos(triangle, cornerA, cornerB, cornerC); // Retail ignores the result.
                 const vector3df center = getAverage(a, b, c);

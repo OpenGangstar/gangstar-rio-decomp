@@ -28345,6 +28345,14 @@
         "sha256": "f2a7786aace417648ae03b2f771e011f5783844786f092c4dbde73581866dd91"
       }
     },
+    "rendering-CStreamTextureManagerUpdateStreamTexture": {
+      "_ZN21CStreamTextureManager19UpdateStreamTextureERKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1452,
+        "sha256": "41f2e65ace126fbcb3b380b91490eb2efa063ebd112691e396c4763482ae55ae"
+      }
+    },
     "rendering-CStreamTextureMipmaps": {
       "_ZN14CStreamTexture18loadHighResMipmapsEb": {
         "origin": "game",
@@ -127556,6 +127564,165 @@
         "kind": "object",
         "address": "0x101f7f5",
         "got": "0xe89170"
+      }
+    },
+    "rendering-CStreamTextureManagerUpdateStreamTexture": {
+      ".LC0": {
+        "kind": "local",
+        "address": "0xd29d9c",
+        "size": 59,
+        "sha256": "51d074233b4b153bb8f1ac95be93de1151c56d9e23fe96cbef8aa088c747fa02"
+      },
+      ".LC1": {
+        "kind": "local",
+        "address": "0xd29dd8",
+        "size": 8,
+        "sha256": "ff9cb91bc01bc34b398c6bb3efba7a0f318a26dd73b8c174338e573c60517ebb"
+      },
+      ".LC2": {
+        "kind": "local",
+        "address": "0xd2e308",
+        "size": 42,
+        "sha256": "be324db6e6ac3a3f9b26f5ee32c5de7f44138dfe8b8537a0ba2338bd699a0a8d"
+      },
+      ".LC3": {
+        "kind": "local",
+        "address": "0xd2e2e4",
+        "size": 24,
+        "sha256": "5fd9a10504f44ad22c73ea9439788b88d3d57b4ae1db50132c2720b76465bfb0"
+      },
+      ".LC4": {
+        "kind": "local",
+        "address": "0xd38804",
+        "size": 6,
+        "sha256": "4c80aaac7e1e0e200df8955f262cfb14a8987aa347fc1870396f9fd46411e805"
+      },
+      ".LC5": {
+        "kind": "local",
+        "address": "0xd3880c",
+        "size": 6,
+        "sha256": "e9901d8f13d60a54e0cb9aa843cc9b5c1f88a96647b60ee66afd09851a994032"
+      },
+      ".LC6": {
+        "kind": "local",
+        "address": "0xd38680",
+        "size": 9,
+        "sha256": "82c135f24cd3679506688dc43bea51a9bb38b21691dfd5bdd5e27f9fc6bf0a95"
+      },
+      ".LC7": {
+        "kind": "local",
+        "address": "0xd38814",
+        "size": 11,
+        "sha256": "b2c960c900f6420b4161ada5fd676bce04c92a843d9a6c9022be6c645f66814f"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd3955c",
+        "size": 92,
+        "sha256": "e739ad99d7f6889ed4febcfbe03cd320373e3c29d64e8091267e72bc7ee93241"
+      },
+      ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": {
+        "kind": "local",
+        "address": "0xd3973c",
+        "size": 84,
+        "sha256": "887182e6dd0410e7d9cba25016ac1ef263e7ab414ab08782f2fd35777797728c"
+      },
+      "_Z10CustomFreePvi": {
+        "kind": "function",
+        "address": "0x38c380"
+      },
+      "_Z11CustomAllocj": {
+        "kind": "function",
+        "address": "0x38c368"
+      },
+      "_Z14GetVideoDriverv": {
+        "kind": "function",
+        "address": "0x3915c8"
+      },
+      "_Z14exchangeAndAddPVii": {
+        "kind": "declared",
+        "address": "0xc83ee0"
+      },
+      "_Z15throwLogicErrorPKc": {
+        "kind": "declared",
+        "address": "0xc39794"
+      },
+      "_Z16throwLengthErrorPKc": {
+        "kind": "declared",
+        "address": "0xc39530"
+      },
+      "_Z8findTextRKSbIcSt11char_traitsIcE13GameAllocatorIcEEPKc": {
+        "kind": "declared",
+        "address": "0x4a1844"
+      },
+      "_ZN21CStreamTextureManager24AddHighResTexturesToLoadER14CStreamTextureRKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEh": {
+        "kind": "function",
+        "address": "0x47a74c"
+      },
+      "_ZN21CStreamTextureManager26AddHighResTexturesToUnloadER14CStreamTextureRKN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEh": {
+        "kind": "function",
+        "address": "0x47a890"
+      },
+      "_ZN3glf5Mutex4LockEv": {
+        "kind": "function",
+        "address": "0x8fb244"
+      },
+      "_ZN3glf5Mutex6UnlockEv": {
+        "kind": "function",
+        "address": "0x8fb264"
+      },
+      "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+        "kind": "function",
+        "address": "0x3f49ac"
+      },
+      "_ZN6glitch15lowerReferencesEPKNS_21IReferenceCountedBaseEi": {
+        "kind": "declared",
+        "address": "0x386c78"
+      },
+      "_ZN6glitch15raiseReferencesEPKNS_21IReferenceCountedBaseEi": {
+        "kind": "declared",
+        "address": "0x386c40"
+      },
+      "_ZNK6glitch5video15CTextureManager18getTextureFileNameEt": {
+        "kind": "function",
+        "address": "0x75a3b0"
+      },
+      "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEtb": {
+        "kind": "function",
+        "address": "0x74e1a0"
+      },
+      "_ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12getParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRSE_": {
+        "kind": "function",
+        "address": "0x786360"
+      },
+      "_ZNK6glitch5video8ITexture24removeFromTextureManagerEv": {
+        "kind": "function",
+        "address": "0x75f940"
+      },
+      "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE4_Rep20_S_empty_rep_storageE": {
+        "kind": "object",
+        "address": "0x101e734",
+        "got": "0xe89664"
+      },
+      "_ZSt7find_ifIN9__gnu_cxx17__normal_iteratorIPP14CStreamTextureSt6vectorIS3_13GameAllocatorIS3_EEEE12correspondToET_SB_SB_T0_": {
+        "kind": "function",
+        "address": "0x490904"
+      },
+      "__assert2": {
+        "kind": "import",
+        "plt": "0x371380"
+      },
+      "memcmp": {
+        "kind": "import",
+        "plt": "0x370d14"
+      },
+      "memcpy": {
+        "kind": "import",
+        "plt": "0x370fb4"
+      },
+      "strlen": {
+        "kind": "import",
+        "plt": "0x370564"
       }
     },
     "rendering-CStreamTextureMipmaps": {

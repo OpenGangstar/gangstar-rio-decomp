@@ -62,6 +62,8 @@
 //    first and the last leave the code below unchanged; the member gives 344 to 368 bytes, at best 12.
 // 6. Two conversions of the result, in __find() and in find(), and the type of the comparison (36 forms): only the type that __find()
 //    returns counts. const void * gives the code below, unsigned int and char * 348 bytes (19) with the end in r4.
+// Round 39, two attempts of one build each, code unchanged. On the code below a nested test that returns true, and a named bool result that
+// takes the flag and then the comparison, both give the same 348 bytes with the flag in r0. So one type for flag and result is not enough.
 namespace std {
 struct random_access_iterator_tag {};
 template <class T> class Iter {

@@ -350,6 +350,25 @@
 //   a bool or not): vrp2 threads nothing. 473 equal instructions at best, as in the base.
 // - Next: integer tests with a mask on a value that is known on one way in, for example the flags of a class that is
 //   still missing here.
+// Worker w16, round 48: six attempts, no match; the code below is unchanged (2 words). The integer test that round 40 (w08) looked for is
+// found, as a source form: the count of vertices is tested a second time behind reserve(), by a helper that takes the number of the
+// segment as an argument. The new base is build/workers/w16/r48/base48.cpp (scratch): base40.cpp with that helper, limit 2, and without
+// -fno-tree-dominator-opts. 2508 bytes, 595 of 605 instructions in order, and +0x2a0 is right.
+// - if (count) mesh.points.reserve(count); readPoints(*this, mesh, mesh.segment, count), and readPoints() begins with
+//   "if (!count) return;". Every way into the second test is known, so it leaves no code. That the original has this helper is inferred.
+// - Why vrp2 and not dom1: in front of the test stand the load of the number and its conversion to unsigned, so the block is too long for
+//   the limit of 2. Probably the sink pass moves the conversion behind the test later (read from the result, not from a dump).
+// - Left: one instruction and the order at +0x2e4 to +0x310 (retail loads this a second time, and the mesh before the number of the
+//   segment), and "cmp r0, r6" at +0x588, as before.
+// - 1: unmap() as in the matched OverrideVertexColor.cpp and VehicleSetUv.cpp, 12 forms: vrp2 threads nothing, 460 in order at best.
+// - 2: the flags of the lock as bit fields, 21 forms with three destructors: nothing threaded. A destructor that unlocks and tests locked
+//   and mesh, as in the matched DestructibleInfo.cpp, gives the same code as unlock() in base40.cpp, so it may replace it.
+// - 3: other types for the result of GetSegmentInfo(), 16 forms: only a pointer keeps the estimate (an integer gives 407 in order).
+//   SegmentHandle.cpp has void there, but retail tests the result here.
+// - 4: 18 forms of the second test of the count. Only the two with reader and number in front of it are threaded (2512 bytes, 481).
+// - 5 and 6: 16 and 22 forms of what stands between the two tests. Only the number alone works. With the mesh, its map of segments, the
+//   points or the reader added, vrp2 threads nothing.
+// - Next: on base48.cpp the order at +0x2e4, then the late members one by one, because they were fitted without this test.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

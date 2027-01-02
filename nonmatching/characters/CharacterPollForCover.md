@@ -55,3 +55,17 @@ Round 46 (w01), 2 attempts (two single forms and one search of 42), no gain; the
   address is moved back into the drawing block by the tree sink pass, and then stands inside the call, behind the colour.
 - So the place and the type of the expression do not keep gcse1 from sharing. Not built: a call between them (`&callback` is a sum
   on the frame register, which no call changes) and a condition tested twice.
+
+Round 29 (w02), 4 attempts, no gain; the code is unchanged. Scratch: `build/workers/w02/r29/`.
+
+- 1: 21 forms of the segment as an array element, base class, wrapper, aligned or aliasing type, or a pointer used twice. What the tree
+  passes can fold keeps the 2 words, a pointer they cannot fold has 36, the rest 31 or another size. Four union forms did not compile, because `b2Vec2` has a constructor.
+- 2: 15 forms that carry the colour inside the argument. GCC still sets it in statements in front of the call: 2 words, 5 or another size.
+- 3 and 4: the unfolded pointer with `-fno-gcse`, then with locals for the fixture and the area: 1,384 and 1,368 bytes. The load of
+  `coverEdge`, among others, needs gcse1, so this is no way out.
+- The other two callers of `drawSegment()`, both matched, hold the address in a register already and say nothing about the order.
+
+Orchestrator's reading after round 29. GCC 4.4 expands the address of a member at an offset in two steps, first the object and then the sum, and
+in one step only if the offset is zero or if the sum is part of a memory reference. In the second case no instruction stands in front of the
+colour. So a pointer in the source gives retail's order only if gcse1 does not share `&callback`; combine then joins the two steps. Still not known:
+a source form in which the first `&callback`, which retail keeps in r5, is not available to gcse1. Search there and not at the segment.

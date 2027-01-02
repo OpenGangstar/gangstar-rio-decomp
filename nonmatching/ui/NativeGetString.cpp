@@ -143,6 +143,28 @@
 // 3. On that form begin() and end() with the text or the length from the returned header (48 forms, half with the hint): 900 to 1,028 bytes.
 // 4. Without a hint, _M_leak_hard() with the header as a parameter of three types (48 forms): 908, 940 (this code) or 964 bytes.
 
+// Round 55 (w11), three attempts, 21 builds and 7 of known forms as a base, code unchanged. The eight instructions of the empty string are no
+// constructor: they are the two joins of the equal comparison. r3 and r1 both become the empty header, r7 keeps the text.
+// Read in the dumps (bb numbers left out, "h" is the header, "E" the empty header, "count" the reference count):
+// - A jump over the count needs two things in dom: the count of h has to be found again, and dom may not yet know "h is E", because it
+//   then looks for the count of E. It records the left operand as equal to the right one. The first comparison is "h == E", so h becomes E
+//   and the lookup fails. In the second one PRE puts the older E in place of the new one, dom2 turns it into "E == h", and the lookup
+//   works. That is why the hint form (plain library bodies and the hint of round 19) has the second and third join as in retail, and the
+//   right order "cmp r3, r8" of the third comparison, but not the first join.
+// - Each pass takes one test away on that path. Retail lost one test at each join. Where dom1 or vrp2 takes the count, dom2 takes the
+//   comparison as well. So at the first join only dom2 may take the count: dom1 and vrp2 have to fail there.
+// - "mov r1, r3" in front of the load of the count means that the value for the comparison exists before the count is read.
+// 1. The comparison as a number on the plain bodies, with and without the hint, and on this draft (964, 964 and 1,020 bytes). After dom1 the
+//    first two have retail's joins, all of them, but PRE then sees that the copied block holds the first header, and dom2 takes the
+//    comparison of the first join too. The swap of operands by expand (pointer registers go first) would allow retail's three orders.
+// 2. That number named in _M_leak() and given to _M_leak_hard(), the count and the shared test through it or a fresh header, with and
+//    without the hint (8 forms): always 964 bytes, because forwprop folds the casts back to the header.
+// 3. The header given as _Rep_base *, compared as such or as _Rep, the count through it or a fresh header, with and without the hint
+//    (8 forms, 924 to 996 bytes), two of them without vrp as a diagnosis (940). Nearest without registers is the comparison as
+//    _Rep_base with the hint, 968 bytes, 11 changed instructions (this draft has 6); its first join enters in front of the count.
+// Point a of round 37 is only a matter of registers: here too the copy is compared and the count is read through the original.
+// Open: a form in which dom2, but not dom1, finds the count at the first join.
+
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" size_t strlen(const char *text);
