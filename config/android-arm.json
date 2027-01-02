@@ -36482,6 +36482,36 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd39808"
       }
     },
+    "rendering-CStreamTextureUpdateMaterials": {
+      "source": "src/game/rendering/CStreamTextureUpdateMaterials.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN14CStreamTexture15updateMaterialsERN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
+          "address": "0x477590",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video9CMaterialEEptEvE19__PRETTY_FUNCTION__": "0xd3973c",
+        "_Z15atomicDecrementPVii": "0x386c78",
+        "_ZN8ListNode6unhookEv": "0xc3b438"
+      }
+    },
     "rendering-CSUpdateParameters": {
       "source": "src/game/rendering/CSUpdateParameters.cpp",
       "flags": [
@@ -58928,6 +58958,46 @@
           "address": "0x5b1820",
           "kind": "code"
         }
+      }
+    },
+    "ui-NativeGetSkillBonus": {
+      "source": "src/game/ui/NativeGetSkillBonus.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=506"
+      ],
+      "symbols": {
+        "_Z19NativeGetSkillBonusRKN7gameswf12FunctionCallE": {
+          "address": "0x5a4850",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC1": "0xd2e2e4",
+        ".LC2": "0xd2d6f8",
+        ".LC3": "0xd2d700",
+        ".LC4": "0xd2d70c",
+        ".LC5": "0xd2d714",
+        ".LC6": "0xd4fe2c",
+        "_Z10TrackEventPN4glot15TrackingManagerEii": "0x5b4dbc",
+        "_Z14exchangeAndAddPVii": "0xc83ee0",
+        "_Z16throwLengthErrorPKc": "0xc39530",
+        "_Z9atomicAddPVii": "0xc84004"
       }
     },
     "ui-NativeGetStats": {

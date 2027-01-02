@@ -1,11 +1,11 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=2390
-// Not matching: 7,864 bytes as in retail; 76 words without relocations differ, first at +0x3f8. All 195 calls, the frame and
+// Not matching: 7,864 bytes as in retail; 40 words differ (37 without relocations), first at +0x3f8. All 195 calls, the frame and
 // all stack slots agree with retail. The two inlining limits are fitted: they decide which strings are built in place.
-// Up to +0x1b20 only 7 instructions differ. Open, by cause:
-// 1. +0x604: "position > size" has its operands exchanged (+0x584 agrees since round 21). GCC orders them by the number of the
+// Up to +0x1d7c only 5 instructions and 10 branches differ. Open, by cause (round 38 at the end is the newest):
+// 1. +0x584: the end test of the first find() has its operands exchanged (+0x604 agrees since round 38). GCC orders them by the number of the
 //    variable, which depends on the order in which it expands and releases names.
-// 2. +0x118c and +0x145c: two spilled values are reloaded into other registers.
-// 3. From +0x1b20 on: cold blocks that round to the same frequency, 0 or 1, stand in another order; their branches follow.
+// 2. +0x118c: two spilled values are reloaded into other registers.
+// 3. From +0x1d7c on: cold blocks that round to the same frequency, 0 or 1, stand in another order; their branches follow.
 // Proved: IsNull() with two returns, find() that returns the position of an empty text without a check, and a discount
 // that is set to zero in its own branch. Notes of earlier rounds on 583 against 568 and on isOnHeap() are superseded by round 19.
 // Round 9 (six more attempts on the cold blocks): retail's copies of one character stand among the blocks of frequency
@@ -176,6 +176,24 @@
 // the last currency.compare("cash") (197 and 206, 284 each) one unit apart. The other group has the estimates 0 and 1; with 0 for
 // __stack_chk_fail as well 11 of 16 pairs stay wrong. That call's estimate counts entry and return together in every function.
 // 3: ten forms of the order and nesting of the branches on that comparison: the same code, or 7,852 and 7,872 bytes.
+// Round 38 (w10): 76 words without relocations became 37. Cold blocks, 4 attempts, 167 builds; +0x604, 4 attempts, 180 builds; +0x118c, 3 attempts, 132 builds.
+// The two branches of the last currency.compare("cash") have equal estimates (284). Their place in the queue decides, and that is the
+// order of the edges in the flow graph: retail's queue has the branch for the other currency first. An inlined function that sets its
+// result to true and changes it to false, together with two separate "if"s on the stored result, gives that: GCC threads the jumps
+// and the true edge of "!= 0" leads to the later block. That puts the blocks of both price texts into retail's order.
+// Cold 1: five forms of that function, used in one to three places, three limits each. 2: nine uses of the result with four forms of the
+// function; only two separate "if"s keep 7,864 bytes and gain. 3: 36 forms of the branches around the discount: hasPriceDiscount set in two
+// steps turns the operands at +0x584. 4: stored flags and separate "if"s for the other two discount branches: 53 words or more.
+// +0x604: solved by "const size_t start = found" before the test, which spares PRE the new name; it exchanges +0x584 again.
+// 1: 15 conversions and locals on three forms. 2: 50 forms with other locals, 3: 35 with one more variable that is set in a branch:
+// +0x584 never turns. 4: existing tests moved into functions with two returns, as in NativeGetSkillBonus.cpp, 41 and 9 builds: with
+// the tests for the bundle and "KRW" together both places agree, but the comparisons at +0x110c and +0x111c turn (39 words); with
+// isCash() for the first price as well and a test function for the object in ASValue, four comparisons at +0x83c turn (41 words).
+// +0x118c: retail's last reload before the exit takes sl, ours r1. The destructors at the end of the loop take r2, r3, r6, r7, sl after
+// an r1, so a second copy of them at the end of the chain, merged again later, would explain it. That is not proved. 1: 50 forms of the loop's
+// end. 2: "continue" after push() with 34 limits: 7,860 bytes at best and another frame. 3: six forms in which the bundle without a discount
+// ends by itself, eight limits each: 7,864 bytes with 932 words at best.
+// Left in the cold blocks: the six releases, __stack_chk_fail and the throws (15 pairs; 13 with 0 for __stack_chk_fail).
 #include <stddef.h>
 
 extern "C" {
@@ -667,6 +685,15 @@ extern inline __attribute__((gnu_inline, used)) GameString &ReplaceAll(GameStrin
     return text;
 }
 
+// Inferred: the two steps give the order of the branches on the result.
+inline bool isCash(const GameString &currency)
+{
+    bool result = true;
+    if (currency.compare("cash") != 0)
+        result = false;
+    return result;
+}
+
 // Fills the list of the shop with the items that sell the given currency, and with the bundle.
 void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *> items, const GameString &currency)
 {
@@ -698,9 +725,10 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
             separator = "|";
             found = title.find(separator);
         }
+        const size_t start = found;
         if (found >= 0) {
             const GameString lineBreak = "\n";
-            title.replace(found, separator.size(), lineBreak);
+            title.replace(start, separator.size(), lineBreak);
         }
         entry->setMember("title", gameswf::ASValue(isBundle ? "" : title.c_str()));
 
@@ -741,7 +769,9 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
             sprintf(formattedPrice, "%s %s", items[i]->GetCurrency(), priceText.c_str());
             sprintf(formattedRegularPrice, "%s %s", items[i]->GetCurrency(), regularPriceText.c_str());
         }
-        const bool hasPriceDiscount = abs(static_cast<int>(price - regularPrice)) > 0.001;
+        bool hasPriceDiscount = false;
+        if (abs(static_cast<int>(price - regularPrice)) > 0.001)
+            hasPriceDiscount = true;
         entry->setMember("price", gameswf::ASValue(formattedPrice));
         entry->setMember("regular_price", gameswf::ASValue(formattedRegularPrice));
 
@@ -751,7 +781,8 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
         else
             discount = CalcPriceDiscount(regularPrice, price, items[i]->GetAmount(), referencePrice, 0.0);
             if (discount > 0.0) {
-                if (currency.compare("cash") == 0) {
+                const bool isCashItem = isCash(currency);
+                if (isCashItem) {
                     if (hasPriceDiscount)
                         entry->setMember("discount",
                                          gameswf::ASValue((prependMinus(ToString(discount)) + "%\n"
@@ -760,7 +791,8 @@ void FillIAPArray(gameswf::ASArray *array, glwt::ObjectArrayRef<iap::StoreItem *
                         entry->setMember("discount",
                                          gameswf::ASValue((ToString(discount) + "%\n"
                                                            + Application::s_application->strings->getString(4306)).c_str()));
-                } else if (hasPriceDiscount) {
+                }
+                if (!isCashItem && hasPriceDiscount) {
                     entry->setMember("discount",
                                      gameswf::ASValue((prependMinus(ToString(discount)) + "%\n"
                                                        + Application::s_application->strings->getString(4308)).c_str()));

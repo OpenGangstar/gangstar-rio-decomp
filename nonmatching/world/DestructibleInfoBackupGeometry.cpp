@@ -233,6 +233,20 @@
 // - 5: one more join between _M_check_len() and the first compare (30 forms of _M_allocate(), construct() and _M_move()): 103 lines or more.
 // - 6: the reads of attempt 3 with the pass off: 2 words at best, 36 with the one local. The old end keeps a number of 863 to 866 in the
 //   three forms whose numbers were read.
+// Worker w05, round 33: four attempts on the knowledge of the second dominator pass and three on +0x588, no match; the code is
+// unchanged (2 words).
+// - Right before the second dominator pass the code is as in retail: vrp2 puts the old end into "before" and into the tests in front of
+//   the two copies, and the loops keep the end of storage. The pass then replaces the start of the second copy by the old end.
+// - 1: 13 forms of the capacity test (a bool, a member with and without "used", size() != capacity(), a difference, a switch): the first
+//   forward propagation puts a bool back into the test. 2468 or 2472 bytes; the difference, size() and the switch 2576 to 2648.
+// - 2 and 3: a switch on the test, with the growth alone, with the second test, and with the growth as "case" or as "default" (12 forms).
+//   Without the second test the dominator pass learns nothing from a switch, but the range passes do not either, so the end of storage
+//   never enters the growth. 2440 to 2584 bytes.
+// - 4: the old end declared in front of both arms of _M_insert_aux(), with three forms of push_back() (13 forms): 2416 to 2472 bytes.
+// - +0x588: 25 forms with copied iterators, the pass off. The old end keeps number 864. A written copy constructor makes it worse. With
+//   the pass on the old end gets a number that was used before (71), so both words probably need that pass.
+// - +0x588, two more attempts: inline bool functions with two returns around existing tests (the form of NativeGetSkillBonus.cpp), at 13
+//   places alone and in 36 sets. None corrects the compare. In the null test of _M_deallocate() the form moves two blocks.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

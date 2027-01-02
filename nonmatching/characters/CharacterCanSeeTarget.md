@@ -106,3 +106,81 @@ Without limits: `if (!object) return visible;`, then the body inside `if (!(isPe
 `isCurrentPlayer()` and then `isRiding()` give 1,664 bytes and all 19 calls with -O3 and neither parameter. GCC then keeps the first
 `getInstance()` as a call because its frequency is below 0.100. But the test at +0x274 is then in line, where retail has it behind the
 return, and 370 lines differ at the same address. So the draft keeps the two limits (373 to 381 give the same result).
+
+### Round 39: the base without limits
+
+The draft is unchanged. A variant beside it has 1,664 bytes, all 19 calls and 183 differing words, needs neither parameter
+(FLAGS `-O3 -fno-strict-aliasing -fsigned-char`), and differs from the draft in three places:
+
+```cpp
+// Names inferred; "used" is a stand-in for other callers.
+__attribute__((used)) inline bool isPassenger(const Character *c)
+{
+    if (c->isCurrentPlayer())
+        return false;
+    return isRiding(c);
+}
+__attribute__((used)) inline bool isDriver(LevelObject *object)
+{
+    if (!object->isHuman())
+        return false;
+    return static_cast<Character *>(object)->getVehicle() != 0;
+}
+__attribute__((used)) inline bool isOut(const LevelObject *object)
+{
+    if (!object->isHuman())
+        return false;
+    return static_cast<const Character *>(object)->unknown_6df;
+}
+
+// 1. Entry; the rest of the body stands inside the outer if.
+if (object) {
+    if (isOut(object))
+        return visible;
+// 2. Eye and ray: `!isPassenger(this)` for `isCurrentPlayer() || !isRiding(this)`.
+// 3. Target:
+const bool human = object->isHuman();
+const bool driver = isDriver(object);
+if (!human) { ... } else if (driver) { ... } else { ... }
+```
+
+`isDriver()` tests `isHuman()` a second time and the compiler removes that test, so it counts as one fitted form.
+
+- Entry. The 370 lines came from the estimate of the entry: the main path had 0.2606 of the calls and its first block only 2,247, so the
+  trace went to the test of `unknown_6df`, which then stood in line at +0x3c. With `if (object) { if (...) return visible; ... }` the main
+  path has 0.3313 and its first block more than 6,000, so the test stands behind the return. The first `getInstance()` stays a call because its
+  frequency is 0.096, below 0.100. This form alone gives 201 words; with the target form 190; with `isOut()` 183.
+- Entry attempts: six (2, 7, 10, 9, 10 and 10 builds), used up. The last but one also changed the test of `unknown_734` in two builds, and the
+  last one ran on two bases.
+- Target and group search: four attempts (8, 6, 5 and 4 builds: one helper for the whole position, nested helpers, `isDriver()`, a helper for
+  the group condition). The last makes the differences larger.
+- The group search now stands behind the targets, but also behind the head node arm; retail has it before the test of `s_player`. By
+  blockheap.py (exact replay) its frequency is 961 and has to be 1,280 to 1,292: above the test of `s_player` (1,279) and not above the eye, ray
+  and human blocks (1,292). 1,293 puts it first. These three also stand in another order than in retail (ray, human, eye).
+- The compare of the distance: two more attempts (6 and 5 builds: named range, square helper, early helpers, references, a helper for
+  the distance). The operands stay exchanged.
+- The flag at +0xb6f: one more attempt (5 builds: chained assignment, `visible` stored in both arms or after the flag). No change.
+- The last `GetPosition()`: one more attempt (4 builds). `object` instead of `seen` still makes the result worse.
+
+### Round 40: new draft, 136 words
+
+The form of round 39 without limits is now the draft, with another entry: `if (!object) return visible;`, then the body inside
+`if (!isOut(object))`, and `isOut()` returns true inside the test and false at its end. The notes up to round 38 belong to the older draft.
+
+- Entry: the main path has 0.2272 of the calls (0.3313 before). The branch in front of all late blocks is this one: eye, ray and human target
+  now stand in retail's order. The lines that differ at the same address fall from 246 to 196, but r4 and r5 are exchanged (`this` and `visible`).
+- Order that is still open: the group search stands behind the head node arm. Measured at a main path of 2,272: eye, ray and human 886 (0.39), test of
+  `s_player` 877, block `visible = true` 810, group 659 (0.29), head node 807, vehicle 807.
+- What retail's order needs by blockheap.py (exact replay, from the form with the group at 886): the group from 878 to 885 and the head node arm below 500.
+- The group gets 886 (0.39) from a used helper `if (!c->isCurrentPlayer()) return true; return false;`. Then it ties with the ray and the human
+  target and comes before both; the file has 1,660 bytes. The early return and the call in the other arm combine to
+  0.39. Its `getInstance()` has 0.088 and stays a call. If `getInstance()` stands inside the same helper, GCC expands it there first (0.39).
+- The head node arm has 807 only because of `isDriver()`: after the repeated test is threaded, both arms keep the frequency from before.
+  A plain `if (!human) ... else if (getVehicle())` has no fitted test, but gives the human arm 1,136 (0.50), so it comes before the ray.
+  Retail needs 0.39 for the human arm and honest halves below it (443). The human target as a pointer (`getCharacter()` returns 0) gives 0.50 too.
+- Attempts for the block order, eight in all: group as one helper (3 builds), entry (48, and 30 that did not compile), group condition as a helper on the
+  new entry (12), the original group on it (4), helper for the current player (7), forms of the target (12), target as a pointer (8),
+  nested helpers for the target (15). Used up.
+- The flag at +0xb6f: one more attempt (9 builds: `s_player` or `object` or a local player in the test and in the store). The code is the same.
+- The last `GetPosition()`: one more attempt (2 builds). `object` gives 147 words, `character->target` four bytes more.
+- The registers of position.X and position.Z and the slots were not tried, because the blocks do not agree yet.

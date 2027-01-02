@@ -161,15 +161,9 @@ void Character::checkDestination()
     LevelObject *goal = aiDestination;
     setDestinationFromAIDestination();
     if (getCount(physicAttributes) > 0 || path) {
-        int range;
-        float lookAhead;
-        if (isAtTheWheel(this)) {
-            range = 500;
-            lookAhead = 500.0f;
-        } else {
-            range = 100;
-            lookAhead = 100.0f;
-        }
+        const bool isOnWheels = isAtTheWheel(this);
+        const int range = isOnWheels ? 500 : 100;
+        const float lookAhead = isOnWheels ? 500.0f : 100.0f;
         const float lift = hasState(0x100000ULL) ? 50.0f : 0.0f;
         Vector3 start;
         Vector3 end;
@@ -229,7 +223,8 @@ void Character::checkDestination()
         Vector3 hitNormal(0.0f, 0.0f, 0.0f);
         Vector3 hitPoint(0.0f, 0.0f, 0.0f);
         b2Fixture *fixture = 0;
-        Vector3 delta(end.X - start.X, end.Y - start.Y, 0.0f);
+        Vector3 delta = copiedDifference(end, start);
+        delta.Z = 0.0f;
         Vector3 position = GetPosition();
         const float savedProgress = physicAttributes->unknown_60;
         const float savedIndex = physicAttributes->unknown_5c;
@@ -252,7 +247,8 @@ void Character::checkDestination()
                 const Vector3 next = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
                 start = end;
                 end = next;
-                delta = Vector3(end.X - start.X, end.Y - start.Y, 0.0f);
+                delta = copiedDifference(end, start);
+                delta.Z = 0.0f;
                 const float nextLength = delta.getLength();
                 if (nextLength != 0.0f) {
                     physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;
@@ -266,10 +262,11 @@ void Character::checkDestination()
                 Vector3 next(0.0f, 0.0f, 0.0f);
                 nextWaypoint(next);
                 physicAttributes->unknown_5c = waypoint;
-                next += Vector3(0.0f, 0.0f, 50.0f);
                 start = end;
-                end = next;
-                delta = Vector3(end.X - start.X, end.Y - start.Y, 0.0f);
+                end = translated(next, Vector3(0.0f, 0.0f, 50.0f));
+                next = end;
+                delta = copiedDifference(end, start);
+                delta.Z = 0.0f;
                 const float nextLength = delta.getLength();
                 if (nextLength != 0.0f) {
                     physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;
@@ -366,23 +363,25 @@ void Character::checkDestination()
                     across.X = across.Y * (physicAttributes->unknown_65 ? 1.0f : -1.0f);
                     across.Y = (physicAttributes->unknown_65 ? -1.0f : 1.0f) * x;
                     across = across.normalize() * (isDriving() ? 100.0f : 30.0f);
-                    if (!TestRay(position + across, driveDestination - (position + across), false, false, false, true, 0, &hitNormal, &side, 0) && side) {
-                        const b2Vec2 sideCenter = getSideCenter(side);
-                        if (!isSame(sideCenter, physicAttributes->unknown_68)) {
-                            const b2PolygonShape *shape = reinterpret_cast<const b2PolygonShape *>(side->shape);
-                            if (hasObject(fixture->body) && shape->type == b2Shape::POLYGON && shape->vertexCount == 2) {
-                                const float edgeX = shape->vertices[0].x - shape->vertices[1].x;
-                                const float edgeY = shape->vertices[0].y - shape->vertices[1].y;
-                                if (edgeX * edgeX + edgeY * edgeY > 100.0f) {
-                                    physicAttributes->unknown_65 = !physicAttributes->unknown_65;
-                                    physicAttributes->unknown_66 = true;
+                    if (!TestRay(position + across, driveDestination - (position + across), false, false, false, true, 0, &hitNormal, &side, 0)) {
+                        if (side) {
+                            const b2Vec2 sideCenter = getSideCenter(side);
+                            if (!isSame(sideCenter, physicAttributes->unknown_68)) {
+                                const b2PolygonShape *shape = reinterpret_cast<const b2PolygonShape *>(side->shape);
+                                if (hasObject(fixture->body) && shape->type == b2Shape::POLYGON && shape->vertexCount == 2) {
+                                    const float edgeX = shape->vertices[0].x - shape->vertices[1].x;
+                                    const float edgeY = shape->vertices[0].y - shape->vertices[1].y;
+                                    if (edgeX * edgeX + edgeY * edgeY > 100.0f) {
+                                        physicAttributes->unknown_65 = !physicAttributes->unknown_65;
+                                        physicAttributes->unknown_66 = true;
+                                    }
                                 }
+                                physicAttributes->unknown_68 = sideCenter;
+                                physicAttributes->unknown_70 = getMiddle(side->bounds);
                             }
-                            physicAttributes->unknown_68 = sideCenter;
-                            physicAttributes->unknown_70 = getMiddle(side->bounds);
+                            driveDestination = previous;
+                            physicAttributes->unknown_84 = true;
                         }
-                        driveDestination = previous;
-                        physicAttributes->unknown_84 = true;
                     }
                     if (length == 0.0f) {
                         physicAttributes->unknown_60 = 1.0f;
@@ -402,7 +401,8 @@ void Character::checkDestination()
                             const Vector3 next = translated(physicAttributes->GetPathPos(physicAttributes->unknown_5c, GetPosition(), true), Vector3(0.0f, 0.0f, 50.0f));
                             start = end;
                             end = next;
-                            delta = Vector3(end.X - start.X, end.Y - start.Y, 0.0f);
+                            delta = copiedDifference(end, start);
+                            delta.Z = 0.0f;
                             const float nextLength = delta.getLength();
                             if (nextLength != 0.0f) {
                                 physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;
@@ -416,10 +416,11 @@ void Character::checkDestination()
                             Vector3 next(0.0f, 0.0f, 0.0f);
                             nextWaypoint(next);
                             physicAttributes->unknown_5c = waypoint;
-                            next += Vector3(0.0f, 0.0f, 50.0f);
                             start = end;
-                            end = next;
-                            delta = Vector3(end.X - start.X, end.Y - start.Y, 0.0f);
+                            end = translated(next, Vector3(0.0f, 0.0f, 50.0f));
+                            next = end;
+                            delta = copiedDifference(end, start);
+                            delta.Z = 0.0f;
                             const float nextLength = delta.getLength();
                             if (nextLength != 0.0f) {
                                 physicAttributes->unknown_60 = (physicAttributes->unknown_60 - 1.0f) * length / nextLength;

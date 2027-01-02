@@ -85,6 +85,22 @@
 //     the path that deletes nothing keeps them. Only a store or a call on that path would end this, and nothing on it writes.
 //     No change with the list as a static member, a member of an object, an array, a local reference or behind getInstance(); hidden 1,860 bytes, behind a
 //     pointer 2,188. No change in the loop test either with the deletion or the step in a function that takes the index by reference (1,764 bytes).
+// Round 47 (w11), on the base -O2 -ftree-vectorize (1,768 bytes, 71 retail lines without a partner, 74 at -O3), code unchanged: nothing was solved.
+//   - What differs there: the constructor in the release loop; the test of unknown_36 behind the loop; CustomAlloc() behind the function; the
+//     temporary read through r8 with the frame of 68 bytes (here 60). The other passes of -O3 change nothing.
+//   - Release loop, four attempts. Its frequency is 0.91 / 0.09 = 10.1 times that of the path that allocates. No form of its exits gives 12.8: two exits give
+//     10.9, a test at the end 11.1 before its guard. The other path has the same share, 50 percent, because both begin with a call. With size()
+//     declared pure the allocating path gets 71 percent and comes first, which retail contradicts (1,780 bytes, 179 lines).
+//     A count function that takes the base class (the compiler tests the pointer when it converts it) and a drop() that says whether it deleted give
+//     0.109, and the constructor comes before that of the copied value (274 against 302). But the destructor then counts 34 instructions and not 30, so
+//     the one in the fill loop of _M_fill_insert() falls behind (315), and retail expands that one too: 1,712 bytes, 82 lines, and from
+//     limit 630 on about 1,390 bytes. At most 32 are possible. drop() alone has 32 but only 0.095; the base class alone 32 and 0.089.
+//     31 forms of both and a late copy of the destructor give no better pair. The shared copy of the destructor is then the same as in retail (0x3f49ac).
+//   - Test of unknown_36, two attempts. Retail needs less than about 45 percent for the way to it; eleven forms of isBound() give 50 or 61, as GCC makes
+//     the way to the return the rarer one. Two getters are expanded early and stay at 50. -fno-early-inlining is worse: 208 lines or more.
+//   - CustomAlloc(), one attempt: an explicit instance of _M_check_len() is called and not expanded (1,744 bytes, 97 lines). The block moves to
+//     retail's place only where the calls of size() are not merged (71 lines, 1,832 bytes, but four calls and not one).
+//   - The temporary in r8 and the frame were not tried.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

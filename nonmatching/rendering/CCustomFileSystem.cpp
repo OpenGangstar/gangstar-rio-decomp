@@ -67,6 +67,20 @@
 // - Left, all in the growth of the vector: the copy of `last` (retail uses the limit as the end of the first copy), "moveq r3, #1" for the
 //   new length, the operands of "cmp r3, r8; bcs", and the block that stores without growth. Retail puts that one in front of the failures,
 //   so it has a higher weight there; the hint in push_back_expanded gives it 0. Without the hint: 132 instructions, 99 without registers.
+// Round 40 (w16), 6 attempts (limit reached), all in the growth of the vector. Equal instructions in order, with and
+// without registers: 104 and 129 of 134 (round 39: 100 and 121). Still 544 bytes.
+// 1. Length: the size read anew for each use, as the calls of size() in the library do, gives "moveq r3, #1". Kept. The literal 0x3fffffff
+//    gives it too (101, 126). size() as a call stays a call in the cold path (80, 115); nine other forms of the length are no better.
+// 2. Position as an iterator, by reference, const, with .base(); "!(a == b)" in the loop: no change or farther.
+// 3. construct() and the store: a placement new or a guarded store written out in push_back_expanded removes the copy of `last`, but
+//    then `last` takes every use and the limit dies (132 instructions; 64, 118).
+// 4. Ten members of the vector expanded late, alone and in 19 sets: no change or farther.
+// 5. Full test. The store block must weigh more than 120, as the failures do. The hint gives it 1 percent, and the folded second test
+//    in insertAtEnd() takes that away: 0. Without that test it weighs 450, but the failure block splits (89, 129). Without the hint or with
+//    a late isFull() or a late member that stores: 41 to 58, the growth moves out of line.
+// 6. Operands exchanged in the full test, the loop and the overflow test: the first is farther (58, 117), the others change nothing.
+// Why the copy of `last` stays (dumps): vrp1 puts the limit in place of the position, as retail has it. dom2 knows that both are equal and
+// turns every use back into `last`. In retail the end of the first copy is still the limit, while the test before the loop uses `last`.
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
@@ -74,6 +88,23 @@
 // through CCustomPakReader, and a list of folders that are searched when a
 // file name alone was not found. The class views are partial and members
 // without a name in the binary are named after their use.
+//
+// Round 41 (w16), addCustomPakArchive, still open; the code is that of round 40. 4 attempts:
+// 1. -fno-tree-dominator-opts keeps both names of the vector's end, but gives 143 instructions (retail 134).
+//    --param max-fields-for-field-sensitive=0 changes nothing (135). Neither turns `cmp r8, r3` or moves the store block.
+//    The position is the loaded member, not a name of PRE. In the pre dump both names carry the no-tbaa mark, so it does not part them.
+// 2. copy_backward() as a function in the first half of insertAtEnd(): the same code.
+// 3. _M_allocate() as a function of its own: the same code.
+// 4. Calls of the allocator through the vector's own base object, as libstdc++ does, in 32 combinations. Only construct() of the new
+//    element counts: with it the first copy's loop takes its end from the limit, as in retail, but the value that goes around the loop
+//    is still `last`, and the registers get worse (137 instructions, 67 equal instead of 104). So it is not in the code below.
+// Why dom2 keeps both names (dumps of the matched PlayerCustoms::SetBonus): dom2 records `limit = last` for the growing path on a stack
+// with one marker per dominator level. Threading over the only edge of a block, or over the false edge of its test, into a block with
+// several predecessors and a test removes one marker, and leaving the block removes another. So the record of an outer level is lost
+// early, and later blocks keep the limit. In SetBonus it is lost after the code behind the first copy, just before that loop's header.
+// The draft was one level short: the temporary Alloc() in front of construct() left an empty block of its own in the dominator tree.
+// Retail needs more: the record must be lost before the test in front of the first copy, because the value around the loop is the limit.
+// Next: one more threaded block between the test for room and that copy, or one level less (the end of Position(first) is such a block).
 
 typedef __SIZE_TYPE__ size_t;
 
@@ -349,9 +380,8 @@ private:
     static const size_t &minOf(const size_t &a, const size_t &b) { return b < a ? b : a; }
     size_t grownCount() const
     {
-        const size_t count = last - first;
-        const size_t length = count + maxOf(count, size_t(1));
-        return (length < count || length > Alloc().max_size()) ? Alloc().max_size() : length;
+        const size_t length = size_t(last - first) + maxOf(last - first, size_t(1));
+        return (length < size_t(last - first) || length > Alloc().max_size()) ? Alloc().max_size() : length;
     }
     static T *copy(T *from, T *end, T *to)
     {
@@ -542,7 +572,8 @@ int CCustomFileSystem::addFolderFileArchive(const char *name, bool ignoreCase, b
     return glitch::io::CGlfFileSystem::addFolderFileArchive(name, ignoreCase, ignorePaths);
 }
 
-// Creates the reader of an archive. Returns 0, or -1 when the file does not open. Name inferred; "used" is a stand-in, see round 39.
+// Creates the reader of an archive. Returns 0, or -1 when the file does not open. The function and its name are inferred: retail has only
+// its code, expanded. "used" is a stand-in, see round 39.
 inline int CCustomFileSystem::createReader(const boost::intrusive_ptr<glitch::io::IReadFile> &file, bool ignoreCase, bool ignorePaths, CCustomPakReader *&reader)
 {
     if (file) {

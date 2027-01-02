@@ -44,3 +44,73 @@ The allocator colours the heavier value first, and that one gets r2: `begin` wei
     `doorCount`: the sums are 96 and 97, `begin` has 95. With equal sums `groups` goes first (seen with a switch, 76 and 76).
   - Other forms of the test of `field_184` and `isDead()` on that base: the same 44 words, or 64 and 68 with moved blocks.
   - Not tried on that base: other forms of the first test (`isVehicle()` and `isDead()`), which also sets the scale.
+- Round 36 (w15), 6 attempts (8, 30, 28, 32, 16 and 42 forms): 34 words to 1. The draft in `Character.cpp` is unchanged; the form is below.
+  - What is left: the compare at the merge (+0x170) is `cmp ip, r1` in retail and `cmp r1, ip` here.
+  - With equal sums `groups` goes before `doorCount`, because its allocno number is lower, and `begin` also goes before `doorCount`. So
+    `groups` has to reach the sum of `doorCount`, and `begin` has to stay below it.
+  - The sums follow from the frequency T of the block that loads `doorCount`. The first test gives a pointer or 0, and the test of that
+    pointer counts 85 percent; `field_184` and `isDead()` in one condition count 29 percent, because `isActor()` is called behind them;
+    the nested test of the last vehicle lets 57.5 percent pass; the tests for 7 and 6 let 72 percent pass each.
+    9,100 * 0.85 * 0.29 * 0.575 * 0.72 * 0.72 = 668 gives 136 (`groups`), 136 (`doorCount`) and 134 (`begin`), and the build had just that.
+    It had 6 words left.
+  - Those 6 words were the address of the group in the two blocks that load `begin` and `end` for the merge: r1 in retail, r2 here. With
+    `range` GCC's tree pass moves only the address of the group into these blocks, which is then one value with the address of the first
+    test, and a later pass moves the two loads. It needs the array form in both tests of the character's own group. That suggests that the
+    two pointers are not plain members of `Group` in the original.
+  - Not better: the test for 6 as a bool or through a helper (folded before the estimates); `&&` or early returns in the police test (moved
+    blocks, or `begin` first); one reference to the group for both tests (856 bytes); begin and end through a struct of their own (864
+    to 912 bytes); `range[1] == range[0]` (2 and 4 words).
+  - Not tried on this form: other operand orders or types in the compare, `begin` and `end` as an array member of `Group`, and the file
+    without each of the forms above.
+
+```cpp
+// GameObjectManager::isCop() in another form: begin and end are read as an array of two pointers. Name inferred.
+static inline bool isCopKind(int metatype)
+{
+    const GameObjectManager::Group &group = GameObjectManager::sGom.groups[metatype];
+    int *const *const range = &group.begin;
+    const int value = range[0] == range[1] ? -1 : *range[0];
+    return value >= 0;
+}
+
+Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
+{
+    const Vector3 position = GetPosition();
+    Vehicle *closest = 0;
+    float closestDistance;
+    for (LevelObject *object = manager->GetFirst(0); object; object = object->next) {
+        Vehicle *candidate = 0;
+        if (object->isVehicle() && !object->isDead())
+            candidate = static_cast<Vehicle *>(object);
+        if (!candidate)
+            continue;
+        if (!candidate->field_184 || candidate->isDead())
+            continue;
+        if (candidate->isActor()) {
+            if (candidate != getLastVehicle(this))
+                continue;
+        }
+        if (candidate->info->type == 7)
+            continue;
+        if (candidate->info->type == 6)
+            continue;
+        const bool occupied = (candidate->doorCount > 0 && candidate->doors[0].user)
+            || (candidate->taggedBy && isCopKind(candidate->taggedBy->metatype));
+        if (occupied) {
+            if (isCopKind(metatype))
+                continue;
+            if (unoccupied)
+                continue;
+            if (candidate->getDriver() == Player::s_player)
+                continue;
+        }
+        if (isCopKind(metatype) && !isCopKind(candidate->metatype))
+            continue;
+        const float distance = candidate->GetPosition().getDistanceFromSQ(position);
+        if (!closest || distance < closestDistance) {
+            closest = candidate;
+            closestDistance = distance;
+        }
+    }
+    // The rest is as in Character.cpp.
+```

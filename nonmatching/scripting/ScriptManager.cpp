@@ -134,6 +134,10 @@ boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filen
 //   shares r3 with the stream; -fira-coalesce shows this (insn 225 right, r4 and r5 exchanged), but is no flag of this file. Four
 //   searches: 25 forms of the result with bool and again with int as the return type, 20 flags, 12 forms that start as the
 //   stream.
+// Round 41, one attempt on the constant, code unchanged: 19 forms of the byte order test (a helper that returns the order or the
+// first byte, also marked as used, a union, unsigned, short or constant, compared with 1, an early return). Retail stores 1 and
+// compares it with 0, so no other value can stand there; the forms give the same 2 words or another size. Five of six attempts
+// on the constant and four of six on the result are used.
 // The result may start as 0: the cast of the stream from round 22 is not needed.
 bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
 {

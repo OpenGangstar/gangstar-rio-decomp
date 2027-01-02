@@ -115,6 +115,19 @@
 // Single flags (13 probes, among them no dominator, range or redundancy pass): 2,808 to 3,752 bytes, none better.
 // First loop: the last index, or the count less 2 or 3, as the variable in place of the count (calculated: 64 percent for "x > 0" with
 // the 29 of the call give 42): 3,612 to 3,628 bytes at this limit, 250 lines or more in place of 168. "points.size() > 2" gives 3,628.
+// Round 44 (w13), four attempts on the first loop, still 346 words. Judged first by the estimates in the dump of the profile pass.
+// 1. 28 forms of the two tests. A difference below zero as the limit of the merge loop, "before(i, count - 1) < 0" with an inline
+//    before() that returns left - right, lowers the body to 13 percent. That confirms the calculation in the notes on the earlier form: the order of the
+//    blocks becomes that of retail, and 123 lines of the comparison differ in place of 168. It has 3,616 bytes, because GCC keeps the
+//    subtraction ("rsb r2, r1, r8; cmp r2, #0; blt" for retail's "cmp r1, r8; bgt"), so the code below does not use it. Without a helper,
+//    or with i - count < -1, it is 3,636 bytes. Left are then that test, s19 and s22 exchanged, and the later sections.
+// 2. The merge loop in a function of its own, four signatures with 12 limits each: 350 words at 1559, the same calls stay, the
+//    estimate stays 29 because the exit leads to the next block. 3,512 bytes at 1545, 3,720 at 1575.
+// 3. That function left by a return inside the loop (14 forms): 349 words. The early return makes the way out less likely, so the
+//    body rises to 39 percent with no value returned; with a value it stays 29.
+// 4. One hint on the limit (11 forms): an int compared with 1 folds before the profile pass (347 words) or keeps both tests (13.7
+//    percent, 3,632 bytes); a switch 3,592 bytes or 351 words; __builtin_expect() gives 0 percent and 3,608 bytes, 496 lines.
+// Still needed: an estimate below 22 percent from a test that ends as a plain comparison.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

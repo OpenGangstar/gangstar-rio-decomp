@@ -4140,7 +4140,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4770c4	120	arm	7	13587	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x47713c	764	arm	7	32024	rendering		game	matched	src/game/rendering/CStreamTextureMipmaps.cpp
 0x477438	344	arm	7	19936	rendering		game	matched	src/game/rendering/CStreamTextureAttach.cpp
-0x477590	1020	arm	7	12551	rendering		game	pending	
+0x477590	1020	arm	7	12551	rendering		game	matched	src/game/rendering/CStreamTextureUpdateMaterials.cpp
 0x47798c	660	arm	7	7642	rendering		game	matched	src/game/rendering/CStreamTextureUpdate.cpp
 0x477c20	44	arm	7	29469	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c4c	44	arm	7	21121	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
@@ -7888,7 +7888,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5a464c	116	arm	7	9193	ui		game	matched	src/game/ui/NativeBackToMainMenu.cpp
 0x5a46c0	284	arm	7	17565	ui		game	matched	src/game/ui/NativeGetCurrentSkills.cpp
 0x5a47dc	116	arm	7	32307	ui		game	matched	src/game/ui/NativeGetAvailablePoints.cpp
-0x5a4850	1368	arm	7	18822	ui		game	pending	
+0x5a4850	1368	arm	7	18822	ui		game	matched	src/game/ui/NativeGetSkillBonus.cpp
 0x5a4da8	368	arm	7	16715	ui		game	matched	src/game/ui/NativeRegisterSkillPointAssign.cpp
 0x5a4f18	1444	arm	7	35104	ui		game	matched	src/game/ui/NativeSetSkill.cpp
 0x5a54bc	300	arm	7	2096	ui		game	matched	src/game/ui/NativeCloseIgm.cpp

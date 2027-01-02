@@ -2653,8 +2653,10 @@ right form for a class with misplaced blocks, but it does not replace the other 
 
 ### DestructibleInfo::update (w16, round 35, still open)
 
-- If two values that compete for a register have equal sums, the one with the higher pseudo number gets its register first (for spill slots
-  it is the lower one, see `GS3DStuff::draw`). Each level of inlining seems to reverse the order of the numbers (not proved).
+- If two values that compete for a register have equal sums, the one with the lower allocno number (`a12(r345)` in the `.ira` dump) gets its
+  register first. Allocnos are often numbered from high pseudo numbers to low ones, but not always, so read the number in the dump. For spill
+  slots the lower pseudo number comes first, see `GS3DStuff::draw`. Each level of inlining seems to reverse the order of the pseudo
+  numbers (not proved).
 
 ### GPSManager::drawGPS (w14, round 28, matched) and PhysicAttributes::TraverseKDTree (w09, round 39, still open)
 
@@ -2907,11 +2909,12 @@ right form for a class with misplaced blocks, but it does not replace the other 
   both past the test into one copied block. The copy is made after `mergephi` and keeps its PHI nodes, so dom does not thread one of the
   failures to a return of its own.
 
-### PhysicAttributes::GetRandomDestination (w03, round 39, still open, two words left)
+### PhysicAttributes::GetRandomDestination (w03, rounds 39 and 40, still open, two words left)
 
-- Not only SRA numbers the parts of a structure. The first VRP pass renames the values that leave a loop and takes names that copy
-  propagation has freed: the blocks in reverse order, and the statements of a block in the order of the text. To exchange two copies, free
-  one or two names between the places that the two come from.
+- The first VRP pass renames the values that leave a loop and takes names that copy propagation has freed. That does not decide the order
+  of the copies here: with the wanted VRP names the bytes stayed the same. The copies leave SSA in the reverse order of the PHI nodes,
+  and that order follows the older names that the early SRA gave.
+- Inlined tests leave PHI nodes with one argument. `dce1` frees their names, and PRE uses them again in the order of the text.
 
 - (w07, round 38, Character::canSeeTarget) A block of one instruction with two predecessors always forms a trace of its own.
 - A helper that assigns X, Y and Z of a local vector one by one stores each part before it calculates the next. `operator+` and
@@ -2936,3 +2939,87 @@ right form for a class with misplaced blocks, but it does not replace the other 
   the names that the dumps of several variants really use.
 - PRE hands the released names out in the order in which the loads appear, so the order of the loads in the source decides which value
   gets which name. Reading a pointer's target once into a local takes one name more.
+
+- (w16, round 40, addCustomPakArchive) `moveq r3, #1` in the growth of a vector: the length has to read `last - first` again for each use,
+  like a repeated `size()`.
+- In the growing path of `push_back()` vrp1 puts the limit in place of the position, as in retail, but dom2 turns every use back. Retail
+  keeps both names. DestructibleInfo::BackupGeometry has the same difference, so the cause is probably the form of `push_back()`.
+
+### SaveGame::LoadValueFromFile (matched) and ContactListener::ProcessBeginContact (still open), w14, round 29
+
+- Equal cases of a `switch` that share one body in retail can be separate in the source. Cross jumping joins them only after the blocks
+  are placed, so the blocks need the frequency of separate cases, and the order of the cases decides which copies are joined.
+- A trace that is glued to its predecessor says nothing about the order in the heap.
+- Reload gives out scratch registers in turn, in the source order of the blocks.
+- A null test in an inline helper that is called within a test of the same pointer lowers the block by 15 percent.
+
+### Character::collisionWithVehicle (w01, round 38), GS3DStuff::draw (w06, round 34) and NativeGetProgressInfo (w09, round 45), all still open
+
+- A bool that is tested twice keeps 50 percent in place of a pointer's 85.
+- `sqrtf` counts as a call in the estimates unless `-fno-math-errno` is set.
+- Stack slots follow the order of the declarations. Late expansion reverses the temporaries of nested calls.
+- A free register can also be avoided because a neighbour that has no register yet prefers it. Look for neighbours that come later in the
+  `.ira` dump. No case here proves this one yet.
+
+- (w13, round 43, updateMaterials) A vector's new length that is built in two steps frees names before PRE, but it also lets GCC thread the
+  later test for 0.
+- (w07, round 39, canSeeTarget) An early return inside a null test (`if (object) { if (...) return visible; ... }`) gives the main path a
+  higher frequency than the nested form.
+
+### NativeGetSkillBonus (w03, round 41, matched)
+
+- To change PRE's names without a fitted test, move a test that exists already into an inline bool function with two returns
+  (`if (test) return true; return false;`). Its result leaves PHI nodes with one argument, `dce1` frees their names, and PRE uses them again
+  in the order of the text. Two such functions, `isArray()` and `isAllocated()`, were needed together here.
+
+- (w04, round 41, WorldPart::UpdateStreaming) A state compared with a nonzero constant together with an early return gives 80 to 20.
+- sched1 puts the `mov` of an argument in front of a `ldr` if the source register of the `mov` dies there.
+
+### Why dom2 forgets that two values are equal (w16, round 41, from the dumps of the matched PlayerCustoms::SetBonus)
+
+- The dominator pass records an equality such as `limit = last` on a stack with one marker for each dominator level. When it threads a
+  jump over a block's only edge or false edge into a block that has several predecessors and a test, it removes one marker too many. The
+  record is then lost early, and the later uses keep their own names, as in retail's growing path of `push_back()`.
+- So the number of blocks and levels behind the test decides it, and not the marks of the points-to analysis: both names have the mark
+  `no-tbaa` here. Write the calls as the library does. A temporary allocator in front of `construct()` leaves an empty block, while
+  a call through the vector's own base does not.
+- (w05, round 33, DestructibleInfo::BackupGeometry) A `switch` on a test hides the equality from dom2, but vrp of GCC 4.4 then learns
+  nothing from it either. forwprop folds a bool with a single use back into the test.
+
+### getClosestVehicleFrom (w15, round 36, still open, one word left)
+
+- If two tests read a member through a pointer expression, the tree passes move only the address, and an RTL pass moves the loads. The
+  address then keeps the register of the first test.
+- With equal sums the value with the lower allocno number gets its register first.
+- `build/shared/colour.py` gave wrong results for functions with loop regions for part of 2 January 2027. It is corrected; run it again
+  if a conclusion rests on an output from that day.
+
+### FillIAPArray (w10, round 32, still open)
+
+- Blocks of equal frequency follow the order of their edges in the heap. Jump threading of a stored flag sets that order: an inlined
+  function that stores true and then false on `!= 0`, and two separate `if`s on its result, put three mirrored pairs right.
+- A copy of a value into a local in front of its test (`const size_t start = found;`) can turn the operands of a later addition.
+
+- (w11, round 47, updateWaitingToBeBoundTextures) A pointer to a derived class that is passed as a pointer to its base adds a null test if
+  the base is not at offset 0. That changes the estimates and costs two instructions.
+
+- (w04, round 42, WorldPart::UpdateStreaming) Before you fit an estimate to the order of the heap, check that the edge with the new value
+  still lets the trace end where retail's ends. The replay of the heap does not build the traces again.
+
+### CStreamTexture::updateMaterials (matched) and GPS::_filterPath (still open), w13, round 44
+
+- In the growth of a vector, `length = size() + larger(size(), size_t(1))` with a constant for the count, and then
+  `length < size_t(finish - start)` with the size read anew, turned three comparisons at once. Either of the two alone did not.
+- GCC 4.4.3 predicts `x < 0` as unlikely and does not fold `a - b < 0` into a comparison of `a` and `b`.
+
+### Character::canSeeTarget (w07, round 40, still open)
+
+- A call such as `getInstance()` inside a helper is expanded into the helper first. Its low frequency in the caller then no longer
+  protects it from the expansion.
+
+### ContactListener::ProcessBeginContact (w14, round 30: the bytes match, but with too many fitted tests)
+
+- Reload gives scratch registers in turn, in the order of the blocks. Jump threading puts copies of join blocks at the end of the function,
+  and a copy merges with the block behind it. That moves the block in this order and changes its scratch register.
+- Several tied pairs late in the heap can hang on one tie much earlier. Look for the first one before you change the later ones.
+- A small helper is expanded before the branches are estimated, so it gives no estimate for a call.

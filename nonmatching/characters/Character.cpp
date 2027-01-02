@@ -209,6 +209,21 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 //   4. 27 layouts of the four cases. "speed < 50 && isPlayer()", then "speed < 50", then the hard hit gives the ordinary
 //      character 191, but the hard hit falls to 135, so one block passes the other instead (again 34 words' worth of order, 1,504 bytes).
 //      The hard hit between the two gives 191 and 135 as needed, but the comparison is then made twice (1,536 bytes).
+// Round 38 (worker w01), code unchanged. All 34 words are the order of two pairs of blocks with different causes; no register, stack slot,
+// operand or order of instructions differs.
+// - The missing driver, 6 attempts (5 single forms and one search of 48 variants). It needs 24 to 94. The test as a stored bool that is used
+//   twice ("driven && motorcycle", "else if (driven)") has 50 percent and gives 214, which is too much (1,500 bytes). Solved in principle by
+//   the helper isMotorbike(const LevelObject *) of CharacterEndExitVehicle.cpp, CharacterStartEjectVehicle.cpp and
+//   CharacterStartThrownOutVehicle.cpp, with "used" as there: its call gives the driver test 30 percent for null. Its call runs 647 times in
+//   10,000 and needs 1,000 to be expanded. GCC counts the square root of the speed as a call with side effects (39 percent for the block
+//   behind the vehicle's speed test). Without that (-fno-math-errno as a probe) it has 61 percent, the helper is expanded, the size is
+//   1,504 bytes and this pair is right. But shout(8) then has 370 and must have at least 421, and the first speed comparison is fcmpes where
+//   retail has fcmps. Shapes of the guards, of both speed tests and of the helper, with and without the flag: none better.
+//   As a plain inline function beside startThrownOutVehicle(), its second caller, the helper is expanded before the estimates.
+// - The first pair, no attempt, because no form had a reason. The slow hit on an ordinary character needs at least one more than the first
+//   direction. collisionWithTrainCar() has the same source there and matches, with the same tie (82 each) and the direction first, as here.
+//   A change of the damage code would exchange the blocks there too, so the cause is probably not in the damage code. In a replay no
+//   frequency of another block corrects this pair without moving a third block, and no shape of the guards did.
 class AchievementManager {
 public:
     static AchievementManager *getInstance()

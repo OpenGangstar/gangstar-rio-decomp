@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=600
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=619
 // WorldPart::UpdateStreaming. The class views are partial; members named unknown_ have no confirmed use and most
 // other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail.
@@ -174,6 +174,38 @@
 //   for the assertion of the second isLoaded(), without the early return, would also do.
 // - setPos(), two searches: ten forms of the argument and 40 compiler options. The load is combined into the move to r0, which is
 //   emitted before the move to r1; both have equal priority in the schedulers, so the order of emission decides.
+// Round 41: 11 words, the order of three assertion blocks (9) and the load before setPos() (2).
+// - The result of the two tests is kept as a state and compared with a constant other than 0. GCC then gives interrupt() 19.9
+//   percent in place of 39 (28 for the comparison, 39 for the early return; the calls on both sides cancel), so the second
+//   isLoaded() has 80.1, and its assertion stands last of the five, as in retail. That a state was there is inferred from the
+//   estimate only.
+// - The limit follows the size of the unit: retail expands the operator->() of interrupt(), but neither of the two behind it.
+//   The dump of the inliner has 619 in front of this decision, 620 would expand one more (1692 bytes), 618 none (1576).
+// - Left: retail has the node, isLoaded(), the unlock, the lock; here the unlock comes first. In a replay of the heap the order
+//   is retail's if the distance test has 225 to 281 in place of 450, that is about 29 percent for "not loaded", as for a call on
+//   that side. A helper for the distance test does not do it: in 11 bodies GCC expands it before the estimates. The same state
+//   from a helper (30 forms, and 6 marked as used) is no better.
+// - setPos(): the first scheduler prefers the instruction with the lower register weight. In the matched constructor of
+//   MissionConditionStayBetween the move comes first because its source dies there. Here the position is read again behind the
+//   call, so retail must have another pseudo register for the argument. 12 forms with helpers, a copy and a second pointer do
+//   not give one.
+// - The six attempts on the assertions are used up, three of six on setPos().
+// Round 42, four attempts on the three assertion blocks, code unchanged:
+// - "Not loaded" at 29 percent (round 41) is wrong: the loaded side would have 640, above the 501 that the first round of the
+//   block order asks for, and the distance test would leave its place behind the first isLoaded(), where retail has it. "Not
+//   loaded" as the same kind of state (28 percent) shows this: 1640 bytes. Threading the jumps also gives the distance test its
+//   450 back.
+// - Replays with everything behind a test scaled along give retail's order for two other tests: IsValid() at 25 to 33, 35, 37,
+//   39 or 73 to 81 percent in place of 50, and state 1 at 10.7 or 20.1 to 22 percent in place of 13.7.
+// - IsValid() gets 29 if a call is visible in its block. With an instance of insert() or _M_insert_unique() that call is never
+//   expanded (1372 bytes). 9 other ways to declare or to reach the insertion: it is the only call, so GCC expands it before the
+//   estimates.
+// - A setter with a value for the flag, marked as used, also gives 29 and is expanded afterwards, without the instance of
+//   operator--(). But no limit expands both insertions and stops behind interrupt() (1540 bytes up to 626, 1700 from 627), and
+//   radiusSafe gets r9 and the head of the set a stack slot, the other way round than in retail. So 29 is unlikely here too; 73
+//   to 81 is open.
+// - setPos(), no attempt: the position is read through r7 again behind the call, so neither a member nor another local is read
+//   there.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -799,7 +831,10 @@ void WorldPart::UpdateStreaming(vector3df &position, float radiusAdd, float radi
 
     node->setVisible(gShowCity);
     const float away = distanceToStreamed(position);
-    if (!mesh->isLoaded() && away > gStreamingKillDistance) {
+    // Inferred from the order of the blocks (round 41): a state instead of a plain condition. The names are inferred too.
+    enum { STREAMING_ALLOWED, STREAMING_TOO_FAR };
+    const int state = (!mesh->isLoaded() && away > gStreamingKillDistance) ? STREAMING_TOO_FAR : STREAMING_ALLOWED;
+    if (state == STREAMING_TOO_FAR) {
         mesh->interrupt();
         return;
     }

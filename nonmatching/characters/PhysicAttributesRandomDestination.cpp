@@ -202,6 +202,20 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
 //   6. An int and an unsigned conversion in countSegments(): folded early. Then 28 forms: the number through a reference
 //      (2148 to 2188 bytes, or calls that stay), and a second helper inside the first (16 forms, all 2136 bytes).
 //   Not tried: the second helper together with other limits of the inliner. By the count above it adds the two names.
+// Round 40 (w03), three of four attempts, single probes only; the text is unchanged and the two words remain.
+//   Correction of round 39: the names that the first VRP pass gives do not decide the copies. Attempt 2 gave Z 203, X 478,
+//   Y 198, exactly as simulated, and the bytes stayed the same. GCC emits the constants of an edge in the reverse order of
+//   the PHI nodes, and the VRP pass creates these nodes in the ascending order of the old names. Only the names from the
+//   early SRA count (Z 25, X 316, Y 320), as the line "Open" says: X < Z < Y is needed for the outer loop.
+//   1. A second helper inside countSegments(), with inline-unit-growth=28 instead of 27. With 27 the call of the second
+//      helper stays, because 557 instructions exceed the limit of 553. With 28 the size is 2180 again. But
+//      countSegments() itself is then expanded early, so it adds no name.
+//   2. A helper that makes the triangle and holds the layer as unsigned char: the two names appear behind 477, see above.
+//   3. PHYSIC_VECTOR_ARRAY: the parts get the same numbers.
+//   4. Not used. In a simulation of the stack of the early SRA no shift and no single removal (up to 12 names) turns the copies
+//      while the eight PHI nodes of each part stay. Only names below 25 before the one of X do, or three high names at two
+//      places, and no source form is known for either. With one to three more PHI nodes for each part, 9 to 12 names fewer
+//      would do; they are addresses that the constructors and assignments of the quick form leave. Not built.
 
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.

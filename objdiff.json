@@ -3884,6 +3884,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureUpdateLowRes.o"
     },
     {
+      "name": "rendering-CStreamTextureUpdateMaterials",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureUpdateMaterials.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureUpdateMaterials.o"
+    },
+    {
       "name": "rendering-CSUpdateParameters",
       "target_path": "build/android-arm/target/rendering-CSUpdateParameters.o",
       "base_path": "build/android-arm/resolved/rendering-CSUpdateParameters.o"
@@ -5467,6 +5472,11 @@
       "name": "ui-NativeGetShowNotification",
       "target_path": "build/android-arm/target/ui-NativeGetShowNotification.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetShowNotification.o"
+    },
+    {
+      "name": "ui-NativeGetSkillBonus",
+      "target_path": "build/android-arm/target/ui-NativeGetSkillBonus.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetSkillBonus.o"
     },
     {
       "name": "ui-NativeGetStats",

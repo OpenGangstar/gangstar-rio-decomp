@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: GS3DStuff::draw, 16,024 bytes for 16,024. Both functions make the same 132 calls, and the first 49 direct
-// calls also stand in retail's order, up to the start of the camera target. The stack frame is equal
+// NONMATCHING: GS3DStuff::draw, 16,024 bytes for 16,024. Both functions make the same 132 calls, and since
+// round 35 all of them stand in retail's order. The stack frame is equal
 // (1,476 bytes), and most slots above the spill area have retail's offsets.
 // Proved by trial:
 // - The partitions of the stack slots equal retail's. This fixes which locals are named and in which scope they
@@ -336,12 +336,41 @@
 // player, as written. A copy by the inliner reverses both. So the lines probably stand in draw() itself in retail. That form
 // has "subs ip, ip, r4", but the loop over the nodes has a frequency of 5 (12 here) and four calls of translated() stay;
 // with these inlined it has 3,951 instructions and a frame of 1,460 bytes. The frequencies are the next lead.
+// Round 34 (9 probes or searches, no change of the code below): how retail's paths are written, and what is still missing.
+// (1) The lines of the paths stand in draw() itself, and the step to the next object assigns "object" in each branch, as in
+// the section of the current triangle. The loop then has 95.5 percent, and its lines a frequency of 11.
+// (2) The axes of the player stand in draw() too, in an if. Identifiers, and with them the stack slots, follow the source.
+// (3) With both, and no function marked "used", the code from +0x1e74 to +0x28f8 is retail's but for one comparison and the
+// slots of six colors: both vectors of each GetPathPos() call and "subs ip, ip, r4" are right. The
+// number of instructions (3,947) and the frame (1,476) stay retail's.
+// (4) Why it is not the draft: the block of the axes has a share of 0.29 and a frequency of 0, as in retail (round 22), and
+// GCC does not expand translated() and scaled() late in such a block. With a branch hint they are expanded, but the axes and
+// the paths change places. The lead is a helper with just these two calls: it does not make the code grow, so it can be
+// expanded in a cold block.
+// (5) Colors at sp+200 to sp+252: a named color for the police cars and an operator* that returns SColor(...) give all 14
+// slots together with (1) and (2). The body that gives the masks of the second contact line (red, green and alpha named,
+// then "SColor result;" and the four fields) keeps its slot at sp+252 instead of sp+200, which moves all 14.
+// Round 35: the code is on a new base, 30 of 4,006 words differ (114 before). No function is marked "used" any more, and the
+// fitted null test of the character is gone. 16,024 bytes, frame 1,476.
+// The axes and the paths stand in draw() itself, as round 34 describes. The axes are exact with pointAlong(). GCC expands a
+// call in a block of frequency 0 only if the code does not grow over all calls. translated() and scaled() have 9
+// instructions, each call saves 4, and two cold calls are left: 2 * 5 - 9 = 1, one instruction too many. A function around
+// these two calls does not help, because GCC expands it first and is left with the same two calls, also if it is called once.
+// The estimate for a call contains three words for a vector by value. pointAlong() takes the direction that way, calculates
+// the sums itself and does not grow. Twenty-nine forms: with the point by value or a constructor call the stack slots differ.
+// Colors at sp+200 to sp+252: all in place, with the named color of the police cars and an unnamed result in operator*.
+// Contacts: exact. Both lines take their ends from toWorld(). In operator*, red, green and alpha are named values and blue is
+// calculated between the stores. On ARM a constructor returns "this" behind a label, and the label ends the basic block, so
+// red is not moved into its store. A named result has this label too, but GCC gives the variables of a scope their slots
+// last (sp+252). "SColor()" filled by setters that return the color has the label and no name (sp+200, as retail).
+// Open: the first section (13 words), slots sp+52 and sp+56 (7), and the sides of four comparisons (+0x6a8, +0x8f8, +0x13a4,
+// +0x2860). Notes of rounds 9 to 34 about "used", drawPlayerAxes(), drawPathLines() and these colors are history.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 84 same shape, 76 equal)
 //   3ad8e4-3ad994 color table: exact (44 words, 44 same shape, 44 equal)
 //   3ad994-3adbbc heightmap, choice of segments and layers: same shape, other registers (138 words, 138 same shape, 132 equal)
-//   3adbbc-3ade94 heightmap, triangle lines: same shape, other registers (167 words, 167 same shape, 166 equal)
+//   3adbbc-3ade94 heightmap, triangle lines: different (167 words, 166 same shape, 164 equal)
 //   3ade94-3ae070 wrong way, loops and flags: exact (119 words, 119 same shape, 119 equal)
 //   3ae070-3ae238 wrong way, crossing edge: same shape, other registers (114 words, 114 same shape, 113 equal)
 //   3ae238-3ae368 wrong way, arrows of the crossing edge: exact (76 words, 76 same shape, 76 equal)
@@ -351,18 +380,18 @@
 //   3aeb3c-3aee30 wrong way, arrows of the marked edge: exact (189 words, 189 same shape, 189 equal)
 //   3aee30-3aef20 intersection queue: exact (60 words, 60 same shape, 60 equal)
 //   3aef20-3af000 bodies: exact (41 words, 41 same shape, 41 equal)
-//   3af000-3af1c0 contacts, points of the first body: same shape, other registers (112 words, 112 same shape, 109 equal)
-//   3af1c0-3af394 contacts, normals and points: different (117 words, 107 same shape, 90 equal)
+//   3af000-3af1c0 contacts, points of the first body: exact (112 words, 112 same shape, 112 equal)
+//   3af1c0-3af394 contacts, normals and points: different (117 words, 116 same shape, 115 equal)
 //   3af394-3af44c end and flag tests: exact (46 words, 46 same shape, 46 equal)
 //   3af44c-3af5fc player axes: exact (101 words, 101 same shape, 101 equal)
-//   3af5fc-3af7c0 path, node list: same shape, other registers (113 words, 113 same shape, 107 equal)
-//   3af7c0-3af980 path, lines between nodes: same shape, other registers (112 words, 112 same shape, 96 equal)
-//   3af980-3afb20 path, destination: same shape, other registers (104 words, 104 same shape, 96 equal)
-//   3afb20-3afce0 path, waypoints: different (112 words, 111 same shape, 95 equal)
+//   3af5fc-3af7c0 path, node list: exact (113 words, 113 same shape, 113 equal)
+//   3af7c0-3af980 path, lines between nodes: exact (112 words, 112 same shape, 112 equal)
+//   3af980-3afb20 path, destination: exact (104 words, 104 same shape, 104 equal)
+//   3afb20-3afce0 path, waypoints: exact (112 words, 112 same shape, 112 equal)
 //   3afce0-3afeb0 path, drive destination: exact (116 words, 116 same shape, 116 equal)
-//   3afeb0-3b0080 path, remaining lines: same shape, other registers (116 words, 116 same shape, 112 equal)
+//   3afeb0-3b0080 path, remaining lines: different (116 words, 115 same shape, 114 equal)
 //   3b0080-3b0244 camera target: same shape, other registers (113 words, 113 same shape, 109 equal)
-//   3b0244-3b0344 police cars, flag tests: same shape, other registers (64 words, 64 same shape, 63 equal)
+//   3b0244-3b0344 police cars, flag tests: exact (64 words, 64 same shape, 64 equal)
 //   3b0344-3b0430 jump markers: exact (50 words, 50 same shape, 50 equal)
 //   3b0430-3b0620 current triangle, neighbor count and first corner: exact (124 words, 124 same shape, 124 equal)
 //   3b0620-3b0810 current triangle, further corners: exact (124 words, 124 same shape, 124 equal)
@@ -373,7 +402,7 @@
 //   3b10c0-3b1280 bounding boxes, other player boxes: exact (112 words, 112 same shape, 112 equal)
 //   3b1280-3b1440 bounding boxes, object loop: exact (112 words, 112 same shape, 112 equal)
 //   3b1440-3b1620 bounding boxes, vehicles: exact (115 words, 115 same shape, 115 equal)
-// 35 sections, 21 exact, 10 same shape; 3947 words, 3932 same shape, 3840 equal
+// 35 sections, 27 exact, 3 same shape; 3947 words, 3940 same shape, 3916 equal
 //
 // GS3DStuff::draw. The outline of the bounding boxes, the bodies and the player's axes follows gangstar-mv-decomp,
 // src/game/rendering/GS3DStuff.cpp; the path section follows Character::debugPathFinding. The class views declare only
@@ -534,6 +563,11 @@ public:
     unsigned int getGreen() const { return g; }
     unsigned int getBlue() const { return b; }
     unsigned int getAlpha() const { return a; }
+    // The setters that return the color are inferred from the code of operator*.
+    SColor &setRed(unsigned int red) { r = red; return *this; }
+    SColor &setGreen(unsigned int green) { g = green; return *this; }
+    SColor &setBlue(unsigned int blue) { b = blue; return *this; }
+    SColor &setAlpha(unsigned int alpha) { a = alpha; return *this; }
     SColor operator*(float scale) const;
 
     union {
@@ -551,8 +585,10 @@ inline unsigned char limitToByte(unsigned int value) { return value < 255 ? valu
 
 inline SColor SColor::operator*(float scale) const
 {
-    return SColor(limitToByte((unsigned int)(getRed() * scale)), limitToByte((unsigned int)(getGreen() * scale)),
-                  limitToByte((unsigned int)(getBlue() * scale)), limitToByte((unsigned int)(getAlpha() * scale)));
+    const unsigned char red = limitToByte((unsigned int)(getRed() * scale));
+    const unsigned char green = limitToByte((unsigned int)(getGreen() * scale));
+    const unsigned char alpha = limitToByte((unsigned int)(getAlpha() * scale));
+    return SColor().setRed(red).setGreen(green).setBlue(limitToByte((unsigned int)(getBlue() * scale))).setAlpha(alpha);
 }
 
 class CMaterial {
@@ -1083,12 +1119,16 @@ static inline Vector3 interpolated(const Vector3 &start, const Vector3 &end, flo
     return translated(start, scaled(difference(end, start), amount));
 }
 
-// The next object of a list, followed by the player, who is not in it. The name is inferred.
-static inline LevelObject *nextOrPlayer(LevelObject *object)
+// The point at a distance from another one in a direction. This function and its name are inferred: retail has the axes of
+// the player expanded in a block of frequency 0. GCC does that only if the code does not grow over all calls. The direction by
+// value makes the call dear enough for that (see round 35 above), and the sums on a copy of the point load x first.
+static inline Vector3 pointAlong(const Vector3 &point, Vector3 direction, float length)
 {
-    if (object == Player::s_player)
-        return 0;
-    return object->next ? object->next : Player::s_player;
+    Vector3 end(point);
+    end.X += direction.X * length;
+    end.Y += direction.Y * length;
+    end.Z += direction.Z * length;
+    return end;
 }
 
 static inline Vector3 centerOf(const b2AABB &box)
@@ -1096,109 +1136,6 @@ static inline Vector3 centerOf(const b2AABB &box)
     return Vector3((box.lowerBound.x + box.upperBound.x) * 0.5f * PHYSICS_SCALE,
                    (box.lowerBound.y + box.upperBound.y) * 0.5f * PHYSICS_SCALE,
                    (box.top + box.bottom) * PHYSICS_SCALE * 0.5f);
-}
-
-// Stand-in: "used" delays the expansion until the branches have their probabilities. Without it translated() and scaled()
-// stay calls here. The names of this function and the next one are inferred.
-__attribute__((used)) static inline void drawPlayerAxes()
-{
-    if (!gDebugCollisionShape)
-        return;
-    const Vector3 front = Player::s_player->GetFront();
-    const Vector3 right = Player::s_player->GetRight();
-    Vector3 position = Player::s_player->GetPosition();
-    {
-        const Vector3 west(position.X - 100.0f, position.Y, position.Z);
-        const Vector3 east(position.X + 100.0f, position.Y, position.Z);
-        const Vector3 south(position.X, position.Y - 100.0f, position.Z);
-        const Vector3 north(position.X, position.Y + 100.0f, position.Z);
-        GS3DStuff::draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
-        GS3DStuff::draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
-    }
-    position.Z += 200.0f;
-    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(front, 100.0f)), SColor(255, 0, 0, 255));
-    GS3DStuff::draw3DLineBuffered(position, translated(position, scaled(right, 100.0f)), SColor(0, 255, 0, 255));
-}
-
-// The lines along the nodes of a path. The names of this function and the next one are inferred. "used" is a stand-in on
-// both: it makes GCC expand them late, which gives the size test and the stack slots of retail. See round 28 above.
-__attribute__((used)) static inline void drawPathLines(LevelObject *object)
-{
-    if (!object->physicAttributes->path.size())
-        return;
-    int i = object->physicAttributes->pathIndex;
-    Vector3 last = object->GetPosition();
-    while (i < object->physicAttributes->pathLength) {
-        const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, 50.0f));
-        const Vector3 b = translated(object->physicAttributes->path[i].getPosition(1), Vector3(0.0f, 0.0f, 50.0f));
-        const Vector3 c = translated(object->physicAttributes->path[i].getPosition(2), Vector3(0.0f, 0.0f, 50.0f));
-        GS3DStuff::draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
-        GS3DStuff::draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
-        GS3DStuff::draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
-        Vector3 point;
-        point = object->physicAttributes->GetPathPos(i++, object->GetPosition(), Player::s_player != object);
-        GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)), translated(point, Vector3(0.0f, 0.0f, 50.0f)),
-            SColor(255, 255, 0, 255));
-        last = point;
-    }
-    GS3DStuff::draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)),
-        object->physicAttributes->getPathDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(255, 255, 0, 255));
-}
-
-// The lines of a character: where it is going, where it drives to and the next step of its path.
-__attribute__((used)) static inline void drawCharacterPath(Character *character)
-{
-    const Vector3 offset = difference(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
-        character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z), character->destination);
-    GS3DStuff::draw3DLineBuffered(character->getDestination() += Vector3(0.0f, 0.0f, 50.0f),
-        translated(translated(character->destination, offset), Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 255, 0, 255));
-    GS3DStuff::drawPoint(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
-                      character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z),
-        0.0f, 10.0f, SColor(0, 255, 0, 255));
-    GS3DStuff::draw3DLineBuffered(translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
-        translated(character->getDriveDestination(), Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 0, 255, 255));
-    GS3DStuff::draw3DLineBuffered(translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
-        character->getDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(0, 0, 255, 255));
-    GS3DStuff::drawPoint(character->destination, 0.0f, 10.0f, SColor(0, 0, 255, 255));
-
-    Vector3 start;
-    Vector3 end;
-    if (character->physicAttributes->pathLength > 0) {
-        if (character->physicAttributes->pathIndex == 0)
-            start = translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
-        else
-            start = translated(character->physicAttributes->GetPathPos(character->physicAttributes->pathIndex - 1, character->GetPosition(),
-                                   Player::s_player != character),
-                Vector3(0.0f, 0.0f, 50.0f));
-        end = translated(character->physicAttributes->GetPathPos(character->physicAttributes->pathIndex, character->GetPosition(),
-                             Player::s_player != character),
-            Vector3(0.0f, 0.0f, 50.0f));
-    } else if (character->path && character->path->getWaypointCount() > 0) {
-        if (character->physicAttributes->pathIndex == 0)
-            start = character->GetPosition() + Vector3(0.0f, 0.0f, 50.0f);
-        else
-            character->path->getWaypoint(character->physicAttributes->pathIndex - 1, start);
-        character->path->getWaypoint(character->physicAttributes->pathIndex, end);
-        start += Vector3(0.0f, 0.0f, 50.0f);
-        end += Vector3(0.0f, 0.0f, 50.0f);
-    }
-    GS3DStuff::drawPoint(interpolated(start, end, character->physicAttributes->pathProgress), 0.0f, 10.0f, SColor(255, 255, 0, 255));
-}
-
-// All paths are drawn 50 units above the ground.
-static inline void drawPaths()
-{
-    if (!gDebugPathFinding)
-        return;
-    for (LevelObject *object = GS3DStuff::gom->GetFirst(0); object; object = nextOrPlayer(object)) {
-        if (!object->physicAttributes)
-            continue;
-        drawPathLines(object);
-        // Fitted: the compiler removes the null test of the character. It hides the call, so both sides get 50 percent.
-        Character *const character = object->isHuman() ? static_cast<Character *>(object) : 0;
-        if (character)
-            drawCharacterPath(character);
-    }
 }
 
 // Whether anything that needs the video driver is switched on. The name is inferred.
@@ -1218,7 +1155,7 @@ static inline bool isCrossing(int arrows, int i, int j)
     return gPhysicMgr.segments[i].materials[5] == j;
 }
 
-// Changes a contact point to world units. The copy of the point and the single assignments give the first line its code.
+// Changes a contact point to world units. The copy of the point and the single assignments give both lines their code.
 static inline Vector3 toWorld(b2Vec2 point, float height)
 {
     Vector3 result;
@@ -1494,7 +1431,8 @@ void GS3DStuff::draw()
                 Vector3 end = object->GetPosition();
                 start.Z += 100.0f;
                 end.Z += 100.0f;
-                draw3DLineBuffered(start, end, SColor(0, 0, 0, 255));
+                const SColor color(0, 0, 0, 255);
+                draw3DLineBuffered(start, end, color);
             }
         }
     }
@@ -1515,22 +1453,97 @@ void GS3DStuff::draw()
                 if (spanA.x > spanB.y || spanA.y < spanB.x)
                     color = SColor(0, 255, 0, 255);
                 draw3DLineBuffered(toWorld(manifold.points[i], spanA.x), toWorld(manifold.points[i], spanA.y), color);
-                const unsigned char red = glitch::video::limitToByte((unsigned int)(color.getRed() * 0.5f));
-                const unsigned char green = glitch::video::limitToByte((unsigned int)(color.getGreen() * 0.5f));
-                const unsigned char alpha = glitch::video::limitToByte((unsigned int)(color.getAlpha() * 0.5f));
-                SColor half;
-                half.r = red;
-                half.g = green;
-                half.b = glitch::video::limitToByte((unsigned int)(color.getBlue() * 0.5f));
-                half.a = alpha;
-                draw3DLineBuffered(Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanB.x * PHYSICS_SCALE), Vector3(manifold.points[i].x * PHYSICS_SCALE, manifold.points[i].y * PHYSICS_SCALE, spanB.y * PHYSICS_SCALE), half);
+                draw3DLineBuffered(toWorld(manifold.points[i], spanB.x), toWorld(manifold.points[i], spanB.y), color * 0.5f);
             }
         }
     }
 
-    drawPlayerAxes();
+    if (gDebugCollisionShape) {
+        const Vector3 front = Player::s_player->GetFront();
+        const Vector3 right = Player::s_player->GetRight();
+        Vector3 position = Player::s_player->GetPosition();
+        {
+            const Vector3 west(position.X - 100.0f, position.Y, position.Z);
+            const Vector3 east(position.X + 100.0f, position.Y, position.Z);
+            const Vector3 south(position.X, position.Y - 100.0f, position.Z);
+            const Vector3 north(position.X, position.Y + 100.0f, position.Z);
+            draw3DLineBuffered(west, east, SColor(0, 0, 0, 255));
+            draw3DLineBuffered(south, north, SColor(0, 0, 0, 255));
+        }
+        position.Z += 200.0f;
+        draw3DLineBuffered(position, pointAlong(position, front, 100.0f), SColor(255, 0, 0, 255));
+        draw3DLineBuffered(position, pointAlong(position, right, 100.0f), SColor(0, 255, 0, 255));
+    }
 
-    drawPaths();
+    if (gDebugPathFinding) {
+        for (LevelObject *object = gom->GetFirst(0); object;) {
+            if (object->physicAttributes) {
+                if (object->physicAttributes->path.size()) {
+                    int i = object->physicAttributes->pathIndex;
+                    Vector3 last = object->GetPosition();
+                    while (i < object->physicAttributes->pathLength) {
+                        const Vector3 a = translated(object->physicAttributes->path[i].getPosition(0), Vector3(0.0f, 0.0f, 50.0f));
+                        const Vector3 b = translated(object->physicAttributes->path[i].getPosition(1), Vector3(0.0f, 0.0f, 50.0f));
+                        const Vector3 c = translated(object->physicAttributes->path[i].getPosition(2), Vector3(0.0f, 0.0f, 50.0f));
+                        draw3DLineBuffered(a, b, SColor(0, 0, 255, 255));
+                        draw3DLineBuffered(b, c, SColor(0, 0, 255, 255));
+                        draw3DLineBuffered(c, a, SColor(0, 0, 255, 255));
+                        Vector3 point;
+                        point = object->physicAttributes->GetPathPos(i++, object->GetPosition(), Player::s_player != object);
+                        draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)), translated(point, Vector3(0.0f, 0.0f, 50.0f)),
+                            SColor(255, 255, 0, 255));
+                        last = point;
+                    }
+                    draw3DLineBuffered(translated(last, Vector3(0.0f, 0.0f, 50.0f)),
+                        object->physicAttributes->getPathDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(255, 255, 0, 255));
+                }
+                if (object->isHuman()) {
+                    Character *const character = static_cast<Character *>(object);
+                    const Vector3 offset = difference(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
+                        character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z), character->destination);
+                    draw3DLineBuffered(character->getDestination() += Vector3(0.0f, 0.0f, 50.0f),
+                        translated(translated(character->destination, offset), Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 255, 0, 255));
+                    drawPoint(Vector3(character->physicAttributes->physicPosition.x * PHYSICS_SCALE,
+                                      character->physicAttributes->physicPosition.y * PHYSICS_SCALE, character->destination.Z),
+                        0.0f, 10.0f, SColor(0, 255, 0, 255));
+                    draw3DLineBuffered(translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+                        translated(character->getDriveDestination(), Vector3(0.0f, 0.0f, 50.0f)), SColor(0, 0, 255, 255));
+                    draw3DLineBuffered(translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f)),
+                        character->getDestination() += Vector3(0.0f, 0.0f, 50.0f), SColor(0, 0, 255, 255));
+                    drawPoint(character->destination, 0.0f, 10.0f, SColor(0, 0, 255, 255));
+
+                    Vector3 start;
+                    Vector3 end;
+                    if (character->physicAttributes->pathLength > 0) {
+                        if (character->physicAttributes->pathIndex == 0)
+                            start = translated(character->GetPosition(), Vector3(0.0f, 0.0f, 50.0f));
+                        else
+                            start = translated(character->physicAttributes->GetPathPos(character->physicAttributes->pathIndex - 1, character->GetPosition(),
+                                                   Player::s_player != character),
+                                Vector3(0.0f, 0.0f, 50.0f));
+                        end = translated(character->physicAttributes->GetPathPos(character->physicAttributes->pathIndex, character->GetPosition(),
+                                             Player::s_player != character),
+                            Vector3(0.0f, 0.0f, 50.0f));
+                    } else if (character->path && character->path->getWaypointCount() > 0) {
+                        if (character->physicAttributes->pathIndex == 0)
+                            start = character->GetPosition() + Vector3(0.0f, 0.0f, 50.0f);
+                        else
+                            character->path->getWaypoint(character->physicAttributes->pathIndex - 1, start);
+                        character->path->getWaypoint(character->physicAttributes->pathIndex, end);
+                        start += Vector3(0.0f, 0.0f, 50.0f);
+                        end += Vector3(0.0f, 0.0f, 50.0f);
+                    }
+                    drawPoint(interpolated(start, end, character->physicAttributes->pathProgress), 0.0f, 10.0f, SColor(255, 255, 0, 255));
+                }
+            }
+            if (object == Player::s_player)
+                object = 0;
+            else if (object->next)
+                object = object->next;
+            else
+                object = Player::s_player;
+        }
+    }
 
     if (driver)
         driver->setOption(4, false);

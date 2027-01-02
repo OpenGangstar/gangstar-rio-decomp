@@ -214,7 +214,7 @@ protected:
     ~ListBase() { destroyNodes(); }
     void destroyNodes()
     {
-#ifdef LIST_LOCAL_END // only the unfinished CStreamTexture::updateMaterials needs this form
+#ifdef LIST_LOCAL_END // only CStreamTexture::updateMaterials needs this form
         Node *const end = static_cast<Node *>(&this->impl.node);
         Node *node = static_cast<Node *>(this->impl.node.next);
         while (node != end) {

@@ -55,6 +55,19 @@
 // additions in the loops: the chained, named and referenced ones are the same; append(" ") gives 7604 bytes, a local array 7224.
 // Round 42 (w11), no build: the allocator's dump has one link for this size, to the destination address (sl), and none to r2 or to another register. The size
 // is used only in the addition and is no argument of a call, so no statement here would give it a preference for r2.
+// Round 45 (w09), calculated from the dumps, no form built; the code is unchanged. Four ways to r2 were checked. Scripts:
+// build/workers/w09/r45.
+// - Another value in r3: none is live there, in retail or here.
+// - A neighbour that is not coloured yet and prefers r3, which would make r3 dearer: in the three places these are the addresses of the
+//   stack guard and of s_player, the result object, mission, the buffer of a number and the address of text. None of the six found in the
+//   dump has a register link for a copy.
+// - A register changed after the allocation: no, the size has r3 from the allocator to the last pass.
+// - A link to r2: it needs "text + size" of the test as a value of its own; retail has this addition twice, at 5a9854 and again at
+//   5aa608. Here PRE makes two PHIs, one for the sum of the test and the hot branch, one for all branches, and copyrename4 joins them,
+//   because all are compiler temporaries of compatible types. With incompatible types the values are not equal for PRE. So no form was
+//   found on paper that keeps them apart.
+// - Nothing to compare: in all of retail, the load of the size behind _M_dispose() with the text pointer ending in the addition occurs
+//   only in these three places.
 extern "C" {
 void *memcpy(void *destination, const void *source, __SIZE_TYPE__ size);
 unsigned int strlen(const char *text);

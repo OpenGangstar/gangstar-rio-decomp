@@ -1,7 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=377 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Character::canSeeTarget, open: 1664 of 1664 bytes, 202 words differ. The notes are in CharacterCanSeeTarget.md.
-// The two parameters are stand-ins: the retail file reached its growth limit, so the first getInstance() stays a call.
+// Character::canSeeTarget, open: 1664 of 1664 bytes, 136 words differ. The notes are in CharacterCanSeeTarget.md.
+// isPassenger(), isDriver() and isOut() are inferred helpers. One fitted test: isDriver() repeats isHuman(), and the compiler
+// removes the second test.
 #define SINGLETONS_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 
@@ -32,6 +33,14 @@ __attribute__((used)) inline bool isRiding(const Character *c)
     return false;
 }
 
+// Name inferred. "used" is a stand-in for other callers in the retail file.
+__attribute__((used)) inline bool isPassenger(const Character *c)
+{
+    if (c->isCurrentPlayer())
+        return false;
+    return isRiding(c);
+}
+
 // Name inferred.
 static inline float getViewRange(const Character *c)
 {
@@ -49,74 +58,93 @@ static inline Vector3 addVector(const Vector3 &left, const Vector3 &right)
     return result;
 }
 
+// Name inferred. "used" is a stand-in for other callers in the retail file.
+__attribute__((used)) inline bool isDriver(LevelObject *object)
+{
+    if (!object->isHuman())
+        return false;
+    return static_cast<Character *>(object)->getVehicle() != 0;
+}
+
+// Name inferred. "used" is a stand-in for other callers in the retail file.
+__attribute__((used)) inline bool isOut(const LevelObject *object)
+{
+    if (object->isHuman() && static_cast<const Character *>(object)->unknown_6df)
+        return true;
+    return false;
+}
+
 bool Character::canSeeTarget(LevelObject *object)
 {
     bool visible = false;
-    if (!object || (isPerson(object) && static_cast<Character *>(object)->unknown_6df))
+    if (!object)
         return visible;
+    if (!isOut(object)) {
 
-    if (!isCurrentPlayer()) {
-        if (FactionsManager::getInstance()->isActive(faction)) {
-            for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
-                if (other == this || !isPerson(other))
-                    continue;
-                Character *character = static_cast<Character *>(other);
-                if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
-                    continue;
-                LevelObject *seen = character->target;
-                if (object != seen || !character->unknown_6de)
-                    continue;
-                const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
-                if (getViewRange(this) * getViewRange(this) >= distance) {
-                    setTargetLastKnowPosition(seen->GetPosition());
-                    break;
+        if (!isCurrentPlayer()) {
+            if (FactionsManager::getInstance()->isActive(faction)) {
+                for (LevelObject *other = manager->GetFirst(0); other; other = other->next) {
+                    if (other == this || !isPerson(other))
+                        continue;
+                    Character *character = static_cast<Character *>(other);
+                    if (!FactionsManager::getInstance()->isFriendly(character->faction, faction))
+                        continue;
+                    LevelObject *seen = character->target;
+                    if (object != seen || !character->unknown_6de)
+                        continue;
+                    const float distance = other->GetPosition().getDistanceFromSQ(GetPosition());
+                    if (getViewRange(this) * getViewRange(this) >= distance) {
+                        setTargetLastKnowPosition(seen->GetPosition());
+                        break;
+                    }
                 }
             }
         }
-    }
 
-    Vector3 eye;
-    if (isCurrentPlayer() || !isRiding(this))
-        eye = headNode->getAbsolutePosition();
-    else
-        eye = getVehicle()->GetPosition();
-    if (unknown_554)
-        eye.Z += 50.0f;
+        Vector3 eye;
+        if (!isPassenger(this))
+            eye = headNode->getAbsolutePosition();
+        else
+            eye = getVehicle()->GetPosition();
+        if (unknown_554)
+            eye.Z += 50.0f;
 
-    Vector3 position;
-    const bool human = object->isHuman();
-    if (human && static_cast<Character *>(object)->getVehicle()) {
-        LevelObject *const vehicle = static_cast<Character *>(object)->getVehicle();
-        position = vehicle->GetPosition();
-        object = vehicle;
-        position.Z += 50.0f;
-    } else if (!human) {
-        position = object->GetPosition();
-        position.Z += 50.0f;
-    } else {
-        position = static_cast<Character *>(object)->headNode->getAbsolutePosition();
-        position.Z += 50.0f;
-    }
+        Vector3 position;
+        const bool human = object->isHuman();
+        const bool driver = isDriver(object);
+        if (!human) {
+            position = object->GetPosition();
+            position.Z += 50.0f;
+        } else if (driver) {
+            LevelObject *const vehicle = static_cast<Character *>(object)->getVehicle();
+            position = vehicle->GetPosition();
+            object = vehicle;
+            position.Z += 50.0f;
+        } else {
+            position = static_cast<Character *>(object)->headNode->getAbsolutePosition();
+            position.Z += 50.0f;
+        }
 
-    b2Fixture *hit = 0;
-    if (isCurrentPlayer() || !isRiding(this))
-        TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
-    else
-        getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
+        b2Fixture *hit = 0;
+        if (!isPassenger(this))
+            TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
+        else
+            getVehicle()->TestRay(eye, difference(position, eye), false, false, false, true, 0, 0, &hit, 0);
 
-    if (hit && hit->body->cover && hit->body->cover->object != object)
-        visible = false;
-    else {
-        visible = true;
-        if (Player::s_player == object && static_cast<Player *>(object)->unknown_b6e)
-            static_cast<Player *>(object)->unknown_b6f = true;
-    }
+        if (hit && hit->body->cover && hit->body->cover->object != object)
+            visible = false;
+        else {
+            visible = true;
+            if (Player::s_player == object && static_cast<Player *>(object)->unknown_b6e)
+                static_cast<Player *>(object)->unknown_b6f = true;
+        }
 
-    if (unknown_734) {
-        using glitch::video::SColor;
-        GS3DStuff::drawLine(eye, position, 0.0f, visible ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
-        GS3DStuff::drawCircle(addVector(getTargetLastKnowPosition(), Vector3(0.0f, 0.0f, 50.0f)), 50.0f, 360,
-            hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+        if (unknown_734) {
+            using glitch::video::SColor;
+            GS3DStuff::drawLine(eye, position, 0.0f, visible ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+            GS3DStuff::drawCircle(addVector(getTargetLastKnowPosition(), Vector3(0.0f, 0.0f, 50.0f)), 50.0f, 360,
+                hasTargetLastKnowPosition() ? SColor(255, 255, 255, 255) : SColor(255, 0, 0, 255));
+        }
     }
     return visible;
 }
