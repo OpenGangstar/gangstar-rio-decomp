@@ -15,6 +15,9 @@
 //     Round 7: 1 attempt, 23 forms of the condition, the helper and operator->, among them inline predicates inside "&&".
 //     None is better. A replay of the block order confirms that only the frequency of this one block is wrong: with any
 //     value from 1233 up to at least 1999, and all others as they are, the order is that of retail.
+//     Round 9: 3 attempts, none better. 32 sets of explicit instances of the destructor and operator-> of the smart
+//     pointers, 36 combinations of release forms with such instances, and 36 of "used" on setTexture or on a getter
+//     for the image with instances of operator->.
 // The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows

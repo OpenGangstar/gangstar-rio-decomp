@@ -7,6 +7,10 @@
 // not (14 variants), give 14 or 23 words or 152 to 180 bytes.
 //
 // Vehicle::grabDoor reserves a usable door for a character.
+//
+// Round 14, four attempts (about 35 forms, still 14 words): retail ranks this above the door and the door above the
+// character when registers are given out. For that the call of isDoorUsable() in the loop must run in about 90% of the rounds,
+// or the door must have one use less. A separate local for the nearest door gives 13 words and was not adopted.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

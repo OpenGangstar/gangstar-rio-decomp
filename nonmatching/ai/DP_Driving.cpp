@@ -18,6 +18,8 @@
 // switch over the event type in key 38 moves its block too far up (133 words). Key 13 before key 12 with five forms of
 // key 37 and five of key 13 gives this same code at best ("if (!helicopter) pitch = 0" and then turn = 1).
 // Class views are partial; the key numbers and several field names are uncertain.
+// Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
+// this same code.
 namespace glf {
 struct CoreEvent {
     unsigned short type;

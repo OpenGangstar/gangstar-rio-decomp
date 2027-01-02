@@ -8,6 +8,9 @@
 // Tried without effect on that: the forms of both vectors, crossProduct, normalize, the assignments, the quaternion
 // and the animation code. Round 8: 1 attempt, 36 combinations of chained normalize calls with the order of the
 // declarations. None is better.
+// Round 10: 4 searches and the usual flags, none better: "used" on the vector, matrix and quaternion helpers, an explicit
+// instance of normalize, target by value with operator-, forms of the matrix and of the turn, and two-step forms of the
+// vectors.
 // The destructors match in src/game/rendering/CustomBillboardDestructor.cpp.
 // Other matching functions: src/game/rendering/CustomBillboardSceneNode.cpp.
 //

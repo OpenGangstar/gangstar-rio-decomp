@@ -1,4 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Round 9, 1 attempt: a helper CMaterial::getParameterID as in src/game/rendering/SunMoonSetup.cpp, with and without
+// "used", and an explicit instance of operator-> for CMaterial. The code stays the same.
+// Round 10, 3 attempts. The helper is now used, and the explicit instance of operator-> for CMaterialRenderer is no longer
+// needed. None of the 56 words changed. They have three causes:
+//   1. 0x0b94: the factors of two products in view.dotProduct(direction) are the other way round (2 words).
+//   2. 0x276c: "angle - unknown_0c4" goes to s15 in retail, to s18 here (2 words).
+//   3. Failed checks of equal frequency: the one of the test at 0x25ec stands before three others in retail, after them
+//      here, and those of 0x0c5c and 0x0d14 are exchanged (all other words).
+// 40 forms of the cosine and the factor, and 48 of the sets of instances and of the statements around the materials and
+// the lens flare, change nothing.
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -477,7 +487,12 @@ public:
             operator delete(const_cast<CMaterial *>(this));
         }
     }
-    const boost::intrusive_ptr<CMaterialRenderer> &getMaterialRenderer() const { return renderer; }
+    // The same inferred helper as in src/game/rendering/SunMoonSetup.cpp. No copy of it was found in retail. "used" stands
+    // for the caller SunMoonSetup, which retail has in the same file.
+    __attribute__((used)) unsigned short getParameterID(const char *name, unsigned short index) const
+    {
+        return renderer->getParameterID(name, index);
+    }
 
 private:
     void removeFromRootSceneNode() const;
@@ -981,10 +996,9 @@ private:
 };
 
 // Retail evaluates the value after the lookup of the name, which a function would not do.
-// Retail has shared copies of these two members. Their expansion is late, which decides the order of the failed checks.
+// Retail has a shared copy of this member. Its expansion is late, which decides the order of the failed checks.
 // It has none for MyBillboard, and the three that belong to this file exist without an explicit instance.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
-template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 
 #define SET_GLOBAL_PARAMETER(name, value)                                                                              \
     GetVideoDriver()->getGlobalMaterialParameterManager()->setParameter(                                               \
@@ -1228,7 +1242,7 @@ void DayTime::UpdateInfo()
     float moon_alpha = 0.0f;
     {
         boost::intrusive_ptr<glitch::video::CMaterial> material = sky_box->getMoon().get()->getMaterial(0);
-        const unsigned short id = material->getMaterialRenderer()->getParameterID("Object_Alpha", 0);
+        const unsigned short id = material->getParameterID("Object_Alpha", 0);
         if (now < unknown_078)
             moon_alpha = 1.0f - float(now - unknown_074) / unknown_07c;
         if (now > unknown_080)
@@ -1284,7 +1298,7 @@ void DayTime::UpdateInfo()
             unknown_0bc = alpha;
             alpha *= height;
             boost::intrusive_ptr<glitch::video::CMaterial> material = sun_glow->getMaterial(0);
-            const unsigned short id = material->getMaterialRenderer()->getParameterID("Object_Alpha", 0);
+            const unsigned short id = material->getParameterID("Object_Alpha", 0);
             material->setParameter(id, 0, alpha);
             sun_glow->setVisible(false);
             float flare;
@@ -1327,7 +1341,7 @@ void DayTime::UpdateInfo()
                 angle > unknown_098 ? 1.0f - (angle - unknown_098) / (unknown_09c - unknown_098) : 1.0f;
             const float alpha = strength * visibility;
             boost::intrusive_ptr<glitch::video::CMaterial> material = moon_glow->getMaterial(0);
-            const unsigned short id = material->getMaterialRenderer()->getParameterID("Object_Alpha", 0);
+            const unsigned short id = material->getParameterID("Object_Alpha", 0);
             material->setParameter(id, 0, alpha * moon_alpha);
             moon_glow->setVisible(false);
         }

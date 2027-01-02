@@ -1,19 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,068 bytes, retail has 2,076. 40 of the 41 sections are exact, and CASH
-//   differs by one register. 19 of the 21 groups of cases with one common entry agree, most at retail's addresses.
+// Not matching: SaveGame::LoadValueFromFile, 2,076 bytes like retail. All 503 instructions agree, registers included,
+//   but two blocks stand in another place: the body of PNID (+0x574 in retail, here in front of that of -2) and the
+//   tests of PEGO and PSKI (+0x688 in retail, here behind those of REVE and STAT). Both are ties of equal frequency
+//   in GCC's block reordering.
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
 //   expensive address out of the loop first, as retail does.
-// The order of the cases follows from three facts of retail (rounds 10 and 11):
-//   Reload gives r1 and r2 by turns in source order, and r1 directly after -3. Retail has DFV r1, CASH r1, LVL r2,
-//   PSKI r1, WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2. All agree here but CASH (r2).
-//   The cases that share a copy with -1 are the run of BlockInt cases after the last case of another type, apart from a
-//   string block. Retail has TMOT, THEL, TCOV and SKIP there, so REVE stands before them and PNID after them.
-//   PEGO stands last. That lets the large group keep the end of the copy, as in retail.
-// Left: TMOT and THEL go to the large group instead of the group of -1; PSKI joins the large group two instructions too
-//   early; CASH and the reload in the epilogue have r2 and r1 for retail's r1 and r2.
-// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders).
-//   The order of the mission and collectible blocks between STAT and ARMR changes nothing.
+// The order of the cases follows from three facts of retail:
+//   Reload gives r1 and r2 by turns in source order, and r1 directly after -3. Retail has DFV r1, LVL r2, PSKI r1,
+//   WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2, CASH r1 and r2 at the return. So CASH stands behind REVE.
+//   The group of -1 (TMOT, THEL, SKIP, TCOV) keeps its own copy of the call when TCOV stands behind PNID.
+//   PSKI joins the large group at retail's instruction when FAOG stands behind PPOS or USHP.
+// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders). Round 13 six: the
+//   entry and the return (45 forms, no change), then the order of the cases (49, 50, 50, 50 and 44 orders). Eleven
+//   other orders give the same code as this one, so the order of the cases does not decide the two ties.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -565,18 +565,6 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
         valid = true;
         while (!finished && valid && PeekBlock(next)) {
             switch (next.id) {
-            case -1: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x43415348 /* CASH */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                if (valid)
-                    cash = block.value;
-                break;
-            }
             case -3: {
                 BlockHeader3 block;
                 valid = ReadBlock(block);
@@ -606,12 +594,6 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                     DeleteFile(GetDefaultFilename());
                     DeleteFile(GetDefaultScriptsFilename());
                 }
-                break;
-            }
-            case 0x46414f47 /* FAOG */: {
-                BlockString block;
-                valid = ReadBlock(block);
-                glot::GetDeviceUDID();
                 break;
             }
             case 0x4c564c20 /* LVL  */: {
@@ -658,6 +640,12 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
             case 0x50504f53 /* PPOS */: {
                 BlockV3D block;
                 valid = ReadBlock(block);
+                break;
+            }
+            case 0x46414f47 /* FAOG */: {
+                BlockString block;
+                valid = ReadBlock(block);
+                glot::GetDeviceUDID();
                 break;
             }
             case 0x55534850 /* USHP */: {
@@ -770,6 +758,18 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x43415348 /* CASH */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    cash = block.value;
+                break;
+            }
+            case -1: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x544d4f54 /* TMOT */: {
                 BlockInt block;
                 valid = ReadBlock(block);
@@ -780,17 +780,17 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x54434f56 /* TCOV */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
             case 0x534b4950 /* SKIP */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
             }
             case 0x504e4944 /* PNID */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x54434f56 /* TCOV */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;

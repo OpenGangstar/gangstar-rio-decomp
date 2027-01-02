@@ -15,6 +15,9 @@
 // pass, without value ranges or with -O2 the function has 728 bytes, so the flags are not the reason.
 //
 // Vehicle::persistCollision keeps track of a vehicle that rolls over another one.
+//
+// Round 14, one attempt (14 forms): the negated test first, both pointers set in each branch, conditional expressions, a flag
+// set in steps or in each branch. They give 732 to 752 bytes, and the test is still lost.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

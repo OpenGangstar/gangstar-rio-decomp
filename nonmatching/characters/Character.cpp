@@ -205,6 +205,8 @@ Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 // block of a missing driver before the second half of the ejected state test; both
 // pairs are exchanged here. Tried: every split of the first conditions, nested
 // tests, both orders of each damage and driver test, and both orders of the tail.
+// Round 11: 4, no gain: late helpers for the first conditions, the directions, the damage and the driver
+// test, and local variables for the attacker. The first pair has equal estimates (134 each).
 class AchievementManager {
 public:
     static AchievementManager *getInstance()
@@ -802,6 +804,8 @@ void Character::slowToStop(bool approaching)
 // that hold the second half of a 64-bit state test differs: retail puts the block of
 // state 0x80000 last. Tried: helpers for each subset of the four states, nested
 // tests, and the preamble of every other Character file.
+// Round 11: 3. 140 forms of the four tests (helpers early and late, local bools, nested tests) keep the order.
+// The block of 0x80000 would need the lowest estimate of the four, below 6 percent.
 // Names inferred.
 inline bool isChangingVehicleState(const Character *character)
 {

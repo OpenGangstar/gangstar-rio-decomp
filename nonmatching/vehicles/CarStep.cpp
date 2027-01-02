@@ -1,15 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 3,840 bytes like retail, 102 words differ. Sections: 0x000-0x57 exact, 0x058-0x61f exact
-// except branch offsets, 0x620-0x634 another load order, 0x638-0xd3f exact except one register at 0xccc,
-// 0xd40-0xeff the same blocks in another order. The differences are:
-// - the read of the tuned mass stands before the seven assertions in retail, after them here. Without the
-//   branch hint it is in line. "switch (isCurrentPlayer()) { case true: ... }" puts it where retail
-//   has it, but compares with one and converts the own mass twice;
-// - the second sum of the side vector loads y, z, x of the up vector in retail, z, y, x here.
-//   Pairs of sums, named halves and assignment after the declaration leave this order as it is or make it worse.
-// The block that reads the tuned mass must be estimated at least as frequent as the assertions (91 of 1,000)
-// to stand before them, yet less likely than the own mass. Plain, negated, nested and helper-function forms
-// of the condition all give 50 percent, and the hint gives too little.
+// NONMATCHING: 3,840 bytes like retail; 12 lines of the listing differ. 0x000-0x57 and 0x058-0xccb are exact except
+// branch offsets, 0xccc-0xcd3 uses another register, and 0xd40-0xeff has the same blocks in another order.
+// - Retail reads the tuned mass before the seven assertions, here it stands after them. Jump threading in VRP leaves
+//   the block a probability of 0 percent with the hint; retail needs at least the 91 of 1,000 of the assertions, but
+//   less than the own mass.
+// - Retail tests passengerCount again after the lean of the driver (branches to +0x80) and keeps it in r3. Here VRP
+//   threads that test (branches to +0x8c), so r3 is free for the passengers.
+// Round 12: six attempts for 0x000-0x1ff and three for 0xca8-0xd43, two of them shared (helpers for the condition,
+// the mass and the driver, early and late, with and without a hint; ten forms of getDriver(); forms of both driver
+// tests), no gain. One attempt
+// for 0x600-0x7ff solved it: operator* of vector3d is a copy and a multiplication in place.
 // Car::step, apart from Car.cpp because it uses the complete vehicle layout. Adapted from
 // src/game/vehicles/Moto.cpp and from gangstar-mv-decomp, src/game/vehicles/Car.cpp.
 #include "../../src/game/vehicles/CarPhysics.h"

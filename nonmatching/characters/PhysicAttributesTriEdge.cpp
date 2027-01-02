@@ -66,7 +66,11 @@ static inline bool isInside(const vector3df p, const vector3df a, const vector3d
 // of the addresses from the GOT; retail needs them behind, as if only the RTL optimiser had hoisted them. Attempts: 6
 // (loop forms, helpers for the edge tests, a record pointer, positions written out, "used" helpers, -O2, and the forms
 // that matched GetHeightForTriangleUID: isUnused, crosses, setTriangle with references, a separate assignment of
-// `previous`). Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
+// `previous`). Round 11, six attempts: the pass that hoists them is the loop-invariant motion of the trees, which counts an
+// address taken through a reference as a memory access (cost 21, limit 20). Corners 1 and 2 reached through pointers to
+// members are plain sums and stay for the RTL pass; then 10 words differ, all registers of this setup. With corner 0
+// reached in the same way the function has 1,400 bytes, because GCC computes corner 1 before corner 0.
+// Continues a segment test in the triangle behind an edge. When that triangle was already visited, the
 // triangles around the corners are tried.
 int PhysicAttributes::IntersectSegmentWithTriEdge(TriangleUID triangle, PhysicInfo &info, const plane3df &plane,
                                                   const vector3df &start, const vector3df &end, vector3df *point,

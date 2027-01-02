@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x4c494c: 1304 bytes, retail 1340. The calls, the constants and the conditions equal retail.
+// 0x4c494c: 1332 bytes, retail 1340. The calls, the constants and the conditions equal retail.
 // Retail leaves the loop over the points by falling out of the test of the distance, with the
 // counter at the top of the loop, where GCC falls out of the counter; the order of the blocks that
 // find the kind and the registers follow from that.
@@ -20,6 +20,18 @@
 // about 51%, because points that are not free reach it too.
 // Round 13, 1 attempt: 48 forms of isFree() (one metatype, "used", a second helper), a named result, "continue" and
 // the test of the zone: 1292 to 1304 bytes, none closer.
+// Round 14, 6 attempts (about 200 forms). Most of the 36 missing bytes were in the type tests: retail keeps the first
+// comparison of each search in front of its loop, where GCC had merged the one of Airplane with its loop again.
+// - A test for null inside isKindOf() corrects the weights: 1304 to 1332 bytes, 269 to 296 of 335 instructions in
+//   retail's order. The caller still tests the object first for the kind; without that test 1328 bytes, and farther.
+// - Without effect: the kind as nested else, as a conditional expression or as a function; three forms of isFree(),
+//   three of the test of the zone. Farther: isKindOf() that returns a pointer, or its search as a second function;
+//   the search of the points as a function that is expanded late.
+// - Not the cause: blocks that GCC takes for cold (--param hot-bb-frequency-fraction gives 1308 bytes at most).
+// Table now (retail's instructions, ours, same shape, exact): kind 56, 55, 55, 46; copy of the centre 21, 25, 16, 5;
+// loop over the zones 33, 23, 23, 5; loop over the points 38, 38, 33, 25; result 31, 36, 27, 20; other kinds
+// 63, 60, 57, 46; the rest 19, 19, 19, 15 and 74, 77, 66, 56. The first cause is still the loop over the points:
+// retail keeps the counters' steps in its last block and its constants in registers that are set before the loops.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 
@@ -83,6 +95,8 @@ public:
 
 template <class T> inline bool isKindOf(const LevelObject *object)
 {
+    if (!object)
+        return false;
     for (const glf::Rtti *type = object->GetRtti(); type; type = type->parent)
         if (type == &T::sRtti)
             return true;
@@ -148,9 +162,9 @@ found:
         return false;
     TriangleUID destination;
     unsigned short flags = 1;
-    if (object && isKindOf<Boat>(object))
+    if (isKindOf<Boat>(object))
         flags = 6;
-    else if (object && isKindOf<Vehicle>(object))
+    else if (isKindOf<Vehicle>(object))
         flags = 0;
     position = PhysicAttributes::GetRandomDestination(flags, destination, center, 500.0f, 1500.0f, true);
     return true;

@@ -15,6 +15,9 @@
 // Round 10, one attempt: helpers for the first gear, the two gears, the force, SetAwake and the cooling, alone and in
 // pairs, used or not (30 variants), give 7 or 15 words or 692 bytes. Next:
 // a source form in which both blocks hold an instruction that has no conditional form when that pass runs.
+//
+// Round 14, dumps only, no new form (still 7 words): the last if-conversion pass turns two short branches into conditional
+// instructions here. Retail kept the branches.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

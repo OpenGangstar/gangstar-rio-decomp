@@ -53,6 +53,13 @@
 // unmap(data) C2 keeps only the 13 words of the slots, and 23 forms of the loops and 4 of a map() member on top of it
 // do not correct them. C1 then has one wrong cmp (+0x16f0).
 // The summed frequencies of the two slots in C2 were 44 and 44 in all seven forms that were read from the dump.
+// Round 16, three searches on the two slots, C1 exact throughout and none better in C2:
+//   1. 44 forms of the order of declarations, copies and guard members. The order cannot break the tie: the register of the
+//      stream pointer (364) is always below those of the strings (1069 and up, made by the loop-invariant pass). Retail's
+//      sums must therefore differ.
+//   2. 27 forms of the tests of cityNode and unknown_170. With 85% in place of 70% the strings reach 45 in C2 while C1 keeps
+//      its order, but the forms that raise the probability move other blocks (434 or more unmatched instructions).
+//   3. 48 combinations of these with 12 inlining limits: none better.
 // The name sortClouds is inferred; retail calls an unnamed instance of std::sort at 0x4a1590 that compares with cloudComp.
 // The names StreamUnmapper and ReferenceCounter are inferred too.
 #define FLT_MAX 3.40282347e+38F

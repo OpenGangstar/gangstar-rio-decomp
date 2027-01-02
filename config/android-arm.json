@@ -5393,6 +5393,36 @@
         }
       }
     },
+    "audio-RadioProcessTouch": {
+      "source": "src/game/audio/RadioProcessTouch.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=100000",
+        "-fno-if-conversion2"
+      ],
+      "symbols": {
+        "_ZN5Radio12processTouchEl": {
+          "address": "0x436ea0",
+          "kind": "code"
+        },
+        "_ZThn12_N5Radio12processTouchEl": {
+          "address": "0x436e98",
+          "kind": "code"
+        }
+      }
+    },
     "audio-RadioStationController": {
       "source": "src/game/audio/RadioStationController.cpp",
       "flags": [
@@ -34896,6 +34926,46 @@
       "locals": {
         "_Z15atomicDecrementPVii": "0x386c78",
         "_Z15atomicIncrementPVii": "0x386c40"
+      }
+    },
+    "rendering-CStreamTextureHighRes": {
+      "source": "src/game/rendering/CStreamTextureHighRes.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=1500"
+      ],
+      "symbols": {
+        "_ZN14CStreamTexture28loadHighResTextureFromStreamEv": {
+          "address": "0x477c78",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29d9c",
+        ".LC1": "0xd29dd8",
+        ".LC2": "0xd386f4",
+        ".LC3": "0xd38700",
+        ".LC4": "0xd43554",
+        ".LC5": "0xd3868c",
+        ".LC6": "0xd3870c",
+        ".LC7": "0xd2eb98",
+        ".LC8": "0xd2ecb0",
+        ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5video8ITextureEEptEvE19__PRETTY_FUNCTION__": "0xd39808",
+        "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEEC1EPS3_": "0x49ec60",
+        "_ZNKSbIcSt11char_traitsIcE13GameAllocatorIcEE5rfindEPKc": "0x4a152c",
+        "_ZNKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEE4findEPKc": "0x49fc84"
       }
     },
     "rendering-CStreamTextureManager": {
@@ -65079,6 +65149,33 @@
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd55cd8",
         "__sync_add_and_fetch_4": "0x386c40",
         "__sync_sub_and_fetch_4": "0x386c78"
+      }
+    },
+    "vehicles-VehicleHandleDestruction": {
+      "source": "src/game/vehicles/VehicleHandleDestruction.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle18_handleDestructionEi": {
+          "address": "0x6233b0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd437e0",
+        "_ZN12SoundManager9playSoundEPKcRKN6glitch4core8vector3dIfEEbf": "0x62f25c"
       }
     },
     "vehicles-VehicleHandleLights": {

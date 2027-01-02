@@ -34,6 +34,8 @@
 // line. Other forms of the test of skipEmpty and the length, and a lower probability forced as a diagnosis, give this
 // same code or more differences. One frequency alone therefore does not explain it.
 // The limits keep the last push_back and the last string release out of line, as in retail.
+// Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
+// this same code.
 typedef unsigned int size_t;
 
 extern "C" void *memcpy(void *destination, const void *source, size_t size);

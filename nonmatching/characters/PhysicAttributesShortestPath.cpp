@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 7004 bytes, retail 7000. 17 attempts. Sections, by retail offset (order of instructions compared, registers and
+// Not matching: 7004 bytes, retail 7000. 21 attempts. Sections, by retail offset (order of instructions compared, registers and
 // stack offsets ignored):
-//   0x000 lists, position and triangle of the objects     different, the order of 28 instructions
+//   0x000 lists, position and triangle of the objects     same shape
 //   0x0d0 resets the path, first node, search back        same shape
 //   0x3e4 forward search, sizes of the lists              same shape
 //   0x5d0 draws the closed triangles                      same shape
@@ -10,7 +10,7 @@
 //   0xf80 frees the lists, search without a road          same shape
 //   0x1084 triangles that the caller gives, islands       the given start triangle follows the islands, retail has it first
 //   0x11f0 triangle at the goal position                  same shape
-//   0x1690 triangle at the start position                 one copy too few, at 0x16a0
+//   0x1690 triangle at the start position                 same shape
 //   0x1ab0 messages                                       same shape
 // What decided the shape: the list has the layers of the original library (base class, allocator, comparison through
 // base()); the height test is written out in both corner loops; insert() at begin() instead of push_back(); the three
@@ -18,6 +18,8 @@
 // frequency of 38 where retail's block order needs about 100.
 // Open: the block that compares the triangles has key 128 and a predecessor that ends a trace, so GCC places it before the given
 // start triangle (key 135). Advancing the search counter in a helper or in the function itself gives the same code.
+// Round 11, four attempts: the lists are declared before the positions and triangles, which settles the first section and the
+// copy at 0x16a0. Without effect: other orders, named conditions for the islands, other ways to read the found node.
 // Tried without effect: the comparison in a helper, static or marked as used, and an accessor for the unknown_85 test.
 #define PHYSIC_LIBRARY_LIST
 #define PHYSIC_VECTOR_OPERATORS_CALLED
@@ -145,15 +147,15 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
                                            LevelObject *goalObject, TriangleUID *goalTriangle, bool,
                                            bool ignoreLanes, int maximum)
 {
+    AStarList closed;
+    AStarList open;
+    AStarList reverseClosed;
+    AStarList reverseOpen;
     vector3df from(0.0f, 0.0f, 0.0f);
     vector3df to(0.0f, 0.0f, 0.0f);
     float height;
     TriangleUID first;
     TriangleUID last;
-    AStarList closed;
-    AStarList open;
-    AStarList reverseClosed;
-    AStarList reverseOpen;
     unknown_85 = true;
 
     if (startObject) {

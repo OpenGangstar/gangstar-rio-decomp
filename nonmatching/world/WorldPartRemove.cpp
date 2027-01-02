@@ -40,6 +40,8 @@
 // equal_range() kept or as an explicit instance (2428 bytes, other registers).
 // Replay of the block reordering heap: changing the key of any other waiting block does not bring the null root in front
 // of "found in case 3". Only its own frequency does, and it must be 19 to 26 (7.1 to 9.7 percent).
+// Round 16, one search (29 forms of the state test, of the erase and of the delete, in place and as inline helpers, kept and
+// not kept): the two blocks stay exchanged in every form.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

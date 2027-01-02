@@ -22,7 +22,12 @@ static inline const TriangleUID &getItem(const TriangleUID *list, const unsigned
 // count has an extra copy. Tried: ten forms of the two tests, 36 loop and counter types, 15 forms of the result, eight
 // flags. Attempts in round 8: 3 (type and place of `previous`, helpers with and without "used", a hint on the last
 // test). An `isBetween` helper marked "used" gives 1100 bytes, but 217 of 275 words differ: retail moves the block that
-// restores the use counter behind the recursive calls, there it stays in the loop. Finds the nearest triangle that the
+// restores the use counter behind the recursive calls, there it stays in the loop.
+// Round 11, six attempts: with one `if` per hit test (intersects, distance > 0, distance < s_currentT) that block moves behind
+// the recursive calls as in retail, but its frequency is 202 and GCC copies the end of the loop into it (1,124 bytes). The
+// copy is not made below about 137, a tenth of the entry. Named conditions, early `continue`s and helpers with and without
+// "used" did not get there; a helper for the whole leaf gives 88, but then the last recursive calls become jumps.
+// Finds the nearest triangle that the
 // current ray meets between the two distances.
 bool PhysicAttributes::TraverseKDTree(KDTreeNode *node, float from, float to)
 {

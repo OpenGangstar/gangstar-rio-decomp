@@ -63,6 +63,8 @@
 // with a break, a goto and an increment in the test. The first five give the same code. A const reference gives 1,010
 // equal instructions against 1,008, but 6,796 bytes, so the source stays as it was.
 // The first difference is at 0x8: retail keeps this in a register and moves the first assert behind the function.
+// Round 17 (one attempt): -fno-unit-at-a-time, which retail seems to use (see the clones of the Character file), gives
+// this same code.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

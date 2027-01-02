@@ -2,22 +2,26 @@
 // The state machine of the store. Retail inlines TrackingManager::AddEvent in it; the template and
 // its declarations are those of NativeResetGameInfo.cpp, with the library members that retail inlines
 // here as well (std::stringstream, std::map::operator[] and the size functions).
-// std::map::find is instantiated explicitly to obtain the block order of retail.
 //
-// Not matching: 6396 of 6428 bytes. All calls and the stack frame agree. The first difference is
-// at +0x2c0: retail compares "items.Size()" with the index (cmp r0, sl; bls), this source the
-// index with the size. The same swap follows for the two comparisons of a map iterator with end().
-// The rest is the order of the blocks at the end and the numbers of the spill slots.
-// Tried: the order of the cases (48 orders), loop forms, 23 sets of flags, and local variables in
-// place of repeated expressions (200 combinations).
+// NONMATCHING: 6404 of 6428 bytes. All calls and the stack frame agree, and the code agrees up to +0x2e4.
+// What remains:
+// - In ObjectArrayRef::operator[], retail compares "Size()" with the index (cmp r0, sl; bls), this source the
+//   index with the size. -fno-early-inlining exchanges the operands, but changes much else.
+// - The comparison of the key in std::map::operator[] uses r0 and r2 the other way round.
+// - In the part of AddEvent for a batched event, retail adds the offsets of the stream's members to the
+//   address in a stack slot; here the compiler uses the stack pointer.
+// - The order of the blocks at the end. Retail has the cases 5/6, 0, 1, 2, -1, 3; here 5/6, 2, 3, 0, 1, -1. The order
+//   in the source does not change this, because the blocks have the same estimated frequency and leave
+//   GCC's Fibonacci heap in an order that depends only on the number and order of the edges of the switch.
 //
-// Also tried: 30 forms of the item loop with operator[], and explicit and extern instances of the map
-// and queue members.
-// Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
-// where literal words count as different:
-//   +0x0 to +0xbb8: different
-//   +0xbb8 to +0xdac: exact
-//   +0xdac to +0x191c: different
+// Round 11, four attempts on the beginning and four on the end. What corrected the code:
+// - PURCHASED and FAILED have separate, equal bodies. GCC merges them, and the merged block counts twice, which puts it
+//   before the block that reads the time.
+// - ObjectArrayRef::operator[] tests for an invalid index first and takes the index by reference.
+// - std::map has lower_bound(), insert() and key_comp() as members, and std::map::find is not instantiated
+//   explicitly.
+// Without effect: the short overload of AddEvent (this event has no std::string argument), and the event,
+// the finished or failed transaction, or the whole case as an inline function.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -484,11 +488,14 @@ public:
     iterator find(const Key &key) { return _M_t.find(key); }
     T &operator[](const Key &key)
     {
-        iterator position = _M_t.lower_bound(key);
-        if (position == end() || _M_t.key_comp()(key, (*position).first))
-            position = _M_t._M_insert_unique_(position, pair<const Key, T>(key, T()));
+        iterator position = lower_bound(key);
+        if (position == end() || key_comp()(key, (*position).first))
+            position = insert(position, pair<const Key, T>(key, T()));
         return (*position).second;
     }
+    Compare key_comp() const { return _M_t.key_comp(); }
+    iterator lower_bound(const Key &key) { return _M_t.lower_bound(key); }
+    iterator insert(iterator position, const pair<const Key, T> &value) { return _M_t._M_insert_unique_(position, value); }
 
 private:
     _Rep_type _M_t;
@@ -736,7 +743,6 @@ inline void TrackingManager::AddEvent(int event, eventPriority priority, T0 a0, 
     collectorMutex.Unlock();
 }
 }
-template std::map<int, slim::XmlNode *>::iterator std::map<int, slim::XmlNode *>::find(const int &);
 
 
 template <class T> class GameAllocator {
@@ -806,11 +812,11 @@ template <class T> class ObjectArrayRef : public Referencable {
 public:
     virtual ~ObjectArrayRef() {}
     unsigned int Size();
-    T &operator[](unsigned int index)
+    T &operator[](const unsigned int &index)
     {
-        if (array && index < Size())
-            return array->first[index];
-        return none;
+        if (!array || index >= Size())
+            return none;
+        return array->first[index];
     }
 
     ObjectArray<T> *array;
@@ -912,9 +918,18 @@ void InGameAppStore::Update(int elapsed)
     }
     switch (state) {
     case STATE_PURCHASED:
+        if (store->GetState() == 5)
+            state = STATE_READY;
+        break;
     case STATE_FAILED:
         if (store->GetState() == 5)
             state = STATE_READY;
+        break;
+    case STATE_NONE:
+        if (store->Reset()) {
+            state = STATE_IDLE;
+            refreshRequested = true;
+        }
         break;
     case STATE_INITIALIZED:
         if (!store->CanMakePayment()) {
@@ -923,6 +938,10 @@ void InGameAppStore::Update(int elapsed)
         } else {
             state = STATE_IDLE;
         }
+        break;
+    case STATE_IDLE:
+        if (refreshRequested)
+            RequestAllItems();
         break;
     case STATE_REFRESHING:
         if (store->GetState() == 5) {
@@ -933,6 +952,15 @@ void InGameAppStore::Update(int elapsed)
         } else if (store->GetState() == -1) {
             state = STATE_UNAVAILABLE;
             g_shopShouldBeRefreshed = true;
+        }
+        break;
+    case STATE_READY:
+        if (refreshRequested) {
+            RequestAllItems();
+        } else if (store->GetItemCount(0, 0) > 0 && store->GetCurrentTransaction()) {
+            dismissInAppPurchaseAlertView();
+            timeout = 0;
+            state = STATE_PURCHASING;
         }
         break;
     case STATE_PURCHASING: {
@@ -1016,25 +1044,6 @@ void InGameAppStore::Update(int elapsed)
         }
         break;
     }
-    case STATE_READY:
-        if (refreshRequested) {
-            RequestAllItems();
-        } else if (store->GetItemCount(0, 0) > 0 && store->GetCurrentTransaction()) {
-            dismissInAppPurchaseAlertView();
-            timeout = 0;
-            state = STATE_PURCHASING;
-        }
-        break;
-    case STATE_IDLE:
-        if (refreshRequested)
-            RequestAllItems();
-        break;
-    case STATE_NONE:
-        if (store->Reset()) {
-            state = STATE_IDLE;
-            refreshRequested = true;
-        }
-        break;
     }
     if (timeout > 0) {
         if (purchasing) {

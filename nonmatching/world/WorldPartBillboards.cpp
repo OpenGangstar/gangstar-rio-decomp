@@ -57,6 +57,8 @@
 // - Direction, distance and angle, 5 searches: vector2d for the direction and the offset, and safeAcos() that limits the
 //   value. Instances instead of hints: getCenter() as an explicit instance is as good as with "used".
 // - Corners and jobs, 3 searches of 20 to 24 forms: no form of the loop over the corners keeps -12 inside it.
+// Round 16, one search of 48 forms: the corners read by a helper (expanded early or late, with and without a count, with a
+// return in place of the break), combined with six forms of changeVertices(). None is better than 110 / 16.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

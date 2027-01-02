@@ -44,6 +44,12 @@
 //      condition itself, the iterators of vector are plain pointers, and all other gains of round 11 are kept. This text has
 //      the four exact sections and is 4 bytes shorter than retail. Round 11's text had 599 / 139 unmatched instructions.
 //   2. 33 forms of the lod loop (named end, reference, index type) and limits from 1500 to 1535: none better.
+// Round 16, one search of 37 forms on the stack slots. Retail puts the allocators of String::assign(), scales[] and texture
+// at the same address (sp+96); here the allocators share a slot with fullName and texture (sp+196), and scales[] shares
+// one with the material pointer. GCC joins small variables to a larger one in the order of their sizes, so the number and
+// order of the small temporaries decide. Tried: the order of texture and original, a named material pointer, assign()
+// without its local allocator (6312 bytes, 437 / 207), a name for the result of substr(), scales before count, and
+// names for the strings of the first section. None gives retail's slots.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

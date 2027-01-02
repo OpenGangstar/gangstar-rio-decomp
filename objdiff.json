@@ -629,6 +629,11 @@
       "base_path": "build/android-arm/resolved/audio-RadioDraw.o"
     },
     {
+      "name": "audio-RadioProcessTouch",
+      "target_path": "build/android-arm/target/audio-RadioProcessTouch.o",
+      "base_path": "build/android-arm/resolved/audio-RadioProcessTouch.o"
+    },
+    {
       "name": "audio-RadioStationController",
       "target_path": "build/android-arm/target/audio-RadioStationController.o",
       "base_path": "build/android-arm/resolved/audio-RadioStationController.o"
@@ -3664,6 +3669,11 @@
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureDestructor.o"
     },
     {
+      "name": "rendering-CStreamTextureHighRes",
+      "target_path": "build/android-arm/target/rendering-CStreamTextureHighRes.o",
+      "base_path": "build/android-arm/resolved/rendering-CStreamTextureHighRes.o"
+    },
+    {
       "name": "rendering-CStreamTextureManager",
       "target_path": "build/android-arm/target/rendering-CStreamTextureManager.o",
       "base_path": "build/android-arm/resolved/rendering-CStreamTextureManager.o"
@@ -6217,6 +6227,11 @@
       "name": "vehicles-VehicleGrabSceneNode",
       "target_path": "build/android-arm/target/vehicles-VehicleGrabSceneNode.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleGrabSceneNode.o"
+    },
+    {
+      "name": "vehicles-VehicleHandleDestruction",
+      "target_path": "build/android-arm/target/vehicles-VehicleHandleDestruction.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleHandleDestruction.o"
     },
     {
       "name": "vehicles-VehicleHandleLights",

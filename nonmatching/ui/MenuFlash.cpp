@@ -271,6 +271,9 @@ private:
 // "r0 = this" become ready in the same cycle and the store wins by its place in the source. With a fourth instruction
 // before the call, "r0 = this" goes out in the cycle of the call, one cycle before the store may, which gives exactly
 // retail's order. That fourth instruction is probably the "r0 = this" of Unload, which cse1 deletes here.
+// Round 16, one attempt (35 forms: helpers expanded early and late, loops, references, pointers to members, a volatile
+// store): none helps. The expansion also makes a copy of "this" for the virtual call, which does not depend on the call
+// of Unload. It would be the fourth instruction if cse1 left it, and the register allocation would then remove it.
 bool MenuFlash::Load(const char *name_, const char *file)
 {
     Unload();

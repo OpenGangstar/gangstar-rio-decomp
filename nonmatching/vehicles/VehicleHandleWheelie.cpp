@@ -13,6 +13,9 @@
 // best, local copies 25 or 26.
 //
 // Vehicle::_handleWheelie computes the force that lifts the front wheel of a motorbike.
+//
+// Round 14, one attempt (12 forms of a dot product that takes its vectors by value): no change, 25 words. Retail numbers
+// the temporaries in the order velocity X, Y, Z, then direction X, Y, Z.
 
 #define VEHICLE_CALLS_MENU_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

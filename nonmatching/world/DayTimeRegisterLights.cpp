@@ -15,6 +15,14 @@
 // as neighbours change nothing either. 32 forms of the loops, one helper for both loops among them, are worse.
 // Attempts in round 8: 3, none better. Combinations of index and iterator forms of the three loops, int indexes against
 // the unsigned size, other loop conditions, and an explicit instance of the destructor of intrusive_ptr<CMaterial>.
+// Attempts in round 10: 6 and the usual flags, limit reached, none better. With unsigned loops two changes each correct
+// the operands in part. (1) An early return in _M_check_len, with zone_lights[i]: the zone loop is then exact and only
+// the cine loop has them swapped. (2) A "return" after the insertion in push_back instead of the else part, with the
+// conditional expression in _M_check_len, a local copy of the element in the cine loop and "*(active.begin() + i)" in the
+// last loop: all operands are right, but the copy of the element makes the code 8 bytes shorter. Not found: a form of (2)
+// that keeps the reference to the element.
+// Attempts in round 9: 1, not better. 24 forms of the first two insertions, of both zone loops as "while" or with a
+// reference to the element, all with the unsigned size: the operands of "first != last" stay swapped.
 void *CustomAlloc(unsigned int size);
 void CustomFree(void *pointer, int hint);
 

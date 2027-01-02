@@ -3,8 +3,7 @@
 // normalize() stays a call. Without them the function has 4,180 bytes.
 // Not matching yet: 4,096 bytes, retail has 4,104. The thunk matches, and the frame has the same size. Sections:
 //   +0x000..0x3a4 safe area, position on the map, rotation, clip, Map::draw: exact
-//   +0x3a4..0x5e0 GPS path: same instructions but for the order of the sum of the lower scissor edge and the operands
-//                 of two fmacs
+//   +0x3a4..0x5e0 GPS path: exact
 //   +0x5e0..0x6f8 frame, north marker: same calls; retail keeps the address of the object's position in r11, ours keeps
 //                 the offset of sGom there
 //   +0x6f8..0x8b8 loop over the tracked objects: same shape, other registers. The missing 8 bytes are here and in the
@@ -19,6 +18,9 @@
 // Tried in round 11: 9 sets of instances and flags, 11 forms of the scissor edge, 13 of the products and the heading,
 // 6 of the vehicle test, 10 of the icon and condition tests, 8 of the wanted level and GPS tests. No form of the
 // scissor edge changes its order.
+// Round 16, three attempts (14, 24 and 35 forms): the position of the GPS path is accumulated in one vector, which made
+// the section at +0x3a4 exact. No effect on the operands at +0x8b8: the order of the two dot products, six forms of the
+// heading and three of the marker's position. Six forms of the loop's end test do not settle the loop.
 // Reused from gangstar-mv-decomp (src/game/hud/MiniMap.cpp) and adapted to Rio.
 extern "C" float sqrtf(float);
 extern "C" double sqrt(double);
@@ -930,12 +932,11 @@ void MiniMap::draw2d() const
             gps_rotation = -gps_rotation;
         const glitch::core::vector3d<float> followed_position = followed_object->GetPosition();
         const float gps_scale = 1.0f / scale;
-        const float centre_x = (x + safe_x + width / 2) * scale_x;
-        const float centre_y = (y + safe_y + height / 2) * scale_y;
-        const float shift_x = scaled(gps_scale, -pixel.X) * scale_x;
-        const float shift_y = scaled(gps_scale, -pixel.Y) * scale_y;
-        const float screen_x = shift_x + centre_x;
-        const float screen_y = shift_y + centre_y;
+        glitch::core::vector2d<float> screen(-pixel.X, -pixel.Y);
+        screen.X = screen.X * gps_scale * scale_x;
+        screen.Y = screen.Y * gps_scale * scale_y;
+        screen.X += (x + safe_x + width / 2) * scale_x;
+        screen.Y += (y + safe_y + height / 2) * scale_y;
         int scissor_top;
         int scissor_bottom;
         if (Application::GetInstance()->IsRenderingOnSecondScreen()) {
@@ -952,7 +953,7 @@ void MiniMap::draw2d() const
         gps->scale = glitch::core::vector2d<float>(gps_scale, gps_scale);
         gps->angle = -gps_rotation;
         gps->center = image_position;
-        gps->position = glitch::core::vector2d<float>(screen_x, screen_y);
+        gps->position = screen;
         gps->use_scissor = true;
         gps->scissor = scissor;
         const LevelObject *vehicle = Player::s_player->getVehicle();

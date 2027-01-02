@@ -14,6 +14,11 @@
 // const header for size(), the length read through the base class, "extern template", and "used" on size, rep, compare,
 // min, the disposal, the destructor and setRangeDesc, alone and in pairs. "used" on operator< as well gives 876
 // bytes, but moves the "not found" block in line.
+//
+// Round 14, four attempts (23 forms), none adopted: the real library headers (884 bytes), the classes of
+// PhysicTweaksConstructor.cpp with and without the extern template (880 or 884), late helpers of the base class (880 or 884),
+// and -O2, no early inlining, a named key or a named end (860 to 884). Retail holds the address of the tree's header in two
+// registers, one before the search loop and one after it. Here one variable on the stack serves both.
 
 typedef unsigned int size_t;
 

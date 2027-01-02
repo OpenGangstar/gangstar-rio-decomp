@@ -9,6 +9,11 @@
 // Round 11, one attempt: an explicit instance of operator->, which gives the same code. The cause of the first place: on
 // the path without a destroy loop first and last are equal, and the second value range pass (vrp2) then replaces first
 // by last as the released memory. Retail keeps first there.
+// Round 14, five attempts, code unchanged. The original <vector> gives the same two places. A written constructor of
+// GameAllocator, which the other functions of this class need, changes nothing as long as the vector does not construct
+// an allocator; if it does, the block of reserve() loses its call prediction and moves (1,336 bytes). The assertion of
+// setData stands in retail's place if it is written out in this function: its block then has a lower estimated frequency
+// than the other six, which are expanded later. No natural form was found for that.
 // CStreamTexture::getTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.

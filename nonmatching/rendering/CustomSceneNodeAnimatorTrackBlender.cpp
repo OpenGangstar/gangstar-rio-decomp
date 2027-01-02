@@ -217,6 +217,11 @@ private:
 // slots differ: retail keeps channelCount at sp+8, index at sp+12, the check's strings at sp+16 to
 // sp+24 and the address of s_filter at sp+28; GCC uses sp+12, sp+8, sp+20 to sp+28 and sp+16.
 // Tried: other loops, other forms of the check, other forms of the index.
+// Round 12: six attempts (about 250 variants), no gain. The slots follow the estimated frequencies. GCC gives the path
+// behind the early return 21.6 percent (89 of 412), from the predictors for an early return and for a pointer. The
+// order of retail needs 32 percent or more; the early return alone gives 39. So the test of s_filter is probably a bool
+// that is expanded late. Small helpers, also with the attribute used or an explicit instance, are still expanded early;
+// one that returns true and false in two statements adds three instructions.
 // Makes the filter that lets only the channels with one of the names in their own name through.
 void CustomSceneNodeAnimatorTrackBlender::createFilter(glitch::collada::ISceneNodeAnimator *animator, int group,
                                                        const NameList &names, int part)

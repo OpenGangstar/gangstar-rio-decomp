@@ -2895,8 +2895,8 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x436960	644	arm	7	12955	audio		game	matched	src/game/audio/RadioConstructor.cpp
 0x436be8	644	arm	7	7306	audio		game	matched	src/game/audio/RadioConstructor.cpp
 0x436e70	40	arm	7	24845	audio		game	matched	src/game/audio/Radio.cpp
-0x436e98	8	arm	7	11508	audio		game	pending	
-0x436ea0	416	arm	7	17498	audio		game	pending	
+0x436e98	8	arm	7	11508	audio		game	matched	src/game/audio/RadioProcessTouch.cpp
+0x436ea0	416	arm	7	17498	audio		game	matched	src/game/audio/RadioProcessTouch.cpp
 0x437040	128	arm	7	34938	audio		game	matched	src/game/audio/Radio.cpp
 0x4370c0	96	arm	7	2395	audio		game	matched	src/game/audio/Radio.cpp
 0x437120	8	arm	7	6825	audio		game	matched	src/game/audio/Radio.cpp
@@ -4144,7 +4144,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x47798c	660	arm	7	7642	rendering		game	matched	src/game/rendering/CStreamTextureUpdate.cpp
 0x477c20	44	arm	7	29469	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x477c4c	44	arm	7	21121	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
-0x477c78	1252	arm	7	10151	rendering		game	pending	
+0x477c78	1252	arm	7	10151	rendering		game	matched	src/game/rendering/CStreamTextureHighRes.cpp
 0x47815c	1344	arm	7	26086	rendering		game	pending	
 0x47869c	276	arm	7	16383	rendering		game	matched	src/game/rendering/CStreamTextureUpdateLowRes.cpp
 0x4787b0	164	arm	7	11276	rendering		game	matched	src/game/rendering/CStreamTexture.cpp
@@ -11213,7 +11213,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x623254	252	arm	7	24475	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623350	32	arm	7	15465	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623370	64	arm	7	34323	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x6233b0	1584	arm	7	20481	vehicles		game	pending	
+0x6233b0	1584	arm	7	20481	vehicles		game	matched	src/game/vehicles/VehicleHandleDestruction.cpp
 0x6239e0	1000	arm	7	30389	vehicles		game	matched	src/game/vehicles/VehicleSetFire.cpp
 0x623dc8	140	arm	7	27665	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x623e54	128	arm	7	27460	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

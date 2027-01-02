@@ -472,6 +472,8 @@ private:
 // wants r1, because it is the argument of _M_check_len(), and this keeps the calculation of the room out of r1. Retail's
 // registers follow if the count has no such wish, for example if the argument is a value of its own. Conversions, copies,
 // a helper around the slow path and hints on the outer tests do not give that.
+// Round 16, one attempt (35 forms): the argument of _M_check_len() calculated on its own stays ten words or repeats the
+// division (1,544 to 1,576 bytes); nine forms of a helper for the room test, early or late, do not help either.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)

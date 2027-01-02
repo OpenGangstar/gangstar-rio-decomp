@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1840 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1864 --param inline-unit-growth=0
 // Not matching: 7,440 bytes like retail, 13 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
@@ -29,9 +29,11 @@
 // normal as the left vector of the spin, the new height as a local.
 // Round 10, six attempts (48, 32, 48, 48, 48 and 50 forms), 23 to 13 words: b2Vec2::operator*= takes its factor by value, and
 // the two hull velocities are declared first and then assigned. Without effect: other forms of the drag, the push away
-// from a slope, the wheel loop and the force at the wall. Lead: with the real body of b2Body::SetAwake(bool) in place of
-// the invented WakeUp(), GCC makes the clone for true that retail has at 0x51ce48. The inlining limit then needs about 1,860,
-// where one operator-() of the steering stays a call (7,424 bytes); at 1,868 another call is expanded (7,480 bytes).
+// from a slope, the wheel loop and the force at the wall.
+// Round 11, three attempts (144 forms), still 13 words: b2Body::SetAwake(bool) now has its real body, from which GCC makes the
+// clone for true that retail has at 0x51ce48; the fitted limit is 1,864 with it. Without effect or with more differences:
+// GetLinearVelocity by reference, operators with one argument by value, other forms of the change of velocity, of the drag
+// and of the push. Some of these swap single operands at other places, so the order follows small changes of the numbering.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {

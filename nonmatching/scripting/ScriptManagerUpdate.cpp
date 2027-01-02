@@ -18,7 +18,7 @@
 // areFinished() for the finished missions in 20 forms (80 words or other sizes).
 // Round 11, six attempts, closed the section of the finished missions: isDone() gives the compare of the loop its operands,
 // and startsMission() with "return false" first puts missionStarts.push_back() before the waits test. 35 forms of the two
-// sections, 23 of the tests for the type, 24 and 12 of the tutorial helper, 22 of the conditions around it and 20
+// sections, 19 of the tests for the type, 24 and 12 of the tutorial helper, 22 of the conditions around it and 20
 // combinations; for the tutorials none is better.
 // The start of the function follows gangstar-mv-decomp src/game/scripting/ScriptManager.cpp.
 #include "../../src/game/scripting/ScriptManager.h"

@@ -40,6 +40,11 @@
 //      tests of the page size, which gives retail's size. Kept.
 //   4. 38 sets of explicit instances and "used" members, and 5. 21 forms of the assignment: none changes the two
 //      comparisons that are left.
+// Round 16, three searches, none better than 168 / 128:
+//   1. 36 forms of the length on its way to assign(): by reference, as a local, through a pointer, through Traits::length(),
+//      as the end of a range, with other types. The two comparisons keep their order.
+//   2. 49 combinations of "used" members or an instance of operator=(const char *) with forms of the level test.
+//   3. 45 forms of the end of _S_create() and _S_construct(), for the registers at +0x500: the code does not change at all.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.

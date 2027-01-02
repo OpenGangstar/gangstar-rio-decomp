@@ -10,6 +10,13 @@
 // size read at every use, as in the library, size() stays a call (604 bytes). Retail has it expanded at every use.
 //
 // Kept apart from TrackingLog.cpp because the entries need the library containers in full.
+//
+// Round 14, five attempts, none adopted. With the library's own length function (size() and std::max() at every use) the test
+// for a count of zero and the second computation of the position appear as in retail, but the three calls of size() stay
+// (580 bytes), because the growth of the vector is expanded early and its blocks then count as cold. The expression written
+// out in place of the calls gives 540 bytes. As a diagnosis, -fno-early-inlining or a larger hot-bb-frequency-fraction expands
+// the calls and gives retail's sequence, but then the copy constructor of the new entry is expanded too (704 to 804 bytes).
+// So retail expanded the three calls and not that constructor. The real library headers give 504 to 872 bytes.
 
 #define GAME_INLINE_STRING_GRAB
 #define GAME_VECTOR_GROWTH

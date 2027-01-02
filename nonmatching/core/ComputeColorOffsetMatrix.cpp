@@ -28,6 +28,9 @@
 // registers, but other registers in the first sections.
 // Attempts: more than six for the sections after 0xaf0 in round 13; earlier rounds searched about 100 variants of a
 // source with a wrong stack layout.
+// Round 16, two attempts (40 and 47 forms). The two matrices of the scale and the saturation give nearly the same code in
+// any order, with exchanged operands, and filled by element or by constructor, so they are not the cause. Worse: matrix
+// operators that take an argument by value (4,840 bytes and more), and the products assigned to color (4,436).
 
 namespace MyMath {
 

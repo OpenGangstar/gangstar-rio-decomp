@@ -1,20 +1,15 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=100000 -fno-if-conversion2
 //
-// Radio::processTouch (0x436ea0, 416 bytes): 15 of 104 words differ. Retail places the last comparison of
-// the tab region before the block that tests TAB_HOVERED; this version places it after that block, where
-// the assembler output then uses conditional instructions instead of a branch.
-// Separate returns in contains() change nothing; -fno-early-inlining gives 412 bytes.
-// Round 12, three attempts. The cause is the estimate of the block that tests TAB_HOVERED (-fdump-rtl-bbro): 594 of
-// 10000 is above the limit of 500 for the third round of block placement, so the block goes before the last comparison (297),
-// which retail places first. Retail must reach it in less than 42 percent of the cases in which FLAG_USED is not set, here
-// 50 percent. Joined conditions with "else" raise the estimate to 892 (same 15 words), two separate conditions
-// give 428 bytes, and contains() with "used" weighs every comparison 61 percent, which turns all branches round (412).
-// Round 13, six attempts. The cause is confirmed: when the test of TAB_HOVERED is the body of a helper that is called in
-// the "else" and not expanded early, its block is estimated at 345 (29 percent, because it starts with a call), and all
-// blocks stand in the order of retail. But GCC then keeps the call ("call is unlikely and code size would grow": 7
-// instructions, growth 2 to 4), which gives 404 or 412 bytes. The helper must be expanded late and without growth. The whole block
-// in a late helper estimates the test at 61 percent (49 words), separate returns give 380 bytes, one helper with a result
-// for both buttons 412, and one helper without a result in both branches 396.
+// Radio::processTouch handles a touch of the radio: the power button, the tab and then the slider of the base class.
+//
+// Both unusual flags are fitted, and only the matching bytes of this function support them. They are not the flags of
+// retail's file: other functions of Radio match without -fno-if-conversion2 and no longer match with it.
+// - pressTab() is inferred. Retail places the test of TAB_HOVERED behind the last comparison of the tab region, so that
+//   test must count as rare. A call in the "else" has this effect, and "used" makes GCC expand the helper late. Without
+//   the parameter (5000 is enough) GCC keeps the call, because it is unlikely and the code would grow.
+// - Without -fno-if-conversion2 the last if-conversion pass turns the block that sets TAB_HOVERED into conditional
+//   instructions (4 words at +0x174). Retail keeps the branch. The source form that prevents this is not known.
+
 class LevelObject;
 
 class ASprite;
@@ -255,6 +250,14 @@ private:
     };
 
     void animateSlide(double elapsed);
+    // Name and existence inferred from code generation, see above.
+    __attribute__((used)) void pressTab()
+    {
+        if (radioFlags & TAB_HOVERED) {
+            radioFlags |= TAB_PRESSED;
+            flags |= FLAG_USED;
+        }
+    }
     int translateStationToFrame(int station) const;
     int translateFrameToStation(int frame) const;
 
@@ -300,9 +303,8 @@ void Radio::processTouch(long touch)
         if (radioFlags & POWER_HOVERED) {
             radioFlags |= POWER_PRESSED;
             flags |= FLAG_USED;
-        } else if (radioFlags & TAB_HOVERED) {
-            radioFlags |= TAB_PRESSED;
-            flags |= FLAG_USED;
+        } else {
+            pressTab();
         }
     }
     if (!(radioFlags & POWER_PRESSED) && !(radioFlags & TAB_PRESSED) && !(radioFlags & RADIO_OFF))

@@ -7,6 +7,9 @@
 // 24 combinations of nested and joined tests. 119 words at best, other forms have 692 to 784 bytes.
 //
 // Vehicle::getNearestDoor finds the usable door that is nearest to a character.
+//
+// Round 14, one attempt (15 forms): joined tests for the driver, flags set in steps, separate tests for the seat, the negated
+// comparison with continue and a late helper for it. They give 700 to 772 bytes, and 119 words at best.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

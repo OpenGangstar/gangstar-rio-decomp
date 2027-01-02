@@ -1,12 +1,6 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 0x477c78, 1,252 bytes like retail. Every block agrees except for the order of the argument moves at 0x238
-// (retail loads r2, r1, r0), and three of the eight cold blocks at the end stand in another order: the first assertion,
-// the reload after the assertion at 0x450 and the call of GetAdditionalMipMapSkip().
-// The tests of the pointers through their conversion to bool gave the order of the other cold blocks, and the separate
-// copy of the string's copy constructor (used) gave the stack slots of its allocators.
-// Tried: 30 forms of the choice of the mipmap level, of the name and of operator->, -fno-early-inlining and the limits of
-// the inliner. A second name for operator-> at the assertion inside the alpha texture block moves the first assertion to
-// its place, so retail's predictions for that assertion differ from the ones here; no natural form was found.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=1500
+// The last option is fitted, not known from the game's makefiles: with the default of 1000 the call of operator-> in the
+// block of the alpha texture counts as cold and is not expanded; every value from 1500 to 5000 gives retail's code.
 // CStreamTexture::loadHighResTextureFromStream. Partial layouts; this file declares the forms of the pointers and
 // strings that the function needs, so it does not use CStreamTexture.h. Members without a retail accessor have
 // inferred names.
@@ -139,6 +133,8 @@ public:
 }
 
 typedef boost::intrusive_ptr<glitch::video::ITexture> TexturePointer;
+// Retail has this member as a separate function too.
+template glitch::video::ITexture *boost::intrusive_ptr<glitch::video::ITexture>::operator->() const;
 
 // The part of libstdc++'s vector that this file uses.
 class TextureVector {
@@ -232,7 +228,8 @@ void CStreamTexture::loadHighResTextureFromStream()
     if (files[0].openAndMap(name.c_str())) {
         int mipMapSkip = 0;
         const char *const path = name.c_str();
-        if (!strstr(path, "interior") && !strstr(path, "safehouse")) {
+        const bool isOutside = !strstr(path, "interior") && !strstr(path, "safehouse");
+        if (isOutside) {
             const PhonePerf &perf = *gPhonePerf;
             const bool isAlpha = strstr(path, "alpha");
             mipMapSkip = perf.mipMapSkip;

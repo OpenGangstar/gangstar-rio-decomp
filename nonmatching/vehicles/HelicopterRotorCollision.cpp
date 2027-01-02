@@ -11,6 +11,8 @@
 // and 48 forms (the sums, the dot product, the order of edges and planes). None changes the order. Here two products of
 // the plane distances get s13 and s12 before position.X is allocated; retail must allocate X and Y before them, so X and
 // Y probably had more conflicts there.
+// Attempts in round 10: 2 and the usual flags, none better. 47 forms of the edges (operator+=, separate heights, a moved
+// box) with "used" on the vector and plane helpers, and 45 of the plane constructor, the position and operator+.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

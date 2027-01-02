@@ -24,6 +24,8 @@ static inline TriangleUID randomTriangle(const int &segment, unsigned char layer
 // for the path without a layer; here the join goes the other way. Tried 143 forms, among them: every loop form, a
 // scoped index, postfix increment, a switch, accessors, -O2, no VRP.
 // Round 10, one attempt with 32 forms of the inlining limits and of the index: no effect.
+// Round 11, two attempts with 96 forms: helpers for the layer, named tests, the next index or a copy of the index as a local:
+// no effect or more differences.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle)
 {
     IntList segments;

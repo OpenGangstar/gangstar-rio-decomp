@@ -1,21 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// Vehicle::_handleDestruction differs in 1 of 396 words. Retail compares the height with the water level with fcmps and
-// this source with fcmpes (+0x248). The jump behind it is the same (bpl). GCC uses fcmps for a jump on "not less", so
-// retail expanded the jump that way: the block for a wheel under water followed the comparison directly. Here the block
-// that leads to the next wheel follows it, GCC expands a jump on "less" and turns it round later.
+// Vehicle::_handleDestruction runs the fire, the smoke and the sinking of a damaged vehicle.
 //
-// Three attempts in round 10. The helper isStandingStill settled ten words. About 35 other forms of the loop
-// (helpers for the wheel, the comparison and the whole loop, a negated flag, nested tests, the end of the loop in its
-// condition) keep the word or change the size to 1,544, 1,548, 1,620 or 1,628 bytes. With !(height >= water) the
-// comparison is fcmps, but the jump differs.
-//
-// Five attempts in round 12, all worse: the whole sinking inside the loop (1,564 bytes), one named bool over both tests and the
-// sinking as the first branch (1,576 bytes each), the test for an aeroplane inside the loop as an assignment (1,576) and
-// as a nested test (1,548). All of them keep fcmpes.
+// The test for the physics is an "if" of its own around the two tests of a wheel. Its end is the place where GCC reads the
+// wheel count again. With all three tests in one condition GCC makes a new block for that behind the comparison with the
+// water level, and the comparison becomes fcmpes where retail has fcmps.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
-#include "../../src/game/vehicles/Vehicle.h"
+#include "Vehicle.h"
 
 // The name is inferred. As a function of its own, the test puts the last two cold blocks in the order of retail.
 static inline bool isStandingStill(const Vehicle *vehicle)
@@ -27,10 +19,11 @@ void Vehicle::_handleDestruction(int elapsed)
 {
     bool inWater = false;
     for (int i = 0; i <= wheelCount; ++i) {
-        if (physics && physics->info[i].IsCurrentMaterialID(6)
-            && GetPosition().Z < physics->GetWaterHeight(GetPosition())) {
-            inWater = true;
-            break;
+        if (physics) {
+            if (physics->info[i].IsCurrentMaterialID(6) && GetPosition().Z < physics->GetWaterHeight(GetPosition())) {
+                inWater = true;
+                break;
+            }
         }
     }
 

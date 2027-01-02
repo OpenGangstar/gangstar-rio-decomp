@@ -752,4 +752,84 @@ mark. Presence proves the copy. Absence proves nothing, because the linker drops
   of line stand behind the last game function, without exception in 14 of the 16 units that have any, while the game's own inline members
   stand among or before the game functions. GCC's default setting mixes them. This points to `-fno-toplevel-reorder`
   (or `-fno-unit-at-a-time`, which includes it). For a file with one function it should make little difference; in a
-  merged file it decides the numbers of labels and literals. Not proved by a match yet.
+  merged file it decides the numbers of labels and literals. Evidence (round 17 of w04 and a test of all drafts): with the
+  flag the merged Character file has 360 of 360 functions in retail's order, the constructor C2 of BulletTraceManager
+  matches, and none of the 437 functions in the drafts gets lost. So treat it as a flag of retail: it may be added to a
+  draft of several functions or of a constructor pair, with a short comment.
+- `-fno-early-inlining` for a whole unit is refuted: the merged Character file falls from 307 to 254 matches.
+- A local clone that takes a float in `r1` and not in `s0` points to `-fno-unit-at-a-time`, which includes the flag above.
+  w04 found nine such functions in retail and none with `s0` (round 18). With the flag the three clones of the Character
+  file come out byte for byte. Use this flag for a rebuilt file.
+- The inliner prices a clone at the size of the original function, not at its own.
+
+### From NPC::Update (w07, round 11)
+
+- Five tests joined by `&&`: putting the first three into a static predicate placed a clamp block as in retail. An early
+  `if (!isActor())` in front of the rest placed the tail.
+- Not proved by a match yet: `if (a && b && c) return false; return true;` with negated tests moves a cold `push_back`.
+- Two missing words of stack can be spills and not objects. Look for values that retail keeps over a call.
+- When two loads of `end()` become one before the loop header is copied, GCC no longer replaces them by the iterator.
+
+### From SunMoonSetup (w15, round 9)
+
+- `used` on a small helper around `operator->` expands that check late, and that replaced a `__builtin_expect`. It stands
+  for a second caller in retail's file and needs a comment that says so.
+- An explicit destructor call followed by `operator delete` avoids the null test of a delete expression.
+- An explicit instance of `vector3d::normalize()` changes the estimates of the blocks behind it.
+
+### From the Vehicle functions (w03, round 14)
+
+- A bool that is set in steps, or a chain of negated if and else, in place of `&&` changes the order of the blocks and
+  keeps a test that retail makes twice (Vehicle::UpdateCarSounds).
+- A range helper that is expanded late keeps its own inner frequencies.
+- Giving a member or a count a local name turns a swapped compare round.
+
+### From StoryManager::gameReset and DP_Bike (w14, round 12)
+
+- The block order of a switch also depends on a case without code. Try another key for it (DP_Bike: 12 in place of 5).
+- A predicate with a separate `return true` and `return false`, together with a late getInstance(), corrected the spills
+  of gameReset.
+- Stack slots follow the estimated frequency of the values in them.
+- `operator*` as a copy followed by `*=` orders the loads of floats (Car::step, not proved by a match yet).
+
+### From Update2Debugs::onSetValue (w05, round 13)
+
+- Exchanged registers of two long-lived values can follow the frequencies of the blocks that use them. To find the test
+  that matters, put a hint on each test in turn. Then look for the natural form with that frequency; a labelled hint is
+  the last resort.
+- `a ? b() : false` can match where `a && b()` does not.
+- An explicit instance of ~basic_string adds one call of _M_dispose to the inliner's queue.
+- Reversed operands of `fmacs`: accumulate the position in one vector (`v.X = v.X * a * b; v.X += c * b;`). From w13,
+  round 16, not proved by a match yet.
+
+### From ContactListener::PreSolve (w09, round 16)
+
+- Stack slots and products: write the constructor call of a vector in place and not through a helper.
+- The order of the last product follows the order of two declarations (`velocity` before `position`).
+- A duplicated `mov` went away when a test was written in place.
+- The order of declarations cannot break a tie between a pointer and a string that the optimiser takes apart later: their
+  register numbers lie far apart. Then the summed frequencies themselves must differ.
+- An early return in `_M_check_len()` or `push_back()` changes the operand order in later copies, and a byte size computed
+  before the test of `_M_allocate()` gives retail's order there. From w15, round 10, not proved by a match yet.
+
+### From SpawnMgr and Mission::update (w08, round 14, not proved by a match yet)
+
+- `noinline` stops GCC 4.4 from making a clone for constant arguments. So an unnamed helper of retail can be such a clone,
+  which stays a call because the growth limit of the whole file is used up.
+- A null test inside `isKindOf()` corrects the weights of the branches behind it.
+- A flag for the failure in place of a `goto` halves the estimate of the next test.
+- A predicate that returns its last condition does not trigger GCC's call heuristic.
+
+### Rebuild a small file of retail (strategy since round 17 of w04)
+
+Several open functions depend only on their neighbours in retail's file. docs/UNITS.md lists the files. For a small one,
+write all its functions once, in the order of the addresses, with one set of class views, and compile with
+`-fno-toplevel-reorder`. The real neighbours then replace `used` marks, `extern template` lines and fitted flags.
+
+### From the PhysicAttributes functions (w10, round 11)
+
+- Two tests for "nothing to do", joined in one named bool, gave SegmentsIntersect its frequencies.
+- With `-fno-early-inlining` the operators of an iterator are still calls when GCC estimates the branches. Such a call
+  behind a guard lowers it from 90 to 78 percent; reach the node directly to avoid that.
+- Not proved by a match yet: GCC's tree pass moves `&ref.member` out of a loop because it counts as a memory access. A sum
+  made with a pointer to member stays for the later pass.

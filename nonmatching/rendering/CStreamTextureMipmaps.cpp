@@ -71,6 +71,13 @@ static ThreadPointer s_reloadThread;
 // "used", GCC expands it late, and the test at 0x1a8 stands in retail's place; then only the two ways of the branch at
 // 0xc4 are exchanged. isDisjunct() with "if (...) return true; return false;" corrects that branch, but moves its cold
 // block to the end. The header keeps the old form until both fit. All attempts for this function are used up.
+// Round 14, six attempts in scratch copies; the code is unchanged, because the better form changes the shared header.
+// GameAllocator needs a written constructor, as in CStreamTextureConstructor.cpp. With that alone the test at 0x1a8 stands in
+// retail's place. With a written copy constructor too, get_allocator() for the allocator in the copy constructor and the
+// destructor of the string, and the copy constructor marked "used", registers and stack slots are retail's again; together
+// with the "used" length check only the two ways of the branch at 0xc4 are exchanged (15 words, 0xb8 to 0x1dc).
+// Without "used" on the copy constructor and with isDisjunct() as "if (...) return true; return false;" the block order is
+// retail's, but the frame has 4 bytes more and the registers differ (41 words). The form between these two is missing.
 bool CStreamTexture::loadHighResMipmaps(bool)
 {
     if (materials.size() == 0)

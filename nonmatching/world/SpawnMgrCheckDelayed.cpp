@@ -1,5 +1,5 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: CheckDelayed: 2448 of 2420 bytes, but the blocks stand nearly as in retail.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=1
+// NONMATCHING: CheckDelayed: 2428 of 2420 bytes, all 35 calls as in retail.
 // The calls, conditions and stored values equal retail.
 //
 //   section                                        state
@@ -25,7 +25,24 @@
 //   "!empty" outside and the rest inside puts IsAllStreamingDone where retail has it: 2424 bytes.
 // - The plain new task first, then the count: 2448 bytes, and retail's order of blocks.
 //
-// "noinline" stands for the other callers of pop_front and reset in the retail unit.
+// Round 14, 6 attempts (about 180 forms). Table (retail's instructions, ours, same shape, exact):
+//   +000 finished object 99, 99, 95, 82      +18c second test 11, 12, 11, 11     +1b8 removal loop 78, 80, 64, 44
+//   +2f0 menu state      32, 34, 30, 23      +370 erase       98, 97, 89, 43     +4f8 new task     74, 74, 67, 42
+//   +620 type count      36, 36, 35, 25      +6b0 copy        34, 34, 25, 6      +738 loop's rest  47, 42, 40, 20
+//   +7f4 despawn         11, 10, 7, 4        +820 rest        85, 89, 58, 45
+// - The unnamed functions at 0x51d900, 0x51d960 and 0x51e584 are GCC's own copies of pop_front, reset and
+//   _M_reallocate_map for the constant object. pop_front and reset have no caller outside this function, so the
+//   earlier "noinline" was wrong: it also forbids GCC 4.4 to make these copies. In the retail unit the calls stay
+//   because the growth limit of the unit is reached.
+// - The two --param flags are FITTED to this small file: they stand for the size of the retail unit, which is above
+//   large-unit-insns. Growth 1 or 2 gives retail's calls; 0 loses the copy of _M_reallocate_map, 3 inlines reset.
+// - _M_reallocate_map needs its other callers, else GCC inlines it as a function called once.
+// - First difference (+048): retail loads the finish first and into r1, ours the start first and the finish into r2.
+// - Largest difference (+1b8): in retail the result of std::find shares the register of the first pointer, and the
+//   masks of the 64-bit type flags are set inside the loop. Ours has a register for each, moves the mask 2 in front
+//   of the loop and so has none left for the offset of sGom. Without effect: four forms of the use of find, two loops,
+//   operator- and the comparisons of the iterator as free functions as in the library. "end() == find()" gives 2420
+//   bytes, but by chance: its blocks stand further from retail's. -fno-early-inlining is far off.
 //
 // SpawnMgr::CheckDelayed, apart from SpawnMgr.cpp because it expands the library's deque in line.
 // The deque follows libstdc++ 4.4.3. The names of the members are inferred.
@@ -35,6 +52,7 @@
 namespace std {
 
 size_t __deque_buf_size(size_t size);
+void __throw_length_error(const char *message);
 
 template <class T, class Reference, class Pointer> struct _Deque_iterator {
     typedef _Deque_iterator<T, T &, T *> iterator;
@@ -75,8 +93,7 @@ template <class T, class Reference, class Pointer> struct _Deque_iterator {
         return result -= count;
     }
     _Deque_iterator &operator-=(difference_type count) { return *this += -count; }
-    // Kept with "used", for the other callers in the retail unit.
-    __attribute__((used)) _Deque_iterator operator+(difference_type count) const
+    _Deque_iterator operator+(difference_type count) const
     {
         _Deque_iterator result = *this;
         return result += count;
@@ -125,6 +142,8 @@ protected:
     _Deque_impl _M_impl;
 };
 
+template <class T> T **copyNodes(T **first, T **last, T **result);
+
 template <class T, class Alloc> class deque : protected _Deque_base<T, Alloc> {
     typedef _Deque_base<T, Alloc> _Base;
     using _Base::_M_impl;
@@ -147,7 +166,7 @@ public:
             _M_push_front_aux(value);
         }
     }
-    __attribute__((noinline)) void pop_front()
+    void pop_front()
     {
         if (_M_impl._M_start._M_cur != _M_impl._M_start._M_last - 1)
             ++_M_impl._M_start._M_cur;
@@ -178,7 +197,41 @@ public:
         return begin() + index;
     }
 
+    iterator _M_reserve_elements_at_front(size_t count)
+    {
+        const size_t vacancies = _M_impl._M_start._M_cur - _M_impl._M_start._M_first;
+        if (count > vacancies)
+            _M_new_elements_at_front(count - vacancies);
+        return _M_impl._M_start - difference_type(count);
+    }
+    iterator _M_reserve_elements_at_back(size_t count)
+    {
+        const size_t vacancies = (_M_impl._M_finish._M_last - _M_impl._M_finish._M_cur) - 1;
+        if (count > vacancies)
+            _M_new_elements_at_back(count - vacancies);
+        return _M_impl._M_finish + difference_type(count);
+    }
+
 private:
+    void _M_new_elements_at_front(size_t count)
+    {
+        if (size_t(0x15555555) - size() < count)
+            __throw_length_error("deque::_M_new_elements_at_front");
+        const size_t nodes = (count + __deque_buf_size(sizeof(T)) - 1) / __deque_buf_size(sizeof(T));
+        _M_reserve_map_at_front(nodes);
+        for (size_t i = 1; i <= nodes; ++i)
+            *(_M_impl._M_start._M_node - i) = this->_M_allocate_node();
+    }
+    void _M_new_elements_at_back(size_t count)
+    {
+        if (size_t(0x15555555) - size() < count)
+            __throw_length_error("deque::_M_new_elements_at_back");
+        const size_t nodes = (count + __deque_buf_size(sizeof(T)) - 1) / __deque_buf_size(sizeof(T));
+        if (nodes + 1 > _M_impl._M_map_size - (_M_impl._M_finish._M_node - _M_impl._M_map))
+            _M_reallocate_map(nodes, false);
+        for (size_t i = 1; i <= nodes; ++i)
+            *(_M_impl._M_finish._M_node + i) = this->_M_allocate_node();
+    }
     void _M_push_front_aux(const T &value)
     {
         const T copied = value;
@@ -200,7 +253,31 @@ private:
         _M_impl._M_finish._M_set_node(_M_impl._M_finish._M_node - 1);
         _M_impl._M_finish._M_cur = _M_impl._M_finish._M_last - 1;
     }
-    void _M_reallocate_map(size_t nodesToAdd, bool atFront);
+    void _M_reallocate_map(size_t nodesToAdd, bool atFront)
+    {
+        const size_t oldNodes = _M_impl._M_finish._M_node - _M_impl._M_start._M_node + 1;
+        const size_t newNodes = oldNodes + nodesToAdd;
+        T **start;
+        if (_M_impl._M_map_size > 2 * newNodes) {
+            start = _M_impl._M_map + (_M_impl._M_map_size - newNodes) / 2 + (atFront ? nodesToAdd : 0);
+            if (start < _M_impl._M_start._M_node)
+                copyNodes(_M_impl._M_start._M_node, _M_impl._M_finish._M_node + 1, start);
+            else {
+                const size_t size = (_M_impl._M_finish._M_node + 1 - _M_impl._M_start._M_node) * sizeof(T *);
+                memmove(reinterpret_cast<char *>(start + oldNodes) - size, _M_impl._M_start._M_node, size);
+            }
+        } else {
+            const size_t size = _M_impl._M_map_size + (_M_impl._M_map_size < nodesToAdd ? nodesToAdd : _M_impl._M_map_size) + 2;
+            T **const map = static_cast<T **>(CustomAlloc(size * sizeof(T *)));
+            start = map + (size - newNodes) / 2 + (atFront ? nodesToAdd : 0);
+            copyNodes(_M_impl._M_start._M_node, _M_impl._M_finish._M_node + 1, start);
+            CustomFree(_M_impl._M_map, 0);
+            _M_impl._M_map = map;
+            _M_impl._M_map_size = size;
+        }
+        _M_impl._M_start._M_set_node(start);
+        _M_impl._M_finish._M_set_node(start + oldNodes - 1);
+    }
     void _M_reserve_map_at_front(size_t nodesToAdd = 1)
     {
         if (nodesToAdd > size_t(_M_impl._M_start._M_node - _M_impl._M_map))
@@ -255,7 +332,7 @@ public:
 
 template <class T> class ScopedPointer {
 public:
-    __attribute__((noinline)) void reset(T *other)
+    void reset(T *other)
     {
         if (pointer != other) {
             delete pointer;
@@ -369,6 +446,20 @@ public:
     virtual void PostLoad(bool isStreamed); // Slot 0x1a0.
 };
 
+
+// Stand for SpawnMetatype::Grab, whose insertions call these two members of the same list in retail (0x51e228 and
+// 0x51e3a0). They are not functions of the game.
+typedef std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> > DelayedSpawnList;
+
+void reserveDelayedSpawnsAtFront(size_t count, DelayedSpawnList::iterator &position)
+{
+    position = gDelayedSpawns._M_reserve_elements_at_front(count);
+}
+
+void reserveDelayedSpawnsAtBack(size_t count, DelayedSpawnList::iterator &position)
+{
+    position = gDelayedSpawns._M_reserve_elements_at_back(count);
+}
 
 void SpawnMgr::CheckDelayed()
 {

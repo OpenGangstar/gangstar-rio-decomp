@@ -10,6 +10,12 @@
 // The pass that sinks statements moves the pointer step of both fill loops behind the exit test; retail has that in the
 // second loop only. Retail also has the operands of the maximum and of two pointer compares the other way round.
 // Attempt 5: explicit instances of the vector destructor and of size() change nothing or make the code larger.
+// Round 9, 1 attempt: 45 combinations of forms of std::max, of the fill loop and of the limit in _M_check_len. None is
+// better; only an explicit test at the end of the fill loop changes the code, and that makes it larger.
+// Round 10, 2 attempts. A size in bytes that _M_allocate computes before its test gives retail's order there. With the
+// plain _M_check_len ("length < size() || length > max_size() ? max_size() : length") the size is then 1244 as in retail,
+// but this is chance: the minimum is missing and the first fill loop is still entered by a jump. 30 forms of the
+// loops and of the maximum change nothing more.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {

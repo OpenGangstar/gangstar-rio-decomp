@@ -11,6 +11,9 @@
 // overload of intrusive_ptr_release for nodes, used or not (36 variants), leave both sizes, 1480 and 1464, as they are.
 //
 // The nodes of a vehicle for each level of detail.
+//
+// Round 14, one attempt (15 forms): get() instead of the conversion, continue, while and do loops, and a helper for the search
+// that is expanded early or late. They give 1480 to 1512 bytes, and the releases behind the loop stay out of line.
 
 #include "../../src/game/vehicles/Vehicle.h"
 

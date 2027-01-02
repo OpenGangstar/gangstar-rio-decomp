@@ -744,6 +744,11 @@ inline float clampCosine(float value)
 // Tried: 13 forms of the clamp and the angle helper, 8 of the centred case, 14 of the declarations (attempts 1 to 5 of
 // round 11), and before that six orders of the four sizes and seven sets of flags.
 // Round 12: "used" on clampCosine() leaves the two cold blocks in the wrong order.
+// Round 16, four attempts (16 to 30 forms): both arms of "if (!north)" count 5000, so the call of sqrtf in the first arm
+// and the lower limit of the cosine in the second tie at 2500. If the first arm were a little likelier, the two blocks
+// would take retail's order and "width" would be used less often. Without effect or worse: the arms exchanged or apart,
+// helpers for the second arm, five places for the centred case, five forms of the clamp, the removed test on "north"
+// itself, and one __builtin_expect on any of fourteen tests (99% is too strong on "north").
 // Places a position of the world on the map, or on the border of the map when it is too far away.
 glitch::core::vector2d<int> MiniMap::_calculateXYOffset(const glitch::core::vector3d<float> &position,
     const glitch::core::rect<int> &clip, bool north, bool special) const
