@@ -7,6 +7,9 @@
 // gives the stack order of retail for the two empty values. Tried: wrappers around each part and around both, types
 // of the counts and of the loop counter, explicit empty values, forms of resize, erase and the destroying loop in
 // the container header, and single optimization flags.
+// Round 8: a scratch copy with the original headers of libstdc++ 4.4.3 gives the same 612 bytes with the same two
+// swapped compares, so the containers are right and the cause is in initGrid() itself. Nine forms of its loop, three
+// of Cell and five single flags do not change them. Three attempts in round 8.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_POINTER_DESTROY_LOOP

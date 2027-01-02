@@ -4,6 +4,10 @@
 // two conditional results of min and max in another order.
 // Tried: nine forms of the choice between min and max for either test, six orders of the declarations, -O1, -O2,
 // -ffast-math and single passes switched off.
+// Round 8, five attempts: each of the two tests with six comparisons and both orders of its assignments, both orders in
+// which its products are calculated, six more forms, and eleven for the declarations and the other tests. The order
+// of the two assignments and of the products has no effect. Retail keeps the comparison "pl" and the registers of !(p0 < p1),
+// but lists the move of the "mi" case first, as p0 < p1 does, which exchanges the registers of p0 and p1.
 
 namespace glitch {
 

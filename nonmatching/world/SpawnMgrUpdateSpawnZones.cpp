@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-//
+// -fno-early-inlining is fitted: only the shape of the search loops and the other functions of this file support it.
 // NONMATCHING: 0x4bff44: 2336 bytes, retail 2308; about 471 of 577 instructions have retail's shape. Sections:
 //   004bff44 clear and GetVisibleSpawnZones: same shape, other registers and order
 //   004bff94 notifyInRange loop:             same shape, other registers

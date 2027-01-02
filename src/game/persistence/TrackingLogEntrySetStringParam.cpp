@@ -257,7 +257,7 @@ inline void basic_string<C, Traits, Allocator>::_Rep::_M_dispose(const Allocator
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
 
 // With this out-of-line copy GCC expands _S_create inside _M_mutate, as retail does. In retail the call comes from
-// TrackingLogEntry::load, which is unfinished.
+// TrackingLogEntry::load.
 template void GameString::resize(unsigned int, char);
 
 class FileStream {

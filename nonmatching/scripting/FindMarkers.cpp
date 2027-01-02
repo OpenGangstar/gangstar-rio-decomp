@@ -9,6 +9,8 @@
 // retail, but the block that deletes the replaced scene is then in line. Also tried: five forms of the child loop, a
 // constructor for CineMeshMapping, intrusive_ptr_release out of line, and explicit instances of swap(), get(), the
 // pointer constructor and intrusive_ptr_add_ref in 11 combinations.
+// Round 8: "used" or extern template for the destructor, intrusive_ptr_release and the assignment, each with three
+// settings of the inliner, give 1084 to 1332 bytes or the same 31 words.
 #include "../../src/game/core/LibraryContainers.h"
 
 extern "C" {

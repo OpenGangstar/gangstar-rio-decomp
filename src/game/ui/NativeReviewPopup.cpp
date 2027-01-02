@@ -29,7 +29,7 @@ class basic_string {
 
 public:
     basic_string(const Char *text, const Alloc &allocator = Alloc())
-        : data(_S_construct(text, __builtin_expect(text != 0, 0) ? text + strlen(text) : text + npos, allocator))
+        : data(_S_construct(text, text ? text + strlen(text) : text + npos, allocator))
     {
     }
     ~basic_string() { rep()->_M_dispose(Alloc()); }

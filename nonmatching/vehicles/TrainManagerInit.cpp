@@ -19,6 +19,14 @@
 // body of read() as a member, a helper, a template, outside the class and written out in init(), limits of the
 // inliner from 480 to 880, single optimization flags; _S_copy_chars() with an end pointer and _Destroy() without the
 // overload for pointers (both change nothing).
+// Round 8: six attempts, all used.
+// - __attribute__((used)) on swapInline() and on _Rep::_M_dispose() with large-unit-insns=640 puts the locals of read()
+//   below the iterators as in retail. A named iterator type for the result of __uninitialized_move_a() and a
+//   constructed _Rep leave 336 different lines in the trial listing instead of 411, but give 2320 bytes. Those are
+//   two more hints, so they are not used here.
+// - The clamp of _M_check_len() stays in line in all seven forms that were tried, and with the original headers of
+//   libstdc++ 4.4.3 too. It is therefore not caused by the containers that are written out here.
+// - With the original headers and no parameters for the inliner _M_mutate() is expanded in resize() as well.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

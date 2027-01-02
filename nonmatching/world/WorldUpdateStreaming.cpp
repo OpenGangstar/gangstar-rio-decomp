@@ -1,24 +1,32 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=800 -fno-tree-dominator-opts
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp -fno-early-inlining --param inline-unit-growth=0 --param large-unit-insns=815 --param max-jump-thread-duplication-stmts=2
 //
 // World::UpdateStreaming() alone, because its views of the scene classes differ from those of World.cpp.
 // Partial layouts; members named unknown_ have no confirmed use and most other member names are inferred.
 //
-// Not matching: 2,664 of 2,756 bytes. Sections of the retail function (instructions that are the same, that have the
-// same shape with other registers or offsets, and that are different):
-//   +0x0000..+0x0190  same shape, other registers (76, 15, 9)
-//   +0x0190..+0x0320  same shape, other registers (61, 30, 9)
-//   +0x0320..+0x04b0  same shape, other registers (55, 31, 14)
-//   +0x04b0..+0x0640  same shape, other registers (30, 61, 9)
-//   +0x0640..+0x07d0  same shape, other registers (46, 41, 13)
-//   +0x07d0..+0x0960  different (28, 14, 58)
-//   +0x0960..+0x0ac4  different (36, 8, 45)
-// Open differences: retail keeps the result of the position test in a register and tests it again. GCC threads that
-// jump unless both -fno-tree-dominator-opts and -fno-tree-vrp are given, and the second flag makes the other parts
-// worse. Retail expands the first pop_front() fully, and in the second calls __deque_buf_size(), CustomFree() and
-// _M_set_node(); it keeps the two stores to the local array of both segments and the added radius on the stack.
-// The old value of currentPart is read once, after the position test: that gives the comparison in both branches.
-// __attribute__((used)) on the destructor of intrusive_ptr stands for its copies in other files of retail. The flags
-// after -fsigned-char are fitted.
+// Not matching: 2,680 of 2,756 bytes. Frame size and the calls equal retail, except for one operator->() below.
+// Sections of the retail function (branch targets and constant pool offsets ignored):
+//   +0x0000..+0x0190  93 of 100 instructions equal
+//   +0x0190..+0x0320  82 of 100 instructions equal
+//   +0x0320..+0x04b0  87 of 100 instructions equal
+//   +0x04b0..+0x0640  30 of 57 instructions equal
+//   +0x0640..+0x07d0  61 of 100 instructions equal
+//   +0x07d0..+0x0960  67 of 100 instructions equal
+//   +0x0960..+0x0ac4  51 of 89 instructions equal
+// What the compiler decided:
+// - Retail keeps the result of the position test in a register and tests it again, but threads the test of
+//   isInVehicle(). --param max-jump-thread-duplication-stmts=2 gives both: two statements stand before the first test.
+// - __attribute__((used)) on __deque_buf_size() raises its growth, so that the second pop_front() keeps the calls.
+//   Without `used` on ~intrusive_ptr() the camera's destructor is expanded as a function that is called once.
+// Open differences:
+// - Retail expands the first gVertexBuffer->; here it costs more per frequency (1379) than __deque_buf_size() (800).
+//   Limits from 842 expand it, but then also the last __deque_buf_size().
+// - At +0x0720 retail continues with the camera's part, here the block that applies the scale comes first. Both edges
+//   are estimated at 50 percent. An inline function with early returns does not change that.
+// - radiusAdd stays on the stack in retail and takes s19 here; that also moves the stack slots by four bytes.
+// - first and second exchange r3 and r8 after the position test.
+// Attempts in round 9: inlining limits 40, position test 9, scale 12, part selection 7. A scratch copy
+// with the original <deque> and early inlining, before the other changes, also kept the first operator->() and expanded
+// every __deque_buf_size(). The flags after -fsigned-char are fitted.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
@@ -52,7 +60,7 @@ template<class T, class Reference, class Pointer> struct _Deque_iterator {
     T **_M_node;
 };
 
-inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
+__attribute__((used)) inline size_t __deque_buf_size(size_t size) { return size < 512 ? size_t(512 / size) : size_t(1); }
 
 template<class T, class Allocator = allocator<T> > class deque {
 public:
@@ -151,7 +159,7 @@ public:
         if (px)
             intrusive_ptr_add_ref(px);
     }
-    __attribute__((used)) ~intrusive_ptr()
+    ~intrusive_ptr()
     {
         if (px)
             intrusive_ptr_release(px);
@@ -717,20 +725,22 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
     WorldPart *active;
     WorldPart *inactive;
     aabbox3d box(-100206.078125f, -106975.71875f, -100000.0f, 100206.078125f, 100963.078125f, 100000.0f);
-    WorldPart *const previous = currentPart;
     const bool outside = !box.isPointInside(center);
+    WorldPart *const previous = currentPart;
+    bool changed;
     if (outside) {
         active = second;
         inactive = first;
-        currentPart = active;
+        changed = previous != second;
+        currentPart = second;
         inFirstPart = false;
     } else {
         active = first;
         inactive = second;
-        currentPart = active;
+        changed = previous != first;
+        currentPart = first;
         inFirstPart = true;
     }
-    const bool changed = active != previous;
     inactive->Remove();
     if (inactive->node && changed) {
         while (!inactive->isLoaded()) {
@@ -750,10 +760,11 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
         if (Player::s_player->isInVehicle()) {
             if (gPhonePerf->velocityLead > 0.0f)
                 streamed += velocity * gPhonePerf->velocityLead;
-            const int minimumSpeed = gPhonePerf->minimumSpeed;
-            float scale = gPhonePerf->minimumRadiusScale;
-            const int maximumSpeed = gPhonePerf->maximumSpeed;
+            const float minimumSpeed = gPhonePerf->minimumSpeed;
+            const float minimumScale = gPhonePerf->minimumRadiusScale;
+            const float maximumSpeed = gPhonePerf->maximumSpeed;
             const float speed = velocity.getLength();
+            float scale = 1.0f;
             glitch::scene::CSceneManager *sceneManager;
             if (minimumSpeed < speed
                 && (sceneManager = Application::s_application->device->sceneManager)->activeCamera) {
@@ -762,14 +773,12 @@ void World::UpdateStreaming(vector3d<float> &position, float radiusAdd, float ra
                 vector3d<float> view = target - eye;
                 view.normalize();
                 if (direction.dotProduct(view) > -0.75f) {
-                    if (speed <= maximumSpeed)
+                    if (speed > maximumSpeed)
+                        scale = minimumScale;
+                    else
                         scale = 1.0f
-                            - (speed - minimumSpeed) * ((1.0f - scale) / (float(maximumSpeed) - float(minimumSpeed)));
-                } else {
-                    scale = 1.0f;
+                            - (speed - minimumSpeed) * ((1.0f - minimumScale) / (float(maximumSpeed) - float(minimumSpeed)));
                 }
-            } else {
-                scale = 1.0f;
             }
             radius = scale * radiusAdd;
             streamed += direction * (1.0f - scale) * radiusAdd;

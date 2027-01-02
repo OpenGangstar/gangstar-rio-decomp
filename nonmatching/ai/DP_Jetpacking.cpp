@@ -6,6 +6,11 @@
 // edges. Up to five more empty cases were simulated and none gives the order of retail.
 //
 // A random search over the order of the case groups in the source did not help either.
+// Order of the blocks with equal frequency in retail: 1, 3, 2, 69, 68, 74, 29, 71, 4, 58, 39, 75, 5, 18, 14, 37, 61.
+// Order here: 1, 71, 69, 61, 5, 68, 29, 74, 4, 75, 18, 14, 39, 37, 58, 3, 2.
+// Round 8: 50 variants with shared or own copies of the calls for 12/36 and 33/38/86 and with one empty case. None has
+// more than the block of key 1 in its place. Two copies among 33, 38 and 86 and an own copy for 36 are needed for the
+// start 26, 12, 33, 1. All six attempts are used.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: exact

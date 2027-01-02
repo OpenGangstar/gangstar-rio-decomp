@@ -5,6 +5,11 @@
 // Without one of the _Destroy loops, or with the current weapon chosen by a conditional expression, a third loop
 // turns as well, so retail freed more names before this point, not fewer. The size tests (!= 0, > 0), postfix
 // iterator steps, a shared iterator and a named loop count change nothing.
+// Round 8, four attempts: with the real headers of libstdc++ 4.4.3 the same loops turn, so the containers are not the
+// cause. ivopts takes names from the list of freed names, and the cash loop comes first: in retail the car and ball
+// loops also got old names with low numbers. The loop over the four consumables, which GCC unrolls just before
+// ivopts, frees more names and gives the same bytes as four written statements; other forms of that loop, of the choice
+// of the current weapon, of the sums and of the return path changed nothing or more.
 // The size limits of the inliner are fitted: retail calls WeaponManager::getInstance() at the start and expands
 // it in the WEPN loop.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio writes into a buffer first, encrypts it
@@ -611,14 +616,10 @@ bool SaveGame::SampleAndSave(const char *name)
 
     BlockInt consumable;
     consumable.id = 0x43534d42; // CSMB
-    consumable.value = Player::s_player->consumables[0]->getAmount() << 16;
-    WriteBlock(consumable);
-    consumable.value = Player::s_player->consumables[1]->getAmount() << 16 | 1;
-    WriteBlock(consumable);
-    consumable.value = Player::s_player->consumables[2]->getAmount() << 16 | 2;
-    WriteBlock(consumable);
-    consumable.value = Player::s_player->consumables[3]->getAmount() << 16 | 3;
-    WriteBlock(consumable);
+    for (int i = 0; i < 4; ++i) {
+        consumable.value = Player::s_player->consumables[i]->getAmount() << 16 | i;
+        WriteBlock(consumable);
+    }
 
     BlockInt waves;
     waves.id = 0x57415645; // WAVE

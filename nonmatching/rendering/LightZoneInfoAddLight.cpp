@@ -577,6 +577,11 @@ template<> void vector<GameString>::push_back(const GameString &value);
 // after it, which GCC gives only when _M_insert_aux() is expanded after the branch prediction; here all of them have
 // 46. With only the growing half of _M_insert_aux() and large-unit-insns=460 all have 682: 772 bytes, 31 words differ,
 // only r9/fp, r2/r3 and the two spill slots.
+// A scratch copy with the original <string> and <vector> and early inlining gives the loop test and min() exactly, so
+// those words come from the flags and not from the layers of the library. Its size is 772 bytes at large-unit-insns=295
+// to 310, but it expands _M_dispose() at the last release and not at the early returns, the reverse of retail, and it
+// spills the address of times[i].lights, where retail spills the message and the factor of the division. A second
+// caller of push_back() and max-inline-insns-auto=110 expand _M_insert_aux() late and leave both differences.
 void LightZoneInfo::addLight(std::string name)
 {
     GameString newName(name.c_str());

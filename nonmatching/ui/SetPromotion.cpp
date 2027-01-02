@@ -13,6 +13,8 @@
 // times, and other forms of the null test in the string constructor; five forms of the loop, five of the promotion test
 // and three of the first return in all combinations; a construct() that dispatches on the iterator category, distance(),
 // an allocator base for the text pointer, and the string helpers marked as used, one and two at a time.
+// Round 8: the string of the original libstdc++ 4.4.3 headers in a scratch copy gives 1512 to 2136 bytes with four
+// settings of the inliner, so its layers do not explain the order.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 

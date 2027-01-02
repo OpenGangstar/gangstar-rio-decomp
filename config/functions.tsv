@@ -3765,7 +3765,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x45cd50	92	arm	7	3326	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45cdac	16	arm	7	1201	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45cdbc	128	arm	7	27309	persistence		game	matched	src/game/persistence/SaveGame.cpp
-0x45ce3c	124	arm	7	23941	persistence		game	pending	
+0x45ce3c	124	arm	7	23941	persistence		game	matched	src/game/persistence/SaveGameDeviceId.cpp
 0x45ceb8	624	arm	7	12289	persistence		game	matched	src/game/persistence/SaveGame.cpp
 0x45d128	36	arm	7	33047	meta		game	matched	src/game/meta/translateWeaponTypeFromGoldToUpdate1.cpp
 0x45d14c	12	arm	7	22104	core		game	matched	src/game/core/GetTimeSince1970InMillisecond.cpp
@@ -5615,7 +5615,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4dd6e8	28	arm	7	30221	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4dd704	16	arm	7	15371	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4dd714	56	arm	7	9845	vehicles		game	matched	src/game/vehicles/Car.cpp
-0x4dd74c	324	arm	7	35752	vehicles		game	pending	
+0x4dd74c	324	arm	7	35752	vehicles		game	matched	src/game/vehicles/CarNewAndLoad.cpp
 0x4dd890	60	arm	7	17522	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4dd8cc	672	arm	7	27800	vehicles		game	matched	src/game/vehicles/Car.cpp
 0x4ddb6c	672	arm	7	11745	vehicles		game	matched	src/game/vehicles/Car.cpp
@@ -7397,7 +7397,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x55d13c	172	arm	7	35359	persistence		game	matched	src/game/persistence/TrackingLog.cpp
 0x55d1e8	576	arm	7	14416	persistence		game	matched	src/game/persistence/TrackingLogEntrySetStringParam.cpp
 0x55d428	300	arm	7	2391	persistence		game	matched	src/game/persistence/TrackingLogEntry.cpp
-0x55d554	2040	arm	7	3934	persistence		game	pending	
+0x55d554	2040	arm	7	3934	persistence		game	matched	src/game/persistence/TrackingLogEntryLoad.cpp
 0x55dd4c	384	arm	7	8338	persistence		game	matched	src/game/persistence/TrackingLogEntry.cpp
 0x55decc	532	arm	7	35046	persistence		game	matched	src/game/persistence/TrackingLogLoadLog.cpp
 0x55e0e0	252	arm	7	11513	persistence		game	matched	src/game/persistence/TrackingLog.cpp
@@ -7635,7 +7635,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57baa8	2292	arm	7	35179	characters		game	matched	src/game/characters/CharacterDamage.cpp
 0x57c3a0	104	arm	7	7724	characters		game	matched	src/game/characters/Character.cpp
 0x57c408	72	arm	7	6397	characters		game	matched	src/game/characters/Character.cpp
-0x57c450	1236	arm	7	30213	characters		game	pending	
+0x57c450	1236	arm	7	30213	characters		game	matched	src/game/characters/CharacterMeleeHitAnimationEnd.cpp
 0x57c924	220	arm	7	16962	characters		game	matched	src/game/characters/Character.cpp
 0x57ca00	128	arm	7	2031	characters		game	matched	src/game/characters/Character.cpp
 0x57ca80	220	arm	7	7337	characters		game	matched	src/game/characters/Character.cpp
@@ -7706,10 +7706,10 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x581d20	344	arm	7	958	characters		game	matched	src/game/characters/Character.cpp
 0x581e78	692	arm	7	24551	characters		game	matched	src/game/characters/CharacterInlined.cpp
 0x58212c	456	arm	7	23973	characters		game	matched	src/game/characters/Character.cpp
-0x5822f4	584	arm	7	6710	characters		game	pending	
-0x58253c	1220	arm	7	27128	characters		game	pending	
+0x5822f4	584	arm	7	6710	characters		game	matched	src/game/characters/CharacterEndExitVehicle.cpp
+0x58253c	1220	arm	7	27128	characters		game	matched	src/game/characters/CharacterStartEjectVehicle.cpp
 0x582a00	72	arm	7	15891	characters		game	matched	src/game/characters/Character.cpp
-0x582a48	980	arm	7	32002	characters		game	pending	
+0x582a48	980	arm	7	32002	characters		game	matched	src/game/characters/CharacterStartThrownOutVehicle.cpp
 0x582e1c	108	arm	7	10252	characters		game	matched	src/game/characters/Character.cpp
 0x582e88	468	arm	7	127	characters		game	matched	src/game/characters/Character.cpp
 0x58305c	40	arm	7	8368	characters		game	matched	src/game/characters/Character.cpp
@@ -7746,7 +7746,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x590ac8	648	arm	7	19120	characters		game	matched	src/game/characters/Character.cpp
 0x590d50	2116	arm	7	33449	characters		game	matched	src/game/characters/CharacterDebug.cpp
 0x591594	896	arm	7	9315	characters		game	matched	src/game/characters/Character.cpp
-0x591914	824	arm	7	2916	characters		game	pending	
+0x591914	824	arm	7	2916	characters		game	matched	src/game/characters/CharacterNotifyDespawned.cpp
 0x591c4c	200	arm	7	12836	characters		game	matched	src/game/characters/Character.cpp
 0x591d14	160	arm	7	21989	characters		game	matched	src/game/characters/CharacterInlined.cpp
 0x591db4	1220	arm	7	17938	characters		game	matched	src/game/characters/CharacterNotifyAttacked.cpp
@@ -7942,7 +7942,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5ad744	200	arm	7	26836	ui		game	matched	src/game/ui/NativeGetMissionFailCondition.cpp
 0x5ad80c	728	arm	7	25305	ui		game	matched	src/game/ui/NativeGetCredits.cpp
 0x5adae4	1072	arm	7	29309	ui		game	matched	src/game/ui/NativeGetStats.cpp
-0x5adf14	5452	arm	7	5928	ui		game	pending	
+0x5adf14	5452	arm	7	5928	ui		game	matched	src/game/ui/NativeGetAchiev.cpp
 0x5af460	448	arm	7	21867	ui		game	matched	src/game/ui/NativeCheatSelectMission.cpp
 0x5af620	100	arm	7	22456	ui		game	matched	src/game/ui/NativeGetShowKoreanRating.cpp
 0x5af684	60	arm	7	21072	ui		game	matched	src/game/ui/NativeCallMoreGames.cpp
@@ -11166,7 +11166,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x61cc90	368	arm	7	31499	vehicles		game	matched	src/game/vehicles/VehicleGetCrushedDebrisNode.cpp
 0x61ce00	2400	arm	7	8149	vehicles		game	matched	src/game/vehicles/VehicleSetupSceneNode.cpp
 0x61d760	556	arm	7	23068	rendering		game	matched	src/game/rendering/GetLodSceneNode.cpp
-0x61d990	3968	arm	7	31815	vehicles		game	pending	
+0x61d990	3968	arm	7	31815	vehicles		game	matched	src/game/vehicles/VehicleLoad.cpp
 0x61e910	1100	arm	7	6967	vehicles		game	matched	src/game/vehicles/VehicleInitEngineSounds.cpp
 0x61ed5c	220	arm	7	7567	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61ee38	392	arm	7	13795	vehicles		game	matched	src/game/vehicles/Vehicle.cpp

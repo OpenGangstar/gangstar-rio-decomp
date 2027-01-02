@@ -311,3 +311,42 @@ before relying on it: each only says what worked elsewhere.
 - Streams need the real inheritance of istream, ostream and iostream; that
   replaced `-fno-tree-pre`.
 - `vector3df(node->getAbsolutePosition())` gives retail's copy order.
+
+### Found while matching CoverObject::Load, LevelObject::updateParticles and nextWeaponIndex
+
+- **Rotation matrix from a quaternion.** When two words differ in the matrix products, use the `RotationMatrix`
+  form of `src/game/combat/WeaponShootBullets.cpp`: copy the members to named locals `x1, y1, z1, w1` first, then
+  `x2 = x1 + x1` and so on, and build every product from locals only. Bind the source as
+  `const quaternion &rotation = GetRotation()`, without a copy. `CoverObject::Load` needed both.
+- **Smart pointer operator and spill slots.** An explicit instance of `intrusive_ptr<T>::operator->` changes the
+  predicted probability of its check (72% to about 51% in `LevelObject::updateParticles`), and with it the order
+  of the spill slots.
+- **Search loops.** A flag such as `isUsable` that is set in the branches, with one `index = i` after them, gives
+  retail's single store in `WeaponManager::nextWeaponIndex`.
+
+### Found while working on World::UpdateStreaming (not matching yet)
+
+- **Jump threading limit.** `--param max-jump-thread-duplication-stmts=2` keeps a bool test that has two statements
+  before it, but still threads a bare test. Use it only as a diagnosis or as a fitted flag with a comment.
+- **`used` on a small callee** raises its growth and so delays its expansion.
+- **Explicit instance of `_M_insert_aux` under `-fPIC`:** it was never expanded here; a second caller allowed it.
+
+### Swapped operands of one compare or product
+
+GCC 4.4.3 orders the operands of a commutative operation or an equality compare by the numbers of their SSA names.
+When only such a pair differs and the real library headers give the same pair, the containers are not the cause; look
+for what numbers the names in the function itself. Forms that changed the numbers in `SpawnMgr::UpdateSpawnCenters`
+(see its comment in `src/game/world/SpawnMgrCenters.cpp`): a getter that returns a plain pointer instead of a smart
+pointer by value, one computation moved into an inline helper, and a parameter taken by value instead of by reference.
+
+- Under `-fPIC`, a global function that is not inline stays a call even when it is defined in the same file, and GCC
+  does not treat it as `const`.
+
+### Found while working on SpawnMgr (w08, round 9)
+
+- **`&&` chain or nested tests.** An `&&` chain can create a block that joins its results. Later threading lowers the
+  frequency of the body but not that of a call inside it, so the call stays in line. Nested tests move the call
+  behind the function.
+- **Factor order of `fmuls`.** A vector taken by value and a factor computed in an inline helper set the operand order.
+- **`used` and early inlining.** `used` does not stop early inlining of a helper that is smaller than a call.
+- **`std::find`.** A named result gives separate stepped pointers; seen with the fitted `-fno-early-inlining`.

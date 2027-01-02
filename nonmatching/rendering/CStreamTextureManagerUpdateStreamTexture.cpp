@@ -6,6 +6,8 @@
 // instances, "if" for the switch, other search loops, the four tests in the function itself, and other loop exits.
 // Round 9: read again, no new form. The slots of the material action, the "tlas" text and the mutex address are also
 // exchanged on the stack.
+// Round 11, four attempts: "used" on the general find(), on both find() members, and a local copy of the text pointer in
+// find() with and without "used". All stay at 1,456 bytes; retail's "cmp last, position" in the search loop remains open.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 

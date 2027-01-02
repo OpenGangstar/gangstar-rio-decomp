@@ -1,31 +1,42 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1455
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1515
 // WorldPart::LoadGraphicalMap. The library declarations follow libstdc++ of GCC 4.4 and hold only what this file uses.
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6300 bytes, retail has 6332. 168 calls, retail has 169: here one unlikely call of operator-> of the mesh
-// is not expanded (retail has its __assert2), and the null path of the string constructor has no call of _S_create.
+// NONMATCHING: 6304 bytes, retail has 6332. All 169 calls agree in kind and number.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
 // register numbers and stack offsets, both by a sequence comparison against the whole function):
-//   +0x0000 file name without extension     same  81%, shape  95% (here at the end of the function)
-//   +0x0160 lod distances, device           same  76%, shape  97%
-//   +0x01fc open the model file             exact
-//   +0x02d8 nine views of the file          exact
-//   +0x0440 grid and mesh                   exact
-//   +0x0550 scene node                      same  83%, shape  86%
-//   +0x06d0 callbacks of the mesh           same  91%, shape  97%
-//   +0x075c lod selector                    exact
-//   +0x08a0 search for lod ranges           same  51%, shape  80%
-//   +0x0b5c release of the nine views       same  68%, shape  93%
-//   +0x0c44 ranges of the selector          same  95%, shape  97%
-//   +0x0cfc materials                       same  48%, shape  84%
-//   +0x0de4 textures and passes             same  79%, shape  94%
-//   +0x0fb0 end of the loops, return        same  82%, shape 100%
-//   +0x1108 unlikely blocks                 same 68-98%, shape 76-100%
-// Difference in order: retail keeps the file name in line, places the nine releases directly behind the search for lod
-// ranges and the texts of strstr out of line. GCC gives the file name block 147 of an entry frequency of 829 here.
-// Attempts: 6 on the whole function (limits from 1436 to 1520, nested tests in place of continue, instances of
-// operator-> and of the texture pointer's copy constructor, find() with its body, a base class with the driver).
+//   +0x0000 file name without extension          same  76%, shape 98%
+//   +0x0160 lod distances, device                same  74%, shape 100%
+//   +0x01fc open the model file                  same  87%, shape 100%
+//   +0x02d8 nine views of the file               same  81%, shape 100%
+//   +0x0440 grid and mesh                        same  85%, shape 100%
+//   +0x0550 scene node                           same  70%, shape 86%
+//   +0x06d0 callbacks of the mesh                same  91%, shape 97%
+//   +0x075c lod selector                         same  93%, shape 100%
+//   +0x08a0 search for lod ranges                same  55%, shape 78%
+//   +0x0b5c release of the nine views            same  56%, shape 89%
+//   +0x0c44 ranges of the selector               same  73%, shape 97%
+//   +0x0cfc materials                            same  65%, shape 98%
+//   +0x0de4 textures and passes                  same  74%, shape 94%
+//   +0x0fb0 end of the loops, return             same  82%, shape 100%
+//   +0x1108 releases, start of unlikely blocks   same  87%, shape 96%
+//   +0x1290 unlikely blocks, texts of strstr     same  82%, shape 94%
+//   +0x15c8 unlikely blocks                      same  85%, shape 90%
+//   +0x1828 literals and cold ends               same  94%, shape 100%
+// Differences left:
+// - Stack slots. Retail shares one slot between the scales, the texture and the two allocators, one between the lod
+//   name, textureName and alphaTexture, and one between fullName and the material. Here the pairs are others.
+// - Scene node: retail stores through r0+348 and keeps r0+284 in a register for the table.
+// - Search for lod ranges: retail keeps the address of the name's _Rep in a register.
+// What helped in round 11: noreturn on __throw_logic_error (GCC then copies the path of the empty string), the layers
+// _S_copy_chars, _M_copy and assign of the library, "count != 1" first in _M_copy, __normal_iterator with end() in
+// the loop test (the loop header is then not copied), an int index for the scales, a name for the five strstr tests,
+// explicit instances of operator-> and of the renderer pointer's destructor, and delete in place of an explicit
+// destructor call. strstr() is declared here with the result const char *, which puts the tests out of line as in
+// retail. That type is fitted: bionic declares char *, so the original must reach the same order in another way.
+// Attempts in round 11: about 15 over the sections (string constructor 3, _M_copy 3, lod loop 2, scales 1,
+// materials and unlikely blocks 5, instances 1). Without effect: _Rep_base, an inline helper for the strstr tests.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -34,7 +45,7 @@ void __assert2(const char *file, int line, const char *function, const char *exp
 void *memcpy(void *destination, const void *source, size_t size);
 int memcmp(const void *left, const void *right, size_t size);
 int sprintf(char *buffer, const char *format, ...);
-char *strstr(const char *text, const char *part);
+const char *strstr(const char *text, const char *part);
 double ceil(double value);
 }
 
@@ -74,8 +85,7 @@ inline bool operator==(const GameAllocator<T> &, const GameAllocator<T> &)
 }
 
 namespace std {
-void __throw_logic_error(const char *text); // Not named in retail.
-void __throw_out_of_range(const char *text);
+void __throw_logic_error(const char *text) __attribute__((noreturn)); // Not named in retail.
 
 template <typename T>
 class allocator {
@@ -104,7 +114,8 @@ template <>
 struct char_traits<char> {
     static size_t length(const char *text) { return __builtin_strlen(text); }
     static int compare(const char *left, const char *right, size_t count) { return memcmp(left, right, count); }
-    static void copy(char *to, const char *from, size_t count) { memcpy(to, from, count); }
+    static void assign(char &to, const char &from) { to = from; }
+    static char *copy(char *to, const char *from, size_t count) { return static_cast<char *>(memcpy(to, from, count)); }
 };
 
 template <typename Char, typename Traits, typename Alloc>
@@ -194,18 +205,23 @@ private:
         const bool less = count < size() - position;
         return less ? count : size() - position;
     }
+    static void _M_copy(Char *to, const Char *from, size_t count)
+    {
+        if (count != 1)
+            Traits::copy(to, from, count);
+        else
+            Traits::assign(*to, *from);
+    }
+    static void _S_copy_chars(Char *to, const Char *first, const Char *last) { _M_copy(to, first, last - first); }
     static Char *_S_construct(const Char *first, const Char *last, const Alloc &allocator)
     {
         if (first == last && allocator == Alloc())
             return _Rep::_S_empty_rep()._M_refdata();
-        if (__is_null_pointer(first) && first != last)
+        if (__builtin_expect(__is_null_pointer(first) && first != last, false))
             std::__throw_logic_error("basic_string::_S_construct NULL not valid");
         const size_t length = last - first;
         _Rep *rep = _Rep::_S_create(length, 0, allocator);
-        if (length == 1)
-            *rep->_M_refdata() = *first;
-        else
-            Traits::copy(rep->_M_refdata(), first, length);
+        _S_copy_chars(rep->_M_refdata(), first, last);
         rep->_M_set_length_and_sharable(length);
         return rep->_M_refdata();
     }
@@ -249,13 +265,41 @@ typedef basic_string<char, char_traits<char>, allocator<char> > string;
 template <typename First, typename Second>
 struct pair;
 
+}
+
+namespace __gnu_cxx {
+// The iterator of vector in libstdc++.
+template <typename Pointer, typename Container>
+class __normal_iterator {
+public:
+    explicit __normal_iterator(const Pointer &pointer) : _M_current(pointer) {}
+    __normal_iterator &operator++()
+    {
+        ++_M_current;
+        return *this;
+    }
+    Pointer operator->() const { return _M_current; }
+    const Pointer &base() const { return _M_current; }
+
+private:
+    Pointer _M_current;
+};
+
+template <typename Pointer, typename Container>
+inline bool operator!=(const __normal_iterator<Pointer, Container> &left, const __normal_iterator<Pointer, Container> &right)
+{
+    return left.base() != right.base();
+}
+}
+
+namespace std {
 template <typename T, typename Alloc = allocator<T> >
 class vector {
 public:
-    typedef T *iterator;
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
 
-    iterator begin() { return first; }
-    iterator end() { return last; }
+    iterator begin() { return iterator(first); }
+    iterator end() { return iterator(last); }
     size_t size() const { return last - first; }
     T &operator[](size_t index) { return first[index]; }
     const T &operator[](size_t index) const { return first[index]; }
@@ -601,16 +645,14 @@ inline void intrusive_ptr_add_ref(const CMaterialRenderer *renderer) { atomicAdd
 inline void intrusive_ptr_release(const CMaterialRenderer *renderer)
 {
     if (atomicSubtract(&renderer->references, 1) == 0) {
-        renderer->~CMaterialRenderer();
-        operator delete(const_cast<CMaterialRenderer *>(renderer));
+        delete renderer;
     }
 }
 
 inline void intrusive_ptr_release(const CMaterialVertexAttributeMap *map)
 {
     if (atomicSubtract(&map->references, 1) == 0) {
-        map->~CMaterialVertexAttributeMap();
-        operator delete(const_cast<CMaterialVertexAttributeMap *>(map));
+        delete map;
     }
 }
 
@@ -980,6 +1022,8 @@ private:
 typedef glitch::scene::CStreamedBatchMesh<SSegmentExtPtr, ExtraDataHandlingPolicy,
                                           glitch::scene::SProactiveMemoryAllocator> SegmentMesh;
 template SegmentMesh *boost::intrusive_ptr<SegmentMesh>::operator->() const;
+template boost::intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
+template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
 
 // Opens the archive of the map, builds its streamed mesh and scene node, sets the distances for the details, and
 // replaces the materials with ones that show both sides.
@@ -1051,15 +1095,14 @@ void WorldPart::LoadGraphicalMap()
                     boost::intrusive_ptr<glitch::scene::CRangedBasedLODSelector>(lodStreaming->selectors[i]).get();
                 const std::string fullName(selector->getName());
                 const String name(fullName.substr(0, fullName.find('#')).c_str());
-                for (std::vector<LodInfo>::iterator info = GameObjectManager::sGom->lodInfos.begin(),
-                                                    end = GameObjectManager::sGom->lodInfos.end();
-                     info != end; ++info) {
+                std::vector<LodInfo> &lodInfos = GameObjectManager::sGom->lodInfos;
+                for (std::vector<LodInfo>::iterator info = lodInfos.begin(); info != lodInfos.end(); ++info) {
                     if (info->name == name) {
                         const unsigned int count = info->ranges.size();
                         float scales[10] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-                        for (unsigned int j = 0; j < info->scales.size(); ++j)
+                        for (int j = 0; j < info->scales.size(); ++j)
                             scales[j] = info->scales[j];
-                        selector->setRanges(info->ranges.begin(), info->fades.begin(), scales, count, 100.0f);
+                        selector->setRanges(&info->ranges[0], &info->fades[0], scales, count, 100.0f);
                         break;
                     }
                 }
@@ -1087,8 +1130,9 @@ void WorldPart::LoadGraphicalMap()
         if (color != 0xffff)
             material->setParameter(color, 0, glitch::video::SColor(255, 255, 255, 255));
         material->setParameter(material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0, false), 0, texture);
-        if (!strstr(name, "alpha_atlas") && !strstr(name, "vegetation") && !strstr(name, "gloweffect")
-            && !strstr(name, "fence02") && !strstr(name, "MetroMover_00")) {
+        const bool oneSided = strstr(name, "alpha_atlas") || strstr(name, "vegetation") || strstr(name, "gloweffect")
+            || strstr(name, "fence02") || strstr(name, "MetroMover_00");
+        if (!oneSided) {
             mesh->setMaterial(i, material, boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
             const unsigned char technique = material->getTechnique();
             glitch::video::MaterialPass *pass = material->renderer->techniques[technique].passes;

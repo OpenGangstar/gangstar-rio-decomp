@@ -1,36 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1265
-// NativeGetAchiev: 5448 bytes, retail 5452. The instructions and the stack layout are the same; the compiler places
-// a few blocks elsewhere. Retail has the loop increment after the page of category 3 and the release of the
-// weak pointer in category 0 out of line; this source has the increment after category 0 and the release in line.
-// All 120 orders of the cases were tried; this one is the closest.
-// The release would move out of line if GCC estimated the entry of the function about 27% higher relative to the loop.
-// Also tried: "default" for the last case or as an extra one, further empty cases, an unsigned category, and while, do
-// and continue forms of the loop. A returning default moves the release, but then other calls are expanded, with every
-// limit from 1240 to 1300.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param inline-unit-growth=0 --param large-unit-insns=1280
 // The two parameters limit the inline expansion as in retail: only the first three member names of category 0 and
 // two calls of getPlayer are expanded, everything else calls StringI::StringI and getPlayer.
-// Sections of 100 retail instructions. "equal" ignores branch and literal addresses, "registers" counts instructions
-// that differ only in registers or stack offsets.
-//   offset  equal  registers  result      content
-//   0x0        99          1  same shape  arguments, first five arrays
-//   0x190     100          0  exact
-//   0x320     100          0  exact
-//   0x4b0      95          0  different   retail has the loop increment (5 instructions) here
-//   0x640     100          0  exact
-//   0x7d0     100          0  exact
-//   0x960     100          0  exact
-//   0xaf0      99          0  different   retail branches to free_internal, here it is in line
-//   0xc80     100          0  exact
-//   0xe10     100          0  exact
-//   0xfa0      99          0  different   this source has the loop increment here
-//   0x1130    100          0  exact
-//   0x12c0     88         10  different   out-of-line blocks, free_internal
-//   0x1450     63 in all: 41 equal, 18 registers; the end of the out-of-line blocks
-// Tried in round 8, attempts used up for the three places that differ: dropRef and get with early returns, nested
-// tests, helpers for the dead proxy, do and while loops, the category as a named value; "used" on dropRef, get,
-// getPlayer (idea B) with limits from 1200 to 1320, and a returning default case, also with "used" on
-// StringI::StringI or getPlayer. "used" on
-// getPlayer changes nothing at this limit; the other variants give the same code or more differences.
+// The layers of SmartPointer and WeakPointer and the null test in operator delete decide which blocks GCC moves out
+// of line.
 // Partial layouts; members without a name in the binary are named after their use.
 extern "C" __SIZE_TYPE__ strlen(const char *text);
 
@@ -103,35 +75,65 @@ public:
     void addRef() const;
 };
 
-// Keeps track of whether the object that a weak pointer names still exists.
 class WeakProxy {
 public:
+    void addRef() { ++references; }
     void dropRef()
     {
         if (--references == 0)
-            free_internal(this, 0);
+            delete this;
     }
     bool isAlive() const { return alive; }
+    static void operator delete(void *memory)
+    {
+        if (memory)
+            free_internal(memory, 0);
+    }
 
 private:
     int references;
     bool alive;
 };
 
+template <class T> class SmartPointer {
+public:
+    void operator=(T *other) { set(other); }
+    T *operator->() const { return pointer; }
+
+private:
+    void set(T *other)
+    {
+        if (other != pointer) {
+            if (pointer)
+                pointer->dropRef();
+            pointer = other;
+            if (pointer)
+                pointer->addRef();
+        }
+    }
+
+    T *pointer;
+};
+
 template <class T> class WeakPointer {
 public:
+    void checkProxy() const
+    {
+        if (object) {
+            if (!proxy->isAlive()) {
+                proxy = 0;
+                object = 0;
+            }
+        }
+    }
     T *get() const
     {
-        if (object && !proxy->isAlive()) {
-            proxy->dropRef();
-            proxy = 0;
-            object = 0;
-        }
+        checkProxy();
         return object;
     }
 
 private:
-    mutable WeakProxy *proxy;
+    mutable SmartPointer<WeakProxy> proxy;
     mutable T *object;
 };
 

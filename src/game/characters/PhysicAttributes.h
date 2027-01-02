@@ -22,7 +22,27 @@ inline void *operator new[](size_t size, const char *file, int line, int categor
 
 inline void *operator new(size_t, void *memory) throw() { return memory; }
 
+#ifdef PHYSIC_LIBRARY_LIST
+void *CustomAlloc(unsigned int size);
+template <class T> class GameAllocator {
+public:
+    template <class U> struct rebind {
+        typedef GameAllocator<U> other;
+    };
+
+    GameAllocator() throw() {}
+    GameAllocator(const GameAllocator &) throw() {}
+    template <class U> GameAllocator(const GameAllocator<U> &) throw() {}
+    ~GameAllocator() throw() {}
+
+    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
+    void construct(T *place, const T &value) { new (static_cast<void *>(place)) T(value); }
+    void destroy(T *object) { object->~T(); }
+};
+#else
 template <class T> class GameAllocator {};
+#endif
 
 template <class T> inline void deleteArray(T *&array)
 {
@@ -89,7 +109,11 @@ public:
 #else
     void push_back(const T &value)
     {
+#ifdef PHYSIC_LIBRARY_LIST
+        if (finish != limit) {
+#else
         if (__builtin_expect(finish != limit, 1)) {
+#endif
             new (static_cast<void *>(finish)) T(value);
             ++finish;
         } else {
@@ -127,6 +151,7 @@ template <class T> struct _List_node : public _List_node_base {
 };
 template <class T> struct _List_iterator {
     typedef T *pointer;
+    typedef T &reference;
 
     _List_iterator() : node(0) {}
     explicit _List_iterator(_List_node_base *node) : node(node) {}
@@ -153,18 +178,24 @@ public:
     explicit reverse_iterator(Iterator iterator) : current(iterator) {}
     reverse_iterator(const reverse_iterator &other) : current(other.current) {}
     Iterator base() const { return current; }
-    typename Iterator::pointer operator->() const
+    typename Iterator::reference operator*() const
     {
         Iterator previous = current;
-        --previous;
-        return previous.operator->();
+        return *--previous;
     }
-    bool operator==(const reverse_iterator &other) const { return current == other.current; }
-    bool operator!=(const reverse_iterator &other) const { return !(current == other.current); }
+    typename Iterator::pointer operator->() const { return &operator*(); }
 
 protected:
     Iterator current;
 };
+template <class Iterator> inline bool operator==(const reverse_iterator<Iterator> &a, const reverse_iterator<Iterator> &b)
+{
+    return a.base() == b.base();
+}
+template <class Iterator> inline bool operator!=(const reverse_iterator<Iterator> &a, const reverse_iterator<Iterator> &b)
+{
+    return !(a == b);
+}
 template <class Iterator> inline int distance(Iterator first, Iterator last)
 {
     int count = 0;
@@ -180,15 +211,50 @@ template <class Iterator, class T> inline Iterator find(Iterator first, Iterator
         ++first;
     return first;
 }
-template <class T, class Allocator> class list {
+template <class T, class Allocator> class _List_base {
+protected:
+    typedef typename Allocator::template rebind<_List_node<T> >::other NodeAllocator;
+
+    struct _List_impl : public NodeAllocator {
+        _List_impl() : NodeAllocator(), header() {}
+
+        _List_node_base header;
+    };
+
+    _List_base() : impl() { initialize(); }
+    ~_List_base() { freeNodes(); }
+    Allocator allocator() const { return Allocator(*static_cast<const NodeAllocator *>(&impl)); }
+    _List_node<T> *getNode() { return impl.NodeAllocator::allocate(1); }
+    void putNode(_List_node<T> *node) { impl.NodeAllocator::deallocate(node, 1); }
+    void initialize()
+    {
+        impl.header.next = &impl.header;
+        impl.header.previous = &impl.header;
+    }
+    void freeNodes()
+    {
+        _List_node<T> *current = static_cast<_List_node<T> *>(impl.header.next);
+        while (current != &impl.header) {
+            _List_node<T> *const removed = current;
+            current = static_cast<_List_node<T> *>(current->next);
+            allocator().destroy(&removed->value);
+            putNode(removed);
+        }
+    }
+
+    _List_impl impl;
+};
+template <class T, class Allocator> class list : protected _List_base<T, Allocator> {
+    typedef _List_base<T, Allocator> Base;
+    using Base::impl;
+
 public:
     typedef _List_iterator<T> iterator;
     typedef std::reverse_iterator<iterator> reverse_iterator;
 
-    list() { initialize(); }
-    ~list() { clear(); }
-    iterator begin() { return iterator(header.next); }
-    iterator end() { return iterator(&header); }
+    list() : Base() {}
+    iterator begin() { return iterator(impl.header.next); }
+    iterator end() { return iterator(&impl.header); }
     reverse_iterator rbegin() { return reverse_iterator(end()); }
     reverse_iterator rend() { return reverse_iterator(begin()); }
     T &front() { return *begin(); }
@@ -198,10 +264,11 @@ public:
         --last;
         return *last;
     }
-    bool empty() const { return header.next == &header; }
+    bool empty() const { return impl.header.next == &impl.header; }
     unsigned int size() const
     {
-        return std::distance(_List_iterator<T>(header.next), _List_iterator<T>(const_cast<_List_node_base *>(&header)));
+        return std::distance(_List_iterator<T>(impl.header.next),
+                             _List_iterator<T>(const_cast<_List_node_base *>(&impl.header)));
     }
     void push_back(const T &value) { insertBefore(end(), value); }
     void push_front(const T &value) { insertBefore(begin(), value); }
@@ -213,25 +280,15 @@ public:
     }
     void clear()
     {
-        _List_node_base *current = header.next;
-        while (current != &header) {
-            _List_node_base *const removed = current;
-            current = current->next;
-            CustomFree(removed, 0);
-        }
-        initialize();
+        this->freeNodes();
+        this->initialize();
     }
 
 private:
-    void initialize()
-    {
-        header.next = &header;
-        header.previous = &header;
-    }
     _List_node<T> *createNode(const T &value)
     {
-        _List_node<T> *const node = static_cast<_List_node<T> *>(CustomAlloc(sizeof(_List_node<T>)));
-        new (static_cast<void *>(&node->value)) T(value);
+        _List_node<T> *const node = this->getNode();
+        this->allocator().construct(&node->value, value);
         return node;
     }
     void insertBefore(iterator position, const T &value)
@@ -242,10 +299,10 @@ private:
     void eraseNode(iterator position)
     {
         position.node->unhook();
-        CustomFree(position.node, 0);
+        _List_node<T> *const node = static_cast<_List_node<T> *>(position.node);
+        this->allocator().destroy(&node->value);
+        this->putNode(node);
     }
-
-    _List_node_base header;
 };
 #else
 template <class T> struct _List_node {
@@ -516,7 +573,7 @@ public:
     const HeightmapTriangle &getTriangle() const;
     NeighborsFlag *getFlags() const;
 
-private:
+// Public because ComputeShortestPath compares the parts itself.
     union {
         int m_value;
         struct {
@@ -579,7 +636,7 @@ struct AStarNode {
     unsigned short depth;
     unsigned short turns;
 
-    AStarNode(const TriangleUID &triangle, AStarNode *parent, float pathCost, float estimate, int edge, int depth,
+    AStarNode(TriangleUID triangle, AStarNode *parent, float pathCost, float estimate, int edge, int depth,
               int turns)
         : triangle(triangle), parent(parent), cost(pathCost + estimate), pathCost(pathCost), edge(edge), depth(depth),
           turns(turns)

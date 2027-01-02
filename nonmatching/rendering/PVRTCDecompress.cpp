@@ -11,6 +11,12 @@
 // - The assertion blocks at the end follow in another order, which goes with the first point.
 // - Other registers and stack slots, and the load order in the colour blends.
 // The line number of the ModulationBits assertion is unknown; 300 is a placeholder without effect.
+// Round 8: five of the six attempts per section are used. The decoder of the PowerVR SDK, as the sibling project
+// gangstar-wch has it, with the assertions added gives 7,916 bytes. With BlkXp1, BlkYp1 and ShiftCount unsigned it
+// gives 7,920 bytes and again two sections of the same shape. Types of the locals, the order of the definitions and
+// expansion of the helpers before the rest all leave the three YPos blocks cold. VRP threads the entry of the loop
+// of TwiddleUV, so the block after the loop keeps the frequency 278.
+// With -fPIC the call of util_number_is_power_2() stays a call even if the function is defined in this file.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: different

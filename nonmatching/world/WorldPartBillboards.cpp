@@ -32,7 +32,9 @@
 // mesh's operator->, which leaves the calls in the loop and expands the first and the last use.
 // Tried without effect on the loop header: an increment before each continue (GCC then keeps five calls), a loop
 // without condition and a break, a flag for the first turn, nested ifs, a separate function with early returns, and
-// the expansion of BOOST_FOREACH. Attempts in this round: 6 on the whole function.
+// the expansion of BOOST_FOREACH. Attempts in round 10: 6 on the whole function.
+// Round 11, one attempt: the original <set> of libstdc++ 4.4.3 also gives 2764 bytes, and so do two partial sets with
+// the iterator conversions of the library. The form of the set is therefore not the cause of the copied loop header.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {

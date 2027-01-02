@@ -809,6 +809,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterDrawWeapon.o"
     },
     {
+      "name": "characters-CharacterEndExitVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterEndExitVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterEndExitVehicle.o"
+    },
+    {
       "name": "characters-CharacterFinalizeDeath",
       "target_path": "build/android-arm/target/characters-CharacterFinalizeDeath.o",
       "base_path": "build/android-arm/resolved/characters-CharacterFinalizeDeath.o"
@@ -859,9 +864,19 @@
       "base_path": "build/android-arm/resolved/characters-CharacterManagers.o"
     },
     {
+      "name": "characters-CharacterMeleeHitAnimationEnd",
+      "target_path": "build/android-arm/target/characters-CharacterMeleeHitAnimationEnd.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterMeleeHitAnimationEnd.o"
+    },
+    {
       "name": "characters-CharacterNotifyAttacked",
       "target_path": "build/android-arm/target/characters-CharacterNotifyAttacked.o",
       "base_path": "build/android-arm/resolved/characters-CharacterNotifyAttacked.o"
+    },
+    {
+      "name": "characters-CharacterNotifyDespawned",
+      "target_path": "build/android-arm/target/characters-CharacterNotifyDespawned.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterNotifyDespawned.o"
     },
     {
       "name": "characters-CharacterOnAnimationEnd",
@@ -922,6 +937,16 @@
       "name": "characters-CharacterSingletons",
       "target_path": "build/android-arm/target/characters-CharacterSingletons.o",
       "base_path": "build/android-arm/resolved/characters-CharacterSingletons.o"
+    },
+    {
+      "name": "characters-CharacterStartEjectVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterStartEjectVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterStartEjectVehicle.o"
+    },
+    {
+      "name": "characters-CharacterStartThrownOutVehicle",
+      "target_path": "build/android-arm/target/characters-CharacterStartThrownOutVehicle.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterStartThrownOutVehicle.o"
     },
     {
       "name": "characters-CharacterSteer",
@@ -3174,6 +3199,11 @@
       "base_path": "build/android-arm/resolved/persistence-SaveGameDeleteFile.o"
     },
     {
+      "name": "persistence-SaveGameDeviceId",
+      "target_path": "build/android-arm/target/persistence-SaveGameDeviceId.o",
+      "base_path": "build/android-arm/resolved/persistence-SaveGameDeviceId.o"
+    },
+    {
       "name": "persistence-SaveGameScripts",
       "target_path": "build/android-arm/target/persistence-SaveGameScripts.o",
       "base_path": "build/android-arm/resolved/persistence-SaveGameScripts.o"
@@ -3257,6 +3287,11 @@
       "name": "persistence-TrackingLogEntry",
       "target_path": "build/android-arm/target/persistence-TrackingLogEntry.o",
       "base_path": "build/android-arm/resolved/persistence-TrackingLogEntry.o"
+    },
+    {
+      "name": "persistence-TrackingLogEntryLoad",
+      "target_path": "build/android-arm/target/persistence-TrackingLogEntryLoad.o",
+      "base_path": "build/android-arm/resolved/persistence-TrackingLogEntryLoad.o"
     },
     {
       "name": "persistence-TrackingLogEntrySetStringParam",
@@ -4749,6 +4784,11 @@
       "base_path": "build/android-arm/resolved/ui-NativeGangstar4.o"
     },
     {
+      "name": "ui-NativeGetAchiev",
+      "target_path": "build/android-arm/target/ui-NativeGetAchiev.o",
+      "base_path": "build/android-arm/resolved/ui-NativeGetAchiev.o"
+    },
+    {
       "name": "ui-NativeGetAvailablePoints",
       "target_path": "build/android-arm/target/ui-NativeGetAvailablePoints.o",
       "base_path": "build/android-arm/resolved/ui-NativeGetAvailablePoints.o"
@@ -5649,6 +5689,11 @@
       "base_path": "build/android-arm/resolved/vehicles-CargoCar.o"
     },
     {
+      "name": "vehicles-CarNewAndLoad",
+      "target_path": "build/android-arm/target/vehicles-CarNewAndLoad.o",
+      "base_path": "build/android-arm/resolved/vehicles-CarNewAndLoad.o"
+    },
+    {
       "name": "vehicles-CarStepPhysic",
       "target_path": "build/android-arm/target/vehicles-CarStepPhysic.o",
       "base_path": "build/android-arm/resolved/vehicles-CarStepPhysic.o"
@@ -5977,6 +6022,11 @@
       "name": "vehicles-VehicleLightNodeInfoEnable",
       "target_path": "build/android-arm/target/vehicles-VehicleLightNodeInfoEnable.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleLightNodeInfoEnable.o"
+    },
+    {
+      "name": "vehicles-VehicleLoad",
+      "target_path": "build/android-arm/target/vehicles-VehicleLoad.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleLoad.o"
     },
     {
       "name": "vehicles-VehicleOnSetLod",

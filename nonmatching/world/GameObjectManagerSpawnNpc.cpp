@@ -5,6 +5,12 @@
 // before their end at +0x74 and +0x228 (4 words). Also tried: nine forms of
 // the shuffle loop, helper functions around the parts, forms of the metatype loop, -O3 and inliner limits.
 
+// Round 8: without the flags GCC replaces the temporary of the end (TER), but not that of the start, which the loop
+// reads again; so the start is expanded first. -fno-tree-ter keeps the order of the statements. It also gives the
+// cmp the order of its source operands (i, end). With the original headers of libstdc++ 4.4.3 the size is 1308 too and
+// the cmp is right, but the frame differs and the start is again loaded first, with or without the flags.
+// Two attempts in round 8.
+
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/world/GameObjectManager.h"

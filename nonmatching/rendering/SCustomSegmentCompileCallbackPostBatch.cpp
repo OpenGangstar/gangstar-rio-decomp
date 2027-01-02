@@ -9,6 +9,11 @@
 // library's, inline functions around each loop and the lookup, references to the maps, forms of the
 // iterators and the loops, and 45 optimization switches.
 //
+// Round 8, reason from -fdump-rtl-ira-details: both values live through the whole second loop. The allocator colours the
+// value that it pushed last first, and that one takes r6. Here the end of the loop (pseudo 291, memory cost 4150) is
+// pushed after the map entry (pseudo 292, cost 2700). Retail must have had the two the other way round, so there the
+// entry was used more often or the end less often. No variant was compiled in round 8.
+//
 // The last step of the batch compiler: hands the extra data to the batch, connects the collisions and
 // the neon lights of the segments and quantizes the vertices.
 

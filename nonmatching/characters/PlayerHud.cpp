@@ -18,6 +18,8 @@
 // tests of the car button stand in a statement of their own, 0x88c becomes exact, but the car button is
 // not (3,072 or 3,080 bytes; 3,076 without -fno-early-inlining). Retail asks for the HUD first and
 // tests after it, as the helper does, so the helper stays.
+// Round 9 (1 attempt by hand): the manager in a local, then the four tests in an if that clears a bool, then
+// the call: 3,036 bytes, 3,032 without -fno-early-inlining; the car button is lost and 0x88c stays open.
 //
 // Player::updateHUD, apart from the rest of the class because it needs the game objects and shops.
 

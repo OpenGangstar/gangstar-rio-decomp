@@ -19,6 +19,9 @@
 // probability of a null root must lie between 6.8 and 17 percent; GCC estimates 4.5 percent here. The state test cannot
 // be the cause. Latest round, 2 attempts: 9 forms of the state test and of the helpers, and 36 single or paired explicit
 // instances of the set and tree members. None is better than 7 words.
+// Round 11, one attempt: with the original headers of libstdc++ 4.4.3 the function has 2444 to 2468 bytes, and the null
+// root gets the same 4.5 percent (a loop exit, shared by two exits). A loop with one exit would get 9 percent, which
+// fits, but no source form for it is known.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

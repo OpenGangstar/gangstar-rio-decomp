@@ -7,6 +7,10 @@
 // after those of finalize(). Clearing the vectors with a library-like erase(begin(), end()) gives the first compare
 // its order. Tried for the second: forms of both loops, layouts and destructors of the small pack, forms of the
 // string release in the container header, and single optimization flags. Class views are partial.
+// Round 8: a scratch copy with the original headers of libstdc++ 4.4.3 gives 12 swapped compares with clear() for all
+// vectors, and the same two as here when the vectors of numbers are cleared with erase(begin(), end()). Which vectors
+// use erase() changes the numbers, but the two compares stay swapped in every variant that has the other registers of
+// retail. Three attempts in round 8.
 #define GAME_INLINE_STRING_RELEASE
 #include "../../src/game/core/LibraryContainers.h"
 

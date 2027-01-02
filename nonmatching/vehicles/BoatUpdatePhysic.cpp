@@ -1,21 +1,21 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1830 --param inline-unit-growth=0
-// Not matching: 7,440 bytes like retail, 26 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=1840 --param inline-unit-growth=0
+// Not matching: 7,440 bytes like retail, 23 of 1,860 words differ. The two inlining limits in FLAGS are fitted to the
 // set of calls that retail keeps out of line; only the matching bytes support them.
 //
 // Sections (offset in the function):
 //   0x0000 lean and propeller             exact
-//   0x03d0 hull ends, side friction       same shape, operands of one multiplication swapped (0x4d8)
+//   0x03d0 hull ends, side friction       same shape, operands of two multiplications swapped (0x4d8, 0x4f0)
 //   0x0520 drag                           same shape, operands of two multiplications swapped (0x5cc)
 //   0x05d8 contact normal                 exact
 //   0x06f0 kept engine                    exact
 //   0x0850 steep slope                    same shape, operands of two multiply-adds swapped (0xa44)
 //   0x0a50 border tests                   exact
-//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged
+//   0x0b88 wheel spin                     same shape, registers of delta.X and delta.Z exchanged, one addition swapped (0xc28)
 //   0x0d2c tilted hull                    exact
-//   0x0e60 wheel contacts                 same shape, registers of rise and the new height exchanged
+//   0x0e60 wheel contacts                 same shape, operands of the loop test swapped (0xfec)
 //   0x1120 jump, trail, lights            exact
 //   0x1240 border push                    exact
-//   0x13d0 steering                       same shape, operands of one addition swapped (0x15e0)
+//   0x13d0 steering                       same shape, registers of the push and one addition swapped (0x15b0)
 //   0x1654 drive, force and catch-up      exact
 //   0x19b0 wall                           same shape, operands of one addition swapped (0x1a5c)
 //   0x1b80 cold blocks                    exact
@@ -23,6 +23,10 @@
 // number than its scale, and the push away from a slope a higher one. Tried without effect: the scale as a local, inline
 // helpers for it (in one, setLength, the order is right until the jump threading pass renames the drag), the drag scaled
 // inside the engine test (moves the block), 50 combinations of equal forms of the vector operators.
+// Round 9, five attempts on the whole function: the explicit instance of operator-() below, as in HelicopterUpdatePhysic.cpp,
+// gives the wheel contacts retail's registers; it needs the inlining limit at 1,840 (1,830 leaves a call, 1,850 expands one
+// too many). Without effect: the drag scaled by operator*, by a local or with Set(), the push scaled in place, the
+// normal as the left vector of the spin, the new height as a local.
 #include "BoatUpdatePhysicState.h"
 
 class JumpParentMarker {
@@ -32,6 +36,7 @@ public:
 
 // The original file calls this operator elsewhere. The instance puts its assertion out of line, as in retail.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
+template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator-() const;
 
 static inline float degToRad(float degrees) { return degrees * glitch::core::DEGTORAD; }
 

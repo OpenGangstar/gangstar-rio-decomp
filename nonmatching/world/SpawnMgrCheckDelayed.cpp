@@ -1,20 +1,29 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: CheckDelayed: 2432 of 2420 bytes, first difference at +0x8 (registers).
-// The calls, conditions and stored values equal retail. Open: retail puts the call of PostLoad
-// behind the function, keeps gSpawnMgr in fp, and holds the position of std::find in the register
-// of the loop pointer; the copies of the deque iterators have other stack slots.
+// NONMATCHING: CheckDelayed: 2448 of 2420 bytes, but the blocks stand nearly as in retail.
+// The calls, conditions and stored values equal retail.
 //
 //   section                                        state
-//   lock, test for a finished task                 same shape, other registers
-//   take over of the finished object               different: retail has PostLoad and gToDelete behind the function
-//   search for a loaded metatype                   same shape, other stack slots
-//   erase and push_front                           same shape, other stack slots
-//   count of streamed types, new task              same shape, other block order
-//   removal of the other objects                   same shape, other registers
+//   lock, test for a finished task                 same instructions
+//   take over of the finished object               same order of blocks, PostLoad and gToDelete behind the function
+//   search for a loaded metatype                   same shape, other stack slots and registers
+//   erase and push_front                           same shape; the block that grows the deque has frequency 10,
+//                                                  retail multiplies with "mul", so it has less than 10
+//   count of streamed types, new task              same order of blocks, other registers
+//   removal of the other objects                   ours moves the mask 2 in front of the loop and keeps the
+//                                                  offset of sGom on the stack, retail has it in fp; std::find
+//                                                  steps another pointer
 //
 // Round 8, 3 attempts: a sweep of 48 forms (the type as local, reference or global, a constructor of
 // DelayedSpawn, the object as reference, the size test, the loop test) gives 2424 to 2504 bytes, none
 // closer; explicit instances of six deque members and four sets of flags do not help either.
+// Round 9, 8 attempts by hand:
+// - std::find in a helper with a named result: 2436 bytes, not closer.
+// - Two nested tests for the finished task instead of one "&&" chain: 2424 bytes. The chain made a block that
+//   joins the results, which kept the frequency of PostLoad too high to move it behind the function.
+// - gToDelete first, then the pool; pop_front first, then the new task: both as in retail.
+// - The second condition: two tests and "||" inside 2440, three nested tests 2436, one chain 2424 bytes.
+//   "!empty" outside and the rest inside puts IsAllStreamingDone where retail has it: 2424 bytes.
+// - The plain new task first, then the count: 2448 bytes, and retail's order of blocks.
 //
 // "noinline" stands for the other callers of pop_front and reset in the retail unit.
 //
@@ -364,54 +373,58 @@ public:
 void SpawnMgr::CheckDelayed()
 {
     gDelayedSpawnMutex.Lock();
-    if (gDelayedSpawnTask.get() && gDelayedSpawnTask.get()->isFinished && gDelayedSpawns.size()) {
-        LevelObject *object = gDelayedSpawnResult;
-        World::sWorld.GetObjectRoot()->addChild(SpawnPoint::view(object)->sceneNode.get());
-        if (SpawnPoint::view(object)->metatypeInfo->isVehicle)
-            static_cast<StreamedVehicle *>(object)->PostLoad(true);
-        const int type = gCurrentDelayedSpawn.type;
-        if (gSpawnMgr.spawns[type].type == 10)
-            glf::Console::Println("");
-        gDelayedSpawnResult = 0;
-        if (gSpawnMgr.spawns[type].unknown_2c) {
-            gSpawnMgr.spawns[type].pool.push_back(object);
-            ++gSpawnMgr.spawns[type].vehicleCount;
-        } else {
-            gToDelete.push_back(object);
+    if (gDelayedSpawnTask.get() && gDelayedSpawnTask.get()->isFinished) {
+        if (gDelayedSpawns.size()) {
+            LevelObject *object = gDelayedSpawnResult;
+            World::sWorld.GetObjectRoot()->addChild(SpawnPoint::view(object)->sceneNode.get());
+            if (SpawnPoint::view(object)->metatypeInfo->isVehicle)
+                static_cast<StreamedVehicle *>(object)->PostLoad(true);
+            const int type = gCurrentDelayedSpawn.type;
+            if (gSpawnMgr.spawns[type].type == 10)
+                glf::Console::Println("");
+            gDelayedSpawnResult = 0;
+            if (!gSpawnMgr.spawns[type].unknown_2c) {
+                gToDelete.push_back(object);
+            } else {
+                gSpawnMgr.spawns[type].pool.push_back(object);
+                ++gSpawnMgr.spawns[type].vehicleCount;
+            }
+            gDelayedSpawns.pop_front();
+            gDelayedSpawnTask.reset(0);
         }
-        gDelayedSpawns.pop_front();
-        gDelayedSpawnTask.reset(0);
     }
 
-    if (!gDelayedSpawns.empty() && !gDelayedSpawnTask.get() && (unknown_e121 || GS3DStuff::IsAllStreamingDone())) {
-        for (std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> >::iterator spawn = gDelayedSpawns.begin();
-             spawn != gDelayedSpawns.end(); ++spawn) {
-            if (isLoaded(GameObjectManager::sGom.getMetatype((*spawn).type))) {
-                const DelayedSpawn moved = *spawn;
-                gDelayedSpawns.erase(spawn);
-                gDelayedSpawns.push_front(moved);
-                break;
+    if (!gDelayedSpawns.empty()) {
+        if (!gDelayedSpawnTask.get() && (unknown_e121 || GS3DStuff::IsAllStreamingDone())) {
+            for (std::deque<DelayedSpawn, GameAllocator<DelayedSpawn> >::iterator spawn = gDelayedSpawns.begin();
+                 spawn != gDelayedSpawns.end(); ++spawn) {
+                if (isLoaded(GameObjectManager::sGom.getMetatype((*spawn).type))) {
+                    const DelayedSpawn moved = *spawn;
+                    gDelayedSpawns.erase(spawn);
+                    gDelayedSpawns.push_front(moved);
+                    break;
+                }
             }
-        }
-        DelayedSpawn &next = gDelayedSpawns.front();
-        const MetatypeInfo &info = GameObjectManager::sGom.getMetatype(next.type);
-        if (info.isVehicle && !isLoaded(info)) {
-            int streamedTypes = 0;
-            for (int i = 0; i < GameObjectManager::sGom.getMetatypeCount(); ++i) {
-                if (GameObjectManager::sGom.getMetatype(spawns[i].metatype).isVehicle && spawns[i].vehicleCount > 0)
-                    ++streamedTypes;
-            }
-            if (streamedTypes <= gPhonePerf->maxStreamedTypes) {
+            DelayedSpawn &next = gDelayedSpawns.front();
+            const MetatypeInfo &info = GameObjectManager::sGom.getMetatype(next.type);
+            if (!info.isVehicle || isLoaded(info)) {
                 gCurrentDelayedSpawn = next;
-                gDelayedSpawnTask.reset(new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/SpawnPoint.cpp", 735, 1) DelayedSpawnTask);
+                gDelayedSpawnTask.reset(new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/SpawnPoint.cpp", 742, 1) DelayedSpawnTask);
                 gDelayedSpawnTask.get()->start();
             } else {
-                gDelayedSpawns.pop_front();
+                int streamedTypes = 0;
+                for (int i = 0; i < GameObjectManager::sGom.getMetatypeCount(); ++i) {
+                    if (GameObjectManager::sGom.getMetatype(spawns[i].metatype).isVehicle && spawns[i].vehicleCount > 0)
+                        ++streamedTypes;
+                }
+                if (streamedTypes > gPhonePerf->maxStreamedTypes) {
+                    gDelayedSpawns.pop_front();
+                } else {
+                    gCurrentDelayedSpawn = next;
+                    gDelayedSpawnTask.reset(new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/SpawnPoint.cpp", 735, 1) DelayedSpawnTask);
+                    gDelayedSpawnTask.get()->start();
+                }
             }
-        } else {
-            gCurrentDelayedSpawn = next;
-            gDelayedSpawnTask.reset(new ("e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Game/Gangstar/SpawnPoint.cpp", 742, 1) DelayedSpawnTask);
-            gDelayedSpawnTask.get()->start();
         }
     }
 

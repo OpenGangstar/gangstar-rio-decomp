@@ -1,9 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // Car::NewAndLoad from a stream, apart from Car.cpp because it needs the layout of the description.
-// Car::NewAndLoad(DataStream &, bool) at 0x4dd74c: 2 of 81 words differ, the first at +0x90.
-// They are the operand order (cmp r4, r6 in retail) of the test for the empty string in the
-// second and third string destructor; the first one agrees. Tried: other forms of the string
-// destructor, explicit constructors, -O2, -fno-early-inlining, -fno-tree-dominator-opts.
+// The string follows libstdc++ 4.4.3, as in src/game/combat/WeaponNewAndLoad.cpp; members named unknown have no
+// known meaning.
 void CustomFree(void *memory, int pool);
 
 // Unnamed in the retail symbol table: returns the old value.
@@ -31,6 +29,16 @@ class basic_string {
 
         C *characters() { return reinterpret_cast<C *>(this + 1); }
 
+        C *clone();
+        C *grab()
+        {
+            if (references < 0)
+                return clone();
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                exchangeAndAdd(&references, 1);
+            return characters();
+        }
+
         void dispose(const Allocator &)
         {
             if (__builtin_expect(this != &_S_empty_rep(), false)) {
@@ -42,6 +50,15 @@ class basic_string {
 
 public:
     basic_string() : data(_Rep::_S_empty_rep().characters()) {}
+    basic_string &operator=(const basic_string &other)
+    {
+        if (rep() != other.rep()) {
+            C *const copy = other.rep()->grab();
+            rep()->dispose(Allocator());
+            data = copy;
+        }
+        return *this;
+    }
     ~basic_string() { rep()->dispose(Allocator()); }
 
 private:
@@ -68,6 +85,10 @@ private:
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
+
+// The assignment is expanded elsewhere in the retail unit. Its use of dispose decides the operand order of the comparison
+// with the empty string in the destructor.
+template GameString &GameString::operator=(const GameString &other);
 
 class DataStream;
 

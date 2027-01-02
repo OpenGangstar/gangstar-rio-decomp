@@ -1,19 +1,24 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 7064 bytes, retail 7000. Sections, by retail offset:
-//   0x000 lists, position and triangle of the objects     different, 28 of 81 instructions
-//   0x144 resets the path, first node, search back        different, 20 of 168 instructions
-//   0x3e4 forward search, sizes of the lists              different, 29 of 123 instructions
-//   0x5d0 draws the closed triangles                      same shape, other registers
-//   0x978 draws those of the search back                  same shape, other registers
-//   0xd3c stores the path                                 different, 34 of 145 instructions
-//   0xf80 frees the lists, search without a road          different, 13 of 65 instructions
-//   0x1084 triangles that the caller gives, islands       different, 39 of 91 instructions
-//   0x11f0 triangle at the goal position                  different, 58 of 296 instructions
-//   0x1690 triangle at the start position                 different, 47 of 264 instructions
-//   0x1ab0 messages                                       different, 16 of 42 instructions
-// Tried: the order of the lists and of the two triangles, one color for each line (retail's order of the bytes), the order
-// of the two clears, both orders of the comparison of the goals, the marker for the search back as a value and as a branch.
-void *CustomAlloc(unsigned int size);
+// Not matching: 7004 bytes, retail 7000. 17 attempts. Sections, by retail offset (order of instructions compared, registers and
+// stack offsets ignored):
+//   0x000 lists, position and triangle of the objects     different, the order of 28 instructions
+//   0x0d0 resets the path, first node, search back        same shape
+//   0x3e4 forward search, sizes of the lists              same shape
+//   0x5d0 draws the closed triangles                      same shape
+//   0x978 draws those of the search back                  same shape
+//   0xd3c stores the path                                 one more load: retail reuses the node's register at 0xd70
+//   0xf80 frees the lists, search without a road          same shape
+//   0x1084 triangles that the caller gives, islands       the given start triangle follows the islands, retail has it first
+//   0x11f0 triangle at the goal position                  same shape
+//   0x1690 triangle at the start position                 one copy too few, at 0x16a0
+//   0x1ab0 messages                                       same shape
+// What decided the shape: the list has the layers of the original library (base class, allocator, comparison through
+// base()); the height test is written out in both corner loops; insert() at begin() instead of push_back(); the three
+// parts of the triangles are compared in the test itself, because operator==() gives the block of the islands a
+// frequency of 38 where retail's block order needs about 100.
+// Open: the block that compares the triangles has key 128 and a predecessor that ends a trace, so GCC places it before the given
+// start triangle (key 135). Advancing the search counter in a helper or in the function itself gives the same code.
+// Tried without effect: the comparison in a helper, static or marked as used, and an accessor for the unknown_85 test.
 #define PHYSIC_LIBRARY_LIST
 #define PHYSIC_VECTOR_OPERATORS_CALLED
 #include "../../src/game/characters/PhysicAttributes.h"
@@ -89,40 +94,34 @@ public:
     PhysicAttributes *physicAttributes; // 0x2c
 };
 
+// Copies of vector::resize() that GCC made for a count of zero. Names inferred, at 0x41b664, 0x41b690 and 0x41b6b4.
+void clearPositions(std::vector<vector3df, GameAllocator<vector3df> > &positions, const vector3df &value);
+void clearColors(glitch::video::SColor value);
+void clearIndexes(std::vector<unsigned short, GameAllocator<unsigned short> > &indexes, unsigned short value);
+
 extern bool gDebugAStar;
 extern float s_nodeCost[4][9];
 
 static inline const float &min_(const float &a, const float &b) { return a < b ? a : b; }
 static inline const float &max_(const float &a, const float &b) { return a < b ? b : a; }
 
-// The height of a triangle at a position, when the position lies inside it.
-static inline bool getHeightInTriangle(const vector3df &position, const vector3df &a, const vector3df &b,
-                                       const vector3df &c, bool testArea, float &height)
+static inline bool isOutside(const vector3df &position, float minimumX, float minimumY, float maximumX, float maximumY)
 {
-    const float minimumX = min_(min_(c.X, b.X), a.X);
-    const float minimumY = min_(min_(c.Y, b.Y), a.Y);
-    const float maximumX = max_(a.X, max_(b.X, c.X));
-    const float maximumY = max_(a.Y, max_(b.Y, c.Y));
-    if (position.X < minimumX || position.X > maximumX || position.Y < minimumY || position.Y > maximumY)
-        return false;
-    vector3df pa, pb, pc, ab, bc, ca;
-    pa = position - a;
-    pb = position - b;
-    pc = position - c;
-    ab = b - a;
-    bc = c - b;
-    ca = a - c;
-    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
-        return false;
-    const float area = ab.X * -ca.Y + ab.Y * ca.X;
-    if (testArea && area == 0.0f)
-        return false;
-    const float inverse = 1.0f / area;
-    const float u = ((position.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (position.Y - b.Y)) * inverse;
-    const float v = ((position.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (position.Y - c.Y)) * inverse;
-    height = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
-    return true;
+    return minimumX > position.X || position.X > maximumX || minimumY > position.Y || position.Y > maximumY;
 }
+
+// Whether a triangle's height is nearer below the position than the best one so far.
+static inline bool isNearer(float position, float height, float best)
+{
+    const float distance = position - height;
+    if (!(distance >= -30.0f))
+        return false;
+    const float bestDistance = position - best;
+    return distance < bestDistance || bestDistance < -1.0f;
+}
+
+// The copies that the inlined arguments leave decide the registers of the vectors below.
+static inline vector3df copyOf(const vector3df value) { return value; }
 
 static inline vector3df cornerPosition(const TriangleUID &triangle, int corner)
 {
@@ -133,8 +132,9 @@ static inline vector3df cornerPosition(const TriangleUID &triangle, int corner)
 // Starts a new search: the marks of the earlier ones no longer count.
 static inline void nextSearch()
 {
-    ++s_currentUsed;
-    if (s_currentUsed >= 1024)
+    const int next = static_cast<unsigned short>(s_currentUsed + 1);
+    s_currentUsed = next;
+    if (next >= 1024)
         s_currentUsed = 0;
 }
 
@@ -147,13 +147,13 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
 {
     vector3df from(0.0f, 0.0f, 0.0f);
     vector3df to(0.0f, 0.0f, 0.0f);
-    TriangleUID last;
+    float height;
     TriangleUID first;
+    TriangleUID last;
     AStarList closed;
     AStarList open;
     AStarList reverseClosed;
     AStarList reverseOpen;
-    float height;
     unknown_85 = true;
 
     if (startObject) {
@@ -186,16 +186,29 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
                 triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
             const TriangleUID &next = corners[i];
             next.getHeightmapPositions(a, b, c);
-            float nextHeight;
-            if (!getHeightInTriangle(from, a, b, c, false, nextHeight))
+            const float minimumX = min_(min_(c.X, b.X), a.X);
+            const float minimumY = min_(min_(c.Y, b.Y), a.Y);
+            const float maximumX = max_(a.X, max_(b.X, c.X));
+            const float maximumY = max_(a.Y, max_(b.Y, c.Y));
+            if (isOutside(from, minimumX, minimumY, maximumX, maximumY))
                 continue;
-            const float distance = from.Z - nextHeight;
-            if (!(distance >= -30.0f))
+            const vector3df pa = copyOf(from - a);
+            const vector3df pb = copyOf(from - b);
+            const vector3df pc = copyOf(from - c);
+            const vector3df ab = copyOf(b - a);
+            const vector3df bc = copyOf(c - b);
+            const vector3df ca = copyOf(a - c);
+            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
+                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
                 continue;
-            const float best = from.Z - height;
-            if (distance < best || best < -1.0f) {
-                first = next;
+            const float area = ab.X * -ca.Y + ab.Y * ca.X;
+            const float inverse = 1.0f / area;
+            const float u = ((from.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (from.Y - b.Y)) * inverse;
+            const float v = ((from.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (from.Y - c.Y)) * inverse;
+            const float nextHeight = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
+            if (isNearer(from.Z, nextHeight, height)) {
                 height = nextHeight;
+                first = next;
             }
         }
     } else {
@@ -216,8 +229,8 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
             glf::Console::Println("WARNING: end tri for A* invalid\n");
             return false;
         }
-        to = GetTriCenter(last);
-        m_pathTarget = to;
+        m_pathTarget = GetTriCenter(last);
+        to = m_pathTarget;
         unknown_85 = false;
     } else if (goal) {
         to = *goal;
@@ -235,14 +248,29 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
                 triangle.cornerNeighborCount ? &gPhysicMgr.cornerNeighbors[triangle.firstCornerNeighbor] : 0;
             const TriangleUID next = corners[i];
             next.getHeightmapPositions(a, b, c);
-            float nextHeight;
-            if (!getHeightInTriangle(to, a, b, c, true, nextHeight))
+            const float minimumX = min_(min_(c.X, b.X), a.X);
+            const float minimumY = min_(min_(c.Y, b.Y), a.Y);
+            const float maximumX = max_(a.X, max_(b.X, c.X));
+            const float maximumY = max_(a.Y, max_(b.Y, c.Y));
+            if (isOutside(to, minimumX, minimumY, maximumX, maximumY))
                 continue;
-            const float distance = to.Z - nextHeight;
-            if (!(distance >= -30.0f))
+            const vector3df pa = copyOf(to - a);
+            const vector3df pb = copyOf(to - b);
+            const vector3df pc = copyOf(to - c);
+            const vector3df ab = copyOf(b - a);
+            const vector3df bc = copyOf(c - b);
+            const vector3df ca = copyOf(a - c);
+            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
+                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
                 continue;
-            const float best = to.Z - height;
-            if (distance < best || best < -1.0f) {
+            const float area = ab.X * -ca.Y + ab.Y * ca.X;
+            if (area == 0.0f)
+                continue;
+            const float inverse = 1.0f / area;
+            const float u = ((to.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (to.Y - b.Y)) * inverse;
+            const float v = ((to.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (to.Y - c.Y)) * inverse;
+            const float nextHeight = a.Z + v * ab.Z - (1.0f - v - u) * ca.Z;
+            if (isNearer(to.Z, nextHeight, height)) {
                 last = next;
                 height = nextHeight;
             }
@@ -253,7 +281,10 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
     }
 
     if (unknown_85 && !ignoreLanes) {
-        if (m_pathTargetTriangle == last)
+        const TriangleUID &previous = m_pathTargetTriangle;
+        const TriangleUID &next = last;
+        if (previous.m_segment == next.m_segment && previous.m_layer == next.m_layer
+            && previous.m_triangle == next.m_triangle)
             return true;
         m_pathTargetTriangle = last;
         if (m_pathTargetTriangle.getNeighborsFlag()->unknown_0
@@ -263,11 +294,11 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
         }
     }
 
-    unknown_70 = 0.0f;
     unknown_60 = 0.0f;
     unknown_6c = 0.0f;
     unknown_68 = 0.0f;
     unknown_74 = 0.0f;
+    unknown_70 = 0.0f;
     unknown_64 = false;
     unknown_65 = false;
     unknown_66 = false;
@@ -299,9 +330,9 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
         glf::Console::Println("PathfindingStats: ClosedList size: %d OpenList size: %d\n", closed.size(), open.size());
         glf::Console::Println("PathfindingStats: ClosedListFromEndToStart size: %d OpenListFromEndToStart size: %d\n",
                               reverseClosed.size(), reverseOpen.size());
-        GS3DStuff::BufferedLinePositions.resize(0);
-        GS3DStuff::BufferedLineColor.resize(0);
-        GS3DStuff::BufferedLineIndexes.resize(0);
+        clearPositions(GS3DStuff::BufferedLinePositions, vector3df());
+        clearColors(glitch::video::SColor());
+        clearIndexes(GS3DStuff::BufferedLineIndexes, 0);
         for (AStarList::iterator node = closed.begin(); node != closed.end(); ++node) {
             GS3DStuff::draw3DLineBuffered(cornerPosition(node->triangle, 0), cornerPosition(node->triangle, 1),
                                           glitch::video::SColor(0, 0, 255, 255));
@@ -320,18 +351,19 @@ bool PhysicAttributes::ComputeShortestPath(int info, int mode, const vector3df *
         }
     }
 
-    m_pathLength = 0;
     m_pathIndex = 0;
+    m_pathLength = 0;
     m_path.clear();
     m_pathDirections.clear();
     if (result == closed.rend()) {
         glf::Console::Println("Warning:  No path found\n");
         return true;
     }
+    const AStarNode &found = *result.operator->();
     m_pathLength = 1;
-    m_path.push_back(result->triangle);
-    unsigned short edge = result->edge;
-    for (AStarNode *node = result->parent; node; node = node->parent) {
+    m_path.insert(m_path.begin(), found.triangle);
+    unsigned short edge = found.edge;
+    for (AStarNode *node = found.parent; node; node = node->parent) {
         ++m_pathLength;
         m_path.insert(m_path.begin(), node->triangle);
         m_pathDirections.insert(m_pathDirections.begin(), edge);

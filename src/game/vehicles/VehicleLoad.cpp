@@ -1,12 +1,8 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1160
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=1700
 //
-// Not matching yet: 3,924 bytes against 3,920, 940 of 966 instructions equal, all 65 calls in order.
-// First difference at +0xc0c, in the growth of unknown_284: after the copy of the elements before the insertion
-// point the compiler reuses the end of that loop as the insertion point, and retail uses the position itself.
-// The other differences are the order of two cold blocks: retail puts the sqrtf call of normalize before the release
-// of the animator, and the release of the old mediumImpactSound before that of npcEngineSound.
-// Tried for the growth loop: swapped comparisons, iterators or pointers in both copies, four forms of the index
-// before the position, explicit instances of push_back, _M_insert_aux and the copy, and all inlining limits.
+// The inlining limits are fitted, and only the matching bytes support them. Retail used up the budget of its large file
+// between the release of the animator in Load and the releases of the two nodes found by name, which stay calls. Any
+// limit from about 1680 to 1750 gives the same code.
 //
 // Vehicle::Load, apart from Vehicle.cpp because it uses the library containers and the vehicle record.
 // The Miami Vindication version was the starting point.
@@ -15,7 +11,8 @@
 #define GAME_INLINE_STRING_RELEASE
 #define GAME_INLINE_STRING_ASSIGN
 #define GAME_VECTOR_GROWTH
-#include "../../src/game/vehicles/Vehicle.h"
+#define GAME_VECTOR_FILL
+#include "Vehicle.h"
 
 extern "C" double acos(double value);
 extern "C" double sqrt(double value);
@@ -138,7 +135,8 @@ public:
 
 namespace glitch {
 namespace core {
-template <> inline vector3d<float> &vector3d<float>::normalize()
+// Retail keeps a copy of this one, so GCC expands it only after it has estimated the frequencies.
+template <> __attribute__((used)) inline vector3d<float> &vector3d<float>::normalize()
 {
     const float length = X * X + Y * Y + Z * Z;
     if (length == 0.0f)
@@ -147,6 +145,71 @@ template <> inline vector3d<float> &vector3d<float>::normalize()
 }
 }
 }
+
+// The body of Vehicle::grabSceneNode is that of VehicleGrabSceneNode.cpp and is not emitted here (gnu_inline). It stands
+// before Load in the retail file. As a further user of the release of scene nodes it makes GCC expand
+// vector3d::normalize before the last releases in Load, as retail does.
+namespace glf {
+class Thread {
+public:
+    static bool sIsMain();
+};
+}
+
+extern inline __attribute__((gnu_inline, used)) ISceneNode *Vehicle::grabSceneNode(int type, void ***cache, bool unknown)
+{
+    ISceneNode *const result = LevelObject::grabSceneNode(type ? type : 24, cache, unknown);
+    getLodNodes();
+    if (crushedNode)
+        crushedNode->setVisible(false);
+    VehicleNodeCache *const nodes = reinterpret_cast<VehicleNodeCache *>(*cache);
+    unknown_0dc = nodes->bodyNode;
+    morphingMesh = nodes->morphingMesh;
+    for (int i = 0; i < doorCount; ++i) {
+        doors[i].dummy = nodes->doorDummies[i];
+        if (nodes->doorAnimators[i]) {
+            doors[i].node = nodes->doorAnimators[i];
+            doors[i].openAnimation = doors[i].node->getAnimationIndex("car_open_door");
+            doors[i].closeAnimation = doors[i].node->getAnimationIndex("car_close_door");
+        }
+    }
+    for (int i = 0; i < seatCount; ++i)
+        seats[i].dummy = nodes->seatDummies[i];
+    if (nodes->turretParent && turretWeapon) {
+        nodes->turretParent->addChild(turretWeapon->sceneNode.get());
+        turretWeapon->sceneNode.get()->setVisible(true);
+        turretBarrel = turretWeapon->sceneNode.get()->getSceneNodeFromUID("gun_barrel-node").get();
+    }
+    unknown_560 = nodes->unknown_34;
+    unknown_564 = nodes->unknown_38;
+    unknown_568 = nodes->unknown_3c;
+    secondaryNode = nodes->secondaryNode;
+    ISceneNode *const shadow = sceneNode->getSceneNodeFromUID("shadow-node").get();
+    if (shadow)
+        shadow->getParent()->slot_0d4(1);
+    if (glf::Thread::sIsMain())
+        Vehicle::PostLoad(false);
+    unknown_6c8 = true;
+    if (nodes->effectsParent)
+        effectsParent = nodes->effectsParent;
+    frontLights.lights[0].dummyName = gCarLightBdae[0].firstDummy;
+    frontLights.lights[1].dummyName = gCarLightBdae[0].secondDummy;
+    frontLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[0].file, 0, 0);
+    frontLights.SetScene(sceneNode.get());
+    rearLights.lights[0].dummyName = gCarLightBdae[1].firstDummy;
+    rearLights.lights[1].dummyName = gCarLightBdae[1].secondDummy;
+    rearLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[1].file, 0, 0);
+    rearLights.SetScene(sceneNode.get());
+    sirenLights.lights[0].dummyName = gCarLightBdae[2].firstDummy;
+    sirenLights.lights[1].dummyName = gCarLightBdae[2].secondDummy;
+    sirenLights.pool = SceneNodeManager::getInstance()->findOrCreatePool(gCarLightBdae[2].file, 0, 0);
+    sirenLights.SetScene(sceneNode.get());
+    return result;
+}
+
+// The insertion of several values uses the difference of iterators as well. With this second user GCC expands the
+// difference late, and the growth in Load keeps the insertion point in a register of its own.
+template void std::vector<int>::_M_fill_insert(iterator position, size_t count, const int &value);
 
 void Vehicle::Load(const Structs::Vehicle &data)
 {
@@ -182,7 +245,7 @@ void Vehicle::Load(const Structs::Vehicle &data)
     reverseForce = data.unknown_118;
     braking = data.unknown_6c * data.unknown_70;
     mass = data.unknown_f4;
-    weight = mass * static_cast<double>(9.81f);
+    weight = mass * static_cast<double>(9.80665f);
     unknown_308 = data.unknown_c4;
     unknown_30c = data.unknown_c8;
     unknown_310 = data.unknown_cc;
