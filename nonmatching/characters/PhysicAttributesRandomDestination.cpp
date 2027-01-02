@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// FLAGS: --param large-unit-insns=100 --param inline-unit-growth=5 -O3 -fno-strict-aliasing -fsigned-char
 #define PHYSIC_DISTANCE_INLINED
 #include "../../src/game/characters/PhysicAttributes.h"
 
@@ -47,6 +47,8 @@ inline void vector<TriangleUID, GameAllocator<TriangleUID> >::push_back(const Tr
         _M_insert_aux(__gnu_cxx::__normal_iterator<TriangleUID *, vector>(finish), value);
     }
 }
+template vector<TriangleUID, GameAllocator<TriangleUID> >::~vector();
+template unsigned int vector<Neighbor, GameAllocator<Neighbor> >::size() const;
 } // namespace std
 
 static inline TriangleUID randomTriangle(const int &segment, unsigned char layer)
@@ -66,15 +68,23 @@ static inline void shuffle(TriangleUID *first, TriangleUID *last)
     }
 }
 
-// NONMATCHING: 2212 bytes, retail 2180. The block and register layout differ. Sections:
-//   set-up of the band and the thorough search: same shape, other registers; retail puts the block that keeps the closest
-//     triangle before the head of the inner loop and spills the layer count multiplier instead of building it again
-//   growth of the list: same shape, other registers
-//   shuffle and first return: exact shape, but retail places it before the quick form
-//   quick form, choice of the segment: retail calls vector<Neighbor>::size() here and keeps it inline elsewhere
-//   quick form, walk of the triangles: same shape; retail copies the best values in every round
-// Needed: the difference to the middle as a value, and the range test of the thorough search written the other way round.
-// Tried: walks that step the index itself, int and unsigned counters, both orders of the two forms, helpers for the range test, -fno-early-inlining.
+// Not matching: 2180 bytes as retail, 509 words differ because the blocks stand in another order. Sections, by retail offset:
+//   0x000 set-up of the band and the thorough search      same shape, other registers
+//   0x170 triangle outside the band, walk of a layer      retail puts the closest triangle before the head of the loop
+//   0x304 shuffle and first return                        exact shape, but retail places it before the quick form
+//   0x3ac growth of the list                              same shape, retail places it behind the first return
+//   0x4ac quick form, choice of the segment               same shape
+//   0x610 quick form, walk of the triangles               same shape since round 10
+//   0x840 rare blocks                                     two of four at other places
+// Attempts of round 10: 6 on the whole function (searches of 24, 24, 32, 22, 48 and 44 forms).
+// The limits of the inliner are fitted: retail's file is larger and has reached its limit here, so that one size() and one
+// destructor of the list stay calls. The explicit instances, which retail has too, are needed for the same reason.
+// Open: which estimate makes the triangle inside the band the likely case in the thorough search.
+static inline bool isBetween(float distance, float minimum, float maximum)
+{
+    return minimum <= distance && maximum >= distance;
+}
+
 // Picks a triangle of a material whose centre lies between two distances from the origin, or else the one closest to the
 // middle of that band. The quick form looks at one random segment only.
 vector3df PhysicAttributes::GetRandomDestination(unsigned short material, TriangleUID &triangle, const vector3df &origin,
@@ -95,15 +105,15 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
                     const TriangleUID candidate(i, j, k);
                     const vector3df center = GetTriCenter(candidate);
                     const float distance = center.getDistanceFromSQ(origin);
-                    if (minimum > distance || maximum < distance) {
+                    if (isBetween(distance, minimum, maximum)) {
+                        found.push_back(candidate);
+                    } else {
                         const float difference = fabsf(distance - middle);
                         if (difference < bestDistance) {
                             triangle = candidate;
                             best = center;
                             bestDistance = difference;
                         }
-                    } else {
-                        found.push_back(candidate);
                     }
                 }
             }
@@ -134,7 +144,7 @@ vector3df PhysicAttributes::GetRandomDestination(unsigned short material, Triang
         for (int i = 0; i < count; ++i, index = (first + i) % count) {
             const vector3df center = GetTriCenter(TriangleUID(segment, layer, index));
             const float distance = center.getDistanceFromSQ(origin);
-            if (minimum <= distance && maximum >= distance) {
+            if (isBetween(distance, minimum, maximum)) {
                 triangle = TriangleUID(segment, layer, index);
                 return center;
             }

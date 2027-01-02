@@ -10,6 +10,9 @@
 // Round 8 (attempts used up): after the trace of key 12, bbro takes the shared store first (frequency 94), then key 38
 // (88). The 94 are the 88 of key 13 plus 6 of the helicopter branch of key 12, whatever the form of key 13 is. A switch
 // for the pressed test of key 38 gives 157 and moves it too far up; other forms of the keys 12, 13 and 38 change nothing.
+// Round 11 (two sets): bools or inline predicates for "helicopter || airplane", "bike || car || boat" and the pressed
+// test, in the keys 12, 13, 33, 36 and 38 or in all. The predicates give this same code or more differences, the bools
+// another size. The function uses no library member, so an explicit instance is no option.
 // Class views are partial; the key numbers and several field names are uncertain.
 namespace glf {
 struct CoreEvent {

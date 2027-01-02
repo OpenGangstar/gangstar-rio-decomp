@@ -1,29 +1,26 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=24
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=32
 // Start of a cinematic.
-// Not matching: 4124 bytes against 4128, with the same calls and the same stack frame.
-// Sections (retail address: state):
-//   559cb8-559e2c  reset, sound name, hidden objects    order exact, two registers and one slot exchanged
-//   559e2c-559e4c, 55a6ec-55a738  search for ".bdae"    size and data exchanged; retail jumps to the end of the
-//                                                       search when memcmp gives 0, this draft closes the loop
-//   559e50-559f30  database, scene, list of the lights  exact
-//   559f34-559fec  DayTime guard in the light loop      other registers and spills, one move missing
-//   55a030-55a45c  markers, dummy node, mesh loop       order exact, one register and two slots exchanged
-//   55a464-55a6e8  script, animator, camera, end        exact
-//   55a73c-55acd4  cold blocks                          exact apart from registers
-// The first difference of registers comes from the search, and the guard and the slots follow from it.
-// The two inlining limits and the explicit instances leave the same releases as calls as in retail. The
-// instances of _M_grab() and operator= put the cold blocks in the order of retail.
-// Tried: 80 forms of find() (comparison, loop and early continue, with and without char_traits members; those with
-// the members invert the memcmp jump as in retail but move the loop), 12 forms of the call, 45 sets of explicit
-// instances with the limit from 18 to 42, other forms of the list loop, of the null tests of the scene and the
-// database, and goto, break and else instead of the early return.
-// Round 8, five attempts on the search: when find() compares through char_traits::compare(), as in libstdc++, and
-// compare() is marked as used, the jump after memcmp and the place of the loop are both as in retail. Still 4124 bytes:
-// the end test of the loop has its operands exchanged, the registers of the size and the text stay exchanged, and so does
-// the DayTime guard. 11 more forms of find() and growth limits from 20 to 30 do not change that. The shared header is left alone.
-// The original libstdc++ 4.4.3 string gives the same jump, with 4080 to 4084 bytes at the limits 22 to 26.
-// With -fno-sched-spec or -fno-sched-interblock the size is equal, but 178 words still differ, so neither is used here.
+// Not matching: 4128 bytes as in retail, 35 words differ, with the same calls and the same stack frame.
+// What differs (retail addresses):
+//   559e28-559e5c, 55a6ec-55a738  search for ".bdae"   the registers of the size and of the text are exchanged (r8, sl),
+//                                                      and the branch after memcmp is bne instead of beq
+//   end of the cold blocks                             one release of a string stands before that of the sound name
+//                                                      instead of last; all these blocks have the frequency 0
+// SCRIPT_MANAGER_LATE_HELPERS marks DayTime::Get() and char_traits::compare() as used. For Get() this stands for its other
+// callers in retail's unit, cleanCinematic() and cleanCinematicNode(). GCC then expands Get() after branch prediction,
+// which lowers the frequency of the guard in the light loop. That gave the size, the registers and the spill slots of
+// that loop. The reason for compare() is not known.
+// The two inlining limits are fitted: every growth from 28 to 36 gives the same code. The instances of _M_grab() and operator=
+// are needed for the calls of retail.
+// Round 9, six attempts: 15 forms of the call and the light loop; the matching neighbours from ScriptManager.cpp,
+// ScriptManagerLoading.cpp and ScriptManagerDress.cpp in front (no effect); "used" on Get() (35 words); explicit instances
+// and the original libstdc++ string, which leaves the same registers and the same cold block; 24 forms of the calls and of
+// the test of the database; 42 forms of find(). In the dump of the register allocator, the end of the search
+// loop is coloured just before the text and so takes r8. In retail the text must come first.
+// An && instead of the nested test in find() gives beq, but exchanges the operands of the loop compare (39 words or so).
+// Round 8 and before: 91 forms of find(), 12 of the call, 45 sets of explicit instances.
 #define SCRIPT_MANAGER_SHARED_MENUS
+#define SCRIPT_MANAGER_LATE_HELPERS
 #include "../../src/game/scripting/ScriptManager.h"
 
 extern "C" char *strstr(const char *text, const char *searched);

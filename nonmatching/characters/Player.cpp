@@ -1,17 +1,15 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// NONMATCHING: canDetect: 940 of 944 bytes; retail moves the tests of a human followTarget behind the
-//   tests of the current player. Everything else agrees. GCC gives the branch 71% here and 50% when the
-//   two comparisons are one condition or a helper (then the tests stand too early). Retail's place needs
-//   11% to 40%, as for a branch with a call that is not expanded early while the other side has none.
-//   Tried: 80 forms of the condition, of helpers with and without "used", and of named results.
-//   Round 9 (5 attempts by hand): one late helper for both tests, as "isHuman() && isAimedAt(this, object)",
-//   is the right shape: the other side then starts without a call, and a call of the helper would give 29%.
-//   The tests do move out of line, but GCC expands the helper early even with "used" (it is smaller than a
-//   call), so the branch has 50% and the tests stand one trace too early. Below 43% they come after the
-//   tests of the current player. -fno-early-inlining changes other parts (932 bytes). Declaring the offset
-//   before it is assigned does not hide the call of GetPosition.
-//   Round 10 (1 attempt, the sixth by hand): a helper that also holds isHuman() gives 936 bytes and the tests
-//   stay in line. The attempts for this function are used up.
+// NONMATCHING: canDetect: 944 of 944 bytes. One copied block is in another place: retail repeats
+//   "mov r0, #1; b" after the two tests of a human followTarget, this draft after the last melee test.
+//   All other instructions agree apart from the branch distances that follow from it.
+//   Fitted: "used" keeps isFighting() as a call until the late inliner, and its test of "other" makes it larger
+//   than a call; GCC removes that test later. The branch to the two tests then has 29% (retail's place needs
+//   11% to 40%). followTarget is tested twice so that the other side starts without a call.
+//   Open cause: bbro copies "return true" behind a trace when it is the likeliest successor that it can take.
+//   After the second test that needs more than 50%; this form gives 10%, and 37% with separate returns in the
+//   helper. The melee chain must have a likelier successor of one block; a nested last test does not give it.
+//   Tried before round 11: 80 forms of the condition, of helpers with and without "used", of named results,
+//   and -fno-early-inlining (932 bytes). Round 11: 6 attempts.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;
 // offsets and logic follow Rio.
@@ -2414,6 +2412,12 @@ void Player::Load(const Structs::Player &data, glitch::collada::CColladaFactory 
     initSunOcclusion();
 }
 
+// Whether the two characters aim at each other; the name is inferred.
+__attribute__((used)) static inline bool isFighting(const Character *character, const Character *other)
+{
+    return other && (character == other->getTarget() || other == character->getTarget());
+}
+
 bool Player::canDetect(LevelObject *object)
 {
     Character *character = static_cast<Character *>(object);
@@ -2448,11 +2452,11 @@ bool Player::canDetect(LevelObject *object)
     }
     if (followTarget) {
         if (followTarget->isHuman()) {
-            if (object == static_cast<Character *>(followTarget)->getTarget())
-                return true;
-            if (followTarget == character->getTarget())
+            if (isFighting(character, static_cast<Character *>(followTarget)))
                 return true;
         }
+    }
+    if (followTarget) {
         Vector3 offset = GetPosition() - object->GetPosition();
         if (getWeaponRange(0) * getWeaponRange(0) * 2 < offset.getLengthSQ())
             return false;

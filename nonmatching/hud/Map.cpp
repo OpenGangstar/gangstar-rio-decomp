@@ -4,11 +4,12 @@
 // loadMap: 1256 bytes, retail 1244. The code agrees up to vector::_M_fill_insert. There retail moves the pointer at the
 // end of the first loop instead of jumping into it, and computes the size in bytes before it tests the length for zero.
 // The literal 0x3fffffff in _M_check_len makes GCC take a minimum, as in retail; max_size() does not.
-// Round 6, 4 attempts. The real vector of libstdc++ 4.4.3 gives the same calls and blocks as this one and the same
+// Round 6, 5 attempts. The real vector of libstdc++ 4.4.3 gives the same calls and blocks as this one and the same
 // first loop, so the container is not the cause: 15 inlining limits, 19 forms of the code around s_maps, the file with
 // all other functions of the class, and 35 forms of the code before it. None moves the pointer at the end of the loop.
 // The pass that sinks statements moves the pointer step of both fill loops behind the exit test; retail has that in the
 // second loop only. Retail also has the operands of the maximum and of two pointer compares the other way round.
+// Attempt 5: explicit instances of the vector destructor and of size() change nothing or make the code larger.
 //
 // Adapted from gangstar-mv-decomp src/game/hud/Map.cpp. Rio keeps one map for each location.
 extern "C" {

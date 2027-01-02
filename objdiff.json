@@ -879,6 +879,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterManagers.o"
     },
     {
+      "name": "characters-CharacterMeleeFlinch",
+      "target_path": "build/android-arm/target/characters-CharacterMeleeFlinch.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterMeleeFlinch.o"
+    },
+    {
       "name": "characters-CharacterMeleeHitAnimationEnd",
       "target_path": "build/android-arm/target/characters-CharacterMeleeHitAnimationEnd.o",
       "base_path": "build/android-arm/resolved/characters-CharacterMeleeHitAnimationEnd.o"
@@ -2494,6 +2499,11 @@
       "base_path": "build/android-arm/resolved/meta-AchievementManagerCheck.o"
     },
     {
+      "name": "meta-AchievementManagerInit",
+      "target_path": "build/android-arm/target/meta-AchievementManagerInit.o",
+      "base_path": "build/android-arm/resolved/meta-AchievementManagerInit.o"
+    },
+    {
       "name": "meta-AchievementManagerLoad",
       "target_path": "build/android-arm/target/meta-AchievementManagerLoad.o",
       "base_path": "build/android-arm/resolved/meta-AchievementManagerLoad.o"
@@ -3787,6 +3797,11 @@
       "name": "rendering-GS3DStuffMaterialType",
       "target_path": "build/android-arm/target/rendering-GS3DStuffMaterialType.o",
       "base_path": "build/android-arm/resolved/rendering-GS3DStuffMaterialType.o"
+    },
+    {
+      "name": "rendering-GS3DStuffPrintNode",
+      "target_path": "build/android-arm/target/rendering-GS3DStuffPrintNode.o",
+      "base_path": "build/android-arm/resolved/rendering-GS3DStuffPrintNode.o"
     },
     {
       "name": "rendering-GS3DStuffSpecLUT",
@@ -6757,6 +6772,11 @@
       "name": "world-PhysicTweaks",
       "target_path": "build/android-arm/target/world-PhysicTweaks.o",
       "base_path": "build/android-arm/resolved/world-PhysicTweaks.o"
+    },
+    {
+      "name": "world-PhysicTweaksConstructor",
+      "target_path": "build/android-arm/target/world-PhysicTweaksConstructor.o",
+      "base_path": "build/android-arm/resolved/world-PhysicTweaksConstructor.o"
     },
     {
       "name": "world-planeBoxOverlap",

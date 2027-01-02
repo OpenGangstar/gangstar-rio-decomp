@@ -1029,7 +1029,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3a44b8	268	arm	7	25071	hud		game	matched	src/game/hud/HUDDebugs.cpp
 0x3a45c4	144	arm	7	26314	hud		game	matched	src/game/hud/HUDDebugs.cpp
 0x3a4654	56	arm	7	26167	world		game	matched	src/game/world/PhysicTweaks.cpp
-0x3a468c	3884	arm	7	13471	world		game	pending	
+0x3a468c	3884	arm	7	13471	world		game	matched	src/game/world/PhysicTweaksConstructor.cpp
 0x3a55b8	424	arm	7	24714	world		game	matched	src/game/world/PhysicTweaks.cpp
 0x3a5760	56	arm	7	28167	scripting		game	matched	src/game/scripting/ScriptTweaks.cpp
 0x3a5798	852	arm	7	2142	scripting		game	matched	src/game/scripting/ScriptTweaks.cpp
@@ -1128,7 +1128,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3b1748	460	arm	7	23782	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b1914	668	arm	7	3103	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b1bb0	648	arm	7	16977	rendering		game	matched	src/game/rendering/GS3DStuffInteractions.cpp
-0x3b1e38	1132	arm	7	24392	rendering		game	pending	
+0x3b1e38	1132	arm	7	24392	rendering		game	matched	src/game/rendering/GS3DStuffPrintNode.cpp
 0x3b22a4	48	arm	7	27651	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x3b22d4	1896	arm	7	28218	rendering		game	pending	
 0x3b2a3c	904	arm	7	4252	rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -3787,7 +3787,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x45d9ec	32	arm	7	23854	meta		game	matched	src/game/meta/AchievementManager.cpp
 0x45da0c	344	arm	7	21704	meta		game	matched	src/game/meta/AchievementManager.cpp
 0x45db64	1036	arm	7	16554	meta		game	matched	src/game/meta/AchievementManagerLoad.cpp
-0x45df70	748	arm	7	6627	meta		game	pending	
+0x45df70	748	arm	7	6627	meta		game	matched	src/game/meta/AchievementManagerInit.cpp
 0x45e25c	348	arm	7	17586	meta		game	matched	src/game/meta/AchievementManager.cpp
 0x45e3b8	28	arm	7	10568	meta		game	matched	src/game/meta/AchievementManager.cpp
 0x45e3d4	32	arm	7	28196	meta		game	matched	src/game/meta/AchievementManager.cpp
@@ -6483,7 +6483,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x523564	256	arm	7	34677	persistence		game	matched	src/game/persistence/StringManager.cpp
 0x523664	276	arm	7	13362	persistence		game	matched	src/game/persistence/StringManagerLookup.cpp
 0x523778	28	arm	7	6161	persistence		game	matched	src/game/persistence/StringManager.cpp
-0x523794	1532	arm	7	4248	persistence		game	pending	
+0x523794	1532	arm	7	4248	persistence		game	matched	src/game/persistence/StringManagerUnload.cpp
 0x523d90	152	arm	7	24025	persistence		game	matched	src/game/persistence/StringManager.cpp
 0x523e28	140	arm	7	14204	persistence		game	matched	src/game/persistence/StringManager.cpp
 0x523eb4	308	arm	7	5195	persistence		game	matched	src/game/persistence/StringManagerUnload.cpp
@@ -7647,7 +7647,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57d658	12	arm	7	17949	characters		game	matched	src/game/characters/Character.cpp
 0x57d664	8	arm	7	36319	characters		game	matched	src/game/characters/Character.cpp
 0x57d66c	36	arm	7	24512	characters		game	matched	src/game/characters/Character.cpp
-0x57d690	476	arm	7	1773	characters		game	pending	
+0x57d690	476	arm	7	1773	characters		game	matched	src/game/characters/CharacterMeleeFlinch.cpp
 0x57d86c	784	arm	7	2987	characters		game	matched	src/game/characters/CharacterDebug.cpp
 0x57db7c	24	arm	7	20234	characters		game	matched	src/game/characters/Character.cpp
 0x57db94	464	arm	7	35942	characters		game	matched	src/game/characters/CharacterCombat.cpp

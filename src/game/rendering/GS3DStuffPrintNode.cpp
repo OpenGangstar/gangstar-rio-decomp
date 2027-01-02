@@ -1,18 +1,4 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// NONMATCHING: 1140 bytes, retail 1132. The attribute "used" on _M_check_length, _M_disjunct and the destructor of the
-// string delays their expansion until after branch prediction, which puts nearly all blocks in retail's order (1176
-// bytes without it). What is left: retail keeps node in r9 and spills the address of a string literal, GCC spills
-// node here.
-// Tried: other loop forms, getChildren(), append(), an early return, a sum of its own for the children, a reference to
-// the list of children, a named literal, a string made at the start, the pass and register-allocator flags. A counter
-// that runs down gives 1132 bytes, but retail counts up. "used" on char_traits::length as well gives 1132 bytes with
-// 218 different words. Round 8: "used" on each other member of the string, alone and in pairs, changes nothing or brings
-// back calls (944 to 1144 bytes), and the literals and PIC labels before the function have no influence. The register
-// allocator stores node around the loop over depth, because that costs less than the three uses of the literal "  " in
-// the cold blocks of the loop; in retail those blocks must be rarer or the loop must be entered more often.
-// Round 9 (4 attempts, about 85 forms): the first test written with != puts the last three releases in retail's order, so
-// the spill is the only difference left. GCC puts the literal at 1900 and the node at 1800. The original
-// headers of libstdc++ 4.4.3 give 1176 bytes, exactly the draft without "used"; flags and other loops do not help.
 // GS3DStuff::PrintNodeProperties, a debug dump of a scene graph. It has its own file because retail inlines the
 // whole string append here. The string follows libstdc++ 4.4.3; the other class views are partial.
 // The function follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp.
@@ -114,7 +100,7 @@ class basic_string {
 
 public:
     basic_string() : _M_dataplus(_S_empty_rep()._M_refdata(), Alloc()) {}
-    __attribute__((used)) ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
 
     size_t size() const { return _M_rep()->_M_length; }
     size_t max_size() const { return _Rep::_S_max_size; }
@@ -166,12 +152,12 @@ private:
     Char *_M_data() const { return _M_dataplus._M_p; }
     Char *_M_data(Char *text) { return (_M_dataplus._M_p = text); }
     _Rep *_M_rep() const { return &((reinterpret_cast<_Rep *>(_M_data()))[-1]); }
-    __attribute__((used)) void _M_check_length(size_t removed, size_t added, const char *message) const
+    void _M_check_length(size_t removed, size_t added, const char *message) const
     {
         if (this->max_size() - (this->size() - removed) < added)
             __throw_length_error(message);
     }
-    __attribute__((used)) bool _M_disjunct(const Char *text) const
+    bool _M_disjunct(const Char *text) const
     {
         return less<const Char *>()(text, _M_data()) || less<const Char *>()(_M_data() + this->size(), text);
     }
@@ -181,6 +167,10 @@ private:
 }
 
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
+
+// Retail has operator+=(const char *) as a separate function, and other functions of this unit call it. The explicit
+// instance stands for them: GCC then expands the append late, which gives retail's branch frequencies.
+template String &String::operator+=(const char *);
 
 namespace glf {
 class Console {

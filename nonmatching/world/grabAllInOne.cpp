@@ -3,6 +3,10 @@
 // Does not match yet: the size (2444 bytes) and all instructions agree, but 150 words name other registers, first at
 // +0xc. Retail keeps the address of the global offset table, the mutex and the loop index in r5, r6 and r7; here they
 // are in r7, r5 and r6.
+// Round 12, two attempts. The register allocator colours these three in the order of their weighted uses (-fdump-rtl-ira,
+// "Popping"). Here the outer loop runs 2.9 times per call in the estimate (880 against 306), so the mutex and the
+// loop index outweigh the table address; in retail the table address comes first. A joined test
+// "slot < 0 && !create" before the creation gives 2,396 bytes, a positive condition around the rest 2,440.
 //
 // grabAllInOne takes an unused scene that holds the character mesh `name`, or creates one. It is adapted
 // from gangstar-mv-decomp src/game/characters/Character.cpp; the classes follow AllInOneInfo.cpp.

@@ -8,6 +8,7 @@
 // growth), the member pointer conversion of boost, -fno-tree-pre.
 // Round 8, one sweep of 22: explicit instances of the pointer's members, a return inside the test and
 // eight switched-off passes leave 116 words or change the size.
+// The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //
 // The file system of the engine with two additions: archives that are read

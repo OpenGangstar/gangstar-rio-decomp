@@ -8842,6 +8842,29 @@
         ".LC1": "0xd36a00"
       }
     },
+    "characters-CharacterMeleeFlinch": {
+      "source": "src/game/characters/CharacterMeleeFlinch.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character11meleeFlinchEPS_": {
+          "address": "0x57d690",
+          "kind": "code"
+        }
+      }
+    },
     "characters-CharacterMeleeHitAnimationEnd": {
       "source": "src/game/characters/CharacterMeleeHitAnimationEnd.cpp",
       "flags": [
@@ -23826,6 +23849,36 @@
         "_ZNSt9stringbuf3strERKSs": "0xc6711c"
       }
     },
+    "meta-AchievementManagerInit": {
+      "source": "src/game/meta/AchievementManagerInit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=255",
+        "--param",
+        "inline-unit-growth=0"
+      ],
+      "symbols": {
+        "_ZN18AchievementManager4initEv": {
+          "address": "0x45df70",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4"
+      }
+    },
     "meta-AchievementManagerLoad": {
       "source": "src/game/meta/AchievementManagerLoad.cpp",
       "flags": [
@@ -32047,13 +32100,24 @@
         "-fstack-protector"
       ],
       "symbols": {
+        "_ZN13StringManager13loadPackSheetEjj": {
+          "address": "0x523794",
+          "kind": "code"
+        },
         "_ZN13StringManager15unloadPackSheetEjj": {
           "address": "0x523eb4",
           "kind": "code"
         }
       },
       "locals": {
-        "_Z14exchangeAndAddPii": "0xc83ee0"
+        ".LC0": "0xd2e4c4",
+        ".LC1": "0xd45570",
+        ".LC2": "0xd45578",
+        ".LC3": "0xd45580",
+        ".LC4": "0xd45598",
+        ".LC5": "0xd455a0",
+        "_Z14exchangeAndAddPii": "0xc83ee0",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "persistence-tellWrapper": {
@@ -36243,6 +36307,37 @@
         "_ZN5boost13intrusive_ptrIN6glitch7collada14CRootSceneNodeEEC1Ev": "0x419de0",
         "_ZN6glitch15lowerReferencesEPKii": "0x386c78",
         "_ZN6glitch15raiseReferencesEPKii": "0x386c40"
+      }
+    },
+    "rendering-GS3DStuffPrintNode": {
+      "source": "src/game/rendering/GS3DStuffPrintNode.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9GS3DStuff19PrintNodePropertiesEPN6glitch5scene10ISceneNodeEbi": {
+          "address": "0x3b1e38",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2cd8c",
+        ".LC1": "0xd2cda8",
+        ".LC2": "0xd2cdb8",
+        ".LC3": "0xd5048c",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
     "rendering-GS3DStuffSpecLUT": {
@@ -69703,6 +69798,125 @@
         ".LC2": "0xd2c4dc",
         ".LC3": "0xd2b058",
         "_ZNKSs7compareEPKc": "0xc6e688"
+      }
+    },
+    "world-PhysicTweaksConstructor": {
+      "source": "src/game/world/PhysicTweaksConstructor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN12PhysicTweaksC1EPN6glitch7IDeviceE": {
+          "address": "0x3a468c",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd2c050",
+        ".LC1": "0xd2c058",
+        ".LC10": "0xd2c104",
+        ".LC11": "0xd2c11c",
+        ".LC12": "0xd2c130",
+        ".LC13": "0xd2c144",
+        ".LC14": "0xd2c158",
+        ".LC15": "0xd2c170",
+        ".LC16": "0xd2c17c",
+        ".LC17": "0xd2c190",
+        ".LC18": "0xd2c1ac",
+        ".LC19": "0xd744ec",
+        ".LC2": "0xd2c060",
+        ".LC20": "0xd2c1b8",
+        ".LC21": "0xd2c1cc",
+        ".LC22": "0xd2c1d8",
+        ".LC23": "0xd2b700",
+        ".LC24": "0xd2c1e0",
+        ".LC25": "0xd2c1f8",
+        ".LC26": "0xd2c208",
+        ".LC27": "0xd2c218",
+        ".LC28": "0xd2c234",
+        ".LC29": "0xd2c244",
+        ".LC3": "0xd2c070",
+        ".LC30": "0xd2c264",
+        ".LC31": "0xd2c27c",
+        ".LC32": "0xd2c2a4",
+        ".LC33": "0xd2c2cc",
+        ".LC34": "0xd2c2f4",
+        ".LC35": "0xd2c308",
+        ".LC36": "0xd2c320",
+        ".LC37": "0xd2c344",
+        ".LC38": "0xd2c354",
+        ".LC39": "0xd2c378",
+        ".LC4": "0xd2c080",
+        ".LC40": "0xd2c398",
+        ".LC41": "0xd2c3bc",
+        ".LC42": "0xd2c3e0",
+        ".LC43": "0xd47e9c",
+        ".LC44": "0xd2c404",
+        ".LC45": "0xd2c40c",
+        ".LC46": "0xd2c420",
+        ".LC47": "0xd2c428",
+        ".LC48": "0xd2c438",
+        ".LC49": "0xd2c440",
+        ".LC5": "0xd2c098",
+        ".LC50": "0xd2c450",
+        ".LC51": "0xd2c460",
+        ".LC52": "0xd2c468",
+        ".LC53": "0xd2c480",
+        ".LC54": "0xd2c4a4",
+        ".LC55": "0xd2c4b0",
+        ".LC56": "0xd2c4bc",
+        ".LC57": "0xd2c4c8",
+        ".LC58": "0xd2c4d0",
+        ".LC59": "0xd2b6c0",
+        ".LC6": "0xd2c0ac",
+        ".LC60": "0xd2c4dc",
+        ".LC61": "0xd2c4e8",
+        ".LC62": "0xd2c4fc",
+        ".LC63": "0xd2c50c",
+        ".LC64": "0xd2c518",
+        ".LC65": "0xd2c528",
+        ".LC66": "0xd2c540",
+        ".LC67": "0xd2c558",
+        ".LC68": "0xd2c564",
+        ".LC69": "0xd2c570",
+        ".LC7": "0xd2c0c4",
+        ".LC70": "0xd2c580",
+        ".LC71": "0xd2c590",
+        ".LC72": "0xd2c5a0",
+        ".LC73": "0xd2c5a8",
+        ".LC74": "0xd2c5c4",
+        ".LC75": "0xd2c5d4",
+        ".LC76": "0xd2c5e8",
+        ".LC8": "0xd2c0e0",
+        ".LC9": "0xd2c0f4",
+        ".data.rel.ro.local._ZZN12PhysicTweaksC1EPN6glitch7IDeviceEE3C.6": "0xe295b0",
+        ".rodata.str1.4+0x5d0": "0xd4eb2c",
+        ".rodata.str1.4+0x5d8": "0xd4eb40",
+        ".rodata.str1.4+0x5e4": "0xd4eb58",
+        ".rodata.str1.4+0x5ec": "0xd2ea88",
+        ".rodata.str1.4+0x5fc": "0xd4eb84",
+        ".rodata.str1.4+0x60c": "0xd2ea98",
+        ".rodata.str1.4+0x614": "0xd4ebc0",
+        ".rodata.str1.4+0x61c": "0xd2eaa0",
+        ".rodata.str1.4+0x628": "0xd2eaac",
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0",
+        "_ZNSs4_Rep10_M_destroyERKSaIcE": "0xc6df74",
+        "_ZNSs4_Rep20_S_empty_rep_storageE": "0x1080d9c",
+        "_ZNSs6assignEPKcj": "0xc6fd88",
+        "_ZNSs6assignERKSs": "0xc6f67c",
+        "_ZNSsC1EPKcRKSaIcE": "0xc6e91c"
       }
     },
     "world-planeBoxOverlap": {

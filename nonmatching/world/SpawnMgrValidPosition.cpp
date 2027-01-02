@@ -12,6 +12,12 @@
 // Without effect: continue instead of a nested if, an int or an uncounted limit. Farther away: "continue"
 // before "goto found" (it does fall out of the test of the distance, 1292 bytes), a flag in both loop
 // conditions or with break (1328, 1300, 1324), the search as a helper that returns the point (1296, 1276).
+// Round 11, 3 attempts: separate returns in isFree() (1316 bytes); the search as a member that is expanded late
+// (1296 and 1300); one search of 12 with four forms of "continue" and three of isFree() (1292 to 1316).
+// "continue" turns off the loop-exit prediction of its block, so the test of 5.0 gets 50% instead of 4.5% and
+// falls out of the loop as in retail. The increments still move up. One possible reason: GCC moves them when the
+// last block is likely enough (--param min-spec-prob, 40%), and here it has 75%. Even a certain exit would leave
+// about 51%, because points that are not free reach it too.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 

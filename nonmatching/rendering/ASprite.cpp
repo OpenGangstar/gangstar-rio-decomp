@@ -7,6 +7,10 @@
 //     removeFromRootSceneNode; this version places it after them. The streams lie behind the CVertexStreams object,
 //     not in a member array: only then does GCC keep the address of each stream in a register. The helper setTexture
 //     is inferred. -fno-tree-copyrename is for this function only; without it 70 words differ.
+//     Attempts in round 6: 3, searches of 32 forms of the texture statements and the release, 30 of the helper (guard
+//     inside or outside, result type, parts) and 16 of the assertion. None is better. The order follows the estimated
+//     frequencies of the blocks: removeFromRootSceneNode has 1232 and the assertion 707 here (10.1 percent of 6983).
+//     Retail needs at least 1232 for the assertion.
 // The unfinished functions stay in one file: the size of the file decides what GCC expands.
 //
 // Adapted from gangstar-mv-decomp src/game/rendering/ASprite.cpp, which follows

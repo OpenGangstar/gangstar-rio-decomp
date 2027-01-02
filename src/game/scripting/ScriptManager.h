@@ -146,6 +146,16 @@ public:
 
 template<class T> struct char_traits;
 
+#ifdef SCRIPT_MANAGER_LATE_HELPERS
+// For playCinematic: "used" delays the expansion of these helpers, as their other callers do in retail's larger file.
+template<> struct char_traits<char> {
+    static __attribute__((used)) int compare(const char *first, const char *second, unsigned int count)
+    {
+        return __builtin_memcmp(first, second, count);
+    }
+};
+#endif
+
 void __throw_length_error(const char *function) __attribute__((noreturn)); // unnamed in retail
 
 template<class T> inline const T &min(const T &first, const T &second)
@@ -227,8 +237,15 @@ public:
             return position <= length ? position : npos;
         if (count <= length) {
             for (; position <= length - count; ++position) {
+#ifdef SCRIPT_MANAGER_LATE_HELPERS
+                if (data[position] == searched[0]) {
+                    if (Traits::compare(data + position + 1, searched + 1, count - 1) == 0)
+                        return position;
+                }
+#else
                 if (data[position] == searched[0] && memcmp(data + position + 1, searched + 1, count - 1) == 0)
                     return position;
+#endif
             }
         }
         return npos;
@@ -1653,6 +1670,9 @@ extern glitch::scene::ISceneNode *gCineScenePositionMarker;
 
 class DayTime {
 public:
+#ifdef SCRIPT_MANAGER_LATE_HELPERS
+    __attribute__((used))
+#endif
     static DayTime *Get()
     {
         static DayTime s_dayTime;

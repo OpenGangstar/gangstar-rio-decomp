@@ -55,13 +55,15 @@ glitch::video::IVideoDriver *GetVideoDriver();
 boost::intrusive_ptr<glitch::scene::ISceneNode> ConstructScene(const char *filename,
                                                                glitch::collada::CColladaFactory *factory);
 
-// Not matching: equal size, 20 of 236 words differ. Retail holds this in r7 and the address of the test word in r8, ours
-// the other way round. It also exchanges the operands of the comparison in the second byte-swapping loop and copies the
-// result with mov instead of uxtb.
+// Not matching: equal size, 18 of 236 words differ. Retail holds this in r7 and the address of the command type in r8, ours
+// the other way round, and two stack slots are exchanged with them. Ours copies the result with uxtb instead of mov.
+// Writing out the first read, and the result as a conditional, gives the comparisons of the byte-swapping loops.
 // The store through void ** is what gives the retail size: with the declared type the compiler folds the offset of
 // scripts (1112) into the index, (type + 278) * 4, and 278 needs two instructions.
 // Round 8, six attempts: 19 forms of the result, the allocation and the loop, int as the return type, 8-byte alignment of
 // the class, 10 types for the store, 31 more forms of the loop variables, helpers and explicit instances, and 12 flags.
+// Round 9, four attempts: 46 combinations of the result with reads that are written out, 14 forms of the allocation, the
+// loop and an int result, 30 more forms of the result, and 48 with a redundant null test as in the sibling project.
 // Tried: other forms of the loop and of the return, a reference or pointer to the array element, IsBigEndian() as a
 // function of its own, an early return, unsigned bytes, a readAs() helper as in the sibling project, explicit instances of
 // the readers, -O2 and single passes switched off.
@@ -73,7 +75,8 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
     IStreamBase *stream = FileSystemBase::s_fileSystemBase->open(filename);
     int loaded = 0;
     if (stream) {
-    readValue(stream, scriptCapacities[type]);
+    stream->read(reinterpret_cast<unsigned char *>(&scriptCapacities[type]), sizeof(int));
+    FromLittleEndian(scriptCapacities[type]);
     if (scriptCapacities[type] > 0) {
         Script **const list = new (SCRIPT_MANAGER_FILE, 759, 2) Script *[scriptCapacities[type]];
         reinterpret_cast<void **>(scripts)[type] = list;
@@ -103,7 +106,7 @@ bool ScriptManager::loadScriptFile(const char *filename, Script::eType type)
         }
     }
     FileSystemBase::s_fileSystemBase->close(stream);
-    loaded = scriptCapacities[type] == scriptCounts[type];
+    loaded = scriptCapacities[type] == scriptCounts[type] ? 1 : 0;
     }
     return loaded;
 }

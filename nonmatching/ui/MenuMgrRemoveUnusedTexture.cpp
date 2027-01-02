@@ -521,8 +521,8 @@ private:
     TrackingSpotList trackingSpots;
 };
 
-// Differs from retail: 10 of 140 words, first at +0x30. The temporaries of the second swap assignment and of reset()
-// have exchanged stack slots, and the comparison of the index with the count has exchanged operands.
+// Differs from retail: 6 of 140 words, first at +0x30. Only the temporaries of the second swap assignment and of reset()
+// have exchanged stack slots (sp+20 and sp+28).
 // Round 9 (two searches, 66 forms): retail's slots from the top are reset(), first assignment, second assignment, copy;
 // here they are second, first, reset(), copy. An explicit instance of std::swap gives reset(), copy, first, second.
 // Written out instead of std::swap the body grows by 4 bytes, so retail does call std::swap.
@@ -539,10 +539,19 @@ private:
 // well, the same. 6: std::swap and intrusive_ptr_release "used", the same.
 // The compare keeps "count > i", because the increment of i is a later SSA name than the PHI of count. 4: declaring i
 // first, and 5: a helper that takes count by reference, do not change that.
+// Round 13, 6 attempts. 1, a search of 33 combinations of explicit instances (size, operator[], swap, operator=, reset, the
+// constructors, get, resize): no change of slots or compare that also keeps the registers. 2, four bodies of
+// intrusive_ptr::swap and seven loops: none. 3, unsigned types for index and count with a signed compare: this gives
+// retail's compare, because both casts get new SSA names; an unsigned index or count alone does not. 4, a search of 50 sets
+// of "used" marks on that form, 5, named temporaries, and 6, twelve loops with four of those sets: no match.
+// The slots and the registers exclude each other here. operator= and intrusive_ptr_release expanded late give retail's
+// slots, but then the value kept over the assignment and the value read from the other pointer have the same spill cost
+// (5080), and the allocator gives r3 to the first. In the form below the rounding of the block frequencies makes the
+// kept value cheaper (5070), it is coloured second and gets r2 as in retail.
 void MenuMgr::RemoveUnusedTexture()
 {
-    int count = textures.size();
-    for (int i = 0; i < count; ++i) {
+    unsigned int count = textures.size();
+    for (unsigned int i = 0; static_cast<int>(i) < static_cast<int>(count); ++i) {
         if (textures[i]->counter.references == 2) {
             --count;
             std::swap(textures[i], textures[count]);

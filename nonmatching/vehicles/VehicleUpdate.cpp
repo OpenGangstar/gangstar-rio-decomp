@@ -26,6 +26,8 @@
 // is missing), an inline function for the fade-in (the same bytes as now), a flag (this form), "appearing && !isActor()"
 // with an else (other registers from +0x14), a flag that is set by both tests (5892 bytes), and glitch's clamp with
 // references (no change against the earlier draft).
+// Round 12: three attempts. A named bool for the condition of the fade-out, as in the sibling project, gives the same 297
+// words. A fade-in that tests "not an actor and time left" in one condition gives 5892 bytes, alone and together with it.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER

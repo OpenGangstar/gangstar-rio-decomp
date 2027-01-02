@@ -5,6 +5,8 @@
 // Adapted from gangstar-mv-decomp src/game/vehicles/Helicopter.cpp. Rio has other member offsets, passes a fourth
 // argument to applyDamage and keeps the kind of an object in a shared record. Members and virtual functions called
 // unknown have no known meaning. The names of the other members are inferred from their use.
+// Attempts in round 6: 2, searches of 35 and 10 forms of the sums, comparisons, references and planes, none better.
+// The register allocator takes position.X before position.Y; retail must have taken them in the other order.
 extern "C" float sqrtf(float value);
 
 namespace glitch {

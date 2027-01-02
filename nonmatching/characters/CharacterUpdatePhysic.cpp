@@ -3,15 +3,20 @@
 // Character::updatePhysic: moves a character with the ground, along slopes and
 // through a fall, and keeps it inside the world.
 //
-// Difference: 2 of 785 words (first at +0x338), the operand order of two additions: the X part of
-// the velocity on a slope and the X part at the north and south edges of the world. GCC orders the
-// operands by the number of their SSA names, the smaller first. Early scalar replacement (the esra
-// dump) takes the names of the velocity copies from the list of released names, in the order of the
-// blocks. Here the X part gets a small number on the slope (22) and a large one at the edge (487);
-// retail needs the opposite, a number above 419 on the slope and below 202 at the edge.
+// Difference: 1 of 785 words (+0x338), the operand order of one addition: the X part of the velocity on a
+// slope. GCC orders the operands by the number of their SSA names, the smaller first. Early scalar
+// replacement (the esra dump) takes the names of the velocity copies from the list of released names, in
+// the order of the blocks. Here the X part gets a small number on the slope; retail needs a larger one
+// than that of pushX.
 // Attempts in round 8, none with a new match: "used" on velocityOf, SetLinearVelocity, opposite and
 // operator+; the push as a Vector3 in either block and in both; the push as a b2Vec2 in either and both.
-// Sections: walking with the ground exact, slope 1 word, edges 1 word, height and fall exact,
+// Round 9: 1, a late helper for the two vehicle states (10 words).
+// Round 10: 6 for the slope and 5 for the edges, so the limit is reached. The helper pushBack at the north
+// and south edges corrects the word there and changes one in the walking section, which the helper
+// addVelocity corrects again. On the slope: real instances of the vector operators (size 3228), sums that
+// take one or both sides by value or in the other order, addVelocity there too (X right, Y wrong), nine
+// forms of the velocity and the push.
+// Sections: walking with the ground exact, slope 1 word, edges exact, height and fall exact,
 // transformation exact.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
@@ -43,6 +48,20 @@ static inline b2Vec2 velocityOf(const b2Body *body)
     return body->linearVelocity;
 }
 
+// Names inferred. Each helper is used in one place only, which gives retail's operand order there.
+static inline void addVelocity(Character *character, const b2Vec2 &velocity)
+{
+    b2Body *body = character->getBody();
+    body->SetLinearVelocity(velocityOf(character->getBody()) + velocity);
+}
+
+static inline void pushBack(Character *character, Vector3 &direction, float distance)
+{
+    direction.normalize();
+    b2Body *body = character->getBody();
+    body->SetLinearVelocity(velocityOf(character->getBody()) + b2Vec2(direction.X * distance / 1000.0f, direction.Y * distance / 1000.0f));
+}
+
 void Character::updatePhysic(int elapsed)
 {
     const bool isChangingVehicle = hasState(STATE_ENTERING_VEHICLE) || hasState(STATE_EXITING_VEHICLE);
@@ -64,8 +83,7 @@ void Character::updatePhysic(int elapsed)
                 const float y = velocity.Y - direction.Y;
                 getBody()->SetLinearVelocity(makeVec2(x, y));
             }
-            b2Body *body = getBody();
-            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(pushX, pushY));
+            addVelocity(this, b2Vec2(pushX, pushY));
             physicAttributes->isPushed = false;
         }
         const bool isSliding = unknown_6cc && physicAttributes->ground->normal.Z < 0.5f && !unknown_66a;
@@ -97,9 +115,7 @@ void Character::updatePhysic(int elapsed)
             body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(direction.X * outsideX / 1000.0f, direction.Y * outsideX / 1000.0f));
         } else if (outsideY > 0.0f && __builtin_fabsf(GetPosition().Y) - 98000.0 < 0.0) {
             Vector3 direction = -GetPosition();
-            direction.normalize();
-            b2Body *body = getBody();
-            body->SetLinearVelocity(velocityOf(getBody()) + b2Vec2(direction.X * outsideY / 1000.0f, direction.Y * outsideY / 1000.0f));
+            pushBack(this, direction, outsideY);
         }
 
         glitch::core::CMatrix4<float> transformation(sceneNode->getAbsoluteTransformation());

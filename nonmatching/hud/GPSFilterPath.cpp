@@ -25,6 +25,8 @@
 // Round 12: nested tests in crosses() instead of early returns give the same code; vector operators built on -= and +=
 // give 3,548 bytes. With all GPS functions in one file, this crosses() and this getClosestPoint(), and a growth
 // limit after the corner calls of _createGeometry(), it has 3,728 bytes.
+// Round 13: with the real headers of libstdc++ 4.4.3 in place of the vector below it has 4,524 bytes, because the fitted
+// limit then expands other calls. No section work was done on that form.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

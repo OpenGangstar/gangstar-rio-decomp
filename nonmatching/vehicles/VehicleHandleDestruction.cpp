@@ -9,6 +9,10 @@
 // (helpers for the wheel, the comparison and the whole loop, a negated flag, nested tests, the end of the loop in its
 // condition) keep the word or change the size to 1,544, 1,548, 1,620 or 1,628 bytes. With !(height >= water) the
 // comparison is fcmps, but the jump differs.
+//
+// Five attempts in round 12, all worse: the whole sinking inside the loop (1,564 bytes), one named bool over both tests and the
+// sinking as the first branch (1,576 bytes each), the test for an aeroplane inside the loop as an assignment (1,576) and
+// as a nested test (1,548). All of them keep fcmpes.
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #include "../../src/game/vehicles/Vehicle.h"

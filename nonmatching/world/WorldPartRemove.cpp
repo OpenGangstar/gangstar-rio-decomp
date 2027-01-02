@@ -27,6 +27,16 @@
 // is 2536, with the destructor call it stays 2432 but 124 instructions differ. Nested tests give the same as "&&".
 // isLoaded() with an early return gives 2456 bytes; a helper with the erase gives the same code as this file. The state
 // test has 28 percent here; the null root needs about 44 to 50 percent if the state test were the cause.
+// Round 13, three attempts, none better than 7 words.
+//   1. 23 forms of the end of the loop: "continue" in the state test, the delete in both branches, helpers for the delete
+//      and for the whole step, kept and not kept. Two deletes lengthen the prologue, and the two blocks stay exchanged.
+//   2. 12 sets of instances with the original headers of libstdc++ 4.4.3. With an explicit instance of
+//      _Rb_tree::_M_erase(), which retail shares at 0x409b3c, the size is 2432 and only the same two blocks and one
+//      comparison differ. The library declarations of this file are therefore right, and the cause is outside the library.
+//   3. 22 further sets on top of that (operator-, _M_set_node(), ++, +=, push_back(), copy_backward()). Without the instance
+//      of the whole iterator class the size falls to 2176 or 2216.
+// Replay of the block reordering heap: changing the key of any other waiting block does not bring the null root in front
+// of "found in case 3". Only its own frequency does, and it must be 19 to 26 (7.1 to 9.7 percent).
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 

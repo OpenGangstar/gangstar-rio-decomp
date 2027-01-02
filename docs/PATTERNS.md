@@ -450,3 +450,50 @@ If a load is not replaced by partial redundancy elimination, check whether its e
 - An explicit instance of `GameString::operator=` corrects the tests for the empty string in destructors.
 - **Why blocks stand where they stand.** The log of `-fdump-rtl-bbro-details` has everything to replay the heap of the
   block reordering pass outside GCC. With the replay a guess about a frequency can be tested without a compile.
+
+### String layers (w05)
+
+- `GameAllocator` has no copy constructor and no destructor of its own; either one blocks the threading of the
+  allocation of an empty string.
+- Write the `_S_construct` layers as member templates, and define the larger members of the string outside the class.
+- Explicit instances of `_M_copy` and `_M_dispose` correct the block order around string releases.
+- The constructor from text has no branch hint: `text ? text + strlen(text) : text + npos`.
+
+### Exchanged registers in string code (w13: PhysicTweaks constructor)
+
+- Declare `extern template class basic_string<char, ...>;` after a partial `std::string`, and write `compare()` in the
+  order of the library. GCC then keeps no copies of the string's members of its own, expands them in another order, and
+  the registers of the two sizes in `compare()` agree. Worth a try on every draft with a partial `std::string`.
+- Types that contain a union never share stack slots between inlined calls.
+
+### Predictors that decide cold blocks (w08, round 11)
+
+- `continue` switches off the loop-exit prediction for its block: 50 percent instead of 4.5.
+- Testing a pointer again starts the other side without a call: 29 percent instead of 50.
+- A helper that is called once is expanded early; a kept copy (`used`) that is larger than a call is expanded late.
+- The block reordering pass copies a return of one instruction behind a trace when it is the likeliest eligible
+  successor.
+- **An inline predicate inside `&&`** gives both tests 50 percent. In `GSMain::update` the condition
+  `menu->isMusicAllowed && isFirstUpdate()` is the natural form that the marker test had stood for (see the section on
+  blocks that start with a call).
+
+### From Weapon::reloadProjectile and DayTime
+
+- One condition around the body, instead of an early return, keeps the rest of the function hot, so that small
+  destructors are expanded (`Weapon::reloadProjectile`).
+- The order of the registers can follow the size of the gcse hash table (instruction count / 4 | 1). When the dumps
+  show another table size than retail's order needs, look for expressions that add or remove instructions before gcse.
+
+### From the vehicle functions (w03, round 12)
+
+- IRA takes the colourable registers from its stack by weighted uses. One more or one less use of a value inside a hot
+  block can exchange two registers.
+- An early return in a helper that is expanded late gives 39 percent and can correct the order of the cold blocks.
+- Partial redundancy elimination can place a constant 0 at the first merge where retail does not
+  (`persistCollision`, cause not found yet).
+
+### From LightZoneInfo (w01, round 10, not matching yet)
+
+- An explicit instance of `_M_dispose` or `_M_grab` keeps the last call of it from being expanded for free.
+- `vector::operator=` uses two instances of `__copy_m` (for `const T *` and `T *`); the second loop then gets a lower
+  frequency.

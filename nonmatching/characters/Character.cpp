@@ -12,42 +12,6 @@ static inline bool isSame(const LevelObject *left, const LevelObject *right)
     return left == right;
 }
 
-// Difference: 22 of 119 words differ, first at +0xc4.
-// Only the fallDown block differs in position; retail puts it at the end.
-// Tried: helpers for both conditions and nested forms.
-// Reason (bbro dump): the edge to the fallDown block has 1160, the one to setTurnTowardPoint 647, and the
-// larger comes first. With "== 2 ||" (28 percent) the order is right, but then GCC puts the fallDown block
-// in line. Attempts in round 8: 4 (exchanged branches, named flags in both senses).
-// Round 9, 1 attempt: late helpers ("used") for the health test and for the whole condition, no change.
-void Character::meleeFlinch(Character *source)
-{
-    if (!isInAVehicle() && !isFallenDown) {
-        if (isCurrentPlayer() && ((stateFlags & STATE_IDLE) != 0 || hasAttacked(500))) {
-            applyDamage(0, 14, 0, -1);
-            return;
-        }
-        {
-        if (!isCurrentPlayer())
-            setTurnTowardPoint(source->GetPosition());
-        if (!GameObjectManager::isCritter(this)) {
-            if (source->faction == 6)
-                AnimationManager::getInstance()->switchAnimations(*this, animations, AnimationManager::getInstance()->getAnimationSet(116));
-            else
-                AnimationManager::getInstance()->switchAnimations(*this, animations, AnimationManager::getInstance()->getAnimationSet(source->getWeapon()->animationSet));
-        }
-        flinchVariant = source->kickState;
-        if (flinchVariant != 2 && fallHealth <= getHealth()) {
-        setAction(71, flinchVariant + 120);
-        isMeleeFlinching = true;
-        } else {
-        setAction(70, 122);
-        fallDown();
-        isMeleeFlinching = false;
-        }
-        }
-    }
-}
-
 // Difference: 95 of 265 words differ, first at +0x18. All words are right apart from the place of one
 // block: the test of the driver (retail +0x2f8) stands before the actor block here and after the turret
 // block in retail. The bbro dump gives it the frequency 781 and the turret block 780; retail needs at

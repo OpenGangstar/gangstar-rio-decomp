@@ -4,6 +4,11 @@
 // the tab region before the block that tests TAB_HOVERED; this version places it after that block, where
 // the assembler output then uses conditional instructions instead of a branch.
 // Separate returns in contains() change nothing; -fno-early-inlining gives 412 bytes.
+// Round 12, three attempts. The cause is the estimate of the block that tests TAB_HOVERED (-fdump-rtl-bbro): 594 of
+// 10000 is above the limit of 500 for the third round of block placement, so the block goes before the last comparison (297),
+// which retail places first. Retail must reach it in less than 42 percent of the cases in which FLAG_USED is not set, here
+// 50 percent. Joined conditions with "else" raise the estimate to 892 (same 15 words), two separate conditions
+// give 428 bytes, and contains() with "used" weighs every comparison 61 percent, which turns all branches round (412).
 class LevelObject;
 
 class ASprite;

@@ -15,6 +15,14 @@
 // 30 (check before the reference), 66 (if/else, which also raises the priority of the address of the counter above that
 // of the mesh pointer) and 133 (reference before the check, limit 1 instead of 2, dominator passes on). An unlock() call
 // inside the branch instead of the test in the destructor gives 1840 bytes.
+// Round 10 (four attempts): the single decision behind the differences is a jump that the first dominator pass threads,
+// from the null test in the temporary intrusive_ptr to the null test of SegmentLock. Retail keeps both tests. In a
+// scratch copy with the dominator passes on, "mesh(reference.get())", "if (mesh) add; if (!mesh) report" and a barrier
+// (an empty asm, for diagnosis only) before the second test, 438 of 462 words are in place at the size of retail.
+// What is left there: the frequency of the "px != 0" block is 133 (66 with if/else) and has to be 55 to 60; the
+// operand order of the centre of the box (difference 2) is there as well, so it has another cause than the flag; and
+// one store before the second test. Passing the number of the segment or the pointer in other ways, an intrusive_ptr as
+// the member of SegmentLock, late inlining and other limits of the threading do not stop that jump.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

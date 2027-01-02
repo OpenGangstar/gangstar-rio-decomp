@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 //
-// 0x3c4378: 8808 bytes, retail 8912. The calls, the events and their arguments equal retail.
+// 0x3c4378: 8804 bytes, retail 8912. The calls, the events and their arguments equal retail.
 // Retail places several cold blocks (the exit countdown and the main menu that is closing)
 // elsewhere, and other registers and spill slots follow from the block order.
 //
@@ -36,6 +36,17 @@
 // Without gain: helpers for the block of g_gameLaunched and for the preferences block (early return or nested), also
 // with -fno-early-inlining, which gives the frame of retail but 475 equal; labels and scope objects before the calls;
 // a used destructor of DeviceInfo; the other order of the push branch.
+//
+// Round 11 (six sets, attempts used up): the inline predicate isFirstUpdate() inside "&&" goes through a temporary, so
+// both of its tests get 50% and the preferences block 0.29 of the function. This natural form gives 1637 equal, 355
+// registers and 234 different instructions (before: 808, 299 and 1119). It replaces the marker test of round 10, and the
+// tables above describe the older source. A local bool or a predicate for the whole condition gives the same code.
+// The first 400 bytes are now equal but for two instructions. Left: the destructors of the strings in DeviceInfo, which
+// retail expands, the stack slots that follow from them (frame 1444, retail 1476), and the end of the second event.
+// A higher frequency does not explain these destructors: with 50% for either test the block of g_gameLaunched
+// leaves retail's place and only 420 to 525 instructions are equal. They may be expanded inside ~DeviceInfo first, and
+// that one later; 11 forms of the two destructors, helpers with an early return and -fno-early-inlining did not give it.
+// Helpers for the event block with -fno-early-inlining give retail's frame, but at most 511 equal instructions.
 //
 // GSMain::update, apart from src/game/app/GSMain.cpp because the event tracker needs the strings of the
 // standard library. The class views are partial; the parameters of the events are named after
@@ -171,6 +182,8 @@ private:
     MenuMgr *menu;
     bool unknown_0c;
     bool unknown_0d;
+    bool isFirstUpdate() const { return !unknown_0e; } // inferred: no symbol
+
     bool unknown_0e;
 };
 
@@ -179,8 +192,8 @@ void GSMain::update(StateMachine *machine)
 {
     if (menu->isMusicAllowed && Application::s_application->unknown_17b20) {
         if (!unknown_0d) {
-            unknown_0c = true;
             unknown_0d = true;
+            unknown_0c = true;
             menu->mainMenu->showAlert(16391);
         } else if (Application::s_application->isAlertClosed) {
             exit(1);
@@ -188,8 +201,8 @@ void GSMain::update(StateMachine *machine)
     }
     if (menu->isMusicAllowed && glf::Singleton<GameDataFilesMgr>::GetInstance()->unknown_14) {
         if (!unknown_0d) {
-            unknown_0c = true;
             unknown_0d = true;
+            unknown_0c = true;
             menu->mainMenu->showAlert(16389);
         } else if (Application::s_application->isAlertClosed) {
             exit(1);
@@ -203,7 +216,7 @@ void GSMain::update(StateMachine *machine)
             g_NewVersionAvailableMsgShow = true;
         }
     }
-    if (menu->isMusicAllowed && !unknown_0e) {
+    if (menu->isMusicAllowed && isFirstUpdate()) {
         Preferences preferences;
         preferences.LoadAndApply(false);
         unknown_0e = true;
@@ -222,7 +235,9 @@ void GSMain::update(StateMachine *machine)
                 sinceLastSession = 0;
             DeviceInfo info = RetrieveDeviceInfo();
             if (g_startFromPushNotification) {
-                const int source = g_popUpPromoLink ? 9195 : 20876;
+                int source = 20876;
+                if (g_popUpPromoLink)
+                    source = 9195;
                 if (g_sessionCounter == 1)
                     glot::TrackingManager::GetInstance()->AddEvent(20961, glot::eventPriorityNormal, 25532,
                         Player::s_player->level, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

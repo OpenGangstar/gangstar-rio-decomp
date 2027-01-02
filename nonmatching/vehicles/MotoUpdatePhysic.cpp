@@ -12,6 +12,8 @@
 // - Two stack slots at +0x21ec and +0x22c0 are exchanged, and two products there have their operands swapped.
 // Attempts in round 9: driver test 12 forms, getDriver() 6 (no effect), damping 3, handbrake test 3 (worse), wheelie and
 // stoppie 15 (each gets one of the two branches right, never both), length of the drag 7 (no effect), wall 6.
+// Attempts in round 10: steering angle section (+0x1db0..+0x1f40) one search of nine forms: the order of the three cases
+// and one or several calls of getDriver(). None is closer than this one; one form gives the same code.
 // The inlining limit is fitted to the point where the original stops expanding b2Body functions.
 // Sections of the retail function (branch targets and constant pool offsets ignored):
 //   +0x0000..+0x0190  same shape, 1 instructions with other registers

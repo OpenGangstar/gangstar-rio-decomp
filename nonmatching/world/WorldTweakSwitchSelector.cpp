@@ -1,37 +1,30 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
 //
-// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 16 of 652 words differ.
+// WorldTweak::SwitchSelector, 0x3f0214: 2608 bytes, equal to retail; 9 of 652 words differ.
 //
 // Sections by retail offset:
 //   0x000-0x190  entry, map lookup, far plane                       exact
-//   0x190-0x34c  first registration and Mapping                     same shape, other registers
-//   0x34c-0x464  first SetRangeDesc                                 same shape, other registers
-//   0x464-0x634  second registration and Mapping                    same shape, other registers
-//   0x634-0x770  second SetRangeDesc, UpdateSelectors               same shape, other registers
-//   0x770-0xa30  push_back of new names, string releases, literals  exact
+//   0x190-0x34c  first registration and Mapping                     exact but for one compare
+//   0x34c-0x464  first SetRangeDesc                                 exact but for two compares
+//   0x464-0x634  second registration and Mapping                    exact
+//   0x634-0x770  second SetRangeDesc, UpdateSelectors               exact
+//   0x770-0xa30  push_back of new names, string releases, literals  exact but for four compares
 //
-// In each of the four finds the last compare loads the two lengths into r7 and r5, where GCC takes r5 and r7. The
-// loop of the first SetRangeDesc also reverses the operands of one length compare, and "position != end()" is
-// "cmp r9, r1" in retail and "cmp r1, r9" here.
+// What is left are operand orders only. Six compares of a string's _Rep with the empty one are "cmp r9, r1" or
+// "cmp r9, r5" in retail and have their operands exchanged here, and so has the minimum of the two lengths in the loop
+// of the first SetRangeDesc (three words). They follow the numbers of SSA versions that inlining reuses.
 //
-// What brought it from 2596 bytes: early inlining stays enabled, World's instance is an object and not a pointer,
-// and _Rb_tree has the library's separate _S_value and _S_key for links and for base pointers, which settles all
-// stack slots. No effect: either order of the end() compares, an early return in SetRangeDesc, a named Group or
-// Mapping, a base class for _Rep, the bounds checks in _S_compare.
-// Round 7, three searches: reading the size of the other string first in compare() brought 28 words to 16. No effect:
-// the order of the operands in the iterator compares, other forms of find, min and SetRangeDesc,
-// -fno-toplevel-reorder.
-// Round 8, three attempts. (1) compare() as in the library, own size first: 28 words, but the operands of all four last
-// compares then agree ("node < key") and only r5 and r7 are exchanged there. (2) Direct subtraction in place of
-// _S_compare: the same code. (3) A constructor of Mapping per type, which PhysicTweaks needs: the same code. -fdump-rtl-ira shows why: both sizes have equal costs and conflicts, so the lower allocno
-// number is coloured first and takes r5. IRA numbers in reverse order of the instructions and meets "key - node" first,
-// which gives the node the lower number. In retail the key's size has it, as if the block with the minimum came after the
-// block with the subtraction. The two operand orders that are left (the loop of the first SetRangeDesc and
-// "position != end()") follow the numbers of SSA versions that inlining reuses.
+// Round 13: with the real headers of libstdc++ 4.4.3 the registers of the sizes in all four finds agree, and 9 words
+// are left instead of 16. The cause is one line of the library, "extern template class basic_string<char>", together
+// with compare() as it is in the library, own size first. The same line made the constructor of PhysicTweaks match.
+// Attempts after that (six): the constructor of Mapping per type, an early return and the negated == in SetRangeDesc,
+// currentRanges assigned first, empty() for the first test, the buffers outside the loop, vector<string> as an extern
+// template: all give the same 9 words. currentRanges read again in the loop: 2560 bytes.
 //
-// Round 9, one attempt: GCSE's hash buckets are not the cause. With the matching constructor of Update2Debugs in front, which
-// moves every label number, GCSE numbers some shared registers differently, but the code stays the same, 16 words. The functions
-// before this one in retail are those of World.
+// From earlier rounds: what brought it from 2596 bytes is that early inlining stays enabled, World's instance is an
+// object and not a pointer, and _Rb_tree has the library's separate _S_value and _S_key for links and for base
+// pointers, which settles all stack slots. No effect: either order of the end() compares, a named Group or Mapping, a
+// base class for _Rep, the bounds checks in _S_compare, -fno-toplevel-reorder, the constructor of Update2Debugs in front.
 //
 // The debugger panels: glf's Tweakable, glitch's CTweakable and the parts of the standard library that they expand
 // in line. The names of the members are inferred. The containers follow the layout of the GNU library.
@@ -117,8 +110,8 @@ public:
     // Compares the common part first, then the lengths.
     int compare(const basic_string &other) const
     {
+        const size_t ownSize = this->size();
         const size_t otherSize = other.size();
-        const size_t ownSize = size();
         const size_t length = min(ownSize, otherSize);
         int result = Traits::compare(_M_data(), other.data(), length);
         if (!result)
@@ -151,6 +144,9 @@ inline bool operator<(const basic_string<Char, Traits, Alloc> &left, const basic
 {
     return left.compare(right) < 0;
 }
+
+// As in the library: the members of std::string are compiled there and only expanded in line here.
+extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class T, class Alloc = allocator<T> > class vector {
 public:
@@ -284,7 +280,7 @@ protected:
 
     // What the menu knows about one registered variable.
     struct Mapping {
-        Mapping(Type type, void *variable) : type(type), variable(variable) {}
+        Mapping(float *variable) : type(TYPE_FLOAT), variable(variable) {}
 
         Type type;
         void *variable;
@@ -307,10 +303,10 @@ protected:
         if (variables.find(name) == variables.end())
             currentGroup->names.push_back(name);
     }
-    void registerInline(const char *name, Type type, void *variable)
+    void registerInline(const char *name, float *variable)
     {
         RegisterVariableName(name);
-        variables[name] = Mapping(type, variable);
+        variables[name] = Mapping(variable);
     }
 
     __attribute__((used)) void SetRangeDesc(const char *name, const char *range, const char *description)
@@ -401,12 +397,12 @@ void WorldTweak::SwitchSelector(unsigned int selector)
             char range[256];
             sprintf(variable, "lod%d", i);
             ranges->distances[i] = std::min(farPlane, ranges->distances[i]);
-            registerInline(variable, TYPE_FLOAT, &ranges->distances[i]);
+            registerInline(variable, &ranges->distances[i]);
             sprintf(range, "[%d,%d]", 0, static_cast<int>(farPlane / 100.0f));
             SetRangeDesc(variable, range, "");
             sprintf(variable, "lod%d(driving)", i);
             ranges->drivingDistances[i] = std::min(farPlane, ranges->drivingDistances[i]);
-            registerInline(variable, TYPE_FLOAT, &ranges->drivingDistances[i]);
+            registerInline(variable, &ranges->drivingDistances[i]);
             SetRangeDesc(variable, range, "");
         }
         World::sWorld.UpdateSelectors(name);

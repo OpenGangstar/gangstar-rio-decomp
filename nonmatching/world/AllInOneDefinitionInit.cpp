@@ -7,7 +7,7 @@
 // - The index of that loop has two registers in retail and one here.
 // Sections (offsets in retail):
 //   +0x000 to +0x0fc: exact, apart from the distances of branches.
-//   +0x0fc to +0x200: the scene loop and the first node loop have the operands of cmp in the other order.
+//   +0x0fc to +0x200: the first node loop has the operands of cmp in the other order.
 //   +0x200 to +0x2f4: exact.
 //   +0x2f4 to +0x4b8: the comparison of the old capacity with the new length has the other order, and the two tests
 //     of the page size become flags in registers. This is the surplus: 4 instructions here, less 1 that retail has
@@ -31,6 +31,19 @@
 // nodeCount test and a name for isLoaded() changed nothing.
 // Round 12, one search of 32 forms: the two node loops and the scene loop as inline helpers, the body inside
 // "if (database.isLoaded())", and "j < nodeCount". The size is always 2,728 and no operand order changes.
+// Round 13, six attempts on +0x0fc to +0x4b8:
+//   1. 45 sets of one or two more explicit instances that retail shares (vector<MeshInfo>::size(), _M_dispose(), the
+//      destructor, _S_create(), _S_construct(), both operator=, the copy constructor, _M_mutate()): none is better.
+//   2. 16 units with ~AllInOneInfo(), AllInOneInfo::Construct() and AllInOneDefinition::Deinit() in the same file, with and
+//      without -fno-early-inlining: the code of this function does not change.
+//   3. and 4. 25 sets of instances with the original <string> and <vector> headers: the two tests of the page size stay
+//      apart there too, so the string functions here are not the cause.
+//   5. 32 combinations of int and unsigned indices: an int index needs one more multiplication in the node loops.
+//   6. 25 forms of isLoaded() and getVisualSceneCount(): the implicit conversion of the pointer to bool in isLoaded()
+//      lets the value range pass thread the first test, and the scene loop then compares as in retail. Kept.
+// Seen in the dumps: the node loops compare in retail's order (nodeCount, j) until the copy propagation after the partial
+// redundancy pass, which swaps them because the merged nodeCount has the newest SSA number. In retail that number must be
+// lower than that of j.
 // What helped: the explicit copy of the string constructor, which keeps GCC from expanding it early, and the test for
 // an equal allocator in _S_construct(). Without effect: other forms of the string functions, int or unsigned indices,
 // three forms of vector::resize(), copies of vector members, -fno-early-inlining, -fno-tree-pre, -fno-ivopts.
@@ -543,7 +556,7 @@ public:
         factory = other.factory;
         other.factory = oldFactory;
     }
-    bool isLoaded() const { return file.get() != 0; }
+    bool isLoaded() const { return file; }
 
     unsigned int getVisualSceneCount() const { return file->header->collada->visualSceneCount; }
     const SVisualScene *getVisualScene(int index) const;

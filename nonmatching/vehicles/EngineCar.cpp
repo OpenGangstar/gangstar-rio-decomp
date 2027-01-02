@@ -1,6 +1,22 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 #include "../../src/game/vehicles/EngineCar.h"
 
+// Retail has normalize() as a separate function too. The explicit instance stands for its other callers and delays the
+// expansion here, which puts the two square root blocks in retail's order.
+namespace glitch {
+namespace core {
+template <typename T>
+inline vector3d<T> &vector3d<T>::normalize()
+{
+    T length = getLengthSQ();
+    if (length != 0)
+        *this *= T(1) / sqrtf(length);
+    return *this;
+}
+}
+}
+template Vector3 &Vector3::normalize();
+
 // NONMATCHING: movePointOnPath is 1112 bytes, retail 1100. An unsigned "next" gives the stack frame of retail. What is
 // left: retail adds the step to "current" and to "next" in every round of the loop, but GCC sees here that the new
 // "current" is the old "next" and copies it, which costs a register and exchanges others. Retail also keeps the size
@@ -15,6 +31,13 @@
 // retail selects "next" there. The extra copy comes from GCC's partial redundancy elimination: it knows that the first
 // current + step is the initial "next". Retail shows neither that nor the constant -1 in the limit of the other branch,
 // so both come from a form in which GCC does not know the value of the step.
+// Round 10 (6 attempts, 223 scripted forms and flags): the three extra instructions are the copy current = old next, the
+// addition at the end of the loop, and a spill of the address of "to" that follows from the register they cost. They
+// come from the partial redundancy elimination on RTL (gcse1), not from the one on trees: the optimised tree still has
+// current + step in each round. It fails only when the first "next" and the loop use different pseudo registers for the
+// step (signed and unsigned); that gives 1128 bytes, because then the step takes two registers. The sum with the
+// register at +0x80 is probably the work of postreload: -1 is already in r5 there, while it is set after the sum here.
+// Instances of size(), getSize(), the operators and getLength() do not help.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
 {
     const Path *track = path;
@@ -37,7 +60,7 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
     track->getWaypoint(current, from);
     track->getWaypoint(next, to);
     Vector3 direction = to - from;
-    direction.normalizeInline();
+    direction.normalize();
     Vector3 target = point + direction * remaining;
     Vector3 closest;
     closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
@@ -50,7 +73,7 @@ void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsi
         next += step;
         track->getWaypoint(next, to);
         direction = to - from;
-        direction.normalizeInline();
+        direction.normalize();
         target = closest + direction * remaining;
         closest = CollisionHelpers::getClosestPoint(Line3(from, to), target);
         } else {

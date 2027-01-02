@@ -20,6 +20,10 @@
 // "used"), a late _M_insert_aux, iterators built in push_back, and inline functions for both comparisons.
 // Round 10 (two attempts): the function against the real library headers of the NDK, with three forms of the condition
 // and with limits from 440 to 900, gives 1,004 to 1,500 bytes and at most 230 equal instructions; this draft has 242.
+// Round 11 (one set): explicit instances of vector::size (no change) and _M_allocate (1,100 bytes), both of which retail
+// shares. The test of length gets 50 percent because the token block is not dominated by it, so the call heuristic
+// counts only for !skipEmpty. A positive test of a count, which gives the block about 0.5, gives 1,056 bytes, so the
+// frequency alone is not the cause.
 // The limits keep the last push_back and the last string release out of line, as in retail.
 typedef unsigned int size_t;
 

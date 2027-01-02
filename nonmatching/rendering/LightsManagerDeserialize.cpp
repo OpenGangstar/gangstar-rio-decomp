@@ -4,6 +4,9 @@
 // checks whether the prefix copy is shared before the one that strips '\r', and the block that grows the vector before
 // the copies of leaked strings, so two branch probabilities still differ; some stack slots of allocators differ too.
 // Tried: both early-inlining modes, seven sets of explicit instances, inline and plain reserve().
+// Round 12, four attempts: an explicit instance of append() gives 2,148 bytes, one of _M_insert_aux() 2,292, one of
+// _Rep::_M_grab() changes nothing. A scratch copy compiled with the original library headers gives 1,612 bytes with
+// large-unit-insns=1000 and 2,848 with 1200, so the headers alone do not decide it.
 //
 // The inlining limits are fitted: they decide that the constructor and push_back() are expanded only inside the loop.
 // 1200 instead of 1210 since the library header keeps a copy of _M_dispose.

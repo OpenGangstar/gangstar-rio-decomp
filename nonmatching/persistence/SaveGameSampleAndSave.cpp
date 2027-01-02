@@ -1,6 +1,6 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=0
-// Not matching: the size and all instructions agree except the bottom tests of the BCOL and CCOL loops, which
-// compare (end, iterator) here and (iterator, end) in retail (first difference at +0x1288). GCC orders the
+// Not matching: the size and all instructions agree except the bottom test of one collectible loop, which
+// compares (end, iterator) here and (iterator, end) in retail. GCC orders the
 // operands by SSA version; the version of the new induction variable depends on how many names were freed.
 // Without one of the _Destroy loops, or with the current weapon chosen by a conditional expression, a third loop
 // turns as well, so retail freed more names before this point, not fewer. The size tests (!= 0, > 0), postfix
@@ -10,6 +10,11 @@
 // loops also got old names with low numbers. The loop over the four consumables, which GCC unrolls just before
 // ivopts, frees more names and gives the same bytes as four written statements; other forms of that loop, of the choice
 // of the current weapon, of the sums and of the return path changed nothing or more.
+// Round 9, six attempts: explicit instances of the members that retail shares (size() of the three pointer vectors, the
+// string constructor, compare, append, both assignments, _M_dispose and _M_grab) and 40 forms of the six iterator loops
+// change nothing. vrp2 numbers the tested iterator with the last freed names. The outfit as a loop over three parts,
+// together with an unsigned index for the consumables, frees them in another order and turns one of the two loops; one
+// word is left. Of 42 variants on top of that none turned the last one.
 // The size limits of the inliner are fitted: retail calls WeaponManager::getInstance() at the start and expands
 // it in the WEPN loop.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio writes into a buffer first, encrypts it
@@ -347,9 +352,8 @@ bool SaveGame::SampleAndSave(const char *name)
 
     BlockCustoms customs;
     customs.id = 0x50435553; // PCUS
-    customs.unknown_0c = Player::s_player->getCustoms()->unknown_10->id;
-    customs.unknown_10 = Player::s_player->getCustoms()->unknown_14->id;
-    customs.unknown_14 = Player::s_player->getCustoms()->unknown_18->id;
+    for (int i = 0; i < 3; ++i)
+        customs.parts[i] = Player::s_player->getCustoms()->parts[i]->id;
     WriteBlock(customs);
 
     BlockSkills skills;
@@ -616,7 +620,7 @@ bool SaveGame::SampleAndSave(const char *name)
 
     BlockInt consumable;
     consumable.id = 0x43534d42; // CSMB
-    for (int i = 0; i < 4; ++i) {
+    for (unsigned int i = 0; i < 4; ++i) {
         consumable.value = Player::s_player->consumables[i]->getAmount() << 16 | i;
         WriteBlock(consumable);
     }

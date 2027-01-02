@@ -284,9 +284,7 @@ struct CustomPart {
 // The parts of the outfit that are saved.
 struct PlayerCustoms {
     unsigned char unknown_00[16];
-    CustomPart *unknown_10;
-    CustomPart *unknown_14;
-    CustomPart *unknown_18;
+    CustomPart *parts[3];
 };
 
 struct Skill {
@@ -566,9 +564,7 @@ public:
         virtual void Read(DataStream *stream);
         virtual void Write(DataStream *stream) const;
         virtual int Size() const;
-        int unknown_0c;
-        int unknown_10;
-        int unknown_14;
+        int parts[3];
     };
 
     struct BlockSkills : public Block {

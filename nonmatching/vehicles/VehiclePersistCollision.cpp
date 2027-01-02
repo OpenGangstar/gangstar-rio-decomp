@@ -9,6 +9,10 @@
 // first pair (748 bytes), separate tests (732 to 744), reference helpers and a helper for "both set", expanded early or
 // late (732 to 740), a small struct that holds the pair (740 to 752). All of them still lose the test. In retail the two
 // pointers must come from merges that the compiler could not relate to each other.
+// Round 12, no new source form, only the dumps: the test is lost because -O3 also moves expressions that are only partly
+// anticipated (-fdump-tree-pre): it puts the constant 0 at the merge behind the tests of this vehicle. In retail this step
+// did not happen there, but the same pass did insert the test at the merge behind the tests of the other vehicle. Without the
+// pass, without value ranges or with -O2 the function has 728 bytes, so the flags are not the reason.
 //
 // Vehicle::persistCollision keeps track of a vehicle that rolls over another one.
 

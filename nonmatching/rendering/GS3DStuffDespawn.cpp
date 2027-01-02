@@ -2,26 +2,20 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: the size is right (1664 bytes), 335 of 416 words differ, mostly because blocks stand elsewhere. The
-// attribute "used" on isDespawnable delays its expansion and brings the code closer to retail than -fno-early-inlining
-// did. Round 8: isBike tests the category before the metatype, which gave the missing 4 bytes.
-// What is left: at the test of isVehicle after the test for a living character both ways have 50 %, and GCC continues
-// with the rarer of the two blocks (-fdump-rtl-bbro: 412 for the vehicle, 495 for the centre). Retail continues with the
-// centre for people, the list s_loH and the call of disable, so there the vehicle's part must be the more frequent one.
-// The vehicle's part then moves away, and the stack slots of some positions follow. In retail two compares, with
-// stealVehicle and lastUsedVehicle, also have the member first; GCC orders them by SSA version, not by the source.
+// NONMATCHING: the size is right (1664 bytes) and 377 of 416 instructions have retail's shape and order; the rest differ
+// in the place of two blocks and in stack slots, which shifts many words (321 words differ, first at +0xc).
+// Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
+// are small functions with early returns. The early returns make the way to the centre for people rarer than the
+// vehicle's part, so GCC continues with it, as retail does.
+// What is left: (1) the call of isActor for the object at +0x45c and the second test of the driver at +0x538 stand
+// further back in retail, so GCC held them for rarer there; (2) the radii of the parking places are computed with mla,
+// so retail's frequency for them is below 1/1000 of the loop's; (3) stack slots of the positions; (4) the operands of
+// the compares with stealVehicle and lastUsedVehicle and of the limit are swapped (GCC orders them by SSA version).
 // Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the first test
-// is one condition with ||; the offset of a police officer is a named local; the limit stands on the left of the
-// compare with the distance.
-// Tried: -O2 and -O3, the vehicle's part as a further function, the driver tests written out, nested and joined
-// conditions, goto, "used" on every other helper, the choice of the centre inverted, and an early return at the start
-// or in checkForDespawn, the limit and the last conditions written as separate returns, helpers for the first tests,
-// explicit instances of the vector members, and the parameter as a reference (swaps the wrong compares).
-// Round 9 (6 attempts, about 220 scripted forms): the first difference is the target of the branch to isActor, a
-// consequence of the block order. GCC takes the centre for people after the test only if its frequency is less than nine
-// tenths of the vehicle's (450 and 412 here). A goto that skips the test for a living character without a combined
-// condition gives retail's order there (1624 bytes), but it makes the rented vehicles too frequent. Testing the distance
-// in one condition with the police gives 450 and 487, but adds 8 bytes to the frame, so retail has the named offset.
+// is one condition with ||; the offset of a police officer is a named local. The attribute "used" on isDespawnable
+// delays its expansion; without it the code is further from retail.
+// Tried: -O2, "used" on every helper, getDriver, isActor tests, the rented vehicles, the centre, the limit and the list
+// as functions with and without early returns, goto, nested and joined conditions, explicit vector instances.
 namespace glitch {
 namespace core {
 template <class T>
@@ -184,7 +178,12 @@ public:
     LevelObject *disable(LevelObject *object, bool unknown);
     static bool isAirplane(int metatype);
     static bool isCar(int metatype) { return sGom.types[metatype].category == 4; }
-    static bool isBike(int metatype) { return sGom.types[metatype].category == 5 || metatype == 5; }
+    static bool isBike(int metatype)
+    {
+        if (sGom.types[metatype].category == 5)
+            return true;
+        return metatype == 5;
+    }
     static bool isBoat(int metatype) { return sGom.types[metatype].category == 6; }
     static bool isHelicopter(int metatype) { return sGom.types[metatype].category == 7; }
     // Whether objects of this metatype share the police force's knowledge.
@@ -235,6 +234,16 @@ public:
     static GameObjectManager *gom;
 };
 
+// Whether an object is a vehicle that has not exploded. The name is inferred.
+static inline bool isWorkingVehicle(LevelObject *object)
+{
+    if (!object->type->isVehicle)
+        return false;
+    if (static_cast<Vehicle *>(object)->isExploded())
+        return false;
+    return true;
+}
+
 // Whether an object is so far away from the player that it can go. The name is inferred.
 __attribute__((used)) static inline bool isDespawnable(LevelObject *object)
 {
@@ -251,7 +260,7 @@ __attribute__((used)) static inline bool isDespawnable(LevelObject *object)
                 if (offset.getLength() < 15000.0f)
                     return false;
             }
-        } else if (object->type->isVehicle && !static_cast<Vehicle *>(object)->isExploded()) {
+        } else if (isWorkingVehicle(object)) {
             const Vehicle *vehicle = static_cast<const Vehicle *>(object);
             player = Player::s_player;
             if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {

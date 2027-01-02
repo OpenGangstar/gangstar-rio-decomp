@@ -19,6 +19,11 @@
 // 3: goto to the end, no change, because this C++ front end adds no estimate for it. 4 to 6: the equals(condition, true)
 // hint on each condition lowers result to 445 or 503 where it was read, but the registers or the block order change too
 // (first: 237 words, loop: 3,156 bytes, side mission: 3,140 bytes).
+// Round 13, 3 attempts, 55 forms in all; the slots never changed without other damage. 1: explicit instances of each list,
+// iterator and vector member, alone and together, change nothing. 2: the declarations of the last branch in another order
+// (3,140 bytes) and helpers for the three conditions, "used" or not (no change, or 3,148 bytes). 3: 27 pairs of helpers with
+// early returns for the first two conditions: the estimates do change, but the slots stay and the registers of the side
+// mission or the cold blocks move (54 words or more).
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

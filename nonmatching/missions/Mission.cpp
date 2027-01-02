@@ -11,6 +11,13 @@
 //   goto, gives 1908 bytes. The message test falls to 2,153 of 7,135, still above a fifth, and the test of the
 //   pointer stays in the code. gangstar-mv-decomp matches only with a static trace level that is never set;
 //   that is dummy code and was not used.
+//   Round 11, 3 attempts. (1) A __builtin_expect that makes the message test cold (1904 bytes) does join
+//   STATE_ENDED to it, so the cause is right, but the two tests after it become cold as well, which retail
+//   does not have. All three must be a little colder than one case of the switch (1,020 of 7,135).
+//   (2) Retail also runs from IsAllStreamingDone straight into the save. The save as a helper with early
+//   returns does not give that: 29% when it is expanded early, 39% when late.
+//   (3) One search of 8: these forms with and without -fno-early-inlining. One has 1896 bytes, by chance: the
+//   layout is no closer, and the flag breaks Mission::message.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

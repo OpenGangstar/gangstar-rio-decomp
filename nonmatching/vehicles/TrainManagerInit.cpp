@@ -1,10 +1,10 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=610
+// FLAGS: -O2 -finline-functions -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=610
 // Reads the names of the train paths and creates the trains.
 // The library containers are written out here as in libstdc++ 4.4.3, because retail inlines the
 // editing of the path name and the growth of the vector of paths. The parameters of the inliner stand
 // for the size of the original file: with them retail's choice of inlined members is reproduced.
 //
-// Not matching: 2316 bytes, retail 2312, with the same calls. The differences that are left:
+// Not matching: 2312 bytes like retail, 325 words differ, with the same calls. (2316 bytes with -O3.) The differences that are left:
 // - the locals of TrainPath::read() (the length and the byte order test) lie above the two iterators of
 //   vector::_M_insert_aux() in the frame, in retail below them (+0x100, +0x570). This shows the order in which
 //   GCC inlined the two;
@@ -27,6 +27,12 @@
 // - The clamp of _M_check_len() stays in line in all seven forms that were tried, and with the original headers of
 //   libstdc++ 4.4.3 too. It is therefore not caused by the containers that are written out here.
 // - With the original headers and no parameters for the inliner _M_mutate() is expanded in resize() as well.
+// Round 10: six attempts, all used.
+// - With -finline-functions at -O2 instead of -O3 the size is that of retail. The difference is -fgcse-after-reload.
+// - Explicit instances of the string and vector members that retail shares, alone and together, change which members
+//   are expanded. With the limit of the inliner that gives the calls of retail again, the code is the same as before.
+// - Bodies with explicit instances instead of the four declared specializations also give the same code. The clamp
+//   of _M_check_len() leaves the line only if size() is expanded, but retail calls size().
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets:
 //   +0x0 to +0x7d0: same shape except for 13 instructions, other registers
 //   +0x7d0 to +0x908: different

@@ -495,6 +495,21 @@ private:
 // Read from the tree dumps: jump threading in dom1 makes the merged "first" of the last test, with a number from the
 // list of released names, after "last" was numbered in ch. Tried in round 11 (attempts 7 to 9): "used" and explicit
 // instances of 13 helpers, nine forms of the vector part, ten forms of the loops with the test inside the body.
+// Round 13, with the real headers of libstdc++ 4.4.3: they give 1188 bytes, and 1156 bytes with the same 2 words when the
+// path is emptied by _M_erase_at_end() in a file with all GPS functions. What decides is the jump threading of vrp2:
+// with path.clear() the test reads "cmp r5, r6; blt" as in retail, but "last >= first" is threaded as well, the blocks
+// are visited in another order and the second copy loop of _M_insert_aux() starts from another register (1184 bytes).
+// With _M_erase_at_end() nothing is threaded and only the test is turned. A last loop that leaves through "break" when
+// isEndTriangle() holds gives retail's test, too, but exchanges r1 and r2 in the load of the triangle (7 words); five
+// forms of isEndTriangle() do not change that. Other forms with "break" or "else break": 10 and 14 words. The same
+// form for the first loop: 1160 bytes. erase(begin, end): 1164 bytes.
+// Round 14, six attempts (searches of 8 to 48 forms). Explicit instances of size(), push_back() and copy_backward(), which
+// retail shares, change nothing here; the one of the iterator's operator-() gives 1192 bytes. A last loop whose "continue"
+// stands in the body ("for (; last > first; --last) { if (path triangle && !isEndTriangle(triangle)) continue; break; }")
+// turns the test as in retail and leaves 2 other words: the last two branches at +0x404 are "bne loop; b exit" instead of
+// "beq exit; b loop". GCC chooses between them by the estimate for leaving the loop, which must be 50 percent or more.
+// The forms with "last > first" in the loop header have that estimate, but then exchange r1 and r2 (7 words) or turn the
+// first test (2 words).
 // Asks the traffic network for the way from the player to a position. The ends that lie in the area of their own
 // triangle are left out. "unknown" is a flag of the path search.
 void GPS::_retrievePath(const Vector3 &position, PointList &path, bool unknown)

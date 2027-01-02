@@ -52,6 +52,10 @@
 // before the loop and the asserts out of line. Making the whole function colder does not confirm this: a higher
 // threshold (--param hot-bb-frequency-fraction from 200 down to 10) gives 5,884 to 6,532 bytes, and a hotter scan in
 // contains gives 6,564 bytes and loses the corners d, e and f. Only the loop over i can be colder, not the loop over j.
+// Round 11 (read from the dumps, no variants): no predictor can do that. The start of the loop over j has the frequency of
+// the body of the loop over i, 61, and the loop over j 921. GCC expects at most 22 rounds (95.5%), so with the loop over
+// j unchanged the body of i cannot fall below about 40, and a guard before the loop over j would make i hotter. Something
+// else must keep the load of i, for example a store or a call that GCC sees after the increment.
 //
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.

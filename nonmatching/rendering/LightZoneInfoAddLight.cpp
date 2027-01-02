@@ -582,6 +582,14 @@ template<> void vector<GameString>::push_back(const GameString &value);
 // to 310, but it expands _M_dispose() at the last release and not at the early returns, the reverse of retail, and it
 // spills the address of times[i].lights, where retail spills the message and the factor of the division. A second
 // caller of push_back() and max-inline-insns-auto=110 expand _M_insert_aux() late and leave both differences.
+// Round 10, five attempts in scratch copies with the original <string> and <vector>, early inlining, and explicit
+// instances of _M_dispose(), push_back(), _M_check_len() and __uninitialized_move_a(): at large-unit-insns=690 to 710
+// the calls are those of retail, in the same order, and everything up to +0x00f4 and after the growth part is exact
+// (157 of 193 words in place, 194 words). The explicit instance of _M_dispose() is what keeps its last call.
+// The rest is the growth part, as in round 9: GCC expands _M_insert_aux() early, so _M_check_len() gets a frequency of
+// 46 instead of 682 and the registers differ. Its size is between 100 and 102; below that value of max-inline-insns-auto
+// it is never expanded, and above it always early. With a second user it stays a call. What made retail expand its only
+// call late is not known.
 void LightZoneInfo::addLight(std::string name)
 {
     GameString newName(name.c_str());

@@ -438,7 +438,7 @@ private:
     float arrival_distance_squared;
 };
 
-// Not matching yet: 1528 bytes in both, 13 of 382 words differ, all in the inlined range insert.
+// Not matching yet: 1528 bytes in both, 11 of 382 words differ, all in the inlined range insert.
 // 1. +0x384: retail keeps the size of the inserted range in r0 and the free room in r1; here the two are swapped.
 // 2. +0x540: retail compares "last" with the position (cmp r1, r6), here the operands are the other way round.
 // GCC orders both by the numbers that it gives to the values, so other declarations and accessors move them.
@@ -447,6 +447,12 @@ private:
 // a finish accessor, std::distance, reference parameters and a dispatch helper.
 // Tried in round 11 (attempt 6): 22 combinations of "used" on the vector helpers and a copy loop with the test inside.
 // "used" on insert() moves the destination of the first copy from r2 to r0; none reaches retail.
+// Round 13: the two weights of the cost were exchanged (0.7 belongs to the distance, 0.3 to the way along the path), which
+// settles the order of the literals. With the real headers of libstdc++ 4.4.3 the second difference goes away in a file
+// with all GPS functions, built with "--param inline-unit-growth=0 --param large-unit-insns=7500": 1528 bytes, 10 words,
+// all of them the two registers of the first difference. Alone, the real headers give 1604 bytes, because GCC expands
+// more; explicit instances of copy, copy_backward, size, _M_check_len and erase give 1552, also with operator- 1804.
+// Attempts in round 13: six.
 // Finds the point of the path that is the best to return to, and appends the
 // connection from the given position to what is left of the path.
 void GPS::_attachToPath(const Vector3 &position)
@@ -467,7 +473,7 @@ void GPS::_attachToPath(const Vector3 &position)
         point = segment.getClosestPoint(position);
         const float along = travelled + path[i].getDistanceFrom(point) / 1000.0f;
         const float distance = position.getDistanceFrom(point) / 1000.0f;
-        const float cost = distance * 0.3f + along * 0.7f;
+        const float cost = distance * 0.7f + along * 0.3f;
         if (cost < best) {
             best = cost;
             index = i;

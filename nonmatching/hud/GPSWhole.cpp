@@ -29,7 +29,10 @@
 // that needs the growth limit of the whole unit. "--param inline-unit-growth=0 --param large-unit-insns=7500" imitates it:
 // _createGeometry() stays the same, _filterPath() gets 3,864 bytes (retail 3,604), update() 768 (retail 744).
 //   _retrievePath    1,184 against 1,156: retail reuses the end pointer of the first copy loop of _M_insert_aux()
-//   _attachToPath    1,512 against 1,528: with the two parameters 1,528, and 12 of 382 words differ in insert()
+//   _attachToPath    1,512 against 1,528: with the two parameters 1,528, and 10 of 382 words differ in insert()
+// Round 13: the real headers of libstdc++ 4.4.3 in place of the copy below give the same sizes and the same 12 matches.
+// An explicit instance of the iterators' operator- makes push_back() equal to retail's (480 bytes at 0x3f6804), but
+// _createGeometry() grows to 11,608 bytes.
 // _updatePath() matches in src/game/hud/GPSUpdatePath.cpp with another form of operator!=.
 // The constructor, the destructor and clean() match in their own files (atomic helpers, -fno-early-inlining).
 typedef __SIZE_TYPE__ size_t;
@@ -1569,7 +1572,7 @@ void GPS::_attachToPath(const Vector3 &position)
         point = segment.getClosestPoint(position);
         const float along = travelled + path[i].getDistanceFrom(point) / 1000.0f;
         const float distance = position.getDistanceFrom(point) / 1000.0f;
-        const float cost = distance * 0.3f + along * 0.7f;
+        const float cost = distance * 0.7f + along * 0.3f;
         if (cost < best) {
             best = cost;
             index = i;

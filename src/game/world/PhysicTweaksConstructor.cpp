@@ -2,30 +2,8 @@
 //
 // The constructor of PhysicTweaks. The other members are in src/game/world/PhysicTweaks.cpp.
 //
-// 0x3a468c: 3884 bytes as in retail, 6 of 971 words differ, all in the last compare of the find that is expanded in line.
-// There retail holds the size of the key in r4 and that of the node in r6, and GCC here takes r6 and r4.
-//
-// Sections by retail offset:
-//   0x000-0x190  entry, first registrations        exact
-//   0x190-0x320  registrations, layer names        exact
-//   0x320-0x4b0  find, push_back                   same shape, two registers exchanged (6 words)
-//   0x4b0-0x640  Mapping, releases, second group   exact
-//   0x640-0xaf0  Airplane, Car, Moto (3 sections)  exact
-//   0xaf0-0xf2c  Moto, return, releases, literals  exact
-//
-// Round 8, two attempts (before: 3880 bytes with -fno-early-inlining):
-// 1. The library templates of WorldTweakSwitchSelector.cpp, compare() in the library's order and no fitted flag: 13 words.
-// 2. A constructor of Mapping and a registerInline for the type of the variable, in place of a type argument: 6 words.
-//    With the constant argument, ipa-cp makes a clone of registerInline, and that extra copy reversed the stack slots of
-//    the two temporary keys.
-// What is left: both sizes have equal costs and conflicts in IRA, so the lower allocno number is coloured first and takes
-// r4. IRA numbers in reverse order of the instructions and meets "key - node" first, which gives the node the lower
-// number. In retail the key has it. WorldTweak::SwitchSelector has the same difference four times.
-//
-// Round 9, one attempt: this is not the effect of GCSE's hash buckets that BulletTraceManager's constructors show. Neither size
-// is an expression that GCSE shares, so no label number reaches them. Checked with the constructor and Create of Update2Debugs and
-// PhysicTweaks::Create in front, in one file (all three match there): the 6 words stay, and the two temporary keys exchange their
-// stack slots as well (13 words). In retail SpawnZoneTweaker's constructors have the key in the lower register, too.
+// The library declares basic_string<char> as "extern template". GCC then keeps no copies of the string's members of its
+// own, which changes the order in which it expands them, and with it the registers of the two sizes in compare().
 #include <stddef.h>
 
 extern "C" {
@@ -108,8 +86,8 @@ public:
     // Compares the common part first, then the lengths.
     int compare(const basic_string &other) const
     {
-        size_t ownSize = this->size();
-        size_t otherSize = other.size();
+        const size_t ownSize = this->size();
+        const size_t otherSize = other.size();
         const size_t length = min(ownSize, otherSize);
         int result = Traits::compare(_M_data(), other.data(), length);
         if (!result)
@@ -142,6 +120,9 @@ inline bool operator<(const basic_string<Char, Traits, Alloc> &left, const basic
 {
     return left.compare(right) < 0;
 }
+
+// As in the library: the members of std::string are compiled there and only expanded in line here.
+extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 template <class T, class Alloc = allocator<T> > class vector {
 public:

@@ -14,6 +14,11 @@
 // order depends on the number of all cold blocks.
 // Round 8, five attempts: "used" and other callers for the helpers, 32 ways to nest the conditions, helpers for the
 // exchange, 29 inverted if/else pairs, forms of the search for the closest vehicle.
+// Round 9, four attempts on the stand-in caller. No other function of retail can be that caller: Ghidra lists only
+// GS3DStuff::update, which has no test for a policeman, and the two calls in updateState as callers of checkVehicleProximity.
+// One helper for both calls in updateState, 13 forms of the search, 12 of the test for a policeman (137 words without
+// the stand-in, or other sizes) and a helper with a bool parameter for both calls: that helper has 16 instructions, and
+// GCC leaves it a call because both places are cold (7664 bytes).
 // Sections (retail addresses are offsets from 0x4a979c):
 //   000-464  following, collisions and attacks             instructions exact
 //   464-724  seat exchange and choice of a vehicle         four exits of takeDriversSeat jump to the other of two

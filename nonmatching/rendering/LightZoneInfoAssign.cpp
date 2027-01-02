@@ -15,6 +15,17 @@
 // Round 9: an explicit instance or __attribute__((used)) on __copy_m(), on copy() or on operator= of the string does not
 // make the second loop lose (2,180 to 4,072 bytes over limits from 700 to 1,100). The copy of the names behind that loop
 // is expanded in retail although its frequency is lower, so retail met the two calls of the loop later than all others.
+// Round 10: ten attempts (searches of up to 50 limits each), which is four over the limit; the function is closed.
+// Scratch copies with the original <string> and <vector> give the second loop a frequency of 0.593, below the 0.783 of
+// the name, because vector::operator= uses two instances of __copy_m(): const T * in the first loop, T * in the second.
+// The estimate in this file (1.684) is therefore an error of its shorter library layers.
+// With explicit instances of _M_grab(), _M_dispose() and operator= of the string and another caller of the copy
+// constructor of TimedValues, the order of the calls becomes that of retail. At large-unit-insns=745 the name is
+// expanded and the second loop keeps both calls, as in retail, but the copy behind that loop keeps its _M_grab() too
+// (464 of 613 words in place, 598 words). At 805 everything is expanded (413 words in place, 648 words). Retail expands
+// the copy behind the loop and not the loop, although the inliner rates that _M_grab() worst (3,864 against 1,915 for
+// the name). Explicit instances of the copy constructor, get_allocator(), _M_refcopy(), push_back(), _M_insert_aux() and
+// extern templates of uninitialized_copy() do not change that. The layers were not carried over into this file.
 #ifndef LIGHT_ZONE_INFO_ASSIGN
 #define LIGHT_ZONE_INFO_ASSIGN
 

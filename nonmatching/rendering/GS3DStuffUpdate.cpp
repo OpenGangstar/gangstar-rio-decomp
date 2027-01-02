@@ -7,6 +7,12 @@
 // the hash table of that pass is count / 4 | 1, so it falls from 537 to 535, the pseudo registers get another order and
 // four stack slots (80, 84, 88, 92) and r5/r6 of the matrix test change places (25 words). Some other expression of
 // retail must have one to eight instructions more there; about 150 equivalent forms were counted without finding it.
+// Round 10 (3 attempts, 69 variants) measured the count with -fdump-rtl-fwprop1. Explicit instances of the members that
+// retail shares (operator+, - and * of the vector, operator-> of the camera pointer, _M_dispose) and a delayed expansion
+// of each of 40 inline members never change it: it stays at 2143. The two instructions that only the draft has are the
+// copy prephitmp = (const IReferenceCounted *)camera and its constant 0 on the path of the assertion. PRE makes them when
+// both intrusive_ptr_add_ref and intrusive_ptr_release cast to the same type; a parameter of type ReferenceCounter ends
+// that. A cast inside the function (static_cast<const ReferenceCounter *>(object)) gives 2148 but leaves a null test.
 // Solved in round 8: isInAVehicle() with && and the pair of flags as one bool member (isChangingVehicle, as other
 // matched files have it) set the branch frequencies of the three scene node tests; the explicit instances below set
 // the cold blocks; setRotationDegrees() returns the matrix.

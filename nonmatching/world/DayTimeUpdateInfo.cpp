@@ -1033,6 +1033,9 @@ inline bool isInRange(long long time, int start, int duration)
 // conditional name in the loop, a release of the light without a null test, external atomic functions, an early
 // return in the normalisation. An explicit instance of the ITexture destructor corrects the order of the blocks at
 // 0x1844, but then the releases are calls (13,108 bytes).
+// Attempts in round 6: 1, a search of 12 forms of the first statements. The first difference is that retail spills
+// previous_state and sky_node. Reading sky_box before the time tests gives the frame of 564 bytes and 1,968 exact
+// instructions, but retail reads it after the comparison of the states (0x0128), so that form is not used.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.

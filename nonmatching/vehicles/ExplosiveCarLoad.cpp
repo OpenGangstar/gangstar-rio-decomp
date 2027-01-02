@@ -21,6 +21,13 @@
 // loads before the third loop right, so that all four loops now have a plain int index; the full chain of helpers
 // behind copy_backward and uninitialized_move (same bytes). Real list iterators for getAnimators() as well change the
 // layout of the last part (3076 bytes or so), and were not followed further. The attempts are used up.
+//
+// Round 12, two attempts. An explicit instance of vector<ISceneNode *>::size(), which retail has at 0x3f74bc, leaves all
+// numbers as they are (501 and 527, 592 and 618). One push_back() for all calls, with explicit instances of push_back() and
+// size() and "--param inline-unit-growth=0 --param large-unit-insns=800" (830 works too, 770 and 870 do not), also gives
+// 3,056 bytes with the same 2 words. So the two kinds of calls follow from the inlining limit, and appendInline() is only
+// a stand-in for it.
+
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 void *CustomAlloc(unsigned int size, const char *file, int line, int pool);
 void CustomFree(void *pointer, int pool);
