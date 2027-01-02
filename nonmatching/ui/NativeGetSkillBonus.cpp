@@ -12,6 +12,16 @@
 // Round 10 (two attempts, 70 forms): "used" on fourteen string and vector functions and "extern template" for seven string
 // members, each with and without the limits, are all farther away: without the limits the constructors in the four cases are
 // expanded too (1,604 to 1,648 bytes), with them other functions become calls. Exchanged loop tests change nothing.
+// Round 12, 6 attempts, in scratch copies with the original <string> and <vector> headers and normal early inlining; the code
+// below is still the earlier form. 1: headers alone, 1,544 bytes. 2: explicit instances of the string constructor and of
+// vector::_M_insert_aux, 1,028. 3: constructor, _S_construct and _S_create inline, as the strings of other Rio functions
+// need them, 1,584. 4: explicit instance of _Rep::_M_clone, 1,392. 5: unit limit 860 instead of 900, 1,352: the inliner
+// expands everything in the loop first (up to 836 instructions) and then the four destructors and constructors of the switch,
+// so a limit between the two gives exactly retail's calls. 6: _M_copy with an offline copy, 1,352: also retail's order of
+// the one-character copy. The stack frame, the calls and r9 for the global offset table are then the same as in retail.
+// Still different: retail keeps the address of "names" in r11 and spills the bonus iterator to sp+4 (here the iterator
+// has r11 and the names are read through the skill), and it loads the members of "call" in another order.
+// Next step: write attempt 6 with own partial layers, as in src/game/ui/MenuMgrTrackingSpots.cpp, and work on "names".
 // The flags without early inlining and the two limits reproduce which string functions retail calls and which it
 // expands.
 // Partial layouts; members without a name in the binary are named after their use.

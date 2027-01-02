@@ -9,6 +9,17 @@
 // __attribute__((used)) on _M_allocate_and_copy, SetLinearVelocity and the destructor of intrusive_ptr delays their
 // expansion, as copies in other files of retail would. The growth in vector::reserve then moves behind the loop and
 // the test of the body type gets the order of retail. The flag is the one that RestoreGeometry needs to match.
+// Compared with the original headers of libstdc++ (scratch copies only): std::vector, its growth and push_back give the
+// same calls and nearly the same blocks as the classes below, so the library is not the cause. Two estimates are:
+// - The test of the lock. Retail continues with the segment that is not locked, so the locked side has less than about
+//   45 percent there; here it has 50, because both sides call something (GetSegmentInfo and the destructor of the lock).
+//   When the destructor is expanded early the side falls to 29 percent and that part agrees, but then the failure of
+//   GetSegmentInfo becomes the likely side and moves up, which retail does not have.
+// - "access > 2" in unmap. Retail puts its body behind unmapImpl and before the two failed checks of the buffer. With
+//   the frequencies here that needs 35 to 41 percent; it has 50. Other functions of retail show the order for 50.
+// The release of the vertex buffer shares ip and a stack slot in retail when the locked side has the lower frequency.
+// Attempts in round 10 (5): original headers with 3 forms; lock helper and early exit, 24 forms; the same with an
+// explicit _M_allocate_and_copy, 24 and 24 forms; unmap, 6 forms; helpers with an early return, 32 forms, no effect.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

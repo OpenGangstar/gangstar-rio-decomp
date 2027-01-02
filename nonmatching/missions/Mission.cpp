@@ -7,6 +7,10 @@
 //   Round 8, 3 attempts: the message test as an inline member called once or by every case (1916 and 1928
 //   bytes), int instead of bool for the calls and members that the cases test (no change), and 12 switched-off
 //   passes (none has the layout of retail).
+//   Round 10 (1 attempt): a pointer that is set on failure and tested before the message test, in place of the
+//   goto, gives 1908 bytes. The message test falls to 2,153 of 7,135, still above a fifth, and the test of the
+//   pointer stays in the code. gangstar-mv-decomp matches only with a static trace level that is never set;
+//   that is dummy code and was not used.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Story mission driver. Adapted from gangstar-mv-decomp src/game/missions/Mission.cpp.
 // Rio adds the encoded completion counters, the streaming wait before the final save,

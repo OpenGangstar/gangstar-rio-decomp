@@ -4,6 +4,11 @@
 // allocation, computes the position of the new entry a second time and places the blocks that copy the
 // string behind the growth of the vector. The other instructions are equal.
 //
+// Four attempts in round 11, none of them adopted. The length as the sum of size and maximum gives the same 532 bytes. With
+// the library's length test and a single read of the size the function has 540 bytes, and GCC removes the test itself:
+// a distance in bytes divided by 52 cannot reach max_size(). So retail may contain that test in the source. With the
+// size read at every use, as in the library, size() stays a call (604 bytes). Retail has it expanded at every use.
+//
 // Kept apart from TrackingLog.cpp because the entries need the library containers in full.
 
 #define GAME_INLINE_STRING_GRAB

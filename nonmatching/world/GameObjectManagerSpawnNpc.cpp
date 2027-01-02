@@ -10,6 +10,10 @@
 // cmp the order of its source operands (i, end). With the original headers of libstdc++ 4.4.3 the size is 1308 too and
 // the cmp is right, but the frame differs and the start is again loaded first, with or without the flags.
 // Two attempts in round 8.
+// Round 9, six attempts: explicit instances of the members of both vectors, the metatype loop with iterators, references,
+// pointers and helpers, and single optimization passes switched off. None changes the 4 words without the flags. With
+// -O3 both loads of the metatypes have the order of retail, because the partial PRE gives the end a second use, so TER
+// leaves it alone. But then the start and the record of the loop get two registers and the size is 1320.
 
 #define GAME_LIBRARY_CONTAINERS
 #define GAME_VECTOR_GROWTH

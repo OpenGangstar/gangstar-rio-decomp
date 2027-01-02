@@ -23,6 +23,9 @@
 // Open cause in Grab and Drop: when GCC leaves SSA form, retail joins the pointer of the last one to three
 // elements with the start of the vector, and the stepped pointers with the result. Here that pointer joins
 // the result, which costs "movle" and "moveq". The joins go by edge frequency.
+// Round 10, by hand (2 attempts), both without the fitted flag and with two direct searches in the zone loops:
+// 2268 bytes and 392 instructions of retail's shape; with a named result in hasLevel as well, 2288 and 415.
+// This draft has 471, so neither was kept.
 //
 // SpawnMgr::UpdateSpawnZones, apart from SpawnMgr.cpp because it needs the classes below.
 

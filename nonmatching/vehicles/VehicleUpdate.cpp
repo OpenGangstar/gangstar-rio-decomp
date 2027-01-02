@@ -2,13 +2,30 @@
 //
 // Vehicle::Update follows its gangstar-mv-decomp version; the parts that only Rio has are new.
 //
-// Does not match yet: 5864 bytes, retail 5888. The block that clears unknown_6c1 and calls setTransparent(false, 1.0f)
-// comes before the test of the driver target here and after it in retail. In the part that drives the vehicle retail
-// repeats the test of unknown_08c and the turn call after accelerate; this version joins them behind both branches.
-
-// All instructions but these two places are the same. Both hang on ties in the block order: the clearing block and the
-// test of soundMode have frequency 714, the drive blocks 522. With one clearing block behind a flag (finished) the size
-// is 5888 and the accelerate part is retail's, but the SSA names then swap a comparison at +0x144 (see trial).
+// Does not match yet: 5888 bytes as in retail, 297 of 1472 words differ, the first at +0x144. All instructions are
+// there (+0x144 is the first jump into them); the differences are the order of cold blocks, the jumps and literal offsets that follow from it, and one
+// comparison with exchanged operands.
+//
+// Sections (offsets in retail):
+//   +0x000 to +0x464   exact apart from jump targets and the comparison at +0x464 (see below)
+//   +0x468 to +0xc10   exact apart from jump and literal offsets
+//   +0xc14 to +0x1010  the block that clears unknown_6c1 stands at +0xff4 in retail, here it comes at +0xcb4
+//   +0x1014 to +0x1190 the same blocks; retail has the speed test and the accelerate block before the collision timer,
+//                      the car sounds and the water test, here they come after them
+//   +0x1194 to +0x1700 the same code, other jump and literal offsets
+//
+// What the block order dump (-fdump-rtl-bbro) proves: the clearing block is taken in round 3 as the start of a trace.
+// A block whose predecessor ends a trace goes first, the others follow by frequency. Here the block has frequency 741
+// and follows the actor test, which ends a trace, so it comes early. Retail takes it after all blocks of the first
+// kind and just before the second half of the fade-out (1277 here). So in retail the actor test continues its trace
+// (the path into the fade needs a frequency of at least 1022, as in the form with two clearing blocks), and the second
+// half of the fade-out has a lower estimate than here. The order of the other blocks (all 522) follows from the state
+// of the queue.
+//
+// Attempts in round 11: five. Two clearing blocks as in the earlier draft (5864 bytes, retail's second accelerate test
+// is missing), an inline function for the fade-in (the same bytes as now), a flag (this form), "appearing && !isActor()"
+// with an else (other registers from +0x14), a flag that is set by both tests (5892 bytes), and glitch's clamp with
+// references (no change against the earlier draft).
 
 #define VEHICLE_CALLS_SOUND_MANAGER
 #define VEHICLE_CALLS_SCRIPT_MANAGER
@@ -54,16 +71,16 @@ void Vehicle::Update(int elapsed)
 
     // The vehicle fades in after it appears and fades out after its destruction.
     if (unknown_6c1) {
+        bool finished = true;
         if (!isActor()) {
             unknown_6bc -= elapsed;
             const float alpha = clamp(static_cast<float>(unknown_6bc) / -1000.0f + 1.0f, 0.0f, 1.0f);
             if (unknown_6bc > 0) {
                 setTransparent(true, alpha);
-            } else {
-                unknown_6c1 = false;
-                setTransparent(false, 1.0f);
+                finished = false;
             }
-        } else {
+        }
+        if (finished) {
             unknown_6c1 = false;
             setTransparent(false, 1.0f);
         }

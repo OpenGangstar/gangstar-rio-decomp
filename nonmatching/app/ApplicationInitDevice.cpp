@@ -1,58 +1,63 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char
-// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=1324
+// FLAGS: --param inline-unit-growth=0 --param large-unit-insns=5630
 //
-// Application::Init for the device, apart from Application.cpp because AddEvent is expanded in it.
-// Member names are inferred from use; unknown_ members are named after their offset.
+// Application::Init for the device. Member names are inferred from use; unknown_ members are named after their offset.
 //
-// Not matching: 1334 words against 1365. Known differences:
-// - Retail expands _M_dispose for three of the temporary strings of the event (stack slots 1004, 1024
-//   and 1032) and calls it for the others. GCC breaks the tie between equal calls by their order in its
-//   queue, and here the ones it expands are others. The two limits above are fitted to come closest.
-//   Marking other inline functions used moves the choice, but the retail one was not found.
-//   Putting copies of the AddEvent calls of suspendGame, resumeGame and OnEventDisplay in the same file
-//   changes the choice too, again without giving the retail one.
-//   Round 6: with the string temporaries of PostPostInit, suspendGame and resumeGame in the same file GCC
-//   still expands neighbouring temporaries in one run, never the separate three that retail has.
-//   Round 7: which of the equal calls GCC expands depends on the other functions in the file. With suspendGame,
-//   resumeGame, OnEventDisplay, RegisterForUpdate, RegisterForDrawingOnHUD, RegisterForDrawingInScene and
-//   UnRegisterForDrawingOnHUD in one file, large-unit-insns=5637 and an explicit instance of ~basic_string(), Init has
-//   5460 bytes and no different instruction. It still does not match: the instance defines ~basic_string() in the
-//   file, and its code differs from the library's at 0xc6ec74, which also breaks the three functions that match now.
-//   Without the instance the retail choice was not found. That grouping comes from random searches of about 900
-//   variants, far past the limit of attempts, so it is no evidence for the original contents of the file.
-//   Round 8, two attempts, both with that grouping, "extern template" for the string and the functions in the order of
-//   their retail addresses; the other functions of the file match in both.
-//   (1) The string members in the library's words (_M_rep through _M_data, __exchange_and_add_dispatch), limit 5630: 5460
-//   bytes, 26 words differ from +0xe90. Of the 11 string destructors GCC expands numbers 2, 3 and 4, retail 3, 4 and 6.
-//   (2) With UnRegisterForUpdate, UnRegisterForDrawingInScene, RegisterForIrrlichtEvents and UnRegisterForIrrlichtEvents
-//   added, limit 5710: 5464 bytes, numbers 10, 1 and 2.
-//   So the choice follows from the number of entries in the inliner's queue, where equal calls are tied, and not from
-//   the form of the calls. The limit for a group can be calculated from "N insns turned to M insns" and the "net change"
-//   lines of -fdump-ipa-inline-details.
-//   Round 10: read again, no new form. All string destructors have priority 1400 in the inliner's queue; the first
-//   place goes to the instance of ~basic_string() itself, so only the order of equal entries is left to explain.
+// Not matching: 5,460 bytes as in retail, 26 words differ, all from +0xe90 on. The other functions in this file match here
+// and have their counted copies in src/game/app; they are here because they change the choice described below.
+//
+// Cause: retail expands _M_dispose for three of the temporary strings of the event, numbers 3, 4 and 6 of 11, and calls it for
+// the others. Here GCC expands numbers 2, 3 and 4. All these calls have one priority in the inliner's queue, so the order of
+// equal entries decides, and that depends on the other functions in the file.
+// - The grouping comes from random searches of about 900 variants in round 7, far past the limit of attempts, so it is no
+//   evidence for the original contents of the file. Both limits in the flags are fitted.
+// - Round 7: an explicit instance of ~basic_string() gives the retail code for Init, but it defines a function whose code
+//   differs from the library's at 0xc6ec74, and the three event functions stop matching.
+// - Round 8: with four more functions of the class added and the limit 5710, numbers 10, 1 and 2 are expanded.
+// - Round 11, two attempts with the real headers of libstdc++ 4.4.3 in place of the partial classes, limits 5600 to 7000, and with
+//   explicit instances of queue::push and deque::push_back: GCC then expands separate numbers, as retail does, but not
+//   the same ones (5,460 bytes at the limit 5970, about 1,000 words differ), and the event functions stop matching.
+//
 // Sections, in the order of the code:
-//   device, folders, colour matrix ........... exact
-//   driver options, screen size, files ....... exact
-//   event: temporaries, find, 20 values ...... exact
-//   event: CollectedEvent, "batchable" ....... same shape; retail keeps the GOT offset of _S_empty_rep in r9
-//   event: log values ........................ same shape, other registers and stack slots for that reason
-//   event: queue, release of temporaries ..... different: the three expanded _M_dispose
-//   save game, managers, sound, end .......... exact but for registers and the place of the constant pool
+//   device, folders, colour matrix, options, files .. exact
+//   event: temporaries, find, 20 values, queue ...... exact
+//   event: release of the temporaries ............... different: the three expanded _M_dispose
+//   save game, managers, sound, end ................. exact
 //
 // g_ColorMatrix is volatile because only that gives the retail copy through s15 alone.
 
 #define APPLICATION_INLINE_STRING_RELEASE
 #include "../../src/game/app/ApplicationTracking.h"
 
+extern template std::string::~basic_string();
+
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" char *strstr(const char *text, const char *part);
+extern "C" int puts(const char *text);
+extern "C" double floor(double value);
+extern "C" int printf(const char *format, ...);
 
 void *CustomAlloc(size_t size, const char *file, int line, int kind);
 
 inline void *operator new(size_t size, const char *file, int line)
 {
     return CustomAlloc(size, file, line, 1);
+}
+
+template <class T> class GameAllocator {};
+
+namespace std {
+template <class T>
+class vector<T, GameAllocator<T> > {
+public:
+    unsigned int size() const;
+    T &back() { return m_finish[-1]; }
+
+private:
+    T *m_start;
+    T *m_finish;
+    T *m_endOfStorage;
+};
 }
 
 namespace glitch {
@@ -144,9 +149,32 @@ public:
 typedef detail::IMaterialParameters<CGlobalMaterialParameterManager,
                                     detail::globalmaterialparametermanager::SEmptyBase> GlobalParameters;
 
+class SColor {
+public:
+    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
+    {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
+
+    union {
+        struct {
+            unsigned char r;
+            unsigned char g;
+            unsigned char b;
+            unsigned char a;
+        };
+        unsigned int color;
+    };
+};
+
 class IVideoDriver : public IReferenceCounted {
 public:
-    virtual void unknown_v008(); virtual void unknown_v00c(); virtual void unknown_v010();
+    virtual void unknown_v008();
+    virtual bool beginScene();
+    virtual void endScene();
     virtual void unknown_v014(); virtual void unknown_v018(); virtual void unknown_v01c();
     virtual void unknown_v020(); virtual void unknown_v024(); virtual void unknown_v028();
     virtual void unknown_v02c(); virtual void unknown_v030(); virtual void unknown_v034();
@@ -158,6 +186,13 @@ public:
     virtual void unknown_v074(); virtual void unknown_v078(); virtual void unknown_v07c();
     virtual void unknown_v080();
     virtual void setOption(int option, bool enabled);
+    virtual void unknown_v088();
+    virtual void clearBuffers(int buffers);
+    virtual void unknown_v090(); virtual void unknown_v094(); virtual void unknown_v098();
+    virtual void unknown_v09c(); virtual void unknown_v0a0(); virtual void unknown_v0a4();
+    virtual void unknown_v0a8(); virtual void unknown_v0ac(); virtual void unknown_v0b0();
+    virtual void unknown_v0b4(); virtual void unknown_v0b8(); virtual void unknown_v0bc();
+    virtual unsigned int setClearColor(SColor color);
 
     void disableFeature(E_VIDEO_DRIVER_FEATURE feature);
 
@@ -232,6 +267,27 @@ private:
 
 namespace glf {
 
+template <class T>
+struct Point {
+    T x;
+    T y;
+};
+
+struct CoreEvent {
+    int type;
+};
+
+// The enumerator names follow the messages that the function prints.
+struct DisplayEvent : public CoreEvent {
+    enum State { CONNECTING, CONNECTED, DISCONNECTING, DISCONNECTED, STATE_4 };
+
+    Point<unsigned short> resolutions[16];
+    unsigned char selectedResolution;
+    unsigned char display;
+    unsigned char resolutionCount;
+    unsigned char state;
+};
+
 enum Orientation { ORIENTATION_UNKNOWN = 0 };
 
 class App {
@@ -239,6 +295,10 @@ public:
     virtual ~App();
 
     Orientation GetOrientation() const;
+    bool Prepare(int window);
+    void Present(int window);
+    int GetDisplayStatus(int display);
+    void ConnectDisplay(int display);
 
 private:
     unsigned char unknown_00004[96916];
@@ -317,6 +377,7 @@ private:
 class CControlManager {
 public:
     CControlManager();
+    void exitSniping(bool transition, bool unknown);
 
 private:
     unsigned char unknown_00[48];
@@ -362,10 +423,46 @@ public:
     bool init();
 };
 
+struct Rtti {
+    const char *name; // Role inferred.
+    const Rtti *base;
+};
+
+class StateMachine;
+
 class StateBase {
 public:
     virtual ~StateBase();
+    virtual const Rtti *GetRtti() const;
+    virtual void ctor(const StateMachine *);
+    virtual void dtor(const StateMachine *);
+    virtual void pause(const StateMachine *);
+    virtual void resume(const StateMachine *);
 };
+
+class GS3DStuff : public StateBase {
+public:
+    static bool isInGame();
+    static const Rtti sRtti;
+};
+class GSMain : public StateBase {
+public:
+    void playMainMenuMusic();
+    static const Rtti sRtti;
+};
+class GSInGameMenu : public StateBase {
+public:
+    void playIgmMusic();
+    static const Rtti sRtti;
+};
+class GSMoviePlayer : public StateBase { public: static const Rtti sRtti; };
+class GSDisclaimer : public StateBase { public: static const Rtti sRtti; };
+class GSFailure : public StateBase { public: static const Rtti sRtti; };
+class GSBlockingTutorial : public StateBase { public: static const Rtti sRtti; };
+class GSSideMissionMenu : public StateBase { public: static const Rtti sRtti; };
+class GSMissionIntro : public StateBase { public: static const Rtti sRtti; };
+class GSBustedMenu : public StateBase { public: static const Rtti sRtti; };
+
 
 class GSSpaceCheckAtStartup : public StateBase {
 public:
@@ -375,18 +472,328 @@ private:
     unsigned char unknown_04[20];
 };
 
+namespace glf {
+template <class To, class From>
+inline To *DynamicCast(From *object)
+{
+    if (!object)
+        return 0;
+    for (const Rtti *type = object->GetRtti(); type; type = type->base) {
+        if (type == &To::sRtti)
+            return static_cast<To *>(object);
+    }
+    return 0;
+}
+template <> GSMain *DynamicCast<GSMain, StateBase>(StateBase *object);
+template <> GSInGameMenu *DynamicCast<GSInGameMenu, StateBase>(StateBase *object);
+}
+
 class StateMachine {
 public:
     static StateMachine *getInstance();
-
+    StateBase *getState();
     template <class T>
     void switchState()
     {
         _switchState(new ("../../sources_spec/StateMachine/StateMachine.h", 89) T);
     }
+    void wakeupCurrentState();
+    template <class State> State *getStateT();
+    template <class State> bool isState() { return glf::DynamicCast<State>(currentState()) != 0; }
+
+    static bool s_isInClothesShop;
+    static bool s_isInWeaponShopMenu;
+    static bool s_isInCarRentalMenu;
 
 private:
     void _switchState(StateBase *state);
+    StateBase *currentState() { return m_states.size() ? m_states.back() : 0; }
+
+    int unknown_00[4];
+    std::vector<StateBase *, GameAllocator<StateBase *> > m_states;
+};
+template <> bool StateMachine::isState<GS3DStuff>();
+
+class Script {
+public:
+    enum eType {
+        TYPE_0
+    };
+
+    void runNow();
+};
+
+class ScriptManager {
+public:
+    static ScriptManager *getInstance();
+    bool isInCinematic() const;
+    bool isInBdaeCinematic() const;
+    void pause();
+    void resume();
+    Script *getScriptFromName(const char *name, Script::eType type) const;
+};
+
+class SoundManager {
+public:
+    static SoundManager *getInstance();
+    static void signalBackFromInterrupt();
+    void pauseAllSounds();
+    void resumeAllSounds();
+};
+
+class MenuMgr {
+public:
+    static MenuMgr *getInstance();
+
+    int unknown_00;
+    void *unknown_04;
+};
+
+class Tracking {
+public:
+    static Tracking *getInstance();
+    void loadAndApply();
+};
+
+class Player {
+public:
+    virtual void unknown_v000(); virtual void unknown_v004(); virtual void unknown_v008();
+    virtual void unknown_v00c(); virtual void unknown_v010(); virtual void unknown_v014();
+    virtual void unknown_v018(); virtual void unknown_v01c(); virtual void unknown_v020();
+    virtual void unknown_v024(); virtual void unknown_v028(); virtual void unknown_v02c();
+    virtual void unknown_v030(); virtual void unknown_v034(); virtual void unknown_v038();
+    virtual void unknown_v03c(); virtual void unknown_v040(); virtual void unknown_v044();
+    virtual void unknown_v048(); virtual void unknown_v04c(); virtual void unknown_v050();
+    virtual void unknown_v054(); virtual void unknown_v058(); virtual void unknown_v05c();
+    virtual void unknown_v060(); virtual void unknown_v064(); virtual void unknown_v068();
+    virtual void unknown_v06c(); virtual void unknown_v070(); virtual void unknown_v074();
+    virtual void unknown_v078(); virtual void unknown_v07c(); virtual void unknown_v080();
+    virtual void unknown_v084(); virtual void unknown_v088(); virtual void unknown_v08c();
+    virtual void unknown_v090(); virtual void unknown_v094(); virtual void unknown_v098();
+    virtual void unknown_v09c(); virtual void unknown_v0a0(); virtual void unknown_v0a4();
+    virtual void unknown_v0a8(); virtual void unknown_v0ac(); virtual void unknown_v0b0();
+    virtual void unknown_v0b4(); virtual void unknown_v0b8(); virtual void unknown_v0bc();
+    virtual void unknown_v0c0(); virtual void unknown_v0c4(); virtual void unknown_v0c8();
+    virtual void unknown_v0cc(); virtual void unknown_v0d0(); virtual void unknown_v0d4();
+    virtual void unknown_v0d8(); virtual void unknown_v0dc(); virtual void unknown_v0e0();
+    virtual void unknown_v0e4(); virtual void unknown_v0e8(); virtual void unknown_v0ec();
+    virtual void unknown_v0f0(); virtual void unknown_v0f4(); virtual void unknown_v0f8();
+    virtual void unknown_v0fc(); virtual void unknown_v100(); virtual void unknown_v104();
+    virtual void unknown_v108(); virtual void unknown_v10c(); virtual void unknown_v110();
+    virtual void unknown_v114(); virtual void unknown_v118(); virtual void unknown_v11c();
+    virtual void unknown_v120(); virtual void unknown_v124(); virtual void unknown_v128();
+    virtual void unknown_v12c(); virtual void unknown_v130(); virtual void unknown_v134();
+    virtual void unknown_v138(); virtual void unknown_v13c(); virtual void unknown_v140();
+    virtual void unknown_v144(); virtual void unknown_v148(); virtual void unknown_v14c();
+    virtual void unknown_v150(); virtual void unknown_v154(); virtual void unknown_v158();
+    virtual void unknown_v15c(); virtual void unknown_v160(); virtual void unknown_v164();
+    virtual void unknown_v168(); virtual void unknown_v16c(); virtual void unknown_v170();
+    virtual void unknown_v174(); virtual void unknown_v178(); virtual void unknown_v17c();
+    virtual void unknown_v180();
+    virtual bool isSniping();
+
+    static Player *s_player;
+};
+
+void *CustomAlloc(size_t size);
+void CustomFree(void *memory, int hint);
+
+class IUpdatable;
+class IDrawable {
+public:
+    virtual void unknown_v000(); virtual void unknown_v004(); virtual void unknown_v008();
+    virtual void unknown_v00c();
+    virtual int getDrawingLayer();
+
+    static bool comp(IDrawable *first, IDrawable *second)
+    {
+        return first->getDrawingLayer() < second->getDrawingLayer();
+    }
+};
+
+// Declarations for the parts of the retail std::list used here. The node functions
+// are file-local in retail.
+struct ListNodeBase {
+    static void swap(ListNodeBase &first, ListNodeBase &second);
+    void transfer(ListNodeBase *first, ListNodeBase *last);
+    void hook(ListNodeBase *position);
+    void unhook();
+
+    ListNodeBase *next;
+    ListNodeBase *previous;
+};
+
+struct ListGameAllocator {
+    static void *allocate(size_t size) { return CustomAlloc(size); }
+    static void deallocate(void *memory) { CustomFree(memory, 0); }
+};
+
+struct StandardAllocator {
+    static void *allocate(size_t size) { return ::operator new(size); }
+    static void deallocate(void *memory) { ::operator delete(memory); }
+};
+
+template <class T, class Allocator>
+class ListBase {
+public:
+    struct Node : public ListNodeBase {
+        Node(const T &object) : value(object) {}
+
+        T value;
+    };
+
+    ListBase()
+    {
+        m_node.next = &m_node;
+        m_node.previous = &m_node;
+    }
+    ~ListBase() { clear(); }
+
+    void clear()
+    {
+        Node *node = static_cast<Node *>(m_node.next);
+        while (node != &m_node) {
+            Node *current = node;
+            node = static_cast<Node *>(node->next);
+            Allocator::deallocate(current);
+        }
+    }
+
+    ListNodeBase m_node;
+};
+
+template <class T, class Allocator>
+class List : public ListBase<T, Allocator> {
+    typedef ListBase<T, Allocator> Base;
+    typedef typename Base::Node Node;
+    using Base::m_node;
+
+public:
+    class iterator {
+    public:
+        iterator() {}
+        iterator(ListNodeBase *position) : node(position) {}
+        T &operator*() const { return static_cast<Node *>(node)->value; }
+        iterator &operator++()
+        {
+            node = node->next;
+            return *this;
+        }
+        bool operator==(const iterator &other) const { return node == other.node; }
+        bool operator!=(const iterator &other) const { return node != other.node; }
+
+        ListNodeBase *node;
+    };
+
+    iterator begin() { return m_node.next; }
+    iterator end() { return &m_node; }
+    bool empty() const { return m_node.next == &m_node; }
+
+    void insert(iterator position, const T &value) { createNode(value)->hook(position.node); }
+    void push_back(const T &value) { insert(end(), value); }
+
+    iterator erase(iterator position)
+    {
+        iterator next = position.node->next;
+        eraseNode(position);
+        return next;
+    }
+
+    void remove(const T &value)
+    {
+        iterator first = begin();
+        iterator last = end();
+        iterator extra = last;
+        while (first != last) {
+            iterator next = first;
+            ++next;
+            if (*first == value) {
+                if (&*first != &value)
+                    eraseNode(first);
+                else
+                    extra = first;
+            }
+            first = next;
+        }
+        if (extra != last)
+            eraseNode(extra);
+    }
+
+    void swap(List &other) { ListNodeBase::swap(m_node, other.m_node); }
+
+    void splice(iterator position, List &, iterator element)
+    {
+        iterator next = element;
+        ++next;
+        if (position == element || position == next)
+            return;
+        transfer(position, element, next);
+    }
+
+    template <class Compare>
+    void merge(List &other, Compare compare)
+    {
+        if (this != &other) {
+            iterator first1 = begin();
+            iterator last1 = end();
+            iterator first2 = other.begin();
+            iterator last2 = other.end();
+            while (first1 != last1 && first2 != last2) {
+                if (compare(*first2, *first1)) {
+                    iterator next = first2;
+                    transfer(first1, first2, ++next);
+                    first2 = next;
+                } else {
+                    ++first1;
+                }
+            }
+            if (first2 != last2)
+                transfer(last1, first2, last2);
+        }
+    }
+
+    template <class Compare>
+    void sort(Compare compare)
+    {
+        if (m_node.next != &m_node && m_node.next->next != &m_node) {
+            List carry;
+            List bins[64];
+            List *fill = &bins[0];
+            List *counter;
+            do {
+                carry.splice(carry.begin(), *this, begin());
+                for (counter = &bins[0]; counter != fill && !counter->empty(); ++counter) {
+                    counter->merge(carry, compare);
+                    carry.swap(*counter);
+                }
+                carry.swap(*counter);
+                if (counter == fill)
+                    ++fill;
+            } while (!empty());
+            for (counter = &bins[1]; counter != fill; ++counter)
+                counter->merge(*(counter - 1), compare);
+            swap(*(fill - 1));
+        }
+    }
+
+private:
+    Node *createNode(const T &value)
+    {
+        Node *node = static_cast<Node *>(Allocator::allocate(sizeof(Node)));
+        ::new (static_cast<void *>(&node->value)) T(value);
+        return node;
+    }
+
+    void eraseNode(iterator position)
+    {
+        position.node->unhook();
+        Allocator::deallocate(static_cast<Node *>(position.node));
+    }
+
+    void transfer(iterator position, iterator first, iterator last)
+    {
+        position.node->transfer(first.node, last.node);
+    }
 };
 
 class ASprite {
@@ -415,6 +822,23 @@ extern unsigned int timeStartGame;
 extern const char *gOverrideLang;
 extern Language gLang;
 extern int g_frameLimiter;
+extern bool gIsIPad3;
+extern float gIPad3Scale;
+extern double g_trackingAirplayStartTime;
+extern bool gFirstFrame;
+extern bool gIsSuspended;
+extern bool g_AllowDualScreen;
+extern bool g_wasInterrupted;
+extern bool g_resumeFromPushNotification;
+extern bool g_popUpPromoLink;
+extern int g_sessionCounter;
+extern double g_lastSessionTime;
+extern double g_sessionStartTime;
+extern unsigned int g_trakingCash;
+
+// The copy of AddEvent that retail keeps at 0x41a524 for event 20977 with the value 20979. It has no
+// name in retail, so this one is inferred.
+void addAirplayEndEvent(glot::TrackingManager *manager, double seconds, unsigned int respectLevel);
 
 class Application : public glf::App {
 public:
@@ -426,12 +850,29 @@ public:
     char *loadXML(const char *name, int &size);
     void PostPostInit(const boost::intrusive_ptr<glitch::IDevice> &device);
     void SetGameOrientation(int orientation);
+    void suspendGame();
+    bool OnEventDisplay(const glf::DisplayEvent &event);
+    bool IsResolutionSupported(const glf::Point<unsigned short> &resolution);
+    void RegisterForDrawingOnHUD(IDrawable *drawable);
+    void RegisterForUpdate(IUpdatable *updatable);
+    void UnRegisterForUpdate(IUpdatable *updatable);
+    void RegisterForDrawingInScene(IDrawable *drawable);
+    void UnRegisterForDrawingInScene(IDrawable *drawable);
+    void UnRegisterForDrawingOnHUD(IDrawable *drawable);
+    void resumeGame();
+    static unsigned int getTime();
 
     static Application *s_application;
+    static int g_sleepTimer;
+    static bool s_inInterrupt;
 
 private:
     bool m_dataFilesReady;
-    unsigned char unknown_17a99[35];
+    unsigned char unknown_17a99[3];
+    List<IUpdatable *, ListGameAllocator> m_updatables;
+    List<IDrawable *, ListGameAllocator> m_sceneDrawables;
+    List<IDrawable *, ListGameAllocator> m_hudDrawables;
+    unsigned char unknown_17ab4[8];
     boost::intrusive_ptr<glitch::IDevice> m_device;
     unsigned char unknown_17ac0[36];
     StateMachine *m_stateMachine;
@@ -441,6 +882,17 @@ private:
     CControlManager *m_controlManager;
     unsigned char unknown_17af8[4];
     InGameAppStore *m_appStore;
+    unsigned char unknown_17b00[8];
+    int m_lastTime;
+    unsigned char unknown_17b0c[10];
+    bool m_displayConnected;
+    unsigned char unknown_17b17[17];
+    boost::intrusive_ptr<glitch::IReferenceCounted> m_secondScreen;
+    int m_secondScreenWidth;
+    int m_secondScreenHeight;
+    unsigned char unknown_17b34[12];
+    int unknown_17b40;
+    int unknown_17b44;
 };
 
 #define APPLICATION_SOURCE "e:\\HRP\\GangstarRio\\project_vs2008/../sources_spec/Core/Application.cpp"
@@ -541,4 +993,216 @@ void Application::Init(const boost::intrusive_ptr<glitch::IDevice> &device)
         g_frameLimiter = 20;
     SetGameOrientation(s_application->GetOrientation());
     m_stateMachine->switchState<GSSpaceCheckAtStartup>();
+}
+
+
+void Application::RegisterForUpdate(IUpdatable *updatable)
+{
+    if (updatable) {
+        List<IUpdatable *, ListGameAllocator>::iterator position = m_updatables.begin();
+        List<IUpdatable *, ListGameAllocator>::iterator end = m_updatables.end();
+        while (position != end)
+            ++position;
+        m_updatables.insert(position, updatable);
+    }
+}
+
+
+void Application::RegisterForDrawingInScene(IDrawable *drawable)
+{
+    if (drawable)
+        m_sceneDrawables.push_back(drawable);
+}
+
+
+void Application::RegisterForDrawingOnHUD(IDrawable *drawable)
+{
+    if (drawable) {
+        m_hudDrawables.push_back(drawable);
+        m_hudDrawables.sort(&IDrawable::comp);
+    }
+}
+
+
+void Application::UnRegisterForDrawingOnHUD(IDrawable *drawable)
+{
+    if (drawable)
+        m_hudDrawables.remove(drawable);
+}
+
+
+// Pauses scripts and sounds, blanks the screen and reports the interruption.
+void Application::suspendGame()
+{
+    if (gFirstFrame)
+        return;
+    ScriptManager::getInstance()->isInCinematic();
+    ScriptManager::getInstance()->isInBdaeCinematic();
+    if (ScriptManager::getInstance()->isInCinematic() || ScriptManager::getInstance()->isInBdaeCinematic())
+        ScriptManager::getInstance()->pause();
+    SoundManager::getInstance()->pauseAllSounds();
+    if (Player::s_player && Player::s_player->isSniping())
+        s_application->m_controlManager->exitSniping(true, false);
+    g_sleepTimer = 0;
+    gIsSuspended = true;
+    s_inInterrupt = true;
+    if (m_secondScreen.get()) {
+        glitch::video::IVideoDriver *const driver = m_device.get()->getVideoDriver();
+        Prepare(1);
+        glitch::video::SColor color(0, 0, 0, 0);
+        driver->setClearColor(color);
+        driver->beginScene();
+        driver->clearBuffers(7);
+        driver->endScene();
+        Present(1);
+    }
+    g_AllowDualScreen = false;
+    glot::TrackingManager::GetInstance()->AddEvent(9172, glot::eventPriorityNormal, g_trakingRespectLevel,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+
+// Restores scripts, music and menus after an interruption and reports the new session.
+void Application::resumeGame()
+{
+    if (!s_inInterrupt || gFirstFrame)
+        return;
+    SoundManager::signalBackFromInterrupt();
+    if (StateMachine::getInstance()->isState<GS3DStuff>())
+        glf::DynamicCast<GS3DStuff>(StateMachine::getInstance()->getState())->resume(0);
+    m_lastTime = m_device.get()->getTimer()->getTime() - 1;
+    s_inInterrupt = false;
+    g_wasInterrupted = true;
+    g_sleepTimer = 0;
+    gIsSuspended = false;
+
+    const bool inCinematic = ScriptManager::getInstance()->isInCinematic() || ScriptManager::getInstance()->isInBdaeCinematic();
+    if (inCinematic) {
+        ScriptManager::getInstance()->isInCinematic();
+        ScriptManager::getInstance()->isInBdaeCinematic();
+        ScriptManager::getInstance()->resume();
+    }
+
+    if (!StateMachine::getInstance()->isState<GSMoviePlayer>()) {
+        if (glf::DynamicCast<GSMain>(StateMachine::getInstance()->getState())) {
+            glf::DynamicCast<GSMain>(StateMachine::getInstance()->getState())->playMainMenuMusic();
+        } else if (!glf::DynamicCast<GSDisclaimer>(StateMachine::getInstance()->getState())
+            && !glf::DynamicCast<GSFailure>(StateMachine::getInstance()->getState())
+            && !glf::DynamicCast<GSBlockingTutorial>(StateMachine::getInstance()->getState())
+            && !glf::DynamicCast<GSSideMissionMenu>(StateMachine::getInstance()->getState())
+            && !glf::DynamicCast<GSMissionIntro>(StateMachine::getInstance()->getState())
+            && !glf::DynamicCast<GSBustedMenu>(StateMachine::getInstance()->getState())) {
+            void *const menu = MenuMgr::getInstance()->unknown_04;
+            if (menu && !inCinematic) {
+                if (!glf::DynamicCast<GSInGameMenu>(StateMachine::getInstance()->getState())) {
+                    const bool inGame = GS3DStuff::isInGame();
+                    if (!StateMachine::s_isInClothesShop && !StateMachine::s_isInWeaponShopMenu && !StateMachine::s_isInCarRentalMenu && inGame)
+                        ScriptManager::getInstance()->getScriptFromName("OpenInGameMenu", Script::TYPE_0)->runNow();
+                    else
+                        StateMachine::getInstance()->wakeupCurrentState();
+                }
+            }
+            if (inCinematic)
+                SoundManager::getInstance()->resumeAllSounds();
+        }
+    }
+    if (StateMachine::getInstance()->isState<GSInGameMenu>())
+        StateMachine::getInstance()->getStateT<GSInGameMenu>()->playIgmMusic();
+
+    g_AllowDualScreen = true;
+    const int displayStatus = GetDisplayStatus(1);
+    if (displayStatus == 0) {
+        puts("DISPLAY UNAVAILABLE ON RESUME");
+        m_displayConnected = false;
+    } else if (displayStatus == 2) {
+        puts("DISPLAY CONNECTED ON RESUME");
+        ConnectDisplay(1);
+    }
+
+    Tracking::getInstance()->loadAndApply();
+    const unsigned int now = getTime();
+    double minutesAway = 0;
+    if (++g_sessionCounter != 1 && now > g_lastSessionTime)
+        minutesAway = floor((now - g_lastSessionTime) / 60000.0 + 0.5);
+    if (g_resumeFromPushNotification) {
+        int source = 20876;
+        if (g_popUpPromoLink)
+            source = 9195;
+        glot::TrackingManager::GetInstance()->AddEvent(20972, glot::eventPriorityHigh, source,
+            floor((getTime() - g_sessionStartTime) / 1000.0 + 0.5), minutesAway, g_trakingCash, g_trakingRespectLevel,
+            g_sessionCounter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        g_resumeFromPushNotification = false;
+    } else {
+        glot::TrackingManager *const tracking = glot::TrackingManager::GetInstance();
+        tracking->AddEvent(9173, glot::eventPriorityNormal,
+            floor((getTime() - g_sessionStartTime) / 1000.0 + 0.5), g_trakingCash, g_trakingRespectLevel, minutesAway,
+            g_sessionCounter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+}
+
+
+// Chooses a resolution for a second screen, and reports how long the screen was in use.
+bool Application::OnEventDisplay(const glf::DisplayEvent &event)
+{
+    switch (event.state) {
+    case glf::DisplayEvent::CONNECTED:
+        printf("CONNECTED\n");
+        if (event.display == 1) {
+            float scale = 1.0f;
+            if (gIsIPad3)
+                scale = gIPad3Scale;
+            m_secondScreenWidth = event.resolutions[event.selectedResolution].x * scale;
+            m_secondScreenHeight = event.resolutions[event.selectedResolution].y * scale;
+            unknown_17b40 = m_secondScreenWidth * 0.025f;
+            unknown_17b44 = m_secondScreenHeight * 0.025f;
+            m_displayConnected = true;
+            g_trackingAirplayStartTime = getTime();
+            glot::TrackingManager::GetInstance()->AddEvent(20977, glot::eventPriorityNormal, 20978, 0,
+                g_trakingRespectLevel, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        break;
+    case glf::DisplayEvent::DISCONNECTING:
+        printf("DISCONNECTING\n");
+        if (event.display == 1) {
+            m_secondScreenWidth = 0;
+            m_secondScreenHeight = 0;
+            unknown_17b40 = 0;
+            unknown_17b44 = 0;
+            m_displayConnected = false;
+            addAirplayEndEvent(glot::TrackingManager::GetInstance(),
+                (getTime() - g_trackingAirplayStartTime) / 1000.0, g_trakingRespectLevel);
+        }
+        return true;
+    case glf::DisplayEvent::DISCONNECTED:
+        printf("\n\n\n\n\n\nDISCONNECTED\n\n\n\n\n\n");
+        if (event.display == 1)
+            addAirplayEndEvent(glot::TrackingManager::GetInstance(),
+                (getTime() - g_trackingAirplayStartTime) / 1000.0, g_trakingRespectLevel);
+        break;
+    case glf::DisplayEvent::CONNECTING:
+        printf("CONNECTING\n");
+        if (event.display == 1) {
+            int best = -1;
+            for (int i = 0; i < event.resolutionCount; ++i) {
+                if (IsResolutionSupported(event.resolutions[i])) {
+                    if (event.resolutions[i].y == 720) {
+                        best = i;
+                        break;
+                    }
+                    if (best == -1 || event.resolutions[i].x > event.resolutions[best].x)
+                        best = i;
+                }
+            }
+            if (best != -1) {
+                const_cast<glf::DisplayEvent &>(event).selectedResolution = best;
+                return true;
+            }
+        }
+        break;
+    case glf::DisplayEvent::STATE_4:
+        break;
+    default:
+        return false;
+    }
+    return true;
 }

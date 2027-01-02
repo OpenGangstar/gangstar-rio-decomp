@@ -350,3 +350,43 @@ pointer by value, one computation moved into an inline helper, and a parameter t
 - **Factor order of `fmuls`.** A vector taken by value and a factor computed in an inline helper set the operand order.
 - **`used` and early inlining.** `used` does not stop early inlining of a helper that is smaller than a call.
 - **`std::find`.** A named result gives separate stepped pointers; seen with the fitted `-fno-early-inlining`.
+
+### Found while matching TrackingLogEntry::load
+
+- **Define `_S_empty_rep_storage` as template data.** When it is only declared, value range propagation assumes that
+  its address is not null and threads jumps differently.
+- **`char_traits` functions** written with `__builtin_memcpy`, `__builtin_memmove`, `__builtin_memset` and
+  `__builtin_strlen` change the size estimates of the inliner.
+- **Second caller.** An explicit instance of a library function that retail also has, such as
+  `operator=(const char *)`, can be the second caller that keeps `assign` a call.
+- **Deleting an object.** `x->~T(); operator delete(x);` and `delete x;` give a different block order: the null test of
+  the delete expression is folded late, but still counts for the block frequencies.
+- **gameswf `WeakProxy`:** the null test in its `operator delete`, together with the full `smart_ptr` assignment,
+  decides which release blocks GCC moves out of line (`NativeGetAchiev`).
+
+### Seen in WorldPart::LoadGraphicalMap only (not matching yet, so not proved)
+
+- `noreturn` on `__throw_logic_error` restores the second `_S_create(0, 0)`.
+- `count != 1` as the first test in `_M_copy` keeps the memcpy in line.
+- `__normal_iterator` with `end()` in the loop test leaves the loop header uncopied.
+- `delete p` instead of an explicit destructor call moves the cold blocks closer to retail.
+
+### From ScriptManager, FPSCamera, Boat and the path search
+
+- A named bool together with a `switch` changes the register allocation (`ScriptManager::rewindToCineStart`).
+- Storing through a `void **` keeps the offset of the member as a separate addition (`loadScriptFile`, size only).
+- Stack slots of equal size follow the order of the declarations.
+- Of several equal stores, the last one in the source is emitted first.
+- `insert(begin(), x)` and `push_back(x)` on an empty container do not give the same code.
+- Comparing bit-fields through references keeps GCC from merging the comparisons.
+- An explicit instance of `operator-()` of the vector class also fixed the wheel-contact registers in
+  `Boat::UpdatePhysic` (not matching yet).
+- Trial labels a callee without a symbol as the nearest symbol plus an offset, for example `__aeabi_uwrite8+0x610`.
+  That is a name for the address, not a wrong call.
+
+### Found while matching Player::updateHUD
+
+- **Named bool over the first tests** of a condition gives the last branch 50 percent instead of 29.
+- **Early return in a helper that is expanded late** combines two predictors: 29 percent becomes 21, and the body
+  behind the return gets 39.
+- **Cold blocks of equal frequency** change places through unrelated edits. Fix the other sections first.

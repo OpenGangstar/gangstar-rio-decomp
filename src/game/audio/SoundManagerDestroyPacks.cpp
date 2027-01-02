@@ -1,22 +1,12 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-early-inlining
-// NONMATCHING: SoundManager::destroyVehicleSoundPacks has the right size, but 2 of 374 words differ: the operands of
-// "rep != empty rep" are swapped in the first string release of the first loop (+0x7c) and in the second one of the
-// second loop (+0x38c). GCC orders them by the numbers of their SSA names.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
+// Deletes the sound packs of the vehicles. The views of the classes are partial.
 // The order of the cold release blocks proves the explicit call of finalize() before the delete: the null test of the
-// delete is folded later, but it lowers the estimated frequency of the blocks of the destructor, so that they come
-// after those of finalize(). Clearing the vectors with a library-like erase(begin(), end()) gives the first compare
-// its order. Tried for the second: forms of both loops, layouts and destructors of the small pack, forms of the
-// string release in the container header, and single optimization flags. Class views are partial.
-// Round 8: a scratch copy with the original headers of libstdc++ 4.4.3 gives 12 swapped compares with clear() for all
-// vectors, and the same two as here when the vectors of numbers are cleared with erase(begin(), end()). Which vectors
-// use erase() changes the numbers, but the two compares stay swapped in every variant that has the other registers of
-// retail. Three attempts in round 8.
+// delete is folded later, but it lowers the estimated frequency of the blocks of the destructor.
 #define GAME_INLINE_STRING_RELEASE
-#include "../../src/game/core/LibraryContainers.h"
+#include "../core/LibraryContainers.h"
 
 void operator delete(void *memory);
 void operator delete[](void *memory);
-
 
 namespace Structs {
 struct VehicleSoundPack {
@@ -72,6 +62,10 @@ struct NPCVehicleSoundPack {
     int vehicle;
     String unknown_08;
 };
+
+// Retail has a shared copy of this member (0x405060), because other functions of the original file call it too.
+// Without the instance, GCC expands the member in the destructor of the string early, which changes the registers.
+template void String::_Rep::_M_dispose(const GameAllocator<char> &);
 
 class SoundManager {
 public:

@@ -11,6 +11,14 @@
 // Round 10 (two attempts, 59 forms): "used" on each of the 25 small functions changes nothing, so the estimates do not
 // come from a delayed expansion. Helpers for the two conditions leave the slots alone or move the string blocks. One
 // expected branch at any of the tests changes the code; only "script is set" also gives retail's slots (3,148 bytes).
+// Round 12, 6 attempts. GCC keeps the bool of each of the three && conditions in a temporary, estimates the test of that
+// temporary separately, and scales everything so that the loops of the last branch reach 10,000. The last branch is
+// therefore always 900, and result gets 254 (definition) + 73 + 90 (pushes of the first two branches) + 182 (loop).
+// It falls below missions when one of the three temporaries is estimated lower: 29%, 50% and 29% here.
+// 1: the original <list> and <vector> change nothing. 2: nested tests with a return for the side mission, 3,156 bytes.
+// 3: goto to the end, no change, because this C++ front end adds no estimate for it. 4 to 6: the equals(condition, true)
+// hint on each condition lowers result to 445 or 503 where it was read, but the registers or the block order change too
+// (first: 237 words, loop: 3,156 bytes, side mission: 3,140 bytes).
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

@@ -18,6 +18,7 @@ static inline bool isSame(const LevelObject *left, const LevelObject *right)
 // Reason (bbro dump): the edge to the fallDown block has 1160, the one to setTurnTowardPoint 647, and the
 // larger comes first. With "== 2 ||" (28 percent) the order is right, but then GCC puts the fallDown block
 // in line. Attempts in round 8: 4 (exchanged branches, named flags in both senses).
+// Round 9, 1 attempt: late helpers ("used") for the health test and for the whole condition, no change.
 void Character::meleeFlinch(Character *source)
 {
     if (!isInAVehicle() && !isFallenDown) {
@@ -47,7 +48,27 @@ void Character::meleeFlinch(Character *source)
     }
 }
 
-// Difference: 139 words without relocations differ, first at +0x18; .LC0: contents differ from retail at 0xd369ec.
+// Difference: 95 of 265 words differ, first at +0x18. All words are right apart from the place of one
+// block: the test of the driver (retail +0x2f8) stands before the actor block here and after the turret
+// block in retail. The bbro dump gives it the frequency 781 and the turret block 780; retail needs at
+// most 780. Attempts in round 9: 6, so the limit is reached: isTurretDoor inside the turret loop (fixes
+// that loop), nested occupant tests and a getter for the door count (fix the seat loop), eleven forms
+// of the driver test, ten forms of the block before it.
+// Names inferred.
+inline int findTurretDoor(const Vehicle *vehicle)
+{
+    for (int door = 0; door < vehicle->doorCount; ++door) {
+        if (vehicle->isTurretDoor(door))
+            return door;
+    }
+    return -1;
+}
+
+inline int getDoorCount(const Vehicle *vehicle)
+{
+    return vehicle->doorCount;
+}
+
 void Character::moveToVehicle(Vehicle *car, bool drive)
 {
     if (!isCurrentPlayer() && isActor() && car) {
@@ -62,32 +83,34 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
             freed = true;
         }
         if (!freed) {
-            for (int door = 0; door < car->doorCount; ++door) {
+            for (int door = 0; door < getDoorCount(car); ++door) {
                 if (!car->getSeatOccupant(door))
                     break;
-                if (!car->getSeatOccupant(door)->isCurrentPlayer() && !car->getSeatOccupant(door)->isActor()) {
-                    const int seat = car->getFreeSeat(door);
-                    if (seat != -1)
-                        car->swapSeats(door, seat, false);
-                    else
-                        car->getSeatOccupant(door)->moveOutOfVehicle();
-                    break;
+                if (!car->getSeatOccupant(door)->isCurrentPlayer()) {
+                    if (!car->getSeatOccupant(door)->isActor()) {
+                        const int seat = car->getFreeSeat(door);
+                        if (seat != -1)
+                            car->swapSeats(door, seat, false);
+                        else
+                            car->getSeatOccupant(door)->moveOutOfVehicle();
+                        break;
+                    }
                 }
             }
         }
     }
     initializeEnterVehicle(true);
-    if (isInAVehicle()) {
-        vehicle->setDoorUser(vehicleDoor, 0);
-    } else {
+    if (!isInAVehicle()) {
         Stop();
         removeCollisions(false);
         AnimationManager::getInstance()->getDrivingAnimList(*this, *car);
+    } else {
+        vehicle->setDoorUser(vehicleDoor, 0);
     }
     if (drive && !isCurrentPlayer() && car->getDriver())
         drive = false;
     if (hasState(0x4000000ULL)) {
-        vehicleDoor = car->getTurretDoor();
+        vehicleDoor = findTurretDoor(car);
         stateFlags &= ~0x4000000ULL;
     } else if (drive) {
         vehicleDoor = 0;
@@ -107,7 +130,29 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: size 832, retail 812.
+// Difference: size 816, retail 812. With -fno-rerun-cse-after-loop the size is exact and 19 of 203 words
+// differ: retail keeps the zero of the three null arguments and of "unknown_af5 = false" in one
+// register (r8) across the call, here they are two. Without the flag, the second CSE pass reuses
+// toTriangle as the null pointer of the last argument, which costs the other 4 bytes.
+// Attempts in round 9: 6, so the limit is reached: a difference that copies its left side first, the
+// zero vectors through a reference and y before x, a ternary for the object (each of these fixed a
+// part), then forms of the path-finding test, of the result and of the two optional arguments.
+// Names inferred.
+inline Vector3 copiedDifference(const Vector3 &left, const Vector3 &right)
+{
+    Vector3 result(left);
+    result.X -= right.X;
+    result.Y -= right.Y;
+    result.Z -= right.Z;
+    return result;
+}
+
+inline void setZero(b2Vec2 &vector)
+{
+    vector.y = 0.0f;
+    vector.x = 0.0f;
+}
+
 void Character::setDestination(const Vector3 &position, int radius, bool findPath, bool toTriangle, bool unknown)
 {
     if (g_disablePathFinding)
@@ -115,18 +160,13 @@ void Character::setDestination(const Vector3 &position, int radius, bool findPat
     b2Fixture *fixture = 0;
     if (findPath
         && (toTriangle
-            || (!TestRay(translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f)), difference(position, GetPosition()), false, false, true, true, 0, 0,
+            || (!TestRay(translated(GetPosition(), Vector3(0.0f, 0.0f, 50.0f)), copiedDifference(position, GetPosition()), false, false, true, true, 0, 0,
                     &fixture, 0)
                 && fixture && fixture->body->type == 0))) {
         PhysicAttributes *attributes = physicAttributes;
-        LevelObject *object = this;
-        bool driving = false;
-        if (hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING)) {
-            object = getVehicle();
-            driving = true;
-        }
-        if (attributes->ComputeShortestPath(0, driving, 0, object, 0, toTriangle ? 0 : &position, 0,
-                toTriangle ? &destinationTriangle : 0, unknown, false, -1)) {
+        const bool driving = hasState(STATE_IN_VEHICLE) && hasState(STATE_DRIVING);
+        if (attributes->ComputeShortestPath(0, driving, 0, driving ? static_cast<LevelObject *>(getVehicle()) : this, 0,
+                toTriangle ? 0 : &position, 0, toTriangle ? &destinationTriangle : 0, unknown, false, -1)) {
             unknown_af5 = false;
         } else {
             destinationSet = false;
@@ -147,10 +187,8 @@ void Character::setDestination(const Vector3 &position, int radius, bool findPat
             physicAttributes->unknown_64 = false;
             physicAttributes->unknown_65 = false;
             physicAttributes->unknown_66 = false;
-            physicAttributes->unknown_68.y = 0.0f;
-            physicAttributes->unknown_68.x = 0.0f;
-            physicAttributes->unknown_70.y = 0.0f;
-            physicAttributes->unknown_70.x = 0.0f;
+            setZero(physicAttributes->unknown_68);
+            setZero(physicAttributes->unknown_70);
             physicAttributes->unknown_84 = false;
         }
     }
@@ -238,38 +276,15 @@ void Character::SprintManagement::Update(bool &sprinting, Character *owner)
     }
 }
 
-// Difference: size 528, retail 532.
-// With -fno-early-inlining: 104 words without relocations differ, first at +0x14; .LC0: contents differ from retail at 0xd369ac.
-void Character::closeVehicleDoor(Vehicle *car)
-{
-    int door;
-    if (enterVehicleInstantly) {
-        door = car->getDoorSeat(vehicleDoor);
-        if (car->isDoorClosed(door))
-            door = car->getDoorCloseIndex(vehicleDoor);
-        const int animation = car->getCloseDoorFromInsideAnimation(door);
-        playDoorAnimation(animation, 0.0f);
-    } else {
-        door = assignedVehicleDoor;
-        AnimationManager::getInstance()->getDrivingAnimList(*this, *car);
-        const int animation = car->getCloseDoorFromOutsideAnimation(door);
-        playDoorAnimation(animation, 125.0f);
-        setNextAnimation(79, 1.0f, 125, onAnimationEnd);
-        stateFlags &= ~STATE_THROWN_OUT;
-        aiSetVehicle(0);
-    }
-    if (door != -1) {
-        car->closeDoor(door);
-        assignedVehicleDoor = -1;
-    }
-}
-
 // Difference: 43 of 146 words differ, first at +0x3c.
 // Two blocks out of line are exchanged: retail has the block of STATE_DRIVING first, then
 // the one that uses the door. Tried: four forms of the door, of the teleport and of the state
 // test, and about 50 flags.
 // Attempts in round 8: 3 ("used" getInstance and two late helpers for the door's seat), no change. The block
 // of the seat has the frequency 3102 and that of STATE_DRIVING 2800; retail needs the reverse order.
+// Round 9, 3 more attempts, so the limit is reached: five forms of a helper for the seat (a helper with
+// a seat variable, expanded late, gives the right place but other registers: 113 words), a late helper
+// for stopDriving and a late getter for the door. Retail fits a frequency of about 2550 for the seat.
 void Character::moveOutOfVehicle()
 {
     initializeExitVehicle(true);
@@ -314,6 +329,7 @@ void Character::moveOutOfVehicle()
 // at the top, each as in retail. Together they fail: the call of the helper then has a frequency of 0.08
 // and the inline dump says "call is unlikely and code size would grow". Not tried: the helper as a
 // static function without "inline", which GCC expands as a function that is called once.
+// Round 9, 1 attempt beyond the limit: the static function that is called once. Size 316, no better.
 void Character::updateSubAnimation()
 {
     if (AnimationManager::isFullAnimation(mainAnimation.clip.id))
@@ -398,6 +414,8 @@ void Character::reloadWeaponImmediately()
 // Reason (bbro dump): the door block starts a trace in round 3 with frequency 795; retail's must be
 // below 500 to come after the driving block. Round 8, 5 attempts without a match: early returns
 // (two forms), nested tests, no hint, a helper for the driving test.
+// Round 9, 1 attempt, so the limit is reached: late and static helpers for the door part, each with and
+// without the hint; 37 or 38 words with it, size 372 without it.
 void Character::setDestinationFromAIDestination()
 {
     LevelObject *object = aiDestination;
@@ -554,6 +572,10 @@ int Character::getAimAnimation() const
 }
 
 // Difference: size 888, retail 880.
+// By trial the size is 908. Retail has "lsl, sub, add" in every copy of the group lookup; here the rare
+// copies are "mla", because GCC takes them as cold, and one copy more exists. Attempts in round 9: 3
+// (isCop through LevelObject, early and late; six forms of the whole filter, sizes 868 to 888; twelve
+// forms of the two conditions with isCop, sizes 884 to 908).
 Vehicle *Character::getClosestVehicleFrom(bool unoccupied) const
 {
     const Vector3 position = GetPosition();

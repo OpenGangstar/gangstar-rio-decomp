@@ -2,7 +2,7 @@
 // NONMATCHING: 1140 bytes, retail 1132. The attribute "used" on _M_check_length, _M_disjunct and the destructor of the
 // string delays their expansion until after branch prediction, which puts nearly all blocks in retail's order (1176
 // bytes without it). What is left: retail keeps node in r9 and spills the address of a string literal, GCC spills
-// node here; and the last three releases of a string stand in another order.
+// node here.
 // Tried: other loop forms, getChildren(), append(), an early return, a sum of its own for the children, a reference to
 // the list of children, a named literal, a string made at the start, the pass and register-allocator flags. A counter
 // that runs down gives 1132 bytes, but retail counts up. "used" on char_traits::length as well gives 1132 bytes with
@@ -10,6 +10,9 @@
 // back calls (944 to 1144 bytes), and the literals and PIC labels before the function have no influence. The register
 // allocator stores node around the loop over depth, because that costs less than the three uses of the literal "  " in
 // the cold blocks of the loop; in retail those blocks must be rarer or the loop must be entered more often.
+// Round 9 (4 attempts, about 85 forms): the first test written with != puts the last three releases in retail's order, so
+// the spill is the only difference left. GCC puts the literal at 1900 and the node at 1800. The original
+// headers of libstdc++ 4.4.3 give 1176 bytes, exactly the draft without "used"; flags and other loops do not help.
 // GS3DStuff::PrintNodeProperties, a debug dump of a scene graph. It has its own file because retail inlines the
 // whole string append here. The string follows libstdc++ 4.4.3; the other class views are partial.
 // The function follows gangstar-mv-decomp, src/game/rendering/GS3DStuff.cpp.
@@ -315,11 +318,11 @@ public:
 int GS3DStuff::PrintNodeProperties(glitch::scene::ISceneNode *node, bool recursive, int depth)
 {
     int count = 0;
-    if (node->getType() == glitch::scene::ESNT_EMPTY || node->getType() == glitch::scene::ESNT_COLLADA_NODE
-        || node->getType() == glitch::scene::ESNT_MESH_GROUP)
-        count = 1;
-    else
+    if (node->getType() != glitch::scene::ESNT_EMPTY && node->getType() != glitch::scene::ESNT_COLLADA_NODE
+        && node->getType() != glitch::scene::ESNT_MESH_GROUP)
         PRINT_NODE_TYPE("Node->getType(): %c%c%c%c\n", node);
+    else
+        count = 1;
 
     if (node->getChildren().begin() == node->getChildren().end()
         && node->getType() != glitch::scene::ESNT_COLLADA_MESH

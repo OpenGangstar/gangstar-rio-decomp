@@ -10,6 +10,11 @@
 // Round 8 tried 27 further forms: other loops (1028 to 1200 bytes), a constant step, and "next" not as a variable but as
 // current + step at each use (1096 with an unsigned "current", else 1112). Retail's test for the first point compares
 // the sum next + step with step, so the induction variable optimisation there kept both counters.
+// Round 9 (5 attempts, about 110 scripted forms) varied the types of the counters and the step, how "next" starts, how
+// the step is chosen and how the last index is taken. Adding the step to "current" after the loop gives 1104 bytes, but
+// retail selects "next" there. The extra copy comes from GCC's partial redundancy elimination: it knows that the first
+// current + step is the initial "next". Retail shows neither that nor the constant -1 in the limit of the other branch,
+// so both come from a form in which GCC does not know the value of the step.
 void EngineCar::movePointOnPath(bool forward, float amount, Vector3 &point, unsigned int &pointSegment, bool &atEnd)
 {
     const Path *track = path;

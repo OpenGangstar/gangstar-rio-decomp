@@ -35,6 +35,20 @@
 //   but 727 instructions differ.
 // - A named test for two humans gives the closest order of the blocks (339 against 479 here when registers are ignored),
 //   but 657 instructions differ. Names for the cover, segment and driver tests changed nothing.
+// Round 12. The counts below are unmatched instructions of both sides together, with registers / without registers;
+// round 11's text had 528 / 308, this text has 518 / 298. The size stays 3328, and 33 of 38 landmarks (calls and
+// typical constants) stand in retail's order.
+// - Sensor and collisionWithVehicle sections, 6 attempts (flags, nesting, if/else in both orders, operand orders, forms of
+//   the train test; 24 to 48 forms each). Found: retail keeps the vehicle byte of the first object in a stack slot over
+//   the train test, and GCC only does that (by partial redundancy elimination) when the sensor test and the object test
+//   are both threaded before that pass. "if (!sensor) {...} else {...}" gives this, retail's size of 3336 and retail's
+//   second test of "info is valid", but moves collisionWithVehicle out of line (743 / 545). With two separate tests, as
+//   here, the blocks stand in retail's order, but the first dominator pass threads only the sensor test.
+// - Destructible, 1 attempt: the velocity assigned by members, after the offset, gives retail's loads. Kept.
+// - Bouncing projectile, 1 attempt: named steps with the vector as the first factor. Kept (4 instructions better).
+// - Impact sound, 2 attempts: the StartingSound guard of the matching weapon files is kept, without effect on the order.
+// - Threshold, 1 attempt: a switch over the segment type and three forms of the driver test, no gain.
+// - Cover test, 1 attempt: 12 forms of the tests of info, object and segment, no gain.
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 
@@ -75,17 +89,20 @@ public:
     {
         if (isSuspended())
             return vox::EmitterHandle();
-        return playMarked(label, position);
+        StartingSound starting(this);
+        return playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
     }
 
 private:
-    vox::EmitterHandle playMarked(const char *label, const Vector3 &position)
-    {
-        unknown_13c = true;
-        vox::EmitterHandle emitter = playEx(label, &position, false, 1.0f, 0.0f, true, 1.0f, 0);
-        unknown_13c = false;
-        return emitter;
-    }
+    // Sets a flag of the manager while a sound starts.
+    class StartingSound {
+    public:
+        explicit StartingSound(SoundManager *manager) : manager(manager) { manager->unknown_13c = true; }
+        ~StartingSound() { manager->unknown_13c = false; }
+
+    private:
+        SoundManager *manager;
+    };
 
     unsigned char unknown_00[316];
     bool unknown_13c;
@@ -189,12 +206,14 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
         }
         if (!projectile->hasStruck) {
             if (projectile->metatype == METATYPE_BOUNCING_PROJECTILE) {
-                b2Vec2 bounced = projectile->getBody()->GetLinearVelocity();
+                const b2Vec2 before = projectile->getBody()->GetLinearVelocity();
                 const float restitution = projectile->getBody()->GetFixtureList()->GetRestitution();
-                const float speed = powf(bounced.x * bounced.x + bounced.y * bounced.y, 0.5f);
+                const float speed = powf(before.x * before.x + before.y * before.y, 0.5f);
                 const float projectileSpeed = projectile->speed;
-                bounced = bounced - (speed / projectileSpeed) * (projectileSpeed * normal);
-                projectile->getBody()->SetLinearVelocity(restitution * bounced);
+                const b2Vec2 along = projectileSpeed * normal;
+                const float ratio = speed / projectileSpeed;
+                const b2Vec2 after(before.x - along.x * ratio, before.y - along.y * ratio);
+                projectile->getBody()->SetLinearVelocity(b2Vec2(after.x * restitution, after.y * restitution));
                 return true;
             }
             if (!projectile->isExplosive())
@@ -329,8 +348,9 @@ bool ContactListener::ProcessBeginContact(b2Fixture *fixture, b2Fixture *other, 
                 if (destructible) {
                     destructible->staticShape = fixture;
                     destructible->shape = other;
-                    destructible->velocity = other->GetBody()->GetLinearVelocity();
                     b2Vec2 offset = fixture->GetBody()->GetPosition() - other->GetBody()->GetPosition();
+                    destructible->velocity.x = other->GetBody()->GetLinearVelocity().x;
+                    destructible->velocity.y = other->GetBody()->GetLinearVelocity().y;
                     destructible->push = Vector3(offset.x * 100.0f, offset.y * 100.0f, 50.0f).normalize()
                         * destructible->velocity.Length();
                     destructible->segment = segment;

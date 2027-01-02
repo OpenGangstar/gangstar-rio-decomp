@@ -2,7 +2,7 @@
 //
 // The inlining limits are fitted, and only the matching bytes support them. Retail used up the budget of its large file
 // between the release of the animator in Load and the releases of the two nodes found by name, which stay calls. Any
-// limit from about 1680 to 1750 gives the same code.
+// tested limit from 1650 to 1750 gives the same code; 1760 does not.
 //
 // Vehicle::Load, apart from Vehicle.cpp because it uses the library containers and the vehicle record.
 // The Miami Vindication version was the starting point.

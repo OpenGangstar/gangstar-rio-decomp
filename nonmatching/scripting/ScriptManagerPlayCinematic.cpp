@@ -17,6 +17,11 @@
 // the members invert the memcmp jump as in retail but move the loop), 12 forms of the call, 45 sets of explicit
 // instances with the limit from 18 to 42, other forms of the list loop, of the null tests of the scene and the
 // database, and goto, break and else instead of the early return.
+// Round 8, five attempts on the search: when find() compares through char_traits::compare(), as in libstdc++, and
+// compare() is marked as used, the jump after memcmp and the place of the loop are both as in retail. Still 4124 bytes:
+// the end test of the loop has its operands exchanged, the registers of the size and the text stay exchanged, and so does
+// the DayTime guard. 11 more forms of find() and growth limits from 20 to 30 do not change that. The shared header is left alone.
+// The original libstdc++ 4.4.3 string gives the same jump, with 4080 to 4084 bytes at the limits 22 to 26.
 // With -fno-sched-spec or -fno-sched-interblock the size is equal, but 178 words still differ, so neither is used here.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #include "../../src/game/scripting/ScriptManager.h"

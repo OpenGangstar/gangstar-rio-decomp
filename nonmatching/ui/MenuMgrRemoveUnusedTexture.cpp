@@ -532,6 +532,13 @@ private:
 // subset of three to six delayed functions ("used"), always_inline with -fno-early-inlining, an assignment of a null
 // pointer and nested reset() helpers give other orders. A while loop that advances only when nothing was removed
 // gives retail's compare, because the index then keeps its own number, but the function becomes 8 bytes too short.
+// Round 12, 6 attempts. GCC assigns the slots by rising DECL_UID, and "copy" shares the slot of alphaTexture, whose number
+// decides its place. Retail's slots therefore need reset() expanded early, the assignments later and in statement order, and
+// intrusive_ptr_release last. 1: std::iter_swap, no change. 2: operator= and intrusive_ptr_release "used": all four slots
+// are right, but 20 words differ, because the two pointers of each assignment exchange r2 and r3. 3: std::swap "used" as
+// well, the same. 6: std::swap and intrusive_ptr_release "used", the same.
+// The compare keeps "count > i", because the increment of i is a later SSA name than the PHI of count. 4: declaring i
+// first, and 5: a helper that takes count by reference, do not change that.
 void MenuMgr::RemoveUnusedTexture()
 {
     int count = textures.size();

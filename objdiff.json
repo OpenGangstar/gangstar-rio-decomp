@@ -649,6 +649,11 @@
       "base_path": "build/android-arm/resolved/audio-SoundManager.o"
     },
     {
+      "name": "audio-SoundManagerDestroyPacks",
+      "target_path": "build/android-arm/target/audio-SoundManagerDestroyPacks.o",
+      "base_path": "build/android-arm/resolved/audio-SoundManagerDestroyPacks.o"
+    },
+    {
       "name": "audio-TurboSoundSettings",
       "target_path": "build/android-arm/target/audio-TurboSoundSettings.o",
       "base_path": "build/android-arm/resolved/audio-TurboSoundSettings.o"
@@ -752,6 +757,11 @@
       "name": "characters-CharacterCalculateRotation",
       "target_path": "build/android-arm/target/characters-CharacterCalculateRotation.o",
       "base_path": "build/android-arm/resolved/characters-CharacterCalculateRotation.o"
+    },
+    {
+      "name": "characters-CharacterCloseVehicleDoor",
+      "target_path": "build/android-arm/target/characters-CharacterCloseVehicleDoor.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterCloseVehicleDoor.o"
     },
     {
       "name": "characters-CharacterCollision",
@@ -1114,6 +1124,11 @@
       "base_path": "build/android-arm/resolved/characters-PlayerFollowers.o"
     },
     {
+      "name": "characters-PlayerHud",
+      "target_path": "build/android-arm/target/characters-PlayerHud.o",
+      "base_path": "build/android-arm/resolved/characters-PlayerHud.o"
+    },
+    {
       "name": "characters-PlayerLayout",
       "target_path": "build/android-arm/target/characters-PlayerLayout.o",
       "base_path": "build/android-arm/resolved/characters-PlayerLayout.o"
@@ -1357,6 +1372,11 @@
       "name": "combat-WeaponPlayDrySound",
       "target_path": "build/android-arm/target/combat-WeaponPlayDrySound.o",
       "base_path": "build/android-arm/resolved/combat-WeaponPlayDrySound.o"
+    },
+    {
+      "name": "combat-WeaponReloadProjectile",
+      "target_path": "build/android-arm/target/combat-WeaponReloadProjectile.o",
+      "base_path": "build/android-arm/resolved/combat-WeaponReloadProjectile.o"
     },
     {
       "name": "combat-WeaponShoot",
@@ -6374,6 +6394,11 @@
       "base_path": "build/android-arm/resolved/world-GameObjectManagerFlags.o"
     },
     {
+      "name": "world-GameObjectManagerGrid",
+      "target_path": "build/android-arm/target/world-GameObjectManagerGrid.o",
+      "base_path": "build/android-arm/resolved/world-GameObjectManagerGrid.o"
+    },
+    {
       "name": "world-GameObjectManagerInteraction",
       "target_path": "build/android-arm/target/world-GameObjectManagerInteraction.o",
       "base_path": "build/android-arm/resolved/world-GameObjectManagerInteraction.o"
@@ -6912,6 +6937,11 @@
       "name": "world-SpawnZoneSpawn",
       "target_path": "build/android-arm/target/world-SpawnZoneSpawn.o",
       "base_path": "build/android-arm/resolved/world-SpawnZoneSpawn.o"
+    },
+    {
+      "name": "world-SpawnZoneSpawnAll",
+      "target_path": "build/android-arm/target/world-SpawnZoneSpawnAll.o",
+      "base_path": "build/android-arm/resolved/world-SpawnZoneSpawnAll.o"
     },
     {
       "name": "world-SpawnZoneTweaker",

@@ -9,6 +9,9 @@
 //   0x878 node that is already open                       different, 30 of 119 instructions
 // Tried: the result returned from the loop, kept in a variable or chosen at the end; the costs row as a sum or as a
 // condition; four ways to index the corner neighbours; the search of the open list as a loop and as a library find.
+// Round 9, one attempt (2,668 bytes, more differences, not kept): retail keeps closed.rend() from the start in a variable that
+// closed.rbegin() replaces on success, adds the lanes' row offset to the mode at the lookup, and reads closed.back() once
+// for the parent and the depth. These readings are certain; the spill slots and the order of the exits still differ.
 void *CustomAlloc(unsigned int size);
 #define PHYSIC_LIBRARY_LIST
 #include "../../src/game/characters/PhysicAttributes.h"

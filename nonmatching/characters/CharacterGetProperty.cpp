@@ -37,6 +37,12 @@
 //   +0x1d00 out-of-line blocks                98, same blocks in another order
 //   +0x1ed0, +0x20a0 out-of-line blocks       21, same blocks in another order
 //   +0x2270 out-of-line blocks                87, same blocks in another order
+//
+// Round 9: each displaced block is a tie between equal keys in the heap of the block reordering pass
+// (-fdump-rtl-bbro), so its place follows from the order of insertion. A simulation of that heap, in
+// which one or two cases or groups of similar cases change their keys, never gives the retail order; the
+// best result leaves 6 wrong pairs. One attempt on the source: "used" helpers around isCop, 269 words
+// or another size.
 #define VECTOR_DIFFERENCE_OUT_OF_LINE
 #include "../../src/game/characters/CharacterInternal.h"
 extern "C" char *strstr(const char *text, const char *part);

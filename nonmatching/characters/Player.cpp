@@ -10,6 +10,8 @@
 //   call), so the branch has 50% and the tests stand one trace too early. Below 43% they come after the
 //   tests of the current player. -fno-early-inlining changes other parts (932 bytes). Declaring the offset
 //   before it is assigned does not hide the call of GetPosition.
+//   Round 10 (1 attempt, the sixth by hand): a helper that also holds isHuman() gives 936 bytes and the tests
+//   stay in line. The attempts for this function are used up.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 // Several functions are adapted from gangstar-mv-decomp src/game/characters/Player.cpp;
 // offsets and logic follow Rio.

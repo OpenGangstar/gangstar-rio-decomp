@@ -1,15 +1,17 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=69
+// FLAGS: -O2 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=624
 #define GAME_VECTOR_FILL
-#define GAME_VECTOR_SIZE_CALLED
-// Not matching: 1,788 bytes, retail 1,824. One copy constructor of the texture pointer seems to be a call in retail
-// and is inlined here. Retail also places the test of unknown_36 after the loop, reloads the list for each size, and gives the stack slots other offsets.
-// Round 9: six forms (unsigned index, negated test, no texture variable, while loop, i -= 1, explicit instance of the copy
-// constructor). The instance is nearest in size (1,800 bytes) but 641 instructions differ, 638 before. Retail calls
-// the copy constructor for the value that resize() inserts and frees; the stores before that call are its two other
-// members.
-// Round 10 (one attempt, 39 forms): "used" on ten small functions, alone and in pairs, with and without the two limits.
-// Without the limits the size is 1,516 to 1,540 bytes, so they are still needed. "used" on isBound() is nearest (1,784
-// bytes) in differing lines; "used" on the pointer's constructor from an object gives 1,812 bytes. Neither is adopted.
+// Not matching: 1,764 bytes, retail 1,824, but now the same 40 calls in the same order (rounds 9 and 10 had 1,788 bytes with
+// another structure: 638 instructions differed in those, 346 lines now).
+// Round 12, 6 attempts. The two limits are fitted, and they explain retail's mixture of calls and expansions: the inliner
+// takes the calls by falling frequency and reaches 627 instructions just before the copy constructor of the value that
+// _M_fill_insert() copies. That one, the three size() in _M_check_len(), __uninitialized_move_a() and the cold copy
+// constructors then stay calls. 1: original <vector>, limit 626, 1,384 bytes, because the constructor is still expanded and
+// GCC then drops the std::fill loop. 2: limit 620, 1,764. 3: isBound() expanded late ("used", also fitted), 1,772: retail's
+// rotation of the loop. 4: -O2, 1,764: retail's loop test, which reads the list again; -O3 keeps its ends in registers.
+// 5: the same with the partial layouts of LibraryContainers.h, the code below. 6: a late getter for unknown_36, no change.
+// Still different: retail keeps the address of the temporary of resize() in r8 and uses it in the loop of the reallocation,
+// which also counts up (as with -O3 here), so the other registers and the spills move; the test of unknown_36 is behind the
+// loop; and the frame is 8 bytes larger.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"
@@ -89,7 +91,7 @@ namespace video {
 // Partial layout.
 class ITexture : public IReferenceCounted, public IReferenceCountedBase {
 public:
-    bool isBound() const { return (unknown_38 & 8) && !(unknown_36 & 2); } // Name inferred.
+    __attribute__((used)) bool isBound() const { return (unknown_38 & 8) && !(unknown_36 & 2); } // Name inferred.
     void removeFromTextureManager() const;
 
     unsigned char unknown_08[0x2e];
@@ -141,15 +143,6 @@ typedef std::vector<WaitingTexture, GameAllocator<WaitingTexture> > WaitingTextu
 extern template WaitingTexture *std::__uninitialized_move_a<WaitingTexture *, WaitingTexture, GameAllocator<WaitingTexture> >(
     WaitingTexture *, WaitingTexture *, WaitingTexture *, GameAllocator<WaitingTexture> &);
 
-// The size of the list below. The compiler specialised it for that list, so that it takes no argument.
-// Not named in retail (0x4a19c0); the name is inferred.
-size_t getWaitingTextureCount() __attribute__((pure, visibility("hidden")));
-
-namespace std {
-template <>
-inline size_t WaitingTextureList::size() const { return getWaitingTextureCount(); }
-}
-
 extern WaitingTextureList gTexturesToCheckIfBinded;
 extern glf::Mutex gTexturesToCheckMutex __attribute__((visibility("hidden"))); // Not named in retail; at 0x101f99c.
 
@@ -157,15 +150,15 @@ extern glf::Mutex gTexturesToCheckMutex __attribute__((visibility("hidden"))); /
 void updateWaitingToBeBoundTextures()
 {
     gTexturesToCheckMutex.Lock();
-    for (int i = 0; i < gTexturesToCheckIfBinded.inlineSize(); ++i) {
+    for (int i = 0; i < gTexturesToCheckIfBinded.size(); ++i) {
         WaitingTexture &waiting = gTexturesToCheckIfBinded[i];
         const glitch::video::ITexture *texture = waiting.third.get();
         if (!texture || texture->isBound()) {
             if (waiting.second)
                 waiting.second->close();
             waiting.third = 0;
-            gTexturesToCheckIfBinded[i] = gTexturesToCheckIfBinded[gTexturesToCheckIfBinded.inlineSize() - 1];
-            gTexturesToCheckIfBinded.resize(gTexturesToCheckIfBinded.inlineSize() - 1);
+            gTexturesToCheckIfBinded[i] = gTexturesToCheckIfBinded[gTexturesToCheckIfBinded.size() - 1];
+            gTexturesToCheckIfBinded.resize(gTexturesToCheckIfBinded.size() - 1);
             --i;
         }
     }

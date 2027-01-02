@@ -5920,6 +5920,32 @@
         "s_soundPackPath": "0xe297cc"
       }
     },
+    "audio-SoundManagerDestroyPacks": {
+      "source": "src/game/audio/SoundManagerDestroyPacks.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN12SoundManager24destroyVehicleSoundPacksEv": {
+          "address": "0x542cc4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZN9__gnu_cxx18__exchange_and_addEPVii": "0xc83ee0"
+      }
+    },
     "audio-TurboSoundSettings": {
       "source": "src/game/audio/TurboSoundSettings.cpp",
       "flags": [
@@ -8017,6 +8043,32 @@
         ".LC1": "0xd29dd8",
         ".rodata._ZZNK5boost13intrusive_ptrIN6glitch5scene10ISceneNodeEEptEvE19__PRETTY_FUNCTION__": "0xd4f988",
         "_ZN6glitch4core9ZRotationC1Ef": "0x598e70"
+      }
+    },
+    "characters-CharacterCloseVehicleDoor": {
+      "source": "src/game/characters/CharacterCloseVehicleDoor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character16closeVehicleDoorEP7Vehicle": {
+          "address": "0x581940",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd36a00"
       }
     },
     "characters-CharacterCollision": {
@@ -11128,6 +11180,30 @@
         "_ZSt20__throw_length_errorPKc": "0xc39530"
       }
     },
+    "characters-PlayerHud": {
+      "source": "src/game/characters/PlayerHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-early-inlining"
+      ],
+      "symbols": {
+        "_ZN6Player9updateHUDEv": {
+          "address": "0x4affcc",
+          "kind": "code"
+        }
+      }
+    },
     "characters-PlayerLayout": {
       "source": "src/game/characters/PlayerLayout.cpp",
       "flags": [
@@ -13614,6 +13690,38 @@
       "locals": {
         ".LC0": "0xd29f40",
         ".LC1": "0xd369f4"
+      }
+    },
+    "combat-WeaponReloadProjectile": {
+      "source": "src/game/combat/WeaponReloadProjectile.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "large-unit-insns=0",
+        "--param",
+        "inline-unit-growth=3"
+      ],
+      "symbols": {
+        "_ZN6Weapon16reloadProjectileEP11WeaponInfos": {
+          "address": "0x449a74",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd36948",
+        ".LC1": "0xd36920",
+        "__sync_add_and_fetch_4": "0x386c40"
       }
     },
     "combat-WeaponShoot": {
@@ -66694,6 +66802,30 @@
         ".LC0": "0xd29ea4"
       }
     },
+    "world-GameObjectManagerGrid": {
+      "source": "src/game/world/GameObjectManagerGrid.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN17GameObjectManager8initGridERKN6glitch4core4rectIfEEii": {
+          "address": "0x5d9c9c",
+          "kind": "code"
+        }
+      }
+    },
     "world-GameObjectManagerInteraction": {
       "source": "src/game/world/GameObjectManagerInteraction.cpp",
       "flags": [
@@ -71017,6 +71149,34 @@
           "address": "0x4c5ff8",
           "kind": "code"
         }
+      }
+    },
+    "world-SpawnZoneSpawnAll": {
+      "source": "src/game/world/SpawnZoneSpawnAll.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "hot-bb-frequency-fraction=200"
+      ],
+      "symbols": {
+        "_ZN9SpawnZone5SpawnEN9SpawnType4EnumEb": {
+          "address": "0x4c6298",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        "_ZNSt6vectorI13PossibleSpawn13GameAllocatorIS0_EE12insertCopiesEN9__gnu_cxx17__normal_iteratorIPS0_S3_EEjRKS0_": "0x51e6bc"
       }
     },
     "world-SpawnZoneTweaker": {

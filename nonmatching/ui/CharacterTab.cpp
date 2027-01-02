@@ -63,6 +63,21 @@
 // assignment and copy; the same bodies without the declaration; GameString as an extern template; an explicit
 // instance of GameString. The first three change the choice; C1 differs in 14 to 28 of the 40 places and C2 in 18 to
 // 20, against 24 and 18 for this source; with GameString declared extern or instantiated the lists are not expanded at all.
+//
+// Round 9. A model of GCC's inliner heap (Fibonacci heap with its keys) predicts all 90 expansions of this source in
+// order. All calls of reserve in the lists have the same key, and the limit allows 16 of them for each constructor.
+// After one call of an append is expanded, the other one gets a worse key, so no append has both, as in retail. Only
+// the state of the heap decides which calls are chosen, and it depends on every inline call of the whole file (retail
+// compiled about 380 functions there). About 1.48 million random start states gave neither constructor's list; this
+// does not prove that no state does.
+// Compiled against the original <string>, <vector> and <sstream> of libstdc++ 4.4.3, alone, with onSetValue and with
+// an inline destructor, _M_dispose as a specialisation or not: 6 files, no match; the best had 12 wrong places of 40
+// in C1 and 14 in C2.
+// Frame: the 8 missing bytes follow from the choice of calls. Variants that expand other calls have retail's 452.
+// Zero stores: in sched1 each of the two instructions of the first move of a string (r0 = &button) and of the four
+// constants pairs with a store. Here x and y are stored in one cycle, so the zeros at +400 and +404 are issued after
+// r0 = &button and get a lower priority in sched2. Three positions of x, y and z and five ways to assign them (vector
+// assignment, a set function, a constructor in place, integers, a chain) did not give retail's order.
 #include "../../src/game/ui/CharacterTab.h"
 
 // The string streams have no names in retail; their offsets follow the call sites.

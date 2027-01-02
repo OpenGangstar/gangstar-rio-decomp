@@ -1,9 +1,7 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-guess-branch-probability
-// Unfinished function of Weapon; the others are in src/game/combat.
-// reloadProjectile: 704 bytes, retail 680. The blocks have the order of retail. Retail calls the destructor of the two
-// pointers from getSceneNodeFromUID and expands only the one of the argument of addChild; this version expands all.
-// -fno-guess-branch-probability is fitted: without it the block for types 40 to 42, 33 and 34 moves away from its test.
-// The test of infos is a separate statement; in one condition with clip GCC merges the two tests.
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=3
+// Weapon::reloadProjectile: puts a new rocket or grenade on the weapon. The other functions are in Weapon.cpp and its
+// neighbours. The two unit parameters are fitted: retail's file had reached the inlining limit, so the destructor of the
+// node pointer is expanded once and called twice.
 //
 // Adapted from gangstar-mv-decomp src/game/combat/Weapon.cpp (the class outline, the accessors and
 // the shape of most functions). Rio keeps one projectile pointer, names its sounds by text and
@@ -942,33 +940,31 @@ private:
 
 bool Weapon::reloadProjectile(WeaponInfos* infos)
 {
-    if (projectile)
-        return false;
-    if (!isGrenade() && clip <= 0) {
-        if (infos && !WeaponManager::getInstance()->areAmmoUnlimited(*infos))
-            return false;
-    }
-    objectFlags |= FLAG_VISIBLE;
-    show();
-    projectile = static_cast<Projectile*>(
-        GameObjectManager::sGom.CreateGameObjectFromMetatype(getProjectileMetatypeFromAmmoType(getAmmoType())));
-    if (sceneNode) {
-        ISceneNode* bone = 0;
-        if (getWeaponType() == 40 || getWeaponType() == 41 || getWeaponType() == 42 || getWeaponType() == 33
-            || getWeaponType() == 34) {
-            bone = unknown368.get();
-            bone->setScale(Vector3(1.0f, 1.0f, 1.0f));
-        } else if (getWeaponType() == 28 || getWeaponType() == 29 || getWeaponType() == 30) {
-            bone = sceneNode.get()->getSceneNodeFromUID("flash_dummy_gun-node").get();
-            if (getWeaponType() == 30)
-                bone = sceneNode.get()->getSceneNodeFromUID("hand_dummy-node").get();
+    if (!projectile
+        && (isGrenade() || clip > 0 || (!infos || WeaponManager::getInstance()->areAmmoUnlimited(*infos)))) {
+        objectFlags |= FLAG_VISIBLE;
+        show();
+        projectile = static_cast<Projectile*>(
+            GameObjectManager::sGom.CreateGameObjectFromMetatype(getProjectileMetatypeFromAmmoType(getAmmoType())));
+        if (sceneNode) {
+            ISceneNode* bone = 0;
+            if (getWeaponType() == 40 || getWeaponType() == 41 || getWeaponType() == 42 || getWeaponType() == 33
+                || getWeaponType() == 34) {
+                bone = unknown368.get();
+                bone->setScale(Vector3(1.0f, 1.0f, 1.0f));
+            } else if (getWeaponType() == 28 || getWeaponType() == 29 || getWeaponType() == 30) {
+                bone = sceneNode.get()->getSceneNodeFromUID("flash_dummy_gun-node").get();
+                if (getWeaponType() == 30)
+                    bone = sceneNode.get()->getSceneNodeFromUID("hand_dummy-node").get();
+            }
+            if (bone) {
+                bone->addChild(projectile->getSceneNode());
+                projectile->getSceneNode()->setVisible(true);
+                if (getWeaponType() == 28 || getWeaponType() == 29 || getWeaponType() == 30)
+                    projectile->getSceneNode()->setScale(Vector3(0.01f, 0.01f, 0.01f));
+            }
         }
-        if (bone) {
-            bone->addChild(projectile->getSceneNode());
-            projectile->getSceneNode()->setVisible(true);
-            if (getWeaponType() == 28 || getWeaponType() == 29 || getWeaponType() == 30)
-                projectile->getSceneNode()->setScale(Vector3(0.01f, 0.01f, 0.01f));
-        }
+        return true;
     }
-    return true;
+    return false;
 }

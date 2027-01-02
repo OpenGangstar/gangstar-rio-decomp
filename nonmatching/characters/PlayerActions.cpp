@@ -11,6 +11,7 @@
 // IRA prefers r1 for it. Ten forms of the access and 20 switched-off passes leave the same 7 words.
 // Round 8: the 7 words were confirmed with a copy of the header; no new form was tried.
 // Round 9 (1 attempt): an inline accessor for the node, called at each use, leaves the same 7 words.
+// Round 10 (1 attempt): the empty node tested first, as in gangstar-mv-decomp, leaves the same 7 words.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;

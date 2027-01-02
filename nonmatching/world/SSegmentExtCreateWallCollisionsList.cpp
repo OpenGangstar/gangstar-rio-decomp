@@ -42,6 +42,12 @@
 // What remains: retail does not copy the test of the loop over i before the loop and compares the outer corner first
 // (fcmps of the reloaded corner with the new one); here the new corner is the first operand.
 //
+// Round 9, two automated searches. Retail has one increment of i, after the destructors, and loads i again in the
+// test of the loop. Here GCC's partial redundancy elimination replaces that load, also with a "for" loop. Turning the
+// pass off (-fno-tree-pre) gives 6912 bytes and more differences.
+// 40 variants: five forms of the loop over i, four of contains, and unmap with and without clearing the pointer.
+// 28 variants: the original <vector> of libstdc++ 4.4.3 with limits from 1440 to 1800. None is closer than this source.
+//
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //

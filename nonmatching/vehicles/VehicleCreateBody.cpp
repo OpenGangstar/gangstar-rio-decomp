@@ -5,6 +5,12 @@
 // The order follows the block frequencies: 77 for the first three assertions here, 135 for the second Box2DUserInfo
 // and 91 for the last assertion. In retail the code after the first `if` must therefore run at a lower frequency.
 //
+// Retail takes the cold blocks in the order third, first, second assertion of the first `if`, second Box2DUserInfo, last
+// assertion. The first three stand in that order here too, so only the estimate of the two others is too high: it has
+// to be below 77, which means at most 513 instead of 900 for the code that holds them. Two attempts in round 11, loops
+// that fill the heights of the second and of both shapes (GCC unrolls them), leave the estimates as they are and
+// exchange more words (51 and 57 instead of 47).
+//
 // Vehicle::CreateBody builds the physical body as a capsule: a box between two circles whose radius
 // is half the width, plus a larger sensor box. All sizes come from the bounding box of the model.
 // Adapted from the Miami Vindication reconstruction; Rio uses Box2D 2.1 with heights added by the game.

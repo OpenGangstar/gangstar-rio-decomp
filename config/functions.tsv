@@ -3319,7 +3319,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x449944	24	arm	7	34941	combat		game	matched	src/game/combat/Weapon.cpp
 0x44995c	244	arm	7	14394	combat		game	matched	src/game/combat/Weapon.cpp
 0x449a50	36	arm	7	1897	combat		game	matched	src/game/combat/Weapon.cpp
-0x449a74	680	arm	7	17796	combat		game	pending	
+0x449a74	680	arm	7	17796	combat		game	matched	src/game/combat/WeaponReloadProjectile.cpp
 0x449d1c	8	arm	7	12852	combat		game	matched	src/game/combat/Weapon.cpp
 0x449d24	8	arm	7	1197	combat		game	matched	src/game/combat/Weapon.cpp
 0x449d2c	8	arm	7	17337	combat		game	matched	src/game/combat/Weapon.cpp
@@ -5080,7 +5080,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4aff0c	32	arm	7	26171	characters		game	matched	src/game/characters/Player.cpp
 0x4aff2c	40	arm	7	25735	characters		game	matched	src/game/characters/Player.cpp
 0x4aff54	120	arm	7	30089	characters		game	matched	src/game/characters/Player.cpp
-0x4affcc	3076	arm	7	19031	characters		game	pending	
+0x4affcc	3076	arm	7	19031	characters		game	matched	src/game/characters/PlayerHud.cpp
 0x4b0bd0	256	arm	7	21836	characters		game	matched	src/game/characters/Player.cpp
 0x4b0cd0	396	arm	7	10833	characters		game	matched	src/game/characters/Player.cpp
 0x4b0e5c	1620	arm	7	14750	characters		game	matched	src/game/characters/PlayerUpdate.cpp
@@ -5413,7 +5413,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x4c5ff8	476	arm	7	3425	world		game	matched	src/game/world/SpawnZoneSpawn.cpp
 0x4c61d4	100	arm	7	4110	world		game	matched	src/game/world/SpawnZone.cpp
 0x4c6238	96	arm	7	27417	world		game	matched	src/game/world/SpawnPointInfo.cpp
-0x4c6298	1792	arm	7	18661	world		game	pending	
+0x4c6298	1792	arm	7	18661	world		game	matched	src/game/world/SpawnZoneSpawnAll.cpp
 0x4c6998	564	arm	7	142	world		game	matched	src/game/world/SpawnZoneDebug.cpp
 0x4c6bcc	872	arm	7	1485	world		game	pending	
 0x4c6f34	872	arm	7	22324	world		game	pending	
@@ -7047,7 +7047,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x54286c	120	arm	7	13946	audio		game	matched	src/game/audio/SoundManager.cpp
 0x5428e4	216	arm	7	34850	audio		game	matched	src/game/audio/SoundManager.cpp
 0x5429bc	776	arm	7	17345	audio		game	matched	src/game/audio/SoundManager.cpp
-0x542cc4	1496	arm	7	21196	audio		game	pending	
+0x542cc4	1496	arm	7	21196	audio		game	matched	src/game/audio/SoundManagerDestroyPacks.cpp
 0x54329c	116	arm	7	5997	audio		game	matched	src/game/audio/SoundManager.cpp
 0x543310	116	arm	7	11810	audio		game	matched	src/game/audio/SoundManager.cpp
 0x543384	24	arm	7	35935	audio		game	matched	src/game/audio/SoundManager.cpp
@@ -7700,7 +7700,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x58135c	36	arm	7	33722	characters		game	matched	src/game/characters/Character.cpp
 0x581380	880	arm	7	225	characters		game	pending	
 0x5816f0	592	arm	7	11148	characters		game	matched	src/game/characters/CharacterManagers.cpp
-0x581940	532	arm	7	29756	characters		game	pending	
+0x581940	532	arm	7	29756	characters		game	matched	src/game/characters/CharacterCloseVehicleDoor.cpp
 0x581b54	116	arm	7	3283	characters		game	matched	src/game/characters/Character.cpp
 0x581bc8	344	arm	7	10980	characters		game	matched	src/game/characters/CharacterDoors.cpp
 0x581d20	344	arm	7	958	characters		game	matched	src/game/characters/Character.cpp
@@ -8419,7 +8419,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x5d9aa0	4	arm	7	33675	world		game	matched	src/game/world/GameObjectManager.cpp
 0x5d9aa4	252	arm	7	21048	world		game	matched	src/game/world/GameObjectManager.cpp
 0x5d9ba0	252	arm	7	30935	world		game	matched	src/game/world/GameObjectManager.cpp
-0x5d9c9c	612	arm	7	15589	world		game	pending	
+0x5d9c9c	612	arm	7	15589	world		game	matched	src/game/world/GameObjectManagerGrid.cpp
 0x5d9f00	416	arm	7	25256	world		game	matched	src/game/world/GameObjectManagerLoadAll.cpp
 0x5da0a0	1152	arm	7	12832	world		game	matched	src/game/world/GameObjectManagerDestructor.cpp
 0x5da520	1152	arm	7	25122	world		game	matched	src/game/world/GameObjectManagerDestructor.cpp

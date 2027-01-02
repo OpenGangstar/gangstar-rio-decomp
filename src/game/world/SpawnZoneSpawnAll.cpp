@@ -1,17 +1,13 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param hot-bb-frequency-fraction=200
-// NONMATCHING: 0x4c6298, 1792 bytes, as retail. 4 words differ, the first at +0x3b8: the operands of the two comparisons of
-// a height in the sort are exchanged ("next < value" in retail, "value > next" here).
-// The parameter is a last resort. Without it GCC keeps the start and the end of the list that the test of the limit has
-// read over the end of the loop (1880 bytes). Retail reads both again, because the way out of the loop counts as cold
-// there. Its estimated frequency is 39 of 10000 here and would have to be below 10.
-// Tried for the comparison: ten forms of operator<, a copy constructor, forms of the insertion loop, explicit instances of
-// the sort helpers, -fno-early-inlining, comparisons through a helper with references, named heights in both orders. __builtin_expect on the limit instead of the parameter leaves 33 words.
-// Why: GCC puts the SSA name with the lower number first. Here the height of "value" is the name of the load in the copy
-// T(*i) (158, found again by the redundancy pass), and that of *next comes later (166). In retail the height of the copy
-// must have the higher number, so the copy of the offset was expanded after operator<. That did not follow from: explicit
-// or used copy constructors of vector3d, one outside the class, -O2, a constructor of PossibleSpawn outside the class,
-// implicit copies of vector3d, a plain struct, three floats or an array for the offset (the last four change the size).
-// "used" copies or explicit instances of 15 small functions, alone and together, do not change the four words either.
+//
+// The last parameter is fitted and only the matching bytes support it. Without it GCC keeps the start and the end of the
+// list that the test of the limit has read over the end of the loop (1880 bytes). Retail reads both again, because the way
+// out of the loop counts as cold there. Its estimated frequency is 39 of 10000 here and would have to be below 10.
+//
+// __insertion_sort has its body here, as in libstdc++ 4.4.3, although it stays a call: it is the second caller of
+// __unguarded_linear_insert, so GCC expands that function and its copies later. This gives the order of the operands in
+// the comparison of two heights. Retail holds the same copy of __insertion_sort at 0x518c84.
+//
 // SpawnZone::Spawn for a whole zone: finds the points where an object may appear, and tries them in the order of their
 // height. Partial layouts; members without a retail accessor have inferred names.
 #include <stddef.h>
@@ -63,10 +59,14 @@ typedef glitch::core::vector3d<float> vector3df;
 template <class T> class GameAllocator {};
 
 namespace __gnu_cxx {
+template <typename T> struct iterator_value;
+template <typename T> struct iterator_value<T *> { typedef T type; };
+
 template <typename Iterator, typename Container>
 class __normal_iterator {
 public:
     typedef int difference_type;
+    typedef typename iterator_value<Iterator>::type value_type;
 
     __normal_iterator() : current() {}
     explicit __normal_iterator(const Iterator &position) : current(position) {}
@@ -148,9 +148,6 @@ private:
 template <typename Iterator, typename Size>
 void __introsort_loop(Iterator first, Iterator last, Size depthLimit);
 
-template <typename Iterator>
-void __insertion_sort(Iterator first, Iterator last);
-
 template <typename Iterator, typename T>
 inline void __unguarded_linear_insert(Iterator last, T value)
 {
@@ -162,6 +159,30 @@ inline void __unguarded_linear_insert(Iterator last, T value)
         --next;
     }
     *last = value;
+}
+
+template <typename Iterator>
+inline Iterator copy_backward(Iterator first, Iterator last, Iterator result)
+{
+    for (int count = last - first; count > 0; --count)
+        *--result = *--last;
+    return result;
+}
+
+template <typename Iterator>
+void __insertion_sort(Iterator first, Iterator last)
+{
+    if (first == last)
+        return;
+    for (Iterator i = first + 1; i != last; ++i) {
+        typename Iterator::value_type value = *i;
+        if (value < *first) {
+            std::copy_backward(first, i, i + 1);
+            *first = value;
+        } else {
+            std::__unguarded_linear_insert(i, value);
+        }
+    }
 }
 
 template <typename Iterator, typename T>

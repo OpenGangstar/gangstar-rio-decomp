@@ -37,6 +37,8 @@ static inline bool isOutside(const vector3df &position, float minimumX, float mi
 //   0x374 edge tests                             load of position.Z
 //   0x3f0 height                                 same shape, other registers
 //   0x478 comparison with the best, warning      order of the blocks
+// Round 9, one attempt: the edges as vectors that pass through a by-value argument, which fits the same test in
+// ComputeShortestPath, changes nothing in the order of the blocks and moves the load of position.Z.
 // Needed: position.Z read before the edge tests, the box test as a function that takes the position, a signed index.
 // The triangle below a position with the greatest height, which is returned with it.
 TriangleUID PhysicAttributes::GetTriangleFromPos(const vector3df &position, float &height)

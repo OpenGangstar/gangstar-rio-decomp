@@ -93,6 +93,9 @@ static inline float lerp(float from, float to, float t)
 // 792 and the copy is gone, but retail interpolates each pair at once (37 words differ). Tried: named, nested, changed
 // and constant values, one or several results, early returns, twelve forms of lerp(), an inline function for the plane
 // and one for the last step, and single optimization flags.
+// Round 9, two attempts of 28 and 33 variants: a shared last step is 788 bytes; the slow mode as the first branch, or the
+// single cell as the last one, is 796. The expanded instructions are right. The copy comes from the register allocator,
+// which gives the near value and the result two registers, because no copy and no PHI joins them.
 // Interpolates between the cells around a position. The fast mode skips the Z axis.
 float SunOcclusionVolume::GetLinearPoint(const vector3df &position, int direction, bool) const
 {

@@ -12,6 +12,8 @@
 // is preferred for s14. With the hash value 8520 of X, computed from the buckets of two table sizes, only a table
 // of 203 buckets gives that order between 195 and 233. The table has a quarter as many buckets as the function has
 // instructions at that point, so retail had about 40 fewer there, which later passes even out.
+// Attempts in round 5: 1, a search of 32 forms. Compound or reversed addition of the camera position, a reference for the
+// camera position, the product chained to normalize() and a constant sight either change nothing or are worse.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 extern "C" float sqrtf(float value);
 

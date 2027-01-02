@@ -4,22 +4,38 @@
 // - 0x0600-0x0bbb same shape, other registers: s19 and s20 are exchanged (drag.y and the water height), and
 //   the operands of fmacs at 0x9a8 (push) and of fmuls at 0xad0 (steering angle) are in the other order.
 // - 0x0bbc-0x0c60 same shape: s14 and s15 are exchanged between the two limits of the wheel speed.
-// - 0x0c61-0x0feb exact.
-// - 0x0fec same shape: the last wheel loop compares its counter with the wheel count the other way round.
-// - 0x0ff4-0x167f exact.
-// - 0x1680-0x2117 different: the cold blocks stand in another order, and the test of the vehicle type (0x1ff8)
-//   stands out of line in retail and in line here. That test is the missing instruction, a branch.
+// - 0x0c61-0x140b exact (wheel speeds, collision with the ground).
+// - 0x140c same shape: the loop over the wheel trails compares its counter with the wheel count the other way round.
+// - 0x1414-0x167f exact.
+// - 0x1680-0x1c97 the same blocks in another order. All blocks that are exchanged have equal estimated frequencies
+//   (225, 261, 113 or 65 where the entry has 900), so only the order among equals is open.
+// - 0x1c98-0x1dcb the wall: exact up to 0x1d38. There retail puts the second product behind a branch (0x2024), here
+//   it stands in line. Those are the four missing bytes.
+// - 0x1dcc-0x2117 the same blocks in another order; 0x1ff8 (vehicle type) now stands alone as in retail.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
 // here too. With them the tests of the drag and of the stop are plain conditions; an earlier draft needed
 // a comparison helper in both to get the frequencies that they have in retail.
 //
-// What the compiler decides about the vehicle type: GCC orders cold blocks by estimated frequency. The test has 56
-// here and is laid out behind its predecessor. An inline helper that returns "unknown_4f4 && vehicleType == 286"
-// through two returns moves it out of line as in retail, but then also moves the wall path. Tried: 13 forms of
-// that helper, 8 forms of the flag for open ground, and the wall path as an else branch. The limit of
-// six attempts for this section is used up.
+// Why the accessor getType(): a call in a condition makes the front end keep the result of the whole condition in a
+// bool, even if the call is expanded at once. That moves the test of the vehicle type out of line, as in retail.
+// The open test in the same condition (!open && ...) merges the ends of both paths, so the wall is an else branch.
+// What is left: GCC enters a block behind a branch in the third round of its layout only if the edge has a
+// frequency of 45 or more. Retail's wall needs 90, here it has 80 (half of 160). A test that is taken in 61 percent
+// of the cases, as for an early return from a helper that is expanded late, would give 97. Not tried.
+//
+// The operand orders follow the numbers of GCC's temporaries, which shift with each change of the source: the accessor
+// alone corrected the loop at 0xfec, and a const copy of the cap turns the second fmacs at 0x9ac. They should be judged
+// after the structure is complete.
+//
+// Attempts before round 12: six or more for 0x1680-0x2117, among them 13 forms of a helper for the vehicle type. Round 12:
+// - wall and vehicle type 2: a helper with two returns (expanded early or late), and the accessor with the test of open
+//   in the same condition or as an else branch.
+// - drag and water height 1: a named scale, by member or by operator (no change).
+// - limits of the wheel speed 2: direct arguments or a reference to the wheel (two compares turn round), and a helper
+//   that takes its values by copy (other registers, but one more move in the loop).
+// - loop over the trails 1: a reference to the wheel (no change there, 0xfec turns back).
 //
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
@@ -87,6 +103,9 @@ static inline PhysicInfo &getMaterial(PhysicAttributes *attributes, int index) {
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator+(const glitch::core::vector3d<float> &) const;
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator/(float) const;
 template glitch::core::vector3d<float> glitch::core::vector3d<float>::operator*(float) const;
+
+// The name is inferred. See the comment at the top.
+static inline int getType(const Airplane *airplane) { return airplane->vehicleType; }
 
 // Moves the airplane for one physics step, as Car::UpdatePhysic does for a car.
 void Airplane::UpdatePhysic(float elapsed)
@@ -286,8 +305,7 @@ void Airplane::UpdatePhysic(float elapsed)
                 }
                 body->ApplyLinearImpulse(rearImpulse, rearPoint);
                 body->ApplyLinearImpulse(frontImpulse, frontPoint);
-            }
-            if (!open && (!unknown_4f4 || vehicleType != 286)) {
+            } else if (!unknown_4f4 || getType(this) != 286) {
                 // Against a wall: only a force that leads away from it is applied.
                 vector3df wall = physicAttributes->ground->ceilingNormal;
                 if (-wall.Z > physicAttributes->ground->normal.Z)
