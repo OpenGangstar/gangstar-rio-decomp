@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-copy-prop
+// -fno-tree-copy-prop is fitted, a stand-in for a source form that is not known: without it GameObjectManager::SetInteraction does not match.
 // Assigns, replaces or removes the interaction of one level object. A negative first value removes it.
 
 #define GAME_COPY_ADVANCES_RESULT

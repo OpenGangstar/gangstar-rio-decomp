@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=0 --param inline-unit-growth=0
+// The two limits are fitted, a stand-in for the inlining budget of the original file: without them 3 functions do not match.
 #include "GameObject.h"
 
 typedef glitch::core::vector3d<float> Vector3;

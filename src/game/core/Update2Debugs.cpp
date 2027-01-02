@@ -117,6 +117,7 @@ class Update2Debugs : public glitch::debugger::CTweakable {
 public:
     static Update2Debugs *Create(glitch::IDevice *device);
     Update2Debugs(glitch::IDevice *device);
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~Update2Debugs() {}
     virtual void onSetValue(const std::string &name);
 

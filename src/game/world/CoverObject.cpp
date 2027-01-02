@@ -16,7 +16,7 @@ class CoverObject : public LevelObject {
 public:
     CoverObject(bool unknown);
     virtual const glf::Rtti *GetRtti() const { return &sRtti; }
-    __attribute__((used)) virtual ~CoverObject() {}
+    virtual ~CoverObject() {}
     virtual void Release();
 
     static CoverObject *New(bool unknown);

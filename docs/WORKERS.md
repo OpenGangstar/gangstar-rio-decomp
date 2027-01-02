@@ -253,6 +253,8 @@ These rules apply to every file in `src/game`. A function that needs more than t
   That holds for a comparison from the library too, if it stands in a place where the library does not have it.
   Exception: the null test of a null-safe helper that is called on a pointer that is known already does not count, if retail shows the
   same test of the same helper at another call in the function. The comment names that other call.
+  A flag that is set where a search succeeds and that ends its loops is ordinary source and does not count, as long as the program would
+  do something else without it. If retail has no trace of its test, the comment says so.
 - A `switch` in place of an `if` is a fitted form as well: at most two in a function, each on a test that is really there, each with a
   comment. One on a condition, such as `switch (pointer != 0)`, is a disguised branch hint and counts as the one hint below. After a
   match, try the plain `if` again.

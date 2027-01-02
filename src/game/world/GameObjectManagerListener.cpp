@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fstack-protector -fno-strict-aliasing -fsigned-char -fno-tree-copy-prop
+// -fno-tree-copy-prop is fitted, a stand-in for a source form that is not known: without it GameObjectManager::addListener does not match.
 // Registration of a listener for the events of one level object.
 
 #define GAME_LIBRARY_CONTAINERS

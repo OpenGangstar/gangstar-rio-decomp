@@ -74,7 +74,7 @@ extern NativeBounds gNativeBounds;
 class MenuTweak : public glitch::debugger::CTweakable {
 public:
     explicit MenuTweak(glitch::IDevice *device) : CTweakable(device) { name.assign("Menu", 4); }
-    __attribute__((used)) virtual ~MenuTweak() {}
+    virtual ~MenuTweak() {}
     static MenuTweak *Create(glitch::IDevice *device);
 };
 

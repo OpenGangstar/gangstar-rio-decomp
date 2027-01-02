@@ -15,7 +15,7 @@ private:
 class GyroscopeBaseGlf : public GyroscopeBase {
 public:
     GyroscopeBaseGlf(glf::InputManager &input);
-    __attribute__((used)) virtual ~GyroscopeBaseGlf() {}
+    virtual ~GyroscopeBaseGlf() {}
     virtual void update(double time);
 
 private:

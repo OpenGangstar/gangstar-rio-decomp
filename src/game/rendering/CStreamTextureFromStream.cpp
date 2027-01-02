@@ -119,7 +119,7 @@ inline basic_string<T, Traits, Allocator> operator+(const basic_string<T, Traits
 // The part of libstdc++'s vector that this file uses.
 template <class T, class Allocator> class vector {
 public:
-    // GCC made a copy of size() for the one vector of this file: it takes no argument.
+    // Stand-in: retail calls a copy of size() that GCC made for the one vector of this file, so it takes no argument.
     static size_t size() __attribute__((pure));
     size_t capacity() const { return size_t(limit - first); }
     void reserve(size_t count)
@@ -127,7 +127,7 @@ public:
         if (capacity() < count) {
             const size_t oldSize = size();
             T *const copy = allocateAndCopy(count, first, last);
-            destroyAll(first, last);
+            destroy(first, last);
             release(first, limit - first);
             first = copy;
             last = copy + oldSize;
@@ -144,7 +144,6 @@ private:
             ::new (static_cast<void *>(current)) T(*from);
         return result;
     }
-    static void destroyAll(T *from, T *to) { destroy(from, to); }
     void release(T *memory, size_t count)
     {
         if (memory)
@@ -152,7 +151,7 @@ private:
     }
     static void destroy(T *from, T *to)
     {
-        // Fitted hint: without the casts GCC replaces the first element by the last one as the released memory, where the
+        // Fitted operand type, no branch hint: without the casts GCC replaces the first element by the last one as the released memory, where the
         // loop did not run.
         for (; reinterpret_cast<char *>(from) != reinterpret_cast<char *>(to); ++from)
             from->~T();

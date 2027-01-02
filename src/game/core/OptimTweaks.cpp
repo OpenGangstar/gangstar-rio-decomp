@@ -127,7 +127,7 @@ class OptimTweaks : public glitch::debugger::CTweakable {
 public:
     static OptimTweaks *Create(glitch::IDevice *device);
     __attribute__((noinline)) OptimTweaks(glitch::IDevice *device);
-    __attribute__((used)) virtual ~OptimTweaks() {}
+    virtual ~OptimTweaks() {}
     virtual void onSetValue(const std::string &name);
 };
 

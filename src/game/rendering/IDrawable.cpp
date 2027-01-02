@@ -1,6 +1,6 @@
 class IDrawable {
 public:
-    __attribute__((used)) virtual ~IDrawable() {}
+    virtual ~IDrawable() {}
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;

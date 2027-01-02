@@ -15,6 +15,7 @@ class RayCastCallback : public b2RayCastCallback {
 public:
     RayCastCallback();
     RayCastCallback(LevelObject *ignored, float startHeight, float endHeight);
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~RayCastCallback() {}
     virtual float ReportFixture(b2Fixture *fixture, const b2Vec2 &point, const b2Vec2 &normal, float fraction,
                                 const b2RayCastInput &input, int child);

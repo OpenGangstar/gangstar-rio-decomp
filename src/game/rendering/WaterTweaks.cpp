@@ -64,7 +64,7 @@ public:
 
 class WaterTweaks : public glitch::debugger::CTweakable {
 public:
-    __attribute__((used)) virtual ~WaterTweaks() {}
+    virtual ~WaterTweaks() {}
     virtual void onSetValue(const std::string &name);
 };
 

@@ -48,7 +48,7 @@ protected:
 class VoodooScrollConsumable : public ConsumableItem {
 public:
     VoodooScrollConsumable(Player *player);
-    __attribute__((used)) virtual ~VoodooScrollConsumable() {}
+    virtual ~VoodooScrollConsumable() {}
     virtual bool use();
 };
 

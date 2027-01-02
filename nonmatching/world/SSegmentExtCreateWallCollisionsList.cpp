@@ -217,6 +217,22 @@
 //   the value and of the indices (28 forms, 19 to 25 words, or far more without names for the indices; two registers stay exchanged); the loops over the mesh buffers (28 forms: start,
 //   "!=" and declaration keep code and names, without "bufferCount > 0" in front 6,828 to 6,844 bytes).
 //
+// Round 58, 6 attempts, 175 builds: 3 words to 2. 540 and 810 are left; both are operand orders of a float comparison with c.
+// - 345 is solved. ch copies the test of the loop in contains() and gave the size the name other_8, which is smaller than the
+//   counter's. A flag that ends the search over the buffers when a partner is found moves the released names, and the size gets
+//   633. Together with "count - 1" in unmap() only 540 and 810 stay. The flag is ordinary source, but GCC removes its test, as
+//   the mesh has one buffer at most. It is thus the third removed test in this file besides "count == 0" and "count <= 1",
+//   one more than the limit for src/game allows.
+// - An unsigned otherCount solves 345 as well, but the conversion turns the two tests of the loop over j (318 and 856).
+// - Table of 42 code-neutral candidates, one build each: 21 leave code and comparisons alone, among them the opposite predicate,
+//   values[i] as a local, the combined count with or without conversion, an index by reference and a local for stride or stream.
+//   contains() by value or with a local of its own takes 17 names fewer in PRE.
+// - Replay for 540 and 810: eight more names between the outer index loads and the outer contains(), with a shift of 3.
+//   The same count for each call of a helper would be two fewer in getCorner(), three more in each index load and one in the
+//   loop over index. No form that does this is known.
+// - Forming the vertex addresses next to the index loads (18) gives 6,772 to 6,784 bytes. A static helper that maps the stream
+//   (37 forms of the constructors) keeps the code and solves 540, but turns 630, 720, 765, 920 and 926. Its sums with the rows
+//   of the table (49) have at least 3 wrong words.
 // The extra data of one batch segment. Adapted from gangstar-mv-decomp src/game/rendering/GS3DStuff.cpp;
 // Rio builds the collision walls here and has another layout.
 //
@@ -936,6 +952,7 @@ void SSegmentExt::CreateWallCollisionsList(glitch::scene::ISceneNode *node, glit
                     getCorner(b, vertices, indexB, transformation);
                     getCorner(c, vertices, indexC, transformation);
                     // The name "other" is inferred. Retail fetches the mesh buffer again for each triangle.
+                    // Inferred: the search ends with the first partner. GCC removes the test, see round 58.
                     bool found = false;
                     for (int other = 0; other < bufferCount && !found; ++other) {
                         const int otherCount = mesh->getMeshBuffer(other)->getIndexStream().getCount();

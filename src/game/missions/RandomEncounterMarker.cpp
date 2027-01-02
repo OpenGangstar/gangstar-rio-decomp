@@ -6,8 +6,8 @@
 class RandomEncounterMarker : public Transformation {
 public:
     RandomEncounterMarker(bool unknown) : Transformation(unknown) {}
-    __attribute__((used)) virtual const glf::Rtti *GetRtti() const { return &sRtti; }
-    __attribute__((used)) virtual ~RandomEncounterMarker() {}
+    virtual const glf::Rtti *GetRtti() const { return &sRtti; }
+    virtual ~RandomEncounterMarker() {}
 
     static RandomEncounterMarker *New(bool unknown);
     static LevelObject *NewAndLoad(DataStream &stream, bool unknown);

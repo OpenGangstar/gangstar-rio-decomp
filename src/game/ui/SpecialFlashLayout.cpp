@@ -29,6 +29,7 @@ public:
 // Base of the menus that show one Flash movie.
 class SpecialFlashLayout {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~SpecialFlashLayout()
     {
         if (ownsFlash)

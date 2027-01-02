@@ -213,7 +213,7 @@ public:
     virtual void init(LevelObject *object, int mode);
     virtual void update(float elapsed);
     virtual void enter();
-    __attribute__((used)) virtual void debug(glitch::video::IVideoDriver *) {}
+    virtual void debug(glitch::video::IVideoDriver *) {}
     virtual void goToSide(bool side);
 
     void setDistance(int distance);

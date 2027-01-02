@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fno-ipa-cp --param large-unit-insns=0 --param inline-unit-growth=19
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 
 #include "CustomSkyBoxSceneNode.h"
 

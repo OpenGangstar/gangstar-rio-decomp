@@ -1,5 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// Not matching: 2976 bytes, retail 2980; 738 instructions, retail 739 (round 33, at the end of this list). The order of the blocks is that of retail. Sections, by retail offset, with the
+// Not matching: 2980 bytes as in retail, 361 words differ (round 44 of w06, near the end of this list). Sections, by retail offset, with the
 // instructions that differ when registers and stack offsets are ignored (the table is from round 10, with 57):
 //   0x000 corners and edge lengths                        2 of 128, one load at another place
 //   0x200 short edge, corner that faces the longest edge  2 of 114, two register copies
@@ -163,6 +163,28 @@
 //      with three references give retail's comparison at +0x274 and retail's registers at +0x14c, but there the subtraction stands one load too
 //      late; the loop is the reverse. A helper with a loop is worse (270 / 502), one with three pointers as well (226 / 492).
 //   5. The first length between the corners, 5 forms: 515 / 588 at best.
+// Round 44 of w06, six attempts (110 builds). New text: 2980 bytes, 361 words (397 before), 565 / 691 of 745 equal instructions
+// (530 / 597 before). The comparisons at +0x274 and +0x680 are now retail's as well. A replay of the block order that includes the
+// join of the traces repeats GCC's order here exactly. It corrects rounds 37 to 45: with normal copying of blocks the short edge is
+// not too hot. The loop has its two exits in retail too (the test for 25 and the end of the loop), each with 4.5%. The blocks at
+// +0xa6c and +0xad4 came early because the walls behind the loop were too cold.
+//   1. Cause, shown by builds: the destructor of the list. The library's goes over the elements first. GCC removes that loop, but
+//      only after the estimate, where the destructor still counts as a call. The block with it then ends in the return, so GCC
+//      takes the jumps to it for early returns (39%). With the old text, which has the flag in front of the walls, this alone is
+//      worse.
+//   2. No flag is tested between the loop and the walls: a goto behind the wall of a short edge (594 alone, 687 with 1, without
+//      registers).
+//   3. 32 forms of the flat tests, with the flag and with the goto: nested tests with one "if (!hasWalls) return false" behind them
+//      are the best. Two returns lose retail's common exit at +0x328, because GCC knows there that the list is empty. "||" gives
+//      another frame.
+//   4. 3 other texts of the destructor: without the loop it is expanded early and nothing changes (598 / 624).
+//   5. 48 spellings of the two flat tests (named vectors, helpers, returns): none better.
+//   6. 6 ways to write the lengths, with both orders of start and end: three statements are better than the loop now. start before
+//      end: worse.
+// Left: +0x14c, where the subtraction stands one load too late; end before start at +0x358 and +0x36c; and the block order: the two
+// calculations of the point (+0x460 and +0x6fc) are exchanged, and so are the cold length tests at +0xa6c and +0xb3c. Calculated:
+// the block behind the flat tests (+0x3fc) has 104 of 900 and needs at least 180, 20% of the entry. That is 26% of the block of the
+// first test in place of 14.5%. With 37% to 39% the frame changes. The goto is not proved to be the source.
 // Checked and not the cause of the blocks at +0xa6c and +0xad4: moves of a register to itself, which GCC would delete after the block order.
 // None is left at that point in this function.
 // What decided: the wall of a short edge is built inside the loop that looks for the edge, which makes that path
@@ -176,6 +198,23 @@
 extern "C" float fabsf(float value);
 
 typedef std::vector<b2Body *, GameAllocator<b2Body *> > BodyList;
+
+namespace std {
+// The library's destructor goes over the elements and then releases the memory. GCC removes the loop, because pointers need no
+// destruction, but the destructor is then too large to be expanded before the branches are estimated. See round 44 in the head comment.
+template <class T> inline void destroyElement(T *element) { element->~T(); }
+template <class Iterator> inline void _Destroy(Iterator first, Iterator last)
+{
+    for (; first != last; ++first)
+        destroyElement(&*first);
+}
+template <> inline vector<b2Body *, GameAllocator<b2Body *> >::~vector()
+{
+    _Destroy(start, finish);
+    if (start)
+        CustomFree(start, 0);
+}
+} // namespace std
 
 namespace std {
 struct _Rb_tree_node_base {
@@ -292,8 +331,9 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
     corners[1] = cornerPosition(triangle, 1);
     corners[2] = cornerPosition(triangle, 2);
     float lengths[3];
-    for (int i = 0; i < 3; ++i)
-        lengths[i] = flatDistanceSQ(corners[i], corners[(i + 1) % 3]);
+    lengths[0] = flatDistanceSQ(corners[0], corners[1]);
+    lengths[1] = flatDistanceSQ(corners[1], corners[2]);
+    lengths[2] = flatDistanceSQ(corners[2], corners[0]);
     if (lengths[0] == 0.0f && lengths[1] == 0.0f && lengths[2] == 0.0f)
         return false;
 
@@ -319,11 +359,11 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
             if (!(x * x + y * y > 1.4210855e-14f))
                 return false;
             bodies.push_back(CreateFixtureForTri(a, b, c, d));
-            hasWalls = true;
-            break;
+            // Without a flag in between, GCC gives the walls behind the loop their weight; see round 44 in the head comment.
+            goto insertBodies;
         }
     }
-    if (!hasWalls) {
+    {
         // The corner that faces the longest edge.
         int middle;
         if (lengths[1] < lengths[0]) {
@@ -389,6 +429,7 @@ bool PhysicAttributes::CreateCollisionForTri(TriangleUID triangle)
         if (!hasWalls)
             return false;
     }
+insertBodies:
     s_triCollisionMap.insert(BodyPair<int, BodyList>(triangle.getValue(), bodies));
     return true;
 }

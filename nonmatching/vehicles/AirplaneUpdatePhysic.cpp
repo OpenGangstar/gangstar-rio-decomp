@@ -1,11 +1,8 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=2160
-// NONMATCHING: 8,468 of 8,472 bytes, without a fitted test. Two pairs of blocks are open. Retail has the block that lets the
-// airplane follow the player's vehicle (0x1e00) before the one that lets it sink (0x1f14). Both have the estimate 65.25, and
-// GCC puts them the other way round. The same holds for a call of WakeUp() (0x1fec) and the test of the vehicle type (0x1ff8).
-// The four missing bytes are the padding of a literal pool behind the first pair. One product at 0x2024 has its operands
-// exchanged. All other blocks, registers and operands are as in retail, but almost every word behind 0x1dd4, and each jump and
-// literal that leads there, differs until the first pair is right. The notes of rounds 12 to 27 speak of older code with
-// getDriver() in every test.
+// NONMATCHING: 8,472 of 8,472 bytes, 7 of 2,118 words differ, with one fitted test (see `turning`). The order of all blocks is as in
+// retail. Open: overY stands in s17 where retail has s16 (0xa1c, 0xa24, 0xa28, 0x1ba0, 0x1bb8), and the compare of the loop over the
+// trails has its operands exchanged (0x140c, 0x1410). The notes of rounds 12 to 43 speak of older code, in which two pairs of blocks
+// (0x1e00 and 0x1f14, 0x1fec and 0x1ff8) stood exchanged. The notes of rounds 12 to 27 speak of code with getDriver() in every test.
 //
 // The limits and the explicit instances reproduce which small functions stay calls; the set of calls equals
 // retail's. Retail holds copies of vector3d's operator+, operator/ and operator*(float), so they are instantiated
@@ -248,7 +245,22 @@
 //   1,893 words, because the blocks behind it move.
 // - A `used` helper waits behind all smaller calls, so a limit that admits it admits others too. With a constant as a parameter GCC
 //   makes a copy that is called once, and the limit for the unit does not stop that copy.
-// - 0x2024: 40 forms of the velocity in front of the wall. Y before X at 0x1d04 and the order of the product exclude each other.
+// - 0x2024: 40 forms of the velocity in front of the wall, without success (solved in round 53).
+//
+// Round 53 of w09, six attempts: from 229 words (8,468 bytes) to 7 (8,472 bytes).
+// - 0x1d04 and 0x2024 do not exclude each other. The products follow the numbers that the early scalar replacement gives to the parts
+//   of the vectors, and it takes them from a list of freed numbers. A copy of the velocity with motion.Y set before motion.X gives the
+//   load order; drag.Set() in place of the constructor moves the list by one place, which corrects 0x2024; a motion that starts as
+//   (0, 0, 0) takes two numbers more, which corrects 0x83c behind it.
+// - Both pairs of blocks: the second test of the edge in X has 29 percent. That needs a call directly behind it, while "X is handled"
+//   stays one test of 29 percent, or the edge in Y gets 239 in place of 185. So only GetPosition() stands in the nested test, and the
+//   rest follows under a flag. With more inside, operator-() runs 0.084 times and stays a call (w06's 48 forms, and 12 here).
+//   The four missing bytes were the padding of the literal pool behind the first pair, as round 25 supposed.
+// - The fall: 19 forms of a helper behind isAirborne(). GCC expands each early, so the test keeps its 50 percent.
+// - The drift: 21 forms. With the skid in front of the drift both pairs are right too, but these two parts then stand exchanged.
+// - In the replay, no exchange of the successors of one or two blocks gives retail's order, no exchange together with a usual ratio,
+//   and no common ratio for the four groups of wheel tests at the start.
+// - The seven words: 48 spellings of the edge in X (order of the lines, bool or int, else if, else or a second if, push.Set()): none.
 #define AIRPLANE_KEEP_COPY __attribute__((used))
 #include "../../src/game/vehicles/Airplane.h"
 
@@ -546,6 +558,7 @@ void Airplane::UpdatePhysic(float elapsed)
                     wall = physicAttributes->ground->normal;
                 const vector3df force(driveForce.x, driveForce.y, 0.0f);
                 const b2Vec2 velocity = body->GetLinearVelocity();
+                // Zeroed first, and Y before X: this decides operand orders here and at 0x83c, see round 53 above.
                 vector3df motion(0.0f, 0.0f, 0.0f);
                 motion.Y = velocity.y;
                 motion.X = velocity.x;
@@ -609,8 +622,18 @@ void Airplane::UpdatePhysic(float elapsed)
     // The airplane turns back at the edge of the world.
     const float overX = fabsf(GetPosition().X) - 94000.0f;
     const float overY = fabsf(GetPosition().Y) - 94000.0f;
-    if (overX > 0.0f && fabsf(GetPosition().X) - 98000.0 < 0.0) {
-        vector3df inward = -GetPosition();
+    // `turning` is a fitted test: GCC removes it, since the flag is set only in the nested `if`. It gives the blocks here the estimates
+    // that retail's order needs, see round 53 above. The original form is unknown.
+    vector3df place;
+    bool turning = false;
+    if (overX > 0.0f) {
+        if (fabsf(GetPosition().X) - 98000.0 < 0.0) {
+            place = GetPosition();
+            turning = true;
+        }
+    }
+    if (turning) {
+        vector3df inward = -place;
         inward.normalize();
         const b2Vec2 push(overX * inward.X / 1000.0f, overX * inward.Y / 1000.0f);
         body->SetLinearVelocity(push + body->GetLinearVelocity());

@@ -20,6 +20,7 @@ public:
 
 class OnBatchEventCallback : public glitch::IBatchEventCallback {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     virtual __attribute__((used)) ~OnBatchEventCallback() {}
     virtual void operator()(unsigned int event, const boost::intrusive_ptr<glitch::video::CMaterial> &material);
 };

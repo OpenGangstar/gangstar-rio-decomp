@@ -1219,6 +1219,11 @@
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesDeleteCollision.o"
     },
     {
+      "name": "characters-PhysicAttributesFillPoints",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesFillPoints.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesFillPoints.o"
+    },
+    {
       "name": "characters-PhysicAttributesGetHeight",
       "target_path": "build/android-arm/target/characters-PhysicAttributesGetHeight.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesGetHeight.o"
@@ -4487,6 +4492,11 @@
       "name": "rendering-UpdateFarPlaneDistance",
       "target_path": "build/android-arm/target/rendering-UpdateFarPlaneDistance.o",
       "base_path": "build/android-arm/resolved/rendering-UpdateFarPlaneDistance.o"
+    },
+    {
+      "name": "rendering-updateWaitingToBeBoundTextures",
+      "target_path": "build/android-arm/target/rendering-updateWaitingToBeBoundTextures.o",
+      "base_path": "build/android-arm/resolved/rendering-updateWaitingToBeBoundTextures.o"
     },
     {
       "name": "rendering-util_number_is_power_2",

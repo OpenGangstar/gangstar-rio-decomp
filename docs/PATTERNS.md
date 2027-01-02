@@ -3555,3 +3555,24 @@ right form for a class with misplaced blocks, but it does not replace the other 
   number in such a unit is chance.
 - (w16, round 50, FillIAPArray, 37 words open) The body of a small expanded test, such as an `equals()` with one expression or with two returns, can decide the order of
   compare operands at other places. Vary it together with the helpers that call it.
+- (w12, round 37, CCustomFileSystem::addCustomPakArchive, 13 words, resting) Two blocks that round to cold weights are placed by weight. The branch hint gives 0.04 percent, a null
+  test with a negative return behind it 0.7 percent, and the exit of a loop 9 percent divided by the number of exits. A block that retail places between
+  such blocks says which predictor made it.
+- (w11, round 58, SSegmentExt::CreateWallCollisionsList, 2 words open) A flag that ends an outer loop can move the names that PRE and copy propagation take, even if GCC removes
+  its test.
+- (w07, round 51, updateWaitingToBeBoundTextures) The order of a comparison's operands can show which library function was expanded late: here `_M_fill_insert()`, by an
+  `extern template` of that one member.
+- (w13, round 59, FillPointsFromZone, list growth open) A statement that stays in a block whose test vrp1 folds passes the frequency of that block on to the joined block. So
+  the place where an iterator is stored can decide the order of the blocks behind it.
+- (w14, round 44, Character::pollForCover, 2 words, resting) A cast pointer to a whole local gives its address in one step and in front of later argument values. For a member behind the
+  start of an object the address still takes two steps, and gcse1 shares the first one.
+- (w06, round 44, PhysicAttributes::CreateCollisionForTri, 361 words open) A container's destructor with its element loop is expanded after the branch estimates. So jumps to its
+  block count as early returns (39 percent), which an empty or missing loop does not give.
+- (w13, round 60, PhysicAttributes::FillPointsFromZone, matched) Rebuild a library function whole. Here the growth of the list, taken complete from the library's form
+  (`_M_check_len()`, `copy_backward()` with a counter, the free `operator-` of iterators, the copy with an allocator argument), matched at once, and eight stand-ins for its
+  pieces, tuned one by one over many rounds, became unnecessary.
+- (w07, round 52, updateWaitingToBeBoundTextures, matched) The constructor of a base class that is expanded early leaves a label behind, which hides the next call from GCC's
+  branch estimates. A structure without that base, with implicit copies, gave the right weights, and four fitted forms became unnecessary. The mangled name of a
+  library instance also shows its template parameters: two iterator types in `__uninitialized_move_a` mean the library's own declaration.
+- (w09, round 53, Airplane::UpdatePhysic, 7 words open of 229) A call directly behind a test sets its estimate (29 percent). If retail needs that weight for a nested test, only the
+  call stands inside it, and the rest can follow under a flag. Four bytes of difference in the size may be nothing but the padding of a literal pool.

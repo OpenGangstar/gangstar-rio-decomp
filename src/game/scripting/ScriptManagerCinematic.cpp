@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=6
+// The two limits are fitted, a stand-in for the inlining budget of the original file: without them 2 functions do not match.
 // End of a cinematic. The functions share one unit because the calls that
 // the compiler inlines depend on the number of callers of each getInstance.
 #include "ScriptManager.h"

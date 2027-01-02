@@ -206,7 +206,7 @@ extern int gSelectedSpawnZoneIndex;
 
 class SpawnZoneTweaker : public glitch::debugger::CTweakable {
 public:
-    __attribute__((used)) virtual ~SpawnZoneTweaker() {}
+    virtual ~SpawnZoneTweaker() {}
     virtual void onSetValue(const std::string &name);
 
 private:

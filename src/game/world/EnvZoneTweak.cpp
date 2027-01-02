@@ -78,6 +78,7 @@ extern glitch::video::SColor gBottomColor;
 
 class EnvZoneTweak : public glitch::debugger::CTweakable {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) EnvZoneTweak()
         : CTweakable(Application::s_application->envZoneManager)
     {
@@ -91,5 +92,5 @@ public:
         registerVariable("middle", gMiddleColor);
         registerVariable("bottom", gBottomColor);
     }
-    __attribute__((used)) virtual ~EnvZoneTweak() {}
+    virtual ~EnvZoneTweak() {}
 };

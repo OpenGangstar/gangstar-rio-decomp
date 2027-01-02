@@ -27,7 +27,7 @@ protected:
 
 class DelayedSpawnTask : public glitch::task::CCpuTask {
 public:
-    __attribute__((used)) virtual ~DelayedSpawnTask() {}
+    virtual ~DelayedSpawnTask() {}
     virtual void onDone();
 };
 

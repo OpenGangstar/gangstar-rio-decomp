@@ -66,7 +66,7 @@ private:
 
 class CGameBillboardFactory : public glitch::collada::CColladaFactory {
 public:
-    __attribute__((used)) virtual ~CGameBillboardFactory() {}
+    virtual ~CGameBillboardFactory() {}
     virtual glitch::intrusive_ptr<glitch::collada::ISceneNode> createScene(
         const glitch::collada::CColladaDatabase &database);
 };

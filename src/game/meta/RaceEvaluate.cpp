@@ -26,12 +26,12 @@ bool Race::evaluate()
     if (MenuMgr::getInstance()->inGameText)
         MenuMgr::getInstance()->inGameText->setRacePosition(text);
 
-    // Inferred, as in the Miami Vindication function: a redundant null test, which GCC removes only after it has
-    // estimated the branches. Without it the last loop keeps other values in registers.
-    if (!this)
-        return false;
     const bool isRacing = Player::s_player->path && currentCheckpoint;
     if (isRacing) {
+        // Fitted: the path is known here. GCC removes this null test, but only after it has estimated the branches, which keeps the values
+        // of the last loop in the registers that retail has.
+        if (!Player::s_player->path)
+            return false;
         if (Player::s_player->currentWaypoint == Player::s_player->path->countWaypoints()) {
             ++playerRank;
             state = STATE_OVER;

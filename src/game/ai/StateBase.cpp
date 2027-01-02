@@ -10,7 +10,7 @@ struct Rtti {
 
 class StateBase {
 public:
-    __attribute__((used)) virtual ~StateBase() {}
+    virtual ~StateBase() {}
     virtual const Rtti &GetRtti() const;
     virtual void ctor(const StateMachine *machine);
     virtual void dtor(const StateMachine *machine);

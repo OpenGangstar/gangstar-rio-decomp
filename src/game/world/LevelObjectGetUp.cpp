@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=6
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // GetUp is apart from LevelObject.cpp because retail compiled it in another source file: its assertion
 // uses a different copy of the strings.
 #include "LevelObject.h"

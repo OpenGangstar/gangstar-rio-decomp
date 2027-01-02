@@ -22,7 +22,7 @@ protected:
 class BloodlustConsumable : public ConsumableItem {
 public:
     BloodlustConsumable(Player *player);
-    __attribute__((used)) virtual ~BloodlustConsumable() {}
+    virtual ~BloodlustConsumable() {}
     virtual void use();
 };
 

@@ -115,7 +115,7 @@ class GSBlockingReviewPopup : public StateBase {
 public:
     GSBlockingReviewPopup();
     virtual ~GSBlockingReviewPopup();
-    __attribute__((used)) virtual const Rtti *GetRtti() const { return &sRtti; }
+    virtual const Rtti *GetRtti() const { return &sRtti; }
     virtual void ctor(const StateMachine *machine);
     virtual void dtor(const StateMachine *machine);
     virtual void update(StateMachine *machine);

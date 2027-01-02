@@ -109,7 +109,7 @@ extern std::string btn;
 class HUDDebugs : public glitch::debugger::CTweakable {
 public:
     explicit HUDDebugs(glitch::IDevice *device) : CTweakable(device) { name = "HUD"; }
-    __attribute__((used)) virtual ~HUDDebugs() {}
+    virtual ~HUDDebugs() {}
     virtual void onSetValue(const std::string &variable);
 
     static HUDDebugs *Create(glitch::IDevice *device);

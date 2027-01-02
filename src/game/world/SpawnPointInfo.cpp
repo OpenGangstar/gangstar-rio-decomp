@@ -5,6 +5,7 @@ struct Vector3 {
 };
 
 struct SpawnPointInfo {
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) SpawnPointInfo(const SpawnPointInfo &other)
         : unknown_00(other.unknown_00), position(other.position), unknown_10(other.unknown_10),
           unknown_20(other.unknown_20), unknown_24(other.unknown_24), unknown_28(other.unknown_28)

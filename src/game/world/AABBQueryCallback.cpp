@@ -20,6 +20,7 @@ class AABBQueryCallback : public b2QueryCallback {
 public:
     AABBQueryCallback();
     AABBQueryCallback(EAABBQueryType type);
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) virtual ~AABBQueryCallback() {}
     virtual bool ReportFixture(b2Fixture *fixture);
 

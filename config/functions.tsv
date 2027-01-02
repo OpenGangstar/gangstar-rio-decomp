@@ -1697,7 +1697,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3e2778	4	arm	7	25006	characters		game	matched	src/game/characters/PhysicAttributes.cpp
 0x3e2780	1028	arm	7	29886	world		game	matched	src/game/world/GetRotationFromTri.cpp
 0x3e2b88	332	arm	7	21517	world		game	matched	src/game/world/TriangleUID.cpp
-0x3e2cd4	2128	arm	7	5628	characters		game	pending	
+0x3e2cd4	2128	arm	7	5628	characters		game	matched	src/game/characters/PhysicAttributesFillPoints.cpp
 0x3e3524	84	arm	7	12686	world		game	matched	src/game/world/CollisionMesh.cpp
 0x3e3578	84	arm	7	26161	world		game	matched	src/game/world/CollisionMesh.cpp
 0x3e35cc	76	arm	7	7861	world		game	matched	src/game/world/CollisionMesh.cpp
@@ -4130,7 +4130,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x47450c	4	arm	7	611	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
 0x474510	1140	arm	7	29533	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeSkyColor.cpp
 0x474984	332	arm	7	32809	rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeAnimation.cpp
-0x474ad0	1824	arm	7	1304	rendering		game	pending	
+0x474ad0	1824	arm	7	1304	rendering		game	matched	src/game/rendering/updateWaitingToBeBoundTextures.cpp
 0x4754b8	148	arm	7	23161	rendering		game	matched	src/game/rendering/CheckTexVram.cpp
 0x47554c	2368	arm	7	21305	rendering		game	matched	src/game/rendering/CheckVram.cpp
 0x475e8c	1924	arm	7	3035	rendering		game	matched	src/game/rendering/CStreamTextureConstructor.cpp

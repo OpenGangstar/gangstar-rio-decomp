@@ -84,7 +84,7 @@ extern const char *cinematicNames[];
 // Debugger panel that plays one of the listed cinematics.
 class Cinematic : public glitch::debugger::CTweakable {
 public:
-    __attribute__((used)) virtual ~Cinematic() {}
+    virtual ~Cinematic() {}
     virtual void onSetValue(const std::string &name);
 
 private:

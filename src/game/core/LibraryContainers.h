@@ -165,6 +165,17 @@ inline void fill(T *first, T *last, const T &value)
         *first = value;
 }
 
+#ifdef GAME_COPY_TWO_ITERATORS
+// The library's own parameters: the target is an iterator type of its own, which shows in the name of the instance.
+template <class InputIterator, class ForwardIterator, class Alloc>
+inline ForwardIterator __uninitialized_copy_a(InputIterator first, InputIterator last, ForwardIterator result, Alloc &allocator)
+{
+    ForwardIterator current(result);
+    for (; first != last; ++first, ++current)
+        allocator.construct(&*current, *first);
+    return current;
+}
+#else
 template <class InputIterator, class T, class Alloc>
 inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *result, Alloc &allocator)
 {
@@ -180,6 +191,7 @@ inline T *__uninitialized_copy_a(InputIterator first, InputIterator last, T *res
     return current;
 #endif
 }
+#endif
 
 template <class T, class Alloc>
 inline void __uninitialized_fill_n_a(T *first, size_t count, const T &value, Alloc &allocator)

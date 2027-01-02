@@ -11250,6 +11250,35 @@
         "_ZSt28_Rb_tree_rebalance_for_erasePSt18_Rb_tree_node_baseRS_": "0xc3f55c"
       }
     },
+    "characters-PhysicAttributesFillPoints": {
+      "source": "src/game/characters/PhysicAttributesFillPoints.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE": {
+          "address": "0x3e2cd4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".rodata._ZZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EEE13roadMaterials": "0xd35f9c",
+        ".rodata._ZZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EEE13walkMaterials": "0xd35f8c",
+        ".rodata._ZZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EEE14otherMaterials": "0xd35f94",
+        ".rodata._ZZN16PhysicAttributes18FillPointsFromZoneEiiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EEE14waterMaterials": "0xd35fa0"
+      }
+    },
     "characters-PhysicAttributesGetHeight": {
       "source": "src/game/characters/PhysicAttributesGetHeight.cpp",
       "flags": [
@@ -37944,12 +37973,7 @@
         "-fno-rtti",
         "-O3",
         "-fno-strict-aliasing",
-        "-fsigned-char",
-        "-fno-ipa-cp",
-        "--param",
-        "large-unit-insns=0",
-        "--param",
-        "inline-unit-growth=19"
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZN21CustomSkyBoxSceneNode10updateAnimEx": {
@@ -41788,6 +41812,43 @@
           "address": "0x3a7a5c",
           "kind": "code"
         }
+      }
+    },
+    "rendering-updateWaitingToBeBoundTextures": {
+      "source": "src/game/rendering/updateWaitingToBeBoundTextures.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O2",
+        "-ftree-vectorize",
+        "-fgcse-after-reload",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "--param",
+        "inline-unit-growth=0",
+        "--param",
+        "large-unit-insns=640"
+      ],
+      "symbols": {
+        "_Z30updateWaitingToBeBoundTexturesv": {
+          "address": "0x474ad0",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xc8f7b0",
+        "_ZN6glitch14atomicSubtractEPVii": "0x386c78",
+        "_ZN6glitch9atomicAddEPVii": "0x386c40",
+        "_ZNKSt6vectorI6tuple3IP14CStreamTextureP20MemoryMappedFileReadN5boost13intrusive_ptrIN6glitch5video8ITextureEEEE13GameAllocatorISB_EE4sizeEv.clone.1": "0x4a19c0",
+        "_ZSt20__throw_length_errorPKc": "0xc39530",
+        "gTexturesToCheckMutex": "0x101f99c"
       }
     },
     "rendering-util_number_is_power_2": {
@@ -76526,11 +76587,7 @@
         "-fno-rtti",
         "-O3",
         "-fno-strict-aliasing",
-        "-fsigned-char",
-        "--param",
-        "large-unit-insns=100",
-        "--param",
-        "inline-unit-growth=6"
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZNK11LevelObject5GetUpEv": {

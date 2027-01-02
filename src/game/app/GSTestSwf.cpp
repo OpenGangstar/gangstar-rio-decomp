@@ -96,7 +96,7 @@ public:
 
     GSTestSwf();
     virtual ~GSTestSwf();
-    __attribute__((used)) virtual const glf::Rtti *GetRtti() const { return &sRtti; }
+    virtual const glf::Rtti *GetRtti() const { return &sRtti; }
     virtual void ctor(const StateMachine *machine);
     virtual void dtor(const StateMachine *machine);
     virtual void update(StateMachine *machine);

@@ -1,4 +1,5 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param large-unit-insns=100 --param inline-unit-growth=4
+// The two limits are fitted, a stand-in for the inlining budget of the original file: without them Structs::LodDesc::operator= does not match.
 // Assignment of the level of detail records.
 
 #define GAME_LIBRARY_CONTAINERS

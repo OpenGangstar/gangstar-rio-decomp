@@ -56,6 +56,7 @@ class LevelObject;
 // One square of the world grid.
 class Cell {
 public:
+    // Stand-in for users elsewhere in the retail file: without used GCC does not emit this function.
     __attribute__((used)) Cell(const Cell &other) : objects(other.objects) {}
 
 private:

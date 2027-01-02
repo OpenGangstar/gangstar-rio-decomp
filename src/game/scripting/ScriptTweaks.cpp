@@ -124,7 +124,7 @@ class ScriptTweaks : public glitch::debugger::CTweakable {
 public:
     static ScriptTweaks *Create(glitch::IDevice *device);
     __attribute__((noinline)) ScriptTweaks(glitch::IDevice *device);
-    __attribute__((used)) virtual ~ScriptTweaks() {}
+    virtual ~ScriptTweaks() {}
     virtual void onSetValue(const std::string &name);
 
 private:

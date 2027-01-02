@@ -107,3 +107,16 @@ Round 42 (w05), 1 attempt (one probe and 16 forms), no gain; the code is unchang
 - For the second, GCC clobbers the register only for an aggregate constant that lives until expand. Eight initialisations of `SColor` as an
   aggregate (literal, local, named parts, first member only, empty, assigned, copied, bound to a reference), each with bit fields and with
   bytes: no clobber. Bit fields give the 2 words again or another colour sequence, bytes put the colour in memory.
+
+Round 44 (w14), 1 attempt (six diagnoses, no candidate), no gain; the code is unchanged. Scratch: `build/workers/w14/pc*.py`.
+
+- Is the segment really a member of the callback? Yes. `ReportFixture()` writes its 16 bytes itself, to `this + 52` (`add r8, r4, #52` at +0xba4,
+  `stm r8, {r0, r1, r2, r3}` at +0xbb8), between the fixture (+48) and the cover point (+68). The constructor writes up to +0x94, so the object
+  has 152 bytes, from sp + 12 to the area at sp + 164. The callback holds no pointer or reference to a structure of results.
+- The frame leaves no room for another local: 12 bytes for arguments and padding, 152 for the callback, 24 for the area and five vectors of 12
+  make the 248 bytes. So neither a local segment nor a copy of it exists in retail.
+- As a diagnosis the segment as a local of its own, beside the callback: named directly, by a pointer, by a reference, and by a helper that
+  takes the reference and builds the colour. All four still have the colour first. So the place of the segment alone explains nothing.
+- The same local as an array of two points, read through a pointer with a cast: the address comes first, in one step, and the sequence up to
+  `drawSegment()` is that of retail apart from the offset. So the order needs a pointer that the tree passes do not fold, and the single step needs
+  an object that starts at its own declaration. The member at +52 cannot give the second.

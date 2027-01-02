@@ -1,16 +1,9 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-// The state machine of the store. Retail inlines TrackingManager::AddEvent in it; the template and its declarations are those of
-// NativeResetGameInfo.cpp, with the library members that retail inlines here as well (std::stringstream, std::map::operator[] and the
-// size functions).
+// The state machine of the store. Retail inlines TrackingManager::AddEvent here, so the file declares the template and the library members
+// that it needs, as NativeResetGameInfo.cpp does.
 //
-// What decides the code:
-// - PURCHASED and FAILED have separate, equal bodies. GCC merges them, and the merged block counts twice, which puts it first.
-// - The three tests before getError() are one bool, "error > 3" is a test of its own, and getBool() is one "return a || b". These set the
-//   estimated frequency of the event and of the failed transactions.
-// - The cases of the switch share its weight evenly (1,111 of 10,000), and GCC's block order depends on small differences. Retail's order needs
-//   REFRESHING >= 694 and NONE >= READY >= 500, all below 1,111, and 170 to 300 for the block that handles the answer 5. Three fitted
-//   forms give 800, 569, 542 and 232: the test in NeedsRefresh(), the test in REFRESHING and the switch around the first answer there.
-//   The file does not match without any one of them. There is no branch hint.
+// Fitted: two tests of the state and one switch in place of an if, each marked below. They leave no code of their own, but set the estimated
+// frequencies, and with them the order of the blocks. All three are needed.
 #include <stddef.h>
 extern "C" {
 int strcmp(const char *left, const char *right);
@@ -70,7 +63,7 @@ private:
     _Alloc_hider _M_dataplus;
 };
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
-// Stand-in for the same declaration in the library's header: retail calls the library's copies, such as _M_dispose() (0xc6df78).
+// Stand-in for the declaration in the library's header: retail calls the library's copies.
 extern template class basic_string<char, char_traits<char>, allocator<char> >;
 
 typedef int streamsize;
@@ -83,8 +76,7 @@ inline _Ios_Openmode operator|(_Ios_Openmode left, _Ios_Openmode right)
     return _Ios_Openmode(static_cast<int>(left) | static_cast<int>(right));
 }
 
-// The streams are laid out like those of libstdc++ 4.4.3: retail inlines the constructor of
-// std::stringstream, which sets the virtual table of every base.
+// Laid out like the streams of libstdc++ 4.4.3, because retail inlines the constructor of std::stringstream.
 class locale {
 public:
     locale() throw();
@@ -221,8 +213,7 @@ private:
 };
 typedef basic_stringstream<char, char_traits<char>, allocator<char> > stringstream;
 
-// Stand-ins for the same declarations in the library's headers: retail uses the library's copies of the virtual tables of these classes.
-// In retail: basic_streambuf 0xe847a8, basic_ios 0xe83a08, basic_stringbuf 0xe846c8, basic_stringstream 0xe84510 (its table of tables 0xe84550).
+// Stand-ins for the declarations in the library's headers: retail uses the library's virtual tables.
 extern template class basic_streambuf<char, char_traits<char> >;
 extern template class basic_ios<char, char_traits<char> >;
 extern template class basic_stringbuf<char, char_traits<char>, allocator<char> >;
@@ -900,8 +891,7 @@ void showTransactionSuccess(bool success);
 void showInAppPurchaseAlertView(bool show);
 void dismissInAppPurchaseAlertView();
 
-// The name is inferred. Two cases ask it: READY for a pending request, NONE for a store that could be reset. Fitted (first of two tests): the
-// state is known in both callers, so the test leaves no code, but it gives each of the two cases about half of its weight.
+// The name is inferred. Fitted (first of two tests): both callers know the state.
 inline bool InGameAppStore::NeedsRefresh()
 {
     if (state == STATE_READY)
@@ -933,9 +923,7 @@ void InGameAppStore::Update(int elapsed)
             RequestAllItems();
         break;
     case STATE_REFRESHING:
-        // Fitted (second of two tests): the state is known here. The test leaves no code, but lowers the weight of this case.
-        // The inner switch is a fitted form as well. An "if" adds GCC's estimate for a comparison with a constant (28 percent) to that of the
-        // call behind it, and the block for the answer 5 then comes two instructions too early.
+        // Fitted: the second of the two tests, and a switch that stands for "if (store->GetState() == 5)".
         if (state != STATE_NONE) {
             switch (store->GetState()) {
             case 5:
@@ -1044,6 +1032,7 @@ void InGameAppStore::Update(int elapsed)
         }
         break;
     }
+    // PURCHASED and FAILED stay separate: GCC merges the equal bodies, and the merged block counts twice in the order of the blocks.
     case STATE_PURCHASED:
         if (store->GetState() == 5)
             state = STATE_READY;
