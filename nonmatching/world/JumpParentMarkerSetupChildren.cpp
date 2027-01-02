@@ -33,6 +33,9 @@
 // Round 12, 1 attempt, not adopted: a scratch copy with the original <string> and <vector> headers and no limits has 8,936
 // bytes. No single limit separates retail's calls there, because reserve() and _M_clone() are expanded into operator+ before
 // operator+ itself is considered.
+// Round 15, section +0x000, 3 attempts, not adopted: single "extern template" declarations for ten larger string members at four
+// limits (1) and for fourteen small ones at three limits (2), and that of _M_copy, alone and with _M_limit, at twelve (3).
+// Most change nothing at 1248. The one of _M_copy lowers the differing instructions from 276 to 256, but the size to 3,528.
 
 typedef __SIZE_TYPE__ size_t;
 

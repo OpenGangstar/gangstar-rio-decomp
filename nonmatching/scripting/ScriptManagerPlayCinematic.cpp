@@ -18,6 +18,10 @@
 // the test of the database; 42 forms of find(). In the dump of the register allocator, the end of the search
 // loop is coloured just before the text and so takes r8. In retail the text must come first.
 // An && instead of the nested test in find() gives beq, but exchanges the operands of the loop compare.
+// Round 10, four attempts: "extern template class basic_string" with forms of find() and compare() (3960 to 4120 bytes);
+// the same with growth limits from 34 to 64 (3960 to 4424); find() marked as used in 48 settings (4128 to 4300, at best
+// 565 words); 39 sets of explicit instances of the string members (35 or 36 words, or other sizes). In the loop's region
+// the end of the search weighs 8390 and the text nothing, so the end is coloured first and takes r8.
 // Round 8 and before: 91 forms of find(), 12 of the call, 45 sets of explicit instances.
 #define SCRIPT_MANAGER_SHARED_MENUS
 #define SCRIPT_MANAGER_LATE_HELPERS

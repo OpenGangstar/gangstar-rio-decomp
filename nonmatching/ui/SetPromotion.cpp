@@ -20,6 +20,8 @@
 // one and two at a time (the same 20 words, or other sizes); 18 forms of the loop; a guarded do loop with 14 growth limits
 // (1360 to 2136 bytes), and the same loop with nine settings of the helpers and five limits. None has the right size and
 // another order.
+// Round 10, two attempts: "extern template class basic_string" for std::string and for the game string, each with and
+// without the instance of _M_dispose(), growth limits from 20 to 160: 1344 to 2140 bytes, never 1988.
 // Partial layouts; the names are inferred where the binary has none.
 #include <stddef.h>
 

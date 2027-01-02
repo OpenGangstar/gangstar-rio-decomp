@@ -844,6 +844,11 @@
       "base_path": "build/android-arm/resolved/characters-CharacterFreeParticles.o"
     },
     {
+      "name": "characters-CharacterGetAimAnimation",
+      "target_path": "build/android-arm/target/characters-CharacterGetAimAnimation.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterGetAimAnimation.o"
+    },
+    {
       "name": "characters-CharacterGetThreatFactor",
       "target_path": "build/android-arm/target/characters-CharacterGetThreatFactor.o",
       "base_path": "build/android-arm/resolved/characters-CharacterGetThreatFactor.o"
@@ -977,6 +982,11 @@
       "name": "characters-CharacterSetProperty",
       "target_path": "build/android-arm/target/characters-CharacterSetProperty.o",
       "base_path": "build/android-arm/resolved/characters-CharacterSetProperty.o"
+    },
+    {
+      "name": "characters-CharacterSetRandomDestination",
+      "target_path": "build/android-arm/target/characters-CharacterSetRandomDestination.o",
+      "base_path": "build/android-arm/resolved/characters-CharacterSetRandomDestination.o"
     },
     {
       "name": "characters-CharacterShading",
@@ -1122,6 +1132,11 @@
       "name": "characters-PhysicAttributesSegment",
       "target_path": "build/android-arm/target/characters-PhysicAttributesSegment.o",
       "base_path": "build/android-arm/resolved/characters-PhysicAttributesSegment.o"
+    },
+    {
+      "name": "characters-PhysicAttributesSegmentsIntersect",
+      "target_path": "build/android-arm/target/characters-PhysicAttributesSegmentsIntersect.o",
+      "base_path": "build/android-arm/resolved/characters-PhysicAttributesSegmentsIntersect.o"
     },
     {
       "name": "characters-PhysicAttributesSetHeight",
@@ -2192,6 +2207,11 @@
       "name": "hud-GPSManagerDestructor",
       "target_path": "build/android-arm/target/hud-GPSManagerDestructor.o",
       "base_path": "build/android-arm/resolved/hud-GPSManagerDestructor.o"
+    },
+    {
+      "name": "hud-GPSRetrievePath",
+      "target_path": "build/android-arm/target/hud-GPSRetrievePath.o",
+      "base_path": "build/android-arm/resolved/hud-GPSRetrievePath.o"
     },
     {
       "name": "hud-GPSUpdatePath",
@@ -6114,6 +6134,11 @@
       "base_path": "build/android-arm/resolved/vehicles-VehicleGetProperty.o"
     },
     {
+      "name": "vehicles-VehicleGetSeatedDummy",
+      "target_path": "build/android-arm/target/vehicles-VehicleGetSeatedDummy.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleGetSeatedDummy.o"
+    },
+    {
       "name": "vehicles-VehicleGrabSceneNode",
       "target_path": "build/android-arm/target/vehicles-VehicleGrabSceneNode.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleGrabSceneNode.o"
@@ -6182,6 +6207,11 @@
       "name": "vehicles-VehicleRepair",
       "target_path": "build/android-arm/target/vehicles-VehicleRepair.o",
       "base_path": "build/android-arm/resolved/vehicles-VehicleRepair.o"
+    },
+    {
+      "name": "vehicles-VehicleSeatAccessible",
+      "target_path": "build/android-arm/target/vehicles-VehicleSeatAccessible.o",
+      "base_path": "build/android-arm/resolved/vehicles-VehicleSeatAccessible.o"
     },
     {
       "name": "vehicles-VehicleSetFire",

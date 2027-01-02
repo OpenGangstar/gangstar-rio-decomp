@@ -17,6 +17,9 @@
 // expansion of the helpers before the rest all leave the three YPos blocks cold. VRP threads the entry of the loop
 // of TwiddleUV, so the block after the loop keeps the frequency 278.
 // With -fPIC the call of util_number_is_power_2() stays a call even if the function is defined in this file.
+// Round 10, one attempt of 19 variants: named bools for the assertions and for the tests of the modulation, colour,
+// size and block comparison, an if in the assertion, do-while in TwiddleUV and a bool for twoBitMode. They give the same
+// code, or more differences; the bool parameter gives 7,948 bytes.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: different

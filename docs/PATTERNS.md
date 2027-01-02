@@ -607,3 +607,69 @@ If no natural form is found, the parameter may stay as a fitted flag with a comm
 - Explicit instances of `copy_backward`, the iterators' `operator-` and `push_back` replaced a fitted
   `-fno-tree-copy-prop` (w12).
 - Nested bool helpers that are expanded late fixed the block order in `WantedLevelManager::update` (3 words left).
+
+### From DayTime::UpdateInfo (w15, round 7, not matching yet)
+
+- An explicit instance of `intrusive_ptr::operator->` gives its assertion 10.1%; expanded early it gets 6.7%.
+  Instantiate only the types whose copy retail shares.
+- Writing the full expression in each branch instead of sharing a 64-bit sum saved two stack slots.
+- Copying the vectors before Z is cleared fixed the normalisation blocks.
+- A pointer to an array member keeps its address in a stack slot.
+- SRA takes the numbers of its PHIs from freed SSA names, and that decides operand order.
+
+### From ten matches in Character (w02, round 10)
+
+- A `static` function that is called once is expanded late, even in cold code, where `used` leaves the call.
+- `if (!a && !b) return false; return true;` is predicted differently from `return a || b`.
+- `return -1` in a helper that is expanded late counts as 4%. Use a bool predicate instead.
+- In the block order pass, a block behind the end of a trace precedes the others of its round. Below a frequency of
+  2,000 (20%) it falls into round 3.
+- Exchanging the arms of an if/else can replace a hint.
+
+### From CameraManager::update and the post-batch step (w16, round 10, both matched)
+
+- A call inside `&&` or `||` creates a join block with 50%. A named bool over direct comparisons changes the block
+  frequencies; that fixed the far blocks of `CameraManager::update` and the registers of the post-batch step.
+- Stores to members of an array may alias globals in the scheduler; separate members do not.
+- Equal blocks of a switch: an edge that is merged is replaced by the last edge.
+
+### From Application, GS3DStuff and the billboards (w05 round 12, w09 round 14; not proved by a match yet)
+
+- GCC expands an inline function early if the file has only one caller. An explicit instance that retail also emits adds
+  a second caller and delays the expansion (w05).
+- A trailing array declared with one element distorts the estimated loop frequencies. Declare its real length (w05).
+- The names of function-local statics in `.dynsym` reveal functions that retail inlined (w05).
+- The edges to `_M_dispose` tie in priority, and their order follows the size of the inliner's heap (w05).
+- A signed count member compared with an unsigned index gives retail's operand order (w09).
+- Reading the old capacity once in `_M_mutate` lets GCC join the two tests of the page size (w09).
+- Predicates that are expanded late, with an explicit instance of the camera's `operator->`, give a loop header that is
+  not copied (w09).
+- Spilled registers are numbered by frequency, so `extern template` and inlining levels do not exchange their slots (w11).
+
+### From the GS3DStuff functions and GPS paths (w06, round 11, not proved by a match yet)
+
+- A counter copied after its first use (`int current = first;`) keeps gcse1 from merging two sums.
+- `x += cond ? 1 : 0` gives an addition with a register.
+- A named bool that joins both paths of a test lowers the frequency of the block and moves it back.
+- Spill slots follow use counts across the whole function, so a later loop can change the first section.
+
+### From Player and SpawnMgr (w08, round 13, not proved by a match yet)
+
+- A real second caller in the same file replaces `used` on a shared getter: `Player::onObjectAttacked`, which already
+  matches, does this for `Player::switchContext`.
+- A do-while gives a single PHI for the start of a vector, but reloads its end.
+
+### From ScriptManager and the new UI drafts (w07, round 10)
+
+- IRA rounds block frequencies, so two weights can nearly tie (`ScriptManager::loadScriptFile`: 1,720 against 1,680).
+- A second caller that delays an expansion must hold few copy constructions; otherwise `operator=` is expanded early.
+- Ghidra's "operator delete" behind the release of a `std::string` is `_M_destroy(allocator)`. Its second argument
+  explains stack slots that seem to be missing.
+
+### From SaveGame::LoadAndApply and Car (w14, round 11, not proved by a match yet)
+
+- One `Println(ok ? a : b)` is duplicated for each branch and gives the ending of `SaveGame::LoadAndApply`.
+- The order of initialised locals can change registers far away, and nested `if` instead of `&&` the block layout.
+- The functions that stand before a function in retail can make a fitted explicit instance unnecessary: the copy
+  constructors of `PhysicMesh` and `MaterialMesh` replace one of `size()` before `PhysicMgr::load2`.
+- Fewer differing lines can mislead. Keep the form whose calls stand in retail's order.

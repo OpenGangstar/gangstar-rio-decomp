@@ -981,13 +981,9 @@ private:
 };
 
 // Retail evaluates the value after the lookup of the name, which a function would not do.
-// Retail has shared copies of operator-> in this file, among them those of the billboard, the light node and the light.
-template glitch::scene::CBillboardSceneNode *boost::intrusive_ptr<glitch::scene::CBillboardSceneNode>::operator->() const;
-template glitch::scene::CLightSceneNode *boost::intrusive_ptr<glitch::scene::CLightSceneNode>::operator->() const;
-template glitch::video::CLight *boost::intrusive_ptr<glitch::video::CLight>::operator->() const;
+// Retail has shared copies of these two members. Their expansion is late, which decides the order of the failed checks.
+// It has none for MyBillboard, and the three that belong to this file exist without an explicit instance.
 template glitch::scene::ISceneNode *boost::intrusive_ptr<glitch::scene::ISceneNode>::operator->() const;
-template MyBillboard *boost::intrusive_ptr<MyBillboard>::operator->() const;
-template glitch::video::CMaterial *boost::intrusive_ptr<glitch::video::CMaterial>::operator->() const;
 template glitch::video::CMaterialRenderer *boost::intrusive_ptr<glitch::video::CMaterialRenderer>::operator->() const;
 
 #define SET_GLOBAL_PARAMETER(name, value)                                                                              \
@@ -1004,38 +1000,26 @@ inline bool isInRange(long long time, int start, int duration)
 }
 
 // Sets the sky, the lights, the lens flare and the shader values for the time of the day.
-// Does not match yet: 13,292 bytes, retail 13,324. 2,908 of the 3,331 instructions agree when registers are ignored,
-// 1,856 agree exactly. Sections by retail offset, as exact / other registers, offsets or targets / different:
-//   0x0000 start, dawn test            67 /  28 /  10   0x1844 car rental and water light   49 /  34 / 145
-//   0x0194 light animation             94 /  18 /   6   0x1a04 colours of light 1            5 /  27 / 121
-//   0x0360 ambient and direct nodes   135 /  79 /  17   0x1c1c light values of the zone    128 /  51 /  30
-//   0x06e0 sky entities, camera       214 /  79 /   8   0x1f24 direction of the light       75 /  35 /  12
-//   0x0b84 sun glow and lens flare     80 /  33 /   0   0x2104 light copy at dawn          160 /  61 / 102
-//   0x0d48 debug camera, moon glow     67 /  32 /   5   0x24c0 light map set, sun factor    79 /  71 /  47
-//   0x0ee0 night                       66 /  34 /  23   0x27d0 day start, light matrix      62 /  52 /  54
-//   0x10a0 light map percentages      127 /  56 /   3   0x2a00 failed pointer checks       124 /  63 /  28
-//   0x1380 sky colours                 69 /  27 /   0   0x2d00 light copy at night, checks 142 / 199 / 201
-//   0x1500 day and dusk               113 /  73 /  26
+// Does not match yet: the size is right, and 3,085 of the 3,331 words of the listing agree when they are compared in
+// order of the code. What is left:
+// - The operands of nine products and sums of view and direction are swapped (0x0b94, 0x1404, 0x16b8, 0x2100). Their
+//   order follows from SSA numbers that the scalar replacement takes from a free list.
+// - 0x276c: the difference goes into s18 here and into s15 in retail.
+// - Two groups of failed pointer checks at the end, at 0x31c0 and 0x3324, have another order. The check of the light in
+//   the weapon shop (0x25ec) has an estimated frequency of 114 here, and its place in retail needs the 115 of its
+//   neighbours. The checks of the lens flare and of the material renderer both have 90.
 // What decided parts of the code:
 // - The two light map percentages share one stack slot. GCC 4.4 never lets two temporaries of a function share a
 //   slot, so this is one statement in a loop that GCC unrolled.
 // - The cast to CLightSceneNode keeps the null test after the release of the temporary pointer (0x0360).
 // - The release of a material without a null test puts the loop that sets the scale back into the hot path (0x0d48).
-// - The product is stored in "length" itself, which keeps it before the call of setSpeed.
-// Known differences:
-// - All 280 calls agree in kind and number. Retail has 564 bytes of locals and ours 572: the locals agree, and ours
-//   has two more spilled registers.
-// - Retail keeps the address of lights[0] in a stack slot (0x0450) and reads lights[1] through it. Pointer
-//   arithmetic, an accessor, an array class and a local pointer do not give that.
-// - The blocks at 0x1844 come after the block of 0x1a04 here, and the second normalisation (0x1670) after the first.
-//   Both are blocks of equal estimated frequency, so their order depends on the rest of the function.
-// Tried in round 5 (6 attempts on 0x0360 to 0x0b84, 4 on 0x0d48, 1 on the frame) without effect or worse: a
-// conditional name in the loop, a release of the light without a null test, external atomic functions, an early
-// return in the normalisation. An explicit instance of the ITexture destructor corrects the order of the blocks at
-// 0x1844, but then the releases are calls (13,108 bytes).
-// Attempts in round 6: 1, a search of 12 forms of the first statements. The first difference is that retail spills
-// previous_state and sky_node. Reading sky_box before the time tests gives the frame of 564 bytes and 1,968 exact
-// instructions, but retail reads it after the comparison of the states (0x0128), so that form is not used.
+// - The ratio of the night is one full expression in each branch. A shared sum costs two more stack slots (0x0f24).
+// - "length" itself holds the scaled length and then the sum with the start (0x02e8).
+// - The pointer to the lights is set before the test of the direct light, and both lights are read through it (0x0450).
+// - view and direction are copied before their height is cleared (0x13cc). The copies give the two normalisations the
+//   estimated frequency of 61 percent that their place in retail needs.
+// Attempts in round 7, each a search of at most 50 forms: 1 for the light pointer, 3 for the ratio of the night, 1 for
+// 0x0b84, 3 for the normalisations, 1 for the explicit instances, and 4 over the remaining differences.
 void DayTime::UpdateInfo()
 {
     const int DEBUG_CAMERA = 6; // Uncertain name.
@@ -1072,12 +1056,12 @@ void DayTime::UpdateInfo()
             state = STATE_DUSK;
         }
     } else {
-        long long end;
+        float ratio;
         if (now < NightStart)
-            end = now + NightDuration, end += OneDay;
+            ratio =
+                float((now + NightDuration + OneDay - NightStart) % NightDuration) / float(NightDuration);
         else
-            end = now + NightDuration;
-        const float ratio = float((end - NightStart) % NightDuration) / float(NightDuration);
+            ratio = float((now + NightDuration - NightStart) % NightDuration) / float(NightDuration);
         if (state != STATE_NIGHT) {
             sun_diffuse = lights[0]->getLight()->diffuse.toSColor();
             sun_ambient = lights[0]->getLight()->ambient.toSColor();
@@ -1130,8 +1114,8 @@ void DayTime::UpdateInfo()
                 ratio = float(now + OneDay - NightStart) / float(NightDuration);
             } else {
                 const float elapsed = float(now - NightStart);
-                brightness = glitch::core::clamp(elapsed / (NightDuration / 100.0f), 0.0f, 1.0f);
                 ratio = elapsed / NightDuration;
+                brightness = glitch::core::clamp(elapsed / (NightDuration / 100.0f), 0.0f, 1.0f);
             }
         } else {
             if (state == STATE_DAWN)
@@ -1141,7 +1125,8 @@ void DayTime::UpdateInfo()
         }
         length = int(length * ratio);
         timeline->setSpeed(0.0f);
-        timeline->setTime(float(length + start));
+        length += start;
+        timeline->setTime(float(length));
         sky_node->updateAnim(now);
 
         glitch::scene::ISceneNode *ambient = ambient_node;
@@ -1181,13 +1166,14 @@ void DayTime::UpdateInfo()
             light->diffuse = diffuse;
             light->specular = specular;
         }
+        boost::intrusive_ptr<glitch::scene::CLightSceneNode> *node_light = lights;
         if (direct && !StateMachine::s_isInCarRentalMenu && !StateMachine::s_isInWeaponShopMenu) {
             vector3df direction = direct->getParent()->getAbsolutePosition();
             direction.normalize();
             glitch::core::CMatrix4<float> matrix;
             matrix.makeIdentity();
             direction.copyTo(matrix.pointer() + 8);
-            lights[0]->setAbsoluteTransformation(matrix);
+            node_light[0]->setAbsoluteTransformation(matrix);
         }
 
         glitch::video::SColor ambient_color;
@@ -1205,7 +1191,7 @@ void DayTime::UpdateInfo()
         if (direct)
             direct->setVisible(false);
 
-        light = lights[1]->getLight();
+        light = node_light[1]->getLight();
         if (!zone->isInterior()) {
             brightness = 1.0f - brightness;
             light->diffuse = sun_diffuse * brightness;
@@ -1217,7 +1203,7 @@ void DayTime::UpdateInfo()
             const float average = (ambient_light.g + ambient_light.r + ambient_light.b) * 0.3333;
             const vector3df water_ambient(average, average, average);
             SET_GLOBAL_PARAMETER("WaterAverageAmbient", water_ambient);
-            const glitch::video::SColorf &specular = lights[0]->getLight()->specular;
+            const glitch::video::SColorf specular = lights[0]->getLight()->specular;
             const vector3df water_specular(g_SpecFactor * specular.r, g_SpecFactor * specular.g,
                                            g_SpecFactor * specular.b);
             SET_GLOBAL_PARAMETER("WaterSpecColor", water_specular);
@@ -1247,9 +1233,8 @@ void DayTime::UpdateInfo()
         material->setParameter(id, 0, moon_alpha);
     }
 
-    vector3df view = CameraManager::getInstance()->getCamera()->getTarget()
-        - CameraManager::getInstance()->getCamera()->getAbsolutePosition();
-    view.inlineNormalize();
+    vector3df view = (CameraManager::getInstance()->getCamera()->getTarget()
+        - CameraManager::getInstance()->getCamera()->getAbsolutePosition()).inlineNormalize();
     vector3df direction;
     if (moon_alpha > 0)
         direction = sky_box->getMoon()->getPosition() - CameraManager::getInstance()->getCamera()->getAbsolutePosition();
@@ -1291,8 +1276,9 @@ void DayTime::UpdateInfo()
         if (sun_glow && moon_alpha == 0 && angle < unknown_09c) {
             const float strength =
                 angle > unknown_098 ? 1.0f - (angle - unknown_098) / (unknown_09c - unknown_098) : 1.0f;
-            unknown_0bc = strength * visibility;
-            const float alpha = unknown_0bc * height;
+            float alpha = strength * visibility;
+            unknown_0bc = alpha;
+            alpha *= height;
             boost::intrusive_ptr<glitch::video::CMaterial> material = sun_glow->getMaterial(0);
             const unsigned short id = material->getMaterialRenderer()->getParameterID("Object_Alpha", 0);
             material->setParameter(id, 0, alpha);
@@ -1418,12 +1404,14 @@ void DayTime::UpdateInfo()
     SET_GLOBAL_PARAMETER("lmboost", GS3DStuff::s_LightMapFactor.W);
 
     if (gUseDynamicLights && sky_node) {
-        view.Z = 0.0f;
-        view.inlineNormalize();
-        direction.Z = 0.0f;
-        direction.inlineNormalize();
+        vector3df flat_direction = direction;
+        vector3df flat_view = view;
+        flat_view.Z = 0.0f;
+        flat_direction.Z = 0.0f;
+        flat_view.inlineNormalize();
+        flat_direction.inlineNormalize();
         const float angle =
-            acos(glitch::core::clamp(view.dotProduct(direction), -1.0f, 1.0f)) * 57.2957763671875;
+            acos(glitch::core::clamp(flat_view.dotProduct(flat_direction), -1.0f, 1.0f)) * 57.2957763671875;
         sky_node->setSkyColor(sky, glitch::core::clamp(angle / 180.0f * unknown_088, 0.0f, 1.0f), unknown_08c,
                               unknown_090, unknown_094);
         sky_node->setCityColor(sky.city);

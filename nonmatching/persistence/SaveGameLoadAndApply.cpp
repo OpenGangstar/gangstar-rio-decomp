@@ -1,15 +1,14 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: 8,304 bytes, retail has 8,292. Every section but the head and PNID has the instructions of
-//   retail; the order of the blocks from TIME on differs, and with it the code that GCC shares between cases.
+// Not matching: 8,304 bytes, retail has 8,292. The head is exact; the order of the blocks from TIME on differs, and
+//   with it the code that GCC shares between cases.
 // Section table: one section per case (named after the tag of the block) and one for the code before the
 //   switch, 54 in all. Branch targets, literal pool offsets and the position of a section are ignored. A
 //   section runs up to the next case, so a case that is followed by other code counts as different.
-// Exact (39): ARAB, TCOV, CFAL, RDON, PCUS, ARMR, MEDK, LVL, WAVE, TWEP, WEPN, USHP, PPOS, SMDN, NITR, DFV,
-//   CSMB, MDON, AMMO, -1, REVE, BCOL, CASH, TMOT, CBUS, CCOL, TSAV, TSNI, STAT, TCAM, OCLT, PCOL, ENDX, FAOG,
-//   WEPV, WEQU, RCAR, -2, -3.
-// Same shape, other registers (1): PNID.
-// Different (14): the head (one reload, r2 for r1, at +0x58), SKIP, TIME, CACO, ECAR, PEGO, THEL, CDIE, TWAN,
-//   TCON, PCON, JUMP, WLIM, PSKI. Apart from the head, only the code that follows these cases differs.
+// Exact (42): the head, ARAB, PNID, TCOV, CFAL, RDON, PCUS, ARMR, MEDK, LVL, WAVE, TWEP, USHP, PPOS, SMDN, NITR, DFV,
+//   CSMB, MDON, AMMO, -1, REVE, BCOL, CASH, TMOT, CBUS, CCOL, TSAV, TSNI, STAT, TCAM, OCLT, PCOL, PCON, ENDX, FAOG,
+//   WEPV, WEQU, WLIM, RCAR, -2, -3.
+// Same shape, other registers (1): WEPN.
+// Different (11): SKIP, TIME, CACO, ECAR, PEGO, THEL, CDIE, TWAN, TCON, JUMP, PSKI.
 // The order of the cases follows the registers of the reloaded stack slots: reload takes r0-r3, ip and lr in
 //   turn, in the order of the source, so retail shows that BCOL, CCOL, CACO, PCOL and PEGO stand together.
 //   The flag is set before the four clear() calls; that gives the head of retail.
@@ -23,6 +22,10 @@
 // Round 10, one attempt: 26 other orders with the level, collectible and mission blocks moved as in SampleAndSave and
 //   LoadValueFromFile. The level blocks before the weapons are further away (27 to 36 exact sections), the
 //   collectibles before RDON too (32). Other moves change nothing, so the order here stays.
+// Round 11, six attempts: 36 other orders of the cases (no gain); one Println with a conditional text at the end, which
+//   gives the end of retail; the order of the local variables, which makes the head exact; other forms of TWEP, TCOV and
+//   PCUS; and nested ifs in place of && in one or more cases. Nested ifs in WEPV and WEPN bring the code closest (831
+//   instead of 1,169 differing lines of the listing); in most other cases they change only the numbers of the labels.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp.
 // Declarations shared by the parts of SaveGame that read and write the whole game state. The views of
 // other classes are partial; members called unknown_* have no confirmed meaning.
@@ -1138,8 +1141,8 @@ int SaveGame::LoadAndApply(const char *name)
     if (Application::isGameLoaded())
         weapons = WeaponManager::getInstance();
     glf::Console::Println("SaveGame::LoadAndApply ");
-    int weaponVersion = 1;
     int equipped = 1;
+    int weaponVersion = 1;
     bool encrypted = false;
     int version = -1;
     bool loaded = false;
@@ -1212,26 +1215,30 @@ int SaveGame::LoadAndApply(const char *name)
             case 0x57455056: { // WEPV
                 BlockInt block;
                 loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    weaponVersion = block.value;
+                if (loaded) {
+                    if (Application::isGameLoaded()) {
+                        weaponVersion = block.value;
+                    }
                 }
                 break;
             }
             case 0x5745504e: { // WEPN
                 BlockWeapon block;
                 loaded = ReadBlock(block);
-                if (loaded && Application::isGameLoaded()) {
-                    WeaponInfos &infos = *Player::s_player->getWeaponInfos();
-                    if (weaponVersion == 1)
-                        block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
-                    else
-                        block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
-                    if (block.weaponId != -1) {
-                        Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
-                        weapon->clip = block.clip;
-                        weapon->setClipSize(block.clipSize);
-                        if (!block.locked)
-                            Player::s_player->addWeapon(block.weaponId, false);
+                if (loaded) {
+                    if (Application::isGameLoaded()) {
+                        WeaponInfos &infos = *Player::s_player->getWeaponInfos();
+                        if (weaponVersion == 1)
+                            block.weaponId = translateWeaponTypeFromGoldToUpdate1(block.weaponId);
+                        else
+                            block.weaponId = WeaponManager::getInstance()->getWeaponIndexFromID(block.weaponId, infos);
+                        if (block.weaponId != -1) {
+                            Weapon *const weapon = weapons->getWeaponInList(block.weaponId, infos);
+                            weapon->clip = block.clip;
+                            weapon->setClipSize(block.clipSize);
+                            if (!block.locked)
+                                Player::s_player->addWeapon(block.weaponId, false);
+                        }
                     }
                 }
                 break;
@@ -1712,10 +1719,7 @@ int SaveGame::LoadAndApply(const char *name)
     }
     SetDataStream(0);
     glf::Console::Println(version == -1 ? "version UNKNOWN " : "");
-    if (loaded)
-        glf::Console::Println("OK\n");
-    else
-        glf::Console::Println("FAILED\n");
+    glf::Console::Println(loaded ? "OK\n" : "FAILED\n");
     s_isLoadingSaveGame = false;
     return loaded && !corrupted;
 }

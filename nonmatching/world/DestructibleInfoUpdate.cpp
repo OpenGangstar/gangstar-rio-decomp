@@ -22,6 +22,10 @@
 // lock() member; -O2 and other flags; the lock class of RestoreGeometry(); the signed segment number (this form); seven
 // forms of the check with five of getCenter(). Reading MaxEdge first in getCenter() is worse (422 words), copying a
 // corner and adding to it as well (400), and an explicit instance of operator-> gives the same code as this form.
+// Round 12, four attempts, no gain: nine forms of the lock test (an early "continue" gives 477 instructions instead of
+// 462); getters with an early return for the segment and the batch (24 forms, at most 395 equal instructions instead
+// of 439); two separate returns in the vertex helper (12 forms, the report of difference 1 falls to 78 at best); 14
+// forms of getCenter(), move() and the axis, none of which exchanges the operands of difference 2 without new ones.
 // Adapted from gangstar-mv-decomp src/game/world/PhysicAttributes.cpp. Rio keeps up to eight
 // meshes per destructible instead of one block of saved points.
 

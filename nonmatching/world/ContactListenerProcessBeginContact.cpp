@@ -55,6 +55,12 @@
 //   2. 30 forms of the rotor test in both versions, none better. In the if/else form collisionWithVehicle has a frequency of
 //      369 and needs 500 to stand in line. Nested rotor tests give 554 and bring it in line (3332 bytes, 29 of 38), but the
 //      blocks for the train and for the parameters then still stand before the projectile.
+// Round 14, four attempts (46, 42, 32 and 36 forms of the sensor and train sections), the text is unchanged.
+//   In the if/else form with the nested rotor test the train block has a frequency of 2,988. It is then placed in the same
+//   round of the block reordering as the projectile (2,047) and before it. Behind it the block needs less than 2,000, which
+//   is 20 percent of the entry frequency. The reaction to a train car as a static function that is called once, with the
+//   sections from the sensor to the two humans inside one "if (object)", gives retail's size of 3336, 30 of 38 landmarks
+//   and the parameters behind the projectile, but the train block has 2,540 and stays in front (1077 / 625).
 
 // ContactListener::ProcessBeginContact: the reaction of the owner of the first fixture to a new contact.
 

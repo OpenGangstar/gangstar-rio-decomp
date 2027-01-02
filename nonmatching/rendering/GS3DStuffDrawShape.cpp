@@ -13,6 +13,8 @@
 // takes the registers of the side. In retail the side did not end there or was colored after the result. Round 8 tried
 // six more forms: a loop over both ends and operator-= that returns a reference (4 words), the vertices in reverse order
 // (1908 bytes), and named and plain end points (6 words).
+// Round 11 (33 more forms, still 4 words): the allocator colors by the number of references. The side has three (the load
+// and two uses) and the result two, so the side comes first. Retail needs a result with at least as many as the side.
 namespace glitch {
 namespace core {
 template <class T>

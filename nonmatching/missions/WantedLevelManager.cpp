@@ -376,7 +376,7 @@ public:
     }
 
     // Starts or continues the escape. Returns false when the wanted level only decays.
-    template <class Info> bool updateEscape(double elapsed)
+    template <class Info> bool updateEscape(const double &elapsed)
     {
         if (canEscape<int>()) {
             escaping = true;
@@ -384,19 +384,18 @@ public:
             return true;
         }
         if (escaping) {
-            if (getEffectiveWantedLevel() > lowestLevel) {
-                if (escapeTimer < levelDurations[wantedLevel]) {
-                    CHudManager::getInstance()->wantedMeter->intensity =
-                        1.0 - escapeTimer / levelDurations[wantedLevel];
-                    escapeTimer += timerModifier * elapsed;
-                } else {
-                    wantedPoints = 0;
-                    wantedLevel = 0;
-                    Character::s_hasCopsTargetLastKnowPosition = false;
-                    AchievementManager::getInstance()->recordBadgesEscaped(1);
-                    escaping = false;
-                }
+            if (!(getEffectiveWantedLevel() > lowestLevel))
+                return true;
+            if (!(escapeTimer >= levelDurations[wantedLevel])) {
+                CHudManager::getInstance()->wantedMeter->intensity = 1.0 - escapeTimer / levelDurations[wantedLevel];
+                escapeTimer += timerModifier * elapsed;
+                return true;
             }
+            wantedPoints = 0;
+            wantedLevel = 0;
+            Character::s_hasCopsTargetLastKnowPosition = false;
+            AchievementManager::getInstance()->recordBadgesEscaped(1);
+            escaping = false;
             return true;
         }
         return false;
@@ -430,11 +429,13 @@ private:
 
 // The offline copies that these instances keep make GCC expand the calls late, which gives the block order of retail.
 template bool WantedLevelManager::canEscape<int>() const;
-template bool WantedLevelManager::updateEscape<int>(double);
+template bool WantedLevelManager::updateEscape<int>(const double &);
 
-// NONMATCHING: 572 bytes as in retail; 3 of 143 words differ. At +0x134 retail branches to the load of the wanted level at
-// +0x180 and this code to the same load at +0xd4, at +0x150 retail has blt and this code bmi (retail tests >= there, but
-// with >= in the source GCC exchanges the two branches), and the operands of one vmla at +0x214 are exchanged.
+// NONMATCHING: 572 bytes as in retail; 1 of 143 words differs. At +0x134 retail branches to the load of the wanted level at
+// +0x180 and this code to the same load at +0xd4. GCC has one copy of that load per path and joins equal ones, beginning
+// with the path that stands directly in front of the common end. That is the change of the level here and has to be
+// the end of the escape. With the change of the level inside updateEscape() the branch goes to the right copy,
+// but then GCC exchanges the two blocks behind the comparison at +0x150 (53 words).
 // The block order depends on the two nested helpers: with both of them GCC estimates that the second test of `escaping`
 // leads to the escape often enough to put the escape behind it.
 // Earlier rounds: 17 forms of the start condition, both orders of every branch, comparisons through references, the
@@ -442,6 +443,9 @@ template bool WantedLevelManager::updateEscape<int>(double);
 // Round 13, six attempts (the limit): the start condition as a plain test, a named bool, an inline member and a used member;
 // forms of canEscape(); __builtin_expect at each test; late helpers for the decay, the timers and the start; helpers
 // that return whether the escape goes on; and 50 forms of updateEscape(), of which this is the best.
+// Round 14, six attempts (the limit): !(a >= b) in place of a < b corrects the branch at +0x150 and the parameter
+// by reference the operands at +0x214. For the last word: early returns, a helper for the escape, the two branches of
+// levelChanged exchanged, a helper for the change of the level, and everything in updateEscape() with 50 and 48 forms.
 void WantedLevelManager::update(double elapsed)
 {
     if (!levelChanged) {

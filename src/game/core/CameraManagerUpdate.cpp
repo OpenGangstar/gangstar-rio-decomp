@@ -178,7 +178,7 @@ void CameraManager::update(float elapsed)
             }
             if (currentCamera->target) {
                 vector3df hit(0.0f, 0.0f, 0.0f);
-                // A switch and not an if: with an if GCC makes the function four bytes longer.
+                // The switch is a branch hint: with an if GCC makes the function four bytes longer.
                 switch (currentCamera->target->TestRay(currentCamera->getLookAt(),
                                                     position + vector3df(0.0f, 0.0f, GROUND_DISTANCE)
                                                         - currentCamera->getLookAt(),

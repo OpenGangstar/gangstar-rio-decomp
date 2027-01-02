@@ -31,6 +31,12 @@
 // retail expands. Retail calls both operators in this block and expands those of the last branch, so its estimate lies
 // below that of the last branch, and yet at 33% or more, from where the block reordering keeps such a block in line.
 // The unit limit is fitted.
+// Round 15, 1 attempt, 30 forms, code unchanged. IRA gives "start" a memory cost of 13,490, nearly all from the block at the
+// entry (frequency 1,739), and hitNormal 2,140, because the argument already lies on the stack; the four hit blocks count
+// almost nothing (18 and less). So no use in them decides the spill. Retail reads start through r1 at the entry, after a
+// block that loads r1 again from sp+32: that looks like a value in a call-clobbered register that is saved around calls, while
+// the address of the GOT and the offset of gDebugTestRay have sl and fp. Tried: the order of "from" and "to", both ends of
+// the line, seven forms of bottom and top, and start or line.start for the later uses: 513 to 520 instructions differ.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 
 namespace glitch {

@@ -25,6 +25,18 @@
 // late: the registers of most sections are then right. That mark is fitted.
 // Still different: retail spills the GOT offset of the empty string and keeps a text of the assertion in r11, here the
 // reverse; and among the cold blocks retail has ACTION_UNLOAD before the searches, and the exit before the empty string.
+// Round 15, 4 attempts, 59 forms, code unchanged. 1: twelve unit limits, with findText() and with find() for all texts; a
+// limit below 470 leaves more calls. 2: branch hints as a diagnosis: only "isStreamed() is likely" helps (51 instead of 57
+// instructions that are no branches), because the block of ACTION_UNLOAD then stands before the searches as in retail. Its
+// frequency is 154 here and the searches have 214, so retail estimates the streamed texture higher. 3: the conversions
+// of intrusive_ptr to bool, to a member pointer and operator!, for both loops: no change. 4: seven loop forms: no
+// change or farther away. In retail the exit of the function (39 here) also stands before the empty string (188).
+// Round 16, 4 attempts, 101 forms, still 1,448 bytes and 91 instructions, but without the "used" mark on isStreamed(). 1: eight
+// spellings of isStreamed(), each inline, "used" and static, helpers for each text, and the tests in the function itself.
+// 2: findText() declared pure, which gives the same code as "used" on isStreamed(); adopted. 3: the block of a streamed
+// texture in a member function, with and without an early return. 4: if/else for the switch: 1,452 bytes, but the load is
+// then a cold block, unlike retail. In all of them that were looked at GCC gives the streamed texture 29%, because its
+// block starts with a call; ACTION_UNLOAD gets half of 85% of that. For retail's order it needs about 40% to 44%.
 // Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
@@ -334,8 +346,9 @@ void intrusive_ptr_release(const CMaterial *material);
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > String;
 template size_t std::basic_string<char, std::char_traits<char>, GameAllocator<char> >::find(const char *, size_t) const;
 
+// GCC finds out itself that find() changes nothing; for this declaration the attribute says so.
 // std::string::find() for a complete text and position 0. Unnamed in retail (0x4a1844); the name is inferred.
-size_t findText(const String &string, const char *text);
+size_t findText(const String &string, const char *text) __attribute__((pure));
 
 namespace boost {
 template <typename T>
@@ -529,8 +542,7 @@ private:
 };
 
 // Only these kinds of textures are streamed. Name inferred.
-// Fitted: "used" makes GCC expand this function late.
-__attribute__((used)) inline bool isStreamed(const String &name)
+inline bool isStreamed(const String &name)
 {
     return name.find("atlas") != String::npos || findText(name, "night") != String::npos
             || findText(name, "lightmap") != String::npos || findText(name, "reflection") != String::npos;

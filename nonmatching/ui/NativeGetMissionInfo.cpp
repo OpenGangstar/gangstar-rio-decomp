@@ -24,6 +24,10 @@
 // (3,140 bytes) and helpers for the three conditions, "used" or not (no change, or 3,148 bytes). 3: 27 pairs of helpers with
 // early returns for the first two conditions: the estimates do change, but the slots stay and the registers of the side
 // mission or the cold blocks move (54 words or more).
+// Round 15, 2 attempts. 1: "extern template" for both lists and the vector, and one more level of early expansion at eleven
+// places (getters, toArray(), isRunning(), isMission()): the same six words. Spilled registers are ordered by frequency and
+// not by number, so a level of expansion cannot exchange them. 2: the bodies of the branches and of the loop as static
+// helpers, alone and combined: 189 words or more.
 namespace gameswf {
 
 enum MemHint { MEM_HINT_DEFAULT = 0 };

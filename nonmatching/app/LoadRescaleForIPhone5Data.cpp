@@ -1,7 +1,7 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector --param large-unit-insns=0 --param inline-unit-growth=40
 // Not matching yet: 2,736 bytes as in retail since round 12. 658 of retail's 684 words have the same instruction, registers and
 // stack places aside; the rest is five pairs of instructions in another order and the place of one block.
-// Round 12, six attempts: without the explicit instance of lower_bound, growth 38 to 41 gives the copies of the found position and
+// Round 12, five attempts: without the explicit instance of lower_bound, growth 38 to 41 gives the copies of the found position and
 // of the length that were missing. What is left:
 //   - Retail places the allocation in push_back (0x888 to 0x898) where "length != 0" falls through to it; ours places it after the
 //     test of the largest length. allocator::allocate() of the library also tests its argument against max_size(). That test

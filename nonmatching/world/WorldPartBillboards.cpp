@@ -1,33 +1,30 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char --param inline-unit-growth=0 --param large-unit-insns=514
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char
 // WorldPart::updateBillboards. The function follows CCustomBatchGridSceneNode::updateBillboards of gangstar-mv-decomp,
 // src/game/rendering/CCustomBatchGridSceneNode.cpp. In Rio the billboards wait in a set, and their vertices are changed
 // through the jobs of the streamed mesh, as in DestructibleInfo.cpp. The class views are partial; members named
 // unknown_ have no confirmed use and most other member names are inferred.
-// The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
-// value is fitted, not recovered.
-// NONMATCHING: 2728 bytes, retail has 2712. +0x000 to +0x078 agree but for literal offsets, with retail's epilogue at +0x048.
-// The table and the list of differences are from round 12, when the text gave 2764 bytes.
+// NONMATCHING: 2720 bytes, retail has 2712. 110 instructions of both sides have no partner, 16 without register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without register
-// numbers and stack offsets, both by a sequence comparison against the whole function):
-//   +0x000 tests at the start                 same  90%, shape  90%
-//   +0x058 direction of the camera            same  73%, shape  96%
-//   +0x0c0 test for a turned camera           same  80%, shape  91%
-//   +0x14c lock, start of the loop            same  45%, shape  83%
-//   +0x1ac flags of one billboard             same  62%, shape  87%
-//   +0x1ec centre and distance                same  78%, shape  92%
-//   +0x290 buffer, streams and segment        same  67%, shape  92%
-//   +0x330 corners, unlock, static direction  same  67%, shape  88%
-//   +0x4dc normal and angle                   same  71%, shape  95%
-//   +0x5a0 rotation, stream offsets           same  70%, shape  90%
-//   +0x6c0 jobs, byte normals                 same  71%, shape  96%
-//   +0x7a0 positions, float normals, cleanup  same  77%, shape 100%
-//   +0x89c second cleanup, short normals      same  81%, shape  96%
-//   +0x99c unlikely blocks                    same  37%, shape  48%
+// numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
+//   +0x0000 tests at the start                     same 100%, shape 100%
+//   +0x0058 direction of the camera                same 100%, shape 100%
+//   +0x00c0 test for a turned camera               same  97%, shape 100%
+//   +0x014c lock, start of the loop                same 100%, shape 100%
+//   +0x01ac flags of one billboard                 same  87%, shape 100%
+//   +0x01ec centre and distance                    same  97%, shape 100%
+//   +0x0290 buffer, streams and segment            same  95%, shape 100%
+//   +0x0330 corners, unlock, static direction      same  76%, shape  96%
+//   +0x04dc normal and angle                       same 100%, shape 100%
+//   +0x05a0 rotation, stream offsets               same  93%, shape 100%
+//   +0x06c0 jobs, byte normals                     same  73%, shape  92%
+//   +0x07a0 positions, float normals, cleanup      same  90%, shape 100%
+//   +0x089c second cleanup, short normals          same  93%, shape 100%
+//   +0x099c unlikely blocks                        same 100%, shape 100%
 // Differences left:
-// - Retail does not copy the header of the loop over the set: the increment stands before the test, and the end of the
-//   function stands behind the billboard code. Here GCC copies the test.
-// - Retail returns in line when there is no billboard, with its own copy of the epilogue.
-// - The cleanup of a billboard that needs no turn stands behind the end of the loop in retail.
+// - GCC loads the constant -12 before the loop over the corners, retail inside it. Other registers follow from that.
+// - Loop over the ranges of changeVertices(): GCC copies the range pointer (mov r9, r5) and orders two loads otherwise.
+// - Registers of the floating-point values, and the order of the unlikely blocks.
+// The notes up to round 13 describe older texts.
 // What helped in this version: the switch over the type of the normals, a normal stored as one vector, safeAcos() in
 // place of clamp(), one test at the start, the direction built from differences, and the explicit instance of the
 // mesh's operator->, which leaves the calls in the loop and expands the first and the last use.
@@ -53,6 +50,13 @@
 //      order is not kept.
 //   5. The flag test without "== flag", with seven forms of safeAcos() and 20 limits: 2560 to 3376 bytes, none better.
 //   6. 12 forms with nested tests in front of "continue": 2804 to 2912 bytes, none better.
+// Round 14. The loop now has retail's layout without any --param option: the limits of GCC's defaults are enough.
+// - Loop head, 13 searches of up to 48 forms and limits (seven over the limit of six): needsUpdate() and isBehind(), which are
+//   expanded late, and the explicit instance of the camera's operator->. Together they give the increment in front of the
+//   test and retail's order of the tests.
+// - Direction, distance and angle, 5 searches: vector2d for the direction and the offset, and safeAcos() that limits the
+//   value. Instances instead of hints: getCenter() as an explicit instance is as good as with "used".
+// - Corners and jobs, 3 searches of 20 to 24 forms: no form of the loop over the corners keeps -12 inside it.
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" {
@@ -217,9 +221,23 @@ public:
     T X, Y, Z;
 };
 
+template <class T> class vector2d {
+public:
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector3d<T> &other) : X(other.X), Y(other.Y) {}
+    vector2d operator-(const vector2d &other) const { return vector2d(X - other.X, Y - other.Y); }
+    T getLengthSQ() const { return X * X + Y * Y; }
+    T dotProduct(const vector2d &other) const { return X * other.X + Y * other.Y; }
+
+    T X, Y;
+};
+
 template <class T> class aabbox3d {
 public:
-    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
+    vector3d<T> getCenter() const
+    {
+        return vector3d<T>((MinEdge.X + MaxEdge.X) * 0.5f, (MinEdge.Y + MaxEdge.Y) * 0.5f, (MinEdge.Z + MaxEdge.Z) * 0.5f);
+    }
 
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
@@ -256,15 +274,15 @@ class CVertexStreams : public IReferenceCountedBase {
 public:
     enum { EVA_NORMAL = 0x20000 };
 
-    const SVertexStream &getPositionStream() const { return streams[0]; }
-    const SVertexStream &getNormalStream() const { return streams[(unsigned char)(textureCoordinateCount + 1)]; }
+    const SVertexStream &getPositionStream() const { return *reinterpret_cast<const SVertexStream *>(this + 1); }
+    const SVertexStream *begin() const { return reinterpret_cast<const SVertexStream *>(this + 1); }
+    const SVertexStream &getNormalStream() const { return begin()[(unsigned char)(textureCoordinateCount + 1)]; }
     bool hasNormals() const { return (attributes & EVA_NORMAL) != 0; }
 
     unsigned int attributes;
     unsigned int vertexCount;
     unsigned char textureCoordinateCount;
     int unknown_10;
-    SVertexStream streams[1];
 };
 }
 
@@ -535,19 +553,38 @@ private:
     std::set<SSegmentExt *> billboards;
 };
 
-// Turns each billboard about the vertical axis through its centre until it faces the camera direction. Billboards
-// behind the camera or too far away, and those less than 0.01 rad off, stay as they are.
+// Retail has a copy of each of these members too.
+template glitch::scene::ICameraSceneNode *boost::intrusive_ptr<glitch::scene::ICameraSceneNode>::operator->() const;
+template vector3df glitch::core::aabbox3d<float>::getCenter() const;
 template SegmentBatchMesh *boost::intrusive_ptr<SegmentBatchMesh>::operator->() const;
+
+// Reads the segment of a billboard, unless the camera has not turned and the billboard is up to date.
+static inline bool needsUpdate(SSegmentExt *segment, bool turned, glitch::scene::SSegmentInfo &info)
+{
+    if (!turned && !segment->hasFlag(SSegmentExt::FLAG_UNKNOWN_100) && gPhonePerf->unknown_108)
+        return false;
+    return segment->handle.GetSegmentInfo(info);
+}
+
+// "used" keeps GCC from expanding this before the other functions. It is a fitted hint, as is the one at
+// updateBillboards(), which was here before.
+static inline __attribute__((used)) bool isBehind(const vector3df &center, const vector3df &position,
+                                                  const vector3df &direction)
+{
+    return (center.X - position.X) * direction.X + (center.Y - position.Y) * direction.Y < 0.0f;
+}
 
 static inline float safeAcos(float value)
 {
     if (value > 1.0f)
-        return 0.0f;
-    if (value < -1.0f)
-        return 3.14159265f;
+        value = 1.0f;
+    else if (value < -1.0f)
+        value = -1.0f;
     return acosf(value);
 }
 
+// Turns each billboard about the vertical axis through its centre until it faces the camera direction. Billboards
+// behind the camera or too far away, and those less than 0.01 rad off, stay as they are.
 __attribute__((used)) inline void WorldPart::updateBillboards()
 {
     glitch::scene::CSceneManager *const scene = Application::s_application->device->getSceneManager();
@@ -558,7 +595,9 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
 
     const vector3df position = scene->getActiveCamera().get()->getAbsolutePosition();
     const vector3df &target = scene->getActiveCamera()->getTarget();
-    vector3df direction(target.X - position.X, target.Y - position.Y, 0.0f);
+    const glitch::core::vector2d<float> flat =
+        glitch::core::vector2d<float>(target) - glitch::core::vector2d<float>(position);
+    vector3df direction(flat.X, flat.Y, 0.0f);
     direction.normalize();
 
     static vector3df lastCamFront(1.0f, 0.0f, 0.0f);
@@ -573,18 +612,15 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
     glitch::scene::SSegmentInfo info;
     for (std::set<SSegmentExt *>::iterator i = billboards.begin(); i != billboards.end(); ++i) {
         SSegmentExt *const segment = *i;
-        if (!turned && !segment->hasFlag(SSegmentExt::FLAG_UNKNOWN_100) && gPhonePerf->unknown_108)
-            continue;
-        if (!segment->handle.GetSegmentInfo(info))
+        if (!needsUpdate(segment, turned, info))
             continue;
         segment->flags &= ~SSegmentExt::FLAG_UNKNOWN_100;
 
         const vector3df center = info.box->getCenter();
-        const float offsetX = center.X - position.X;
-        const float offsetY = center.Y - position.Y;
-        if (offsetX * offsetX + offsetY * offsetY >= maxDistance)
+        const glitch::core::vector2d<float> offset(center.X - position.X, center.Y - position.Y);
+        if (offset.getLengthSQ() >= maxDistance)
             continue;
-        if (offsetX * direction.X + offsetY * direction.Y < 0.0f)
+        if (isBehind(center, position, direction))
             continue;
 
         boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer = mesh->getBufferForSegment(segment->handle.id);
@@ -596,9 +632,10 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
         const unsigned int stride = buffer->vertexStreams->getPositionStream().stride;
         boost::intrusive_ptr<glitch::video::IBuffer> vertexBuffer = mesh->getVertexBuffer();
         const char *const vertices = static_cast<const char *>(vertexBuffer->map(glitch::video::EBRMA_UNKNOWN_1));
+        const glitch::scene::SVertexRange *range = data->ranges;
         vector3df corners[4];
         int missing = 4;
-        for (const glitch::scene::SVertexRange *range = data->ranges; range && missing > 0; range = range->next) {
+        for (; range && missing > 0; range = range->next) {
             const char *vertex = vertices + (range->before + range->offset);
             for (unsigned int size = range->size - range->skipped(); size != 0; size -= stride) {
                 corners[4 - missing] = *reinterpret_cast<const vector3df *>(vertex);
@@ -635,8 +672,8 @@ __attribute__((used)) inline void WorldPart::updateBillboards()
             normalOffset = normals.offset - positions.offset;
             normalType = normals.type;
         }
-        changeVertices(mesh.operator->(), segment->handle.id,
-                       BillboardWriter(c, minusS, moveX, s, c, moveY, normalOffset, normalType, normal));
+        const BillboardWriter writer(c, minusS, moveX, s, c, moveY, normalOffset, normalType, normal);
+        changeVertices(mesh.operator->(), segment->handle.id, writer);
     }
     mesh->mutex.Unlock();
 }

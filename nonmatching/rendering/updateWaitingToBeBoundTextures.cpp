@@ -19,6 +19,10 @@
 // temporary of resize() through a register. 4: five forms of isBound() with two forms of the condition: the test of
 // unknown_36 always stays in line. Retail computes the address sp+48 before the outer loop and reads only the first two
 // members of the temporary through it, the third directly from the stack; the reason is not known.
+// Round 15, 1 attempt: eight sets of "extern template", each at -O2 and -O3 with three limits. Retail calls the copy
+// constructor and the destructor of intrusive_ptr. Without the instance of the constructor the size falls to 1,300 bytes;
+// leaving out that of the destructor or of __uninitialized_move_a() changes nothing at this limit; an instance of
+// operator=(T *) or of the vector gives 1,288 and 940 bytes. So the list below is the right one.
 // The library moves the elements with this function; without rvalue references it only copies.
 #define __uninitialized_copy_a __uninitialized_move_a
 #include "../../src/game/core/LibraryContainers.h"

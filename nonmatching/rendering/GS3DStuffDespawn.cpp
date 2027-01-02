@@ -2,18 +2,21 @@
 // GS3DStuff::checkForDespawn, after gangstar-mv-decomp and gangstar-wch-decomp, src/game/rendering/GS3DStuff.cpp.
 // The class views are partial; unknown slots follow the retail vtables. Rio keeps rented vehicles near their parking
 // place and never disables objects of the list s_loH.
-// NONMATCHING: the size is right (1664 bytes) and 377 of 416 instructions have retail's shape and order; the rest differ
-// in the place of two blocks and in stack slots, which shifts many words (321 words differ, first at +0xc).
+// NONMATCHING: the size is right (1664 bytes) and 393 of 416 instructions have retail's shape and order; the rest differ
+// in the place of a block and in stack slots, which shifts many words (301 words differ, first at +0xc).
 // Round 10 (6 attempts, 246 scripted forms) solved the order of the blocks: the test for a working vehicle and isBike
 // are small functions with early returns. The early returns make the way to the centre for people rarer than the
 // vehicle's part, so GCC continues with it, as retail does.
-// What is left: (1) the call of isActor for the object at +0x45c and the second test of the driver at +0x538 stand
-// further back in retail, so GCC held them for rarer there; (2) the radii of the parking places are computed with mla,
-// so retail's frequency for them is below 1/1000 of the loop's; (3) stack slots of the positions; (4) the operands of
-// the compares with stealVehicle and lastUsedVehicle and of the limit are swapped (GCC orders them by SSA version).
-// Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the first test
-// is one condition with ||; the offset of a police officer is a named local. The attribute "used" on isDespawnable
-// delays its expansion; without it the code is further from retail.
+// Round 11 (6 attempts, 215 scripted forms): the value "hidden" joins both ways of the first test again, so GCC holds
+// the call of isActor for rarer and moves it back, as retail does. The tests for the driver and for a police officer
+// in a chase are small functions, for the same reason.
+// What is left: (1) the second test of the driver at +0x538 stands further back in retail, so its frequency is lower
+// there; (2) the first type index of the parking test is computed with mla in retail and with shifts here; (3) stack
+// slots of the positions; (4) the operands of the compares with stealVehicle and lastUsedVehicle and of the limit are
+// swapped (GCC orders them by SSA version).
+// Proved by trial: the test is a function of its own, inlined, so that checkForDespawn has one return; the offset of a
+// police officer is a named local. The attribute "used" on isDespawnable delays its expansion; without it the code is
+// further from retail.
 // Tried: -O2, "used" on every helper, getDriver, isActor tests, the rented vehicles, the centre, the limit and the list
 // as functions with and without early returns, goto, nested and joined conditions, explicit vector instances.
 namespace glitch {
@@ -244,77 +247,93 @@ static inline bool isWorkingVehicle(LevelObject *object)
     return true;
 }
 
+// Whether the driver keeps a vehicle in the world. The name is inferred.
+static inline bool isDriverNeeded(const Vehicle *vehicle)
+{
+    if (vehicle->getDriver()) {
+        if (vehicle->getDriver()->isActor() && !(vehicle->getDriver()->objectFlags & 0x800))
+            return true;
+        if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
+            return true;
+    }
+    return false;
+}
+
+// Whether a police officer takes part in the chase. The name is inferred.
+static inline bool isChasing(const Character *character)
+{
+    if (character->unknown_6dd)
+        return true;
+    return (character->unknown_670 & 0x10) != 0;
+}
+
 // Whether an object is so far away from the player that it can go. The name is inferred.
 __attribute__((used)) static inline bool isDespawnable(LevelObject *object)
 {
-    if (((object->objectFlags & 0x80) && !object->isActor()) || (object->objectFlags & 0x810)) {
-        Player *player = Player::s_player;
-        const bool cop = GameObjectManager::isCop(object->metatype);
-        if (object->type->kind == OBJECT_KIND_CHARACTER && !object->isDead()) {
-            const Character *character = static_cast<const Character *>(object);
-            if (character->vehicle && character->hasFlag(0x100))
-                return false;
-            if (cop && WantedLevelManager::getInstance()->level > 0
-                && (character->unknown_6dd || (character->unknown_670 & 0x10))) {
-                const vector3df offset = player->getPosition() - object->getPosition();
-                if (offset.getLength() < 15000.0f)
-                    return false;
-            }
-        } else if (isWorkingVehicle(object)) {
-            const Vehicle *vehicle = static_cast<const Vehicle *>(object);
-            player = Player::s_player;
-            if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {
-                const int distance =
-                    static_cast<int>(player->getPosition().getDistanceFromSQ(object->getPosition()));
-                int limit;
-                if ((GameObjectManager::isCar(object->metatype) || GameObjectManager::isBike(object->metatype))
-                    && player->safehouseCarPlace)
-                    limit = static_cast<int>(player->safehouseCarPlace->GetOuterRadiusSQSpawn());
-                else if (GameObjectManager::isBoat(object->metatype) && player->safehouseCarPlace)
-                    limit = static_cast<int>(player->safehouseBoatPlace->GetOuterRadiusSQSpawn());
-                else if ((GameObjectManager::isAirplane(object->metatype)
-                          || GameObjectManager::isHelicopter(object->metatype))
-                         && player->safehouseAirPlace)
-                    limit = static_cast<int>(player->safehouseAirPlace->GetOuterRadiusSQSpawn());
-                else
-                    limit = 0;
-                if (limit > distance)
-                    return false;
-            }
-            if (vehicle->getDriver()) {
-                if (vehicle->getDriver()->isActor() && !(vehicle->getDriver()->objectFlags & 0x800))
-                    return false;
-                if (vehicle->getDriver()->hasEitherFlag() && vehicle->getDriver()->unknown_68())
-                    return false;
-            }
-            const vector3df playerPosition = Player::s_player->getPosition();
-            const float distance = object->getPosition().getDistanceFromSQ(playerPosition);
-            if (vehicle->unknown_e8 && distance > 0 && distance < 100000000.0f)
-                return false;
+    const bool hidden = (object->objectFlags & 0x80) && !object->isActor();
+    if (!hidden && !(object->objectFlags & 0x810))
+        return false;
 
+    Player *player = Player::s_player;
+    const bool cop = GameObjectManager::isCop(object->metatype);
+    if (object->type->kind == OBJECT_KIND_CHARACTER && !object->isDead()) {
+        const Character *character = static_cast<const Character *>(object);
+        if (character->vehicle && character->hasFlag(0x100))
+            return false;
+        if (cop && WantedLevelManager::getInstance()->level > 0 && isChasing(character)) {
             const vector3df offset = player->getPosition() - object->getPosition();
-            if (cop && vehicle->getDriver() && offset.getLength() < 15000.0f)
+            if (offset.getLength() < 15000.0f)
                 return false;
-            if (object == player->getMoveTarget() || object == player->stealVehicle || object == player->lastUsedVehicle)
-                return false;
-            if (vehicle->attached && vehicle->attached->isEnabled()) {
-                if ((vehicle->attached->getPosition() - object->getPosition()).getLength() < 15000.0f)
-                    return false;
-            }
         }
+    } else if (isWorkingVehicle(object)) {
+        const Vehicle *vehicle = static_cast<const Vehicle *>(object);
+        player = Player::s_player;
+        if (object == player->getRentedCar() || object == player->getRentedBoat() || object == player->getRentedAir()) {
+            const int distance =
+                static_cast<int>(player->getPosition().getDistanceFromSQ(object->getPosition()));
+            int limit;
+            if ((GameObjectManager::isCar(object->metatype) || GameObjectManager::isBike(object->metatype))
+                && player->safehouseCarPlace)
+                limit = static_cast<int>(player->safehouseCarPlace->GetOuterRadiusSQSpawn());
+            else if (GameObjectManager::isBoat(object->metatype) && player->safehouseCarPlace)
+                limit = static_cast<int>(player->safehouseBoatPlace->GetOuterRadiusSQSpawn());
+            else if ((GameObjectManager::isAirplane(object->metatype)
+                      || GameObjectManager::isHelicopter(object->metatype))
+                     && player->safehouseAirPlace)
+                limit = static_cast<int>(player->safehouseAirPlace->GetOuterRadiusSQSpawn());
+            else
+                limit = 0;
+            if (limit > distance)
+                return false;
+        }
+        if (isDriverNeeded(vehicle))
+            return false;
+        const vector3df playerPosition = Player::s_player->getPosition();
+        const float distance = object->getPosition().getDistanceFromSQ(playerPosition);
+        if (vehicle->unknown_e8 && distance > 0 && distance < 100000000.0f)
+            return false;
 
-        const vector3df &center =
-            object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCar() : gSpawnMgr.GetOuterSpawnCenterCiv();
-        const float limit = object->type->isVehicle ? 36000000.0f : 9000000.0f;
-        bool unlisted = true;
-        for (int i = 0; i < s_loH.size(); ++i) {
-            if (object == s_loH[i])
-                unlisted = false;
+        const vector3df offset = player->getPosition() - object->getPosition();
+        if (cop && vehicle->getDriver() && offset.getLength() < 15000.0f)
+            return false;
+        if (object == player->getMoveTarget() || object == player->stealVehicle || object == player->lastUsedVehicle)
+            return false;
+        if (vehicle->attached && vehicle->attached->isEnabled()) {
+            if ((vehicle->attached->getPosition() - object->getPosition()).getLength() < 15000.0f)
+                return false;
         }
-        return (object->objectFlags & 0x1000) || (limit <= object->getPosition().getDistanceFromSQ(center) && unlisted)
-            || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
     }
-    return false;
+
+    const vector3df &center =
+        object->type->isVehicle ? gSpawnMgr.GetOuterSpawnCenterCar() : gSpawnMgr.GetOuterSpawnCenterCiv();
+    const float limit = object->type->isVehicle ? 36000000.0f : 9000000.0f;
+    bool unlisted = true;
+    for (int i = 0; i < s_loH.size(); ++i) {
+        if (object == s_loH[i])
+            unlisted = false;
+    }
+    return (object->objectFlags & 0x1000) || (limit <= object->getPosition().getDistanceFromSQ(center) && unlisted)
+        || object->type->kind == OBJECT_KIND_ALWAYS_DISABLED;
 }
 
 // Disables an object that is too far away from the player. Returns the object that the caller has to go on from.

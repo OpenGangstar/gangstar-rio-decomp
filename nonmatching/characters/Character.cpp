@@ -94,32 +94,6 @@ void Character::moveToVehicle(Vehicle *car, bool drive)
     finalizeEnterVehicle(true);
 }
 
-// Difference: size equal (540), 75 of 135 words, first at +0xc. In retail the frame has 8 bytes less,
-// the numbers of the segment and of the layer have their registers exchanged (r6, r5), and the return
-// follows the last store. The helper for the two state tests and the static GetRandomDestination that
-// returns a vector give the size. Attempts in round 8: 6, so the limit is reached.
-// Name inferred.
-static inline bool isDriver(const Character *character)
-{
-    return character->hasState(Character::STATE_IN_VEHICLE) && character->hasState(Character::STATE_DRIVING);
-}
-
-void Character::setRandomDestination()
-{
-    const TriangleUID &current = physicAttributes->ground->triangle;
-    if (current.value != -1
-        && (isDriver(this)
-                ? gPhysicMgr.segments[current.segment].layers[current.layer].hasIntersections
-                : gPhysicMgr.segments[current.segment].materials[1] != 254)) {
-        const int segment = current.segment;
-        const int layer = gPhysicMgr.segments[segment].materials[isDriver(this) ? 0 : 1];
-        const int triangle = lrand48() % gPhysicMgr.segments[current.segment].layers[layer].getTriangleCount();
-        destinationTriangle = TriangleUID(segment, layer, triangle);
-        return;
-    }
-    PhysicAttributes::GetRandomDestination(isDriver(this) ? 0 : 1, destinationTriangle);
-}
-
 // Difference: 146 of 200 words differ, first at +0x20.
 void Character::moveTo(LevelObject *object)
 {
@@ -179,6 +153,7 @@ unknown_520 = true;
 // the second comparison of aimYaw after its first half. The __builtin_expect is a hint. A static function
 // without "inline" is expanded, but with "used" the call stays (252 bytes). Also tried: the hint on the first
 // comparison only (92 words), no hint (468 bytes) and an early return. Attempts in round 8: 6.
+// Round 10: 1, a late helper for the comparison in four forms, "used" and static, in both arm orders (472).
 // Turns the character in place toward the other side; name inferred.
 static void changeTurnSide(Character *character)
 {
@@ -377,6 +352,8 @@ void Character::collisionWithVehicle(Vehicle *other, Vector3 velocity)
 // Difference: 2 of 344 words. Retail forms the address of the cover segment one
 // instruction before the colour for drawSegment; here they are exchanged. Tried:
 // named and shared colours, a copy of the segment, inline helpers and references.
+// Round 10: 2 attempts. Late helpers for the segment, the colour, the single call and the whole drawing
+// block (2 or 10 words); a helper that takes the colour by value exchanges more of its instructions (5).
 // The vertices are read through a cast, because naming the member gives another
 // address form.
 // Name inferred.

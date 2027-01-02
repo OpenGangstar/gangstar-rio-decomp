@@ -25,6 +25,9 @@
 // distance of iterators lose blocks); 48 forms with "continue", the exit test and getCount ("continue" gives
 // 1716 bytes, but by chance: both PHI nodes stay and the calls of Spawn change); 16 forms with a copy of the
 // numbers between the two loads (1944 bytes or no change).
+// Round 13, 1 attempt: 48 forms with do-while or a test at the end. They have only one PHI node for the start,
+// because the load in the body then has another memory state than the first test. But they are not retail's form:
+// the end of the vector is loaded again where no zone spawned, and retail keeps it (1688 to 1772 bytes).
 //
 // SpawnMgr::Update, apart from SpawnMgr.cpp because it needs the classes below. The names of the
 // members are inferred.

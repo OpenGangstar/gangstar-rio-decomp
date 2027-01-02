@@ -1,23 +1,19 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector
-// Not matching: SaveGame::LoadValueFromFile, 2,120 bytes, retail has 2,076. The frame and the registers
-//   kept over the loop agree. Only the choice of the merged BlockInt copies is open.
+// Not matching: SaveGame::LoadValueFromFile, 2,068 bytes, retail has 2,076. 40 of the 41 sections are exact, and CASH
+//   differs by one register. 19 of the 21 groups of cases with one common entry agree, most at retail's addresses.
 // What was wrong before: BufferStream lacked its last member (ownBuffer, +0x41c). That moved the block by 8
 //   bytes in the frame. At -2576 its address takes one instruction, at -2584 two, and GCC moves the more
 //   expensive address out of the loop first, as retail does.
-// The order of the cases is derived, not fitted (round 10). Retail reloads the vtable addresses of the other block
-//   types in r1 and r2 by turns in source order: PSKI r1, WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2. That
-//   is the order of LoadAndApply with the level and outfit blocks before the weapons, as SampleAndSave writes them.
-//   The last BlockInt case keeps its own copy, in retail PNID. The ones before it share a copy with -1, in
-//   retail TMOT, THEL, TCOV and SKIP, so these stand after the collectibles, as in Miami Vindication.
-// State: 19 of the 21 groups of cases with one common entry agree. SKIP shares with -1 as in retail, but TMOT, THEL
-//   and TCOV still go to the large group.
-// Round 8, three forms: a separate variable for the padded size made case -3 exact.
-// Round 9, six searches scored by the number of differing words found an order with retail's size of 2,076 bytes,
-//   200 of 519 words different and 41 of 41 sections exact, but with the registers as the only support:
-//   CBUS EndTag LVL PCOL SMDN AMMO PPOS THEL REVE TCOV TMOT ARMR WEPN -2 SKIP FAOG TSAV TSNI TWEP ECAR OCLT MDON TCON
-//   CASH CACO CDIE CCOL CFAL WLIM RCAR BCOL PCON -3 RDON TWAN TCAM DFV -1 default STAT USHP PCUS PNID PSKI PEGO.
-// Round 10, three searches (9, 48 and 16 orders). The position of PEGO, MDON, SMDN, RDON and the order of CCOL and
-//   BCOL change nothing.
+// The order of the cases follows from three facts of retail (rounds 10 and 11):
+//   Reload gives r1 and r2 by turns in source order, and r1 directly after -3. Retail has DFV r1, CASH r1, LVL r2,
+//   PSKI r1, WEPN r2, AMMO r1, STAT r2, ARMR r1, REVE r2. All agree here but CASH (r2).
+//   The cases that share a copy with -1 are the run of BlockInt cases after the last case of another type, apart from a
+//   string block. Retail has TMOT, THEL, TCOV and SKIP there, so REVE stands before them and PNID after them.
+//   PEGO stands last. That lets the large group keep the end of the copy, as in retail.
+// Left: TMOT and THEL go to the large group instead of the group of -1; PSKI joins the large group two instructions too
+//   early; CASH and the reload in the epilogue have r2 and r1 for retail's r1 and r2.
+// Round 8 three forms, round 9 six searches, round 10 three, round 11 four (33, 30, 48 and 48 orders).
+//   The order of the mission and collectible blocks between STAT and ARMR changes nothing.
 // Adapted from gangstar-mv-decomp, src/game/persistence/SaveGame.cpp. Rio adds
 // the weapon slot, jump, custom and skill blocks, the time logs and the check of
 // the device identifier.
@@ -574,6 +570,13 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x43415348 /* CASH */: {
+                BlockInt block;
+                valid = ReadBlock(block);
+                if (valid)
+                    cash = block.value;
+                break;
+            }
             case -3: {
                 BlockHeader3 block;
                 valid = ReadBlock(block);
@@ -609,13 +612,6 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 BlockString block;
                 valid = ReadBlock(block);
                 glot::GetDeviceUDID();
-                break;
-            }
-            case 0x43415348 /* CASH */: {
-                BlockInt block;
-                valid = ReadBlock(block);
-                if (valid)
-                    cash = block.value;
                 break;
             }
             case 0x4c564c20 /* LVL  */: {
@@ -679,6 +675,11 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x53544154 /* STAT */: {
+                BlockIntPair block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x4d444f4e /* MDON */: {
                 BlockInt block;
                 valid = ReadBlock(block);
@@ -691,16 +692,6 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
             }
             case 0x52444f4e /* RDON */: {
                 BlockInt block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x53544154 /* STAT */: {
-                BlockIntPair block;
-                valid = ReadBlock(block);
-                break;
-            }
-            case 0x5045474f /* PEGO */: {
-                BlockString block;
                 valid = ReadBlock(block);
                 break;
             }
@@ -739,12 +730,12 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x43434f4c /* CCOL */: {
+            case 0x42434f4c /* BCOL */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x42434f4c /* BCOL */: {
+            case 0x43434f4c /* CCOL */: {
                 BlockInt block;
                 valid = ReadBlock(block);
                 break;
@@ -774,6 +765,11 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
+            case 0x52455645 /* REVE */: {
+                BlockBool block;
+                valid = ReadBlock(block);
+                break;
+            }
             case 0x544d4f54 /* TMOT */: {
                 BlockInt block;
                 valid = ReadBlock(block);
@@ -789,11 +785,6 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
                 valid = ReadBlock(block);
                 break;
             }
-            case 0x52455645 /* REVE */: {
-                BlockBool block;
-                valid = ReadBlock(block);
-                break;
-            }
             case 0x534b4950 /* SKIP */: {
                 BlockInt block;
                 valid = ReadBlock(block);
@@ -801,6 +792,11 @@ bool SaveGame::LoadValueFromFile(const char *name, int &cash, int &level)
             }
             case 0x504e4944 /* PNID */: {
                 BlockInt block;
+                valid = ReadBlock(block);
+                break;
+            }
+            case 0x5045474f /* PEGO */: {
+                BlockString block;
                 valid = ReadBlock(block);
                 break;
             }

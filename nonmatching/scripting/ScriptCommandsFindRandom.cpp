@@ -10,6 +10,13 @@
 // condition with && lowers the estimated frequency of the insertion and moves the
 // limit for the new size to the end of the function (924 bytes). Tried: about
 // 100 forms of the conditions, of the copy loops and of the use of sGom.
+// Round 12, six attempts (limit reached), none closer. The growth of the vector written as in
+// src/game/core/LibraryContainers.h gives the same two differences, so the class below is not their cause. The offset of
+// sGom needs more weighted references than the address of the temporary: 143 against 276 in the closest predicate form,
+// 122 against 174 here. That means about half of the objects of the right kind reach the block for a name that is not
+// empty, or fewer objects have the right kind. Forms tried: seven shapes of the kind and distance tests with six of the
+// name test (42); the whole condition as one predicate with values (44) or the data by reference (18); small predicates
+// inside && (36; an early return for the kind doubles the weight of the temporary); nine loop forms (27).
 #include "../../src/game/scripting/ScriptCommands.h"
 
 inline void *operator new(size_t, void *place, bool) throw() { return place; }

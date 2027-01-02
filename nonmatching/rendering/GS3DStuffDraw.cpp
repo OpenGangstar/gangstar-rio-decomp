@@ -26,6 +26,13 @@
 // Attempts: round 8 about 60 forms. Round 9 about 130 forms: 7 attempts for the block order and the heightmap test,
 // 4 for the colors, 1 each for the flags, the bodies, the queue and the axes. Without the branch hint on
 // hasIntersections the frame falls to 1,468 bytes and the slots move; a condition in the loop head is further away.
+// Round 11 (6 attempts, 254 forms compiled, for the first section only; none is exact): retail keeps the address of the
+// global offset table at sp+44, this draft at sp+52. The slots follow the use counts of all spilled values, so the
+// first section depends on the hot loops of the heightmap and the wrong way edges. Retail's slot and frame come out if
+// the layer of a wrong way edge is gPhysicMgr.segments[i].layers[j] instead of segment.layers[j], with the counter j of
+// the heightmap as size_t, the counter j of the wrong way edges as int and wrongWay as a reference. That form has 15,804
+// bytes, but only 1733 equal words, so the draft does not use it. In it, "driver" still stands at sp+128 (retail sp+124)
+// and the first section has other registers. The segment pointer of the heightmap is used more often here than in retail.
 // Sections of retail with the words that have the same shape (instruction without registers and offsets) and
 // the words that are fully equal, each against the best window of this draft:
 //   3ad788-3ad8e4 debug flags, material, world transform, circles: different (87 words, 83 same shape, 49 equal)

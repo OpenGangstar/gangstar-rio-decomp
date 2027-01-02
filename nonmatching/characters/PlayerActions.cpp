@@ -3,9 +3,9 @@
 
 #include "../../src/game/characters/PlayerTypes.h"
 
-// NONMATCHING: switchContext: 26 of 253 words differ. With __attribute__((used)) on
-// WantedLevelManager::expandedInstance in PlayerTypes.h only 7 words differ: the address of the context's
-// node is computed in r1 instead of r3, so that the calls of operator= use r1 directly. A reference to the
+// NONMATCHING: switchContext: 7 of 253 words differ: the address of the context's node is computed in r1
+// instead of r3, so that the calls of operator= use r1 directly. Without the second caller of
+// WantedLevelManager::expandedInstance below, GCC expands it early and 26 words differ. A reference to the
 // node before the test leaves 5 words, with the address made before the test instead of after it.
 // The address (r3 in retail) is one pseudo whose only later uses are the sums passed in r1 and r0, so
 // IRA prefers r1 for it. Ten forms of the access and 20 switched-off passes leave the same 7 words.
@@ -14,6 +14,11 @@
 // Round 10 (1 attempt): the empty node tested first, as in gangstar-mv-decomp, leaves the same 7 words.
 // Round 12 (1 attempt): 48 forms with reference parameters, local references, get() and other index types
 // leave the same 7 words, so the spelling of the access is not the cause.
+// Round 13 (2 attempts): a real second caller in place of "used" (Player::MoveTo also gives 7 words, but then no
+// longer matches itself); 48 forms of the getter, the address and the copy of the animation: 7 words, or 5 with the
+// address made before the test. In that form the base and the address are alive together, which takes r1 from
+// the base. So retail still had the address as a value of its own in the register allocator, where GCC's combine
+// pass joins it with the move to r1 here.
 void Player::switchContext(eContext context, bool save)
 {
     const eContext previous = currentContext;
@@ -56,4 +61,18 @@ void Player::switchContext(eContext context, bool save)
         SaveGame game;
         game.SampleAndSave(SaveGame::GetDefaultFilename());
     }
+}
+
+// Matches in src/game/characters/Player.cpp; here it is the second caller of expandedInstance().
+void Player::onObjectAttacked(LevelObject *object)
+{
+    if (!WantedLevelManager::expandedInstance()->isAffected(*object))
+        return;
+    if (!object->isHuman())
+        return;
+    const ObjectInfo &info = GameObjectManager::sGom.infos[object->metatype];
+    if (!info.unknown_24.empty() && info.unknown_24[0] >= 0)
+        WantedLevelManager::getInstance()->incrementMayhemPoints(7);
+    else
+        WantedLevelManager::getInstance()->incrementMayhemPoints(5);
 }

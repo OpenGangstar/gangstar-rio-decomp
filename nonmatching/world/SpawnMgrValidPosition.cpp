@@ -18,6 +18,8 @@
 // falls out of the loop as in retail. The increments still move up. One possible reason: GCC moves them when the
 // last block is likely enough (--param min-spec-prob, 40%), and here it has 75%. Even a certain exit would leave
 // about 51%, because points that are not free reach it too.
+// Round 13, 1 attempt: 48 forms of isFree() (one metatype, "used", a second helper), a named result, "continue" and
+// the test of the zone: 1292 to 1304 bytes, none closer.
 //
 // SpawnMgr::GetValidPosition. The names of the members of SpawnPointInfo are inferred.
 

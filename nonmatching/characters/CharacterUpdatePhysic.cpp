@@ -11,7 +11,7 @@
 // Attempts in round 8, none with a new match: "used" on velocityOf, SetLinearVelocity, opposite and
 // operator+; the push as a Vector3 in either block and in both; the push as a b2Vec2 in either and both.
 // Round 9: 1, a late helper for the two vehicle states (10 words).
-// Round 10: 6 for the slope and 5 for the edges, so the limit is reached. The helper pushBack at the north
+// Round 10: 7 for the slope (one over the limit) and 5 for the edges. The helper pushBack at the north
 // and south edges corrects the word there and changes one in the walking section, which the helper
 // addVelocity corrects again. On the slope: real instances of the vector operators (size 3228), sums that
 // take one or both sides by value or in the other order, addVelocity there too (X right, Y wrong), nine

@@ -417,6 +417,11 @@ private:
 // "useScissor" had the probability 0.29 of a branch that starts with a call, but GCC then does not
 // expand getScissor(), as an unlikely call. Tried: helper functions for the matrix, the material and the scissor, a guard object,
 // other matrix statement orders, other early returns.
+// Round 12, two attempts, no gain. Static getters with a delayed constructor of intrusive_ptr (24 forms) lower the blocks
+// for "useScissor" to 29 percent, but GCC then moves them out of line, which retail does not have; above about a third
+// they stay in line, and then the material keeps the higher total. Joining the two GPS tests by a predicate, early
+// returns or a member for the drawing (33 forms) repairs the frequency of the matrix block (2138 to 2995 instead of
+// 508); the totals are then 804 and 639 up to 890 and 811, still in the wrong order.
 void GPSManager::drawGPS()
 {
     LevelObject *vehicle = Player::s_player->getVehicle();

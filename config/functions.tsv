@@ -1658,7 +1658,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x3d7d3c	1396	arm	7	17736	characters		game	pending	
 0x3d82b0	1288	arm	7	26813	characters		game	pending	
 0x3d87b8	3000	arm	7	9419	characters		game	matched	src/game/characters/PhysicAttributesSetHeight.cpp
-0x3d9370	272	arm	7	31697	characters		game	pending	
+0x3d9370	272	arm	7	31697	characters		game	matched	src/game/characters/PhysicAttributesSegmentsIntersect.cpp
 0x3d9480	4	arm	7	2061	world		game	matched	src/game/world/PhysicMgr.cpp
 0x3d9484	804	arm	7	14643	world		game	matched	src/game/world/PhysicMesh.cpp
 0x3d97a8	396	arm	7	28760	rendering		game	matched	src/game/rendering/MaterialMesh.cpp
@@ -2777,7 +2777,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x42b7b4	452	arm	7	15765	hud		game	matched	src/game/hud/GPS.cpp
 0x42b978	452	arm	7	8882	hud		game	matched	src/game/hud/GPS.cpp
 0x42bb3c	300	arm	7	4539	hud		game	matched	src/game/hud/GPS.cpp
-0x42bc68	1156	arm	7	31789	hud		game	pending	
+0x42bc68	1156	arm	7	31789	hud		game	matched	src/game/hud/GPSRetrievePath.cpp
 0x42c0ec	3604	arm	7	13100	hud		game	pending	
 0x42cf00	9944	arm	7	5355	hud		game	pending	
 0x42f5d8	84	arm	7	3982	hud		game	matched	src/game/hud/GPS.cpp
@@ -7613,7 +7613,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x579b34	336	arm	7	4728	characters		game	matched	src/game/characters/CharacterSingletons.cpp
 0x579c84	8	arm	7	21019	characters		game	matched	src/game/characters/Character.cpp
 0x579c8c	600	arm	7	12408	characters		game	matched	src/game/characters/CharacterCombat.cpp
-0x579ee4	468	arm	7	15472	characters		game	pending	
+0x579ee4	468	arm	7	15472	characters		game	matched	src/game/characters/CharacterGetAimAnimation.cpp
 0x57a0b8	356	arm	7	32833	characters		game	matched	src/game/characters/Character.cpp
 0x57a21c	32	arm	7	19844	characters		game	matched	src/game/characters/Character.cpp
 0x57a23c	84	arm	7	29833	characters		game	matched	src/game/characters/Character.cpp
@@ -7651,7 +7651,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x57d86c	784	arm	7	2987	characters		game	matched	src/game/characters/CharacterDebug.cpp
 0x57db7c	24	arm	7	20234	characters		game	matched	src/game/characters/Character.cpp
 0x57db94	464	arm	7	35942	characters		game	matched	src/game/characters/CharacterCombat.cpp
-0x57dd64	540	arm	7	6654	characters		game	pending	
+0x57dd64	540	arm	7	6654	characters		game	matched	src/game/characters/CharacterSetRandomDestination.cpp
 0x57df80	304	arm	7	23450	characters		game	matched	src/game/characters/Character.cpp
 0x57e0b0	196	arm	7	33960	characters		game	matched	src/game/characters/Character.cpp
 0x57e174	80	arm	7	13153	characters		game	matched	src/game/characters/Character.cpp
@@ -11174,7 +11174,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x61f0cc	68	arm	7	33886	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61f110	2312	arm	7	12149	vehicles		game	pending	
 0x61fa18	348	arm	7	19886	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x61fb74	124	arm	7	24188	vehicles		game	pending	
+0x61fb74	124	arm	7	24188	vehicles		game	matched	src/game/vehicles/VehicleSeatAccessible.cpp
 0x61fbf0	92	arm	7	5401	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61fc4c	20	arm	7	30917	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x61fc60	84	arm	7	25869	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
@@ -11332,7 +11332,7 @@ address	size	isa	section_index	symbol_indices	area	component	origin	status	sourc
 0x62a9f4	440	arm	7	447	vehicles		game	matched	src/game/vehicles/VehicleGetProperty.cpp
 0x62abac	68	arm	7	13367	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62abf0	92	arm	7	13508	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x62ac4c	196	arm	7	17833	vehicles		game	pending	
+0x62ac4c	196	arm	7	17833	vehicles		game	matched	src/game/vehicles/VehicleGetSeatedDummy.cpp
 0x62ad10	48	arm	7	11794	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62ad40	140	arm	7	15292	vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x62adcc	572	arm	7	210	vehicles		game	matched	src/game/vehicles/VehicleCanBeEntered.cpp

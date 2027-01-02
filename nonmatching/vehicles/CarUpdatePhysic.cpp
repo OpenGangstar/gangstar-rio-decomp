@@ -1,4 +1,4 @@
-// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2435 --param inline-unit-growth=0
+// FLAGS: -O3 -fno-strict-aliasing -fsigned-char -fstack-protector  --param large-unit-insns=2460 --param inline-unit-growth=0
 // Not matching: 9,936 of 9,940 bytes. Frame size, stack slots compared so far and the set of calls are right.
 // The inlining limits are fitted to the point where the original stops expanding b2Body functions and
 // vector normalisation.
@@ -25,6 +25,11 @@
 // Round 8, two attempts: the range of the slope is 0.766 - 0.342, which corrects the last digit of a constant. The
 // scaling of the drag as a b2Vec2 operation, b2Vec2::Length and other spellings of the drift, health and floating
 // tests moved no block into its place. The 4 missing bytes are a nop of a constant pool; the block order decides it.
+// Round 11, three attempts: b2Body::SetAwake(bool) with its real body in place of the invented WakeUp(). GCC makes the copy
+// for the constant true that retail calls, and with the limit at 2,460 instead of 2,435 the rest of the code is the same
+// as before. Without effect or further away: the drag scaled with b2Vec2::operator*= (factor by value or by reference),
+// late assigned velocities, and 48 forms of the health, floating and drift tests. Testing inWater before
+// hasAWheelDown() gives fewer different lines, but is wrong: retail always calls hasAWheelDown() first.
 #include "CarUpdatePhysicState.h"
 
 extern float g_turning;

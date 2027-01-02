@@ -1,46 +1,43 @@
 // FLAGS: -O3 -fno-strict-aliasing -fsigned-char
-//
-// Does not match yet: 2724 bytes against 2740, with the same helper calls and mostly the same stack slots.
-// Sections (retail address: state):
-//   5a71d0-5a72ac  list of the places, setup      retail keeps the icon and the address of the list on the stack from
-//                                                 the start (first difference at +0xc)
-//   5a72b0-5a7320  tests of the icon              order exact, other registers
-//   5a7328-5a7434, 5a74cc-5a74f4  "Exit" test     order exact with the two copies of the release, other registers
-//   5a7438-5a74c8  release of the lists           other order
-//   5a74f8-5a765c  entry for the menu             exact except four registers
-//   5a7660-5a76a4  badge                          other registers
-//   5a76a8-5a7878  search in the shown scripts    retail does not copy the comparison after std::find into the exits
-//   5a787c-5a7ae8  checkpoint and variable tests  order exact, other registers
-// Tried: do, while and for loops over the commands, nested tests instead of continue, seven forms of the "Exit" test
-// with a helper, a flag or a temporary string, plain pointers as iterators, four forms of the test of std::find,
-// six forms of the setup of the list, a reference to the list, -O2, -fno-tree-pre, -fno-early-inlining and four
-// growth limits.
-// Partial layouts; the names are inferred where the binary has none.
+// Positions and types of the map's tracking spots with one icon.
+// Does not match yet: 2740 bytes as in retail, with the same calls; about 595 words differ. Retail has a stack frame of 228
+// bytes, ours 220: it keeps the icon and the address of the list on the stack and the table of globals in r7, ours the
+// icon in sl and the table on the stack. Many compares have their operands exchanged.
+// The library strings release their text through _M_destroy(allocator), which retail calls with a second argument.
+// "used" on GameString::find() is a stand-in for other callers in retail's unit: GCC then expands it after the branch
+// estimates, which gives the place of the search loop. That it has other callers there is inferred.
+// Round 10, six attempts: the first version (2692 bytes); the name as a variable of its own (2712); 8 forms of find() with a
+// copy of the allocator in the destructor (to 2728); 12 flags and limits; _M_destroy() as a call (2740); 22 combinations of
+// -fno-early-inlining, the limits, std::find() and the search loop (no better).
+// Partial layouts; members named unknown_ and most other member names are inferred.
 #include <stddef.h>
 
 extern "C" {
 size_t strlen(const char *text);
-int memcmp(const void *a, const void *b, size_t size);
+int memcmp(const void *first, const void *second, size_t size);
+void *memcpy(void *destination, const void *source, size_t size);
 }
+
 void *CustomAlloc(size_t size);
-void *CustomAlloc(size_t size, const char *file, int line, int tag);
 void CustomFree(void *memory, int hint);
-
-inline void *operator new(size_t size, const char *file, int line, int tag)
-{
-    return CustomAlloc(size, file, line, tag);
-}
-// The compiler library's atomic helper; retail keeps it unnamed.
-int exchangeAndAdd(volatile int *value, int amount);
-
 inline void *operator new(size_t, void *place) throw() { return place; }
 
-template <class T>
-class GameAllocator {
+// Unnamed in the retail symbol table: an atomic operation of the C++ library that
+// returns the old value.
+int exchangeAndAdd(volatile int *value, int amount);
+// Also unnamed: report a string that would be too long and a null text.
+void throwLengthError(const char *message) __attribute__((noreturn));
+void throwLogicError(const char *message) __attribute__((noreturn));
+
+template <class T> class GameAllocator {
 public:
     GameAllocator() throw() {}
     GameAllocator(const GameAllocator &) throw() {}
+    template <class U> GameAllocator(const GameAllocator<U> &) throw() {}
     ~GameAllocator() throw() {}
+
+    T *allocate(size_t count) { return static_cast<T *>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T *memory, size_t) { CustomFree(memory, 0); }
 };
 
 template <class T>
@@ -49,180 +46,237 @@ inline bool operator==(const GameAllocator<T> &, const GameAllocator<T> &)
     return true;
 }
 
-// The parts of libstdc++ 4.4.3 that this file uses.
-namespace std {
+namespace __gnu_cxx {
 
-template <class T>
-class allocator {
+template <class Iterator, class Container> class __normal_iterator {
 public:
-    allocator() throw() {}
-    allocator(const allocator &) throw() {}
-    ~allocator() throw() {}
-};
-
-
-void __throw_length_error(const char *message) __attribute__((noreturn));
-void __throw_logic_error(const char *message) __attribute__((noreturn));
-
-template <class T>
-struct char_traits {
-    static bool eq(const T &a, const T &b) { return a == b; }
-    static int compare(const T *a, const T *b, size_t size) { return memcmp(a, b, size); }
-    static size_t length(const T *text) { return strlen(text); }
-};
-
-template <class T, class Traits, class Allocator>
-class basic_string {
-public:
-    struct _Rep {
-        size_t length;
-        size_t capacity;
-        int references;
-
-        static const size_t MAX_SIZE = ((static_cast<size_t>(-1) - 3 * sizeof(size_t)) / sizeof(T) - 1) / 4;
-        static size_t _S_empty_rep_storage[];
-
-        static _Rep &empty() { return *reinterpret_cast<_Rep *>(&_S_empty_rep_storage); }
-        T *text() { return reinterpret_cast<T *>(this + 1); }
-        void setSharable() { references = 0; }
-        void setLengthAndSharable(size_t size)
-        {
-            setSharable();
-            length = size;
-            text()[size] = 0;
-        }
-        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &)
-        {
-            if (capacity > MAX_SIZE)
-                __throw_length_error("basic_string::_S_create");
-            const size_t pageSize = 4096;
-            const size_t mallocHeaderSize = 4 * sizeof(void *);
-            if (capacity > oldCapacity && capacity < 2 * oldCapacity)
-                capacity = 2 * oldCapacity;
-            size_t size = (capacity + 1) * sizeof(T) + sizeof(_Rep);
-            const size_t adjustedSize = size + mallocHeaderSize;
-            if (adjustedSize > pageSize && capacity > oldCapacity) {
-                const size_t extra = pageSize - adjustedSize % pageSize;
-                capacity += extra / sizeof(T);
-                if (capacity > MAX_SIZE)
-                    capacity = MAX_SIZE;
-                size = (capacity + 1) * sizeof(T) + sizeof(_Rep);
-            }
-            _Rep *rep = static_cast<_Rep *>(CustomAlloc(size));
-            rep->capacity = capacity;
-            rep->setSharable();
-            return rep;
-        }
-        void _M_destroy(const Allocator &allocator) throw();
-        void _M_dispose(const Allocator &allocator)
-        {
-            if (__builtin_expect(this != &empty(), false))
-                if (exchangeAndAdd(&references, -1) <= 0)
-                    _M_destroy(allocator);
-        }
-    };
-
-public:
-    static const size_t NPOS = static_cast<size_t>(-1);
-
-    basic_string(const T *text, const Allocator &allocator = Allocator())
-        : data(construct(text, text ? text + __builtin_strlen(text) : text + size_t(-1), allocator))
-    {
-    }
-    ~basic_string() { rep()->_M_dispose(Allocator()); }
-
-public:
-    static T *construct(const T *first, const T *last, const Allocator &allocator)
-    {
-        if (first == last && allocator == Allocator())
-            return _Rep::empty().text();
-        if (__builtin_expect(first == 0 && first != last, false))
-            __throw_logic_error("basic_string::_S_construct NULL not valid");
-        const size_t length = last - first;
-        _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
-        copy(rep->text(), first, length);
-        rep->setLengthAndSharable(length);
-        return rep->text();
-    }
-    static void copy(T *destination, const T *source, size_t count)
-    {
-        if (count != 1)
-            __builtin_memcpy(destination, source, count);
-        else
-            *destination = *source;
-    }
-    const T *c_str() const { return data; }
-    size_t size() const { return rep()->length; }
-    size_t find(const T *text, size_t position = 0) const { return find(text, position, Traits::length(text)); }
-    size_t find(const T *text, size_t position, size_t count) const;
-    int compare(size_t position, size_t count, const basic_string &other, size_t otherPosition, size_t otherCount) const;
-    _Rep *rep() const { return &reinterpret_cast<_Rep *>(data)[-1]; }
-
-    T *data;
-};
-
-template <class T, class Traits, class Allocator>
-size_t basic_string<T, Traits, Allocator>::find(const T *text, size_t position, size_t count) const
-{
-    const size_t length = size();
-    if (count == 0)
-        return position <= length ? position : NPOS;
-    if (count <= length) {
-        for (; position <= length - count; ++position)
-            if (Traits::eq(data[position], text[0]) && Traits::compare(data + position + 1, text + 1, count - 1) == 0)
-                return position;
-    }
-    return NPOS;
-}
-
-template <class T>
-class __normal_iterator {
-public:
-    __normal_iterator() : current(0) {}
-    explicit __normal_iterator(T *const &pointer) : current(pointer) {}
-    T &operator*() const { return *current; }
-    T *operator->() const { return current; }
+    explicit __normal_iterator(const Iterator &pointer) : current(pointer) {}
+    __typeof__(**(Iterator *)0) &operator*() const { return *current; }
     __normal_iterator &operator++()
     {
         ++current;
         return *this;
     }
-    T *const &base() const { return current; }
-
-    T *current;
-};
-template <class T>
-inline bool operator==(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() == b.base(); }
-template <class T>
-inline bool operator!=(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() != b.base(); }
-template <class T>
-inline int operator-(const __normal_iterator<T> &a, const __normal_iterator<T> &b) { return a.base() - b.base(); }
-
-template <class T, class Allocator>
-class vector {
-public:
-    vector() : start(0), finish(0), endOfStorage(0) {}
-    ~vector()
-    {
-        if (start)
-            CustomFree(start, 0);
-    }
-    typedef __normal_iterator<T> iterator;
-    iterator begin() { return iterator(start); }
-    iterator end() { return iterator(finish); }
-    void push_back(const T &value);
+    __normal_iterator operator++(int) { return __normal_iterator(current++); }
+    const Iterator &base() const { return current; }
 
 private:
-    T *start;
-    T *finish;
-    T *endOfStorage;
+    Iterator current;
 };
 
-// The library compares four elements in each step.
-template <class I, class T>
-inline I __find(I first, I last, const T &value, int)
+template <class Iterator, class Container>
+inline bool operator!=(const __normal_iterator<Iterator, Container> &left,
+                       const __normal_iterator<Iterator, Container> &right)
 {
-    for (int count = (last - first) >> 2; count > 0; --count) {
+    return left.base() != right.base();
+}
+
+}
+
+// The parts of the libstdc++ string and vector that are used here.
+namespace std {
+
+template <class T>
+inline bool isNullPointer(T *pointer)
+{
+    return pointer == 0;
+}
+
+template <class C> struct char_traits {
+    static void assign(C &to, const C &from) { to = from; }
+    static size_t length(const C *text) { return __builtin_strlen(text); }
+    static int compare(const C *first, const C *second, size_t count) { return __builtin_memcmp(first, second, count); }
+    static C *copy(C *to, const C *from, size_t count)
+    {
+        return static_cast<C *>(__builtin_memcpy(to, from, count));
+    }
+};
+
+struct input_iterator_tag {};
+struct forward_iterator_tag : input_iterator_tag {};
+struct random_access_iterator_tag : forward_iterator_tag {};
+struct false_type {};
+
+template <class Iterator>
+inline ptrdiff_t distanceOf(Iterator first, Iterator last, random_access_iterator_tag)
+{
+    return last - first;
+}
+
+template <class Iterator>
+inline ptrdiff_t distance(Iterator first, Iterator last)
+{
+    return distanceOf(first, last, random_access_iterator_tag());
+}
+
+// The functions and the calls between them follow libstdc++ 4.4.3: fewer layers number the temporaries in another way
+// and change the order of the instructions before the loop.
+template <class C, class Traits, class Allocator> class basic_string {
+    struct _Rep_base {
+        size_t length;
+        size_t capacity;
+        int references;
+    };
+
+    struct _Rep : _Rep_base {
+        static const size_t MAX_SIZE = ((static_cast<size_t>(-1) - sizeof(_Rep_base)) / sizeof(C) - 1) / 4;
+        static size_t _S_empty_rep_storage[];
+
+        static _Rep &_S_empty_rep()
+        {
+            void *storage = reinterpret_cast<void *>(&_S_empty_rep_storage);
+            return *reinterpret_cast<_Rep *>(storage);
+        }
+        void setSharable() { this->references = 0; }
+        void setLengthAndSharable(size_t count)
+        {
+            this->setSharable();
+            this->length = count;
+            Traits::assign(this->characters()[count], C());
+        }
+        C *characters() throw() { return reinterpret_cast<C *>(this + 1); }
+
+        static _Rep *_S_create(size_t capacity, size_t oldCapacity, const Allocator &allocator)
+        {
+            if (capacity > MAX_SIZE)
+                throwLengthError("basic_string::_S_create");
+            const size_t pageSize = 4096;
+            const size_t mallocHeader = 4 * sizeof(void *);
+            if (capacity > oldCapacity && capacity < 2 * oldCapacity)
+                capacity = 2 * oldCapacity;
+            size_t size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
+            const size_t adjusted = size + mallocHeader;
+            if (adjusted > pageSize && capacity > oldCapacity) {
+                const size_t extra = pageSize - adjusted % pageSize;
+                capacity += extra / sizeof(C);
+                if (capacity > MAX_SIZE)
+                    capacity = MAX_SIZE;
+                size = (capacity + 1) * sizeof(C) + sizeof(_Rep);
+            }
+            void *place = GameAllocator<char>(allocator).allocate(size);
+            _Rep *rep = new (place) _Rep;
+            rep->capacity = capacity;
+            rep->setSharable();
+            return rep;
+        }
+        void _M_dispose(const Allocator &allocator)
+        {
+            if (__builtin_expect(this != &_S_empty_rep(), false))
+                if (exchangeAndAdd(&this->references, -1) <= 0)
+                    _M_destroy(allocator);
+        }
+        void _M_destroy(const Allocator &allocator) throw()
+        {
+            const size_t size = sizeof(_Rep_base) + (this->capacity + 1) * sizeof(C);
+            GameAllocator<char>(allocator).deallocate(reinterpret_cast<char *>(this), size);
+        }
+    };
+
+    // The library derives the pointer to the text from the allocator.
+    struct _Alloc_hider : Allocator {
+        _Alloc_hider(C *data, const Allocator &allocator) : Allocator(allocator), data(data) {}
+        C *data;
+    };
+
+public:
+    static const size_t npos = static_cast<size_t>(-1);
+
+    basic_string(const C *text, const Allocator &allocator = Allocator())
+        : plus(_S_construct(text, text ? text + Traits::length(text) : text + npos, allocator), allocator)
+    {
+    }
+    ~basic_string() { _M_rep()->_M_dispose(this->get_allocator()); }
+    Allocator get_allocator() const { return plus; }
+    size_t size() const { return _M_rep()->length; }
+    __attribute__((used)) size_t find(const C *searched, size_t position, size_t count) const
+    {
+        const size_t size = this->size();
+        const C *text = _M_data();
+        if (count == 0)
+            return position <= size ? position : npos;
+        if (count <= size) {
+            for (; position <= size - count; ++position)
+                if (text[position] == searched[0])
+                    if (Traits::compare(text + position + 1, searched + 1, count - 1) == 0)
+                        return position;
+        }
+        return npos;
+    }
+    size_t find(const C *searched, size_t position = 0) const
+    {
+        return this->find(searched, position, Traits::length(searched));
+    }
+
+private:
+    C *_M_data() const { return plus.data; }
+    _Rep *_M_rep() const { return &reinterpret_cast<_Rep *>(_M_data())[-1]; }
+    static _Rep &_S_empty_rep() { return _Rep::_S_empty_rep(); }
+
+    // The other string functions of the retail unit call this one too, so GCC expands it late: that gives the order of
+    // the two branches.
+    __attribute__((used)) static void _M_copy(C *to, const C *from, size_t count)
+    {
+        if (count == 1)
+            Traits::assign(*to, *from);
+        else
+            Traits::copy(to, from, count);
+    }
+    static void _S_copy_chars(C *to, const C *first, const C *last) { _M_copy(to, first, last - first); }
+
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator)
+    {
+        return _S_construct_aux(first, last, allocator, false_type());
+    }
+    template <class Iterator>
+    static C *_S_construct_aux(Iterator first, Iterator last, const Allocator &allocator, false_type)
+    {
+        return _S_construct(first, last, allocator, random_access_iterator_tag());
+    }
+    template <class Iterator>
+    static C *_S_construct(Iterator first, Iterator last, const Allocator &allocator, forward_iterator_tag)
+    {
+        if (first == last && allocator == Allocator())
+            return _S_empty_rep().characters();
+        if (__builtin_expect(isNullPointer(first) && first != last, 0))
+            throwLogicError("basic_string::_S_construct NULL not valid");
+        const size_t length = static_cast<size_t>(distance(first, last));
+        _Rep *rep = _Rep::_S_create(length, size_t(0), allocator);
+        _S_copy_chars(rep->characters(), first, last);
+        rep->setLengthAndSharable(length);
+        return rep->characters();
+    }
+
+    _Alloc_hider plus;
+};
+
+template <class T, class Allocator> struct _Vector_base {
+    _Vector_base() : start(0), finish(0), end_of_storage(0) {}
+    ~_Vector_base()
+    {
+        if (start)
+            Allocator().deallocate(start, 0);
+    }
+
+    T *start;
+    T *finish;
+    T *end_of_storage;
+};
+
+template <class T, class Allocator> class vector : private _Vector_base<T, Allocator> {
+public:
+    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
+
+    iterator begin() { return iterator(this->start); }
+    iterator end() { return iterator(this->finish); }
+    void push_back(const T &value);
+};
+
+// The library's find() for random access iterators, four elements at a time.
+template <class Iterator, class T>
+inline Iterator find(Iterator first, Iterator last, const T &value)
+{
+    for (int count = (last.base() - first.base()) >> 2; count > 0; --count) {
         if (*first == value)
             return first;
         ++first;
@@ -236,7 +290,7 @@ inline I __find(I first, I last, const T &value, int)
             return first;
         ++first;
     }
-    switch (last - first) {
+    switch (last.base() - first.base()) {
     case 3:
         if (*first == value)
             return first;
@@ -255,94 +309,118 @@ inline I __find(I first, I last, const T &value, int)
     }
 }
 
-template <class I, class T>
-inline I find(I first, I last, const T &value)
-{
-    return std::__find(first, last, value, 0);
-}
-
-// Follows libstdc++, whose link function is unnamed in retail.
 struct _List_node_base {
     _List_node_base *next;
     _List_node_base *previous;
-
-    void hook(_List_node_base *position) throw();
 };
 
-template <typename T, typename Alloc>
-class list {
-    struct Node : _List_node_base {
-        T data;
-    };
+template <class T> struct _List_node : _List_node_base {
+    T data;
+};
 
+template <class T> struct _List_iterator {
+    explicit _List_iterator(_List_node_base *node) : node(node) {}
+    T &operator*() const { return static_cast<_List_node<T> *>(node)->data; }
+    T *operator->() const { return &static_cast<_List_node<T> *>(node)->data; }
+    _List_iterator &operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator==(const _List_iterator &other) const { return node == other.node; }
+    bool operator!=(const _List_iterator &other) const { return node != other.node; }
+
+    _List_node_base *node;
+};
+
+}
+
+// Unnamed in the retail symbol table: the library's _List_node_base::hook().
+void hookNode(std::_List_node_base *node, std::_List_node_base *position);
+
+namespace std {
+
+template <class T, class Allocator> class list {
 public:
-    struct iterator {
-        explicit iterator(_List_node_base *node) : node(node) {}
-        T &operator*() const { return static_cast<Node *>(node)->data; }
-        T *operator->() const { return &static_cast<Node *>(node)->data; }
-        iterator &operator++()
-        {
-            node = node->next;
-            return *this;
-        }
-        bool operator!=(const iterator &other) const { return node != other.node; }
-
-        _List_node_base *node;
-    };
+    typedef _List_iterator<T> iterator;
 
     list()
     {
-        header.next = &header;
-        header.previous = &header;
+        node.next = &node;
+        node.previous = &node;
     }
     ~list()
     {
-        Node *node = static_cast<Node *>(header.next);
-        while (node != &header) {
-            Node *next = static_cast<Node *>(node->next);
-            CustomFree(node, 0);
-            node = next;
+        _List_node<T> *current = static_cast<_List_node<T> *>(node.next);
+        while (current != &node) {
+            _List_node<T> *const old = current;
+            current = static_cast<_List_node<T> *>(current->next);
+            CustomFree(old, 0);
         }
     }
-    iterator begin() { return iterator(header.next); }
-    iterator end() { return iterator(&header); }
+    iterator begin() { return iterator(node.next); }
+    iterator end() { return iterator(&node); }
+    bool empty() const { return node.next == &node; }
     void push_back(const T &value)
     {
-        const iterator place = end();
-        Node *node = static_cast<Node *>(CustomAlloc(sizeof(Node)));
-        new (&node->data) T(value);
-        node->hook(place.node);
+        _List_node<T> *const created = static_cast<_List_node<T> *>(CustomAlloc(sizeof(_List_node<T>)));
+        ::new (static_cast<void *>(&created->data)) T(value);
+        hookNode(created, &node);
     }
 
 private:
-    _List_node_base header;
+    _List_node_base node;
 };
 
 }
 
-namespace std {
-typedef basic_string<char, char_traits<char>, allocator<char> > string;
-}
-
 typedef std::basic_string<char, std::char_traits<char>, GameAllocator<char> > GameString;
-
-namespace std {
-template <>
-inline void GameString::_Rep::_M_destroy(const GameAllocator<char> &) throw()
-{
-    CustomFree(this, 0);
-}
-}
+// The constructor has other callers in the retail unit, so its own copy stays and GCC expands it late.
+template GameString::basic_string(const char *, const GameAllocator<char> &);
 
 
+// The string of the C++ library with its own allocator. Its functions have no names in the retail symbol table, so the
+// names here are inferred.
+class LibraryString {
+    struct Allocator {
+        Allocator() {}
+        Allocator(const Allocator &) {}
+        ~Allocator() {}
+    };
+    struct Rep {
+        size_t length;
+        size_t capacity;
+        int references;
 
-// The helpers of the library's own string are compiled in the library.
-namespace std {
-template <>
-string::basic_string(const char *text, const allocator<char> &allocator);
-template <>
-size_t string::find(const char *text, size_t position, size_t count) const;
-}
+        static size_t empty[];
+        void destroy(const Allocator &allocator) throw();
+        void dispose(const Allocator &allocator)
+        {
+            if (__builtin_expect(this != reinterpret_cast<Rep *>(&empty), false))
+                if (exchangeAndAdd(&references, -1) <= 0)
+                    destroy(allocator);
+        }
+    };
+
+public:
+    static const size_t npos = static_cast<size_t>(-1);
+
+    LibraryString(const char *text, const Allocator &allocator = Allocator());
+    ~LibraryString() { rep()->dispose(this->get_allocator()); }
+    Allocator get_allocator() const { return plus; }
+    size_t find(const char *searched, size_t position = 0) const { return find(searched, position, __builtin_strlen(searched)); }
+    size_t find(const char *searched, size_t position, size_t count) const;
+    int compare(size_t position, size_t count, const LibraryString &other) const;
+
+private:
+    // The library derives the pointer to the text from the allocator.
+    struct Hider : Allocator {
+        char *data;
+    };
+    Rep *rep() const { return reinterpret_cast<Rep *>(plus.data) - 1; }
+
+    Hider plus;
+};
 
 namespace gameswf {
 
@@ -352,15 +430,38 @@ void free_internal(void *pointer, unsigned int size);
 
 }
 
-void *operator new(__SIZE_TYPE__ size, gameswf::MemHint hint);
-void operator delete(void *pointer, gameswf::MemHint hint);
-
 namespace gameswf {
 
 class Player;
 class ASValue;
 
-class StringI;
+// Partial layout of a 20-byte string that keeps short text inline.
+class StringI {
+public:
+    StringI(const char *text);
+    ~StringI()
+    {
+        if (isOnHeap())
+            free_internal(value.heap.text, value.heap.capacity);
+    }
+
+private:
+    bool isOnHeap() const { return value.local.length == -1; }
+
+    union {
+        struct {
+            signed char length;
+            char text[15];
+        } local;
+        struct {
+            signed char length;
+            int size;
+            unsigned int capacity;
+            char *text;
+        } heap;
+    } value;
+    int hash;
+};
 
 class RefCounted {
 public:
@@ -400,6 +501,12 @@ public:
         const double number = from;
         __builtin_memcpy(value.number, &number, sizeof(number));
     }
+    ASValue(float from) : type(NUMBER), flags(0)
+    {
+        const double number = from;
+        __builtin_memcpy(value.number, &number, sizeof(number));
+    }
+    ASValue(const char *text) : type(UNDEFINED), flags(0) { setString(text); }
     ASValue(ASObject *object_) : type(OBJECT), flags(0)
     {
         value.object = object_;
@@ -407,6 +514,7 @@ public:
             value.object->addRef();
     }
     ~ASValue() { dropRefs(); }
+    void setString(const char *text);
     void dropRefs();
     ASObject *toObject() const { return type == OBJECT ? value.object : 0; }
 
@@ -422,6 +530,9 @@ private:
 };
 
 }
+
+void *operator new(size_t size, gameswf::MemHint hint);
+void operator delete(void *pointer, gameswf::MemHint hint);
 
 namespace glitch {
 namespace core {
@@ -439,8 +550,6 @@ struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     T X, Y, Z;
 };
-
-struct quaternion;
 
 }
 }
@@ -503,13 +612,11 @@ public:
     virtual void unknown_68();
     virtual glitch::core::vector3d<float> getPosition() const;
 
-    enum { ALWAYS_TRACKED = 0x20, MISSION_AREA = 0x40000 };  // Names inferred.
-
-    int field_04;
+    unsigned char member_04[4];
     unsigned int flags;
-    unsigned char fields_0c[24];
-    void *activeScript;  // Name inferred.
-    unsigned char fields_28[8];
+    unsigned char member_0c[24];
+    int member_24;
+    unsigned char member_28[8];
     const char *name;
 };
 
@@ -518,41 +625,10 @@ public:
     bool unlocked() const;
 };
 
-struct TrackingInfo {
-    LevelObject *object;
-    MapIcons::Enum icon;
-    int color;  // Name inferred.
-};
+class Script;
 
-class MenuMgr {
+class ScriptCommand {
 public:
-    static MenuMgr *getInstance();
-
-    unsigned char unknown_00[0xfc];
-    std::list<TrackingInfo, GameAllocator<TrackingInfo> > trackingSpots;
-};
-
-class WantedLevelManager {
-public:
-    WantedLevelManager();
-    static WantedLevelManager *getInstance()
-    {
-        if (!sWlm)
-            sWlm = new ("../../sources/Game/AI/WantedLevelManager.h", 133, 1) WantedLevelManager();
-        return sWlm;
-    }
-
-    static WantedLevelManager *sWlm;
-
-    int unknown_00;
-    int level;
-    unsigned char unknown_08[120];
-};
-
-class IScriptCommand {
-public:
-    enum Type { STORY_WAIT_CHECKPOINT = 207, VAR_WAIT = 261 };
-
     virtual void unknown_00();
     virtual void unknown_04();
     virtual void unknown_08();
@@ -561,26 +637,26 @@ public:
     virtual void unknown_14();
     virtual void unknown_18();
     virtual void unknown_1c();
-    virtual int getType() const;
+    virtual int getType() const; // Name inferred.
 };
 
 namespace ScriptCommands {
-
-class StoryWaitCheckpoint : public IScriptCommand {
+class StoryWaitCheckpoint : public ScriptCommand {
 public:
     const char *getCheckpointName() const;
 };
 
-class VarWait : public IScriptCommand {
+class VarWait : public ScriptCommand {
 public:
     int getVariableId() const;
 };
-
 }
+
+enum { COMMAND_STORY_WAIT_CHECKPOINT = 207, COMMAND_VAR_WAIT = 261 };
 
 class Script {
 public:
-    IScriptCommand *peekCommand(int offset) const;
+    ScriptCommand *peekCommand(int index) const;
 };
 
 typedef std::vector<Script *, GameAllocator<Script *> > ScriptList;
@@ -588,92 +664,120 @@ typedef std::vector<Script *, GameAllocator<Script *> > ScriptList;
 class ScriptManager {
 public:
     static ScriptManager *getInstance();
-    static LevelObject *findObject(const GameString &name);
     void getAvailableRepeatableMissionScripts(ScriptList &scripts, bool unknown) const;
+    static LevelObject *findObject(const GameString &name);
 };
 
-// Returns the places on the map that have an icon, each as an array of the position and the color.
-gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
-{
-    typedef std::list<TrackingInfo, GameAllocator<TrackingInfo> > SpotList;
-    typedef std::list<TrackingInfo *, GameAllocator<TrackingInfo *> > SpotPointerList;
+void *CustomAlloc(size_t size, const char *file, int line, int hint);
+inline void *operator new(size_t size, const char *file, int line, int hint) { return CustomAlloc(size, file, line, hint); }
 
-    SpotPointerList spots;
-    SpotList &tracked = MenuMgr::getInstance()->trackingSpots;
-    for (SpotList::iterator spot = tracked.begin(); spot != tracked.end(); ++spot) {
-        if (spot->icon == icon)
-            spots.push_back(&*spot);
+class WantedLevelManager {
+public:
+    WantedLevelManager();
+    static WantedLevelManager *getInstance()
+    {
+        if (!s_instance)
+            s_instance = new ("../../sources/Game/AI/WantedLevelManager.h", 133, 1) WantedLevelManager;
+        return s_instance;
     }
 
-    SpotPointerList::iterator spot = spots.begin();
-    gameswf::ASArray *const result = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
-    ScriptManager *const scripts = ScriptManager::getInstance();
-    ScriptList available;
-    ScriptList shown;
-    if (spots.begin() != spots.end())
-        scripts->getAvailableRepeatableMissionScripts(available, false);
+    static WantedLevelManager *s_instance;
 
-    for (; spot != spots.end(); ++spot) {
-        if (!((*spot)->object->flags & LevelObject::ALWAYS_TRACKED) && (*spot)->icon != MapIcons::REPAIR_SHOP
-            && (*spot)->icon != MapIcons::SAFEHOUSE && (*spot)->icon != MapIcons::CAR_RENTAL
-            && (*spot)->icon != MapIcons::CLOTHING_SHOP && (*spot)->icon != MapIcons::WEAPON_SHOP
-            && (*spot)->icon != MapIcons::BADGE && (*spot)->icon != MapIcons::REPEAT_MISSION
-            && (*spot)->object->activeScript == 0)
+    int unknown_00;
+    int level;
+    unsigned char unknown_08[120];
+};
+
+// Partial layout.
+struct TrackingSpot {
+    LevelObject *object;
+    int type;
+    int unknown_08;
+    Script *script;
+};
+
+typedef std::list<TrackingSpot *, GameAllocator<TrackingSpot *> > TrackingSpotList;
+
+class MenuMgr {
+public:
+    static MenuMgr *getInstance();
+
+    unsigned char unknown_00[252];
+    std::list<TrackingSpot, GameAllocator<TrackingSpot> > trackingSpots;
+};
+
+// Gives the map the position and the type of every spot with this icon.
+gameswf::ASArray *GetTrackingData(MapIcons::Enum icon)
+{
+    TrackingSpotList spots;
+    MenuMgr *menus = MenuMgr::getInstance();
+    for (std::list<TrackingSpot, GameAllocator<TrackingSpot> >::iterator spot = menus->trackingSpots.begin();
+         spot != menus->trackingSpots.end(); ++spot) {
+        if (spot->type == icon)
+            spots.push_back(&*spot);
+    }
+    gameswf::ASArray *result = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
+    ScriptManager *manager = ScriptManager::getInstance();
+    ScriptList scripts;
+    ScriptList used;
+    if (!spots.empty())
+        manager->getAvailableRepeatableMissionScripts(scripts, false);
+    for (TrackingSpotList::iterator spot = spots.begin(); spot != spots.end(); ++spot) {
+        if (!((*spot)->object->flags & 0x20) && (*spot)->type != MapIcons::REPAIR_SHOP
+            && (*spot)->type != MapIcons::SAFEHOUSE && (*spot)->type != MapIcons::CAR_RENTAL
+            && (*spot)->type != MapIcons::CLOTHING_SHOP && (*spot)->type != MapIcons::WEAPON_SHOP
+            && (*spot)->type != MapIcons::BADGE && (*spot)->type != MapIcons::REPEAT_MISSION
+            && !(*spot)->object->member_24)
             continue;
         if (icon == MapIcons::BADGE) {
-            if (WantedLevelManager::getInstance()->level <= 0
-                || !static_cast<const Item *>((*spot)->object)->unlocked())
+            if (WantedLevelManager::getInstance()->level <= 0 || !static_cast<Item *>((*spot)->object)->unlocked())
                 continue;
         } else if (icon == MapIcons::REPEAT_MISSION) {
             bool found = false;
-            for (ScriptList::iterator script = available.begin(); script != available.end(); ++script) {
-                if (std::find(shown.begin(), shown.end(), *script) != shown.end())
+            for (ScriptList::iterator script = scripts.begin(); script != scripts.end(); ++script) {
+                if (std::find(used.begin(), used.end(), *script) != used.end())
                     continue;
-                int offset = 0;
-                const IScriptCommand *command;
-                for (;; ++offset) {
-                    command = (*script)->peekCommand(offset);
-                    if (command->getType() == IScriptCommand::STORY_WAIT_CHECKPOINT) {
-                        const LevelObject *const checkpoint = ScriptManager::findObject(
-                            static_cast<const ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName());
-                        std::string spotName((*spot)->object->name);
-                        std::string checkpointName(checkpoint->name);
+                int index = 0;
+                ScriptCommand *command;
+                do {
+                    command = (*script)->peekCommand(index++);
+                    if (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT) {
+                        const LevelObject *const object = ScriptManager::findObject(
+                            static_cast<ScriptCommands::StoryWaitCheckpoint *>(command)->getCheckpointName());
+                        LibraryString spotName((*spot)->object->name);
+                        LibraryString name(object->name);
                         const size_t spotMission = spotName.find("_CXM");
-                        const size_t checkpointMission = checkpointName.find("_CXM");
-                        if (spotMission != std::string::NPOS && checkpointMission != std::string::NPOS
-                            && spotName.compare(spotMission, 6, checkpointName, checkpointMission, 6) == 0) {
-                            shown.push_back(*script);
+                        const size_t mission = name.find("_CXM");
+                        if (spotMission != LibraryString::npos && mission != LibraryString::npos
+                            && spotName.compare(spotMission, 6, name) == 0) {
+                            used.push_back(*script);
                             found = true;
                         }
-                    } else if (command->getType() == IScriptCommand::VAR_WAIT) {
-                        const int variable = static_cast<const ScriptCommands::VarWait *>(command)->getVariableId();
-                        std::string spotName((*spot)->object->name);
-                        const size_t mission = spotName.find("_CXM02");
-                        if (variable == 3 && mission != std::string::NPOS) {
-                            shown.push_back(*script);
+                    } else if (command->getType() == COMMAND_VAR_WAIT) {
+                        const int variable = static_cast<ScriptCommands::VarWait *>(command)->getVariableId();
+                        LibraryString spotName((*spot)->object->name);
+                        if (spotName.find("_CXM02") != LibraryString::npos && variable == 3) {
+                            used.push_back(*script);
                             found = true;
                         }
                     }
-                    if (command->getType() != IScriptCommand::STORY_WAIT_CHECKPOINT
-                        && command->getType() != IScriptCommand::VAR_WAIT)
-                        break;
-                }
+                } while (command->getType() == COMMAND_STORY_WAIT_CHECKPOINT || command->getType() == COMMAND_VAR_WAIT);
             }
             if (!found)
                 continue;
         }
-        if ((*spot)->object->flags & LevelObject::MISSION_AREA) {
-            const GameString name((*spot)->object->name);
-            if (name.find("Exit") != GameString::NPOS)
+        if ((*spot)->object->flags & 0x40000) {
+            GameString name((*spot)->object->name);
+            if (name.find("Exit") != GameString::npos)
                 continue;
         }
-        gameswf::ASArray *const entry = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
+        gameswf::ASArray *entry = new (gameswf::MEM_HINT_DEFAULT) gameswf::ASArray(0);
         const glitch::core::vector3d<float> position = (*spot)->object->getPosition();
-        const glitch::core::vector2d<int> point(static_cast<int>(position.X), static_cast<int>(position.Y));
-        const glitch::core::vector2d<int> mapPosition = Map::s_map->getWorldPointInMapCoords(point);
+        const glitch::core::vector2d<int> mapPosition = Map::s_map->getWorldPointInMapCoords(
+            glitch::core::vector2d<int>(static_cast<int>(position.X), static_cast<int>(position.Y)));
         entry->push(gameswf::ASValue(mapPosition.X));
         entry->push(gameswf::ASValue(mapPosition.Y));
-        entry->push(gameswf::ASValue((*spot)->color));
+        entry->push(gameswf::ASValue((*spot)->unknown_08));
         result->push(gameswf::ASValue(entry));
     }
     return result;

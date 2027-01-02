@@ -16,6 +16,10 @@
 // retail the loop has one register for the start that size() read and a copy of it for operator[].
 // Round 10, one attempt: 23 forms of the read helpers, the triangle loop's inner statements and the surrounding loops. None is
 // closer; readArray through readData gives the number of instructions of retail, but not the copied register.
+// Round 11, two attempts: in retail the copy constructors of PhysicMesh and MaterialMesh stand directly before this function
+// and PhysicAttributes::LoadArrays directly after it. With the constructors in this file the explicit instance of
+// vector<unsigned short>::size() is not needed any more, so they are its real users. They do not bring the copied
+// register, and neither do 37 forms with accessors for the materials and the neighbours (all the same code).
 #define GAME_VECTOR_FILL
 #define GAME_VECTOR_GROWTH
 #include "../../src/game/core/LibraryContainers.h"

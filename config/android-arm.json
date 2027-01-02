@@ -8560,6 +8560,32 @@
         "s_voodooParticlePoolId": "0xe8c564"
       }
     },
+    "characters-CharacterGetAimAnimation": {
+      "source": "src/game/characters/CharacterGetAimAnimation.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK9Character15getAimAnimationEv": {
+          "address": "0x579ee4",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd36a00"
+      }
+    },
     "characters-CharacterGetThreatFactor": {
       "source": "src/game/characters/CharacterGetThreatFactor.cpp",
       "flags": [
@@ -9449,6 +9475,29 @@
       "symbols": {
         "_ZN9Character11setPropertyEii": {
           "address": "0x568b9c",
+          "kind": "code"
+        }
+      }
+    },
+    "characters-CharacterSetRandomDestination": {
+      "source": "src/game/characters/CharacterSetRandomDestination.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN9Character20setRandomDestinationEv": {
+          "address": "0x57dd64",
           "kind": "code"
         }
       }
@@ -10446,6 +10495,29 @@
       "symbols": {
         "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN6glitch4core7plane3dIfEERKNS3_8vector3dIfEESB_PS9_SC_": {
           "address": "0x3e1f08",
+          "kind": "code"
+        }
+      }
+    },
+    "characters-PhysicAttributesSegmentsIntersect": {
+      "source": "src/game/characters/PhysicAttributesSegmentsIntersect.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN16PhysicAttributes17SegmentsIntersectERKN6glitch4core8vector3dIfEES5_S5_S5_": {
+          "address": "0x3d9370",
           "kind": "code"
         }
       }
@@ -20213,6 +20285,32 @@
       },
       "locals": {
         "_Z16subtractAndFetchPii": "0x386c78"
+      }
+    },
+    "hud-GPSRetrievePath": {
+      "source": "src/game/hud/GPSRetrievePath.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN3GPS13_retrievePathERKN6glitch4core8vector3dIfEERSt6vectorIS3_13GameAllocatorIS3_EEb": {
+          "address": "0x42bc68",
+          "kind": "code"
+        }
+      },
+      "locals": {
+        ".LC0": "0xd29ea4"
       }
     },
     "hud-GPSUpdatePath": {
@@ -64427,6 +64525,29 @@
         }
       }
     },
+    "vehicles-VehicleGetSeatedDummy": {
+      "source": "src/game/vehicles/VehicleGetSeatedDummy.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN7Vehicle14getSeatedDummyEi": {
+          "address": "0x62ac4c",
+          "kind": "code"
+        }
+      }
+    },
     "vehicles-VehicleGrabSceneNode": {
       "source": "src/game/vehicles/VehicleGrabSceneNode.cpp",
       "flags": [
@@ -64849,6 +64970,29 @@
         ".LC0": "0xd6b1f0",
         ".LC1": "0xd552f8",
         "_Z14exchangeAndAddPii": "0xc83ee0"
+      }
+    },
+    "vehicles-VehicleSeatAccessible": {
+      "source": "src/game/vehicles/VehicleSeatAccessible.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv7-a",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfpv3-d16",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-O3",
+        "-fno-strict-aliasing",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZNK7Vehicle16isSeatAccessibleEi": {
+          "address": "0x61fb74",
+          "kind": "code"
+        }
       }
     },
     "vehicles-VehicleSetFire": {

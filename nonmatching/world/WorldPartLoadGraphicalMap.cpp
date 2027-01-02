@@ -3,32 +3,34 @@
 // The class views are partial; members named unknown_ have no confirmed use and most other member names are inferred.
 // The --param options limit the expansion of inline functions as the size of the original unit does in retail. The
 // value is fitted, not recovered.
-// NONMATCHING: 6304 bytes, retail has 6332. All 169 calls agree in kind and number.
+// NONMATCHING: 6328 bytes, retail has 6332. 147 calls, retail has 147. 443 instructions of both sides have no partner, 209 without
+// register numbers.
 // Sections (offsets in retail; "same" = share of instructions that agree in order, "shape" = the same without
-// register numbers and stack offsets, both by a sequence comparison against the whole function):
-//   +0x0000 file name without extension          same  76%, shape 98%
-//   +0x0160 lod distances, device                same  74%, shape 100%
-//   +0x01fc open the model file                  same  87%, shape 100%
-//   +0x02d8 nine views of the file               same  81%, shape 100%
-//   +0x0440 grid and mesh                        same  85%, shape 100%
-//   +0x0550 scene node                           same  70%, shape 86%
-//   +0x06d0 callbacks of the mesh                same  91%, shape 97%
-//   +0x075c lod selector                         same  93%, shape 100%
-//   +0x08a0 search for lod ranges                same  55%, shape 78%
-//   +0x0b5c release of the nine views            same  56%, shape 89%
-//   +0x0c44 ranges of the selector               same  73%, shape 97%
-//   +0x0cfc materials                            same  65%, shape 98%
-//   +0x0de4 textures and passes                  same  74%, shape 94%
-//   +0x0fb0 end of the loops, return             same  82%, shape 100%
-//   +0x1108 releases, start of unlikely blocks   same  87%, shape 96%
-//   +0x1290 unlikely blocks, texts of strstr     same  82%, shape 94%
-//   +0x15c8 unlikely blocks                      same  85%, shape 90%
-//   +0x1828 literals and cold ends               same  94%, shape 100%
+// register numbers and stack offsets, both by a sequence comparison against the whole function). Round 14:
+//   +0x0000 file name without extension            same  87%, shape  96%
+//   +0x0160 lod distances, device                  same  76%, shape  97%
+//   +0x01fc open the model file                    same 100%, shape 100%
+//   +0x02d8 nine views of the file                 same 100%, shape 100%
+//   +0x0440 grid and mesh                          same 100%, shape 100%
+//   +0x0550 scene node                             same  83%, shape  86%
+//   +0x06d0 callbacks of the mesh                  same  91%, shape  97%
+//   +0x075c lod selector                           same 100%, shape 100%
+//   +0x08a0 search for lod ranges                  same  81%, shape  98%
+//   +0x0b5c release of the nine views              same  72%, shape  89%
+//   +0x0c44 ranges of the selector                 same   2%, shape   2%
+//   +0x0cfc materials                              same  89%, shape 100%
+//   +0x0de4 textures and passes                    same  79%, shape  94%
+//   +0x0fb0 end of the loops, return               same  82%, shape 100%
+//   +0x1108 releases, start of unlikely blocks     same  87%, shape  96%
+//   +0x1290 unlikely blocks, texts of strstr       same  84%, shape  94%
+//   +0x15c8 unlikely blocks                        same  86%, shape  90%
+//   +0x1828 literals and cold ends                 same  94%, shape 100%
 // Differences left:
-// - Stack slots. Retail shares one slot between the scales, the texture and the two allocators, one between the lod
-//   name, textureName and alphaTexture, and one between fullName and the material. Here the pairs are others.
+// - Stack address of the allocator in the first two sections: retail keeps it in r6, GCC here in a stack slot.
 // - Scene node: retail stores through r0+348 and keeps r0+284 in a register for the table.
-// - Search for lod ranges: retail keeps the address of the name's _Rep in a register.
+// - The nine releases and the return stand behind the search for lod ranges in retail, here behind the materials.
+//   This is the reason for the low value at +0x0c44.
+// The notes on rounds 11 and 12 describe older texts.
 // What helped in round 11: noreturn on __throw_logic_error (GCC then copies the path of the empty string), the layers
 // _S_copy_chars, _M_copy and assign of the library, "count != 1" first in _M_copy, __normal_iterator with end() in
 // the loop test (the loop header is then not copied), an int index for the scales, a name for the five strstr tests,
@@ -37,14 +39,11 @@
 // retail. That type is fitted: bionic declares char *, so the original must reach the same order in another way.
 // Attempts in round 11: about 15 over the sections (string constructor 3, _M_copy 3, lod loop 2, scales 1,
 // materials and unlikely blocks 5, instances 1). Without effect: _Rep_base, an inline helper for the strstr tests.
-// The form with exact sections (measured again in round 12): four sections, +0x01fc, +0x02d8, +0x0440 and +0x075c, are
-// exact when the strstr tests stand in the condition itself,
-//     if (!strstr(name, "alpha_atlas") && !strstr(name, "vegetation") && !strstr(name, "gloweffect")
-//         && !strstr(name, "fence02") && !strstr(name, "MetroMover_00")) {
-// and not in the bool oneSided, with strstr() returning char *, large-unit-insns=1460 (6312 bytes), iterators of vector
-// as plain pointers, "info" as such a pointer and no instances of ISceneNode's operator-> or of ~intrusive_ptr. The
-// bool alone changes their registers and stack offsets (80 to 90 percent the same, shape still 100 percent); it was
-// taken because it makes all calls equal.
+// Round 14, two attempts:
+//   1. 48 combinations of the round 12 form (four exact sections) with the gains of round 11. The strstr tests stand in the
+//      condition itself, the iterators of vector are plain pointers, and all other gains of round 11 are kept. This text has
+//      the four exact sections and is 4 bytes shorter than retail. Round 11's text had 599 / 139 unmatched instructions.
+//   2. 33 forms of the lod loop (named end, reference, index type) and limits from 1500 to 1535: none better.
 typedef __SIZE_TYPE__ size_t;
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 
@@ -275,39 +274,14 @@ struct pair;
 
 }
 
-namespace __gnu_cxx {
-// The iterator of vector in libstdc++.
-template <typename Pointer, typename Container>
-class __normal_iterator {
-public:
-    explicit __normal_iterator(const Pointer &pointer) : _M_current(pointer) {}
-    __normal_iterator &operator++()
-    {
-        ++_M_current;
-        return *this;
-    }
-    Pointer operator->() const { return _M_current; }
-    const Pointer &base() const { return _M_current; }
-
-private:
-    Pointer _M_current;
-};
-
-template <typename Pointer, typename Container>
-inline bool operator!=(const __normal_iterator<Pointer, Container> &left, const __normal_iterator<Pointer, Container> &right)
-{
-    return left.base() != right.base();
-}
-}
-
 namespace std {
 template <typename T, typename Alloc = allocator<T> >
 class vector {
 public:
-    typedef __gnu_cxx::__normal_iterator<T *, vector> iterator;
+    typedef T *iterator;
 
-    iterator begin() { return iterator(first); }
-    iterator end() { return iterator(last); }
+    iterator begin() { return first; }
+    iterator end() { return last; }
     size_t size() const { return last - first; }
     T &operator[](size_t index) { return first[index]; }
     const T &operator[](size_t index) const { return first[index]; }
@@ -1138,9 +1112,8 @@ void WorldPart::LoadGraphicalMap()
         if (color != 0xffff)
             material->setParameter(color, 0, glitch::video::SColor(255, 255, 255, 255));
         material->setParameter(material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0, false), 0, texture);
-        const bool oneSided = strstr(name, "alpha_atlas") || strstr(name, "vegetation") || strstr(name, "gloweffect")
-            || strstr(name, "fence02") || strstr(name, "MetroMover_00");
-        if (!oneSided) {
+        if (!strstr(name, "alpha_atlas") && !strstr(name, "vegetation") && !strstr(name, "gloweffect")
+            && !strstr(name, "fence02") && !strstr(name, "MetroMover_00")) {
             mesh->setMaterial(i, material, boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
             const unsigned char technique = material->getTechnique();
             glitch::video::MaterialPass *pass = material->renderer->techniques[technique].passes;

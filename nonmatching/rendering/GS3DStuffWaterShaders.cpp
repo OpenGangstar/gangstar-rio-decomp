@@ -15,6 +15,10 @@
 // of the 30 matching GS3DStuff functions that stand before this one in retail were counted and simulated in retail's
 // order: 10 words differ with all of them, 16 to 22 with the last ones only, and none of 2,300 selections in that order
 // gives 0. Retail compiled this class as a part of a much larger file (docs/UNITS.md, unit 2), with more literals.
+// Round 11: a model of the hash (147 buckets) gives the positions that lead to retail's order. The first literal of this
+// function must be .LCn with n = 8 mod 10 and n >= 18, and the number of labels before it, modulo 147, must be in a
+// window of six values: 126-131 for n = 18, 144-2 for 28, 15-20 for 38, 33-38 for 48, 51-56 for 58 and 69-74 for 68.
+// One file with ChangeMaterialType does not give such a position and breaks that function.
 extern "C" void __assert2(const char *file, int line, const char *function, const char *expression);
 
 void operator delete(void *memory);

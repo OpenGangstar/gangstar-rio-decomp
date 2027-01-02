@@ -15,6 +15,10 @@
 // Round 12, 6 attempts: real deque with instances and two flag sets (20 forms), the growth (30), instances
 // with six forms of the count (24), ways to reach the last element (10), growth for each instance (39), and
 // early exits, arguments of resize and constructors (48 forms, 36 of them compiled).
+// Round 13, 3 attempts: 48 forms of the loop, the writes and deallocate(), 48 of the flags, the manager and the
+// count, and ten more explicit instances at five growths. None changes the order. In the PRE dump the two values
+// get the numbers 488 (current) and 458 (first) from the list of free numbers, which goes on 440, 249, 500, 291, 927:
+// three or five more numbers taken before them would give retail's order.
 // Older partial deque, rounds up to 8: 844 bytes at best, with the count as conditional, max or test, back()
 // through rbegin, end or a pointer, "used" on each helper, and each scalar pass switched off in turn.
 //

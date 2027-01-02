@@ -10,6 +10,11 @@
 // Round 12, 6 attempts: five forms of the two returns, also with the real <vector> (no change); the null reader
 // (115 words); 45 explicit instances of vector members and 20 forms of the length and the full test (none
 // closer); "limit != last" (528 and 532 bytes); extern template class basic_string (no change).
+// Round 13, 2 attempts. First different decision: retail sends both failures into one block that still has a PHI
+// node for the file (r3 or the reloaded value). Here that block is empty, it is removed before dom1, and dom1 and
+// dom2 thread the first failure past the test of the file. Tried: 36 forms of the scope of the file and of the
+// failure test, which give a second copy of the release (540 to 572 bytes); 12 switched-off passes and limits
+// on four forms, as a diagnosis only (none gives the shared block).
 // The copy of the D1 destructor here differs by one word; src/game/rendering/CCustomFileSystemDestructor.cpp matches it.
 // The other functions here match and live in src/game; they are kept so the file compiles.
 //

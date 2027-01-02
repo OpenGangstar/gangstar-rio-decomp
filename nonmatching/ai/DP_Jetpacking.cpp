@@ -11,6 +11,12 @@
 // Round 8: 50 variants with shared or own copies of the calls for 12/36 and 33/38/86 and with one empty case. None has
 // more than the block of key 1 in its place. Two copies among 33, 38 and 86 and an own copy for 36 are needed for the
 // start 26, 12, 33, 1. All six attempts are used.
+// Round 10: two attempts, 15 and 24 variants, 311 words differ now (318 before). Optimization flags do not change the
+// order. The order of the copies for 12/36 and 33/38/86 in the source does, because it decides which copy survives.
+// A simulation of the heap of the block reordering pass gives the order of two compiled variants exactly: an edge
+// that a merge removes is replaced by the last edge of the switch. Searching it with every choice of the copies and up
+// to three vanished empty cases gives at most 11 of the 16 neighbours of retail, so retail has another reason.
+// The order that is listed above as "here" is that of the earlier source.
 // Sections of 500 retail bytes, compared after aligning the instructions and without branch targets,
 // where literal words count as different:
 //   +0x0 to +0x1f4: exact
@@ -319,11 +325,11 @@ public:
         case 36:
             steer(event.type == glf::KeyboardEvent::KEY_DOWN, 0, m_forward, m_left, m_right);
             break;
-        case 33:
-        case 38:
+        case 86:
             steer(event.type == glf::KeyboardEvent::KEY_DOWN, 3.1415927f, m_backward, m_right, m_left);
             break;
-        case 86:
+        case 33:
+        case 38:
             steer(event.type == glf::KeyboardEvent::KEY_DOWN, 3.1415927f, m_backward, m_right, m_left);
             break;
         case 37:
